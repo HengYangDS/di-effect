@@ -43,6 +43,7 @@ from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.time import parse_ts
+from di_effect_cli.output import emit_line
 
 # ============================================================================
 # Exports
@@ -106,7 +107,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                     claims = load_claims()
                     analysis = analyze_state(tasks, claims)
                     for line in analysis['warnings'][:10]:
-                        print('WARN: {0}'.format(line))
+                        emit_line('WARN: {0}'.format(line))
                 else:
                     run_doctor(SimpleNamespace(json=False))
             if focus_enabled:
@@ -128,7 +129,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                             )
                         if not agent_id:
                             return fail(AGENT_ID_REQUIRED_MESSAGE)
-                        claim_task(candidate['task_id'], agent_id, args.ttl_min, args.force)
+                        claim_task(candidate['task_id'], agent_id, args.ttl_min, force=args.force)
                 else:
                     focus_args = SimpleNamespace(
                         include_stale=args.include_stale,
@@ -146,7 +147,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                 sync_board()
                 board_file = get_paths().board_file
                 if board_file.exists() and not quiet:
-                    print(board_file.read_text(encoding='utf-8'))
+                    emit_line(board_file.read_text(encoding='utf-8'))
             cycles += 1
             if args.max_cycles and cycles >= args.max_cycles:
                 break
@@ -190,15 +191,15 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                 if candidate:
                     if candidate['stale'] and not args.force:
                         if not quiet:
-                            print(
+                            emit_line(
                                 'Skipped stale claim without --force: {0}'.format(
                                     candidate['task_id']
                                 )
                             )
                     else:
-                        claim_task(candidate['task_id'], agent_id, args.ttl_min, args.force)
+                        claim_task(candidate['task_id'], agent_id, args.ttl_min, force=args.force)
                 elif not quiet:
-                    print('No eligible tasks found.')
+                    emit_line('No eligible tasks found.')
 
             _pulse_agent(agent_id, silent=True, quiet=quiet)
 
@@ -244,7 +245,7 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                         )
                     )
                 elif len(agent_claims) > 1 and not quiet:
-                    print('Skipping sync-files with multiple claims.')
+                    emit_line('Skipping sync-files with multiple claims.')
 
             if args.auto_release_idle and git_clean:
                 current_tasks, _ = build_state(load_events())
@@ -273,7 +274,7 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                         }
                     )
                     if not quiet:
-                        print('Auto-released idle task {0}.'.format(task['id']))
+                        emit_line('Auto-released idle task {0}.'.format(task['id']))
 
             if (auto_commit or auto_commit_plan) and git_files:
                 agent_claims = claims_for_agent(agent_id, load_claims())
@@ -300,7 +301,7 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                         )
                     )
                 elif len(agent_claims) > 1 and not quiet:
-                    print('Skipping auto-commit with multiple claims.')
+                    emit_line('Skipping auto-commit with multiple claims.')
 
             emit_warnings = not (auto_commit_plan or args.json_lines)
             if quiet:
@@ -309,7 +310,7 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                 if emit_warnings:
                     analysis = analyze_state(current_tasks, current_claims)
                     for line in analysis['warnings'][:10]:
-                        print('WARN: {0}'.format(line))
+                        emit_line('WARN: {0}'.format(line))
             elif emit_warnings:
                 run_doctor(SimpleNamespace(json=False))
 
@@ -327,7 +328,7 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
 # ============================================================================
 
 
-def _pulse_agent(agent_id: str, silent: bool, quiet: bool = False) -> int:
+def _pulse_agent(agent_id: str, *, silent: bool, quiet: bool = False) -> int:
     """Refresh agent heartbeat and claim timestamps.
 
     Args:
@@ -353,7 +354,7 @@ def _pulse_agent(agent_id: str, silent: bool, quiet: bool = False) -> int:
         touched.append(claim['task_id'])
     if not touched:
         if not quiet:
-            print('No claims found for agent {0}.'.format(agent_id))
+            emit_line('No claims found for agent {0}.'.format(agent_id))
         return 0
     if not silent:
         append_event(

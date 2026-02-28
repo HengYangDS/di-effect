@@ -62,7 +62,7 @@ structures and only rebuild when registry or graph versions change.
 - Stable cache keys.
 - Low overhead for high-frequency execution.
 - Cached signature and dependency analysis to avoid repeated reflection.
-- Deterministic plan normalization for unordered inputs (ADR-001 A10).
+- Deterministic plan normalization for unordered inputs (ADR-001 ExecutionPlan Canonicalization Contract).
 - Retention-aware invalidation aligned with Scope version binding (ADR-001, ADR-005).
 - Stable topological ordering for dependency graphs (stdlib or backport graphlib).
 
@@ -155,7 +155,7 @@ reuse.
 ### Derivation Steps - From Invariants to Design
 
 1. Consistency -> plans tied to registry and graph versions.
-2. Performance -> reuse cached plans when versions match.
+1. Performance -> reuse cached plans when versions match.
 
 ---
 
@@ -210,8 +210,8 @@ at implementation stage.
 **Acceptance**: Implementation stage only.
 
 1. Plan lookup, incremental compile, and full compile meet the defined targets on CI baselines.
-2. Deterministic token generation is verified with property tests.
-3. graphlib_backport path is exercised on Python < 3.9.
+1. Deterministic token generation is verified with property tests.
+1. graphlib_backport path is exercised on Python < 3.9.
 
 ---
 
@@ -235,9 +235,9 @@ at implementation stage.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Plan Cache Sketch - Illustrative Only
+#### Plan Cache Sketch - Illustrative Only
 
 ```python
 from typing import Dict, Tuple
@@ -260,7 +260,7 @@ class PlanCache:
         self._cache[comp_key] = plan
 ```
 
-#### A2. Canonicalization Sketch - Illustrative Only
+#### Canonicalization Sketch - Illustrative Only
 
 ```python
 from typing import Any
@@ -276,7 +276,7 @@ Notes:
 - Canonicalization happens before hashing or cache key generation.
 - Cache is keyed by a stable computation key; plan validity uses registry/graph versions.
 
-#### A3. Topological Ordering Sketch - Illustrative Only
+#### Topological Ordering Sketch - Illustrative Only
 
 ```python
 from typing import Any

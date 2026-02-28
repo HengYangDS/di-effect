@@ -11,8 +11,8 @@ Key takeaways:
 - The same spec runs locally and in orchestration.
 - Execution order is deterministic via `validate_spec`.
 - Overrides inject test data without changing the graph.
-- Canonical PipelineSpec and AdapterContext examples live in Appendix L (see
-  [13_APPENDIX_L_CANONICAL_EXAMPLES.md](../90_APPENDIX/13_APPENDIX_L_CANONICAL_EXAMPLES.md)).
+- Canonical PipelineSpec and AdapterContext examples live in Canonical Examples (see
+  [13_CANONICAL_EXAMPLES.md](../90_APPENDIX/13_CANONICAL_EXAMPLES.md)).
 
 ---
 
@@ -51,8 +51,8 @@ Notes:
 
 Notes:
 
-- Use Appendix Q as the acceptance checklist (see
-  [19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md](../90_APPENDIX/19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+- Use Integration Acceptance Checklist (Minimum) as the acceptance checklist (see
+  [19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
 - Integration landing guidance is in
   [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md).
 - Source resilience evidence is required only when `source.candidates` is configured.

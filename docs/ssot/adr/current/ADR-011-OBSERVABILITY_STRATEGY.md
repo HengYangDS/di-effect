@@ -151,7 +151,7 @@ plugins.
 ### Derivation Steps - From Invariants to Design
 
 1. Output neutrality -> hooks instead of direct logging.
-2. Safety invariant -> safe encoder contract.
+1. Safety invariant -> safe encoder contract.
 
 ---
 
@@ -217,9 +217,9 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Hook Spec Sketch - Illustrative Only
+#### Hook Spec Sketch - Illustrative Only
 
 ```python
 from typing import Dict
@@ -234,7 +234,7 @@ class ObservabilitySpec:
         """Emit a structured event; must not raise."""
 ```
 
-#### A2. Safe Encoding Example - Illustrative Only
+#### Safe Encoding Example - Illustrative Only
 
 ```python
 def emit_event(pm, name: str, payload: dict, encoder) -> None:
@@ -250,7 +250,7 @@ Notes:
 - Safe encoding must never raise; failures should be converted to strings.
 - Plugins own sink integration (structlog, prometheus, opentelemetry).
 
-#### A3. Structlog Plugin Sketch - Illustrative Only
+#### Structlog Plugin Sketch - Illustrative Only
 
 ```python
 from typing import Any

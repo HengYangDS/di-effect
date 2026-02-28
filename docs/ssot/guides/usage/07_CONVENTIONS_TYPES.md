@@ -50,7 +50,8 @@ effect.flatMap(lambda x: Effect.pure(x * 2))  # Non-standard alias
 
 - **Example ID**: `TYPEVAR-001`
 - **Document references**: core/02/02_ADVANCED_TYPES.md Section 5.1.1,
-  core/05/01_IMPLEMENTATION_GUIDE.md Appendix B
+  core/05/05_PHASE4_PRODUCTION/09_TYPE_SYSTEM_IMPLEMENTATION_GUIDE.md (Type System
+  Implementation Guide)
 
 ```python
 # Correct: import centralized TypeVars from types.py
@@ -88,9 +89,9 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 **Why centralized**:
 
 1. **Consistency**: all modules share the same TypeVar definitions
-2. **Variance alignment**: consistent variance decisions across modules
-3. **Maintainability**: naming and variance strategies are centralized
-4. **Automated checks**: pre-commit hooks can detect violations
+1. **Variance alignment**: consistent variance decisions across modules
+1. **Maintainability**: naming and variance strategies are centralized
+1. **Automated checks**: pre-commit hooks can detect violations
 
 ### 10.2 Variance Decision Rules
 

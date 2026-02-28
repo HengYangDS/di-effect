@@ -216,7 +216,7 @@ def _stream_is_tty(stream: Any) -> bool:
         return False
     try:
         return bool(isatty())
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
 
 
@@ -236,7 +236,7 @@ def _configure_output(
             configure(log_level=normalized, json_output=json_output, pretty=pretty, stream=stream)
             _CONFIGURED['value'] = True
             return
-        except Exception:
+        except Exception:  # noqa: BLE001
             _configure_stdlib_logging(normalized, stream)
             _CONFIGURED['value'] = True
             return
@@ -260,13 +260,13 @@ def _configure_stdlib_logging(level: str, stream: Any = sys.stdout) -> None:
                     console_cls = getattr(rich_console, 'Console', None)
                     if console_cls is not None:
                         console = console_cls(file=stream)
-                except Exception:
+                except Exception:  # noqa: BLE001
                     console = None
                 if console is None:
                     handler = handler_cls(rich_tracebacks=True)
                 else:
                     handler = handler_cls(rich_tracebacks=True, console=console)
-        except Exception:
+        except Exception:  # noqa: BLE001
             handler = None
     if handler is None:
         safe_handler = _SafeStreamHandler(stream)
@@ -285,7 +285,7 @@ def _get_logger(name: str) -> Any:
             from di_effect_stdlib.logging.core import get_logger
 
             return get_logger(name)
-        except Exception:
+        except Exception:  # noqa: BLE001
             return logging.getLogger(name)
     return logging.getLogger(name)
 

@@ -120,8 +120,8 @@ semantics.
 Breaking change: `|` no longer aliases `map`; `<<` is the only map operator. Choice/Alternative is
 now `|`.
 
-SSOT: The table above is authoritative for operator meaning; formal definitions in Appendix A derive
-from it.
+SSOT: The table above is authoritative for operator meaning; formal definitions in Mathematical
+Derivation derive from it.
 
 No operator is assigned to sequencing without a value; use `.flat_map(lambda _: ...)` or `.then()`
 if provided. No other operator overloads are permitted in core; any additions require a new ADR and
@@ -139,8 +139,8 @@ must satisfy C1-C6.
   canonical interface for complex flows.
 - **Migration controlled**: Breaking changes are confined to operator aliases; method APIs remain
   stable.
-- **Symbol fit**: See Appendix A (Mathematical Derivation) for why `|` is reserved for Alternative
-  and why `+`, `&`, and comparisons are avoided.
+- **Symbol fit**: See Mathematical Derivation for why `|` is reserved for Alternative and why
+  `+`, `&`, and comparisons are avoided.
 
 ---
 
@@ -223,8 +223,8 @@ at implementation stage.
 **Acceptance**: Implementation stage only.
 
 1. Operator dispatch and overhead targets meet CI performance checks.
-2. Property tests validate Functor/Monad/Applicative/Alternative laws.
-3. Operator mappings remain 1:1 with method combinators.
+1. Property tests validate Functor/Monad/Applicative/Alternative laws.
+1. Operator mappings remain 1:1 with method combinators.
 
 ---
 
@@ -252,9 +252,9 @@ Selection is based on lawfulness, precedence, and operator semantics in Python.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Operator Wiring Sketch - Illustrative Only
+#### Operator Wiring Sketch - Illustrative Only
 
 ```python
 from typing import Any
@@ -278,7 +278,7 @@ Notes:
 
 - Operators are thin aliases; methods remain the canonical interface.
 
-### B. Mathematical Derivation
+### Mathematical Derivation
 
 #### Algebraic Model
 
@@ -418,8 +418,8 @@ first `Success`.
 #### Derivation Steps - From Invariants to Design
 
 1. Lawfulness + primary API -> operators alias existing combinators only.
-2. Minimality + precedence constraints -> keep the set to map/flat_map/alt/zip.
-3. Semantic fit + compatibility -> choose `<<`, `>>`, `@`, `|` and avoid `+`, `&`, `>=`.
+1. Minimality + precedence constraints -> keep the set to map/flat_map/alt/zip.
+1. Semantic fit + compatibility -> choose `<<`, `>>`, `@`, `|` and avoid `+`, `&`, `>=`.
 
 #### Why Not `&` or `+` for Alternative?
 
@@ -427,16 +427,16 @@ Alternative is associative with an identity element but is generally not commuta
 `+` is misleading:
 
 1. `&` suggests intersection/conjunction and is commonly assumed commutative.
-2. `+` strongly implies commutativity in Python, which Alternative does not satisfy.
-3. `&` has higher precedence than `|`, which makes fallback group too tightly in chains.
+1. `+` strongly implies commutativity in Python, which Alternative does not satisfy.
+1. `&` has higher precedence than `|`, which makes fallback group too tightly in chains.
 
 #### Why Not `|` for map?
 
 1. `|` reads as choice in Python and now matches Alternative.
-2. `|` is used for unions and merges in modern Python; using it for map adds noise.
-3. Using `<<` for map keeps `|` semantically aligned with "or else".
+1. `|` is used for unions and merges in modern Python; using it for map adds noise.
+1. Using `<<` for map keeps `|` semantically aligned with "or else".
 
-### C. Non-Operator Magic Methods
+### Non-Operator Magic Methods
 
 - Optional ergonomics (not part of the algebraic set):
 - `__call__` (alias `.run()`), `__getitem__` (read-only resolve), `__await__` (async).

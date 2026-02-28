@@ -114,7 +114,7 @@ pipeline_meta = {
 
 Notes:
 
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata Keys.
 - `quality.*` are metadata keys; `quality.pass` is a signal emitted by the quality adapter.
 
 ---

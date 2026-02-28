@@ -138,8 +138,8 @@ regenerate with RUN-16 or `make docs`.
   `.config/requirements/requirements-*.lock`) are versioned inputs, not runtime artifacts.
 - Runtime env templates live in `.config/env/`; tooling env manifests (conda/venv) live in
   `.config/tooling/`.
-- Lint configs live under `.config/lint/{python,markdown,prose}` and stay flat; baselines and Vale
-  styles live under `rules/lint/`.
+- Lint configs live under `.config/lint/` with domain prefixes (`python-*`, `prose-*`, `markdown*`);
+  baselines and Vale styles live under `rules/lint/`.
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`,
   `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
   `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).

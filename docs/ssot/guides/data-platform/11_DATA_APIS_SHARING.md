@@ -55,7 +55,7 @@ Notes:
 - Data APIs should reuse dataset ids from the catalog.
 - `schema.name` is sourced from the output step that matches `dataset.id`.
 - Audit events are mandatory for regulated datasets.
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata Keys.
 
 ---
 

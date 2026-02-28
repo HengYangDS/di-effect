@@ -13,7 +13,7 @@ supporting analysis live under `reports/`.
 
 ## Index
 
-### P0 - Core, must-read
+### Core, must-read
 
 | ADR                                                       | Title                                    | Topic                | Status   |
 | --------------------------------------------------------- | ---------------------------------------- | -------------------- | -------- |
@@ -29,7 +29,7 @@ supporting analysis live under `reports/`.
 | [ADR-032](current/ADR-032-COMPATIBILITY_BASE_BOUNDARY.md) | Compatibility Package Boundary           | Compatibility        | Accepted |
 | [ADR-033](current/ADR-033-DEPENDENCY_CYCLE_POLICY.md)     | Dependency Cycle Policy                  | Dependency graph     | Accepted |
 
-### P1 - Recommended
+### Recommended
 
 | ADR                                                            | Title                                        | Topic                 | Status   |
 | -------------------------------------------------------------- | -------------------------------------------- | --------------------- | -------- |
@@ -48,7 +48,7 @@ supporting analysis live under `reports/`.
 | [ADR-034](current/ADR-034-PIPELINE_DSL_SPECIFICATION.md)       | Pipeline DSL Extension Contract              | Pipeline DSL          | Accepted |
 | [ADR-037](current/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md) | Unified IR Foundation and Audit Envelope     | IR + governance       | Accepted |
 
-### P2 - Extensions and optional
+### Extensions and optional
 
 | ADR                                                          | Title                                                 | Topic                  | Status     |
 | ------------------------------------------------------------ | ----------------------------------------------------- | ---------------------- | ---------- |
@@ -70,7 +70,7 @@ supporting analysis live under `reports/`.
 
 ### By priority
 
-P0 -> P1 -> P2 to build the overall understanding.
+Core -> Recommended -> Extensions and optional to build the overall understanding.
 
 ### By topic
 

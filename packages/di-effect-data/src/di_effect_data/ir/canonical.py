@@ -42,9 +42,11 @@ def canonicalize_value(value: Any) -> Any:
     to_dict = getattr(value, 'to_dict', None)
     if callable(to_dict):
         try:
-            return canonicalize_value(to_dict())
-        except Exception:
-            pass
+            mapped = to_dict()
+        except Exception:  # noqa: BLE001
+            mapped = None
+        if mapped is not None:
+            return canonicalize_value(mapped)
     encoded = safe_encode(value)
     if isinstance(encoded, Mapping):
         return _canonicalize_mapping(encoded)

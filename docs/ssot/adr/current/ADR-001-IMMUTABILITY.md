@@ -241,9 +241,9 @@ flowchart LR
 guesswork).
 
 1. **Runtime store** -> `MapBackend + Lock` (auto prefers fast path, falls back on failure)
-2. **Hot path map** -> `MapBackend` (auto prefers fast path, falls back on failure)
-3. **Deep immutability** -> `pyrsistent`
-4. **Simple value object** -> `di_effect_compat.attrs.frozen`
+1. **Hot path map** -> `MapBackend` (auto prefers fast path, falls back on failure)
+1. **Deep immutability** -> `pyrsistent`
+1. **Simple value object** -> `di_effect_compat.attrs.frozen`
 
 ---
 
@@ -317,13 +317,13 @@ and Stability Targets and validated at implementation stage.
 
 1. CI install verification: ENV-12 covers Python 3.6 and 3.7+ (dependencies constrained by
    `pyproject.toml` markers).
-2. Version retention test: after 100 generations and releasing all scopes, \<= 1 retained after GC;
+1. Version retention test: after 100 generations and releasing all scopes, \<= 1 retained after GC;
    default retention window (current + previous) enforced.
-3. Scope version binding test: Scope does not mix instances across registry versions; switching
+1. Scope version binding test: Scope does not mix instances across registry versions; switching
    versions requires new Scope or explicit reset.
-4. Deterministic plan normalization test: identical logical plan yields the same dependency token
+1. Deterministic plan normalization test: identical logical plan yields the same dependency token
    ordering across backends and Python versions (3.6-3.13).
-5. MapBackend selection, parity, and diagnostics acceptance criteria are defined in ADR-029.
+1. MapBackend selection, parity, and diagnostics acceptance criteria are defined in ADR-029.
 
 ---
 
@@ -372,12 +372,13 @@ immutability semantics and version retention.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-**Notes**: A1-A5 use `MapBackend` as the map abstraction; selection and semantics are defined in
-ADR-029. Prototypes are illustrative only and do not override ADR requirements.
+**Notes**: Registry, ExecutionPlan, Scope, DependencyGraph, and Registration/Computation use
+`MapBackend` as the map abstraction; selection and semantics are defined in ADR-029. Prototypes are
+illustrative only and do not override ADR requirements.
 
-#### A1. Registry - Mutable shell + MapBackend
+#### Registry - Mutable shell + MapBackend
 
 ```python
 from typing import Any, Callable, Type
@@ -405,7 +406,7 @@ class Registry:
         return self.bindings[dep_type]
 ```
 
-##### A2. ExecutionPlan - attrs + tuple
+##### ExecutionPlan - attrs + tuple
 
 ```python
 from typing import Tuple
@@ -430,7 +431,7 @@ class ExecutionPlan:
 **Note**: dependency entries must be canonical tokens: hashable, deterministically ordered for
 mappings, and free of mutable objects. Normalization is owned by the ExecutionPlan compiler.
 
-##### A3. Scope - Mutable store + CoW
+##### Scope - Mutable store + CoW
 
 ```python
 from threading import Lock
@@ -456,7 +457,7 @@ class Scope:
             return instance
 ```
 
-##### A4. DependencyGraph - attrs + pmap/pset
+##### DependencyGraph - attrs + pmap/pset
 
 ```python
 from pyrsistent import pmap, pset
@@ -478,7 +479,7 @@ class DependencyGraph:
         )
 ```
 
-##### A5. Registration / Computation - Deep immutability
+##### Registration / Computation - Deep immutability
 
 ```python
 from typing import Any, Callable, Tuple
@@ -507,7 +508,7 @@ class Computation:
     hooks: Tuple[Any, ...] = ()
 ```
 
-##### A6. Simple value objects - di_effect_compat.attrs.frozen
+##### Simple value objects - di_effect_compat.attrs.frozen
 
 ```python
 from di_effect_compat.attrs import frozen
@@ -519,15 +520,15 @@ class Config:
     timeout_ms: int
 ```
 
-##### A7. MapBackend Strategy - moved
+##### MapBackend Strategy - moved
 
 MapBackend selection, implementation sketches, and diagnostics are defined in ADR-029.
 
-##### A8. MapBackend Semantics - moved
+##### MapBackend Semantics - moved
 
 MapBackend semantics contract and parity assertions are defined in ADR-029.
 
-##### A9. Version Retention and Scope Binding - Enterprise Default
+##### Version Retention and Scope Binding - Enterprise Default
 
 - Versioned core structures carry a monotonically increasing `version` (or `version_id`).
 - Default retention window keeps current + previous versions (2) to support rollback without
@@ -539,7 +540,7 @@ MapBackend semantics contract and parity assertions are defined in ADR-029.
 - Scope binds to a registry version; switching versions requires a new Scope or explicit reset/clear
   to avoid mixed-version instances.
 
-##### A10. ExecutionPlan Canonicalization Contract
+##### ExecutionPlan Canonicalization Contract
 
 - Compiler must normalize unordered inputs (maps/sets) into stable, ordered representations (e.g.,
   sorted tuples).
@@ -548,11 +549,11 @@ MapBackend semantics contract and parity assertions are defined in ADR-029.
 - Canonicalization must be verified via property tests across backends and Python versions
   (3.6-3.13).
 
-##### A11. Backend Diagnostics Payload - moved
+##### Backend Diagnostics Payload - moved
 
 Backend diagnostics payload is defined in ADR-029.
 
-##### A12. Retention Configuration Sketch - Enterprise
+##### Retention Configuration Sketch - Enterprise
 
 ```python
 from di_effect_compat.attrs import frozen
@@ -572,7 +573,7 @@ Notes:
 - Retention policy is applied during version swaps and scope release.
 - Defaults remain current + previous to keep rollback safe.
 
-#### B. Performance and Test Results - moved
+#### Performance and Test Results - moved
 
 MapBackend microbench results are defined in ADR-029. System-level targets remain in "Performance
 and Stability Targets".

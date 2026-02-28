@@ -24,8 +24,8 @@
 - **Strictness boundary**: CI validates strictly; runtime warns and preserves unknown keys.
 - **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no
   deep-merge).
-- **Conflict rules**: Conflict resolution is deterministic; see Appendix I (Policy Conflict
-  Resolution) in [90_APPENDIX.md](90_APPENDIX/10_APPENDIX_I_POLICY_CONFLICT_RESOLUTION.md).
+- **Conflict rules**: Conflict resolution is deterministic; see Policy Conflict Resolution (Policy Conflict
+  Resolution) in [90_APPENDIX.md](90_APPENDIX/10_POLICY_CONFLICT_RESOLUTION.md).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce
   with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or
@@ -128,8 +128,8 @@ Notes:
 - Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges
   are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
-- Appendix A in [90_APPENDIX.md](90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md) is the
-  documentation mirror; optional exports are derived from the policy registry
+- Policy DSL - Metadata Keys in [90_APPENDIX.md](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+  is the documentation mirror; optional exports are derived from the policy registry
   (`di_effect_data/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
 
@@ -146,8 +146,8 @@ Key takeaways:
 - Lineage is declared explicitly via `inputs/outputs`.
 - Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO
   shapes).
-- Canonical DSL examples live in Appendix L (see
-  [90_APPENDIX.md](90_APPENDIX/13_APPENDIX_L_CANONICAL_EXAMPLES.md)); snippets here are
+- Canonical DSL examples live in Canonical Examples (see
+  [90_APPENDIX.md](90_APPENDIX/13_CANONICAL_EXAMPLES.md)); snippets here are
   illustrative.
 
 ```python

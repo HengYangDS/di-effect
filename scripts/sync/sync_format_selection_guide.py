@@ -35,9 +35,10 @@ from scripts._shared._script_utils import repo_root
 DOC_PATH = Path('docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md')
 ALLOWLIST_START = '<!-- format-json-allowlist:start -->'
 ALLOWLIST_END = '<!-- format-json-allowlist:end -->'
+DEFAULT_CHECK = False
 
 FILE_METADATA: Dict[str, Tuple[str, str]] = {
-    '.config/lint/markdown/mermaid.json': ('Tool-bound', 'Mermaid CLI config.'),
+    '.config/lint/mermaid.json': ('Tool-bound', 'Mermaid CLI config.'),
     'packages/di-effect-data/src/di_effect_data/policy/registry.json': (
         'Generated',
         'Export from TOML registry.',
@@ -79,7 +80,12 @@ app = typer.Typer(help='Sync format selection guide allowlist table.', add_compl
 @app.command()
 def run(
     ctx: typer.Context,
-    check: bool = typer.Option(False, '--check', help='Check without writing changes.'),
+    *,
+    check: bool = typer.Option(
+        DEFAULT_CHECK,
+        '--check',
+        help='Check without writing changes.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -164,7 +170,7 @@ def _replace_block(
     return output
 
 
-def _sync_doc(root: Path, check: bool) -> int:
+def _sync_doc(root: Path, *, check: bool) -> int:
     doc_path = (root / DOC_PATH).resolve()
     config_dir = resolve_mdformat_config_dir(root)
     content = read_text(doc_path, encoding='utf-8-sig')
@@ -197,7 +203,7 @@ def _sync_doc(root: Path, check: bool) -> int:
 
 def _run(args) -> int:
     root = repo_root()
-    return _sync_doc(root, args.check)
+    return _sync_doc(root, check=args.check)
 
 
 # ============================================================================

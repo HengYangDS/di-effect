@@ -106,7 +106,7 @@ def git_status_files() -> List[str]:
 
 
 def git_is_clean(
-    entries: Optional[List[Dict[str, Any]]] = None, allow_untracked: bool = False
+    entries: Optional[List[Dict[str, Any]]] = None, *, allow_untracked: bool = False
 ) -> bool:
     """Return True when git status has no changes.
 

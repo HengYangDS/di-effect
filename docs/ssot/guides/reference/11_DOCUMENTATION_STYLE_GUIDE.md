@@ -119,15 +119,15 @@ These are already wired into the repo and are the default path:
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
 - Markdown lint (non-SSOT): `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
-  config `.config/lint/markdown/.markdownlint-cli2.yaml`).
+  config `.config/lint/.markdownlint-cli2.yaml`).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
-  `.config/lint/markdown/mermaid.json`).
+  `.config/lint/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.
 - External link check: `lychee` (config `.config/tooling/docs/lychee.toml`, required for full doc
   checks).
-- Spelling: `codespell` (config `.config/lint/prose/codespell.ini`).
+- Spelling: `codespell` (config `.config/lint/prose-codespell.ini`).
 - Prose lint: `python -m scripts.run.run_vale --include-ssot` (config
-  `.config/lint/prose/vale.ini`).
+  `.config/lint/prose-vale.ini`).
 - Size check: `python -m scripts.checks.check_doc_size`.
 - EOF cleanup: `pre-commit run end-of-file-fixer --all-files` (preferred).
 - Line endings: `pre-commit run mixed-line-ending --all-files` (preferred).
@@ -148,7 +148,7 @@ Notes:
   auto-scaling defaults when `--jobs`/`DI_EFFECT_MERMAID_JOBS` are not set.
 - `run_doc_checks`/`run_policy` accept `--mermaid-jobs` and `--mermaid-cache/--no-mermaid-cache`
   passthroughs.
-- Override Mermaid CLI config with `--mermaid-config` when needed.
+- Override Mermaid CLI config with `--mermaid-config` for non-default themes or settings.
 - Mermaid render requires mermaid-cli (`mmdc`) or an `npx`-resolvable install.
 - `run_doc_checks` runs codespell + vale when available; lychee is required and fails doc checks
   when missing.
@@ -166,9 +166,9 @@ Use these if you want stricter editorial enforcement beyond the repo baseline.
 ## Best Practice Workflow
 
 1. Draft content with the structure rules above.
-2. Run `pre-commit run end-of-file-fixer --all-files`.
-3. Run `python -m scripts.run.run_markdown_format --include-ssot`.
-4. Run `python -m scripts.maintenance.generate_docs_toctree`.
-5. Run `python -m scripts.run.run_doc_checks`.
-6. Fix any SSOT-specific warnings from `check_doc_format`.
-7. Keep links relative and avoid directory links.
+1. Run `pre-commit run end-of-file-fixer --all-files`.
+1. Run `python -m scripts.run.run_markdown_format --include-ssot`.
+1. Run `python -m scripts.maintenance.generate_docs_toctree`.
+1. Run `python -m scripts.run.run_doc_checks`.
+1. Fix any SSOT-specific warnings from `check_doc_format`.
+1. Keep links relative and avoid directory links.

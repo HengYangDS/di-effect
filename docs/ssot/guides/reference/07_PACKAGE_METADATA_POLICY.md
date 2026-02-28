@@ -24,11 +24,11 @@
 Use the same structure in every `packages/*/pyproject.toml`:
 
 1. Build System Configuration (`[build-system]`)
-2. Project Metadata (`[project]`)
-3. Runtime Dependencies (`dependencies` inside `[project]`)
-4. Entry Points (`[project.scripts]` / `[project.entry-points.*]`, when present)
-5. Optional Dependencies (`[project.optional-dependencies]`, when present)
-6. Build Tool Configuration (`[tool.hatch.build.targets.wheel]`)
+1. Project Metadata (`[project]`)
+1. Runtime Dependencies (`dependencies` inside `[project]`)
+1. Entry Points (`[project.scripts]` / `[project.entry-points.*]`, when present)
+1. Optional Dependencies (`[project.optional-dependencies]`, when present)
+1. Build Tool Configuration (`[tool.hatch.build.targets.wheel]`)
 
 Use the standard divider style (same as `quant-utils-base`):
 

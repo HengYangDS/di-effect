@@ -13,7 +13,7 @@ Key takeaways:
 - Failover is adapter-owned and audit-visible.
 - Degradation is time-bounded and never silent.
 
-Minimal policy keys (see Appendix A):
+Minimal policy keys (see Policy DSL - Metadata Keys):
 
 - `source.candidates`, `source.failover.mode`
 - `source.degrade.policy`, `source.degrade.max_staleness_s`

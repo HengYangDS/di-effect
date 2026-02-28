@@ -1,4 +1,4 @@
-# Acceptance Summary
+# ADR Audit Report: Acceptance Summary
 
 - **Status**: Active
 
@@ -26,5 +26,5 @@
   ADR-013/022/023).
 - Core exposes Result and Effect only; FP adapters remain extension-only.
 - Core diagnostics are data-only; no printing or logging side effects in core.
-- Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md`; Appendix A is
-  generated from the policy registry and mirrors it.
+- Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md`; Policy DSL -
+  Metadata Keys is generated from the policy registry and mirrors it.

@@ -16,7 +16,7 @@ Evidence-first optimization = Profile before optimize; do not add hot-path abstr
 
 ### Non-Negotiables
 
-- Keep the repo root clean; all generated output must live under the artifact root (Appendix B).
+- Keep the repo root clean; all generated output must live under the artifact root (Artifact Paths).
 - No import-time side effects in library modules.
 - Explicit exports (`__all__`), no top-level package-root re-exports.
 - Compatibility boundary only; no direct backport imports or call-site version checks.
@@ -32,9 +32,9 @@ DI markers required: Inject/Param/Value/ConfigKey
 
 ### Defaults and Gates
 
-- Run the policy + test gates; canonical commands live in the runbook registry (Appendix D).
+- Run the policy + test gates; canonical commands live in the runbook registry (SSOT Reference Map).
 - Zero-skip rule for the default test matrix; opt-in suites are deselected, not skipped.
-- Use diff coverage when gating changes (Appendix D).
+- Use diff coverage when gating changes (SSOT Reference Map).
 
 ### Autonomous Execution (Agents)
 

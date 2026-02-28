@@ -48,7 +48,7 @@ def analyze_state(  # noqa: C901
     warnings: List[str] = []
     suggestions: List[str] = []
     file_map: Dict[str, List[str]] = {}
-    for task in sorted(tasks.values(), key=lambda item: item['id']):
+    for task in sorted(tasks.values(), key=lambda item: str(item.get('id', ''))):
         task_id = task['id']
         status = task.get('status')
         title = task.get('title')
@@ -89,6 +89,7 @@ def analyze_state(  # noqa: C901
 def select_candidate(
     tasks: Dict[str, Dict],
     claims: Dict[str, Dict],
+    *,
     include_stale: bool,
     avoid_overlap: bool,
     score_config: Dict[str, Any],

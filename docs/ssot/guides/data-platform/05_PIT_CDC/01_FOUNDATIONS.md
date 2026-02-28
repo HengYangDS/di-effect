@@ -187,9 +187,9 @@ Key takeaways:
 Minimal bootstrap steps:
 
 1. Take a consistent snapshot; store rows in `snapshot_store` with `snapshot_ts` and `binlog_pos`.
-2. Insert snapshot rows into `ods_zipper` with `op` set to `c` (create),
+1. Insert snapshot rows into `ods_zipper` with `op` set to `c` (create),
    `valid_from_ts = snapshot_ts`, and `valid_to_ts = FAR_FUTURE_TS`.
-3. Set `cdc_checkpoint` to the snapshot position and start CDC from the next offset.
+1. Set `cdc_checkpoint` to the snapshot position and start CDC from the next offset.
 
 Notes:
 
@@ -327,11 +327,11 @@ Key takeaways:
 Workflow (staged):
 
 1. Freeze: pause compaction if `pit.gap.count` > 0 or `audit.degraded`.
-2. Validate: run PIT invariants and checksum vs last snapshot.
-3. Compact: merge small partitions, rewrite with same keys.
-4. Verify: re-run invariants on compacted partitions.
-5. Archive: move cold partitions to object storage.
-6. Delete: remove archived partitions after TTL.
+1. Validate: run PIT invariants and checksum vs last snapshot.
+1. Compact: merge small partitions, rewrite with same keys.
+1. Verify: re-run invariants on compacted partitions.
+1. Archive: move cold partitions to object storage.
+1. Delete: remove archived partitions after TTL.
 
 Policy keys:
 
@@ -412,8 +412,8 @@ Key takeaways:
 
 Notes:
 
-- Policy keys live in the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A
-  is the documentation mirror (see
-  [../90_APPENDIX.md](../90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md)); metrics are
+- Policy keys live in the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Policy
+  DSL - Metadata Keys is the documentation mirror (see
+  [../90_APPENDIX.md](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)); metrics are
   emitted by adapters and hooks.
 - Prefer adapter defaults only when metadata is missing.

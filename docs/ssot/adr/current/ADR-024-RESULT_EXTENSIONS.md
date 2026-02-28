@@ -194,8 +194,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic invariant -> extensions defined by core combinators only.
-2. Behavioral invariant -> no implicit capture or truthiness.
-3. Enterprise usability -> explicit names, no synonym overloads.
+1. Behavioral invariant -> no implicit capture or truthiness.
+1. Enterprise usability -> explicit names, no synonym overloads.
 
 ---
 
@@ -270,7 +270,7 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
 ```python
 from typing import Callable, Tuple, TypeVar
@@ -443,11 +443,11 @@ Notes:
 - `swap` is only valid when Success values are Exception instances; otherwise use explicit
   conversion.
 
-### B. Performance and Test Results
+### Performance and Test Results
 
 No performance checks yet. Targets are defined in "Performance and Stability Targets".
 
-### C. Other Notes
+### Other Notes
 
 Extensions must not add new constructors or capture exceptions implicitly.
 

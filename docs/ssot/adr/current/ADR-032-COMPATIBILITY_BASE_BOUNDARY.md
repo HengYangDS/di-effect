@@ -167,7 +167,7 @@ selection; core depends on compat directly and does not re-export.
 ### Derivation Steps - From Invariants to Design
 
 1. Centralization -> dedicated compat package.
-2. Zero overhead -> stdlib-first imports with no wrappers.
+1. Zero overhead -> stdlib-first imports with no wrappers.
 
 ---
 
@@ -245,7 +245,7 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Illustrative Only
+### Design Prototypes - Illustrative Only
 
 ```python
 # di_effect_compat/metadata.py

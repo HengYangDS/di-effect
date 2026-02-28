@@ -1,22 +1,23 @@
-# Future ADR Extension Guide
+# ADR Audit Report: Future ADR Extension Guide
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
 - **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 1. Confirm the concept is not already defined (SSOT check in ADRs and core docs).
-2. Apply the Rule of Three; avoid abstraction before the third duplication.
-3. Classify the change as **core** or **extension**; core changes must preserve the five-layer
+1. Apply the Rule of Three; avoid abstraction before the third duplication.
+1. Classify the change as **core** or **extension**; core changes must preserve the five-layer
    engine and Result/Effect boundary.
-4. For extension DSLs or adapters, add extension-level ADRs and keep core unchanged; define metadata
+1. For extension DSLs or adapters, add extension-level ADRs and keep core unchanged; define metadata
    schema, validation mode, and parity tests.
-5. Update the policy registry (SSOT) and regenerate Appendix A as the mirror; update optional JSON
-   exports if present; document conflict rules and runtime context normalization.
-6. Use `adr/templates/ADR_TEMPLATE.md` and capture constraints, boundaries, acceptance gates, and
+1. Update the policy registry (SSOT) and regenerate Policy DSL - Metadata Keys as the mirror;
+   update optional JSON exports if present; document conflict rules and runtime context
+   normalization.
+1. Use `adr/templates/ADR_TEMPLATE.md` and capture constraints, boundaries, acceptance gates, and
    migration notes if breaking.
-7. Ensure minimal app-facing surface and testability are explicitly preserved; document any added
+1. Ensure minimal app-facing surface and testability are explicitly preserved; document any added
    steps for application code.
-8. Validate app-layer minimization patterns (Enterprise Positioning Section 9 + Code Examples)
+1. Validate app-layer minimization patterns (Enterprise Positioning Section 9 + Code Examples)
    remain satisfied; update guides if needed.
 
 **Continued**: 9. Reference existing ADRs instead of duplicating semantics (MECE/DRY). 10. Update

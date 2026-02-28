@@ -169,7 +169,7 @@ with runtime guards.
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism -> graphlib-based cycle detection.
-2. Explicit breaks -> Lazy edges only.
+1. Explicit breaks -> Lazy edges only.
 
 ---
 
@@ -218,8 +218,8 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Cycle detection rejects strong-edge cycles with stable path output.
-2. Lazy guard detects re-entrant resolution and raises DependencyCycleError.
-3. Cycle diagnostics include DepKey metadata and entrypoint key.
+1. Lazy guard detects re-entrant resolution and raises DependencyCycleError.
+1. Cycle diagnostics include DepKey metadata and entrypoint key.
 
 ---
 
@@ -244,7 +244,7 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Illustrative Only
+### Design Prototypes - Illustrative Only
 
 ```python
 from typing import Iterable, List, Tuple

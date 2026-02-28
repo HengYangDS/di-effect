@@ -1,13 +1,13 @@
-# Appendix E: Project Example Snippets
+# Project Example Snippets
 
-Project-flavored examples referenced in Layer 2. Do not copy import paths from them. Use Appendix D
-for authoritative paths and policy details.
+Project-flavored examples referenced in Layer 2. Do not copy import paths from them. Use SSOT
+Reference Map for authoritative paths and policy details.
 
 ---
 
 ## Snippets
 
-### E.1 Protocol vs ABC
+### Protocol vs ABC
 
 ```python
 from abc import ABC, abstractmethod
@@ -35,7 +35,7 @@ class BaseValidator(ABC):
         return [self.validate(v) for v in values]
 ```
 
-### E.2 Composition Over Inheritance
+### Composition Over Inheritance
 
 ```python
 # Bad: 4 levels
@@ -58,7 +58,7 @@ class Retriever:
         self.vocalization = BarkBehavior()
 ```
 
-### E.3 Strategy Pattern
+### Strategy Pattern
 
 ```python
 from typing import Any, List, Type, TypeVar
@@ -79,7 +79,7 @@ def cast(value: Any, target: Type[T], strategies: List[CastStrategy]) -> T:
     raise TypeError(f"Cannot cast {type(value)} to {target}")
 ```
 
-### E.4 Observer Pattern
+### Observer Pattern
 
 ```python
 from typing import Any
@@ -99,7 +99,7 @@ class MetricsPlugin:
         metrics.increment(f"error.{phase}")
 ```
 
-### E.5 Adapter Pattern
+### Adapter Pattern
 
 ```python
 from typing import Any
@@ -119,7 +119,7 @@ class ModernDataAdapter:
         return User(name=info["userName"], age=info["userAge"])
 ```
 
-### E.6 DI 3-Layer Model
+### DI 3-Layer Model
 
 ```python
 # Layer 1: Protocol-Based (compile-time type safety)
@@ -156,7 +156,7 @@ def process_data(data: Any) -> Any:
     return manual_groupby(data)
 ```
 
-### E.7 Dependency Markers
+### Dependency Markers
 
 ```python
 from di_effect_core.markers import ConfigKey, Inject, Param, Value  # project markers
@@ -176,7 +176,7 @@ class Service:
         self.dsn = dsn
 ```
 
-### E.8 Lazy Cycle Break
+### Lazy Cycle Break
 
 ```python
 from di_effect_core.runtime.lazy import Lazy  # project Lazy wrapper
@@ -197,7 +197,7 @@ class B:
         ...
 ```
 
-### E.9 Core Runtime Contracts
+### Core Runtime Contracts
 
 ```python
 from di_effect_core.computation import Computation  # core abstractions
@@ -221,7 +221,7 @@ injector = Injector()
 result = injector.run(comp, limit=1)
 ```
 
-### E.10 Naming Conventions
+### Naming Conventions
 
 ```python
 # Variables/functions: snake_case
@@ -248,7 +248,7 @@ _internal_cache: dict = {}
 class Serializable(Protocol): ...
 ```
 
-### E.11 Module Structure
+### Module Structure
 
 ```python
 """Module docstring: what it does and how to use it."""
@@ -276,7 +276,7 @@ def _private_helper(): ...
 _state = {}
 ```
 
-### E.12 Docstring Format
+### Docstring Format
 
 ```python
 def calculate_discount(user: User, amount: Decimal) -> Decimal:
@@ -295,7 +295,7 @@ def calculate_discount(user: User, amount: Decimal) -> Decimal:
     ...
 ```
 
-### E.13 Type System
+### Type System
 
 ```python
 from typing import TypeVar, overload, TYPE_CHECKING
@@ -308,7 +308,7 @@ from typing_extensions import Literal, ParamSpec, Protocol
 # TYPE_CHECKING: Circular import fix (zero runtime cost)
 ```
 
-### E.14 Context Managers
+### Context Managers
 
 ```python
 # Good: Automatic cleanup
@@ -321,10 +321,10 @@ data = f.read()
 f.close()  # May not execute
 ```
 
-### E.15 Attrs
+### Attrs
 
 ```python
-from di_effect_compat.attrs import frozen  # import path per Appendix D
+from di_effect_compat.attrs import frozen  # import path per SSOT Reference Map
 
 
 @frozen
@@ -336,7 +336,7 @@ class Point:
         return Point(self.x + dx, self.y + dy)
 ```
 
-### E.16 EAFP vs LBYL
+### EAFP vs LBYL
 
 ```python
 # EAFP (default, Pythonic)
@@ -350,11 +350,11 @@ if hasattr(obj, "to_dict"):
     return obj.to_dict()
 ```
 
-### E.17 Caching
+### Caching
 
 ```python
 from typing import Any
-from di_effect_compat.cache import cache  # import path per Appendix D
+from di_effect_compat.cache import cache  # import path per SSOT Reference Map
 from functools import lru_cache
 
 
@@ -372,7 +372,7 @@ def get_user(user_id: int) -> Any:
     return db.query(User).get(user_id)
 ```
 
-### E.18 Memory Optimization
+### Memory Optimization
 
 ```python
 # __slots__: 40-50% memory for >1K instances
@@ -401,16 +401,18 @@ class Error:
         self.context = pmap(context)  # O(log n) updates
 ```
 
-### E.19 MapBackend
+### MapBackend
 
 ```python
-from di_effect_compat.map_backend import map_backend  # import path per Appendix D
+from di_effect_compat.map_backend import (
+    map_backend,
+)  # import path per SSOT Reference Map
 
 state = map_backend()
 state = state.set("key", "value")
 ```
 
-### E.20 Async Design
+### Async Design
 
 ```python
 # Use async for: Network I/O, File I/O, Database queries
@@ -428,7 +430,7 @@ async def fetch_user(user_id: int) -> User:
 # Run: asyncio.run(fetch_user(123))
 ```
 
-### E.21 Performance Profiling
+### Performance Profiling
 
 ```python
 # CPU: cProfile + pstats

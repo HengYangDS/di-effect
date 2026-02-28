@@ -1,4 +1,4 @@
-# Post-029 ADRs - Current
+# ADR Audit Report: Post-029 ADRs - Current
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28

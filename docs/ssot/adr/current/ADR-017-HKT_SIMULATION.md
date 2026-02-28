@@ -151,7 +151,7 @@ the only FP abstractions in core.
 ### Derivation Steps - From Invariants to Design
 
 1. Toolchain compatibility -> no HKT simulation in core.
-2. Rule of Three -> Protocols for reuse.
+1. Rule of Three -> Protocols for reuse.
 
 ---
 
@@ -224,9 +224,9 @@ in extensions.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Protocol Sketch - Illustrative Only
+#### Protocol Sketch - Illustrative Only
 
 ```python
 from typing import Callable, TypeVar
@@ -246,7 +246,7 @@ Notes:
 - Protocols are local reuse tools; they do not simulate HKT.
 - Core uses first-order generics and concrete types only.
 
-### B. Re-evaluation Triggers - 2.x
+### Re-evaluation Triggers - 2.x
 
 - Standard type checkers support HKT-equivalent syntax without plugins.
 - At least two cross-type use cases cannot be expressed via Protocols.

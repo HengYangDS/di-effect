@@ -9,6 +9,7 @@ Boundary: Delegates git operations to ACP-2 git helpers; no CLI registration.
 # Imports
 # ============================================================================
 
+import shlex
 import subprocess
 from typing import Any
 from typing import Dict
@@ -40,6 +41,7 @@ from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
+from di_effect_cli.output import emit_line
 
 # ============================================================================
 # Exports
@@ -94,7 +96,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     if args.json_tag:
         json_context['tag'] = args.json_tag
 
-    def quiet_fail(message: str, benign: bool = False) -> int:
+    def quiet_fail(message: str, *, benign: bool = False) -> int:
         """Emit failure output and return an exit code.
 
         Args:
@@ -118,6 +120,21 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         if args.quiet:
             return 0 if benign else 1
         return fail(message)
+
+    def resolve_pre_commit_command(command: Any) -> List[str]:
+        """Normalize a configured pre-commit command into argv tokens.
+
+        Args:
+            command (Any): Command string or sequence from config.
+
+        Returns:
+            List[str]: Parsed argument list.
+        """
+        if isinstance(command, (list, tuple)):
+            return [str(item) for item in command if str(item)]
+        if isinstance(command, str):
+            return [item for item in shlex.split(command) if item]
+        return [str(command)]
 
     if args.require_enabled and (not config.get('enabled') or not config.get('auto_commit')):
         return quiet_fail('Git auto-commit is disabled in config.', benign=True)
@@ -224,7 +241,8 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         Returns:
             Tuple[Optional[Dict[str, Any]], Optional[str]]: Plan payload and error message.
         """
-        assert task is not None
+        if task is None:
+            return None, 'Task context missing.'
         entries = git_status_entries()
         if not entries:
             return None, 'No git changes to commit.'
@@ -324,17 +342,20 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         plan, error_message = build_plan()
         if error_message:
             return quiet_fail(error_message, benign=True)
-        assert plan is not None
+        if plan is None:
+            return quiet_fail('Commit plan missing.', benign=True)
         plan_data: Dict[str, Any] = plan
 
         if config.get('pre_commit_commands') and not args.dry_run:
             for command in config.get('pre_commit_commands') or []:
                 if not command:
                     continue
-                result = subprocess.run(
-                    command,
+                command_args = resolve_pre_commit_command(command)
+                if not command_args:
+                    continue
+                result = subprocess.run(  # noqa: S603 - commands are explicitly configured
+                    command_args,
                     cwd=str(get_paths().root),
-                    shell=True,
                     check=False,
                 )
                 if result.returncode != 0:
@@ -342,7 +363,8 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
             plan, error_message = build_plan()
             if error_message:
                 return quiet_fail(error_message, benign=True)
-            assert plan is not None
+            if plan is None:
+                return quiet_fail('Commit plan missing.', benign=True)
 
         branch_strategy = config.get('branch_strategy') or 'agent'
         branch_name = None
@@ -397,15 +419,15 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 emit_json(payload, json_lines=args.json_lines)
                 return 0
             if not args.quiet:
-                print('Commit plan for task {0}'.format(task_id))
-                print('- files: {0}'.format(', '.join(plan_data['candidates'])))
-                print('- lines: {0}'.format(plan_data['total_lines']))
+                emit_line('Commit plan for task {0}'.format(task_id))
+                emit_line('- files: {0}'.format(', '.join(plan_data['candidates'])))
+                emit_line('- lines: {0}'.format(plan_data['total_lines']))
                 if branch_name:
-                    print('- branch: {0}'.format(branch_name))
-                print('- message: {0}'.format(subject))
+                    emit_line('- branch: {0}'.format(branch_name))
+                emit_line('- message: {0}'.format(subject))
                 if body:
-                    print('- body: {0}'.format(body.replace('\\n', '; ')))
-                print('- push: {0}'.format('yes' if config.get('push') else 'no'))
+                    emit_line('- body: {0}'.format(body.replace('\\n', '; ')))
+                emit_line('- push: {0}'.format('yes' if config.get('push') else 'no'))
             return 0
 
         add_result = git_run(['add', '--'] + plan_data['candidates'])

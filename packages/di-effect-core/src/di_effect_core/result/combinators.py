@@ -114,7 +114,7 @@ def apply(
     )
 
 
-def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:
+def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:  # noqa: A001
     """Combine two Results into a tuple when both succeed.
 
     Args:

@@ -24,5 +24,5 @@
 Example (JSON output + strict):
 
 ```bash
-di-effect doctor format --path .config/lint/markdown/mermaid.json --json --strict
+di-effect doctor format --path .config/lint/mermaid.json --json --strict
 ```

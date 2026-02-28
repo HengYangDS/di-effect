@@ -46,6 +46,7 @@ CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/cli_inventory.json')
 TIMING_ENV = 'DI_EFFECT_CLI_INVENTORY_TIMING'
 SKIP_FORMAT_ENV = 'DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED'
+DEFAULT_CHECK = False
 
 # ============================================================================
 # CLI
@@ -57,7 +58,12 @@ app = typer.Typer(help='Sync CLI inventory block in the runbook registry.', add_
 @app.command()
 def run(
     ctx: typer.Context,
-    check: bool = typer.Option(False, '--check', help='Check without writing updates.'),
+    *,
+    check: bool = typer.Option(
+        DEFAULT_CHECK,
+        '--check',
+        help='Check without writing updates.',
+    ),
     cache: Optional[bool] = typer.Option(
         None,
         '--cache/--no-cache',
@@ -126,7 +132,7 @@ def _replace_block(lines: List[str], start: str, end: str, block_lines: List[str
     return lines[: start_idx + 1] + block_lines + lines[end_idx:]
 
 
-def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+def _resolve_cache_enabled(*, value: Optional[bool]) -> bool:
     if value is not None:
         return value
     raw = os.environ.get(CACHE_ENV)
@@ -155,7 +161,7 @@ def _timing_enabled() -> bool:
     return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
 
 
-def _emit_timing(enabled: bool, label: str, started: float) -> None:
+def _emit_timing(*, enabled: bool, label: str, started: float) -> None:
     if not enabled:
         return
     elapsed = time.monotonic() - started
@@ -228,7 +234,7 @@ def _collect_cli_sources(root: Path) -> List[Path]:
     return entries
 
 
-def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) -> Optional[str]:
+def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) -> Optional[str]:  # noqa: C901
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     script_token = _script_token()
     if script_token:
@@ -237,9 +243,14 @@ def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) 
     if not _append_stat_tokens(tokens, [cli_inventory_path]):
         return None
 
-    config_path = (config_dir / '.mdformat.toml') if config_dir else None
-    if config_path and config_path.exists() and not _append_stat_tokens(tokens, [config_path]):
-        return None
+    if config_dir:
+        for name in ('mdformat.toml', '.mdformat.toml'):
+            config_path = config_dir / name
+            if not config_path.exists():
+                continue
+            if not _append_stat_tokens(tokens, [config_path]):
+                return None
+            break
     tokens.append('runbook:{0}'.format(runbook.resolve().as_posix()))
     if not _append_stat_tokens(tokens, [runbook.resolve()]):
         return None
@@ -271,7 +282,7 @@ def _maybe_update_cache(
     _save_cache(cache_path, cache_entries)
 
 
-def _run(args) -> int:
+def _run(args) -> int:  # noqa: C901
     """Run."""
     root = repo_root()
     config_dir = resolve_mdformat_config_dir(root)
@@ -280,13 +291,13 @@ def _run(args) -> int:
         emit_line('Runbook registry not found.', file=sys.stderr)
         return 2
     timing_enabled = _timing_enabled()
-    cache_enabled = _resolve_cache_enabled(args.cache)
+    cache_enabled = _resolve_cache_enabled(value=args.cache)
     cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
     cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
     if cache_enabled and cache_entries is not None:
         started = time.monotonic()
         fingerprint = _compute_fingerprint(root, runbook, config_dir)
-        _emit_timing(timing_enabled, 'fingerprint', started)
+        _emit_timing(enabled=timing_enabled, label='fingerprint', started=started)
         if fingerprint:
             cached = cache_entries.get(_cache_key(), {})
             if cached.get('fingerprint') == fingerprint:
@@ -297,7 +308,7 @@ def _run(args) -> int:
     lines = content.splitlines()
     started = time.monotonic()
     block = _build_table()
-    _emit_timing(timing_enabled, 'build_table', started)
+    _emit_timing(enabled=timing_enabled, label='build_table', started=started)
     updated_lines = _replace_block(lines, START_MARKER, END_MARKER, block)
     updated = '\n'.join(updated_lines)
     if content.endswith('\n'):
@@ -310,7 +321,7 @@ def _run(args) -> int:
 
     started = time.monotonic()
     formatted = format_markdown(runbook, updated, config_dir=config_dir)
-    _emit_timing(timing_enabled, 'format', started)
+    _emit_timing(enabled=timing_enabled, label='format', started=started)
 
     if formatted == content:
         emit_line('CLI inventory already up to date.')

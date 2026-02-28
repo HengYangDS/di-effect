@@ -62,3 +62,15 @@ block_id = "status_metrics"
 [auto_blocks.doc_freshness_audit]
 doc_path = "docs/ssot/core/00/00_DOC_AUDIT.md"
 block_id = "doc_freshness_audit"
+
+[auto_blocks.package_inventory]
+doc_path = "docs/ssot/core/00/00_STATUS.md"
+block_id = "package_inventory"
+
+[auto_blocks.core_module_tree]
+doc_path = "docs/ssot/core/00/00_STATUS.md"
+block_id = "core_module_tree"
+
+[auto_blocks.test_layout_tree]
+doc_path = "docs/ssot/core/00/00_STATUS.md"
+block_id = "test_layout_tree"

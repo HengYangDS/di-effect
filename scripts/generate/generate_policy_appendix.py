@@ -157,7 +157,7 @@ def _run() -> int:
         / 'guides'
         / 'data-platform'
         / '90_APPENDIX'
-        / '02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md'
+        / '02_POLICY_DSL_METADATA_KEYS.md'
     )
     if not guide_path.exists():
         emit_line(

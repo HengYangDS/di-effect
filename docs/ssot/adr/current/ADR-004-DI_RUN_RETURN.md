@@ -151,13 +151,13 @@ This ADR defines which budgets apply.
 ## Selection Guidance
 
 1. Business errors -> return Failure in Result.
-2. Framework errors -> raise framework exception.
-3. Do not wrap Result inside another Result.
+1. Framework errors -> raise framework exception.
+1. Do not wrap Result inside another Result.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Boundary clarity -> framework errors raise exceptions.
-2. Composability -> business errors use Result[E, T].
+1. Composability -> business errors use Result[E, T].
 
 ---
 
@@ -208,8 +208,8 @@ boundary as Result failures.
 **Acceptance**: Implementation stage only.
 
 1. Injector.run never returns nested Result.
-2. Framework exceptions inherit from `di_effect_core.exceptions.Error` (ADR-007).
-3. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
+1. Framework exceptions inherit from `di_effect_core.exceptions.Error` (ADR-007).
+1. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
 
 ---
 
@@ -234,9 +234,9 @@ boundary as Result failures.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Signature Sketch - Illustrative Only
+#### Signature Sketch - Illustrative Only
 
 ```python
 from typing import Any
@@ -253,7 +253,7 @@ def run(computation: Any, **overrides: Any) -> Any:
     return Result.success(computation)
 ```
 
-#### A2. Error Boundary Examples - Illustrative Only
+#### Error Boundary Examples - Illustrative Only
 
 ```python
 from typing import Any
@@ -283,7 +283,7 @@ Notes:
 - Framework errors are raised, never wrapped as Failure.
 - Business failures are encoded in Result and compose with Effect.
 
-#### A3. Async Parity Sketch - Illustrative Only
+#### Async Parity Sketch - Illustrative Only
 
 ```python
 from typing import Any

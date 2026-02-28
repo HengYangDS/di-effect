@@ -263,10 +263,10 @@ directory = "var/reports/tests/htmlcov"
 [tool.mypy]
 python_version = "3.6" # SSOT: tool.di_effect.python.mypy
 cache_dir = "var/cache/mypy"
-warn_return_any = false
+warn_return_any = true
 warn_unused_configs = true
 warn_redundant_casts = true
-warn_unused_ignores = false
+warn_unused_ignores = true
 warn_no_return = true
 warn_unreachable = true
 disallow_untyped_defs = false
@@ -408,11 +408,15 @@ select = [
   "D",
   "I",
   "N",
+  "A",
   "B",
+  "BLE",
   "C90",
   "C4",
   "DTZ",
+  "S",
   "T10",
+  "T20",
   "EM",
   "ISC",
   "PIE",
@@ -468,13 +472,25 @@ max-complexity = 10
   "DTZ011", "RUF043", "RUF012", "PT012", "N806",
   "F841", "B904", "PLR0124", "N813", "ARG005",
   "N801", "E741", "E731", "N818", "B018", "B023",
+  "A", "BLE", "FBT", "S", "T20", "C90", "PLR", "RUF100",
   "D", "DOC",
 ]
-"scripts/**/*.py" = ["D", "DOC"]
+"scripts/**/*.py" = [
+  "D", "DOC", "T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100",
+]
 "scripts/benchmarks/*.py" = ["DTZ005", "PLR2004"]
 "__init__.py" = ["F401", "F403", "F405"]
-"examples/**/*.py" = ["T201", "INP001", "N999", "PLR2004", "F841", "ARG005", "D", "DOC"]
-"tools/**/*.py" = ["D", "DOC"]
+"examples/**/*.py" = [
+  "T201", "INP001", "N999", "PLR2004", "F841", "ARG005",
+  "A", "BLE", "FBT", "S", "T20", "C90", "PLR", "RUF100",
+  "D", "DOC",
+]
+"tools/**/*.py" = [
+  "D", "DOC", "T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100",
+]
+"packages/di-effect-cli/src/di_effect_cli/doctor/**/*.py" = [
+  "C90", "PLR", "S", "RUF100",
+]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

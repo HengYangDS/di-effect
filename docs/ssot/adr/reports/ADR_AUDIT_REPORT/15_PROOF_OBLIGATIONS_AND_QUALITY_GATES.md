@@ -1,4 +1,4 @@
-# Proof Obligations and Quality Gates
+# ADR Audit Report: Proof Obligations and Quality Gates
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
@@ -23,7 +23,7 @@ Obligations:
 - Integrations are optional and lazy, with explicit error boundaries.
 - Pipeline and adapter exports are deterministic, preserve metadata, and enforce precedence/conflict
   rules with parity tests against local runs.
-- Metadata keys are stable and documented in the policy registry; Appendix A in
+- Metadata keys are stable and documented in the policy registry; Policy DSL - Metadata Keys in
   `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict in CI; runtime warns and
   preserves unknown keys.
 - Validation profiles are enforced in CI; default profile is base, governance profile requires

@@ -61,7 +61,7 @@
 - `.config/env/README.md`
 - `.config/ide/README.md`
 - `.config/lint/README.md`
-- `.config/lint/python/README.md`
+- `.config/lint/python.md`
 - `.config/requirements/README.md`
 - `.config/tooling/README.md`
 - `docs/ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md`

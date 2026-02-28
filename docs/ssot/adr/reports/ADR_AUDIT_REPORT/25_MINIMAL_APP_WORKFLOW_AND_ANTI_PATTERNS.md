@@ -1,4 +1,4 @@
-# Minimal App Workflow and Anti-Patterns
+# ADR Audit Report: Minimal App Workflow and Anti-Patterns
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
@@ -7,8 +7,8 @@
 Minimal workflow:
 
 1. Define providers with explicit type hints.
-2. Register dependencies or use the constructor decorator.
-3. Run or resolve; handle Result (business errors) or framework exceptions at the boundary.
+1. Register dependencies or use the constructor decorator.
+1. Run or resolve; handle Result (business errors) or framework exceptions at the boundary.
 
 Anti-patterns:
 

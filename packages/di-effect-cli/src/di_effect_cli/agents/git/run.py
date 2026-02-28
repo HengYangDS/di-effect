@@ -9,6 +9,7 @@ Boundary: No interpretation of git output.
 # Imports
 # ============================================================================
 
+import shutil
 import subprocess
 from typing import List
 from typing import Optional
@@ -22,6 +23,12 @@ from di_effect_cli.agents.io.paths import get_paths
 __all__ = [
     'git_run',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_GIT_BIN = shutil.which('git') or 'git'
 
 # ============================================================================
 # Public API
@@ -38,8 +45,8 @@ def git_run(args: List[str]) -> Optional[subprocess.CompletedProcess]:
         Optional[subprocess.CompletedProcess]: Completed process or None on failure.
     """
     try:
-        return subprocess.run(
-            ['git', *args],
+        return subprocess.run(  # noqa: S603 - args are internal ACP-2 git invocations
+            [_GIT_BIN, *args],
             cwd=str(get_paths().root),
             capture_output=True,
             text=True,

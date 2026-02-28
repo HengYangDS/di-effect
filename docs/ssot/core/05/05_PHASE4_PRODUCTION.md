@@ -19,8 +19,8 @@ This document is split into focused sections:
 - [2. Implementation Details](05_PHASE4_PRODUCTION/05_2_IMPLEMENTATION_DETAILS.md)
 - [3. Milestone Checkpoints](05_PHASE4_PRODUCTION/06_3_MILESTONE_CHECKPOINTS.md)
 - [4. Implementation Summary](05_PHASE4_PRODUCTION/07_4_IMPLEMENTATION_SUMMARY.md)
-- [Appendix A: Observability Implementation Guide - ADR-011](05_PHASE4_PRODUCTION/08_APPENDIX_A_OBSERVABILITY_IMPLEMENTATION_GUIDE_ADR_011.md)
-- [Appendix B: Type System Implementation Guide](05_PHASE4_PRODUCTION/09_APPENDIX_B_TYPE_SYSTEM_IMPLEMENTATION_GUIDE.md)
+- [Observability Implementation Guide - ADR-011](05_PHASE4_PRODUCTION/08_OBSERVABILITY_IMPLEMENTATION_GUIDE_ADR_011.md)
+- [Type System Implementation Guide](05_PHASE4_PRODUCTION/09_TYPE_SYSTEM_IMPLEMENTATION_GUIDE.md)
 - [Summary](05_PHASE4_PRODUCTION/10_SUMMARY.md)
 
 For cross-links and navigation, use the section index above.

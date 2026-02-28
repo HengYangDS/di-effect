@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Dict
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from di_effect_data.ir.canonical import canonicalize_value
 from di_effect_data.ir.constants import QUERY_IR_SCHEMA_VERSION
@@ -64,7 +65,7 @@ def build_query_logical_ir(spec: PipelineSpec) -> Optional[Mapping[str, object]]
         'format': 'substrait.logical.placeholder',
         'steps': steps,
     }
-    return canonicalize_value(payload)
+    return cast(Mapping[str, object], canonicalize_value(payload))
 
 
 # ============================================================================
@@ -118,7 +119,7 @@ def _load_sql_text(resource_uri: Optional[str]) -> Optional[str]:
         return None
     try:
         resolved = resolve_resource_path(resource_uri)
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
     try:
         return Path(resolved).read_text(encoding='utf-8')

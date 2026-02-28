@@ -18,4 +18,4 @@ Notes:
 - Use `release.version` and the script registry hash (`script.hash`) for promotion.
 - If `quality.pass=false`, block promotion.
 - Lineage gate assumes `lineage.emit=true` in metadata.
-- Impact report uses Appendix N template and must be stored in the audit sink.
+- Impact report uses Impact Analysis Report Template template and must be stored in the audit sink.

@@ -67,7 +67,8 @@ execution and orchestrator export without changing core runtime semantics?
 - **Immutable spec**: PipelineSpec and StepSpec are immutable and hash-stable.
 - **Metadata schema**: Metadata keys are dot-separated and lower-case; validation is based on the
   policy registry (`di_effect_data/policy/registry.toml`) and is strict in CI; runtime warns and
-  preserves unknown keys; Appendix A in `guides/data-platform/90_APPENDIX.md` mirrors the registry.
+  preserves unknown keys; Policy DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md`
+  mirrors the registry.
 - **Validation profiles**: Validation applies a profile (base or governance) that defines required
   metadata keys.
 - **Precedence**: Step metadata overrides pipeline metadata; adapter defaults only apply when
@@ -111,8 +112,8 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Metadata SSOT**: The policy registry (`di_effect_data/policy/registry.toml`) is the SSOT for
-  approved metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation
-  mirror; ADR-034/ADR-035 define validation profiles and precedence.
+  approved metadata keys; Policy DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md` is
+  the documentation mirror; ADR-034/ADR-035 define validation profiles and precedence.
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived
   from the policy registry.
 
@@ -171,12 +172,12 @@ schema and graph separation, compiled to core Computation and Injector.
 
 - Extension packages maintain approved metadata namespaces (for example `quality.*`, `lineage.*`,
   `governance.*`, `audit.*`, `ownership.*`, `partition.*`, `backfill.*`, `resource.*`, `sla.*`,
-  `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`, `ddb.*`,
-  `lifecycle.*`, `release.*`).
+  `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`,
+  `ddb.*`, `lifecycle.*`, `release.*`).
 - The policy registry (`di_effect_data/policy/registry.toml`) is the SSOT for metadata keys; CI
   enforces policy registry lint (strict), runtime warns and preserves unknown keys.
-- Appendix A in `guides/data-platform/90_APPENDIX.md` mirrors the policy registry, is generated, and
-  must not be edited by hand.
+- Policy DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md` mirrors the policy registry,
+  is generated, and must not be edited by hand.
 - Policy registry updates are additive; breaking changes require a new major version of the
   extension.
 - Extension packages may export machine-readable JSON snapshots for tooling; exports are derived
@@ -186,8 +187,8 @@ schema and graph separation, compiled to core Computation and Injector.
 
 - **TOML (policy registry SSOT)**: Human-readable with comments; versioned as data and validated in
   CI.
-- **Markdown (Appendix A mirror)**: Documentation-friendly and reviewed alongside ADRs; generated
-  from the policy registry.
+- **Markdown (Policy DSL - Metadata Keys mirror)**: Documentation-friendly and reviewed alongside
+  ADRs; generated from the policy registry.
 - **JSON (optional export)**: Deterministic but unfriendly for human authoring (no comments,
   verbose); keep as derived export only.
 - **YAML (config-only)**: YAML remains acceptable for environment overrides via ADR-021; it is not
@@ -233,9 +234,9 @@ at implementation stage.
 Gates - Executable Checklist) for the canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.
-2. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by
+1. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by
    ADR-035).
-3. Policy registry lint passes in CI (strict); runtime warns and preserves unknown keys.
+1. Policy registry lint passes in CI (strict); runtime warns and preserves unknown keys.
 
 ---
 
@@ -261,7 +262,7 @@ Gates - Executable Checklist) for the canonical checklist.
 
 ## Appendix
 
-### A. Spec Sketch - Illustrative Only
+### Spec Sketch - Illustrative Only
 
 ```python
 from di_effect_compat.attrs import frozen, field

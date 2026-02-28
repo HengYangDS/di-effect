@@ -8,7 +8,7 @@
 
 ## Summary
 
-- Move mdformat config into `.config/lint/markdown/.mdformat.toml`.
+- Move mdformat config into `.config/lint/mdformat.toml`.
 - Add fast doc checks for changed Markdown files.
 - Extend doc link checks with changed-only diff support.
 - Add `make doc-checks-fast` and document it in the runbook.
@@ -20,7 +20,7 @@
 - `scripts/lint/check_doc_links.py`
 - `scripts/run/run_doc_checks_fast.py`
 - `scripts/_shared/_mdformat_utils.py`
-- `.config/lint/markdown/.mdformat.toml`
+- `.config/lint/mdformat.toml`
 - `Makefile`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
 

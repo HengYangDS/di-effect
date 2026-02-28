@@ -221,7 +221,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Changed
 
 - Package dependency graph aligned to direct imports from di-effect-compat (no re-export layers).
-- Policy registry JSON and Appendix A are generated from a single SSOT source.
+- Policy registry JSON and Policy DSL - Metadata Keys are generated from a single SSOT source.
 
 ### Fixed
 

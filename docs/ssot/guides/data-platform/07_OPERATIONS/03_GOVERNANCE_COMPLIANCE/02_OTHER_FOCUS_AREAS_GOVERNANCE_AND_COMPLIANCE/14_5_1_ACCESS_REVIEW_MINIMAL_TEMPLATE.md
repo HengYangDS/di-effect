@@ -16,5 +16,5 @@ Required fields (minimal):
 - exceptions and expirations
 - decision + follow-up actions
 
-Template: see Appendix O (Access Review Template) in
-[../90_APPENDIX.md](../../../90_APPENDIX/17_APPENDIX_O_ACCESS_REVIEW_TEMPLATE_MINIMAL.md).
+Template: see Access Review Template (Minimal) (Access Review Template) in
+[../90_APPENDIX.md](../../../90_APPENDIX/17_ACCESS_REVIEW_TEMPLATE_MINIMAL.md).

@@ -152,7 +152,7 @@ custom DSL in core.
 ### Derivation Steps - From Invariants to Design
 
 1. Core purity -> config layer outside core.
-2. Type safety -> validate config before execution.
+1. Type safety -> validate config before execution.
 
 ---
 
@@ -227,9 +227,9 @@ the Injector.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Config Adapter Sketch - Illustrative Only
+#### Config Adapter Sketch - Illustrative Only
 
 ```python
 from typing import Any, Dict
@@ -250,7 +250,7 @@ def load_config(data: Dict[str, Any]) -> DatabaseConfig:
     return DatabaseConfig(dsn=data["dsn"], pool_size=int(data.get("pool_size", 5)))
 ```
 
-#### A2. Dynaconf Integration Sketch - Illustrative Only
+#### Dynaconf Integration Sketch - Illustrative Only
 
 ```python
 from typing import Any
@@ -280,7 +280,7 @@ Notes:
 - Config validation happens before Injector execution.
 - Config errors use framework exceptions (ADR-007).
 
-#### A3. Layered Config Pipeline Sketch - Illustrative Only
+#### Layered Config Pipeline Sketch - Illustrative Only
 
 ```python
 from typing import Dict, Any
@@ -324,7 +324,7 @@ Notes:
 - Use dynaconf/python-dotenv for layered config; no bespoke parser.
 - Keep merge order explicit (base < env < secrets).
 
-#### A4. Pydantic v1 Adapter Sketch - Illustrative Only
+#### Pydantic v1 Adapter Sketch - Illustrative Only
 
 ```python
 from pydantic import BaseModel

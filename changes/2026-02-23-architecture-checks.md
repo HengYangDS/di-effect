@@ -71,7 +71,7 @@ architecture/analysis runners in the runbook.
 - Import Linter includes external packages to enable extension isolation checks.
 - Pyan applies a safety patch to skip unsupported inner scopes.
 - Docstring coverage now uses docstr-coverage; config lives at
-  `.config/lint/python/docstr-coverage.yaml`.
+  `.config/lint/python-docstr-coverage.yaml`.
 - Docstr-coverage writes to `var/reports/quality/docstr-coverage.txt` by default.
 - Docstr-coverage skips magic/init methods and ignores wrapper-style inner functions to reduce
   noise.

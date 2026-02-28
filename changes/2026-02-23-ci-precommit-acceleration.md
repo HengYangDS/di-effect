@@ -34,8 +34,8 @@
 - .config/ci/README.md
 - .config/env/README.md
 - .config/lint/README.md
-- .config/lint/prose/README.md
-- .config/lint/markdown/README.md
+- .config/lint/prose.md
+- .config/lint/markdown.md
 - .config/requirements/README.md
 - .config/tooling/README.md
 - .github/workflows/documentation-quality.yml (removed in 2026-02-23 agent guide reorg)

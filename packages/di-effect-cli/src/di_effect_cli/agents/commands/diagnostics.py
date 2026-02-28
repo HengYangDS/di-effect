@@ -25,6 +25,7 @@ from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import status_counts
+from di_effect_cli.output import emit_line
 
 # ============================================================================
 # Exports
@@ -74,30 +75,30 @@ def run_doctor(args: SimpleNamespace) -> int:
         emit_json(payload, json_lines=json_lines)
         return 0
 
-    print('Summary')
-    print('- tasks: {0}'.format(sum(counts.values())))
-    print('- now: {0}'.format(counts['now']))
-    print('- next: {0}'.format(counts['next']))
-    print('- blocked: {0}'.format(counts['blocked']))
-    print('- done: {0}'.format(counts['done']))
-    print(
+    emit_line('Summary')
+    emit_line('- tasks: {0}'.format(sum(counts.values())))
+    emit_line('- now: {0}'.format(counts['now']))
+    emit_line('- next: {0}'.format(counts['next']))
+    emit_line('- blocked: {0}'.format(counts['blocked']))
+    emit_line('- done: {0}'.format(counts['done']))
+    emit_line(
         '- claims: {0} (stale: {1})'.format(
             len(claims),
             len([c for c in claims.values() if c.get('stale')]),
         )
     )
-    print('Warnings')
+    emit_line('Warnings')
     if analysis['warnings']:
         for line in analysis['warnings'][:10]:
-            print('- {0}'.format(line))
+            emit_line('- {0}'.format(line))
     else:
-        print('- (none)')
-    print('Suggestions')
+        emit_line('- (none)')
+    emit_line('Suggestions')
     if analysis['suggestions']:
         for line in analysis['suggestions'][:10]:
-            print('- {0}'.format(line))
+            emit_line('- {0}'.format(line))
     else:
-        print('- (none)')
+        emit_line('- (none)')
     return 0
 
 
@@ -112,7 +113,7 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
     """
     tasks, _ = build_state(load_events())
     if not tasks:
-        print('No tasks available.')
+        emit_line('No tasks available.')
         return 1
     json_lines = getattr(args, 'json_lines', False)
     if json_lines:
@@ -127,7 +128,7 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         score_config=score_config,
     )
     if not candidate:
-        print('No eligible tasks found.')
+        emit_line('No eligible tasks found.')
         return 1
     overlap = candidate.get('overlap') or []
 
@@ -141,10 +142,10 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
             if len(overlap) > OVERLAP_PREVIEW_LIMIT:
                 preview = '{0}, ...'.format(preview)
             summary = '{0}; overlap: {1}'.format(summary, preview)
-        print('Recommended: {0} ({1})'.format(candidate['task_id'], summary))
+        emit_line('Recommended: {0} ({1})'.format(candidate['task_id'], summary))
         if args.explain:
             for reason in candidate.get('reasons') or []:
-                print('- {0}'.format(reason))
+                emit_line('- {0}'.format(reason))
     if not args.claim:
         if args.json:
             emit_json(payload, json_lines=json_lines)
@@ -154,7 +155,7 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         return fail(AGENT_ID_REQUIRED_MESSAGE)
     if candidate['stale'] and not args.force:
         return fail('Recommended task has a stale claim. Use --force to take over.')
-    result = claim_task(candidate['task_id'], agent_id, args.ttl_min, args.force)
+    result = claim_task(candidate['task_id'], agent_id, args.ttl_min, force=args.force)
     if args.json:
         payload['claimed'] = result == 0
         emit_json(payload, json_lines=json_lines)

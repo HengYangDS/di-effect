@@ -1,4 +1,4 @@
-# Next Step Plan - Sustainment and Expansion
+# ADR Audit Report: Next Step Plan - Sustainment and Expansion
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
@@ -8,14 +8,14 @@
 
 - Snapshot ADR set before further edits.
 - Keep `ADR_INDEX.md` and `ADR_DEPENDENCY_MAP.md` aligned with accepted ADRs.
-- Keep data-platform guides aligned with ADR-034/ADR-035 and Appendix A.
+- Keep data-platform guides aligned with ADR-034/ADR-035 and Policy DSL - Metadata Keys.
 - Keep app-layer minimization patterns aligned with `guides/usage/03_ENTERPRISE_POSITIONING.md` and
   `guides/usage/01_CODE_EXAMPLES.md`.
 
 ### Phase 1: Policy registry sustainment
 
 - Maintain `di_effect_data/policy/registry.toml` as the key-level SSOT for metadata.
-- Regenerate Appendix A from the registry and keep optional JSON export generation.
+- Regenerate Policy DSL - Metadata Keys from the registry and keep optional JSON export generation.
 - Keep policy registry lint and export validation wired into extension CI.
 
 ### Phase 2: Ecosystem delivery (per ecosystem plan)

@@ -152,15 +152,15 @@ Result and Effect are the only FP abstractions in core; Computation is a policy 
 ## Selection Guidance
 
 1. Need error/value modeling -> use Result.
-2. Need pure composition -> use Effect.
-3. Need metadata, hooks, or policy -> use Computation.
-4. Need IO/State style abstractions -> implement externally in extensions or defer to 2.x; use
+1. Need pure composition -> use Effect.
+1. Need metadata, hooks, or policy -> use Computation.
+1. Need IO/State style abstractions -> implement externally in extensions or defer to 2.x; use
    existing libraries when possible.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Minimality invariant -> limit core to Result/Effect/Computation.
-2. Evolution requirement -> move specialized effects to extensions.
+1. Evolution requirement -> move specialized effects to extensions.
 
 ---
 
@@ -229,9 +229,9 @@ Computation remains a core policy wrapper rather than an FP abstraction.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Minimal Type Set Sketch - Illustrative Only
+#### Minimal Type Set Sketch - Illustrative Only
 
 ```python
 from typing import Callable, Generic, TypeVar
@@ -271,7 +271,7 @@ Notes:
 - Result is defined in ADR-023; Effect and Computation are the only core types.
 - Extensions add helpers but do not introduce new core types.
 
-#### A2. Extension Helper Sketch - Illustrative Only
+#### Extension Helper Sketch - Illustrative Only
 
 ```python
 from typing import Any

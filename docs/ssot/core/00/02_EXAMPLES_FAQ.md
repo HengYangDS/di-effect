@@ -75,10 +75,10 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
 ### 7.3 Optimization Suggestions
 
 1. **Use compilation**: enable `auto_compile=True` by default
-2. **Choose scope wisely**: Database -> SINGLETON; Request -> TRANSIENT; RequestContext -> REQUEST;
+1. **Choose scope wisely**: Database -> SINGLETON; Request -> TRANSIENT; RequestContext -> REQUEST;
    TenantState -> SESSION.
-3. **AsyncInjector**: use `asyncio.gather` for I/O-bound workloads
-4. **Avoid overusing DI**: simple functions do not need DI
+1. **AsyncInjector**: use `asyncio.gather` for I/O-bound workloads
+1. **Avoid overusing DI**: simple functions do not need DI
 
 ---
 
@@ -97,10 +97,10 @@ Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 1. **Architecture**: Read [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) and
    [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md). Focus: five-layer architecture,
    three-tier concurrency model, DependencyGraph algorithms.
-2. **Type system**: Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) and
+1. **Type system**: Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) and
    [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md). Focus: Monad law validation, generic
    constraints, variance rules.
-3. **Implementation**: Read
+1. **Implementation**: Read
    [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) +
    [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md).
    Focus: core algorithms, optimization techniques, edge case handling.
@@ -147,12 +147,12 @@ RUN-90
 
 ---
 
-## Appendix A: ADR Quick Index
+## ADR Quick Index
 
 Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
 ---
 
-## Appendix B: Glossary
+## Glossary
 
 Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).

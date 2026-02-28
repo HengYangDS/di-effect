@@ -144,7 +144,7 @@ via a local to_thread shim (executor-backed) when needed.
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic parity -> AsyncInjector mirrors sync behavior.
-2. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
+1. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
 
 ---
 
@@ -219,9 +219,9 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. AsyncInjector Sketch - Illustrative Only
+#### AsyncInjector Sketch - Illustrative Only
 
 ```python
 import asyncio

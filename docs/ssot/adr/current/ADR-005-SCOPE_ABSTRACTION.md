@@ -159,14 +159,14 @@ This ADR defines which budgets apply.
 ## Selection Guidance
 
 1. Shared, long-lived dependencies -> Singleton.
-2. Stateless services -> Transient.
-3. Request or task scoped resources -> Request.
-4. Tenant or user session data -> Session.
+1. Stateless services -> Transient.
+1. Request or task scoped resources -> Request.
+1. Tenant or user session data -> Session.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Lifecycle consistency -> define Singleton/Transient/Request.
-2. Isolation invariant -> Request uses contextvars or backport.
+1. Isolation invariant -> Request uses contextvars or backport.
 
 ---
 
@@ -237,9 +237,9 @@ manipulates scope storage directly.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. ScopeManager Sketch - Illustrative Only
+#### ScopeManager Sketch - Illustrative Only
 
 ```python
 from contextlib import contextmanager
@@ -316,7 +316,7 @@ Notes:
 - Session scope is bound explicitly via SessionToken for cross-thread sharing.
 - Scope binds to a version; new versions require a new Scope or explicit reset.
 
-#### A2. Request Scope Context Manager - Illustrative Only
+#### Request Scope Context Manager - Illustrative Only
 
 ```python
 from contextlib import contextmanager

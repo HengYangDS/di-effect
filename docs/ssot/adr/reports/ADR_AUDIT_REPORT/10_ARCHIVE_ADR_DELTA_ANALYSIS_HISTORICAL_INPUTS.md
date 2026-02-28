@@ -1,4 +1,4 @@
-# Archive ADR Delta Analysis (Historical Inputs)
+# ADR Audit Report: Archive ADR Delta Analysis (Historical Inputs)
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28

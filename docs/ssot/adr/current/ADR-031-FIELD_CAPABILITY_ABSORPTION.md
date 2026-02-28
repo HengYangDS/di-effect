@@ -166,8 +166,8 @@ core contracts (Registry, DependencyGraph, Injector, DepKey).
 ### Derivation Steps - From Invariants to Design
 
 1. Single runtime surface -> remove facade layer.
-2. Explicit identity -> DepKey wrappers only.
-3. Determinism -> explicit graph APIs and ordered operations.
+1. Explicit identity -> DepKey wrappers only.
+1. Determinism -> explicit graph APIs and ordered operations.
 
 ---
 
@@ -242,7 +242,7 @@ flowchart LR
 
 ## Appendix
 
-### A. Migration Mapping - Illustrative Only
+### Migration Mapping - Illustrative Only
 
 | Prior name  | Core replacement                      |
 | ----------- | ------------------------------------- |

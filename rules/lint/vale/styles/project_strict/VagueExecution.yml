@@ -1,0 +1,11 @@
+extends: existence
+message: "Avoid vague execution qualifier '%s'. Specify the trigger or condition."
+ignorecase: true
+level: error
+tokens:
+  - "\\bas needed\\b"
+  - "\\bas appropriate\\b"
+  - "\\bas required\\b"
+  - "\\bas necessary\\b"
+  - "\\bif needed\\b"
+  - "\\bwhen needed\\b"

@@ -105,7 +105,7 @@ def _resolve_ftp_client(  # noqa: C901
         import ftplib  # nosec B402
         # FTP support is retained for interoperability; prefer SFTP in new code.
 
-        ftp_cls = ftplib.FTP
+        ftp_cls = ftplib.FTP  # noqa: S321
     ftp = ftp_cls() if callable(ftp_cls) else ftp_cls
     connector = getattr(ftp, 'connect', None)
     if callable(connector):

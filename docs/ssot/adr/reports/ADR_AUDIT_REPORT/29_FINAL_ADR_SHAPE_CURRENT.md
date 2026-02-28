@@ -1,4 +1,4 @@
-# Final ADR Shape - Current
+# ADR Audit Report: Final ADR Shape - Current
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28

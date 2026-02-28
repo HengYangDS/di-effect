@@ -17,23 +17,25 @@
 Compatibility is a design constraint, not a patch; keep import paths stable and centralize version
 handling.
 
-- Use the compatibility layer (Appendix D) and typing backports; do not import backport packages
-  directly.
+- Use the compatibility layer (SSOT Reference Map) and typing backports; do not import backport
+  packages directly.
 - Use capability modules (single import path); do not add runtime version checks in call sites.
-- The authoritative mapping lives in the compatibility boundary ADR (Appendix D). See Appendix A for
-  the feature/backport matrix.
+- The authoritative mapping lives in the compatibility boundary ADR (SSOT Reference Map). See
+  Compatibility Matrix for the feature/backport matrix.
 
 #### Compatibility Boundary (Project-Specific)
 
 - The compat boundary is the sole import path for backports and runtime shims; do not import
   backport packages directly.
-- Use stdlib import paths; the compat boundary provides fallbacks as needed (see Appendix D).
+- Use stdlib import paths; the compat boundary provides fallbacks when stdlib coverage is missing
+  (see SSOT Reference Map).
 - Compat shims preserve public names; avoid private alias re-exports or underscore renames unless an
   ADR/API change requires it.
 - Required dependencies must fail fast when missing; fallbacks are only for optional extras (see
   ADR-032/ADR-029).
-- Non-canonical compat paths are banned; use capability modules instead (Appendix D).
-- Map backend selection must go through the compat boundary; do not hard-code backends (Appendix D).
+- Non-canonical compat paths are banned; use capability modules instead (SSOT Reference Map).
+- Map backend selection must go through the compat boundary; do not hard-code backends (SSOT
+  Reference Map).
 - Do not import backport packages directly in business logic; route everything through the compat
   boundary.
 
@@ -52,8 +54,8 @@ handling.
 - `__all__` is an **exports** declaration (the surface), not the Public API implementation block.
 - `__all__` stays unannotated (no type hints or type comments); keep a plain list literal or empty
   list.
-- Core public API additions update the API registry (Appendix D).
-- TypeVars are SSOT in the TypeVar registry (Appendix D); never redeclare or re-export them.
+- Core public API additions update the API registry (SSOT Reference Map).
+- TypeVars are SSOT in the TypeVar registry (SSOT Reference Map); never redeclare or re-export them.
 
 #### Naming
 
@@ -61,7 +63,8 @@ handling.
 - Classes: PascalCase
 - Constants: UPPER_SNAKE_CASE
 - Private: leading underscore
-- Protocols: Adjective or NounStrategy Example (project-flavored): see Appendix E.10.
+- Protocols: Adjective or NounStrategy Example (project-flavored): see Project Example Snippets:
+  Naming Conventions.
 
 #### Module Structure
 
@@ -69,7 +72,8 @@ handling.
 - Imports order: stdlib -> third-party -> first-party.
 - Exports: `__all__` lists exported symbols; top-level package roots keep `__all__` empty; private
   modules may set `__all__ = []`.
-- Types and constants first; implementations last. Example (project-flavored): see Appendix E.11.
+- Types and constants first; implementations last. Example (project-flavored): see Project Example
+  Snippets: Module Structure.
 
 #### Module Layout by Context (Enforced)
 
@@ -147,7 +151,7 @@ handling.
 
 - Any file you touch must be brought into compliance with the layout and ordering rules above.
 - If compliance would expand scope, document the exception explicitly in the PR summary.
-- Verify layout compliance with RUN-95 (Appendix D).
+- Verify layout compliance with RUN-95 (SSOT Reference Map).
 - The layout check enforces docstring/import ordering, **all** placement, public-before-private,
   module-state-at-end, no import-time expressions, and divider rules.
 - Scope guard: "touch" means an intentional content change. Do not introduce format-only edits or
@@ -234,7 +238,7 @@ handling.
     - `Boundary:` what is out of scope or intentionally not handled.
   - Keep module docstrings 4-6 lines total; move detailed lists to SSOT docs.
   - Avoid repeating public class/function names unless needed to disambiguate. Example
-    (project-flavored): see Appendix E.12.
+    (project-flavored): see Project Example Snippets: Docstring Format.
 
 #### Formatting and Layout (Enforced)
 
@@ -274,7 +278,8 @@ handling.
 - Use TypeVar for generics, ParamSpec to preserve decorator signatures.
 - Use @overload for multiple signatures.
 - Use Literal for constrained values.
-- Use TYPE_CHECKING to prevent runtime import cycles. Example (project-flavored): see Appendix E.13.
+- Use TYPE_CHECKING to prevent runtime import cycles. Example (project-flavored): see Project
+  Example Snippets: Type System.
 
 Use `typing.List/Dict/Tuple` for annotations; built-in generics (`list[T]`, `dict[K, V]`) are 3.9+
 only. Do not use `from __future__ import annotations` to preserve Python 3.6 parsing compatibility.
@@ -284,43 +289,44 @@ only. Do not use `from __future__ import annotations` to preserve Python 3.6 par
 #### Context Managers (Always for resources, see Quick Ref)
 
 - Always use context managers for resources; do not manually open/close. Example (project-flavored):
-  see Appendix E.14.
+  see Project Example Snippets: Context Managers.
 
 #### Attrs (Reduce boilerplate)
 
-Project standard: use the project attrs wrapper for data holders (Appendix D); do not use
+Project standard: use the project attrs wrapper for data holders (SSOT Reference Map); do not use
 `dataclasses`. Use dict only for internal, ephemeral maps without a public contract. Example
-(project-flavored): see Appendix E.15. `cached_property` relies on `__dict__` on older Python; do
-not use slots-only classes with it.
+(project-flavored): see Project Example Snippets: Attrs. `cached_property` relies on `__dict__` on
+older Python; do not use slots-only classes with it.
 
 #### EAFP vs LBYL
 
 - EAFP is default; use LBYL only for loops > 1K iterations/sec or when called inside an
-  optimization-trigger function. Example (project-flavored): see Appendix E.16.
+  optimization-trigger function. Example (project-flavored): see Project Example Snippets: EAFP vs
+  LBYL.
 
 #### Caching
 
 - Use compat cache for pure functions with bounded domains (\<= 1K distinct keys).
 - Use `functools.lru_cache(maxsize=N)` for larger but still bounded domains. Example
-  (project-flavored): see Appendix E.17.
+  (project-flavored): see Project Example Snippets: Caching.
 
 #### Memory Optimization
 
 - Use `__slots__` when expected instances > 1K.
 - Use generators for streams > 100K items or one-pass processing.
 - Use persistent maps when you require structural sharing across versions. Example
-  (project-flavored): see Appendix E.18.
+  (project-flavored): see Project Example Snippets: Memory Optimization.
 
 #### MapBackend (Hot Path Maps)
 
 Use MapBackend for maps used in functions that meet the optimization trigger or are on critical
 paths; select the `immutables` backend when installed, otherwise fall back per the compat policy
-(Appendix D). Example (project-flavored): see Appendix E.19.
+(SSOT Reference Map). Example (project-flavored): see Project Example Snippets: MapBackend.
 
 #### Async Design (I/O-bound only)
 
 - Use async for I/O-bound work; use multiprocessing for CPU-bound work. Example (project-flavored):
-  see Appendix E.20.
+  see Project Example Snippets: Async Design.
 
 ### 3.3 Quality
 
@@ -406,9 +412,10 @@ Naming rules:
 #### Test Layers and Gates
 
 - Unit + integration are default; property/E2E are opt-in.
-- Opt-in suites are gated by env flags (Appendix C); do not import opt-in deps at module import time
-  (import inside the test/fixture).
-- Real connector runs require explicit opt-in plus service env vars (Appendix C).
+- Opt-in suites are gated by env flags (Operational Flags and Commands); do not import opt-in deps
+  at module import time (import inside the test/fixture).
+- Real connector runs require explicit opt-in plus service env vars (Operational Flags and
+  Commands).
 
 #### Zero-Skip Rule
 
@@ -416,17 +423,18 @@ Default matrix runs must be green with **zero skips**. Opt-in suites are deselec
 
 #### Observability and Reports
 
-- Tests must emit machine-readable summaries/reports under the test-report path (Appendix B).
+- Tests must emit machine-readable summaries/reports under the test-report path (Artifact Paths).
 - Keep all outputs under the artifact root (see repo hygiene).
 
 #### Diff Coverage
 
-- Generate `coverage.json` via the test gate, then run the diff coverage gate (Appendix D).
-- Use the diff-base override env flag when needed (Appendix C).
+- Generate `coverage.json` via the test gate, then run the diff coverage gate (SSOT Reference Map).
+- Use the diff-base override env flag when the default base is not correct (Operational Flags and
+  Commands).
 
 #### Mutation Testing
 
-Mutation gate is opt-in and requires `mutmut` (Appendix D).
+Mutation gate is opt-in and requires `mutmut` (SSOT Reference Map).
 
 #### Tests vs Examples
 
@@ -436,7 +444,7 @@ Examples are narrative; tests verify behavior. Never leave a behavior only in ex
 
 - Use the shared `build_test_injector()` harness for deterministic overrides.
 - If you use the default `di` injector, call `di.reset()` between tests.
-- Snapshot updates are opt-in (Appendix C).
+- Snapshot updates are opt-in (Operational Flags and Commands).
 
 #### Documentation Hierarchy
 
@@ -455,8 +463,8 @@ secure vaults.
 
 #### Performance Profiling
 
-- Use cProfile/pstats for CPU and tracemalloc for memory. Example (project-flavored): see Appendix
-  E.21.
+- Use cProfile/pstats for CPU and tracemalloc for memory. Example (project-flavored): see Project
+  Example Snippets: Performance Profiling.
 
 #### Optimization Gates (must pass BOTH)
 
@@ -502,45 +510,46 @@ Extract and abstract common patterns. Single point of change.
 
 ### 3.5 Repo Hygiene and Artifact Policy
 
-Keep the repo root clean; all generated output goes under the artifact root (Appendix B). Rationale:
-keep working trees diff-stable and CI reproducible. Canonical output map: Appendix B.
+Keep the repo root clean; all generated output goes under the artifact root (Artifact Paths).
+Rationale: keep working trees diff-stable and CI reproducible. Canonical output map: Artifact Paths.
 
 #### Rules:
 
-- Never create root artifacts (examples in Appendix B).
+- Never create root artifacts (examples in Artifact Paths).
 - Do not add new top-level roots without updating architecture/SSOT; keep the root stable.
-- `tools/` is config-only; runtime state lives under the artifact root (Appendix B).
-- Use project cache-routing hooks (Appendix C).
-- Use repo hygiene scripts per the runbook registry (Appendix D).
+- `tools/` is config-only; runtime state lives under the artifact root (Artifact Paths).
+- Use project cache-routing hooks (Operational Flags and Commands).
+- Use repo hygiene scripts per the runbook registry (SSOT Reference Map).
 
 ### 3.6 Documentation and SSOT
 
-SSOT documents live under the SSOT root (Appendix D) and are policy-gated. Rationale: SSOT prevents
-conflicting guidance and enables automated validation. **SSOT metadata (required):**
+SSOT documents live under the SSOT root (SSOT Reference Map) and are policy-gated. Rationale:
+SSOT prevents conflicting guidance and enables automated validation. **SSOT metadata (required):**
 
 - After H1: **Status**, **Last Updated/Date**, **Reference map** (domain map or parent doc for split
   sections).
-- Docs must be registered in REGISTRY (Appendix D) with Doc IDs.
-- Maintain doc counts after edits (Appendix D). **Style rules:**
+- Docs must be registered in REGISTRY (SSOT Reference Map) with Doc IDs.
+- Maintain doc counts after edits (SSOT Reference Map). **Style rules:**
 - Use ATX headings only; keep heading hierarchy intact.
 - Use `---` only between H2 sections (and to close front matter); do not use between H3/H4 sections.
-- Follow Mermaid/table/code conventions in the design style guide (Appendix D).
+- Follow Mermaid/table/code conventions in the design style guide (SSOT Reference Map).
 - Use numeric prefixes once (folder or file, not both); never renumber existing docs. **Lint rules
   (SSOT):**
-- Follow SSOT lint rules in full; see Appendix D. Run SSOT checks per the registry (Appendix D).
-  Docs build output goes to the artifact root (Appendix B); see the docs build gate in Appendix D.
+- Follow SSOT lint rules in full; see SSOT Reference Map. Run SSOT checks per the registry (SSOT
+  Reference Map). Docs build output goes to the artifact root (Artifact Paths); see the docs build
+  gate in SSOT Reference Map.
 
 ### 3.7 Package Metadata and Dependency Policy
 
-Package metadata is SSOT in the Package Metadata Policy (Appendix D). Rationale: consistent metadata
-and explicit deps prevent drift and surprise breakages. **PEP 621 metadata (SSOT):**
+Package metadata is SSOT in the Package Metadata Policy (SSOT Reference Map). Rationale: consistent
+metadata and explicit deps prevent drift and surprise breakages. **PEP 621 metadata (SSOT):**
 
 - Keep version, `requires-python`, license, readme, authors, and build-system uniform; see policy
-  specifics in Appendix D. **pyproject layout (SSOT):**
+  specifics in SSOT Reference Map. **pyproject layout (SSOT):**
 - Section order, dependency grouping, and extras ordering must follow the Package Metadata Policy
-  (Appendix D).
+  (SSOT Reference Map).
 - Never hand-reorder pyproject sections or dependency groups; use the layout generator/check in
-  Appendix D.
+  SSOT Reference Map.
 - Compatibility packages group dependencies by capability (foundation, immutables, async/context,
   decorators/dispatch, importlib metadata/resources, graph/timezone, TOML) rather than Python
   version order.
@@ -550,31 +559,33 @@ and explicit deps prevent drift and surprise breakages. **PEP 621 metadata (SSOT
   dependency specifiers. **Dependency rules:**
 - Declare direct deps only; transitive deps are not a contract.
 - Internal imports (`di_effect_*`) require pyproject deps (dependencies/optional-dependencies);
-  enforce via policy checks (Appendix D).
+  enforce via policy checks (SSOT Reference Map).
 - Dependency marker sets must be consistent across packages; do not mix marker variants for the same
   dependency.
 - Within a package, a dependency must use the same marker set across dependency groups (dependencies
   vs extras).
 - Optional deps must use project optional-dep helpers and be declared in extras with minimum
-  versions; see Appendix D for details.
+  versions; see SSOT Reference Map for details.
 - Optional dependency handles created via `optional()` are private module state; prefix with `_` and
   do not export.
 - Extras are MECE; `all` is the union of extras and must be complete and consistent across packages.
 - `all` is derived from extras; list only `{package}[extra]` entries and never raw dependencies.
 - `all` must list extras in the same order they appear in `project.optional-dependencies`.
-- Tier boundaries follow the ecosystem plan (Appendix D); update it when internal deps change.
+- Tier boundaries follow the ecosystem plan (SSOT Reference Map); update it when internal deps
+  change.
 
 #### Sync & gates:
 
-- Use dependency/metadata gates and sync helpers per the runbook registry (Appendix D).
+- Use dependency/metadata gates and sync helpers per the runbook registry (SSOT Reference Map).
 
 ### 3.8 CLI Conventions and Config Precedence
 
-CLI guidance is SSOT in the CLI Config Precedence doc (Appendix D). Rationale: stable CLI contracts
-and precedence reduce environmental surprises. **Framework & options:**
+CLI guidance is SSOT in the CLI Config Precedence doc (SSOT Reference Map). Rationale: stable CLI
+contracts and precedence reduce environmental surprises. **Framework & options:**
 
-- Use Typer (shared CLI utilities); argparse is banned (Appendix D).
-- Apply shared options and precedence rules defined by the CLI policy (Appendix D).
+- Use Typer (shared CLI utilities); argparse is banned (SSOT Reference Map).
+- Apply shared options and precedence rules defined by the CLI policy (SSOT Reference Map).
 - Config precedence: CLI options > env vars > config file > defaults. **Checks & tooling:**
-- Run CLI checks per policy (Appendix D).
-- Update completions per runbook; use the CLI scaffolding tool when needed (Appendix D).
+- Run CLI checks per policy (SSOT Reference Map).
+- Update completions per runbook; use the CLI scaffolding tool when adding or renaming CLI
+  commands (SSOT Reference Map).

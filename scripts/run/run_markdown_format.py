@@ -80,8 +80,10 @@ app = typer.Typer(help='Format Markdown files with mdformat.', add_completion=Fa
 
 
 @app.command()
-def run(  # noqa: PLR0913 - CLI options surface
+def run(  # noqa: PLR0913, C901 - CLI options surface
     ctx: typer.Context,
+    paths: List[Path] = PATHS_ARGUMENT,
+    *,
     check: bool = typer.Option(
         _DEFAULTS.check,
         '--check',
@@ -112,7 +114,6 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     args = SimpleNamespace(
         check=check,
@@ -159,7 +160,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
     exit_code = 0
     try:
-        cache_enabled = args.check and _resolve_cache_enabled(args.cache)
+        cache_enabled = args.check and _resolve_cache_enabled(value=args.cache)
         cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
         cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
         fingerprint = None
@@ -242,7 +243,7 @@ def _expand_paths(paths: List[Path], root: Path, *, include_ssot: bool) -> List[
     return expanded
 
 
-def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+def _resolve_cache_enabled(*, value: Optional[bool]) -> bool:
     if value is not None:
         return value
     raw = os.environ.get(CACHE_ENV)
@@ -263,9 +264,10 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 def _resolve_config_path(config_dir: Optional[Path]) -> Optional[Path]:
     if config_dir is None:
         return None
-    config_path = config_dir / '.mdformat.toml'
-    if config_path.exists():
-        return config_path
+    for name in ('mdformat.toml', '.mdformat.toml'):
+        config_path = config_dir / name
+        if config_path.exists():
+            return config_path
     return config_dir
 
 

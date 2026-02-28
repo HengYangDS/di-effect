@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Fail if Sphinx/MyST-only syntax appears in Markdown."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+from pathlib import Path
+from types import SimpleNamespace
+from typing import List
+from typing import Optional
+from typing import Tuple
+
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.text import read_text
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
+MYST_FENCE_RE = re.compile(r'^\s*([`~]{3,})\{')
+RST_DIRECTIVE_RE = re.compile(r'^\s*\.\.\s+[A-Za-z0-9_-]+::')
+MYST_DIRECTIVE_RE = re.compile(r'^\s*:::{')
+ROLE_RE = re.compile(r':(ref|doc|class|func|mod|attr|term|option|command|envvar):`')
+MYST_ROLE_RE = re.compile(r'\{(ref|doc|download|numref|cite)\}')
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or directories to scan (defaults to docs/ and rules/).',
+)
+
+app = typer.Typer(
+    help='Fail if Sphinx/MyST-only syntax appears in Markdown.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: List[Path] = PATHS_ARGUMENT,
+    *,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(paths=paths)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = repo_root()
+    candidates = resolve_doc_paths(root, paths=args.paths, repo_root=root)
+    if not candidates:
+        emit_line('No markdown files to check.')
+        return 0
+
+    offenders: List[str] = []
+    for path in candidates:
+        rel_path = path.relative_to(root)
+        text = read_text(path, encoding='utf-8-sig', errors='replace')
+        offenders.extend(_scan_lines(text.splitlines(), rel_path.as_posix()))
+
+    if offenders:
+        emit_line('Non-native Markdown syntax detected:')
+        for item in offenders:
+            emit_line(f'- {item}')
+        emit_line('Remove Sphinx/MyST directives or move them to .rst files.')
+        return 1
+
+    emit_line('Native Markdown syntax check passed.')
+    return 0
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _scan_lines(lines: List[str], rel_path: str) -> List[str]:
+    offenders: List[str] = []
+    fence = None
+    fence_len = 0
+    for line_no, line in enumerate(lines, 1):
+        stripped = line.rstrip('\n')
+        fence, fence_len, is_fence = _update_fence_state(stripped, fence, fence_len)
+        if is_fence:
+            if MYST_FENCE_RE.match(stripped):
+                offenders.append(f'{rel_path}:{line_no} uses MyST fence directive')
+            continue
+        if fence is not None:
+            continue
+        offenders.extend(_check_line(stripped, rel_path, line_no))
+    return offenders
+
+
+def _update_fence_state(
+    line: str,
+    fence: Optional[str],
+    fence_len: int,
+) -> Tuple[Optional[str], int, bool]:
+    match = FENCE_RE.match(line)
+    if not match:
+        return fence, fence_len, False
+    fence_chars = match.group(1)
+    if fence is None:
+        return fence_chars[0], len(fence_chars), True
+    if fence_chars[0] == fence and len(fence_chars) >= fence_len:
+        return None, 0, True
+    return fence, fence_len, True
+
+
+def _check_line(line: str, rel_path: str, line_no: int) -> List[str]:
+    offenders: List[str] = []
+    stripped = line.strip()
+    if not stripped:
+        return offenders
+    if RST_DIRECTIVE_RE.match(stripped):
+        offenders.append(f'{rel_path}:{line_no} uses reStructuredText directive')
+    if MYST_DIRECTIVE_RE.match(stripped):
+        offenders.append(f'{rel_path}:{line_no} uses MyST directive')
+    cleaned = _strip_inline_code(line)
+    if ROLE_RE.search(cleaned):
+        offenders.append(f'{rel_path}:{line_no} uses Sphinx role')
+    if MYST_ROLE_RE.search(cleaned):
+        offenders.append(f'{rel_path}:{line_no} uses MyST role')
+    return offenders
+
+
+def _strip_inline_code(line: str) -> str:
+    result = []
+    idx = 0
+    inline_fence = None
+    length = len(line)
+    while idx < length:
+        if line[idx] == '`':
+            fence_len = 1
+            while idx + fence_len < length and line[idx + fence_len] == '`':
+                fence_len += 1
+            if inline_fence is None:
+                inline_fence = fence_len
+            elif fence_len == inline_fence:
+                inline_fence = None
+            idx += fence_len
+            continue
+        if inline_fence is None:
+            result.append(line[idx])
+        idx += 1
+    return ''.join(result)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

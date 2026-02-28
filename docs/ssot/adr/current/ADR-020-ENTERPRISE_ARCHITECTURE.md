@@ -175,7 +175,7 @@ This ADR defines which budgets apply.
 ### Derivation Steps - From Invariants to Design
 
 1. Core independence -> layered ecosystem.
-2. Discoverability -> extension index and governance.
+1. Discoverability -> extension index and governance.
 
 ---
 
@@ -255,9 +255,9 @@ stdlib and extensions may depend on core/compat and integrate via hooks and expl
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Extension Index Sketch - Format Illustrative, Entries SSOT
+#### Extension Index Sketch - Format Illustrative, Entries SSOT
 
 ```python
 EXTENSIONS = {
@@ -439,7 +439,7 @@ Notes:
 - See [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md) for the full
   package panorama.
 
-#### A2. Compatibility Matrix Sketch - Illustrative Only
+#### Compatibility Matrix Sketch - Illustrative Only
 
 ```text
 core 1.2.x -> obs 0.9.x, config 0.6.x

@@ -125,7 +125,8 @@ def build_insert_sql(
         if len(values) != len(normalized_cols):
             raise ValueError('values must match columns length')
         placeholders = ', '.join(normalize_non_empty_str(value, field='value') for value in values)
-    return 'INSERT INTO {0} ({1}) VALUES ({2})'.format(
+    # Identifiers/placeholders are normalized above; SQL string assembly is intentional.
+    return 'INSERT INTO {0} ({1}) VALUES ({2})'.format(  # noqa: S608
         table,
         ', '.join(normalized_cols),
         placeholders,
@@ -151,7 +152,8 @@ def build_replace_sql(
         if len(values) != len(normalized_cols):
             raise ValueError('values must match columns length')
         placeholders = ', '.join(normalize_non_empty_str(value, field='value') for value in values)
-    return 'REPLACE INTO {0} ({1}) VALUES ({2})'.format(
+    # Identifiers/placeholders are normalized above; SQL string assembly is intentional.
+    return 'REPLACE INTO {0} ({1}) VALUES ({2})'.format(  # noqa: S608
         table,
         ', '.join(normalized_cols),
         placeholders,
@@ -170,7 +172,8 @@ def build_delete_all_sql(
         field='table',
         quote=_resolve_quote(quote_identifiers, quote_char),
     )
-    return f'DELETE FROM {table}'
+    # Identifiers are normalized above; SQL string assembly is intentional.
+    return f'DELETE FROM {table}'  # noqa: S608
 
 
 def build_select_sql(
@@ -185,7 +188,8 @@ def build_select_sql(
     quote = _resolve_quote(quote_identifiers, quote_char)
     table = _format_identifier(table, field='table', quote=quote)
     normalized_cols = _format_select_items(columns, quote=quote)
-    sql = 'SELECT {0} FROM {1}'.format(', '.join(normalized_cols), table)
+    # Identifiers are normalized above; SQL string assembly is intentional.
+    sql = 'SELECT {0} FROM {1}'.format(', '.join(normalized_cols), table)  # noqa: S608
     if order_by:
         normalized_order = _format_identifiers(order_by, field='order_by', quote=quote)
         sql += ' ORDER BY {0}'.format(', '.join(normalized_order))

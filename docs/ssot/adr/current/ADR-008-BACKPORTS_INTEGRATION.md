@@ -214,18 +214,18 @@ imports; keep importlib metadata helpers in `di_effect_compat.metadata`.
 ## Selection Guidance
 
 1. If a feature is typing-only, route it to ADR-009 (typing_extensions).
-2. If stdlib is present but behavior differs by version, add feature detection and fallback.
-3. If stdlib and backport behavior are equivalent, import stdlib first and fall back via try/except.
-4. If the backport import path mirrors stdlib behavior (for example `graphlib`), do not re-export
+1. If stdlib is present but behavior differs by version, add feature detection and fallback.
+1. If stdlib and backport behavior are equivalent, import stdlib first and fall back via try/except.
+1. If the backport import path mirrors stdlib behavior (for example `graphlib`), do not re-export
    it.
-5. Add the capability to `__all__` and update the Public API Mapping table.
-6. For `asyncio.run`/`create_task` on Python 3.6, use a local shim (event loop + `ensure_future`) in
+1. Add the capability to `__all__` and update the Public API Mapping table.
+1. For `asyncio.run`/`create_task` on Python 3.6, use a local shim (event loop + `ensure_future`) in
    tests/tools.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Zero-overhead invariant -> stdlib-first imports.
-2. Deterministic selection -> feature detection with fallback.
+1. Deterministic selection -> feature detection with fallback.
 
 ---
 
@@ -280,8 +280,8 @@ flowchart LR
 
 1. CI imports `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` and
    `di_effect_compat.metadata` across the compatibility window.
-2. `entry_points` parameter support is validated on old and new versions.
-3. Backport dependencies resolve via `pyproject.toml` markers.
+1. `entry_points` parameter support is validated on old and new versions.
+1. Backport dependencies resolve via `pyproject.toml` markers.
 
 ---
 
@@ -332,9 +332,9 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Compat Patches Skeleton - Illustrative Only
+#### Compat Patches Skeleton - Illustrative Only
 
 ```python
 from di_effect_compat.cache import cache, cached_property
@@ -384,7 +384,7 @@ Notes:
   path on older Python.
 - `nullcontext` fallback must be local because there is no dedicated backport package.
 
-#### A2. entry_points Feature Detection - Illustrative Only
+#### entry_points Feature Detection - Illustrative Only
 
 ```python
 from typing import Any
@@ -400,7 +400,7 @@ def entry_points(group: Any = None) -> Any:
     return eps().get(group, []) if group else eps()
 ```
 
-#### A3. Usage Example - Illustrative Only
+#### Usage Example - Illustrative Only
 
 ```python
 from typing import Any

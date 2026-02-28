@@ -17,16 +17,15 @@
 
 ## Repo-Local SpecKit Phases
 
-| Phase                                                | Purpose                                   | Artifact anchor                  |
-| ---------------------------------------------------- | ----------------------------------------- | -------------------------------- |
-| Intake (`speckit.intake`)                            | Problem statement, context, constraints.  | `specs/NNNN-topic.md`            |
-| (Context/Goals/Non-Goals)                            |                                           |                                  |
-| Shape (`speckit.shape`)                              | Scope, interfaces, data contracts, risks. | `specs/NNNN-topic.md`            |
-| (Scope/Interfaces/Data Contracts/Risks)              |                                           |                                  |
-| Validate (`speckit.validate`)                        | Tests, metrics, rollout checks.           | `specs/NNNN-topic.md`            |
-| (Validation/Rollout) + `changes/YYYY-MM-DD-topic.md` |                                           |                                  |
-| Deliver (`speckit.deliver`)                          | Implement and record deltas.              | `changes/` + `decisions/` or ADR |
-| when needed                                          |                                           |                                  |
+| Phase                                                | Purpose                                                                  | Artifact anchor                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------- |
+| Intake (`speckit.intake`)                            | Problem statement, context, constraints.                                 | `specs/NNNN-topic.md`            |
+| (Context/Goals/Non-Goals)                            |                                                                          |                                  |
+| Shape (`speckit.shape`)                              | Scope, interfaces, data contracts, risks.                                | `specs/NNNN-topic.md`            |
+| (Scope/Interfaces/Data Contracts/Risks)              |                                                                          |                                  |
+| Validate (`speckit.validate`)                        | Tests, metrics, rollout checks.                                          | `specs/NNNN-topic.md`            |
+| (Validation/Rollout) + `changes/YYYY-MM-DD-topic.md` |                                                                          |                                  |
+| Deliver (`speckit.deliver`)                          | Implement and record deltas; add ADRs for architecture boundary changes. | `changes/` + `decisions/` or ADR |
 
 Phase tags are optional; capture them as headings or checklist items in the spec.
 

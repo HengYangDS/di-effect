@@ -83,6 +83,6 @@ Workflow (minimal):
 - Seed overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`
 
 Schema reference:
-[../90_APPENDIX.md](../../90_APPENDIX/16_APPENDIX_N_2_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
+[../90_APPENDIX.md](../../90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
 Governance anchor:
 [../06_GOVERNANCE_OBSERVABILITY.md](../../06_GOVERNANCE_OBSERVABILITY/21_DATA_MAP_HEALTH_EXTENSIONS_HOT_PATH.md).

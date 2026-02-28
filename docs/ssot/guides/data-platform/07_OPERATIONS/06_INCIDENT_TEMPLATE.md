@@ -45,7 +45,7 @@
 Notes:
 
 - Use this template for failover drills and real incidents.
-- Attach audit payloads from Appendix S when available.
+- Attach audit payloads from Source Failover Audit Payload (Minimal) when available.
 
 ---
 

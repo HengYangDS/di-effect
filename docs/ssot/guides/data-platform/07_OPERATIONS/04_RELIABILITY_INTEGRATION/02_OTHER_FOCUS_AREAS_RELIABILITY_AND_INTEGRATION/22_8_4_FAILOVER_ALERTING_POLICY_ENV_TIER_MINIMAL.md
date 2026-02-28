@@ -17,4 +17,5 @@
 Notes:
 
 - Gold tier pages on any failover/degrade event; Silver is ticket; Bronze is warn.
-- Use Appendix Q.2/Q.3 for default thresholds and tier overrides.
+- Use Default Thresholds (Minimal) and Tier-to-Threshold Matrix (Minimal) for default thresholds
+  and tier overrides.

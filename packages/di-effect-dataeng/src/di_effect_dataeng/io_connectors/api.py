@@ -113,14 +113,14 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
     while attempt < attempts:
         attempt += 1
         try:
-            request = Request(str(url), data=body, method=method)
+            request = Request(str(url), data=body, method=method)  # noqa: S310
             if headers is not None:
                 if not isinstance(headers, Mapping):
                     raise TypeError('source.params.headers must be a mapping')
                 for key, value in headers.items():
                     request.add_header(str(key), str(value))
             timeout_value = _coerce_float(timeout) if timeout is not None else None
-            with urlopen(request, timeout=timeout_value) as response:  # nosec B310
+            with urlopen(request, timeout=timeout_value) as response:  # nosec B310  # noqa: S310
                 payload = response.read()
             last_error = None
             break
@@ -144,7 +144,7 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
         if wait_s > 0:
             delay = min(max_wait_s, wait_s * (backoff ** max(attempt - 1, 0)))
             if jitter_s > 0:
-                delay += random.random() * jitter_s  # nosec B311
+                delay += random.random() * jitter_s  # nosec B311  # noqa: S311
             time.sleep(delay)
     if last_error is not None:
         raise last_error

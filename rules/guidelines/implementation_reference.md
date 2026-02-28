@@ -1,7 +1,7 @@
 # Layer 2: Implementation Reference
 
-**Note:** Examples are illustrative only. Do not copy import paths or IDs from them. Use Appendix D
-for authoritative paths and policy IDs.
+**Note:** Examples are illustrative only. Do not copy import paths or IDs from them. Use SSOT
+Reference Map for authoritative paths and policy IDs.
 
 ---
 
@@ -12,12 +12,13 @@ for authoritative paths and policy IDs.
 #### Protocol vs ABC (See Section 1.1 for decision criteria)
 
 Rule: use Protocol for behavioral contracts; use ABC only when sharing implementation. Example
-(project-flavored): see Appendix E.1.
+(project-flavored): see Project Example Snippets: Protocol vs ABC.
 
 #### Composition Over Inheritance (Required when inheritance depth > 3)
 
 Rule: inheritance depth > 3 is not allowed; refactor to composition with behaviors that stay within
-class size thresholds (Section 3.3). Example (project-flavored): see Appendix E.2.
+class size thresholds (Section 3.3). Example (project-flavored): see Project Example Snippets:
+Composition Over Inheritance.
 
 #### Paradigm Selection Matrix
 
@@ -47,41 +48,41 @@ flowchart TB
 #### Strategy - Multiple algorithms, runtime selection
 
 Rule: use Strategy when multiple algorithms are selected at runtime; keep a stable algorithm
-protocol. Example (project-flavored): see Appendix E.3.
+protocol. Example (project-flavored): see Project Example Snippets: Strategy Pattern.
 
 #### Observer - Multiple components react to event
 
 Rule: decouple publishers from subscribers using hooks/events; listeners must not depend on each
-other. Example (project-flavored): see Appendix E.4.
+other. Example (project-flavored): see Project Example Snippets: Observer Pattern.
 
 #### Adapter - Interface compatibility
 
 Rule: keep the external surface stable while mapping to modern domain types; isolate translation in
-one adapter. Example (project-flavored): see Appendix E.5.
+one adapter. Example (project-flavored): see Project Example Snippets: Adapter Pattern.
 
 ### 2.3 Dependency Injection (3-Layer Model)
 
 Rule: start with type-level contracts, add hooks for extensibility, then lazy-load optional deps.
-Example (project-flavored): see Appendix E.6.
+Example (project-flavored): see Project Example Snippets: DI 3-Layer Model.
 
 ### 2.4 Dependency Markers and Parameter Semantics
 
 Rule: mark every dependency parameter with Inject/Param/Value/ConfigKey; unmarked params are
 runtime-only.
 
-Example (project-flavored): see Appendix E.7.
+Example (project-flavored): see Project Example Snippets: Dependency Markers.
 
 ### 2.5 Lazy Dependencies and Cycle Breaks
 
 Rule: cycles are errors unless explicitly broken with `Lazy`.
 
-Example (project-flavored): see Appendix E.8.
+Example (project-flavored): see Project Example Snippets: Lazy Cycle Break.
 
 ### 2.6 Core Runtime Contracts (Result, Effect, Computation, Injector)
 
 Rule: Result and Effect are the core contracts; keep error channels explicit.
 
-Example (project-flavored): see Appendix E.9.
+Example (project-flavored): see Project Example Snippets: Core Runtime Contracts.
 
 Rules:
 

@@ -153,7 +153,7 @@ This ADR defines which budgets apply.
 ### Derivation Steps - From Invariants to Design
 
 1. Explicitness -> constructor injection for dependencies.
-2. Testability -> avoid service locator and hidden dependencies.
+1. Testability -> avoid service locator and hidden dependencies.
 
 ---
 
@@ -220,9 +220,9 @@ inspects user objects outside registration.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Signature-Preserving Provider Helper - Illustrative Only
+#### Signature-Preserving Provider Helper - Illustrative Only
 
 ```python
 from typing import Callable, Any
@@ -246,7 +246,7 @@ Notes:
 - Signature preservation keeps DI graph resolution deterministic.
 - Registration helpers should not hide dependencies; they only reduce boilerplate.
 
-#### A2. Registration Helper Sketch - Illustrative Only
+#### Registration Helper Sketch - Illustrative Only
 
 ```python
 import inspect

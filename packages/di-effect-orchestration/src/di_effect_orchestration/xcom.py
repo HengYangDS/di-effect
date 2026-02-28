@@ -162,7 +162,7 @@ def materialize_payload(value: object) -> object:
         raise FileNotFoundError(f'XCom external payload missing: {path}')
     fmt = str(value.get('format') or 'json').lower()
     if fmt == 'pickle':
-        return pickle.loads(path.read_bytes())  # nosec B301
+        return pickle.loads(path.read_bytes())  # nosec B301  # noqa: S301
     return json.loads(path.read_text(encoding='utf-8'))
 
 

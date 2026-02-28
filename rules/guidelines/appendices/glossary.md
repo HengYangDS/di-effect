@@ -1,4 +1,4 @@
-# Appendix G: Glossary
+# Glossary
 
 - **ADR**: Architecture Decision Record; a short document capturing a key decision, rationale, and
   consequences.

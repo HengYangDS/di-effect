@@ -6,7 +6,7 @@
 
 ### 1.1 Decision Matrix (Summary)
 
-Use the full matrix for detailed, project-specific guardrails (Appendix F).
+Use the full matrix for detailed, project-specific guardrails (Full Decision Matrix (Reference)).
 
 - Default to the simplest design; compose behaviors; abstract on the third duplication.
 - Keep contracts explicit: types, Result/Effect, and DI markers at boundaries.
@@ -15,7 +15,7 @@ Use the full matrix for detailed, project-specific guardrails (Appendix F).
 
 ### 1.2 Before Commit Checklist
 
-Run the canonical gates from the runbook registry (Appendix D):
+Run the canonical gates from the runbook registry (SSOT Reference Map):
 
 - Policy gate
 - Test gate
@@ -23,7 +23,7 @@ Run the canonical gates from the runbook registry (Appendix D):
 - Matrix gate (when multi-version impact)
 - Fast-iteration/diff-selection gates (when iterating)
 
-If the runbook is unavailable, use the fallback commands in Appendix C.
+If the runbook is unavailable, use the fallback commands in Operational Flags and Commands.
 
 #### Verify:
 
@@ -33,7 +33,7 @@ If the runbook is unavailable, use the fallback commands in Appendix C.
 - OK: Lint/format clean
 - OK: Code reduced OR complexity justified
 
-Conditional gates (run when relevant; IDs in Appendix D):
+Conditional gates (run when relevant; IDs in SSOT Reference Map):
 
 - SSOT docs edits
 - Dependencies/pyproject changes

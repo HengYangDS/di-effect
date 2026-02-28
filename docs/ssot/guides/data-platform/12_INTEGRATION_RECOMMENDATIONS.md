@@ -60,7 +60,7 @@ Notes:
 
 - Contracts remain metadata-only; adapters implement the actual integrations.
 - Start with catalog + lineage before adding BI or APIs.
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata Keys.
 - Signals (for example, `quality.pass`, `data.freshness.s`) are emitted metrics, not metadata keys.
 
 ---
@@ -230,20 +230,21 @@ Notes:
 
 - Keep the first landing minimal; expand only after usage is proven.
 - Use the same dataset ids across catalog, lineage, and BI.
-- The canonical acceptance list is Appendix Q (see
-  [90_APPENDIX.md](90_APPENDIX/19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
-- Use Appendix R for canary/rollback template (see
-  [90_APPENDIX.md](90_APPENDIX/24_APPENDIX_R_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
-- Use Appendix Q.1 for minimal signal names (see
-  [90_APPENDIX.md](90_APPENDIX/20_APPENDIX_Q_1_SIGNAL_DICTIONARY_MINIMAL.md)).
-- Use Appendix Q.2 for default threshold hints (see
-  [90_APPENDIX.md](90_APPENDIX/21_APPENDIX_Q_2_DEFAULT_THRESHOLDS_MINIMAL.md)).
-- Use Appendix Q.3 for tier-to-threshold mapping (see
-  [90_APPENDIX.md](90_APPENDIX/22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+- The canonical acceptance list is Integration Acceptance Checklist (Minimum) (see
+  [90_APPENDIX.md](90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+- Use Canary and Rollback Template (Minimal) for canary/rollback template (see
+  [90_APPENDIX.md](90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
+- Use Signal Dictionary (Minimal) for minimal signal names (see
+  [90_APPENDIX.md](90_APPENDIX/20_SIGNAL_DICTIONARY_MINIMAL.md)).
+- Use Default Thresholds (Minimal) for default threshold hints (see
+  [90_APPENDIX.md](90_APPENDIX/21_DEFAULT_THRESHOLDS_MINIMAL.md)).
+- Use Tier-to-Threshold Matrix (Minimal) for tier-to-threshold mapping (see
+  [90_APPENDIX.md](90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
 
 **Continued**:
 
-- Align tier-specific acceptance with Appendix Q.3 when landing Gold/Silver/Bronze datasets.
+- Align tier-specific acceptance with Tier-to-Threshold Matrix (Minimal) when landing
+  Gold/Silver/Bronze datasets.
 
 ---
 
@@ -261,7 +262,7 @@ Notes:
 
 Notes:
 
-- Use Appendix R for canary and rollback templates.
+- Use Canary and Rollback Template (Minimal) for canary and rollback templates.
 - Store validation evidence alongside PoC runs (see RUN-21).
 
 ---
@@ -286,7 +287,7 @@ pipeline:
 
 Notes:
 
-- Tiered acceptance gates follow Appendix Q.3.
+- Tiered acceptance gates follow Tier-to-Threshold Matrix (Minimal).
 
 BI + semantic layer:
 
@@ -303,7 +304,7 @@ pipeline:
 
 Notes:
 
-- BI marts in gold tier must satisfy lineage + quality gates (Appendix Q).
+- BI marts in gold tier must satisfy lineage + quality gates (Integration Acceptance Checklist (Minimum)).
 
 Streaming pipeline:
 
@@ -371,9 +372,10 @@ Notes:
 
 Notes:
 
-- Use Appendix Q/Q.3 for tier gate guidance.
-- Use Appendix Q.4 for template-to-acceptance mapping (see
-  [90_APPENDIX.md](90_APPENDIX/23_APPENDIX_Q_4_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)).
+- Use Integration Acceptance Checklist (Minimum) and Tier-to-Threshold Matrix (Minimal) for tier
+  gate guidance.
+- Use Template-to-Acceptance Mapping (Minimal) for template-to-acceptance mapping (see
+  [90_APPENDIX.md](90_APPENDIX/23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)).
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 

@@ -1,19 +1,19 @@
-# Core Invariants - Non-Negotiables
+# ADR Audit Report: Core Invariants - Non-Negotiables
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
 - **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 1. **Single runtime engine**: five-layer architecture remains the only runtime engine.
-2. **Explicit error boundaries**: Result is the business failure channel; framework failures are
+1. **Explicit error boundaries**: Result is the business failure channel; framework failures are
    exceptions.
-3. **Immutable core structures**: deterministic behavior, safe concurrency, stable cache keys.
-4. **Thread safety is explicit**: ThreadSafeInjector is opt-in with bounded overhead; default
+1. **Immutable core structures**: deterministic behavior, safe concurrency, stable cache keys.
+1. **Thread safety is explicit**: ThreadSafeInjector is opt-in with bounded overhead; default
    Injector remains single-threaded.
-5. **Concurrency is explicit**: no implicit sync parallelism; async resolution is explicit and
+1. **Concurrency is explicit**: no implicit sync parallelism; async resolution is explicit and
    isolated.
-6. **Extensibility via hooks**: core emits hooks; extensions implement exporters and integrations.
-7. **Minimal core dependencies**: no heavy optional runtime dependencies in core; optional features
+1. **Extensibility via hooks**: core emits hooks; extensions implement exporters and integrations.
+1. **Minimal core dependencies**: no heavy optional runtime dependencies in core; optional features
    remain lazy; zero-dependency is not a requirement when mature packages reduce risk.
 
 **Continued**: 8. **Reuse-first**: prefer mature packages listed in `pyproject.toml`; avoid bespoke
@@ -37,7 +37,7 @@ separation**: pipeline edges are not DI dependencies; adapters preserve both gra
 **Continued**: 22. **Deterministic adapter exports**: orchestration adapters export stable
 identifiers and ordering with parity tests against local Injector runs. 23. **Policy clarity**:
 metadata schema and validation are extension-owned (ADR-034/ADR-035); the policy registry
-(`di_effect_data/policy/registry.toml`) is the key-level SSOT; Appendix A in
+(`di_effect_data/policy/registry.toml`) is the key-level SSOT; Policy DSL - Metadata Keys in
 `guides/data-platform/90_APPENDIX.md` is the documentation mirror. Registry format is TOML SSOT;
 JSON exports are derived; YAML is config-only. Optional machine-readable exports are derived from
 the policy registry. Precedence and conflict rules are explicit; CI validates strictly; runtime

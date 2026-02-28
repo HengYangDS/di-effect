@@ -32,7 +32,7 @@ change filenames.
 
 ## Reading Order - SSOT
 
-### L0 - Semantic foundations
+### Semantic foundations
 
 - ADR-009 Type Variable Management (Accepted)
 - ADR-023 Result Type Definition (Accepted)
@@ -41,14 +41,14 @@ change filenames.
 - ADR-007 Framework Exceptions Taxonomy (Accepted)
 - ADR-003 Core Effect Type Standardization (Accepted)
 
-### L1 - Architecture and type abstraction
+### Architecture and type abstraction
 
 - ADR-002 Five-Layer Effect Architecture (Accepted)
 - ADR-017 Higher-Kinded Types Simulation (Accepted)
 - ADR-022 Operator Overloading and Algebraic Laws Specification (Accepted)
 - ADR-021 Configuration Adapter and Syntax Sugar Specification (Accepted)
 
-### L2 - Runtime and lifecycle
+### Runtime and lifecycle
 
 - ADR-001 Core Data Structure Immutability (Accepted)
 - ADR-029 MapBackend Strategy and Diagnostics (Accepted)
@@ -67,7 +67,7 @@ change filenames.
 - ADR-033 Dependency Cycle Policy (Accepted)
 - ADR-016 Cross-Injector Global Cache Strategy (Accepted)
 
-### L3 - Observability and extension
+### Observability and extension
 
 - ADR-027 Hook Contracts and Event Taxonomy (Accepted)
 - ADR-011 Observability Strategy (Accepted)
@@ -83,11 +83,11 @@ change filenames.
 - ADR-035 Orchestration Adapter Contract (Accepted)
 - ADR-037 Unified IR Foundation and Audit Envelope (Accepted)
 
-### L4 - Tooling and diagnostics
+### Tooling and diagnostics
 
 - ADR-018 Dependency Graph Export Format (Accepted)
 
-### L5 - Compatibility and base policy
+### Compatibility and base policy
 
 - ADR-032 Compatibility Package Boundary (Accepted)
 - ADR-008 Backports Integration (Accepted)

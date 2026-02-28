@@ -46,6 +46,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_GOVERNANCE = Path('.config/tooling/docs/governance.toml')
 DATE_PREFIX_LEN = 10
 MAX_AUDIT_ROWS = 50
+DEFAULT_CHECK = False
 
 AUTO_BLOCK_START = '<!-- DOC-AUTO: {0} -->'
 AUTO_BLOCK_END = '<!-- /DOC-AUTO -->'
@@ -65,7 +66,8 @@ def run(
         '--governance-config',
         help='Governance config path.',
     ),
-    check: bool = typer.Option(False, '--check', help='Check only; do not write.'),
+    *,
+    check: bool = typer.Option(DEFAULT_CHECK, '--check', help='Check only; do not write.'),
     block_id: Optional[str] = typer.Option(
         None,
         '--block',
@@ -118,7 +120,7 @@ def _select_auto_blocks(payload: dict, block_id: Optional[str]) -> List[Tuple[st
     return auto_blocks
 
 
-def _process_auto_blocks(
+def _process_auto_blocks(  # noqa: C901
     root: Path, policy: dict, auto_blocks: List[Tuple[str, Path]], *, check: bool
 ) -> int:
     if not auto_blocks:
@@ -209,6 +211,12 @@ def _render_block(block_id: str, root: Path, policy: dict) -> str:
         return _render_status_metrics(root)
     if block_id == 'doc_freshness_audit':
         return _render_doc_freshness_audit(root, policy)
+    if block_id == 'package_inventory':
+        return _render_package_inventory(root)
+    if block_id == 'core_module_tree':
+        return _render_core_module_tree(root)
+    if block_id == 'test_layout_tree':
+        return _render_test_layout_tree(root)
     return '- Unsupported auto block: {0}'.format(block_id)
 
 
@@ -253,6 +261,85 @@ def _render_status_metrics(root: Path) -> str:
         '- Test run: {0}'.format(summary or junit['timestamp'] or 'unknown'),
     ]
     return '\n'.join(lines)
+
+
+def _render_package_inventory(root: Path) -> str:
+    packages_dir = root / 'packages'
+    if not packages_dir.exists():
+        return '- packages/ directory not found.'
+    packages = _list_packages(packages_dir)
+    if not packages:
+        return '- No packages found under packages/.'
+    rows = [['`{0}`'.format(name), 'packages/{0}'.format(name)] for name in packages]
+    return _render_table(['Package', 'Path'], rows)
+
+
+def _list_packages(packages_dir: Path) -> List[str]:
+    names: List[str] = []
+    for entry in packages_dir.iterdir():
+        if not entry.is_dir():
+            continue
+        if (entry / 'pyproject.toml').exists() or (entry / 'README.md').exists():
+            names.append(entry.name)
+    return sorted(names)
+
+
+def _render_core_module_tree(root: Path) -> str:
+    core_dir = root / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core'
+    return _render_tree_block(core_dir, root_label='di_effect_core')
+
+
+def _render_test_layout_tree(root: Path) -> str:
+    tests_dir = root / 'tests'
+    return _render_tree_block(tests_dir, root_label='tests')
+
+
+def _render_tree_block(target: Path, *, root_label: Optional[str] = None) -> str:
+    if not target.exists():
+        return '- Missing path: {0}'.format(target.as_posix())
+    label = root_label or target.name
+    lines = ['{0}/'.format(label)]
+    for entry in _sorted_children(target):
+        suffix = '/' if entry.is_dir() else ''
+        lines.append('  {0}{1}'.format(entry.name, suffix))
+    return '\n'.join(['```text', *lines, '```'])
+
+
+def _sorted_children(target: Path) -> List[Path]:
+    entries: List[Path] = []
+    for entry in target.iterdir():
+        if entry.name in {'__pycache__', '.gitkeep', '.DS_Store'}:
+            continue
+        entries.append(entry)
+    entries.sort(key=lambda item: (0 if item.is_dir() else 1, item.name.lower()))
+    return entries
+
+
+def _render_table(headers: List[str], rows: List[List[str]]) -> str:
+    if not headers:
+        return ''
+    widths = [len(header) for header in headers]
+    for row in rows:
+        for idx, cell in enumerate(row):
+            if idx >= len(widths):
+                continue
+            widths[idx] = max(widths[idx], len(cell))
+    lines = [_format_table_row(headers, widths), _format_table_sep(widths)]
+    for row in rows:
+        lines.append(_format_table_row(row, widths))
+    return '\n'.join(lines)
+
+
+def _format_table_row(cells: List[str], widths: List[int]) -> str:
+    padded = []
+    for idx, width in enumerate(widths):
+        value = cells[idx] if idx < len(cells) else ''
+        padded.append(value.ljust(width))
+    return '| {0} |'.format(' | '.join(padded))
+
+
+def _format_table_sep(widths: List[int]) -> str:
+    return '| {0} |'.format(' | '.join('-' * width for width in widths))
 
 
 def _read_junit(path: Path) -> Dict[str, str]:

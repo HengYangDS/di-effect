@@ -58,7 +58,7 @@ Notes:
   `checkpoint.store.type` as `redis` for portability.
 - `trigger.*` is sufficient for event-driven orchestration.
 - For Kafka sources, set `source.params` (bootstrap servers, topics) or `source.uri`.
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata Keys.
 
 ---
 
@@ -306,7 +306,7 @@ Notes:
 - Health scoring rules live in the runbook; see
   [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 - For snapshot fields, see
-  [90_APPENDIX.md](90_APPENDIX/16_APPENDIX_N_2_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
+  [90_APPENDIX.md](90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
 
 ---
 

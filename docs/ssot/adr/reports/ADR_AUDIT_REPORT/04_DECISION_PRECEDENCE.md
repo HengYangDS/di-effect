@@ -1,4 +1,4 @@
-# Decision Precedence
+# ADR Audit Report: Decision Precedence
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
@@ -6,24 +6,25 @@
 
 Resolve conflicts in this order:
 
-1. [`rules/guidelines.md`](../../../rules/guidelines.md)
-2. ADR SSOTs in `docs/ssot/adr/`
-3. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Appendix A in
-   `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional machine-readable
-   exports are derived from the policy registry.
-4. `pyproject.toml` for dependency ranges and extras; `tox.ini` for the Python support matrix.
-5. [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md)
-6. Core docs in `docs/ssot/core/`
-7. Guides in `docs/ssot/guides/`
+1. [`rules/guidelines.md`](../../../../rules/guidelines.md)
+1. ADR SSOTs in `docs/ssot/adr/`
+1. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Policy DSL -
+   Metadata Keys in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional
+   machine-readable exports are derived from the policy registry.
+1. `pyproject.toml` for dependency ranges and extras; `tox.ini` for the Python support matrix.
+1. [planning/00/01_ECOSYSTEM_PLAN.md](../../../planning/00/01_ECOSYSTEM_PLAN.md)
+1. Core docs in `docs/ssot/core/`
+1. Guides in `docs/ssot/guides/`
 
-Guides are human-facing mirrors; the data-platform guide set (`guides/data-platform/README.md`,
-`00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`, `90_APPENDIX.md`) is the intended source
-for pipeline DSL and orchestration usage and mirrors ADR-034/ADR-035. If a consolidated
-`DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later, it must be derived from this set and
-must not introduce new semantics. The policy registry (`di_effect_data/policy/registry.toml`) is the
-key-level SSOT for metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the
-generated documentation mirror and must not be edited by hand. ADR-034/ADR-035 own schema,
-precedence, and validation mode. Application-layer minimization patterns are documented in
+Guides are human-facing mirrors; the data-platform guide set
+(`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`,
+`90_APPENDIX.md`) is the intended source for pipeline DSL and orchestration usage and mirrors
+ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later,
+it must be derived from this set and must not introduce new semantics. The policy registry
+(`di_effect_data/policy/registry.toml`) is the key-level SSOT for metadata keys; Policy DSL -
+Metadata Keys in `guides/data-platform/90_APPENDIX.md` is the generated documentation mirror and
+must not be edited by hand. ADR-034/ADR-035 own schema, precedence, and validation mode.
+Application-layer minimization patterns are documented in
 `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; they
 are operational guidance aligned to ADRs. Machine-readable exports are optional and derived from the
 policy registry.

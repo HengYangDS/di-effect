@@ -1,4 +1,4 @@
-# Pipeline DSL and Orchestration Alignment - Extension-only
+# ADR Audit Report: Pipeline DSL and Orchestration Alignment - Extension-only
 
 - **Status**: Active
 
@@ -36,20 +36,22 @@
   are extension-owned and adapter-mapped.
 
 - Metadata keys are dot-separated and lower-case; the policy registry
-  (`di_effect_data/policy/registry.toml`) is the key-level SSOT (ADR-034/ADR-035); Appendix A in
-  `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict in CI; runtime warns and
-  preserves unknown keys.
+  (`di_effect_data/policy/registry.toml`) is the key-level SSOT (ADR-034/ADR-035); Policy DSL -
+  Metadata Keys in `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict in CI;
+  runtime warns and preserves unknown keys.
 
 - Machine-readable exports (JSON) are optional and extension-owned; when present they are derived
   from the policy registry.
 
 - Registry format choice: TOML is the policy registry SSOT (comments, stable diff, deterministic
-  parsing via `tomllib`/`tomli`); Appendix A is the documentation mirror; JSON is an optional export
-  for tooling; YAML remains config-only because typing/anchors and parser variance make it a poor
-  schema SSOT. This is the simplest single-SSOT design that stays diff-friendly and reviewable.
+  parsing via `tomllib`/`tomli`); Policy DSL - Metadata Keys is the documentation mirror; JSON is an
+  optional export for tooling; YAML remains config-only because typing/anchors and parser variance
+  make it a poor schema SSOT. This is the simplest single-SSOT design that stays diff-friendly and
+  reviewable.
 
 - Audit metadata (`audit.sink`) and ownership fields (`ownership.team`, `ownership.contact`) are
-  included in the policy registry and Appendix A mirror; adapters preserve them when present.
+  included in the policy registry and Policy DSL - Metadata Keys mirror; adapters preserve them
+  when present.
 
 - Governance validation profile requires `audit.sink` and `ownership.team` in CI; runtime warns if
   missing and preserves unknown keys.

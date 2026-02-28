@@ -39,7 +39,7 @@ def fail(message: str, code: int = 1) -> int:
     Returns:
         int: Exit code value.
     """
-    print(message, file=sys.stderr)
+    sys.stderr.write(message + '\n')
     return code
 
 
@@ -51,4 +51,4 @@ def emit_json(payload: Mapping[str, Any], *, json_lines: bool) -> None:
         json_lines (bool): Whether to emit JSONL single-line output.
     """
     output = dump_json(payload, indent=None if json_lines else 2, compact=json_lines)
-    print(output)
+    sys.stdout.write(output + '\n')

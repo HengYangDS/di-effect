@@ -1,4 +1,4 @@
-# Conclusion
+# ADR Audit Report: Conclusion
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28

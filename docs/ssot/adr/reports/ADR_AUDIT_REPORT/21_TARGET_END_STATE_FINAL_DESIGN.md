@@ -1,4 +1,4 @@
-# Target End State - Final Design
+# ADR Audit Report: Target End State - Final Design
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
@@ -122,5 +122,5 @@
 - Data quality and schema: Great Expectations, Soda, Pandera, PyArrow.
 - Lineage and catalog: OpenLineage, DataHub, OpenMetadata.
 - Governance and policy: PII redaction, RBAC, audit controls.
-- See [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md) for the full
+- See [planning/00/01_ECOSYSTEM_PLAN.md](../../../planning/00/01_ECOSYSTEM_PLAN.md) for the full
   package panorama.

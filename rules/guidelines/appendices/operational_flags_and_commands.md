@@ -1,4 +1,4 @@
-# Appendix C: Operational Flags and Commands
+# Operational Flags and Commands
 
 Env flags (opt-in suites and overrides):
 

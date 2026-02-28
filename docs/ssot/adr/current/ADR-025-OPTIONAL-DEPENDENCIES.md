@@ -178,10 +178,10 @@ validation; provide `optional_with_hooks` as an opt-in observability adapter tha
 ### Adapter Contract - SSOT
 
 1. **Provider mapping**: External resources map to DepKey explicitly.
-2. **Scope mapping**: Adapter declares lifecycle expectations (singleton/request/session).
-3. **Boundary mapping**: Operational failures raise core exceptions; business failures use Result.
-4. **Observability mapping**: Adapters emit core hook payloads via optional hooks (ADR-027).
-5. **Dependency gating**: Optional dependencies are lazy and version-checked at first use.
+1. **Scope mapping**: Adapter declares lifecycle expectations (singleton/request/session).
+1. **Boundary mapping**: Operational failures raise core exceptions; business failures use Result.
+1. **Observability mapping**: Adapters emit core hook payloads via optional hooks (ADR-027).
+1. **Dependency gating**: Optional dependencies are lazy and version-checked at first use.
 
 **Notes**:
 
@@ -227,8 +227,8 @@ validation; provide `optional_with_hooks` as an opt-in observability adapter tha
 ### Derivation Steps - From Invariants to Design
 
 1. Lazy resolution -> proxy-based import deferral.
-2. Deterministic outcome + thread safety -> single importer with lock and event.
-3. Observability -> hook emission via `optional_with_hooks`.
+1. Deterministic outcome + thread safety -> single importer with lock and event.
+1. Observability -> hook emission via `optional_with_hooks`.
 
 ---
 
@@ -273,10 +273,10 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Import `di_effect_core.optional.core` across supported Python versions.
-2. Verify `.available` and `.require()` semantics for missing and installed dependencies.
-3. Validate hook emission on success and failure when using `optional_with_hooks`.
-4. Validate version mismatch errors include installed and required versions.
-5. Validate hook exceptions do not affect dependency resolution when using `optional_with_hooks`.
+1. Verify `.available` and `.require()` semantics for missing and installed dependencies.
+1. Validate hook emission on success and failure when using `optional_with_hooks`.
+1. Validate version mismatch errors include installed and required versions.
+1. Validate hook exceptions do not affect dependency resolution when using `optional_with_hooks`.
 
 ---
 
@@ -322,9 +322,9 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Optional Loader Sketch - Illustrative Only
+#### Optional Loader Sketch - Illustrative Only
 
 ```python
 from di_effect_core.optional.core import optional

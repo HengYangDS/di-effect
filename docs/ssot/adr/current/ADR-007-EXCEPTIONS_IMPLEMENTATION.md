@@ -191,8 +191,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Separation invariant -> business failures remain in Result, framework failures become exceptions.
-2. Ownership and consistency -> define a core `Error` base in `di_effect_core.exceptions`.
-3. Observability requirements -> add stable error codes, immutable context, and hook emission.
+1. Ownership and consistency -> define a core `Error` base in `di_effect_core.exceptions`.
+1. Observability requirements -> add stable error codes, immutable context, and hook emission.
 
 ---
 
@@ -261,9 +261,9 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Base Error Example - Illustrative Only
+#### Base Error Example - Illustrative Only
 
 ```python
 from di_effect_core.exceptions.config import ConfigError
@@ -279,7 +279,7 @@ Notes:
 - Framework errors are exceptions; business errors stay in Result.
 - Error context remains immutable and safe for structured logging.
 
-#### A2. Error Base Sketch - Illustrative Only
+#### Error Base Sketch - Illustrative Only
 
 ```python
 from typing import Mapping, Optional

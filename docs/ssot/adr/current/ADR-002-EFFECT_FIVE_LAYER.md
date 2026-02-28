@@ -206,8 +206,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic separation -> Layer 0-2 exclude runtime concerns.
-2. Extension safety -> Layer 2 isolates metadata and policies.
-3. Runtime orchestration -> Layer 3-4 manage dependencies and execution.
+1. Extension safety -> Layer 2 isolates metadata and policies.
+1. Runtime orchestration -> Layer 3-4 manage dependencies and execution.
 
 ---
 
@@ -264,8 +264,8 @@ remains unconstrained.
 **Acceptance**: Implementation stage only.
 
 1. Public type signatures match ADR-009 and ADR-023.
-2. Computation extensions do not alter Effect semantics.
-3. Core examples cover Layer 0-4 minimal paths.
+1. Computation extensions do not alter Effect semantics.
+1. Core examples cover Layer 0-4 minimal paths.
 
 ---
 
@@ -298,9 +298,9 @@ remains unconstrained.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Layering Sketch - Illustrative Only
+#### Layering Sketch - Illustrative Only
 
 ```python
 from typing import Any
@@ -318,7 +318,7 @@ class Computation:
         self.hooks = hooks or []
 ```
 
-#### A2. Layer Interaction Sketch - Illustrative Only
+#### Layer Interaction Sketch - Illustrative Only
 
 ```python
 from di_effect_core.computation.core import Computation

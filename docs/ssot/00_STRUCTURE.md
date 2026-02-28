@@ -24,6 +24,9 @@ flowchart TB
   index_rst["index.rst"]
   core["core/"]
   adr["adr/"]
+  adr_current["current/"]
+  adr_archives["archives/"]
+  adr_reports["reports/"]
   adr_templates["templates/"]
   guides["guides/"]
   planning["planning/"]
@@ -37,6 +40,9 @@ flowchart TB
   root --> adr
   root --> guides
   root --> planning
+  adr --> adr_current
+  adr --> adr_archives
+  adr --> adr_reports
   adr --> adr_templates
 ```
 
@@ -49,10 +55,13 @@ Key entries:
 - NOTICE.md: SSOT context and validation tools.
 - index.rst: Sphinx index.
 - core/: Core design (see registry for full list).
-- adr/: Architecture Decision Records (see ADR index).
+- adr/: Architecture Decision Records (hub).
+- adr/current/: Active ADRs (one file per ADR).
+- adr/archives/: Superseded ADRs.
+- adr/reports/: ADR audit and supporting analysis.
 - adr/templates/: ADR templates.
 - guides/: Developer guides (see registry).
-- planning/: Roadmap and execution (7 docs).
+- planning/: Roadmap and execution.
 
 ---
 
@@ -72,6 +81,10 @@ Key entries:
 ---
 
 ## ADRs
+
+- **current/**: Active ADRs, single file per ADR.
+- **archives/**: Superseded ADRs retained for history.
+- **reports/**: Audit report and supporting analysis sections.
 
 See [adr/ADR_INDEX.md](adr/ADR_INDEX.md) for the canonical list and status.
 

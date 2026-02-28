@@ -155,7 +155,7 @@ def _collect_done(done, task_index, results, first_exception):
         index = task_index.pop(task)
         try:
             results[index] = task.result()
-        except BaseException as exc:
+        except Exception as exc:  # noqa: BLE001
             if first_exception is None:
                 first_exception = exc
     return first_exception

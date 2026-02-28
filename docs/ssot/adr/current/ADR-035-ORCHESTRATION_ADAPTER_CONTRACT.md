@@ -158,8 +158,8 @@ precedence, and parity tests.
 - Policy precedence is enforced in adapter logic, not in core.
 - Metadata key validation follows the policy registry (`di_effect_data/policy/registry.toml`) as the
   SSOT; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys;
-  Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional JSON
-  exports are derived from the registry when present.
+  Policy DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md` is the documentation mirror;
+  optional JSON exports are derived from the registry when present.
 - Audit and ownership metadata are passed through unchanged to support governance and SLO auditing.
 - Validation profile enforcement: governance profile requires `audit.sink` and `ownership.team` in
   CI.
@@ -224,8 +224,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism invariant -> stable export ordering and identifiers.
-2. Parity invariant -> parity tests against local Injector behavior.
-3. Extension-only invariant -> adapter package outside core.
+1. Parity invariant -> parity tests against local Injector behavior.
+1. Extension-only invariant -> adapter package outside core.
 
 ---
 
@@ -293,12 +293,12 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 canonical checklist.
 
 1. Deterministic export ordering tests pass for at least one orchestrator adapter.
-2. Parity tests pass (local Injector vs orchestrator export).
-3. Metadata validation runs in CI with strict mode; runtime warns and preserves unknown keys.
-4. Governance profile in CI requires `audit.sink` and `ownership.team`.
-5. Policy registry lint passes (SSOT-11 in
+1. Parity tests pass (local Injector vs orchestrator export).
+1. Metadata validation runs in CI with strict mode; runtime warns and preserves unknown keys.
+1. Governance profile in CI requires `audit.sink` and `ownership.team`.
+1. Policy registry lint passes (SSOT-11 in
    [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md)).
-6. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
+1. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
 
 ---
 
@@ -325,7 +325,7 @@ canonical checklist.
 
 ## Appendix
 
-### A. Minimal Adapter Protocol - Illustrative Only
+### Minimal Adapter Protocol - Illustrative Only
 
 ```python
 from typing import Mapping, Optional, Tuple
@@ -358,11 +358,11 @@ class OrchestrationAdapter(Protocol):
         raise NotImplementedError("OrchestrationAdapter.export must be implemented")
 ```
 
-### B. Policy Precedence Rules - Minimum Contract
+### Policy Precedence Rules - Minimum Contract
 
 1. Step metadata overrides pipeline metadata for the same key.
-2. Adapter defaults apply only when metadata is missing.
-3. Conflicts are resolved deterministically (lower of limits, fail-fast on incompatible triggers).
+1. Adapter defaults apply only when metadata is missing.
+1. Conflicts are resolved deterministically (lower of limits, fail-fast on incompatible triggers).
 
 ---
 

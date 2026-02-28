@@ -22,8 +22,8 @@
 Notes:
 
 - Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT);
-  Appendix A in [90_APPENDIX.md](90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md) is the
-  documentation mirror; CI lints strictly and runtime preserves unknown keys.
+  Policy DSL - Metadata Keys in [90_APPENDIX.md](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+  is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
 - When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required;
   `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
 - `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB
@@ -45,7 +45,7 @@ Key takeaways:
 - `script.hash` is a script registry/audit field, not a policy metadata key.
 - Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`,
   `data.freshness.s`).
-- The signal dictionary lives in Appendix Q.1; keep names stable and adapter-emitted.
+- The signal dictionary lives in Signal Dictionary (Minimal); keep names stable and adapter-emitted.
 
 ---
 
@@ -81,16 +81,16 @@ Rules:
 
 1. Inventory pipelines using deprecated script path metadata keys (CI gate `check_script_literals`
    fails).
-2. Register scripts in resource packs and add `resource.uri` (use `res://<pack>/<path>@<version>`).
-3. Set `resource.type=sql` or `resource.type=ddb` and remove deprecated keys.
-4. Update YAML overrides and runtime metadata to pass `resource.uri`; keep
+1. Register scripts in resource packs and add `resource.uri` (use `res://<pack>/<path>@<version>`).
+1. Set `resource.type=sql` or `resource.type=ddb` and remove deprecated keys.
+1. Update YAML overrides and runtime metadata to pass `resource.uri`; keep
    `sql.params`/`ddb.params`.
-5. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`.
-6. Verify strict resource resolution is enabled by default; pack-relative fallbacks are removed.
-7. Canary a run and verify `di-effect resources resolve` points at the expected file.
-8. Remove deprecated file paths from examples/ and docs/EXAMPLES.md, then update script registry
+1. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`.
+1. Verify strict resource resolution is enabled by default; pack-relative fallbacks are removed.
+1. Canary a run and verify `di-effect resources resolve` points at the expected file.
+1. Remove deprecated file paths from examples/ and docs/EXAMPLES.md, then update script registry
    references.
-9. Confirm no deprecated script path keys remain in pipelines, overrides, or docs.
+1. Confirm no deprecated script path keys remain in pipelines, overrides, or docs.
 
 ---
 
@@ -130,10 +130,10 @@ Key takeaways:
 Order:
 
 1. Authentication (principal resolution).
-2. RBAC check (role -> action -> resource).
-3. ABAC check (env, catalog.owner, catalog.tier, governance.classification, governance.region).
-4. Governance checks (redaction, allowlist).
-5. Resource limits (pool, concurrency, SLA).
+1. RBAC check (role -> action -> resource).
+1. ABAC check (env, catalog.owner, catalog.tier, governance.classification, governance.region).
+1. Governance checks (redaction, allowlist).
+1. Resource limits (pool, concurrency, SLA).
 
 Notes:
 
@@ -265,8 +265,8 @@ Precedence:
 | 2     | YAML overrides    | Environment-specific `source.*`/`sink.*`/metadata |
 | 3     | Runtime overrides | Orchestrator context and per-run values           |
 
-Note: Policy conflict precedence is centralized in Appendix I (see
-[90_APPENDIX.md](90_APPENDIX/10_APPENDIX_I_POLICY_CONFLICT_RESOLUTION.md)); avoid ad-hoc rules in
+Note: Policy conflict precedence is centralized in Policy Conflict Resolution (see
+[90_APPENDIX.md](90_APPENDIX/10_POLICY_CONFLICT_RESOLUTION.md)); avoid ad-hoc rules in
 adapters.
 
 Notes:

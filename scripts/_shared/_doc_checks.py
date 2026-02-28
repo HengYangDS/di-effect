@@ -16,6 +16,7 @@ from typing import Sequence
 from scripts._shared._doc_utils import DOCS_DIRNAME
 from scripts._shared._doc_utils import SSOT_DIRNAME
 from scripts._shared._lint_paths import CODESPELL_CONFIG
+from scripts._shared._lint_paths import MARKDOWNLINT_CONFIG
 from scripts._shared._tooling import build_module_command
 from scripts._shared._tooling import find_executable
 from scripts._shared._tooling import require_executable
@@ -38,6 +39,7 @@ MARKDOWN_LINE_BREAKS = 'scripts.checks.check_markdown_line_breaks'
 MARKDOWN_EOF = 'scripts.maintenance.normalize_markdown_eof'
 MARKDOWN_FORMAT = 'scripts.checks.check_markdown_format'
 MARKDOWN_STRUCTURE = 'scripts.checks.check_markdown_structure'
+MARKDOWN_NATIVE = 'scripts.checks.check_doc_native_markdown'
 DOC_MODULES = 'scripts.checks.check_doc_modules'
 MARKDOWN_LINT = 'scripts.checks.check_markdown_lint'
 DOC_FRESHNESS = 'scripts.checks.check_doc_freshness'
@@ -45,7 +47,6 @@ DOC_AUTO_BLOCKS = 'scripts.maintenance.update_doc_auto_blocks'
 DOC_REFERENCE_BREAKS = 'scripts.maintenance.normalize_markdown_reference_breaks'
 VALE_RUN = 'scripts.run.run_vale'
 
-MARKDOWNLINT_CONFIG = '.config/lint/markdown/.markdownlint-cli2.yaml'
 CODESPELL_MODULE = 'codespell_lib'
 DOCS_SCOPE = ('docs', 'rules')
 LYCHEE_CONFIG = '.config/tooling/docs/lychee.toml'
@@ -181,6 +182,10 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
         _make_step(
             'Check markdown structure',
             build_module_command(MARKDOWN_STRUCTURE, *suffix),
+        ),
+        _make_step(
+            'Check markdown native syntax',
+            build_module_command(MARKDOWN_NATIVE, *suffix),
         ),
         _make_step(
             'Check doc auto blocks',

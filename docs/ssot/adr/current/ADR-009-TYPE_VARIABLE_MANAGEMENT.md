@@ -201,8 +201,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Parametricity across modules -> single TypeVar Registry.
-2. Mixed variance positions -> invariant core TypeVars.
-3. Composability requirement -> ban A/B in API; adopt T/U/V and E/F naming.
+1. Mixed variance positions -> invariant core TypeVars.
+1. Composability requirement -> ban A/B in API; adopt T/U/V and E/F naming.
 
 ---
 
@@ -283,9 +283,9 @@ TypeVars but cannot shadow core names.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Registry module - prototype
+#### Registry module - prototype
 
 ```python
 # di_effect_core/types.py
@@ -307,7 +307,7 @@ __all__ = [
 ]
 ```
 
-#### A2. Local mapping usage - prototype
+#### Local mapping usage - prototype
 
 ```python
 from typing import Callable, TypeVar
@@ -323,7 +323,7 @@ def map_result(result: Result[E, T], f: Callable[[T], U]) -> Result[E, U]:
     return result.map(f)
 ```
 
-### B. TypeVar Registry - SSOT
+### TypeVar Registry - SSOT
 
 | Name     | Variance      | Bound     | Meaning                        |
 | -------- | ------------- | --------- | ------------------------------ |
@@ -333,13 +333,13 @@ def map_result(result: Result[E, T], f: Callable[[T], U]) -> Result[E, U]:
 | E_contra | Contravariant | Exception | Error callback input           |
 | T_contra | Contravariant | None      | Value callback input           |
 
-### C. Binding Identity
+### Binding Identity
 
 TypeVar identity is defined by its binding, not its name. Two modules that independently declare E =
 TypeVar('E') create different bindings even if the names match. This breaks cross-module composition
 and violates the parametricity invariant.
 
-### D. Variance Reasoning - Textual
+### Variance Reasoning - Textual
 
 If a TypeVar appears in both input (negative) and output (positive) positions within the same public
 type, only invariance preserves substitution safety. Covariance is permitted only for read-only
@@ -349,7 +349,7 @@ Python typing does not allow `bound=Exception` with `covariant=True` on the same
 TypeVars remain invariant in the registry; any covariance is a property of read-only Protocol views,
 not the registry definition.
 
-### E. Naming Conventions - SSOT
+### Naming Conventions - SSOT
 
 | Use Case                | Name(s)            | Notes                                               |
 | ----------------------- | ------------------ | --------------------------------------------------- |

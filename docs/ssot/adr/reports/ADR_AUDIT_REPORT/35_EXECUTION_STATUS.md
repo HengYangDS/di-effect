@@ -1,4 +1,4 @@
-# Execution Status
+# ADR Audit Report: Execution Status
 
 - **Status**: Active
 
@@ -25,16 +25,16 @@
 - App-layer minimization and curated dependency policy reinforced; zero-dependency is not a goal.
 
 - Data-platform guide set explicitly reaffirmed as the intended DSL/orchestration source; policy
-  registry SSOT and Appendix A mirror reinforced.
+  registry SSOT and Policy DSL - Metadata Keys mirror reinforced.
 
-- Data platform guide (`guides/data-platform/*`) is the intended human-facing source; Appendix A
-  mirrors the policy registry.
+- Data platform guide (`guides/data-platform/*`) is the intended human-facing source; Policy DSL -
+  Metadata Keys mirrors the policy registry.
 
 - Verify/align core and guides to the FP boundary (Computation as policy wrapper), OpenTelemetry
   extension boundary, and compat public import path (no core re-exports).
 
 - CI gate wording aligned across audit, index, and dependency map; policy registry lint and optional
-  export validation are enabled; Appendix A mirror verification remains required.
+  export validation are enabled; Policy DSL - Metadata Keys mirror verification remains required.
 
 - ADR_TEMPLATE updated with the ADR seed template and trigger checklist.
 

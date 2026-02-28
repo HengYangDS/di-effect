@@ -229,8 +229,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Safe encoding invariant -> `serde.safe_encode` never raises; failures return safe strings.
-2. Deterministic output -> cycle detection, truncation rules, and stable ordering in core encoders.
-3. Dependency-robust core -> stdlib `json` by default; schema libs remain optional adapters.
+1. Deterministic output -> cycle detection, truncation rules, and stable ordering in core encoders.
+1. Dependency-robust core -> stdlib `json` by default; schema libs remain optional adapters.
 
 ---
 
@@ -315,9 +315,9 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Safe Encode Usage - Illustrative Only
+#### Safe Encode Usage - Illustrative Only
 
 ```python
 import json
@@ -333,7 +333,7 @@ Notes:
 - `safe_encode` never raises; it produces JSON-safe primitives and collections.
 - Deterministic output is enforced by sorted keys at the JSON boundary.
 
-#### A2. Optional Adapter Sketch - Illustrative
+#### Optional Adapter Sketch - Illustrative
 
 ```python
 from typing import Any
@@ -359,7 +359,7 @@ Notes:
 - Adapters must return `None` to defer when unsupported.
 - Use `serde.hooks.safe_encode_with_hooks` to invoke hook-based encoders.
 
-### B. Candidate Library Notes - High Level
+### Candidate Library Notes - High Level
 
 - **marshmallow**: Schema-driven validation and serialization; best for explicit API contracts.
 - **pydantic**: Model validation and serialization; strong typing with higher dependency weight.
@@ -369,7 +369,7 @@ Notes:
 - **ujson/rapidjson**: Fast JSON encoders; behavior and compatibility vary by version.
 - **jsonpickle**: Arbitrary object graphs; includes type metadata and is not log-safe.
 
-### C. Evaluation Matrix - Qualitative
+### Evaluation Matrix - Qualitative
 
 Notes:
 

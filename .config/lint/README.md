@@ -13,18 +13,22 @@ Centralized linting and formatting configs used by repo tooling and pre-commit h
 
 ### Python
 
-- `python/README.md`: Entry point for Python lint configs.
-- `python/bandit.toml`: Bandit config (`scripts.run.run_bandit`).
-- `python/import-linter.ini`: Import Linter config (`scripts.run.run_import_linter`).
-- `python/docstr-coverage.yaml`: Docstring coverage config (`scripts.run.run_docstr_coverage`).
+- `python.md`: Entry point for Python lint configs.
+- `python-bandit.toml`: Bandit config (`scripts.run.run_bandit`).
+- `python-import-linter.ini`: Import Linter config (`scripts.run.run_import_linter`).
+- `python-docstr-coverage.yaml`: Docstring coverage config (`scripts.run.run_docstr_coverage`).
 
 ### Markdown + Prose
 
-- `markdown/.markdownlint-cli2.yaml`: markdownlint config (`scripts.checks.check_markdown_lint`).
-- `markdown/mermaid.json`: Mermaid CLI config (`scripts.checks.check_mermaid_render`).
-- `markdown/.mdformat.toml`: mdformat config (`scripts.run.run_markdown_format`).
-- `prose/codespell.ini`: codespell config (pre-commit codespell hook).
-- `prose/vale.ini`: Vale config (styles in `rules/lint/vale/styles/`).
+- `markdown.md`: Entry point for Markdown lint configs.
+- `.markdownlint-cli2.yaml`: markdownlint config (`scripts.checks.check_markdown_lint`).
+- `mermaid.json`: Mermaid CLI config (`scripts.checks.check_mermaid_render`).
+- `mdformat.toml`: mdformat config (`scripts.run.run_markdown_format`), with explicit
+  extensions/codeformatters to avoid environment drift.
+- `prose.md`: Entry point for prose lint configs.
+- `prose-codespell.ini`: codespell config (pre-commit codespell hook).
+- `prose-vale.ini`: Vale config (styles in `rules/lint/vale/styles/`; `project_strict` applies to
+  `rules/` and `docs/ssot/guides/reference/`).
 
 ---
 
@@ -40,5 +44,5 @@ Centralized linting and formatting configs used by repo tooling and pre-commit h
 ## Notes
 
 - Pre-commit config lives at repo root: `.pre-commit-config.yaml`.
-- Markdown sub-readmes: `prose/README.md`, `markdown/README.md`.
-- Docstrings guidance: `python/README.md`.
+- Markdown/prose guides: `markdown.md`, `prose.md`.
+- Docstrings guidance: `python.md`.

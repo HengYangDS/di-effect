@@ -52,7 +52,7 @@ def sync_board() -> None:
         lines.append('')
         lines.append('## {0}'.format(STATUS_LABELS[status]))
         bucket = [task for task in tasks.values() if task.get('status') == status]
-        bucket.sort(key=lambda item: item['id'])
+        bucket.sort(key=lambda item: str(item.get('id', '')))
         if not bucket:
             lines.append('- (empty)')
             continue

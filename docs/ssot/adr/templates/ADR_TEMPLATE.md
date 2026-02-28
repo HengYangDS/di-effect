@@ -196,8 +196,8 @@ flowchart LR
 ### Derivation Steps
 
 1. [Invariant/constraint] -> [Design/structure]
-2. [Invariant/constraint] -> [Design/structure]
-3. [Invariant/constraint] -> [Design/structure]
+1. [Invariant/constraint] -> [Design/structure]
+1. [Invariant/constraint] -> [Design/structure]
 
 ---
 
@@ -266,10 +266,10 @@ describe the method; prefer measured data.
 **Acceptance**: Implementation stage only.
 
 1. [CI install covers all supported versions]
-2. [Fast path / optional dependency install + wheels coverage]
-3. [Fallback path auto-degrade + core tests pass]
-4. [Performance regression thresholds enforced in CI]
-5. [Parity/property tests for dual-path or multi-backend behavior]
+1. [Fast path / optional dependency install + wheels coverage]
+1. [Fallback path auto-degrade + core tests pass]
+1. [Performance regression thresholds enforced in CI]
+1. [Parity/property tests for dual-path or multi-backend behavior]
 
 ### Cost and Scope
 

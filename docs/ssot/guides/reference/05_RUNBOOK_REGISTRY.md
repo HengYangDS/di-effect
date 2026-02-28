@@ -49,6 +49,7 @@ and assumption schema.
 | `python -m scripts.checks.check_doc_freshness`                      | Check documentation freshness based on governance policy.                        | `scripts/checks/check_doc_freshness.py`                      |
 | `python -m scripts.checks.check_doc_modules`                        | Validate doc commands that invoke local modules.                                 | `scripts/checks/check_doc_modules.py`                        |
 | `python -m scripts.checks.check_doc_naming`                         | Validate SSOT doc naming conventions.                                            | `scripts/checks/check_doc_naming.py`                         |
+| `python -m scripts.checks.check_doc_native_markdown`                | Fail if Sphinx/MyST-only syntax appears in Markdown.                             | `scripts/checks/check_doc_native_markdown.py`                |
 | `python -m scripts.checks.check_doc_registry`                       | Validate REGISTRY coverage and consistency.                                      | `scripts/checks/check_doc_registry.py`                       |
 | `python -m scripts.checks.check_format_template_schema`             | Validate format template TOML files against the template schema.                 | `scripts/checks/check_format_template_schema.py`             |
 | `python -m scripts.checks.check_guidelines_links`                   | Flag unlinked rules/guidelines\*.                                                | `scripts/checks/check_guidelines_links.py`                   |

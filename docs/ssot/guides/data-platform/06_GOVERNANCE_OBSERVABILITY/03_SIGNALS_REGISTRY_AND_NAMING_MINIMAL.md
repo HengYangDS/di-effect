@@ -9,8 +9,8 @@
 Key takeaways:
 
 - Metadata keys are validated by the policy registry (`di_effect_data/policy/registry.toml`);
-  signals are emitted by hooks/adapters. Appendix A in
-  [90_APPENDIX.md](../90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md) is the documentation
+  signals are emitted by hooks/adapters. Policy DSL - Metadata Keys in
+  [90_APPENDIX.md](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md) is the documentation
   mirror.
 - Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
 - A lightweight signal registry is recommended as documentation only (no runtime enforcement).

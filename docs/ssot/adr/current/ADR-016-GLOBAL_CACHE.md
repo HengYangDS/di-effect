@@ -142,7 +142,7 @@ This ADR defines which budgets apply.
 ### Derivation Steps - From Invariants to Design
 
 1. Isolation by default -> GlobalCache is opt-in.
-2. Lifecycle safety -> explicit cleanup APIs.
+1. Lifecycle safety -> explicit cleanup APIs.
 
 ---
 
@@ -207,9 +207,9 @@ unchanged.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. GlobalCache Sketch - Illustrative Only
+#### GlobalCache Sketch - Illustrative Only
 
 ```python
 from typing import Any
@@ -236,7 +236,7 @@ Notes:
 - Keys should include registry and graph version identifiers.
 - Cleanup is explicit; caches are process-local only.
 
-#### A2. Cache Key Sketch - Illustrative Only
+#### Cache Key Sketch - Illustrative Only
 
 ```python
 registry_version = 42

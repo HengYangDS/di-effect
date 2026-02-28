@@ -172,7 +172,7 @@ This ADR defines which budgets apply.
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism -> stable ordering in exports.
-2. Dual use -> Mermaid and JSON outputs.
+1. Dual use -> Mermaid and JSON outputs.
 
 ---
 
@@ -227,9 +227,9 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Exports are pure functions with no I/O.
-2. Ordering is deterministic across runs.
-3. Schema versioning is applied to incompatible JSON changes.
-4. Statistics output is immutable and deterministic.
+1. Ordering is deterministic across runs.
+1. Schema versioning is applied to incompatible JSON changes.
+1. Statistics output is immutable and deterministic.
 
 ---
 
@@ -267,9 +267,9 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Export Payload Sketch - Illustrative Only
+#### Export Payload Sketch - Illustrative Only
 
 ```python
 payload = {
@@ -295,7 +295,7 @@ payload = {
 }
 ```
 
-#### A2. GraphStatistics Data Object - Illustrative Only
+#### GraphStatistics Data Object - Illustrative Only
 
 ```python
 from di_effect_compat.attrs import frozen

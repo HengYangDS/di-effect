@@ -32,7 +32,7 @@
 
 - [Hot Path Metadata Template](14_HOT_PATH_METADATA_TEMPLATE.md)
 
-- [L2/L3 Metadata Templates](15_L2_L3_METADATA_TEMPLATES.md)
+- [Layer 2 and 3 Metadata Templates](15_L2_L3_METADATA_TEMPLATES.md)
 
 - [PIT Backfill Run Template](16_PIT_BACKFILL_RUN_TEMPLATE.md)
 

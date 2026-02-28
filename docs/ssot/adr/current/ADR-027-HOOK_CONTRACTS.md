@@ -221,7 +221,7 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Stable contracts -> single hook list + schema in this ADR.
-2. Safety invariant -> emission wrapper suppresses exceptions.
+1. Safety invariant -> emission wrapper suppresses exceptions.
 
 ---
 
@@ -270,8 +270,8 @@ flowchart LR
 
 1. Hook specs in `di_effect_core.hooks.core` expose `on_event` and `encode`, and event taxonomy
    matches this ADR.
-2. Hook emission is wrapped and never raises.
-3. Payload schemas are covered by unit tests.
+1. Hook emission is wrapped and never raises.
+1. Payload schemas are covered by unit tests.
 
 ---
 
@@ -296,9 +296,9 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Hook specs - illustrative
+#### Hook specs - illustrative
 
 ```python
 from pluggy import HookspecMarker
@@ -317,7 +317,7 @@ class HookSpecs:
         pass
 ```
 
-#### A2. Safe hook emission wrapper
+#### Safe hook emission wrapper
 
 ```python
 def emit_event(pm, event) -> None:

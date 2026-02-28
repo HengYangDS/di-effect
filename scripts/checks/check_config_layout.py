@@ -10,12 +10,10 @@ from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._lint_paths import BANDIT_CONFIG
+from scripts._shared._lint_paths import CODESPELL_CONFIG
 from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
 from scripts._shared._lint_paths import IMPORT_LINTER_CONFIG
 from scripts._shared._lint_paths import LINT_DIR
-from scripts._shared._lint_paths import LINT_MARKDOWN_DIR
-from scripts._shared._lint_paths import LINT_PROSE_DIR
-from scripts._shared._lint_paths import LINT_PYTHON_DIR
 from scripts._shared._lint_paths import MARKDOWNLINT_CONFIG
 from scripts._shared._lint_paths import MDFORMAT_CONFIG
 from scripts._shared._lint_paths import MERMAID_CONFIG
@@ -38,25 +36,50 @@ RUNTIME_ENV_FILENAME = 'environment.yml'
 LINT_BASELINE_PATTERN = '*-baseline.json'
 IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
-LINT_ALLOWED_FILES = {'README.md'}
-LINT_ALLOWED_DIRS = {LINT_MARKDOWN_DIR.name, LINT_PROSE_DIR.name, LINT_PYTHON_DIR.name}
+LINT_ALLOWED_FILES = {
+    'README.md',
+    'markdown.md',
+    '.markdownlint-cli2.yaml',
+    'mdformat.toml',
+    'mermaid.json',
+    'prose.md',
+    'prose-codespell.ini',
+    'prose-vale.ini',
+    'python.md',
+    'python-bandit.toml',
+    'python-import-linter.ini',
+    'python-docstr-coverage.yaml',
+}
+LINT_ALLOWED_DIRS: set = set()
 LINT_REQUIRED_FILES = [
     BANDIT_CONFIG,
     IMPORT_LINTER_CONFIG,
     DOCSTR_COVERAGE_CONFIG,
     VALE_CONFIG,
+    CODESPELL_CONFIG,
     MARKDOWNLINT_CONFIG,
     MERMAID_CONFIG,
     MDFORMAT_CONFIG,
 ]
 LINT_FORBIDDEN_PATHS = [
-    LINT_DIR / 'bandit.toml',
-    LINT_DIR / 'docstr-coverage.yaml',
-    LINT_DIR / 'import-linter',
-    LINT_DIR / 'vale.ini',
-    LINT_PROSE_DIR / 'vale',
+    LINT_DIR / 'markdown',
+    LINT_DIR / 'prose',
+    LINT_DIR / 'python',
+    LINT_DIR / '.mdformat.toml',
+    LINT_DIR / 'markdownlint-cli2.yaml',
+    LINT_DIR / 'markdown.markdownlint-cli2.yaml',
+    LINT_DIR / 'markdown' / '.markdownlint-cli2.yaml',
+    LINT_DIR / 'markdown' / '.mdformat.toml',
+    LINT_DIR / 'markdown' / 'mermaid.json',
+    LINT_DIR / 'markdown' / 'README.md',
+    LINT_DIR / 'prose' / 'codespell.ini',
+    LINT_DIR / 'prose' / 'vale.ini',
+    LINT_DIR / 'prose' / 'README.md',
+    LINT_DIR / 'python' / 'bandit.toml',
+    LINT_DIR / 'python' / 'import-linter.ini',
+    LINT_DIR / 'python' / 'docstr-coverage.yaml',
+    LINT_DIR / 'python' / 'README.md',
 ]
-LINT_FLAT_DIRS = [LINT_PYTHON_DIR, LINT_PROSE_DIR, LINT_MARKDOWN_DIR]
 CONFIG_ALLOWED_DIRS = {
     'ci',
     'env',
@@ -145,8 +168,6 @@ def _check_lint_layout(root: Path) -> list:
     issues.extend(_check_lint_root_entries(root, lint_root))
     issues.extend(_check_lint_required_files(root))
     issues.extend(_check_lint_forbidden_paths(root))
-    issues.extend(_check_lint_flat_dirs(root))
-
     return issues
 
 
@@ -179,20 +200,6 @@ def _check_lint_forbidden_paths(root: Path) -> list:
     return issues
 
 
-def _check_lint_flat_dirs(root: Path) -> list:
-    issues = []
-    for rel_dir in LINT_FLAT_DIRS:
-        parent = root / rel_dir
-        if not parent.is_dir():
-            continue
-        for entry in parent.iterdir():
-            if entry.is_dir():
-                issues.append(
-                    f'Lint configs must be flat (no subdirs): {entry.relative_to(root).as_posix()}'
-                )
-    return issues
-
-
 # ============================================================================
 # Main
 # ============================================================================
@@ -213,8 +220,8 @@ def main() -> int:
         for issue in issues:
             emit_line(f'- {issue}')
         emit_line(
-            'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs flat'
-            ' under .config/lint/{python,markdown,prose}.'
+            'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs flat under'
+            ' .config/lint with domain-prefixed filenames.'
         )
         return 1
 

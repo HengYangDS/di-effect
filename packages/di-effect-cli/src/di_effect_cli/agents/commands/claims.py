@@ -29,6 +29,7 @@ from di_effect_cli.agents.state.claims import touch_claim_file
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.tasks import task_exists
 from di_effect_cli.agents.time import now_ts
+from di_effect_cli.output import emit_line
 
 # ============================================================================
 # Exports
@@ -48,7 +49,7 @@ __all__ = [
 # ============================================================================
 
 
-def claim_task(task_id: str, agent_id: str, ttl_min: int, force: bool) -> int:
+def claim_task(task_id: str, agent_id: str, ttl_min: int, *, force: bool) -> int:
     """Create or take over a claim for a task.
 
     Args:
@@ -141,12 +142,12 @@ def run_claim(args: SimpleNamespace) -> int:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
     if not task_exists(args.task_id):
         return fail('Task not found. Use task add first.')
-    result = claim_task(args.task_id, agent_id, args.ttl_min, args.force)
+    result = claim_task(args.task_id, agent_id, args.ttl_min, force=args.force)
     if result != 0 or not args.sync_files:
         return result
     files = git_status_files()
     if not files:
-        print('No git status files found for sync.')
+        emit_line('No git status files found for sync.')
         return result
     event = {
         'type': 'task.update',

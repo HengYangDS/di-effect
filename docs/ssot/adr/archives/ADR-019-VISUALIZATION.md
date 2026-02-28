@@ -9,7 +9,7 @@
 - **Latest Version**: 3.0
 - **Scope**: di-effect-core / Module / graph tooling
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../ADR_INDEX.md)
 
 > **Boundary Statement**: Superseded by ADR-018; retained only as a historical pointer.
 >
@@ -61,9 +61,9 @@ semantics?
 ## Constraints
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../../tox.ini)).
+  [tox.ini](../../../../tox.ini)).
 - **Backports**: Runtime backports in ADR-008; typing backports use `typing_extensions`.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
 - **SSOT**: Graph export and visualization metadata are defined in ADR-018.
 
 ---
@@ -100,7 +100,7 @@ as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 ## Alternatives
 
 1. **Keep visualization separate**: Rejected due to duplication and drift risk.
-2. **Fold into ADR-018 (chosen)**: Keeps export and visualization metadata consistent.
+1. **Fold into ADR-018 (chosen)**: Keeps export and visualization metadata consistent.
 
 ---
 

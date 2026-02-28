@@ -8,7 +8,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Optional
 
-from scripts._shared._lint_paths import LINT_MARKDOWN_DIR
+from scripts._shared._lint_paths import MDFORMAT_CONFIG
 
 # ============================================================================
 # Exports
@@ -39,16 +39,23 @@ def override_thematic_break_renderer() -> None:
 
 def resolve_mdformat_config_dir(root: Path) -> Optional[Path]:
     """Return mdformat config directory when present."""
-    root_config = root / '.mdformat.toml'
+    root_config = root / 'mdformat.toml'
     if root_config.exists():
         return root
-    for config_dir in (
-        root / LINT_MARKDOWN_DIR,
+    legacy_root = root / '.mdformat.toml'
+    if legacy_root.exists():
+        return root
+    lint_config = root / MDFORMAT_CONFIG
+    if lint_config.exists():
+        return lint_config.parent
+    legacy_dirs = (
+        root / '.config' / 'lint' / 'markdown',
         root / '.config' / 'markdown',
-    ):
-        config_path = config_dir / '.mdformat.toml'
-        if config_path.exists():
-            return config_dir
+    )
+    for config_dir in legacy_dirs:
+        for name in ('mdformat.toml', '.mdformat.toml'):
+            if (config_dir / name).exists():
+                return config_dir
     return None
 
 

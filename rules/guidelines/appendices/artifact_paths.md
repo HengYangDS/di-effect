@@ -1,4 +1,4 @@
-# Appendix B: Artifact Paths
+# Artifact Paths
 
 All generated outputs live under the artifact root (`var/`). This map is project-specific reference.
 

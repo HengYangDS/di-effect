@@ -1,4 +1,4 @@
-# Appendix D: SSOT Reference Map
+# SSOT Reference Map
 
 Stable, high-value pointers for policies and registries referenced in this guide.
 

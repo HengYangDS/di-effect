@@ -35,5 +35,5 @@ Notes:
 
 - These tests validate the adapter layer only; engines remain external.
 - Store evidence snapshots in CI artifacts.
-- Tier gates align with Appendix Q.3 (see
-  [22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../90_APPENDIX/22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+- Tier gates align with Tier-to-Threshold Matrix (Minimal) (see
+  [22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).

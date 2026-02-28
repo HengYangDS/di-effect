@@ -63,7 +63,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `1` = low priority
 - `2` = normal priority
 - `3` = high priority
-- `4` = urgent, address soon
+- `4` = urgent, address within 5 business days
 - `5` = critical, blocker's blocker
 
 ---
@@ -78,11 +78,11 @@ Use `priority 0..5` consistently to signal urgency and importance:
 ## Quickstart
 
 1. Set `AGENT_ID` (env) or pass `--agent`.
-2. `python -m scripts.agents.cli init`
-3. `python -m scripts.agents.cli task add task-1 "Describe the task"`
-4. `python -m scripts.agents.cli claim task-1`
-5. `python -m scripts.agents.cli note "Started work" --task task-1`
-6. `python -m scripts.agents.cli release task-1 --status done`
+1. `python -m scripts.agents.cli init`
+1. `python -m scripts.agents.cli task add task-1 "Describe the task"`
+1. `python -m scripts.agents.cli claim task-1`
+1. `python -m scripts.agents.cli note "Started work" --task task-1`
+1. `python -m scripts.agents.cli release task-1 --status done`
 
 ---
 

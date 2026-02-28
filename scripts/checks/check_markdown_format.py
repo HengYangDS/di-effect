@@ -65,6 +65,7 @@ app = typer.Typer(help='Validate common Markdown formatting pitfalls.', add_comp
 def run(
     ctx: typer.Context,
     paths: List[Path] = PATHS_ARGUMENT,
+    *,
     cache: Optional[bool] = typer.Option(
         None,
         '--cache/--no-cache',
@@ -96,7 +97,7 @@ def run(
         emit_line('No markdown files to check.')
         return 0
 
-    cache_enabled = _resolve_cache_enabled(args.cache)
+    cache_enabled = _resolve_cache_enabled(value=args.cache)
     cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
     cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
     fingerprint = None
@@ -131,7 +132,7 @@ def run(
 # ============================================================================
 
 
-def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+def _resolve_cache_enabled(*, value: Optional[bool]) -> bool:
     if value is not None:
         return value
     raw = os.environ.get(CACHE_ENV)
@@ -275,25 +276,24 @@ def _check_ssot_special_files(rel_path: Path, title: str) -> list:
 
 def _check_adr_title(rel_path: Path, title: str) -> list:
     """Return check adr title."""
-    if rel_path.parts[:3] != ('docs', 'ssot', 'adr'):
-        return []
-    if _is_adr_section_file(rel_path):
-        return []
+    errors: list = []
+    if rel_path.parts[:3] != ('docs', 'ssot', 'adr') or _is_adr_section_file(rel_path):
+        return errors
     adr_match = ADR_FILE_RE.match(rel_path.name)
     if adr_match:
         expected = f'ADR-{adr_match.group(1)}'
         if not title.startswith(expected):
-            return [f"{rel_path}: H1 title must start with '{expected}'"]
-        return []
+            errors.append(f"{rel_path}: H1 title must start with '{expected}'")
+        return errors
     if rel_path.name == 'README.md':
         if not title.startswith(('Architecture Decision Records', 'ADR')):
-            return [
+            errors.append(
                 f"{rel_path}: H1 title must start with 'Architecture Decision Records' or 'ADR'"
-            ]
-        return []
+            )
+        return errors
     if not title.startswith('ADR'):
-        return [f"{rel_path}: H1 title must start with 'ADR'"]
-    return []
+        errors.append(f"{rel_path}: H1 title must start with 'ADR'")
+    return errors
 
 
 def _is_adr_section_file(rel_path: Path) -> bool:
@@ -303,9 +303,13 @@ def _is_adr_section_file(rel_path: Path) -> bool:
     if len(rel_path.parts) < ADR_SECTION_PARTS_MIN:
         return False
     parent = rel_path.parts[3]
-    if not parent.startswith(('ADR-', 'ADR_')):
-        return False
-    return bool(ADR_SECTION_RE.match(rel_path.name))
+    if parent.startswith(('ADR-', 'ADR_')):
+        return bool(ADR_SECTION_RE.match(rel_path.name))
+    if parent == 'reports' and len(rel_path.parts) >= ADR_SECTION_PARTS_MIN + 1:
+        report_parent = rel_path.parts[4]
+        if report_parent.startswith(('ADR-', 'ADR_')):
+            return bool(ADR_SECTION_RE.match(rel_path.name))
+    return False
 
 
 def _check_core_series_title(rel_path: Path, title: str) -> list:

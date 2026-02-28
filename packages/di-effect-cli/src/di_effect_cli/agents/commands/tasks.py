@@ -28,6 +28,7 @@ from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import task_exists
+from di_effect_cli.output import emit_line
 
 # ============================================================================
 # Exports
@@ -234,7 +235,7 @@ def run_files(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911
         updated += 1
     sync_board()
     if not args.quiet:
-        print('Updated files for {0} task(s).'.format(updated))
+        emit_line('Updated files for {0} task(s).'.format(updated))
     return 0
 
 
@@ -263,5 +264,5 @@ def run_status(_args: SimpleNamespace) -> int:
     sync_board()
     board_file = get_paths().board_file
     if board_file.exists():
-        print(board_file.read_text(encoding='utf-8'))
+        emit_line(board_file.read_text(encoding='utf-8'))
     return 0

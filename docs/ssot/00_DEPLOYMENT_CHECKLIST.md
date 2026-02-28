@@ -164,22 +164,22 @@ Quarterly:
 Build failures:
 
 1. Check ReadTheDocs build log.
-2. Run local Sphinx build: `python -m sphinx -b html docs var/artifacts/docs/html`.
-3. Fix identified issues.
-4. Push fix and verify rebuild succeeds.
+1. Run local Sphinx build: `python -m sphinx -b html docs var/artifacts/docs/html`.
+1. Fix identified issues.
+1. Push fix and verify rebuild succeeds.
 
 Broken links:
 
 1. Run linkcheck: `python -m scripts.lint.check_doc_links`.
-2. Fix or update broken links.
-3. Re-run validation.
-4. Commit and push.
+1. Fix or update broken links.
+1. Re-run validation.
+1. Commit and push.
 
 Search issues:
 
 1. Rebuild documentation (refreshes search index).
-2. Clear browser cache.
-3. Contact ReadTheDocs support if persistent.
+1. Clear browser cache.
+1. Contact ReadTheDocs support if persistent.
 
 ---
 
@@ -280,7 +280,7 @@ Automatic on every push to `master`:
 
 ---
 
-## Appendix A: Commands Reference
+## Commands Reference
 
 ### Local Testing
 
@@ -327,7 +327,7 @@ python -m scripts.run.run_policy
 
 ---
 
-## Appendix B: Troubleshooting
+## Troubleshooting
 
 Common issues and fixes:
 

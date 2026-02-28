@@ -51,7 +51,7 @@ Notes:
 
 - Features are published like curated datasets.
 - Model training references the dataset id, not raw sources.
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata Keys.
 
 ---
 

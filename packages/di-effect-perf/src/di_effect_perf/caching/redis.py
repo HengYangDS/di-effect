@@ -72,7 +72,7 @@ class RedisCache(AsyncCacheBase):
         value = await self.redis.get(key)
         if value is None:
             return None
-        return pickle.loads(value)  # nosec B301
+        return pickle.loads(value)  # nosec B301  # noqa: S301
 
     async def set(self, key: str, value: Any, ttl: Optional[int] = None) -> None:
         """Set value in cache.

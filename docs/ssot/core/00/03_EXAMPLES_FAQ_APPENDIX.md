@@ -14,7 +14,7 @@ This document is split into focused sections:
 
 - [6. End-to-End Examples](03_EXAMPLES_FAQ_APPENDIX/01_6_END_TO_END_EXAMPLES.md)
 - [8. FAQ](03_EXAMPLES_FAQ_APPENDIX/02_8_FAQ.md)
-- [Appendix A: ADR Quick Index](03_EXAMPLES_FAQ_APPENDIX/03_APPENDIX_A_ADR_QUICK_INDEX.md)
-- [Appendix B: Glossary](03_EXAMPLES_FAQ_APPENDIX/04_APPENDIX_B_GLOSSARY.md)
+- [ADR Quick Index](03_EXAMPLES_FAQ_APPENDIX/03_ADR_QUICK_INDEX.md)
+- [Glossary](03_EXAMPLES_FAQ_APPENDIX/04_GLOSSARY.md)
 
 For cross-links and navigation, use the section index above.

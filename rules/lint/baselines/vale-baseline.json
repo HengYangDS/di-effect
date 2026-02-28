@@ -52,43 +52,43 @@
       "check": "project.Weasel",
       "line": 70,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/ssot/adr/ADR-018-GRAPH_PERSISTENCE.md"
+      "path": "docs/ssot/adr/current/ADR-018-GRAPH_PERSISTENCE.md"
     },
     {
       "check": "project.Weasel",
       "line": 156,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/ssot/adr/ADR-018-GRAPH_PERSISTENCE.md"
+      "path": "docs/ssot/adr/current/ADR-018-GRAPH_PERSISTENCE.md"
     },
     {
       "check": "project.Weasel",
       "line": 187,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md"
+      "path": "docs/ssot/adr/current/ADR-027-HOOK_CONTRACTS.md"
     },
     {
       "check": "project.Weasel",
       "line": 209,
       "message": "Avoid vague qualifier 'clearly'.",
-      "path": "docs/ssot/adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md"
+      "path": "docs/ssot/adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY.md"
     },
     {
       "check": "project.Weasel",
       "line": 269,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/ssot/adr/ADR_AUDIT_REPORT.md"
+      "path": "docs/ssot/adr/reports/ADR_AUDIT_REPORT.md"
     },
     {
       "check": "project.Weasel",
       "line": 271,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/ssot/adr/ADR_AUDIT_REPORT.md"
+      "path": "docs/ssot/adr/reports/ADR_AUDIT_REPORT.md"
     },
     {
       "check": "project.Weasel",
       "line": 610,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/ssot/adr/ADR_AUDIT_REPORT.md"
+      "path": "docs/ssot/adr/reports/ADR_AUDIT_REPORT.md"
     },
     {
       "check": "project.Weasel",

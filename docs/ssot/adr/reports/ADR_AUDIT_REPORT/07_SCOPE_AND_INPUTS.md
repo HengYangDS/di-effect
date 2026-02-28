@@ -1,4 +1,4 @@
-# Scope and Inputs
+# ADR Audit Report: Scope and Inputs
 
 - **Status**: Active
 
@@ -11,17 +11,17 @@
 
 - Inputs (local):
 
-  - [ADR_INDEX.md](../ADR_INDEX.md) (ADR-001 through ADR-035)
-  - [ADR_DEPENDENCY_MAP.md](../ADR_DEPENDENCY_MAP.md)
+  - [ADR_INDEX.md](../../ADR_INDEX.md) (ADR-001 through ADR-035)
+  - [ADR_DEPENDENCY_MAP.md](../../ADR_DEPENDENCY_MAP.md)
   - `docs/ssot/core/*`
   - `docs/ssot/guides/*` (including `docs/ssot/guides/data-platform/*`)
-  - Appendix A in `guides/data-platform/90_APPENDIX.md` (documentation mirror generated from the
-    policy registry)
+  - Policy DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md` (documentation mirror
+    generated from the policy registry)
   - `guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`
     (intended human-facing DSL/orchestration source)
   - `guides/usage/03_ENTERPRISE_POSITIONING.md` (app-layer minimization patterns)
   - `guides/usage/01_CODE_EXAMPLES.md` (minimal app workflow exemplars)
-  - [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md)
+  - [planning/00/01_ECOSYSTEM_PLAN.md](../../../planning/00/01_ECOSYSTEM_PLAN.md)
 
 - Historical references (external, non-SSOT):
 

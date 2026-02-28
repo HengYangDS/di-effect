@@ -1,4 +1,4 @@
-# L2/L3 Metadata Templates
+# Layer 2 and 3 Metadata Templates
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28

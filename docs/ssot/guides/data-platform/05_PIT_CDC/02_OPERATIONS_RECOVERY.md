@@ -37,9 +37,9 @@ Rollback window:
 Restore flow (compact):
 
 1. Identify drifted partitions (checksum or PIT validation).
-2. Restore archived partitions to a staging area.
-3. Swap partitions atomically (or by controlled detach/attach).
-4. Re-run PIT validation and emit audit event.
+1. Restore archived partitions to a staging area.
+1. Swap partitions atomically (or by controlled detach/attach).
+1. Re-run PIT validation and emit audit event.
 
 Minimal restore checklist:
 
@@ -255,14 +255,14 @@ Key takeaways:
 
 Validation steps (minimal):
 
-| Step | Action                                  | Artifact                            | Pass criteria                                |
-| ---- | --------------------------------------- | ----------------------------------- | -------------------------------------------- |
-| 1    | capture pre-run lineage snapshot        | lineage snapshot (before)           | snapshot stored                              |
-| 2    | run replay with pinned version + hashes | replay run logs                     | `release.version` + `script.hash` (registry) |
-| 3    | compare expected vs emitted lineage     | lineage diff report                 | no unexpected edge loss                      |
-| 4    | generate impact report                  | impact analysis report (Appendix N) | approvals captured                           |
-| 5    | validate data/quality                   | checksum + `quality.pass`           | pass                                         |
-| 6    | publish updated data map snapshot       | lineage snapshot (after)            | staleness \<= SLA                            |
+| Step | Action                                  | Artifact                                                 | Pass criteria                                |
+| ---- | --------------------------------------- | -------------------------------------------------------- | -------------------------------------------- |
+| 1    | capture pre-run lineage snapshot        | lineage snapshot (before)                                | snapshot stored                              |
+| 2    | run replay with pinned version + hashes | replay run logs                                          | `release.version` + `script.hash` (registry) |
+| 3    | compare expected vs emitted lineage     | lineage diff report                                      | no unexpected edge loss                      |
+| 4    | generate impact report                  | impact analysis report (Impact Analysis Report Template) | approvals captured                           |
+| 5    | validate data/quality                   | checksum + `quality.pass`                                | pass                                         |
+| 6    | publish updated data map snapshot       | lineage snapshot (after)                                 | staleness \<= SLA                            |
 
 Notes:
 

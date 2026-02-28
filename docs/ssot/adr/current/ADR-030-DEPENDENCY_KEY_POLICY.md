@@ -175,7 +175,7 @@ normalization at API boundaries, and canonical string identity.
 ### Derivation Steps - From Invariants to Design
 
 1. Deterministic identity -> explicit key wrappers.
-2. Explicitness -> deterministic normalization (type -> TypeKey) only; alias map for key bridging.
+1. Explicitness -> deterministic normalization (type -> TypeKey) only; alias map for key bridging.
 
 ---
 
@@ -250,7 +250,7 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Illustrative Only
+### Design Prototypes - Illustrative Only
 
 ```python
 from typing import Tuple

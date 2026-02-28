@@ -40,6 +40,8 @@
 - Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `REGISTRY.md`.
 - In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
+- Headings should be descriptive; avoid letter/number prefixes (A1, Q1, L0) unless required for
+  series numbering.
 - Repo-wide naming conventions live in [06_REPO_LAYOUT.md](../../reference/06_REPO_LAYOUT.md).
 
 ---

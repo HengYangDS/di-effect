@@ -48,10 +48,10 @@
 The di-effect ecosystem follows a five-tier architecture (ADR-020):
 
 1. **Compat**: Runtime backports and backends
-2. **Core**: Pure dependency injection kernel
-3. **Stdlib**: Optional utilities (config/serde/logging)
-4. **Extensions**: Specialized packages (perf, observability, data, orchestration)
-5. **Ecosystem**: Third-party plugins
+1. **Core**: Pure dependency injection kernel
+1. **Stdlib**: Optional utilities (config/serde/logging)
+1. **Extensions**: Specialized packages (perf, observability, data, orchestration)
+1. **Ecosystem**: Third-party plugins
 
 Recent enterprise enhancement work raised a critical question: **Should resource limits and safety
 boundaries live in core or extension packages?**
@@ -229,25 +229,25 @@ resources.py         # psutil resource monitoring
 
 1. **Defense in depth**: Core must protect itself from denial-of-service without requiring
    extensions
-2. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector
+1. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector
    via `DIConfig.limits` (set a limit to `None`)
-3. **Zero coordination**: These limits prevent pathological behavior even when perf package is not
+1. **Zero coordination**: These limits prevent pathological behavior even when perf package is not
    installed
-4. **Exception taxonomy**: ResourceLimitError is a contract violation, not an operational failure
+1. **Exception taxonomy**: ResourceLimitError is a contract violation, not an operational failure
 
 ### Why Resilience Patterns Stay in Perf
 
 1. **Operational concerns**: Circuit breakers and retry policies are deployment-specific, not
    framework-level
-2. **External dependencies**: Resilience often integrates with external systems (Redis, monitoring)
-3. **Versioning independence**: Perf package evolves independently from core DI semantics
-4. **User choice**: Not all deployments need circuit breakers; they're optional by design
+1. **External dependencies**: Resilience often integrates with external systems (Redis, monitoring)
+1. **Versioning independence**: Perf package evolves independently from core DI semantics
+1. **User choice**: Not all deployments need circuit breakers; they're optional by design
 
 ### Why Observability Stays Separate
 
 1. **Different stakeholders**: Metrics and tracing serve operations teams, not framework internals
-2. **Heavy dependencies**: Prometheus, OpenTelemetry, structlog are large dependencies
-3. **Hook-based integration**: Observability consumes core hooks without modifying core behavior
+1. **Heavy dependencies**: Prometheus, OpenTelemetry, structlog are large dependencies
+1. **Hook-based integration**: Observability consumes core hooks without modifying core behavior
 
 ---
 
@@ -300,8 +300,8 @@ Examples:
 ### Derivation Steps - From Invariants to Design
 
 1. Core independence + DoS prevention -> Resource limits in core
-2. Extension autonomy + operational concerns -> Resilience in perf
-3. Hook-based extensibility + monitoring -> Observability separate
+1. Extension autonomy + operational concerns -> Resilience in perf
+1. Hook-based extensibility + monitoring -> Observability separate
 
 ---
 
@@ -361,8 +361,8 @@ operational resilience and monitoring via hooks.
 **Acceptance**: Documentation stage.
 
 1. Update `docs/ARCHITECTURE.md` to reference this ADR
-2. Add package responsibility matrix to `docs/ssot/guides/usage/03_ENTERPRISE_POSITIONING.md`
-3. Verify no duplicate resilience implementations exist in core
+1. Add package responsibility matrix to `docs/ssot/guides/usage/03_ENTERPRISE_POSITIONING.md`
+1. Verify no duplicate resilience implementations exist in core
 
 ---
 
@@ -400,9 +400,9 @@ operational resilience and monitoring via hooks.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Core Resource Limit Enforcement
+#### Core Resource Limit Enforcement
 
 ```python
 # packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py
@@ -425,7 +425,7 @@ def _validate_resolution_depth(
         )
 ```
 
-#### A2. Perf Package Resilience Pattern
+#### Perf Package Resilience Pattern
 
 ```python
 # packages/di-effect-perf/src/di_effect_perf/resilience/circuit_breaker/core.py
@@ -443,7 +443,7 @@ class CircuitBreaker:
         # ...
 ```
 
-#### A3. Observability Package Integration
+#### Observability Package Integration
 
 ```python
 # packages/di-effect-observability/src/di_effect_observability/metrics.py

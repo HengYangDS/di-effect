@@ -33,7 +33,7 @@ In scope:
 
 Out of scope:
 
-- Scheduled automation or timers (use external schedulers if needed).
+- Scheduled automation or timers (use external schedulers for scheduling).
 - Changes to public APIs without ADR updates.
 - Security or destructive operations without explicit approval.
 

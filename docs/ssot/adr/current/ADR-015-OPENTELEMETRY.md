@@ -146,7 +146,7 @@ This ADR defines which budgets apply.
 ### Derivation Steps - From Invariants to Design
 
 1. Zero mandatory overhead -> plugin via registration.
-2. Pluggability -> hook-based integration.
+1. Pluggability -> hook-based integration.
 
 ---
 
@@ -217,9 +217,9 @@ flowchart LR
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Plugin Sketch - Illustrative Only
+#### Plugin Sketch - Illustrative Only
 
 ```python
 from typing import Any
@@ -245,7 +245,7 @@ Notes:
 - Core runtime path does not import OpenTelemetry; only the plugin module does.
 - Plugin import path: `di_effect_observability.plugins.opentelemetry`.
 
-#### A2. Span Naming and Attributes - Illustrative Only
+#### Span Naming and Attributes - Illustrative Only
 
 ```python
 SPAN_NAME = "di_effect_core.resolve"

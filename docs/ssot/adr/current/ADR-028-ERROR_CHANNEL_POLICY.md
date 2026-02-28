@@ -186,7 +186,7 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Boundary clarity -> framework failures are exceptions.
-2. Explicit conversion -> Safe APIs only.
+1. Explicit conversion -> Safe APIs only.
 
 ---
 
@@ -233,8 +233,8 @@ exceptions by default.
 **Acceptance**: Implementation stage only.
 
 1. `Injector.run` never returns nested Results.
-2. Framework exceptions inherit from `Error`.
-3. Safe APIs are the only exception capture boundary.
+1. Framework exceptions inherit from `Error`.
+1. Safe APIs are the only exception capture boundary.
 
 ---
 
@@ -261,7 +261,7 @@ exceptions by default.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
 ```python
 from di_effect_core.exceptions.missing import DependencyNotFoundError

@@ -29,7 +29,7 @@ logger.info("Max stack depth: %s", metrics.max_stack_depth)
 
 **Solutions**:
 
-### A. Enable compilation cache
+### Enable compilation cache
 
 ```python
 from di_effect_core.injector.config import DIConfig
@@ -38,14 +38,14 @@ config = DIConfig(auto_compile=True)
 injector = Injector(config=config)
 ```
 
-#### B. Warm critical services
+#### Warm critical services
 
 ```python
 # At application startup
 injector.resolve(MyService)
 ```
 
-#### C. Check for deep dependency chains
+#### Check for deep dependency chains
 
 ```python
 # Logger used for warnings in this snippet.
@@ -83,7 +83,7 @@ if hit_rate < 0.8:
 
 **Solutions**:
 
-#### A. Check singleton scopes
+#### Check singleton scopes
 
 ```python
 # Make sure services are registered as singletons
@@ -96,7 +96,7 @@ class MyService:
 injector.register(MyService, MyService, scope="singleton")
 ```
 
-#### B. Verify registration order
+#### Verify registration order
 
 ```python
 # Register dependencies before dependent services
@@ -104,7 +104,7 @@ injector.register(Database, Database)  # Register first
 injector.register(Repository, Repository)  # Then dependent
 ```
 
-#### C. Check for dynamic dependencies
+#### Check for dynamic dependencies
 
 ```python
 # Avoid this pattern (creates new instances every time)
@@ -146,7 +146,7 @@ logger.info("Objects: %s", len(gc.get_objects()))
 
 **Solutions**:
 
-#### A. Check for scope leaks
+#### Check for scope leaks
 
 ```python
 # Ensure scoped services are properly disposed
@@ -156,7 +156,7 @@ with injector.scope() as scoped_injector:
 # Service disposed here
 ```
 
-#### B. Limit singleton cache size
+#### Limit singleton cache size
 
 ```python
 from di_effect_core.injector.config import DIConfig
@@ -166,7 +166,7 @@ config = DIConfig(limits=ResourceLimits(max_singletons=10000))  # Limit cache si
 injector = Injector(config=config)
 ```
 
-#### C. Review circular dependencies
+#### Review circular dependencies
 
 ```python
 # Logger used for error reporting in this snippet.
@@ -206,7 +206,7 @@ if metrics.compilation_time_ms > 1000:
 
 **Solutions**:
 
-#### A. Compile incrementally
+#### Compile incrementally
 
 ```python
 # Compile in stages for critical computations
@@ -214,7 +214,7 @@ plan_core = injector.compile_spec(core_computation)
 plan_feature = injector.compile_spec(feature_computation)
 ```
 
-#### B. Use lazy compilation
+#### Use lazy compilation
 
 ```python
 config = DIConfig(auto_compile=False)
@@ -225,7 +225,7 @@ if need_performance:
     injector.compile_spec(computation)
 ```
 
-#### C. Profile compilation
+#### Profile compilation
 
 ```python
 import cProfile
@@ -262,7 +262,7 @@ if metrics.dependencies_resolved > 50:
 
 **Solutions**:
 
-#### A. Use dependency interfaces
+#### Use dependency interfaces
 
 ```python
 # Instead of depending on concrete types
@@ -278,7 +278,7 @@ class ServiceB:
         ...
 ```
 
-#### B. Group related dependencies
+#### Group related dependencies
 
 ```python
 # Create a "context" object
@@ -295,7 +295,7 @@ class Service:
         self.db = context.db
 ```
 
-#### C. Use lazy dependencies
+#### Use lazy dependencies
 
 ```python
 from di_effect_core.runtime.lazy import Lazy
@@ -337,7 +337,7 @@ except ResourceLimitError as e:
 
 **Solutions**:
 
-#### A. Increase depth limit (temporary)
+#### Increase depth limit (temporary)
 
 ```python
 from di_effect_core.injector.config import DIConfig
@@ -348,7 +348,7 @@ config = DIConfig(limits=ResourceLimits(max_resolution_depth=200))  # Default: 1
 injector = Injector(config=config)
 ```
 
-#### B. Break circular dependencies
+#### Break circular dependencies
 
 ```python
 # Use Lazy[T] to break cycles
@@ -365,7 +365,7 @@ class ServiceB:
 # This works - no cycle
 ```
 
-#### C. Refactor dependency chain
+#### Refactor dependency chain
 
 ```python
 # Flatten deep chains
@@ -389,7 +389,7 @@ pytest tests/benchmarks/ -v --benchmark-columns=min,max,mean,stddev
 
 **Solutions**:
 
-#### A. Increase warmup
+#### Increase warmup
 
 ```bash
 pytest tests/benchmarks/ \
@@ -397,13 +397,13 @@ pytest tests/benchmarks/ \
   --benchmark-warmup-iterations=10
 ```
 
-#### B. Disable garbage collection
+#### Disable garbage collection
 
 ```bash
 pytest tests/benchmarks/ --benchmark-disable-gc
 ```
 
-#### C. Run more iterations
+#### Run more iterations
 
 ```bash
 pytest tests/benchmarks/ \
@@ -411,7 +411,7 @@ pytest tests/benchmarks/ \
   --benchmark-min-time=5
 ```
 
-#### D. Isolate benchmarks
+#### Isolate benchmarks
 
 ```python
 # Use setup/teardown to reset state

@@ -152,14 +152,14 @@ These are not default choices. Use only when ecosystem or contract constraints r
 ## Migration Checklist
 
 1. Identify the file owner and consumer (human, tool, or API).
-2. Verify tool constraints (required format, schema expectations).
-3. Choose the format via the decision filters and tree.
-4. If changing format, define the source of truth and export path.
-5. Update loaders/adapters (core parsers remain TOML/JSON only).
-6. Add or update tests/snapshots to lock behavior.
-7. Regenerate derived artifacts and keep outputs under `var/` unless SSOT requires versioning.
-8. Run `python -m scripts.checks.check_format_selection` (or `python -m scripts.run.run_policy`).
-9. Run `python -m scripts.run.run_doc_checks` when doc references change.
+1. Verify tool constraints (required format, schema expectations).
+1. Choose the format via the decision filters and tree.
+1. If changing format, define the source of truth and export path.
+1. Update loaders/adapters (core parsers remain TOML/JSON only).
+1. Add or update tests/snapshots to lock behavior.
+1. Regenerate derived artifacts and keep outputs under `var/` unless SSOT requires versioning.
+1. Run `python -m scripts.checks.check_format_selection` (or `python -m scripts.run.run_policy`).
+1. Run `python -m scripts.run.run_doc_checks` when doc references change.
 
 ---
 
@@ -173,7 +173,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 | Path                                                              | Scope  | Classification | Rationale                           |
 | ----------------------------------------------------------------- | ------ | -------------- | ----------------------------------- |
-| `.config/lint/markdown/mermaid.json`                              | file   | Tool-bound     | Mermaid CLI config.                 |
+| `.config/lint/mermaid.json`                                       | file   | Tool-bound     | Mermaid CLI config.                 |
 | `packages/di-effect-data/src/di_effect_data/policy/registry.json` | file   | Generated      | Export from TOML registry.          |
 | `resources/locks/format-compliance.baseline.json`                 | file   | Baseline       | Tracked format compliance baseline. |
 | `resources/locks/release.lock.json`                               | file   | Lock           | Deterministic machine output.       |

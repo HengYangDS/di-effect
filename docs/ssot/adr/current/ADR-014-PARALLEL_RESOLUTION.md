@@ -148,8 +148,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism invariant -> keep the sync path single-threaded.
-2. Simplicity + GIL constraints -> avoid a parallel executor in core sync resolution.
-3. Concurrency requirement -> route to AsyncInjector or application-level parallelism.
+1. Simplicity + GIL constraints -> avoid a parallel executor in core sync resolution.
+1. Concurrency requirement -> route to AsyncInjector or application-level parallelism.
 
 ---
 
@@ -213,9 +213,9 @@ parallelism is handled by AsyncInjector.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. Sequential Resolution - Illustrative Only
+#### Sequential Resolution - Illustrative Only
 
 ```python
 from typing import Any
@@ -233,7 +233,7 @@ Notes:
 - Sync path remains deterministic and single-threaded.
 - Parallelism is an explicit boundary decision outside core.
 
-#### A2. External Parallelization Boundary - Illustrative Only
+#### External Parallelization Boundary - Illustrative Only
 
 ```python
 from typing import Any
@@ -251,7 +251,7 @@ Notes:
 - If parallelism is required, do it at the application boundary.
 - For large pipelines, consider optional `joblib` (extras `parallel`), not core changes.
 
-### B. Rejected ThreadPool Sketch - Illustrative Only
+### Rejected ThreadPool Sketch - Illustrative Only
 
 ```python
 from typing import Any
@@ -268,7 +268,7 @@ Notes:
 - Rejected due to GIL limits, determinism risk, and overlap with AsyncInjector.
 - If revisited, use stdlib executors or optional joblib (ADR-014 Constraints).
 
-### C. Re-evaluation Triggers - Enterprise
+### Re-evaluation Triggers - Enterprise
 
 - Sync resolution bottleneck dominates and async migration is impossible.
 - Dependency graph shows stable, parallel-safe subtrees.

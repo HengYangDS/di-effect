@@ -135,10 +135,10 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 ### Key Properties Coverage
 
-| Invariant            | How the design guarantees it                          |
-| -------------------- | ----------------------------------------------------- |
-| Stable semantics     | Shared contract + parity tests (Appendix A2)          |
-| Deterministic choice | Cached selection per process (Compatibility Strategy) |
+| Invariant            | How the design guarantees it                                   |
+| -------------------- | -------------------------------------------------------------- |
+| Stable semantics     | Shared contract + parity tests (MapBackend semantics contract) |
+| Deterministic choice | Cached selection per process (Compatibility Strategy)          |
 
 #### Key Object Mapping - SSOT
 
@@ -177,7 +177,7 @@ path, pyrsistent fallback) and a strict semantics contract.
 ### Derivation Steps - From Invariants to Design
 
 1. Deterministic choice -> explicit selection per injector or call.
-2. Semantics parity -> shared contract + property tests.
+1. Semantics parity -> shared contract + property tests.
 
 ---
 
@@ -227,8 +227,8 @@ hidden behind the compat boundary.
 **Acceptance**: Implementation stage only.
 
 1. Auto selection is cached and deterministic.
-2. Parity tests cover MapBackend semantics.
-3. Diagnostics payload is exposed in observability hooks.
+1. Parity tests cover MapBackend semantics.
+1. Diagnostics payload is exposed in observability hooks.
 
 ---
 
@@ -240,7 +240,7 @@ hidden behind the compat boundary.
 - **Fallback path**: `pyrsistent.pmap` when the C extension is unavailable.
 - **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard
   error.
-- **Unified interface**: `MapBackend` Protocol with consistent semantics (Appendix A2).
+- **Unified interface**: `MapBackend` Protocol with consistent semantics (MapBackend semantics contract).
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global
   state.
 - **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports
@@ -278,7 +278,7 @@ hidden behind the compat boundary.
 
 ## Appendix
 
-### A1. MapBackend selection sketch - illustrative
+### MapBackend selection sketch - illustrative
 
 ```python
 from typing import Any, Callable, Iterable, Optional, Tuple
@@ -452,7 +452,7 @@ def reset_map_backend_selection() -> None:
     raise RuntimeError("Global map backend selection was removed.")
 ```
 
-#### A2. MapBackend semantics contract - SSOT
+#### MapBackend semantics contract - SSOT
 
 - `get(key, default)`: returns `default` when missing.
 - `__getitem__(key)`: raises `KeyError` when missing.
@@ -475,7 +475,7 @@ def reset_map_backend_selection() -> None:
 - Functional equivalence: `dict(m.items())` matches by key across backends.
 - Delete semantics: `delete(missing)` raises `KeyError`.
 
-#### A3. Backend diagnostics payload
+#### Backend diagnostics payload
 
 ```python
 payload = {
@@ -488,7 +488,7 @@ payload = {
 }
 ```
 
-#### B. Performance and Test Results
+#### Performance and Test Results
 
 **Test Environment**:
 

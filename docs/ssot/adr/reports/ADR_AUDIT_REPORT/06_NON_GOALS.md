@@ -1,4 +1,4 @@
-# Non-Goals
+# ADR Audit Report: Non-Goals
 
 - **Status**: Active
 

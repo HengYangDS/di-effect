@@ -30,7 +30,7 @@
 - `.pre-commit-config.yaml`
 - `scripts/run/run_tests.py`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-- `.config/lint/python/README.md`
+- `.config/lint/python.md`
 
 ---
 

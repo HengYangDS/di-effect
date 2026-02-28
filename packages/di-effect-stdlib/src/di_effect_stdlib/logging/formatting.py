@@ -72,7 +72,7 @@ def format_message(message: str, fields: Mapping[str, Any]) -> str:
     if '{' in message:
         try:
             formatted = message.format(**fields)
-        except Exception:
+        except Exception:  # noqa: BLE001
             formatted = None
         if formatted is not None:
             return formatted

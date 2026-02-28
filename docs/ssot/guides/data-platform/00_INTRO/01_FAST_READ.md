@@ -36,11 +36,11 @@ Key takeaways:
 ## Core idea in 6 lines
 
 1. Define pipeline structure in code (DSL).
-2. Keep scripts in files; reference by id/path.
-3. Attach policy metadata to steps and pipeline.
-4. Export to orchestrators via adapters (deterministic).
-5. Runtime context is normalized; Result semantics are preserved.
-6. Governance + observability are metadata-driven and adapter-emitted.
+1. Keep scripts in files; reference by id/path.
+1. Attach policy metadata to steps and pipeline.
+1. Export to orchestrators via adapters (deterministic).
+1. Runtime context is normalized; Result semantics are preserved.
+1. Governance + observability are metadata-driven and adapter-emitted.
 
 ---
 
@@ -61,7 +61,7 @@ Minimum contracts:
 Notes:
 
 - Policy keys follow the policy registry SSOT; see [02_METADATA_POLICY.md](../02_METADATA_POLICY.md)
-  and Appendix A.
+  and Policy DSL - Metadata Keys.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
 ---
@@ -85,12 +85,12 @@ See [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) for the full convergence map.
 1. **Stage 0: Batch functional closure**: SQL/script ingestion, batch reads (RDBMS/MySQL primary,
    Redis/FTP/S3/OSS/files), DolphinDB sink, multi-sink fanout, CSV/Parquet/Arrow exports, minimal
    quality checks.
-2. **Stage 1: CDC + PIT reliability**: CDC normalize + PIT merge (SCD2/zipper), idempotent merges,
+1. **Stage 1: CDC + PIT reliability**: CDC normalize + PIT merge (SCD2/zipper), idempotent merges,
    replay/backfill, data map snapshot, monitoring baseline (MySQL binlog/redo CDC first).
-3. **Stage 2: Governance + consumption**: catalog/lineage, BI consumption, data map UI/search.
-4. **Stage 3: Streaming extension**: Kafka/CDC streaming inputs and PIT parity.
-5. **Stage 4: Compliance + cost**: RBAC/ABAC, redaction, audit retention, cost budgets.
-6. **Stage 5: Feature store + ML readiness**: training snapshots, feature engineering, online
+1. **Stage 2: Governance + consumption**: catalog/lineage, BI consumption, data map UI/search.
+1. **Stage 3: Streaming extension**: Kafka/CDC streaming inputs and PIT parity.
+1. **Stage 4: Compliance + cost**: RBAC/ABAC, redaction, audit retention, cost budgets.
+1. **Stage 5: Feature store + ML readiness**: training snapshots, feature engineering, online
    feature publish, training dataset generation, quality checks.
 
 Notes:

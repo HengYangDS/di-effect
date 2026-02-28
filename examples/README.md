@@ -303,26 +303,26 @@ error handling. Airflow/Dagster exports are handled via `di-effect-orchestration
 ### Pipeline Design
 
 1. **Declarative over Imperative**: Use PipelineSpec DSL
-2. **Metadata First**: Always include metadata for governance
-3. **Adapter Parity**: Ensure local run semantics match Airflow/Dagster export
+1. **Metadata First**: Always include metadata for governance
+1. **Adapter Parity**: Ensure local run semantics match Airflow/Dagster export
 
 ### CDC/PIT Usage
 
 1. **Watermark Management**: Track processing progress
-2. **Checkpoint Strategy**: Use FileCheckpointStore for reliability
-3. **Event Ordering**: Always sort CDC events by (timestamp, version)
+1. **Checkpoint Strategy**: Use FileCheckpointStore for reliability
+1. **Event Ordering**: Always sort CDC events by (timestamp, version)
 
 ### Error Handling
 
 1. **Use Result[E,T]**: Avoid exceptions for expected errors
-2. **Railway Pattern**: Chain operations with flat_map()
-3. **Error Context**: Attach business context to errors
+1. **Railway Pattern**: Chain operations with flat_map()
+1. **Error Context**: Attach business context to errors
 
 ### Performance
 
 1. **Lazy Evaluation**: Use Effect for deferred computation
-2. **Batch Processing**: Process CDC events in batches
-3. **Memory Mapping**: Use memmap for large datasets
+1. **Batch Processing**: Process CDC events in batches
+1. **Memory Mapping**: Use memmap for large datasets
 
 ---
 
@@ -501,8 +501,8 @@ pytest tests/integration/examples/ -v
 
 - [Architecture Overview](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
 - [Spec/Plan/Runner Protocol](../docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md)
-- [ADR-034: Pipeline DSL](../docs/ssot/adr/current/%5C1.md)
-- [ADR-035: Orchestration Adapter Contract](../docs/ssot/adr/current/%5C1.md)
+- [ADR-034: Pipeline DSL](../docs/ssot/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md)
+- [ADR-035: Orchestration Adapter Contract](../docs/ssot/adr/current/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md)
 
 ### External Resources
 
@@ -517,10 +517,10 @@ pytest tests/integration/examples/ -v
 When adding new examples:
 
 1. Follow the existing naming conventions (no `_poc` suffixes)
-2. Include comprehensive docstrings
-3. Add quantitative finance context where applicable
-4. Update this README with new examples
-5. Add tests to `tests/integration/examples/`
+1. Include comprehensive docstrings
+1. Add quantitative finance context where applicable
+1. Update this README with new examples
+1. Add tests to `tests/integration/examples/`
 
 **Total Examples**: 39 Python files (~9400 lines) **Test Coverage**: 8/8 integration tests passing
 (100%) **Quality**: Production-grade quantitative data platform reference implementations

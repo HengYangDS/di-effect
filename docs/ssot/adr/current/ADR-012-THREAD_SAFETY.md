@@ -145,7 +145,7 @@ non-thread-safe.
 ### Derivation Steps - From Invariants to Design
 
 1. Safety invariant -> lock-free reads, locked Scope writes.
-2. Performance -> explicit ThreadSafeInjector option.
+1. Performance -> explicit ThreadSafeInjector option.
 
 ---
 
@@ -212,9 +212,9 @@ threads.
 
 ## Appendix
 
-### A. Design Prototypes - Representative Examples
+### Design Prototypes - Representative Examples
 
-#### A1. ThreadSafeInjector Sketch - Illustrative Only
+#### ThreadSafeInjector Sketch - Illustrative Only
 
 ```python
 from typing import Any
@@ -232,7 +232,7 @@ Notes:
 - Scope writes remain the only locked path; immutable structures are read safely.
 - Scope remains version-bound; version switches require a new Scope.
 
-#### A2. Scope Write Path - Illustrative Only
+#### Scope Write Path - Illustrative Only
 
 ```python
 from typing import Any

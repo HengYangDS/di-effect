@@ -1,4 +1,4 @@
-# Field Metaphor Audit
+# ADR Audit Report: Field Metaphor Audit
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28

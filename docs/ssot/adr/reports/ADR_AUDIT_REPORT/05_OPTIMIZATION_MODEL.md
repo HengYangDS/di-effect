@@ -1,4 +1,4 @@
-# Optimization Model
+# ADR Audit Report: Optimization Model
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28

@@ -136,7 +136,7 @@ repos:
       # ------------------------------------------------------------------------
       - id: codespell
         name: Spelling check (codespell)
-        entry: python -m codespell_lib --config .config/lint/prose/codespell.ini
+        entry: python -m codespell_lib --config .config/lint/prose-codespell.ini
         language: system
         files: \.(md|rst|txt|py|toml|yml|yaml|json|ini|cfg)$
       - id: vale
