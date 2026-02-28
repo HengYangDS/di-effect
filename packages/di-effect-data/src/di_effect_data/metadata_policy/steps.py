@@ -58,7 +58,7 @@ def validate_step_semantics(metadata: Mapping[str, object], strict: bool) -> lis
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='{0} must be a res:// or resource:// URI'.format(RESOURCE_URI),
+                message='{0} must be a res:// URI'.format(RESOURCE_URI),
                 key=RESOURCE_URI,
             )
         )

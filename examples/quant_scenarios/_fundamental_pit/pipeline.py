@@ -44,7 +44,7 @@ def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
 
     prices = extract_step(
         name='extract_prices',
-        source={**source, 'table': 'daily_prices'},
+        source={**source, 'source.table': 'daily_prices'},
         outputs=('prices',),
         metadata={
             'schema.name': 'a_share_prices',
@@ -53,7 +53,7 @@ def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
     )
     income = extract_step(
         name='extract_income',
-        source={**source, 'table': 'income_statement'},
+        source={**source, 'source.table': 'income_statement'},
         outputs=('income',),
         metadata={
             'schema.name': 'a_share_income',
@@ -62,7 +62,7 @@ def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
     )
     balance = extract_step(
         name='extract_balance',
-        source={**source, 'table': 'balance_sheet'},
+        source={**source, 'source.table': 'balance_sheet'},
         outputs=('balance',),
         metadata={
             'schema.name': 'a_share_balance',
@@ -71,7 +71,7 @@ def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
     )
     cashflow = extract_step(
         name='extract_cashflow',
-        source={**source, 'table': 'cashflow_statement'},
+        source={**source, 'source.table': 'cashflow_statement'},
         outputs=('cashflow',),
         metadata={
             'schema.name': 'a_share_cashflow',

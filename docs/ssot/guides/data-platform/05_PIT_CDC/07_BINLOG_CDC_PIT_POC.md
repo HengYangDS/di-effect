@@ -62,10 +62,10 @@ from di_effect_dataeng.io_connectors.registry import register_binlog_io
 extract = extract_step(
     name="extract_binlog",
     source={
-        "type": "binlog",
-        "path": "/tmp/binlog.jsonl",
-        "format": "binlog-jsonl",
-        "pk": {"daily_bars": "bar_id", "fundamentals": "report_id"},
+        "source.type": "binlog",
+        "source.path": "/tmp/binlog.jsonl",
+        "source.format": "binlog-jsonl",
+        "source.pk": {"daily_bars": "bar_id", "fundamentals": "report_id"},
     },
     outputs=("cdc_events",),
     metadata={

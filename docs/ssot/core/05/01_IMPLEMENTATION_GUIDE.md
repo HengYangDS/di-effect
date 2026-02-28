@@ -104,7 +104,7 @@ container)
 ## Coverage Standards
 
 All phases must meet these quality gates (per
-[`rules/guidelines/context_rationale.md#33-quality`](../../../../rules/guidelines/context_rationale.md#33-quality)):
+[`rules/guidelines/context_rationale.md#33-quality`](../../../rules/guidelines/context_rationale.md#33-quality)):
 
 | Metric                    | Target | Description                    |
 | ------------------------- | ------ | ------------------------------ |

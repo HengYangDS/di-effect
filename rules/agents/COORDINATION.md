@@ -186,9 +186,3 @@ Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
 ## Reset
 
 - Delete `var/tools/agents/claims/*` and `var/tools/agents/events.log`, then run `init`.
-
----
-
-## Deprecated note
-
-- ACP-1 (`var/agents/*` with board/log) is deprecated. Use ACP-2 only.

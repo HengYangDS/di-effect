@@ -69,8 +69,8 @@ def memmap_source_step(  # noqa: PLR0913
         Step specification.
     """
     source = {
-        'type': 'memmap',
-        'path': path,
+        'source.type': 'memmap',
+        'source.path': path,
     }
     mem_meta = memmap_metadata(
         dtype=dtype,
@@ -131,8 +131,8 @@ def memmap_sink_step(  # noqa: PLR0913
         Step specification.
     """
     sink = {
-        'type': 'memmap',
-        'path': path,
+        'sink.type': 'memmap',
+        'sink.path': path,
     }
     mem_meta = memmap_metadata(
         dtype=dtype,

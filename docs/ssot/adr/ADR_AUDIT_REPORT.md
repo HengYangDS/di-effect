@@ -11,8 +11,8 @@
 This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent,
 and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of
 Three, and Zero-Overhead per
-[`rules/guidelines/quick_reference.md`](../../../rules/guidelines/quick_reference.md). It optimizes
-for testability, minimal app code, readability, maintainability, flexibility, extensibility,
+[`rules/guidelines/quick_reference.md`](../../rules/guidelines/quick_reference.md). It optimizes for
+testability, minimal app code, readability, maintainability, flexibility, extensibility,
 observability, and enterprise integration readiness under Python 3.6-3.13 constraints and modern
 Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019
 superseded), so this audit focuses on post-acceptance consistency across core docs, guides, and the
@@ -74,7 +74,7 @@ Optimization objectives (ranked):
 
 Resolve conflicts in this order:
 
-1. [`rules/guidelines.md`](../../../rules/guidelines.md)
+1. [`rules/guidelines.md`](../../rules/guidelines.md)
 2. ADR SSOTs in `docs/ssot/adr/`
 3. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Appendix A in
    `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional machine-readable
@@ -189,8 +189,8 @@ drift.
 
 ## Analysis Trace - Evidence Walkthrough
 
-1. Apply [`rules/guidelines/quick_reference.md`](../../../rules/guidelines/quick_reference.md) as
-   the top-level constraint system (SSOT/MECE/DRY, minimal core, Rule of Three).
+1. Apply [`rules/guidelines/quick_reference.md`](../../rules/guidelines/quick_reference.md) as the
+   top-level constraint system (SSOT/MECE/DRY, minimal core, Rule of Three).
 2. Cross-check all ADRs for SSOT ownership and overlap, then validate against core docs and the
    ecosystem plan.
 3. Inspect Field implementation modules (`core.py`, `observe.py`, `scope.py`, `path.py`, `cache.py`,

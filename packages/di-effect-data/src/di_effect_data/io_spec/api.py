@@ -46,12 +46,12 @@ def api_source(
         Source spec mapping.
     """
     payload: Dict[str, object] = {
-        'type': 'api',
-        'url': normalize_non_empty_str(url, field='source.url'),
+        'source.type': 'api',
+        'source.url': normalize_non_empty_str(url, field='source.url'),
     }
     if fmt is not None:
-        payload['format'] = normalize_non_empty_str(fmt, field='source.format', lower=True)
+        payload['source.format'] = normalize_non_empty_str(fmt, field='source.format', lower=True)
     merged = _merge_params(params)
     if merged:
-        payload['params'] = merged
+        payload['source.params'] = merged
     return payload

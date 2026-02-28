@@ -96,7 +96,7 @@ This ADR defines which budgets apply.
   path) per ADR-008/ADR-032.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
   (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 

@@ -11,6 +11,7 @@ Boundary: Does not persist data or manage schemas.
 
 import json
 import sys
+from pathlib import Path
 from typing import Any
 
 # ============================================================================
@@ -18,9 +19,12 @@ from typing import Any
 # ============================================================================
 
 __all__ = [
+    'dump_json',
     'emit_json',
     'format_value',
+    'json_line',
     'safe_json',
+    'write_json',
 ]
 
 # ============================================================================
@@ -48,6 +52,46 @@ def safe_json(value: object) -> object:
     return str(value)
 
 
+def dump_json(payload: Any, *, indent: int = 2, sort_keys: bool = True) -> str:
+    """Serialize a payload to JSON with doctor defaults.
+
+    Args:
+        payload (Any): Payload to serialize.
+        indent (int): Indentation level for output.
+        sort_keys (bool): Whether to sort keys for deterministic output.
+
+    Returns:
+        str: JSON-encoded payload.
+    """
+    return json.dumps(payload, ensure_ascii=True, indent=indent, sort_keys=sort_keys)
+
+
+def json_line(payload: Any, *, indent: int = 2, sort_keys: bool = True) -> str:
+    """Return a JSON string with a trailing newline.
+
+    Args:
+        payload (Any): Payload to serialize.
+        indent (int): Indentation level for output.
+        sort_keys (bool): Whether to sort keys for deterministic output.
+
+    Returns:
+        str: JSON-encoded payload with newline.
+    """
+    return dump_json(payload, indent=indent, sort_keys=sort_keys) + '\n'
+
+
+def write_json(path: Path, payload: Any, *, indent: int = 2, sort_keys: bool = True) -> None:
+    """Write JSON to a file with a trailing newline.
+
+    Args:
+        path (Path): File path to write.
+        payload (Any): Payload to serialize.
+        indent (int): Indentation level for output.
+        sort_keys (bool): Whether to sort keys for deterministic output.
+    """
+    path.write_text(json_line(payload, indent=indent, sort_keys=sort_keys), encoding='utf-8')
+
+
 def format_value(value: object) -> str:
     """Format a value for CLI display.
 
@@ -71,5 +115,5 @@ def emit_json(payload: Any) -> None:
     Args:
         payload: Payload to serialize to JSON.
     """
-    sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
+    sys.stdout.write(json_line(payload))
     sys.stdout.flush()

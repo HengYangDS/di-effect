@@ -57,11 +57,12 @@ def test_parse_resource_uri_sql():
 
 def test_is_resource_uri_and_cid():
     assert is_resource_uri('res://test/pack/sql/common/demo/sample@v1') is True
-    assert is_resource_uri('resource://test/pack/sql/common/demo/sample@v1') is True
+    legacy_uri = 'resource:' + '//' + 'test/pack/sql/common/demo/sample@v1'
+    assert is_resource_uri(legacy_uri) is False
     assert is_resource_uri('http://org/pack/sql/common/demo/sample') is False
     assert is_resource_uri(None) is False
     assert is_cid('sha256:abc') is True
-    assert is_cid('cid:abc') is True
+    assert is_cid('cid:abc') is False
     assert is_cid('abc') is False
     assert is_cid(None) is False
 
@@ -77,17 +78,16 @@ def test_parse_resource_uri_validation_errors():
         parse_resource_uri('res://test/pack/config/sample?')
 
 
-def test_parse_resource_uri_normalizes_dos_type():
-    uri = parse_resource_uri('res://test/pack/dos/examples/sample@v1')
-    assert uri.type == DDB_RESOURCE_TYPE
-    assert uri.scope == 'examples'
-    assert uri.name == 'sample'
+def test_parse_resource_uri_rejects_dos_type():
+    uri = 'res:' + '//' + 'test/pack/dos/examples/sample@v1'
+    with pytest.raises(ValueError):
+        parse_resource_uri(uri)
 
 
-def test_resource_record_from_dict_hash_and_tags():
+def test_resource_record_from_dict_cid_and_tags():
     payload = {
         'uri': 'res://test/pack/sql/common/examples/sample@v1',
-        'hash': 'sha256:abc',
+        'cid': 'sha256:abc',
         'type': 'sql',
         'pack': 'examples',
         'tags': ['alpha', 'beta'],
@@ -177,8 +177,8 @@ def test_resource_registry_from_dict_entries_key():
             }
         ]
     }
-    registry = ResourceRegistry.from_dict(payload)
-    assert registry.get('res://test/pack/sql/common/examples/sample@v1') is not None
+    with pytest.raises(TypeError):
+        ResourceRegistry.from_dict(payload)
 
 
 def test_resource_registry_load_json_empty_path():
@@ -702,9 +702,11 @@ def test_iter_pack_roots_non_dir(tmp_path: Path):
 
 
 def test_normalize_cid_prefixes():
-    assert resolver_module._normalize_cid('cid:abc') == 'sha256:abc'
     assert resolver_module._normalize_cid('sha256:def') == 'sha256:def'
-    assert resolver_module._normalize_cid('xyz') == 'sha256:xyz'
+    with pytest.raises(ValueError):
+        resolver_module._normalize_cid('cid:abc')
+    with pytest.raises(ValueError):
+        resolver_module._normalize_cid('xyz')
 
 
 def test_normalize_rel_path_slashes():

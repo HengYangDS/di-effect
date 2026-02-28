@@ -56,26 +56,7 @@ __all__ = [
 
 _STEP_ATTR = '__di_effect_step_spec__'
 
-_SOURCE_ALIASES = {
-    'type': 'source.type',
-    'path': 'source.path',
-    'uri': 'source.uri',
-    'format': 'source.format',
-    'params': 'source.params',
-    'table': 'source.table',
-    'url': 'source.url',
-    'pk': 'source.pk',
-}
-_SINK_ALIASES = {
-    'type': 'sink.type',
-    'path': 'sink.path',
-    'uri': 'sink.uri',
-    'format': 'sink.format',
-    'table': 'sink.table',
-    'database': 'sink.database',
-    'mode': 'sink.mode',
-    'params': 'sink.params',
-}
+_METADATA_NAMESPACE_SEPARATOR = '.'
 
 # ============================================================================
 # Public API
@@ -131,12 +112,34 @@ def extract_step(
     metadata: Optional[Mapping[str, object]] = None,
     run_context: Optional[RunContext] = None,
 ) -> 'StepSpec':
-    """Create a metadata-driven extract step."""
+    """Create a metadata-driven extract step.
+
+    Args:
+        name (str): Step name.
+        source (Mapping[str, object]): Source metadata mapping (keys must be namespaced,
+            for example source.type).
+        outputs (Optional[Sequence[str]]): Optional output dataset names.
+        inputs (Optional[Sequence[str]]): Optional input dataset names.
+        retries (int): Retry count.
+        timeout_s (Optional[int]): Optional timeout in seconds.
+        tags (Optional[Sequence[str]]): Optional tags.
+        metadata (Optional[Mapping[str, object]]): Optional additional metadata.
+        run_context (Optional[RunContext]): Optional run context override.
+
+    Returns:
+        StepSpec: Step specification.
+
+    Raises:
+        TypeError: If source is not a mapping.
+        ValueError: If source metadata keys are not namespaced.
+    """
     from di_effect_data.pipeline.spec.core import StepSpec
 
     if not isinstance(source, Mapping):
         raise TypeError('source must be a mapping')
-    normalized = _apply_prefix_aliases(source, 'source.', _SOURCE_ALIASES)
+    normalized, invalid = _validate_namespaced_keys(source)
+    if invalid:
+        raise ValueError(_format_namespaced_key_error('source', invalid))
     merged = _merge_step_metadata(normalized, metadata)
     return StepSpec(
         name=name,
@@ -163,12 +166,34 @@ def load_step(
     metadata: Optional[Mapping[str, object]] = None,
     run_context: Optional[RunContext] = None,
 ) -> 'StepSpec':
-    """Create a metadata-driven load step."""
+    """Create a metadata-driven load step.
+
+    Args:
+        name (str): Step name.
+        sink (Mapping[str, object]): Sink metadata mapping (keys must be namespaced,
+            for example sink.type).
+        inputs (Optional[Sequence[str]]): Optional input dataset names.
+        outputs (Optional[Sequence[str]]): Optional output dataset names.
+        retries (int): Retry count.
+        timeout_s (Optional[int]): Optional timeout in seconds.
+        tags (Optional[Sequence[str]]): Optional tags.
+        metadata (Optional[Mapping[str, object]]): Optional additional metadata.
+        run_context (Optional[RunContext]): Optional run context override.
+
+    Returns:
+        StepSpec: Step specification.
+
+    Raises:
+        TypeError: If sink is not a mapping.
+        ValueError: If sink metadata keys are not namespaced.
+    """
     from di_effect_data.pipeline.spec.core import StepSpec
 
     if not isinstance(sink, Mapping):
         raise TypeError('sink must be a mapping')
-    normalized = _apply_prefix_aliases(sink, 'sink.', _SINK_ALIASES)
+    normalized, invalid = _validate_namespaced_keys(sink)
+    if invalid:
+        raise ValueError(_format_namespaced_key_error('sink', invalid))
     merged = _merge_step_metadata(normalized, metadata)
     return StepSpec(
         name=name,
@@ -396,24 +421,39 @@ def _noop_step() -> None:
     return None
 
 
-def _apply_prefix_aliases(
+def _validate_namespaced_keys(
     values: Mapping[str, object],
-    prefix: str,
-    aliases: Mapping[str, str],
-) -> dict:
-    """Apply prefix aliases."""
-    mapped = {}
-    for key, value in values.items():
-        if key.startswith(prefix):
-            mapped[key] = value
-            continue
-        alias = aliases.get(key)
-        if alias:
-            if alias not in mapped:
-                mapped[alias] = value
-            continue
-        mapped[key] = value
-    return mapped
+) -> Tuple[Mapping[str, object], Sequence[str]]:
+    """Return normalized metadata and any un-namespaced keys.
+
+    Args:
+        values (Mapping[str, object]): Metadata mapping to validate.
+
+    Returns:
+        Tuple[Mapping[str, object], Sequence[str]]: The metadata mapping and any invalid keys.
+    """
+    mapped = dict(values)
+    invalid = [
+        key for key in mapped if isinstance(key, str) and _METADATA_NAMESPACE_SEPARATOR not in key
+    ]
+    return mapped, invalid
+
+
+def _format_namespaced_key_error(context: str, invalid: Sequence[str]) -> str:
+    """Return a consistent invalid-key error message.
+
+    Args:
+        context (str): Metadata namespace context (for example, source or sink).
+        invalid (Sequence[str]): Invalid metadata keys.
+
+    Returns:
+        str: Error message describing invalid keys.
+    """
+    sample = ', '.join(repr(key) for key in invalid[:5])
+    return (
+        f'{context} metadata keys must be namespaced (example: {context}.type); '
+        f'invalid keys: {sample}'
+    )
 
 
 def _merge_step_metadata(

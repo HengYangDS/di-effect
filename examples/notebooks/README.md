@@ -379,10 +379,12 @@ examples, not replace them.
 **Q: Which Python version is required?** A: Python 3.12+ recommended for notebooks. Core library
 supports 3.6-3.13.
 
-**Q: Can I run notebooks in Google Colab?** A: Yes, but you'll need to install packages first:
+**Q: Can I run notebooks in Google Colab?** A: Yes, but Colab cannot reach the internal GitLab repo.
+Use a public fork or a wheel:
 
 ```bash
-!pip install git+https://github.com/your-org/di-effect.git#subdirectory=packages/di-effect-core
+# Public fork example
+!pip install git+https://github.com/<your-fork>/di-effect.git#subdirectory=packages/di-effect-core
 ```
 
 ---
@@ -394,5 +396,6 @@ supports 3.6-3.13.
 - [VS Code Jupyter Extension](https://code.visualstudio.com/docs/datascience/jupyter-notebooks)
 
 **Total Learning Time**: ~2 hours for complete quickstart series (4 notebooks) **Status**: Active
-development -
-[Give Feedback](https://github.com/your-org/di-effect/issues/new?labels=notebook,feedback)
+
+Feedback: open a GitLab issue and add the `notebook` label:
+`http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/issues`

@@ -299,7 +299,9 @@ class ScriptRegistry:
         """
         if not isinstance(payload, Mapping):
             raise TypeError('registry payload must be a mapping')
-        items = payload.get('scripts') or payload.get('entries') or ()
+        if 'scripts' not in payload:
+            raise TypeError('registry payload must include scripts')
+        items = payload.get('scripts')
         if not isinstance(items, Iterable):
             raise TypeError('registry scripts must be a list')
         entries = [ScriptArtifact.from_dict(item) for item in items]

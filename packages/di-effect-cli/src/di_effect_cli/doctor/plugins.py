@@ -28,6 +28,7 @@ from di_effect_cli.doctor.constants import PLUGIN_GROUP
 from di_effect_cli.doctor.constants import PLUGIN_SNAPSHOT_NAME
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 from di_effect_cli.doctor.models import PluginInfo
+from di_effect_cli.doctor.serializers import write_json
 from di_effect_compat.metadata import entry_points
 from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
@@ -193,10 +194,7 @@ def _save_plugin_cache(path: Path, entries: dict) -> None:
     payload = {'version': PLUGIN_CACHE_VERSION, 'entries': entries}
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps(payload, indent=2, sort_keys=True) + '\n',
-            encoding='utf-8',
-        )
+        write_json(path, payload)
     except OSError:
         return
 
@@ -341,10 +339,7 @@ def _write_plugin_snapshot(payload: List[dict]) -> None:
     try:
         evidence_dir.mkdir(parents=True, exist_ok=True)
         snapshot_path = evidence_dir / PLUGIN_SNAPSHOT_NAME
-        snapshot_path.write_text(
-            json.dumps({'plugins': payload}, indent=2, sort_keys=True) + '\n',
-            encoding='utf-8',
-        )
+        write_json(snapshot_path, {'plugins': payload})
     except OSError:
         return
 

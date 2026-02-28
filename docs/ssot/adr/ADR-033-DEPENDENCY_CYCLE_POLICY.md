@@ -102,7 +102,7 @@ This ADR defines which budgets apply.
 - **Immutability**: Graph structures are immutable (ADR-001).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
   (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 
@@ -207,7 +207,7 @@ flowchart LR
 
 ### Advantages
 
-- **Deterministic failure**: Cycles are detected early and reported clearly.
+- **Deterministic failure**: Cycles are detected early and reported with stable diagnostics.
 - **Explicit flexibility**: Lazy edges allow valid deferred dependencies.
 
 ### Risks and Mitigations

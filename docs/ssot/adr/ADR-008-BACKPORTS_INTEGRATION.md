@@ -126,7 +126,7 @@ This ADR defines which budgets apply.
   `typing_extensions`.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
   (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Prefer stdlib implementations when available; use backports only for
   defined gaps.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.

@@ -48,6 +48,7 @@ Quick Start Paths
    :maxdepth: 1
    :caption: Guidelines
 
+   rules/README
    rules/guidelines
 
 .. toctree::

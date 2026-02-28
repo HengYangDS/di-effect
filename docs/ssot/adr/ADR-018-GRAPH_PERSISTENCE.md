@@ -108,7 +108,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
   (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -154,7 +154,7 @@ This ADR defines which budgets apply.
 
 ### Mermaid
 
-- **Strengths**: GitHub renders it natively; easy to diff.
+- **Strengths**: GitHub renders it natively; diff-friendly.
 - **Constraints**: Limited interactivity.
 
 ### JSON

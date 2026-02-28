@@ -94,7 +94,7 @@ class ResourceRegistry:
         """Build a registry from a dictionary payload.
 
         Args:
-            payload (dict): Registry payload containing resources or entries.
+            payload (dict): Registry payload containing resources.
 
         Returns:
             ResourceRegistry: Parsed resource registry.
@@ -104,7 +104,9 @@ class ResourceRegistry:
         """
         if not isinstance(payload, dict):
             raise TypeError('registry payload must be a mapping')
-        items = payload.get('resources') or payload.get('entries') or ()
+        if 'resources' not in payload:
+            raise TypeError('registry payload must include resources')
+        items = payload.get('resources')
         if not isinstance(items, Iterable):
             raise TypeError('registry resources must be a list')
         entries = [ResourceRecord.from_dict(dict(item)) for item in items]

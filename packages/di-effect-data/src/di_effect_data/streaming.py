@@ -274,8 +274,8 @@ def kafka_source_step(
         StepSpec configured for Kafka ingestion.
     """
     source = {
-        'type': 'kafka',
-        'uri': bootstrap_servers,
+        'source.type': 'kafka',
+        'source.uri': bootstrap_servers,
     }
     params = {
         'bootstrap_servers': bootstrap_servers,

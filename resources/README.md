@@ -30,8 +30,8 @@ Resolvers use the registry to locate content and verify hashes.
 
 Resolution order:
 
-1. `res://` / `resource://` URIs -> registry mapping
-2. `cid:` / `sha256:` content ids -> registry lookup
+1. `res://` URIs -> registry mapping
+2. `sha256:` content ids -> registry lookup
 3. `file://` URIs
 4. Absolute paths
 5. Relative paths under `DI_EFFECT_RESOURCE_ROOTS`

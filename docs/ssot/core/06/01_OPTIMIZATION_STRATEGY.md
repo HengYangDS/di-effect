@@ -134,7 +134,7 @@ flowchart LR
 
 - Remove redundant wrappers; keep only SSOT implementations.
 - Replace duplicated interfaces with protocol adapters.
-- Prefer removal over backward shims unless required by tests.
+- Eliminate backward shims; tests and integrations must follow the current surface.
 
 ---
 

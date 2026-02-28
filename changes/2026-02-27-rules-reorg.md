@@ -46,7 +46,6 @@
 
 ## Risks
 
-- ACP-1 users must migrate to ACP-2 tooling and paths.
 - Agent CLI now uses Typer; scripted workflows relying on argparse exit codes may need adjustment.
 
 ---
@@ -56,13 +55,3 @@
 - python -m ruff check scripts/agents
 - python -m scripts.sync.update_design_doc_counts --check
 - python -m scripts.run.run_policy --mode scheduled
-
----
-
-## Migration Notes
-
-- Use `rules/agents/COORDINATION.md` and `python -m scripts.agents.cli init`.
-- Remove any reliance on `var/agents/*` workflows.
-- CLI flags remain compatible; implementation now follows Typer conventions.
-- Move `.config/agents/score.json` to `.config/tooling/agents/score.toml`.
-- Move `.config/agents/git.json` to `.config/tooling/agents/git.toml`.

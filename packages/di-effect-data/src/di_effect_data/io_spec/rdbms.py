@@ -48,14 +48,14 @@ def rdbms_source(
     Returns:
         Source spec mapping.
     """
-    payload: Dict[str, object] = {'type': 'rdbms'}
+    payload: Dict[str, object] = {'source.type': 'rdbms'}
     if table is not None:
-        payload['table'] = normalize_non_empty_str(table, field='source.table')
+        payload['source.table'] = normalize_non_empty_str(table, field='source.table')
     if uri is not None:
-        payload['uri'] = normalize_non_empty_str(uri, field='source.uri')
+        payload['source.uri'] = normalize_non_empty_str(uri, field='source.uri')
     merged = _merge_params(params, database=database)
     if merged:
-        payload['params'] = merged
+        payload['source.params'] = merged
     return payload
 
 
@@ -80,14 +80,14 @@ def rdbms_sink(
         Sink spec mapping.
     """
     payload: Dict[str, object] = {
-        'type': 'rdbms',
-        'table': normalize_non_empty_str(table, field='sink.table'),
+        'sink.type': 'rdbms',
+        'sink.table': normalize_non_empty_str(table, field='sink.table'),
     }
     if uri is not None:
-        payload['uri'] = normalize_non_empty_str(uri, field='sink.uri')
+        payload['sink.uri'] = normalize_non_empty_str(uri, field='sink.uri')
     if mode is not None:
-        payload['mode'] = normalize_non_empty_str(mode, field='sink.mode')
+        payload['sink.mode'] = normalize_non_empty_str(mode, field='sink.mode')
     merged = _merge_params(params, database=database)
     if merged:
-        payload['params'] = merged
+        payload['sink.params'] = merged
     return payload

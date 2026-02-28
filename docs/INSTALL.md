@@ -64,7 +64,7 @@ pip install \
 
 #### requirements.txt Format
 
-```txt
+```text
 # requirements.txt
 di-effect-core @ git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 di-effect-data @ git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data

@@ -149,6 +149,19 @@ def test_emit_line_no_flush(monkeypatch):
     assert buffer.flushed is False
 
 
+def test_emit_line_ignores_invalid_stream_error(monkeypatch):
+    module = _reload_output()
+
+    class BadStream:
+        def write(self, _data):
+            raise OSError(22, 'Invalid argument')
+
+        def flush(self):
+            raise OSError(22, 'Invalid argument')
+
+    module.emit_line('hi', stream=BadStream())
+
+
 def test_get_output_caches_instance(monkeypatch):
     module = _reload_output()
     created = []

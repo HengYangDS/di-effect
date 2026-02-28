@@ -127,13 +127,7 @@ def safe_encode(
     try:
         obj_type = type(obj)
         encoder = _safe_encode_impl.dispatch(obj_type)
-        try:
-            return encoder(
-                obj, _seen=_seen, _max_collection_size=_max_collection_size, _depth=_depth
-            )
-        except TypeError:
-            # Backward-compat: externally registered handlers may not accept _depth.
-            return encoder(obj, _seen=_seen, _max_collection_size=_max_collection_size)
+        return encoder(obj, _seen=_seen, _max_collection_size=_max_collection_size, _depth=_depth)
     except _SAFE_ENCODE_EXCEPTIONS:
         return _safe_fallback(obj)
 

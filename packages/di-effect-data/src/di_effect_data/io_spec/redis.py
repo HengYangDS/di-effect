@@ -50,8 +50,8 @@ def redis_source(
         Redis source spec payload.
     """
     payload: Dict[str, object] = {
-        'type': 'redis',
-        'uri': normalize_non_empty_str(uri, field='source.uri'),
+        'source.type': 'redis',
+        'source.uri': normalize_non_empty_str(uri, field='source.uri'),
     }
     merged = _merge_params(
         params,
@@ -60,5 +60,5 @@ def redis_source(
         count=count,
     )
     if merged:
-        payload['params'] = merged
+        payload['source.params'] = merged
     return payload

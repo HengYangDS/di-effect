@@ -47,13 +47,13 @@ def _file_spec(
 ) -> Dict[str, object]:
     """Build file spec."""
     payload: Dict[str, object] = {
-        'type': 'file',
-        'path': normalize_non_empty_str(path, field=f'{prefix}.path'),
-        'format': normalize_non_empty_str(fmt, field=f'{prefix}.format', lower=True),
+        f'{prefix}.type': 'file',
+        f'{prefix}.path': normalize_non_empty_str(path, field=f'{prefix}.path'),
+        f'{prefix}.format': normalize_non_empty_str(fmt, field=f'{prefix}.format', lower=True),
     }
     merged = _merge_params(params)
     if merged:
-        payload['params'] = merged
+        payload[f'{prefix}.params'] = merged
     return payload
 
 
@@ -67,11 +67,11 @@ def _object_spec(
 ) -> Dict[str, object]:
     """Build object spec."""
     payload: Dict[str, object] = {
-        'type': normalize_non_empty_str(store, field=f'{prefix}.type', lower=True),
-        'uri': normalize_non_empty_str(uri, field=f'{prefix}.uri'),
-        'format': normalize_non_empty_str(fmt, field=f'{prefix}.format', lower=True),
+        f'{prefix}.type': normalize_non_empty_str(store, field=f'{prefix}.type', lower=True),
+        f'{prefix}.uri': normalize_non_empty_str(uri, field=f'{prefix}.uri'),
+        f'{prefix}.format': normalize_non_empty_str(fmt, field=f'{prefix}.format', lower=True),
     }
     merged = _merge_params(params)
     if merged:
-        payload['params'] = merged
+        payload[f'{prefix}.params'] = merged
     return payload

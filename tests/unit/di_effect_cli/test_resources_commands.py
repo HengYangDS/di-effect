@@ -60,7 +60,7 @@ def test_serialize_resolved():
         path=Path('alpha'),
         source='absolute',
         uri=None,
-        cid='cid:123',
+        cid='sha256:123',
         pack='pack',
         type='sql',
         version='1.0',
@@ -71,7 +71,7 @@ def test_serialize_resolved():
     assert payload['path'] == 'alpha'
     assert payload['source'] == 'absolute'
     assert payload['uri'] is None
-    assert payload['cid'] == 'cid:123'
+    assert payload['cid'] == 'sha256:123'
 
 
 def test_resources_command_resolve_path(tmp_path, monkeypatch):

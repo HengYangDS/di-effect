@@ -46,12 +46,12 @@ def duckdb_source(
     Returns:
         Source spec mapping.
     """
-    payload: Dict[str, object] = {'type': 'duckdb'}
+    payload: Dict[str, object] = {'source.type': 'duckdb'}
     if table is not None:
-        payload['table'] = normalize_non_empty_str(table, field='source.table')
+        payload['source.table'] = normalize_non_empty_str(table, field='source.table')
     merged = _merge_params(params, database=database)
     if merged:
-        payload['params'] = merged
+        payload['source.params'] = merged
     return payload
 
 
@@ -74,14 +74,14 @@ def duckdb_sink(
         Sink spec mapping.
     """
     payload: Dict[str, object] = {
-        'type': 'duckdb',
-        'table': normalize_non_empty_str(table, field='sink.table'),
+        'sink.type': 'duckdb',
+        'sink.table': normalize_non_empty_str(table, field='sink.table'),
     }
     if database is not None:
-        payload['database'] = normalize_non_empty_str(database, field='sink.database')
+        payload['sink.database'] = normalize_non_empty_str(database, field='sink.database')
     if mode is not None:
-        payload['mode'] = normalize_non_empty_str(mode, field='sink.mode')
+        payload['sink.mode'] = normalize_non_empty_str(mode, field='sink.mode')
     merged = _merge_params(params)
     if merged:
-        payload['params'] = merged
+        payload['sink.params'] = merged
     return payload

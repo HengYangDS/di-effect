@@ -366,9 +366,9 @@ Example:
 extract_step(
     name="extract_api",
     source={
-        "type": "api",
-        "url": "https://api.example.com/orders",
-        "params": {"timeout_s": 10},
+        "source.type": "api",
+        "source.url": "https://api.example.com/orders",
+        "source.params": {"timeout_s": 10},
     },
     metadata={
         "source.retry.attempts": 3,

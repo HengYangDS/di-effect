@@ -696,7 +696,7 @@ Before choosing a pattern, ask:
 
 ## 📚 Further Reading
 
-- **Quick Reference**: `examples/QUICK_REFERENCE.md`
+- **Quick Reference**: `examples/REFERENCE.md`
 - **Examples Index**: `examples/INDEX.md`
 - **Migration Guide**: `docs/MIGRATION.md`
 - **Testing Guide**: `docs/TESTING.md`

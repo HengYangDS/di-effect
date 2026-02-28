@@ -727,10 +727,7 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         strict=True,
         scope='step',
     )
-    assert any(
-        '{0} must be a res:// or resource:// URI'.format(RESOURCE_URI) in issue.message
-        for issue in issues
-    )
+    assert any('{0} must be a res:// URI'.format(RESOURCE_URI) in issue.message for issue in issues)
 
     issues = validate_metadata(
         {

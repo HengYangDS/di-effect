@@ -268,7 +268,12 @@ All Docs
    ../research/vendors/dolphindb/90_references/query_isolation
    ../research/vendors/dolphindb/90_references/ssot_promotion
    ../research/vendors/dolphindb/README
+   ../rules/README
    ../rules/guidelines
+   ../rules/guidelines/README
+   ../rules/guidelines/context_rationale
+   ../rules/guidelines/implementation_reference
+   ../rules/guidelines/quick_reference
    ../ssot/00_DEPLOYMENT_CHECKLIST
    ../ssot/00_HOW_TO_READ
    ../ssot/00_NEXT_STEPS_ROADMAP

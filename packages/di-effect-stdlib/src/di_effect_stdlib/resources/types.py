@@ -146,7 +146,7 @@ class ResourceRecord:
         """
         return cls(
             uri=str(payload.get('uri') or ''),
-            cid=str(payload.get('cid') or payload.get('hash') or ''),
+            cid=str(payload.get('cid') or ''),
             path=payload.get('path') and str(payload.get('path')),
             type=str(payload.get('type') or ''),
             pack=str(payload.get('pack') or ''),

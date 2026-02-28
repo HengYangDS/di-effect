@@ -26,7 +26,6 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.logging.formatting import utc_now
-from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import SCRIPTS_DIR
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import build_resource_relpath_from_uri
@@ -52,9 +51,9 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_RESOURCE_URI_SCHEMES = ('res', 'resource')
-_RESOURCE_URI_PREFIXES = ('res://', 'resource://')
-_CID_PREFIXES = ('cid:', 'sha256:')
+_RESOURCE_URI_SCHEMES = ('res',)
+_RESOURCE_URI_PREFIXES = ('res://',)
+_CID_PREFIXES = ('sha256:',)
 _MIN_URI_PARTS = 3
 _MIN_SQL_SEGMENTS = 3
 _MIN_GENERIC_SEGMENTS = 2
@@ -153,7 +152,7 @@ def is_resource_uri(value: str) -> bool:
         value (str): Value to inspect.
 
     Returns:
-        bool: True if the value uses a resource URI scheme.
+        bool: True if the value uses a res:// resource URI scheme.
     """
     return isinstance(value, str) and value.startswith(_RESOURCE_URI_PREFIXES)
 
@@ -165,7 +164,7 @@ def is_cid(value: str) -> bool:
         value (str): Value to inspect.
 
     Returns:
-        bool: True if the value looks like a content identifier.
+        bool: True if the value looks like a sha256 content identifier.
     """
     return isinstance(value, str) and value.startswith(_CID_PREFIXES)
 
@@ -185,7 +184,7 @@ def parse_resource_uri(value: str) -> ResourceUri:
     value = normalize_non_empty_str(value, field='resource.uri')
     parsed = urlparse(value)
     if parsed.scheme not in _RESOURCE_URI_SCHEMES:
-        raise ValueError('resource uri must start with res:// or resource://')
+        raise ValueError('resource uri must start with res://')
     org = parsed.netloc
     parts = [segment for segment in parsed.path.split('/') if segment]
     if len(parts) < _MIN_URI_PARTS:
@@ -443,7 +442,7 @@ def resolve_resource_path(
 def _normalize_type(value: str) -> str:
     value = normalize_non_empty_str(value, field='type', lower=True)
     if value == 'dos':
-        return DDB_RESOURCE_TYPE
+        raise ValueError('resource uri type must use ddb (dos is not supported)')
     return value
 
 
@@ -572,10 +571,8 @@ def _verify_hash(path: Path, cid: str) -> None:
 
 def _normalize_cid(value: str) -> str:
     normalized = normalize_non_empty_str(value, field='cid')
-    if normalized.startswith('cid:'):
-        normalized = normalized[len('cid:') :]
     if not normalized.startswith('sha256:'):
-        normalized = f'sha256:{normalized}'
+        raise ValueError('cid must start with sha256:')
     return normalized
 
 

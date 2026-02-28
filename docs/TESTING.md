@@ -749,4 +749,4 @@ Before deploying:
 
 - **Notebooks**: `../examples/notebooks/quickstart/production_patterns.ipynb` for testing strategies
 
-- **Quick Reference**: `examples/QUICK_REFERENCE.md` for common patterns
+- **Quick Reference**: `examples/REFERENCE.md` for common patterns

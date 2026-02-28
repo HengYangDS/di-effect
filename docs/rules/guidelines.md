@@ -1,12 +1,17 @@
 # Guidelines
 
-> SSOT: [rules/guidelines.md](../../rules/guidelines.md) is the canonical entry point. Full content
-> lives under [rules/guidelines/README.md](../../rules/guidelines/README.md).
+> SSOT: `rules/guidelines.md` is the canonical entry point. Full content lives under
+> `rules/guidelines/README.md`.
 
-**Source**: [rules/guidelines.md](../../rules/guidelines.md)
+**Docs Mirror Index**: [guidelines/README.md](guidelines/README.md)
 
-**Content Root**: [rules/guidelines/README.md](../../rules/guidelines/README.md)
+**Navigation**: [rules/README.md](README.md)
 
-**Folder Index**: [rules/guidelines/README.md](../../rules/guidelines/README.md)
+```{toctree}
+:maxdepth: 1
 
-**Navigation**: [rules/README.md](../../rules/README.md)
+guidelines/README
+guidelines/quick_reference
+guidelines/implementation_reference
+guidelines/context_rationale
+```

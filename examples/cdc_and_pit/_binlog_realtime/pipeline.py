@@ -65,10 +65,10 @@ def _build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
     binlog_path = base_dir / 'binlog.jsonl'
     write_jsonl(binlog_path, _build_binlog_events())
     source = {
-        'type': 'binlog',
-        'path': str(binlog_path),
-        'format': 'binlog-jsonl',
-        'pk': BINLOG_SOURCE_PK,
+        'source.type': 'binlog',
+        'source.path': str(binlog_path),
+        'source.format': 'binlog-jsonl',
+        'source.pk': BINLOG_SOURCE_PK,
     }
     sink_bars_zipper = dolphindb_sink(
         database='dfs://ods',

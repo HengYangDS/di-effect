@@ -182,7 +182,7 @@ def _build_quant_daily_cdc_pipeline(
         symbology_id='INTERNAL_V1',
     )
     source_mysql = rdbms_source(table=TABLE_NAME)
-    source_mysql['pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
+    source_mysql['source.pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
     sink_zipper = dolphindb_sink(
         database='dfs://ods',
         table='a_share_daily_zipper',

@@ -54,12 +54,12 @@ flowchart TB
  class Yong highlight
 ```
 
-| Layer | Meaning                      | SSOT Anchors                                                                                   | Primary Artifacts                          |
-| ----- | ---------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Dao   | Principles + invariants      | [`rules/guidelines/quick_reference.md`](../../../../rules/guidelines/quick_reference.md), ADRs | SSOT rules, invariants, scope policies     |
-| Fa    | Contracts + runtime boundary | core docs (01-04)                                                                              | Result/Effect/Computation, DI graph, scope |
-| Shu   | Tools + composition          | compat + stdlib + DSL                                                                          | config, casting, logging, pipeline DSL     |
-| Yong  | Solutions + verticals        | extensions + data platform                                                                     | dataeng, orchestration, observability      |
+| Layer | Meaning                      | SSOT Anchors                                                                                | Primary Artifacts                          |
+| ----- | ---------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Dao   | Principles + invariants      | [`rules/guidelines/quick_reference.md`](../../../rules/guidelines/quick_reference.md), ADRs | SSOT rules, invariants, scope policies     |
+| Fa    | Contracts + runtime boundary | core docs (01-04)                                                                           | Result/Effect/Computation, DI graph, scope |
+| Shu   | Tools + composition          | compat + stdlib + DSL                                                                       | config, casting, logging, pipeline DSL     |
+| Yong  | Solutions + verticals        | extensions + data platform                                                                  | dataeng, orchestration, observability      |
 
 **Rule**: Fa is the only runtime engine. Shu and Yong compile into Fa; they do not add new runtime
 layers.

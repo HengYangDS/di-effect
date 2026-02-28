@@ -43,28 +43,28 @@ def test_file_source_normalizes_format_and_params() -> None:
         params={'infer_types': True},
     )
     assert meta == {
-        'type': 'file',
-        'path': '/tmp/orders.csv',
-        'format': 'csv',
-        'params': {'infer_types': True},
+        'source.type': 'file',
+        'source.path': '/tmp/orders.csv',
+        'source.format': 'csv',
+        'source.params': {'infer_types': True},
     }
 
 
 def test_file_sink_omits_params_when_empty() -> None:
     meta = file_sink(path='/tmp/orders_out.csv', fmt='csv')
     assert meta == {
-        'type': 'file',
-        'path': '/tmp/orders_out.csv',
-        'format': 'csv',
+        'sink.type': 'file',
+        'sink.path': '/tmp/orders_out.csv',
+        'sink.format': 'csv',
     }
 
 
 def test_rdbms_source_with_table_and_database() -> None:
     meta = rdbms_source(table='orders', database='orders.db')
     assert meta == {
-        'type': 'rdbms',
-        'table': 'orders',
-        'params': {'database': 'orders.db'},
+        'source.type': 'rdbms',
+        'source.table': 'orders',
+        'source.params': {'database': 'orders.db'},
     }
 
 
@@ -76,11 +76,11 @@ def test_rdbms_sink_with_mode_and_uri() -> None:
         database='orders.db',
     )
     assert meta == {
-        'type': 'rdbms',
-        'table': 'orders',
-        'uri': 'mysql://user@localhost/db',
-        'mode': 'append',
-        'params': {'database': 'orders.db'},
+        'sink.type': 'rdbms',
+        'sink.table': 'orders',
+        'sink.uri': 'mysql://user@localhost/db',
+        'sink.mode': 'append',
+        'sink.params': {'database': 'orders.db'},
     }
 
 
@@ -95,11 +95,11 @@ def test_dolphindb_sink_allows_optional_path() -> None:
         table_options={'compression': 'lz4'},
     )
     assert meta == {
-        'type': 'dolphindb',
-        'database': 'dfs://warehouse',
-        'table': 'orders',
-        'path': '/tmp/orders.json',
-        'mode': 'defer',
+        'sink.type': 'dolphindb',
+        'sink.database': 'dfs://warehouse',
+        'sink.table': 'orders',
+        'sink.path': '/tmp/orders.json',
+        'sink.mode': 'defer',
         DDB_TABLE_TYPE: 'tsdb',
         DDB_TABLE_PARTITION: {'type': 'hash', 'columns': ['symbol'], 'buckets': 16},
         DDB_TABLE_OPTIONS: {'compression': 'lz4'},
@@ -113,11 +113,11 @@ def test_dolphindb_source_accepts_resource_uri() -> None:
         params={'limit': 10},
     )
     assert meta == {
-        'type': 'dolphindb',
+        'source.type': 'dolphindb',
         RESOURCE_URI: DDB_RESOURCE_URI,
         RESOURCE_TYPE: 'ddb',
         DDB_TARGET_TABLE: 'orders',
-        'params': {'limit': 10},
+        'source.params': {'limit': 10},
     }
 
 
@@ -130,57 +130,57 @@ def test_redis_source_merges_optional_params() -> None:
         params={'db': 0},
     )
     assert meta == {
-        'type': 'redis',
-        'uri': 'redis://localhost:6379/0',
-        'params': {'db': 0, 'match': 'orders:*', 'decode': False, 'count': 50},
+        'source.type': 'redis',
+        'source.uri': 'redis://localhost:6379/0',
+        'source.params': {'db': 0, 'match': 'orders:*', 'decode': False, 'count': 50},
     }
 
 
 def test_s3_source_normalizes_format() -> None:
     meta = s3_source('s3://warehouse/orders.parquet', fmt='PARQUET')
     assert meta == {
-        'type': 's3',
-        'uri': 's3://warehouse/orders.parquet',
-        'format': 'parquet',
+        'source.type': 's3',
+        'source.uri': 's3://warehouse/orders.parquet',
+        'source.format': 'parquet',
     }
 
 
 def test_duckdb_sink_sets_database() -> None:
     meta = duckdb_sink(table='orders', database='analytics.duckdb', mode='append')
     assert meta == {
-        'type': 'duckdb',
-        'table': 'orders',
-        'database': 'analytics.duckdb',
-        'mode': 'append',
+        'sink.type': 'duckdb',
+        'sink.table': 'orders',
+        'sink.database': 'analytics.duckdb',
+        'sink.mode': 'append',
     }
 
 
 def test_duckdb_source_with_table_and_database() -> None:
     meta = duckdb_source(table='orders', database='analytics.duckdb')
     assert meta == {
-        'type': 'duckdb',
-        'table': 'orders',
-        'params': {'database': 'analytics.duckdb'},
+        'source.type': 'duckdb',
+        'source.table': 'orders',
+        'source.params': {'database': 'analytics.duckdb'},
     }
 
 
 def test_api_source_sets_url() -> None:
     meta = api_source('https://api.example.com/orders', fmt='json', params={'limit': 10})
     assert meta == {
-        'type': 'api',
-        'url': 'https://api.example.com/orders',
-        'format': 'json',
-        'params': {'limit': 10},
+        'source.type': 'api',
+        'source.url': 'https://api.example.com/orders',
+        'source.format': 'json',
+        'source.params': {'limit': 10},
     }
 
 
 def test_io_spec_helpers_cover_optional_paths() -> None:
     meta = api_source('https://api.example.com/orders', fmt='TEXT', params={'limit': 5})
     assert meta == {
-        'type': 'api',
-        'url': 'https://api.example.com/orders',
-        'format': 'text',
-        'params': {'limit': 5},
+        'source.type': 'api',
+        'source.url': 'https://api.example.com/orders',
+        'source.format': 'text',
+        'source.params': {'limit': 5},
     }
 
     meta = rdbms_source(
@@ -189,9 +189,9 @@ def test_io_spec_helpers_cover_optional_paths() -> None:
         database='analytics',
         params={'ssl': True},
     )
-    assert meta['uri'] == 'postgres://user@localhost/db'
-    assert meta['params']['database'] == 'analytics'
-    assert meta['params']['ssl'] is True
+    assert meta['source.uri'] == 'postgres://user@localhost/db'
+    assert meta['source.params']['database'] == 'analytics'
+    assert meta['source.params']['ssl'] is True
 
     meta = rdbms_sink(
         table='orders',
@@ -200,18 +200,18 @@ def test_io_spec_helpers_cover_optional_paths() -> None:
         database='analytics',
         params={'ssl': True},
     )
-    assert meta['mode'] == 'overwrite'
-    assert meta['params']['ssl'] is True
+    assert meta['sink.mode'] == 'overwrite'
+    assert meta['sink.params']['ssl'] is True
 
     meta = duckdb_source(table='orders', database='analytics.duckdb', params={'threads': 4})
-    assert meta['params']['database'] == 'analytics.duckdb'
-    assert meta['params']['threads'] == 4
+    assert meta['source.params']['database'] == 'analytics.duckdb'
+    assert meta['source.params']['threads'] == 4
 
     meta = duckdb_sink(
         table='orders', database='analytics.duckdb', mode='overwrite', params={'threads': 2}
     )
-    assert meta['database'] == 'analytics.duckdb'
-    assert meta['params']['threads'] == 2
+    assert meta['sink.database'] == 'analytics.duckdb'
+    assert meta['sink.params']['threads'] == 2
 
     meta = dolphindb_sink(
         database='dfs://warehouse',
@@ -223,7 +223,7 @@ def test_io_spec_helpers_cover_optional_paths() -> None:
         params={'mode': 'append'},
     )
     assert meta[DDB_PLUGIN_NAME] == 'textdb'
-    assert meta['params']['mode'] == 'append'
+    assert meta['sink.params']['mode'] == 'append'
 
     meta = dolphindb_source(
         resource_uri=DDB_RESOURCE_URI,
@@ -238,19 +238,19 @@ def test_io_spec_helpers_cover_optional_paths() -> None:
 
 def test_object_spec_helpers_cover_variants() -> None:
     meta = s3_sink('s3://warehouse/orders.json', fmt='JSON', params={'acl': 'private'})
-    assert meta['type'] == 's3'
-    assert meta['format'] == 'json'
-    assert meta['params']['acl'] == 'private'
+    assert meta['sink.type'] == 's3'
+    assert meta['sink.format'] == 'json'
+    assert meta['sink.params']['acl'] == 'private'
 
     meta = oss_source('oss://warehouse/orders.csv', fmt='CSV', params={'encoding': 'utf-8'})
-    assert meta['type'] == 'oss'
-    assert meta['format'] == 'csv'
-    assert meta['params']['encoding'] == 'utf-8'
+    assert meta['source.type'] == 'oss'
+    assert meta['source.format'] == 'csv'
+    assert meta['source.params']['encoding'] == 'utf-8'
 
     meta = ftp_source('ftp://warehouse/orders.csv', fmt='CSV')
-    assert meta['type'] == 'ftp'
-    assert meta['format'] == 'csv'
+    assert meta['source.type'] == 'ftp'
+    assert meta['source.format'] == 'csv'
 
     meta = ftp_sink('ftp://warehouse/orders.json', fmt='JSON')
-    assert meta['type'] == 'ftp'
-    assert meta['format'] == 'json'
+    assert meta['sink.type'] == 'ftp'
+    assert meta['sink.format'] == 'json'

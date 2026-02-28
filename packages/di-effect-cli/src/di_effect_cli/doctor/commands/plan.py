@@ -9,7 +9,6 @@ Boundary: Does not implement plan inspection logic.
 # Imports
 # ============================================================================
 
-import json
 from typing import Any
 from typing import Optional
 
@@ -19,6 +18,7 @@ from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import plans
 from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.serializers import emit_json
+from di_effect_cli.doctor.serializers import json_line
 
 # ============================================================================
 # Exports
@@ -128,7 +128,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         snapshot['plans'] = plans_list
         skip_output = False
         if export_path:
-            payload = json.dumps(snapshot, indent=2, sort_keys=True) + '\n'
+            payload = json_line(snapshot)
             io_utils.write_plain_output(export_path, payload)
             if export_path == '-':
                 skip_output = True

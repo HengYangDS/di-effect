@@ -39,6 +39,7 @@ __all__ = [
 
 LOG_JSON_ENV = 'DI_EFFECT_LOG_JSON'
 _OUTPUT_NAME = 'di-effect.cli'
+_ERRNO_INVALID = 22
 
 # ============================================================================
 # Public API
@@ -156,9 +157,27 @@ def _emit_to_stream(
     **fields: Any,
 ) -> None:
     line = format_log_message(message, level=level, **fields)
-    target.write(line + end)
+    _safe_write(target, line + end)
     if flush:
+        _safe_flush(target)
+
+
+def _safe_write(target: Any, payload: str) -> None:
+    try:
+        target.write(payload)
+    except OSError as exc:
+        if getattr(exc, 'errno', None) == _ERRNO_INVALID:
+            return
+        raise
+
+
+def _safe_flush(target: Any) -> None:
+    try:
         target.flush()
+    except OSError as exc:
+        if getattr(exc, 'errno', None) == _ERRNO_INVALID:
+            return
+        raise
 
 
 def _get_output() -> ConsoleOutput:

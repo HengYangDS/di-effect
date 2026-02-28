@@ -772,7 +772,7 @@ else:
 
 1. **Review examples**: `examples/foundations/` for DI patterns
 2. **Check notebooks**: `../examples/notebooks/quickstart/01_hello_di.ipynb`
-3. **Read Quick Reference**: `examples/QUICK_REFERENCE.md`
+3. **Read Quick Reference**: `examples/REFERENCE.md`
 4. **Open issue**: Tag with `migration` label
 
 ### Common Migration Issues

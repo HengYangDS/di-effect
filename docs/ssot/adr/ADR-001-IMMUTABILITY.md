@@ -113,7 +113,7 @@ targets while supporting version management, concurrency safety, and deep immuta
   ADR-008.
 - **Project Standard**: Simple value objects use `di_effect_compat.attrs.frozen` (wrapper with
   capability-driven slots guard for Generic + slots); **no dataclasses** (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Immutability uses `di_effect_compat.attrs.frozen` + tuples for value
   objects; `pyrsistent` is used where structural sharing matters (graph). MapBackend selection is
   defined in ADR-029.

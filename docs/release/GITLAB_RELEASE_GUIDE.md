@@ -339,6 +339,6 @@ After release:
 
 1. Monitor for installation issues
 2. Update internal documentation links
-3. Prepare for v0.3.1 or v0.4.0 planning
+3. Prepare for the next release planning (v0.3.x or v0.4.0).
 
 **Need Help?** Contact DevOps or see GitLab documentation.

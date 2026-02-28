@@ -548,7 +548,7 @@ def test_safe_encode_registry_and_cache_paths():
     called = {'count': 0}
 
     @serde.safe_encode.register(Custom)
-    def _encode_custom(_obj, _seen=None, _max_collection_size=None):
+    def _encode_custom(_obj, _seen=None, _max_collection_size=None, _depth=0):
         called['count'] += 1
         return {'custom': True}
 

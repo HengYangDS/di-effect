@@ -40,7 +40,7 @@
 
 ### 0.1 Must Read (in order)
 
-1. [README.md](../../../../README.md) - project map and package entry points
+1. [README.md](../../../README.md) - project map and package entry points
 2. [../00/00_STATUS.md](../00/00_STATUS.md) - current implementation status and quality baseline
 3. [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) - five-layer mental model
 4. [../../adr/ADR-002-EFFECT_FIVE_LAYER.md](../../adr/ADR-002-EFFECT_FIVE_LAYER.md) - architecture

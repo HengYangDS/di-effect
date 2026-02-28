@@ -752,62 +752,51 @@ def test_export_mermaid_is_deterministic():
     assert 'a --> b' in diagram
 
 
-def test_extract_step_maps_source_aliases():
+def test_extract_step_accepts_namespaced_source_keys():
     step_spec = extract_step(
         name='extract_orders',
-        source={'type': 'file', 'path': '/tmp/orders.csv', 'format': 'csv'},
+        source={
+            'source.type': 'file',
+            'source.path': '/tmp/orders.csv',
+            'source.format': 'csv',
+            'source.params': {'infer_types': True},
+            'source.pk': {'orders': 'order_id'},
+        },
         outputs=('orders',),
     )
     assert step_spec.metadata['source.type'] == 'file'
     assert step_spec.metadata['source.path'] == '/tmp/orders.csv'
     assert step_spec.metadata['source.format'] == 'csv'
+    assert step_spec.metadata['source.params'] == {'infer_types': True}
+    assert step_spec.metadata['source.pk'] == {'orders': 'order_id'}
     assert step_spec.outputs == ('orders',)
 
 
-def test_extract_step_maps_params_alias():
-    step_spec = extract_step(
-        name='extract_orders',
-        source={
-            'type': 'file',
-            'path': '/tmp/orders.csv',
-            'format': 'csv',
-            'params': {'infer_types': True},
-        },
-    )
-    assert step_spec.metadata['source.params'] == {'infer_types': True}
+@pytest.mark.parametrize(
+    'source',
+    [
+        {'type': 'file'},
+        {'path': '/tmp/orders.csv'},
+        {'format': 'csv'},
+        {'params': {'infer_types': True}},
+        {'pk': {'orders': 'order_id'}},
+        {'source.type': 's3', 'type': 'file'},
+    ],
+)
+def test_extract_step_rejects_unprefixed_source_keys(source):
+    with pytest.raises(ValueError):
+        extract_step(name='extract_orders', source=source)
 
 
-def test_extract_step_maps_pk_alias():
-    step_spec = extract_step(
-        name='extract_binlog',
-        source={'type': 'binlog', 'pk': {'orders': 'order_id'}},
-    )
-    assert step_spec.metadata['source.pk'] == {'orders': 'order_id'}
-
-
-def test_extract_step_prefers_prefixed_keys():
-    step_spec = extract_step(
-        name='extract_orders',
-        source={
-            'type': 'file',
-            'source.type': 's3',
-            'source.uri': 's3://raw/orders',
-            'format': 'parquet',
-        },
-    )
-    assert step_spec.metadata['source.type'] == 's3'
-    assert step_spec.metadata['source.uri'] == 's3://raw/orders'
-    assert step_spec.metadata['source.format'] == 'parquet'
-
-
-def test_load_step_maps_sink_aliases():
+def test_load_step_accepts_namespaced_sink_keys():
     step_spec = load_step(
         name='load_orders',
         sink={
-            'type': 'duckdb',
-            'database': '/data/warehouse.duckdb',
-            'table': 'orders',
-            'mode': 'append',
+            'sink.type': 'duckdb',
+            'sink.database': '/data/warehouse.duckdb',
+            'sink.table': 'orders',
+            'sink.mode': 'append',
+            'sink.params': {'database': '/data/warehouse.duckdb'},
         },
         inputs=('orders',),
     )
@@ -815,20 +804,23 @@ def test_load_step_maps_sink_aliases():
     assert step_spec.metadata['sink.database'] == '/data/warehouse.duckdb'
     assert step_spec.metadata['sink.table'] == 'orders'
     assert step_spec.metadata['sink.mode'] == 'append'
+    assert step_spec.metadata['sink.params'] == {'database': '/data/warehouse.duckdb'}
     assert step_spec.inputs == ('orders',)
 
 
-def test_load_step_maps_params_alias():
-    step_spec = load_step(
-        name='load_orders',
-        sink={
-            'type': 'duckdb',
-            'table': 'orders',
-            'params': {'database': '/data/warehouse.duckdb'},
-        },
-        inputs=('orders',),
-    )
-    assert step_spec.metadata['sink.params'] == {'database': '/data/warehouse.duckdb'}
+@pytest.mark.parametrize(
+    'sink',
+    [
+        {'type': 'duckdb'},
+        {'table': 'orders'},
+        {'database': '/data/warehouse.duckdb'},
+        {'params': {'database': '/data/warehouse.duckdb'}},
+        {'sink.type': 'duckdb', 'table': 'orders'},
+    ],
+)
+def test_load_step_rejects_unprefixed_sink_keys(sink):
+    with pytest.raises(ValueError):
+        load_step(name='load_orders', sink=sink, inputs=('orders',))
 
 
 def test_sql_step_populates_metadata_and_keeps_override():
@@ -921,15 +913,6 @@ def test_extract_step_keeps_unknown_keys():
         source={'custom.key': 1},
     )
     assert step_spec.metadata['custom.key'] == 1
-
-
-def test_extract_step_skips_alias_when_prefixed_present():
-    step_spec = extract_step(
-        name='extract_orders',
-        source={'source.type': 's3', 'type': 'file'},
-    )
-    assert step_spec.metadata['source.type'] == 's3'
-    assert 'type' not in step_spec.metadata
 
 
 def test_dolphindb_step_optional_fields_absent():

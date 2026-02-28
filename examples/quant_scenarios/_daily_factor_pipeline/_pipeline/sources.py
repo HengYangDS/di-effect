@@ -26,7 +26,7 @@ from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 def _build_quant_daily_source() -> Mapping[str, object]:
     """Build source spec."""
     source_mysql = rdbms_source(table=TABLE_NAME)
-    source_mysql['pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
+    source_mysql['source.pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
     return source_mysql
 
 

@@ -68,14 +68,14 @@ def dolphindb_sink(
         Dict[str, object]: Sink spec mapping.
     """
     payload: Dict[str, object] = {
-        'type': 'dolphindb',
-        'database': normalize_non_empty_str(database, field='sink.database'),
-        'table': normalize_non_empty_str(table, field='sink.table'),
+        'sink.type': 'dolphindb',
+        'sink.database': normalize_non_empty_str(database, field='sink.database'),
+        'sink.table': normalize_non_empty_str(table, field='sink.table'),
     }
     if path is not None:
-        payload['path'] = normalize_non_empty_str(path, field='sink.path')
+        payload['sink.path'] = normalize_non_empty_str(path, field='sink.path')
     if mode is not None:
-        payload['mode'] = normalize_non_empty_str(mode, field='sink.mode')
+        payload['sink.mode'] = normalize_non_empty_str(mode, field='sink.mode')
     if table_type is not None:
         payload[DDB_TABLE_TYPE] = normalize_non_empty_str(
             table_type,
@@ -93,7 +93,7 @@ def dolphindb_sink(
         )
     merged = _merge_params(params)
     if merged:
-        payload['params'] = merged
+        payload['sink.params'] = merged
     return payload
 
 
@@ -119,7 +119,7 @@ def dolphindb_source(
     """
     resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
     payload: Dict[str, object] = {
-        'type': 'dolphindb',
+        'source.type': 'dolphindb',
         RESOURCE_URI: resolved_uri,
         RESOURCE_TYPE: 'ddb',
     }
@@ -128,7 +128,7 @@ def dolphindb_source(
         payload[DDB_DATABASE] = normalize_non_empty_str(database, field=DDB_DATABASE)
     merged = _merge_params(params)
     if merged:
-        payload['params'] = merged
+        payload['source.params'] = merged
     if ddb_params:
         payload[DDB_PARAMS] = dict(ddb_params)
     return payload
