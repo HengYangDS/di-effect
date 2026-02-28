@@ -456,7 +456,7 @@ Quant Scenarios **Week 4**: Governance + Production Patterns
 
 ## 🔗 Quick Links
 
-- **Glossary**: [examples/README.md](README.md#glossary)
+- **Glossary**: [examples/README.md](README.md#glossary-quantitative-finance-terms)
 - **Quick Reference**: [REFERENCE.md](REFERENCE.md)
 - **Troubleshooting**: [notebooks/README.md](notebooks/README.md#troubleshooting)
 - **Performance Tips**: [examples/README.md](README.md#performance-tips)

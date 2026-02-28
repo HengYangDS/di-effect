@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Reference map**:
+  [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Define minimal performance gates for production.
 

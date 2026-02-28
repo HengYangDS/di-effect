@@ -174,7 +174,7 @@ Default flags:
   - Key decisions (with evidence references).
   - Assumptions/evidence tag and location (`var/evidence/<tag>/`).
   - Risks/blocks that require confirmation.
-  - Next steps (1-3 prioritized items).
+  - Next steps (comprehensive, multi-phase roadmap with near-/mid-/long-term items).
 - If blocked, summarize progress and ask a minimal question set (1-3 items) with a recommended
   default per question.
 

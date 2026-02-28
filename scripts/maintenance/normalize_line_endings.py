@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
 from typing import List
+from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
@@ -21,13 +22,12 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import repo_root
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = bootstrap_script(Path(__file__))
+ROOT = bootstrap_script(Path(__file__))
 
 TEXT_SUFFIXES = {
     '.py',
@@ -113,14 +113,32 @@ def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
         yield candidate
 
 
+def _safe_exists(path: Path) -> bool:
+    try:
+        return path.exists()
+    except OSError:
+        return False
+
+
+def _safe_is_dir(path: Path) -> bool:
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
+
+
+def _safe_resolve(path: Path) -> Path:
+    try:
+        return path.resolve()
+    except OSError:
+        return path
+
+
 def _normalize_candidate(root: Path, raw: Optional[Path]) -> Optional[Path]:
     if raw is None:
         return None
     candidate = raw if raw.is_absolute() else root / raw
-    try:
-        if not candidate.exists():
-            return None
-    except OSError:
+    if not _safe_exists(candidate):
         return None
     return candidate
 
@@ -146,15 +164,11 @@ def _collect_file_path(path: Path, seen: set) -> List[Path]:
     return [resolved_path]
 
 
-def _resolve_raw_path(root: Path, raw: Optional[Path], seen: set) -> List[Path]:
+def _expand_paths(root: Path, raw: Optional[Path], seen: set) -> List[Path]:
     candidate = _normalize_candidate(root, raw)
     if candidate is None:
         return []
-    try:
-        is_dir = candidate.is_dir()
-    except OSError:
-        return []
-    if is_dir:
+    if _safe_is_dir(candidate):
         return _collect_dir_paths(candidate, seen)
     return _collect_file_path(candidate, seen)
 
@@ -165,15 +179,8 @@ def _resolve_paths(root: Path, raw_paths: List[Path]) -> List[Path]:
     resolved: List[Path] = []
     seen: set = set()
     for raw in raw_paths:
-        resolved.extend(_resolve_raw_path(root, raw, seen))
+        resolved.extend(_expand_paths(root, raw, seen))
     return resolved
-
-
-def _safe_resolve(path: Path) -> Path:
-    try:
-        return path.resolve()
-    except OSError:
-        return path
 
 
 def _normalize_bytes(data: bytes, *, strip_bom: bool) -> Tuple[bytes, bool, bool, bool]:
@@ -188,53 +195,52 @@ def _normalize_bytes(data: bytes, *, strip_bom: bool) -> Tuple[bytes, bool, bool
     return data, changed, had_bom, had_crlf
 
 
+class _ScanResult(NamedTuple):
+    path: Path
+    rel_path: Path
+    normalized: bytes
+    changed: bool
+    had_bom: bool
+    had_crlf: bool
+
+
 def _process_path(
     path: Path,
     *,
     root: Path,
     strip_bom: bool,
-) -> Optional[Tuple[Path, bytes, bool, bool, bool]]:
+) -> Optional[_ScanResult]:
     try:
         data = path.read_bytes()
     except OSError:
         return None
-    normalized, changed, had_bom, had_crlf = _normalize_bytes(
-        data,
-        strip_bom=strip_bom,
+    normalized, changed, had_bom, had_crlf = _normalize_bytes(data, strip_bom=strip_bom)
+    return _ScanResult(
+        path=path,
+        rel_path=path.relative_to(root),
+        normalized=normalized,
+        changed=changed,
+        had_bom=had_bom,
+        had_crlf=had_crlf,
     )
-    return path.relative_to(root), normalized, changed, had_bom, had_crlf
 
 
-def _write_bytes(path: Path, payload: bytes) -> None:
-    try:
-        path.write_bytes(payload)
-    except OSError:
-        return
-
-
-def _collect_line_endings(
-    paths: List[Path],
-    root: Path,
-    *,
-    strip_bom: bool,
-    check_only: bool,
-) -> Tuple[List[Path], List[Path], List[Path]]:
-    bom_offenders: List[Path] = []
-    crlf_offenders: List[Path] = []
-    changed_files: List[Path] = []
+def _collect_results(paths: List[Path], *, root: Path, strip_bom: bool) -> List[_ScanResult]:
+    results: List[_ScanResult] = []
     for path in paths:
         result = _process_path(path, root=root, strip_bom=strip_bom)
         if result is None:
             continue
-        rel_path, normalized, changed, had_bom, had_crlf = result
-        if had_bom:
-            bom_offenders.append(rel_path)
-        if had_crlf:
-            crlf_offenders.append(rel_path)
-        if changed:
-            changed_files.append(rel_path)
-            if not check_only:
-                _write_bytes(path, normalized)
+        results.append(result)
+    return results
+
+
+def _summarize_results(
+    results: List[_ScanResult],
+) -> Tuple[List[Path], List[Path], List[Path]]:
+    bom_offenders = [result.rel_path for result in results if result.had_bom]
+    crlf_offenders = [result.rel_path for result in results if result.had_crlf]
+    changed_files = [result.rel_path for result in results if result.changed]
     return bom_offenders, crlf_offenders, changed_files
 
 
@@ -256,19 +262,26 @@ def _emit_check_results(bom_offenders: List[Path], crlf_offenders: List[Path]) -
     return 0
 
 
+def _apply_changes(results: List[_ScanResult]) -> None:
+    for result in results:
+        if not result.changed:
+            continue
+        try:
+            result.path.write_bytes(result.normalized)
+        except OSError:
+            continue
+
+
 def _run(args: SimpleNamespace) -> int:
-    root = repo_root()
+    root = ROOT
     paths = _resolve_paths(root, args.paths)
-    bom_offenders, crlf_offenders, changed_files = _collect_line_endings(
-        paths,
-        root,
-        strip_bom=args.strip_bom,
-        check_only=args.check,
-    )
+    results = _collect_results(paths, root=root, strip_bom=args.strip_bom)
+    bom_offenders, crlf_offenders, changed_files = _summarize_results(results)
 
     if args.check:
         return _emit_check_results(bom_offenders, crlf_offenders)
 
+    _apply_changes(results)
     emit_line(f'Normalized line endings in {len(changed_files)} file(s).')
     return 0
 

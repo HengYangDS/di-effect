@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+- **Reference map**:
+  [02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
 
 > **Goal**: Validate schema, quality, and SLA before promotion.
 

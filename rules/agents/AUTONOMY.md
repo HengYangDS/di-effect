@@ -31,7 +31,8 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
   - Decisions: key choices made (with evidence references when applicable).
   - Assumptions/Evidence: assumptions logged and `var/evidence/<tag>/` references.
   - Risks/Blockers: anything that needs confirmation or follow-up.
-  - Next Steps: 1-3 prioritized recommendations.
+- Next Steps: comprehensive, multi-phase roadmap (near-term, mid-term, longer-term) with multiple
+  items; avoid single-step suggestions for repo-wide scope.
 - When blocked, replace Completed with Progress and include a minimal question set (1-3 items) plus
   a recommended default for each.
 
