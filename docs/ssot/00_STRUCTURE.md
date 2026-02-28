@@ -1,7 +1,7 @@
 # SSOT Documentation Structure
 
 - **Status**: Active
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)
@@ -20,63 +20,47 @@ docs/ssot/
 ├── REGISTRY.md         # Document registry (canonical index)
 ├── NOTICE.md           # SSOT context and validation tools
 ├── index.rst           # Sphinx index
-├── core/               # Core design (18 docs)
-├── adr/                # Architecture Decision Records (36 docs)
+├── core/               # Core design (25 docs)
+├── adr/                # Architecture Decision Records (43 docs)
 │   └── templates/      # ADR templates
-├── guides/             # Developer guides (74 docs)
-└── planning/           # Roadmap and execution (4 docs)
+├── guides/             # Developer guides (89 docs)
+└── planning/           # Roadmap and execution (7 docs)
 ```
 
 ---
 
-## Core Design (18 docs)
+## Core Design (25 docs)
 
-- **00/** Onboarding (3): STATUS, QUICK_START, EXAMPLES_FAQ
+- **00/** Onboarding (5): STATUS, DOC_AUDIT, QUICK_START, EXAMPLES_FAQ, EXAMPLES_FAQ_APPENDIX
 - **01/** Architecture (2): LAYERS_DSL, CONCURRENCY_GRAPH
 - **02/** Types (2): CORE_TYPES_SPEC, ADVANCED_TYPES
-- **03/** Implementation (5): CORE, DI_SYSTEM, UTILITIES_TOOLING, HOOKS_MIDDLEWARE, TESTING_STRATEGY
+- **03/** Implementation (6): CORE, DI_SYSTEM, UTILITIES, HOOKS_PLUGINS, TESTING,
+  IMPLEMENTATION_APPENDIX
 - **04/** Advanced (2): COMPILATION_CACHE, LIFECYCLE_DIAGNOSTICS
-- **05/** Guide (1): IMPLEMENTATION_GUIDE (comprehensive, 1875 lines)
-- **06/** Policy (3): OPTIMIZATION_STRATEGY, POLICY_ENGINE, EXECUTION_SEMANTICS
+- **05/** Guide (5): IMPLEMENTATION_GUIDE + PHASE1..PHASE4
+- **06/** Policy (2): OPTIMIZATION_STRATEGY, POLICY_ENGINE
 
 ---
 
-## ADRs (36 docs)
+## ADRs (43 docs)
 
-### Foundation (001-010)
-
-- ADR-001: Immutability
-- ADR-002: Five-Layer Architecture
-- ADR-005: Scope System
-- ADR-013: Compilation & Caching
-
-### Extensions (021-030)
-
-- ADR-023: Result Monads
-- ADR-029: MapBackend
-
-### Latest (031-036)
-
-- ADR-031: Field Capability
-- ADR-034: Pipeline Orchestration
-- ADR-036: Resource Limits
+See [adr/ADR_INDEX.md](adr/ADR_INDEX.md) for the canonical list and status.
 
 ---
 
-## Guides (74 docs)
+## Guides (89 docs)
 
-- **reference/** (10): Quick ref, cheatsheet, glossary, runbooks
-- **design/** (2): Style guide, organization
-- **usage/** (3): Code examples, migration, enterprise
-- **fp/** (1): Monad decision
-- **perf/** (6): Benchmarks, tuning, monitoring
-- **data-platform/** (50+): DSL, adapters, connectors, PIT/CDC, operations
+- **reference/** (15): Quick ref, cheatsheet, glossary, runbooks
+- **design/** (3): Style guide, organization
+- **usage/** (9): Code examples, migration, enterprise
+- **fp/** (2): Functional patterns
+- **perf/** (8): Benchmarks, tuning, monitoring
+- **data-platform/** (51): DSL, adapters, connectors, PIT/CDC, operations
 
 ---
 
 ## Statistics
 
-- **Total**: 144 markdown files
-- **Largest**: Implementation Guide (1875 lines), Code Examples (1790 lines)
-- **README indexes**: 12 navigation files
-- **Cross-references**: 25+ links to Research docs
+- **Total**: 172 markdown files under `docs/ssot/`
+- **README indexes**: 14 navigation files
+- **Metrics**: see `var/artifacts/docs/metrics.json` for size and link stats

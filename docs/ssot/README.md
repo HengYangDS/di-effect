@@ -34,7 +34,7 @@
 
 ### Section Indexes
 
-- **[Core Design](core/README.md)** - Runtime architecture (24 docs)
+- **[Core Design](core/README.md)** - Runtime architecture (25 docs)
 - **[ADRs](adr/README.md)** - Architecture Decision Records (43 docs)
 - **[Guides](guides/README.md)** - Developer guides (89 docs)
 - **[Planning](planning/README.md)** - Roadmap and execution (7 docs)
@@ -43,18 +43,18 @@
 
 ## Documentation Map
 
-### Core Design (24 documents)
+### Core Design (25 documents)
 
 **Purpose**: Runtime architecture, types, implementation
 
 | Category           | Documents | Description                                |
 | ------------------ | --------- | ------------------------------------------ |
-| **Onboarding**     | 3         | Status, quick start, examples/FAQ          |
+| **Onboarding**     | 5         | Status, audit, quick start, examples/FAQ   |
 | **Architecture**   | 2         | Layers/DSL, concurrency/graph              |
 | **Type System**    | 2         | Core types, advanced types                 |
-| **Implementation** | 5         | Core, DI system, utilities, hooks, testing |
+| **Implementation** | 6         | Core, DI system, utilities, hooks, testing |
 | **Advanced**       | 2         | Compilation cache, lifecycle diagnostics   |
-| **Guide**          | 1         | Implementation guide (comprehensive)       |
+| **Guide**          | 5         | Implementation guide + phase breakdown     |
 | **Policy**         | 2         | Optimization strategy, policy engine       |
 
 **Entry**: [core/README.md](core/README.md)
