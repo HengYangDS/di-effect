@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-28
 - **Reference map**: [Reference Guides Index](README.md)
 
 ---
@@ -35,19 +35,20 @@
 
 ### Directories
 
-- Default: use `snake_case`.
-- `packages/`: use `kebab-case` with the `di-effect-` prefix.
+- Default: `snake_case` for internal directories and examples.
+- Packages and user-facing domain roots: `kebab-case` (for example `packages/di-effect-core`,
+  `docs/ssot/guides/data-platform`).
 - SSOT series folders: `NN_NAME` (uppercase words with underscores).
 - ADR folders: `ADR-000-TITLE` (uppercase with hyphens).
-- `changes/`, `decisions/`, `specs/`: keep numeric/date prefixes with `kebab-case` slugs.
+- `changes/`, `decisions/`, `specs/`: numeric/date prefixes with `kebab-case` slugs.
 
 ### Markdown Files
 
 - Index files: always `README.md`.
 - Root and `docs/` public docs: `SCREAMING_SNAKE.md` (for example `ARCHITECTURE.md`, `INSTALL.md`,
-  `QUICKSTART.md`, `TESTING.md`, `CONTRIBUTING.md`).
-- SSOT docs: `NN_TITLE.md` in series folders; exceptions: `README.md`, `NOTICE.md`, `REGISTRY.md`,
-  `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
+  `QUICKSTART.md`, `TESTING.md`, `CONTRIBUTING.md`, `EXAMPLES.md`).
+- SSOT docs: `NN_TITLE.md` or `NN_X_TITLE.md` in series folders; exceptions: `README.md`,
+  `NOTICE.md`, `REGISTRY.md`, `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
 - ADR docs: `ADR-000-TITLE.md` under matching `ADR-000-TITLE/`.
 - `changes/`, `decisions/`, `specs/`: lowercase `YYYY-MM-DD-slug.md` or `0001-slug.md`.
 

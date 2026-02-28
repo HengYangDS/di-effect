@@ -7,6 +7,7 @@ Boundary: No execution or orchestration logic.
 
 from typing import Tuple
 
+from di_effect_data.ir.canonical import canonicalize_value
 from di_effect_data.ir.cas import cas_root
 from di_effect_data.ir.cas import write_cas_json
 from di_effect_data.ir.envelope import build_ir_envelope
@@ -18,6 +19,7 @@ __all__ = [
     'build_ir_envelope',
     'build_pipeline_ir',
     'build_query_logical_ir',
+    'canonicalize_value',
     'cas_root',
     'emit_pipeline_ir',
     'ir_exports',

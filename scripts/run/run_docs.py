@@ -45,6 +45,7 @@ _DEFAULTS = SimpleNamespace(
     builder='html',
     source_dir='docs',
     output_dir='var/artifacts/docs/html',
+    doctree_dir='var/tmp/docs/doctrees',
     no_ssot_counts=False,
     verbose_output=False,
     evidence_dir=None,
@@ -70,6 +71,11 @@ def run(  # noqa: PLR0913
         '--output-dir',
         help='Docs output directory.',
     ),
+    doctree_dir: str = typer.Option(
+        _DEFAULTS.doctree_dir,
+        '--doctree-dir',
+        help='Sphinx doctree output directory.',
+    ),
     no_ssot_counts: bool = typer.Option(
         _DEFAULTS.no_ssot_counts,
         '--no-ssot-counts',
@@ -90,6 +96,7 @@ def run(  # noqa: PLR0913
         builder=builder,
         source_dir=source_dir,
         output_dir=output_dir,
+        doctree_dir=doctree_dir,
         no_ssot_counts=no_ssot_counts,
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
@@ -115,7 +122,9 @@ def run(  # noqa: PLR0913
 
     source_dir = normalize_path(Path(args.source_dir), root)
     output_dir = normalize_path(Path(args.output_dir), root)
+    doctree_dir = normalize_path(Path(args.doctree_dir), root)
     output_dir.mkdir(parents=True, exist_ok=True)
+    doctree_dir.mkdir(parents=True, exist_ok=True)
     if (
         args.source_dir == 'docs'
         and args.output_dir == 'var/artifacts/docs/html'
@@ -134,6 +143,7 @@ def run(  # noqa: PLR0913
         if args.verbose_output:
             evidence.emit(f'source_dir={source_dir}')
             evidence.emit(f'output_dir={output_dir}')
+            evidence.emit(f'doctree_dir={doctree_dir}')
 
         if not args.no_ssot_counts:
             evidence.emit('Updating SSOT counts...')
@@ -152,6 +162,8 @@ def run(  # noqa: PLR0913
                     'sphinx',
                     '-b',
                     args.builder,
+                    '-d',
+                    str(doctree_dir),
                     str(source_dir),
                     str(output_dir),
                 ],
@@ -169,6 +181,7 @@ def run(  # noqa: PLR0913
                 'builder': args.builder,
                 'source_dir': str(source_dir),
                 'output_dir': str(output_dir),
+                'doctree_dir': str(doctree_dir),
             },
         )
         evidence.close(status=status, exit_code=exit_code)

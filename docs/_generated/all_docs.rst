@@ -876,6 +876,7 @@ All Docs
    ../ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE
    ../ssot/guides/reference/12_SPEC_WORKFLOW
    ../ssot/guides/reference/13_FORMAT_SELECTION_GUIDE
+   ../ssot/guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE
    ../ssot/guides/reference/README
    ../ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP
    ../ssot/guides/reference/runbooks/02_POLICY_GATES

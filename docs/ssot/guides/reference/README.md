@@ -25,3 +25,5 @@ the parent file as the entry point.
 - [11_DOCUMENTATION_STYLE_GUIDE.md](11_DOCUMENTATION_STYLE_GUIDE.md): documentation style guide.
 - [12_SPEC_WORKFLOW.md](12_SPEC_WORKFLOW.md): repo-local SpecKit workflow.
 - [13_FORMAT_SELECTION_GUIDE.md](13_FORMAT_SELECTION_GUIDE.md): file format selection guide.
+- [14_RESOURCE_URI_MIGRATION_NOTICE.md](14_RESOURCE_URI_MIGRATION_NOTICE.md): resource URI migration
+  notice.

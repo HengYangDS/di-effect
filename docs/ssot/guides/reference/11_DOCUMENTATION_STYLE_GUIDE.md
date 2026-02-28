@@ -97,7 +97,7 @@
 
 - Prefer relative links within the repo.
 - In docs under `docs/`, link to `docs/...` or local files to keep Sphinx happy.
-- Avoid linking to directories; link to a specific file (e.g., `examples.md`).
+- Avoid linking to directories; link to a specific file (e.g., `EXAMPLES.md`).
 - External links should be stable, official sources.
 
 ---

@@ -34,6 +34,8 @@
 - Use numeric series labels: `01.01`, `01.02`, `02.01`, `02.02`, `03.01`... (no A/B/C).
 - Series container lives in the **directory name** (domain folder or `NN_NAME` folder); file names
   use `NN_TITLE.md` (single numeric prefix).
+- Split section files may use `NN_X_TITLE.md` to preserve ordering; keep `X` to a single digit and
+  avoid deeper numeric stacking.
 - Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
 - Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `REGISTRY.md`.
 - In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.

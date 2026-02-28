@@ -97,7 +97,7 @@ def init(ctx: typer.Context) -> int:
 
 
 @_task_app.command('add')
-def _task_add(
+def task_add(
     ctx: typer.Context,
     task_id: str,
     title: str,
@@ -122,7 +122,7 @@ def _task_add(
 
 
 @_task_app.command('update')
-def _task_update(
+def task_update(
     ctx: typer.Context,
     task_id: str,
     title: str = typer.Option('', '--title'),
