@@ -58,7 +58,7 @@ def ensure_layout() -> None:
     paths.base_dir.mkdir(parents=True, exist_ok=True)
     paths.claims_dir.mkdir(parents=True, exist_ok=True)
     if not paths.events_file.exists():
-        paths.events_file.write_text('', encoding='utf-8')
+        paths.events_file.write_text('', encoding='utf-8', newline='\n')
 
 
 # ============================================================================

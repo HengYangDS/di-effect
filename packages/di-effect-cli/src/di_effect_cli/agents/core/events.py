@@ -42,7 +42,9 @@ def append_event(event: Dict) -> None:
     ensure_layout()
     event.setdefault('ts', now_ts())
     paths = get_paths()
-    with FileLock(paths.lock_file), paths.events_file.open('a', encoding='utf-8') as handle:
+    with FileLock(paths.lock_file), paths.events_file.open(
+        'a', encoding='utf-8', newline='\n'
+    ) as handle:
         handle.write(json_line(event))
 
 

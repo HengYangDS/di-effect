@@ -16,6 +16,7 @@ from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import ParameterSource
 from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION
@@ -46,6 +47,7 @@ _DEFAULTS = SimpleNamespace(
     source_dir='docs',
     output_dir='var/artifacts/docs/html',
     doctree_dir='var/tmp/docs/doctrees',
+    copy_source=True,
     no_ssot_counts=False,
     verbose_output=False,
     evidence_dir=None,
@@ -76,6 +78,11 @@ def run(  # noqa: PLR0913
         '--doctree-dir',
         help='Sphinx doctree output directory.',
     ),
+    copy_source: bool = typer.Option(
+        _DEFAULTS.copy_source,
+        '--copy-source/--no-copy-source',
+        help='Copy source files into HTML output (_sources).',
+    ),
     no_ssot_counts: bool = typer.Option(
         _DEFAULTS.no_ssot_counts,
         '--no-ssot-counts',
@@ -97,12 +104,13 @@ def run(  # noqa: PLR0913
         source_dir=source_dir,
         output_dir=output_dir,
         doctree_dir=doctree_dir,
+        copy_source=copy_source,
         no_ssot_counts=no_ssot_counts,
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
-    apply_cli_options(
+    applied = apply_cli_options(
         ctx,
         args,
         config_path=config_path,
@@ -110,6 +118,15 @@ def run(  # noqa: PLR0913
         log_json=log_json,
         script_path=Path(__file__),
     )
+    copy_source_override = False
+    if (
+        sys.platform.startswith('win')
+        and args.copy_source
+        and 'copy_source' not in applied
+        and _param_is_default(ctx, 'copy_source')
+    ):
+        args.copy_source = False
+        copy_source_override = True
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     env = apply_pythonpath()
@@ -137,6 +154,14 @@ def run(  # noqa: PLR0913
             alternatives=['--source-dir', '--output-dir'],
             reason='standard docs layout and artifact location',
         )
+    if copy_source_override and evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='Sphinx html_copy_source disabled on Windows',
+            decision='disable HTML source copying by default on Windows',
+            alternatives=['--copy-source', '--output-dir <short>'],
+            reason='avoid path-length failures in _sources output tree',
+        )
 
     exit_code = 0
     try:
@@ -144,6 +169,7 @@ def run(  # noqa: PLR0913
             evidence.emit(f'source_dir={source_dir}')
             evidence.emit(f'output_dir={output_dir}')
             evidence.emit(f'doctree_dir={doctree_dir}')
+            evidence.emit(f'copy_source={args.copy_source}')
 
         if not args.no_ssot_counts:
             evidence.emit('Updating SSOT counts...')
@@ -156,7 +182,7 @@ def run(  # noqa: PLR0913
         if exit_code == 0:
             evidence.emit('Building docs...')
             exit_code = _run_command(
-                [
+                _sphinx_command(
                     sys.executable,
                     '-m',
                     'sphinx',
@@ -166,7 +192,8 @@ def run(  # noqa: PLR0913
                     str(doctree_dir),
                     str(source_dir),
                     str(output_dir),
-                ],
+                    copy_source=args.copy_source,
+                ),
                 env,
                 root,
                 evidence,
@@ -182,6 +209,7 @@ def run(  # noqa: PLR0913
                 'source_dir': str(source_dir),
                 'output_dir': str(output_dir),
                 'doctree_dir': str(doctree_dir),
+                'copy_source': args.copy_source,
             },
         )
         evidence.close(status=status, exit_code=exit_code)
@@ -195,6 +223,25 @@ def run(  # noqa: PLR0913
 
 def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
     return evidence.run_command(command, env=env, cwd=cwd)
+
+
+def _param_is_default(ctx: typer.Context, param: str) -> bool:
+    if ctx is None or ParameterSource is None:
+        return True
+    get_source = getattr(ctx, 'get_parameter_source', None)
+    if get_source is None:
+        return True
+    source = get_source(param)
+    if source is None:
+        return True
+    return source == ParameterSource.DEFAULT
+
+
+def _sphinx_command(*base_args: str, copy_source: bool) -> List[str]:
+    command = list(base_args)
+    if not copy_source:
+        command.extend(['-D', 'html_copy_source=0'])
+    return command
 
 
 # ============================================================================

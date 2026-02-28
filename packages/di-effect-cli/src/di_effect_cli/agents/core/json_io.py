@@ -83,7 +83,7 @@ def write_json(
         mode (str): File mode (use 'x' for exclusive creation).
     """
     payload_text = dump_json(payload, indent=indent) + '\n'
-    with path.open(mode, encoding='utf-8') as handle:
+    with path.open(mode, encoding='utf-8', newline='\n') as handle:
         handle.write(payload_text)
 
 

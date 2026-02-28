@@ -72,7 +72,7 @@ def sync_board() -> None:
             )
         )
     lines.extend(_render_notes(notes))
-    paths.board_file.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    paths.board_file.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
 
 
 # ============================================================================

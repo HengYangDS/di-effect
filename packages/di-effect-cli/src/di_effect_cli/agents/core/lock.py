@@ -97,7 +97,7 @@ class FileLock:
                         os.unlink(str(self._path))
                 time.sleep(_LOCK_POLL_SECONDS)
                 continue
-            with os.fdopen(fd, 'w', encoding='ascii') as handle:
+            with os.fdopen(fd, 'w', encoding='ascii', newline='\n') as handle:
                 payload = {'pid': os.getpid(), 'ts': now_ts()}
                 handle.write(json_line(payload))
             self._acquired = True
