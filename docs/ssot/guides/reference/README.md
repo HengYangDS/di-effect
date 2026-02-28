@@ -7,6 +7,9 @@
 
 ## Documents
 
+Large documents are split into section folders that share the parent file name (without `.md`). Use
+the parent file as the entry point.
+
 - [01_QUICK_REFERENCE.md](01_QUICK_REFERENCE.md): 5-minute overview.
 - [02_DEVELOPER_CHEATSHEET.md](02_DEVELOPER_CHEATSHEET.md): developer cheat sheet.
 - [03_GLOSSARY.md](03_GLOSSARY.md): terminology SSOT.

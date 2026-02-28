@@ -1,11 +1,14 @@
 # Guides - Usage
 
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-28
 - **Reference map**: [Overview](../data-platform/00_INTRO/02_OVERVIEW.md)
 - **Back**: [../README.md](../README.md)
 
 ## Documents
+
+Large documents are split into section folders that share the parent file name (without `.md`). Use
+the parent file as the entry point.
 
 - [01_CODE_EXAMPLES.md](01_CODE_EXAMPLES.md): code examples SSOT.
 - [04_BASIC_USAGE.md](04_BASIC_USAGE.md): basic usage examples.

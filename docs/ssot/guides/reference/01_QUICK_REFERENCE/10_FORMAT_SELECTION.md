@@ -1,0 +1,30 @@
+# Format Selection
+
+- **Status**: Active
+
+- **Last Updated**: 2026-02-28
+
+- **Reference map**: [../01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
+
+- Compliance report: `python -m scripts.run.run_compliance_report`.
+
+- Compliance diff: `python -m scripts.maintenance.diff_compliance_report --baseline <path>`.
+
+- Migration audit: `python -m scripts.maintenance.format_migration_audit`.
+
+- Template scaffold: `python -m scripts.maintenance.scaffold_format_templates`.
+
+- Template schema check: `python -m scripts.checks.check_format_template_schema`.
+
+- Format advisor: `di-effect doctor format --path <file>`.
+
+- Format advisor JSON: `di-effect doctor format --path <file> --json` (add `--strict` to fail on
+  violations).
+
+Example (JSON output + strict):
+
+```bash
+di-effect doctor format --path .config/lint/markdown/mermaid.json --json --strict
+```
+
+---

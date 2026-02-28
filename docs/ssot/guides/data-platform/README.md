@@ -1,10 +1,13 @@
 # Data Platform Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-27
+- **Last Updated**: 2026-02-28
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 This directory contains the split Data Platform guide.
+
+Large documents are split into section folders that share the parent file name (without `.md`). Use
+the parent file as the entry point.
 
 ## Index
 

@@ -29,5 +29,3 @@
 | RUN-84 | `python -m scripts.run.run_data_platform_examples`                                     | Emit IR artifacts               | stdout + `var/` outputs           | Add `--evidence-tag <tag>` to capture logs; use `DI_EFFECT_IR_CAS_ROOT` to redirect CAS storage. |
 | RUN-85 | `python -m scripts.run.run_data_platform_golden_path --run-id <id>`                    | Emit IR artifacts (golden path) | `var/artifacts/golden_path/<id>/` | Add `--evidence-tag <tag>` to capture logs; use `DI_EFFECT_IR_CAS_ROOT` to redirect CAS storage. |
 | RUN-86 | `python -m scripts.run.run_tests --pytest-args "tests/unit/di_effect_data/test_ir.py"` | IR unit tests                   | `var/reports/tests/`              | Uses the standard test runner; add `--evidence-tag <tag>` to capture logs.                       |
-
----

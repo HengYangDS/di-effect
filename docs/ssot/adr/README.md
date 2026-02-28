@@ -7,7 +7,9 @@
   [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
 
-This directory contains ADRs for the di-effect-core framework.
+This directory contains ADRs for the di-effect-core framework. Large ADRs are split into section
+folders that share the ADR file name (without `.md`). Use the ADR file as the entry point and the
+section index inside it for navigation.
 
 ---
 

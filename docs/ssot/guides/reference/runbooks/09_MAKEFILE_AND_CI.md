@@ -55,5 +55,3 @@ CI workflows are disabled; use these local commands instead.
 | Docs checks    | `python -m scripts.run.run_doc_checks` | RUN-16 |
 | Lint + format  | `make lint`                            | RUN-76 |
 | Pre-commit all | `python -m pre_commit run --all-files` | RUN-96 |
-
----

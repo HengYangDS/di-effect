@@ -2,7 +2,7 @@
 
 - **Purpose**: Keep guides consistent, navigable, and maintainable.
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-28
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -13,6 +13,8 @@
 - ADRs are the SSOT for design decisions; guides explain usage and operations.
 - Glossary is the SSOT for terminology.
 - Code samples live in 01_CODE_EXAMPLES.md or a domain-specific examples/ folder.
+- Large guides are split into section folders that share the parent file name (without `.md`). The
+  parent file is the entry point and contains the section index.
 
 Guide domains:
 
@@ -26,9 +28,10 @@ Guide domains:
 
 ## Size and Split Rules
 
-- If a guide exceeds 800 lines or 12 top-level sections, split it into a subdirectory.
+- If a guide exceeds 500 lines or 12 top-level sections, split it into a section folder.
+- Use the parent file as the index and move sections into `NN_...` files under the folder.
 - Split by domain boundaries first (e.g., DSL, adapters, governance, runbooks).
-- Keep appendices in a single 90_APPENDIX.md per domain.
+- Keep appendices in a single 90_APPENDIX.md per domain unless it exceeds the size limit.
 
 ---
 

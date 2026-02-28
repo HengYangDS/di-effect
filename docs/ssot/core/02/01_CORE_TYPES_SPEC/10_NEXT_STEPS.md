@@ -1,0 +1,19 @@
+# Next Steps
+
+- **Status**: Active
+- **Last Updated**: 2026-02-28
+- **Reference map**: [../01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+
+Read [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) for:
+
+- Type constraints and generic rules
+
+- Variance rules
+
+- Type system summary
+
+- **Copyright**: (c) 2026 di-effect Project
+
+- **License**: Apache 2.0
+
+- **Maintenance**: Active Development

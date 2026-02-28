@@ -62,22 +62,22 @@ Research (Exploration) -> POC Validation -> Evidence Pack -> SSOT Proposal -> AD
 
 ### Core Documentation (Normative)
 
-| Section          | Files | Purpose                             | Entry Point                                                    |
-| ---------------- | ----- | ----------------------------------- | -------------------------------------------------------------- |
-| Core Design      | 25    | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
-| ADRs             | 43    | Architecture decisions              | [ADR_INDEX.md](ssot/adr/ADR_INDEX.md)                          |
-| Reference Guides | 15    | Cheatsheets, glossary, runbooks     | [reference/README.md](ssot/guides/reference/README.md)         |
-| Usage Guides     | 9     | Code examples, migration            | [usage/README.md](ssot/guides/usage/README.md)                 |
-| Data Platform    | 51    | Data engineering patterns           | [data-platform/README.md](ssot/guides/data-platform/README.md) |
-| Performance      | 8     | Benchmarks, tuning, monitoring      | [perf/README.md](ssot/guides/perf/README.md)                   |
-| Design           | 3     | Style guides, organization          | [design/README.md](ssot/guides/design/README.md)               |
+| Section          | Purpose                             | Entry Point                                                    |
+| ---------------- | ----------------------------------- | -------------------------------------------------------------- |
+| Core Design      | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
+| ADRs             | Architecture decisions              | [ADR_INDEX.md](ssot/adr/ADR_INDEX.md)                          |
+| Reference Guides | Cheatsheets, glossary, runbooks     | [reference/README.md](ssot/guides/reference/README.md)         |
+| Usage Guides     | Code examples, migration            | [usage/README.md](ssot/guides/usage/README.md)                 |
+| Data Platform    | Data engineering patterns           | [data-platform/README.md](ssot/guides/data-platform/README.md) |
+| Performance      | Benchmarks, tuning, monitoring      | [perf/README.md](ssot/guides/perf/README.md)                   |
+| Design           | Style guides, organization          | [design/README.md](ssot/guides/design/README.md)               |
 
 ### Research Documentation (Exploratory)
 
-| Section    | Files | Purpose                             | Entry Point                                                    |
-| ---------- | ----- | ----------------------------------- | -------------------------------------------------------------- |
-| DolphinDB  | 145   | Vendor evaluation (15 categories)   | [dolphindb/README.md](research/vendors/dolphindb/README.md)    |
-| Governance | 102   | Platform governance (14 categories) | [governance/README.md](research/platform/governance/README.md) |
+| Section    | Purpose                             | Entry Point                                                    |
+| ---------- | ----------------------------------- | -------------------------------------------------------------- |
+| DolphinDB  | Vendor evaluation (15 categories)   | [dolphindb/README.md](research/vendors/dolphindb/README.md)    |
+| Governance | Platform governance (14 categories) | [governance/README.md](research/platform/governance/README.md) |
 
 ---
 
@@ -170,17 +170,11 @@ python -m scripts.run.run_policy
 
 ## Documentation Statistics
 
-Counts exclude generated docs under `docs/_generated/`, `docs/_static/`, and `docs/_templates/`.
+Counts and size metrics are generated from the registry and metrics artifacts. Use these sources to
+avoid manual drift:
 
-- Total documents: 439 markdown/RST files
-- SSOT documents: 172 files (core, ADRs, guides, planning)
-- Research documents: 249 files (DolphinDB, governance)
-- README navigation files: 49 files
-- Total directories: 64 directories
-- Largest documents (by line count):
-  - Data Platform Appendix: 1513 lines
-  - Reliability Integration: 1243 lines
-  - Migration Guide: 1203 lines
+- SSOT registry: [ssot/REGISTRY.md](ssot/REGISTRY.md)
+- Size and link metrics: `var/artifacts/docs/metrics.json`
 
 ---
 

@@ -9,6 +9,9 @@
 
 ---
 
+Large documents are split into section folders that share the parent file name (without `.md`). Use
+the parent file as the entry point.
+
 ## Onboarding
 
 - [00/00_STATUS.md](00/00_STATUS.md) - current status and milestones

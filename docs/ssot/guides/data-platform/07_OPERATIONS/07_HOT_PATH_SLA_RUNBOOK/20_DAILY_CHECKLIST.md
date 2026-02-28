@@ -1,0 +1,27 @@
+# Daily Checklist
+
+- **Status**: Active
+- **Last Updated**: 2026-02-28
+- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+
+> **Goal**: Keep operations predictable across trading days.
+
+Pre-market:
+
+- Verify ingestion health and offset movement.
+- Check DolphinDB cluster capacity and write latency.
+- Confirm hot path SLA dashboard is green.
+
+Intraday:
+
+- Watch p99 latency, watermark lag, and patch backlog.
+- Apply degradation ladder when needed.
+- Keep incident log updated for SLA violations.
+
+Post-market:
+
+- Run backfill for late-event windows.
+- Validate PIT checks and data map status.
+- Archive hot data per retention policy.
+
+---

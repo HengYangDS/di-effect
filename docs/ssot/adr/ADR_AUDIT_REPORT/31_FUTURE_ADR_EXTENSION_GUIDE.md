@@ -1,0 +1,53 @@
+# Future ADR Extension Guide
+
+- **Status**: Active
+- **Last Updated**: 2026-02-28
+- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+
+1. Confirm the concept is not already defined (SSOT check in ADRs and core docs).
+2. Apply the Rule of Three; avoid abstraction before the third duplication.
+3. Classify the change as **core** or **extension**; core changes must preserve the five-layer
+   engine and Result/Effect boundary.
+4. For extension DSLs or adapters, add extension-level ADRs and keep core unchanged; define metadata
+   schema, validation mode, and parity tests.
+5. Update the policy registry (SSOT) and regenerate Appendix A as the mirror; update optional JSON
+   exports if present; document conflict rules and runtime context normalization.
+6. Use `adr/templates/ADR_TEMPLATE.md` and capture constraints, boundaries, acceptance gates, and
+   migration notes if breaking.
+7. Ensure minimal app-facing surface and testability are explicitly preserved; document any added
+   steps for application code.
+8. Validate app-layer minimization patterns (Enterprise Positioning Section 9 + Code Examples)
+   remain satisfied; update guides if needed.
+
+**Continued**: 9. Reference existing ADRs instead of duplicating semantics (MECE/DRY). 10. Update
+`ADR_INDEX.md` and `ADR_DEPENDENCY_MAP.md` with reading order and dependencies. 11. Keep ADRs
+English-only and scoped to core vs extension boundaries.
+
+### ADR Seed Template - Minimal
+
+Use this minimal seed to keep new ADRs consistent and enforce rollback discipline:
+
+```text
+Title:
+Scope: Core | Extension
+Type: New | Update | Deprecation
+Problem:
+Decision:
+Constraints:
+Non-goals:
+SSOT owner and references:
+Compatibility impact:
+App-layer impact:
+Migration + rollback plan:
+Acceptance gates (performance checks):
+```
+
+Trigger checklist (create an ADR if any apply):
+
+- Core semantics or boundary change (Result/Effect/Computation/Injector)
+- Public API change or new error type
+- Compatibility boundary change (compat/stdlib/extensions)
+- Performance budget or observability contract change
+- New extension DSL or adapter contract
+
+---

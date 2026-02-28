@@ -1,0 +1,23 @@
+# MECE Axes
+
+- **Status**: Active
+- **Last Updated**: 2026-02-28
+- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+
+1. **Semantics**: Result algebra, error channel policy, operators.
+2. **Architecture**: five-layer model, core types, contracts.
+3. **Concurrency and execution model**: async vs sync, parallelism, thread-safety.
+4. **Identity and Graph**: dependency keys, graph export, cycle rules.
+5. **Lifecycle**: scope model, cache behavior, cleanup protocols.
+6. **Compatibility and dependency policy**: backports, backends, curated dependencies, optional
+   extras, Python version range.
+7. **Observability**: hooks taxonomy, payload contracts, extension boundaries.
+
+**Continued**: 8. **Ecosystem boundary**: core vs di-effect-stdlib vs compat vs extensions. 9.
+**Quality and usability**: testability contract and minimal app-facing surface. 10.
+**Evolvability**: readability, maintainability, flexibility, extensibility constraints. 11.
+**Integration and policy governance**: adapter contracts, metadata governance/validation, optional
+dependencies, ecosystem alignment, DSL and orchestration boundaries. 12. **Functional boundary**:
+Result/Effect in core, FP adapters in extensions only.
+
+---

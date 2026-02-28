@@ -21,6 +21,9 @@ Perf observability for developer workflows (policy/tests) is tracked under `var/
 
 ## Documents
 
+Large documents are split into section folders that share the parent file name (without `.md`). Use
+the parent file as the entry point.
+
 ### 01. Benchmarks
 
 **[01_BENCHMARKS.md](01_BENCHMARKS.md)**: Performance benchmarking guide

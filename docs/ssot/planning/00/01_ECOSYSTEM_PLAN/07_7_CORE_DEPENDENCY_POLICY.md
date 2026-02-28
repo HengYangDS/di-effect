@@ -1,0 +1,26 @@
+# 7. Core Dependency Policy
+
+- **Status**: Active
+- **Last Updated**: 2026-02-28
+- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+
+Core dependencies are minimal and stable:
+
+- attrs, pyrsistent, pluggy, lazy-object-proxy, typing-extensions
+- graphlib backport or networkx for graph operations
+
+Optional dependencies in core are allowed only for plugin integrations, and must degrade to no-op
+when missing.
+
+### 7.1 Compatibility Base (di-effect-compat)
+
+Compatibility is extracted into a minimal, stable package:
+
+- backports, map_backend, and shared constants live in di-effect-compat.
+- core and stdlib import from `di_effect_compat.*` directly; no re-export layers.
+- compat is the only public import path for these symbols.
+- import from
+  `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}`
+  (no root-level re-exports).
+
+---

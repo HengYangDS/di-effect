@@ -75,5 +75,3 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | SSOT-25  | `python -m scripts.checks.check_markdown_structure`                                         | Markdown structure lint          | stdout                                                            | Flags missing thematic breaks before H2 and inconsistent table column counts; escape `\|` in table cells. |
 | SSOT-26  | `python -m scripts.checks.check_ssot_metadata`                                              | SSOT metadata lint               | stdout                                                            | Requires metadata block after H1 with Status, Last Updated/Date, and Reference map.                       |
 | SSOT-27  | `python -m scripts.checks.check_var_layout`                                                 | var layout lint                  | stdout                                                            | Fails if non-canonical entries exist under `var/`.                                                        |
-
----

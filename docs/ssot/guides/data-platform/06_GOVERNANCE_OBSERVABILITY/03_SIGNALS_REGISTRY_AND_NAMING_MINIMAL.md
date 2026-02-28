@@ -1,0 +1,35 @@
+# Signals Registry and Naming - Minimal
+
+- **Status**: Active
+- **Last Updated**: 2026-02-28
+- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+
+> **Goal**: Keep signals discoverable without mixing them with metadata keys.
+
+Key takeaways:
+
+- Metadata keys are validated by the policy registry (`di_effect_data/policy/registry.toml`);
+  signals are emitted by hooks/adapters. Appendix A in
+  [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation
+  mirror.
+- Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
+- A lightweight signal registry is recommended as documentation only (no runtime enforcement).
+
+Signal families (minimal):
+
+| Type    | Prefix       | Examples                                  | Owner      |
+| ------- | ------------ | ----------------------------------------- | ---------- |
+| Metrics | `pipeline.*` | `pipeline.run.count`, `step.duration_ms`  | platform   |
+| Metrics | `data.*`     | `data.volume.rows`, `data.freshness.s`    | owners     |
+| Metrics | `quality.*`  | `quality.pass`, `quality.fail.count`      | quality    |
+| Events  | `lineage.*`  | `lineage.emitted`, `lineage.diffed`       | governance |
+| Events  | `release.*`  | `release.promoted`, `release.rolled_back` | platform   |
+
+Rules:
+
+- Signals are not metadata keys; do not add them to the policy registry
+  (`di_effect_data/policy/registry.toml`).
+- Always include `release.version` and `run_id` when available.
+- Keep signal names short and scoped to a clear owner.
+
+---

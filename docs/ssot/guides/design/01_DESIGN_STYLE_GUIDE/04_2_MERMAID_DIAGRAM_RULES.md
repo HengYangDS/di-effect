@@ -1,0 +1,104 @@
+# 2. Mermaid Diagram Rules
+
+- **Status**: Active
+- **Last Updated**: 2026-02-28
+- **Reference map**: [../01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+
+Baseline compatibility: Mermaid 9.1.7. Prefer minimal syntax and avoid renderer-specific features.
+Approved diagram types are limited to the table below; newer types
+(mindmap/timeline/quadrant/sankey) are not used in this repo.
+
+### 2.1 Diagram Types - v9.1.7 Approved
+
+| Scenario                                     | Mermaid Type      | Default Layout       | Notes                                       |
+| -------------------------------------------- | ----------------- | -------------------- | ------------------------------------------- |
+| Architecture boundaries (Core/Boundary/User) | `flowchart`       | `LR` + subgraph `TB` | Swimlane layout, connect nodes across lanes |
+| Layered architecture / hierarchy             | `flowchart`       | `TB`                 | Use short labels and 3-5 layers             |
+| Five-layer architecture (Result -> Injector) | `flowchart`       | `LR`                 | Linear flow, keep 5 nodes                   |
+| Decision trees                               | `flowchart`       | `LR`                 | Keep depth \<= 4                            |
+| Process steps / pipelines                    | `flowchart`       | `LR`                 | Prefer linear flow                          |
+| Interaction flow                             | `sequenceDiagram` | N/A                  | Use `autonumber`, \<= 10 participants       |
+| State/lifecycle                              | `stateDiagram-v2` | N/A                  | Group with composite states                 |
+| Class structure                              | `classDiagram`    | N/A                  | Show only key fields                        |
+| Data schema                                  | `erDiagram`       | N/A                  | Keep entities \<= 8                         |
+| Roadmap / phases                             | `gantt`           | N/A                  | **No init line** in v9.1.7                  |
+| Compliance checklist                         | `requirement`     | N/A                  | Map requirement -> test                     |
+| Branch/release flow                          | `gitgraph`        | N/A                  | Keep branches \<= 4                         |
+| Proportions                                  | `pie`             | N/A                  | Use only when numbers matter                |
+| User journey                                 | `journey`         | N/A                  | \<= 5 steps per section                     |
+
+### 2.2 Color Palette - Soft Tones
+
+| Type        | Fill      | Stroke    | Stroke Width | Use             |
+| ----------- | --------- | --------- | ------------ | --------------- |
+| `layer1`    | `#fafafa` | `#424242` | `2px`        | Core layer      |
+| `layer2`    | `#f5f5f5` | `#616161` | `2px`        | Middle layer    |
+| `layer3`    | `#eeeeee` | `#757575` | `2px`        | Outer layer     |
+| `step`      | `#f8fafc` | `#334155` | `2px`        | Process steps   |
+| `decision`  | `#fff7ed` | `#f59e0b` | `2px`        | Decision nodes  |
+| `terminal`  | `#eef2ff` | `#6366f1` | `2px`        | Start/End nodes |
+| `highlight` | `#e8eaf6` | `#5c6bc0` | `2px`        | Emphasis        |
+| `warning`   | `#fff8e1` | `#ffa000` | `2px`        | Warning         |
+
+**Example code**:
+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+ L1["Layer 1"]
+ L2["Layer 2"]
+ L3["Layer 3"]
+ L1 --> L2 --> L3
+ classDef layer1 fill:#fafafa,stroke:#424242,stroke-width:2px,color:#212121
+ classDef layer2 fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#212121
+ classDef layer3 fill:#eeeeee,stroke:#757575,stroke-width:2px,color:#212121
+ class L1 layer1
+ class L2 layer2
+ class L3 layer3
+```
+
+### 2.3 Flowchart Rules
+
+- Use the standard init line for consistent spacing:
+
+  ```text
+  %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+  ```
+
+- Architecture boundary diagrams use **swimlane layout**: `flowchart LR` + subgraph `direction TB`.
+
+- Subgraph labels \<= 12 characters; if longer, shorten to one word.
+
+- Connect **nodes across lanes**, avoid linking subgraph IDs.
+
+- Subgraph nesting depth \<= 2.
+
+- Node IDs in English, display text in `["]`.
+
+- Avoid `<` or `>` in labels; use words like "less than" or "greater than".
+
+Avoid HTML line breaks in Mermaid labels. Keep labels single-line; shorten, split nodes, or add a
+legend if needed.
+
+**Continued**:
+
+- Keep labels short (\<= 18 chars). If text crowds edges, simplify or adjust spacing by +4 to +8
+  (`nodeSpacing`, `rankSpacing`).
+- Keep edge labels short.
+
+### 2.4 Mermaid Example
+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+ Start([Input]) --> Normalize["Normalize names"]
+ Normalize --> Validate{Valid?}
+ Validate -->|Yes| Emit["Emit Result"]
+ Validate -->|No| Fix["Fix or Reject"]
+ classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+ classDef decision fill:#fff7ed,stroke:#f59e0b,stroke-width:2px,color:#7c2d12
+ class Start,Normalize,Emit,Fix step
+ class Validate decision
+```
+
+---

@@ -6,7 +6,9 @@
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)
 
-Complete file tree and structure of SSOT design documentation.
+Complete file tree and structure of SSOT design documentation. Large documents are split into
+section folders that share the base name of the parent file (without `.md`). Use the parent file as
+the entry point and the section index inside it for navigation.
 
 ---
 
@@ -20,47 +22,50 @@ docs/ssot/
 ├── REGISTRY.md         # Document registry (canonical index)
 ├── NOTICE.md           # SSOT context and validation tools
 ├── index.rst           # Sphinx index
-├── core/               # Core design (25 docs)
-├── adr/                # Architecture Decision Records (43 docs)
+├── core/               # Core design (see registry for full list)
+├── adr/                # Architecture Decision Records (see ADR index)
 │   └── templates/      # ADR templates
-├── guides/             # Developer guides (89 docs)
+├── guides/             # Developer guides (see registry)
 └── planning/           # Roadmap and execution (7 docs)
 ```
 
 ---
 
-## Core Design (25 docs)
+## Core Design
 
-- **00/** Onboarding (5): STATUS, DOC_AUDIT, QUICK_START, EXAMPLES_FAQ, EXAMPLES_FAQ_APPENDIX
-- **01/** Architecture (2): LAYERS_DSL, CONCURRENCY_GRAPH
-- **02/** Types (2): CORE_TYPES_SPEC, ADVANCED_TYPES
-- **03/** Implementation (6): CORE, DI_SYSTEM, UTILITIES, HOOKS_PLUGINS, TESTING,
-  IMPLEMENTATION_APPENDIX
-- **04/** Advanced (2): COMPILATION_CACHE, LIFECYCLE_DIAGNOSTICS
-- **05/** Guide (5): IMPLEMENTATION_GUIDE + PHASE1..PHASE4
-- **06/** Policy (2): OPTIMIZATION_STRATEGY, POLICY_ENGINE
+- **00/** Onboarding: STATUS, DOC_AUDIT, QUICK_START (sections in `01_QUICK_START/`), EXAMPLES_FAQ,
+  EXAMPLES_FAQ_APPENDIX (sections in `03_EXAMPLES_FAQ_APPENDIX/`).
+- **01/** Architecture: LAYERS_DSL (sections in `01_LAYERS_DSL/`), CONCURRENCY_GRAPH.
+- **02/** Types: CORE_TYPES_SPEC (sections in `01_CORE_TYPES_SPEC/`), ADVANCED_TYPES.
+- **03/** Implementation: CORE, DI_SYSTEM, UTILITIES, HOOKS_PLUGINS, TESTING,
+  IMPLEMENTATION_APPENDIX.
+- **04/** Advanced: COMPILATION_CACHE, LIFECYCLE_DIAGNOSTICS (sections in
+  `02_LIFECYCLE_DIAGNOSTICS/`).
+- **05/** Guide: IMPLEMENTATION_GUIDE + PHASE1..PHASE4 (PHASE1/PHASE4 split into section folders).
+- **06/** Policy: OPTIMIZATION_STRATEGY, POLICY_ENGINE.
 
 ---
 
-## ADRs (43 docs)
+## ADRs
 
 See [adr/ADR_INDEX.md](adr/ADR_INDEX.md) for the canonical list and status.
 
 ---
 
-## Guides (89 docs)
+## Guides
 
-- **reference/** (15): Quick ref, cheatsheet, glossary, runbooks
-- **design/** (3): Style guide, organization
-- **usage/** (9): Code examples, migration, enterprise
-- **fp/** (2): Functional patterns
-- **perf/** (8): Benchmarks, tuning, monitoring
-- **data-platform/** (51): DSL, adapters, connectors, PIT/CDC, operations
+- **reference/**: Quick ref, cheatsheet, glossary, runbooks (large docs split into section folders).
+- **design/**: Style guide, organization (style guide split into section folder).
+- **usage/**: Code examples, migration, enterprise (migration + application patterns split into
+  section folders).
+- **fp/**: Functional patterns.
+- **perf/**: Benchmarks, tuning, monitoring (metrics + troubleshooting split into section folders).
+- **data-platform/**: DSL, adapters, connectors, PIT/CDC, operations (large guides split into
+  section folders).
 
 ---
 
 ## Statistics
 
-- **Total**: 172 markdown files under `docs/ssot/`
-- **README indexes**: 14 navigation files
-- **Metrics**: see `var/artifacts/docs/metrics.json` for size and link stats
+- **Counts**: see [REGISTRY.md](REGISTRY.md) for canonical doc counts and identifiers.
+- **Metrics**: see `var/artifacts/docs/metrics.json` for size and link stats.

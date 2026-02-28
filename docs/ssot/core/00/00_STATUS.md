@@ -13,7 +13,7 @@ signals and review obligations across docs, see [00_DOC_AUDIT.md](00_DOC_AUDIT.m
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 2387 total, 0 failed, 0 skipped
+- Tests (latest junit): 2 total, 0 failed, 0 skipped
 - Coverage (line-rate): 95.20% (source: var/reports/tests/coverage.xml)
 - ADRs: 37 total (36 Accepted, 0 Draft, 1 Superseded)
 - Packages: 30 under packages/
@@ -38,18 +38,21 @@ signals and review obligations across docs, see [00_DOC_AUDIT.md](00_DOC_AUDIT.m
 
 ### Core design documents
 
-| Document                                                                                                                                                                         | Lines | Content                                        |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------- |
-| [../00/01_QUICK_START.md](../00/01_QUICK_START.md)                                                                                                                               | 898   | Quick start, core concepts, API reference      |
-| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)                                                                                                                             | 176   | Examples, performance, FAQ                     |
-| [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)                                                                | 1426  | Architecture, concurrency model, data flow     |
-| [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)                                                            | 1421  | Type system, five-layer architecture, generics |
-| [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | 1978  | Full implementation code (core modules)        |
-| [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md)                                                                              | 733   | Plugin system, testing standards               |
-| [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)                                          | 1292  | Advanced feature implementation                |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 180   | Implementation roadmap and type system guide   |
-| [adr/README.md](../../adr/README.md)                                                                                                                                             | 161   | ADR reading guide and index links              |
-| [../../planning/README.md](../../planning/README.md)                                                                                                                             | 31    | Planning overview (landing summary)            |
+Large documents are split into section folders that share the parent file name (without `.md`). Use
+the parent file as the entry point.
+
+| Document                                                                                                                                                                         | Scope                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| [../00/01_QUICK_START.md](../00/01_QUICK_START.md)                                                                                                                               | 30                                             |
+| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)                                                                                                                             | 176                                            |
+| [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)                                                                | Architecture, concurrency model, data flow     |
+| [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)                                                            | Type system, five-layer architecture, generics |
+| [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | Full implementation code (core modules)        |
+| [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md)                                                                              | Plugin system, testing standards               |
+| [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)                                          | Advanced feature implementation                |
+| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 180                                            |
+| [adr/README.md](../../adr/README.md)                                                                                                                                             | 163                                            |
+| [../../planning/README.md](../../planning/README.md)                                                                                                                             | 31                                             |
 
 ---
 

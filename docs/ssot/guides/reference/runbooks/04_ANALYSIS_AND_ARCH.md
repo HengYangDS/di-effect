@@ -23,5 +23,3 @@
 | RUN-49A | `python -m scripts.run.run_docstr_coverage`                       | Docstring coverage                    | `var/reports/quality/docstr-coverage.txt`     | Uses `.config/lint/python/docstr-coverage.yaml`.                                                                                                                                  |
 | RUN-50  | `python -m scripts.run.run_architecture_graphs`                   | Architecture graph pack               | `var/artifacts/diagrams/` + summary JSON      | Runs LikeC4, Import Linter, Grimp, Pydeps, Pyan, Pyreverse; add `--continue-on-error` to keep going; add `--changed-only` + `--base/--head` to skip when no relevant changes.     |
 | RUN-50A | `python -m scripts.run.run_public_api_inventory`                  | Public API inventory                  | `var/reports/architecture/api-inventory.json` | Defaults to core/compat/stdlib; add `--targets` to extend; add `--changed-only` + `--base/--head` to skip when no relevant changes.                                               |
-
----

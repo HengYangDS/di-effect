@@ -118,8 +118,8 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide opt-in Result combinator modules with explicit, non-alias
-combinators only.
+**Selected Approach**: Provide opt-in Result combinator modules with explicit, non-alias combinators
+only.
 
 ### Key Properties Coverage
 
@@ -131,9 +131,9 @@ combinators only.
 
 ### Key Object Mapping - SSOT
 
-| Component         | Data Structure                     | Rationale                       |
-| ----------------- | ---------------------------------- | ------------------------------- |
-| Result extensions | Pure functions                     | Optional ergonomics, no state   |
+| Component         | Data Structure                                                          | Rationale                       |
+| ----------------- | ----------------------------------------------------------------------- | ------------------------------- |
+| Result extensions | Pure functions                                                          | Optional ergonomics, no state   |
 | Extension modules | `di_effect_core.result.combinators`, `di_effect_core.result.inspectors` | Avoids core namespace pollution |
 
 ### Extension API Surface - SSOT
