@@ -179,6 +179,14 @@ def _is_skipped_block(line: str) -> bool:
     return stripped.startswith(SKIP_PREFIXES)
 
 
+def _strip_list_prefix(line: str) -> str:
+    stripped = line.lstrip()
+    for prefix in LIST_PREFIXES:
+        if stripped.startswith(prefix):
+            return stripped[len(prefix) :]
+    return stripped
+
+
 def _reference_matches(text: str) -> List[re.Match]:
     return list(REFERENCE_SENTENCE_RE.finditer(text))
 
@@ -209,6 +217,47 @@ def _rewrite_reference_paragraph(lines: Tuple[str, ...]) -> Optional[List[str]]:
     return [f'{indent}- {segment}' for segment in segments]
 
 
+def _normalize_reference_list_items(
+    lines: List[str],
+    header_end: int,
+    footer_start: int,
+) -> Tuple[List[str], bool]:
+    updated = False
+    new_lines: List[str] = []
+    idx = 0
+    while idx < len(lines):
+        line = lines[idx]
+        in_scope = idx <= header_end or idx >= footer_start
+        if not in_scope or not _is_list_item(line):
+            new_lines.append(line)
+            idx += 1
+            continue
+        if line.rstrip().endswith('  '):
+            new_lines.append(line)
+            idx += 1
+            continue
+        if not _reference_matches(_strip_list_prefix(line)):
+            new_lines.append(line)
+            idx += 1
+            continue
+        merged = line.rstrip()
+        cursor = idx + 1
+        while cursor < len(lines):
+            next_line = lines[cursor]
+            if not next_line.strip():
+                break
+            if _is_list_item(next_line):
+                break
+            if next_line == next_line.lstrip():
+                break
+            merged = f'{merged} {next_line.strip()}'
+            cursor += 1
+            updated = True
+        new_lines.append(merged)
+        idx = cursor
+    return new_lines, updated
+
+
 def _normalize_text(
     text: str,
     *,
@@ -220,7 +269,11 @@ def _normalize_text(
         return text, False
     header_end = _header_end(lines, header_lines)
     footer_start = _footer_start(lines, footer_lines)
-    updated = False
+    lines, list_updated = _normalize_reference_list_items(lines, header_end, footer_start)
+    if list_updated:
+        header_end = _header_end(lines, header_lines)
+        footer_start = _footer_start(lines, footer_lines)
+    updated = list_updated
     new_lines = list(lines)
     for para in _iter_paragraphs(lines):
         if para.end <= header_end or para.start >= footer_start:
