@@ -18,7 +18,7 @@
   compat directly (ADR-032).
 
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([context_rationale.md](../../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 

@@ -67,47 +67,52 @@ the parent file as the entry point.
 
 ### Module structure (core runtime)
 
-```text
-packages/di-effect-core/src/di_effect_core/
-|-- __init__.py
-|-- constants.py
-|-- py.typed
-|-- types.py
-|-- collections/
-|-- compiler/
-|-- computation/
-|-- concurrency/
-|-- config/
-|-- diagnostics/
-|-- events/
-|-- exceptions/
-|-- graph/
-|-- hooks/
-|-- injector/
-|-- keys/
-|-- markers/
-|-- normalize/
-|-- optional/
-|-- policy/
-|-- registry/
-|-- result/
-|-- runtime/
-|-- scope/
-|-- serde/
-|-- typing/
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Root["di_effect_core"]
+  Root --> Init["__init__.py"]
+  Root --> Constants["constants.py"]
+  Root --> Typed["py.typed"]
+  Root --> Types["types.py"]
+  Root --> Collections["collections/"]
+  Root --> Compiler["compiler/"]
+  Root --> Computation["computation/"]
+  Root --> Concurrency["concurrency/"]
+  Root --> Config["config/"]
+  Root --> Diagnostics["diagnostics/"]
+  Root --> Events["events/"]
+  Root --> Exceptions["exceptions/"]
+  Root --> Graph["graph/"]
+  Root --> Hooks["hooks/"]
+  Root --> Injector["injector/"]
+  Root --> Keys["keys/"]
+  Root --> Markers["markers/"]
+  Root --> Normalize["normalize/"]
+  Root --> Optional["optional/"]
+  Root --> Policy["policy/"]
+  Root --> Registry["registry/"]
+  Root --> Result["result/"]
+  Root --> Runtime["runtime/"]
+  Root --> Scope["scope/"]
+  Root --> Serde["serde/"]
+  Root --> Typing["typing/"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Root,Init,Constants,Typed,Types,Collections,Compiler,Computation,Concurrency,Config,Diagnostics,Events,Exceptions,Graph,Hooks,Injector,Keys,Markers,Normalize,Optional,Policy,Registry,Result,Runtime,Scope,Serde,Typing step
 ```
 
 ### High-level dependency sketch (non-exhaustive)
 
 ```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
-  exceptions[exceptions] --> result[result]
-  result --> runtime[runtime]
-  runtime --> injector[injector]
-  registry[registry] --> injector
-  scope[scope] --> injector
-  hooks[hooks] --> injector
-  dep_graph[graph] --> injector
+  exceptions["exceptions"] --> result["result"]
+  result --> runtime["runtime"]
+  runtime --> injector["injector"]
+  registry["registry"] --> injector
+  scope["scope"] --> injector
+  hooks["hooks"] --> injector
+  dep_graph["graph"] --> injector
 ```
 
 ### Key technology stack
@@ -132,14 +137,18 @@ flowchart LR
 
 ### Test layout
 
-```text
-tests/
-|-- unit/
-|-- integration/
-|-- property/
-|-- e2e/
-|-- benchmarks/
-|-- snapshots/
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Tests["tests/"]
+  Tests --> Unit["unit/"]
+  Tests --> Integration["integration/"]
+  Tests --> Property["property/"]
+  Tests --> E2E["e2e/"]
+  Tests --> Bench["benchmarks/"]
+  Tests --> Snap["snapshots/"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Tests,Unit,Integration,Property,E2E,Bench,Snap step
 ```
 
 ### Gates and checks

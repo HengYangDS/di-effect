@@ -1,7 +1,7 @@
 # Benchmark Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-28
 - **Reference map**: [Performance Guides Index](README.md)
 - **Purpose**: Guide for writing, running, and analyzing performance benchmarks
 
@@ -24,25 +24,33 @@ benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
 
 ## Directory Structure
 
-```text
-di-effect/
-|-- tests/benchmarks/          # Benchmark tests (pytest + pytest-benchmark)
-|   |-- conftest.py            # Shared fixtures
-|   |-- test_compilation.py    # Compilation benchmarks
-|   |-- test_cache.py          # Cache performance benchmarks
-|   `-- test_resolution.py     # Resolution benchmarks
-|
-|-- scripts/benchmarks/        # Benchmark utilities
-|   |-- baseline.py            # Manage baseline snapshots
-|   `-- compare.py             # Compare results against baseline
-|
-`-- var/benchmarks/            # Generated data (gitignored)
-    |-- .baseline/             # Versioned baseline snapshots
-    |   |-- 0001_initial.json
-    |   |-- current.json       # Pointer to active baseline (symlink or copy)
-    |   `-- current.txt        # Active baseline name
-    `-- latest.json            # Latest benchmark run
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Root["di-effect/"]
+  Root --> Tests["tests/benchmarks"]
+  Root --> Scripts["scripts/benchmarks"]
+  Root --> Var["var/benchmarks"]
+
+  Tests --> Conftest["conftest.py"]
+  Tests --> TestComp["test_comp.py"]
+  Tests --> TestCache["test_cache.py"]
+  Tests --> TestRes["test_res.py"]
+
+  Scripts --> Baseline["baseline.py"]
+  Scripts --> Compare["compare.py"]
+
+  Var --> BaselineDir[".baseline"]
+  BaselineDir --> BaselineInit["0001_initial.json"]
+  BaselineDir --> BaselineCur["current.json"]
+  BaselineDir --> BaselineTxt["current.txt"]
+  Var --> Latest["latest.json"]
+
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Root,Tests,Scripts,Var,Conftest,TestComp,TestCache,TestRes,Baseline,Compare,BaselineDir,BaselineInit,BaselineCur,BaselineTxt,Latest step
 ```
+
+Note: `test_comp.py` maps to `test_compilation.py`; `test_res.py` maps to `test_resolution.py`.
 
 ---
 

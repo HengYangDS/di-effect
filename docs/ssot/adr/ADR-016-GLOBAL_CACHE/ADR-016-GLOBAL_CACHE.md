@@ -96,7 +96,7 @@ This ADR defines which budgets apply.
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([context_rationale.md](../../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
 
 **Continued**:

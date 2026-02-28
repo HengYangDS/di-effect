@@ -114,7 +114,7 @@ This ADR defines which budgets apply.
 - **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are
   handled in ADR-008.
 - **Project Standard**: Follow
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#type-system); no PEP 695
+  [context_rationale.md](../../../../rules/guidelines/context_rationale.md#type-system); no PEP 695
   syntax; use classic TypeVar.
 - **Dependency Policy**: Restrict typing dependencies to `typing_extensions`; avoid extra typing
   libraries in core.

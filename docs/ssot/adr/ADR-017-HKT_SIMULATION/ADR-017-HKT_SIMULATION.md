@@ -98,7 +98,7 @@ This ADR defines which budgets apply.
   ADR-008.
 - **Type system**: Use typing and typing_extensions only; no type-checker plugins.
 - **Project Standard**: Follow
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#type-system).
+  [context_rationale.md](../../../../rules/guidelines/context_rationale.md#type-system).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **FP Boundary**: Result and Effect are the only FP abstractions in core (ADR-003).
 - **Dependency Policy**: Limit typing dependencies to stdlib and `typing_extensions`; avoid external

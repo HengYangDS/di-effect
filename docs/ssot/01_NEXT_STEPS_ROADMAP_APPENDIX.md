@@ -2,7 +2,7 @@
 
 - **Parent**: [00_NEXT_STEPS_ROADMAP.md](00_NEXT_STEPS_ROADMAP.md)
 - **Status**: Planning
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-28
 - **Reference map**: [SSOT Index](README.md)
 
 ---
@@ -58,12 +58,15 @@
 
 **Structure**:
 
-```text
-docs/
-  versions/
-    v1.0/
-    v2.0/
-    latest/ -> current dev
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Docs["docs/"] --> Versions["versions/"]
+  Versions --> V1["v1.0/"]
+  Versions --> V2["v2.0/"]
+  Versions --> Latest["latest/ dev"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Docs,Versions,V1,V2,Latest step
 ```
 
 ### 3. Enhanced Search

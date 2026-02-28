@@ -167,32 +167,47 @@ logger.info("P99 latency: %.2fms", summary.p99_resolution_time_ms)
 
 ### Tests
 
-```text
-tests/benchmarks/              # Benchmark tests
-|-- conftest.py                # Shared fixtures
-|-- test_compilation.py        # Compilation benchmarks
-|-- test_concurrency_graph.py  # Concurrency and graph-scale benchmarks
-|-- test_cache.py              # Cache performance
-`-- test_resolution.py         # Resolution performance
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Tests["tests/benchmarks"]
+  Tests --> Conftest["conftest.py"]
+  Tests --> TestComp["test_comp.py"]
+  Tests --> TestConc["test_conc_graph.py"]
+  Tests --> TestCache["test_cache.py"]
+  Tests --> TestRes["test_res.py"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Tests,Conftest,TestComp,TestConc,TestCache,TestRes step
 ```
+
+Note: `test_comp.py` maps to `test_compilation.py`; `test_conc_graph.py` maps to
+`test_concurrency_graph.py`; `test_res.py` maps to `test_resolution.py`.
 
 ### Tools
 
-```text
-scripts/benchmarks/            # Benchmark utilities
-|-- baseline.py                # Manage baseline snapshots
-`-- compare.py                 # Regression detection
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Scripts["scripts/benchmarks"]
+  Scripts --> Baseline["baseline.py"]
+  Scripts --> Compare["compare.py"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Scripts,Baseline,Compare step
 ```
 
 ### Data
 
-```text
-var/benchmarks/                # Generated data (gitignored)
-|-- .baseline/                 # Versioned baselines
-|   |-- 0001_initial.json
-|   |-- current.json           # Pointer to active baseline (symlink or copy)
-|   `-- current.txt            # Active baseline name
-`-- latest.json                # Latest run results
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Var["var/benchmarks"]
+  Var --> BaselineDir[".baseline"]
+  BaselineDir --> BaselineInit["0001_initial.json"]
+  BaselineDir --> BaselineCur["current.json"]
+  BaselineDir --> BaselineTxt["current.txt"]
+  Var --> Latest["latest.json"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Var,BaselineDir,BaselineInit,BaselineCur,BaselineTxt,Latest step
 ```
 
 ---

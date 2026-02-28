@@ -321,19 +321,24 @@ Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 
 ## Test Coverage Requirements
 
-```text
-tests/unit/di_effect_core/
-|-- test_hooks.py # Pluggy integration, hook triggering
-|-- test_plugins.py # plugin registration helpers
-
-tests/unit/di_effect_observability/
-|-- test_opentelemetry.py # OTel integration, traces + metrics (extension-only)
-|-- test_metrics.py # metrics sinks + aggregation
-
-Coverage target: Line >=95%, Branch >=90%
-Critical paths: 100%
-Failure path coverage: >80%
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Tests["tests/"] --> Unit["unit/"]
+  Unit --> Core["di_effect_core"]
+  Core --> TestHooks["test_hooks.py"]
+  Core --> TestPlugins["test_plugins.py"]
+  Unit --> Obs["di_effect_obs"]
+  Obs --> TestOtel["test_otel.py"]
+  Obs --> TestMetrics["test_metrics.py"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Tests,Unit,Core,TestHooks,TestPlugins,Obs,TestOtel,TestMetrics step
 ```
+
+Note: `di_effect_obs` maps to `di_effect_observability`; `test_otel.py` maps to
+`test_opentelemetry.py`.
+
+Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path coverage: >80%
 
 ---
 
