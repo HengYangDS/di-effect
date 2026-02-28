@@ -47,6 +47,8 @@
 - Index files: always `README.md`.
 - Root and `docs/` public docs: `SCREAMING_SNAKE.md` (for example `ARCHITECTURE.md`, `INSTALL.md`,
   `QUICKSTART.md`, `TESTING.md`, `CONTRIBUTING.md`, `EXAMPLES.md`).
+- Internal docs outside SSOT (for example `docs/research/`, `rules/guidelines/`): `snake_case.md`
+  (lowercase), except `README.md`.
 - SSOT docs: `NN_TITLE.md` or `NN_X_TITLE.md` in series folders; exceptions: `README.md`,
   `NOTICE.md`, `REGISTRY.md`, `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
 - ADR docs: `ADR-000-TITLE.md` under matching `ADR-000-TITLE/`.
@@ -54,7 +56,7 @@
 
 ### Rules
 
-- Do not mix casing styles within the same directory.
+- Do not mix casing styles within the same directory; `README.md` is exempt as the index file.
 - When adding new files, match the local convention and update links if you rename.
 - Avoid partial renames; casing changes must be accompanied by link updates and path checks.
 
