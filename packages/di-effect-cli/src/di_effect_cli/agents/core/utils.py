@@ -1,7 +1,7 @@
 """ACP-2 utility helpers.
 
-Responsibility: Provide small helpers for ACP-2 command validation and input handling.
-Usage: Use for task id validation, agent id lookup, and simple JSON reads.
+Responsibility: Provide small helpers for ACP-2 command validation and JSON serialization.
+Usage: Use for task id validation, agent id lookup, and JSON read/write helpers.
 Boundary: Does not own coordination policy or persistence.
 """
 
@@ -25,11 +25,14 @@ from di_effect_cli.agents.core.constants import TASK_ID_RE
 # ============================================================================
 
 __all__ = [
+    'dump_json',
     'emit_json',
     'fail',
     'get_agent_id',
+    'json_line',
     'read_json',
     'validate_task_id',
+    'write_json',
 ]
 
 # ============================================================================
@@ -51,6 +54,52 @@ def fail(message: str, code: int = 1) -> int:
     return code
 
 
+def dump_json(
+    payload: Mapping[str, Any],
+    *,
+    indent: Optional[int] = None,
+    compact: bool = False,
+) -> str:
+    """Serialize a payload to JSON with standard repo defaults.
+
+    Args:
+        payload (Mapping[str, Any]): Payload to serialize.
+        indent (Optional[int]): Indentation level (None for compact output).
+        compact (bool): When True, emit compact separators.
+
+    Returns:
+        str: JSON string.
+    """
+    if compact:
+        return json.dumps(payload, ensure_ascii=True, separators=(',', ':'))
+    if indent is not None:
+        return json.dumps(payload, ensure_ascii=True, indent=indent)
+    return json.dumps(payload, ensure_ascii=True)
+
+
+def json_line(payload: Mapping[str, Any]) -> str:
+    """Return a compact JSON line with a trailing newline.
+
+    Args:
+        payload (Mapping[str, Any]): Payload to serialize.
+
+    Returns:
+        str: JSON-encoded line.
+    """
+    return dump_json(payload, compact=True) + '\n'
+
+
+def write_json(path: Path, payload: Mapping[str, Any], *, indent: int = 2) -> None:
+    """Write a JSON payload to a file with a trailing newline.
+
+    Args:
+        path (Path): JSON file path.
+        payload (Mapping[str, Any]): Payload to serialize.
+        indent (int): Indentation level for the JSON output.
+    """
+    path.write_text(dump_json(payload, indent=indent) + '\n', encoding='utf-8')
+
+
 def emit_json(payload: Mapping[str, Any], *, json_lines: bool) -> None:
     """Emit JSON payloads honoring json/json_lines modes.
 
@@ -58,10 +107,8 @@ def emit_json(payload: Mapping[str, Any], *, json_lines: bool) -> None:
         payload (Mapping[str, Any]): Payload to emit.
         json_lines (bool): Whether to emit JSONL single-line output.
     """
-    if json_lines:
-        print(json.dumps(payload, ensure_ascii=True, separators=(',', ':')))
-    else:
-        print(json.dumps(payload, ensure_ascii=True, indent=2))
+    output = dump_json(payload, indent=None if json_lines else 2, compact=json_lines)
+    print(output)
 
 
 def validate_task_id(task_id: str) -> Optional[str]:

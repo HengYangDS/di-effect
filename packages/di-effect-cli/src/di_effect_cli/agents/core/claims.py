@@ -9,7 +9,6 @@ Boundary: Does not enforce claim policy; only reads and updates claim files.
 # Imports
 # ============================================================================
 
-import json
 import os
 import time
 from contextlib import suppress
@@ -21,6 +20,7 @@ from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.agents.core.paths import get_paths
 from di_effect_cli.agents.core.time import now_ts
 from di_effect_cli.agents.core.utils import read_json
+from di_effect_cli.agents.core.utils import write_json
 
 # ============================================================================
 # Exports
@@ -89,6 +89,6 @@ def touch_claim_file(path: Path) -> None:
     """
     data = read_json(path) or {}
     data['touched'] = now_ts()
-    path.write_text(json.dumps(data, ensure_ascii=True, indent=2) + '\n', encoding='utf-8')
+    write_json(path, data)
     with suppress(OSError):
         os.utime(str(path), None)

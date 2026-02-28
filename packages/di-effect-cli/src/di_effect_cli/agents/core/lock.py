@@ -9,7 +9,6 @@ Boundary: Manages lock files only; no higher-level coordination.
 # Imports
 # ============================================================================
 
-import json
 import os
 import time
 from contextlib import suppress
@@ -19,6 +18,7 @@ from typing import Optional
 from typing import Type
 
 from di_effect_cli.agents.core.time import now_ts
+from di_effect_cli.agents.core.utils import json_line
 
 # ============================================================================
 # Exports
@@ -99,7 +99,7 @@ class FileLock:
                 continue
             with os.fdopen(fd, 'w', encoding='ascii') as handle:
                 payload = {'pid': os.getpid(), 'ts': now_ts()}
-                handle.write(json.dumps(payload, ensure_ascii=True) + '\n')
+                handle.write(json_line(payload))
             self._acquired = True
             return
 

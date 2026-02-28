@@ -17,6 +17,7 @@ from di_effect_cli.agents.core.lock import FileLock
 from di_effect_cli.agents.core.paths import ensure_layout
 from di_effect_cli.agents.core.paths import get_paths
 from di_effect_cli.agents.core.time import now_ts
+from di_effect_cli.agents.core.utils import json_line
 
 # ============================================================================
 # Exports
@@ -42,7 +43,7 @@ def append_event(event: Dict) -> None:
     event.setdefault('ts', now_ts())
     paths = get_paths()
     with FileLock(paths.lock_file), paths.events_file.open('a', encoding='utf-8') as handle:
-        handle.write(json.dumps(event, ensure_ascii=True, separators=(',', ':')) + '\n')
+        handle.write(json_line(event))
 
 
 def load_events() -> List[Dict]:

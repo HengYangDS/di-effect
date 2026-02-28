@@ -9,7 +9,6 @@ Boundary: Only touches heartbeat files; no scheduling or task logic.
 # Imports
 # ============================================================================
 
-import json
 import os
 import socket
 from datetime import datetime
@@ -22,6 +21,7 @@ from di_effect_cli.agents.core.paths import get_paths
 from di_effect_cli.agents.core.time import now_ts
 from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.core.utils import read_json
+from di_effect_cli.agents.core.utils import write_json
 
 # ============================================================================
 # Exports
@@ -62,7 +62,7 @@ def write_agent_heartbeat(agent_id: str) -> None:
     if capabilities:
         payload['capabilities'] = capabilities
     path = agents_dir / '{0}.json'.format(_safe_agent_filename(agent_id))
-    path.write_text(json.dumps(payload, ensure_ascii=True, indent=2) + '\n', encoding='utf-8')
+    write_json(path, payload)
 
 
 def load_agent_heartbeats() -> List[Dict[str, Any]]:

@@ -47,7 +47,7 @@ def _make_paths(root: Path) -> SimpleNamespace:
 # ============================================================================
 
 
-def test_utils_and_time(monkeypatch, tmp_path):
+def test_utils_and_time(monkeypatch, tmp_path, capsys):
     args = SimpleNamespace(agent='agent-1')
     assert utils_mod.get_agent_id(args) == 'agent-1'
     monkeypatch.setenv('AGENT_ID', 'agent-env')
@@ -62,6 +62,13 @@ def test_utils_and_time(monkeypatch, tmp_path):
     path.write_text(json.dumps(payload), encoding='utf-8')
     assert utils_mod.read_json(path) == payload
     assert utils_mod.read_json(tmp_path / 'missing.json') is None
+
+    utils_mod.emit_json({'ok': True}, json_lines=False)
+    out = capsys.readouterr().out
+    assert '"ok": true' in out
+    utils_mod.emit_json({'ok': True}, json_lines=True)
+    out = capsys.readouterr().out.strip()
+    assert out == '{"ok":true}'
 
     stamp = time_mod.now_ts()
     assert stamp.endswith('Z')
