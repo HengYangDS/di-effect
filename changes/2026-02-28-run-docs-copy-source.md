@@ -1,4 +1,4 @@
-# Stabilize Windows Sphinx Output
+# Docs Copy-Source Defaults
 
 ## Date
 
@@ -8,9 +8,8 @@
 
 ## Summary
 
-Add a docs build option to control source copying and disable it by default on Windows to avoid
-path-length failures in the HTML `_sources` tree. Normalize agent CLI file outputs to enforce LF
-line endings.
+- Documented the Windows Sphinx copy-source default and the agent CLI LF line ending policy.
+- Captured guidance for avoiding Windows path-length failures in the HTML `_sources` tree.
 
 ---
 
@@ -43,12 +42,10 @@ line endings.
 
 ## Validation
 
-- `python -m scripts.run.run_docs --evidence-tag creative_20260226_repo`
-- `python -m scripts.run.run_policy --mode fast --evidence-tag creative_20260226_repo`
-- `python -m scripts.run.run_tests --evidence-tag creative_20260226_repo`
+- `python -m scripts.run.run_policy --mode fast --evidence-tag 20260228_batch`
 
 ---
 
 ## Migration Notes
 
-None.
+- None.

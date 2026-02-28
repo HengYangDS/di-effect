@@ -32,8 +32,9 @@ Back: [README.md](README.md)
 3. Set `resource.type` to `sql` or `ddb` in step metadata.
 4. Keep `sql.params` / `ddb.params` unchanged; only the script locator moves.
 5. Validate locally with:
-   - `python -m scripts.checks.check_script_literals`
-   - `python -m scripts.run.run_policy`
+
+- `python -m scripts.checks.check_script_literals`
+- `python -m scripts.run.run_policy`
 
 ---
 
