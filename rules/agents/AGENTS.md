@@ -58,6 +58,11 @@ If conflicts exist, obey the highest authority.
   [docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md)
   for SSOT protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
+- When providing planning guidance or Next Steps, present a complete multi-phase plan for the
+  remaining scope (short-, mid-, long-term) rather than a single incremental step. Keep it concrete
+  and actionable, but holistic (dependencies, sequencing, and validation).
+- Ensure each response includes a comprehensive Next Steps section, even if work is complete; cover
+  verification, follow-on improvements, and release/ops considerations where relevant.
 
 ---
 
