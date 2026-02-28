@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
 > **Section Goal**: Make the batch flow explicit from snapshot to PIT to factor export.
 
@@ -22,5 +22,3 @@ flowchart LR
  class Diff,Zipper,Ods,Factor,Csv,Ddb step
  class Start terminal
 ```
-
----

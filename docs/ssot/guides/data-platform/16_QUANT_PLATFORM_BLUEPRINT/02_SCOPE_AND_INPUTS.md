@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Capture the centralized (non-colo) quant data platform assumptions and constraints.
 
@@ -24,5 +24,3 @@ Inputs (confirmed):
 
 This blueprint focuses on the centralized layer. L0 colo ultra-low latency is outside the scope and
 feeds the centralized hot path.
-
----

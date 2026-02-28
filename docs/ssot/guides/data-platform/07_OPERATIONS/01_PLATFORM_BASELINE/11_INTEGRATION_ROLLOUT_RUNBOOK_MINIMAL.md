@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Provide a short, repeatable rollout path for new integrations.
 

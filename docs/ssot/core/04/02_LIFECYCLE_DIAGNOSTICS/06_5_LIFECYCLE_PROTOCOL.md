@@ -1,13 +1,13 @@
-# 5. Lifecycle protocol
+# 04.5 Lifecycle protocol
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Provide lifecycle hooks for initialization and cleanup to ensure safe resource
 > management.
 
-### B-5 decision\*\*: ****post_init**** and \*\***pre_destroy**
+## B-5 decision\*\*: ****post_init**** and \*\***pre_destroy**
 
 ### 5.1 Lifecycle flow
 
@@ -60,7 +60,6 @@ flowchart LR
 
 from typing_extensions import Protocol
 
-
 class Lifecycle(Protocol):
     """Lifecycle protocol.
 
@@ -90,7 +89,6 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.registry.scope import Scope
 
 T = TypeVar("T")
-
 
 class Injector:
     def resolve(self, dep_type: Type[T]) -> T:
@@ -127,7 +125,6 @@ from di_effect_core.injector.core import Injector
 
 injector = Injector()
 
-
 class Connection:
     def __init__(self, connection_string: str) -> None:
         self.connection_string = connection_string
@@ -136,10 +133,8 @@ class Connection:
     def close(self) -> None:
         self.closed = True
 
-
 def create_connection(connection_string: str) -> Connection:
     return Connection(connection_string)
-
 
 class Databasee:
     """Databasee connection with lifecycle hooks."""
@@ -157,11 +152,8 @@ class Databasee:
         if self.conn:
             self.conn.close()
 
-
 # Lifecycle hooks are called automatically
 
 db = injector.resolve(Databasee)  # triggers __post_init__
 injector.shutdown()  # triggers __pre_destroy__
 ```
-
----

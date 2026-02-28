@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Separate batch, interactive, and hot-path workloads with stable policies.
 
@@ -22,5 +22,3 @@ Notes:
 
 - Set `resource.queue` and `resource.concurrency` via policy, not inline overrides.
 - Backfill runs must not consume hot path pools.
-
----

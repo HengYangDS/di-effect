@@ -6,8 +6,7 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-25
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -69,12 +68,10 @@ extract_csv = extract_step(
     outputs=("bars_csv",),
 )
 
-
 @step(
     name="normalize_events", inputs=("bars_rdbms", "bars_csv"), outputs=("cdc_payload",)
 )
 def normalize_events(rdbms_rows, csv_rows): ...
-
 
 spec = (
     pipeline("a_share_daily_multi_source_pit")

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
 > **Section Goal**: Capture the in-db factor logic and script submission entry point.
 
@@ -45,5 +45,3 @@ You can also register the as-of variant if you need explicit overrides:
 ```text
 createFunctionView('calc_daily_factor_asof')
 ```
-
----

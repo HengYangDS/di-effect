@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Show the platform boundary and runtime dependencies.
 
@@ -68,5 +68,3 @@ Notes:
 - The platform defines specs and policies.
 - Runtime systems execute and store data.
 - Adapters bridge both.
-
----

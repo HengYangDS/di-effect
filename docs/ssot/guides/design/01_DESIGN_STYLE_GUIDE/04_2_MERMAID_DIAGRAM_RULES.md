@@ -2,13 +2,13 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
 
 Baseline compatibility: Mermaid 9.1.7. Prefer minimal syntax and avoid renderer-specific features.
 Approved diagram types are limited to the table below; newer types
 (mindmap/timeline/quadrant/sankey) are not used in this repo.
 
-### 2.1 Diagram Types - v9.1.7 Approved
+## 2.1 Diagram Types - v9.1.7 Approved
 
 | Scenario                                     | Mermaid Type      | Default Layout       | Notes                                       |
 | -------------------------------------------- | ----------------- | -------------------- | ------------------------------------------- |
@@ -100,5 +100,3 @@ flowchart LR
  class Start,Normalize,Emit,Fix step
  class Validate decision
 ```
-
----

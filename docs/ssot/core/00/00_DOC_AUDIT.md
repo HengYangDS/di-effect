@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [Overview](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Core Index](../README.md)
 - **Back**: [00_STATUS.md](00_STATUS.md)
 
 ---

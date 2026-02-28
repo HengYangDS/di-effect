@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Estimate staffing impact when using strong automation.
 
@@ -16,5 +16,3 @@ Suggested range:
 
 - 12 to 13 people (no leader) with mature automation.
 - 10 to 11 only if scope is restricted or SLAs are relaxed.
-
----

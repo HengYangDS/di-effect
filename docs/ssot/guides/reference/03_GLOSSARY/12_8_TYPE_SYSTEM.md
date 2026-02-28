@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
-### 8.1 Generic Types - single-letter scheme
+## 8.1 Generic Types - single-letter scheme
 
 > **Core**: R = Requirement, E = Error, T = Type (initial-letter convention)
 
@@ -35,25 +35,20 @@ R = TypeVar("R")
 E = TypeVar("E")
 T = TypeVar("T")
 
-
 class Database:
     def find_user(self, user_id: int) -> Any:
         return User(user_id)
 
-
 class UserNotFound(Exception):
     pass
-
 
 class User:
     def __init__(self, user_id: int) -> None:
         self.user_id = user_id
 
-
 # Type definition
 class Effect(Generic[R, E, T]):
     _run: Callable[[R], Result[E, T]]
-
 
 # Usage
 def get_user(id: int) -> Effect[Database, UserNotFound, User]:
@@ -64,5 +59,3 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 ```
 
 **Reference**: ADR-002
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Clarify the three platform governance surfaces.
 
@@ -23,5 +23,3 @@ Data map:
 - Catalog of datasets, ownership, SLAs, and quality status.
 - Searchable metadata, not only schema.
 - Used by analysts, risk, and data services.
-
----

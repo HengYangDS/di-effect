@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
 
-### 3.1 Format
+## 3.1 Format
 
 - Use backticks for code: `code`.
 - Emphasis uses bold: **key point**.
@@ -20,5 +20,3 @@
 | `Effect[R, E, T]`      | Composition abstraction | ctx + Result          |
 | `Computation[R, E, T]` | Policy wrapper          | Metadata/policy/hooks |
 | `Injector`             | Dependency resolution   | Lifecycle             |
-
----

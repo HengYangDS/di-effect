@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a phased organization plan that scales to 15.
 
@@ -35,5 +35,3 @@ Ops responsibility:
 - Infra and ops owns runtime reliability and incident response.
 - Platform and data engineering own data incidents and backfills.
 - A shared on-call rotation is required for trading hours.
-
----

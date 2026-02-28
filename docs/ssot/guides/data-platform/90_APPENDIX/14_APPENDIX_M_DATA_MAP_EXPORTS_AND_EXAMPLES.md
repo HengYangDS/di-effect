@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Provide minimal, portable export formats for data map and lineage.
 
@@ -69,5 +69,3 @@ Notes:
 - If code integrity is needed, capture `script.hash` via the script registry/audit events; keep data
   map snapshots dataset-centric.
 - Store snapshots in the audit sink for reproducible governance queries.
-
----

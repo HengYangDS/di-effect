@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Align storage tiers and data flow with PIT and SLA.
 
@@ -19,5 +19,3 @@ Data flow:
 3. Merge CDC and snapshot to PIT zipper tables (L3 final).
 4. Build curated views and derived datasets.
 5. Export to consumers (API, memmap, BI, risk).
-
----

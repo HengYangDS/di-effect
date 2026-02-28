@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Bind first principles to the data platform reference scenario.
 
@@ -38,7 +38,5 @@ Common substrate across scenarios:
 
 - ML, strategy research, BI, and AI reuse the same spec/plan/runtime substrate.
 - Data platform is the reference scenario because it exercises every layer.
-- See [00_04_FULL_PICTURE_PROGRESS.md](../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the
+- See [00_04_FULL_PICTURE_PROGRESS.md](../../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the
   full map.
-
----

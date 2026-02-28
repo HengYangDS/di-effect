@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Expand the Dao -> Fa -> Shu -> Yong map across data platform, ML, research, BI, and AI.
 
@@ -13,7 +13,7 @@ Key takeaways:
   orchestration).
 - ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
 
-### Scenario Map (Condensed)
+## Scenario Map (Condensed)
 
 **Data platform (reference)**:
 
@@ -49,5 +49,3 @@ Key takeaways:
 - Fa: retrieval metadata (`rag.*`, `prompt.*`, `guardrail.*`, `audit.*`).
 - Shu: vector store adapters, LLM clients, MCP integrations.
 - Yong: RAG workflows, policy-gated copilots, audit-ready traces.
-
----

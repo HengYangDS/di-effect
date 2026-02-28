@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Expand dataset count with automation and guardrails.
 
@@ -40,5 +40,3 @@ Notes:
 
 - Use `catalog.tier` (gold/silver/bronze) to set SLO and retention by default.
 - Storage shares are directional; actuals depend on coverage and column counts.
-
----

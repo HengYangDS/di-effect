@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a concrete target for the centralized platform.
 
@@ -22,5 +22,3 @@ sources -> landing -> ODS (PIT) -> curated -> serving -> exports
 ```
 
 L1 is fast and minimal. L2/L3 enforce full quality and finalize PIT.
-
----

@@ -2,12 +2,12 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 > **Section Goal**: Identify remaining delivery gaps after core completion.
 
-- Track progress in [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md) and keep it aligned
-  with 00_02/00_03.
+- Track progress in [04_FULL_PICTURE_PROGRESS.md](../04_FULL_PICTURE_PROGRESS.md) and keep it
+  aligned with 00_02/00_03.
 - Publish packages (v0.3.0 artifacts pending).
 - Publish extension compatibility matrix and support policy.
 - Enforce tier dependency boundaries (automated gate against this plan).
@@ -17,5 +17,3 @@
 - Expand migration/enterprise guidance with concrete roll-out templates.
 - Maintain data-platform Stage 1 evidence (multi-source fusion + CDC/PIT PoCs) with smoke tests and
   Allure metadata.
-
----

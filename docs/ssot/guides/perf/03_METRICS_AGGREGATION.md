@@ -2,9 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Performance Guides Index](README.md)
 
 ## Section Index
 
@@ -19,7 +17,5 @@ This document is split into focused sections:
 - [Testing](03_METRICS_AGGREGATION/07_TESTING.md)
 - [Performance Considerations](03_METRICS_AGGREGATION/08_PERFORMANCE_CONSIDERATIONS.md)
 - [See Also](03_METRICS_AGGREGATION/09_SEE_ALSO.md)
-
----
 
 For cross-links and navigation, use the section index above.

@@ -3,8 +3,7 @@
 - **Purpose**: Keep guides consistent, navigable, and maintainable.
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Design Guides Index](README.md)
 
 ## Structure and Scope
 
@@ -52,8 +51,8 @@ Guide domains:
 - Every new guide must be listed in guides/README.md.
 - Every domain folder must include its own README.md index.
 - Include Back links to the parent README.md.
-- Include a Reference map line in the metadata block; link to the data-platform overview (or self
-  for the map).
+- Include a Reference map line in the metadata block; link to the domain map (or use "This document"
+  for the map itself).
 - For new aspects/domains, add a path prefix row in REGISTRY (Domain Map) before registering docs.
 
 ---

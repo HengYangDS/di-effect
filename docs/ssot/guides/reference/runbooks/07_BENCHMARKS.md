@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [Overview](../../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Runbooks Index](README.md)
 - **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
 - **Up**: [Runbooks Index](README.md)
 

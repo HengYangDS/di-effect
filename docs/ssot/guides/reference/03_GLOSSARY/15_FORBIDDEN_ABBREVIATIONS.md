@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
-### 11.1 Variable Naming
+## 11.1 Variable Naming
 
 | Full name       | Forbidden abbreviation | Notes           |
 | --------------- | ---------------------- | --------------- |
@@ -38,14 +38,11 @@ R = TypeVar("R")
 
 recursion_stack = []
 
-
 def load_config() -> Any:
     return {"env": "dev"}
 
-
 class _Comp:
     dep = {"db": "Database"}
-
 
 comp = _Comp()
 configuration = load_config()
@@ -53,10 +50,8 @@ configuration = load_config()
 # Correct (enterprise exceptions)
 dep = comp.dep  # dep is enterprise standard
 
-
 def _run(ctx: R) -> Any:  # ctx is enterprise standard
     return ctx
-
 
 # Incorrect
 rec_stack = []
@@ -66,5 +61,3 @@ cfg = load_config()
 for i in range(10):
     _ = i
 ```
-
----

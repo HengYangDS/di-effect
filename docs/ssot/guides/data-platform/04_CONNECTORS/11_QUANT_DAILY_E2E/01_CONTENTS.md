@@ -4,26 +4,24 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
-- [Purpose](#purpose)
+- [Purpose](02_PURPOSE.md)
 
-- [Scenario Snapshot](#scenario-snapshot)
+- [Scenario Snapshot](03_SCENARIO_SNAPSHOT.md)
 
-- [End-to-End Flow](#end-to-end-flow)
+- [End-to-End Flow](04_END_TO_END_FLOW.md)
 
-- [Data Model (PIT + Factor)](#data-model-pit--factor)
+- [Data Model (PIT + Factor)](05_DATA_MODEL_PIT_FACTOR.md)
 
-- [Pipeline DSL (Python)](#pipeline-dsl-python)
+- [Pipeline DSL (Python)](06_PIPELINE_DSL_PYTHON.md)
 
-- [DolphinDB Script](#dolphindb-script)
+- [DolphinDB Script](07_DOLPHINDB_SCRIPT.md)
 
-- [Execution (Docker + Env + Run)](#execution-docker--env--run)
+- [Execution (Docker + Env + Run)](08_EXECUTION_DOCKER_ENV_RUN.md)
 
-- [Validation Checklist](#validation-checklist)
+- [Validation Checklist](10_VALIDATION_CHECKLIST.md)
 
-- [Orchestration and Researcher Flow](#orchestration-and-researcher-flow)
+- [Orchestration and Researcher Flow](11_ORCHESTRATION_AND_RESEARCHER_FLOW.md)
 
-- [Evidence Bundle](#evidence-bundle)
-
----
+- [Evidence Bundle](12_EVIDENCE_BUNDLE.md)

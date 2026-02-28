@@ -4,9 +4,7 @@
 - **Parent**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-25
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Planning Index](../README.md)
 
 ---
 

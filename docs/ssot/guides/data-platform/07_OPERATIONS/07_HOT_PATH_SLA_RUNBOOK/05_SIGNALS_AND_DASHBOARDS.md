@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Monitor the hot path with a minimal, actionable signal set.
 
@@ -31,5 +31,3 @@ Dashboards:
 - Patch backlog and late-event rate.
 - DolphinDB write health (latency, failures).
 - Consumer lag (Kafka/Redis offsets).
-
----

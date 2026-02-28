@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
+- **Reference map**: [01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
 
 > **Goal**: Make Dask, Ray, Polars, and Arrow first-class extensions without changing core.
 
@@ -12,7 +12,7 @@ Key takeaways:
 - Results stay small; large data is materialized as datasets.
 - Schema validation stays external and versioned.
 
-### Integration Matrix
+## Integration Matrix
 
 | System | Surface                      | Best Fit             | Notes                          |
 | ------ | ---------------------------- | -------------------- | ------------------------------ |
@@ -72,10 +72,8 @@ steps:
 ```python
 from typing import Callable, Iterable, List
 
-
 def dask_map(client, fns: Iterable[Callable[..., object]]) -> List[object]:
     return client.gather([client.submit(fn) for fn in fns])
-
 
 def ray_map(fns: Iterable[Callable[..., object]]) -> List[object]:
     import ray
@@ -127,7 +125,6 @@ Example (Polars to Arrow):
 from typing import Any
 import polars as pl
 
-
 def load_arrow(path: str) -> Any:
     lf = pl.scan_parquet(path)  # lazy scan with pushdown
     df = lf.collect()  # materialize on worker
@@ -139,5 +136,3 @@ Notes:
 - Dask/Ray adapters live in `di-effect-distributed`.
 - Polars/Arrow live in `di-effect-dataframe`.
 - Use `schema.*` to validate Arrow table schemas.
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide baseline retention and storage classes for quant datasets.
 
@@ -28,5 +28,3 @@ Notes:
 
 - Hot retention is tuned for SLA and query latency, not for compliance.
 - Cold storage is the audit anchor for long history and replays.
-
----

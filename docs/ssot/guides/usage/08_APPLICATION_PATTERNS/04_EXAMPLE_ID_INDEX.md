@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../08_APPLICATION_PATTERNS.md](../08_APPLICATION_PATTERNS.md)
+- **Reference map**: [08_APPLICATION_PATTERNS.md](../08_APPLICATION_PATTERNS.md)
 
 This module contains 21 Application Pattern Example IDs:
 
@@ -30,5 +30,3 @@ This module contains 21 Application Pattern Example IDs:
 - `APP-SPEC-OVERLAY-001`: Spec Overlay + Validate + Compile
 - `APP-SPEC-ISSUE-001`: SpecIssue Filter + Format
 - `APP-SPEC-HASH-001`: Spec Fingerprint + Injector Cache
-
----

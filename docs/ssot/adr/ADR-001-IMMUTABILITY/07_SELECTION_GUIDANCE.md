@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-001-IMMUTABILITY.md](../ADR-001-IMMUTABILITY.md)
+- **Reference map**: [ADR-001-IMMUTABILITY.md](ADR-001-IMMUTABILITY.md)
 
-### Decision Tree
+## Decision Tree
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -35,5 +35,3 @@ guesswork).
 2. **Hot path map** -> `MapBackend` (auto prefers fast path, falls back on failure)
 3. **Deep immutability** -> `pyrsistent`
 4. **Simple value object** -> `di_effect_compat.attrs.frozen`
-
----

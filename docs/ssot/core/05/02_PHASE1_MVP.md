@@ -3,9 +3,8 @@
 - **Version**: 6.3 Final
 - **Last Updated**: 2026-02-28
 - **Status**: Extracted from Implementation Guide
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -20,7 +19,5 @@ This document is split into focused sections:
 - [2. Implementation Tasks](02_PHASE1_MVP/05_2_IMPLEMENTATION_TASKS.md)
 - [3. Phase 1 Deliverables](02_PHASE1_MVP/06_3_PHASE_1_DELIVERABLES.md)
 - [Summary](02_PHASE1_MVP/07_SUMMARY.md)
-
----
 
 For cross-links and navigation, use the section index above.

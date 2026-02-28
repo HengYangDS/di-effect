@@ -2,15 +2,14 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
+- **Reference map**: [03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
 
-### Unit Tests
+## Unit Tests
 
 ```python
 import pytest
 from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.injector.metrics import MetricsAggregator
-
 
 def test_aggregator_percentiles():
     """Verify percentile calculation."""
@@ -53,5 +52,3 @@ def test_batch_resolution_metrics(injector):
     assert summary.avg_resolution_time_ms > 0
     assert 0.0 <= summary.avg_cache_hit_rate <= 1.0
 ```
-
----

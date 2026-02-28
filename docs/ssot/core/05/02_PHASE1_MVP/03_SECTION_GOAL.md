@@ -1,8 +1,8 @@
-# Section Goal
+# 05 Section Goal
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_PHASE1_MVP.md](../02_PHASE1_MVP.md)
+- **Reference map**: [02_PHASE1_MVP.md](../02_PHASE1_MVP.md)
 
 > Implement minimum viable DI framework with 5 core modules and complete test suite
 
@@ -12,7 +12,7 @@ flowchart LR
  subgraph P1["P1"]
  direction LR
  E["exceptions/base 1d"] --> R["result/base 1.5d"]
- R --> REG["registry/registry 1d"]
+ R --> REG["registry/reg 1d"]
  REG --> I["injector/core 2d"]
  I --> G["graph/core 2.5d"]
  G --> T["Tests+Docs 2d"]
@@ -21,7 +21,7 @@ flowchart LR
  class E,R,REG,I,G,T module
 ```
 
-### Diagram Key Points
+## Diagram Key Points
 
 1. **Dependency chain**: exceptions/base -> result/base -> registry/registry -> injector/core ->
    graph/core, implemented in order
@@ -30,5 +30,3 @@ flowchart LR
 4. **MVP goal**: Produce a demonstrable basic DI system in 10 days
 
 **Key insight**: MVP establishes the framework foundation
-
----

@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
-### 12.1 Core Concepts
+## 12.1 Core Concepts
 
 | Term                 | Gloss (EN)                      | Category                                 |
 | -------------------- | ------------------------------- | ---------------------------------------- |
@@ -40,5 +40,3 @@
 | error_chain  | error chain   | Result operation (enterprise extension) |
 | with_tracing | add tracing   | Result operation (enterprise feature)   |
 | with_audit   | add audit     | Result operation (enterprise extension) |
-
----

@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 This section is split into smaller documents.
 
@@ -47,4 +46,4 @@ This section is split into smaller documents.
 - Cache/checkpoint store selection (Redis vs Dragonfly):
   [12_INTEGRATION_RECOMMENDATIONS.md#redis-vs-dragonfly-cache-and-checkpoint-stores](../12_INTEGRATION_RECOMMENDATIONS.md#redis-vs-dragonfly-cache-and-checkpoint-stores)
 - DolphinDB evidence bundle contents:
-  [03_SQL_DOLPHINDB.md#dolphindb-ecosystem-constraints-ssot](03_SQL_DOLPHINDB.md#dolphindb-ecosystem-constraints-ssot)
+  [03_SQL_DOLPHINDB/02_SQL_FIRST_EXTRACTION_AND_LOADING/09_DOLPHINDB_ECOSYSTEM_CONSTRAINTS_SSOT.md](03_SQL_DOLPHINDB/02_SQL_FIRST_EXTRACTION_AND_LOADING/09_DOLPHINDB_ECOSYSTEM_CONSTRAINTS_SSOT.md)

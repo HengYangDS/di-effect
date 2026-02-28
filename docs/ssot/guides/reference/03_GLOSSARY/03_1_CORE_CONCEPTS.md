@@ -2,11 +2,11 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
 > **Section goal**: define standard terms for DI, lifecycle, and lazy evaluation
 
-### 1.1 Dependency Injection
+## 1.1 Dependency Injection
 
 > **Core**: standardize Injector/Registry/injectable; avoid IoC/Container/bean
 
@@ -26,7 +26,7 @@
 - Section 2.3: Computation.dep
 - Section 2.4: dep vs ctx dual abstraction
 
-#### 1.1.1 Dependency Identity - ADR-030
+### 1.1.1 Dependency Identity - ADR-030
 
 | Standard term (EN) | Gloss (EN)     | Forbidden terms                    | Notes                 |
 | ------------------ | -------------- | ---------------------------------- | --------------------- |
@@ -50,11 +50,9 @@ from di_effect_core.injector.core import Injector
 injector = Injector()
 di = di.use(injector)
 
-
 @di.register
 class UserService:
     pass
-
 
 # Incorrect
 @di.component  # Do not use Spring terminology
@@ -82,23 +80,19 @@ from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
 
-
 # Correct
 @di.register(scope=Scope.SINGLETON)
 class Database:
     pass
 
-
 @di.register(scope=Scope.REQUEST)
 class RequestContext:
     pass
-
 
 # Incorrect
 @di.register(scope="REQUEST")  # Do not use strings
 class BadRequestContext:
     pass
-
 
 @di.register(scope=Scope.PROTOTYPE)  # Do not use Spring terminology
 class BadPrototype:
@@ -129,21 +123,17 @@ from di_effect_core.markers.injection import Inject
 
 T = TypeVar("T")
 
-
 class Provider(Generic[T]):
     pass
-
 
 class ServiceB:
     def method(self) -> Any:
         return None
 
-
 # Correct
 class Consumer:
     def __init__(self, service: Lazy[Inject["ServiceB"]]) -> None:
         self.service = service  # deferred evaluation
-
 
 # Incorrect
 class ConsumerPrior:
@@ -152,5 +142,3 @@ class ConsumerPrior:
     ) -> None:  # Do not use JSR-330 terms
         pass
 ```
-
----

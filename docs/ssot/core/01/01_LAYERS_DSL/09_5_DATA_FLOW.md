@@ -1,12 +1,12 @@
-# 5. Data Flow
+# 01.5 Data Flow
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
 
 > **Section Goal**: Show the full data flow for registration, execution, and async resolution.
 
-### 5.1 Dependency registration flow
+## 5.1 Dependency registration flow
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -20,7 +20,7 @@ flowchart LR
  class C,D layer2
 ```
 
-#### Diagram highlights (continued)
+### Diagram highlights (continued)
 
 1. **Simple registration flow**: register -> Registry -> Graph -> version, 4 steps
 2. **Version management**: increment on each registration for plan invalidation
@@ -83,5 +83,3 @@ you stay within core Redis commands.
 
 1. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
 2. **Return**: `Result[Exception, User]`
-
----

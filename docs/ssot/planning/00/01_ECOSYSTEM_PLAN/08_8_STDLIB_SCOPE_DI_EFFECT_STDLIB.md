@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 Stdlib provides utilities not required by the runtime semantics. Core must not depend on stdlib to
 avoid circular dependency and inflation.
@@ -25,5 +25,3 @@ utilities where needed.
 Optional dependency loader lives in core (`di_effect_core.optional.core`); stdlib stays focused on
 higher-level utilities. Optional extras include python-dateutil, structlog, python-dotenv, dynaconf,
 and pydantic\<2. Validation adapters (pydantic\<2, marshmallow) are in di-effect-validators.
-
----

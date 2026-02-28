@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Restrict dataset access by environment, tier, and classification.
 
@@ -24,5 +24,3 @@ Notes:
 
 - Use `governance.classification`, `governance.region`, and `catalog.tier`.
 - Enforce at IO manager and registry; deny by default when unknown.
-
----

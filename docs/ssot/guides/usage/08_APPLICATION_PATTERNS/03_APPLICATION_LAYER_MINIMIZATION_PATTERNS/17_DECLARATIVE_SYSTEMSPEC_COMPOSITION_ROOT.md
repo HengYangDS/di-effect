@@ -4,8 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**:
-  [../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 
 - **Example ID**: `APP-SPEC-001`
 
@@ -19,7 +18,6 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-
 @frozen
 class ProviderSpec:
     key: object
@@ -27,12 +25,10 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
-
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
     version: str = "v1"
-
 
 def _key_id(key: object) -> str:
     canonical = getattr(key, "canonical", None)
@@ -44,7 +40,6 @@ def _key_id(key: object) -> str:
         return f"{key.__module__}.{key.__qualname__}"
     return repr(key)
 
-
 def _provider_id(provider: object) -> str:
     module = getattr(provider, "__module__", None)
     qual = getattr(provider, "__qualname__", None)
@@ -53,7 +48,6 @@ def _provider_id(provider: object) -> str:
     if module and qual:
         return f"{module}.{qual}:{line}"
     return repr(provider)
-
 
 def fingerprint(spec: SystemSpec) -> str:
     payload = [
@@ -69,7 +63,6 @@ def fingerprint(spec: SystemSpec) -> str:
     data = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
-
 def compile_spec(spec: SystemSpec) -> Injector:
     injector = Injector()
     for item in spec.providers:
@@ -78,13 +71,11 @@ def compile_spec(spec: SystemSpec) -> Injector:
         )
     return injector
 
-
 def get_injector(spec: SystemSpec, cache: Dict[str, Injector]) -> Injector:
     key = fingerprint(spec)
     if key not in cache:
         cache[key] = compile_spec(spec)
     return cache[key]
-
 
 cache: Dict[str, Injector] = {}
 injector = get_injector(SystemSpec(providers=[], version="v1"), cache)

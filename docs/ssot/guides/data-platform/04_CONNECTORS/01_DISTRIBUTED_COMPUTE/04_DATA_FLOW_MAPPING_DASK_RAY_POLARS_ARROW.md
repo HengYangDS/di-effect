@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
+- **Reference map**: [01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
 
 > **Goal**: Show how compute and IO map to DSL metadata.
 
@@ -24,5 +24,3 @@ Notes:
 - Keep step functions pure.
 - IO managers handle serialization and storage.
 - Adapters enforce resource and retry policies.
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Provide a minimal, auditable template for change impact reviews.
 
@@ -71,7 +71,7 @@ Notes:
 - Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin
   reproducibility.
 
-### Appendix N.1: Data Map Snapshot Schema (Minimal)
+## Appendix N.1: Data Map Snapshot Schema (Minimal)
 
 > **Goal**: Provide a minimal JSON schema for data map snapshots.
 
@@ -142,5 +142,3 @@ Notes:
 
 - Missing required fields in production should block promotion.
 - `health.*` fields are computed and should not be manually edited.
-
----

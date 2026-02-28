@@ -26,7 +26,6 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -226,17 +225,19 @@ def _fix_multiple_blank_lines(content: str) -> Tuple[str, int]:
     return content, fixes
 
 
-def _fix_line_endings(content: str) -> Tuple[str, int]:
+def _fix_line_endings(content: bytes) -> Tuple[bytes, int]:
     """Ensure LF line endings only.
 
     Returns:
         Tuple of (fixed_content, num_fixes)
     """
-    if '\r\n' in content:
-        fixed = content.replace('\r\n', '\n')
-        fixes = content.count('\r\n')
-        return fixed, fixes
-    return content, 0
+    crlf_count = content.count(b'\r\n')
+    cr_count = content.count(b'\r') - crlf_count
+    fixes = crlf_count + max(cr_count, 0)
+    if fixes == 0:
+        return content, 0
+    fixed = content.replace(b'\r\n', b'\n').replace(b'\r', b'\n')
+    return fixed, fixes
 
 
 def _fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
@@ -250,12 +251,13 @@ def _fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
         Dictionary with fix counts per type
     """
     try:
-        content = read_text(filepath, encoding='utf-8')
+        raw = filepath.read_bytes()
 
         fixes = dict.fromkeys(FIX_TYPES, 0)
 
         # Apply fixes
-        content, fixes['line_endings'] = _fix_line_endings(content)
+        raw, fixes['line_endings'] = _fix_line_endings(raw)
+        content = raw.decode('utf-8')
         content, fixes['list_indentation'] = _fix_list_indentation(content)
         content, fixes['trailing_whitespace'] = _fix_trailing_whitespace(content)
         content, fixes['multiple_blank_lines'] = _fix_multiple_blank_lines(content)

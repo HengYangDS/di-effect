@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Historical ADR documents are non-SSOT and include pre-final assumptions. Only items that strengthen
 current boundaries or fill gaps are adopted.
@@ -20,7 +20,7 @@ current boundaries or fill gaps are adopted.
 | Prior assumption: no compatibility or breaking-change cost                                                                  | ADR-020, ADR-032                                                 | Superseded; compatibility boundaries and migration policy are now required.                                                                                                     |
 | Prior simplification (Result + Computation only)                                                                            | ADR-003, ADR-023                                                 | Superseded; Effect remains core; FP adapters stay in extensions.                                                                                                                |
 
-### Archive Delta Rationale Appendix
+## Archive Delta Rationale Appendix
 
 Rationale highlights for each historical signal:
 
@@ -46,5 +46,3 @@ Rationale highlights for each historical signal:
   require explicit guidance.
 - Result+Computation only: Superseded by ADR-003/ADR-023; Effect remains core; FP adapters in
   extensions.
-
----

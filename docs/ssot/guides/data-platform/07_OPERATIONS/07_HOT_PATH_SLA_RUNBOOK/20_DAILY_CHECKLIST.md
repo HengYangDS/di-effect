@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Keep operations predictable across trading days.
 
@@ -23,5 +23,3 @@ Post-market:
 - Run backfill for late-event windows.
 - Validate PIT checks and data map status.
 - Archive hot data per retention policy.
-
----

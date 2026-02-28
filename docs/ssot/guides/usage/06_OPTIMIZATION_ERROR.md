@@ -4,8 +4,7 @@
 - **Last Updated**: 2026-02-28
 - **Purpose**: Performance optimization, error handling, and visualization examples
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Usage Guides Index](README.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -34,22 +33,18 @@ from di_effect_core.result.base import Result
 
 injector = Injector(auto_compile=True, compile_threshold=0)
 
-
 # Pre-compile dependency graph
 @injector.register
 class ServiceA:
     pass
 
-
 @injector.register
 class ServiceB:
     pass
 
-
 @di.injectable
 def handler(a: Inject[ServiceA], b: Inject[ServiceB]) -> Result[Exception, str]:
     return Result.success("success")
-
 
 # First run: compile + execute (cold)
 result1 = injector.run(handler)
@@ -79,7 +74,6 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Param
 from di_effect_core.result.base import Result
 
-
 @di.injectable
 def expensive_signature_function(
     a: Param[int],
@@ -90,11 +84,9 @@ def expensive_signature_function(
 ) -> Result[Exception, tuple]:
     return Result.success((a, b, c, d, e))
 
-
 @cache
 def _cached_signature(fn: Any) -> Any:
     return inspect.signature(fn)
-
 
 # First call: parse signature (uncached)
 sig1 = inspect.signature(expensive_signature_function)
@@ -123,18 +115,14 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
-
 class UndefinedService:
     pass
 
-
 injector = Injector()
-
 
 @di.injectable
 def handler(missing_service: Inject[UndefinedService]) -> Result[Exception, str]:
     return Result.success("unreachable")
-
 
 try:
     injector.run(handler)
@@ -167,24 +155,20 @@ from di_effect_core.result.base import Result
 
 injector = Injector()
 
-
 # Error: direct cycle (no Lazy)
 @injector.register
 class A:
     def __init__(self, b: Inject["B"]) -> None:  # Should use Lazy[Inject['B']]
         self.b = b
 
-
 @injector.register
 class B:
     def __init__(self, a: Inject["A"]) -> None:  # Should use Lazy[Inject['A']]
         self.a = a
 
-
 @di.injectable
 def handler(a: Inject[A]) -> Result[Exception, A]:
     return Result.success(a)
-
 
 try:
     injector.run(handler)
@@ -218,16 +202,13 @@ from di_effect_core.result.base import Result
 
 injector = Injector()
 
-
 @injector.register
 class Database:
     pass
 
-
 @injector.register
 class Cache:
     pass
-
 
 @injector.register
 class UserService:
@@ -235,11 +216,9 @@ class UserService:
         self.db = db
         self.cache = cache
 
-
 @di.injectable
 def handler(service: Inject[UserService]) -> Result[Exception, str]:
     return Result.success("success")
-
 
 # Run once to build the dependency graph
 injector.run(handler)

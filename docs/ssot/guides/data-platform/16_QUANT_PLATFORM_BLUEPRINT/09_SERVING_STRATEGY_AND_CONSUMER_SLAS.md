@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Align serving surfaces with consumer needs and SLA tiers.
 
@@ -38,5 +38,3 @@ Serving rules:
 - L2/L3 consumers read curated PIT views for correctness.
 - Exports (memmap/files) are versioned and tied to `release.version`.
 - All serving surfaces enforce `tenant_id`, `dataset_id`, and policy metadata.
-
----

@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../ADR-001-IMMUTABILITY.md](../ADR-001-IMMUTABILITY.md)
+- **Reference map**: [ADR-001-IMMUTABILITY.md](ADR-001-IMMUTABILITY.md)
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
   [tox.ini](../../../../tox.ini)).

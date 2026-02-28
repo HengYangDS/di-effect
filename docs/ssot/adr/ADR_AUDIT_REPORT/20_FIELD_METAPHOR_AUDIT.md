@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Conclusion: metaphor-heavy wrappers are not necessary in core. They duplicate
 Registry/Graph/Injector semantics, violate SSOT and MECE, and raise cognitive and testability costs.
@@ -10,7 +10,7 @@ Even under destructive changes, the optimal design is to remove the facade and a
 into core contracts directly. Any prior naming can only exist outside core as an optional
 compatibility layer and is not required under the accepted breaking change.
 
-### Field Capability Coverage Map
+## Field Capability Coverage Map
 
 | Field module        | Capability                                             | Core mapping                                | Decision                                                |
 | ------------------- | ------------------------------------------------------ | ------------------------------------------- | ------------------------------------------------------- |
@@ -28,5 +28,3 @@ Notes:
 
 - Field metaphors are removed from core to reduce cognitive load and preserve SSOT.
 - Any prior naming or convenience helpers must live outside core and remain thin.
-
----

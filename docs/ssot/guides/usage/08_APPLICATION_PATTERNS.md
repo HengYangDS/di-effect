@@ -4,8 +4,7 @@
 - **Last Updated**: 2026-02-28
 - **Purpose**: Application-Layer Minimization Patterns (21 patterns)
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Usage Guides Index](README.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -21,7 +20,5 @@ This document is split into focused sections:
 - [Pattern Categories](08_APPLICATION_PATTERNS/05_PATTERN_CATEGORIES.md)
 - [Version History](08_APPLICATION_PATTERNS/06_VERSION_HISTORY.md)
 - [Maintenance](08_APPLICATION_PATTERNS/07_MAINTENANCE.md)
-
----
 
 For cross-links and navigation, use the section index above.

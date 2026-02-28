@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
+- **Reference map**: [01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
 
 - Compliance report: `python -m scripts.run.run_compliance_report`.
 
@@ -26,5 +26,3 @@ Example (JSON output + strict):
 ```bash
 di-effect doctor format --path .config/lint/markdown/mermaid.json --json --strict
 ```
-
----

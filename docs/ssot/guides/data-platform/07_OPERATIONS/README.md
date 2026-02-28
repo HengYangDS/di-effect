@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 This section is split into smaller documents.
 

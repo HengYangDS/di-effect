@@ -4,8 +4,7 @@
 - **Owner**: Engineering Team
 - **Status**: Active
 - **Last Updated**: 2026-02-21
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Reference Guides Index](README.md)
 
 ## Executive Summary
 

@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Reference map**: [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Make failover/degradation visible at a glance.
 
@@ -21,7 +20,7 @@ Notes:
 
 - Filter by `catalog.tier`, `ownership.team`, and `release.version`.
 - Annotate with audit events (`source.failover`, `source.degraded`) for context.
-- Incident template: [06_INCIDENT_TEMPLATE.md](06_INCIDENT_TEMPLATE.md).
+- Incident template: [06_INCIDENT_TEMPLATE.md](../../06_INCIDENT_TEMPLATE.md).
 
 Minimal Grafana panel snippet (illustrative):
 

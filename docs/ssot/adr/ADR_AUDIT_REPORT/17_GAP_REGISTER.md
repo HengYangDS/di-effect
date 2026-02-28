@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 | Gap                                                         | Status   | Impact                                | Resolution                                                                                                                                                                                                                                                                       | Implementation Gate                                                                                                               |
 | ----------------------------------------------------------- | -------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,5 +28,3 @@
 | Metadata policy keys not SSOT                               | Resolved | Policy drift and validation ambiguity | policy registry is the key-level SSOT; Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; ADR-034/ADR-035 define validation profiles and strict vs warn mode; governance requires `audit.sink` and `ownership.team`; optional exports may be derived for tooling | N/A                                                                                                                               |
 | Policy registry file not materialized                       | Resolved | SSOT ambiguity and tooling drift      | `di_effect_data/policy/registry.toml` created; Appendix A generated from the registry; policy registry lint and optional export validation enabled in CI                                                                                                                         | N/A                                                                                                                               |
 | FP boundary unclear                                         | Resolved | Core bloat risk                       | ADR-003/017 plus Functional Abstraction Boundary in this report                                                                                                                                                                                                                  | N/A                                                                                                                               |
-
----

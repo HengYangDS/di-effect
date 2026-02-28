@@ -2,9 +2,7 @@
 
 - **Status**: Ready for Deployment
 - **Last Updated**: 2026-02-23
-- **Reference map**:
-  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
-  -> Fa -> Shu -> Yong)
+- **Reference map**: [SSOT Index](README.md)
 - **Doc ID**: DOC-ROOT-013
 - **Version**: 1.1
 - **Back**: [README.md](README.md)

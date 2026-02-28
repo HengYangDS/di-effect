@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 - Result carries business failures; exceptions carry platform failures (ADR-023/ADR-028).
 
@@ -17,5 +17,3 @@
 - Adapters must preserve Result/exception boundaries and must not reclassify errors.
 
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
-
----

@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Reference map**: [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Catch regressions before production runs.
 
@@ -29,7 +28,7 @@ Notes:
 
 - Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Appendix A
   is the documentation mirror (see
-  [02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md](../../../../90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md)).
+  [02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md](../../../90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md)).
 
 Required artifacts:
 

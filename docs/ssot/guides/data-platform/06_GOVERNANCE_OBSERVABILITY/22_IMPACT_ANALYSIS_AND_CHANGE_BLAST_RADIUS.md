@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Make change risk explicit and block unsafe promotions.
 
@@ -48,5 +48,3 @@ Notes:
 
 - Impact analysis does not require script content access.
 - Store impact reports in the audit sink for traceability.
-
----

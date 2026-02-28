@@ -1,8 +1,8 @@
-# 1. Scope
+# 05.1 Scope
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_PHASE1_MVP.md](../02_PHASE1_MVP.md)
+- **Reference map**: [02_PHASE1_MVP.md](../02_PHASE1_MVP.md)
 
 | Module               | Functionality                      | Effort   |
 | -------------------- | ---------------------------------- | -------- |
@@ -14,5 +14,3 @@
 | Testing              | Core functionality tests           | 2 days   |
 
 **Total**: 10 days
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
 
 > **Goal**: Execute the same PipelineSpec locally with deterministic semantics.
 
@@ -109,7 +109,6 @@ try:
     import networkx as nx
 except ImportError:
     nx = None
-
 
 def validate_spec(spec: PipelineSpec) -> List[str]:
     if nx is not None:

@@ -3,11 +3,7 @@
 - **Last Updated**: 2026-02-28
 - **Scope**: current core design documents
 - **Status**: Active
-- **Reference map**:
-  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
-
----
+- **Reference map**: This document
 
 Large documents are split into section folders that share the parent file name (without `.md`). Use
 the parent file as the entry point.

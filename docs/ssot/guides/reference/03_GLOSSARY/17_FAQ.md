@@ -2,13 +2,13 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
 > **Section goal**: answer 10 key questions (dep/R/ctx/Success naming decisions)
 
-### Q1: Why use `dep` instead of `dependencies`?
+## Q1: Why use `dep` instead of `dependencies`?
 
-#### A\*\*: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. \*\*See
+### A\*\*: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. \*\*See
 
 Section 2.3, Section 11.1
 
@@ -59,5 +59,3 @@ scheme. **See** Section 8.1, ADR-002
 
 **A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast
 navigation.
-
----

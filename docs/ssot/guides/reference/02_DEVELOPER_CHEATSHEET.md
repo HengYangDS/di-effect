@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Reference Guides Index](README.md)
 
 **Quick reference** | Print this page for day-to-day development
 
@@ -30,7 +29,5 @@ This document is split into focused sections:
 - [Common Pitfalls](02_DEVELOPER_CHEATSHEET/15_COMMON_PITFALLS.md)
 - [Coding Conventions](02_DEVELOPER_CHEATSHEET/16_CODING_CONVENTIONS.md)
 - [Quick Links](02_DEVELOPER_CHEATSHEET/17_QUICK_LINKS.md)
-
----
 
 For cross-links and navigation, use the section index above.

@@ -5,7 +5,7 @@
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -21,7 +21,5 @@ This document is split into focused sections:
 - [Pipeline Validation - Optional](03_ADAPTERS/06_PIPELINE_VALIDATION_OPTIONAL.md)
 - [Extension Packaging - Proposed](03_ADAPTERS/07_EXTENSION_PACKAGING_PROPOSED.md)
 - [Adapter Test Matrix - Minimal](03_ADAPTERS/08_ADAPTER_TEST_MATRIX_MINIMAL.md)
-
----
 
 For cross-links and navigation, use the section index above.

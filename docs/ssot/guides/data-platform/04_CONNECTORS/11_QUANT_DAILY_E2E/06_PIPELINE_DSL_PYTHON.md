@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
 > **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
 
@@ -33,5 +33,3 @@ spec = (
     .build()
 )
 ```
-
----

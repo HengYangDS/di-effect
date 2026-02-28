@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
+- **Reference map**: [01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
 
 ```text
 Week 1-2: Phase 1 (MVP) 10 days ################
@@ -12,5 +12,3 @@ Week 8: Phase 4 (Production) 5 days ########
 
 Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 ```
-
----

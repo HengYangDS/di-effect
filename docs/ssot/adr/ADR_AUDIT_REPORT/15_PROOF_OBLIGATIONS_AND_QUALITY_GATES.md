@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Obligations:
 
@@ -44,5 +44,3 @@ Quantified gates:
 - Compatibility: all `tox.ini` Python versions pass with the compat package.
 - Pipeline export: spec build/compile determinism and adapter export ordering meet ADR-034/ADR-035
   targets.
-
----

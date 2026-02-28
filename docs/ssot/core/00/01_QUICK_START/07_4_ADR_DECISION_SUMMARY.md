@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_QUICK_START.md](../01_QUICK_START.md)
+- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
 
 > **Section Goal**: Quick overview of key architecture decisions.
 

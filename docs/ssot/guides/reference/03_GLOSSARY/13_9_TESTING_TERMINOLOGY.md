@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
-### 9.1 Testing Tools
+## 9.1 Testing Tools
 
 | Standard term (EN) | Gloss (EN) | Forbidden terms | Notes              |
 | ------------------ | ---------- | --------------- | ------------------ |
@@ -19,14 +19,12 @@
 # Correct
 from di_effect_core.injector.core import Injector
 
-
 class EmailService:
     def __init__(self) -> None:
         self.sent = []
 
     def send(self, to: str, msg: str) -> None:
         self.sent.append((to, msg))
-
 
 mock_email = EmailService()
 
@@ -46,5 +44,3 @@ test_injector = Injector()
 | Adapter parity                | adapter parity                | cross-orchestrator parity                    | Exports across orchestrators preserve equivalent semantics             |
 | Strict validation             | strict validation             | hard validation                              | CI mode: invalid metadata -> error; runtime warns                      |
 | Runtime context               | runtime context (adapter)     | run context                                  | Normalized `run_id/task_id/schedule_time/attempt/upstream_tasks`       |
-
----

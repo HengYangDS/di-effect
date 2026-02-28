@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Provide clear decisions based on constraints and first principles.
 

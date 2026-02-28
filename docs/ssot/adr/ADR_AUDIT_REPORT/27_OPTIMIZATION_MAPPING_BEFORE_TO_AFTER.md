@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 | ADR     | Current role                    | Required change                                                                                                                                                                                                                              |
 | ------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,5 +28,3 @@
 | ADR-032 | Compatibility base boundary     | Remove core re-export requirement; treat compat as public                                                                                                                                                                                    |
 | ADR-034 | Pipeline DSL specification      | Add extension SSOT for PipelineSpec/StepSpec, metadata schema, validation mode, policy registry (metadata key SSOT; Appendix A mirror; optional JSON export), and registry format rationale (TOML SSOT; YAML config-only); align with guides |
 | ADR-035 | Orchestration adapter contract  | Add extension SSOT for deterministic export ordering, policy precedence/conflict rules, runtime context normalization, and parity tests                                                                                                      |
-
----

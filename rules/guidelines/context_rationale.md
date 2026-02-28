@@ -518,7 +518,8 @@ keep working trees diff-stable and CI reproducible. Canonical output map: Append
 SSOT documents live under the SSOT root (Appendix D) and are policy-gated. Rationale: SSOT prevents
 conflicting guidance and enables automated validation. **SSOT metadata (required):**
 
-- After H1: **Status**, **Last Updated/Date**, **Reference map** (Appendix D).
+- After H1: **Status**, **Last Updated/Date**, **Reference map** (domain map or parent doc for split
+  sections).
 - Docs must be registered in REGISTRY (Appendix D) with Doc IDs.
 - Maintain doc counts after edits (Appendix D). **Style rules:**
 - Use ATX headings only; keep heading hierarchy intact.

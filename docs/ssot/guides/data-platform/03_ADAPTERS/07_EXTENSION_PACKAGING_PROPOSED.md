@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
 
 Key takeaways:
 

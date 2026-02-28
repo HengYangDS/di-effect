@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Define minimal pass/fail checks for PIT backfills.
 
@@ -27,5 +27,3 @@ Notes:
 
 - Thresholds follow `catalog.tier` defaults unless overridden.
 - Any `pit.gap.count > 0` blocks promotion regardless of tier.
-
----

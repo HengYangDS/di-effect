@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 - **Adapter implementer**: ADR-035 Decision + Contract Clarifications. Guide sections: Local Run
   Parity, Runtime Context Normalization, Policy Conflict Resolution, Adapter Template.
@@ -50,5 +50,3 @@ end
  R4 --> D2["Determinism+Parity"]
  R4 --> D3["Runtime Alignment"]
 ```
-
----

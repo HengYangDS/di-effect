@@ -4,8 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**:
-  [../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 
 - **Example ID**: `APP-MANIFEST-001`
 
@@ -17,7 +16,6 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-
 @frozen
 class ProviderSpec:
     key: object
@@ -25,21 +23,17 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
-
 def register_manifest(registry: Injector, specs: Iterable[ProviderSpec]) -> None:
     for spec in specs:
         registry.register(
             spec.key, spec.provider, scope=spec.scope, override=spec.override
         )
 
-
 class Database:
     pass
 
-
 class Cache:
     pass
-
 
 manifest = [
     ProviderSpec(Database, lambda: Database(), scope=Scope.SINGLETON),

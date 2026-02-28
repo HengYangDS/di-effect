@@ -5,7 +5,7 @@
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -41,7 +41,5 @@ This document is split into focused sections:
 - [Team With Agents and Frontier Tech](16_QUANT_PLATFORM_BLUEPRINT/26_TEAM_WITH_AGENTS_AND_FRONTIER_TECH.md)
 - [Cost Model (First-Tier, Top Quant)](16_QUANT_PLATFORM_BLUEPRINT/27_COST_MODEL_FIRST_TIER_TOP_QUANT.md)
 - [Next Steps](16_QUANT_PLATFORM_BLUEPRINT/28_NEXT_STEPS.md)
-
----
 
 For cross-links and navigation, use the section index above.

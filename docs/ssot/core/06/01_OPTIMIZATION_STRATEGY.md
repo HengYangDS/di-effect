@@ -3,9 +3,7 @@
 - **Version**: 1.0
 - **Last Updated**: 2026-01-30
 - **Status**: Complete
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 > **Section Goal**: Provide a dialectical, system-level optimization plan that deepens
 > SSOT/MECE/DRY/SOLID while improving performance, testability, maintainability, observability,

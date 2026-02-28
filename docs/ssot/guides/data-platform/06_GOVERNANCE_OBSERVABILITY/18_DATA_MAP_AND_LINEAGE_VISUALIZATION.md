@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Provide a human-facing data map without exposing business logic.
 
@@ -32,5 +32,3 @@ from di_effect_data.data_map import build_data_map_snapshot
 
 snapshot = build_data_map_snapshot([pipeline_spec], release_version="v1")
 ```
-
----

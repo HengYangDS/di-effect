@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-023-RESULT_TYPE_DEFINITION.md](../ADR-023-RESULT_TYPE_DEFINITION.md)
+- **Reference map**: [ADR-023-RESULT_TYPE_DEFINITION.md](ADR-023-RESULT_TYPE_DEFINITION.md)
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -36,5 +36,3 @@ flowchart LR
 
 **Isolation Mechanism**: Core composition remains exception-transparent; Safe API is the only
 capture boundary.
-
----

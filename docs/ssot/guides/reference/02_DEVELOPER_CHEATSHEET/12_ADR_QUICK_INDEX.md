@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
 
 | ADR | Decision                    | Code Surface                         |
 | --- | --------------------------- | ------------------------------------ |
@@ -15,5 +15,3 @@
 | 012 | ThreadSafeInjector          | lock-free reads + scope write locks  |
 | 013 | Progressive compilation     | `registry._version`                  |
 | 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`          |
-
----

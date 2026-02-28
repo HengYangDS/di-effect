@@ -2,9 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
-  -> Fa -> Shu -> Yong)
+- **Reference map**: [SSOT Index](README.md)
 
 Complete file tree and structure of SSOT design documentation. Large documents are split into
 section folders that share the base name of the parent file (without `.md`). Use the parent file as

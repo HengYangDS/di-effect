@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Fix the SLA and enforce a strict latency budget.
 
@@ -28,5 +28,3 @@ Notes:
 - If any stage exceeds budget for 3 consecutive windows, trigger degradation.
 - L3 finalization can lag without violating L1 SLA.
 - Track stage timing where available so budgets are observable, not inferred.
-
----

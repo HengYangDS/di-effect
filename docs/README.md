@@ -4,6 +4,7 @@ This is the documentation hub for the di-effect repository. It maps the SSOT des
 research archive, and provides role-based entry points.
 
 - **Last Updated**: 2026-02-28
+- **Reference map**: This document
 
 ---
 
@@ -204,6 +205,3 @@ See main [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 - Repository: [GitHub/GitLab URL]
 - Issue tracker: [Issues URL]
 - Discussion: [Link to discussion forum/slack]
-- Reference map:
-  [guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)

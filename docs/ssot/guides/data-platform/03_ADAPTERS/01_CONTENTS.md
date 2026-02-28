@@ -4,20 +4,18 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
 
-- [Triggers and Events](#triggers-and-events)
+- [Triggers and Events](02_TRIGGERS_AND_EVENTS.md)
 
-- [Adapter Contract and Mapping](#adapter-contract-and-mapping)
+- [Adapter Contract and Mapping](03_ADAPTER_CONTRACT_AND_MAPPING.md)
 
-- [Local Run Parity](#local-run-parity)
+- [Local Run Parity](04_LOCAL_RUN_PARITY.md)
 
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler](#optional-adapter-hooks---airflowdagsterprefectdolphinscheduler)
+- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler](05_OPTIONAL_ADAPTER_HOOKS_AIRFLOW_DAGSTER_PREFECT_DOLPHINSCHEDU.md)
 
-- [Pipeline Validation - Optional](#pipeline-validation---optional)
+- [Pipeline Validation - Optional](06_PIPELINE_VALIDATION_OPTIONAL.md)
 
-- [Extension Packaging - Proposed](#extension-packaging---proposed)
+- [Extension Packaging - Proposed](07_EXTENSION_PACKAGING_PROPOSED.md)
 
-- [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
-
----
+- [Adapter Test Matrix - Minimal](08_ADAPTER_TEST_MATRIX_MINIMAL.md)

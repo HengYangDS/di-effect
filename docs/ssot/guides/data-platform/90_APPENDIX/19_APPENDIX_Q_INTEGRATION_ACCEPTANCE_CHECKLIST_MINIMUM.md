@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Provide a single acceptance checklist across platform integrations.
 
@@ -22,5 +22,3 @@ Notes:
 - Keep acceptance evidence in CI artifacts and audit sinks.
 - Use the same dataset ids across catalog, lineage, BI, and APIs.
 - Source resilience evidence is required only when `source.candidates` is configured.
-
----

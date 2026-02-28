@@ -2,9 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
-  -> Fa -> Shu -> Yong)
+- **Reference map**: [SSOT Index](README.md)
 
 This directory contains the final design SSOT for di-effect. It is the canonical source for
 architecture and policy references in this repo.

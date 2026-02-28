@@ -10,9 +10,7 @@
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
 - **Last Updated**: 2026-02-26
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [ADR Index](../ADR_INDEX.md)
 
 > **Boundary Statement**: \[One sentence describing the boundary (avoid duplication with "Scope";
 > explicitly exclude prior systems if relevant)\]

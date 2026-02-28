@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Separate business logic from orchestration and limit visibility by role.
 
@@ -38,5 +38,3 @@ Notes:
 - `script.hash` is emitted from the script registry/audit payloads, not the policy registry
   (`di_effect_data/policy/registry.toml`).
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
-
----

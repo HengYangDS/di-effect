@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Minimal adapter contract for extensions (operational checklist derived from the Integration
 Architecture Pattern Set):
@@ -21,5 +21,3 @@ Architecture Pattern Set):
 **Continued**: 8. Map operational failures to core exceptions. 9. Emit core hook payloads for
 observability. 10. Preserve deterministic ordering and stable identifiers in exports. 11. Provide
 parity tests for local execution vs adapter export.
-
----

@@ -2,19 +2,16 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../02_SQL_FIRST_EXTRACTION_AND_LOADING.md](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [02_SQL_FIRST_EXTRACTION_AND_LOADING.md](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
 
 ```python
 from typing import Mapping
 
 from typing_extensions import Protocol
 
-
 class SourceConnector(Protocol):
     def extract(self, meta: Mapping[str, object]) -> object:
         raise NotImplementedError("SourceConnector.extract must be implemented")
-
 
 class SinkConnector(Protocol):
     def load(self, data: object, meta: Mapping[str, object]) -> object:

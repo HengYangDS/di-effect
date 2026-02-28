@@ -2,13 +2,11 @@
 
 - **Document Series**: 03 Implementation Guide (Part 1/5)
 - **Previous**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
-- **Next**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)
+- **Next**: [../03/02_DI_SYSTEM.md](02_DI_SYSTEM.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -25,8 +23,8 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 **Other parts**:
 
-- [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) - dependency injection system implementation
-- [../03/03_UTILITIES.md](../03/03_UTILITIES.md) - utilities and testing standards
+- [../03/02_DI_SYSTEM.md](02_DI_SYSTEM.md) - dependency injection system implementation
+- [../03/03_UTILITIES.md](03_UTILITIES.md) - utilities and testing standards
 
 **Key ADRs applied**:
 
@@ -120,7 +118,6 @@ __all__ = ["Error"]
 
 MAX_CONTEXT_KEYS = 8
 
-
 class Error(Exception):
     """Framework base error with structured context."""
 
@@ -143,7 +140,6 @@ class Error(Exception):
             context["diagnostics"] = diagnostics
         self.diagnostics = diagnostics
         self.context = pmap(_limit_context(context))
-
 
 def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
     """Return limit context."""
@@ -190,7 +186,6 @@ from di_effect_core.types import T
 
 U = TypeVar("U")
 V = TypeVar("V")
-
 
 @attrs.frozen
 class Effect(Generic[R, E, T]):
@@ -263,7 +258,6 @@ assert report.ok is False
 
 ```text
 Module Path Purpose
----
 exceptions/ base error types and structured context
 result/ Result base + combinators + outcomes
 runtime/effect.py Effect composition
@@ -271,7 +265,6 @@ computation/core.py Computation with dependency metadata
 diagnostics/core.py DiagnosticsReport payloads
 diagnostics/validation.py ValidationIssue/ValidationReport helpers
 serde/core.py Safe encoding helpers
----
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
@@ -295,7 +288,7 @@ Critical paths: 100%
 
 ## Next Steps
 
-Read [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) for:
+Read [../03/02_DI_SYSTEM.md](02_DI_SYSTEM.md) for:
 
 - DependencyGraph construction
 - Injector core implementation

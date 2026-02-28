@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-001-IMMUTABILITY.md](../ADR-001-IMMUTABILITY.md)
+- **Reference map**: [ADR-001-IMMUTABILITY.md](ADR-001-IMMUTABILITY.md)
 
-### Advantages
+## Advantages
 
 - **Version management**: Multi-version coexistence and rollback safety for canary releases.
 - **Concurrency safety**: Lock-free reads with Copy-on-Write on writes.
@@ -37,5 +37,3 @@ and Stability Targets and validated at implementation stage.
 4. Deterministic plan normalization test: identical logical plan yields the same dependency token
    ordering across backends and Python versions (3.6-3.13).
 5. MapBackend selection, parity, and diagnostics acceptance criteria are defined in ADR-029.
-
----

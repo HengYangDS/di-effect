@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 1. Introduce a dependency identity SSOT to unify type-based DI and name-based string keys (ADR-030).
 2. Absorb Field capabilities and remove facade/metaphor wrappers from core (ADR-031).
@@ -27,5 +27,3 @@ parity tests (ADR-034/035). 14. Establish the policy registry
 exports); Appendix A mirrors the registry. 15. Reaffirm curated dependency reuse and remove any
 zero-dependency expectation; keep optional dependencies lazy and extension-scoped
 (ADR-020/ADR-025/ADR-029).
-
----

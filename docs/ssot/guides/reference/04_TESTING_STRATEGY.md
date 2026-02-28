@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-25
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Reference Guides Index](README.md)
 
 **Reference guide** | test layers, property tests, scenario coverage
 
@@ -16,7 +15,7 @@ Back: [README.md](README.md)
 - Keep core tests deterministic and fast across Python 3.6-3.13.
 - Add modern property-based checks without breaking the Python-version matrix.
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
-- Make failures observable (Allure + artifacts), not just red/green.
+- Make failures observable (Allure + artifacts), not only red/green.
 
 ---
 

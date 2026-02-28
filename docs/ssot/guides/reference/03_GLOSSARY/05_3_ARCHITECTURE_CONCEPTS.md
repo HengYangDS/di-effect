@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
-### 3.1 Dependency Graph
+## 3.1 Dependency Graph
 
 | Standard term (EN) | Gloss (EN)        | Forbidden terms  | Notes                       |
 | ------------------ | ----------------- | ---------------- | --------------------------- |
@@ -23,12 +23,10 @@ from typing import Any
 
 node = "A"
 
-
 def detect_cycles_correct(self) -> Any:
     recursion_stack = []  # full name
     cycle_start_index = recursion_stack.index(node)
     return cycle_start_index
-
 
 # Incorrect (avoid abbreviations)
 def detect_cycles_incorrect(self) -> Any:
@@ -56,10 +54,8 @@ def detect_cycles_incorrect(self) -> Any:
 ```python
 from di_effect_core.registry.registry import Registry
 
-
 class UserService:
     pass
-
 
 registry = Registry()
 
@@ -74,5 +70,3 @@ registry.override(UserService, mock)
 registry.add(UserService, factory)  # unclear semantics
 registry.get(UserService)  # confused with dict
 ```
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Make CSV read/write behavior explicit and consistent across file and object store
 > connectors.
@@ -35,5 +35,3 @@ Notes:
   emitted.
 - If the source CSV uses quoting, set `csv.quoting` and `csv.quotechar` accordingly and omit
   `csv.escapechar` unless required.
-
----

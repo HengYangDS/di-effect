@@ -2,13 +2,11 @@
 
 - **Document Series**: 02 Type System (Part 1/2)
 - **Previous**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
-- **Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
+- **Next**: [../02/02_ADVANCED_TYPES.md](02_ADVANCED_TYPES.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -26,7 +24,5 @@ This document is split into focused sections:
 - [3. Layer 4: Injector - orchestration layer](01_CORE_TYPES_SPEC/08_3_LAYER_4_INJECTOR_ORCHESTRATION_LAYER.md)
 - [4. Supporting Types](01_CORE_TYPES_SPEC/09_4_SUPPORTING_TYPES.md)
 - [Next Steps](01_CORE_TYPES_SPEC/10_NEXT_STEPS.md)
-
----
 
 For cross-links and navigation, use the section index above.

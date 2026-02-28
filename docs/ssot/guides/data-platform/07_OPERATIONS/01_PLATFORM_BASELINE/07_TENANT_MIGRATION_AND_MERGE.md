@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Allow tenant restructuring with minimal risk.
 
@@ -22,5 +22,3 @@ Notes:
 
 - Keep old namespace read-only during migration.
 - Re-run backfill with pinned `release.version`.
-
----

@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -344,6 +344,6 @@ Evidence targets:
 
 ## 11. References
 
-- [ADR-037](../../adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md)
+- [ADR-037](../../adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md)
 - [01_IR_EXECUTION_PLAN.md](../../planning/01/01_IR_EXECUTION_PLAN.md)
 - [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)

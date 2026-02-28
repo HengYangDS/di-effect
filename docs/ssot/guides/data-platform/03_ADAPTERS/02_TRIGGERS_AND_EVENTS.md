@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
 
 > **Goal**: Unify time-based schedules and event-driven triggers without changing core semantics.
 
@@ -19,7 +19,6 @@ under `trigger.*` and mapped by adapters.
 ```python
 from typing import Optional
 
-
 def event_run_key(event_id: str, partition: Optional[str] = None) -> str:
     return f"{event_id}:{partition}" if partition else event_id
 ```
@@ -31,7 +30,7 @@ Notes:
 - Keep `schedule` for cron-like triggers to preserve determinism.
 - Adapters map events to datasets, sensors, or automations.
 
-### Event Trigger Mapping - Adapters
+## Event Trigger Mapping - Adapters
 
 | Orchestrator     | Native Construct   | Mapping                                                                                              | Run Key         |
 | ---------------- | ------------------ | ---------------------------------------------------------------------------------------------------- | --------------- |
@@ -66,7 +65,6 @@ Run key helper:
 from typing import Mapping, Sequence
 
 from typing_extensions import Protocol
-
 
 class SqlExecutor(Protocol):
     def fetch_path(
@@ -118,5 +116,3 @@ Parity rules:
 - `resource.*`, `sla.*`, `backfill.*` must map 1:1 to native fields.
 - Adapter exports must preserve `inputs/outputs` and step ordering.
 - Retry and timeout defaults are adapter-owned, never implicit in core.
-
----

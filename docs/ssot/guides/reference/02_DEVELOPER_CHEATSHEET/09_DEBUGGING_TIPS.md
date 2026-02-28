@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
 
-### Inspect Dependency Graph
+## Inspect Dependency Graph
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -41,14 +41,11 @@ if cycles:
 from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
-
 class Databasee:
     pass
 
-
 class Database:
     pass
-
 
 # Create an Injector
 injector = Injector()
@@ -60,5 +57,3 @@ except DependencyNotFoundError as e:
     suggestions = e.suggestions
     # Output: Did you mean: ['Databasee']
 ```
-
----

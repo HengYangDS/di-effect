@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 Recommended approach:
 
@@ -15,5 +15,3 @@ Release flow:
 2. Unit tests per package.
 3. Integration tests for tier 3+ packages.
 4. Publish core first, then extensions.
-
----

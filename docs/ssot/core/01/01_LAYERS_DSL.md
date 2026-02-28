@@ -2,13 +2,11 @@
 
 - **Document Series**: 01 Architecture (Part 1/2)
 - **Previous**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
-- **Next**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
+- **Next**: [../01/02_CONCURRENCY_GRAPH.md](02_CONCURRENCY_GRAPH.md)
 - **Reading Time**: 25 minutes
 - **Last Updated**: 2026-02-28
 - **Status**: Complete
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -26,7 +24,5 @@ This document is split into focused sections:
 - [4. Core Components](01_LAYERS_DSL/08_4_CORE_COMPONENTS.md)
 - [5. Data Flow](01_LAYERS_DSL/09_5_DATA_FLOW.md)
 - [Next Steps](01_LAYERS_DSL/10_NEXT_STEPS.md)
-
----
 
 For cross-links and navigation, use the section index above.

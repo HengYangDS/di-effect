@@ -1,14 +1,12 @@
 # 06.02 - Policy Engine
 
 - **Document Series**: 06 Optimization Strategy (Part 2/2)
-- **Previous**: [../06/01_OPTIMIZATION_STRATEGY.md](../06/01_OPTIMIZATION_STRATEGY.md)
+- **Previous**: [../06/01_OPTIMIZATION_STRATEGY.md](01_OPTIMIZATION_STRATEGY.md)
 - **Next**: [../README.md](../README.md)
 - **Reading Time**: 15 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-08
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -100,12 +98,10 @@ from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.policy.rule import PolicyRule
 from di_effect_core.diagnostics.validation import issue
 
-
 def rule(ctx: PolicyContext):
     if ctx.data.get("feature.enabled") is True and not ctx.data.get("feature.owner"):
         return [issue("feature.owner is required", key="feature.owner")]
     return []
-
 
 engine = PolicyEngine()
 engine.register(PolicyRule(name="feature_owner", scopes=("pipeline",), handler=rule))

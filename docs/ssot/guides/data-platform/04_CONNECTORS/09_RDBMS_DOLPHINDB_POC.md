@@ -6,8 +6,7 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-25
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -51,10 +50,8 @@ from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-
 @step(inputs=("orders_raw",), outputs=("orders_curated",))
 def transform_orders(rows): ...
-
 
 extract = extract_step(
     name="extract_rdbms",

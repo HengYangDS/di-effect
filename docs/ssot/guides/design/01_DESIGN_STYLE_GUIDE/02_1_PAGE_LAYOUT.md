@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
 
-### 1.1 Document Structure - Pyramid
+## 1.1 Document Structure - Pyramid
 
 Each section is composed as needed. Recommended order: **Title -> Lead-in -> Diagram -> Table ->
 Code** (omit if not applicable).

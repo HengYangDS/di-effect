@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Evaluate fit for the stated quant platform constraints.
 
@@ -21,5 +21,3 @@ Cons and mitigations:
 | Governance overhead        | slower delivery if enforced too early | phase in strict policies, use profiles        |
 | Multi-tenant in shared DB  | row/column policy complexity          | tenant_id + dataset_id + view-level filters   |
 | Dataset growth to 1000     | metadata and lineage scale pressure   | automated catalog sync, owner enforcement     |
-
----

@@ -6,8 +6,7 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -37,7 +36,5 @@ This document is split into focused sections:
 - [Daily Checklist](07_HOT_PATH_SLA_RUNBOOK/20_DAILY_CHECKLIST.md)
 - [Ownership and On-Call](07_HOT_PATH_SLA_RUNBOOK/21_OWNERSHIP_AND_ON_CALL.md)
 - [Related References](07_HOT_PATH_SLA_RUNBOOK/22_RELATED_REFERENCES.md)
-
----
 
 For cross-links and navigation, use the section index above.

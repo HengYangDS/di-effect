@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
-### Phase 0: SSOT continuity
+## Phase 0: SSOT continuity
 
 - Snapshot ADR set before further edits.
 - Keep `ADR_INDEX.md` and `ADR_DEPENDENCY_MAP.md` aligned with accepted ADRs.
@@ -28,5 +28,3 @@
 
 - Maintain performance checks and law checks.
 - Preserve Python 3.6-3.13 compatibility and keep coverage/quality gates green.
-
----

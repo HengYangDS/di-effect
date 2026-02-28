@@ -1,7 +1,6 @@
 # Contributing
 
-Thanks for contributing to di-effect! Reference map:
-`ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md` (Dao -> Fa -> Shu -> Yong)
+Thanks for contributing to di-effect! Reference map: [Docs Index](README.md)
 
 ## Branching
 

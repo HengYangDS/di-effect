@@ -162,7 +162,7 @@ def _parse_registry(
 
 
 def _adr_file_exists(adr_root: Path, adr_id: str) -> bool:
-    return any(adr_root.glob('{0}-*.md'.format(adr_id)))
+    return any(adr_root.glob('**/{0}-*.md'.format(adr_id)))
 
 
 def _validate_forward_mappings(

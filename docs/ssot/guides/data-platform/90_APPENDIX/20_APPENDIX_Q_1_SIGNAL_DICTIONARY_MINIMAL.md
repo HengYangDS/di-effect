@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Standardize canary and acceptance signals with minimal scope.
 
@@ -22,5 +22,3 @@ Notes:
 
 - Signals are emitted metrics, not metadata keys.
 - Thresholds live in metadata (`obs.*`, `sla.*`) and in runbooks.
-
----

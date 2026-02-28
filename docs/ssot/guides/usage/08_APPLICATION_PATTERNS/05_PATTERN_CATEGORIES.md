@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../08_APPLICATION_PATTERNS.md](../08_APPLICATION_PATTERNS.md)
+- **Reference map**: [08_APPLICATION_PATTERNS.md](../08_APPLICATION_PATTERNS.md)
 
-### Configuration Management (3 patterns)
+## Configuration Management (3 patterns)
 
 - APP-CONFIG-001, APP-CONFIG-002, APP-ALIAS-001
 
@@ -31,5 +31,3 @@
 ### Advanced Spec Patterns (3 patterns)
 
 - APP-SPEC-PIPE-001, APP-SPEC-OVERLAY-001, APP-SPEC-HASH-001
-
----

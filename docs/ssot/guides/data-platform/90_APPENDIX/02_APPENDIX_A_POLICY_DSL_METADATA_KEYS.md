@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Standardize metadata keys across adapters and extensions.
 >
@@ -16,7 +16,7 @@ Key takeaways:
 - Unknown keys are preserved but not enforced by default.
 - Registry parsing is fail-fast: wrong shapes raise TypeError; content issues raise ValueError.
 
-### Naming Conventions - Events vs Metrics vs Metadata
+## Naming Conventions - Events vs Metrics vs Metadata
 
 > **Goal**: Keep names unambiguous across policies, signals, and logs.
 
@@ -253,5 +253,3 @@ Notes:
 - `s3` URIs cover S3-compatible object stores (including Aliyun OSS).
 - `redis` store types cover Redis protocol-compatible engines (for example, Dragonfly); keep
   `checkpoint.store.type` and `cache.store` as `redis` for portability.
-
----

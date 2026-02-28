@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Explain the real value in enterprise use.
 
@@ -13,5 +13,3 @@ Enterprise outcomes:
 - Faster onboarding: specs and metadata standardize new pipelines.
 - Lower incident cost: PIT + backfill make recovery deterministic.
 - Multi-tenant governance: access and redaction are policy-driven.
-
----

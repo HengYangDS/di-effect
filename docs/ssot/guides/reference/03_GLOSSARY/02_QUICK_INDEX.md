@@ -2,12 +2,12 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
 > **How to use**: locate terms quickly by alphabet or frequency; use comparisons to resolve common
 > confusions
 
-### Core Terms - learn first
+## Core Terms - learn first
 
 | Term                | Gloss (EN)  | Section  | Notes                                          |
 | ------------------- | ----------- | -------- | ---------------------------------------------- |
@@ -47,5 +47,3 @@
 | **Effect vs Computation**        | Pure composition vs policy wrapper with metadata (dep/policy/hooks) | Section 2.3 FAQ Q6 |
 | **Success/Failure vs Ok/Err**    | Enterprise self-documenting vs open-source shorthand                | Section 2.2 FAQ Q3 |
 | **DI vs IoC**                    | Concrete implementation vs abstract design principle                | Section 1.1 FAQ Q7 |
-
----

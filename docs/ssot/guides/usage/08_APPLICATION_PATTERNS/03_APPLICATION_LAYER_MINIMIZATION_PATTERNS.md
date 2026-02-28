@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../08_APPLICATION_PATTERNS.md](../08_APPLICATION_PATTERNS.md)
+- **Reference map**: [08_APPLICATION_PATTERNS.md](../08_APPLICATION_PATTERNS.md)
 
 ## Section Index
 
@@ -32,7 +32,5 @@ This document is split into focused sections:
 - [11.22 Spec Overlay + Validate + Compile](03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/22_SPEC_OVERLAY_VALIDATE_COMPILE.md)
 - [11.23 SpecIssue Filter + Format - Minimal Example](03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/23_SPECISSUE_FILTER_FORMAT_MINIMAL_EXAMPLE.md)
 - [11.24 Spec Fingerprint + Injector Cache - Minimal Example](03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/24_SPEC_FINGERPRINT_INJECTOR_CACHE_MINIMAL_EXAMPLE.md)
-
----
 
 For cross-links and navigation, use the section index above.

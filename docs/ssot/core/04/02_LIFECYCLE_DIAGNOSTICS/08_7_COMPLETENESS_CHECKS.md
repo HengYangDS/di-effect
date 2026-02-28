@@ -1,12 +1,12 @@
-# 7. Completeness checks
+# 04.7 Completeness checks
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Confirm all advanced features are implemented and tested.
 
-### 7.1 Feature checklist
+## 7.1 Feature checklist
 
 | Feature                 | ADR | Status |
 | ----------------------- | --- | ------ |
@@ -25,5 +25,3 @@
 | `test_constructor.py`  | decorator, signature preservation             |
 | `test_lazy.py`         | cycles, transparent proxy                     |
 | `test_lifecycle.py`    | hook calls, exception handling                |
-
----

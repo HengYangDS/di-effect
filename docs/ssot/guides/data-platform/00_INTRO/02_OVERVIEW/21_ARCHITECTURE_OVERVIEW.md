@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 Key takeaways:
 
@@ -56,5 +56,3 @@ graph LR
  class Spec,Adapter,AF,DG,PF,DS layer2
  class Comp,Inj layer1
 ```
-
----

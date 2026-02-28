@@ -5,8 +5,7 @@
 - **Purpose**: Standard terminology for the di-effect-core enterprise framework
 - **Perspective**: Enterprise framework core (foundation for unlimited extensibility)
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Reference Guides Index](README.md)
 
 **Core terms**:
 
@@ -39,7 +38,5 @@ This document is split into focused sections:
 - [13. FAQ](03_GLOSSARY/17_FAQ.md)
 - [14. Version History](03_GLOSSARY/18_VERSION_HISTORY.md)
 - [15. Terminology Review Process](03_GLOSSARY/19_TERMINOLOGY_REVIEW_PROCESS.md)
-
----
 
 For cross-links and navigation, use the section index above.

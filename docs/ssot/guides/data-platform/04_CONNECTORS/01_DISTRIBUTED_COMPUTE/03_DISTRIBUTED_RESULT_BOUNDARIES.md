@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
+- **Reference map**: [01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
 
 > **Goal**: Preserve Result semantics under distributed execution.
 
@@ -22,5 +22,3 @@ Notes:
 
 - Dask futures and Ray object refs should carry references, not full payloads.
 - Use `inputs/outputs` to materialize large data.
-
----

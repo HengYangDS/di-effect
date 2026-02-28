@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Standardize response for hot path incidents.
 
@@ -29,5 +29,3 @@ Closure criteria:
 - `hot.e2e_latency_ms` p99 back within tier target.
 - `hot.publish_error_rate` below threshold.
 - Patch backlog cleared or backfill scheduled with evidence.
-
----

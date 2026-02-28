@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 | Candidate                                  | Issue                                      | Decision                 | Rationale                                                                                                                                                                                                                                           |
 | ------------------------------------------ | ------------------------------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,5 +15,3 @@
 | New ADR: metadata governance               | Possible gap                               | No new ADR               | ADR-034/ADR-035 already own schema, precedence, and validation mode; the policy registry is the key-level SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; optional machine-readable exports may be derived for tooling. |
 | New ADR: app-layer minimization patterns   | Possible gap                               | No new ADR               | Patterns live in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; anchored to ADR-002/ADR-020.                                                                                                       |
 | New ADR: Field compatibility layer         | Prior concern                              | Extension-only if needed | Avoid core bloat; only add if real migration demand appears.                                                                                                                                                                                        |
-
----

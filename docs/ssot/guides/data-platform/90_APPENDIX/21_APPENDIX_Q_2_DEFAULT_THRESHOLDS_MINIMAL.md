@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Provide a minimal default threshold map for common signals.
 
@@ -23,7 +23,7 @@ Notes:
 - Use `catalog.tier` to override thresholds by tier.
 - Treat any `source.failover.count > 0` as warn in dev/test and page in prod for gold tier datasets.
 
-### Data-Type Quality Thresholds (Minimal)
+## Data-Type Quality Thresholds (Minimal)
 
 > **Goal**: Provide starting thresholds by data type.
 
@@ -40,5 +40,3 @@ Notes:
 
 - Apply via `quality.profile`; avoid ad-hoc, per-pipeline overrides.
 - Tighten thresholds for gold datasets; relax only with approval.
-
----

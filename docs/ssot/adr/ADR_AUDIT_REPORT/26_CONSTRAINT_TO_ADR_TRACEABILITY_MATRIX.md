@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Primary owner is listed first; secondary references follow when needed.
 
@@ -39,5 +39,3 @@ Primary owner is listed first; secondary references follow when needed.
 | Metadata governance                            | ADR-034 (schema) + ADR-035 (validation/precedence) + policy registry (SSOT) + Appendix A mirror in `guides/data-platform/90_APPENDIX.md` |
 | No duplicate runtime surfaces                  | ADR-031                                                                                                                                  |
 | Functional abstraction boundary                | ADR-003, ADR-017                                                                                                                         |
-
----

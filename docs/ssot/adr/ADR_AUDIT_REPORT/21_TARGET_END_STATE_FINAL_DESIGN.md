@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
-### Identity and Keying
+## Identity and Keying
 
 - **DepKey** = `TypeKey | NameKey` (explicit wrappers).
 - **TypeKey**: wraps type for static typing and type-based DI.
@@ -122,7 +122,5 @@
 - Data quality and schema: Great Expectations, Soda, Pandera, PyArrow.
 - Lineage and catalog: OpenLineage, DataHub, OpenMetadata.
 - Governance and policy: PII redaction, RBAC, audit controls.
-- See [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md) for the full package
-  panorama.
-
----
+- See [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md) for the full
+  package panorama.

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Keep the data map accurate with lightweight, policy-aligned checks.
 
@@ -24,5 +24,3 @@ Notes:
 
 - Signal names are metrics/events, not metadata keys.
 - Use the same thresholds as the data map SLOs in the runbook.
-
----

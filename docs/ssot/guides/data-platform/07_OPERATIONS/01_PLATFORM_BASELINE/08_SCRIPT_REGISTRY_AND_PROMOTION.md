@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Allow analysts to submit `.sql` and `.dos` while keeping app code minimal and policies
 > centralized.
@@ -20,7 +20,7 @@ Model:
   and rollback.
 - Execution resolves scripts via `SqlExecutor` or `DolphinDbClient` with platform-owned credentials.
 
-### Script Registry Fields - Out-of-Band
+## Script Registry Fields - Out-of-Band
 
 | Field           | Type              | Purpose          | Notes                |
 | --------------- | ----------------- | ---------------- | -------------------- |
@@ -147,5 +147,3 @@ Notes:
 
 - CI in `pipeline-repo` validates script hashes and required params.
 - Prod deploy requires matching script tag and pipeline `release.version`.
-
----

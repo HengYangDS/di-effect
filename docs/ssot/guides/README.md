@@ -3,8 +3,7 @@
 - **Last Updated**: 2026-02-25
 - **Scope**: current guides and reference materials
 - **Status**: Active
-- **Reference map**: [data platform SSOT](data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu
-  -> Yong)
+- **Reference map**: This document
 
 ---
 

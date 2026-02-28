@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 | Category         | ADRs                                    | Status                        |
 | ---------------- | --------------------------------------- | ----------------------------- |
@@ -12,5 +12,3 @@
 The current design is ADR-001 through ADR-035 with stable IDs and a reading order governed only by
 `ADR_INDEX.md`. Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md` and
 enforced at implementation stage.
-
----

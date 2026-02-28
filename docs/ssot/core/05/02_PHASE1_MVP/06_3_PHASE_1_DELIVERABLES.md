@@ -1,8 +1,8 @@
-# 3. Phase 1 Deliverables
+# 05.3 Phase 1 Deliverables
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_PHASE1_MVP.md](../02_PHASE1_MVP.md)
+- **Reference map**: [02_PHASE1_MVP.md](../02_PHASE1_MVP.md)
 
 | Deliverable   | Description                 |
 | ------------- | --------------------------- |
@@ -18,11 +18,9 @@
 from typing import Any
 from di_effect_core.injector.core import Injector
 
-
 class Database:
     def query(self, sql: Any) -> Any:
         return f"Result: {sql}"
-
 
 class UserService:
     def __init__(self, db: Database) -> None:
@@ -30,7 +28,6 @@ class UserService:
 
     def get_user(self, user_id: Any) -> Any:
         return self.db.query(f"SELECT * WHERE id={user_id}")
-
 
 # Configure DI
 injector = Injector()
@@ -42,5 +39,3 @@ service = injector.resolve(UserService)
 user_row = service.get_user(123)
 _ = user_row
 ```
-
----

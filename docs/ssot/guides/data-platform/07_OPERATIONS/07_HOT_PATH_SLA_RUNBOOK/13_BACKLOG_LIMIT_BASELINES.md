@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Define default `backlog_limit_rows` values for patch backlog health scoring.
 
@@ -20,7 +20,7 @@ Rules:
 - For datasets without patch tables, set `backlog_limit_rows=0` and omit backlog scoring.
 - Overrides require the same approval path as SLO overrides and must be time-bounded.
 
-### Sizing Heuristic (Minute Patch)
+## Sizing Heuristic (Minute Patch)
 
 > **Goal**: Scale `backlog_limit_rows` to dataset size when symbol coverage is known.
 
@@ -67,5 +67,3 @@ Guardrails:
 - Do not set `backlog_limit_rows` below the tier thresholds in the alert table.
 - For multi-market datasets, use the highest-volume market as the baseline or split by market.
 - Re-evaluate quarterly or after a 2x change in `hot.events_per_s`.
-
----

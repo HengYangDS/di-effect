@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
 > **Section Goal**: Provide a reproducible runbook for local E2E validation.
 
@@ -72,5 +72,3 @@ Run the demo:
 ```text
 RUN-80 examples.quant_scenarios.daily_factor_pipeline
 ```
-
----

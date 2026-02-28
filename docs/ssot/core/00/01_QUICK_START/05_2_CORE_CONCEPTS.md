@@ -1,10 +1,10 @@
-# 2. Core Concepts
+# 00.2 Core Concepts
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_QUICK_START.md](../01_QUICK_START.md)
+- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
 
-### 2.1 Five-Layer Architecture - ADR-002
+## 2.1 Five-Layer Architecture - ADR-002
 
 > **Section Goal**: Understand the five-layer separation of responsibilities and the user-facing
 > path.
@@ -49,7 +49,6 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
-
 class Database:
     def __init__(self) -> None:
         self.last_saved = None
@@ -57,11 +56,9 @@ class Database:
     def save(self, order: "Order") -> None:
         self.last_saved = order
 
-
 class Order:
     def __init__(self, order_id: int) -> None:
         self.id = order_id
-
 
 # Layer 1: pure Effect
 effect = Effect.pure(10).map(lambda x: x * 2)
@@ -74,13 +71,11 @@ effect_message = result.fold(
 # Layers 2-4: DI injection
 injector = Injector()
 
-
 @di.injectable
 def handler(db: Inject[Database]) -> Result[Exception, str]:
     order = Order(order_id=1)
     db.save(order)
     return Result.success(f"Saved order {order.id}")
-
 
 result = injector.run(handler)  # Resolve db automatically and execute
 handler_message = result.fold(
@@ -117,5 +112,3 @@ at boundaries or in tests. Business flows should prefer `fold` or combinators
 
 - **Decision**: Framework errors inherit from `di_effect_core.exceptions.Error`.
 - **Benefit**: Structured context and consistent observability; business errors stay in Result.
-
----

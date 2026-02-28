@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
 
 Key takeaways:
 
@@ -20,7 +20,7 @@ Key takeaways:
 | Connectors     | SQL/DDB execution, source/sink parity                                 | IO/SQL/DDB          | rows/counts, keys resolved                             |
 | Governance     | redaction                                                             | governance adapters | no sensitive logs                                      |
 
-### Integration Test Samples (Minimal)
+## Integration Test Samples (Minimal)
 
 > **Goal**: Offer concrete test examples for non-orchestrator integrations.
 
@@ -36,4 +36,4 @@ Notes:
 - These tests validate the adapter layer only; engines remain external.
 - Store evidence snapshots in CI artifacts.
 - Tier gates align with Appendix Q.3 (see
-  [22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../../90_APPENDIX/22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+  [22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../90_APPENDIX/22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).

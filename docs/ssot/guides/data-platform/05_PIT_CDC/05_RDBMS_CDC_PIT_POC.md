@@ -6,8 +6,7 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-26
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -71,10 +70,8 @@ extract = extract_step(
     },
 )
 
-
 @step(name="merge_zipper", inputs=("bars_cdc",), outputs=("merge_output",))
 def merge_zipper(events): ...
-
 
 spec = pipeline("a_share_daily_cdc_pit").steps(extract, merge_zipper, ...).build()
 ```

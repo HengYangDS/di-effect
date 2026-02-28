@@ -2,11 +2,11 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
 
 > **Goal**: Show minimal optional hooks without coupling core.
 
-### Airflow 3 Notes
+## Airflow 3 Notes
 
 - Airflow 3 requires Python 3.9+ and is the only supported Airflow target here.
 - Airflow 3 replaces `airflow webserver` with `airflow api-server`.
@@ -32,5 +32,3 @@ Notes:
 
 - These are adapter extensions.
 - Use them only when the orchestrator provides the feature.
-
----

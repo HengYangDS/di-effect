@@ -65,6 +65,7 @@ CACHE_ENV = 'DI_EFFECT_MDFORMAT_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_MDFORMAT_CACHE_PATH'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/mdformat.json')
+_WINDOWS_LONG_PATH_THRESHOLD = 248
 
 # ============================================================================
 # CLI
@@ -303,8 +304,25 @@ def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
     resolved: List[Path] = []
     for path in paths:
         normalized = path if path.is_absolute() else root / path
-        resolved.append(normalized.resolve())
+        resolved.append(_safe_resolve(normalized))
     return resolved
+
+
+def _safe_resolve(path: Path) -> Path:
+    try:
+        resolved = path.resolve()
+    except OSError:
+        resolved = path
+    if os.name != 'nt':
+        return resolved
+    path_str = str(resolved)
+    if path_str.startswith('\\\\?\\'):
+        return resolved
+    if len(path_str) < _WINDOWS_LONG_PATH_THRESHOLD:
+        return resolved
+    if path_str.startswith('\\\\'):
+        return Path('\\\\?\\UNC\\' + path_str.lstrip('\\'))
+    return Path('\\\\?\\' + path_str)
 
 
 def _script_token() -> Optional[str]:
@@ -392,6 +410,7 @@ def _format_markdown_files(
 
     changed: List[Path] = []
     for path in paths:
+        safe_path = _safe_resolve(path)
         opts_source = config_dir or path.parent
         try:
             toml_opts, _ = read_toml_opts(opts_source)
@@ -401,7 +420,7 @@ def _format_markdown_files(
         extensions = _resolve_extensions(opts)
         codeformatters = _resolve_codeformatters(opts)
 
-        original_md = path.read_bytes().decode()
+        original_md = safe_path.read_bytes().decode()
         formatted_md = mdformat_api.text(
             original_md,
             options=opts,
@@ -414,7 +433,7 @@ def _format_markdown_files(
         if formatted_md != original_md:
             changed.append(path)
             if not check:
-                path.write_bytes(formatted_md.encode())
+                safe_path.write_bytes(formatted_md.encode())
 
     if changed and check:
         for path in changed:

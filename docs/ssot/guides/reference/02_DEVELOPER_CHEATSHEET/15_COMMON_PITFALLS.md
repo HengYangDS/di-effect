@@ -2,14 +2,13 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
 
-### Incorrect flat_map Return Type
+## Incorrect flat_map Return Type
 
 ```python
 from typing import Callable, Any
 from di_effect_core.runtime.effect import Effect
-
 
 # Incorrect: returns Result instead of Effect
 def flat_map_incorrect(effect: Effect, f: Callable) -> Any:
@@ -17,7 +16,6 @@ def flat_map_incorrect(effect: Effect, f: Callable) -> Any:
     return effect._fn(ctx).map(
         lambda value: f(value)._fn(ctx)
     )  # loses Effect structure
-
 
 # Correct: returns Effect[R, E, U]
 def flat_map_correct(effect: Effect, f: Callable) -> Effect:
@@ -37,11 +35,9 @@ from typing import Any
 import inspect
 from di_effect_compat.cache import cache
 
-
 # Incorrect: reflect every time (slow)
 def analyze_uncached(fn: Any) -> Any:
     return inspect.signature(fn)
-
 
 # Correct: cached
 @cache
@@ -57,7 +53,6 @@ from typing import Any
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.registry.scope import Scope
 
-
 class UserService:
     def __init__(self) -> None:
         self.calls = 0
@@ -65,7 +60,6 @@ class UserService:
     async def do_something(self) -> None:
         await asyncio.sleep(0)
         self.calls += 1
-
 
 # Incorrect: use REQUEST outside scope
 async def run_request_flow() -> Any:
@@ -83,5 +77,3 @@ async def run_request_flow() -> Any:
         service = await async_injector.resolve(UserService)
         await service.do_something()
 ```
-
----

@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
 - Source: MySQL daily snapshots with overwrite writes (`REPLACE INTO`).
 
@@ -21,5 +21,3 @@
 - Sink: factor results dumped to CSV, plus checkpoint + watermark artifacts.
 
 - Fallback: when DolphinDB is disabled, factor is computed in Python and exported.
-
----

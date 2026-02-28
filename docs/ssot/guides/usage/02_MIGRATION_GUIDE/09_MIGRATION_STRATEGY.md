@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
 
-### Progressive Migration - recommended
+## Progressive Migration - recommended
 
 ```python
 # Phase 1: coexist
@@ -35,5 +35,3 @@ Only for:
 - Very small projects (\<500 LOC)
 - Meets SSOT coverage targets (line >=95%, branch >=90%, critical paths 100%)
 - Can tolerate short interruptions
-
----

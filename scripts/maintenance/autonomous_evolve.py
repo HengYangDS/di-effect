@@ -617,6 +617,25 @@ def _sync_steps() -> List[Dict[str, object]]:
             'command': [sys.executable, 'scripts/maintenance/format_migration_audit.py'],
         },
         {
+            'name': 'normalize_markdown_reference_breaks',
+            'command': [
+                sys.executable,
+                'scripts/maintenance/normalize_markdown_reference_breaks.py',
+            ],
+        },
+        {
+            'name': 'fix_doc_format',
+            'command': [
+                sys.executable,
+                'scripts/maintenance/fix_doc_format.py',
+                '--include-archive',
+            ],
+        },
+        {
+            'name': 'normalize_line_endings',
+            'command': [sys.executable, 'scripts/maintenance/normalize_line_endings.py'],
+        },
+        {
             'name': 'update_design_doc_counts',
             'command': [sys.executable, 'scripts/sync/update_design_doc_counts.py'],
         },

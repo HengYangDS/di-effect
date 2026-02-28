@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 - Preserve the five-layer architecture as the only runtime engine.
 
@@ -15,5 +15,3 @@
 - Provide a migration path from prior systems.
 
 - Define package boundaries that keep dependencies predictable.
-
----

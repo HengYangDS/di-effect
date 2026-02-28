@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 1. **Semantics**: Result algebra, error channel policy, operators.
 2. **Architecture**: five-layer model, core types, contracts.
@@ -19,5 +19,3 @@
 **Integration and policy governance**: adapter contracts, metadata governance/validation, optional
 dependencies, ecosystem alignment, DSL and orchestration boundaries. 12. **Functional boundary**:
 Result/Effect in core, FP adapters in extensions only.
-
----

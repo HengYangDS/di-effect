@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Minimal workflow:
 
@@ -19,5 +19,3 @@ Anti-patterns:
 - Re-exporting stdlib or extension APIs from core (boundary erosion).
 - Catching exceptions inside core combinators.
 - Metaphor-first wrappers that obscure core DI semantics.
-
----

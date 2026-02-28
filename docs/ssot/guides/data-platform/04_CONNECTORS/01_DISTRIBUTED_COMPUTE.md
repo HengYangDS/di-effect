@@ -6,8 +6,7 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -22,7 +21,5 @@ This document is split into focused sections:
 - [Data Carrier Patterns - Quick](01_DISTRIBUTED_COMPUTE/05_DATA_CARRIER_PATTERNS_QUICK.md)
 - [Distributed Retry and Idempotency](01_DISTRIBUTED_COMPUTE/06_DISTRIBUTED_RETRY_AND_IDEMPOTENCY.md)
 - [Distributed Execution Cheatsheet](01_DISTRIBUTED_COMPUTE/07_DISTRIBUTED_EXECUTION_CHEATSHEET.md)
-
----
 
 For cross-links and navigation, use the section index above.

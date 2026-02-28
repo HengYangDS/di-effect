@@ -1,14 +1,12 @@
 # 03.05 - Testing and Acceptance Standards
 
 - **Document Series**: 03 Implementation Guide (Part 5/5)
-- **Previous**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)
+- **Previous**: [../03/04_HOOKS_PLUGINS.md](04_HOOKS_PLUGINS.md)
 - **Next**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
 - **Reading Time**: 30 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -71,7 +69,6 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
-
 def test_factory_exception_during_singleton_creation() -> Any:
     """When a singleton factory raises, it should:
     1. Not cache the exception instance
@@ -98,7 +95,6 @@ def test_factory_exception_during_singleton_creation() -> Any:
     assert result == "Success"
     assert call_count["count"] == 2  # verify retry
 
-
 def test_transient_factory_exception_propagation() -> Any:
     """Transient factory exceptions should propagate directly."""
     injector = Injector()
@@ -114,7 +110,6 @@ def test_transient_factory_exception_propagation() -> Any:
 
     with pytest.raises(RuntimeError, match="Always fails"):
         injector.resolve(str)
-
 
 def test_dependency_chain_failure_propagation() -> Any:
     """Missing dependency in a chain should surface with full path."""
@@ -153,7 +148,6 @@ import pytest
 
 from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
-
 
 def test_concurrent_resolve_with_one_failure() -> Any:
     """One thread failure should not affect other threads in singleton creation."""
@@ -198,7 +192,6 @@ def test_concurrent_resolve_with_one_failure() -> Any:
     assert len(results) >= 9  # others succeed
     assert all(v == "Success" for v in results.values())
 
-
 def test_thread_safe_injector_exception_cleanup() -> Any:
     """ThreadSafeInjector should release locks after exceptions."""
     injector = ThreadSafeInjector()
@@ -234,12 +227,10 @@ import pytest
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.registry.scope import Scope
 
-
 def create_task_compat(coro):
     if hasattr(asyncio, "create_task"):
         return asyncio.create_task(coro)
     return asyncio.ensure_future(coro)
-
 
 @pytest.mark.asyncio
 async def test_async_cancellation_cleanup() -> Any:
@@ -267,7 +258,6 @@ async def test_async_cancellation_cleanup() -> Any:
     # Verify cleanup
     await asyncio.sleep(0.1)  # wait for finally
     assert cleanup_called, "Factory cleanup should be called"
-
 
 @pytest.mark.asyncio
 async def test_async_partial_failure_rollback() -> Any:
@@ -350,7 +340,6 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ```text
 Module Path Purpose
----
 exceptions/ Error taxonomy + context
 result/ Result base + combinators
 runtime/effect.py Effect composition
@@ -362,7 +351,6 @@ scope/ Scope manager + helpers
 runtime/lazy.py Lazy[T] resolution
 hooks/ Hook system (Pluggy)
 packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
----
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 

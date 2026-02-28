@@ -1,14 +1,12 @@
 # 02.02 - Type Constraints and Generics
 
 - **Document Series**: 02 Type System (Part 2/2)
-- **Previous**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
+- **Previous**: [../02/01_CORE_TYPES_SPEC.md](01_CORE_TYPES_SPEC.md)
 - **Next**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **Reading Time**: 15 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -27,7 +25,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 ## Prerequisites
 
-- Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
+- Read [../02/01_CORE_TYPES_SPEC.md](01_CORE_TYPES_SPEC.md)
 - Understand the Python type system
 - Familiar with covariance and contravariance
 
@@ -74,7 +72,6 @@ from di_effect_core.types import R, E, T
 
 # Example (local type vars use U/V)
 U = TypeVar("U")
-
 
 class Effect(Generic[R, E, T]):
     def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":

@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Reference Guides Index](README.md)
 
 **Reference guide** | canonical run/test commands (SSOT)
 
@@ -89,6 +88,7 @@ and assumption schema.
 | `python -m scripts.maintenance.format_migration_audit`              | Generate a migration backlog for format selection violations.            | `scripts/maintenance/format_migration_audit.py`              |
 | `python -m scripts.maintenance.generate_docs_toctree`               | Generate a complete docs toctree for linkcheck inputs.                   | `scripts/maintenance/generate_docs_toctree.py`               |
 | `python -m scripts.maintenance.generate_guidelines_bundle`          | Generate a bundled guidelines markdown file from rules/guidelines.       | `scripts/maintenance/generate_guidelines_bundle.py`          |
+| `python -m scripts.maintenance.normalize_line_endings`              | Normalize line endings (LF) and optionally strip UTF-8 BOM markers.      | `scripts/maintenance/normalize_line_endings.py`              |
 | `python -m scripts.maintenance.normalize_markdown_eof`              | Normalize trailing blank lines in Markdown files.                        | `scripts/maintenance/normalize_markdown_eof.py`              |
 | `python -m scripts.maintenance.normalize_markdown_reference_breaks` | Normalize reference line breaks in Markdown headers/footers.             | `scripts/maintenance/normalize_markdown_reference_breaks.py` |
 | `python -m scripts.maintenance.normalize_markdown_thematic_breaks`  | Normalize thematic breaks in Markdown files.                             | `scripts/maintenance/normalize_markdown_thematic_breaks.py`  |

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 | Term                          | Meaning                                                                | Used in                        |
 | ----------------------------- | ---------------------------------------------------------------------- | ------------------------------ |
@@ -14,5 +14,3 @@
 | Strict validation             | CI mode: invalid metadata -> error; runtime warns                      | ADR-034/035                    |
 | Runtime context               | Normalized run_id/task_id/schedule_time/attempt/upstream_tasks         | ADR-035, adapter guidance      |
 | Export artifact               | Orchestrator-neutral export summary for tests and audit                | ADR-035                        |
-
----

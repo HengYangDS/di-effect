@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Provide a single view from tier to signals and evidence.
 
@@ -18,5 +18,3 @@ Notes:
 - Use Appendix R for canary/rollback decisions.
 - This matrix ties tier to acceptance gates; adjust per org policy.
 - Template checklist mapping is in Appendix Q.4.
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Provide safe defaults for multi-team environments.
 
@@ -23,5 +23,3 @@ Notes:
 
 - Use `resource.queue` and `catalog.tier` as primary fences.
 - Deny cross-namespace access by default.
-
----

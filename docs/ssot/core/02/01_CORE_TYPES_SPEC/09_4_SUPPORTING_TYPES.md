@@ -1,12 +1,12 @@
-# 4. Supporting Types
+# 02.4 Supporting Types
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
 
 > **Section Goal**: Define supporting types such as config, lazy loading, and execution plans.
 
-### 4.1 DIConfig - ADR-013, ADR-016, ADR-036
+## 4.1 DIConfig - ADR-013, ADR-016, ADR-036
 
 **Configuration categories**:
 
@@ -33,7 +33,6 @@ from typing import Optional, Union
 
 from di_effect_compat.attrs import frozen
 
-
 @frozen(slots=True)
 class ResourceLimits:
     """Resource limit settings (ADR-036)."""
@@ -43,7 +42,6 @@ class ResourceLimits:
     max_singletons: Optional[int] = 10000
     resolution_timeout_ms: Optional[int] = 30000
     factory_timeout_ms: Optional[int] = 5000
-
 
 @frozen(slots=True)
 class DIConfig:
@@ -110,7 +108,6 @@ from di_effect_core.markers.injection import Inject
 
 T = TypeVar("T")
 
-
 class Lazy(Generic[T]):
     """Create a lazy proxy to break cycles.
 
@@ -163,7 +160,6 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.result.base import Result
-
 
 @frozen(slots=True)
 class ExecutionPlan:
@@ -218,7 +214,6 @@ class ExecutionPlan:
             )
         return self.computation.effect.run(resolved)
 
-
 @frozen(slots=True)
 class PlanDependency:
     name: str
@@ -232,5 +227,3 @@ class PlanDependency:
 > resolve-and-call order.
 >
 > **Tip**: The execute method is described in the compiler section of ../04/01_COMPILATION_CACHE.md.
-
----

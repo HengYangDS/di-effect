@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-023-RESULT_TYPE_DEFINITION.md](../ADR-023-RESULT_TYPE_DEFINITION.md)
+- **Reference map**: [ADR-023-RESULT_TYPE_DEFINITION.md](ADR-023-RESULT_TYPE_DEFINITION.md)
 
-### Exceptions Only
+## Exceptions Only
 
 - **Strengths**: Minimal API surface.
 - **Constraints**: Not composable, not type-directed, hard to audit and test.
@@ -39,5 +39,3 @@
 - **Constraints**: Requires explicit opt-in when capturing exceptions; schema validation stays at
   the boundary.
 - **Serde module**: Safe encoder contract lives in ADR-026 and is used by Result logging.
-
----

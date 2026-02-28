@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-16
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Reference Guides Index](README.md)
 
 Back: [README.md](README.md)
 
@@ -12,7 +11,7 @@ Back: [README.md](README.md)
 ## Goals
 
 - Provide a single, predictable precedence order for repo CLI scripts.
-- Keep config sources explicit (CLI, env, file) and easy to audit.
+- Keep config sources explicit (CLI, env, file) and auditable.
 
 ---
 

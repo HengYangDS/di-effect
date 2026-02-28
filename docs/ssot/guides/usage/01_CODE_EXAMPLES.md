@@ -4,8 +4,7 @@
 - **Last Updated**: 2026-02-20
 - **Purpose**: Navigation hub for canonical code examples referenced by all design documents
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Usage Guides Index](README.md)
 
 ---
 

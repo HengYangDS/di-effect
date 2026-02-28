@@ -1,8 +1,8 @@
-# Document Notes
+# 01 Document Notes
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
 
 This document defines the complete DI + Effect framework architecture based on all ADR decisions.
 
@@ -14,5 +14,3 @@ This document defines the complete DI + Effect framework architecture based on a
 - ADR-016: Cross-Injector Global Cache Strategy
 - ADR-007: Framework Exceptions Taxonomy
 - ADR-008: Backports Integration
-
----

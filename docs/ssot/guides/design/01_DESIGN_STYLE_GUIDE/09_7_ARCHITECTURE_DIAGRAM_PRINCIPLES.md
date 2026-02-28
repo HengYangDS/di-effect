@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
 
-### 7.1 Layering
+## 7.1 Layering
 
 - **Swimlane layout** (`flowchart LR` + subgraph `TB`): architecture boundaries
   (Core/Boundary/User).
@@ -68,5 +68,3 @@ flowchart LR
  class D1,D2,D3 layer3
  class X1,X2,X3 highlight
 ```
-
----

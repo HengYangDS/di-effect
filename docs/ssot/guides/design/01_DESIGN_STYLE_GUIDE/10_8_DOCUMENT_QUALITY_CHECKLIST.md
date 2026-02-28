@@ -2,15 +2,15 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
 
-### 8.1 Content Completeness
+## 8.1 Content Completeness
 
 - [ ] Key sections have a lead-in or goal statement.
 - [ ] Key concepts have diagrams or tables.
 - [ ] Complex logic has code or pseudocode.
 - [ ] Decision points and constraints are clear and traceable to SSOT.
-- [ ] Reference map entry is present (self or link to data-platform overview).
+- [ ] Reference map entry is present (domain map or parent doc for split sections).
 
 ### 8.2 Visual Quality
 
@@ -29,5 +29,3 @@
 - [ ] Logic is rigorous and consistent (MECE).
 - [ ] No repeated information (DRY).
 - [ ] Formatting is consistent.
-
----

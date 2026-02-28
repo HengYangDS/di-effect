@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
+- **Reference map**: [06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
 
 Before deploying to production:
 
@@ -15,5 +15,3 @@ Before deploying to production:
 - [ ] **Benchmarks**: All benchmarks passing
 - [ ] **Monitoring**: Metrics exported
 - [ ] **Alerts**: Performance alerts configured
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a domain-level retention and cost control baseline.
 
@@ -33,5 +33,3 @@ Notes:
 
 - Always measure actual dataset size before extending hot retention.
 - Use `resource.queue` and `resource.concurrency` caps to limit expensive backfills.
-
----

@@ -2,9 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-20
-- **Reference map**:
-  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
-  -> Fa -> Shu -> Yong)
+- **Reference map**: [SSOT Index](README.md)
 
 Navigate and read SSOT documentation efficiently based on your role, time, and goals.
 
@@ -88,7 +86,8 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 1. [Project Status](core/00/00_STATUS.md) (15 min)
 2. [Layers & DSL](core/01/01_LAYERS_DSL.md) (40 min)
-3. [ADR-002: Five-Layer Architecture](adr/ADR-002-EFFECT_FIVE_LAYER.md) (20 min)
+3. [ADR-002: Five-Layer Architecture](adr/ADR-002-EFFECT_FIVE_LAYER/ADR-002-EFFECT_FIVE_LAYER.md)
+   (20 min)
 4. [Concurrency & Graph](core/01/02_CONCURRENCY_GRAPH.md) (20 min)
 
 ### "Implement Feature"
@@ -110,7 +109,8 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 1. [Data Platform Overview](guides/data-platform/00_INTRO/02_OVERVIEW.md) (30 min)
 2. [Connectors Overview](guides/data-platform/04_CONNECTORS/README.md) (40 min)
 3. [PIT Foundations](guides/data-platform/05_PIT_CDC/01_FOUNDATIONS.md) (50 min)
-4. [ADR-034: Pipeline DSL Specification](adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md) (30 min)
+4. [ADR-034: Pipeline DSL Specification](adr/ADR-034-PIPELINE_DSL_SPECIFICATION/ADR-034-PIPELINE_DSL_SPECIFICATION.md)
+   (30 min)
 
 ---
 

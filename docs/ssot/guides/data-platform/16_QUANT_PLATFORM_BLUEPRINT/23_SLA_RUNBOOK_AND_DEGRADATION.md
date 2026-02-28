@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Keep the 5s SLA stable under load.
 
@@ -29,6 +29,4 @@ Degradation ladder (ordered):
 5. Trigger L3 backfill and reconcile.
 
 Operational detail:
-[07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
-
----
+[../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 Core dependencies are minimal and stable:
 
@@ -12,7 +12,7 @@ Core dependencies are minimal and stable:
 Optional dependencies in core are allowed only for plugin integrations, and must degrade to no-op
 when missing.
 
-### 7.1 Compatibility Base (di-effect-compat)
+## 7.1 Compatibility Base (di-effect-compat)
 
 Compatibility is extracted into a minimal, stable package:
 
@@ -22,5 +22,3 @@ Compatibility is extracted into a minimal, stable package:
 - import from
   `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}`
   (no root-level re-exports).
-
----

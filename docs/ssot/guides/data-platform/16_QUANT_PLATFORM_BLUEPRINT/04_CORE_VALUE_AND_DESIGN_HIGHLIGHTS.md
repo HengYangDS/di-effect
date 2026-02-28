@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Summarize why this architecture is valuable.
 
@@ -20,5 +20,3 @@ Design highlights:
 - Late data is handled by patches, not by mutating hot data.
 - Multi-scenario reuse (data platform as reference scenario).
 - Structured event envelopes enable lineage and audit without ad hoc logging.
-
----

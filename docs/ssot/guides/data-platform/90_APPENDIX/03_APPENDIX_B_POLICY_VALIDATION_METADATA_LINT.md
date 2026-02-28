@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Validate metadata keys and types without blocking evolution.
 
@@ -11,7 +11,7 @@ Key takeaways:
 - Type/key validation is strict in CI; runtime warns and preserves unknown keys.
 - Semantic rules prevent invalid combinations.
 
-### B.1 Type/Key Validation and Workflow - SSOT
+## B.1 Type/Key Validation and Workflow - SSOT
 
 The policy registry is the schema SSOT for allowed keys and types (pipeline and step); Appendix A is
 the documentation mirror. Unknown keys are warnings by default and errors in strict mode.
@@ -30,9 +30,9 @@ Notes:
 - `validate_policy_semantics` follows B.2.
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
 - CI should lint the policy registry (SSOT-11 in
-  [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md)).
+  [05_RUNBOOK_REGISTRY.md](../../reference/05_RUNBOOK_REGISTRY.md)).
 - Verify Appendix A mirror alignment. Optional JSON export generation uses SSOT-12 in
-  [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
+  [05_RUNBOOK_REGISTRY.md](../../reference/05_RUNBOOK_REGISTRY.md).
 
 ### B.2 Semantic Validation Rules - Summary
 
@@ -116,5 +116,3 @@ Notes:
 - `duckdb`/`dolphindb`/`rdbms` require `sink.table`.
 - `memmap` requires `sink.path` + `memmap.dtype` + `memmap.shape`.
 - `sink.mode` in {append,overwrite,merge}.
-
----

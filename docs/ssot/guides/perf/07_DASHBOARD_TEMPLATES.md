@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Performance Guides Index](README.md)
 - **Back**: [README.md](README.md)
 
 Provide a minimal, reusable dashboard baseline for performance and reliability rollouts.

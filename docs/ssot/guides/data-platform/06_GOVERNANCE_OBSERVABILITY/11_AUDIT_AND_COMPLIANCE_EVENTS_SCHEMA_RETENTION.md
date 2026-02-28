@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Standardize event emission and make logs tamper-evident and queryable.
 
@@ -51,5 +51,3 @@ Notes:
 - Emit via hooks (ADR-027) or adapter callbacks.
 - Payloads use safe encoding (ADR-026).
 - Redact PII and keep audit exports separate from business data storage.
-
----

@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
+- **Reference map**: [06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
 
-### 1. Slow Resolution Performance
+## 1. Slow Resolution Performance
 
 **Symptoms**:
 
@@ -29,7 +29,7 @@ logger.info("Max stack depth: %s", metrics.max_stack_depth)
 
 **Solutions**:
 
-#### A. Enable compilation cache
+### A. Enable compilation cache
 
 ```python
 from di_effect_core.injector.config import DIConfig
@@ -91,7 +91,6 @@ if hit_rate < 0.8:
 class MyService:
     pass
 
-
 # Register as singleton (default)
 injector.register(MyService, MyService, scope="singleton")
 ```
@@ -111,7 +110,6 @@ injector.register(Repository, Repository)  # Then dependent
 class BadService:
     def get_dependency(self):
         return injector.resolve(SomeService)  # Not cached
-
 
 # Use this pattern instead
 @attrs.define
@@ -270,7 +268,6 @@ class ServiceA:
     def __init__(self, db: Database, cache: Cache, logger: Logger):  # Not recommended
         ...
 
-
 # Depend on interfaces/protocols
 class ServiceB:
     def __init__(self, storage: StorageProtocol):  # Recommended
@@ -288,7 +285,6 @@ class AppContext:
     cache: Cache
     logger: Logger
 
-
 # Depend on context
 class Service:
     def __init__(self, context: AppContext):
@@ -299,7 +295,6 @@ class Service:
 
 ```python
 from di_effect_core.runtime.lazy import Lazy
-
 
 @attrs.define
 class Service:
@@ -356,11 +351,9 @@ injector = Injector(config=config)
 class ServiceA:
     b: Lazy["ServiceB"]  # Lazy reference
 
-
 @attrs.define
 class ServiceB:
     a: ServiceA  # Direct reference
-
 
 # This works - no cycle
 ```
@@ -423,5 +416,3 @@ def test_resolution(benchmark):
 
     benchmark.pedantic(lambda inj: inj.resolve(Service), setup=setup, rounds=100)
 ```
-
----

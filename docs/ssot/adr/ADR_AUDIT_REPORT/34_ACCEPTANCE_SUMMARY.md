@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 - SSOT/MECE are enforced; every invariant maps to a primary ADR.
 
@@ -28,5 +28,3 @@
 - Core diagnostics are data-only; no printing or logging side effects in core.
 - Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md`; Appendix A is
   generated from the policy registry and mirrors it.
-
----

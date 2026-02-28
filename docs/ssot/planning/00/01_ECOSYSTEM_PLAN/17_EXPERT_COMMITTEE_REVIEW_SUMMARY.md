@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 - **Review date**: 2026-01-25
 
@@ -41,5 +41,3 @@ Optimizations applied:
 Open review items:
 
 - None (HybridCache activation policy implemented in di-effect-perf).
-
----

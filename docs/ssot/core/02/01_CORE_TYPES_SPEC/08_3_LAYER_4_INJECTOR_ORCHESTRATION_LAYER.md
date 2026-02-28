@@ -1,13 +1,13 @@
-# 3. Layer 4: Injector - orchestration layer
+# 02.3 Layer 4: Injector - orchestration layer
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
 
 > **Section Goal**: Implement the runtime orchestrator responsible for dependency resolution and
 > computation execution.
 
-### Layer 3: Registry/Scope\*\* handles dependency management and lifecycle; \*\*Layer 4: Injector
+## Layer 3: Registry/Scope\*\* handles dependency management and lifecycle; \*\*Layer 4: Injector
 
 handles runtime orchestration and execution.
 
@@ -109,13 +109,11 @@ from enum import Enum
 from di_effect_compat.attrs import frozen
 from typing import Any, Callable
 
-
 class Scope(Enum):
     SINGLETON = "singleton"
     TRANSIENT = "transient"
     REQUEST = "request"
     SESSION = "session"
-
 
 @frozen(slots=True)
 class Registration:
@@ -148,7 +146,6 @@ from pyrsistent import pmap, pset, PMap, PSet
 
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.keys.core import DepKey
-
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -199,12 +196,10 @@ class DependencyGraph:
 
 from di_effect_core.exceptions.base import Error
 
-
 class DependencyNotFoundError(Error):
     """Dependency not registered (with suggestions)."""
 
     pass
-
 
 class DependencyCycleError(Error):
     """Cycle detection."""
@@ -229,10 +224,8 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.types import R, E, T
 
-
 class DIConfig:
     pass
-
 
 class Injector:
     """Single-thread DI injector."""
@@ -293,10 +286,8 @@ import threading
 from di_effect_core.injector.core import Injector
 from di_effect_core.scope.manager import ScopeManager
 
-
 class DIConfig:
     pass
-
 
 class ThreadSafeInjector(Injector):
     """Lock-free reads, locked Scope writes."""
@@ -331,13 +322,10 @@ from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar("T")
 
-
 class DIConfig:
     pass
 
-
 from di_effect_core.registry.registry import Registry
-
 
 class AsyncInjector:
     """Full async support."""
@@ -370,5 +358,3 @@ class AsyncInjector:
         resolved = {name: value for (name, _), value in zip(items, values)}
         return {**overrides, **resolved}
 ```
-
----

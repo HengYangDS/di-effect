@@ -5,7 +5,7 @@
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -36,7 +36,5 @@ This document is split into focused sections:
 - [Data Map Health Extensions - Hot Path](06_GOVERNANCE_OBSERVABILITY/21_DATA_MAP_HEALTH_EXTENSIONS_HOT_PATH.md)
 - [Impact Analysis and Change Blast Radius](06_GOVERNANCE_OBSERVABILITY/22_IMPACT_ANALYSIS_AND_CHANGE_BLAST_RADIUS.md)
 - [Evidence Bundle](06_GOVERNANCE_OBSERVABILITY/23_EVIDENCE_BUNDLE.md)
-
----
 
 For cross-links and navigation, use the section index above.

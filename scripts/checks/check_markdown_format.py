@@ -41,10 +41,13 @@ DEFAULT_CACHE_PATH = Path('var/cache/markdown_format.json')
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 ADR_FILE_RE = re.compile(r'^ADR-(\d{3})-')
+ADR_SECTION_RE = re.compile(r'^\d{2}_[A-Z0-9].*\.md$')
 SERIES_RE = re.compile(r'^\d{2}$')
 CORE_PARTS_MIN = 5
+ADR_SECTION_PARTS_MIN = 4
 PACKAGE_README_PARTS = 3
 MAX_HEADING_LEVEL = 6
+_WINDOWS_LONG_PATH_THRESHOLD = 248
 
 # ============================================================================
 # CLI
@@ -178,8 +181,25 @@ def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
     resolved: List[Path] = []
     for path in paths:
         normalized = path if path.is_absolute() else root / path
-        resolved.append(normalized.resolve())
+        resolved.append(_safe_resolve(normalized))
     return resolved
+
+
+def _safe_resolve(path: Path) -> Path:
+    try:
+        resolved = path.resolve()
+    except OSError:
+        resolved = path
+    if os.name != 'nt':
+        return resolved
+    path_str = str(resolved)
+    if path_str.startswith('\\\\?\\'):
+        return resolved
+    if len(path_str) < _WINDOWS_LONG_PATH_THRESHOLD:
+        return resolved
+    if path_str.startswith('\\\\'):
+        return Path('\\\\?\\UNC\\' + path_str.lstrip('\\'))
+    return Path('\\\\?\\' + path_str)
 
 
 def _script_token() -> Optional[str]:
@@ -257,6 +277,8 @@ def _check_adr_title(rel_path: Path, title: str) -> list:
     """Return check adr title."""
     if rel_path.parts[:3] != ('docs', 'ssot', 'adr'):
         return []
+    if _is_adr_section_file(rel_path):
+        return []
     adr_match = ADR_FILE_RE.match(rel_path.name)
     if adr_match:
         expected = f'ADR-{adr_match.group(1)}'
@@ -272,6 +294,18 @@ def _check_adr_title(rel_path: Path, title: str) -> list:
     if not title.startswith('ADR'):
         return [f"{rel_path}: H1 title must start with 'ADR'"]
     return []
+
+
+def _is_adr_section_file(rel_path: Path) -> bool:
+    """Return whether a file is a section under an ADR directory."""
+    if rel_path.parts[:3] != ('docs', 'ssot', 'adr'):
+        return False
+    if len(rel_path.parts) < ADR_SECTION_PARTS_MIN:
+        return False
+    parent = rel_path.parts[3]
+    if not parent.startswith(('ADR-', 'ADR_')):
+        return False
+    return bool(ADR_SECTION_RE.match(rel_path.name))
 
 
 def _check_core_series_title(rel_path: Path, title: str) -> list:

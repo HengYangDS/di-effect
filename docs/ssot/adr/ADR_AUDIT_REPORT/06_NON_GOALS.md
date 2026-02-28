@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 - Do not add runtime layers beyond the five-layer core.
 
@@ -27,5 +27,3 @@
 
 - Do not add IO/State/Reader/Writer monads or typeclass machinery to core; keep FP adapters in
   extensions.
-
----

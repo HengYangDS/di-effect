@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Define a minimal API and event surface for script artifacts.
 
@@ -28,5 +28,3 @@ Notes:
 - The registry can be a repo + CI or a service.
 - Pipelines store only script id/path and hash.
 - Content access is gated by ACL.
-
----

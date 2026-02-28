@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-029-MAPBACKEND_STRATEGY.md](../ADR-029-MAPBACKEND_STRATEGY.md)
+- **Reference map**: [ADR-029-MAPBACKEND_STRATEGY.md](ADR-029-MAPBACKEND_STRATEGY.md)
 
 **Dual-path strategy**:
 
@@ -15,5 +15,3 @@
   state.
 - **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports
   compat directly.
-
----

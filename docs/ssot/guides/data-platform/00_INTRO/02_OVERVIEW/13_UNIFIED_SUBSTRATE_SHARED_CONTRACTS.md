@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Re-state the common base after scenario expansion.
 
@@ -14,5 +14,3 @@ Shared contracts (SSOT):
 - **Event envelope**: hooks emit structured data, not logs or side effects.
 - **Dataset identity**: stable dataset naming + versioning anchors lineage and audit.
 - **Adapter parity**: local run semantics match orchestration exports.
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Confirm platform completeness without over-designing details.
 
@@ -17,5 +17,3 @@
 | Streaming ingestion (Kafka)  | 09_STREAMING_REALTIME.md                        | adapters |
 | Feature store + ML pipelines | 10_FEATURE_STORE_ML.md                          | adapters |
 | Data APIs + sharing          | 11_DATA_APIS_SHARING.md                         | adapters |
-
----

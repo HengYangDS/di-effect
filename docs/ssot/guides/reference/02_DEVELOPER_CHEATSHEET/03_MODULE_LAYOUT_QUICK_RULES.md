@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
 
 - Scripts/examples: `Main` section contains only `main()` and the `if __name__ == '__main__':`
   guard.
@@ -23,7 +23,7 @@
 
 - Run RUN-95 after layout work; use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans.
 
-### Script/Example Skeleton
+## Script/Example Skeleton
 
 ```python
 """Short module summary."""
@@ -38,23 +38,17 @@ from pathlib import Path
 # Helpers
 # ============================================================================
 
-
 def _helper(path: Path) -> None:
     _ = path
-
 
 # ============================================================================
 # Main
 # ============================================================================
 
-
 def main() -> int:
     _helper(Path("."))
     return 0
 
-
 if __name__ == "__main__":
     raise SystemExit(main())
 ```
-
----

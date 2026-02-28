@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Show how the framework executes real pipelines.
 
@@ -22,5 +22,3 @@ Example C: intraday news and analyst notes (L2 patch)
 
 - Ingest news -> enrich -> attach to symbol/time -> patch minute metadata table.
 - L1 stays fast; L2 delivers context and is corrected by PIT later.
-
----

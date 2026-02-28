@@ -2,12 +2,12 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-023-RESULT_TYPE_DEFINITION.md](../ADR-023-RESULT_TYPE_DEFINITION.md)
+- **Reference map**: [ADR-023-RESULT_TYPE_DEFINITION.md](ADR-023-RESULT_TYPE_DEFINITION.md)
 
 **Selected Approach**: Result Core (Exact API) with explicit Safe API boundary and a safe log
 encoder contract.
 
-### Key Properties Coverage
+## Key Properties Coverage
 
 | Invariant             | How the design guarantees it                  |
 | --------------------- | --------------------------------------------- |
@@ -73,5 +73,3 @@ encoder contract.
 - `flat_map` / `or_else`: merge caller metadata with returned Result metadata (right-biased).
 - `sequence` / `traverse`: merge metadata in iteration order (right-biased).
 - `with_tracing` / `with_audit`: merge provided keys into existing metadata (right-biased).
-
----

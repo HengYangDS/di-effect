@@ -1,8 +1,8 @@
-# Summary
+# 05 Summary
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_PHASE1_MVP.md](../02_PHASE1_MVP.md)
+- **Reference map**: [02_PHASE1_MVP.md](../02_PHASE1_MVP.md)
 
 Phase 1 establishes the foundational MVP with:
 
@@ -15,4 +15,4 @@ Phase 1 establishes the foundational MVP with:
 
 This phase produces a working, demonstrable DI framework in 10 days.
 
-### End of Phase 1 Implementation Guide
+## End of Phase 1 Implementation Guide

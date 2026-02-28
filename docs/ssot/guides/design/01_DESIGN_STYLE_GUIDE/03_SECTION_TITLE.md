@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
 
 > **Section Goal**: One sentence.
 
@@ -12,9 +12,13 @@
 
 [Code example (optional)]
 
-````
+```text
+# Optional code example
+```
 
-### 1.3 Information Density
+---
+
+## 1.3 Information Density
 
 | Element       | Limit                                                  |
 | ------------- | ------------------------------------------------------ |
@@ -23,7 +27,9 @@
 | Code lines    | \<= 100                                                |
 | Node text     | \<= 18 characters; avoid line breaks in Mermaid labels |
 
-### 1.4 Document Naming and Series Labels
+---
+
+## 1.4 Document Naming and Series Labels
 
 - Use numeric series labels: `01.01`, `01.02`, `02.01`, `02.02`, `03.01`... (no A/B/C).
 - Series container lives in the **directory name** (domain folder or `NN_NAME` folder); file names
@@ -33,7 +39,9 @@
 - In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
 
-### 1.5 Doc Registry and Doc IDs
+---
+
+## 1.5 Doc Registry and Doc IDs
 
 All SSOT documents are registered in `docs/ssot/REGISTRY.md`. Doc IDs are the only stable
 identifiers; file names are organizational only.
@@ -52,11 +60,9 @@ Minimal metadata block for new docs (example):
 - **Doc ID**: DOC-CORE-999
 - **Status**: Draft
 - **Owner**: Architecture Committee
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
-````
+- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+```
 
 Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use
 `Reference map: This document`. All SSOT docs must include a metadata block after the H1 with
 Status, Last Updated/Date, and Reference map; this is enforced by SSOT-26.
-
----

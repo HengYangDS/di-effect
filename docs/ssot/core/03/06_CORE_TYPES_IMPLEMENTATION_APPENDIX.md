@@ -4,9 +4,7 @@
 - **Parent**: [01_CORE_TYPES_IMPLEMENTATION.md](01_CORE_TYPES_IMPLEMENTATION.md)
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -36,7 +34,6 @@ from di_effect_core.types import T
 E2 = TypeVar("E2", bound=Exception)
 U = TypeVar("U")
 
-
 class UnwrapError(RuntimeError):
     """Raised when unwrapping a Failure."""
 
@@ -44,7 +41,6 @@ class UnwrapError(RuntimeError):
         self.result = result
         detail = message or "Attempted to unwrap Failure"
         super().__init__(f"{detail}: {result}")
-
 
 @attrs.frozen
 class Result(Generic[E, T]):
@@ -113,7 +109,6 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import E
 from di_effect_core.types import R
 from di_effect_core.types import T
-
 
 @attrs.frozen(slots=False)
 class Computation(Generic[R, E, T]):

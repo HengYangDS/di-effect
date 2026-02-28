@@ -10,9 +10,7 @@
 - **Version**: 0.6
 - **Source SSOT**: docs/ssot (this repo)
 - **Destination**: docs/ssot (this repo)
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Planning Index](../README.md)
 
 ## 1. SSOT Baseline
 

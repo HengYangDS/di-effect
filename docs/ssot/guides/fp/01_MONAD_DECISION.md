@@ -5,8 +5,7 @@
 - **Scope**: di-effect-core / di-effect-fp / monad selection
 - **Audience**: architects, library designers, advanced users
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [FP Guides Index](README.md)
 
 > **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core
 > Result/Effect, and where they live.
@@ -172,7 +171,6 @@ result = effect.run({})
 
 ```python
 from di_effect_fp.state import State
-
 
 def inc(x: int) -> State[int, int]:
     return State(lambda s: (s + x, s + x))

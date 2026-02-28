@@ -1,12 +1,12 @@
-# 2. Five-Layer Architecture - User View, Three Segments
+# 01.2 Five-Layer Architecture - User View, Three Segments
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
 
 > **Section Goal**: Explain the five-layer model and the user-facing path.
 
-### 2.1 Architecture principle - ADR-002 + ADR-007
+## 2.1 Architecture principle - ADR-002 + ADR-007
 
 **Core idea**: Separate composition semantics from runtime, progressively adding responsibility
 across five layers.
@@ -50,7 +50,6 @@ from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 U = TypeVar("U")
-
 
 @frozen
 class Effect(Generic[R, E, T]):
@@ -101,7 +100,6 @@ from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.types import R, E, T
 
-
 def analyze_signature(
     fn: Callable[..., Any], selection: MapBackendSelection
 ) -> MapBackend:
@@ -118,7 +116,6 @@ def analyze_signature(
         ):
             deps = deps.set(name, spec.target)
     return deps
-
 
 @frozen
 class Computation(Generic[R, E, T]):
@@ -163,7 +160,6 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
-
 class Injector:
     def run(self, computation: Computation[R, E, T], **overrides) -> Result[E, T]:
         # 1. Resolve dependencies
@@ -189,30 +185,24 @@ from di_effect_core.markers.injection import Inject, Param
 injector = Injector()
 di = di.use(injector)
 
-
 class User:
     def __init__(self, user_id: int) -> None:
         self.user_id = user_id
-
 
 @di.register
 class Database:
     def fetch_user(self, user_id: int) -> User:
         return User(user_id)
 
-
 def handle_error(error: Exception) -> None:
     _ = error
-
 
 def handle_success(user: User) -> None:
     _ = user
 
-
 @di.injectable
 def handler(db: Inject[Database], user_id: Param[int]) -> Result[Exception, User]:
     return Result.success(db.fetch_user(user_id))
-
 
 result = injector.run(handler, user_id=1)
 result.fold(handle_error, handle_success)
@@ -232,5 +222,3 @@ result.fold(handle_error, handle_success)
 -> handler(db=<PostgresDB>, user_id=1)
 -> Result[Exception, User]
 ```
-
----

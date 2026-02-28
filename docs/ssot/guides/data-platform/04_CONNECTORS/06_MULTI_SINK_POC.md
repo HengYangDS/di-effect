@@ -6,8 +6,7 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -55,7 +54,6 @@ source = file_source(path="/data/raw/orders.csv", fmt="csv")
 sink_csv = file_sink(path="/data/curated/orders.csv", fmt="csv")
 sink_json = file_sink(path="/data/curated/orders.json", fmt="json")
 
-
 @step(inputs=("orders_raw",), outputs=("orders_curated",))
 def transform_orders(rows):
     return [
@@ -66,7 +64,6 @@ def transform_orders(rows):
         }
         for row in rows
     ]
-
 
 builder = pipeline("orders_multi_sink").steps(
     extract_step(name="extract_orders", source=source, outputs=("orders_raw",)),

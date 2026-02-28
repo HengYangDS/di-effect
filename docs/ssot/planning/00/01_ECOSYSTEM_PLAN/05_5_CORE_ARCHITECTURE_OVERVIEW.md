@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 Runtime layers:
 
@@ -20,5 +20,3 @@ Core invariants:
 - No circular dependencies inside core.
 - TypeVar registry is centralized (ADR-009).
 - Optional integrations are implemented as plugins, not hard deps (ADR-015).
-
----

@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Reference map**: [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Keep the data map accurate and reliable with explicit operational runbooks.
 
@@ -71,7 +70,7 @@ Notes:
 - Signals are metrics, not metadata keys.
 - Ownership sync does not require script content access.
 
-#### Data Map Backfill and Rebuild (Minimal)
+## Data Map Backfill and Rebuild (Minimal)
 
 > **Goal**: Recover the data map from authoritative logs when gaps occur.
 

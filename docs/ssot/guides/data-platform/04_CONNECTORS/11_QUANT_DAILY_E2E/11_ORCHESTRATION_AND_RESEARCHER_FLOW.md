@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
 > **Section Goal**: Show Airflow scheduling export and `.dos` script submission.
 
@@ -39,13 +39,11 @@ from examples.quant_scenarios.daily_factor_pipeline import _run_quant_daily_airf
 
 spec = _build_quant_daily_airflow_pipeline()
 
-
 def task_factory(_spec, step, _payload):
     return {
         "python_callable": _run_quant_daily_airflow_step,
         "op_kwargs": {"step_name": step.name},
     }
-
 
 dag = AirflowAdapter(export_format="dag", task_factory=task_factory).export(spec)
 ```
@@ -82,7 +80,7 @@ Run (local):
 - If you see `Access denied for user 'app'`, rerun `mysql-bootstrap` (RUN-33) or switch
   `DI_EFFECT_IT_MYSQL_USER=admin`.
 
-### Troubleshooting (MySQL auth)
+## Troubleshooting (MySQL auth)
 
 - Symptom: `Access denied for user 'app'@...` in Airflow task logs.
 - Fix: run RUN-42 to recreate MySQL users, then confirm
@@ -104,5 +102,3 @@ from examples.quant_scenarios.daily_factor_pipeline import _register_scripts
 
 _register_scripts(base_dir)
 ```
-
----

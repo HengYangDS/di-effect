@@ -2,25 +2,22 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
 
-### Basic registration (continued)
+## Basic registration (continued)
 
 **injector**:
 
 ```python
 from injector import Injector, singleton, provider, Module
 
-
 class Database:
     def __init__(self, host: str) -> None:
         self.host = host
 
-
 class UserService:
     def __init__(self, db: Database) -> None:
         self.db = db
-
 
 class AppModule(Module):
     @singleton
@@ -32,7 +29,6 @@ class AppModule(Module):
     def provide_user_service(self, db: Database) -> UserService:
         return UserService(db=db)
 
-
 injector = Injector([AppModule()])
 ```
 
@@ -42,16 +38,13 @@ injector = Injector([AppModule()])
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-
 class Database:
     def __init__(self, host: str) -> None:
         self.host = host
 
-
 class UserService:
     def __init__(self, db: Database) -> None:
         self.db = db
-
 
 di = Injector()
 
@@ -71,16 +64,13 @@ di.register(
 ```python
 from injector import inject, Injector
 
-
 class UserService:
     pass
-
 
 class UserController:
     @inject
     def __init__(self, service: UserService) -> None:
         self.service = service
-
 
 injector = Injector()
 # Auto-inject
@@ -94,15 +84,12 @@ from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
-
 class UserService:
     pass
-
 
 class UserController:
     def __init__(self, service: Inject[UserService]) -> None:
         self.service = service
-
 
 injector = Injector()
 di = di.use(injector)
@@ -117,13 +104,11 @@ injector.register(
 
 controller = injector.resolve(UserController)
 
-
 # Option 2: Use @di.register (ADR-006)
 @di.register
 class UserControllerRegistered:
     def __init__(self, service: Inject[UserService]) -> None:
         self.service = service
-
 
 controller_registered = injector.resolve(UserControllerRegistered)
 ```
@@ -135,18 +120,15 @@ controller_registered = injector.resolve(UserControllerRegistered)
 ```python
 from injector import Module, provider, singleton
 
-
 class Config:
     def __init__(self, db_host: str, pool_size: int) -> None:
         self.db_host = db_host
         self.pool_size = pool_size
 
-
 class Database:
     def __init__(self, host: str, pool_size: int) -> None:
         self.host = host
         self.pool_size = pool_size
-
 
 class DatabaseModule(Module):
     @singleton
@@ -162,26 +144,21 @@ class DatabaseModule(Module):
 from di_effect_core.runtime.di import di
 from di_effect_core.registry.scope import Scope
 
-
 class Config:
     def __init__(self, db_host: str = "localhost", pool_size: int = 5) -> None:
         self.db_host = db_host
         self.pool_size = pool_size
-
 
 class Database:
     def __init__(self, host: str, pool_size: int) -> None:
         self.host = host
         self.pool_size = pool_size
 
-
 def create_database(config: Config) -> Database:
     return Database(host=config.db_host, pool_size=config.pool_size)
 
-
 def load_config() -> Config:
     return Config()
-
 
 di.register(Config, lambda: load_config())
 di.register(
@@ -197,5 +174,3 @@ di.register(
 - [ ] Replace @singleton with scope=SINGLETON
 - [ ] Update get() calls to resolve()
 - [ ] Test DI behavior
-
----

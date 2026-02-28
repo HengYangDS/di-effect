@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
+- **Reference map**: [03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
 
-### 1. Aggregate at Appropriate Scope
+## 1. Aggregate at Appropriate Scope
 
 Choose aggregation scope based on analysis goals:
 
@@ -58,7 +58,6 @@ cache_hit_rate = Histogram(
     "di_cache_hit_rate", "Cache hit rate", buckets=[0.0, 0.5, 0.8, 0.9, 0.95, 0.99, 1.0]
 )
 
-
 def export_to_prometheus(summary):
     """Export aggregated metrics to Prometheus."""
     resolution_time.observe(summary.avg_resolution_time_ms / 1000)
@@ -89,5 +88,3 @@ def check_anomalies(summary, baseline):
     if alerts:
         send_alerts(alerts)
 ```
-
----

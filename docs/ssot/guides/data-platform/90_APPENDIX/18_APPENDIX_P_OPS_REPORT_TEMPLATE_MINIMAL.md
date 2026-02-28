@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Provide a lightweight weekly ops summary without deep detail.
 
@@ -24,7 +24,7 @@ Notes:
 - Use signals and audit logs as the data source.
 - Keep report access scoped by role.
 
-### Data Map Health Panel (Minimal)
+## Data Map Health Panel (Minimal)
 
 > **Goal**: Summarize health status in the weekly ops report.
 
@@ -67,5 +67,3 @@ Notes:
 
 - KPIs should be derived from audit + data map snapshots.
 - Leadership views stay aggregated; ops views retain drill-down.
-
----

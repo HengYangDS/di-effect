@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-001-IMMUTABILITY.md](../ADR-001-IMMUTABILITY.md)
+- **Reference map**: [ADR-001-IMMUTABILITY.md](ADR-001-IMMUTABILITY.md)
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -41,5 +41,3 @@ flowchart LR
 **Isolation Mechanism**: Effect is the only boundary; the framework manages Effect composition
 without intruding on Effect internals or business data structures. The user layer remains
 unconstrained.
-
----

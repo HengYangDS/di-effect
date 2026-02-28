@@ -1,14 +1,12 @@
 # 00.02 - Examples and FAQ
 
 - **Document Series**: 00 Overview (Part 2/2)
-- **Previous**: [../00/01_QUICK_START.md](../00/01_QUICK_START.md)
+- **Previous**: [../00/01_QUICK_START.md](01_QUICK_START.md)
 - **Next**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) - Layers and DSL design
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -29,7 +27,7 @@ Developers who have finished the quick start and want real-world examples and co
 
 ## Prerequisites
 
-- Read [../00/01_QUICK_START.md](../00/01_QUICK_START.md)
+- Read [../00/01_QUICK_START.md](01_QUICK_START.md)
 - Understand basic DI and Effect concepts
 
 **Note on output in examples**: These samples return or collect data objects rather than printing.
@@ -37,7 +35,8 @@ In production:
 
 - Use structured logging: `logger.info('event_name', **data.to_dict())`
 - Or return framework data objects like `GraphStatistics`, `BenchmarkResult`
-- See [ADR-011: Observability Strategy](../../adr/ADR-011-OBSERVABILITY_STRATEGY.md)
+- See
+  [ADR-011: Observability Strategy](../../adr/ADR-011-OBSERVABILITY_STRATEGY/ADR-011-OBSERVABILITY_STRATEGY.md)
 
 ---
 

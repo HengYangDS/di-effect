@@ -1,12 +1,12 @@
-# 3. Quick Start
+# 00.3 Quick Start
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_QUICK_START.md](../01_QUICK_START.md)
+- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
 
 > **Section Goal**: Get up and running with DI + Effect in 5 minutes.
 
-### 3.1 Install
+## 3.1 Install
 
 ```bash
 # The framework is implemented in di-effect-core
@@ -29,21 +29,17 @@ from di_effect_core.result.base import Result
 # 1. Create injector
 injector = Injector()
 
-
 # 2. Register dependencies
 class Database:
     def query(self, sql: str) -> str:
         return f"Result of {sql}"
 
-
 injector.register(Database, lambda: Database(), Scope.SINGLETON)
-
 
 # 3. Declare dependency function
 @di.injectable
 def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, str]:
     return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
-
 
 # 4. Execute (db is injected automatically)
 result = injector.run(get_users, limit=5)
@@ -80,7 +76,6 @@ from di_effect_core.runtime.di import di
 
 injector = Injector()
 
-
 # Example service
 class UserService:
     def get(self, user_id: int) -> Result[ValueError, dict]:
@@ -88,9 +83,7 @@ class UserService:
             return Result.success({"id": user_id, "name": "Alice"})
         return Result.failure(ValueError("Invalid user_id"))
 
-
 injector.register(UserService, lambda: UserService())
-
 
 # Business logic (Result + DI)
 @di.injectable
@@ -106,7 +99,6 @@ def process_user(
     else:
         return Result.failure(result.error)
 
-
 # Execute
 result = injector.run(process_user, user_id=1)
 success_value = result.value  # Example: success case
@@ -114,5 +106,3 @@ success_value = result.value  # Example: success case
 result = injector.run(process_user, user_id=-1)
 failure_error = result.error  # Example: error case
 ```
-
----

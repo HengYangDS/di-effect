@@ -1,0 +1,323 @@
+# ADR-018: Dependency Graph Export Format
+
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Last Updated**: 2026-02-28
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.3
+- **Scope**: di-effect-core / Module / graph export and statistics
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [ADR Index](../ADR_INDEX.md)
+
+> **Boundary Statement**: This ADR defines export formats and statistics outputs; storage,
+> transport, and rendering are out of scope; it applies to di-effect-core.
+>
+> **Ops Note**: Exports return strings only and perform no I/O (ADR-011).
+>
+> **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
+>
+> **Usage**: Export graphs for diagnostics only; serialization stays in-memory and storage/transport
+> is handled externally.
+
+---
+
+## Table of Contents
+
+- [Background](#background)
+- [Problem Statement](#problem-statement)
+- [Constraints](#constraints)
+- [Decision](#decision)
+- [Rationale](#rationale)
+- [Selection Guidance](#selection-guidance)
+- [Architecture Boundary](#architecture-boundary)
+
+**Continued**:
+
+- [Impact Assessment](#impact-assessment)
+- [Compatibility Strategy](#compatibility-strategy)
+- [Alternatives](#alternatives)
+- [References](#references)
+- [Appendix](#appendix)
+- [Version History](#version-history)
+
+---
+
+## Background
+
+Dependency graphs are essential for debugging, reviews, and CI rules. We need a format that is
+human-readable and machine-readable without forcing heavy rendering dependencies.
+
+---
+
+## Problem Statement
+
+**Core Question**: How should the dependency graph be exported and summarized for human review,
+automated tooling, and diagnostics?
+
+### First-Principles Requirements - Invariants
+
+- **Determinism**: Export order must be stable for diffing.
+- **No side effects**: Export must not write files or perform I/O.
+
+### Functional Requirements
+
+- Human-readable format for documentation.
+- Structured JSON for CI and tooling.
+- Structured statistics for monitoring and diagnostics.
+- Stable dependencies and straightforward testing.
+- Explicit sorting for deterministic output (Python 3.6 dict order not guaranteed).
+- Preserve DepKey identity metadata (key type and canonical string) in exports.
+
+### Assumptions
+
+- **Export-only**: Graph export is diagnostic; storage is external.
+- **Stable IDs**: Node identifiers include DepKey metadata (ADR-030).
+- **Small payloads**: Export payloads are intended for review and CI, not huge analytics.
+
+### Non-Goals
+
+- **Graph storage**: No database or remote storage integration.
+- **Binary formats**: No protobuf/flatbuffers in core.
+- **Rendering**: Core does not render images; it exports text only.
+
+### Performance and Stability Targets
+
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
+
+---
+
+## Constraints
+
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../../tox.ini)).
+- **Immutability**: Export must not modify graph state (ADR-001).
+- **Scope semantics**: Scope naming follows ADR-005.
+- **DepKey identity**: Key metadata follows ADR-030.
+- **Observability**: Return data only, no prints or writes (ADR-011).
+- **Dependency Policy**: Avoid heavy rendering libraries in the core export path; optional renderers
+  belong in extensions.
+- **Dependency reuse**: Use stdlib `json` with optional `orjson` (performance extra, Python 3.7+
+  only); reuse networkx for graph analysis when needed.
+
+**Continued**:
+
+- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
+
+---
+
+## Decision
+
+**Selected Approach**: Export both Mermaid and JSON with stable ordering.
+
+### Key Object Mapping - SSOT
+
+| Component      | Data Structure         | Rationale                             |
+| -------------- | ---------------------- | ------------------------------------- |
+| Mermaid export | Flowchart text         | Human review in Markdown              |
+| JSON export    | Structured dict        | CI analysis and tooling               |
+| Metadata       | node_count, edge_count | Stable diagnostics                    |
+| Statistics     | GraphStatistics object | Monitoring and debugging              |
+| Key metadata   | Node key object        | Preserve DepKey type and canonical ID |
+
+### Export Semantics - SSOT
+
+- **Edge direction**: dependency -> dependent.
+- **Node identifier**: `key_id` uses `kind:canonical` (for example `type:pkg.Class`,
+  `name:cache.redis`).
+- **Key metadata**: JSON includes `{kind, canonical, display, module, qualname}` for TypeKey and
+  `{kind, canonical, display}` for NameKey.
+- **Ordering**: sort nodes and edges by key_id.
+
+### Statistics Semantics - SSOT
+
+- **node_count**: number of nodes in the graph.
+- **edge_count**: number of edges in the graph.
+- **scope_distribution**: mapping of scope name -> count (normalize prior `scoped` to `request`;
+  include `session`).
+- **is_dag**: True if the graph is acyclic.
+- **avg_dependencies**: average number of dependencies per node.
+- **max_dependencies**: tuple of (node_id, node_name, dep_count) for the most dependent node, or
+  None.
+
+---
+
+## Rationale
+
+### Mermaid
+
+- **Strengths**: GitHub renders it natively; diff-friendly.
+- **Constraints**: Limited interactivity.
+
+### JSON
+
+- **Strengths**: Tool-friendly and stable.
+- **Constraints**: Not human-friendly without visualization.
+
+---
+
+## Selection Guidance
+
+- Use Mermaid for documentation and PR review.
+- Use JSON for CI rules and tooling.
+- Export both when possible.
+- Use GraphStatistics for monitoring and diagnostics.
+
+### Derivation Steps - From Invariants to Design
+
+1. Determinism -> stable ordering in exports.
+2. Dual use -> Mermaid and JSON outputs.
+
+---
+
+## Architecture Boundary
+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+ subgraph Core["Core export"]
+ direction TB
+ G["DependencyGraph"]:::core
+ M["to_mermaid"]:::core
+ J["to_json"]:::core
+ S["get_statistics"]:::core
+ G --> M
+ G --> J
+ G --> S
+ end
+ subgraph User["User handling"]
+ direction TB
+ D["Docs"]:::user
+ C["CI tools"]:::user
+ L["Logs/metrics"]:::user
+ end
+ M --> D
+ J --> C
+ S --> L
+ classDef core fill:#ffffff,stroke:#334155,stroke-width:2px,color:#0f172a
+ classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
+```
+
+**Isolation Mechanism**: Core exports data only; I/O is handled by callers.
+
+---
+
+## Impact Assessment
+
+### Advantages
+
+- **Dual use**: Human review and CI automation.
+- **Stable diffs**: Deterministic ordering.
+- **Low dependency**: No heavy graph libraries.
+- **Observable**: Statistics object for monitoring and alerts.
+
+### Risks and Mitigations
+
+| Risk           | Impact             | Level  | Mitigation                      |
+| -------------- | ------------------ | ------ | ------------------------------- |
+| Schema changes | Tool breakage      | Medium | Schema versioning in JSON       |
+| Large graphs   | Readability issues | Medium | Provide filters at caller layer |
+
+**Acceptance**: Implementation stage only.
+
+1. Exports are pure functions with no I/O.
+2. Ordering is deterministic across runs.
+3. Schema versioning is applied to incompatible JSON changes.
+4. Statistics output is immutable and deterministic.
+
+---
+
+## Compatibility Strategy
+
+- **Mermaid**: Use baseline flowchart syntax supported by GitHub.
+- **JSON**: Include schema_version for backward compatibility.
+- **Scope naming**: Normalize prior scope values during export.
+- **Encoding**: Prefer `orjson` if available (Python 3.7+); fall back to stdlib `json` with sorted
+  keys.
+
+---
+
+## Alternatives
+
+| Option          | Assessment                       | Conclusion  |
+| --------------- | -------------------------------- | ----------- |
+| Graphviz or PNG | Heavy dependencies, binary diffs | Not adopted |
+| JSON only       | No human-readable output         | Not adopted |
+| Mermaid only    | No structured tooling input      | Not adopted |
+
+---
+
+## References
+
+- **ADR-001**: Immutability for core data structures
+- **ADR-005**: Scope abstraction
+- **ADR-011**: Observability strategy
+- **ADR-030**: Dependency key policy
+- Mermaid: <https://mermaid.js.org/>
+- networkx: <https://networkx.org/>
+- orjson: <https://pypi.org/project/orjson/>
+
+---
+
+## Appendix
+
+### A. Design Prototypes - Representative Examples
+
+#### A1. Export Payload Sketch - Illustrative Only
+
+```python
+payload = {
+    "schema_version": "1.0",
+    "nodes": [
+        {
+            "key_id": "type:pkg.Type",
+            "key": {
+                "kind": "type",
+                "canonical": "pkg.Type",
+                "display": "Type",
+                "module": "pkg",
+                "qualname": "Type",
+            },
+            "scope": "request",
+            "dependencies": [],
+        },
+    ],
+    "edges": [
+        {"from": "name:pkg.dep", "to": "type:pkg.Type"},
+    ],
+    "metadata": {"node_count": 1, "edge_count": 1},
+}
+```
+
+#### A2. GraphStatistics Data Object - Illustrative Only
+
+```python
+from di_effect_compat.attrs import frozen
+from typing import Dict, Optional, Tuple
+
+@frozen(slots=True)
+class GraphStatistics:
+    node_count: int
+    edge_count: int
+    scope_distribution: Dict[str, int]
+    is_dag: bool
+    avg_dependencies: float
+    max_dependencies: Optional[Tuple[str, str, int]]
+```
+
+---
+
+## Version History
+
+| Version | Date       | Change                                                                     |
+| ------- | ---------- | -------------------------------------------------------------------------- |
+| 2.3     | 2026-01-26 | Add DepKey metadata to exports                                             |
+| 2.2     | 2026-01-26 | Rename to export format; add statistics SSOT and merge visualization scope |
+| 1.0     | 2026-01-21 | Initial export format                                                      |

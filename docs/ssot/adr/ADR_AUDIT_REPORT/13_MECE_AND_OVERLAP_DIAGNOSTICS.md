@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 | Area                                 | Overlap or gap                      | Resolution                                                                                                                                                                                                                                                                    |
 | ------------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -25,5 +25,3 @@
 | Metadata governance                  | Guide appendices vs ADR-034/ADR-035 | ADR-034 owns metadata schema; ADR-035 owns precedence/validation mode and parity; the policy registry is the key-level SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; optional machine-readable exports may be derived for tooling.              |
 | Pipeline DSL and orchestration       | Guides vs ADR-034/ADR-035           | ADR-034 is SSOT for the pipeline spec; ADR-035 is SSOT for adapter contracts; the data-platform guide set is the intended human-facing source and must mirror ADRs (a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md`, if created, must be derived from the guide set). |
 | DSL terminology                      | Core DI DSL vs pipeline DSL         | ADR-002 defines core DI DSL (`di.py`); ADR-034 defines pipeline DSL in extensions; avoid naming conflation.                                                                                                                                                                   |
-
----

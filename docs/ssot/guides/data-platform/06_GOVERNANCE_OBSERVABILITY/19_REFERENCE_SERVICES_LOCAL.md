@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Provide runnable stacks for lineage, data map, and monitoring.
 
@@ -30,5 +30,3 @@ Notes:
 - DataHub images default to the Huawei mirror; override `DATAHUB_*_IMAGE` vars to use upstream
   registries.
 - UI credentials are sourced from `tools/datahub/user.props`.
-
----

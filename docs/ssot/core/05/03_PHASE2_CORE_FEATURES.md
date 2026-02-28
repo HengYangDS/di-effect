@@ -3,23 +3,23 @@
 - **Version**: 6.3 Final
 - **Last Updated**: 2026-02-28
 - **Status**: Extracted from Implementation Guide
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
 ## Navigation
 
-- **Previous**: [02_PHASE1_MVP.md](./02_PHASE1_MVP.md)
-- **Next**: [04_PHASE3_ADVANCED.md](./04_PHASE3_ADVANCED.md)
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [02_PHASE1_MVP.md](02_PHASE1_MVP.md)
+- **Next**: [04_PHASE3_ADVANCED.md](04_PHASE3_ADVANCED.md)
+- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
-  - [ADR-003](../../adr/ADR-003-EFFECT_STANDARDIZATION.md) - Effect system decisions
-  - [ADR-002](../../adr/ADR-002-EFFECT_FIVE_LAYER.md) - Computation layer
-  - [ADR-010](../../adr/ADR-010-ASYNC_PROCESSING.md) - Async support
-  - [ADR-012](../../adr/ADR-012-THREAD_SAFETY.md) - Thread safety
-  - [ADR-005](../../adr/ADR-005-SCOPE_ABSTRACTION.md) - Scope management
+  - [ADR-003](../../adr/ADR-003-EFFECT_STANDARDIZATION/ADR-003-EFFECT_STANDARDIZATION.md) - Effect
+    system decisions
+  - [ADR-002](../../adr/ADR-002-EFFECT_FIVE_LAYER/ADR-002-EFFECT_FIVE_LAYER.md) - Computation layer
+  - [ADR-010](../../adr/ADR-010-ASYNC_PROCESSING/ADR-010-ASYNC_PROCESSING.md) - Async support
+  - [ADR-012](../../adr/ADR-012-THREAD_SAFETY/ADR-012-THREAD_SAFETY.md) - Thread safety
+  - [ADR-005](../../adr/ADR-005-SCOPE_ABSTRACTION/ADR-005-SCOPE_ABSTRACTION.md) - Scope management
 
 ---
 
@@ -99,7 +99,6 @@ from di_effect_core.types import R, E, T
 
 U = TypeVar("U")
 
-
 @frozen
 class Effect(Generic[R, E, T]):
     """Pure function composition: ctx + Result"""
@@ -144,7 +143,6 @@ from di_effect_compat.map_backend import (
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
-
 
 @frozen
 class Computation(Generic[R, E, T]):
@@ -210,7 +208,6 @@ import asyncio
 
 from di_effect_core.injector.core import Injector
 
-
 class AsyncInjector(Injector):
     async def resolve_async(self, dep_type: Any) -> Any:
         registration = self._registry.get(dep_type)
@@ -253,7 +250,6 @@ import threading
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
         super().__init__()
@@ -277,10 +273,8 @@ from typing import Any
 import threading
 from di_effect_core.injector.threading import ThreadSafeInjector
 
-
 class Counter:
     pass
-
 
 def test_thread_safety() -> Any:
     injector = ThreadSafeInjector()
@@ -329,7 +323,6 @@ from di_effect_compat import attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.scope.context import ScopeContext
 
-
 @attrs.frozen
 class SessionToken:
     _state: "_SessionState" = attrs.field(alias="_state")
@@ -338,11 +331,9 @@ class SessionToken:
     def scope(self) -> ScopeContext:
         return self._state.scope
 
-
 @attrs.mutable
 class _SessionState:
     scope: ScopeContext
-
 
 class ScopeManager:
     def __init__(self) -> None:
@@ -438,18 +429,15 @@ from di_effect_core.injector.asyncio import AsyncInjector
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
-
 class Database:
     async def connect(self):
         await asyncio.sleep(0.1)  # Simulate async operation
         return self
 
-
 class Cache:
     async def connect(self):
         await asyncio.sleep(0.1)
         return self
-
 
 async def main():
     injector = AsyncInjector()
@@ -463,7 +451,6 @@ async def main():
     )
 
     logger.info("Connected: %s, %s", db, cache)
-
 
 asyncio.run(main())
 ```

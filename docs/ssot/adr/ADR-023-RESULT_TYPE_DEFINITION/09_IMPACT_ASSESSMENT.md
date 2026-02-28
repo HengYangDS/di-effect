@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-023-RESULT_TYPE_DEFINITION.md](../ADR-023-RESULT_TYPE_DEFINITION.md)
+- **Reference map**: [ADR-023-RESULT_TYPE_DEFINITION.md](ADR-023-RESULT_TYPE_DEFINITION.md)
 
-### Advantages
+## Advantages
 
 - **Composability**: Algebraic laws are preserved in core operations.
 - **Transparency**: Exception capture is explicit and reviewable.
@@ -29,5 +29,3 @@ at implementation stage.
 2. Safe log encoding never raises and preserves redaction behavior.
 3. Metadata merge rules are verified with property tests across Success/Failure mixes.
 4. Functor/Monad law checks pass for core combinators.
-
----

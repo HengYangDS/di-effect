@@ -3,8 +3,7 @@
 - **Parent**: [00_NEXT_STEPS_ROADMAP.md](00_NEXT_STEPS_ROADMAP.md)
 - **Status**: Planning
 - **Last Updated**: 2026-02-21
-- **Reference map**: [data platform SSOT](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa
-  -> Shu -> Yong)
+- **Reference map**: [SSOT Index](README.md)
 
 ---
 
@@ -28,7 +27,7 @@
 - Pure Markdown
 - Beautiful UI
 - Fast search
-- Easy to customize
+- Straightforward to customize
 
 #### Option C: Docusaurus
 
@@ -77,7 +76,7 @@ docs/
 
 - Free for open source
 - Excellent search UX
-- Easy integration
+- Straightforward integration
 
 1. **Local search** (MkDocs/Docusaurus)
 

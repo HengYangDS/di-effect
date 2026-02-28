@@ -2,13 +2,13 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-023-RESULT_TYPE_DEFINITION.md](../ADR-023-RESULT_TYPE_DEFINITION.md)
+- **Reference map**: [ADR-023-RESULT_TYPE_DEFINITION.md](ADR-023-RESULT_TYPE_DEFINITION.md)
 
 **Core Question**: How do we define a Result type that is mathematically sound, logically
 composable, and operationally safe while keeping exception boundaries explicit and performance
 stable?
 
-### First-Principles Requirements - Invariants
+## First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Result is a disjoint, tagged sum type with exactly one active branch
   (success or failure).
@@ -70,5 +70,3 @@ stable?
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
-
----

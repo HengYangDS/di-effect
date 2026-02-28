@@ -4,8 +4,7 @@
 - **Last Updated**: 2026-02-28
 - **Purpose**: Naming conventions and advanced type system examples
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Usage Guides Index](README.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -66,7 +65,6 @@ V = TypeVar("V")
 ErrorHandler = Callable[[E_contra], None]
 ValueConsumer = Callable[[T_contra], None]
 
-
 class Effect(Generic[R, E, T]):
     """Effect - explicit ctx + Result composition (core TypeVars are invariant by default)."""
 
@@ -76,11 +74,9 @@ class Effect(Generic[R, E, T]):
     def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         return Effect(lambda ctx: self._fn(ctx).map(f))
 
-
 def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
     """Function composition using local TypeVars U, V, T."""
     return lambda x: g(f(x))
-
 
 # Incorrect: local definitions of core TypeVars (violates central registry)
 # R = TypeVar('R') # Do not do this; use R from types.py
@@ -102,12 +98,10 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 from di_effect_core.types import T, E_contra
 from typing import Generic, Callable
 
-
 # Scenario 1: parameter + return -> invariant T (default, safest)
 class Processor(Generic[T]):
     def process(self, data: T) -> T:
         return data
-
 
 # Scenario 2: callback input only -> use *_contra
 ErrorHandler = Callable[[E_contra], None]

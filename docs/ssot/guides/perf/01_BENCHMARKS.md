@@ -2,9 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-19
-- **Reference map**:
-  [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Performance Guides Index](README.md)
 - **Purpose**: Guide for writing, running, and analyzing performance benchmarks
 
 ---
@@ -57,7 +55,6 @@ Benchmarks are pytest tests using the `benchmark` fixture:
 ```python
 import pytest
 from di_effect_core.injector.core import Injector
-
 
 @pytest.mark.benchmark(group="resolution")
 def test_simple_resolution(benchmark, simple_services):
@@ -203,9 +200,7 @@ python -m scripts.benchmarks.compare
 Output:
 
 ```text
----
 BENCHMARK COMPARISON
----
 
 IMPROVEMENTS (2):
 
@@ -221,9 +216,7 @@ UNCHANGED (7):
   test_simple_resolution           3.45ms (+2.1%)
   ...
 
----
 SUMMARY: 2 improved, 1 regressed, 7 unchanged (10 total)
----
 ```
 
 ### CI Integration
@@ -327,7 +320,6 @@ python -m scripts.benchmarks.baseline save ci_py311
 def test_singleton_cache_hits(benchmark):
     """Benchmark singleton caching performance."""
 
-
 # Bad
 def test_perf1(benchmark):
     """Test performance."""
@@ -343,11 +335,9 @@ def setup():
     injector = create_complex_injector()
     return (injector,), {}
 
-
 def run(injector):
     # Only this is benchmarked
     return injector.resolve(Service)
-
 
 benchmark.pedantic(run, setup=setup, rounds=100)
 ```
@@ -369,7 +359,6 @@ Group related benchmarks:
 ```python
 @pytest.mark.benchmark(group="cache")
 def test_singleton_cache(benchmark): ...
-
 
 @pytest.mark.benchmark(group="cache")
 def test_registry_cache(benchmark): ...

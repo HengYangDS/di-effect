@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a minimal, auditable backfill run template for PIT datasets.
 
@@ -57,5 +57,3 @@ Notes:
 
 - Keep backfill windows small; avoid overlapping runs.
 - Always include `release.version` and `ownership.team` in audit payloads.
-
----

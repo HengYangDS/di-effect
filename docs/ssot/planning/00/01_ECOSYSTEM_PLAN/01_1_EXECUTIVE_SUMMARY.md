@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 This plan defines the full di-effect ecosystem with a strict core and a wide extension landscape.
 The five-layer core architecture remains the only runtime engine. Field capabilities are absorbed
@@ -16,7 +16,7 @@ Key outcomes:
 - Stdlib is split from core to avoid dependency inflation and cycles.
 - A 27-package extension panorama is defined with tiered dependency rules.
 
-### Decision Summary
+## Decision Summary
 
 - DepKey is explicit TypeKey or NameKey to prevent collisions and ambiguity.
 - SESSION scope is part of core.
@@ -29,5 +29,3 @@ Key outcomes:
   di-effect-fp with a promotion path after evidence and review.
 - DolphinDB is a first-class data-platform connector via `dolphindb_step` (di-effect-data) and
   adapter support (di-effect-db).
-
----

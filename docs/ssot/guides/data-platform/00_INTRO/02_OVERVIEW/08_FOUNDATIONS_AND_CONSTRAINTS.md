@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 Principles:
 
@@ -25,5 +25,3 @@ Constraints:
 - Config is external and typed (ADR-021).
 - Observability returns data; no printing (ADR-011).
 - Async is opt-in; sync remains deterministic (ADR-010/014).
-
----

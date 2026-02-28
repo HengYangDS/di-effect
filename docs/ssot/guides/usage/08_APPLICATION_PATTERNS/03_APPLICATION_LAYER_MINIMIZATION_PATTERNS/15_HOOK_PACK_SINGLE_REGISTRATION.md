@@ -4,8 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**:
-  [../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 
 - **Example ID**: `APP-HOOK-PACK-001`
 
@@ -18,7 +17,6 @@ from di_effect_core.hooks.core import hookimpl, get_global_hooks
 
 events: List[str] = []
 
-
 class ObservabilityPack:
     @hookimpl
     def on_event(self, event: EventEnvelope) -> Any:
@@ -27,7 +25,6 @@ class ObservabilityPack:
             events.append(f"resolve_start:{dep_name}")
         elif event.name == "di.resolve.error":
             events.append(f"resolve_error:{dep_name}")
-
 
 get_global_hooks().register(ObservabilityPack())
 ```

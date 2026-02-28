@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
 
-### Basic binding
+## Basic binding
 
 **pinject**:
 
@@ -12,15 +12,12 @@
 from typing import Any
 import pinject
 
-
 class Database:
     pass
-
 
 class DatabaseSpec(pinject.BindingSpec):
     def configure(self, register: Any) -> Any:
         register("database", to_class=Database, in_scope=pinject.SINGLETON)
-
 
 obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 ```
@@ -31,10 +28,8 @@ obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-
 class Database:
     pass
-
 
 di = Injector()
 
@@ -52,11 +47,9 @@ import pinject
 
 obj_graph = pinject.new_object_graph()
 
-
 class UserService:
     def __init__(self, database: Any) -> None:  # auto-injected
         self.database = database
-
 
 service = obj_graph.provide(UserService)
 ```
@@ -67,15 +60,12 @@ service = obj_graph.provide(UserService)
 # di-effect-core requires explicit registration (safer)
 from di_effect_core.injector.core import Injector
 
-
 class Database:
     pass
-
 
 class UserService:
     def __init__(self, database: Database) -> None:
         self.database = database
-
 
 di = Injector()
 
@@ -92,5 +82,3 @@ service = di.resolve(UserService)
 - [ ] Convert in_scope=SINGLETON -> scope=SINGLETON
 - [ ] Replace provide() with resolve()
 - [ ] Add type annotations (required by di-effect-core)
-
----

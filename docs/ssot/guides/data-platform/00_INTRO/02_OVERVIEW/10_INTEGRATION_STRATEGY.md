@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 Goal: integrate broadly without coupling core to vendor runtimes.
 
@@ -13,7 +13,7 @@ Key takeaways:
 - Metadata is the contract that keeps integrations coherent.
 - Data platform remains the reference scenario for the shared substrate.
 
-### Integration Surface Matrix
+## Integration Surface Matrix
 
 | Domain              | Examples                                                                                           | Integration Surface             | Notes                       |
 | ------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------- | --------------------------- |
@@ -44,5 +44,3 @@ Patterns:
 
 - Schema adapters for versioning and compatibility.
 - Governance adapters for access control and redaction.
-
----

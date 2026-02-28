@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
+- **Reference map**: [01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
 
 > **Goal**: Avoid duplicate side effects in distributed runs.
 
@@ -169,5 +169,3 @@ graph LR
  class A,C,E,F,G,H,I,K,L step
  class B,D,J decision
 ```
-
----

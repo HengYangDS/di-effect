@@ -2,13 +2,13 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-001-IMMUTABILITY.md](../ADR-001-IMMUTABILITY.md)
+- **Reference map**: [ADR-001-IMMUTABILITY.md](ADR-001-IMMUTABILITY.md)
 
 **Selected Approach**: `MapBackend` (selection/diagnostics in ADR-029) for hot-path maps +
 `pyrsistent` (graph structure) + `di_effect_compat.attrs.frozen` + tuples for immutable value
 objects (ExecutionPlan, Computation, Registration).
 
-### Key Properties Coverage
+## Key Properties Coverage
 
 | Invariant         | How the design guarantees it                                                               |
 | ----------------- | ------------------------------------------------------------------------------------------ |
@@ -20,16 +20,16 @@ objects (ExecutionPlan, Computation, Registration).
 
 ### Key Object Mapping - SSOT
 
-| Component       | Data Structure                                   | Rationale                                 |
-| --------------- | ------------------------------------------------ | ----------------------------------------- |
-| Registry        | Mutable shell + `MapBackend`                     | Version semantics + hot path performance  |
-| DependencyGraph | `attrs.frozen` + `pmap` + `pset`                 | Graph structure + structural sharing      |
-| ExecutionPlan   | `attrs.frozen` + tuple                           | Stable cache key + ordered access         |
-| Registration    | `attrs.frozen`                                   | Immutable record, minimal overhead        |
-| Computation     | `attrs.frozen` + tuple + `MapBackend`            | Immutable description + hot path metadata |
-| Scope           | Mutable store + `MapBackend` + `Lock`            | Copy-on-Write concurrent reads            |
-| Config          | `di_effect_compat.attrs.frozen`                  | Simple value object, uniform style        |
-| Result          | See [ADR-023](ADR-023-RESULT_TYPE_DEFINITION.md) | Result semantics SSOT                     |
+| Component       | Data Structure                                                                     | Rationale                                 |
+| --------------- | ---------------------------------------------------------------------------------- | ----------------------------------------- |
+| Registry        | Mutable shell + `MapBackend`                                                       | Version semantics + hot path performance  |
+| DependencyGraph | `attrs.frozen` + `pmap` + `pset`                                                   | Graph structure + structural sharing      |
+| ExecutionPlan   | `attrs.frozen` + tuple                                                             | Stable cache key + ordered access         |
+| Registration    | `attrs.frozen`                                                                     | Immutable record, minimal overhead        |
+| Computation     | `attrs.frozen` + tuple + `MapBackend`                                              | Immutable description + hot path metadata |
+| Scope           | Mutable store + `MapBackend` + `Lock`                                              | Copy-on-Write concurrent reads            |
+| Config          | `di_effect_compat.attrs.frozen`                                                    | Simple value object, uniform style        |
+| Result          | See [ADR-023](../ADR-023-RESULT_TYPE_DEFINITION/ADR-023-RESULT_TYPE_DEFINITION.md) | Result semantics SSOT                     |
 
 **Notes**:
 
@@ -44,5 +44,3 @@ objects (ExecutionPlan, Computation, Registration).
   MapBackend for hot-path maps.
 - MapBackend remains a core abstraction; keep the interface minimal and selection centralized per
   ADR-029.
-
----

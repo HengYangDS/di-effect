@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
 
 **SSOT**: guides/usage/03_ENTERPRISE_POSITIONING.md Section 9
 
@@ -30,5 +30,3 @@
 - **Spec packs**: reusable SystemSpec builders for pure data composition.
 - **Spec order**: merge base -> env -> test explicitly; use override=True for conflicts.
 - **Spec fingerprint cache**: compute deterministic hash and reuse compiled injectors.
-
----

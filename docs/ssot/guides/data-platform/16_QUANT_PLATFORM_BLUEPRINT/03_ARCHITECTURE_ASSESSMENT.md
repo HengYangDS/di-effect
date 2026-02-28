@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Evaluate the architecture and the extension package layout.
 
@@ -30,5 +30,3 @@ Risks to watch:
 - Extension sprawl can create overlap. Enforce package metadata policy and direct-import rules.
 - Governance and observability need strong versioning discipline because they cut across services.
 - Ensure adapters do not leak vendor runtime behavior into core semantics.
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Ensure overrides are safe, time-bound, and reversible.
 
@@ -20,5 +20,3 @@ Rollback gates:
 - Restore tier defaults after expiry or upon P1 breach.
 - Run PIT backfill for affected window if needed.
 - Update data map status to green after 3 clean windows.
-
----

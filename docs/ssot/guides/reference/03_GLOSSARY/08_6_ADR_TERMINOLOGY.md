@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
-### 6.1 Architectural Decision Records
+## 6.1 Architectural Decision Records
 
 | Standard term (EN) | Gloss (EN)                    | Forbidden terms       | Notes                 |
 | ------------------ | ----------------------------- | --------------------- | --------------------- |

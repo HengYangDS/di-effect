@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-27
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Performance Guides Index](README.md)
 
 ---
 
@@ -166,4 +166,4 @@ groups:
 ## See Also
 
 - [Benchmark Guide](01_BENCHMARKS.md)
-- [Hook Contracts](../../adr/ADR-027-HOOK_CONTRACTS.md)
+- [Hook Contracts](../../adr/ADR-027-HOOK_CONTRACTS/ADR-027-HOOK_CONTRACTS.md)

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Demonstrate how adapters apply metadata keys.
 
@@ -22,5 +22,3 @@ Notes:
 
 - The mapping logic belongs in adapter packages.
 - Keep core and PipelineSpec immutable.
-
----

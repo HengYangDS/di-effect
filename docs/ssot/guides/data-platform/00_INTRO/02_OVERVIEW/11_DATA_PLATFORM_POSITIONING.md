@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Define the platform boundary, services, and operating model.
 
@@ -19,7 +19,7 @@ Platform scope and boundary:
 - Adapters provide orchestration, governance, observability, and compute integration.
 - Scheduling, storage, and compute remain delegated to existing systems.
 
-### Platform Service Map
+## Platform Service Map
 
 | Layer         | Service        | Responsibility                    | Extension                                          |
 | ------------- | -------------- | --------------------------------- | -------------------------------------------------- |
@@ -71,5 +71,3 @@ Key takeaways:
 | Lifecycle and cost      | retention and spend control            | lifecycle policies + finops            |
 | Developer experience    | how fast teams can build safely        | DSL + templates + CI gates             |
 | Environment promotion   | how changes reach prod safely          | dev/test/prod gates + release/rollback |
-
----

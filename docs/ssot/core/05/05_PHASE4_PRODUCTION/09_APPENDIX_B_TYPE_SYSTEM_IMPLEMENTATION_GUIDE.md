@@ -1,10 +1,10 @@
-# Appendix B: Type System Implementation Guide
+# 05 Appendix B: Type System Implementation Guide
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../05_PHASE4_PRODUCTION.md](../05_PHASE4_PRODUCTION.md)
+- **Reference map**: [05_PHASE4_PRODUCTION.md](../05_PHASE4_PRODUCTION.md)
 
-### B.1 Overview
+## B.1 Overview
 
 This guide covers the implementation of centralized type variable management (ADR-009).
 
@@ -118,5 +118,3 @@ types (e.g., from typing_extensions) are imported as-is.
 
 **Q: Can I add new TypeVars?** A: Yes, add them to `types.py` with documentation. Follow the naming
 convention and update `__all__`.
-
----

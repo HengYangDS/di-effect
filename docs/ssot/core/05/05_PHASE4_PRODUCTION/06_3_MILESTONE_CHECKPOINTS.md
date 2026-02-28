@@ -1,10 +1,10 @@
-# 3. Milestone Checkpoints
+# 05.3 Milestone Checkpoints
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../05_PHASE4_PRODUCTION.md](../05_PHASE4_PRODUCTION.md)
+- **Reference map**: [05_PHASE4_PRODUCTION.md](../05_PHASE4_PRODUCTION.md)
 
-### Phase Checklists
+## Phase Checklists
 
 **Phase 1 (MVP)**:
 
@@ -72,5 +72,3 @@ RUN-94  # Coverage report
 | Performance targets not met         | Low         | Reserve buffer, phased optimization     |
 | ADR decision changes                | Low         | Version management, quick rollback      |
 | Dependency package breaking upgrade | Medium      | Lock versions, periodic testing         |
-
----

@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-023-RESULT_TYPE_DEFINITION.md](../ADR-023-RESULT_TYPE_DEFINITION.md)
+- **Reference map**: [ADR-023-RESULT_TYPE_DEFINITION.md](ADR-023-RESULT_TYPE_DEFINITION.md)
 
-### Decision Tree
+## Decision Tree
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -30,5 +30,3 @@ flowchart LR
 3. Observability requirement -> immutable metadata and safe log encoding.
 4. Closure invariant -> closed hierarchy with explicit constructors.
 5. Enterprise safety -> metadata-aware equality and audit-safe logging defaults.
-
----

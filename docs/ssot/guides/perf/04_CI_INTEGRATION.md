@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-25
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Performance Guides Index](README.md)
 
 ---
 

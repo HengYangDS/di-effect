@@ -1,14 +1,14 @@
-# 2. Layer 2: Computation - policy wrapper over Effect + dependencies
+# 02.2 Layer 2: Computation - policy wrapper over Effect + dependencies
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
 
 > **Section Goal**: Add dependency metadata on top of Effect and implement lazy dependency analysis.
 
 Computation is a policy wrapper over Effect, not an FP abstraction.
 
-### 2.1 Design principles - ADR-002
+## 2.1 Design principles - ADR-002
 
 Computation is an **extension of Effect** with dependency metadata:
 
@@ -21,7 +21,6 @@ from di_effect_core.runtime.effect import Effect
 R = TypeVar("R")
 E = TypeVar("E")
 T = TypeVar("T")
-
 
 class Computation(Generic[R, E, T]):
     """Effect + dependency metadata + extensions."""
@@ -69,7 +68,7 @@ flowchart LR
  class Sig,Hints,Filter layer3
 ```
 
-#### Diagram highlights (continued)
+### Diagram highlights (continued)
 
 1. **Composition pattern**: Computation wraps Effect and adds dependency metadata and extension
    hooks.
@@ -130,7 +129,6 @@ from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
-
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):
     """Policy wrapper over Effect + dependency metadata + extension hooks."""
@@ -182,5 +180,3 @@ class Computation(Generic[R, E, T]):
 ```
 
 > **Tip**: The full implementation includes map, flat_map, hooks, and policies. See the source.
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Map template checklist items to Appendix Q acceptance items.
 
@@ -21,7 +21,7 @@ Notes:
 - This mapping is minimal; expand per org policy.
 - Use Q.1 signals as the verification mechanism.
 
-### Operational Evidence Mapping (Minimal)
+## Operational Evidence Mapping (Minimal)
 
 > **Goal**: Tie acceptance artifacts to Appendix Q checks.
 
@@ -38,5 +38,3 @@ Notes:
 
 - Store artifacts in the audit sink or CI evidence bucket.
 - Keep dataset ids and `release.version` in filenames where possible.
-
----

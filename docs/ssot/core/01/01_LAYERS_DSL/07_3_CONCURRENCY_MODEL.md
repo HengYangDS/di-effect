@@ -1,28 +1,28 @@
-# 3. Concurrency Model
+# 01.3 Concurrency Model
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
 
 > **Section Goal**: Introduce the three-tier concurrency design from single-threaded to
 > multi-threaded to async.
 
-### 3.1 Three-tier architecture - ADR-012, ADR-010
+## 3.1 Three-tier architecture - ADR-012, ADR-010
 
-#### Tier 1: Injector (single-threaded)
+### Tier 1: Injector (single-threaded)
 
 - Default option
 - No lock overhead
 - Use for CLI tools and single-request scripts
 
-##### Tier 2: ThreadSafeInjector (multi-threaded)
+#### Tier 2: ThreadSafeInjector (multi-threaded)
 
 - Lock-free reads, Scope writes locked
 - ScopeManager uses `threading.Lock`
 - ~5% overhead (depends on write ratio)
 - Use for Flask/Django, thread-pool jobs
 
-###### Tier 3: AsyncInjector (async)
+##### Tier 3: AsyncInjector (async)
 
 - `asyncio.gather` for concurrent resolution
 - Scope writes use locks
@@ -52,7 +52,6 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 T = TypeVar("T")
 
-
 class Injector:
     def resolve(self, dep_type: Type[T]) -> T:
         reg = self._registry.get(dep_type)
@@ -78,7 +77,6 @@ import threading
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.scope.manager import ScopeManager
-
 
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
@@ -115,7 +113,6 @@ from di_effect_core.registry.registry import Registry
 from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar("T")
-
 
 class AsyncInjector:
     def __init__(self) -> None:
@@ -164,5 +161,3 @@ class AsyncInjector:
 | ThreadSafeInjector   | Slight          | Medium (\<100)  | Flask, Django    |
 | AsyncInjector        | Slight          | High (>1000)    | FastAPI, aiohttp |
 | AsyncInjector.gather | I/O benefit     | Very high       | I/O-heavy        |
-
----

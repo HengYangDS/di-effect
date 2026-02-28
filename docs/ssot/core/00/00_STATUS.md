@@ -2,7 +2,7 @@
 
 - **Last Updated**: 2026-02-28
 - **Status**: Active
-- **Reference map**: [Overview](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -15,7 +15,7 @@ signals and review obligations across docs, see [00_DOC_AUDIT.md](00_DOC_AUDIT.m
 
 - Tests (latest junit): 2 total, 0 failed, 0 skipped
 - Coverage (line-rate): 95.20% (source: var/reports/tests/coverage.xml)
-- ADRs: 37 total (36 Accepted, 0 Draft, 1 Superseded)
+- ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
 - Packages: 30 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
 - Test run: 2026-02-28T16:17:40Z
@@ -43,16 +43,16 @@ the parent file as the entry point.
 
 | Document                                                                                                                                                                         | Scope                                          |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| [../00/01_QUICK_START.md](../00/01_QUICK_START.md)                                                                                                                               | 30                                             |
-| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)                                                                                                                             | 176                                            |
+| [../00/01_QUICK_START.md](01_QUICK_START.md)                                                                                                                                     | 26                                             |
+| [../00/02_EXAMPLES_FAQ.md](02_EXAMPLES_FAQ.md)                                                                                                                                   | 175                                            |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)                                                                | Architecture, concurrency model, data flow     |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)                                                            | Type system, five-layer architecture, generics |
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | Full implementation code (core modules)        |
 | [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md)                                                                              | Plugin system, testing standards               |
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)                                          | Advanced feature implementation                |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 180                                            |
-| [adr/README.md](../../adr/README.md)                                                                                                                                             | 163                                            |
-| [../../planning/README.md](../../planning/README.md)                                                                                                                             | 31                                             |
+| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 178                                            |
+| [adr/README.md](../../adr/README.md)                                                                                                                                             | 168                                            |
+| [../../planning/README.md](../../planning/README.md)                                                                                                                             | 29                                             |
 
 ---
 

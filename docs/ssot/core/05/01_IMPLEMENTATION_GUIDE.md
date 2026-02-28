@@ -3,9 +3,7 @@
 - **Version**: 7.0 (Refactored for clarity)
 - **Last Updated**: 2026-02-20
 - **Status**: Active
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao → Fa → Shu → Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -161,9 +159,9 @@ All phases must meet these quality gates (per
 
 ### ADRs
 
-- [ADR-001: Immutability](../../adr/ADR-001-IMMUTABILITY.md)
-- [ADR-002: Five-Layer Architecture](../../adr/ADR-002-EFFECT_FIVE_LAYER.md)
-- [ADR-013: Compilation & Caching](../../adr/ADR-013-PROGRESSIVE_COMPILATION.md)
+- [ADR-001: Immutability](../../adr/ADR-001-IMMUTABILITY/ADR-001-IMMUTABILITY.md)
+- [ADR-002: Five-Layer Architecture](../../adr/ADR-002-EFFECT_FIVE_LAYER/ADR-002-EFFECT_FIVE_LAYER.md)
+- [ADR-013: Compilation & Caching](../../adr/ADR-013-PROGRESSIVE_COMPILATION/ADR-013-PROGRESSIVE_COMPILATION.md)
 
 ### Guides
 

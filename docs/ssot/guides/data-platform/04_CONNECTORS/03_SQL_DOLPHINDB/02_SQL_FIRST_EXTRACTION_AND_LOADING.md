@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_SQL_DOLPHINDB.md](../03_SQL_DOLPHINDB.md)
+- **Reference map**: [03_SQL_DOLPHINDB.md](../03_SQL_DOLPHINDB.md)
 
 > **Goal**: Let analysts own `.sql` while pipelines stay declarative and minimal.
 
@@ -57,7 +57,6 @@ from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
 from di_effect_stdlib.resources import resolve_resource_path
 
-
 def run_step(
     executor: SqlExecutor, meta: Mapping[str, object], runtime_ctx: Mapping[str, object]
 ) -> object:
@@ -94,7 +93,5 @@ This document is split into focused sections:
 - [SQL-to-DolphinDB - ELT Pattern](02_SQL_FIRST_EXTRACTION_AND_LOADING/13_SQL_TO_DOLPHINDB_ELT_PATTERN.md)
 - [Multi-source Fusion - Minimal DSL](02_SQL_FIRST_EXTRACTION_AND_LOADING/14_MULTI_SOURCE_FUSION_MINIMAL_DSL.md)
 - [Multi-Source Merge and Conflict Policy](02_SQL_FIRST_EXTRACTION_AND_LOADING/15_MULTI_SOURCE_MERGE_AND_CONFLICT_POLICY.md)
-
----
 
 For cross-links and navigation, use the section index above.

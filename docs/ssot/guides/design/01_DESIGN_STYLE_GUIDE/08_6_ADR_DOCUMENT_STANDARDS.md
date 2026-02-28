@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
 
-### 6.1 Standard Structure
+## 6.1 Standard Structure
 
 Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid duplication):
 
@@ -47,7 +47,7 @@ Examples:
 
 ### 6.3 Full Template
 
-Use the complete ADR template: [ADR_TEMPLATE.md](../../adr/templates/ADR_TEMPLATE.md)
+Use the complete ADR template: [ADR_TEMPLATE.md](../../../adr/templates/ADR_TEMPLATE.md)
 
 The template includes:
 
@@ -58,5 +58,3 @@ The template includes:
 - Impact Assessment (benefits, risks, performance, acceptance)
 - Compatibility Strategy + Score (optional)
 - Alternatives + References + Version History
-
----

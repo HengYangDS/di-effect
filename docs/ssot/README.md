@@ -2,9 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
-  -> Fa -> Shu -> Yong)
+- **Reference map**: This document
 - **Project**: di-effect DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
 - **Back**: [../README.md](../README.md)

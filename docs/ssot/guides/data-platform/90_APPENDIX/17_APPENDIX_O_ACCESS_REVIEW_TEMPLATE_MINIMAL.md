@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Provide a compact, repeatable access review record.
 
@@ -41,5 +41,3 @@ Notes:
 
 - Store review records in the audit sink.
 - Keep the review scope dataset-centric; no script content required.
-
----

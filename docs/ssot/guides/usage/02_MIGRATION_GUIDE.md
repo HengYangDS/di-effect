@@ -5,8 +5,7 @@
 - **Estimated reading time**: 15 minutes
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Usage Guides Index](README.md)
 
 ---
 
@@ -28,7 +27,5 @@ This document is split into focused sections:
 - [Troubleshooting](02_MIGRATION_GUIDE/12_TROUBLESHOOTING.md)
 - [Next Steps](02_MIGRATION_GUIDE/13_NEXT_STEPS.md)
 - [Get Help](02_MIGRATION_GUIDE/14_GET_HELP.md)
-
----
 
 For cross-links and navigation, use the section index above.

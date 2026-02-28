@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 Suggested layout:
 
@@ -23,5 +23,3 @@ scripts/ (see guides/reference/05_RUNBOOK_REGISTRY.md)
 ```
 
 Core documentation embeds final design documents under docs/ for SSOT.
-
----

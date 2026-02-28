@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-001-IMMUTABILITY.md](../ADR-001-IMMUTABILITY.md)
+- **Reference map**: [ADR-001-IMMUTABILITY.md](ADR-001-IMMUTABILITY.md)
 
-### MapBackend fast path - see ADR-029
+## MapBackend fast path - see ADR-029
 
 MapBackend backend selection, immutables rationale, and diagnostics are defined in ADR-029.
 
@@ -28,5 +28,3 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
   classes when the runtime cannot support slots + Generic. `cached_property` relies on `__dict__` on
   older Python; avoid slots-only classes when using it.
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
-
----

@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
+- **Reference map**: [03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
 
-### Basic Usage
+## Basic Usage
 
 ```python
 import logging
@@ -31,5 +31,3 @@ logger.info("Average latency: %.2fms", summary.avg_resolution_time_ms)
 logger.info("P99 latency: %.2fms", summary.p99_resolution_time_ms)
 logger.info("Cache hit rate: %.1f%%", summary.avg_cache_hit_rate * 100)
 ```
-
----

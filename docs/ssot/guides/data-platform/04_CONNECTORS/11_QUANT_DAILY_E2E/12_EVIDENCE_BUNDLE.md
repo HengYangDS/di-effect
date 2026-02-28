@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
 - Example: `examples/quant_scenarios/daily_factor_pipeline.py`
 
@@ -17,5 +17,3 @@
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.
-
----

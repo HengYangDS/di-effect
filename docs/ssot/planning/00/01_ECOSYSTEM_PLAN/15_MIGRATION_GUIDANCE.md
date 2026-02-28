@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 Mapping guideline:
 
@@ -15,5 +15,3 @@ Compatibility policy:
 
 - No re-export shims. Migrations update import paths directly to the owning package (for example
   `di_effect_compat.*`).
-
----

@@ -5,7 +5,7 @@
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -41,7 +41,5 @@ This document is split into focused sections:
 - [Appendix T: CSV Params (File/Object Store)](90_APPENDIX/26_APPENDIX_T_CSV_PARAMS_FILE_OBJECT_STORE.md)
 - [Appendix U: Unified Substrate Matrix](90_APPENDIX/27_APPENDIX_U_UNIFIED_SUBSTRATE_MATRIX.md)
 - [Appendix V: Evolution Path Matrix](90_APPENDIX/28_APPENDIX_V_EVOLUTION_PATH_MATRIX.md)
-
----
 
 For cross-links and navigation, use the section index above.

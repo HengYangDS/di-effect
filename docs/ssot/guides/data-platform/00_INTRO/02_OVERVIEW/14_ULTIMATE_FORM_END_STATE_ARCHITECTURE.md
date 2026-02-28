@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Describe the target architecture in a single, unified statement.
 
@@ -21,5 +21,3 @@ Operational characteristics:
 - Governance and audit are enforced by metadata, not ad-hoc code.
 - Observability is data-first (events, lineage, quality signals).
 - Release and promotion gates are policy-driven and automated.
-
----

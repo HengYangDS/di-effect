@@ -2,9 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-26
-- **Reference map**:
-  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: This document
 
 ## Purpose
 
@@ -19,6 +17,8 @@ change filenames.
 - Reading order is defined here, not by numeric IDs.
 - New ADRs append with the next available number.
 - Superseded ADRs remain but are excluded from the default reading order.
+- ADR files live under `adr/ADR-000-TITLE/ADR-000-TITLE.md`; superseded ADRs are stored under
+  `adr/archives/`.
 
 ---
 
@@ -94,7 +94,8 @@ change filenames.
 
 ### Superseded - not in reading order
 
-- ADR-019 Dependency Graph Visualization (Superseded)
+- ADR-019 Dependency Graph Visualization (Superseded; archived under
+  `adr/archives/ADR-019-VISUALIZATION/ADR-019-VISUALIZATION.md`)
 
 ---
 

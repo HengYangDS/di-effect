@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Track distribution changes beyond rule-based checks.
 
@@ -30,5 +30,3 @@ Notes:
 
 - Compute drift by trading day or session.
 - Gold datasets route drift breaches into the hot path runbook.
-
----

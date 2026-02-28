@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
 - `rows_in` = 6 daily rows after overwrite + insert.
 
@@ -21,5 +21,3 @@
 - Quality reports (`quality_snapshot`, `quality_factor`) are `ok=true`.
 
 - If DolphinDB is enabled, `dolphindb.enabled` is true and `dolphindb.error` is empty.
-
----

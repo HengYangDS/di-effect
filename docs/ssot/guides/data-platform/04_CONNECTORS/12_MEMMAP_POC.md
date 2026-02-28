@@ -6,8 +6,7 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-25
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -52,11 +51,9 @@ File: `examples/data_ingestion/memmap_storage.py`
 from di_effect_data.memmap.steps import memmap_source_step, memmap_sink_step
 from di_effect_data.pipeline.steps import pipeline, step
 
-
 @step(inputs=("raw",), outputs=("scaled",))
 def scale_array(data):
     return data * 2.0
-
 
 extract = memmap_source_step(
     name="extract_memmap",
@@ -96,11 +93,9 @@ from di_effect_data.memmap.steps import memmap_sink_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 
-
 @step(inputs=("factors_raw",), outputs=("factors_scaled",))
 def scale_factors(rows):
     return rows * 2.0
-
 
 extract = dolphindb_source(
     resource_uri="res://di-effect/examples/ddb/examples/read_factors@v1",

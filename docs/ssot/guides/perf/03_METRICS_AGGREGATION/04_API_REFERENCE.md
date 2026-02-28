@@ -2,11 +2,11 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
+- **Reference map**: [03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
 
-### MetricsAggregator
+## MetricsAggregator
 
-#### Constructor
+### Constructor
 
 ```python
 aggregator = MetricsAggregator()
@@ -116,5 +116,3 @@ Example output:
   "p99_resolution_time_ms": 18.5
 }
 ```
-
----

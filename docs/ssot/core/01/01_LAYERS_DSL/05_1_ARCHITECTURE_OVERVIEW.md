@@ -1,12 +1,12 @@
-# 1. Architecture Overview
+# 01.1 Architecture Overview
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
 
 > **Section Goal**: Present the full layered architecture from user code down to dependencies.
 
-### 1.1 Overall Architecture Diagram
+## 1.1 Overall Architecture Diagram
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -61,7 +61,7 @@ flowchart LR
  class F1,F2,F3,F4 layer3
 ```
 
-#### Diagram highlights
+### Diagram highlights
 
 1. **Clear layering**: five-layer architecture from user code to dependencies with explicit
    boundaries
@@ -94,5 +94,3 @@ flowchart LR
 | **Layer 2**   | Computation[R, E, T]                   | Extension metadata and policy attachment (policy wrapper over Effect) | ADR-002 |
 | **Layer 3**   | Dependency management (Registry/Scope) | Dependency management and lifecycle                                   | ADR-005 |
 | **Layer 4**   | Injector                               | Runtime orchestration and execution                                   | ADR-004 |
-
----

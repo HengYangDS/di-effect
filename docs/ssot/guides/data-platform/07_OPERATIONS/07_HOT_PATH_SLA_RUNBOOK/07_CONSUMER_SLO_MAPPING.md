@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Tie consumer expectations to tiered alert thresholds.
 
@@ -28,5 +28,3 @@ Notes:
 
 - `catalog.tier` selects the default thresholds.
 - Override per dataset when business impact is higher or lower.
-
----

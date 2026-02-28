@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Make quality/SLIs/metadata first-class without coupling core.
 
@@ -65,5 +65,3 @@ Catalog + lineage surface:
 | Lineage export  | dataset lineage via `inputs/outputs`                                              | separate from task edges                            |
 | Graph view      | `export_mermaid(spec)` => `graph LR` + nodes from steps + edges from `spec.edges` | human view                                          |
 | OpenLineage     | emit events                                                                       | cross-platform lineage                              |
-
----

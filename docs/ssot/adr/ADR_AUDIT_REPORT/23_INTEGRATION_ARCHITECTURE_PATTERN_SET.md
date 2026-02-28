@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Each adapter follows a standard contract and remains protocol-first and compositional (avoid deep
 inheritance and keep the surface small). The list below captures principles; the Adapter Template is
@@ -22,5 +22,3 @@ the step-by-step checklist.
 enforce equivalence. 9. **Metadata governance**: policy registry is the key-level SSOT; Appendix A
 in `guides/data-platform/90_APPENDIX.md` is the mirror; validation runs in CI; optional exports are
 derived from the policy registry.
-
----

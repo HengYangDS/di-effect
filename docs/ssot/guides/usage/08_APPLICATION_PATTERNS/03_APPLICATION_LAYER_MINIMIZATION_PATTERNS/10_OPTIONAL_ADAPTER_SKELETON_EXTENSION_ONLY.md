@@ -4,8 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**:
-  [../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 
 - **Example ID**: `APP-ADAPTER-001`
 
@@ -15,13 +14,11 @@
 from typing import Any
 import importlib
 
-
 def require_optional(module: str) -> Any:
     try:
         return importlib.import_module(module)
     except ImportError as exc:
         raise RuntimeError(f"Optional dependency required: {module}") from exc
-
 
 def build_dataframe_adapter() -> Any:
     pandas = require_optional("pandas")

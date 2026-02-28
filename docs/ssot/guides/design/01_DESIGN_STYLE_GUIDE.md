@@ -3,8 +3,7 @@
 - **Version**: 1.24
 - **Last Updated**: 2026-02-28
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Design Guides Index](README.md)
 
 > This guide aligns with [quick_reference.md](../../../rules/guidelines/quick_reference.md).
 > SSOT/MECE/DRY are the core principles.
@@ -27,7 +26,5 @@ This document is split into focused sections:
 - [8. Document Quality Checklist](01_DESIGN_STYLE_GUIDE/10_8_DOCUMENT_QUALITY_CHECKLIST.md)
 - [9. FAQ](01_DESIGN_STYLE_GUIDE/11_9_FAQ.md)
 - [10. Version History](01_DESIGN_STYLE_GUIDE/12_VERSION_HISTORY.md)
-
----
 
 For cross-links and navigation, use the section index above.

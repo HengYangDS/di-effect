@@ -1,10 +1,10 @@
-# Next Steps
+# 01 Next Steps
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
 
-Read [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) to learn:
+Read [../02_CONCURRENCY_GRAPH.md](../02_CONCURRENCY_GRAPH.md) to learn:
 
 - Module dependency structure
 

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Enforce least-privilege for scripts, pipelines, data, and secrets.
 
@@ -40,5 +40,3 @@ Notes:
 - ABAC conditions should include `env`, `catalog.owner`, `catalog.tier`,
   `governance.classification`, and `governance.region`.
 - Break-glass access is logged with approval metadata.
-
----

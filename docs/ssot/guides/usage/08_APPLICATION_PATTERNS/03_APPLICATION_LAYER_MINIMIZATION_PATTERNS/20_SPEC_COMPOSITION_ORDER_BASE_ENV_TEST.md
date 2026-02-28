@@ -4,8 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**:
-  [../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 
 - **Example ID**: `APP-SPEC-MERGE-001`
 
@@ -16,7 +15,6 @@ from typing import List
 from di_effect_compat.attrs import frozen
 from di_effect_core.registry.scope import Scope
 
-
 @frozen
 class ProviderSpec:
     key: object
@@ -24,12 +22,10 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
-
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
     version: str = "v1"
-
 
 def merge_in_order(specs: List[SystemSpec]) -> SystemSpec:
     providers: List[ProviderSpec] = []
@@ -37,7 +33,6 @@ def merge_in_order(specs: List[SystemSpec]) -> SystemSpec:
         providers.extend(spec.providers)
     version = specs[0].version if specs else "v1"
     return SystemSpec(providers=providers, version=version)
-
 
 base = SystemSpec(providers=[ProviderSpec("db", lambda: "prod")])
 env = SystemSpec(providers=[ProviderSpec("db", lambda: "staging", override=True)])

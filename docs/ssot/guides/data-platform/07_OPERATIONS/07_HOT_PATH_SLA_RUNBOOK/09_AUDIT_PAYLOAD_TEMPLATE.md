@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Standardize audit events for SLO overrides and incident actions.
 
@@ -32,5 +32,3 @@ Checklist (minimum fields):
 - approver + expiry
 - rollback plan
 - release version and ownership team
-
----

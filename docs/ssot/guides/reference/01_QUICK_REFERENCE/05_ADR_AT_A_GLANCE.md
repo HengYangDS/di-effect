@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
+- **Reference map**: [01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
 
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see
   [adr/README.md](../../../adr/README.md)

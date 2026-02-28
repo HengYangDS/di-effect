@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../04_RELIABILITY_INTEGRATION.md](../04_RELIABILITY_INTEGRATION.md)
+- **Reference map**: [04_RELIABILITY_INTEGRATION.md](../04_RELIABILITY_INTEGRATION.md)
 
 ## Section Index
 
@@ -43,7 +43,5 @@ This document is split into focused sections:
 - [13. Dev/Test/Prod Promotion Gates](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/33_DEV_TEST_PROD_PROMOTION_GATES.md)
 - [13.1 Release Event Stream - Publish and Rollback](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/34_RELEASE_EVENT_STREAM_PUBLISH_AND_ROLLBACK.md)
 - [Data Map Operations - Refresh, Gap Detection, Ownership Sync](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/35_DATA_MAP_OPERATIONS_REFRESH_GAP_DETECTION_OWNERSHIP_SYNC.md)
-
----
 
 For cross-links and navigation, use the section index above.

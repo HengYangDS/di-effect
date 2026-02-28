@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+- **Reference map**: [02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
 
 > **Goal**: Prevent silent breakage across producers and consumers.
 
@@ -35,7 +34,7 @@ Compatibility rules (minimal):
 | Type widen    | yes     | canary            | backward compatible    |
 | Type narrow   | no      | block             | breaking change        |
 
-#### Dataset Identity and Rename Policy (Minimal)
+## Dataset Identity and Rename Policy (Minimal)
 
 Key takeaways:
 

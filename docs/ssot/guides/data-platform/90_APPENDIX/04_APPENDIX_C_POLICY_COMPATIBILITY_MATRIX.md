@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Show which policies are native, mapped, or external per orchestrator.
 
@@ -14,7 +14,7 @@ Key takeaways:
 Legend: **Native** = built-in orchestrator support; **Mapped** = via adapter mapping; **External** =
 via extension services.
 
-### C.1 Orchestrator Policies
+## C.1 Orchestrator Policies
 
 | Policy            | Airflow  | Dagster  | Prefect  | DolphinScheduler |
 | ----------------- | -------- | -------- | -------- | ---------------- |
@@ -36,5 +36,3 @@ Notes:
 
 - External policies are handled by adapters or integration services.
 - Mapped policies translate to native constructs where available.
-
----

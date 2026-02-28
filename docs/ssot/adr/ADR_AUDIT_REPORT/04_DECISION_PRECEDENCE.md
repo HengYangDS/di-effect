@@ -2,17 +2,17 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Resolve conflicts in this order:
 
-1. [`rules/guidelines.md`](../../rules/guidelines.md)
+1. [`rules/guidelines.md`](../../../../rules/guidelines.md)
 2. ADR SSOTs in `docs/ssot/adr/`
 3. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Appendix A in
    `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional machine-readable
    exports are derived from the policy registry.
 4. `pyproject.toml` for dependency ranges and extras; `tox.ini` for the Python support matrix.
-5. [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md)
+5. [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md)
 6. Core docs in `docs/ssot/core/`
 7. Guides in `docs/ssot/guides/`
 
@@ -27,5 +27,3 @@ precedence, and validation mode. Application-layer minimization patterns are doc
 `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; they
 are operational guidance aligned to ADRs. Machine-readable exports are optional and derived from the
 policy registry.
-
----

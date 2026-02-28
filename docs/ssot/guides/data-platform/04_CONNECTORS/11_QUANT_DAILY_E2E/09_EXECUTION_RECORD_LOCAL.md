@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
 
 > **Section Goal**: Capture an actual run with inputs and outputs.
 
@@ -59,7 +59,7 @@ Notes:
 - DolphinDB runtime was not enabled in the Python 3.13 run because the `dolphindb` package is
   unavailable for that interpreter; the demo fell back to the Python factor path.
 
-### Execution Record (Py312 + DolphinDB)
+## Execution Record (Py312 + DolphinDB)
 
 - **Date**: 2026-02-03 (local)
 - **Python**: 3.12
@@ -94,5 +94,3 @@ as_of_ts: 2026-01-02T16:00:00
 sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'watermark': True, 'quality_snapshot': True, 'quality_factor': True}
 dolphindb: {'enabled': True, 'error': None}
 ```
-
----

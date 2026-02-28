@@ -4,8 +4,7 @@
 - **Last Updated**: 2026-02-28
 - **Purpose**: Advanced features including concurrency, async, type system, and testing
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Usage Guides Index](README.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -36,7 +35,6 @@ import time
 
 injector = ThreadSafeInjector()
 
-
 @injector.register(scope=Scope.SINGLETON)
 class SharedCounter:
     def __init__(self) -> None:
@@ -48,14 +46,12 @@ class SharedCounter:
             self._count += 1
             return self._count
 
-
 @di.injectable
 def worker(
     counter: Inject[SharedCounter], worker_id: Param[int]
 ) -> Result[Exception, int]:
     time.sleep(0.1)
     return Result.success(counter.increment())
-
 
 # Run with threads
 from concurrent.futures import ThreadPoolExecutor
@@ -89,15 +85,12 @@ import asyncio
 
 async_injector = AsyncInjector()
 
-
 class AsyncHttpClient:
     async def fetch(self, url: str) -> str:
         await asyncio.sleep(0.1)  # simulate network I/O
         return f"Content from {url}"
 
-
 async_injector.register(AsyncHttpClient, lambda: AsyncHttpClient())
-
 
 @di.injectable
 async def fetch_all(
@@ -106,7 +99,6 @@ async def fetch_all(
 ) -> Result[Exception, List[str]]:
     tasks = [client.fetch(url) for url in urls]
     return Result.success(await asyncio.gather(*tasks))
-
 
 # Run async
 async def run_async() -> Any:
@@ -135,12 +127,10 @@ from di_effect_core.result.base import Result
 
 injector = Injector()
 
-
 @injector.register
 class ConfigLoader:
     def load(self) -> dict:
         return {"db_url": "postgresql://localhost"}
-
 
 # Constructor injection (auto-resolve __init__ parameters)
 @injector.register
@@ -152,11 +142,9 @@ class DatabaseConnection:
     def query(self, sql: str) -> list:
         return [{"result": "success"}]
 
-
 @di.injectable
 def use_database(db: Inject[DatabaseConnection]) -> Result[Exception, list]:
     return Result.success(db.query("SELECT 1"))
-
 
 result = injector.run(use_database)
 # result == Success([{'result': 'success'}])
@@ -183,12 +171,10 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
-
 # Minimal instances for injection override examples
 class Database:
     def insert(self, table: str, data: dict) -> str:
         return "ok"
-
 
 class Logger:
     def __init__(self) -> None:
@@ -197,10 +183,8 @@ class Logger:
     def log(self, message: str) -> None:
         self.messages.append(message)
 
-
 db_instance = Database()
 logger_instance = Logger()
-
 
 # Define a Computation
 def create_user_handler(
@@ -208,7 +192,6 @@ def create_user_handler(
 ) -> Result[Exception, str]:
     logger.log("Creating user")
     return Result.success(db.insert("users", {"name": "Alice"}))
-
 
 # Wrap as Computation (policy wrapper + metadata)
 comp = Computation.from_function(create_user_handler)
@@ -244,7 +227,6 @@ from di_effect_core.result.outcomes import Success
 from di_effect_core.types import E, T
 from typing import Generic
 
-
 class ValidationEffect(Effect[dict, E, T], Generic[E, T]):
     """Validation-specific Effect."""
 
@@ -262,7 +244,6 @@ class ValidationEffect(Effect[dict, E, T], Generic[E, T]):
             return cls.success(None)
         return cls.failure(error)
 
-
 # Use
 def validate_age(age: int) -> ValidationEffect[ValueError, int]:
     return (
@@ -272,7 +253,6 @@ def validate_age(age: int) -> ValidationEffect[ValueError, int]:
         )
         .map(lambda _: age)
     )
-
 
 result = validate_age(25).run({})
 # result == Success(25)
@@ -299,7 +279,6 @@ from di_effect_core.result.base import Result
 
 injector = Injector()
 
-
 # Service under test
 @injector.register
 class EmailService:
@@ -307,11 +286,9 @@ class EmailService:
         # Real implementation sends email
         raise NotImplementedError("Real email sending")
 
-
 @di.injectable
 def notify(email: Inject[EmailService], user: Param[str]) -> Result[Exception, bool]:
     return Result.success(email.send(user, "Welcome!"))
-
 
 # Test (using a mock)
 def test_notify_with_mock() -> Any:
@@ -341,7 +318,6 @@ def test_notify_with_mock() -> Any:
 ```python
 from typing import Any
 from di_effect_core.runtime.effect import Effect
-
 
 def test_effect_monad_laws() -> Any:
     # Left identity: pure(a).flat_map(f) == f(a)

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 Baseline module set (current layout):
 
@@ -22,7 +22,7 @@ Baseline module set (current layout):
   `markers/`, `normalize/`, `optional/`, `policy/`, `serde/`, `typing/`
 - Observability formatters and OpenTelemetry plugin live in di-effect-observability (extension-only)
 
-### 6.1 Field Capability Absorption (inside core, no facade)
+## 6.1 Field Capability Absorption (inside core, no facade)
 
 Goal: fully subsume Field capabilities in core without a separate package.
 
@@ -95,5 +95,3 @@ Path normalization:
   otherwise keep in di-effect-fp.
 - No HKT or typeclass machinery in core (ADR-017); prefer explicit adapters.
 - Apply the Rule of Three before promoting an FP abstraction to a shared package.
-
----

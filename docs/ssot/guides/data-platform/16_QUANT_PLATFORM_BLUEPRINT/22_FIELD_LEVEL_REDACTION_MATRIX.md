@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Standardize column visibility by classification.
 
@@ -50,5 +50,3 @@ Implementation notes:
 - Use a consistent hash to keep joins reproducible across datasets.
 - Keep masking deterministic for audit; avoid reversible encryption for public views.
 - Store raw PII only in restricted zones; downstream views should never expose it.
-
----

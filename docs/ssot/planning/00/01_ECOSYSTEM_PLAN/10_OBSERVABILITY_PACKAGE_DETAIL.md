@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 Package: di-effect-observability
 
@@ -12,5 +12,3 @@ Package: di-effect-observability
 - Structured logging adapters for structlog.
 
 Core provides hook contracts and data payloads only; the extension owns all exporters and sinks.
-
----

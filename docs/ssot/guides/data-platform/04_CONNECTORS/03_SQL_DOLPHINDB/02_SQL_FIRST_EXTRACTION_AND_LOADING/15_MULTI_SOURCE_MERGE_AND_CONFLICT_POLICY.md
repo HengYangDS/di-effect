@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../02_SQL_FIRST_EXTRACTION_AND_LOADING.md](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [02_SQL_FIRST_EXTRACTION_AND_LOADING.md](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
 
 > **Goal**: Merge multiple sources deterministically with minimal app logic.
 
@@ -101,5 +100,3 @@ Merge observability (minimal):
 | Conflict rate | `merge.conflict_pct` | < 1%    | P2 if > 5%   |
 | Coverage      | `merge.coverage_pct` | >= 0.99 | P1 if < 0.95 |
 | Late updates  | `merge.late_count`   | 0       | P2 if > 0    |
-
----

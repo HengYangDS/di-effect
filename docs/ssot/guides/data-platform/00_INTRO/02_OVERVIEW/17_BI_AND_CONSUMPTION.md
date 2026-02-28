@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Make BI a first-class consumer without coupling the core to BI vendors.
 
@@ -12,6 +12,4 @@ Key takeaways:
 - Semantic models live in external services and are integrated via adapters.
 - Lineage, quality, and governance remain dataset-centric.
 
-See [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md) for the full BI/semantic layer contract.
-
----
+See [08_BI_CONSUMPTION.md](../../08_BI_CONSUMPTION.md) for the full BI/semantic layer contract.

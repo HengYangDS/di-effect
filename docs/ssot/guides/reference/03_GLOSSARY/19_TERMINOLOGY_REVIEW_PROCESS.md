@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
-### Adding a term
+## Adding a term
 
 1. Submit a term proposal (English term, gloss, rationale)
 2. Team review (consistency, necessity)

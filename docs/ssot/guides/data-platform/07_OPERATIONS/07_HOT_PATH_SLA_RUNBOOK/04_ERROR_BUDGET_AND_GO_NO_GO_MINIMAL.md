@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Tie hot path changes to SLA compliance and prevent slow drift.
 
@@ -36,5 +36,3 @@ Notes:
 
 - Use `catalog.tier` to tighten thresholds for gold datasets.
 - If any P1 incident is active, default to no-go.
-
----

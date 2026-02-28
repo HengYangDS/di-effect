@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
+- **Reference map**: [01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
 
 > **Goal**: Quick lookup for runtime defaults and boundaries.
 
@@ -29,7 +29,6 @@ from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-
 @frozen(slots=True)
 class StepSpec:
     name: str
@@ -40,7 +39,6 @@ class StepSpec:
     timeout_s: Optional[int] = None
     tags: Tuple[str, ...] = ()
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
-
 
 @frozen(slots=True)
 class PipelineSpec:

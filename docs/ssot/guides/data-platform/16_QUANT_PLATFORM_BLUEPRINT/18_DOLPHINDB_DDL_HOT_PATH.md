@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a consistent hot path schema baseline.
 
@@ -56,5 +56,3 @@ Notes:
 - For high-cardinality tenant IDs, use STRING instead of SYMBOL.
 - Keep tick data retention shorter; archive to object storage after PIT reconcile.
 - Patch tables are append-only; do not rewrite hot data.
-
----

@@ -1,14 +1,12 @@
 # 01.02 - Module Dependencies and Extensions
 
 - **Document Series**: 01 Architecture (Part 2/2)
-- **Previous**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)
+- **Previous**: [../01/01_LAYERS_DSL.md](01_LAYERS_DSL.md)
 - **Next**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -28,7 +26,7 @@ Developers who need to understand the internal module layout and extension mecha
 
 ## Prerequisites
 
-- Read [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)
+- Read [../01/01_LAYERS_DSL.md](01_LAYERS_DSL.md)
 - Understand the five-layer architecture and concurrency model
 
 ---
@@ -101,11 +99,11 @@ flowchart LR
  end
  subgraph Layer2["Layer 2"]
  direction TB
- computation_core["computation/core.py"]
+ computation_core["comp/core.py"]
  end
  subgraph Layer3["Layer 3"]
  direction TB
- registry_core["registry/registry.py"]
+ registry_core["registry/reg.py"]
  scope_manager["scope/manager.py"]
  end
  subgraph Layer4["Layer 4"]
@@ -170,12 +168,10 @@ detection; graph exports do not annotate lazy edges.
 ```python
 from di_effect_compat.cache import cache, cached_property  # ADR-008
 
-
 class SignatureCache:
     @cached_property
     def signature(self) -> str:
         return "sig"
-
 
 @cache
 def normalize_name(name: str) -> str:
@@ -199,7 +195,6 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.computation.core import Computation
 from di_effect_core.compiler.core import ExecutionPlan
 
-
 # Custom scope strategy
 class ScopeStrategy(Protocol):
     def get_instance(self, dep_key: DepKey) -> Any:
@@ -208,12 +203,10 @@ class ScopeStrategy(Protocol):
     def cache_instance(self, dep_key: DepKey, instance: Any) -> None:
         raise NotImplementedError("ScopeStrategy.cache_instance must be implemented")
 
-
 # Custom compiler
 class Compiler(Protocol):
     def compile(self, computation: Computation) -> ExecutionPlan:
         raise NotImplementedError("Compiler.compile must be implemented")
-
 
 # Custom resolver
 class Resolver(Protocol):
@@ -232,7 +225,6 @@ from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks.core import hookimpl
 
-
 class TracingPlugin:
     @hookimpl
     def on_event(self, event: EventEnvelope) -> Any:
@@ -249,7 +241,6 @@ class TracingPlugin:
 from typing import Any
 from di_effect_core.runtime.di import di
 from di_effect_core.result.base import Result
-
 
 def my_decorator(func: Any) -> Any:
     @di.injectable

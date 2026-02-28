@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Define deterministic precedence when policies collide.
 
@@ -53,5 +53,3 @@ Notes:
 - Prefer fail-fast in CI and warn in runtime.
 - Schedule granularity inference uses `croniter` when available (baseline 2020-01-01 UTC), with a
   heuristic fallback when it is not installed.
-
----

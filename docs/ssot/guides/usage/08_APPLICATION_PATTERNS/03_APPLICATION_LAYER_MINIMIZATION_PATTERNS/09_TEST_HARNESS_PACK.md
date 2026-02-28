@@ -4,8 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**:
-  [../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 
 - **Example ID**: `APP-TEST-001`
 
@@ -15,15 +14,12 @@
 from typing import Callable, Dict
 from di_effect_core.injector.core import Injector
 
-
 class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
 
-
 def register_base(injector: Injector) -> None:
     injector.register(Database, lambda: Database("sqlite://"))
-
 
 def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Injector:
     injector = Injector()

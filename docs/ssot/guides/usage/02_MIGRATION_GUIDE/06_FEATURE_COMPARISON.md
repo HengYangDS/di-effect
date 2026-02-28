@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
 
 | Feature                  | dependency-injector | injector    | pinject | **di-effect-core**                            |
 | ------------------------ | ------------------- | ----------- | ------- | --------------------------------------------- |
@@ -14,5 +14,3 @@
 | Observability            | No                  | No          | No      | OpenTelemetry (extension-only)                |
 | Learning curve           | Medium              | Low         | Low     | Medium-high (FP concepts)                     |
 | Community support        | Large               | Medium      | Small   | New framework                                 |
-
----

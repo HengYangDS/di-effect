@@ -3,7 +3,7 @@
 - **Status**: Active
 - **Last Updated**: 2026-02-21
 - **Scope**: di-effect-core
-- **Reference map**: [Overview](../data-platform/00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Usage Guides Index](README.md)
 
 ---
 

@@ -6,8 +6,7 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
-  Yong)
+- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -28,7 +27,5 @@ This document is split into focused sections:
 - [Orchestration and Researcher Flow](11_QUANT_DAILY_E2E/11_ORCHESTRATION_AND_RESEARCHER_FLOW.md)
 - [Evidence Bundle](11_QUANT_DAILY_E2E/12_EVIDENCE_BUNDLE.md)
 - [Run Evidence (Local Airflow 3, 2026-02-09)](11_QUANT_DAILY_E2E/13_RUN_EVIDENCE_LOCAL_AIRFLOW_3_2026_02_09.md)
-
----
 
 For cross-links and navigation, use the section index above.

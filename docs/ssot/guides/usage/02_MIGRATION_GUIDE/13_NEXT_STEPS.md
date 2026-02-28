@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
 
 After migration, explore advanced features:
 
@@ -14,7 +14,5 @@ After migration, explore advanced features:
 
 See:
 
-- [01_COMPILATION_CACHE.md](../../core/04/01_COMPILATION_CACHE.md)
-- [01_IMPLEMENTATION_GUIDE.md](../../core/05/01_IMPLEMENTATION_GUIDE.md)
-
----
+- [01_COMPILATION_CACHE.md](../../../core/04/01_COMPILATION_CACHE.md)
+- [01_IMPLEMENTATION_GUIDE.md](../../../core/05/01_IMPLEMENTATION_GUIDE.md)

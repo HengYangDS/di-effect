@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
+- **Reference map**: [03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
 
-### Memory Usage
+## Memory Usage
 
 Each `ResolutionMetrics` consumes ~100 bytes. For 1,000 metrics:
 
@@ -24,5 +24,3 @@ aggregator = MetricsAggregator()
 - 10,000 metrics: ~10ms
 
 **Recommendation**: Call `summary()` infrequently (e.g., once per time window).
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
 
 Integration tests and smoke scripts always run. By default they use deterministic stubs; set
 `DI_EFFECT_IT_REAL=1` and provide env vars to enable real connectors.
@@ -32,10 +32,8 @@ Notes:
 - Optional dependencies must be installed for the corresponding connector.
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
 - See `.config/env/integration/.env.integration.example` for a template; RUN-41 in
-  [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) reads
+  [05_RUNBOOK_REGISTRY.md](../05_RUNBOOK_REGISTRY.md) reads
   `.config/env/integration/.env.integration.local` when present (fallback to repo root
   `.env.integration.local`).
-- Use RUN-40 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to start
-  MSSQL/DolphinDB (optional but recommended for full coverage).
-
----
+- Use RUN-40 in [05_RUNBOOK_REGISTRY.md](../05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to
+  start MSSQL/DolphinDB (optional but recommended for full coverage).

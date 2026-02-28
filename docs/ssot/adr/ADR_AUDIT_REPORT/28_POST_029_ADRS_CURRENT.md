@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 | ADR                                              | Scope     | Decision focus                                                                                                                | Status   |
 | ------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------- | -------- |
@@ -14,5 +14,3 @@
 | ADR-035: Orchestration Adapter Contract          | Extension | Adapter mapping, policy precedence/conflict rules, runtime context normalization, parity tests, deterministic export ordering | Accepted |
 
 All ADRs are authored in English and follow `adr/templates/ADR_TEMPLATE.md`.
-
----

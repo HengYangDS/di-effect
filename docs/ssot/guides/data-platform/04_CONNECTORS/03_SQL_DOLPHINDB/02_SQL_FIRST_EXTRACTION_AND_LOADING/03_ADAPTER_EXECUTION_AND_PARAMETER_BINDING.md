@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../02_SQL_FIRST_EXTRACTION_AND_LOADING.md](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [02_SQL_FIRST_EXTRACTION_AND_LOADING.md](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
 
 ```python
 from di_effect_compat.attrs import frozen
@@ -13,11 +12,9 @@ from di_effect_db.sql import SqlExecutor
 from di_effect_db.sqlalchemy.executor import SqlAlchemyExecutor
 from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
 
-
 @frozen(slots=True)
 class DbConfig:
     dsn: str
-
 
 @di.pure
 def sql_executor(configuration: Inject[DbConfig]) -> SqlExecutor:

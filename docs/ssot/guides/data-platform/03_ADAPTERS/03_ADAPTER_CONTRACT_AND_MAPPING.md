@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
 
 Adapters compile PipelineSpec into orchestrator-native artifacts and enforce policy mappings without
 altering core semantics.
@@ -21,10 +21,8 @@ from typing import Any, Dict
 from di_effect_core.injector.core import Injector
 from di_effect_data.runtime import unwrap_result
 
-
 def run_step(injector: Injector, fn, overrides: Dict[str, Any]) -> object:
     return unwrap_result(injector.run(fn, **overrides))
-
 
 def run_step_entry(
     module_path: str, pipeline_obj: str, step_name: str, overrides: Dict[str, Any]
@@ -41,7 +39,7 @@ Notes:
 - Unknown keys are preserved.
 - Adapters may offer optional helpers (`build`, `normalize_context`).
 
-### Adapter Manifest (Capability Declaration)
+## Adapter Manifest (Capability Declaration)
 
 Adapters expose `manifest()` returning `AdapterManifest` with capabilities and export formats. Use
 the contract helpers for deterministic checks.
@@ -76,12 +74,10 @@ from typing import Any, Dict
 from di_effect_compat.attrs import frozen
 from dynaconf import Dynaconf
 
-
 @frozen(slots=True)
 class AppConfig:
     db_url: str
     retries: int = 2
-
 
 def load_config() -> AppConfig:
     settings = Dynaconf(settings_files=["settings.toml", ".secrets.toml"])
@@ -124,5 +120,3 @@ Recommended keys by adapter:
 | Dagster          | `run_id`, `job_name`, `op_name`, `partition_key`                       |
 | Prefect          | `flow_run_id`, `task_run_id`, `flow_name`, `task_name`                 |
 | DolphinScheduler | `process_instance_id`, `task_instance_id`, `process_name`, `task_name` |
-
----

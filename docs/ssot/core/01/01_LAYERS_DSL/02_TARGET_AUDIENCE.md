@@ -1,10 +1,8 @@
-# Target Audience
+# 01 Target Audience
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
 
 Developers who have finished the quick start and want a deeper understanding of the layered
 architecture and design principles.
-
----

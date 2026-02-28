@@ -61,6 +61,13 @@ config:
   MD044: false
   MD051: false
 
+# Section fragments start at H3 in split SSOT docs.
+overrides:
+  - files:
+      - "docs/ssot/**/[0-9][0-9]_*.md"
+    config:
+      MD001: false
+
 # Scope
 globs:
   - "**/*.md"
@@ -71,6 +78,7 @@ ignores:
   - ".venv/**"
   - "venv/**"
   - "var/**"
+  - "packages/**/var/**"
   - "node_modules/**"
   - "dist/**"
   - "build/**"

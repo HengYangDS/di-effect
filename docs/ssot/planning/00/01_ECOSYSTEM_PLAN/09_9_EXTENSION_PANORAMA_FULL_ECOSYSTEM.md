@@ -2,25 +2,25 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 The extension landscape includes 27 packages grouped by tier.
 
-### 9.0 Progress Snapshot (2026-01-31)
+## 9.0 Progress Snapshot (2026-01-31)
 
 > **Section Goal**: Provide a clear delivery snapshot for tiers and packages.
 
 Status legend: **Implemented** (code + tests), **Partial** (tier has at least one delivered
 package), **Planned** (not delivered).
 
-#### Foundation Coverage
+### Foundation Coverage
 
 | Package          | Role               | Status      | Notes                    |
 | ---------------- | ------------------ | ----------- | ------------------------ |
 | di-effect-compat | Compatibility base | Implemented | Backports + map_backend  |
 | di-effect-stdlib | Utilities          | Implemented | Config, logging, casting |
 
-##### Tier Summary
+#### Tier Summary
 
 | Tier   | Scope                | Status      | Evidence                                                                                            |
 | ------ | -------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
@@ -95,5 +95,3 @@ the adapter surface justifies separate packages.
 - Multi-tenant scope and observability hooks support compliance and audit.
 - Tiered packages allow staged adoption in regulated environments.
 - The extension topology supports growth into governance, AI, and orchestration.
-
----

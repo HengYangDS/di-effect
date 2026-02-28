@@ -1,14 +1,12 @@
 # 03.02 - Dependency Injection System Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 2/5)
-- **Previous**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)
-- **Next**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
+- **Previous**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](01_CORE_TYPES_IMPLEMENTATION.md)
+- **Next**: [../03/03_UTILITIES.md](03_UTILITIES.md)
 - **Reading Time**: 35 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -27,8 +25,8 @@ implementation:
 
 **Related document**:
 
-- [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) - core type
-  definitions (Effect, Result, Computation)
+- [../03/01_CORE_TYPES_IMPLEMENTATION.md](01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions
+  (Effect, Result, Computation)
 
 **Key ADRs applied**:
 
@@ -125,7 +123,6 @@ from typing import Tuple
 from di_effect_compat import attrs
 from di_effect_core.keys.core import DepKey
 
-
 @attrs.frozen
 class GraphStatistics:
     """Dependency graph statistics data object."""
@@ -174,7 +171,6 @@ from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.registry.registry import Registry
 
-
 class Injector:
     """Resolve and execute dependency graphs (single-thread)."""
 
@@ -205,7 +201,6 @@ from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.registry import Registry
 
-
 class ThreadSafeInjector(Injector):
     """Read path lock-free, scope writes locked."""
 
@@ -230,7 +225,6 @@ from typing import Optional
 
 from di_effect_core.injector.config import DIConfig
 
-
 class AsyncInjector:
     """Async injector with asyncio.gather resolution."""
 
@@ -243,13 +237,11 @@ class AsyncInjector:
 
 ```text
 Module Path Purpose
----
 graph/ Dependency graph + Mermaid/JSON + statistics
 injector/ Core injector + thread/async variants + services
 registry/ Registration and scope metadata
 compiler/ ExecutionPlan and spec plan support
 scope/ Scope manager + helpers
----
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
@@ -272,7 +264,7 @@ Failure path coverage: >80%
 
 ## Next Steps
 
-Read [../03/03_UTILITIES.md](../03/03_UTILITIES.md) for:
+Read [../03/03_UTILITIES.md](03_UTILITIES.md) for:
 
 - Scope/Lazy/Registry utilities
 - Hooks/Plugins extension mechanisms

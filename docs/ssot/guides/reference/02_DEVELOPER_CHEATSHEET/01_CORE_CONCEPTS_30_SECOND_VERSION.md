@@ -2,17 +2,15 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
 
 ```python
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 
-
 class Databasee:
     pass
-
 
 # 1. Result[E, T] - type-safe error handling
 result = Result.success(42).map(lambda x: x * 2)  # Success(84)
@@ -36,5 +34,3 @@ injector = Injector()
 injector.register(Databasee, lambda: Databasee())
 db = injector.resolve(Databasee)
 ```
-
----

@@ -2,9 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [ADR Index](ADR_INDEX.md)
 
 ## Section Index
 
@@ -45,7 +43,5 @@ This document is split into focused sections:
 - [Conclusion](ADR_AUDIT_REPORT/33_CONCLUSION.md)
 - [Acceptance Summary](ADR_AUDIT_REPORT/34_ACCEPTANCE_SUMMARY.md)
 - [Execution Status](ADR_AUDIT_REPORT/35_EXECUTION_STATUS.md)
-
----
 
 For cross-links and navigation, use the section index above.

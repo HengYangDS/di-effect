@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Use one resource model across orchestrators, distributed compute, and IO.
 
@@ -25,5 +25,3 @@ Notes:
 - Use `resource.*` for scheduling and throttling.
 - Pool configuration stays in providers.
 - IO clients enforce `max_inflight`.
-
----

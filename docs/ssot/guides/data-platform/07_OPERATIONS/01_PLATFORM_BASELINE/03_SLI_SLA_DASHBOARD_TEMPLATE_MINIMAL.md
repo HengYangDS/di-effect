@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Provide a shared dashboard layout for platform SLI/SLA review.
 
@@ -19,7 +19,5 @@ Panels (minimum):
 
 Notes:
 
-- Use [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md) for L1 latency thresholds.
+- Use [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md) for L1 latency thresholds.
 - Keep panels tagged by `catalog.tier` and `ownership.team`.
-
----

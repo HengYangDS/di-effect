@@ -2,11 +2,11 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
 
 Use this template for production migrations. Maintain one copy per service or program.
 
-### Template Fields
+## Template Fields
 
 | Field          | Description                          | Example                           |
 | -------------- | ------------------------------------ | --------------------------------- |
@@ -32,5 +32,3 @@ Notes:
 - Store logs and reports under the evidence path.
 - Use RUN-70 and RUN-71 as the minimum proof gates for cutover.
 - Capture a rollback script and validated restore steps before Phase 2.
-
----

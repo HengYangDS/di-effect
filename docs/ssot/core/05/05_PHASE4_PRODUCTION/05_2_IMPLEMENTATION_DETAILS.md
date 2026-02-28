@@ -1,10 +1,10 @@
-# 2. Implementation Details
+# 05.2 Implementation Details
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../05_PHASE4_PRODUCTION.md](../05_PHASE4_PRODUCTION.md)
+- **Reference map**: [05_PHASE4_PRODUCTION.md](../05_PHASE4_PRODUCTION.md)
 
-### Day 1-2: OpenTelemetry Integration (ADR-015, extension-only)
+## Day 1-2: OpenTelemetry Integration (ADR-015, extension-only)
 
 **Purpose**: Provide production observability through OpenTelemetry integration.
 
@@ -16,7 +16,6 @@ package, not in core.
 from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks.core import hookimpl
-
 
 class OpenTelemetryPlugin:
     """OpenTelemetry integration plugin for di-effect."""
@@ -111,17 +110,14 @@ from di_effect_core.injector.core import Injector
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
-
 # Define services
 class Database:
     def query(self, sql: str) -> str:
         return f"Result: {sql}"
 
-
 class UserService:
     def __init__(self, db: Database):
         self.db = db
-
 
 # Setup DI container
 injector = Injector()
@@ -190,7 +186,6 @@ def resolve(self, dep_type):
     context = {"dep_type": dep_type, "timestamp": time.time()}
     return self._resolve_with_context(context)
 
-
 # After: Reuse context object
 def resolve(self, dep_type):
     self._context.dep_type = dep_type
@@ -213,5 +208,3 @@ def sorted_nodes(self):
 - [OK] Performance checks meet target budgets
 - [OK] Memory usage stable under load
 - [OK] No performance regressions vs Phase 3
-
----

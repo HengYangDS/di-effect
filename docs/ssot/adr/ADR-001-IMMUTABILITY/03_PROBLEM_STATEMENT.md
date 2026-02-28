@@ -2,12 +2,12 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-001-IMMUTABILITY.md](../ADR-001-IMMUTABILITY.md)
+- **Reference map**: [ADR-001-IMMUTABILITY.md](ADR-001-IMMUTABILITY.md)
 
 **Core Question**: How should the framework core choose data structures that meet performance
 targets while supporting version management, concurrency safety, and deep immutability?
 
-### First-Principles Requirements - Invariants
+## First-Principles Requirements - Invariants
 
 - **Version semantics**: Updates return a new version within the immutable boundary; old versions
   remain rollback-safe within a defined retention window (Scope is a runtime-store exception).
@@ -46,5 +46,3 @@ targets while supporting version management, concurrency safety, and deep immuta
 - **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
   This ADR defines which budgets apply.
 - **Target applicability**: Targets are absolute per backend; CI gates each backend independently.
-
----

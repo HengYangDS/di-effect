@@ -1,8 +1,8 @@
-# 6. Enhanced error diagnostics
+# 04.6 Enhanced error diagnostics
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Provide intelligent diagnostics including spell checks, dependency path tracing,
 > and fix suggestions.
@@ -15,7 +15,7 @@ Diagnostics in v0.3.x are structured and composable:
 - `Injector.diagnostics()` emits a snapshot of graph, plan cache, config, and unresolved edges.
 - `Injector.plan_cache_snapshot()` captures plan compatibility details for `doctor plan`.
 
-### 6.1 Diagnostics flow
+## 6.1 Diagnostics flow
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -50,7 +50,7 @@ flowchart LR
  class R1,R2,R3 layer3
 ```
 
-#### Diagram highlights (continued 4)
+### Diagram highlights (continued 4)
 
 1. **Three-phase diagnostics**: detect -> analyze -> report.
 2. **Path tracing**: record full dependency path for quick root cause.
@@ -66,10 +66,8 @@ flowchart LR
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 
-
 class Database:
     pass
-
 
 injector = Injector()
 
@@ -145,5 +143,3 @@ plan_snapshot = injector.plan_cache_snapshot()
 - `diagnostics` includes graph stats, config, plan cache stats, unresolved edges.
 - `plan_cache_snapshot()` includes plan compatibility and auto-prune results.
 - `di-effect doctor plan --check` fails on incompatible plans; `--prune` applies the policy.
-
----

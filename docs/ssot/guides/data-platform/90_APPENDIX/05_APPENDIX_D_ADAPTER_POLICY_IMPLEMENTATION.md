@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Show how policy keys map to each orchestrator.
 
@@ -41,5 +41,3 @@ Notes:
 - Mappings are adapter responsibilities; core remains unchanged.
 - External policies can be implemented via separate tasks or hooks.
 - `backfill.dedup_key` and `backfill.late_policy` are enforced in adapter logic.
-
----

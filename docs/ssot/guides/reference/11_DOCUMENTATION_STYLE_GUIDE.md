@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [README.md](README.md)
 
 ---
@@ -13,7 +12,7 @@
 - Make formatting consistent and reviewable.
 - Keep diffs small and deterministic.
 - Ensure docs render correctly in GitHub and Sphinx.
-- Provide a minimal toolchain that is easy to run locally and in CI.
+- Provide a minimal toolchain that is low-friction to run locally and in CI.
 
 ---
 
@@ -24,6 +23,12 @@
 - Every SSOT doc starts with a title, then the metadata list.
 - Use a thematic break after metadata to separate it from content.
 - Keep metadata fields consistent: Status, Last Updated, Reference map, Back.
+- Reference map points to the domain map (index) for the document.
+- Split section files link to their parent document.
+- If the document is the domain map, use "This document".
+- Data-platform domain map: `guides/data-platform/00_INTRO/02_OVERVIEW.md`.
+- ADR domain map: `adr/ADR_INDEX.md`.
+- Use a single-line Reference map entry (avoid wrapped link lines).
 
 ### Headings
 

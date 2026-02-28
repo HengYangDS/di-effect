@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_OVERVIEW.md](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Provide a strict priority plan for minute-frequency quant workloads with PIT as a hard
 > constraint.
@@ -20,7 +20,7 @@ sources (RDBMS/Redis/Kafka/FTP/S3/OSS/files) -> landing + CDC normalize -> PIT (
 -> curated/serving -> downstream (BI/API/files)
 ```
 
-### Stage Priorities
+## Stage Priorities
 
 | Stage | Focus                             | Scope (what must exist)                                                                                                                                                                                                                                                                      | Exit Criteria                                                                                                     |
 | ----- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,7 @@ Notes:
 
 | Stage | Evidence anchor (examples)                                                                                                                                                                                                                                           | Verification                                                                                        |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 0     | `examples/data_ingestion/rdbms_connector.py`, `examples/data_fusion/multi_sink.py`, `examples/data_ingestion/hybrid_storage.py`, `examples/data_ingestion/object_store.py`, `examples/data_ingestion/redis_snapshot.py`, `examples/data_ingestion/memmap_storage.py` | [RUN-21](../../reference/05_RUNBOOK_REGISTRY.md)                                                    |
+| 0     | `examples/data_ingestion/rdbms_connector.py`, `examples/data_fusion/multi_sink.py`, `examples/data_ingestion/hybrid_storage.py`, `examples/data_ingestion/object_store.py`, `examples/data_ingestion/redis_snapshot.py`, `examples/data_ingestion/memmap_storage.py` | [RUN-21](../../../reference/05_RUNBOOK_REGISTRY.md)                                                 |
 | 1     | `examples/cdc_and_pit/cdc_to_pit.py`, `examples/cdc_and_pit/binlog_realtime.py`, `examples/data_fusion/multi_source_pit.py`, `examples/advanced_production/monitoring.py`                                                                                            | `tests/integration/data_platform/test_data_platform_examples.py` (stage1 + CDC/PIT)                 |
 | 2     | `examples/advanced_production/governance.py`                                                                                                                                                                                                                         | `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`    |
 | 3     | `examples/advanced_production/streaming.py`                                                                                                                                                                                                                          | `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`     |
@@ -61,5 +61,3 @@ Notes:
 
 Local evidence artifact:
 `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Define field-level redaction without exposing raw tables.
 
@@ -33,5 +33,3 @@ Notes:
 
 - Masking policies are stored in governance services, not in pipeline metadata.
 - Audit must record `principal`, `dataset_id`, `fields`, and policy version.
-
----

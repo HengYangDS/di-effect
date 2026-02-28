@@ -42,6 +42,7 @@ FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?[-]+:?\s*(\|\s*:?[-]+:?\s*)+\|?\s*$')
 THEMATIC_BREAK_MARKERS = {'-'}
 MIN_BREAK_LEN = 3
+_WINDOWS_LONG_PATH_THRESHOLD = 248
 
 # ============================================================================
 # CLI
@@ -175,8 +176,25 @@ def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
     resolved: List[Path] = []
     for path in paths:
         normalized = path if path.is_absolute() else root / path
-        resolved.append(normalized.resolve())
+        resolved.append(_safe_resolve(normalized))
     return resolved
+
+
+def _safe_resolve(path: Path) -> Path:
+    try:
+        resolved = path.resolve()
+    except OSError:
+        resolved = path
+    if os.name != 'nt':
+        return resolved
+    path_str = str(resolved)
+    if path_str.startswith('\\\\?\\'):
+        return resolved
+    if len(path_str) < _WINDOWS_LONG_PATH_THRESHOLD:
+        return resolved
+    if path_str.startswith('\\\\'):
+        return Path('\\\\?\\UNC\\' + path_str.lstrip('\\'))
+    return Path('\\\\?\\' + path_str)
 
 
 def _script_token() -> Optional[str]:

@@ -851,6 +851,9 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         markdown_targets,
         include_changes=_include_changes_md(policy_mode),
     )
+    if markdown_targets_for_checks and not _should_inline_doc_targets(markdown_targets_for_checks):
+        emit_line('Markdown targets too long for inline args; scanning full tree.')
+        markdown_targets_for_checks = []
     docs_targets = [
         path for path in markdown_targets_for_checks if path.startswith(f'{DOCS_DIRNAME}/')
     ]

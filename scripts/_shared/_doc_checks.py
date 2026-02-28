@@ -63,6 +63,9 @@ NO_CJK = 'scripts.checks.check_no_cjk'
 
 DOCS_LINKCHECK = 'scripts.run.run_docs'
 
+MAX_INLINE_DOC_CHARS = 6000
+MAX_INLINE_DOC_COUNT = 200
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -84,6 +87,11 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     path_limited: bool,
     ssot_mode: str = 'full',
 ) -> List[Dict[str, List[str]]]:
+    if _should_expand_scope(rel_all):
+        rel_all = []
+        rel_docs = []
+        rel_ssot = []
+        path_limited = False
     steps = _build_markdown_steps(rel_all)
 
     if not path_limited or rel_docs:
@@ -139,6 +147,16 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
 
 def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
     return {'label': label, 'command': command}
+
+
+def _should_expand_scope(rel_all: Sequence[str]) -> bool:
+    if os.name != 'nt':
+        return False
+    if not rel_all:
+        return False
+    total_chars = sum(len(item) for item in rel_all)
+    # Windows command-line length limit is ~8191; stay comfortably below.
+    return total_chars > MAX_INLINE_DOC_CHARS or len(rel_all) > MAX_INLINE_DOC_COUNT
 
 
 def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:

@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
+- **Reference map**: [06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
 
-### 1. Enable Debug Logging
+## 1. Enable Debug Logging
 
 ```python
 import logging
@@ -63,14 +63,10 @@ stats.print_stats(20)  # Top 20 functions
 ```python
 from memory_profiler import profile
 
-
 @profile
 def resolve_many():
     for _ in range(1000):
         service = injector.resolve(MyService)
 
-
 resolve_many()
 ```
-
----

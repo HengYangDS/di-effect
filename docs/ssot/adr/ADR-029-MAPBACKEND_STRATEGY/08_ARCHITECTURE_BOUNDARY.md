@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-029-MAPBACKEND_STRATEGY.md](../ADR-029-MAPBACKEND_STRATEGY.md)
+- **Reference map**: [ADR-029-MAPBACKEND_STRATEGY.md](ADR-029-MAPBACKEND_STRATEGY.md)
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -26,5 +26,3 @@ flowchart LR
 
 **Isolation Mechanism**: Core code depends on the compat MapBackend selector; backend choice is
 hidden behind the compat boundary.
-
----

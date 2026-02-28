@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Ensure audit events never block critical runs without visibility.
 
@@ -22,5 +22,3 @@ Notes:
 
 - Buffer size and retry policy are adapter settings.
 - Emit `audit.degraded` signal (metric + event) on fallback.
-
----

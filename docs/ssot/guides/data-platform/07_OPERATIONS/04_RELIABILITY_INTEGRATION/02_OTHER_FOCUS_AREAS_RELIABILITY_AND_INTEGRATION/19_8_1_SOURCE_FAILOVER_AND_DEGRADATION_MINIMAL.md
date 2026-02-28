@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Reference map**: [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Keep pipelines available without hiding data risk.
 
@@ -31,4 +30,4 @@ Notes:
 - Use `source.failover.mode=manual` for regulated datasets.
 - Degraded runs should lower `quality.severity` to warn unless explicitly approved.
 - The failover flow is defined in
-  [02_SCHEMA_CHECKPOINT.md](../04_CONNECTORS/02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal).
+  [02_SCHEMA_CHECKPOINT.md](../../../04_CONNECTORS/02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal).

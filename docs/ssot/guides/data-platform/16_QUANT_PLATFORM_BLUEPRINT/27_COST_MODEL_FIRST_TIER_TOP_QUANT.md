@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide an all-in cost estimate (cash + bonus + benefits).
 
@@ -32,5 +32,3 @@ Leader compensation (top quant, first-tier):
 
 - Total comp: 13.0M to 18.0M RMB.
 - Typical target: 15M to 16M RMB with balanced seniority.
-
----

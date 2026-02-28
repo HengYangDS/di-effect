@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: This document
 - **Back**: [../README.md](../README.md)
 
 ## Overview
@@ -242,5 +241,5 @@ var/benchmarks/                # Generated data (gitignored)
 ## See Also
 
 - [pytest-benchmark documentation](https://pytest-benchmark.readthedocs.io/en/latest/)
-- [Resource Limits ADR](../../adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md)
-- [Observability Strategy ADR](../../adr/ADR-011-OBSERVABILITY_STRATEGY.md)
+- [Resource Limits ADR](../../adr/ADR-036-RESOURCE_LIMITS_PLACEMENT/ADR-036-RESOURCE_LIMITS_PLACEMENT.md)
+- [Observability Strategy ADR](../../adr/ADR-011-OBSERVABILITY_STRATEGY/ADR-011-OBSERVABILITY_STRATEGY.md)

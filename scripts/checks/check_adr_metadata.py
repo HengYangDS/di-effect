@@ -32,7 +32,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 LATEST_RE = re.compile(r'^- \*\*Latest Version\*\*:\s*(\d+\.\d+)\s*$')
 UPDATED_RE = re.compile(r'^- \*\*Updated\*\*:\s*(\d{4}-\d{2}-\d{2})\s*$')
-HISTORY_HEADING_RE = re.compile(r'^##\s+Version History\b', re.IGNORECASE)
+HISTORY_HEADING_RE = re.compile(r'^#{1,6}\s+Version History\b', re.IGNORECASE)
 
 # ============================================================================
 # CLI
@@ -128,6 +128,16 @@ def _find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str
     return None, None
 
 
+def _find_split_version_history(path: Path) -> Tuple[Optional[str], Optional[str]]:
+    candidates = sorted(path.parent.glob('*_VERSION_HISTORY.md'))
+    for candidate in candidates:
+        lines = read_text(candidate, encoding='utf-8-sig').splitlines()
+        version, date = _find_version_history(lines)
+        if version and date:
+            return version, date
+    return None, None
+
+
 def _version_history_indices(
     header_cols: List[str],
 ) -> Tuple[Optional[int], Optional[int]]:
@@ -184,6 +194,8 @@ def _validate_adr_file(path: Path) -> List[str]:
     lines = read_text(path, encoding='utf-8-sig').splitlines()
     latest, updated = _find_metadata(lines)
     top_version, top_date = _find_version_history(lines)
+    if top_version is None or top_date is None:
+        top_version, top_date = _find_split_version_history(path)
 
     if latest is None:
         errors.append(f'{path}: missing Latest Version metadata')

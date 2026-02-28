@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Hard constraints:
 
@@ -35,5 +35,3 @@ Optimization objectives (ranked):
 5. Flexibility and extensibility.
 6. Performance (profiled).
 7. Integration readiness via extensions.
-
----

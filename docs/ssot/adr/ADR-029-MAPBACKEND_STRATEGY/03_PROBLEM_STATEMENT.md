@@ -2,12 +2,12 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-029-MAPBACKEND_STRATEGY.md](../ADR-029-MAPBACKEND_STRATEGY.md)
+- **Reference map**: [ADR-029-MAPBACKEND_STRATEGY.md](ADR-029-MAPBACKEND_STRATEGY.md)
 
 **Core Question**: How should di-effect-core select and govern MapBackend implementations while
 ensuring stable semantics and diagnostics across environments?
 
-### First-Principles Requirements - Invariants
+## First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Map operations are consistent across backends.
 - **Behavioral invariant**: Backend selection is deterministic and process-wide.
@@ -35,5 +35,3 @@ ensuring stable semantics and diagnostics across environments?
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
-
----

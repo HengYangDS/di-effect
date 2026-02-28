@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GOVERNANCE_COMPLIANCE.md](../03_GOVERNANCE_COMPLIANCE.md)
+- **Reference map**: [03_GOVERNANCE_COMPLIANCE.md](../03_GOVERNANCE_COMPLIANCE.md)
 
 ## Section Index
 
@@ -24,7 +24,5 @@ This document is split into focused sections:
 - [5.1 Access Review - Minimal Template](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/14_5_1_ACCESS_REVIEW_MINIMAL_TEMPLATE.md)
 - [6. Governance Access Flow](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/15_6_GOVERNANCE_ACCESS_FLOW.md)
 - [6.1 Cross-Team Sharing Agreement (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/16_6_1_CROSS_TEAM_SHARING_AGREEMENT_MINIMAL.md)
-
----
 
 For cross-links and navigation, use the section index above.

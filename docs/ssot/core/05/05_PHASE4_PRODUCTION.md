@@ -3,9 +3,8 @@
 - **Version**: 6.3 Final
 - **Last Updated**: 2026-02-28
 - **Status**: Extracted from Implementation Guide
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -23,7 +22,5 @@ This document is split into focused sections:
 - [Appendix A: Observability Implementation Guide - ADR-011](05_PHASE4_PRODUCTION/08_APPENDIX_A_OBSERVABILITY_IMPLEMENTATION_GUIDE_ADR_011.md)
 - [Appendix B: Type System Implementation Guide](05_PHASE4_PRODUCTION/09_APPENDIX_B_TYPE_SYSTEM_IMPLEMENTATION_GUIDE.md)
 - [Summary](05_PHASE4_PRODUCTION/10_SUMMARY.md)
-
----
 
 For cross-links and navigation, use the section index above.

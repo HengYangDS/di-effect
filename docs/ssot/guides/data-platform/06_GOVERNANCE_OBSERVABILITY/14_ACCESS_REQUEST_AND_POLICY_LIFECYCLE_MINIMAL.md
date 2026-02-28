@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Make permission changes explicit and auditable.
 
@@ -25,5 +25,3 @@ Notes:
 
 - Avoid writing field-level policies into raw tables.
 - Use the same audit sink as other governance events.
-
----

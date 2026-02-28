@@ -4,8 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**:
-  [../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 
 - **Example ID**: `APP-BOOT-001`
 
@@ -18,7 +17,6 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.hooks.core import get_global_hooks
 
-
 @frozen
 class ProviderSpec:
     key: object
@@ -26,12 +24,10 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
-
 @frozen
 class BootSpec:
     providers: Iterable[ProviderSpec]
     hooks: Iterable[object]
-
 
 def build_injector(spec: BootSpec) -> Injector:
     injector = Injector()
@@ -43,10 +39,8 @@ def build_injector(spec: BootSpec) -> Injector:
         get_global_hooks().register(hook)
     return injector
 
-
 class Database:
     pass
-
 
 spec = BootSpec(
     providers=[ProviderSpec(Database, lambda: Database(), scope=Scope.SINGLETON)],

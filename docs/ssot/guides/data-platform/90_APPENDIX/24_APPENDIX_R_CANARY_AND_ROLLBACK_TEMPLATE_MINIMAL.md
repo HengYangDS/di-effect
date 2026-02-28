@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Provide a simple, consistent release pattern for integrations.
 
@@ -36,5 +36,3 @@ Notes:
 - Prefer `obs.freshness_sla_s` and `sla.*` thresholds for signals.
 - Keep canary aligned with `obs.freshness_sla_s` and `sla.*`.
 - Store canary decisions in the audit sink.
-
----

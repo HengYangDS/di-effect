@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Ensure tenant isolation without over-fragmenting storage.
 
@@ -38,7 +38,8 @@ Access matrix (quant example):
 
 Notes:
 
-- Align with RBAC/ABAC guidance in [06_GOVERNANCE_OBSERVABILITY.md](06_GOVERNANCE_OBSERVABILITY.md).
+- Align with RBAC/ABAC guidance in
+  [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md).
 - Use `catalog.tier`, `governance.classification`, and `governance.region` as ABAC conditions.
 
 Field-level redaction (example):
@@ -49,5 +50,3 @@ select symbol, event_time,
 from snapshot_ods
 where tenant_id = $tenant_id
 ```
-
----

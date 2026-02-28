@@ -1,8 +1,8 @@
-# Appendix B: Glossary
+# 00 Appendix B: Glossary
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_EXAMPLES_FAQ_APPENDIX.md](../03_EXAMPLES_FAQ_APPENDIX.md)
+- **Reference map**: [03_EXAMPLES_FAQ_APPENDIX.md](../03_EXAMPLES_FAQ_APPENDIX.md)
 
 | Term             | Definition                                                            |
 | ---------------- | --------------------------------------------------------------------- |

@@ -1,14 +1,12 @@
 # 03.04 - Hooks and Plugin System
 
 - **Document Series**: 03 Implementation Guide (Part 4/5)
-- **Previous**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
-- **Next**: [../03/05_TESTING.md](../03/05_TESTING.md)
+- **Previous**: [../03/03_UTILITIES.md](03_UTILITIES.md)
+- **Next**: [../03/05_TESTING.md](05_TESTING.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -54,7 +52,6 @@ from di_effect_core.events.envelope import EventEnvelope
 hookspec = pluggy.HookspecMarker("di_effect_core")
 hookimpl = pluggy.HookimplMarker("di_effect_core")
 
-
 class HookSpecs:
     """Hook specifications for extensions."""
 
@@ -76,7 +73,6 @@ import pluggy
 from typing import Any, Callable, Optional
 from di_effect_core.hooks.core import HookSpecs
 from di_effect_core.events.envelope import EventEnvelope
-
 
 class HookManager:
     """Hook manager.
@@ -150,10 +146,8 @@ class HookManager:
         except Exception:
             return True
 
-
 # Global HookManager (optional, for global hooks)
 _global_hooks: Optional[HookManager] = None
-
 
 def get_global_hooks() -> HookManager:
     """Get global HookManager."""
@@ -195,7 +189,6 @@ Example:
 
 ```python
 from di_effect_core.hooks.plugins import Manifest
-
 
 class MyPlugin:
     def manifest(self) -> Manifest:
@@ -240,7 +233,6 @@ class MyPlugin:
 from typing import Any
 
 from di_effect_core.hooks.core import hookimpl
-
 
 class OpenTelemetryPlugin:
     """OpenTelemetry integration plugin.
@@ -313,11 +305,9 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 
 ```text
 Module Path Purpose
----
 hooks/core.py Hook system (Pluggy)
 hooks/plugins.py Plugin helpers
 packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
----
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
@@ -343,7 +333,7 @@ Failure path coverage: >80%
 
 ## Next Steps
 
-Read [../03/05_TESTING.md](../03/05_TESTING.md) for:
+Read [../03/05_TESTING.md](05_TESTING.md) for:
 
 - Failure scenario testing (P1-5)
 - Performance checks (P1-6)

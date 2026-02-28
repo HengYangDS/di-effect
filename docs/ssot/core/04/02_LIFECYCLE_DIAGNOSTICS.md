@@ -1,14 +1,12 @@
 # 04.02 - Lifecycle and Diagnostics
 
 - **Document Series**: 04 Advanced Features (Part 2/2)
-- **Previous**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
+- **Previous**: [../04/01_COMPILATION_CACHE.md](01_COMPILATION_CACHE.md)
 - **Next**: [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -26,7 +24,5 @@ This document is split into focused sections:
 - [7. Completeness checks](02_LIFECYCLE_DIAGNOSTICS/08_7_COMPLETENESS_CHECKS.md)
 - [8. Health checks - P2-13](02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_P2_13.md)
 - [Next Steps](02_LIFECYCLE_DIAGNOSTICS/10_NEXT_STEPS.md)
-
----
 
 For cross-links and navigation, use the section index above.

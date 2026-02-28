@@ -1,10 +1,10 @@
-# This Document Covers
+# 02 This Document Covers
 
 - **Status**: Active
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
 
 - Section 0. Layer 0: Result - explicit error boundary
 
@@ -15,5 +15,3 @@
 - Section 3. Layer 4: Injector - orchestration layer
 
 - Section 4. Supporting types
-
----

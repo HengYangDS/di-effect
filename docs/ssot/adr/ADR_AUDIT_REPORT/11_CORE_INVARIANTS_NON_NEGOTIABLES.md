@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 1. **Single runtime engine**: five-layer architecture remains the only runtime engine.
 2. **Explicit error boundaries**: Result is the business failure channel; framework failures are
@@ -50,5 +50,3 @@ correctness for zero-dep purity. 27. **App-layer minimization**: explicit regist
 config boundaries, and minimal bootstrap patterns are mandatory and must remain extension-free by
 default. 28. **Design clarity**: new contributors should understand core flow in under 30 minutes;
 changes must be localized and reviewable.
-
----

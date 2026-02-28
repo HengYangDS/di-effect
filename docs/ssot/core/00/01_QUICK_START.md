@@ -1,13 +1,11 @@
 # 00.01 - Quick Start Guide
 
 - **Document Series**: 00 Overview (Part 1/2)
-- **Next**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
+- **Next**: [../00/02_EXAMPLES_FAQ.md](02_EXAMPLES_FAQ.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -24,7 +22,5 @@ This document is split into focused sections:
 - [4. ADR Decision Summary](01_QUICK_START/07_4_ADR_DECISION_SUMMARY.md)
 - [5. API Reference](01_QUICK_START/08_5_API_REFERENCE.md)
 - [Next Steps](01_QUICK_START/09_NEXT_STEPS.md)
-
----
 
 For cross-links and navigation, use the section index above.

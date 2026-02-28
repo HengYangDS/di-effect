@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 | Risk                   | Impact                           | Mitigation                           |
 | ---------------------- | -------------------------------- | ------------------------------------ |
@@ -11,5 +11,3 @@
 | Scope semantics drift  | Runtime bugs                     | ADR update + tests for session scope |
 | Observability coupling | Hidden deps                      | Keep exporters in extension packages |
 | Compat sprawl          | Extra package overhead           | Keep compat minimal and stable       |
-
----

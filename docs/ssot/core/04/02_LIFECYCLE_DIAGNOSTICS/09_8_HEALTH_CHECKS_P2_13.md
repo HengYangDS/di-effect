@@ -1,15 +1,15 @@
-# 8. Health checks - P2-13
+# 04.8 Health checks - P2-13
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Provide production health monitoring for DI injectors, supporting K8s probes and
 > Prometheus metrics (optional observability extra).
 
 **Implementation phase**: Phase 4 (production readiness)
 
-### 8.1 Health state transitions
+## 8.1 Health state transitions
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -41,7 +41,7 @@ flowchart LR
  class U1,U2 layer3
 ```
 
-#### Diagram highlights (continued 5)
+### Diagram highlights (continued 5)
 
 1. **Three-state model**: HEALTHY -> DEGRADED -> UNHEALTHY.
 2. **Progressive degradation**: optional failure -> degraded, critical failure -> unhealthy.
@@ -56,7 +56,6 @@ flowchart LR
 """Health checks (P2-13)."""
 
 from typing import Any, Dict
-
 
 class HealthCheck:
     """DI injector health check."""
@@ -87,5 +86,3 @@ class HealthCheck:
 | --------- | --------------- | --------------------- | ------------------------- |
 | Liveness  | `/health/live`  | process liveness      | restart pod               |
 | Readiness | `/health/ready` | readiness for traffic | remove from load balancer |
-
----

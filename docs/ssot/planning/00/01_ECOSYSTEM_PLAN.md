@@ -11,9 +11,7 @@
 - **Decision Date**: 2026-01-25
 - **Scope**: Monorepo structure, core scope, stdlib scope, extension panorama
 - **Owner**: Architecture Committee
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Planning Index](../README.md)
 
 ## Section Index
 
@@ -40,7 +38,5 @@ This document is split into focused sections:
 - [19. Open Decisions](01_ECOSYSTEM_PLAN/19_OPEN_DECISIONS.md)
 - [20. Next Actions](01_ECOSYSTEM_PLAN/20_NEXT_ACTIONS.md)
 - [21. Execution Roadmap (Stages 0-5)](01_ECOSYSTEM_PLAN/21_EXECUTION_ROADMAP_STAGES_0_5.md)
-
----
 
 For cross-links and navigation, use the section index above.

@@ -1,14 +1,12 @@
 # 03.03 - Utility Implementations
 
 - **Document Series**: 03 Implementation Guide (Part 3/5)
-- **Previous**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)
-- **Next**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)
+- **Previous**: [../03/02_DI_SYSTEM.md](02_DI_SYSTEM.md)
+- **Next**: [../03/04_HOOKS_PLUGINS.md](04_HOOKS_PLUGINS.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
@@ -56,7 +54,6 @@ from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.state import _current_request_scope
 from di_effect_core.scope.state import _current_session_scope
 
-
 @attrs.frozen
 class SessionToken:
     _state: "_SessionState" = attrs.field(alias="_state")
@@ -64,7 +61,6 @@ class SessionToken:
     @property
     def scope(self) -> ScopeContext:
         return self._state.scope
-
 
 class ScopeManager:
     """Scope manager with version tracking and caches."""
@@ -107,7 +103,6 @@ from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.types import T
 
-
 class Lazy(Generic[T]):
     """Deferred dependency proxy."""
 
@@ -137,7 +132,6 @@ from typing import Optional
 
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
-
 
 class Registry:
     """Dependency registry with version tracking."""
@@ -192,13 +186,11 @@ empty = to_pmap(None)
 
 ```text
 Module Path Purpose
----
 scope/ Scope management (contextvars, session tokens)
 runtime/lazy.py Lazy[T] resolution helpers
 registry/ Registry + versioning (ADR-013)
 normalize/ Canonicalization helpers
 collections/pmap.py Persistent map helpers
----
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
@@ -220,7 +212,7 @@ Coverage target: Line >=95%, Branch >=90%
 
 ## Next Steps
 
-Read [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) for:
+Read [../03/04_HOOKS_PLUGINS.md](04_HOOKS_PLUGINS.md) for:
 
 - Hooks/plugin system (Pluggy-based)
 - OpenTelemetry integration plugin (extension-only)

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Show how metadata is passed from DSL to adapters.
 
@@ -17,13 +17,10 @@ from typing import Dict, List, Any
 from di_effect_data.pipeline.steps import pipeline, step
 from di_effect_core.injector.core import Injector
 
-
 class AppConfig:
     pass
 
-
 Rows = List[Dict[str, object]]
-
 
 class AirflowAdapter:
     def __init__(self, injector: Injector) -> None:
@@ -31,7 +28,6 @@ class AirflowAdapter:
 
     def build(self, spec: Any) -> Any:
         return {"dag": spec}
-
 
 injector = Injector()
 
@@ -45,12 +41,10 @@ step_meta = {
     "resource.memory_mb": 4096,
 }
 
-
 @step(metadata=step_meta)
 def extract(configuration: AppConfig) -> Rows:
     _ = configuration
     return [{"order_id": 1, "amount": 10.0}]
-
 
 etl = (
     pipeline("orders_etl", metadata=pipeline_meta).steps(extract).schedule("0 2 * * *")
@@ -62,5 +56,3 @@ Notes:
 
 - `pipeline_meta` and `step_meta` follow Appendix E.
 - Adapters map policies during build or export.
-
----

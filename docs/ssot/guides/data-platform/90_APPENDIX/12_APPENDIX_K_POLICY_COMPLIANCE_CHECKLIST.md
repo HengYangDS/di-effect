@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
 
 > **Goal**: Provide a minimal production readiness checklist.
 
@@ -20,5 +20,3 @@ Checklist:
 - `resource.*` + `sla.*` are set for critical workloads.
 - `obs.*` is set for tier-1 datasets.
 - `source.*` + `sink.*` are set for external IO; `governance.*` is set when PII is processed.
-
----

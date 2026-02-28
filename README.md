@@ -3,10 +3,7 @@
 Monorepo for the di-effect ecosystem packages.
 
 - **Last Updated**: 2026-02-28
-
-Reference map:
-[docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
-(Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Docs Index](docs/README.md)
 
 ---
 

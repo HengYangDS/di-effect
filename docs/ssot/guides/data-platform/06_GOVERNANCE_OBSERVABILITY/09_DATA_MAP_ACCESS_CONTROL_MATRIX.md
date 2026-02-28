@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Define who can see what in the data map UI.
 
@@ -22,5 +22,3 @@ Notes:
 
 - Access is gated by `catalog.tier` and `governance.classification`.
 - All data map access is logged and auditable.
-
----

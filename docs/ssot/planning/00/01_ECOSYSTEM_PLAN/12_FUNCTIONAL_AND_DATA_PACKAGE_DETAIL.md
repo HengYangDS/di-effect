@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 Package: di-effect-fp
 
@@ -24,5 +24,3 @@ Package: di-effect-dataeng
 
 - ETL workflows, data quality checks, BI integration, time-series systems.
 - Platform IO connectors (RDBMS/Redis/object store) for data-platform pipelines.
-
----

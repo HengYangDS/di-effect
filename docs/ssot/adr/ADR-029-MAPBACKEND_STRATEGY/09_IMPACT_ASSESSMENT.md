@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-029-MAPBACKEND_STRATEGY.md](../ADR-029-MAPBACKEND_STRATEGY.md)
+- **Reference map**: [ADR-029-MAPBACKEND_STRATEGY.md](ADR-029-MAPBACKEND_STRATEGY.md)
 
-### Advantages
+## Advantages
 
 - **Performance**: Fast path when available.
 - **Portability**: Safe fallback for environments without C extensions.
@@ -23,5 +23,3 @@
 1. Auto selection is cached and deterministic.
 2. Parity tests cover MapBackend semantics.
 3. Diagnostics payload is exposed in observability hooks.
-
----

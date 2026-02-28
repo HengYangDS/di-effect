@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Keep cross-system metrics queryable with stable names.
 
@@ -30,5 +30,3 @@ Notes:
 - Emit through hooks.
 - Avoid high-cardinality tags beyond `run_id` and `step.name`.
 - Metric names are emitted signals (not metadata keys) and do not require registry entries.
-
----

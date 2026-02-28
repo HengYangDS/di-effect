@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
-  Shu -> Yong)
+- **Reference map**: [Reference Guides Index](README.md)
 
 **5-minute overview** | [Full document](../../core/00/00_STATUS.md)
 
@@ -25,7 +24,5 @@ This document is split into focused sections:
 - [Format Selection](01_QUICK_REFERENCE/10_FORMAT_SELECTION.md)
 - [Implementation Timeline](01_QUICK_REFERENCE/11_IMPLEMENTATION_TIMELINE.md)
 - [Quick Navigation](01_QUICK_REFERENCE/12_QUICK_NAVIGATION.md)
-
----
 
 For cross-links and navigation, use the section index above.

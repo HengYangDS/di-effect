@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
 
 Objective: maximize long-term enterprise value under strict constraints: correctness, explicit
 boundaries, testability, minimal app surface, readability, maintainability, flexibility,
@@ -15,7 +15,7 @@ Success means a stable core that is complete within its semantic boundary, with 
 area, a minimal app-facing workflow, and an extension system that scales without architectural
 drift.
 
-### Balance Rules - Trade-off Ladder
+## Balance Rules - Trade-off Ladder
 
 | Tension                             | Balance rule                                                                                       | Outcome                          |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------- |
@@ -27,5 +27,3 @@ drift.
 | Observability vs overhead           | Hooks in core; exporters in extensions                                                             | Observability without core bloat |
 | Reuse vs reinvention                | Prefer mature packages; avoid bespoke core frameworks                                              | Lower risk and higher quality    |
 | Governance vs velocity              | Encode governance in metadata + CI profiles; runtime warns and preserves unknown keys              | Compliance without blocking      |
-
----

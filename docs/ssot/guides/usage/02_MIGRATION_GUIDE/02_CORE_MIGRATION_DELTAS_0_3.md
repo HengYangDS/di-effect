@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
 
 - **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime
   params.
@@ -23,5 +23,3 @@
 
 - **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass
   them to `load_config_file()`/`load_config()`.
-
----

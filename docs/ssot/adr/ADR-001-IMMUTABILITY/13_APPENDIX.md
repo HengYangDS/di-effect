@@ -2,14 +2,14 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../ADR-001-IMMUTABILITY.md](../ADR-001-IMMUTABILITY.md)
+- **Reference map**: [ADR-001-IMMUTABILITY.md](ADR-001-IMMUTABILITY.md)
 
-### A. Design Prototypes - Representative Examples
+## A. Design Prototypes - Representative Examples
 
 **Notes**: A1-A5 use `MapBackend` as the map abstraction; selection and semantics are defined in
 ADR-029. Prototypes are illustrative only and do not override ADR requirements.
 
-#### A1. Registry - Mutable shell + MapBackend
+### A1. Registry - Mutable shell + MapBackend
 
 ```python
 from typing import Any, Callable, Type
@@ -22,7 +22,6 @@ from di_effect_compat.map_backend import (
 )
 
 Provider = Callable[[], Any]
-
 
 class Registry:
     def __init__(self) -> None:
@@ -42,7 +41,6 @@ class Registry:
 ```python
 from typing import Tuple
 from di_effect_compat.attrs import frozen
-
 
 @frozen(slots=True)
 class ExecutionPlan:
@@ -70,7 +68,6 @@ from typing import Any, Callable, Type
 
 from di_effect_compat.map_backend import MapBackend, map_backend
 
-
 class Scope:
     def __init__(self) -> None:
         self._instances: MapBackend = map_backend()
@@ -96,7 +93,6 @@ from typing import Type
 
 from di_effect_compat.attrs import frozen, field
 
-
 @frozen(slots=True)
 class DependencyGraph:
     nodes = field(factory=pset)
@@ -119,13 +115,11 @@ from di_effect_compat.attrs import frozen, field
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.types import T
 
-
 @frozen(slots=True)
 class Registration:
     factory: Callable[[], T] = field()
     scope: str = field(default="singleton")
     version: int = field(default=0)
-
 
 @frozen(slots=True)
 class Computation:
@@ -143,7 +137,6 @@ class Computation:
 
 ```python
 from di_effect_compat.attrs import frozen
-
 
 @frozen
 class Config:
@@ -189,12 +182,10 @@ Backend diagnostics payload is defined in ADR-029.
 ```python
 from di_effect_compat.attrs import frozen
 
-
 @frozen(slots=True)
 class RetentionPolicy:
     max_generations: int = 2
     ttl_seconds: int = 3600
-
 
 policy = RetentionPolicy(max_generations=3, ttl_seconds=900)
 ```
@@ -208,5 +199,3 @@ Notes:
 
 MapBackend microbench results are defined in ADR-029. System-level targets remain in "Performance
 and Stability Targets".
-
----

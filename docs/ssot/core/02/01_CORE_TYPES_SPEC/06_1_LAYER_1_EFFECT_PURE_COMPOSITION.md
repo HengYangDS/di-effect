@@ -1,13 +1,13 @@
-# 1. Layer 1: Effect - pure composition
+# 02.1 Layer 1: Effect - pure composition
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
 
 > **Section Goal**: Define the pure functional Effect type, implement monad laws, and avoid
 > dependency on the DI injector.
 
-### 1.1 Design principles - ADR-002
+## 1.1 Design principles - ADR-002
 
 The Effect layer is a **pure functional abstraction** and does not depend on the DI injector:
 
@@ -49,7 +49,7 @@ flowchart LR
  class Left,Right,Assoc layer2
 ```
 
-#### Diagram highlights
+### Diagram highlights
 
 1. **Four monad operations**: pure lifts values, map transforms, flat_map chains, run executes.
 2. **Law validation**: left identity, right identity, associativity guarantee correctness.
@@ -93,7 +93,6 @@ from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 U = TypeVar("U")
-
 
 @frozen(slots=True)
 class Effect(Generic[R, E, T]):
@@ -153,7 +152,6 @@ class Effect(Generic[R, E, T]):
 from typing import Any
 from di_effect_core.runtime.effect import Effect
 
-
 def test_left_identity() -> Any:
     ctx: dict = {}
 
@@ -162,18 +160,14 @@ def test_left_identity() -> Any:
 
     assert Effect.pure(10).flat_map(f).run(ctx) == f(10).run(ctx)
 
-
 # Right identity
-
 
 def test_right_identity() -> Any:
     ctx: dict = {}
     m = Effect.pure(42)
     assert m.flat_map(Effect.pure).run(ctx) == m.run(ctx)
 
-
 # Associativity
-
 
 def test_associativity() -> Any:
     ctx: dict = {}
@@ -190,5 +184,3 @@ def test_associativity() -> Any:
 
     assert left.run(ctx) == right.run(ctx)
 ```
-
----

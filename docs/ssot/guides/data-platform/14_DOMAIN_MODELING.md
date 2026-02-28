@@ -4,7 +4,7 @@
 - **Status**: Active
 - **Owner**: Architecture Committee
 - **Last Updated**: 2026-02-10
-- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 > **Section Goal**: Define the canonical domain model for a multi-market quant data platform with
 > PIT semantics.

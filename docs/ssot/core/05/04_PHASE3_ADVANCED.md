@@ -3,22 +3,24 @@
 - **Version**: 6.3 Final
 - **Last Updated**: 2026-02-20
 - **Status**: Extracted from Implementation Guide
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
-- **Reference map**:
-  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
+- **Reference map**: [Core Index](../README.md)
 
 ---
 
 ## Navigation
 
-- **Previous**: [03_PHASE2_CORE_FEATURES.md](./03_PHASE2_CORE_FEATURES.md)
-- **Next**: [05_PHASE4_PRODUCTION.md](./05_PHASE4_PRODUCTION.md)
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [03_PHASE2_CORE_FEATURES.md](03_PHASE2_CORE_FEATURES.md)
+- **Next**: [05_PHASE4_PRODUCTION.md](05_PHASE4_PRODUCTION.md)
+- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
-  - [ADR-013](../../adr/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive compilation
-  - [ADR-016](../../adr/ADR-016-GLOBAL_CACHE.md) - Global cache
-  - [ADR-006](../../adr/ADR-006-CONSTRUCTOR_INJECTION.md) - Constructor injection
-  - [ADR-033](../../adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy resolution
+  - [ADR-013](../../adr/ADR-013-PROGRESSIVE_COMPILATION/ADR-013-PROGRESSIVE_COMPILATION.md) -
+    Progressive compilation
+  - [ADR-016](../../adr/ADR-016-GLOBAL_CACHE/ADR-016-GLOBAL_CACHE.md) - Global cache
+  - [ADR-006](../../adr/ADR-006-CONSTRUCTOR_INJECTION/ADR-006-CONSTRUCTOR_INJECTION.md) -
+    Constructor injection
+  - [ADR-033](../../adr/ADR-033-DEPENDENCY_CYCLE_POLICY/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy
+    resolution
   - [../../guides/perf/01_BENCHMARKS.md](../../guides/perf/01_BENCHMARKS.md) - Performance targets
 
 ---
@@ -102,16 +104,13 @@ from typing import Any
 from di_effect_compat.attrs import frozen
 from di_effect_core.compiler.core import ExecutionPlan, compile_execution_plan
 
-
 def _comp_key(comp) -> object:
     return getattr(comp, "_fn", comp)
-
 
 @frozen(slots=True)
 class PlanCacheEntry:
     plan: ExecutionPlan
     compile_ms: float
-
 
 class Injector:
     def run(self, comp: Any, **overrides: Any) -> Any:
@@ -177,7 +176,6 @@ from typing import Any, Optional
 import threading
 from di_effect_compat.map_backend import map_backend
 
-
 class GlobalCache:
     """Thread-safe global cache for sharing plans across injectors."""
 
@@ -239,18 +237,14 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
-
 class Database:
     pass
-
 
 class Cache:
     pass
 
-
 injector = Injector()
 di = di.use(injector)
-
 
 @di.register
 class UserService:
@@ -258,11 +252,9 @@ class UserService:
         self.db = db
         self.cache = cache
 
-
 # Automatic dependency resolution from type hints
 service = injector.resolve(UserService)
 _ = service
-
 
 # Lazy[T] breaks cycles (ADR-033)
 class OrderService:
@@ -294,7 +286,6 @@ class OrderService:
 from typing import Callable, Generic, Optional, TypeVar, Any
 
 T = TypeVar("T")
-
 
 class Lazy(Generic[T]):
     """Lazy wrapper for deferred resolution."""
@@ -332,11 +323,9 @@ class ServiceA:
         b = self._b.get()  # Resolve on demand
         b.do_something()
 
-
 class ServiceB:
     def __init__(self, a: Inject[ServiceA]) -> None:
         self._a = a
-
 
 # Pattern 2: Defer expensive initialization
 class HeavyService:
@@ -367,7 +356,6 @@ class HeavyService:
 ```python
 from typing import Any, Protocol
 
-
 class Lifecycle(Protocol):
     """Protocol for lifecycle-aware objects."""
 
@@ -378,7 +366,6 @@ class Lifecycle(Protocol):
     def __pre_destroy__(self) -> Any:
         """Called before object destruction."""
         ...
-
 
 # Example: Database connection pool
 class DatabasePool:
@@ -406,7 +393,6 @@ class DatabasePool:
 from typing import Any, List
 from dataclasses import dataclass
 
-
 @dataclass
 class ResolutionTrace:
     """Trace of dependency resolution."""
@@ -415,7 +401,6 @@ class ResolutionTrace:
     scope: str
     duration_ms: float
     children: List["ResolutionTrace"]
-
 
 class DiagnosticInjector(Injector):
     """Injector with diagnostic capabilities."""

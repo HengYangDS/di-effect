@@ -3,9 +3,7 @@
 - **Status**: Active
 - **Last Updated**: 2026-02-28
 - **Scope**: ADR-to-code and code-to-ADR bidirectional mapping
-- **Reference map**:
-  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
-  (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [ADR Index](ADR_INDEX.md)
 
 Canonical registry used by `scripts/checks/check_adr_code_links.py` to validate ADR and code linkage
 consistency in both directions.

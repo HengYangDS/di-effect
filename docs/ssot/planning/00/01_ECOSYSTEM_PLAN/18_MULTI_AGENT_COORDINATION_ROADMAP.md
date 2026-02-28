@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
 
 > **Section Goal**: Define the staged rollout for cross-provider, unattended agent coordination.
 
@@ -41,5 +41,3 @@ Phase 6 (Testing + Hardening):
 
 - Add integration tests for claim overlap, stale takeover, and git guardrails.
 - Add smoke tests for `autopilot` and `commit --plan --json`.
-
----

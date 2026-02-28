@@ -4,48 +4,46 @@
 
 - **Last Updated**: 2026-02-28
 
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
-- [Scope](#scope)
+- [Scope](02_SCOPE.md)
 
-- [SLOs and Budget](#slos-and-budget)
+- [SLOs and Budget](03_SLOS_AND_BUDGET.md)
 
-- [Error Budget and Go/No-Go (Minimal)](#error-budget-and-go-no-go-minimal)
+- [Error Budget and Go/No-Go (Minimal)](04_ERROR_BUDGET_AND_GO_NO_GO_MINIMAL.md)
 
-- [Signals and Dashboards](#signals-and-dashboards)
+- [Signals and Dashboards](05_SIGNALS_AND_DASHBOARDS.md)
 
-- [Alert Tiering](#alert-tiering)
+- [Alert Tiering](06_ALERT_TIERING.md)
 
-- [Consumer SLO Mapping](#consumer-slo-mapping)
+- [Consumer SLO Mapping](07_CONSUMER_SLO_MAPPING.md)
 
-- [Dataset Overrides](#dataset-overrides)
+- [Dataset Overrides](08_DATASET_OVERRIDES.md)
 
-- [Audit Payload Template](#audit-payload-template)
+- [Audit Payload Template](09_AUDIT_PAYLOAD_TEMPLATE.md)
 
-- [Data Map Status Template](#data-map-status-template)
+- [Data Map Status Template](10_DATA_MAP_STATUS_TEMPLATE.md)
 
-- [Dataset Health Score](#dataset-health-score)
+- [Dataset Health Score](11_DATASET_HEALTH_SCORE.md)
 
-- [Health Alert Routing (Minimal)](#health-alert-routing-minimal)
+- [Health Alert Routing (Minimal)](12_HEALTH_ALERT_ROUTING_MINIMAL.md)
 
-- [Backlog Limit Baselines](#backlog-limit-baselines)
+- [Backlog Limit Baselines](13_BACKLOG_LIMIT_BASELINES.md)
 
-- [Override Approval Checklist](#override-approval-checklist)
+- [Override Approval Checklist](14_OVERRIDE_APPROVAL_CHECKLIST.md)
 
-- [Escalation Playbook](#escalation-playbook)
+- [Escalation Playbook](15_ESCALATION_PLAYBOOK.md)
 
-- [Incident Communications](#incident-communications)
+- [Incident Communications](16_INCIDENT_COMMUNICATIONS.md)
 
-- [Degradation Ladder](#degradation-ladder)
+- [Degradation Ladder](17_DEGRADATION_LADDER.md)
 
-- [Backfill and Reconcile](#backfill-and-reconcile)
+- [Backfill and Reconcile](18_BACKFILL_AND_RECONCILE.md)
 
-- [Failover and Resilience](#failover-and-resilience)
+- [Failover and Resilience](19_FAILOVER_AND_RESILIENCE.md)
 
-- [Daily Checklist](#daily-checklist)
+- [Daily Checklist](20_DAILY_CHECKLIST.md)
 
-- [Ownership and On-Call](#ownership-and-on-call)
+- [Ownership and On-Call](21_OWNERSHIP_AND_ON_CALL.md)
 
-- [Related References](#related-references)
-
----
+- [Related References](22_RELATED_REFERENCES.md)

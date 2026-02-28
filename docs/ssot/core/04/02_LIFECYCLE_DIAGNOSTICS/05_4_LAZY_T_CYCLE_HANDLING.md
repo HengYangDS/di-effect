@@ -1,14 +1,14 @@
-# 4. Lazy[T] cycle handling
+# 04.4 Lazy[T] cycle handling
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Use Lazy[T] proxies to break dependency cycles and keep the graph acyclic.
 
 **B-3 decision**: Lazy[T] breaks cycles
 
-### 4.1 Problem
+## 4.1 Problem
 
 ```python
 # Circular dependency
@@ -19,7 +19,6 @@ from di_effect_core.markers.injection import Inject
 injector = Injector()
 di = di.use(injector)
 
-
 @di.register
 class UserService:
     def __init__(
@@ -27,12 +26,10 @@ class UserService:
     ) -> None:  # depends on Order
         self.order_service = order_service
 
-
 @di.register
 class OrderService:
     def __init__(self, user_service: Inject[UserService]) -> None:  # depends on User
         self.user_service = user_service
-
 
 # Resolution fails
 injector.resolve(UserService)
@@ -92,7 +89,6 @@ from lazy_object_proxy import Proxy
 
 T = TypeVar("T")
 
-
 class Lazy(Generic[T]):
     """Deferred dependency proxy."""
 
@@ -126,7 +122,6 @@ from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 
-
 class UserService:
     def __init__(self, order_service: Lazy[Inject["OrderService"]]) -> None:
         self.order_service = order_service
@@ -134,16 +129,12 @@ class UserService:
     def get_orders(self, user_id: int) -> Any:
         return self.order_service.get().find_by_user(user_id)
 
-
 class OrderService:
     def __init__(self, user_service: Inject[UserService]) -> None:
         self.user_service = user_service
-
 
 # Cycle detection
 cycles = injector.dependency_graph.detect_cycles()
 # Caller decides how to emit diagnostics; keep core side-effect free.
 # Example: cycles == []
 ```
-
----

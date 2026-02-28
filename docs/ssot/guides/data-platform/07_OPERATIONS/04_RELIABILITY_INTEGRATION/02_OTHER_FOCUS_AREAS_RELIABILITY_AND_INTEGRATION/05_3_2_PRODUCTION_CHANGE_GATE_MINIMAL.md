@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**:
-  [../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Reference map**: [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Provide a unified gate template for production changes.
 
@@ -25,7 +24,7 @@ Notes:
 - High-impact changes must attach lineage diff and impact radius.
 - Keep gate policy consistent with the hot path runbook.
 
-#### Change Impact Analysis (Minimal)
+## Change Impact Analysis (Minimal)
 
 > **Goal**: Make change radius explicit before promotion.
 
@@ -45,7 +44,7 @@ Notes:
 - Derive the downstream list from the data map.
 - Store the report id in the audit sink.
 
-#### Release Freeze and Change Window (Minimal)
+### Release Freeze and Change Window (Minimal)
 
 > **Goal**: Prevent high-risk releases during sensitive windows.
 

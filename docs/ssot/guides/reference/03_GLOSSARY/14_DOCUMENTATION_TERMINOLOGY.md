@@ -2,9 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
 
-### 10.1 Document Types
+## 10.1 Document Types
 
 | Standard term (EN)   | Gloss (EN)             | Forbidden terms        | Notes                  |
 | -------------------- | ---------------------- | ---------------------- | ---------------------- |
@@ -18,5 +18,3 @@
 | Standard term (EN) | Gloss (EN)       | Forbidden terms      | Notes                                        |
 | ------------------ | ---------------- | -------------------- | -------------------------------------------- |
 | Artifact           | generated output | build output, assets | Stored under `var/artifacts/`, not committed |
-
----

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [../07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Allow per-dataset SLO adjustments without breaking policy.
 
@@ -36,5 +36,3 @@ Audit expectations:
 - Emit `audit.slo_override_requested` and `audit.slo_override_approved`.
 - Record expiry date and rollback plan in the audit payload.
 - Revert to tier defaults after the expiry window.
-
----
