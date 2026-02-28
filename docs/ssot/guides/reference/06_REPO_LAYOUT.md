@@ -39,7 +39,7 @@
 - Packages and user-facing domain roots: `kebab-case` (for example `packages/di-effect-core`,
   `docs/ssot/guides/data-platform`).
 - SSOT series folders: `NN_NAME` (uppercase words with underscores).
-- ADR folders: `ADR-000-TITLE` (uppercase with hyphens).
+- ADR files: `ADR-000-TITLE.md` under `docs/ssot/adr/current/`.
 - `changes/`, `decisions/`, `specs/`: numeric/date prefixes with `kebab-case` slugs.
 
 ### Markdown Files
@@ -52,7 +52,7 @@
   (lowercase), except `README.md`.
 - SSOT docs: `NN_TITLE.md` or `NN_X_TITLE.md` in series folders; exceptions: `README.md`,
   `NOTICE.md`, `REGISTRY.md`, `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
-- ADR docs: `ADR-000-TITLE.md` under matching `ADR-000-TITLE/`.
+- ADR docs: `ADR-000-TITLE.md` under `docs/ssot/adr/current/`.
 - `changes/`, `decisions/`, `specs/`: lowercase `YYYY-MM-DD-slug.md` or `0001-slug.md`.
 
 ### Rules

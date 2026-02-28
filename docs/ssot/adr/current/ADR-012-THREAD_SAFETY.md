@@ -91,7 +91,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  ([context_rationale.md](../../..//rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Use stdlib locking primitives; avoid bespoke concurrency stacks.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 

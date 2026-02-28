@@ -102,7 +102,7 @@ container)
 ## Coverage Standards
 
 All phases must meet these quality gates
-([context_rationale.md](../../..//rules/guidelines/context_rationale.md#33-quality)):
+([context_rationale.md](../../../rules/guidelines/context_rationale.md#33-quality)):
 
 | Metric                    | Target | Description                    |
 | ------------------------- | ------ | ------------------------------ |
@@ -159,9 +159,9 @@ All phases must meet these quality gates
 
 ### ADRs
 
-- [ADR-001: Immutability](../../adr/ADR-001-IMMUTABILITY/ADR-001-IMMUTABILITY.md)
-- [ADR-002: Five-Layer Architecture](../../adr/ADR-002-EFFECT_FIVE_LAYER/ADR-002-EFFECT_FIVE_LAYER.md)
-- [ADR-013: Compilation & Caching](../../adr/ADR-013-PROGRESSIVE_COMPILATION/ADR-013-PROGRESSIVE_COMPILATION.md)
+- [ADR-001: Immutability](../../adr/current/ADR-001-IMMUTABILITY.md)
+- [ADR-002: Five-Layer Architecture](../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md)
+- [ADR-013: Compilation & Caching](../../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md)
 
 ### Guides
 

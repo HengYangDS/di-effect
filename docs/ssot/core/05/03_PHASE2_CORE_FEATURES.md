@@ -14,12 +14,11 @@
 - **Next**: [04_PHASE3_ADVANCED.md](04_PHASE3_ADVANCED.md)
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
-  - [ADR-003](../../adr/ADR-003-EFFECT_STANDARDIZATION/ADR-003-EFFECT_STANDARDIZATION.md) - Effect
-    system decisions
-  - [ADR-002](../../adr/ADR-002-EFFECT_FIVE_LAYER/ADR-002-EFFECT_FIVE_LAYER.md) - Computation layer
-  - [ADR-010](../../adr/ADR-010-ASYNC_PROCESSING/ADR-010-ASYNC_PROCESSING.md) - Async support
-  - [ADR-012](../../adr/ADR-012-THREAD_SAFETY/ADR-012-THREAD_SAFETY.md) - Thread safety
-  - [ADR-005](../../adr/ADR-005-SCOPE_ABSTRACTION/ADR-005-SCOPE_ABSTRACTION.md) - Scope management
+  - [ADR-003](../../adr/current/ADR-003-EFFECT_STANDARDIZATION.md) - Effect system decisions
+  - [ADR-002](../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - Computation layer
+  - [ADR-010](../../adr/current/ADR-010-ASYNC_PROCESSING.md) - Async support
+  - [ADR-012](../../adr/current/ADR-012-THREAD_SAFETY.md) - Thread safety
+  - [ADR-005](../../adr/current/ADR-005-SCOPE_ABSTRACTION.md) - Scope management
 
 ---
 

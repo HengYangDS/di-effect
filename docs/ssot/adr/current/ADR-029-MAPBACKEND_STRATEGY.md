@@ -8,7 +8,7 @@
 - **Updated**: 2026-02-20
 - **Latest Version**: 1.5
 - **Scope**: di-effect-core / Core / map_backend
-- **Constraints**: See [Constraints](#adr-029-constraints)
+- **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../ADR_INDEX.md)
 
 > **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat
@@ -23,11 +23,12 @@
 ---
 
 ## Table of Contents
+
 - [Background](#background)
 
 - [Problem Statement](#problem-statement)
 
-- [Constraints](#adr-029-constraints)
+- [Constraints](#constraints)
 
 - [Decision](#decision)
 
@@ -49,6 +50,7 @@
 ---
 
 ## Background
+
 Core data structures use a map abstraction for high-frequency lookup and updates. Enterprise
 environments require a fast backend when available, with a deterministic fallback when C extensions
 are unavailable.
@@ -59,41 +61,43 @@ detect backend differences across nodes.
 ---
 
 ## Problem Statement
+
 **Core Question**: How should di-effect-core select and govern MapBackend implementations while
 ensuring stable semantics and diagnostics across environments?
 
-## First-Principles Requirements - Invariants
+### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Map operations are consistent across backends.
 - **Behavioral invariant**: Backend selection is deterministic and process-wide.
 
-### Functional Requirements
+#### Functional Requirements
 
 - Auto-select a fast backend when available and fall back safely when not.
 - Ensure consistent MapBackend semantics across backends.
 - Expose backend selection diagnostics for observability.
 - Keep selection logic minimal and cached.
 
-### Assumptions
+#### Assumptions
 
 - **Fast path**: `immutables.Map` is available when the `immutables` extra is installed with a
   compatible wheel.
 - **Fallback**: `pyrsistent.pmap` is always available (core dependency).
 
-### Non-Goals
+#### Non-Goals
 
 - Cross-process backend synchronization.
 - Runtime hot-swapping of backend implementations.
 - Exposing backend-specific APIs to user code.
 
-### Performance and Stability Targets
+#### Performance and Stability Targets
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---
 
-## ADR-029 Constraints
+## Constraints
+
 - **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
   [tox.ini](../../../../tox.ini)).
 
@@ -106,7 +110,7 @@ This ADR defines which budgets apply.
   compat directly (ADR-032).
 
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  ([context_rationale.md](../../..//rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 
@@ -120,6 +124,7 @@ This ADR defines which budgets apply.
 ---
 
 ## Decision
+
 **Selected Approach**: MapBackend uses a unified interface with auto selection (immutables fast
 path, pyrsistent fallback) and a strict semantics contract.
 
@@ -128,14 +133,14 @@ path, pyrsistent fallback) and a strict semantics contract.
 - Selection logic is implemented in `di_effect_compat.map_backend` (ADR-032).
 - Core code imports the compat selector directly; compat is the public import path.
 
-## Key Properties Coverage
+### Key Properties Coverage
 
 | Invariant            | How the design guarantees it                          |
 | -------------------- | ----------------------------------------------------- |
 | Stable semantics     | Shared contract + parity tests (Appendix A2)          |
 | Deterministic choice | Cached selection per process (Compatibility Strategy) |
 
-### Key Object Mapping - SSOT
+#### Key Object Mapping - SSOT
 
 | Component      | Data Structure               | Rationale                                |
 | -------------- | ---------------------------- | ---------------------------------------- |
@@ -147,12 +152,13 @@ path, pyrsistent fallback) and a strict semantics contract.
 ---
 
 ## Rationale
-## Single Backend Only
+
+### Single Backend Only
 
 - **Strengths**: Simpler code and fewer tests.
 - **Constraints**: C-extension availability makes it unreliable across environments.
 
-### Dual-path MapBackend - Selected
+#### Dual-path MapBackend - Selected
 
 - **Strengths**: Performance where available, safe fallback where not.
 - **Constraints**: Requires parity tests and explicit selection wiring.
@@ -160,6 +166,7 @@ path, pyrsistent fallback) and a strict semantics contract.
 ---
 
 ## Selection Guidance
+
 - Use `map_backend()` for all core maps; never instantiate backend classes directly.
 
 - Do not rely on iteration order; sort when deterministic output is needed.
@@ -167,7 +174,7 @@ path, pyrsistent fallback) and a strict semantics contract.
 - Use `select_map_backend()` to pin a backend explicitly and pass the selection into
   `map_backend()`/`map_backend_info()`; global selection is removed.
 
-## Derivation Steps - From Invariants to Design
+### Derivation Steps - From Invariants to Design
 
 1. Deterministic choice -> explicit selection per injector or call.
 2. Semantics parity -> shared contract + property tests.
@@ -175,6 +182,7 @@ path, pyrsistent fallback) and a strict semantics contract.
 ---
 
 ## Architecture Boundary
+
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
@@ -201,13 +209,14 @@ hidden behind the compat boundary.
 ---
 
 ## Impact Assessment
-## Advantages
+
+### Advantages
 
 - **Performance**: Fast path when available.
 - **Portability**: Safe fallback for environments without C extensions.
 - **Observability**: Backend diagnostics detect drift across nodes.
 
-### Risks and Mitigations
+#### Risks and Mitigations
 
 | Risk                       | Impact                                      | Level  | Mitigation                          |
 | -------------------------- | ------------------------------------------- | ------ | ----------------------------------- |
@@ -224,6 +233,7 @@ hidden behind the compat boundary.
 ---
 
 ## Compatibility Strategy
+
 **Dual-path strategy**:
 
 - **Fast path**: `immutables.Map` when installed via extras.
@@ -239,6 +249,7 @@ hidden behind the compat boundary.
 ---
 
 ## Alternatives
+
 | Option             | Assessment                    | Conclusion  |
 | ------------------ | ----------------------------- | ----------- |
 | Always pyrsistent  | Slower hot-path performance   | Not adopted |
@@ -248,6 +259,7 @@ hidden behind the compat boundary.
 ---
 
 ## References
+
 - **ADR-001**: Immutability for core data structures
 
 - **ADR-011**: Observability strategy
@@ -265,7 +277,8 @@ hidden behind the compat boundary.
 ---
 
 ## Appendix
-## A1. MapBackend selection sketch - illustrative
+
+### A1. MapBackend selection sketch - illustrative
 
 ```python
 from typing import Any, Callable, Iterable, Optional, Tuple
@@ -439,7 +452,7 @@ def reset_map_backend_selection() -> None:
     raise RuntimeError("Global map backend selection was removed.")
 ```
 
-### A2. MapBackend semantics contract - SSOT
+#### A2. MapBackend semantics contract - SSOT
 
 - `get(key, default)`: returns `default` when missing.
 - `__getitem__(key)`: raises `KeyError` when missing.
@@ -462,7 +475,7 @@ def reset_map_backend_selection() -> None:
 - Functional equivalence: `dict(m.items())` matches by key across backends.
 - Delete semantics: `delete(missing)` raises `KeyError`.
 
-### A3. Backend diagnostics payload
+#### A3. Backend diagnostics payload
 
 ```python
 payload = {
@@ -475,7 +488,7 @@ payload = {
 }
 ```
 
-### B. Performance and Test Results
+#### B. Performance and Test Results
 
 **Test Environment**:
 
@@ -510,6 +523,7 @@ payload = {
 ---
 
 ## Version History
+
 | Version | Date       | Change                                                      |
 | ------- | ---------- | ----------------------------------------------------------- |
 | 1.5     | 2026-02-20 | Add explicit backend selection and reset helpers            |

@@ -32,16 +32,16 @@
 
 ### Section Indexes
 
-- **[Core Design](core/README.md)** - Runtime architecture (25 docs)
-- **[ADRs](adr/README.md)** - Architecture Decision Records (43 docs)
-- **[Guides](guides/README.md)** - Developer guides (89 docs)
-- **[Planning](planning/README.md)** - Roadmap and execution (7 docs)
+- **[Core Design](core/README.md)** - Runtime architecture
+- **[ADRs](adr/README.md)** - Architecture Decision Records
+- **[Guides](guides/README.md)** - Developer guides
+- **[Planning](planning/README.md)** - Roadmap and execution
 
 ---
 
 ## Documentation Map
 
-### Core Design (25 documents)
+### Core Design
 
 **Purpose**: Runtime architecture, types, implementation
 
@@ -57,7 +57,7 @@
 
 **Entry**: [core/README.md](core/README.md)
 
-### Architecture Decision Records (43 documents)
+### Architecture Decision Records
 
 **Purpose**: Formal architecture decisions
 
@@ -74,11 +74,11 @@ Key ADRs:
 - [ADR README](adr/README.md) - Reading guide
 - [ADR Index](adr/ADR_INDEX.md) - Reading order
 - [Dependency Map](adr/ADR_DEPENDENCY_MAP.md) - ADR dependencies
-- [Audit Report](adr/ADR_AUDIT_REPORT.md) - Consistency audit
+- [Audit Report](adr/reports/ADR_AUDIT_REPORT.md) - Consistency audit
 
 **Template**: [ADR_TEMPLATE.md](adr/templates/ADR_TEMPLATE.md)
 
-### Guides (89 documents)
+### Guides
 
 **Purpose**: Developer guides and best practices
 
@@ -93,7 +93,7 @@ Key ADRs:
 
 **Entry**: [guides/README.md](guides/README.md)
 
-### Planning (7 documents)
+### Planning
 
 **Purpose**: Roadmap and execution tracking
 
@@ -140,19 +140,9 @@ Key ADRs:
 
 ## Documentation Statistics
 
-- **Total Documents**: 166 markdown files
-- **Core Design**: 24 documents (architecture, types, implementation)
-- **ADRs**: 41 documents (formal decisions)
-- **Guides**: 87 documents (usage, performance, data platform)
-- **Planning**: 6 documents (roadmap, progress tracking)
-- **README Indexes**: 14 navigation files
-
-**Largest Documents**:
-
-- Implementation Guide: 1875 lines
-- Code Examples: 1790 lines
-- Data Platform Appendix: 1446 lines
-- DI System: 1025 lines
+- **Canonical inventory**: [REGISTRY.md](REGISTRY.md)
+- **Line counts**: `python -m scripts.sync.update_design_doc_counts`
+- **Freshness**: `python -m scripts.checks.check_doc_freshness --all`
 
 ---
 
@@ -171,7 +161,7 @@ All SSOT validation tools are documented in [NOTICE.md](NOTICE.md):
 - SSOT-01: doc anchors
 - SSOT-02: doc naming
 - SSOT-03: doc registry
-- ... (24 gates total)
+- ... (see NOTICE for full list)
 
 Run full policy gate: `python -m scripts.run.run_policy` (RUN-01)
 

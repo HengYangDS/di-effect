@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
-- **Reference map**: [ADR Index](ADR_INDEX.md)
+- **Reference map**: [ADR Index](../ADR_INDEX.md)
 
 ## Section Index
 

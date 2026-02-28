@@ -14,13 +14,10 @@
 - **Next**: [05_PHASE4_PRODUCTION.md](05_PHASE4_PRODUCTION.md)
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
-  - [ADR-013](../../adr/ADR-013-PROGRESSIVE_COMPILATION/ADR-013-PROGRESSIVE_COMPILATION.md) -
-    Progressive compilation
-  - [ADR-016](../../adr/ADR-016-GLOBAL_CACHE/ADR-016-GLOBAL_CACHE.md) - Global cache
-  - [ADR-006](../../adr/ADR-006-CONSTRUCTOR_INJECTION/ADR-006-CONSTRUCTOR_INJECTION.md) -
-    Constructor injection
-  - [ADR-033](../../adr/ADR-033-DEPENDENCY_CYCLE_POLICY/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy
-    resolution
+  - [ADR-013](../../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive compilation
+  - [ADR-016](../../adr/current/ADR-016-GLOBAL_CACHE.md) - Global cache
+  - [ADR-006](../../adr/current/ADR-006-CONSTRUCTOR_INJECTION.md) - Constructor injection
+  - [ADR-033](../../adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy resolution
   - [../../guides/perf/01_BENCHMARKS.md](../../guides/perf/01_BENCHMARKS.md) - Performance targets
 
 ---

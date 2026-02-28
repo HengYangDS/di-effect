@@ -12,8 +12,7 @@
 1. [README.md](../../../README.md) - project map and package entry points
 2. [../00_STATUS.md](../00_STATUS.md) - current implementation status and quality baseline
 3. [../../01/01_LAYERS_DSL.md](../../01/01_LAYERS_DSL.md) - five-layer mental model
-4. [ADR-002](../../../adr/ADR-002-EFFECT_FIVE_LAYER/ADR-002-EFFECT_FIVE_LAYER.md) - architecture
-   decision anchor
+4. [ADR-002](../../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - architecture decision anchor
 5. [../../../guides/reference/04_TESTING_STRATEGY.md](../../../guides/reference/04_TESTING_STRATEGY.md)
    \- test and verification expectations
 

@@ -114,7 +114,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  ([context_rationale.md](../../..//rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---

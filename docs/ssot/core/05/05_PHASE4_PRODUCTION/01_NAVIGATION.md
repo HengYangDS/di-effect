@@ -12,11 +12,8 @@
 
 - **Related**:
 
-  - [ADR-015](../../../adr/ADR-015-OPENTELEMETRY/ADR-015-OPENTELEMETRY.md) - Observability
-    integration
-  - [ADR-011](../../../adr/ADR-011-OBSERVABILITY_STRATEGY/ADR-011-OBSERVABILITY_STRATEGY.md) -
-    Data-only output pattern
-  - [ADR-009](../../../adr/ADR-009-TYPE_VARIABLE_MANAGEMENT/ADR-009-TYPE_VARIABLE_MANAGEMENT.md) -
-    Type variable management
+  - [ADR-015](../../../adr/current/ADR-015-OPENTELEMETRY.md) - Observability integration
+  - [ADR-011](../../../adr/current/ADR-011-OBSERVABILITY_STRATEGY.md) - Data-only output pattern
+  - [ADR-009](../../../adr/current/ADR-009-TYPE_VARIABLE_MANAGEMENT.md) - Type variable management
   - [../../../guides/reference/05_RUNBOOK_REGISTRY.md](../../../guides/reference/05_RUNBOOK_REGISTRY.md)
     Runbook commands

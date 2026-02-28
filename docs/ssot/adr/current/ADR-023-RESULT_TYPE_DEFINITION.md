@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-28
 - **Latest Version**: 4.9
 - **Scope**: Core (di-effect-core)
-- **Constraints**: See [Constraints](#adr-023-constraints)
+- **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../ADR_INDEX.md)
 
 > **Boundary Statement**: This ADR governs the Result algebra, explicit error boundaries, and
@@ -24,11 +24,12 @@
 ---
 
 ## Table of Contents
+
 - [Background](#background)
 
 - [Problem Statement](#problem-statement)
 
-- [Constraints](#adr-023-constraints)
+- [Constraints](#constraints)
 
 - [Decision](#decision)
 
@@ -49,6 +50,7 @@
 ---
 
 ## Background
+
 di-effect-core is a framework kernel that must keep failure semantics explicit, composable, and
 auditable for enterprise use. Exceptions are not values and therefore do not compose; they are also
 hard to analyze in static typing and hard to observe reliably in production.
@@ -60,11 +62,12 @@ and separated from core composition.
 ---
 
 ## Problem Statement
+
 **Core Question**: How do we define a Result type that is mathematically sound, logically
 composable, and operationally safe while keeping exception boundaries explicit and performance
 stable?
 
-## First-Principles Requirements - Invariants
+### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Result is a disjoint, tagged sum type with exactly one active branch
   (success or failure).
@@ -73,7 +76,7 @@ stable?
 - **Closure invariant**: Only Success and Failure are valid constructors; type-level unions do not
   define the algebra.
 
-### Functional Requirements
+#### Functional Requirements
 
 - **Typed branches**: Success and Failure must be explicit and typed.
 - **Composition laws**: map/flat_map/or_else must support Functor/Monad reasoning.
@@ -103,13 +106,13 @@ stable?
 - **Batch behavior**: sequence and traverse are fail-fast; accumulation is an extension.
 - **Value semantics**: metadata participates in equality and hashing when components are hashable.
 
-### Assumptions
+#### Assumptions
 
 - **Error domain**: operational errors are modeled as Exception subclasses.
 - **Metadata shape**: metadata is shallow key/value context suitable for logs.
 - **Encoding**: metadata values are JSON-safe or safe-encodable.
 
-### Non-Goals
+#### Non-Goals
 
 - **Async Result**: asynchronous variants are defined outside the core.
 - **Error accumulation**: validated or collect-all semantics are separate extensions.
@@ -122,21 +125,22 @@ stable?
 - **Do-notation**: generator-based do-notation is out of scope; it requires type-checker plugin
   support.
 
-### Performance and Stability Targets
+#### Performance and Stability Targets
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---
 
-## ADR-023 Constraints
+## Constraints
+
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
   [tox.ini](../../../../tox.ini)).
 
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 
 - **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow
-  [context_rationale.md](../../..//rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
 
 - **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an
   explicit subset only.
@@ -160,10 +164,11 @@ This ADR defines which budgets apply.
 ---
 
 ## Decision
+
 **Selected Approach**: Result Core (Exact API) with explicit Safe API boundary and a safe log
 encoder contract.
 
-## Key Properties Coverage
+### Key Properties Coverage
 
 | Invariant             | How the design guarantees it                  |
 | --------------------- | --------------------------------------------- |
@@ -172,7 +177,7 @@ encoder contract.
 | Deterministic failure | Failure short-circuits in O(1)                |
 | Safe logging          | Safe encoder and redaction defaults           |
 
-### Key Object Mapping - SSOT
+#### Key Object Mapping - SSOT
 
 | Component   | Data Structure                              | Rationale                                       |
 | ----------- | ------------------------------------------- | ----------------------------------------------- |
@@ -201,7 +206,7 @@ encoder contract.
 - Error channel policy is defined in ADR-028; framework errors only enter Result via explicit
   boundary APIs.
 
-### Core API Surface - SSOT
+#### Core API Surface - SSOT
 
 - **Constructors**: `Result.success(value, *, tracing=None, audit=None)`,
   `Result.failure(error, *, tracing=None, audit=None)`, `Success(...)`, `Failure(...)`.
@@ -212,7 +217,7 @@ encoder contract.
   part of core).
 - **Diagnostics and observability**: `error_chain`, `with_tracing`, `with_audit`.
 
-### Boundary APIs - SSOT
+#### Boundary APIs - SSOT
 
 - **Exception capture**: `attempt(...)` and `safe(exceptions=...)` in `di_effect_core.result.safe`.
 - **Safe combinators**: `map_safe(result, f, exceptions=...)` and
@@ -223,7 +228,7 @@ encoder contract.
 - **Safe logging**: `to_log_dict(...)` in `di_effect_core.result.logging`, delegating to
   `di_effect_core.serde.safe_encode` (ADR-026).
 
-### Metadata Merge Rules - SSOT
+#### Metadata Merge Rules - SSOT
 
 - `map` / `map_error`: preserve tracing and audit metadata unchanged.
 - `flat_map` / `or_else`: merge caller metadata with returned Result metadata (right-biased).
@@ -233,35 +238,36 @@ encoder contract.
 ---
 
 ## Rationale
-## Exceptions Only
+
+### Exceptions Only
 
 - **Strengths**: Minimal API surface.
 - **Constraints**: Not composable, not type-directed, hard to audit and test.
 
-### Implicit Exception Capture in map/flat_map
+#### Implicit Exception Capture in map/flat_map
 
 - **Strengths**: Convenience for callers.
 - **Constraints**: Breaks algebraic transparency and hides error boundaries.
 
-### Schema-Driven Serialization - pydantic/marshmallow
+#### Schema-Driven Serialization - pydantic/marshmallow
 
 - **Strengths**: Strong validation and rich ecosystems.
 - **Constraints**: Heavy dependency footprint and not aligned with lightweight log safety; pydantic
   v2 does not support Python 3.6.
 
-### Typing.Union as Result Definition
+#### Typing.Union as Result Definition
 
 - **Strengths**: Short annotations and convenient narrowing.
 - **Constraints**: Lacks constructor control and disjoint-tag semantics; cannot serve as the
   algebraic definition.
 
-### Short Aliases - ok/err
+#### Short Aliases - ok/err
 
 - **Strengths**: Concise call sites.
 - **Constraints**: Implicit semantics in enterprise code review; reduced searchability and higher
   onboarding cost.
 
-### Explicit Result Core + Safe API + Safe Encoder - Selected
+#### Explicit Result Core + Safe API + Safe Encoder - Selected
 
 - **Strengths**: Clear boundaries, composability, safe observability, and stable enterprise audit
   paths.
@@ -272,7 +278,8 @@ encoder contract.
 ---
 
 ## Selection Guidance
-## Decision Tree
+
+### Decision Tree
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -291,7 +298,7 @@ flowchart LR
  class Start terminal
 ```
 
-### Derivation Steps - From Invariants to Design
+#### Derivation Steps - From Invariants to Design
 
 1. Sum type invariant -> explicit Success and Failure branches only.
 2. Explicit boundary invariant -> no implicit capture in core combinators.
@@ -302,6 +309,7 @@ flowchart LR
 ---
 
 ## Architecture Boundary
+
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
@@ -338,13 +346,14 @@ capture boundary.
 ---
 
 ## Impact Assessment
-## Advantages
+
+### Advantages
 
 - **Composability**: Algebraic laws are preserved in core operations.
 - **Transparency**: Exception capture is explicit and reviewable.
 - **Operational safety**: Logging is safe by default and supports redaction.
 
-### Risks and Mitigations
+#### Risks and Mitigations
 
 | Risk               | Impact                          | Level  | Mitigation                                   |
 | ------------------ | ------------------------------- | ------ | -------------------------------------------- |
@@ -352,7 +361,7 @@ capture boundary.
 | Metadata misuse    | Overloaded or sensitive context | Medium | Redaction policy and size limits             |
 | Error chain noise  | Overly large diagnostics        | Low    | Depth limit and cycle guard                  |
 
-### Performance Conclusion
+#### Performance Conclusion
 
 No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced
 at implementation stage.
@@ -367,6 +376,7 @@ at implementation stage.
 ---
 
 ## Alternatives
+
 | Option            | Assessment                    | Conclusion  |
 | ----------------- | ----------------------------- | ----------- |
 | Exceptions only   | Not composable, not typed     | Not adopted |
@@ -376,6 +386,7 @@ at implementation stage.
 ---
 
 ## References
+
 - **ADR-001**: Immutability for core data structures
 
 - **ADR-009**: TypeVar governance and naming policy
@@ -393,11 +404,12 @@ at implementation stage.
 ---
 
 ## Appendix
-## A. Design Prototypes - Illustrative Only
+
+### A. Design Prototypes - Illustrative Only
 
 **Notes**: Prototypes illustrate boundary separation and naming; they are not authoritative.
 
-### A1. Core sum type - exact combinators
+#### A1. Core sum type - exact combinators
 
 ```python
 from di_effect_compat.attrs import frozen, field, evolve
@@ -561,7 +573,7 @@ def traverse(items: Iterable[U], f: Callable[[U], Result[E, T]]) -> Result[E, Li
     return sequence([f(item) for item in items])
 ```
 
-#### A2. Safe boundary - Exception capture
+##### A2. Safe boundary - Exception capture
 
 ```python
 from di_effect_compat.attrs import evolve
@@ -645,7 +657,7 @@ def flat_map_safe(
     )
 ```
 
-#### A3. Safe log encoding - delegates to serde
+##### A3. Safe log encoding - delegates to serde
 
 ```python
 from typing import Dict, Mapping, Set
@@ -687,7 +699,7 @@ Notes:
 - Safe encoder contract is defined in ADR-026; `safe_encode` never raises.
 - Redaction applies only to metadata, never to value/error payloads.
 
-#### A4. Boundary exception type - UnwrapError
+##### A4. Boundary exception type - UnwrapError
 
 ```python
 from typing import Any
@@ -701,7 +713,7 @@ class UnwrapError(Exception):
         self.result = result
 ```
 
-### B. Algebraic Laws - Textual
+#### B. Algebraic Laws - Textual
 
 - Functor identity: map(id) == id
 - Functor composition: map(f) then map(g) == map(g o f)
@@ -709,24 +721,24 @@ class UnwrapError(Exception):
 - Monad right identity: m.flat_map(pure) == m
 - Monad associativity: (m.flat_map(f)).flat_map(g) == m.flat_map(lambda x: f(x).flat_map(g))
 
-### C. Boundary Rule
+#### C. Boundary Rule
 
 Core combinators must never catch exceptions. Exception capture is a separate boundary that returns
 Failure explicitly.
 
-### D. Metadata and Redaction
+#### D. Metadata and Redaction
 
 - Metadata is shallow key/value context and is immutable once attached.
 - Merge is shallow and right-biased.
 - Redaction applies only to metadata, never to the success or error payload.
 
-### E. Error Chain Semantics
+#### E. Error Chain Semantics
 
 - Traverse ****cause**** first, then ****context**** when not suppressed.
 - Apply cycle detection to prevent loops.
 - Enforce a maximum depth to keep logs bounded.
 
-### F. Metadata Limits - Illustrative Only
+#### F. Metadata Limits - Illustrative Only
 
 ```python
 from typing import Any
@@ -748,6 +760,7 @@ Notes:
 ---
 
 ## Version History
+
 | Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
 | 4.9     | 2026-02-28 | Doc maintenance: update Result import paths.    |

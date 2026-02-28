@@ -45,7 +45,8 @@
   you need distinct lines (especially in headers and footers).
 - Keep header/footer reference list items under the wrap limit (100 chars); shorten link text when
   needed to avoid mdformat reflow.
-- End every file with a single newline; no trailing blank lines.
+- End every file with a single newline; no trailing blank lines (enforced by pre-commit
+  end-of-file-fixer + mdformat).
 
 ### Lists
 
@@ -128,8 +129,9 @@ These are already wired into the repo and are the default path:
 - Prose lint: `python -m scripts.run.run_vale --include-ssot` (config
   `.config/lint/prose/vale.ini`).
 - Size check: `python -m scripts.checks.check_doc_size`.
-- EOF cleanup: `python -m scripts.maintenance.normalize_markdown_eof`.
-- Thematic break cleanup: `python -m scripts.maintenance.normalize_markdown_thematic_breaks`.
+- EOF cleanup: `pre-commit run end-of-file-fixer --all-files` (preferred).
+- Line endings: `pre-commit run mixed-line-ending --all-files` (preferred).
+- Thematic breaks: `mdformat` (no custom fixer required).
 - Docs index: `python -m scripts.maintenance.generate_docs_toctree`.
 - Full gate: `python -m scripts.run.run_doc_checks`.
 - Governance policy: `.config/tooling/docs/governance.toml`.
@@ -164,10 +166,9 @@ Use these if you want stricter editorial enforcement beyond the repo baseline.
 ## Best Practice Workflow
 
 1. Draft content with the structure rules above.
-2. Run `python -m scripts.maintenance.normalize_markdown_eof`.
-3. Run `python -m scripts.maintenance.normalize_markdown_thematic_breaks`.
+2. Run `pre-commit run end-of-file-fixer --all-files`.
+3. Run `python -m scripts.run.run_markdown_format --include-ssot`.
 4. Run `python -m scripts.maintenance.generate_docs_toctree`.
-5. Run `python -m scripts.run.run_markdown_format`.
-6. Run `python -m scripts.run.run_doc_checks`.
-7. Fix any SSOT-specific warnings from `check_doc_format`.
-8. Keep links relative and avoid directory links.
+5. Run `python -m scripts.run.run_doc_checks`.
+6. Fix any SSOT-specific warnings from `check_doc_format`.
+7. Keep links relative and avoid directory links.

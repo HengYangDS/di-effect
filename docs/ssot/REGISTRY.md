@@ -40,14 +40,14 @@ Rules:
 
 > **Section Goal**: Provide a single SSOT map from path prefixes to domains.
 
-| Code  | Path Prefix           | Example                                          |
-| ----- | --------------------- | ------------------------------------------------ |
-| ROOT  | (root)                | README.md                                        |
-| CORE  | core/                 | core/00/01_QUICK_START.md                        |
-| ADR   | adr/                  | adr/ADR-001-IMMUTABILITY/ADR-001-IMMUTABILITY.md |
-| PLAN  | planning/             | planning/00/01_ECOSYSTEM_PLAN.md                 |
-| DATA  | guides/data-platform/ | guides/data-platform/00_INTRO/01_FAST_READ.md    |
-| GUIDE | guides/               | guides/reference/01_QUICK_REFERENCE.md           |
+| Code  | Path Prefix           | Example                                       |
+| ----- | --------------------- | --------------------------------------------- |
+| ROOT  | (root)                | README.md                                     |
+| CORE  | core/                 | core/00/01_QUICK_START.md                     |
+| ADR   | adr/                  | adr/current/ADR-001-IMMUTABILITY.md           |
+| PLAN  | planning/             | planning/00/01_ECOSYSTEM_PLAN.md              |
+| DATA  | guides/data-platform/ | guides/data-platform/00_INTRO/01_FAST_READ.md |
+| GUIDE | guides/               | guides/reference/01_QUICK_REFERENCE.md        |
 
 Rules:
 
@@ -179,127 +179,86 @@ Rules:
 
 ### 4.3 ADR
 
-| Doc ID      | Path                                                                                     | Role     | Status     | Notes                                |
-| ----------- | ---------------------------------------------------------------------------------------- | -------- | ---------- | ------------------------------------ |
-| DOC-ADR-001 | adr/ADR-001-IMMUTABILITY/ADR-001-IMMUTABILITY.md                                         | ADR      | Accepted   |                                      |
-| DOC-ADR-002 | adr/ADR-002-EFFECT_FIVE_LAYER/ADR-002-EFFECT_FIVE_LAYER.md                               | ADR      | Accepted   |                                      |
-| DOC-ADR-003 | adr/ADR-003-EFFECT_STANDARDIZATION/ADR-003-EFFECT_STANDARDIZATION.md                     | ADR      | Accepted   |                                      |
-| DOC-ADR-004 | adr/ADR-004-DI_RUN_RETURN/ADR-004-DI_RUN_RETURN.md                                       | ADR      | Accepted   |                                      |
-| DOC-ADR-005 | adr/ADR-005-SCOPE_ABSTRACTION/ADR-005-SCOPE_ABSTRACTION.md                               | ADR      | Accepted   |                                      |
-| DOC-ADR-006 | adr/ADR-006-CONSTRUCTOR_INJECTION/ADR-006-CONSTRUCTOR_INJECTION.md                       | ADR      | Accepted   |                                      |
-| DOC-ADR-007 | adr/ADR-007-EXCEPTIONS_IMPLEMENTATION/ADR-007-EXCEPTIONS_IMPLEMENTATION.md               | ADR      | Accepted   |                                      |
-| DOC-ADR-008 | adr/ADR-008-BACKPORTS_INTEGRATION/ADR-008-BACKPORTS_INTEGRATION.md                       | ADR      | Accepted   |                                      |
-| DOC-ADR-009 | adr/ADR-009-TYPE_VARIABLE_MANAGEMENT/ADR-009-TYPE_VARIABLE_MANAGEMENT.md                 | ADR      | Accepted   |                                      |
-| DOC-ADR-010 | adr/ADR-010-ASYNC_PROCESSING/ADR-010-ASYNC_PROCESSING.md                                 | ADR      | Accepted   |                                      |
-| DOC-ADR-011 | adr/ADR-011-OBSERVABILITY_STRATEGY/ADR-011-OBSERVABILITY_STRATEGY.md                     | ADR      | Accepted   |                                      |
-| DOC-ADR-012 | adr/ADR-012-THREAD_SAFETY/ADR-012-THREAD_SAFETY.md                                       | ADR      | Accepted   |                                      |
-| DOC-ADR-013 | adr/ADR-013-PROGRESSIVE_COMPILATION/ADR-013-PROGRESSIVE_COMPILATION.md                   | ADR      | Accepted   |                                      |
-| DOC-ADR-014 | adr/ADR-014-PARALLEL_RESOLUTION/ADR-014-PARALLEL_RESOLUTION.md                           | ADR      | Accepted   |                                      |
-| DOC-ADR-015 | adr/ADR-015-OPENTELEMETRY/ADR-015-OPENTELEMETRY.md                                       | ADR      | Accepted   |                                      |
-| DOC-ADR-016 | adr/ADR-016-GLOBAL_CACHE/ADR-016-GLOBAL_CACHE.md                                         | ADR      | Accepted   |                                      |
-| DOC-ADR-017 | adr/ADR-017-HKT_SIMULATION/ADR-017-HKT_SIMULATION.md                                     | ADR      | Accepted   |                                      |
-| DOC-ADR-018 | adr/ADR-018-GRAPH_PERSISTENCE/ADR-018-GRAPH_PERSISTENCE.md                               | ADR      | Accepted   |                                      |
-| DOC-ADR-019 | adr/archives/ADR-019-VISUALIZATION/ADR-019-VISUALIZATION.md                              | ADR      | Superseded |                                      |
-| DOC-ADR-020 | adr/ADR-020-ENTERPRISE_ARCHITECTURE/ADR-020-ENTERPRISE_ARCHITECTURE.md                   | ADR      | Accepted   |                                      |
-| DOC-ADR-021 | adr/ADR-021-CONFIG_DSL_SYNTAX_SUGAR/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md                   | ADR      | Accepted   |                                      |
-| DOC-ADR-022 | adr/ADR-022-OPERATOR_OVERLOADING/ADR-022-OPERATOR_OVERLOADING.md                         | ADR      | Accepted   |                                      |
-| DOC-ADR-023 | adr/ADR-023-RESULT_TYPE_DEFINITION/ADR-023-RESULT_TYPE_DEFINITION.md                     | ADR      | Accepted   |                                      |
-| DOC-ADR-024 | adr/ADR-024-RESULT_EXTENSIONS/ADR-024-RESULT_EXTENSIONS.md                               | ADR      | Accepted   |                                      |
-| DOC-ADR-025 | adr/ADR-025-OPTIONAL-DEPENDENCIES/ADR-025-OPTIONAL-DEPENDENCIES.md                       | ADR      | Accepted   |                                      |
-| DOC-ADR-026 | adr/ADR-026-SERIALIZATION_STRATEGY/ADR-026-SERIALIZATION_STRATEGY.md                     | ADR      | Accepted   |                                      |
-| DOC-ADR-027 | adr/ADR-027-HOOK_CONTRACTS/ADR-027-HOOK_CONTRACTS.md                                     | ADR      | Accepted   |                                      |
-| DOC-ADR-028 | adr/ADR-028-ERROR_CHANNEL_POLICY/ADR-028-ERROR_CHANNEL_POLICY.md                         | ADR      | Accepted   |                                      |
-| DOC-ADR-029 | adr/ADR-029-MAPBACKEND_STRATEGY/ADR-029-MAPBACKEND_STRATEGY.md                           | ADR      | Accepted   |                                      |
-| DOC-ADR-030 | adr/ADR-030-DEPENDENCY_KEY_POLICY/ADR-030-DEPENDENCY_KEY_POLICY.md                       | ADR      | Accepted   |                                      |
-| DOC-ADR-031 | adr/ADR-031-FIELD_CAPABILITY_ABSORPTION/ADR-031-FIELD_CAPABILITY_ABSORPTION.md           | ADR      | Accepted   |                                      |
-| DOC-ADR-032 | adr/ADR-032-COMPATIBILITY_BASE_BOUNDARY/ADR-032-COMPATIBILITY_BASE_BOUNDARY.md           | ADR      | Accepted   |                                      |
-| DOC-ADR-033 | adr/ADR-033-DEPENDENCY_CYCLE_POLICY/ADR-033-DEPENDENCY_CYCLE_POLICY.md                   | ADR      | Accepted   |                                      |
-| DOC-ADR-034 | adr/ADR-034-PIPELINE_DSL_SPECIFICATION/ADR-034-PIPELINE_DSL_SPECIFICATION.md             | ADR      | Accepted   |                                      |
-| DOC-ADR-035 | adr/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md     | ADR      | Accepted   |                                      |
-| DOC-ADR-036 | adr/ADR-036-RESOURCE_LIMITS_PLACEMENT/ADR-036-RESOURCE_LIMITS_PLACEMENT.md               | ADR      | Accepted   |                                      |
-| DOC-ADR-037 | adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md | ADR      | Accepted   |                                      |
-| DOC-ADR-038 | adr/ADR_AUDIT_REPORT.md                                                                  | ADR      | Active     |                                      |
-| DOC-ADR-039 | adr/ADR_DEPENDENCY_MAP.md                                                                | ADR      | Active     |                                      |
-| DOC-ADR-040 | adr/ADR_INDEX.md                                                                         | ADR      | Active     |                                      |
-| DOC-ADR-041 | adr/templates/ADR_TEMPLATE.md                                                            | Template | Draft      |                                      |
-| DOC-ADR-042 | adr/README.md                                                                            | Index    | Active     |                                      |
-| DOC-ADR-043 | adr/ADR_CODE_LINKS.md                                                                    | Registry | Active     | ADR/code bidirectional link registry |
-| DOC-ADR-044 | adr/ADR-001-IMMUTABILITY/01_TABLE_OF_CONTENTS.md                                         | Appendix | Active     |                                      |
-| DOC-ADR-045 | adr/ADR-001-IMMUTABILITY/02_BACKGROUND.md                                                | Appendix | Active     |                                      |
-| DOC-ADR-046 | adr/ADR-001-IMMUTABILITY/03_PROBLEM_STATEMENT.md                                         | Appendix | Active     |                                      |
-| DOC-ADR-047 | adr/ADR-001-IMMUTABILITY/04_CONSTRAINTS.md                                               | Appendix | Active     |                                      |
-| DOC-ADR-048 | adr/ADR-001-IMMUTABILITY/05_DECISION.md                                                  | Appendix | Active     |                                      |
-| DOC-ADR-049 | adr/ADR-001-IMMUTABILITY/06_RATIONALE.md                                                 | Appendix | Active     |                                      |
-| DOC-ADR-050 | adr/ADR-001-IMMUTABILITY/07_SELECTION_GUIDANCE.md                                        | Appendix | Active     |                                      |
-| DOC-ADR-051 | adr/ADR-001-IMMUTABILITY/08_ARCHITECTURE_BOUNDARY.md                                     | Appendix | Active     |                                      |
-| DOC-ADR-052 | adr/ADR-001-IMMUTABILITY/09_IMPACT_ASSESSMENT.md                                         | Appendix | Active     |                                      |
-| DOC-ADR-053 | adr/ADR-001-IMMUTABILITY/10_COMPATIBILITY_STRATEGY.md                                    | Appendix | Active     |                                      |
-| DOC-ADR-054 | adr/ADR-001-IMMUTABILITY/11_ALTERNATIVES.md                                              | Appendix | Active     |                                      |
-| DOC-ADR-055 | adr/ADR-001-IMMUTABILITY/12_REFERENCES.md                                                | Appendix | Active     |                                      |
-| DOC-ADR-056 | adr/ADR-001-IMMUTABILITY/13_APPENDIX.md                                                  | Appendix | Active     |                                      |
-| DOC-ADR-057 | adr/ADR-001-IMMUTABILITY/14_VERSION_HISTORY.md                                           | Appendix | Active     |                                      |
-| DOC-ADR-058 | adr/ADR-023-RESULT_TYPE_DEFINITION/01_TABLE_OF_CONTENTS.md                               | Appendix | Active     |                                      |
-| DOC-ADR-059 | adr/ADR-023-RESULT_TYPE_DEFINITION/02_BACKGROUND.md                                      | Appendix | Active     |                                      |
-| DOC-ADR-060 | adr/ADR-023-RESULT_TYPE_DEFINITION/03_PROBLEM_STATEMENT.md                               | Appendix | Active     |                                      |
-| DOC-ADR-061 | adr/ADR-023-RESULT_TYPE_DEFINITION/04_CONSTRAINTS.md                                     | Appendix | Active     |                                      |
-| DOC-ADR-062 | adr/ADR-023-RESULT_TYPE_DEFINITION/05_DECISION.md                                        | Appendix | Active     |                                      |
-| DOC-ADR-063 | adr/ADR-023-RESULT_TYPE_DEFINITION/06_RATIONALE.md                                       | Appendix | Active     |                                      |
-| DOC-ADR-064 | adr/ADR-023-RESULT_TYPE_DEFINITION/07_SELECTION_GUIDANCE.md                              | Appendix | Active     |                                      |
-| DOC-ADR-065 | adr/ADR-023-RESULT_TYPE_DEFINITION/08_ARCHITECTURE_BOUNDARY.md                           | Appendix | Active     |                                      |
-| DOC-ADR-066 | adr/ADR-023-RESULT_TYPE_DEFINITION/09_IMPACT_ASSESSMENT.md                               | Appendix | Active     |                                      |
-| DOC-ADR-067 | adr/ADR-023-RESULT_TYPE_DEFINITION/10_ALTERNATIVES.md                                    | Appendix | Active     |                                      |
-| DOC-ADR-068 | adr/ADR-023-RESULT_TYPE_DEFINITION/11_REFERENCES.md                                      | Appendix | Active     |                                      |
-| DOC-ADR-069 | adr/ADR-023-RESULT_TYPE_DEFINITION/12_APPENDIX.md                                        | Appendix | Active     |                                      |
-| DOC-ADR-070 | adr/ADR-023-RESULT_TYPE_DEFINITION/13_VERSION_HISTORY.md                                 | Appendix | Active     |                                      |
-| DOC-ADR-071 | adr/ADR-029-MAPBACKEND_STRATEGY/01_TABLE_OF_CONTENTS.md                                  | Appendix | Active     |                                      |
-| DOC-ADR-072 | adr/ADR-029-MAPBACKEND_STRATEGY/02_BACKGROUND.md                                         | Appendix | Active     |                                      |
-| DOC-ADR-073 | adr/ADR-029-MAPBACKEND_STRATEGY/03_PROBLEM_STATEMENT.md                                  | Appendix | Active     |                                      |
-| DOC-ADR-074 | adr/ADR-029-MAPBACKEND_STRATEGY/04_CONSTRAINTS.md                                        | Appendix | Active     |                                      |
-| DOC-ADR-075 | adr/ADR-029-MAPBACKEND_STRATEGY/05_DECISION.md                                           | Appendix | Active     |                                      |
-| DOC-ADR-076 | adr/ADR-029-MAPBACKEND_STRATEGY/06_RATIONALE.md                                          | Appendix | Active     |                                      |
-| DOC-ADR-077 | adr/ADR-029-MAPBACKEND_STRATEGY/07_SELECTION_GUIDANCE.md                                 | Appendix | Active     |                                      |
-| DOC-ADR-078 | adr/ADR-029-MAPBACKEND_STRATEGY/08_ARCHITECTURE_BOUNDARY.md                              | Appendix | Active     |                                      |
-| DOC-ADR-079 | adr/ADR-029-MAPBACKEND_STRATEGY/09_IMPACT_ASSESSMENT.md                                  | Appendix | Active     |                                      |
-| DOC-ADR-080 | adr/ADR-029-MAPBACKEND_STRATEGY/10_COMPATIBILITY_STRATEGY.md                             | Appendix | Active     |                                      |
-| DOC-ADR-081 | adr/ADR-029-MAPBACKEND_STRATEGY/11_ALTERNATIVES.md                                       | Appendix | Active     |                                      |
-| DOC-ADR-082 | adr/ADR-029-MAPBACKEND_STRATEGY/12_REFERENCES.md                                         | Appendix | Active     |                                      |
-| DOC-ADR-083 | adr/ADR-029-MAPBACKEND_STRATEGY/13_APPENDIX.md                                           | Appendix | Active     |                                      |
-| DOC-ADR-084 | adr/ADR-029-MAPBACKEND_STRATEGY/14_VERSION_HISTORY.md                                    | Appendix | Active     |                                      |
-| DOC-ADR-085 | adr/ADR_AUDIT_REPORT/01_EXECUTIVE_INTENT.md                                              | Appendix | Active     |                                      |
-| DOC-ADR-086 | adr/ADR_AUDIT_REPORT/02_FIRST_PRINCIPLES_FRAME.md                                        | Appendix | Active     |                                      |
-| DOC-ADR-087 | adr/ADR_AUDIT_REPORT/03_HARD_CONSTRAINTS_AND_OPTIMIZATION_OBJECTIVES.md                  | Appendix | Active     |                                      |
-| DOC-ADR-088 | adr/ADR_AUDIT_REPORT/04_DECISION_PRECEDENCE.md                                           | Appendix | Active     |                                      |
-| DOC-ADR-089 | adr/ADR_AUDIT_REPORT/05_OPTIMIZATION_MODEL.md                                            | Appendix | Active     |                                      |
-| DOC-ADR-090 | adr/ADR_AUDIT_REPORT/06_NON_GOALS.md                                                     | Appendix | Active     |                                      |
-| DOC-ADR-091 | adr/ADR_AUDIT_REPORT/07_SCOPE_AND_INPUTS.md                                              | Appendix | Active     |                                      |
-| DOC-ADR-092 | adr/ADR_AUDIT_REPORT/08_METHOD_OVERVIEW.md                                               | Appendix | Active     |                                      |
-| DOC-ADR-093 | adr/ADR_AUDIT_REPORT/09_ANALYSIS_TRACE_EVIDENCE_WALKTHROUGH.md                           | Appendix | Active     |                                      |
-| DOC-ADR-094 | adr/ADR_AUDIT_REPORT/10_ARCHIVE_ADR_DELTA_ANALYSIS_HISTORICAL_INPUTS.md                  | Appendix | Active     |                                      |
-| DOC-ADR-095 | adr/ADR_AUDIT_REPORT/11_CORE_INVARIANTS_NON_NEGOTIABLES.md                               | Appendix | Active     |                                      |
-| DOC-ADR-096 | adr/ADR_AUDIT_REPORT/12_MECE_AXES.md                                                     | Appendix | Active     |                                      |
-| DOC-ADR-097 | adr/ADR_AUDIT_REPORT/13_MECE_AND_OVERLAP_DIAGNOSTICS.md                                  | Appendix | Active     |                                      |
-| DOC-ADR-098 | adr/ADR_AUDIT_REPORT/14_MERGE_SPLIT_AND_NEW_ADR_ASSESSMENT.md                            | Appendix | Active     |                                      |
-| DOC-ADR-099 | adr/ADR_AUDIT_REPORT/15_PROOF_OBLIGATIONS_AND_QUALITY_GATES.md                           | Appendix | Active     |                                      |
-| DOC-ADR-100 | adr/ADR_AUDIT_REPORT/16_CI_VERIFICATION_MATRIX.md                                        | Appendix | Active     |                                      |
-| DOC-ADR-101 | adr/ADR_AUDIT_REPORT/17_GAP_REGISTER.md                                                  | Appendix | Active     |                                      |
-| DOC-ADR-102 | adr/ADR_AUDIT_REPORT/18_SSOT_DRIFT_SCAN_CORE_GUIDES.md                                   | Appendix | Active     |                                      |
-| DOC-ADR-103 | adr/ADR_AUDIT_REPORT/19_DESIGN_CORRECTIONS.md                                            | Appendix | Active     |                                      |
-| DOC-ADR-104 | adr/ADR_AUDIT_REPORT/20_FIELD_METAPHOR_AUDIT.md                                          | Appendix | Active     |                                      |
-| DOC-ADR-105 | adr/ADR_AUDIT_REPORT/21_TARGET_END_STATE_FINAL_DESIGN.md                                 | Appendix | Active     |                                      |
-| DOC-ADR-106 | adr/ADR_AUDIT_REPORT/22_PIPELINE_DSL_AND_ORCHESTRATION_ALIGNMENT_EXTENSION_ONLY.md       | Appendix | Active     |                                      |
-| DOC-ADR-107 | adr/ADR_AUDIT_REPORT/23_INTEGRATION_ARCHITECTURE_PATTERN_SET.md                          | Appendix | Active     |                                      |
-| DOC-ADR-108 | adr/ADR_AUDIT_REPORT/24_ADAPTER_TEMPLATE_CANONICAL.md                                    | Appendix | Active     |                                      |
-| DOC-ADR-109 | adr/ADR_AUDIT_REPORT/25_MINIMAL_APP_WORKFLOW_AND_ANTI_PATTERNS.md                        | Appendix | Active     |                                      |
-| DOC-ADR-110 | adr/ADR_AUDIT_REPORT/26_CONSTRAINT_TO_ADR_TRACEABILITY_MATRIX.md                         | Appendix | Active     |                                      |
-| DOC-ADR-111 | adr/ADR_AUDIT_REPORT/27_OPTIMIZATION_MAPPING_BEFORE_TO_AFTER.md                          | Appendix | Active     |                                      |
-| DOC-ADR-112 | adr/ADR_AUDIT_REPORT/28_POST_029_ADRS_CURRENT.md                                         | Appendix | Active     |                                      |
-| DOC-ADR-113 | adr/ADR_AUDIT_REPORT/29_FINAL_ADR_SHAPE_CURRENT.md                                       | Appendix | Active     |                                      |
-| DOC-ADR-114 | adr/ADR_AUDIT_REPORT/30_ADR_ORDERING_PLAN.md                                             | Appendix | Active     |                                      |
-| DOC-ADR-115 | adr/ADR_AUDIT_REPORT/31_FUTURE_ADR_EXTENSION_GUIDE.md                                    | Appendix | Active     |                                      |
-| DOC-ADR-116 | adr/ADR_AUDIT_REPORT/32_NEXT_STEP_PLAN_SUSTAINMENT_AND_EXPANSION.md                      | Appendix | Active     |                                      |
-| DOC-ADR-117 | adr/ADR_AUDIT_REPORT/33_CONCLUSION.md                                                    | Appendix | Active     |                                      |
-| DOC-ADR-118 | adr/ADR_AUDIT_REPORT/34_ACCEPTANCE_SUMMARY.md                                            | Appendix | Active     |                                      |
-| DOC-ADR-119 | adr/ADR_AUDIT_REPORT/35_EXECUTION_STATUS.md                                              | Appendix | Active     |                                      |
+| Doc ID      | Path                                                                                       | Role     | Status     | Notes                                |
+| ----------- | ------------------------------------------------------------------------------------------ | -------- | ---------- | ------------------------------------ |
+| DOC-ADR-001 | adr/current/ADR-001-IMMUTABILITY.md                                                        | ADR      | Accepted   |                                      |
+| DOC-ADR-002 | adr/current/ADR-002-EFFECT_FIVE_LAYER.md                                                   | ADR      | Accepted   |                                      |
+| DOC-ADR-003 | adr/current/ADR-003-EFFECT_STANDARDIZATION.md                                              | ADR      | Accepted   |                                      |
+| DOC-ADR-004 | adr/current/ADR-004-DI_RUN_RETURN.md                                                       | ADR      | Accepted   |                                      |
+| DOC-ADR-005 | adr/current/ADR-005-SCOPE_ABSTRACTION.md                                                   | ADR      | Accepted   |                                      |
+| DOC-ADR-006 | adr/current/ADR-006-CONSTRUCTOR_INJECTION.md                                               | ADR      | Accepted   |                                      |
+| DOC-ADR-007 | adr/current/ADR-007-EXCEPTIONS_IMPLEMENTATION.md                                           | ADR      | Accepted   |                                      |
+| DOC-ADR-008 | adr/current/ADR-008-BACKPORTS_INTEGRATION.md                                               | ADR      | Accepted   |                                      |
+| DOC-ADR-009 | adr/current/ADR-009-TYPE_VARIABLE_MANAGEMENT.md                                            | ADR      | Accepted   |                                      |
+| DOC-ADR-010 | adr/current/ADR-010-ASYNC_PROCESSING.md                                                    | ADR      | Accepted   |                                      |
+| DOC-ADR-011 | adr/current/ADR-011-OBSERVABILITY_STRATEGY.md                                              | ADR      | Accepted   |                                      |
+| DOC-ADR-012 | adr/current/ADR-012-THREAD_SAFETY.md                                                       | ADR      | Accepted   |                                      |
+| DOC-ADR-013 | adr/current/ADR-013-PROGRESSIVE_COMPILATION.md                                             | ADR      | Accepted   |                                      |
+| DOC-ADR-014 | adr/current/ADR-014-PARALLEL_RESOLUTION.md                                                 | ADR      | Accepted   |                                      |
+| DOC-ADR-015 | adr/current/ADR-015-OPENTELEMETRY.md                                                       | ADR      | Accepted   |                                      |
+| DOC-ADR-016 | adr/current/ADR-016-GLOBAL_CACHE.md                                                        | ADR      | Accepted   |                                      |
+| DOC-ADR-017 | adr/current/ADR-017-HKT_SIMULATION.md                                                      | ADR      | Accepted   |                                      |
+| DOC-ADR-018 | adr/current/ADR-018-GRAPH_PERSISTENCE.md                                                   | ADR      | Accepted   |                                      |
+| DOC-ADR-019 | adr/archives/ADR-019-VISUALIZATION.md                                                      | ADR      | Superseded |                                      |
+| DOC-ADR-020 | adr/current/ADR-020-ENTERPRISE_ARCHITECTURE.md                                             | ADR      | Accepted   |                                      |
+| DOC-ADR-021 | adr/current/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md                                             | ADR      | Accepted   |                                      |
+| DOC-ADR-022 | adr/current/ADR-022-OPERATOR_OVERLOADING.md                                                | ADR      | Accepted   |                                      |
+| DOC-ADR-023 | adr/current/ADR-023-RESULT_TYPE_DEFINITION.md                                              | ADR      | Accepted   |                                      |
+| DOC-ADR-024 | adr/current/ADR-024-RESULT_EXTENSIONS.md                                                   | ADR      | Accepted   |                                      |
+| DOC-ADR-025 | adr/current/ADR-025-OPTIONAL-DEPENDENCIES.md                                               | ADR      | Accepted   |                                      |
+| DOC-ADR-026 | adr/current/ADR-026-SERIALIZATION_STRATEGY.md                                              | ADR      | Accepted   |                                      |
+| DOC-ADR-027 | adr/current/ADR-027-HOOK_CONTRACTS.md                                                      | ADR      | Accepted   |                                      |
+| DOC-ADR-028 | adr/current/ADR-028-ERROR_CHANNEL_POLICY.md                                                | ADR      | Accepted   |                                      |
+| DOC-ADR-029 | adr/current/ADR-029-MAPBACKEND_STRATEGY.md                                                 | ADR      | Accepted   |                                      |
+| DOC-ADR-030 | adr/current/ADR-030-DEPENDENCY_KEY_POLICY.md                                               | ADR      | Accepted   |                                      |
+| DOC-ADR-031 | adr/current/ADR-031-FIELD_CAPABILITY_ABSORPTION.md                                         | ADR      | Accepted   |                                      |
+| DOC-ADR-032 | adr/current/ADR-032-COMPATIBILITY_BASE_BOUNDARY.md                                         | ADR      | Accepted   |                                      |
+| DOC-ADR-033 | adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY.md                                             | ADR      | Accepted   |                                      |
+| DOC-ADR-034 | adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md                                          | ADR      | Accepted   |                                      |
+| DOC-ADR-035 | adr/current/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md                                      | ADR      | Accepted   |                                      |
+| DOC-ADR-036 | adr/current/ADR-036-RESOURCE_LIMITS_PLACEMENT.md                                           | ADR      | Accepted   |                                      |
+| DOC-ADR-037 | adr/current/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md                                    | ADR      | Accepted   |                                      |
+| DOC-ADR-038 | adr/reports/ADR_AUDIT_REPORT.md                                                            | ADR      | Active     |                                      |
+| DOC-ADR-039 | adr/ADR_DEPENDENCY_MAP.md                                                                  | ADR      | Active     |                                      |
+| DOC-ADR-040 | adr/ADR_INDEX.md                                                                           | ADR      | Active     |                                      |
+| DOC-ADR-041 | adr/templates/ADR_TEMPLATE.md                                                              | Template | Draft      |                                      |
+| DOC-ADR-042 | adr/README.md                                                                              | Index    | Active     |                                      |
+| DOC-ADR-043 | adr/ADR_CODE_LINKS.md                                                                      | Registry | Active     | ADR/code bidirectional link registry |
+| DOC-ADR-085 | adr/reports/ADR_AUDIT_REPORT/01_EXECUTIVE_INTENT.md                                        | Appendix | Active     |                                      |
+| DOC-ADR-086 | adr/reports/ADR_AUDIT_REPORT/02_FIRST_PRINCIPLES_FRAME.md                                  | Appendix | Active     |                                      |
+| DOC-ADR-087 | adr/reports/ADR_AUDIT_REPORT/03_HARD_CONSTRAINTS_AND_OPTIMIZATION_OBJECTIVES.md            | Appendix | Active     |                                      |
+| DOC-ADR-088 | adr/reports/ADR_AUDIT_REPORT/04_DECISION_PRECEDENCE.md                                     | Appendix | Active     |                                      |
+| DOC-ADR-089 | adr/reports/ADR_AUDIT_REPORT/05_OPTIMIZATION_MODEL.md                                      | Appendix | Active     |                                      |
+| DOC-ADR-090 | adr/reports/ADR_AUDIT_REPORT/06_NON_GOALS.md                                               | Appendix | Active     |                                      |
+| DOC-ADR-091 | adr/reports/ADR_AUDIT_REPORT/07_SCOPE_AND_INPUTS.md                                        | Appendix | Active     |                                      |
+| DOC-ADR-092 | adr/reports/ADR_AUDIT_REPORT/08_METHOD_OVERVIEW.md                                         | Appendix | Active     |                                      |
+| DOC-ADR-093 | adr/reports/ADR_AUDIT_REPORT/09_ANALYSIS_TRACE_EVIDENCE_WALKTHROUGH.md                     | Appendix | Active     |                                      |
+| DOC-ADR-094 | adr/reports/ADR_AUDIT_REPORT/10_ARCHIVE_ADR_DELTA_ANALYSIS_HISTORICAL_INPUTS.md            | Appendix | Active     |                                      |
+| DOC-ADR-095 | adr/reports/ADR_AUDIT_REPORT/11_CORE_INVARIANTS_NON_NEGOTIABLES.md                         | Appendix | Active     |                                      |
+| DOC-ADR-096 | adr/reports/ADR_AUDIT_REPORT/12_MECE_AXES.md                                               | Appendix | Active     |                                      |
+| DOC-ADR-097 | adr/reports/ADR_AUDIT_REPORT/13_MECE_AND_OVERLAP_DIAGNOSTICS.md                            | Appendix | Active     |                                      |
+| DOC-ADR-098 | adr/reports/ADR_AUDIT_REPORT/14_MERGE_SPLIT_AND_NEW_ADR_ASSESSMENT.md                      | Appendix | Active     |                                      |
+| DOC-ADR-099 | adr/reports/ADR_AUDIT_REPORT/15_PROOF_OBLIGATIONS_AND_QUALITY_GATES.md                     | Appendix | Active     |                                      |
+| DOC-ADR-100 | adr/reports/ADR_AUDIT_REPORT/16_CI_VERIFICATION_MATRIX.md                                  | Appendix | Active     |                                      |
+| DOC-ADR-101 | adr/reports/ADR_AUDIT_REPORT/17_GAP_REGISTER.md                                            | Appendix | Active     |                                      |
+| DOC-ADR-102 | adr/reports/ADR_AUDIT_REPORT/18_SSOT_DRIFT_SCAN_CORE_GUIDES.md                             | Appendix | Active     |                                      |
+| DOC-ADR-103 | adr/reports/ADR_AUDIT_REPORT/19_DESIGN_CORRECTIONS.md                                      | Appendix | Active     |                                      |
+| DOC-ADR-104 | adr/reports/ADR_AUDIT_REPORT/20_FIELD_METAPHOR_AUDIT.md                                    | Appendix | Active     |                                      |
+| DOC-ADR-105 | adr/reports/ADR_AUDIT_REPORT/21_TARGET_END_STATE_FINAL_DESIGN.md                           | Appendix | Active     |                                      |
+| DOC-ADR-106 | adr/reports/ADR_AUDIT_REPORT/22_PIPELINE_DSL_AND_ORCHESTRATION_ALIGNMENT_EXTENSION_ONLY.md | Appendix | Active     |                                      |
+| DOC-ADR-107 | adr/reports/ADR_AUDIT_REPORT/23_INTEGRATION_ARCHITECTURE_PATTERN_SET.md                    | Appendix | Active     |                                      |
+| DOC-ADR-108 | adr/reports/ADR_AUDIT_REPORT/24_ADAPTER_TEMPLATE_CANONICAL.md                              | Appendix | Active     |                                      |
+| DOC-ADR-109 | adr/reports/ADR_AUDIT_REPORT/25_MINIMAL_APP_WORKFLOW_AND_ANTI_PATTERNS.md                  | Appendix | Active     |                                      |
+| DOC-ADR-110 | adr/reports/ADR_AUDIT_REPORT/26_CONSTRAINT_TO_ADR_TRACEABILITY_MATRIX.md                   | Appendix | Active     |                                      |
+| DOC-ADR-111 | adr/reports/ADR_AUDIT_REPORT/27_OPTIMIZATION_MAPPING_BEFORE_TO_AFTER.md                    | Appendix | Active     |                                      |
+| DOC-ADR-112 | adr/reports/ADR_AUDIT_REPORT/28_POST_029_ADRS_CURRENT.md                                   | Appendix | Active     |                                      |
+| DOC-ADR-113 | adr/reports/ADR_AUDIT_REPORT/29_FINAL_ADR_SHAPE_CURRENT.md                                 | Appendix | Active     |                                      |
+| DOC-ADR-114 | adr/reports/ADR_AUDIT_REPORT/30_ADR_ORDERING_PLAN.md                                       | Appendix | Active     |                                      |
+| DOC-ADR-115 | adr/reports/ADR_AUDIT_REPORT/31_FUTURE_ADR_EXTENSION_GUIDE.md                              | Appendix | Active     |                                      |
+| DOC-ADR-116 | adr/reports/ADR_AUDIT_REPORT/32_NEXT_STEP_PLAN_SUSTAINMENT_AND_EXPANSION.md                | Appendix | Active     |                                      |
+| DOC-ADR-117 | adr/reports/ADR_AUDIT_REPORT/33_CONCLUSION.md                                              | Appendix | Active     |                                      |
+| DOC-ADR-118 | adr/reports/ADR_AUDIT_REPORT/34_ACCEPTANCE_SUMMARY.md                                      | Appendix | Active     |                                      |
+| DOC-ADR-119 | adr/reports/ADR_AUDIT_REPORT/35_EXECUTION_STATUS.md                                        | Appendix | Active     |                                      |
 
 ### 4.4 Guides
 

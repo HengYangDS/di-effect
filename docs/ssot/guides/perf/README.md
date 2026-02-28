@@ -256,5 +256,5 @@ flowchart TB
 ## See Also
 
 - [pytest-benchmark documentation](https://pytest-benchmark.readthedocs.io/en/latest/)
-- [Resource Limits ADR](../../adr/ADR-036-RESOURCE_LIMITS_PLACEMENT/ADR-036-RESOURCE_LIMITS_PLACEMENT.md)
-- [Observability Strategy ADR](../../adr/ADR-011-OBSERVABILITY_STRATEGY/ADR-011-OBSERVABILITY_STRATEGY.md)
+- [Resource Limits ADR](../../adr/current/ADR-036-RESOURCE_LIMITS_PLACEMENT.md)
+- [Observability Strategy ADR](../../adr/current/ADR-011-OBSERVABILITY_STRATEGY.md)

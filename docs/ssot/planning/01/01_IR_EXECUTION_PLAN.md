@@ -450,6 +450,6 @@ Primary cost drivers:
 
 ## 12. References
 
-- [ADR-037](../../adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md)
+- [ADR-037](../../adr/current/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md)
 - [../../guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md)
 - [../../guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md](../../guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md)

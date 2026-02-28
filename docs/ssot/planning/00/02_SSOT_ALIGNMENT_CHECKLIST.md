@@ -87,7 +87,7 @@
 | Tools state guard                | guides/reference/06_REPO_LAYOUT.md             | ✅      | [SSOT-24](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | var layout guard                 | guides/reference/06_REPO_LAYOUT.md             | ✅      | [SSOT-27](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | TypeVar import gate              | core/02/02_ADVANCED_TYPES.md                   | ✅      | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Superseded ADR refs              | adr/ADR_AUDIT_REPORT.md                        | ✅      | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Superseded ADR refs              | adr/reports/ADR_AUDIT_REPORT.md                | ✅      | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | ADR metadata check               | adr/templates/ADR_TEMPLATE.md                  | ✅      | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Mermaid label lint               | guides/design/01_DESIGN_STYLE_GUIDE.md         | ✅      | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Doc naming check                 | docs/ssot/REGISTRY.md                          | ✅      | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |

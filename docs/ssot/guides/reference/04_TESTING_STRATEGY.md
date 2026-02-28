@@ -15,7 +15,7 @@ Back: [README.md](README.md)
 - Keep core tests deterministic and fast across Python 3.6-3.13.
 - Add modern property-based checks without breaking the Python-version matrix.
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
-- Make failures observable (Allure + artifacts), not only red/green.
+- Make failures observable (artifacts + optional Allure), not only red/green.
 
 ---
 
@@ -74,11 +74,13 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 ## Observability
 
-- Allure report (HTML) for every full run.
+- Allure report (HTML) for full runs when `--allure` is enabled.
+- Enable with `python -m scripts.run.run_tests --allure` (or `--allure-single-file`).
 - Attach payloads (JSON) for scenario tests.
 - Keep logs and artifacts in `var/reports/tests/` (override with `--report-dir` or
   `DI_EFFECT_TEST_REPORT_DIR`) for audits.
-- Default Allure output: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`.
+- Default Allure output (when enabled): `var/reports/tests/allure-results/` and
+  `var/reports/tests/allure-report/`.
 - Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency,
   authentication/authorization, database, data quality, import, network, filesystem, timeouts).
 - Allure environment properties include git branch/commit/dirty state when available.

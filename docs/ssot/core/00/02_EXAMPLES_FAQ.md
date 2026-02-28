@@ -35,8 +35,7 @@ In production:
 
 - Use structured logging: `logger.info('event_name', **data.to_dict())`
 - Or return framework data objects like `GraphStatistics`, `BenchmarkResult`
-- See
-  [ADR-011: Observability Strategy](../../adr/ADR-011-OBSERVABILITY_STRATEGY/ADR-011-OBSERVABILITY_STRATEGY.md)
+- See [ADR-011: Observability Strategy](../../adr/current/ADR-011-OBSERVABILITY_STRATEGY.md)
 
 ---
 

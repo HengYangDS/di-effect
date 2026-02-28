@@ -10,8 +10,7 @@ points to the domain map (or the parent document for split sections).
 ## Reference Map
 
 - SSOT root: `docs/ssot/`
-- ADR-032 Compatibility Base Boundary:
-  `docs/ssot/adr/ADR-032-COMPATIBILITY_BASE_BOUNDARY/ADR-032-COMPATIBILITY_BASE_BOUNDARY.md`
+- ADR-032 Compatibility Base Boundary: `docs/ssot/adr/current/\1.md`
 - Package Metadata Policy: `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md`
 - CLI Config Precedence: `docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md`
 - Runbook Registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`

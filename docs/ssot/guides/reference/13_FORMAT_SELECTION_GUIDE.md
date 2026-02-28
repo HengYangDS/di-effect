@@ -245,6 +245,6 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 ## References
 
-- [ADR-021: Configuration Adapter and Syntax Sugar Specification](../../adr/ADR-021-CONFIG_DSL_SYNTAX_SUGAR/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md)
-- [ADR-026: Serde Serialization Strategy](../../adr/ADR-026-SERIALIZATION_STRATEGY/ADR-026-SERIALIZATION_STRATEGY.md)
+- [ADR-021: Configuration Adapter and Syntax Sugar Specification](../../adr/current/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md)
+- [ADR-026: Serde Serialization Strategy](../../adr/current/ADR-026-SERIALIZATION_STRATEGY.md)
 - [CLI Config Precedence](08_CLI_CONFIG_PRECEDENCE.md)
