@@ -104,8 +104,7 @@ This ADR defines which budgets apply.
 - **Compat boundary**: Runtime backports and backend selection live in `di-effect-compat` (ADR-032).
 - **Stdlib boundary**: Core does not depend on `di-effect-stdlib`; stdlib depends on compat and may
   depend on core types.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a design goal.
 
@@ -114,8 +113,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (see [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---

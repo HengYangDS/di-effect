@@ -83,6 +83,10 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 - Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged
   files).
+- Bootstrap git hygiene defaults (hooks + local prune): `make git-setup`.
+- Optional global prune defaults: `make git-setup-global`.
+- Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
+  `origin/agents/*` branches. Use `make git-clean` or `make git-clean-dry` to run manually.
 - Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
   `.pre-commit-config.yaml`).
 

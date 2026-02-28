@@ -81,6 +81,17 @@ def _iter_pyproject_paths(root: Path) -> Iterable[Path]:
 
 def _plan_path(root: Path) -> Path:
     """Return plan path."""
+    split_path = (
+        root
+        / 'docs'
+        / 'ssot'
+        / 'planning'
+        / '00'
+        / '01_ECOSYSTEM_PLAN'
+        / '09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md'
+    )
+    if split_path.exists():
+        return split_path
     plan_path = root / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
     if not plan_path.exists():
         raise FileNotFoundError(f'Plan document not found: {plan_path}')

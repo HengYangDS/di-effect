@@ -150,7 +150,15 @@ def _run() -> int:
 
     root = repo_root()
     config_dir = resolve_mdformat_config_dir(root)
-    guide_path = root / 'docs' / 'ssot' / 'guides' / 'data-platform' / '90_APPENDIX.md'
+    guide_path = (
+        root
+        / 'docs'
+        / 'ssot'
+        / 'guides'
+        / 'data-platform'
+        / '90_APPENDIX'
+        / '02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md'
+    )
     if not guide_path.exists():
         emit_line(
             f'ERROR: appendix not found at {guide_path}',

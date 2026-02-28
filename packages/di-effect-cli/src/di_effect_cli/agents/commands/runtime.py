@@ -34,14 +34,14 @@ from di_effect_cli.agents.core.events import append_event
 from di_effect_cli.agents.core.events import load_events
 from di_effect_cli.agents.core.git import git_is_clean
 from di_effect_cli.agents.core.git import git_status_entries
+from di_effect_cli.agents.core.identity import get_agent_id
+from di_effect_cli.agents.core.output import fail
 from di_effect_cli.agents.core.paths import get_paths
 from di_effect_cli.agents.core.presence import write_agent_heartbeat
 from di_effect_cli.agents.core.score import analyze_state
 from di_effect_cli.agents.core.score import select_candidate
 from di_effect_cli.agents.core.state import build_state
 from di_effect_cli.agents.core.time import parse_ts
-from di_effect_cli.agents.core.utils import fail
-from di_effect_cli.agents.core.utils import get_agent_id
 
 # ============================================================================
 # Exports

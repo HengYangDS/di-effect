@@ -12,7 +12,7 @@ Key takeaways:
 - Execution order is deterministic via `validate_spec`.
 - Overrides inject test data without changing the graph.
 - Canonical PipelineSpec and AdapterContext examples live in Appendix L (see
-  [90_APPENDIX.md](90_APPENDIX.md#appendix-l-canonical-examples)).
+  [13_APPENDIX_L_CANONICAL_EXAMPLES.md](../../90_APPENDIX/13_APPENDIX_L_CANONICAL_EXAMPLES.md)).
 
 ### Acceptance Gates - Executable Checklist
 
@@ -20,8 +20,8 @@ Notes:
 
 - Test names below are illustrative; keep one canonical name per gate in extension CI.
 - Record evidence in CI artifacts (logs + fixtures + export snapshots).
-- Use [RUN-10](../reference/05_RUNBOOK_REGISTRY.md) with `--pytest-args -k <check>` for the examples
-  below.
+- Use [RUN-10](../../reference/05_RUNBOOK_REGISTRY.md) with `--pytest-args -k <check>` for the
+  examples below.
 
 | Gate                          | Evidence                                       | Minimal check (keyword)                        |
 | ----------------------------- | ---------------------------------------------- | ---------------------------------------------- |
@@ -30,7 +30,7 @@ Notes:
 | Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                               |
 | Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`                |
 | Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                   |
-| Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
+| Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../../reference/05_RUNBOOK_REGISTRY.md) |
 
 ### Integration Acceptance (Minimum)
 
@@ -48,9 +48,9 @@ Notes:
 Notes:
 
 - Use Appendix Q as the acceptance checklist (see
-  [90_APPENDIX.md](90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)).
+  [19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md](../../90_APPENDIX/19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
 - Integration landing guidance is in
-  [12_INTEGRATION_RECOMMENDATIONS.md](12_INTEGRATION_RECOMMENDATIONS.md).
+  [12_INTEGRATION_RECOMMENDATIONS.md](../../12_INTEGRATION_RECOMMENDATIONS.md).
 - Source resilience evidence is required only when `source.candidates` is configured.
 
 ### Integration Adapter Test Matrix (Minimum)

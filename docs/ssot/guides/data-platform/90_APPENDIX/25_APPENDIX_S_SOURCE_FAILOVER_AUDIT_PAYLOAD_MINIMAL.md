@@ -47,6 +47,6 @@ Notes:
 - Emit `source.failover.count` and `source.degraded` signals alongside the audit event.
 - Store payloads in append-only audit sinks.
 - Source resilience overview: see
-  [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+  [04_SOURCE_RESILIENCE_CHEATSHEET.md](../04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
 
 ---

@@ -303,8 +303,7 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 
 - Implemented in `di-effect-observability` and loaded only when optional OpenTelemetry deps are
   present.
-- Handles events by name; see
-  `packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py` for full
+- Handles events by name; see `packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py` for full
   mapping.
 
 ---

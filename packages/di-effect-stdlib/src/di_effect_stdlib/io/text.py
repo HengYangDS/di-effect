@@ -9,6 +9,7 @@ Boundary: No format parsing or validation.
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -23,6 +24,8 @@ __all__ = [
     'read_text_optional',
     'write_text',
 ]
+
+_WINDOWS_LONG_PATH_THRESHOLD = 248
 
 # ============================================================================
 # Public API
@@ -40,9 +43,10 @@ def read_text(path: Path, *, encoding: str = DEFAULT_ENCODING, errors: Optional[
     Returns:
         str: File contents.
     """
+    normalized = _normalize_long_path(path)
     if errors is None:
-        return path.read_text(encoding=encoding)
-    return path.read_text(encoding=encoding, errors=errors)
+        return normalized.read_text(encoding=encoding)
+    return normalized.read_text(encoding=encoding, errors=errors)
 
 
 def read_text_optional(
@@ -63,9 +67,10 @@ def read_text_optional(
     Returns:
         str: File contents or default value.
     """
-    if not path.exists():
+    normalized = _normalize_long_path(path)
+    if not normalized.exists():
         return default
-    return read_text(path, encoding=encoding, errors=errors)
+    return read_text(normalized, encoding=encoding, errors=errors)
 
 
 def write_text(
@@ -87,5 +92,28 @@ def write_text(
     """
     if ensure_parent:
         path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('w', encoding=encoding, newline=newline) as handle:
+    normalized = _normalize_long_path(path)
+    with normalized.open('w', encoding=encoding, newline=newline) as handle:
         handle.write(content)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_long_path(path: Path) -> Path:
+    if os.name != 'nt':
+        return path
+    try:
+        resolved = path.resolve()
+    except OSError:
+        resolved = path
+    path_str = str(resolved)
+    if path_str.startswith('\\\\?\\'):
+        return resolved
+    if len(path_str) < _WINDOWS_LONG_PATH_THRESHOLD:
+        return resolved
+    if path_str.startswith('\\\\'):
+        return Path('\\\\?\\UNC\\' + path_str.lstrip('\\'))
+    return Path('\\\\?\\' + path_str)

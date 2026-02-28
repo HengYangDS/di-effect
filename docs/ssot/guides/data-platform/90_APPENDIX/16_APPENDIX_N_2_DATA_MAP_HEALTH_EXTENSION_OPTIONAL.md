@@ -43,6 +43,6 @@ Notes:
 - `freshness_sla_s` mirrors `obs.freshness_sla_s` for convenience in the data map UI.
 - `backlog_limit_rows` should be defined in catalog config or data map settings, not metadata keys.
 - For hot path guidance, see
-  [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+  [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
 ---

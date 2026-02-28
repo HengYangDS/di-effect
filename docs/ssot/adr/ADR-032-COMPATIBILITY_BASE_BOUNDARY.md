@@ -94,12 +94,10 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` (wrapper with capability-driven slots
-  guard for Generic + slots) for simple value objects; no dataclasses (see
-  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  guard for Generic + slots) for simple value objects; no dataclasses (see [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; no bespoke compat

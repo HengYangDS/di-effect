@@ -1,27 +1,4 @@
 #!/bin/sh
 set -e
 
-current_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
-case "$current_branch" in
-  dev|master|main)
-    ;;
-  *)
-    exit 0
-    ;;
-esac
-
-# Keep remote-tracking refs tidy (especially after server-side deletes).
-git fetch --prune --prune-tags --quiet
-
-# Delete local merged branches (except protected).
-protected='^(dev|master|main)$'
-merged_local=$(git branch --merged | sed 's/^[* ]*//' | grep -Ev "$protected" || true)
-if [ -n "$merged_local" ]; then
-  echo "$merged_local" | xargs -r git branch -d >/dev/null 2>&1 || true
-fi
-
-# Delete merged remote branches under agents/* (safe, ephemeral).
-merged_agents=$(git branch -r --merged | sed 's/^[* ]*//' | grep '^origin/agents/' || true)
-if [ -n "$merged_agents" ]; then
-  echo "$merged_agents" | sed 's#^origin/##' | xargs -r -n1 git push origin --delete >/dev/null 2>&1 || true
-fi
+QUIET=1 "$(dirname "$0")/_cleanup-branches.sh"

@@ -6,8 +6,7 @@
 
 - **Reference map**: [../ADR-029-MAPBACKEND_STRATEGY.md](../ADR-029-MAPBACKEND_STRATEGY.md)
 
-- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
@@ -18,13 +17,12 @@
   compat directly (ADR-032).
 
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (see [context_rationale.md](../../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 
 - **Dependency Versions**: Version ranges and extras SSOT in
-  [pyproject.toml](../../../pyproject.toml).
+  [pyproject.toml](../../../../pyproject.toml).
 
 **Continued**:
 

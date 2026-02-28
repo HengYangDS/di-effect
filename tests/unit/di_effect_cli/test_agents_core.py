@@ -15,13 +15,15 @@ import di_effect_cli.agents.core.config as config_mod
 import di_effect_cli.agents.core.events as events_mod
 import di_effect_cli.agents.core.files as files_mod
 import di_effect_cli.agents.core.git as git_mod
+import di_effect_cli.agents.core.identity as identity_mod
+import di_effect_cli.agents.core.json_io as json_io_mod
 import di_effect_cli.agents.core.lock as lock_mod
+import di_effect_cli.agents.core.output as output_mod
 import di_effect_cli.agents.core.paths as paths_mod
 import di_effect_cli.agents.core.presence as presence_mod
 import di_effect_cli.agents.core.score as score_mod
 import di_effect_cli.agents.core.state as state_mod
 import di_effect_cli.agents.core.time as time_mod
-import di_effect_cli.agents.core.utils as utils_mod
 from di_effect_core.exceptions.config import ConfigError
 
 # ============================================================================
@@ -47,26 +49,26 @@ def _make_paths(root: Path) -> SimpleNamespace:
 # ============================================================================
 
 
-def test_utils_and_time(monkeypatch, tmp_path, capsys):
+def test_identity_json_output_and_time(monkeypatch, tmp_path, capsys):
     args = SimpleNamespace(agent='agent-1')
-    assert utils_mod.get_agent_id(args) == 'agent-1'
+    assert identity_mod.get_agent_id(args) == 'agent-1'
     monkeypatch.setenv('AGENT_ID', 'agent-env')
     args = SimpleNamespace(agent=None)
-    assert utils_mod.get_agent_id(args) == 'agent-env'
+    assert identity_mod.get_agent_id(args) == 'agent-env'
 
-    assert utils_mod.validate_task_id('task-1') is None
-    assert utils_mod.validate_task_id('BAD') is not None
+    assert identity_mod.validate_task_id('task-1') is None
+    assert identity_mod.validate_task_id('BAD') is not None
 
     payload = {'ok': True}
     path = tmp_path / 'data.json'
     path.write_text(json.dumps(payload), encoding='utf-8')
-    assert utils_mod.read_json(path) == payload
-    assert utils_mod.read_json(tmp_path / 'missing.json') is None
+    assert json_io_mod.read_json(path) == payload
+    assert json_io_mod.read_json(tmp_path / 'missing.json') is None
 
-    utils_mod.emit_json({'ok': True}, json_lines=False)
+    output_mod.emit_json({'ok': True}, json_lines=False)
     out = capsys.readouterr().out
     assert '"ok": true' in out
-    utils_mod.emit_json({'ok': True}, json_lines=True)
+    output_mod.emit_json({'ok': True}, json_lines=True)
     out = capsys.readouterr().out.strip()
     assert out == '{"ok":true}'
 

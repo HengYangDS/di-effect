@@ -26,7 +26,7 @@ help:
 	@echo "Examples: examples data-platform"
 	@echo "Env: dev-install optional-install-pydantic1 optional-install-pydantic2 optional-install-pydantic2-orchestration optional-install-pydantic2-governance optional-install-pydantic2-db optional-install-pydantic2-dataeng env-help env-uv env-conda env-poetry"
 	@echo "Lockfiles: lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2 lock-optional-pydantic2-orchestration lock-optional-pydantic2-governance lock-optional-pydantic2-db lock-optional-pydantic2-dataeng"
-	@echo "Maintenance: clean-artifacts clean-artifacts-dry"
+	@echo "Maintenance: clean-artifacts clean-artifacts-dry git-clean git-clean-dry git-setup git-setup-global"
 	@echo "Airflow: airflow-pause airflow-unpause airflow-trigger airflow-clean"
 
 # ------------------------------------------------------------------------------
@@ -204,7 +204,19 @@ lock-optional-pydantic2-dataeng:
 # ------------------------------------------------------------------------------
 # Maintenance
 # ------------------------------------------------------------------------------
-.PHONY: clean-artifacts clean-artifacts-dry
+.PHONY: clean-artifacts clean-artifacts-dry git-clean git-clean-dry git-setup git-setup-global
+git-clean:
+	QUIET=0 sh ./.githooks/_cleanup-branches.sh
+
+git-clean-dry:
+	DRY_RUN=1 QUIET=0 sh ./.githooks/_cleanup-branches.sh
+
+git-setup:
+	python -m scripts.git.setup
+
+git-setup-global:
+	python -m scripts.git.setup --global-prune
+
 clean-artifacts:
 	python -m scripts.maintenance.clean_artifacts --apply
 

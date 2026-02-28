@@ -23,6 +23,13 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 ---
 
+## Git
+
+- `scripts/git/setup.py`: set repo git hooks and local prune defaults; pass `--global-prune` to set
+  global prune defaults.
+
+---
+
 ## Run helpers
 
 - `scripts/run/run_examples.py` (RUN-20): core DI + orchestration + pipeline + IO + web examples.

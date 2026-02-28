@@ -20,13 +20,13 @@ from di_effect_cli.agents.core.events import load_events
 from di_effect_cli.agents.core.files import merge_files
 from di_effect_cli.agents.core.files import normalize_files
 from di_effect_cli.agents.core.git import git_status_files
+from di_effect_cli.agents.core.identity import get_agent_id
+from di_effect_cli.agents.core.identity import validate_task_id
+from di_effect_cli.agents.core.output import fail
 from di_effect_cli.agents.core.paths import ensure_layout
 from di_effect_cli.agents.core.paths import get_paths
 from di_effect_cli.agents.core.state import build_state
 from di_effect_cli.agents.core.state import task_exists
-from di_effect_cli.agents.core.utils import fail
-from di_effect_cli.agents.core.utils import get_agent_id
-from di_effect_cli.agents.core.utils import validate_task_id
 
 # ============================================================================
 # Exports

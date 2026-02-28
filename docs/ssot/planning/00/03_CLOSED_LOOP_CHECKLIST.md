@@ -18,8 +18,7 @@
 > **Section Goal**: Define closed-loop completion and show current status.
 
 This checklist formalizes the "closed loop" definition for each package: contract, implementation,
-verification, observability, and distribution. It does not redefine responsibilities; see
-[01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md) for scope/tiering and
+verification, observability, and distribution. It does not redefine responsibilities; see [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md) for scope/tiering and
 [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md) for SSOT alignment evidence.
 
 Key points:

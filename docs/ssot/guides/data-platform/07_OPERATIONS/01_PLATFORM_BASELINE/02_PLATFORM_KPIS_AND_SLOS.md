@@ -28,6 +28,6 @@ Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
 - Tier-based expectations are defined in Appendix Q.3 (see
-  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
+  [22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../../90_APPENDIX/22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
 
 ---

@@ -1,0 +1,128 @@
+"""Git setup command.
+
+Responsibility: Configure git hooks, prune defaults, and maintenance for the repo.
+Usage: Run via python -m scripts.git.setup.
+Boundary: No repo state beyond git config/maintenance commands.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
+from typing import Sequence
+
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'app',
+    'main',
+]
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Configure git hooks, prune defaults, and maintenance for this repo.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run_cli(
+    ctx: typer.Context,
+    global_prune: bool = typer.Option(
+        False,
+        '--global-prune',
+        help='Also set global fetch.prune and fetch.pruneTags.',
+    ),
+    skip_maintenance_register: bool = typer.Option(
+        False,
+        '--skip-maintenance-register',
+        help='Skip git maintenance register.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Apply git hook and prune defaults for the current repo."""
+    args = SimpleNamespace(
+        global_prune=global_prune,
+        skip_maintenance_register=skip_maintenance_register,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = _get_repo_root()
+    _configure_local(root)
+    if global_prune:
+        _configure_global()
+    if not skip_maintenance_register:
+        _register_maintenance(root)
+
+    return 0
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run_cmd(args: Sequence[str], check: bool = True) -> None:
+    subprocess.run(list(args), check=check)
+
+
+def _get_repo_root() -> str:
+    result = subprocess.run(
+        ['git', 'rev-parse', '--show-toplevel'],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip()
+
+
+def _configure_local(root: str) -> None:
+    _run_cmd(['git', '-C', root, 'config', '--local', 'core.hooksPath', '.githooks'])
+    _run_cmd(['git', '-C', root, 'config', '--local', 'fetch.prune', 'true'])
+    _run_cmd(['git', '-C', root, 'config', '--local', 'fetch.pruneTags', 'true'])
+
+
+def _configure_global() -> None:
+    _run_cmd(['git', 'config', '--global', 'fetch.prune', 'true'])
+    _run_cmd(['git', 'config', '--global', 'fetch.pruneTags', 'true'])
+
+
+def _register_maintenance(root: str) -> None:
+    subprocess.run(['git', '-C', root, 'maintenance', 'register'], check=False)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

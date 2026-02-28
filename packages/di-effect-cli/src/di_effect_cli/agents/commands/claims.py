@@ -19,15 +19,15 @@ from di_effect_cli.agents.core.claims import touch_claim_file
 from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.agents.core.events import append_event
 from di_effect_cli.agents.core.git import git_status_files
+from di_effect_cli.agents.core.identity import get_agent_id
+from di_effect_cli.agents.core.identity import validate_task_id
+from di_effect_cli.agents.core.json_io import read_json
+from di_effect_cli.agents.core.json_io import write_json
+from di_effect_cli.agents.core.output import fail
 from di_effect_cli.agents.core.paths import ensure_layout
 from di_effect_cli.agents.core.paths import get_paths
 from di_effect_cli.agents.core.state import task_exists
 from di_effect_cli.agents.core.time import now_ts
-from di_effect_cli.agents.core.utils import fail
-from di_effect_cli.agents.core.utils import get_agent_id
-from di_effect_cli.agents.core.utils import read_json
-from di_effect_cli.agents.core.utils import validate_task_id
-from di_effect_cli.agents.core.utils import write_json
 
 # ============================================================================
 # Exports

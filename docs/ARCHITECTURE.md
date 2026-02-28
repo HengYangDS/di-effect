@@ -11,6 +11,8 @@ This file is a portal. The canonical architecture specs live in SSOT.
 - [Core Types Spec](ssot/core/02/01_CORE_TYPES_SPEC.md)
 - [ADR Index](ssot/adr/ADR_INDEX.md)
 
+---
+
 ## Why This File Is Short
 
 Architecture details evolve with the codebase. SSOT provides the authoritative, reviewed source to

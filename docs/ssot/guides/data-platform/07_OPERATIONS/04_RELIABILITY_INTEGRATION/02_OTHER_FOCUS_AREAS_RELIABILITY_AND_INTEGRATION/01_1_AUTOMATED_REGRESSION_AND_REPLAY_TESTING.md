@@ -29,7 +29,7 @@ Notes:
 
 - Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Appendix A
   is the documentation mirror (see
-  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys)).
+  [02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md](../../../../90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md)).
 
 Required artifacts:
 

@@ -16,9 +16,9 @@ Notes:
 
 - Apply overrides by `catalog.tier`.
 - Defaults align with Appendix Q.2 (see
-  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q2-default-thresholds-minimal)).
+  [21_APPENDIX_Q_2_DEFAULT_THRESHOLDS_MINIMAL.md](../../90_APPENDIX/21_APPENDIX_Q_2_DEFAULT_THRESHOLDS_MINIMAL.md)).
 - Tier-to-signal mapping lives in Appendix Q.3 (see
-  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
+  [22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../../90_APPENDIX/22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
 
 ### SLO Exceptions and Escalation
 

@@ -12,6 +12,8 @@ content drift.
 - [Environment Setup Runbooks](ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP.md)
 - [Basic Usage](ssot/guides/usage/04_BASIC_USAGE.md)
 
+---
+
 ## Why This File Is Short
 
 The repository uses SSOT as the single source of truth. Keeping only a portal here avoids

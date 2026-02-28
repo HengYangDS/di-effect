@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -64,6 +65,8 @@ _POLICY_MODES = {
     _POLICY_MODE_SCHEDULED,
 }
 _POLICY_CHANGES_MD_ENV = 'DI_EFFECT_POLICY_CHANGES_MD'
+_MAX_INLINE_TARGETS = 200
+_MAX_INLINE_TARGETS_LEN = 6000
 _CLI_TOOLING_PATHS = {
     'scripts/_shared/_cli_inventory.py',
 }
@@ -701,7 +704,10 @@ def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List
     for path in normalized:
         if not _is_text_path(path):
             continue
-        full_path = (root / Path(path)).resolve()
+        try:
+            full_path = (root / Path(path)).resolve()
+        except OSError:
+            full_path = root / Path(path)
         if not full_path.exists() or not full_path.is_file():
             continue
         if path in seen:
@@ -709,6 +715,24 @@ def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List
         seen.add(path)
         targets.append(path)
     return targets
+
+
+def _should_inline_bom_targets(targets: List[str]) -> bool:
+    if os.name != 'nt':
+        return True
+    if not targets:
+        return True
+    total_len = sum(len(path) for path in targets) + len(targets) * 2
+    return not (len(targets) > _MAX_INLINE_TARGETS or total_len > _MAX_INLINE_TARGETS_LEN)
+
+
+def _should_inline_doc_targets(targets: List[str]) -> bool:
+    if os.name != 'nt':
+        return True
+    if not targets:
+        return True
+    total_len = sum(len(path) for path in targets) + len(targets) * 2
+    return not (len(targets) > _MAX_INLINE_TARGETS or total_len > _MAX_INLINE_TARGETS_LEN)
 
 
 def _has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
@@ -781,7 +805,7 @@ def _should_run_step(
     return any(flags.get(requirement, False) for requirement in requires)
 
 
-def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
+def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     changed_only: bool,
     base: Optional[str],
     head: Optional[str],
@@ -835,6 +859,9 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
     ssot_targets = [
         path for path in markdown_targets_for_checks if path.startswith(f'{DOCS_DIRNAME}/ssot/')
     ]
+    if ssot_targets and not _should_inline_doc_targets(ssot_targets):
+        emit_line('SSOT targets too long for inline args; scanning full tree.')
+        ssot_targets = []
     adr_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/ssot/adr/')]
     cli_targets = _collect_cli_smoke_targets(root, target_files)
     cli_smoke_command = (
@@ -851,7 +878,10 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
     if changed_only and changed_files is not None:
         bom_targets = _collect_bom_targets(root, changed_files)
         if bom_targets:
-            bom_command.extend(bom_targets)
+            if _should_inline_bom_targets(bom_targets):
+                bom_command.extend(bom_targets)
+            else:
+                emit_line('BOM targets too long for inline args; scanning full tree.')
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     py36_step = _build_py36_step(
         root,

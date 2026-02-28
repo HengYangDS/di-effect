@@ -19,9 +19,9 @@
 Notes:
 
 - Use Appendix Q for minimum acceptance evidence (see
-  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)).
+  [19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md](../../../../90_APPENDIX/19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
 - Use Appendix Q.1 for signal dictionary (see
-  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q1-signal-dictionary-minimal)).
+  [20_APPENDIX_Q_1_SIGNAL_DICTIONARY_MINIMAL.md](../../../../90_APPENDIX/20_APPENDIX_Q_1_SIGNAL_DICTIONARY_MINIMAL.md)).
 - Keep a rollback plan and a single owner (`ownership.team`).
 - Use Appendix R for canary/rollback template (see
-  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
+  [24_APPENDIX_R_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md](../../../../90_APPENDIX/24_APPENDIX_R_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).

@@ -139,7 +139,9 @@ def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
         yield candidate
 
 
-def _resolve_scan_paths(root: Path, raw_paths: Iterable[str]) -> List[Path]:
+def _resolve_scan_paths(  # noqa: C901 - path expansion handles multiple input forms
+    root: Path, raw_paths: Iterable[str]
+) -> List[Path]:
     resolved: List[Path] = []
     seen = set()
     for raw in raw_paths:
@@ -147,12 +149,19 @@ def _resolve_scan_paths(root: Path, raw_paths: Iterable[str]) -> List[Path]:
             continue
         candidate = Path(raw)
         if not candidate.is_absolute():
-            candidate = (root / candidate).resolve()
-        if not candidate.exists():
+            candidate = root / candidate
+        try:
+            if not candidate.exists():
+                continue
+        except OSError:
             continue
-        if candidate.is_dir():
+        try:
+            is_dir = candidate.is_dir()
+        except OSError:
+            continue
+        if is_dir:
             for entry in _iter_paths_for_dir(candidate):
-                resolved_path = entry.resolve()
+                resolved_path = _safe_resolve(entry)
                 if resolved_path in seen:
                     continue
                 seen.add(resolved_path)
@@ -160,12 +169,19 @@ def _resolve_scan_paths(root: Path, raw_paths: Iterable[str]) -> List[Path]:
             continue
         if not _should_scan(candidate):
             continue
-        resolved_path = candidate.resolve()
+        resolved_path = _safe_resolve(candidate)
         if resolved_path in seen:
             continue
         seen.add(resolved_path)
         resolved.append(resolved_path)
     return resolved
+
+
+def _safe_resolve(path: Path) -> Path:
+    try:
+        return path.resolve()
+    except OSError:
+        return path
 
 
 def _prepare_scan(root: Path, raw_paths: List[str]) -> Tuple[List[Path], bool]:

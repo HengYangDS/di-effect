@@ -265,8 +265,7 @@ Precedence:
 | 2     | YAML overrides    | Environment-specific `source.*`/`sink.*`/metadata |
 | 3     | Runtime overrides | Orchestrator context and per-run values           |
 
-Note: Policy conflict precedence is centralized in Appendix I (see
-[90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution)); avoid ad-hoc rules in
+Note: Policy conflict precedence is centralized in Appendix I (see [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution)); avoid ad-hoc rules in
 adapters.
 
 Notes:
@@ -277,5 +276,4 @@ Notes:
 - Keep secrets in env or secret managers, not YAML.
 - Secrets should be injected via providers and never stored in `PipelineSpec.metadata` or logs.
 - Rotate credentials and audit access outside the pipeline.
-- Source resilience patterns: see
-  [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+- Source resilience patterns: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).

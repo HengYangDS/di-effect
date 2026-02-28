@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+
+QUIET=1 "$(dirname "$0")/_cleanup-branches.sh"

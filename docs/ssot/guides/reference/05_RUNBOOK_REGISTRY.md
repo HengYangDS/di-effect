@@ -79,6 +79,7 @@ and assumption schema.
 | `python -m scripts.generate.generate_pyproject_layout`              | Generate canonical pyproject.                                            | `scripts/generate/generate_pyproject_layout.py`              |
 | `python -m scripts.generate.generate_resource_registry`             | Generate resource registry and lock data from resource packs.            | `scripts/generate/generate_resource_registry.py`             |
 | `python -m scripts.generate.resource_tool`                          | Resource pack helper tooling.                                            | `scripts/generate/resource_tool.py`                          |
+| `python -m scripts.git.setup`                                       | Git setup command.                                                       | `scripts/git/setup.py`                                       |
 | `python -m scripts.lint.check_doc_links`                            | Check documentation internal links for broken references.                | `scripts/lint/check_doc_links.py`                            |
 | `python -m scripts.maintenance.add_doc_dates`                       | Add 'Last Updated' field to documents missing it.                        | `scripts/maintenance/add_doc_dates.py`                       |
 | `python -m scripts.maintenance.autonomous_evolve`                   | Run an unattended auto-repair and evolution cycle.                       | `scripts/maintenance/autonomous_evolve.py`                   |

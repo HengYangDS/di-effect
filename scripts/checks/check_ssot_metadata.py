@@ -97,7 +97,8 @@ def _collect_metadata(lines: list, start: int) -> list:
     while idx < len(lines):
         line = lines[idx]
         if not line.strip():
-            break
+            idx += 1
+            continue
         if not line.lstrip().startswith('- '):
             break
         metadata.append(line.strip())

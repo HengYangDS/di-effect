@@ -146,8 +146,7 @@ Key takeaways:
 - Lineage is declared explicitly via `inputs/outputs`.
 - Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO
   shapes).
-- Canonical DSL examples live in Appendix L (see
-  [90_APPENDIX.md](90_APPENDIX.md#appendix-l-canonical-examples)); snippets here are illustrative.
+- Canonical DSL examples live in Appendix L (see [90_APPENDIX.md](90_APPENDIX.md#appendix-l-canonical-examples)); snippets here are illustrative.
 
 ```python
 from typing import Dict, List
@@ -222,8 +221,7 @@ Notes:
 - Task arguments express edges in the execution graph.
 - IO managers or object refs carry data.
 - In-memory passing is for local debugging only.
-- Source resilience patterns: see
-  [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+- Source resilience patterns: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
 
 Minimal IO runner shortcut:
 

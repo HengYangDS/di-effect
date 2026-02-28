@@ -17,10 +17,10 @@ from typing import Dict
 from typing import List
 
 from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
+from di_effect_cli.agents.core.json_io import read_json
+from di_effect_cli.agents.core.json_io import write_json
 from di_effect_cli.agents.core.paths import get_paths
 from di_effect_cli.agents.core.time import now_ts
-from di_effect_cli.agents.core.utils import read_json
-from di_effect_cli.agents.core.utils import write_json
 
 # ============================================================================
 # Exports

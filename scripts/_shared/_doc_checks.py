@@ -115,10 +115,11 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         else:
             steps.extend(_build_ssot_steps(rel_ssot, doc_jobs=doc_jobs))
 
+    lychee_command = _build_lychee_command(rel_docs=rel_docs, rel_all=rel_all)
+    if lychee_command:
+        steps.append(_make_step('Check external links (lychee)', lychee_command))
+
     if include_linkcheck:
-        lychee_command = _build_lychee_command(rel_docs=rel_docs, rel_all=rel_all)
-        if lychee_command:
-            steps.append(_make_step('Check external links (lychee)', lychee_command))
         if docs_linkcheck_output is None:
             docs_linkcheck_output = 'var/artifacts/docs/linkcheck'
         steps.append(

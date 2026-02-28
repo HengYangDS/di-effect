@@ -73,6 +73,7 @@ DEFAULT_SKIP_PARTS: FrozenSet[str] = frozenset(
         'var',
     }
 )
+_WINDOWS_LONG_PATH_THRESHOLD = 248
 
 # ============================================================================
 # Public API
@@ -280,6 +281,51 @@ def _normalize_skip_values(values: Optional[Set[str]]) -> Set[str]:
     return {value.strip().lower() for value in values if value.strip()}
 
 
+def _normalize_long_path(path: Path) -> Path:
+    if os.name != 'nt':
+        return path
+    try:
+        resolved = path.resolve()
+    except OSError:
+        resolved = path
+    path_str = str(resolved)
+    if path_str.startswith('\\\\?\\'):
+        return resolved
+    if len(path_str) < _WINDOWS_LONG_PATH_THRESHOLD:
+        return resolved
+    if path_str.startswith('\\\\'):
+        return Path('\\\\?\\UNC\\' + path_str.lstrip('\\'))
+    return Path('\\\\?\\' + path_str)
+
+
+def _safe_exists(path: Path) -> bool:
+    try:
+        return path.exists()
+    except OSError:
+        return False
+
+
+def _safe_is_dir(path: Path) -> bool:
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
+
+
+def _safe_is_file(path: Path) -> bool:
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
+def _safe_resolve(path: Path) -> Path:
+    try:
+        return path.resolve()
+    except OSError:
+        return path
+
+
 def _is_excluded(
     rel_path: Path,
     skip_roots: Set[str],
@@ -323,11 +369,12 @@ def _expand_paths_by_glob(
 ) -> None:
     for raw in paths:
         path = normalize_path(raw, root)
+        safe_path = _normalize_long_path(path)
         try:
             rel_path = path.relative_to(root)
         except ValueError:
             continue
-        if path.is_dir():
+        if _safe_is_dir(safe_path):
             if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=True):
                 continue
             if _walk_by_glob(
@@ -342,7 +389,7 @@ def _expand_paths_by_glob(
             ):
                 return
             continue
-        if not path.is_file():
+        if not _safe_is_file(safe_path):
             continue
         if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=False):
             continue
@@ -383,7 +430,7 @@ def _iter_root_glob_matches(root: Path, pattern: str) -> Iterable[Path]:
         yield from sorted(root.glob(pattern))
         return
     candidate = root / pattern
-    if candidate.exists():
+    if _safe_exists(_normalize_long_path(candidate)):
         yield candidate
 
 
@@ -398,23 +445,24 @@ def _append_root_glob_match(
     seen: Set[Path],
     expanded: List[Path],
 ) -> None:
-    if path == root or not path.exists():
+    safe_path = _normalize_long_path(path)
+    if path == root or not _safe_exists(safe_path):
         return
     try:
         rel_path = path.relative_to(root)
     except ValueError:
         return
-    if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=path.is_dir()):
+    if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=_safe_is_dir(safe_path)):
         return
-    if path.is_file():
+    if _safe_is_file(safe_path):
         if not include_files:
             return
-    elif path.is_dir():
+    elif _safe_is_dir(safe_path):
         if not include_dirs:
             return
     else:
         return
-    resolved = path.resolve()
+    resolved = _safe_resolve(path)
     if resolved in seen:
         return
     seen.add(resolved)
@@ -454,7 +502,7 @@ def _append_match(
     return limit is not None and len(expanded) >= limit
 
 
-def _walk_by_glob(
+def _walk_by_glob(  # noqa: C901 - small, single-responsibility walk with early exits
     root: Path,
     start: Path,
     specs: Sequence[Tuple[str, str, bool]],
@@ -464,7 +512,7 @@ def _walk_by_glob(
     expanded: List[Path],
     limit: Optional[int],
 ) -> bool:
-    if not start.exists():
+    if not _safe_exists(_normalize_long_path(start)):
         return False
     try:
         rel_start = start.relative_to(root)
@@ -472,7 +520,11 @@ def _walk_by_glob(
         return False
     if _is_excluded(rel_start, skip_roots, skip_parts, is_dir=True):
         return False
-    for dirpath, dirnames, filenames in os.walk(start, topdown=True):
+
+    def _onerror(_exc: OSError) -> None:
+        return
+
+    for dirpath, dirnames, filenames in os.walk(start, topdown=True, onerror=_onerror):
         dir_path = Path(dirpath)
         try:
             rel_dir = dir_path.relative_to(root)

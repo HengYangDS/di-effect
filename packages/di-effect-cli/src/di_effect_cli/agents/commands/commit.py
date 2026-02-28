@@ -32,13 +32,13 @@ from di_effect_cli.agents.core.git import git_has_staged_changes
 from di_effect_cli.agents.core.git import git_run
 from di_effect_cli.agents.core.git import git_status_entries
 from di_effect_cli.agents.core.git import normalize_branch_name
+from di_effect_cli.agents.core.identity import get_agent_id
+from di_effect_cli.agents.core.identity import validate_task_id
 from di_effect_cli.agents.core.lock import FileLock
+from di_effect_cli.agents.core.output import emit_json
+from di_effect_cli.agents.core.output import fail
 from di_effect_cli.agents.core.paths import get_paths
 from di_effect_cli.agents.core.state import build_state
-from di_effect_cli.agents.core.utils import emit_json
-from di_effect_cli.agents.core.utils import fail
-from di_effect_cli.agents.core.utils import get_agent_id
-from di_effect_cli.agents.core.utils import validate_task_id
 
 # ============================================================================
 # Exports

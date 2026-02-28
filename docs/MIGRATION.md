@@ -10,6 +10,8 @@ This file is a portal. Canonical migration guidance lives in SSOT.
 - [Basic Usage](ssot/guides/usage/04_BASIC_USAGE.md)
 - [Result Type ADR](ssot/adr/ADR-023-RESULT_TYPE_DEFINITION.md)
 
+---
+
 ## Why This File Is Short
 
 Migration steps must match current APIs and are maintained in SSOT to avoid drift.

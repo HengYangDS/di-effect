@@ -7,8 +7,7 @@
 > **Section Goal**: Quick overview of key architecture decisions.
 
 **About output in examples**: These examples capture output as return values to keep data-only
-flows. In production, use structured logging (such as structlog) or return data objects. See
-**ADR-011: Observability Strategy**.
+flows. In production, use structured logging (such as structlog) or return data objects. See **ADR-011: Observability Strategy**.
 
 ### 4.1 Core ADRs - first 11
 

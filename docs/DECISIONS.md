@@ -10,6 +10,8 @@ This file is a portal. Canonical decisions live in SSOT ADRs.
 - [ADR Dependency Map](ssot/adr/ADR_DEPENDENCY_MAP.md)
 - [ADR Code Links](ssot/adr/ADR_CODE_LINKS.md)
 
+---
+
 ## Why This File Is Short
 
 Decisions evolve with implementation. SSOT ADRs are the authoritative record.

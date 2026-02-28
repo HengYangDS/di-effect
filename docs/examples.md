@@ -10,6 +10,8 @@ This file is a portal. Canonical examples live in SSOT.
 - [Basic Usage](ssot/guides/usage/04_BASIC_USAGE.md)
 - [Advanced Features](ssot/guides/usage/05_ADVANCED_FEATURES.md)
 
+---
+
 ## Why This File Is Short
 
 Examples evolve with API changes. SSOT keeps the authoritative examples aligned with code.
