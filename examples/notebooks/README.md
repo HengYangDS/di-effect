@@ -196,7 +196,7 @@ This is a **proof of concept**. We want your input!
 - Which topics need notebooks most?
 - What's missing from the current notebook?
 
-**Open an issue**: [di-effect Issues](https://github.com/your-org/di-effect/issues)
+**Open an issue**: `http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/issues`
 
 ### 🤝 Contribute:
 

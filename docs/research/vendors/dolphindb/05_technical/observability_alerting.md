@@ -46,8 +46,8 @@ Notes:
 
 ### DDB-05.03.06 L1 health score mapping
 
-| Signal            | DolphinDB source            | Data map field                | Target (ref)                                                                                            | Notes                 |
-| ----------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------- |
+| Signal            | DolphinDB source            | Data map field                | Target (ref)                                                               | Notes                 |
+| ----------------- | --------------------------- | ----------------------------- | -------------------------------------------------------------------------- | --------------------- |
 | E2E P99           | stream tables/subscriptions | `hot_e2e_latency_p99_ms`      | DDB-07.05 in `../02_poc_planning/acceptance_metrics.md` (L1 P99)           | event_time to publish |
 | Publish delay P99 | minute_base/minute_rt       | `minute_publish_delay_p99_ms` | DDB-07.05 in `../02_poc_planning/acceptance_metrics.md` (publish delay)    | minute_end to publish |
 | Patch backlog     | minute_patch                | `patch_backlog_rows`          | DDB-07.05 in `../02_poc_planning/acceptance_metrics.md` (patch backlog)    | aligned with runbook  |

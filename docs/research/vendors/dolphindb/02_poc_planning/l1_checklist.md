@@ -25,6 +25,5 @@
 
 ### DDB-07.04.04 POC acceptance gates
 
-- Use the quantified thresholds per DDB-07.05 in
-  `acceptance_metrics.md` for L1/L2/L3 acceptance.
+- Use the quantified thresholds per DDB-07.05 in `acceptance_metrics.md` for L1/L2/L3 acceptance.
 - Validate incremental enrichment, patch, and PIT replay consistency.

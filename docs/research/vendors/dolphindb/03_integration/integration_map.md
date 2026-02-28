@@ -19,5 +19,4 @@ Principles:
 
 - Inputs must be idempotent; outputs must be traceable.
 - External systems must emit lineage and audit events.
-- Detailed surfaces and plugin coverage: DDB-03.09 in
-  `ecosystem.md`.
+- Detailed surfaces and plugin coverage: DDB-03.09 in `ecosystem.md`.

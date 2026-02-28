@@ -31,11 +31,10 @@ Steps:
 2. Capture P95/P99 and throughput per stage.
 3. Map against SLA budget to find bottlenecks.
 
-Example metric table (align with DDB-14.01 in
-`../12_scale/sla_budget_gates.md`):
+Example metric table (align with DDB-14.01 in `../12_scale/sla_budget_gates.md`):
 
-| Stage     | Metric          | Target                                                                                                                                                                                                                                          |
-| --------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage     | Metric          | Target                                                                                                                                                                         |
+| --------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ingest    | `ingest_lag_ms` | budget share `policy.sla.l1.budget.ingest_pct` of L1 baseline (per DDB-14.01 in `../12_scale/sla_budget_gates.md`, DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`)    |
 | normalize | `normalize_ms`  | budget share `policy.sla.l1.budget.normalize_pct` of L1 baseline (per DDB-14.01 in `../12_scale/sla_budget_gates.md`, DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`) |
 | aggregate | `write_ms`      | budget share `policy.sla.l1.budget.aggregate_pct` of L1 baseline (per DDB-14.01 in `../12_scale/sla_budget_gates.md`, DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`) |
@@ -43,8 +42,7 @@ Example metric table (align with DDB-14.01 in
 
 Notes:
 
-- Use the L1 baseline per DDB-07.05 in
-  `../02_poc_planning/acceptance_metrics.md` and the policy budget
-  shares to compute absolute values.
+- Use the L1 baseline per DDB-07.05 in `../02_poc_planning/acceptance_metrics.md` and the policy
+  budget shares to compute absolute values.
 - Optimize only the bottleneck stage, not the whole chain.
 - Always re-run regression and keep rollback ready.

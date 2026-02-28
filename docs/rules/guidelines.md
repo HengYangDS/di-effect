@@ -7,11 +7,9 @@
 
 **Navigation**: [rules/README.md](README.md)
 
-```{toctree}
-:maxdepth: 1
+## Contents
 
-guidelines/README
-guidelines/quick_reference
-guidelines/implementation_reference
-guidelines/context_rationale
-```
+- [Guidelines index](guidelines/README.md)
+- [Quick reference](guidelines/quick_reference.md)
+- [Implementation reference](guidelines/implementation_reference.md)
+- [Context + rationale](guidelines/context_rationale.md)
