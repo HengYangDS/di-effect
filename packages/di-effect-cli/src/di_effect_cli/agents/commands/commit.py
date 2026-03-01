@@ -1,4 +1,4 @@
-"""ACP-2 git commit command handler.
+﻿"""ACP-2 git commit command handler.
 
 Responsibility: Apply ACP-2 git commit policy and emit commit plans or commits.
 Usage: Call run_commit() from CLI wiring to enforce commit guardrails.
@@ -18,8 +18,8 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_cli.agents.core.config import load_git_config
-from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
-from di_effect_cli.agents.constants import OVERLAP_PREVIEW_LIMIT
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
+from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.agents.git.branches import git_checkout_branch
 from di_effect_cli.agents.git.branches import git_current_branch
 from di_effect_cli.agents.git.branches import normalize_branch_name
@@ -542,3 +542,4 @@ def _safe_format_value(value: object) -> str:
     """
     text = str(value)
     return text.replace('{', '{{').replace('}', '}}')
+

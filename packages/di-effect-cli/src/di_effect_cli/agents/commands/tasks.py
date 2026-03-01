@@ -1,4 +1,4 @@
-"""ACP-2 task command handlers.
+﻿"""ACP-2 task command handlers.
 
 Responsibility: Implement ACP-2 task CRUD and file sync command behavior.
 Usage: Call run_task_add/run_task_update/run_files from CLI wiring.
@@ -12,7 +12,7 @@ Boundary: Delegates persistence to state/io helpers; no CLI registration.
 from types import SimpleNamespace
 from typing import List
 
-from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.git.status import git_status_files
 from di_effect_cli.agents.core.identity import get_agent_id
 from di_effect_cli.agents.core.identity import validate_task_id
@@ -266,3 +266,4 @@ def run_status(_args: SimpleNamespace) -> int:
     if board_file.exists():
         emit_line(board_file.read_text(encoding='utf-8'))
     return 0
+

@@ -1,4 +1,4 @@
-"""ACP-2 runtime commands.
+﻿"""ACP-2 runtime commands.
 
 Responsibility: Run ACP-2 watch, pulse, and autopilot loops.
 Usage: Call runtime handlers from CLI wiring.
@@ -26,7 +26,7 @@ from di_effect_cli.agents.commands.diagnostics import run_focus
 from di_effect_cli.agents.commands.tasks import run_files
 from di_effect_cli.agents.core.config import load_git_config
 from di_effect_cli.agents.core.config import load_score_config
-from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.git.status import git_is_clean
 from di_effect_cli.agents.git.status import git_status_entries
 from di_effect_cli.agents.core.identity import get_agent_id
@@ -366,3 +366,4 @@ def _pulse_agent(agent_id: str, *, silent: bool, quiet: bool = False) -> int:
         )
     sync_board()
     return 0
+

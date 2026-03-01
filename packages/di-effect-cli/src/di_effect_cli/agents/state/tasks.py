@@ -1,4 +1,4 @@
-"""ACP-2 task state helpers.
+﻿"""ACP-2 task state helpers.
 
 Responsibility: Build ACP-2 task state from event history and compute summaries.
 Usage: Call build_state() for task/notes, task_exists() for lookup, status_counts() for totals.
@@ -13,7 +13,7 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
-from di_effect_cli.agents.constants import STATUS_ORDER
+from di_effect_cli.agents.core.constants import STATUS_ORDER
 from di_effect_cli.agents.io.files import normalize_files
 from di_effect_cli.agents.state.events import load_events
 
@@ -147,3 +147,4 @@ def _update_task(
     task['updated'] = event.get('ts')
     task['last_agent'] = event.get('agent')
     tasks[task_id] = task
+

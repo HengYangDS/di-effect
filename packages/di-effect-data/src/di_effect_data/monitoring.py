@@ -66,7 +66,7 @@ def compute_cdc_lag_seconds(events: Iterable[Mapping[str, object]]) -> Optional[
     """
     lags = []
     for event in events:
-        source_ts = event.get('source_ts') or event.get('op_ts')
+        source_ts = event.get('source_ts')
         ingest_ts = event.get('ingest_ts') or source_ts
         if not source_ts or not ingest_ts:
             continue

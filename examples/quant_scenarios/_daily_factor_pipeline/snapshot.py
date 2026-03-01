@@ -164,7 +164,7 @@ def _build_cdc_events(
                 'source_ts': source_ts,
                 'source_seq': seq,
                 'ingest_ts': _shift_ts(source_ts, 1),
-                'after': dict(current),
+                'payload': dict(current),
                 'table': table,
             }
         )
@@ -182,7 +182,7 @@ def _build_cdc_events(
                 'source_ts': source_ts,
                 'source_seq': seq,
                 'ingest_ts': _shift_ts(source_ts, 1),
-                'after': None,
+                'payload': None,
                 'table': table,
             }
         )

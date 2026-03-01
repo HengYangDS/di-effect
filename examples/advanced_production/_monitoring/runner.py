@@ -38,7 +38,7 @@ def _build_stage1_monitoring_payload() -> Dict[str, object]:
         {
             'pk': '2026-01-02|600000.SH',
             'op': 'c',
-            'op_ts': '2026-01-02T09:00:00',
+            'source_ts': '2026-01-02T09:00:00',
             'source_seq': 1,
             'ingest_ts': '2026-01-02T09:00:01',
             'payload': {'symbol': '600000.SH', 'close': 10.0},
@@ -46,7 +46,7 @@ def _build_stage1_monitoring_payload() -> Dict[str, object]:
         {
             'pk': '2026-01-02|000001.SZ',
             'op': 'c',
-            'op_ts': '2026-01-02T09:05:00',
+            'source_ts': '2026-01-02T09:05:00',
             'source_seq': 2,
             'ingest_ts': '2026-01-02T09:05:02',
             'payload': {'symbol': '000001.SZ', 'close': 13.4},
@@ -54,7 +54,7 @@ def _build_stage1_monitoring_payload() -> Dict[str, object]:
         {
             'pk': '2026-01-02|600000.SH',
             'op': 'u',
-            'op_ts': '2026-01-02T10:00:00',
+            'source_ts': '2026-01-02T10:00:00',
             'source_seq': 3,
             'ingest_ts': '2026-01-02T10:00:02',
             'payload': {'symbol': '600000.SH', 'close': 10.2},
@@ -62,10 +62,10 @@ def _build_stage1_monitoring_payload() -> Dict[str, object]:
         {
             'pk': '2026-01-02|000001.SZ',
             'op': 'd',
-            'op_ts': '2026-01-02T10:10:00',
+            'source_ts': '2026-01-02T10:10:00',
             'source_seq': 4,
             'ingest_ts': '2026-01-02T10:10:03',
-            'payload': {'symbol': '000001.SZ', 'close': 13.4},
+            'payload': None,
         },
     ]
 

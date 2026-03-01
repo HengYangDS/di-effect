@@ -33,7 +33,7 @@ def _sample_events():
             'source_ts': '2026-01-01T00:00:00',
             'source_seq': 1,
             'ingest_ts': '2026-01-01T00:00:01',
-            'after': {'order_id': 1, 'amount': 10.0},
+            'payload': {'order_id': 1, 'amount': 10.0},
             'binlog_file': 'mysql-bin.000001',
             'log_pos': 10,
         },
@@ -43,7 +43,7 @@ def _sample_events():
             'source_ts': '2026-01-01T00:01:00',
             'source_seq': 2,
             'ingest_ts': '2026-01-01T00:01:01',
-            'after': {'order_id': 1, 'amount': 15.0},
+            'payload': {'order_id': 1, 'amount': 15.0},
             'binlog_file': 'mysql-bin.000001',
             'log_pos': 20,
         },
@@ -58,21 +58,28 @@ def _sample_events():
 def test_normalize_cdc_event_populates_fields():
     event = _sample_events()[0]
     normalized = normalize_cdc_event(event)
-    assert normalized['op_type'] == 'c'
-    assert normalized['op_ts'] == event['source_ts']
+    assert normalized['op'] == 'c'
+    assert normalized['source_ts'] == event['source_ts']
     assert normalized['source_seq'] == 1
+    assert normalized['payload'] == event['payload']
     assert normalized['hash'].startswith('sha256:')
+    assert 'op_type' not in normalized
+    assert 'op_ts' not in normalized
 
 
 def test_normalize_cdc_event_errors():
     with pytest.raises(ValueError):
-        normalize_cdc_event({'op': 'c', 'source_ts': '2026-01-01T00:00:00'})
+        normalize_cdc_event({'op': 'c', 'source_ts': '2026-01-01T00:00:00', 'payload': {}})
     with pytest.raises(ValueError):
-        normalize_cdc_event({'pk': '1', 'op': 'x', 'source_ts': '2026-01-01T00:00:00'})
+        normalize_cdc_event(
+            {'pk': '1', 'op': 'x', 'source_ts': '2026-01-01T00:00:00', 'payload': {}}
+        )
     with pytest.raises(ValueError):
-        normalize_cdc_event({'pk': '1', 'op': 'c'})
+        normalize_cdc_event({'pk': '1', 'op': 'c', 'payload': {}})
     with pytest.raises(ValueError):
-        normalize_cdc_event({'pk': '1', 'source_ts': '2026-01-01T00:00:00'})
+        normalize_cdc_event({'pk': '1', 'source_ts': '2026-01-01T00:00:00', 'payload': {}})
+    with pytest.raises(ValueError):
+        normalize_cdc_event({'pk': '1', 'op': 'c', 'source_ts': '2026-01-01T00:00:00'})
 
 
 def test_payload_text_and_hash():
@@ -96,20 +103,21 @@ def test_merge_cdc_events_delete_and_payload_sources():
     events = [
         {
             'pk': '1',
-            'op_type': 'create',
-            'op_ts': '2026-01-01T00:00:00',
-            'after': {'order_id': 1, 'amount': 10.0},
+            'op': 'c',
+            'source_ts': '2026-01-01T00:00:00',
+            'payload': {'order_id': 1, 'amount': 10.0},
         },
         {
             'pk': '1',
             'op': 'u',
-            'op_ts': '2026-01-01T00:01:00',
-            'data': {'order_id': 1, 'amount': 10.0},
+            'source_ts': '2026-01-01T00:01:00',
+            'payload': {'order_id': 1, 'amount': 10.0},
         },
         {
             'pk': '1',
-            'op': 'delete',
-            'op_ts': '2026-01-01T00:02:00',
+            'op': 'd',
+            'source_ts': '2026-01-01T00:02:00',
+            'payload': None,
         },
     ]
     rows = merge_cdc_events(events)
@@ -139,7 +147,7 @@ def test_apply_cdc_events_deletes_current_row():
             'source_ts': '2026-01-01T00:00:00',
             'source_seq': 1,
             'ingest_ts': '2026-01-01T00:00:01',
-            'after': {'order_id': 1, 'amount': 10.0},
+            'payload': {'order_id': 1, 'amount': 10.0},
         },
         {
             'pk': '1',

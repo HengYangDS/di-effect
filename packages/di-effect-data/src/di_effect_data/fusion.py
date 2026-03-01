@@ -109,7 +109,7 @@ def build_multi_source_cdc_payload(
                 'source_ts': _to_ts(ts_value),
                 'source_seq': seq_by_pk[pk],
                 'ingest_ts': _to_ts(ts_value + 1),
-                'after': after,
+                'payload': after,
             }
         )
 

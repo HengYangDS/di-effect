@@ -1,4 +1,4 @@
-"""ACP-2 claim commands.
+﻿"""ACP-2 claim commands.
 
 Responsibility: Handle claim lifecycle commands and record claim events.
 Usage: Called by CLI entrypoints with parsed arguments.
@@ -14,8 +14,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 
-from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
-from di_effect_cli.agents.constants import DEFAULT_CLAIM_TTL_MIN
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
+from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.agents.git.status import git_status_files
 from di_effect_cli.agents.core.identity import get_agent_id
 from di_effect_cli.agents.core.identity import validate_task_id
@@ -245,3 +245,4 @@ def _claim_is_stale(path: Path, data: Dict) -> bool:
     except OSError:
         return False
     return age > ttl * 60
+

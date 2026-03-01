@@ -92,7 +92,7 @@ def test_parse_kafka_source_config_from_uri():
 
 
 def test_build_kafka_events_json_auto():
-    messages = [_Message(b'{"pk":"1","op":"c","op_ts":"2026-01-01T00:00:00","payload":{"x":1}}')]
+    messages = [_Message(b'{"pk":"1","op":"c","source_ts":"2026-01-01T00:00:00","payload":{"x":1}}')]
     events = build_kafka_events(messages, value_format='auto')
     assert events[0]['pk'] == '1'
     assert events[0]['op'] == 'c'
@@ -274,7 +274,7 @@ def test_kafka_event_metadata_fields():
     event = events[0]
     assert event['pk'] == '42'
     assert event['op'] == 'c'
-    assert event['op_ts'] == '2023-11-14T22:13:20'
+    assert event['source_ts'] == '2023-11-14T22:13:20'
     assert event['kafka.headers'] == [('k', b'v')]
 
 
@@ -282,13 +282,13 @@ def test_kafka_event_no_timestamp():
     message = _Message(b'hello', timestamp='bad')
     events = build_kafka_events([message], value_format='text')
     event = events[0]
-    assert 'op_ts' not in event
+    assert 'source_ts' not in event
 
 
 def test_kafka_event_missing_timestamp():
     message = _Message(b'hello', timestamp=None)
     events = build_kafka_events([message], value_format='text')
-    assert 'op_ts' not in events[0]
+    assert 'source_ts' not in events[0]
 
 
 def test_kafka_event_without_key():
@@ -336,7 +336,7 @@ def test_register_kafka_io_reads(monkeypatch):
     io_manager = IOManager()
 
     def _fake_read(meta, module=None):
-        return [{'pk': '1', 'op': 'c', 'op_ts': '2026-01-01T00:00:00'}]
+        return [{'pk': '1', 'op': 'c', 'source_ts': '2026-01-01T00:00:00'}]
 
     monkeypatch.setattr('di_effect_data.streaming.read_kafka_source', _fake_read)
     register_kafka_io(io_manager)
@@ -356,7 +356,7 @@ def test_read_kafka_source_with_fake_consumer(monkeypatch):
     }
 
     def _fake_consumer(*args, **kwargs):
-        return _Consumer([_Message(b'{"pk":"1","op":"c","op_ts":"2026-01-01T00:00:00"}')])
+        return _Consumer([_Message(b'{"pk":"1","op":"c","source_ts":"2026-01-01T00:00:00"}')])
 
     monkeypatch.setattr('di_effect_data.streaming.create_kafka_consumer', _fake_consumer)
     events = read_kafka_source(meta)

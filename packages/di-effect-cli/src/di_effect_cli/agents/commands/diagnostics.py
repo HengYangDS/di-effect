@@ -1,4 +1,4 @@
-"""ACP-2 diagnostics commands.
+﻿"""ACP-2 diagnostics commands.
 
 Responsibility: Produce diagnostic summaries and focus recommendations for ACP-2.
 Usage: Call run_doctor() or run_focus() from CLI wiring.
@@ -14,8 +14,8 @@ from types import SimpleNamespace
 
 from di_effect_cli.agents.commands.claims import claim_task
 from di_effect_cli.agents.core.config import load_score_config
-from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
-from di_effect_cli.agents.constants import OVERLAP_PREVIEW_LIMIT
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
+from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.agents.core.identity import get_agent_id
 from di_effect_cli.agents.io.output import emit_json
 from di_effect_cli.agents.io.output import fail
@@ -164,3 +164,4 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         payload['claimed'] = result == 0
         emit_json(payload, json_lines=json_lines)
     return result
+

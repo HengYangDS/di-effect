@@ -19,6 +19,7 @@ __all__ = [
     'BANDIT_CONFIG',
     'CODESPELL_CONFIG',
     'DOCSTR_COVERAGE_CONFIG',
+    'DOCSTR_COVERAGE_STRICT_CONFIG',
     'IMPORT_LINTER_CONFIG',
     'LINT_DIR',
     'MARKDOWNLINT_CONFIG',
@@ -36,6 +37,7 @@ LINT_DIR = Path('.config/lint')
 BANDIT_CONFIG = LINT_DIR / 'python-bandit.toml'
 IMPORT_LINTER_CONFIG = LINT_DIR / 'python-import-linter.ini'
 DOCSTR_COVERAGE_CONFIG = LINT_DIR / 'python-docstr-coverage.yaml'
+DOCSTR_COVERAGE_STRICT_CONFIG = LINT_DIR / 'python-docstr-coverage-strict.yaml'
 
 VALE_CONFIG = LINT_DIR / 'prose-vale.ini'
 CODESPELL_CONFIG = LINT_DIR / 'prose-codespell.ini'

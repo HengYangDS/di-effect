@@ -97,7 +97,7 @@ def _sample_events() -> List[Event]:
         {
             'pk': '600000.SH',
             'op': 'c',
-            'op_ts': '2026-01-03T09:00:00',
+            'source_ts': '2026-01-03T09:00:00',
             'source_seq': 1,
             'ingest_ts': '2026-01-03T09:00:01',
             'payload': {'symbol': '600000.SH', 'price': 10.0, 'volume': 1000},
@@ -105,7 +105,7 @@ def _sample_events() -> List[Event]:
         {
             'pk': '000001.SZ',
             'op': 'c',
-            'op_ts': '2026-01-03T09:00:05',
+            'source_ts': '2026-01-03T09:00:05',
             'source_seq': 2,
             'ingest_ts': '2026-01-03T09:00:06',
             'payload': {'symbol': '000001.SZ', 'price': 13.5, 'volume': 800},
@@ -113,7 +113,7 @@ def _sample_events() -> List[Event]:
         {
             'pk': '600000.SH',
             'op': 'u',
-            'op_ts': '2026-01-03T09:05:00',
+            'source_ts': '2026-01-03T09:05:00',
             'source_seq': 3,
             'ingest_ts': '2026-01-03T09:05:01',
             'payload': {'symbol': '600000.SH', 'price': 10.1, 'volume': 1200},
@@ -121,7 +121,7 @@ def _sample_events() -> List[Event]:
         {
             'pk': '000002.SZ',
             'op': 'c',
-            'op_ts': '2026-01-03T09:06:00',
+            'source_ts': '2026-01-03T09:06:00',
             'source_seq': 4,
             'ingest_ts': '2026-01-03T09:06:02',
             'payload': {'symbol': '000002.SZ', 'price': 8.9, 'volume': 700},

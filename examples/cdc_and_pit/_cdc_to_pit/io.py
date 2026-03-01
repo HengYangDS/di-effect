@@ -34,7 +34,7 @@ def _read_rdbms_cdc(meta: Mapping[str, object]) -> List[Event]:
         cursor.execute(sql_text)
         rows = cursor.fetchall()
     for row in rows:
-        payload = row['after_payload']
+        payload = row['payload']
         after = json.loads(payload) if payload else None
         events.append(
             {
@@ -43,7 +43,7 @@ def _read_rdbms_cdc(meta: Mapping[str, object]) -> List[Event]:
                 'source_ts': row['source_ts'],
                 'source_seq': row['source_seq'],
                 'ingest_ts': row['ingest_ts'],
-                'after': after,
+                'payload': after,
             }
         )
     return events

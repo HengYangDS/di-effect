@@ -15,7 +15,7 @@ from typing import List
 from typing import Mapping
 
 from di_effect_data.cdc._shared import _coerce_int
-from di_effect_data.cdc._shared import _resolve_op_ts
+from di_effect_data.cdc._shared import _require_source_ts
 from di_effect_data.cdc.events import normalize_cdc_events
 from di_effect_data.cdc.events import parse_ts
 
@@ -51,7 +51,7 @@ def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, obj
     seq_values: List[int] = []
     log_positions: List[int] = []
     for event in normalized:
-        op = str(event.get('op_type') or event.get('op'))
+        op = str(event.get('op'))
         op_counts[op] = op_counts.get(op, 0) + 1
         table = event.get('table')
         if table:
@@ -61,7 +61,7 @@ def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, obj
         if binlog_file:
             key = str(binlog_file)
             binlog_counts[key] = binlog_counts.get(key, 0) + 1
-        source_ts = _resolve_op_ts(event)
+        source_ts = _require_source_ts(event)
         ingest_ts = str(event.get('ingest_ts') or source_ts)
         lags.append(int((parse_ts(ingest_ts) - parse_ts(source_ts)).total_seconds()))
         seq_values.append(_coerce_int(event.get('source_seq', 0)))

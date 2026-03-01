@@ -29,6 +29,8 @@ from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._git_utils import resolve_diff_base
+from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
+from scripts._shared._lint_paths import DOCSTR_COVERAGE_STRICT_CONFIG
 from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import COMPAT_PACKAGE
 from scripts._shared._script_utils import CORE_PACKAGE
@@ -70,6 +72,12 @@ _MAX_INLINE_TARGETS_LEN = 6000
 _CLI_TOOLING_PATHS = {
     'scripts/_shared/_cli_inventory.py',
 }
+_DOCSTRING_TARGET_DIRS = [
+    PACKAGES_DIRNAME,
+    SCRIPTS_DIRNAME,
+    TOOLS_DIRNAME,
+    EXAMPLES_DIRNAME,
+]
 _TEXT_SUFFIXES = {
     '.py',
     '.pyi',
@@ -448,13 +456,13 @@ def _collect_ruff_targets(
 
 
 def _collect_pydoclint_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed package Python targets for pydoclint."""
-    return _collect_changed_package_python_targets(root, changed_files)
+    """Return changed Python targets for pydoclint."""
+    return _collect_changed_python_targets(root, changed_files, _DOCSTRING_TARGET_DIRS)
 
 
 def _collect_docstr_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed package Python targets for docstring coverage."""
-    return _collect_changed_package_python_targets(root, changed_files)
+    """Return changed Python targets for docstring coverage."""
+    return _collect_changed_python_targets(root, changed_files, _DOCSTRING_TARGET_DIRS)
 
 
 def _path_under_roots(path: Path, roots: List[Path]) -> bool:
@@ -507,15 +515,25 @@ def _collect_changed_package_python_targets(
     root: Path, changed_files: Optional[List[str]]
 ) -> List[str]:
     """Return changed package Python targets."""
+    return _collect_changed_python_targets(root, changed_files, [PACKAGES_DIRNAME])
+
+
+def _collect_changed_python_targets(
+    root: Path,
+    changed_files: Optional[List[str]],
+    roots: List[str],
+) -> List[str]:
+    """Return changed Python targets under the provided roots."""
     if not changed_files:
         return []
     normalized = _normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
+    prefixes = tuple(f'{root_name}/' for root_name in roots)
     for path in normalized:
-        if not path.startswith(f'{PACKAGES_DIRNAME}/'):
-            continue
         if not path.endswith(('.py', '.pyi')):
+            continue
+        if not path.startswith(prefixes):
             continue
         full_path = (root / Path(path)).resolve()
         if not full_path.is_file():
@@ -565,7 +583,15 @@ def _append_docstr_coverage_step(
         docstr_targets = _collect_docstr_targets(root, changed_files)
         if not docstr_targets:
             return
-    command = [sys.executable, 'scripts/run/run_docstr_coverage.py']
+    config_path = (
+        DOCSTR_COVERAGE_STRICT_CONFIG if changed_only else DOCSTR_COVERAGE_CONFIG
+    )
+    command = [
+        sys.executable,
+        'scripts/run/run_docstr_coverage.py',
+        '--docstr-config',
+        str(config_path),
+    ]
     if docstr_targets:
         command.extend(docstr_targets)
     steps.append(

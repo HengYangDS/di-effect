@@ -390,11 +390,11 @@ def _event_from_message(message: Any, *, value_format: str) -> Event:
         event['op'] = 'c'
 
     timestamp = getattr(message, 'timestamp', None)
-    op_ts = event.get('op_ts') or event.get('source_ts') or event.get('ts')
-    if op_ts is None:
+    source_ts = event.get('source_ts')
+    if source_ts is None:
         formatted = _format_kafka_timestamp(timestamp)
         if formatted is not None:
-            event['op_ts'] = formatted
+            event['source_ts'] = formatted
 
     for attr, key_name in (
         ('topic', 'kafka.topic'),

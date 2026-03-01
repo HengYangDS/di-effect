@@ -476,17 +476,16 @@ max-complexity = 10
   "D", "DOC",
 ]
 "scripts/**/*.py" = [
-  "D", "DOC", "T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100",
+  "T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100",
 ]
 "scripts/benchmarks/*.py" = ["DTZ005", "PLR2004"]
 "__init__.py" = ["F401", "F403", "F405"]
 "examples/**/*.py" = [
   "T201", "INP001", "N999", "PLR2004", "F841", "ARG005",
   "A", "BLE", "FBT", "S", "T20", "C90", "PLR", "RUF100",
-  "D", "DOC",
 ]
 "tools/**/*.py" = [
-  "D", "DOC", "T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100",
+  "T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100",
 ]
 "packages/di-effect-cli/src/di_effect_cli/doctor/**/*.py" = [
   "C90", "PLR", "S", "RUF100",
@@ -563,6 +562,6 @@ arg-type-hints-in-signature = true
 require-return-section-when-returning-nothing = false
 skip-checking-short-docstrings = false
 skip-checking-raises = false
-exclude = "\\.git|\\.venv|\\.tox|build|dist|var|docs|examples|scripts|tools|tests"
+exclude = "\\.git|\\.venv|\\.tox|build|dist|var|docs|tests"
 baseline = "rules/lint/baselines/pydoclint-baseline.json"
 auto-regenerate-baseline = false

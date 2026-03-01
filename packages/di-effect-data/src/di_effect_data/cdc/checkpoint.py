@@ -14,7 +14,7 @@ from typing import Iterable
 from typing import Mapping
 from typing import Optional
 
-from di_effect_data.cdc._shared import _resolve_op_ts
+from di_effect_data.cdc._shared import _require_source_ts
 from di_effect_data.cdc.events import checkpoint_sort_key
 from di_effect_data.cdc.events import normalize_cdc_events
 
@@ -53,7 +53,7 @@ def build_checkpoint(
     checkpoint = {
         'table': table,
         'last_ingest_ts': last.get('ingest_ts'),
-        'last_source_ts': _resolve_op_ts(last),
+        'last_source_ts': _require_source_ts(last),
         'last_source_seq': last.get('source_seq'),
     }
     extra_fields = {
@@ -91,7 +91,7 @@ def build_watermark(
     if not ordered:
         return {}
     last = ordered[-1]
-    event_time = _resolve_op_ts(last)
+    event_time = _require_source_ts(last)
     if updated_at is None:
         updated_at = str(last.get('ingest_ts') or event_time)
     return {

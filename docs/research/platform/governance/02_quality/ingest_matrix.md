@@ -6,7 +6,7 @@
 
 | Source type    | Mode          | Target layer | Idempotent key | Latency and backfill                        |
 | -------------- | ------------- | ------------ | -------------- | ------------------------------------------- |
-| MySQL sync     | CDC + batch   | Raw to ODS   | pk + op_ts     | `policy.sla.l2.baseline_s`; replay by op_ts |
+| MySQL sync     | CDC + batch   | Raw to ODS   | pk + source_ts     | `policy.sla.l2.baseline_s`; replay by source_ts |
 | FTP files      | batch         | Raw to ODS   | file_hash      | `policy.sla.l3.baseline_s`; replay + dedup  |
 | Object storage | batch         | Raw to ODS   | file_hash      | `policy.sla.l3.baseline_s`; replay + dedup  |
 | API pull       | pull/backfill | Raw to ODS   | source_id      | `policy.sla.l2.baseline_s`; backfill window |

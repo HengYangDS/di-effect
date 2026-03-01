@@ -633,7 +633,7 @@ def test_read_binlog_source_basic(tmp_path):
     event = {
         'event': 'write_rows',
         'table': 'orders',
-        'ts': '2026-01-01T00:00:00',
+        'source_ts': '2026-01-01T00:00:00',
         'rows': [{'after': {'order_id': 1, 'amount': 10.0}}],
         'binlog_file': 'mysql-bin.000001',
         'log_pos': 100,

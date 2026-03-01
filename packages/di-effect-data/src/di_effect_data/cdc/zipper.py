@@ -16,7 +16,7 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_data.cdc._shared import _coerce_int
-from di_effect_data.cdc._shared import _resolve_op_ts
+from di_effect_data.cdc._shared import _require_source_ts
 from di_effect_data.cdc.events import Row
 from di_effect_data.cdc.events import event_sort_key
 from di_effect_data.cdc.events import normalize_cdc_events
@@ -108,10 +108,11 @@ def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
     current_version: Dict[str, int] = {}
     for event in ordered:
         pk = str(event['pk'])
-        op = str(event.get('op_type') or event.get('op'))
-        payload = '' if op == 'd' else payload_text(event.get('payload'))
-        digest = str(event.get('hash') or payload_hash(event.get('payload')))
-        source_ts = _resolve_op_ts(event)
+        op = str(event.get('op'))
+        payload = event.get('payload')
+        payload_value = '' if op == 'd' else payload_text(payload)
+        digest = str(event.get('hash') or payload_hash(payload))
+        source_ts = _require_source_ts(event)
         source_seq = _coerce_int(event.get('source_seq', 0))
         ingest_ts = str(event.get('ingest_ts') or source_ts)
 
@@ -120,7 +121,7 @@ def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
             rows.append(
                 build_zipper_row(
                     pk,
-                    payload,
+                    payload_value,
                     source_ts=source_ts,
                     source_seq=source_seq,
                     ingest_ts=ingest_ts,
@@ -146,7 +147,7 @@ def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
         rows.append(
             build_zipper_row(
                 pk,
-                payload,
+                payload_value,
                 source_ts=source_ts,
                 source_seq=source_seq,
                 ingest_ts=ingest_ts,
@@ -190,15 +191,11 @@ def apply_cdc_events(
 
     for event in ordered:
         pk = str(event['pk'])
-        op = str(event.get('op_type') or event.get('op'))
+        op = str(event.get('op'))
         payload = event.get('payload')
-        if payload is None and 'after' in event:
-            payload = event.get('after')
-        if payload is None and 'data' in event:
-            payload = event.get('data')
         payload_value = '' if op == 'd' else payload_text(payload)
         digest = str(event.get('hash') or payload_hash(payload))
-        source_ts = _resolve_op_ts(event)
+        source_ts = _require_source_ts(event)
         source_seq = _coerce_int(event.get('source_seq', 0))
         ingest_ts = str(event.get('ingest_ts') or source_ts)
 

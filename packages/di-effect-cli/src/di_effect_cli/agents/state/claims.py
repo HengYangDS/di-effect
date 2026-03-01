@@ -1,4 +1,4 @@
-"""ACP-2 claim handling.
+﻿"""ACP-2 claim handling.
 
 Responsibility: Load and refresh claim leases used by ACP-2 coordination.
 Usage: Call load_claims() for current leases and claims_for_agent() for filtering.
@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 
-from di_effect_cli.agents.constants import DEFAULT_CLAIM_TTL_MIN
+from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.agents.io.json import read_json
 from di_effect_cli.agents.io.json import write_json
 from di_effect_cli.agents.io.paths import get_paths
@@ -92,3 +92,4 @@ def touch_claim_file(path: Path) -> None:
     write_json(path, data)
     with suppress(OSError):
         os.utime(str(path), None)
+

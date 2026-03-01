@@ -1,4 +1,4 @@
-"""Agent coordination CLI (ACP-2)."""
+﻿"""Agent coordination CLI (ACP-2)."""
 
 # ============================================================================
 # Imports
@@ -30,7 +30,7 @@ from di_effect_cli.agents.commands.validators import branch_strategy_option
 from di_effect_cli.agents.commands.validators import priority_option
 from di_effect_cli.agents.commands.validators import release_status_option
 from di_effect_cli.agents.commands.validators import status_option
-from di_effect_cli.agents.constants import DEFAULT_CLAIM_TTL_MIN
+from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from scripts._shared._config import CONFIG_OPTION
@@ -431,3 +431,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

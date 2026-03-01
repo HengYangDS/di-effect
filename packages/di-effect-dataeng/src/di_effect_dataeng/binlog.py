@@ -105,6 +105,7 @@ def binlog_events_to_cdc(
                     'source_ts': source_ts,
                     'source_seq': base_seq + idx,
                     'ingest_ts': ingest_ts,
+                    'payload': after,
                     'after': after,
                     'before': before,
                     'table': table_name,
@@ -134,11 +135,10 @@ def _shift_ts(value: str, seconds: int) -> str:
 
 def _resolve_source_ts(event: Mapping[str, object]) -> str:
     """Resolve source ts."""
-    for key in ('ts', 'source_ts', 'op_ts'):
-        value = event.get(key)
-        if value:
-            return str(value)
-    raise ValueError('binlog event missing ts/source_ts/op_ts')
+    value = event.get('source_ts')
+    if value:
+        return str(value)
+    raise ValueError('binlog event missing source_ts')
 
 
 def _normalize_pk_fields(value: object) -> Tuple[str, ...]:

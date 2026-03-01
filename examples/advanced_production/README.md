@@ -954,8 +954,8 @@ profile = CostProfile(
 **Solution**: Add secondary sort key (e.g., `source_seq`):
 
 ```python
-# Sort CDC events by (op_ts, source_seq) before merging
-events_sorted = sorted(events, key=lambda e: (e["op_ts"], e["source_seq"]))
+# Sort CDC events by (source_ts, source_seq) before merging
+events_sorted = sorted(events, key=lambda e: (e["source_ts"], e["source_seq"]))
 zipper = merge_cdc_events(events_sorted)
 ```
 

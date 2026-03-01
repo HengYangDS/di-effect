@@ -22,13 +22,22 @@ __all__ = []
 # ============================================================================
 
 
-def _resolve_op_ts(event: Mapping[str, object]) -> str:
-    """Resolve op ts."""
-    for key in ('op_ts', 'source_ts', 'ts'):
-        value = event.get(key)
-        if value:
-            return str(value)
-    raise ValueError('cdc event missing op_ts/source_ts')
+def _require_source_ts(event: Mapping[str, object]) -> str:
+    """Require source timestamp.
+
+    Args:
+        event: CDC event mapping.
+
+    Returns:
+        Source timestamp string.
+
+    Raises:
+        ValueError: When source_ts is missing.
+    """
+    value = event.get('source_ts')
+    if value:
+        return str(value)
+    raise ValueError('cdc event missing source_ts')
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
