@@ -1,4 +1,4 @@
-﻿"""ACP-2 diagnostics commands.
+"""ACP-2 diagnostics commands.
 
 Responsibility: Produce diagnostic summaries and focus recommendations for ACP-2.
 Usage: Call run_doctor() or run_focus() from CLI wiring.
@@ -164,4 +164,3 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         payload['claimed'] = result == 0
         emit_json(payload, json_lines=json_lines)
     return result
-

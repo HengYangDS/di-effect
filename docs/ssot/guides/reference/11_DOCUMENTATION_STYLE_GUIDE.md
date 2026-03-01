@@ -120,7 +120,7 @@ These are already wired into the repo and are the default path:
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
 - Markdown lint (non-SSOT): `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
-  config `.config/lint/.markdownlint-cli2.yaml`).
+  config `.config/lint/markdownlint-cli2.yaml`).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
   `.config/lint/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.

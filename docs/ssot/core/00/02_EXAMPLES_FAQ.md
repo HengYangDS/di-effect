@@ -1,8 +1,8 @@
 # 00 Examples and FAQ
 
 - **Document Series**: 00 Overview (Part 2/2)
-- **Previous**: [00 Quick Start Guide](01_QUICK_START.md)
-- **Next**: [01 Architecture Layers and DSL](../01/01_LAYERS_DSL.md) - Layers and DSL design
+- **Previous**: [Quick Start Guide](01_QUICK_START.md)
+- **Next**: [Architecture Layers and DSL](../01/01_LAYERS_DSL.md) - Layers and DSL design
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
@@ -27,7 +27,7 @@ Developers who have finished the quick start and want real-world examples and co
 
 ## Prerequisites
 
-- Read [00 Quick Start Guide](01_QUICK_START.md)
+- Read [Quick Start Guide](01_QUICK_START.md)
 - Understand basic DI and Effect concepts
 
 **Note on output in examples**: These samples return or collect data objects rather than printing.
@@ -41,7 +41,7 @@ In production:
 
 ## End-to-End Examples
 
-Moved to [00 Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
+Moved to [Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
 
 ---
 
@@ -84,7 +84,7 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
 
 ## FAQ
 
-Moved to [00 Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
+Moved to [Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
 
 ---
 
@@ -94,20 +94,20 @@ Moved to [00 Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
 
 ### Deepen Understanding
 
-1. **Architecture**: Read [01 Architecture Layers and DSL](../01/01_LAYERS_DSL.md) and
-   [01 Module Dependencies and Extensions](../01/02_CONCURRENCY_GRAPH.md). Focus: five-layer architecture,
+1. **Architecture**: Read [Architecture Layers and DSL](../01/01_LAYERS_DSL.md) and
+   [Module Dependencies and Extensions](../01/02_CONCURRENCY_GRAPH.md). Focus: five-layer architecture,
    three-tier concurrency model, DependencyGraph algorithms.
-1. **Type system**: Read [02 Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) and
-   [02 Type Constraints and Generics](../02/02_ADVANCED_TYPES.md). Focus: Monad law validation, generic
+1. **Type system**: Read [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) and
+   [Type Constraints and Generics](../02/02_ADVANCED_TYPES.md). Focus: Monad law validation, generic
    constraints, variance rules.
 1. **Implementation**: Read
-   [03 Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md) +
-   [03 Dependency Injection System Implementation](../03/02_DI_SYSTEM.md) + [03 Utility Implementations](../03/03_UTILITIES.md).
+   [Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md) +
+   [Dependency Injection System Implementation](../03/02_DI_SYSTEM.md) + [Utility Implementations](../03/03_UTILITIES.md).
    Focus: core algorithms, optimization techniques, edge case handling.
 
 ### Implementation Guide
 
-See [05 Implementation Guide](../05/01_IMPLEMENTATION_GUIDE.md):
+See [Implementation Guide](../05/01_IMPLEMENTATION_GUIDE.md):
 
 **Phase 1 (1-2 weeks)**: Core DI + Effect
 
@@ -149,10 +149,10 @@ RUN-90
 
 ## ADR Quick Index
 
-Moved to [00 Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
+Moved to [Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
 
 ---
 
 ## Glossary
 
-Moved to [00 Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
+Moved to [Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).

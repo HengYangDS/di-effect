@@ -95,6 +95,22 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Generate resource registry and lock files.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        packs_root (str): Root directory containing resource packs.
+        registry (str): Output registry JSON path.
+        lock (str): Output lock JSON path.
+        release (str): Release name for the lock payload.
+        check (bool): Whether to run in check-only mode.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(
         packs_root=packs_root,
         registry=registry,
@@ -119,6 +135,15 @@ def run(
 
 
 def _resolve_path(root: Path, value: str) -> Path:
+    """Resolve a path value relative to the repo root.
+
+    Args:
+        root (Path): Repo root.
+        value (str): Path value to resolve.
+
+    Returns:
+        Path: Absolute resolved path.
+    """
     candidate = Path(value)
     if candidate.is_absolute():
         return candidate
@@ -126,6 +151,15 @@ def _resolve_path(root: Path, value: str) -> Path:
 
 
 def _relpath(root: Path, value: Path) -> str:
+    """Render a path relative to the repo root when possible.
+
+    Args:
+        root (Path): Repo root.
+        value (Path): Path to render.
+
+    Returns:
+        str: Relative or absolute POSIX path.
+    """
     try:
         return value.relative_to(root).as_posix()
     except ValueError:
@@ -133,6 +167,18 @@ def _relpath(root: Path, value: Path) -> str:
 
 
 def _require_str(value: object, field: str) -> str:
+    """Require a non-empty string value.
+
+    Args:
+        value (object): Value to validate.
+        field (str): Field name for error messages.
+
+    Returns:
+        str: Normalized string value.
+
+    Raises:
+        TypeError: When the value is missing or not a non-empty string.
+    """
     if not isinstance(value, str):
         raise TypeError(f'{field} must be a string')
     normalized = value.strip()
@@ -142,6 +188,19 @@ def _require_str(value: object, field: str) -> str:
 
 
 def _require_str_list(value: object, field: str, *, optional: bool = False) -> List[str]:
+    """Require a list of strings with optional empty allowance.
+
+    Args:
+        value (object): Value to validate.
+        field (str): Field name for error messages.
+        optional (bool): Whether None yields an empty list.
+
+    Returns:
+        List[str]: Normalized list of strings.
+
+    Raises:
+        TypeError: When the value is not a list of strings.
+    """
     if value is None and optional:
         return []
     if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
@@ -150,6 +209,17 @@ def _require_str_list(value: object, field: str, *, optional: bool = False) -> L
 
 
 def _load_manifest(pack_dir: Path) -> Tuple[dict, Path]:
+    """Load a pack manifest from TOML or JSON.
+
+    Args:
+        pack_dir (Path): Pack directory.
+
+    Returns:
+        Tuple[dict, Path]: Manifest payload and source path.
+
+    Raises:
+        FileNotFoundError: When no manifest file is found.
+    """
     toml_path = pack_dir / MANIFEST_TOML
     if toml_path.exists():
         return load_toml_file(str(toml_path)), toml_path
@@ -160,6 +230,14 @@ def _load_manifest(pack_dir: Path) -> Tuple[dict, Path]:
 
 
 def _load_metadata(pack_dir: Path) -> dict:
+    """Load pack metadata overrides if present.
+
+    Args:
+        pack_dir (Path): Pack directory.
+
+    Returns:
+        dict: Metadata payload or empty mapping.
+    """
     toml_path = pack_dir / METADATA_TOML
     if toml_path.exists():
         return load_toml_file(str(toml_path))
@@ -170,6 +248,15 @@ def _load_metadata(pack_dir: Path) -> dict:
 
 
 def _normalize_override(payload: object, *, uri: str) -> Tuple[dict, Optional[str]]:
+    """Normalize a metadata override payload.
+
+    Args:
+        payload (object): Raw override payload.
+        uri (str): Resource URI for error context.
+
+    Returns:
+        Tuple[dict, Optional[str]]: Normalized override and optional error.
+    """
     if payload is None:
         return {}, None
     if not isinstance(payload, dict):
@@ -178,6 +265,15 @@ def _normalize_override(payload: object, *, uri: str) -> Tuple[dict, Optional[st
 
 
 def _apply_override(entry: dict, override: dict) -> Optional[str]:  # noqa: C901
+    """Apply a metadata override to an entry.
+
+    Args:
+        entry (dict): Registry entry to mutate.
+        override (dict): Override payload.
+
+    Returns:
+        Optional[str]: Error message on invalid input, otherwise None.
+    """
     if not override:
         return None
     updates: dict = {}
@@ -210,6 +306,14 @@ def _apply_override(entry: dict, override: dict) -> Optional[str]:  # noqa: C901
 
 
 def _extract_overrides(metadata: dict) -> Tuple[Dict[str, dict], List[str]]:
+    """Extract metadata overrides from a payload.
+
+    Args:
+        metadata (dict): Metadata payload.
+
+    Returns:
+        Tuple[Dict[str, dict], List[str]]: Overrides mapping and error list.
+    """
     if not metadata:
         return {}, []
     errors: List[str] = []
@@ -237,6 +341,14 @@ def _extract_overrides(metadata: dict) -> Tuple[Dict[str, dict], List[str]]:
 
 
 def _load_pack_specs(packs_root: Path) -> Tuple[List[SimpleNamespace], List[str]]:
+    """Load pack specifications from the packs root.
+
+    Args:
+        packs_root (Path): Packs root directory.
+
+    Returns:
+        Tuple[List[SimpleNamespace], List[str]]: Pack specs and error list.
+    """
     specs: List[SimpleNamespace] = []
     errors: List[str] = []
     if not packs_root.exists() or not packs_root.is_dir():
@@ -252,6 +364,20 @@ def _load_pack_specs(packs_root: Path) -> Tuple[List[SimpleNamespace], List[str]
 
 
 def _parse_manifest(pack_dir: Path, manifest: dict, manifest_path: Path) -> SimpleNamespace:
+    """Parse and validate a pack manifest.
+
+    Args:
+        pack_dir (Path): Pack directory.
+        manifest (dict): Manifest payload.
+        manifest_path (Path): Manifest file path.
+
+    Returns:
+        SimpleNamespace: Parsed pack specification.
+
+    Raises:
+        TypeError: When required manifest fields are invalid.
+        ValueError: When manifest constraints are violated.
+    """
     if not isinstance(manifest, dict):
         raise TypeError(f'manifest at {manifest_path} must be a mapping')
     name = _require_str(manifest.get('name'), 'manifest.name')
@@ -284,11 +410,30 @@ def _parse_manifest(pack_dir: Path, manifest: dict, manifest_path: Path) -> Simp
 
 
 def _compute_cid(path: Path) -> str:
+    """Compute a content identifier for a file.
+
+    Args:
+        path (Path): File path.
+
+    Returns:
+        str: CID string.
+    """
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     return f'sha256:{digest}'
 
 
 def _split_name_version(raw: str) -> Tuple[str, Optional[str]]:
+    """Split a name and optional version suffix.
+
+    Args:
+        raw (str): Raw name string.
+
+    Returns:
+        Tuple[str, Optional[str]]: Name and version, if present.
+
+    Raises:
+        ValueError: When the version suffix is malformed.
+    """
     if '@' not in raw:
         return raw, None
     name, version = raw.rsplit('@', 1)
@@ -308,6 +453,21 @@ def _build_uri(
     dialect: Optional[str] = None,
     version: Optional[str] = None,
 ) -> str:
+    """Build a resource URI from segments.
+
+    Args:
+        org (str): Organization identifier.
+        pack (str): Pack name.
+        resource_type (str): Resource type.
+        scope (str): Scope segment.
+        name (str): Resource name.
+        domain (Iterable[str]): Domain segments.
+        dialect (Optional[str]): SQL dialect segment.
+        version (Optional[str]): Version suffix.
+
+    Returns:
+        str: Resource URI.
+    """
     segments = [pack, resource_type]
     if resource_type == SQL_RESOURCE_TYPE:
         segments.append(dialect or DEFAULT_SQL_DIALECT)
@@ -319,6 +479,14 @@ def _build_uri(
 
 
 def _dedupe_tags(tags: Iterable[str]) -> List[str]:
+    """Remove duplicate tags while preserving order.
+
+    Args:
+        tags (Iterable[str]): Tags to deduplicate.
+
+    Returns:
+        List[str]: Deduplicated tag list.
+    """
     seen = set()
     ordered: List[str] = []
     for tag in tags:
@@ -335,6 +503,17 @@ def _build_tags(
     domain: Iterable[str],
     dialect: Optional[str],
 ) -> List[str]:
+    """Build tags for a resource entry.
+
+    Args:
+        pack_tags (Iterable[str]): Base pack tags.
+        resource_type (str): Resource type.
+        domain (Iterable[str]): Domain segments.
+        dialect (Optional[str]): SQL dialect segment.
+
+    Returns:
+        List[str]: Tag list.
+    """
     tags: List[str] = []
     tags.extend(pack_tags)
     tags.append(resource_type)
@@ -345,6 +524,18 @@ def _build_tags(
 
 
 def _resolve_resource_segments(pack: SimpleNamespace, rel: str) -> List[str]:
+    """Resolve resource path segments relative to a pack.
+
+    Args:
+        pack (SimpleNamespace): Pack specification.
+        rel (str): Relative path within the pack.
+
+    Returns:
+        List[str]: Resource path segments.
+
+    Raises:
+        ValueError: When the path is not under the scripts root.
+    """
     parts = [part for part in rel.split('/') if part]
     if not parts or parts[0] != pack.scripts_root:
         raise ValueError(f'path not under scripts root: {rel}')
@@ -355,6 +546,18 @@ def _resolve_resource_segments(pack: SimpleNamespace, rel: str) -> List[str]:
 
 
 def _parse_sql_segments(rel: str, segments: List[str]) -> Tuple[str, str, List[str], str, str]:
+    """Parse SQL resource segments.
+
+    Args:
+        rel (str): Relative resource path.
+        segments (List[str]): Path segments.
+
+    Returns:
+        Tuple[str, str, List[str], str, str]: Dialect, scope, domain, name, version.
+
+    Raises:
+        ValueError: When segments are invalid for SQL resources.
+    """
     if len(segments) < SQL_MIN_SEGMENTS:
         raise ValueError(f'sql resource path missing dialect/scope/name: {rel}')
     dialect = segments[1]
@@ -369,6 +572,18 @@ def _parse_sql_segments(rel: str, segments: List[str]) -> Tuple[str, str, List[s
 
 
 def _parse_ddb_segments(rel: str, segments: List[str]) -> Tuple[str, List[str], str, str]:
+    """Parse DDB resource segments.
+
+    Args:
+        rel (str): Relative resource path.
+        segments (List[str]): Path segments.
+
+    Returns:
+        Tuple[str, List[str], str, str]: Scope, domain, name, version.
+
+    Raises:
+        ValueError: When segments are invalid for DDB resources.
+    """
     if len(segments) < DDB_MIN_SEGMENTS:
         raise ValueError(f'ddb resource path missing scope/name: {rel}')
     scope = segments[1]
@@ -382,6 +597,18 @@ def _parse_ddb_segments(rel: str, segments: List[str]) -> Tuple[str, List[str], 
 
 
 def _parse_generic_segments(rel: str, segments: List[str]) -> Tuple[str, List[str], str, str]:
+    """Parse generic resource segments.
+
+    Args:
+        rel (str): Relative resource path.
+        segments (List[str]): Path segments.
+
+    Returns:
+        Tuple[str, List[str], str, str]: Scope, domain, name, version.
+
+    Raises:
+        ValueError: When segments are invalid for generic resources.
+    """
     if len(segments) < GENERIC_MIN_SEGMENTS:
         raise ValueError(f'resource path missing scope/name: {rel}')
     scope = segments[1]
@@ -398,6 +625,19 @@ def _parse_resource_segments(
     rel: str,
     segments: List[str],
 ) -> Tuple[str, Optional[str], str, List[str], str, str]:
+    """Parse resource segments based on type.
+
+    Args:
+        pack (SimpleNamespace): Pack specification.
+        rel (str): Relative resource path.
+        segments (List[str]): Path segments.
+
+    Returns:
+        Tuple[str, Optional[str], str, List[str], str, str]: Parsed resource data.
+
+    Raises:
+        ValueError: When resource type is unknown.
+    """
     resource_type = segments[0].lower()
     if resource_type not in pack.types:
         raise ValueError(f'unknown resource type "{resource_type}" for {rel}')
@@ -412,6 +652,15 @@ def _parse_resource_segments(
 
 
 def _validate_uri_match(uri: str, rel: str) -> None:
+    """Validate that URI maps to the expected relative path.
+
+    Args:
+        uri (str): Resource URI.
+        rel (str): Relative path.
+
+    Raises:
+        ValueError: When the URI does not match the path.
+    """
     expected = build_resource_relpath_from_uri(parse_resource_uri(uri))
     if expected != rel:
         raise ValueError(f'uri path mismatch: {uri} -> {expected} (actual {rel})')
@@ -427,6 +676,21 @@ def _build_entry_payload(
     version: str,
     uri: str,
 ) -> dict:
+    """Build a registry entry payload for a resource.
+
+    Args:
+        pack (SimpleNamespace): Pack specification.
+        path (Path): Resource file path.
+        rel (str): Relative path within the pack.
+        resource_type (str): Resource type.
+        dialect (Optional[str]): SQL dialect segment.
+        domain (List[str]): Domain segments.
+        version (str): Resource version.
+        uri (str): Resource URI.
+
+    Returns:
+        dict: Registry entry payload.
+    """
     entry = {
         'uri': uri,
         'cid': _compute_cid(path),
@@ -448,6 +712,15 @@ def _build_entry_payload(
 
 
 def _build_resource_entry(pack: SimpleNamespace, path: Path) -> dict:
+    """Build a registry entry for a pack resource.
+
+    Args:
+        pack (SimpleNamespace): Pack specification.
+        path (Path): Resource file path.
+
+    Returns:
+        dict: Registry entry payload.
+    """
     rel = path.relative_to(pack.root_path).as_posix()
     segments = _resolve_resource_segments(pack, rel)
     resource_type, dialect, scope, domain, name, version = _parse_resource_segments(
@@ -479,6 +752,14 @@ def _build_resource_entry(pack: SimpleNamespace, path: Path) -> dict:
 
 
 def _collect_pack_entries(pack: SimpleNamespace) -> Tuple[List[dict], List[str]]:  # noqa: C901
+    """Collect registry entries for a pack.
+
+    Args:
+        pack (SimpleNamespace): Pack specification.
+
+    Returns:
+        Tuple[List[dict], List[str]]: Entry payloads and error list.
+    """
     entries: List[dict] = []
     errors: List[str] = []
     metadata = _load_metadata(pack.root_path)
@@ -514,10 +795,26 @@ def _collect_pack_entries(pack: SimpleNamespace) -> Tuple[List[dict], List[str]]
 
 
 def _render_payload(payload: dict) -> str:
+    """Render a payload as pretty JSON.
+
+    Args:
+        payload (dict): Payload data.
+
+    Returns:
+        str: Rendered JSON text.
+    """
     return json.dumps(payload, indent=2, sort_keys=True) + '\n'
 
 
 def _load_generated_at(path: Path) -> Optional[str]:
+    """Load the generated_at timestamp from a JSON file.
+
+    Args:
+        path (Path): JSON file path.
+
+    Returns:
+        Optional[str]: Timestamp value or None when missing.
+    """
     if not path.exists():
         return None
     try:
@@ -529,6 +826,15 @@ def _load_generated_at(path: Path) -> Optional[str]:
 
 
 def _build_registry_payload(entries: List[dict], *, generated_at: str) -> dict:
+    """Build the registry payload.
+
+    Args:
+        entries (List[dict]): Registry entries.
+        generated_at (str): Generation timestamp.
+
+    Returns:
+        dict: Registry payload.
+    """
     return {
         'schema_version': DEFAULT_SCHEMA_VERSION,
         'generated_at': generated_at,
@@ -543,6 +849,17 @@ def _build_lock_payload(
     release: str,
     generated_at: str,
 ) -> dict:
+    """Build the lock payload.
+
+    Args:
+        entries (List[dict]): Registry entries.
+        pack_versions (Dict[str, str]): Pack versions map.
+        release (str): Release name.
+        generated_at (str): Generation timestamp.
+
+    Returns:
+        dict: Lock payload.
+    """
     resources = {
         entry['uri']: entry['cid'] for entry in sorted(entries, key=lambda item: item['uri'])
     }
@@ -560,6 +877,16 @@ def _build_sources_payload(
     packs: List[SimpleNamespace],
     root: Path,
 ) -> dict:
+    """Build the sources payload for the lock file.
+
+    Args:
+        packs_root (Path): Packs root directory.
+        packs (List[SimpleNamespace]): Pack specifications.
+        root (Path): Repo root.
+
+    Returns:
+        dict: Sources payload.
+    """
     payload = {
         'packs_root': _relpath(root, packs_root),
     }
@@ -582,6 +909,15 @@ def _build_sources_payload(
 
 
 def _validate_manifest_registry(pack: SimpleNamespace, registry_path: Path) -> Optional[str]:
+    """Validate manifest registry path alignment.
+
+    Args:
+        pack (SimpleNamespace): Pack specification.
+        registry_path (Path): Output registry path.
+
+    Returns:
+        Optional[str]: Error message when invalid, otherwise None.
+    """
     if pack.registry is None:
         return None
     declared = (pack.root_path / pack.registry).resolve()
@@ -594,6 +930,15 @@ def _validate_manifest_registry(pack: SimpleNamespace, registry_path: Path) -> O
 
 
 def _register_pack_version(pack: SimpleNamespace, pack_versions: Dict[str, str]) -> Optional[str]:
+    """Register a pack version in the versions map.
+
+    Args:
+        pack (SimpleNamespace): Pack specification.
+        pack_versions (Dict[str, str]): Versions map to update.
+
+    Returns:
+        Optional[str]: Error message on mismatch, otherwise None.
+    """
     existing = pack_versions.get(pack.name)
     if existing and existing != pack.version:
         return f'pack version mismatch for {pack.name}'
@@ -607,6 +952,14 @@ def _append_entries(
     seen_uris: set,
     errors: List[str],
 ) -> None:
+    """Append pack entries while checking for duplicate URIs.
+
+    Args:
+        pack_entries (List[dict]): Pack entry payloads.
+        entries (List[dict]): Aggregated entries list.
+        seen_uris (set): Seen URI set.
+        errors (List[str]): Error list to append to.
+    """
     for entry in pack_entries:
         uri = entry['uri']
         if uri in seen_uris:
@@ -620,6 +973,15 @@ def _collect_registry_data(
     packs: List[SimpleNamespace],
     registry_path: Path,
 ) -> Tuple[List[dict], Dict[str, str], List[str]]:
+    """Collect registry data from packs.
+
+    Args:
+        packs (List[SimpleNamespace]): Pack specifications.
+        registry_path (Path): Output registry path.
+
+    Returns:
+        Tuple[List[dict], Dict[str, str], List[str]]: Entries, versions, and errors.
+    """
     errors: List[str] = []
     entries: List[dict] = []
     pack_versions: Dict[str, str] = {}
@@ -638,6 +1000,14 @@ def _collect_registry_data(
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Execute the registry generation workflow.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        int: Exit code.
+    """
     root = repo_root()
     packs_root = _resolve_path(root, args.packs_root)
     registry_path = _resolve_path(root, args.registry)
@@ -704,6 +1074,7 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
+    """Run the registry generation CLI."""
     return run_app(app)
 
 

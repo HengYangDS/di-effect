@@ -104,8 +104,8 @@ for (i in 0:ceil(rows(pks) / batch_size)-1) {
 
  ins = table(
  1:0,
- `pk`payload`valid_from_ts`valid_to_ts`is_current`version`op`source_ts`source_seq`ingest_ts,
- [STRING, STRING, TIMESTAMP, TIMESTAMP, BOOL, INT, SYMBOL, TIMESTAMP, LONG, TIMESTAMP]
+ `pk`payload`hash`valid_from_ts`valid_to_ts`is_current`version`op`source_ts`source_seq`ingest_ts,
+ [STRING, STRING, STRING, TIMESTAMP, TIMESTAMP, BOOL, INT, SYMBOL, TIMESTAMP, LONG, TIMESTAMP]
  )
 
  for (pkVal in distinct ev.pk) {
@@ -125,12 +125,13 @@ for (i in 0:ceil(rows(pks) / batch_size)-1) {
 
  for (j in 0:n-1) {
  op = per.op[j]
- payload = per.after[j]
+ payload = per.payload[j]
+ payload_hash = per.hash[j]
  if (op != `d and payload == cur_payload) { continue }
  cur_version = cur_version + 1
  row_payload = payload
  if (op == `d) { row_payload = "" }
- insert into ins values(pkVal, row_payload, per.source_ts[j], next_ts[j], j == n - 1, cur_version, op, per.source_ts[j], per.source_seq[j], per.ingest_ts[j])
+ insert into ins values(pkVal, row_payload, payload_hash, per.source_ts[j], next_ts[j], j == n - 1, cur_version, op, per.source_ts[j], per.source_seq[j], per.ingest_ts[j])
  cur_payload = row_payload
  }
  }
@@ -203,7 +204,7 @@ db_meta.createPartitionedTable(watermark_schema, `cdc_watermark, `job)
 
 late_schema = table(
  1:0,
- `event_id`table_name`pk`op`before`after`source_ts`source_seq`ingest_ts,
+ `event_id`table_name`pk`op`payload`hash`source_ts`source_seq`ingest_ts,
  [STRING, STRING, STRING, STRING, STRING, STRING, TIMESTAMP, LONG, TIMESTAMP]
 )
 db_meta.createPartitionedTable(late_schema, `cdc_late_buffer, `table_name)
@@ -241,8 +242,8 @@ late = select
  string(table_name) as table_name,
  pk,
  string(op) as op,
- before,
- after,
+ payload,
+ hash,
  source_ts,
  source_seq,
  ingest_ts

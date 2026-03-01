@@ -4,9 +4,9 @@
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [04 Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Reference map**: [Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
 
-- Read [04 Compilation Optimization and Caching](../01_COMPILATION_CACHE.md)
+- Read [Compilation Optimization and Caching](../01_COMPILATION_CACHE.md)
 
 - Understand DI fundamentals
 

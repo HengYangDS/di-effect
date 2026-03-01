@@ -649,6 +649,9 @@ def test_read_binlog_source_basic(tmp_path):
     assert len(events) == 1
     assert events[0]['pk'] == '1'
     assert events[0]['op'] == 'c'
+    assert events[0]['payload']['order_id'] == 1
+    assert 'after' not in events[0]
+    assert 'before' not in events[0]
 
 
 def test_read_rdbms_source_uses_fetch_sql():

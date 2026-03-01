@@ -3,16 +3,16 @@
 - **Version**: 6.3 Final
 - **Last Updated**: 2026-03-01
 - **Status**: Extracted from Implementation Guide
-- **Parent**: [05 Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [Core Index](../README.md)
 
 ---
 
 ## Navigation
 
-- **Previous**: [05 Phase 2: Core Features Implementation - 15 Days](03_PHASE2_CORE_FEATURES.md)
-- **Next**: [05 Phase 4: Production Ready Implementation - 5 Days](05_PHASE4_PRODUCTION.md)
-- **Parent**: [05 Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [Phase 2: Core Features Implementation - 15 Days](03_PHASE2_CORE_FEATURES.md)
+- **Next**: [Phase 4: Production Ready Implementation - 5 Days](05_PHASE4_PRODUCTION.md)
+- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
   - [ADR-013](../../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive compilation
   - [ADR-016](../../adr/current/ADR-016-GLOBAL_CACHE.md) - Global cache

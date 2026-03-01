@@ -51,6 +51,15 @@ _ALLOWED_OPS = {
     'd': 'd',
     'r': 'c',
 }
+_DEPRECATED_FIELDS = (
+    'after',
+    'before',
+    'data',
+    'op_ts',
+    'op_type',
+    'payload_hash',
+    'ts',
+)
 
 # ============================================================================
 # Public API
@@ -114,6 +123,7 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
     pk = event.get('pk')
     if pk is None:
         raise ValueError('cdc event missing pk')
+    _reject_deprecated_fields(event)
     op = _normalize_op(event.get('op'))
     source_ts = _require_source_ts(event)
     source_seq = _coerce_int(event.get('source_seq', 0))
@@ -124,9 +134,6 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
     digest = _normalize_hash(event.get('hash'), payload)
 
     normalized = dict(event)
-    normalized.pop('op_type', None)
-    normalized.pop('op_ts', None)
-    normalized.pop('payload_hash', None)
     normalized.update(
         {
             'pk': str(pk),
@@ -202,15 +209,30 @@ def _normalize_op(value: object) -> str:
     return op
 
 
+def _reject_deprecated_fields(event: Mapping[str, object]) -> None:
+    """Reject deprecated CDC field aliases.
+
+    Args:
+        event (Mapping[str, object]): CDC event mapping to validate.
+
+    Raises:
+        ValueError: When deprecated aliases are present.
+    """
+    deprecated = [key for key in _DEPRECATED_FIELDS if key in event]
+    if deprecated:
+        names = ', '.join(sorted(deprecated))
+        raise ValueError(f'cdc event contains deprecated fields: {names}')
+
+
 def _normalize_hash(value: object, payload: object) -> str:
     """Normalize payload hash to sha256 format.
 
     Args:
-        value: Explicit hash value or None to compute.
-        payload: Payload used to compute the hash when missing.
+        value (object): Explicit hash value or None to compute.
+        payload (object): Payload used to compute the hash when missing.
 
     Returns:
-        Normalized sha256 hash string.
+        str: Normalized sha256 hash string.
 
     Raises:
         ValueError: When the supplied hash is not a sha256 string.

@@ -44,10 +44,10 @@ def load_injector(factory: Optional[str]) -> InjectorLike:
     """Load an injector instance from a factory reference.
 
     Args:
-        factory: Factory reference in module:attribute format.
+        factory (Optional[str]): Factory reference in module:attribute format.
 
     Returns:
-        An injector instance.
+        InjectorLike: Loaded injector instance.
 
     Raises:
         ValueError: When the factory reference is malformed.
@@ -72,10 +72,10 @@ def load_script_app(path: Path) -> object:
     """Load a Typer app from a script path.
 
     Args:
-        path: Path to the script file.
+        path (Path): Path to the script file.
 
     Returns:
-        The Typer application object defined by the script.
+        object: The Typer application object defined by the script.
 
     Raises:
         ValueError: When the script cannot be loaded or lacks a Typer app.
@@ -107,11 +107,11 @@ def select_command(app: object, command_name: Optional[str]) -> object:
     """Select a Typer command from an app.
 
     Args:
-        app: Typer application object.
-        command_name: Optional command name to select.
+        app (object): Typer application object.
+        command_name (Optional[str]): Optional command name to select.
 
     Returns:
-        The selected Click command.
+        object: The selected Click command.
 
     Raises:
         ValueError: When command selection is ambiguous or invalid.
@@ -140,11 +140,11 @@ def template_values_from_command(  # noqa: C901
     """Return template values from a Typer command.
 
     Args:
-        command: Click command to inspect.
-        ignore_keys: Option names to ignore.
+        command (object): Click command to inspect.
+        ignore_keys (Iterable[str]): Option names to ignore.
 
     Returns:
-        A mapping of option names to template values.
+        Dict[str, Any]: Mapping of option names to template values.
     """
     import click
 
@@ -192,11 +192,11 @@ def option_names_from_command(command: object, *, ignore_keys: Iterable[str]) ->
     """Return option names from a Typer command.
 
     Args:
-        command: Click command to inspect.
-        ignore_keys: Option names to ignore.
+        command (object): Click command to inspect.
+        ignore_keys (Iterable[str]): Option names to ignore.
 
     Returns:
-        Sorted list of option names.
+        List[str]: Sorted list of option names.
     """
     import click
 

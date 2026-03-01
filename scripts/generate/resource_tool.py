@@ -166,6 +166,21 @@ def lock(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Generate a resource lock file from packs.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        packs_root (str): Root directory containing resource packs.
+        registry (str): Output registry JSON path.
+        lock_path (str): Output lock JSON path.
+        release (str): Release label for the lock payload.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(
         packs_root=packs_root,
         registry=registry,
@@ -195,6 +210,21 @@ def check(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Validate registry and lock inputs for resource packs.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        packs_root (str): Root directory containing resource packs.
+        registry (str): Output registry JSON path.
+        lock_path (str): Output lock JSON path.
+        release (str): Release label for the lock payload.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(
         packs_root=packs_root,
         registry=registry,
@@ -235,6 +265,32 @@ def add(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Add a resource file to a pack and refresh registry/lock state.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        name (str): Resource base name without extension.
+        resource_type (str): Resource type identifier (sql/ddb/other).
+        pack (str): Target pack name.
+        scope (str): Scope segment for the resource path.
+        domain (List[str]): Domain path segments.
+        dialect (Optional[str]): SQL dialect segment.
+        version (str): Resource version suffix.
+        filename (Optional[str]): Explicit filename for non-sql/ddb resources.
+        content (Optional[str]): File content override for the new resource.
+        overwrite (bool): Whether to overwrite an existing resource file.
+        no_lock (bool): Whether to skip registry/lock refresh.
+        packs_root (str): Root directory containing resource packs.
+        registry (str): Output registry JSON path.
+        lock_path (str): Output lock JSON path.
+        release (str): Release label for the lock payload.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(
         name=name,
         resource_type=resource_type,
@@ -282,6 +338,29 @@ def init_pack(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Scaffold a new resource pack with manifest and metadata stubs.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        name (str): Pack name (directory name).
+        org (str): Organization identifier.
+        version (str): Pack version string.
+        description (str): Pack description text.
+        scripts_root (str): Scripts root directory inside the pack.
+        types (Optional[List[str]]): Resource type list override.
+        owners (Optional[List[str]]): Owner values to record.
+        tags (Optional[List[str]]): Tag values to record.
+        registry (str): Registry path to embed in the manifest.
+        packs_root (str): Root directory containing resource packs.
+        with_metadata (bool): Whether to create a metadata stub.
+        overwrite (bool): Whether to overwrite existing pack files.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(
         name=name,
         org=org,
@@ -322,6 +401,25 @@ def metadata(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Update metadata overrides for a resource URI.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        uri (str): Resource URI to override.
+        pack (str): Target pack name.
+        path (Optional[str]): Metadata file override path.
+        owner (Optional[str]): Owner override value.
+        tags (Optional[List[str]]): Replacement tag list.
+        add_tags (Optional[List[str]]): Tags to append.
+        deprecated (Optional[bool]): Deprecated flag override.
+        packs_root (str): Root directory containing resource packs.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(
         uri=uri,
         pack=pack,
@@ -351,6 +449,18 @@ def sources_list(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """List configured pack sources.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        path (Optional[str]): Pack sources file override path.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(path=path)
     apply_cli_options(
         ctx,
@@ -377,6 +487,24 @@ def sources_add(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Add a pack source entry to the sources file.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        root (str): Pack root path to add.
+        name (Optional[str]): Optional source name.
+        mode (Optional[str]): Optional source mode.
+        trust (Optional[str]): Optional trust label.
+        readonly (Optional[bool]): Whether the source is read-only.
+        notes (Optional[str]): Optional notes.
+        path (Optional[str]): Pack sources file override path.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(
         root=root,
         name=name,
@@ -407,6 +535,20 @@ def audit(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Summarize a resource audit JSONL file.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        path (Optional[str]): Audit JSONL path override.
+        group_by (str): Field to group by (uri/source/pack/type).
+        top (int): Max rows to display.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(path=path, group_by=group_by, top=top)
     apply_cli_options(
         ctx,
@@ -426,6 +568,17 @@ def health(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run resource pack health checks.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace()
     apply_cli_options(
         ctx,
@@ -444,6 +597,15 @@ def health(
 
 
 def _resolve_path(root: Path, value: str) -> Path:
+    """Resolve a path value relative to the repo root.
+
+    Args:
+        root (Path): Base path to resolve against.
+        value (str): Path value to resolve.
+
+    Returns:
+        Path: Absolute path for the value.
+    """
     candidate = Path(value)
     if candidate.is_absolute():
         return candidate
@@ -451,6 +613,17 @@ def _resolve_path(root: Path, value: str) -> Path:
 
 
 def _load_manifest(pack_dir: Path) -> dict:
+    """Load a pack manifest from TOML or JSON.
+
+    Args:
+        pack_dir (Path): Pack directory to inspect.
+
+    Returns:
+        dict: Manifest payload.
+
+    Raises:
+        FileNotFoundError: When no manifest file is found.
+    """
     toml_path = pack_dir / MANIFEST_TOML
     if toml_path.exists():
         return load_toml_file(str(toml_path))
@@ -461,10 +634,26 @@ def _load_manifest(pack_dir: Path) -> dict:
 
 
 def _toml_quote(value: str) -> str:
+    """Quote a TOML string using JSON escaping.
+
+    Args:
+        value (str): String to quote.
+
+    Returns:
+        str: Quoted TOML string literal.
+    """
     return json.dumps(value, ensure_ascii=True)
 
 
 def _toml_value(value: object) -> str:
+    """Render a Python value as a TOML literal.
+
+    Args:
+        value (object): Value to render.
+
+    Returns:
+        str: TOML literal string.
+    """
     if isinstance(value, bool):
         return 'true' if value else 'false'
     if isinstance(value, (int, float)):
@@ -475,10 +664,26 @@ def _toml_value(value: object) -> str:
 
 
 def _toml_list(values: Iterable[str]) -> str:
+    """Render a list of strings as a TOML list.
+
+    Args:
+        values (Iterable[str]): Values to render.
+
+    Returns:
+        str: TOML list literal string.
+    """
     return '[' + ', '.join(_toml_quote(item) for item in values) + ']'
 
 
 def _render_manifest_toml(payload: dict) -> str:
+    """Render manifest payload to TOML text.
+
+    Args:
+        payload (dict): Manifest payload.
+
+    Returns:
+        str: TOML document text.
+    """
     types = list(payload.get('types') or [])
     owners = list(payload.get('owners') or [])
     tags = list(payload.get('tags') or [])
@@ -509,6 +714,14 @@ def _render_manifest_toml(payload: dict) -> str:
 
 
 def _render_metadata_toml(payload: dict) -> str:
+    """Render metadata payload to TOML text.
+
+    Args:
+        payload (dict): Metadata payload.
+
+    Returns:
+        str: TOML document text.
+    """
     lines = ['schema_version = {0}'.format(payload.get('schema_version', METADATA_SCHEMA_VERSION))]
     resources = payload.get('resources') or payload.get('overrides') or {}
     for uri in sorted(resources):
@@ -524,6 +737,14 @@ def _render_metadata_toml(payload: dict) -> str:
 
 
 def _render_pack_sources_toml(payload: dict) -> str:
+    """Render pack sources payload to TOML text.
+
+    Args:
+        payload (dict): Pack sources payload.
+
+    Returns:
+        str: TOML document text.
+    """
     lines = [
         'schema_version = {0}'.format(payload.get('schema_version', PACK_SOURCES_SCHEMA_VERSION)),
     ]
@@ -546,6 +767,14 @@ def _render_pack_sources_toml(payload: dict) -> str:
 
 
 def _load_payload(path: Path) -> Optional[dict]:
+    """Load a TOML or JSON payload from disk.
+
+    Args:
+        path (Path): Payload file path.
+
+    Returns:
+        Optional[dict]: Parsed payload or None on errors.
+    """
     loader = load_toml_file if path.suffix == '.toml' else load_json_file
     try:
         payload = loader(str(path))
@@ -559,6 +788,16 @@ def _load_payload(path: Path) -> Optional[dict]:
 
 
 def _write_payload(path: Path, payload: dict, *, kind: str) -> None:
+    """Write a payload to disk in TOML or JSON form.
+
+    Args:
+        path (Path): Output file path.
+        payload (dict): Payload data to serialize.
+        kind (str): Payload kind (manifest/metadata/pack_sources).
+
+    Raises:
+        ValueError: When kind is not a supported payload type.
+    """
     if path.suffix == '.json':
         text = json.dumps(payload, indent=2, sort_keys=True) + '\n'
     elif kind == 'manifest':
@@ -573,12 +812,33 @@ def _write_payload(path: Path, payload: dict, *, kind: str) -> None:
 
 
 def _resolve_pack_sources_path(root: Path, value: Optional[str]) -> Path:
+    """Resolve the pack sources file path.
+
+    Args:
+        root (Path): Repo root.
+        value (Optional[str]): Optional override path.
+
+    Returns:
+        Path: Resolved pack sources path.
+    """
     if value:
         return _resolve_path(root, value)
     return (root / PACK_SOURCES_DEFAULT).resolve()
 
 
 def _apply_version_to_filename(filename: str, version: str) -> str:
+    """Apply a version suffix to a resource filename.
+
+    Args:
+        filename (str): Base filename.
+        version (str): Version suffix (v1, v2, ...).
+
+    Returns:
+        str: Versioned filename.
+
+    Raises:
+        ValueError: When the filename already has a version suffix.
+    """
     if not version or version == 'v1':
         return filename
     if '@' in filename:
@@ -590,6 +850,15 @@ def _apply_version_to_filename(filename: str, version: str) -> str:
 
 
 def _resolve_stub(resource_type: str, content: Optional[str]) -> str:
+    """Return the default stub content for a resource type.
+
+    Args:
+        resource_type (str): Resource type identifier.
+        content (Optional[str]): Optional explicit content override.
+
+    Returns:
+        str: Stub content.
+    """
     if content is not None:
         return content
     if resource_type == SQL_RESOURCE_TYPE:
@@ -600,6 +869,18 @@ def _resolve_stub(resource_type: str, content: Optional[str]) -> str:
 
 
 def _build_relpath(args: SimpleNamespace, scripts_root: str) -> str:
+    """Build the resource path relative to the pack root.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args for add.
+        scripts_root (str): Scripts root path from the manifest.
+
+    Returns:
+        str: Relative resource path.
+
+    Raises:
+        ValueError: When required fields are missing or invalid.
+    """
     resource_type = args.resource_type.lower()
     if resource_type == SQL_RESOURCE_TYPE:
         dialect = args.dialect or DEFAULT_SQL_DIALECT
@@ -636,6 +917,14 @@ def _build_relpath(args: SimpleNamespace, scripts_root: str) -> str:
 
 
 def _run_add(args: SimpleNamespace) -> int:
+    """Execute the resource add workflow.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        int: Exit code.
+    """
     root = repo_root()
     packs_root = _resolve_path(root, args.packs_root)
     pack_dir = packs_root / args.pack
@@ -672,6 +961,14 @@ def _run_add(args: SimpleNamespace) -> int:
 
 
 def _run_init_pack(args: SimpleNamespace) -> int:
+    """Execute the pack initialization workflow.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        int: Exit code.
+    """
     root = repo_root()
     packs_root = _resolve_path(root, args.packs_root)
     pack_dir = packs_root / args.name
@@ -720,6 +1017,16 @@ def _run_init_pack(args: SimpleNamespace) -> int:
 
 
 def _resolve_metadata_path(root: Path, packs_root: Path, args: SimpleNamespace) -> Optional[Path]:
+    """Resolve the metadata file path for a pack.
+
+    Args:
+        root (Path): Repo root.
+        packs_root (Path): Packs root directory.
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        Optional[Path]: Resolved metadata path or None on errors.
+    """
     if args.path:
         return _resolve_path(root, args.path)
     pack_dir = packs_root / args.pack
@@ -734,6 +1041,14 @@ def _resolve_metadata_path(root: Path, packs_root: Path, args: SimpleNamespace) 
 
 
 def _load_or_init_metadata(metadata_path: Path) -> Optional[dict]:
+    """Load metadata payload or return an empty one.
+
+    Args:
+        metadata_path (Path): Metadata file path.
+
+    Returns:
+        Optional[dict]: Metadata payload or None on load failure.
+    """
     if metadata_path.exists():
         payload = _load_payload(metadata_path)
         if payload is None:
@@ -743,6 +1058,14 @@ def _load_or_init_metadata(metadata_path: Path) -> Optional[dict]:
 
 
 def _resolve_metadata_overrides(payload: dict) -> Optional[Tuple[str, dict]]:
+    """Resolve the overrides map within metadata payload.
+
+    Args:
+        payload (dict): Metadata payload.
+
+    Returns:
+        Optional[Tuple[str, dict]]: Override key and mapping, or None on error.
+    """
     target_key = (
         'resources' if 'resources' in payload or 'overrides' not in payload else 'overrides'
     )
@@ -756,6 +1079,15 @@ def _resolve_metadata_overrides(payload: dict) -> Optional[Tuple[str, dict]]:
 
 
 def _apply_metadata_updates(override: dict, args: SimpleNamespace) -> Optional[str]:
+    """Apply CLI overrides to a metadata entry.
+
+    Args:
+        override (dict): Metadata override mapping to mutate.
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        Optional[str]: Error message on invalid input, otherwise None.
+    """
     changed = False
     if args.owner is not None:
         owner = args.owner.strip()
@@ -778,6 +1110,14 @@ def _apply_metadata_updates(override: dict, args: SimpleNamespace) -> Optional[s
 
 
 def _run_metadata(args: SimpleNamespace) -> int:
+    """Execute the metadata update workflow.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        int: Exit code.
+    """
     root = repo_root()
     packs_root = _resolve_path(root, args.packs_root)
     metadata_path = _resolve_metadata_path(root, packs_root, args)
@@ -806,6 +1146,14 @@ def _run_metadata(args: SimpleNamespace) -> int:
 
 
 def _run_sources_list(args: SimpleNamespace) -> int:
+    """Execute the pack sources list workflow.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        int: Exit code.
+    """
     root = repo_root()
     path = _resolve_pack_sources_path(root, args.path)
     if not path.exists():
@@ -842,6 +1190,14 @@ def _run_sources_list(args: SimpleNamespace) -> int:
 
 
 def _load_or_init_pack_sources(path: Path) -> Optional[dict]:
+    """Load pack sources payload or return an empty one.
+
+    Args:
+        path (Path): Pack sources file path.
+
+    Returns:
+        Optional[dict]: Pack sources payload or None on load failure.
+    """
     if path.exists():
         payload = _load_payload(path)
         if payload is None:
@@ -857,6 +1213,16 @@ def _load_or_init_pack_sources(path: Path) -> Optional[dict]:
 def _pack_sources_contains_root(
     roots: Iterable[object], sources: Iterable[object], value: str
 ) -> str:
+    """Check whether a root value is already listed.
+
+    Args:
+        roots (Iterable[object]): Roots list.
+        sources (Iterable[object]): Sources list.
+        value (str): Root value to check.
+
+    Returns:
+        str: Section name containing the root, or empty string.
+    """
     if any(item == value for item in roots):
         return 'roots'
     if any(isinstance(item, dict) and item.get('root') == value for item in sources):
@@ -865,6 +1231,15 @@ def _pack_sources_contains_root(
 
 
 def _build_pack_source_entry(args: SimpleNamespace, root_value: str) -> dict:
+    """Build a pack sources entry from CLI args.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+        root_value (str): Root path value.
+
+    Returns:
+        dict: Pack sources entry payload.
+    """
     entry = {'root': root_value}
     if args.name:
         entry['name'] = args.name
@@ -880,6 +1255,14 @@ def _build_pack_source_entry(args: SimpleNamespace, root_value: str) -> dict:
 
 
 def _run_sources_add(args: SimpleNamespace) -> int:
+    """Execute the pack sources add workflow.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        int: Exit code.
+    """
     root = repo_root()
     path = _resolve_pack_sources_path(root, args.path)
     if path.suffix not in ('.toml', '.json'):
@@ -911,6 +1294,14 @@ def _run_sources_add(args: SimpleNamespace) -> int:
 
 
 def _run_audit(args: SimpleNamespace) -> int:
+    """Execute the audit summary workflow.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        int: Exit code.
+    """
     root = repo_root()
     path_value = args.path or os.getenv('DI_EFFECT_RESOURCE_AUDIT_PATH')
     if not path_value:
@@ -953,6 +1344,11 @@ def _run_audit(args: SimpleNamespace) -> int:
 
 
 def _run_health() -> int:
+    """Execute resource health checks.
+
+    Returns:
+        int: Exit code.
+    """
     commands: Tuple[Tuple[str, List[str]], ...] = (
         (
             'registry',
@@ -981,6 +1377,7 @@ def _run_health() -> int:
 
 
 def main() -> int:
+    """Run the resource tool CLI."""
     return run_app(app)
 
 

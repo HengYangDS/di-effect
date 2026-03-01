@@ -1,7 +1,7 @@
 # 03 Core Type Implementation Appendix
 
 - **Document Series**: 03 Implementation Guide (Appendix)
-- **Parent**: [03 Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)
+- **Parent**: [Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)

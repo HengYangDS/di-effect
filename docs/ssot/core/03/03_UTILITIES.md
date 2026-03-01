@@ -1,8 +1,8 @@
 # 03 Utility Implementations
 
 - **Document Series**: 03 Implementation Guide (Part 3/5)
-- **Previous**: [03 Dependency Injection System Implementation](02_DI_SYSTEM.md)
-- **Next**: [03 Hooks and Plugin System](04_HOOKS_PLUGINS.md)
+- **Previous**: [Dependency Injection System Implementation](02_DI_SYSTEM.md)
+- **Next**: [Hooks and Plugin System](04_HOOKS_PLUGINS.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
@@ -223,7 +223,7 @@ Coverage target: Line >=95%, Branch >=90%
 
 ## Next Steps
 
-Read [03 Hooks and Plugin System](04_HOOKS_PLUGINS.md) for:
+Read [Hooks and Plugin System](04_HOOKS_PLUGINS.md) for:
 
 - Hooks/plugin system (Pluggy-based)
 - OpenTelemetry integration plugin (extension-only)

@@ -26,10 +26,10 @@ def _require_source_ts(event: Mapping[str, object]) -> str:
     """Require source timestamp.
 
     Args:
-        event: CDC event mapping.
+        event (Mapping[str, object]): CDC event mapping.
 
     Returns:
-        Source timestamp string.
+        str: Source timestamp string.
 
     Raises:
         ValueError: When source_ts is missing.

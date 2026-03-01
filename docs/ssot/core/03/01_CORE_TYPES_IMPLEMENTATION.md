@@ -1,8 +1,8 @@
 # 03 Core Type Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 1/5)
-- **Previous**: [02 Type Constraints and Generics](../02/02_ADVANCED_TYPES.md)
-- **Next**: [03 Dependency Injection System Implementation](02_DI_SYSTEM.md)
+- **Previous**: [Type Constraints and Generics](../02/02_ADVANCED_TYPES.md)
+- **Next**: [Dependency Injection System Implementation](02_DI_SYSTEM.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
@@ -23,8 +23,8 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 **Other parts**:
 
-- [03 Dependency Injection System Implementation](02_DI_SYSTEM.md) - dependency injection system implementation
-- [03 Utility Implementations](03_UTILITIES.md) - utilities and testing standards
+- [Dependency Injection System Implementation](02_DI_SYSTEM.md) - dependency injection system implementation
+- [Utility Implementations](03_UTILITIES.md) - utilities and testing standards
 
 **Key ADRs applied**:
 
@@ -171,7 +171,7 @@ def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
 
 ## result/base.py
 
-Moved to [03 Core Type Implementation Appendix](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
+Moved to [Core Type Implementation Appendix](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
 
 ---
 
@@ -230,7 +230,7 @@ class Effect(Generic[R, E, T]):
 
 ## computation/core.py
 
-Moved to [03 Core Type Implementation Appendix](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
+Moved to [Core Type Implementation Appendix](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
 
 ---
 
@@ -306,7 +306,7 @@ Coverage target: Line >=95%, Branch >=90% (see 00_STATUS.md) Critical paths: 100
 
 ## Next Steps
 
-Read [03 Dependency Injection System Implementation](02_DI_SYSTEM.md) for:
+Read [Dependency Injection System Implementation](02_DI_SYSTEM.md) for:
 
 - DependencyGraph construction
 - Injector core implementation

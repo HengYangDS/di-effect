@@ -2731,12 +2731,6 @@ packages/di-effect-data/src/di_effect_data/bi.py
     DOC103: Function `_maybe_set`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [key: str, payload: Dict[str, object], value: Optional[object]].
 --------------------
 packages/di-effect-data/src/di_effect_data/cdc/_shared.py
-    DOC101: Function `_resolve_op_ts`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_resolve_op_ts`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [event: Mapping[str, object]].
-    DOC201: Function `_resolve_op_ts` does not have a return section in docstring
-    DOC203: Function `_resolve_op_ts` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `_resolve_op_ts` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_resolve_op_ts` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `_coerce_int`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_coerce_int`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [default: int, value: object].
     DOC201: Function `_coerce_int` does not have a return section in docstring

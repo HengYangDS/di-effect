@@ -34,6 +34,17 @@ Back: [Guides - Reference](README.md)
 
 ---
 
+## Root Exceptions
+
+These tool-bound files are allowed at repo root:
+
+- `.gitlab-ci.yml`
+- `.pre-commit-config.yaml`
+- `.readthedocs.yml`
+- `tox.ini`
+
+---
+
 ## Decision Filters
 
 - Human vs machine authored (TOML for human, JSON for machine output).

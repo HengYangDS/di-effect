@@ -109,7 +109,7 @@ Notes:
 Notes:
 
 - Normalize CDC ops at ingest so merge logic stays simple.
-- For deletes, CDC may only supply `before` payload; capture it if needed for audit.
+- For deletes, set `payload` to `NULL`/empty; keep audit images in a separate metadata stream.
 
 ### DolphinDB Tables - Minimal
 
@@ -119,7 +119,7 @@ db = database("dfs://ods", HASH, [STRING, 16])
 
 raw_schema = table(
  1:0,
- `event_id`table_name`pk`op`before`after`source_ts`source_seq`ingest_ts,
+ `event_id`table_name`pk`op`payload`hash`source_ts`source_seq`ingest_ts,
  [STRING, SYMBOL, STRING, SYMBOL, STRING, STRING, TIMESTAMP, LONG, TIMESTAMP]
 )
 db.createPartitionedTable(raw_schema, `raw_cdc_events, `pk)
@@ -133,8 +133,8 @@ db.createPartitionedTable(snap_schema, `snapshot_store, `pk)
 
 zipper_schema = table(
  1:0,
- `pk`payload`valid_from_ts`valid_to_ts`is_current`version`op`source_ts`source_seq`ingest_ts,
- [STRING, STRING, TIMESTAMP, TIMESTAMP, BOOL, INT, SYMBOL, TIMESTAMP, LONG, TIMESTAMP]
+ `pk`payload`hash`valid_from_ts`valid_to_ts`is_current`version`op`source_ts`source_seq`ingest_ts,
+ [STRING, STRING, STRING, TIMESTAMP, TIMESTAMP, BOOL, INT, SYMBOL, TIMESTAMP, LONG, TIMESTAMP]
 )
 db.createPartitionedTable(zipper_schema, `ods_zipper, `pk)
 ```

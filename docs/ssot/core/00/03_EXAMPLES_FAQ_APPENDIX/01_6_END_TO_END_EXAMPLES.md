@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [00 Examples and FAQ Appendix](../03_EXAMPLES_FAQ_APPENDIX.md)
+- **Reference map**: [Examples and FAQ Appendix](../03_EXAMPLES_FAQ_APPENDIX.md)
 
 > **Section Goal**: Understand usage in web apps, testing, and multi-threading through concrete
 > examples.

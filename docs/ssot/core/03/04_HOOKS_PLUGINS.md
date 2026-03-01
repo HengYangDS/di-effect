@@ -1,8 +1,8 @@
 # 03 Hooks and Plugin System
 
 - **Document Series**: 03 Implementation Guide (Part 4/5)
-- **Previous**: [03 Utility Implementations](03_UTILITIES.md)
-- **Next**: [03 Testing and Acceptance Standards](05_TESTING.md)
+- **Previous**: [Utility Implementations](03_UTILITIES.md)
+- **Next**: [Testing and Acceptance Standards](05_TESTING.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
@@ -344,7 +344,7 @@ Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path cove
 
 ## Next Steps
 
-Read [03 Testing and Acceptance Standards](05_TESTING.md) for:
+Read [Testing and Acceptance Standards](05_TESTING.md) for:
 
 - Failure scenario testing (P1-5)
 - Performance checks (P1-6)

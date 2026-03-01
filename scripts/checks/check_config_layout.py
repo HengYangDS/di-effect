@@ -12,6 +12,7 @@ from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._lint_paths import BANDIT_CONFIG
 from scripts._shared._lint_paths import CODESPELL_CONFIG
 from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
+from scripts._shared._lint_paths import DOCSTR_COVERAGE_STRICT_CONFIG
 from scripts._shared._lint_paths import IMPORT_LINTER_CONFIG
 from scripts._shared._lint_paths import LINT_DIR
 from scripts._shared._lint_paths import MARKDOWNLINT_CONFIG
@@ -38,8 +39,8 @@ IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 LINT_ALLOWED_FILES = {
     'README.md',
-    'markdown.md',
     '.markdownlint-cli2.yaml',
+    'markdown.md',
     'mdformat.toml',
     'mermaid.json',
     'prose.md',
@@ -49,12 +50,14 @@ LINT_ALLOWED_FILES = {
     'python-bandit.toml',
     'python-import-linter.ini',
     'python-docstr-coverage.yaml',
+    'python-docstr-coverage-strict.yaml',
 }
 LINT_ALLOWED_DIRS: set = set()
 LINT_REQUIRED_FILES = [
     BANDIT_CONFIG,
     IMPORT_LINTER_CONFIG,
     DOCSTR_COVERAGE_CONFIG,
+    DOCSTR_COVERAGE_STRICT_CONFIG,
     VALE_CONFIG,
     CODESPELL_CONFIG,
     MARKDOWNLINT_CONFIG,
@@ -63,8 +66,8 @@ LINT_REQUIRED_FILES = [
 ]
 LINT_FORBIDDEN_PATHS = [
     LINT_DIR / 'markdownlint-cli2.yaml',
-    LINT_DIR / '.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdown.markdownlint-cli2.yaml',
+    LINT_DIR / '.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdownlint-cli2.jsonc',
     LINT_DIR / 'markdown.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdown',
@@ -209,6 +212,7 @@ def _check_lint_forbidden_paths(root: Path) -> list:
 
 
 def main() -> int:
+    """Run config layout checks and report violations."""
     root = repo_root()
     issues = []
     issues.extend(_check_root_files(root))

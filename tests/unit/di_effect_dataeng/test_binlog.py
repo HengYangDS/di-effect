@@ -64,6 +64,9 @@ def test_binlog_events_to_cdc_normalizes_rows():
     assert cdc[1]['source_seq'] == BINLOG_SEQ_MULTIPLIER + 120
     assert cdc[0]['ingest_ts'] == '2026-01-02T09:00:01'
     assert cdc[0]['binlog_file'] == 'mysql-bin.000001'
+    assert cdc[0]['payload']['order_id'] == 1
+    assert 'after' not in cdc[0]
+    assert 'before' not in cdc[0]
 
 
 def test_register_binlog_io_reads_jsonl(tmp_path):

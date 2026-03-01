@@ -41,6 +41,7 @@ __all__ = [
 # ============================================================================
 
 ROOT_ALLOWED_FILES = {
+    '.gitlab-ci.yml',
     '.pre-commit-config.yaml',
     '.readthedocs.yml',
     'tox.ini',

@@ -1,4 +1,4 @@
-﻿"""Agent coordination CLI (ACP-2)."""
+"""Agent coordination CLI (ACP-2)."""
 
 # ============================================================================
 # Imports
@@ -53,6 +53,11 @@ __all__ = [
 
 
 def _build_app() -> Tuple[typer.Typer, typer.Typer]:
+    """Build the main and task Typer apps.
+
+    Returns:
+        Tuple[typer.Typer, typer.Typer]: Main app and task sub-app.
+    """
     app = typer.Typer(
         help='Agent coordination CLI (ACP-2).',
         add_completion=False,
@@ -80,6 +85,15 @@ def callback(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
+    """Configure the CLI context and shared options.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        agent (Optional[str]): Agent id override.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+    """
     apply_cli_options(
         ctx,
         SimpleNamespace(),
@@ -93,6 +107,14 @@ def callback(
 
 @app.command()
 def init(ctx: typer.Context) -> int:
+    """Initialize task tracking state.
+
+    Args:
+        ctx (typer.Context): Typer context.
+
+    Returns:
+        int: Exit code.
+    """
     return run_init(_ctx_args(ctx))
 
 
@@ -107,6 +129,21 @@ def _task_add(
     files_from_git: bool = typer.Option(False, '--files-from-git'),
     priority: int = typer.Option(0, '--priority', callback=priority_option),
 ) -> int:
+    """Add a task entry.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        task_id (str): Task identifier.
+        title (str): Task title.
+        status (str): Task status value.
+        scope (str): Optional task scope.
+        files (str): File list string.
+        files_from_git (bool): Whether to infer files from git.
+        priority (int): Task priority.
+
+    Returns:
+        int: Exit code.
+    """
     return run_task_add(
         _ctx_args(
             ctx,
@@ -131,6 +168,20 @@ def _task_update(
     files_from_git: bool = typer.Option(False, '--files-from-git'),
     priority: Optional[int] = typer.Option(None, '--priority', callback=priority_option),
 ) -> int:
+    """Update a task entry.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        task_id (str): Task identifier.
+        title (str): Updated task title.
+        scope (Optional[str]): Updated task scope.
+        files (str): File list string.
+        files_from_git (bool): Whether to infer files from git.
+        priority (Optional[int]): Updated task priority.
+
+    Returns:
+        int: Exit code.
+    """
     return run_task_update(
         _ctx_args(
             ctx,
@@ -151,6 +202,17 @@ def move(
     status: str = typer.Argument(..., callback=status_option),
     reason: str = typer.Option('', '--reason'),
 ) -> int:
+    """Move a task to a new status.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        task_id (str): Task identifier.
+        status (str): New task status.
+        reason (str): Optional move reason.
+
+    Returns:
+        int: Exit code.
+    """
     return run_move(_ctx_args(ctx, task_id=task_id, status=status, reason=reason))
 
 
@@ -162,6 +224,18 @@ def claim(
     force: bool = typer.Option(False, '--force'),
     sync_files: bool = typer.Option(False, '--sync-files'),
 ) -> int:
+    """Claim a task for the current agent.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        task_id (str): Task identifier.
+        ttl_min (int): Claim TTL in minutes.
+        force (bool): Whether to force claim.
+        sync_files (bool): Whether to sync files on claim.
+
+    Returns:
+        int: Exit code.
+    """
     return run_claim(
         _ctx_args(
             ctx,
@@ -179,6 +253,16 @@ def release(
     task_id: str,
     status: str = typer.Option('next', '--status', callback=status_option),
 ) -> int:
+    """Release a task claim.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        task_id (str): Task identifier.
+        status (str): Next status to set.
+
+    Returns:
+        int: Exit code.
+    """
     return run_release(_ctx_args(ctx, task_id=task_id, status=status))
 
 
@@ -188,11 +272,30 @@ def note(
     message: str,
     task_id: str = typer.Option('', '--task'),
 ) -> int:
+    """Add a note to a task.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        message (str): Note text.
+        task_id (str): Task identifier.
+
+    Returns:
+        int: Exit code.
+    """
     return run_note(_ctx_args(ctx, message=message, task_id=task_id))
 
 
 @app.command()
 def touch(ctx: typer.Context, task_id: str) -> int:
+    """Touch a task to refresh activity.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        task_id (str): Task identifier.
+
+    Returns:
+        int: Exit code.
+    """
     return run_touch(_ctx_args(ctx, task_id=task_id))
 
 
@@ -206,6 +309,20 @@ def files(
     force: bool = typer.Option(False, '--force'),
     quiet: bool = typer.Option(False, '--quiet'),
 ) -> int:
+    """Manage task file attachments.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        task_id (str): Task identifier.
+        all_tasks (bool): Whether to operate on all tasks.
+        files (str): File list string.
+        from_git (bool): Whether to infer files from git.
+        force (bool): Whether to force updates.
+        quiet (bool): Whether to suppress output.
+
+    Returns:
+        int: Exit code.
+    """
     return run_files(
         _ctx_args(
             ctx,
@@ -225,6 +342,16 @@ def doctor(
     json_output: bool = typer.Option(False, '--json'),
     json_lines: bool = typer.Option(False, '--json-lines'),
 ) -> int:
+    """Run agent diagnostics.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        json_output (bool): Whether to emit JSON output.
+        json_lines (bool): Whether to emit JSON lines.
+
+    Returns:
+        int: Exit code.
+    """
     return run_doctor(_ctx_args(ctx, json=json_output, json_lines=json_lines))
 
 
@@ -241,6 +368,23 @@ def focus(
     force: bool = typer.Option(False, '--force'),
     ttl_min: int = typer.Option(DEFAULT_CLAIM_TTL_MIN, '--ttl-min'),
 ) -> int:
+    """Compute focus recommendations for the agent.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        include_stale (bool): Whether to include stale tasks.
+        allow_overlap (bool): Whether to allow overlap.
+        json_output (bool): Whether to emit JSON output.
+        json_lines (bool): Whether to emit JSON lines.
+        explain (bool): Whether to include explanations.
+        score_config (str): Score config path.
+        claim_task (bool): Whether to claim the selected task.
+        force (bool): Whether to force operations.
+        ttl_min (int): Claim TTL in minutes.
+
+    Returns:
+        int: Exit code.
+    """
     return run_focus(
         _ctx_args(
             ctx,
@@ -262,16 +406,41 @@ def pulse(
     ctx: typer.Context,
     silent: bool = typer.Option(False, '--silent'),
 ) -> int:
+    """Emit an agent pulse update.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        silent (bool): Whether to suppress output.
+
+    Returns:
+        int: Exit code.
+    """
     return run_pulse(_ctx_args(ctx, silent=silent))
 
 
 @app.command()
 def sync(ctx: typer.Context) -> int:
+    """Sync agent task state.
+
+    Args:
+        ctx (typer.Context): Typer context.
+
+    Returns:
+        int: Exit code.
+    """
     return run_sync(_ctx_args(ctx))
 
 
 @app.command()
 def status(ctx: typer.Context) -> int:
+    """Report agent task status.
+
+    Args:
+        ctx (typer.Context): Typer context.
+
+    Returns:
+        int: Exit code.
+    """
     return run_status(_ctx_args(ctx))
 
 
@@ -295,6 +464,30 @@ def commit(  # noqa: PLR0913
     quiet: bool = typer.Option(False, '--quiet'),
     require_enabled: bool = typer.Option(False, '--require-enabled'),
 ) -> int:
+    """Run the commit workflow for a task.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        task_id (str): Task identifier.
+        message (str): Commit message override.
+        message_template (str): Commit message template path.
+        git_config (str): Git config override path.
+        branch_strategy (str): Branch strategy value.
+        branch_prefix (str): Branch prefix override.
+        push (Optional[bool]): Whether to push changes.
+        remote (str): Git remote name.
+        dry_run (bool): Whether to perform a dry run.
+        plan (bool): Whether to emit a plan.
+        json_output (bool): Whether to emit JSON output.
+        json_lines (bool): Whether to emit JSON lines.
+        error_only (bool): Whether to emit only errors.
+        json_tag (str): JSON tag to emit.
+        quiet (bool): Whether to suppress output.
+        require_enabled (bool): Whether to require enabled state.
+
+    Returns:
+        int: Exit code.
+    """
     return run_commit(
         _ctx_args(
             ctx,
@@ -336,6 +529,28 @@ def watch(  # noqa: PLR0913
     quiet: bool = typer.Option(False, '--quiet'),
     daemon: bool = typer.Option(False, '--daemon'),
 ) -> int:
+    """Run a watch loop for agent tasks.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        interval (int): Poll interval in seconds.
+        max_cycles (int): Maximum cycles (0 for unlimited).
+        pulse (bool): Whether to emit pulse updates.
+        doctor (bool): Whether to run diagnostics each cycle.
+        focus (bool): Whether to compute focus each cycle.
+        focus_claim (bool): Whether to claim focus results.
+        include_stale (bool): Whether to include stale tasks.
+        allow_overlap (bool): Whether to allow overlap.
+        score_config (str): Score config path.
+        force (bool): Whether to force operations.
+        ttl_min (int): Claim TTL in minutes.
+        board (bool): Whether to emit board output.
+        quiet (bool): Whether to suppress output.
+        daemon (bool): Whether to run in daemon mode.
+
+    Returns:
+        int: Exit code.
+    """
     return run_watch(
         _ctx_args(
             ctx,
@@ -382,6 +597,33 @@ def autopilot(  # noqa: PLR0913
     json_tag: str = typer.Option('', '--json-tag'),
     git_config: str = typer.Option('', '--git-config'),
 ) -> int:
+    """Run the autopilot loop for the agent.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        interval (int): Poll interval in seconds.
+        max_cycles (int): Maximum cycles (0 for unlimited).
+        include_stale (bool): Whether to include stale tasks.
+        allow_overlap (bool): Whether to allow overlap.
+        score_config (str): Score config path.
+        force (bool): Whether to force operations.
+        ttl_min (int): Claim TTL in minutes.
+        max_claims (int): Maximum concurrent claims.
+        sync_files (bool): Whether to sync files.
+        quiet (bool): Whether to suppress output.
+        auto_release_idle (bool): Whether to auto-release idle claims.
+        release_after_min (int): Idle release threshold in minutes.
+        release_status (str): Release status value.
+        auto_commit (Optional[bool]): Whether to auto-commit.
+        auto_push (Optional[bool]): Whether to auto-push.
+        auto_commit_plan (Optional[bool]): Whether to auto-commit plans.
+        json_lines (bool): Whether to emit JSON lines.
+        json_tag (str): JSON tag to emit.
+        git_config (str): Git config override path.
+
+    Returns:
+        int: Exit code.
+    """
     return run_autopilot(
         _ctx_args(
             ctx,
@@ -414,6 +656,15 @@ def autopilot(  # noqa: PLR0913
 
 
 def _ctx_args(ctx: typer.Context, **kwargs) -> SimpleNamespace:
+    """Build the command context args.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        **kwargs: Additional arguments to include.
+
+    Returns:
+        SimpleNamespace: Context arguments.
+    """
     agent = None
     if ctx.obj and hasattr(ctx.obj, 'agent'):
         agent = ctx.obj.agent
@@ -426,9 +677,9 @@ def _ctx_args(ctx: typer.Context, **kwargs) -> SimpleNamespace:
 
 
 def main() -> int:
+    """Run the agent coordination CLI."""
     return run_app(app)
 
 
 if __name__ == '__main__':
     raise SystemExit(main())
-

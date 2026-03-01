@@ -14,5 +14,5 @@ After migration, explore advanced features:
 
 See:
 
-- [04 Compilation Optimization and Caching](../../../core/04/01_COMPILATION_CACHE.md)
-- [05 Implementation Guide](../../../core/05/01_IMPLEMENTATION_GUIDE.md)
+- [Compilation Optimization and Caching](../../../core/04/01_COMPILATION_CACHE.md)
+- [Implementation Guide](../../../core/05/01_IMPLEMENTATION_GUIDE.md)

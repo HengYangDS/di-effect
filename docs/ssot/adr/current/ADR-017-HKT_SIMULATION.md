@@ -68,7 +68,7 @@ preserving toolchain compatibility?
 - Keep TypeVar governance consistent (ADR-009).
 - Preserve lawfulness for Result/Effect (ADR-023, ADR-002).
 - Use Protocol-based reuse rather than new abstract base classes
-  (../../../rules/guidelines/implementation_reference.md#21-structural-patterns-protocol-abc-composition)).
+  ([Guidelines: Implementation Reference (Docs Mirror)](../../../rules/guidelines/implementation_reference.md#structural-patterns-protocol-abc-composition)).
 
 ### Assumptions
 

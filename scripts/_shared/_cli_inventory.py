@@ -57,15 +57,38 @@ DEFAULT_CLI_DOCSTRING_CACHE_PATH = Path('var/cache/cli_docstrings.json')
 
 
 class CliEntry(object):
+    """CLI command inventory entry.
+
+    Attributes:
+        command (str): CLI invocation string.
+        purpose (str): Short purpose string.
+        source (str): Source module path.
+    """
+
     __slots__ = ('command', 'purpose', 'source')
 
     def __init__(self, command: str, purpose: str, source: str) -> None:
+        """Initialize a CLI entry.
+
+        Args:
+            command (str): CLI invocation string.
+            purpose (str): Short purpose string.
+            source (str): Source module path.
+        """
         self.command = command
         self.purpose = purpose
         self.source = source
 
 
 def iter_cli_scripts(root: Path) -> Iterable[Path]:
+    """Yield CLI script paths from scripts/ and tools/.
+
+    Args:
+        root (Path): Repo root.
+
+    Yields:
+        Path: CLI script path.
+    """
     candidates = git_ls_files(root, ['scripts', 'tools'], include_untracked=True) or []
     if not _resolve_cli_script_cache_enabled():
         yield from _iter_cli_scripts_uncached(root, candidates)
@@ -74,11 +97,26 @@ def iter_cli_scripts(root: Path) -> Iterable[Path]:
 
 
 def is_cli_script(path: Path) -> bool:
-    """Return whether a path contains a CLI app definition."""
+    """Return whether a path contains a CLI app definition.
+
+    Args:
+        path (Path): Script path to inspect.
+
+    Returns:
+        bool: True when a CLI app definition is detected.
+    """
     return _is_cli_script(path)
 
 
 def build_cli_inventory(root: Path) -> List[CliEntry]:
+    """Build CLI inventory entries for documentation and checks.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        List[CliEntry]: CLI inventory entries.
+    """
     cli_paths = list(iter_cli_scripts(root))
     cache_ctx = _resolve_docstring_cache(root)
     entries = _collect_cli_entries(root, cli_paths, cache_ctx)
@@ -89,7 +127,14 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
 
 
 def collect_cli_docstring_fingerprints(root: Path) -> Optional[List[str]]:
-    """Return docstring fingerprint tokens for CLI sources when cache enabled."""
+    """Return docstring fingerprint tokens for CLI sources when cache enabled.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        Optional[List[str]]: Fingerprint tokens or None when cache disabled.
+    """
     cache_ctx = _resolve_docstring_cache(root)
     if cache_ctx is None:
         return None
@@ -113,6 +158,15 @@ def collect_cli_docstring_fingerprints(root: Path) -> Optional[List[str]]:
 
 
 def _iter_cli_scripts_uncached(root: Path, candidates: Iterable[Path]) -> Iterable[Path]:
+    """Yield CLI script paths without caching.
+
+    Args:
+        root (Path): Repo root.
+        candidates (Iterable[Path]): Candidate script paths.
+
+    Yields:
+        Path: CLI script path.
+    """
     for path in candidates:
         rel = path.relative_to(root)
         if rel.parts and rel.parts[0] == 'scripts' and rel.parts[1] == '_shared':
@@ -122,6 +176,15 @@ def _iter_cli_scripts_uncached(root: Path, candidates: Iterable[Path]) -> Iterab
 
 
 def _iter_cli_scripts_cached(root: Path, candidates: Iterable[Path]) -> Iterable[Path]:
+    """Yield CLI script paths using a cache.
+
+    Args:
+        root (Path): Repo root.
+        candidates (Iterable[Path]): Candidate script paths.
+
+    Yields:
+        Path: CLI script path.
+    """
     cache_path = _resolve_cli_script_cache_path(root)
     cache_entries = _load_cli_script_cache(cache_path)
     cache_keys = set()
@@ -154,6 +217,14 @@ def _iter_cli_scripts_cached(root: Path, candidates: Iterable[Path]) -> Iterable
 
 
 def _resolve_docstring_cache(root: Path) -> Optional[dict]:
+    """Resolve the CLI docstring cache context.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        Optional[dict]: Cache context or None when disabled.
+    """
     if not _resolve_cli_docstring_cache_enabled():
         return None
     cache_path = _resolve_cli_docstring_cache_path(root)
@@ -172,6 +243,16 @@ def _collect_cli_entries(
     cli_paths: List[Path],
     cache_ctx: Optional[dict],
 ) -> List[CliEntry]:
+    """Collect CLI entries for script paths.
+
+    Args:
+        root (Path): Repo root.
+        cli_paths (List[Path]): CLI script paths.
+        cache_ctx (Optional[dict]): Docstring cache context.
+
+    Returns:
+        List[CliEntry]: Collected CLI entries.
+    """
     entries: List[CliEntry] = []
     jobs = _resolve_jobs(len(cli_paths))
     if jobs > 1:
@@ -200,6 +281,13 @@ def _collect_cli_entries(
 
 
 def _append_doctor_entries(entries: List[CliEntry], root: Path, cache_ctx: Optional[dict]) -> None:
+    """Append CLI doctor entries to the inventory.
+
+    Args:
+        entries (List[CliEntry]): Inventory list to mutate.
+        root (Path): Repo root.
+        cache_ctx (Optional[dict]): Docstring cache context.
+    """
     doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
     if not doctor_path.exists():
         return
@@ -217,6 +305,11 @@ def _append_doctor_entries(entries: List[CliEntry], root: Path, cache_ctx: Optio
 
 
 def _finalize_docstring_cache(cache_ctx: Optional[dict]) -> None:
+    """Finalize the docstring cache by pruning and persisting.
+
+    Args:
+        cache_ctx (Optional[dict]): Docstring cache context.
+    """
     if not cache_ctx:
         return
     entries = cache_ctx['entries']
@@ -228,6 +321,11 @@ def _finalize_docstring_cache(cache_ctx: Optional[dict]) -> None:
 
 
 def _resolve_cli_docstring_cache_enabled() -> bool:
+    """Return whether docstring caching is enabled.
+
+    Returns:
+        bool: True when caching is enabled.
+    """
     raw = os.environ.get(CLI_DOCSTRING_CACHE_ENV)
     if raw is None:
         return False
@@ -235,6 +333,14 @@ def _resolve_cli_docstring_cache_enabled() -> bool:
 
 
 def _resolve_cli_docstring_cache_path(root: Path) -> Path:
+    """Resolve the docstring cache path.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        Path: Cache file path.
+    """
     raw = os.environ.get(CLI_DOCSTRING_CACHE_PATH_ENV)
     if raw:
         return Path(raw).expanduser().resolve()
@@ -242,6 +348,14 @@ def _resolve_cli_docstring_cache_path(root: Path) -> Path:
 
 
 def _load_cli_docstring_cache(path: Optional[Path]) -> Dict[str, dict]:
+    """Load the docstring cache file.
+
+    Args:
+        path (Optional[Path]): Cache file path.
+
+    Returns:
+        Dict[str, dict]: Cache entries.
+    """
     if path is None:
         return {}
     try:
@@ -259,6 +373,12 @@ def _load_cli_docstring_cache(path: Optional[Path]) -> Dict[str, dict]:
 
 
 def _save_cli_docstring_cache(path: Optional[Path], entries: Dict[str, dict]) -> None:
+    """Persist the docstring cache file.
+
+    Args:
+        path (Optional[Path]): Cache file path.
+        entries (Dict[str, dict]): Cache entries to write.
+    """
     if path is None:
         return
     payload = {'version': CLI_DOCSTRING_CACHE_VERSION, 'entries': entries}
@@ -272,6 +392,15 @@ def _save_cli_docstring_cache(path: Optional[Path], entries: Dict[str, dict]) ->
 
 
 def _docstring_cache_key(path: Path, root: Path) -> str:
+    """Build the cache key for a path.
+
+    Args:
+        path (Path): Script path.
+        root (Path): Repo root.
+
+    Returns:
+        str: Cache key string.
+    """
     try:
         return path.relative_to(root).as_posix()
     except ValueError:
@@ -279,6 +408,15 @@ def _docstring_cache_key(path: Path, root: Path) -> str:
 
 
 def _docstring_cache_get(path: Path, cache_ctx: Optional[dict]) -> Optional[str]:
+    """Retrieve a cached docstring when available.
+
+    Args:
+        path (Path): Script path.
+        cache_ctx (Optional[dict]): Cache context.
+
+    Returns:
+        Optional[str]: Cached docstring or None when unavailable.
+    """
     if not cache_ctx:
         return None
     root = cache_ctx['root']
@@ -298,6 +436,13 @@ def _docstring_cache_get(path: Path, cache_ctx: Optional[dict]) -> Optional[str]
 
 
 def _docstring_cache_set(path: Path, docstring: str, cache_ctx: Optional[dict]) -> None:
+    """Store a docstring in the cache.
+
+    Args:
+        path (Path): Script path.
+        docstring (str): Docstring to store.
+        cache_ctx (Optional[dict]): Cache context.
+    """
     if not cache_ctx:
         return
     root = cache_ctx['root']
@@ -315,7 +460,14 @@ def _docstring_cache_set(path: Path, docstring: str, cache_ctx: Optional[dict]) 
 
 
 def _read_module_docstring(path: Path) -> str:
-    """Return module docstring without cache."""
+    """Return module docstring without cache.
+
+    Args:
+        path (Path): Module file path.
+
+    Returns:
+        str: First sentence of the module docstring.
+    """
     try:
         text = read_text(path, encoding='utf-8-sig')
     except OSError:
@@ -329,6 +481,15 @@ def _read_module_docstring(path: Path) -> str:
 
 
 def _prune_cli_docstring_cache(entries: Dict[str, dict], keep_keys: set) -> bool:
+    """Prune docstring cache entries not in the keep set.
+
+    Args:
+        entries (Dict[str, dict]): Cache entries to prune.
+        keep_keys (set): Keys to retain.
+
+    Returns:
+        bool: True when entries were removed.
+    """
     removed = False
     for key in list(entries):
         if key not in keep_keys:
@@ -338,6 +499,11 @@ def _prune_cli_docstring_cache(entries: Dict[str, dict], keep_keys: set) -> bool
 
 
 def _resolve_cli_script_cache_enabled() -> bool:
+    """Return whether CLI script caching is enabled.
+
+    Returns:
+        bool: True when caching is enabled.
+    """
     raw = os.environ.get(CLI_SCRIPT_CACHE_ENV)
     if raw is None:
         return False
@@ -345,6 +511,14 @@ def _resolve_cli_script_cache_enabled() -> bool:
 
 
 def _resolve_cli_script_cache_path(root: Path) -> Path:
+    """Resolve the CLI script cache path.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        Path: Cache file path.
+    """
     raw = os.environ.get(CLI_SCRIPT_CACHE_PATH_ENV)
     if raw:
         return Path(raw).expanduser().resolve()
@@ -352,6 +526,14 @@ def _resolve_cli_script_cache_path(root: Path) -> Path:
 
 
 def _load_cli_script_cache(path: Optional[Path]) -> Dict[str, dict]:
+    """Load the CLI script cache file.
+
+    Args:
+        path (Optional[Path]): Cache file path.
+
+    Returns:
+        Dict[str, dict]: Cache entries.
+    """
     if path is None:
         return {}
     try:
@@ -369,6 +551,12 @@ def _load_cli_script_cache(path: Optional[Path]) -> Dict[str, dict]:
 
 
 def _save_cli_script_cache(path: Optional[Path], entries: Dict[str, dict]) -> None:
+    """Persist the CLI script cache file.
+
+    Args:
+        path (Optional[Path]): Cache file path.
+        entries (Dict[str, dict]): Cache entries to write.
+    """
     if path is None:
         return
     payload = {'version': CLI_SCRIPT_CACHE_VERSION, 'entries': entries}
@@ -382,6 +570,14 @@ def _save_cli_script_cache(path: Optional[Path], entries: Dict[str, dict]) -> No
 
 
 def _stat_token(path: Path) -> Optional[str]:
+    """Return a stat token for cache invalidation.
+
+    Args:
+        path (Path): File path.
+
+    Returns:
+        Optional[str]: Stat token or None on error.
+    """
     try:
         stat = path.stat()
     except OSError:
@@ -390,6 +586,15 @@ def _stat_token(path: Path) -> Optional[str]:
 
 
 def _prune_cli_script_cache(entries: Dict[str, dict], keep_keys: set) -> bool:
+    """Prune script cache entries not in the keep set.
+
+    Args:
+        entries (Dict[str, dict]): Cache entries to prune.
+        keep_keys (set): Keys to retain.
+
+    Returns:
+        bool: True when entries were removed.
+    """
     removed = False
     for key in list(entries):
         if key not in keep_keys:
@@ -399,7 +604,14 @@ def _prune_cli_script_cache(entries: Dict[str, dict], keep_keys: set) -> bool:
 
 
 def _is_cli_script(path: Path) -> bool:
-    """Return whether cli script."""
+    """Return whether a path contains a CLI app definition.
+
+    Args:
+        path (Path): Script path.
+
+    Returns:
+        bool: True when a CLI app definition is detected.
+    """
     try:
         text = read_text(path, encoding='utf-8-sig')
     except OSError:
@@ -408,7 +620,14 @@ def _is_cli_script(path: Path) -> bool:
 
 
 def _first_sentence(text: str) -> str:
-    """Return first sentence."""
+    """Return the first sentence from text.
+
+    Args:
+        text (str): Text to scan.
+
+    Returns:
+        str: First sentence or full text when not found.
+    """
     text = text.strip()
     if not text:
         return ''
@@ -432,7 +651,15 @@ def _module_docstring(
     *,
     cache_ctx: Optional[dict] = None,
 ) -> str:
-    """Return module docstring."""
+    """Return the module docstring with optional caching.
+
+    Args:
+        path (Path): Module file path.
+        cache_ctx (Optional[dict]): Cache context.
+
+    Returns:
+        str: First sentence of the module docstring.
+    """
     cached = _docstring_cache_get(path, cache_ctx)
     if cached is not None:
         return cached
@@ -446,6 +673,16 @@ def _entry_from_path(
     path: Path,
     cache_ctx: Optional[dict],
 ) -> Optional[CliEntry]:
+    """Build a CLI entry from a script path.
+
+    Args:
+        root (Path): Repo root.
+        path (Path): Script path.
+        cache_ctx (Optional[dict]): Docstring cache context.
+
+    Returns:
+        Optional[CliEntry]: CLI entry or None on error.
+    """
     rel = path.relative_to(root).as_posix()
     purpose = _module_docstring(path, cache_ctx=cache_ctx)
     module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
@@ -454,6 +691,14 @@ def _entry_from_path(
 
 
 def _resolve_jobs(entry_count: int) -> int:
+    """Resolve worker count for inventory collection.
+
+    Args:
+        entry_count (int): Number of entries to process.
+
+    Returns:
+        int: Worker count.
+    """
     if entry_count <= 1:
         return 1
     env_jobs = os.environ.get('DI_EFFECT_CLI_INVENTORY_JOBS')

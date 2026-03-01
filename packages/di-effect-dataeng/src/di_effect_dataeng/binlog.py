@@ -106,8 +106,6 @@ def binlog_events_to_cdc(
                     'source_seq': base_seq + idx,
                     'ingest_ts': ingest_ts,
                     'payload': after,
-                    'after': after,
-                    'before': before,
                     'table': table_name,
                     'log_pos': event.get('log_pos'),
                     'binlog_file': event.get('binlog_file'),

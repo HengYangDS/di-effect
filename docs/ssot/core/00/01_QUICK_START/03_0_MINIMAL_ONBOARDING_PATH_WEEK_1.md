@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
+- **Reference map**: [Quick Start Guide](../01_QUICK_START.md)
 
 > **Section Goal**: Provide a lowest-friction path that covers roughly 20% of materials and reaches
 > 80% day-to-day contribution readiness.
@@ -11,7 +11,7 @@
 
 1. [DI+Effect Framework - SSOT Design Documentation](../../../README.md) - project map and package entry points
 1. [DI + Effect Framework - Project Status Report](../00_STATUS.md) - current implementation status and quality baseline
-1. [01 Architecture Layers and DSL](../../01/01_LAYERS_DSL.md) - five-layer mental model
+1. [Architecture Layers and DSL](../../01/01_LAYERS_DSL.md) - five-layer mental model
 1. [ADR-002](../../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - architecture decision anchor
 1. [Testing Strategy](../../../guides/reference/04_TESTING_STRATEGY.md)
    \- test and verification expectations

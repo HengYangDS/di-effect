@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
+- **Reference map**: [Quick Start Guide](../01_QUICK_START.md)
 
 1. [Minimal Onboarding Path (Week 1)](03_0_MINIMAL_ONBOARDING_PATH_WEEK_1.md)
 1. [Why This Framework](04_1_WHY_THIS_FRAMEWORK.md)

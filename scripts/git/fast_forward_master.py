@@ -20,6 +20,10 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
 from scripts._shared._tooling import run_command
 
@@ -44,13 +48,27 @@ _PUSH_OPTION = typer.Option(True, '--push/--no-push', help='Push target update t
 
 @app.command()
 def run(
+    ctx: typer.Context,
     source: str = _SOURCE_OPTION,
     target: str = _TARGET_OPTION,
     push: bool = _PUSH_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the fast-forward sync CLI."""
     args = SimpleNamespace(source=source, target=target, push=push)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
     root = repo_root()
     return _run(args, root=root)
+
 
 # ============================================================================
 # Helpers
@@ -155,6 +173,7 @@ def _run(args: SimpleNamespace, *, root: Path) -> int:
 
 
 def main() -> int:
+    """Run the CLI application."""
     return run_app(app)
 
 

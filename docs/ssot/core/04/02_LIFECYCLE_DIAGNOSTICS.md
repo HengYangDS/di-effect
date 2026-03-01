@@ -1,8 +1,8 @@
 # 04 Lifecycle and Diagnostics
 
 - **Document Series**: 04 Advanced Features (Part 2/2)
-- **Previous**: [04 Compilation Optimization and Caching](01_COMPILATION_CACHE.md)
-- **Next**: [05 Implementation Guide](../05/01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [Compilation Optimization and Caching](01_COMPILATION_CACHE.md)
+- **Next**: [Implementation Guide](../05/01_IMPLEMENTATION_GUIDE.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01

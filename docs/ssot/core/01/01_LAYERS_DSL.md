@@ -1,8 +1,8 @@
 # 01 Architecture Layers and DSL
 
 - **Document Series**: 01 Architecture (Part 1/2)
-- **Previous**: [00 Examples and FAQ](../00/02_EXAMPLES_FAQ.md)
-- **Next**: [01 Module Dependencies and Extensions](02_CONCURRENCY_GRAPH.md)
+- **Previous**: [Examples and FAQ](../00/02_EXAMPLES_FAQ.md)
+- **Next**: [Module Dependencies and Extensions](02_CONCURRENCY_GRAPH.md)
 - **Reading Time**: 25 minutes
 - **Last Updated**: 2026-03-01
 - **Status**: Complete

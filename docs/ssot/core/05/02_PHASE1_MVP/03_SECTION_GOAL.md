@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [05 Phase 1: MVP Implementation - 10 Days](../02_PHASE1_MVP.md)
+- **Reference map**: [Phase 1: MVP Implementation - 10 Days](../02_PHASE1_MVP.md)
 
 > Implement minimum viable DI framework with 5 core modules and complete test suite
 

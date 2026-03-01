@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [05 Phase 4: Production Ready Implementation - 5 Days](../05_PHASE4_PRODUCTION.md)
+- **Reference map**: [Phase 4: Production Ready Implementation - 5 Days](../05_PHASE4_PRODUCTION.md)
 
 ## Day 1-2: OpenTelemetry Integration (ADR-015, extension-only)
 

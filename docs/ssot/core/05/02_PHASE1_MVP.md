@@ -3,7 +3,7 @@
 - **Version**: 6.3 Final
 - **Last Updated**: 2026-03-01
 - **Status**: Extracted from Implementation Guide
-- **Parent**: [05 Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [Core Index](../README.md)
 
 ---

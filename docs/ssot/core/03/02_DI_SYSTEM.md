@@ -1,8 +1,8 @@
 # 03 Dependency Injection System Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 2/5)
-- **Previous**: [03 Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)
-- **Next**: [03 Utility Implementations](03_UTILITIES.md)
+- **Previous**: [Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)
+- **Next**: [Utility Implementations](03_UTILITIES.md)
 - **Reading Time**: 35 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
@@ -25,7 +25,7 @@ implementation:
 
 **Related document**:
 
-- [03 Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions
+- [Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions
   (Effect, Result, Computation)
 
 **Key ADRs applied**:
@@ -288,7 +288,7 @@ Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path cove
 
 ## Next Steps
 
-Read [03 Utility Implementations](03_UTILITIES.md) for:
+Read [Utility Implementations](03_UTILITIES.md) for:
 
 - Scope/Lazy/Registry utilities
 - Hooks/Plugins extension mechanisms

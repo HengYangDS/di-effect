@@ -35,7 +35,14 @@ __all__ = [
 
 @frozen
 class ToolSpec:
-    """Definition of a single tool."""
+    """Definition of a single tool.
+
+    Attributes:
+        name (str): Unique tool name.
+        handler (Callable[..., Any]): Callable invoked for the tool.
+        description (Optional[str]): Optional human-readable description.
+        metadata (dict): Additional tool metadata.
+    """
 
     name: str
     handler: Callable[..., Any]
@@ -63,7 +70,7 @@ class ToolRegistry:
         """Register a tool specification.
 
         Args:
-            tool: Tool definition to store.
+            tool (ToolSpec): Tool definition to store.
         """
         self._tools[tool.name] = tool
 
@@ -71,27 +78,31 @@ class ToolRegistry:
         """Look up a tool by name.
 
         Args:
-            name: Tool identifier.
+            name (str): Tool identifier.
 
         Returns:
-            Tool specification if present, otherwise `None`.
+            Optional[ToolSpec]: Tool specification if present, otherwise `None`.
         """
         return self._tools.get(normalize_non_empty_str(name, field='name'))
 
     def list_tools(self) -> Tuple[ToolSpec, ...]:
-        """Return all registered tools."""
+        """Return all registered tools.
+
+        Returns:
+            Tuple[ToolSpec, ...]: Registered tool specifications.
+        """
         return tuple(self._tools.values())
 
     def invoke(self, name: str, *args: Any, **kwargs: Any) -> Any:
         """Invoke a registered tool handler.
 
         Args:
-            name: Tool identifier to invoke.
-            *args: Positional arguments forwarded to the tool handler.
-            **kwargs: Keyword arguments forwarded to the tool handler.
+            name (str): Tool identifier to invoke.
+            *args (Any): Positional arguments forwarded to the tool handler.
+            **kwargs (Any): Keyword arguments forwarded to the tool handler.
 
         Returns:
-            Result returned by the tool handler.
+            Any: Result returned by the tool handler.
 
         Raises:
             KeyError: If the tool name is not registered.

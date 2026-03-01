@@ -77,6 +77,20 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Update auto-generated documentation blocks.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        governance_config (str): Governance config path.
+        check (bool): Whether to run in check-only mode.
+        block_id (Optional[str]): Optional auto block id filter.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(config=governance_config, check=check, block_id=block_id)
     apply_cli_options(
         ctx,
@@ -101,11 +115,28 @@ def run(
 
 
 def _load_toml(path: Path) -> dict:
+    """Load a TOML file as a mapping.
+
+    Args:
+        path (Path): TOML file path.
+
+    Returns:
+        dict: Parsed payload.
+    """
     content = read_text(path, encoding='utf-8')
     return cast(dict, tomllib.loads(content))
 
 
 def _resolve_governance_path(root: Path, config_value: str) -> Optional[Path]:
+    """Resolve and validate the governance config path.
+
+    Args:
+        root (Path): Repo root.
+        config_value (str): Config path value.
+
+    Returns:
+        Optional[Path]: Resolved path or None when missing.
+    """
     config_path = normalize_path(Path(config_value), root)
     if not config_path.exists():
         emit_line(f'Governance config not found: {config_path}', file=sys.stderr)
@@ -114,6 +145,15 @@ def _resolve_governance_path(root: Path, config_value: str) -> Optional[Path]:
 
 
 def _select_auto_blocks(payload: dict, block_id: Optional[str]) -> List[Tuple[str, Path]]:
+    """Select auto blocks from payload with optional filtering.
+
+    Args:
+        payload (dict): Governance payload.
+        block_id (Optional[str]): Optional block id filter.
+
+    Returns:
+        List[Tuple[str, Path]]: Selected block id/path tuples.
+    """
     auto_blocks = _resolve_auto_blocks(payload)
     if block_id:
         auto_blocks = [block for block in auto_blocks if block[0] == block_id]
@@ -123,6 +163,17 @@ def _select_auto_blocks(payload: dict, block_id: Optional[str]) -> List[Tuple[st
 def _process_auto_blocks(  # noqa: C901
     root: Path, policy: dict, auto_blocks: List[Tuple[str, Path]], *, check: bool
 ) -> int:
+    """Process all configured auto blocks.
+
+    Args:
+        root (Path): Repo root.
+        policy (dict): Governance policy payload.
+        auto_blocks (List[Tuple[str, Path]]): Block id/path tuples.
+        check (bool): Whether to run in check-only mode.
+
+    Returns:
+        int: Exit code.
+    """
     if not auto_blocks:
         emit_line('No auto blocks configured.')
         return 0
@@ -147,6 +198,14 @@ def _process_auto_blocks(  # noqa: C901
 
 
 def _resolve_auto_blocks(payload: dict) -> List[Tuple[str, Path]]:
+    """Resolve auto block configuration entries.
+
+    Args:
+        payload (dict): Governance payload.
+
+    Returns:
+        List[Tuple[str, Path]]: Block id/path tuples.
+    """
     blocks = payload.get('auto_blocks', {})
     if not isinstance(blocks, dict):
         return []
@@ -164,6 +223,18 @@ def _resolve_auto_blocks(payload: dict) -> List[Tuple[str, Path]]:
 def _update_doc_block(
     root: Path, policy: dict, block_id: str, doc_path: Path, *, check: bool
 ) -> Optional[str]:
+    """Update a single auto block in a document.
+
+    Args:
+        root (Path): Repo root.
+        policy (dict): Governance policy payload.
+        block_id (str): Auto block id.
+        doc_path (Path): Document path relative to repo root.
+        check (bool): Whether to run in check-only mode.
+
+    Returns:
+        Optional[str]: Updated document path (relative) or None if unchanged.
+    """
     target = (root / doc_path).resolve()
     if not target.exists():
         emit_line(f'Auto block target missing: {doc_path}')
@@ -181,6 +252,17 @@ def _update_doc_block(
 
 
 def _replace_block(content: str, start: str, end: str, block: str) -> str:
+    """Replace or insert an auto block in content.
+
+    Args:
+        content (str): Document content.
+        start (str): Auto block start marker.
+        end (str): Auto block end marker.
+        block (str): Rendered block content.
+
+    Returns:
+        str: Updated document content.
+    """
     lines = content.splitlines()
     cleaned: List[str] = []
     first_idx: Optional[int] = None
@@ -207,6 +289,16 @@ def _replace_block(content: str, start: str, end: str, block: str) -> str:
 
 
 def _render_block(block_id: str, root: Path, policy: dict) -> str:
+    """Render the requested auto block content.
+
+    Args:
+        block_id (str): Auto block identifier.
+        root (Path): Repo root.
+        policy (dict): Governance policy payload.
+
+    Returns:
+        str: Rendered block content.
+    """
     if block_id == 'status_metrics':
         return _render_status_metrics(root)
     if block_id == 'doc_freshness_audit':
@@ -222,6 +314,16 @@ def _render_block(block_id: str, root: Path, policy: dict) -> str:
 
 @frozen
 class _DocClass:
+    """Document class definition for freshness policies.
+
+    Attributes:
+        name (str): Class name label.
+        patterns (Tuple[str, ...]): Glob patterns for matching docs.
+        max_age_days (int): Maximum allowed age in days.
+        metadata_field (str): Metadata field name to read.
+        metadata_required (bool): Whether metadata is required.
+    """
+
     name: str
     patterns: Tuple[str, ...]
     max_age_days: int
@@ -230,6 +332,14 @@ class _DocClass:
 
 
 def _render_status_metrics(root: Path) -> str:
+    """Render status metrics summary.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        str: Rendered metrics block.
+    """
     junit = _read_junit(root / 'var/reports/tests/junit.xml')
     coverage = _read_coverage(root / 'var/reports/tests/coverage.xml')
     adr_counts = _read_adr_counts(root / 'docs/ssot/adr/ADR_INDEX.md')
@@ -264,6 +374,14 @@ def _render_status_metrics(root: Path) -> str:
 
 
 def _render_package_inventory(root: Path) -> str:
+    """Render a package inventory table.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        str: Rendered inventory block.
+    """
     packages_dir = root / 'packages'
     if not packages_dir.exists():
         return '- packages/ directory not found.'
@@ -275,6 +393,14 @@ def _render_package_inventory(root: Path) -> str:
 
 
 def _list_packages(packages_dir: Path) -> List[str]:
+    """List package directories that contain metadata.
+
+    Args:
+        packages_dir (Path): Packages directory.
+
+    Returns:
+        List[str]: Sorted package names.
+    """
     names: List[str] = []
     for entry in packages_dir.iterdir():
         if not entry.is_dir():
@@ -285,16 +411,41 @@ def _list_packages(packages_dir: Path) -> List[str]:
 
 
 def _render_core_module_tree(root: Path) -> str:
+    """Render the core module tree block.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        str: Rendered tree block.
+    """
     core_dir = root / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core'
     return _render_tree_block(core_dir, root_label='di_effect_core')
 
 
 def _render_test_layout_tree(root: Path) -> str:
+    """Render the tests layout tree block.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        str: Rendered tree block.
+    """
     tests_dir = root / 'tests'
     return _render_tree_block(tests_dir, root_label='tests')
 
 
 def _render_tree_block(target: Path, *, root_label: Optional[str] = None) -> str:
+    """Render a shallow tree block for a target directory.
+
+    Args:
+        target (Path): Directory to render.
+        root_label (Optional[str]): Label override for the root line.
+
+    Returns:
+        str: Rendered tree block.
+    """
     if not target.exists():
         return '- Missing path: {0}'.format(target.as_posix())
     label = root_label or target.name
@@ -306,6 +457,14 @@ def _render_tree_block(target: Path, *, root_label: Optional[str] = None) -> str
 
 
 def _sorted_children(target: Path) -> List[Path]:
+    """Return sorted child entries for tree rendering.
+
+    Args:
+        target (Path): Directory to list.
+
+    Returns:
+        List[Path]: Sorted child paths.
+    """
     entries: List[Path] = []
     for entry in target.iterdir():
         if entry.name in {'__pycache__', '.gitkeep', '.DS_Store'}:
@@ -316,6 +475,15 @@ def _sorted_children(target: Path) -> List[Path]:
 
 
 def _render_table(headers: List[str], rows: List[List[str]]) -> str:
+    """Render a Markdown table from headers and rows.
+
+    Args:
+        headers (List[str]): Header labels.
+        rows (List[List[str]]): Table rows.
+
+    Returns:
+        str: Rendered Markdown table.
+    """
     if not headers:
         return ''
     widths = [len(header) for header in headers]
@@ -331,6 +499,15 @@ def _render_table(headers: List[str], rows: List[List[str]]) -> str:
 
 
 def _format_table_row(cells: List[str], widths: List[int]) -> str:
+    """Format a Markdown table row.
+
+    Args:
+        cells (List[str]): Row cell values.
+        widths (List[int]): Column widths.
+
+    Returns:
+        str: Rendered row string.
+    """
     padded = []
     for idx, width in enumerate(widths):
         value = cells[idx] if idx < len(cells) else ''
@@ -339,10 +516,26 @@ def _format_table_row(cells: List[str], widths: List[int]) -> str:
 
 
 def _format_table_sep(widths: List[int]) -> str:
+    """Format a Markdown table separator row.
+
+    Args:
+        widths (List[int]): Column widths.
+
+    Returns:
+        str: Rendered separator row.
+    """
     return '| {0} |'.format(' | '.join('-' * width for width in widths))
 
 
 def _read_junit(path: Path) -> Dict[str, str]:
+    """Read JUnit summary attributes from XML.
+
+    Args:
+        path (Path): JUnit XML path.
+
+    Returns:
+        Dict[str, str]: Summary fields.
+    """
     defaults = {'tests': 'unknown', 'failures': 'unknown', 'skipped': 'unknown', 'timestamp': ''}
     if not path.exists():
         return defaults
@@ -362,6 +555,14 @@ def _read_junit(path: Path) -> Dict[str, str]:
 
 
 def _read_coverage(path: Path) -> Optional[float]:
+    """Read coverage line-rate from XML.
+
+    Args:
+        path (Path): Coverage XML path.
+
+    Returns:
+        Optional[float]: Line-rate ratio or None on error.
+    """
     if not path.exists():
         return None
     try:
@@ -379,6 +580,14 @@ def _read_coverage(path: Path) -> Optional[float]:
 
 
 def _read_adr_counts(path: Path) -> Dict[str, int]:
+    """Count ADR status values from the index.
+
+    Args:
+        path (Path): ADR index path.
+
+    Returns:
+        Dict[str, int]: Status counts and total.
+    """
     counts = {'Accepted': 0, 'Draft': 0, 'Superseded': 0}
     if not path.exists():
         return {'total': 0, **counts}
@@ -397,6 +606,14 @@ def _read_adr_counts(path: Path) -> Dict[str, int]:
 
 
 def _count_packages(packages_dir: Path) -> int:
+    """Count packages under the packages directory.
+
+    Args:
+        packages_dir (Path): Packages directory.
+
+    Returns:
+        int: Package count.
+    """
     if not packages_dir.exists():
         return 0
     count = 0
@@ -409,6 +626,14 @@ def _count_packages(packages_dir: Path) -> int:
 
 
 def _read_python_policy(path: Path) -> Dict[str, str]:
+    """Read Python policy values from pyproject.toml.
+
+    Args:
+        path (Path): Pyproject path.
+
+    Returns:
+        Dict[str, str]: Policy values (min/max/default).
+    """
     if not path.exists():
         return {}
     payload = _load_toml(path)
@@ -425,6 +650,14 @@ def _read_python_policy(path: Path) -> Dict[str, str]:
 
 
 def _read_summary(path: Path) -> Optional[str]:
+    """Read test run summary timestamp.
+
+    Args:
+        path (Path): Summary JSON path.
+
+    Returns:
+        Optional[str]: End or start timestamp when available.
+    """
     if not path.exists():
         return None
     try:
@@ -438,12 +671,29 @@ def _read_summary(path: Path) -> Optional[str]:
 
 
 def _format_pct(value: Optional[float]) -> str:
+    """Format a ratio as a percentage string.
+
+    Args:
+        value (Optional[float]): Ratio value.
+
+    Returns:
+        str: Formatted percentage.
+    """
     if value is None:
         return 'unknown'
     return '{0:.2f}%'.format(value * 100)
 
 
 def _render_doc_freshness_audit(root: Path, policy: dict) -> str:
+    """Render the doc freshness audit block.
+
+    Args:
+        root (Path): Repo root.
+        policy (dict): Governance policy payload.
+
+    Returns:
+        str: Rendered audit block.
+    """
     classes = _load_doc_classes(policy)
     if not classes:
         return '- No doc classes configured.'
@@ -468,6 +718,17 @@ def _collect_freshness_issues(
     classes: Iterable[_DocClass],
     today: date,
 ) -> Tuple[List[dict], int, int]:
+    """Collect freshness issues for governed docs.
+
+    Args:
+        root (Path): Repo root.
+        docs (Iterable[Path]): Documents to scan.
+        classes (Iterable[_DocClass]): Doc class definitions.
+        today (date): Current date.
+
+    Returns:
+        Tuple[List[dict], int, int]: Entries, missing count, and stale count.
+    """
     entries: List[dict] = []
     missing = 0
     stale = 0
@@ -506,6 +767,16 @@ def _collect_freshness_issues(
 
 
 def _render_freshness_summary(total: int, stale: int, missing: int) -> List[str]:
+    """Render freshness summary lines.
+
+    Args:
+        total (int): Total doc count.
+        stale (int): Stale doc count.
+        missing (int): Missing metadata count.
+
+    Returns:
+        List[str]: Summary lines.
+    """
     return [
         '- Governed docs: {0}'.format(total),
         '- Stale (age): {0}'.format(stale),
@@ -514,6 +785,14 @@ def _render_freshness_summary(total: int, stale: int, missing: int) -> List[str]
 
 
 def _render_freshness_table(entries: List[dict]) -> List[str]:
+    """Render a Markdown table for freshness issues.
+
+    Args:
+        entries (List[dict]): Issue entries.
+
+    Returns:
+        List[str]: Rendered table lines.
+    """
     entries.sort(
         key=lambda item: (
             0 if item['issue'] == 'missing metadata' else 1,
@@ -548,6 +827,14 @@ def _render_freshness_table(entries: List[dict]) -> List[str]:
 
 
 def _load_doc_classes(policy: dict) -> List[_DocClass]:
+    """Load document class definitions from policy payload.
+
+    Args:
+        policy (dict): Governance policy payload.
+
+    Returns:
+        List[_DocClass]: Document class definitions.
+    """
     classes: List[_DocClass] = []
     raw = policy.get('doc_classes', {})
     if not isinstance(raw, dict):
@@ -574,6 +861,15 @@ def _load_doc_classes(policy: dict) -> List[_DocClass]:
 
 
 def _collect_class_docs(root: Path, classes: Iterable[_DocClass]) -> List[Path]:
+    """Collect docs that match configured class patterns.
+
+    Args:
+        root (Path): Repo root.
+        classes (Iterable[_DocClass]): Doc class definitions.
+
+    Returns:
+        List[Path]: Matched document paths.
+    """
     patterns: List[str] = []
     for doc_class in classes:
         patterns.extend(doc_class.patterns)
@@ -581,6 +877,15 @@ def _collect_class_docs(root: Path, classes: Iterable[_DocClass]) -> List[Path]:
 
 
 def _expand_patterns(root: Path, patterns: Iterable[str]) -> Iterable[Path]:
+    """Expand document glob patterns into file paths.
+
+    Args:
+        root (Path): Repo root.
+        patterns (Iterable[str]): Glob patterns.
+
+    Yields:
+        Path: Matching document paths.
+    """
     seen: Set[Path] = set()
     for pattern in patterns:
         if not pattern:
@@ -599,6 +904,16 @@ def _expand_patterns(root: Path, patterns: Iterable[str]) -> Iterable[Path]:
 
 
 def _match_doc_class(path: Path, classes: Iterable[_DocClass], root: Path) -> Optional[_DocClass]:
+    """Match a document path to a doc class.
+
+    Args:
+        path (Path): Document path.
+        classes (Iterable[_DocClass]): Doc class definitions.
+        root (Path): Repo root.
+
+    Returns:
+        Optional[_DocClass]: Matching class, if any.
+    """
     posix_path = path.relative_to(root).as_posix()
     for doc_class in classes:
         for pattern in doc_class.patterns:
@@ -608,6 +923,15 @@ def _match_doc_class(path: Path, classes: Iterable[_DocClass], root: Path) -> Op
 
 
 def _read_metadata(path: Path, field: str) -> Optional[date]:
+    """Read a metadata date field from a document.
+
+    Args:
+        path (Path): Document path.
+        field (str): Metadata field label.
+
+    Returns:
+        Optional[date]: Parsed date or None if missing/invalid.
+    """
     marker = '- **{0}**:'.format(field)
     content = read_text(path, encoding='utf-8')
     for line in content.splitlines():
@@ -621,6 +945,14 @@ def _read_metadata(path: Path, field: str) -> Optional[date]:
 
 
 def _parse_date(value: str) -> Optional[date]:
+    """Parse a date from a metadata string.
+
+    Args:
+        value (str): Date string value.
+
+    Returns:
+        Optional[date]: Parsed date or None when invalid.
+    """
     token = value.strip()
     if len(token) >= DATE_PREFIX_LEN:
         token = token[:DATE_PREFIX_LEN]
@@ -636,6 +968,7 @@ def _parse_date(value: str) -> Optional[date]:
 
 
 def main() -> int:
+    """Run the auto-block updater CLI."""
     return run_app(app)
 
 

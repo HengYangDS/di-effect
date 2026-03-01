@@ -1,4 +1,4 @@
-﻿"""ACP-2 CLI option validators.
+"""ACP-2 CLI option validators.
 
 Responsibility: Validate ACP-2 CLI option values for command handlers.
 Usage: Use as Typer callbacks when defining ACP-2 CLI options.
@@ -99,4 +99,3 @@ def branch_strategy_option(value: str) -> str:
         message = 'Branch strategy must be one of: {0}.'.format(', '.join(allowed))
         raise typer.BadParameter(message)
     return value
-

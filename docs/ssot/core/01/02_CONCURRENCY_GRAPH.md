@@ -1,8 +1,8 @@
 # 01 Module Dependencies and Extensions
 
 - **Document Series**: 01 Architecture (Part 2/2)
-- **Previous**: [01 Architecture Layers and DSL](01_LAYERS_DSL.md)
-- **Next**: [02 Core Type System Specification](../02/01_CORE_TYPES_SPEC.md)
+- **Previous**: [Architecture Layers and DSL](01_LAYERS_DSL.md)
+- **Next**: [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
@@ -26,7 +26,7 @@ Developers who need to understand the internal module layout and extension mecha
 
 ## Prerequisites
 
-- Read [01 Architecture Layers and DSL](01_LAYERS_DSL.md)
+- Read [Architecture Layers and DSL](01_LAYERS_DSL.md)
 - Understand the five-layer architecture and concurrency model
 
 ---
@@ -326,7 +326,7 @@ This architecture fully implements the ADR decisions:
 
 ## Next Steps
 
-Read [02 Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad
+Read [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad
 laws.
 
 - **Copyright**: (c) 2026 di-effect Project

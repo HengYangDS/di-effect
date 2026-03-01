@@ -32,7 +32,7 @@
 
 ### Refactoring Strategies
 
-#### 4-Phase Methodology
+#### Four-Phase Methodology
 
 1. **Understand**: Characterization tests (> 80%), bug patterns, dependency map
 1. **Define**: Check SOLID/DRY/MECE (fix if > 2 violations), match patterns (> 30% complexity
@@ -73,7 +73,7 @@ flags + rollout
 
 ### API Evolution
 
-#### 4-Phase Model
+#### Four-Phase Model
 
 1. **Add** (v0.5): Keep old + add new side-by-side
 1. **Document** (v0.5): Deprecation warnings + migration guide

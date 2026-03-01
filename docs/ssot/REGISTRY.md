@@ -238,8 +238,6 @@ Rules:
 | DOC-ADR-096 | adr/reports/ADR_AUDIT_REPORT/12_MECE_AXES.md                                               | Appendix | Active     |                                      |
 | DOC-ADR-097 | adr/reports/ADR_AUDIT_REPORT/13_MECE_AND_OVERLAP_DIAGNOSTICS.md                            | Appendix | Active     |                                      |
 | DOC-ADR-098 | adr/reports/ADR_AUDIT_REPORT/14_MERGE_SPLIT_AND_NEW_ADR_ASSESSMENT.md                      | Appendix | Active     |                                      |
-| DOC-ADR-099 | adr/current/ADR-001-IMMUTABILITY/APPENDIX.md                                               | Appendix | Active     |                                      |
-| DOC-ADR-100 | adr/current/ADR-029-MAPBACKEND_STRATEGY/APPENDIX.md                                        | Appendix | Active     |                                      |
 | DOC-ADR-099 | adr/reports/ADR_AUDIT_REPORT/15_PROOF_OBLIGATIONS_AND_QUALITY_GATES.md                     | Appendix | Active     |                                      |
 | DOC-ADR-100 | adr/reports/ADR_AUDIT_REPORT/16_CI_VERIFICATION_MATRIX.md                                  | Appendix | Active     |                                      |
 | DOC-ADR-101 | adr/reports/ADR_AUDIT_REPORT/17_GAP_REGISTER.md                                            | Appendix | Active     |                                      |
@@ -261,6 +259,8 @@ Rules:
 | DOC-ADR-117 | adr/reports/ADR_AUDIT_REPORT/33_CONCLUSION.md                                              | Appendix | Active     |                                      |
 | DOC-ADR-118 | adr/reports/ADR_AUDIT_REPORT/34_ACCEPTANCE_SUMMARY.md                                      | Appendix | Active     |                                      |
 | DOC-ADR-119 | adr/reports/ADR_AUDIT_REPORT/35_EXECUTION_STATUS.md                                        | Appendix | Active     |                                      |
+| DOC-ADR-120 | adr/current/ADR-001-IMMUTABILITY/APPENDIX.md                                               | Appendix | Active     |                                      |
+| DOC-ADR-121 | adr/current/ADR-029-MAPBACKEND_STRATEGY/APPENDIX.md                                        | Appendix | Active     |                                      |
 
 ### Guides
 

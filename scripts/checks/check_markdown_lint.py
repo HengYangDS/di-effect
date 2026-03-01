@@ -44,9 +44,9 @@ CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/markdownlint.json')
 _WINDOWS_LONG_PATH_THRESHOLD = 248
 LEGACY_CONFIGS = [
-    Path('.config/lint/markdownlint-cli2.yaml'),
     Path('.config/lint/.markdownlint-cli2.jsonc'),
     Path('.config/lint/markdown.markdownlint-cli2.yaml'),
+    Path('.config/lint/markdownlint-cli2.yaml'),
     Path('.config/lint/markdownlint-cli2.jsonc'),
     Path('.config/lint/markdown.markdownlint-cli2.jsonc'),
 ]
@@ -88,6 +88,7 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
+    """Run markdownlint-cli2 with repo config and caching."""
     args = SimpleNamespace(config=config, paths=paths, cache=cache, cache_path=cache_path)
     apply_cli_options(
         ctx,
@@ -357,6 +358,7 @@ def _write_scoped_config(config_path: Path, md_paths: List[Path], root: Path) ->
 
 
 def main() -> int:
+    """Run the CLI application."""
     return run_app(app)
 
 

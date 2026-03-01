@@ -1,7 +1,7 @@
 # 00 Quick Start Guide
 
 - **Document Series**: 00 Overview (Part 1/2)
-- **Next**: [00 Examples and FAQ](02_EXAMPLES_FAQ.md)
+- **Next**: [Examples and FAQ](02_EXAMPLES_FAQ.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01

@@ -1,8 +1,8 @@
 # 04 Compilation Optimization and Caching
 
 - **Document Series**: 04 Advanced Features (Part 1/2)
-- **Previous**: [03 Testing and Acceptance Standards](../03/05_TESTING.md)
-- **Next**: [04 Lifecycle and Diagnostics](02_LIFECYCLE_DIAGNOSTICS.md)
+- **Previous**: [Testing and Acceptance Standards](../03/05_TESTING.md)
+- **Next**: [Lifecycle and Diagnostics](02_LIFECYCLE_DIAGNOSTICS.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
@@ -26,7 +26,7 @@ strategies.
 
 ## Prerequisites
 
-- Read [02 Core Type System Specification](../02/01_CORE_TYPES_SPEC.md)
+- Read [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md)
 
 - Understand DI injector basics
 
@@ -474,7 +474,7 @@ descriptive only.
 
 ## Next Steps
 
-Read [04 Lifecycle and Diagnostics](02_LIFECYCLE_DIAGNOSTICS.md) for:
+Read [Lifecycle and Diagnostics](02_LIFECYCLE_DIAGNOSTICS.md) for:
 
 - Constructor injection
 

@@ -110,12 +110,14 @@ for (pkVal in pks) {
     src_ts = ev.source_ts[i]
     src_seq = ev.source_seq[i]
     ingest_ts = ev.ingest_ts[i]
-    payload = ev.after[i]
+    payload = ev.payload[i]
+    payload_hash = ev.hash[i]
 
     if (!cur_exists) {
       row = table(
         pkVal as pk,
         payload as payload,
+        payload_hash as hash,
         src_ts as valid_from_ts,
         FAR_FUTURE_TS as valid_to_ts,
         true as is_current,
@@ -137,6 +139,7 @@ for (pkVal in pks) {
       row = table(
         pkVal as pk,
         "" as payload,
+        payload_hash as hash,
         src_ts as valid_from_ts,
         FAR_FUTURE_TS as valid_to_ts,
         true as is_current,

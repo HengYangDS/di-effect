@@ -1,7 +1,7 @@
 # 00 Examples and FAQ Appendix
 
 - **Document Series**: 00 Overview (Appendix)
-- **Parent**: [00 Examples and FAQ](02_EXAMPLES_FAQ.md)
+- **Parent**: [Examples and FAQ](02_EXAMPLES_FAQ.md)
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)

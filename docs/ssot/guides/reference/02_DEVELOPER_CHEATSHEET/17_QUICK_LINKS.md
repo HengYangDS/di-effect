@@ -8,10 +8,10 @@
 
 - **Docs**: [Guides Index](../../README.md)
 
-- **API reference**: [00 Quick Start Guide](../../../core/00/01_QUICK_START.md)
+- **API reference**: [Quick Start Guide](../../../core/00/01_QUICK_START.md)
 
 - **Implementation**:
-  [03 Core Type Implementation](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+  [Core Type Implementation](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 
 - **ADR decisions**: [Architecture Decision Records (ADR)](../../../adr/README.md)
 

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [04 Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Reference map**: [Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Provide lifecycle hooks for initialization and cleanup to ensure safe resource
 > management.

@@ -1,4 +1,4 @@
-﻿"""ACP-2 board rendering.
+"""ACP-2 board rendering.
 
 Responsibility: Render the ACP-2 board view from tasks, claims, and heartbeats.
 Usage: Call sync_board() to regenerate board.md.
@@ -15,12 +15,12 @@ from typing import Optional
 
 from di_effect_cli.agents.core.constants import STATUS_LABELS
 from di_effect_cli.agents.core.constants import STATUS_ORDER
+from di_effect_cli.agents.core.time import now_ts
 from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.presence import load_agent_heartbeats
 from di_effect_cli.agents.state.tasks import build_state
-from di_effect_cli.agents.core.time import now_ts
 
 # ============================================================================
 # Exports
@@ -148,4 +148,3 @@ def _render_agents() -> List[str]:
             line += ' ({0})'.format(', '.join(meta))
         lines.append(line)
     return lines
-

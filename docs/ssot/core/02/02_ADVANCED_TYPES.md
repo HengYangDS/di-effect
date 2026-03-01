@@ -1,8 +1,8 @@
 # 02 Type Constraints and Generics
 
 - **Document Series**: 02 Type System (Part 2/2)
-- **Previous**: [02 Core Type System Specification](01_CORE_TYPES_SPEC.md)
-- **Next**: [03 Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md)
+- **Previous**: [Core Type System Specification](01_CORE_TYPES_SPEC.md)
+- **Next**: [Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **Reading Time**: 15 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
@@ -25,7 +25,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 ## Prerequisites
 
-- Read [02 Core Type System Specification](01_CORE_TYPES_SPEC.md)
+- Read [Core Type System Specification](01_CORE_TYPES_SPEC.md)
 - Understand the Python type system
 - Familiar with covariance and contravariance
 
@@ -342,7 +342,7 @@ flowchart LR
 
 ## Next Steps
 
-Read [03 Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md) for
+Read [Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md) for
 implementation details.
 
 - **Copyright**: (c) 2026 di-effect Project

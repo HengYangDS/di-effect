@@ -31,17 +31,19 @@
 
 ## Document Naming and Series Labels
 
-- Use numeric series labels: `01.01`, `01.02`, `02.01`, `02.02`, `03.01`... (no A/B/C).
-- Series container lives in the **directory name** (domain folder or `NN_NAME` folder); file names
-  use `NN_TITLE.md` (single numeric prefix).
+- Use numeric series labels for **filenames only**: `NN_TITLE.md` or `NN_X_TITLE.md` within a
+  series folder. Avoid numeric stacking in headers.
+- Series containers live in the **directory name** (domain folder or `NN_NAME` folder); file names
+  use a single numeric prefix (`NN_TITLE.md`).
 - Split section files may use `NN_X_TITLE.md` to preserve ordering; keep `X` to a single digit and
   avoid deeper numeric stacking.
 - Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
 - Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `REGISTRY.md`.
-- In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.
+- In headers and cross-references, prefer descriptive titles; use a file path or Doc ID when
+  disambiguation is needed.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
-- Headings should be descriptive; avoid letter/number prefixes (A1, Q1, L0) unless required for
-  series numbering.
+- Headings should be descriptive; avoid letter/number prefixes (A1, Q1, L0). Numeric-leading
+  headings are acceptable only when the number is part of the meaning (for example, durations).
 - Repo-wide naming conventions live in [Repo Layout and Artifact Policy](../../reference/06_REPO_LAYOUT.md).
 
 ---

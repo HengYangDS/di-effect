@@ -1,8 +1,8 @@
 # 03 Testing and Acceptance Standards
 
 - **Document Series**: 03 Implementation Guide (Part 5/5)
-- **Previous**: [03 Hooks and Plugin System](04_HOOKS_PLUGINS.md)
-- **Next**: [04 Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md)
+- **Previous**: [Hooks and Plugin System](04_HOOKS_PLUGINS.md)
+- **Next**: [Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md)
 - **Reading Time**: 30 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-03-01
@@ -382,7 +382,7 @@ RUN-90
 
 ## Next Steps
 
-Read [04 Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md) for:
+Read [Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md) for:
 
 - Progressive compilation (ADR-013)
 - Global cache (ADR-016)

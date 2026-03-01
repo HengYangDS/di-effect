@@ -17,6 +17,7 @@ Centralized linting and formatting configs used by repo tooling and pre-commit h
 - `python-bandit.toml`: Bandit config (`scripts.run.run_bandit`).
 - `python-import-linter.ini`: Import Linter config (`scripts.run.run_import_linter`).
 - `python-docstr-coverage.yaml`: Docstring coverage config (`scripts.run.run_docstr_coverage`).
+- `python-docstr-coverage-strict.yaml`: Strict docstring coverage (changed-only policy).
 
 ### Markdown + Prose
 

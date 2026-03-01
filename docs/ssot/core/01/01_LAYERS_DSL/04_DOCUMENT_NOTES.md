@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [01 Architecture Layers and DSL](../01_LAYERS_DSL.md)
+- **Reference map**: [Architecture Layers and DSL](../01_LAYERS_DSL.md)
 
 This document defines the complete DI + Effect framework architecture based on all ADR decisions.
 

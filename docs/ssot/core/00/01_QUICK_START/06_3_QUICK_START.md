@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
+- **Reference map**: [Quick Start Guide](../01_QUICK_START.md)
 
 > **Section Goal**: Get up and running with DI + Effect in 5 minutes.
 

@@ -3,16 +3,16 @@
 - **Version**: 6.3 Final
 - **Last Updated**: 2026-03-01
 - **Status**: Extracted from Implementation Guide
-- **Parent**: [05 Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [Core Index](../README.md)
 
 ---
 
 ## Navigation
 
-- **Previous**: [05 Phase 1: MVP Implementation - 10 Days](02_PHASE1_MVP.md)
-- **Next**: [05 Phase 3: Advanced Features Implementation - 8 Days](04_PHASE3_ADVANCED.md)
-- **Parent**: [05 Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [Phase 1: MVP Implementation - 10 Days](02_PHASE1_MVP.md)
+- **Next**: [Phase 3: Advanced Features Implementation - 8 Days](04_PHASE3_ADVANCED.md)
+- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
   - [ADR-003](../../adr/current/ADR-003-EFFECT_STANDARDIZATION.md) - Effect system decisions
   - [ADR-002](../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - Computation layer

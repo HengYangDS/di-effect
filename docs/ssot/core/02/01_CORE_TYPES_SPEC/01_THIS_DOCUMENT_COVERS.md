@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [02 Core Type System Specification](../01_CORE_TYPES_SPEC.md)
+- **Reference map**: [Core Type System Specification](../01_CORE_TYPES_SPEC.md)
 
 - Section 0. Layer 0: Result - explicit error boundary
 

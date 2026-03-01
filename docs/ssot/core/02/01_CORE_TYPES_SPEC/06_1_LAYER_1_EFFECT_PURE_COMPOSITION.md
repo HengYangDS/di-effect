@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [02 Core Type System Specification](../01_CORE_TYPES_SPEC.md)
+- **Reference map**: [Core Type System Specification](../01_CORE_TYPES_SPEC.md)
 
 > **Section Goal**: Define the pure functional Effect type, implement monad laws, and avoid
 > dependency on the DI injector.
