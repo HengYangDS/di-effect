@@ -43,7 +43,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _DEFAULTS = SimpleNamespace(
     check=False,
-    include_ssot=False,
+    include_ssot=True,
     verbose_output=False,
     evidence_dir=None,
     evidence_tag=None,
@@ -91,8 +91,8 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     ),
     include_ssot: bool = typer.Option(
         _DEFAULTS.include_ssot,
-        '--include-ssot',
-        help='Include docs/ssot Markdown files in formatting.',
+        '--include-ssot/--exclude-ssot',
+        help='Include or exclude docs/ssot Markdown files in formatting.',
     ),
     verbose_output: bool = typer.Option(
         _DEFAULTS.verbose_output,

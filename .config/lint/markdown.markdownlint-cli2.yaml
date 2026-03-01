@@ -83,5 +83,4 @@ ignores:
   - "dist/**"
   - "build/**"
   - ".tox/**"
-  - "docs/ssot/**"
   - "docs/_generated/**"

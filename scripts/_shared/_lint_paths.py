@@ -42,6 +42,6 @@ DOCSTR_COVERAGE_STRICT_CONFIG = LINT_DIR / 'python-docstr-coverage-strict.yaml'
 VALE_CONFIG = LINT_DIR / 'prose-vale.ini'
 CODESPELL_CONFIG = LINT_DIR / 'prose-codespell.ini'
 
-MARKDOWNLINT_CONFIG = LINT_DIR / '.markdownlint-cli2.yaml'
+MARKDOWNLINT_CONFIG = LINT_DIR / 'markdown.markdownlint-cli2.yaml'
 MDFORMAT_CONFIG = LINT_DIR / 'mdformat.toml'
 MERMAID_CONFIG = LINT_DIR / 'mermaid.json'

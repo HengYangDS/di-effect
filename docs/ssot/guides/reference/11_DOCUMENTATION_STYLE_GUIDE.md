@@ -119,8 +119,8 @@ These are already wired into the repo and are the default path:
 
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
-- Markdown lint (non-SSOT): `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
-  config `.config/lint/.markdownlint-cli2.yaml`).
+- Markdown lint: `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
+  config `.config/lint/markdown.markdownlint-cli2.yaml`).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
   `.config/lint/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.
@@ -141,10 +141,10 @@ These are already wired into the repo and are the default path:
 
 Notes:
 
-- mdformat excludes `docs/ssot` by default; use `--include-ssot` only with intent.
+- mdformat includes `docs/ssot` by default; use `--exclude-ssot` to skip SSOT.
 - Pre-commit hooks are configured in `.pre-commit-config.yaml`.
 - markdownlint-cli2 requires config filenames to end with `.markdownlint-cli2.*`; we use
-  `.markdownlint-cli2.yaml` as the fixed canonical name.
+  `markdown.markdownlint-cli2.yaml` as the fixed canonical name (no leading dot).
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
   force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune
@@ -171,7 +171,7 @@ Use these if you want stricter editorial enforcement beyond the repo baseline.
 
 1. Draft content with the structure rules above.
 1. Run `pre-commit run end-of-file-fixer --all-files`.
-1. Run `python -m scripts.run.run_markdown_format --include-ssot`.
+1. Run `python -m scripts.run.run_markdown_format`.
 1. Run `python -m scripts.maintenance.generate_docs_toctree`.
 1. Run `python -m scripts.run.run_doc_checks`.
 1. Fix any SSOT-specific warnings from `check_doc_format`.

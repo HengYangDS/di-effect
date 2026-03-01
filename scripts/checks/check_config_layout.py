@@ -40,7 +40,7 @@ DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 LINT_ALLOWED_FILES = {
     'README.md',
     'markdown.md',
-    '.markdownlint-cli2.yaml',
+    'markdown.markdownlint-cli2.yaml',
     'mdformat.toml',
     'mermaid.json',
     'prose.md',
@@ -65,8 +65,8 @@ LINT_REQUIRED_FILES = [
     MDFORMAT_CONFIG,
 ]
 LINT_FORBIDDEN_PATHS = [
+    LINT_DIR / '.markdownlint-cli2.yaml',
     LINT_DIR / 'markdownlint-cli2.yaml',
-    LINT_DIR / 'markdown.markdownlint-cli2.yaml',
     LINT_DIR / 'md.markdownlint-cli2.yaml',
     LINT_DIR / '.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdownlint-cli2.jsonc',

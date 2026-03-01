@@ -240,17 +240,17 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     )
     _apply_policy_mode(args)
     if args.docs_changed_only is None:
-        default_docs_changed = args.policy_mode != _POLICY_MODE_SCHEDULED
+        default_docs_changed = args.policy_mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}
         args.docs_changed_only = get_env_bool(
             _POLICY_DOCS_CHANGED_ENV, default=default_docs_changed
         )
     if args.mypy_changed_only is None:
-        default_mypy_changed = args.policy_mode != _POLICY_MODE_SCHEDULED
+        default_mypy_changed = args.policy_mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}
         args.mypy_changed_only = get_env_bool(
             _POLICY_MYPY_CHANGED_ENV, default=default_mypy_changed
         )
     if args.cli_changed_only is None:
-        default_cli_changed = args.policy_mode != _POLICY_MODE_SCHEDULED
+        default_cli_changed = args.policy_mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}
         args.cli_changed_only = get_env_bool(_POLICY_CLI_CHANGED_ENV, default=default_cli_changed)
     _validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
