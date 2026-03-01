@@ -144,7 +144,8 @@ Notes:
 - mdformat includes `docs/ssot` by default; use `--exclude-ssot` to skip SSOT.
 - Pre-commit hooks are configured in `.pre-commit-config.yaml`.
 - markdownlint-cli2 requires config filenames to end with `.markdownlint-cli2.*`; we use
-  `.config/lint/markdown/.markdownlint-cli2.yaml` as the canonical dotfile name.
+  `.config/lint/markdown/.markdownlint-cli2.yaml` as the canonical dotfile name (stable; do not
+  rename or relocate).
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
   force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune

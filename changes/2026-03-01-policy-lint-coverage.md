@@ -16,7 +16,7 @@
 
 ## Impacted Modules
 
-- `.config/lint/.markdownlint-cli2.yaml`
+- `.config/lint/markdown/.markdownlint-cli2.yaml`
 - `scripts/run/run_policy.py`
 - `scripts/run/run_markdown_format.py`
 - `docs/ssot/guides/reference/runbooks/02_POLICY_GATES.md`

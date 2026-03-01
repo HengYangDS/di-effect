@@ -11,10 +11,10 @@ Configs for Python-focused linting and architecture checks.
 
 ## Files
 
-- `python-bandit.toml`: Bandit config (`scripts.run.run_bandit`).
-- `python-import-linter.ini`: Import Linter config (`scripts.run.run_import_linter`).
-- `python-docstr-coverage.yaml`: Docstring coverage config (`scripts.run.run_docstr_coverage`).
-- `python-docstr-coverage-strict.yaml`: Strict docstring coverage config for changed-only policy.
+- `bandit.toml`: Bandit config (`scripts.run.run_bandit`).
+- `import-linter.ini`: Import Linter config (`scripts.run.run_import_linter`).
+- `docstr-coverage.yaml`: Docstring coverage config (`scripts.run.run_docstr_coverage`).
+- `docstr-coverage-strict.yaml`: Strict docstring coverage config for changed-only policy.
 - Docstring lint config lives in `pyproject.toml` under `tool.pydoclint`.
 - Baseline lives in `rules/lint/baselines/pydoclint-baseline.json`.
 
