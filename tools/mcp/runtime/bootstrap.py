@@ -28,6 +28,11 @@ def apply_repo_pythonpath(script_path: Optional[Path] = None) -> Path:
     return bootstrap_script(target, include_packages=True)
 
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
 def _apply_repo_pythonpath(script_path: Optional[Path] = None) -> Path:
     """Backward-compatible alias for apply_repo_pythonpath."""
     return apply_repo_pythonpath(script_path)

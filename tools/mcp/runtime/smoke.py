@@ -16,10 +16,10 @@ from scripts._shared._script_utils import ensure_output_dir
 from scripts._shared._script_utils import repo_root
 from scripts._shared._tooling import run_command
 
-from .config import read_json
-from .config import render_template
-from .paths import template_path
-from .venv import resolve_mcp_python
+from .config import _read_json
+from .config import _render_template
+from .paths import _template_path
+from .venv import _resolve_mcp_python
 
 try:  # optional dependency
     import anyio
@@ -48,21 +48,11 @@ TOOL_CALLS = {
 }
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'DEFAULT_TIMEOUT',
-    'resolve_config',
-    'run_smoke_sync',
-]
-
-# ============================================================================
-# Public API
+# Helpers
 # ============================================================================
 
 
-def resolve_config(
+def _resolve_config(
     *,
     repo_root_path: Optional[str],
     mcp_python: Optional[str],
@@ -84,7 +74,7 @@ def resolve_config(
     resolved_root = os.path.abspath(resolved_root)
 
     if config is None:
-        resolved_python = resolve_mcp_python(
+        resolved_python = _resolve_mcp_python(
             resolved_root,
             mcp_python,
             python_cmd,
@@ -97,7 +87,7 @@ def resolve_config(
     return config, resolved_root, resolved_python
 
 
-def run_smoke_sync(
+def _run_smoke_sync(
     config: Dict[str, object],
     repo_root_path: str,
     timeout: int,
@@ -106,11 +96,6 @@ def run_smoke_sync(
     """Run the smoke test synchronously using anyio."""
     _require_mcp()
     return anyio.run(_run_smoke, config, repo_root_path, timeout, server_names)
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _require_mcp() -> None:
@@ -128,25 +113,25 @@ def _load_config_from_path(path: str) -> Dict[str, object]:
     """Load MCP config from a file path."""
     expanded = os.path.expanduser(path)
     if not os.path.exists(expanded):
-        message = 'MCP config not found: {0}'.format(expanded)
+        message = f'MCP config not found: {expanded}'
         raise SystemExit(message)
-    config = read_json(expanded)
+    config = _read_json(expanded)
     if config is None:
-        message = 'MCP config empty: {0}'.format(expanded)
+        message = f'MCP config empty: {expanded}'
         raise SystemExit(message)
     if not isinstance(config, dict) or 'mcpServers' not in config:
-        message = 'Invalid MCP config: {0}'.format(expanded)
+        message = f'Invalid MCP config: {expanded}'
         raise SystemExit(message)
     return config
 
 
 def _load_config_from_template(repo_root_path: str, mcp_python: str) -> Dict[str, object]:
     """Load MCP config from the template under tools/mcp/templates."""
-    path = template_path(Path(repo_root_path))
+    path = _template_path(Path(repo_root_path))
     if not path.exists():
-        message = 'Template not found: {0}'.format(path)
+        message = f'Template not found: {path}'
         raise SystemExit(message)
-    return render_template(path, repo_root_path, mcp_python)
+    return _render_template(path, repo_root_path, mcp_python)
 
 
 def _infer_repo_root_from_config(config: Dict[str, object]) -> Optional[str]:
@@ -240,7 +225,7 @@ async def _check_server(
         cwd=repo_root_path,
     )
     smoke_root = ensure_output_dir(_smoke_dir(repo_root_path))
-    errlog_path = smoke_root / 'mcp_smoke_{0}.log'.format(name)
+    errlog_path = smoke_root / f'mcp_smoke_{name}.log'
     with errlog_path.open('w', encoding='utf-8') as errlog:
         async with stdio_client(server, errlog=errlog) as (read, write):
             async with ClientSession(read, write) as session:

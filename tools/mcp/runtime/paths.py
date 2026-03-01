@@ -78,3 +78,43 @@ def template_path(root: Optional[Path] = None) -> Path:
 def shared_template_path(root: Optional[Path] = None) -> Path:
     """Return the MCP shared overlay template path."""
     return (root or repo_root()) / TEMPLATES_DIR / SHARED_TEMPLATE_FILE
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _repo_root() -> Path:
+    """Backward-compatible alias for repo_root."""
+    return repo_root()
+
+
+def _resolve_repo_root(value: Optional[str] = None) -> Path:
+    """Backward-compatible alias for resolve_repo_root."""
+    return resolve_repo_root(value)
+
+
+def _build_repo_pythonpath(root: Optional[Path] = None) -> str:
+    """Backward-compatible alias for build_repo_pythonpath."""
+    return build_repo_pythonpath(root)
+
+
+def _normalize_slash_path(value: str) -> str:
+    """Backward-compatible alias for normalize_slash_path."""
+    return normalize_slash_path(value)
+
+
+def _normalize_pythonpath(value: str) -> str:
+    """Backward-compatible alias for normalize_pythonpath."""
+    return normalize_pythonpath(value)
+
+
+def _template_path(root: Optional[Path] = None) -> Path:
+    """Backward-compatible alias for template_path."""
+    return template_path(root)
+
+
+def _shared_template_path(root: Optional[Path] = None) -> Path:
+    """Backward-compatible alias for shared_template_path."""
+    return shared_template_path(root)
