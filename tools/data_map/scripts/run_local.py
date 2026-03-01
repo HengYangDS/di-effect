@@ -23,6 +23,8 @@ from scripts._shared._config import apply_cli_options
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.config.defaults import resolve_default_bind_host
+from di_effect_stdlib.config.defaults import resolve_default_port
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_int
 
@@ -32,8 +34,8 @@ from di_effect_stdlib.config.env import get_env_int
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUT_DIR = REPO_ROOT / 'var' / 'tools' / 'data_map'
-DEFAULT_HOST = get_env('DATA_MAP_HOST', default='127.0.0.1')
-DEFAULT_PORT = get_env_int('DATA_MAP_PORT', default=8000)
+DEFAULT_HOST = get_env('DATA_MAP_HOST', default=resolve_default_bind_host())
+DEFAULT_PORT = get_env_int('DATA_MAP_PORT', default=resolve_default_port(8000))
 
 # ============================================================================
 # CLI

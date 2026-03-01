@@ -10,7 +10,6 @@ Boundary: Reads local registry content only.
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -23,23 +22,17 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-
-THIS_DIR = Path(__file__).resolve().parent
-if str(THIS_DIR) not in sys.path:
-    sys.path.insert(0, str(THIS_DIR))
-
-from _shared import _bootstrap_repo_paths  # noqa: E402
-from _shared import _build_repo_paths  # noqa: E402
-from _shared import _fastmcp  # noqa: E402
-from _shared import _find_repo_root  # noqa: E402
-from _shared import _read_text  # noqa: E402
+from tools.mcp.servers.shared import _bootstrap_repo_paths
+from tools.mcp.servers.shared import _build_repo_paths
+from tools.mcp.servers.shared import _fastmcp
+from tools.mcp.servers.shared import _read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
 APP_NAME = 'di-effect-runbook'
-REPO_PATHS = _build_repo_paths(_find_repo_root(Path(__file__).resolve()))
+REPO_PATHS = _build_repo_paths()
 
 mcp = _fastmcp(APP_NAME)
 

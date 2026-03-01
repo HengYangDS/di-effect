@@ -1,0 +1,119 @@
+"""PyCharm MCP config helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Tuple
+
+# ============================================================================
+# Config
+# ============================================================================
+
+DEFAULT_PYCHARM_VERSION = 'PyCharm2025.3'
+PYCHARM_PREFIX = 'PyCharm'
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _default_pycharm_root(version: Optional[str] = None) -> str:
+    """Return the default PyCharm config root for the host platform."""
+    env_root = os.environ.get('PYCHARM_CONFIG_ROOT')
+    if env_root:
+        return env_root
+    base = os.environ.get('JETBRAINS_CONFIG_HOME') or _jetbrains_base()
+    env_version = os.environ.get('PYCHARM_VERSION')
+    target = version or env_version or DEFAULT_PYCHARM_VERSION
+    candidates = _pycharm_candidates(base)
+    if candidates:
+        if target in candidates:
+            return os.path.join(base, target)
+        return os.path.join(base, _select_best_version(candidates))
+    return os.path.join(base, target)
+
+
+def _resolve_pycharm_root(override: Optional[str] = None) -> str:
+    """Resolve the PyCharm config root, honoring explicit overrides."""
+    return override or _default_pycharm_root()
+
+
+def _update_pycharm_servers(config_root: str, server_names: Iterable[str]) -> str:
+    """Ensure MCP servers are enabled in PyCharm configuration."""
+    options_dir = os.path.join(config_root, 'options')
+    os.makedirs(options_dir, exist_ok=True)
+    xml_path = os.path.join(options_dir, 'llm.mcpServers.xml')
+    if os.path.exists(xml_path):
+        tree = ET.parse(xml_path)
+        root = tree.getroot()
+    else:
+        root = ET.Element('application')
+        component = ET.SubElement(root, 'component')
+        component.set('name', 'McpApplicationServerCommands')
+        component.set('modifiable', 'true')
+        component.set('autoEnableExternalChanges', 'true')
+        ET.SubElement(component, 'commands')
+        ET.SubElement(component, 'urls')
+        tree = ET.ElementTree(root)
+    commands = root.find('.//commands')
+    if commands is None:
+        commands = ET.SubElement(root, 'commands')
+
+    for name in server_names:
+        entries = commands.findall('McpServerConfigurationProperties')
+        found = False
+        for entry in entries:
+            name_node = entry.find("option[@name='name']")
+            if name_node is not None and name_node.get('value') == name:
+                enabled_node = entry.find("option[@name='enabled']")
+                if enabled_node is not None:
+                    enabled_node.set('value', 'true')
+                found = True
+                break
+        if found:
+            continue
+        entry = ET.SubElement(commands, 'McpServerConfigurationProperties')
+        ET.SubElement(entry, 'option').set('name', 'allowedToolsNames')
+        enabled = ET.SubElement(entry, 'option')
+        enabled.set('name', 'enabled')
+        enabled.set('value', 'true')
+        name_node = ET.SubElement(entry, 'option')
+        name_node.set('name', 'name')
+        name_node.set('value', name)
+    tree.write(xml_path, encoding='utf-8', xml_declaration=False)
+    return xml_path
+
+
+def _jetbrains_base() -> str:
+    home = os.path.expanduser('~')
+    if sys.platform.startswith('win'):
+        base = os.environ.get('APPDATA', home)
+        return os.path.join(base, 'JetBrains')
+    if sys.platform == 'darwin':
+        return os.path.join(home, 'Library', 'Application Support', 'JetBrains')
+    return os.path.join(home, '.config', 'JetBrains')
+
+
+def _pycharm_candidates(base: str) -> List[str]:
+    if not os.path.isdir(base):
+        return []
+    return [name for name in os.listdir(base) if name.startswith(PYCHARM_PREFIX)]
+
+
+def _select_best_version(candidates: Iterable[str]) -> str:
+    return sorted(candidates, key=_version_key, reverse=True)[0]
+
+
+def _version_key(name: str) -> Tuple[int, ...]:
+    digits = re.findall(r'\d+', name)
+    if not digits:
+        return (0,)
+    return tuple(int(part) for part in digits)

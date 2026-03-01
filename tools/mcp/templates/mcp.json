@@ -10,7 +10,7 @@
         "${REPO_ROOT}"
       ],
       "env": {
-        "PYTHONPATH": "${REPO_ROOT}/packages/di-effect-cli/src${PATHSEP}${REPO_ROOT}/packages/di-effect-core/src${PATHSEP}${REPO_ROOT}/packages/di-effect-compat/src${PATHSEP}${REPO_ROOT}/packages/di-effect-stdlib/src${PATHSEP}${REPO_ROOT}"
+        "PYTHONPATH": "${REPO_PYTHONPATH}"
       },
       "_meta": {
         "description": "SSOT/rules search and read utilities.",
@@ -26,7 +26,7 @@
         "${REPO_ROOT}"
       ],
       "env": {
-        "PYTHONPATH": "${REPO_ROOT}/packages/di-effect-cli/src${PATHSEP}${REPO_ROOT}/packages/di-effect-core/src${PATHSEP}${REPO_ROOT}/packages/di-effect-compat/src${PATHSEP}${REPO_ROOT}/packages/di-effect-stdlib/src${PATHSEP}${REPO_ROOT}"
+        "PYTHONPATH": "${REPO_PYTHONPATH}"
       },
       "_meta": {
         "description": "Runbook registry search utilities.",
@@ -42,7 +42,7 @@
         "${REPO_ROOT}"
       ],
       "env": {
-        "PYTHONPATH": "${REPO_ROOT}/packages/di-effect-cli/src${PATHSEP}${REPO_ROOT}/packages/di-effect-core/src${PATHSEP}${REPO_ROOT}/packages/di-effect-compat/src${PATHSEP}${REPO_ROOT}/packages/di-effect-stdlib/src${PATHSEP}${REPO_ROOT}"
+        "PYTHONPATH": "${REPO_PYTHONPATH}"
       },
       "_meta": {
         "description": "ACP-2 agent coordination bridge.",
