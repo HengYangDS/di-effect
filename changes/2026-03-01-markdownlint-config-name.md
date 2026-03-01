@@ -11,6 +11,7 @@
 - Canonicalize markdownlint config to `.config/lint/markdown/.markdownlint-cli2.yaml`.
 - Relax ordered list markers with `MD029: one_or_ordered`.
 - Align lint layout policy and docs with the subdir layout and stable config name.
+- Enforce the canonical markdownlint config path in `scripts.checks.check_markdown_lint`.
 
 ---
 
@@ -30,6 +31,7 @@
 
 - Canonical markdownlint config is `.config/lint/markdown/.markdownlint-cli2.yaml`.
 - Ordered list markers accept `1.` or ordered numbering via `MD029: one_or_ordered`.
+- `scripts.checks.check_markdown_lint` rejects non-canonical `--lint-config` values.
 
 ---
 

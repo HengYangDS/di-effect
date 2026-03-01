@@ -127,6 +127,22 @@ def run(
     if not config_path.exists():
         emit_line(f'Config file not found: {config_path}', file=sys.stderr)
         return 2
+    canonical_config = normalize_path(MARKDOWNLINT_CONFIG, root)
+    try:
+        is_canonical = config_path.resolve() == canonical_config.resolve()
+    except OSError:
+        is_canonical = config_path == canonical_config
+    if not is_canonical:
+        if root in config_path.parents or root == config_path:
+            rel = config_path.relative_to(root).as_posix()
+        else:
+            rel = config_path.as_posix()
+        emit_line(f'Non-canonical markdownlint config path: {rel}', file=sys.stderr)
+        emit_line(
+            'Use .config/lint/markdown/.markdownlint-cli2.yaml (stable; do not rename).',
+            file=sys.stderr,
+        )
+        return 2
     if args.paths:
         md_paths = resolve_doc_paths(root, paths=args.paths, repo_root=root)
         if not md_paths:
@@ -163,6 +179,9 @@ def _probe_command(cmd: Sequence[str]) -> bool:
 
     Returns:
         bool: True when the command executes successfully.
+
+    Notes:
+        Private helper for probing command availability.
     """
     try:
         result = run_command(
@@ -182,6 +201,9 @@ def _wrap_cmd(exe: str) -> Sequence[str]:
 
     Returns:
         Sequence[str]: Wrapped command tokens.
+
+    Notes:
+        Private helper for Windows command wrapping.
     """
     if sys.platform.startswith('win') and exe.lower().endswith(('.cmd', '.bat')):
         return ['cmd', '/c', exe]
@@ -193,6 +215,9 @@ def _select_command() -> Sequence[str]:
 
     Returns:
         Sequence[str]: Command tokens.
+
+    Notes:
+        Private helper for resolving the markdownlint executable.
     """
     cmd = resolve_npx_command(
         'markdownlint-cli2',
@@ -212,6 +237,9 @@ def _resolve_cache_enabled(value: Optional[bool]) -> bool:
 
     Returns:
         bool: True when cache is enabled.
+
+    Notes:
+        Private helper for cache flag resolution.
     """
     if value is not None:
         return value
@@ -230,6 +258,9 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 
     Returns:
         Path: Cache file path.
+
+    Notes:
+        Private helper for cache path resolution.
     """
     if value:
         return Path(value).expanduser().resolve()
@@ -247,6 +278,9 @@ def _find_legacy_configs(root: Path) -> List[Path]:
 
     Returns:
         List[Path]: Legacy config paths.
+
+    Notes:
+        Private helper for deprecated path detection.
     """
     hits: List[Path] = []
     for path in LEGACY_CONFIGS:
@@ -264,6 +298,9 @@ def _cache_key(config_path: Path) -> str:
 
     Returns:
         str: Cache key string.
+
+    Notes:
+        Private helper for cache key derivation.
     """
     return config_path.resolve().as_posix()
 
@@ -276,6 +313,9 @@ def _load_cache(path: Path) -> dict:
 
     Returns:
         dict: Cache entries mapping.
+
+    Notes:
+        Private helper for cache loading.
     """
     try:
         content = read_text(path, encoding='utf-8')
@@ -295,6 +335,9 @@ def _save_cache(path: Path, entries: dict) -> None:
     Args:
         path (Path): Cache file path.
         entries (dict): Cache entries mapping.
+
+    Notes:
+        Private helper for cache persistence.
     """
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
@@ -315,6 +358,9 @@ def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
 
     Returns:
         List[Path]: Normalized resolved paths.
+
+    Notes:
+        Private helper for fingerprint path normalization.
     """
     resolved: List[Path] = []
     for path in paths:
@@ -331,6 +377,9 @@ def _safe_resolve(path: Path) -> Path:
 
     Returns:
         Path: Resolved path with long-path prefix when needed.
+
+    Notes:
+        Private helper for Windows long-path safety.
     """
     try:
         resolved = path.resolve()
@@ -358,6 +407,9 @@ def _compute_fingerprint(config_path: Path, md_paths: List[Path], root: Path) ->
 
     Returns:
         Optional[str]: Fingerprint token or None on errors.
+
+    Notes:
+        Private helper for markdownlint cache fingerprints.
     """
     try:
         config_stat = config_path.stat()
@@ -390,6 +442,9 @@ def _update_cache(
         cache_entries (Optional[dict]): Cache entries mapping.
         config_path (Path): Config file path.
         fingerprint (str): Fingerprint token.
+
+    Notes:
+        Private helper for cache updates.
     """
     if cache_path is None or cache_entries is None:
         return
@@ -409,6 +464,9 @@ def _run_markdownlint(config_path: Path, paths: List[Path], root: Path) -> int:
 
     Returns:
         int: Exit code.
+
+    Notes:
+        Private helper for invoking markdownlint.
     """
     cmd = list(_select_command())
     cmd.extend(['--config', str(config_path)])
@@ -431,6 +489,9 @@ def _normalize_scoped_paths(paths: List[Path], root: Path) -> List[str]:
 
     Returns:
         List[str]: Normalized relative paths.
+
+    Notes:
+        Private helper for scoped config globs.
     """
     rel_paths: List[str] = []
     seen = set()
@@ -456,6 +517,9 @@ def _replace_globs_section(config_text: str, globs: List[str]) -> str:  # noqa: 
 
     Returns:
         str: Updated config text.
+
+    Notes:
+        Private helper for scoped config updates.
     """
     lines = config_text.splitlines()
     new_lines: List[str] = []
@@ -499,6 +563,9 @@ def _write_scoped_config(config_path: Path, md_paths: List[Path], root: Path) ->
 
     Returns:
         Path: Scoped config path.
+
+    Notes:
+        Private helper for scoped config output.
     """
     scoped_dir = root / 'var' / 'tmp' / 'markdownlint'
     scoped_dir.mkdir(parents=True, exist_ok=True)
