@@ -18,7 +18,7 @@ from typing import Optional
 from typing import Type
 
 from di_effect_cli.agents.io.json import json_line
-from di_effect_cli.agents.time import now_ts
+from di_effect_cli.agents.core.time import now_ts
 
 # ============================================================================
 # Exports

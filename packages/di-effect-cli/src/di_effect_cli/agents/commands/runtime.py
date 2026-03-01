@@ -24,12 +24,12 @@ from di_effect_cli.agents.commands.commit import run_commit
 from di_effect_cli.agents.commands.diagnostics import run_doctor
 from di_effect_cli.agents.commands.diagnostics import run_focus
 from di_effect_cli.agents.commands.tasks import run_files
-from di_effect_cli.agents.config import load_git_config
-from di_effect_cli.agents.config import load_score_config
+from di_effect_cli.agents.core.config import load_git_config
+from di_effect_cli.agents.core.config import load_score_config
 from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.git.status import git_is_clean
 from di_effect_cli.agents.git.status import git_status_entries
-from di_effect_cli.agents.identity import get_agent_id
+from di_effect_cli.agents.core.identity import get_agent_id
 from di_effect_cli.agents.io.output import fail
 from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.board import sync_board
@@ -42,7 +42,7 @@ from di_effect_cli.agents.state.presence import write_agent_heartbeat
 from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
-from di_effect_cli.agents.time import parse_ts
+from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.output import emit_line
 
 # ============================================================================

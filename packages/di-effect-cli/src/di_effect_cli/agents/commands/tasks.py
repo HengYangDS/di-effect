@@ -14,8 +14,8 @@ from typing import List
 
 from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.git.status import git_status_files
-from di_effect_cli.agents.identity import get_agent_id
-from di_effect_cli.agents.identity import validate_task_id
+from di_effect_cli.agents.core.identity import get_agent_id
+from di_effect_cli.agents.core.identity import validate_task_id
 from di_effect_cli.agents.io.files import merge_files
 from di_effect_cli.agents.io.files import normalize_files
 from di_effect_cli.agents.io.output import fail

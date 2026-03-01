@@ -20,7 +20,7 @@ from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.presence import load_agent_heartbeats
 from di_effect_cli.agents.state.tasks import build_state
-from di_effect_cli.agents.time import now_ts
+from di_effect_cli.agents.core.time import now_ts
 
 # ============================================================================
 # Exports

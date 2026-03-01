@@ -20,8 +20,8 @@ from typing import List
 from di_effect_cli.agents.io.json import read_json
 from di_effect_cli.agents.io.json import write_json
 from di_effect_cli.agents.io.paths import get_paths
-from di_effect_cli.agents.time import now_ts
-from di_effect_cli.agents.time import parse_ts
+from di_effect_cli.agents.core.time import now_ts
+from di_effect_cli.agents.core.time import parse_ts
 
 # ============================================================================
 # Exports

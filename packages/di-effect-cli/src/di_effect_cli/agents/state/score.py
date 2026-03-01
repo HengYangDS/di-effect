@@ -16,7 +16,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.agents.time import parse_ts
+from di_effect_cli.agents.core.time import parse_ts
 
 # ============================================================================
 # Exports

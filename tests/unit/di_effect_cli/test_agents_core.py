@@ -9,11 +9,11 @@ import os
 from pathlib import Path
 from types import SimpleNamespace
 
-import di_effect_cli.agents.config as config_mod
+import di_effect_cli.agents.core.config as config_mod
 import di_effect_cli.agents.git.branches as git_branches_mod
 import di_effect_cli.agents.git.diff as git_diff_mod
 import di_effect_cli.agents.git.status as git_status_mod
-import di_effect_cli.agents.identity as identity_mod
+import di_effect_cli.agents.core.identity as identity_mod
 import di_effect_cli.agents.io.files as files_mod
 import di_effect_cli.agents.io.json as json_mod
 import di_effect_cli.agents.io.lock as lock_mod
@@ -25,7 +25,7 @@ import di_effect_cli.agents.state.events as events_mod
 import di_effect_cli.agents.state.presence as presence_mod
 import di_effect_cli.agents.state.score as score_mod
 import di_effect_cli.agents.state.tasks as state_mod
-import di_effect_cli.agents.time as time_mod
+import di_effect_cli.agents.core.time as time_mod
 from di_effect_core.exceptions.config import ConfigError
 
 # ============================================================================

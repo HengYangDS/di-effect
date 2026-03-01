@@ -10,7 +10,7 @@
 
 - Added GitLab CI pipeline to gate dev -> master sync on quality checks, compliance, and fast tests.
 - Added quality trend recorder for lint/doc/layout gates with artifact outputs.
-- Consolidated ACP-2 legacy shim exports via shared helper.
+- Removed ACP-2 legacy shims to enforce core-only imports.
 - Blocked legacy markdownlint config names in markdown lint check.
 
 ---
@@ -21,10 +21,21 @@
 - `scripts/maintenance/record_quality_trends.py`
 - `scripts/git/fast_forward_master.py`
 - `scripts/checks/check_markdown_lint.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/_legacy_shim.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/config.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/identity.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/time.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/config.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/identity.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/time.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/claims.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/runtime.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/io/lock.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/state/board.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/state/claims.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/state/events.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/state/presence.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/state/score.py`
+- `tests/unit/di_effect_cli/test_agents_core.py`
 - `docs/ssot/guides/reference/runbooks/09_MAKEFILE_AND_CI.md`
 - `docs/ssot/guides/reference/08_CODE_QUALITY_REPORT.md`
 - `docs/ssot/guides/reference/06_REPO_LAYOUT.md`

@@ -13,10 +13,10 @@ import sys
 from types import SimpleNamespace
 
 from di_effect_cli.agents.commands.claims import claim_task
-from di_effect_cli.agents.config import load_score_config
+from di_effect_cli.agents.core.config import load_score_config
 from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.constants import OVERLAP_PREVIEW_LIMIT
-from di_effect_cli.agents.identity import get_agent_id
+from di_effect_cli.agents.core.identity import get_agent_id
 from di_effect_cli.agents.io.output import emit_json
 from di_effect_cli.agents.io.output import fail
 from di_effect_cli.agents.state.board import sync_board
