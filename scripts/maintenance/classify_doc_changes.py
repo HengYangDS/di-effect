@@ -73,6 +73,7 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
+    """Run the doc change classifier."""
     args = SimpleNamespace(
         base=base,
         output=output,
@@ -98,11 +99,13 @@ def run(
 
 
 def _normalize_text(text: str) -> str:
+    """Normalize text for format-only comparison."""
     cleaned = text.lstrip('\ufeff')
     return WHITESPACE_RE.sub(' ', cleaned).strip()
 
 
 def _is_skipped_path(path: Path) -> bool:
+    """Return True when a path should be skipped."""
     parts = set(path.parts)
     if parts & set(DEFAULT_SKIP_ROOTS):
         return True
@@ -110,6 +113,7 @@ def _is_skipped_path(path: Path) -> bool:
 
 
 def _expand_paths(root: Path, paths: List[Path]) -> List[Path]:
+    """Expand input paths into markdown files."""
     candidates = iter_paths_by_glob(
         root,
         [MARKDOWN_GLOB],
@@ -121,6 +125,7 @@ def _expand_paths(root: Path, paths: List[Path]) -> List[Path]:
 
 
 def _git_output(root: Path, command: List[str]) -> List[str]:
+    """Run a git command and return trimmed output lines."""
     result = run_command(
         command,
         cwd=root,
@@ -137,16 +142,19 @@ def _git_output(root: Path, command: List[str]) -> List[str]:
 
 
 def _git_diff_paths(root: Path, base: str) -> List[Path]:
+    """Return paths changed since the git base."""
     lines = _git_output(root, ['git', 'diff', '--name-only', base])
     return [root / Path(line) for line in lines]
 
 
 def _git_untracked_paths(root: Path) -> List[Path]:
+    """Return untracked file paths."""
     lines = _git_output(root, ['git', 'ls-files', '--others', '--exclude-standard'])
     return [root / Path(line) for line in lines]
 
 
 def _collect_candidate_paths(root: Path, base: str, paths: List[Path]) -> List[Path]:
+    """Collect candidate markdown paths to classify."""
     if paths:
         return _expand_paths(root, paths)
     candidates = _git_diff_paths(root, base) + _git_untracked_paths(root)
@@ -161,6 +169,7 @@ def _collect_candidate_paths(root: Path, base: str, paths: List[Path]) -> List[P
 
 
 def _git_show_text(root: Path, base: str, rel_path: Path) -> Optional[str]:
+    """Return file contents at base for a path, if present."""
     command = ['git', 'show', '{0}:{1}'.format(base, rel_path.as_posix())]
     result = run_command(
         command,
@@ -176,10 +185,12 @@ def _git_show_text(root: Path, base: str, rel_path: Path) -> Optional[str]:
 
 
 def _read_current_text(path: Path) -> str:
+    """Read the current file contents."""
     return read_text(path, encoding='utf-8', errors='replace')
 
 
 def _classify_file(root: Path, base: str, path: Path) -> Dict[str, object]:
+    """Classify a markdown file change."""
     rel_path = path.relative_to(root)
     entry: Dict[str, object] = {
         'path': rel_path.as_posix(),
@@ -201,6 +212,7 @@ def _classify_file(root: Path, base: str, path: Path) -> Dict[str, object]:
 
 
 def _summarize(entries: List[Dict[str, object]]) -> Dict[str, int]:
+    """Summarize classification results."""
     summary = {'total': len(entries), 'format-only': 0, 'content': 0, 'new': 0, 'deleted': 0}
     for entry in entries:
         status = entry.get('status', 'content')
@@ -212,6 +224,7 @@ def _summarize(entries: List[Dict[str, object]]) -> Dict[str, int]:
 
 
 def _render_markdown(base: str, summary: Dict[str, int], entries: List[Dict[str, object]]) -> str:
+    """Render a markdown summary report."""
     lines = [
         '# Doc Change Classification',
         '',
@@ -237,6 +250,7 @@ def _render_markdown(base: str, summary: Dict[str, int], entries: List[Dict[str,
 
 
 def _write_report(path: Path, content: str, *, check: bool) -> bool:
+    """Write or check a report file, returning dirty status."""
     output_path = ensure_output_file(path)
     if check:
         if output_path.exists() and read_text(output_path, encoding='utf-8') == content:
@@ -249,6 +263,7 @@ def _write_report(path: Path, content: str, *, check: bool) -> bool:
 
 
 def _run(args: SimpleNamespace, *, root: Path) -> int:
+    """Execute the classification workflow."""
     candidates = _collect_candidate_paths(root, args.base, args.paths)
     if not candidates:
         emit_line('No Markdown files to classify.')
@@ -276,6 +291,7 @@ def _run(args: SimpleNamespace, *, root: Path) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

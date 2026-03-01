@@ -78,6 +78,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the CLI framework check."""
     args = SimpleNamespace(root=root, paths=paths)
     apply_cli_options(
         ctx,
@@ -132,6 +133,7 @@ def _scan_files(root: Path, files: Iterable[Path]) -> List[Tuple[str, int, str]]
 
 
 def _resolve_cache_enabled() -> bool:
+    """Return True when cache is enabled via env."""
     raw = os.environ.get(CACHE_ENV)
     if raw is None:
         return False
@@ -139,6 +141,7 @@ def _resolve_cache_enabled() -> bool:
 
 
 def _resolve_cache_path(root: Path) -> Path:
+    """Resolve the cache path from env or default."""
     raw = os.environ.get(CACHE_PATH_ENV)
     if raw:
         return Path(raw).expanduser().resolve()
@@ -146,10 +149,12 @@ def _resolve_cache_path(root: Path) -> Path:
 
 
 def _cache_key() -> str:
+    """Return the cache entry key for this check."""
     return 'cli_framework'
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cache entries from disk."""
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -165,6 +170,7 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Persist cache entries to disk."""
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -176,6 +182,7 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
+    """Append stat tokens for paths, returning success."""
     for path in paths:
         try:
             stat = path.stat()
@@ -186,6 +193,7 @@ def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
 
 
 def _compute_fingerprint(candidates: List[Path]) -> Optional[str]:
+    """Compute a cache fingerprint for candidate files."""
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     if not _append_stat_tokens(tokens, [Path(__file__).resolve()]):
         return None
@@ -233,6 +241,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

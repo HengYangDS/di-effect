@@ -74,6 +74,20 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
+    """Normalize line endings and optional BOM markers.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        check (bool): Whether to run in check-only mode.
+        strip_bom (bool): Whether to strip UTF-8 BOM markers.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+        paths (List[Path]): Files or directories to normalize.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(
         check=check,
         strip_bom=strip_bom,
@@ -96,10 +110,26 @@ def run(
 
 
 def _should_scan(path: Path) -> bool:
+    """Return whether the path should be scanned.
+
+    Args:
+        path (Path): Path to inspect.
+
+    Returns:
+        bool: True when the suffix is a known text type.
+    """
     return path.suffix.lower() in TEXT_SUFFIXES
 
 
 def _iter_scan_paths(root: Path) -> Iterable[Path]:
+    """Iterate text files under the repo root.
+
+    Args:
+        root (Path): Repo root path.
+
+    Yields:
+        Path: Candidate file paths.
+    """
     for path in iter_paths_by_glob(root, ['*'], skip_parts=DEFAULT_SKIP_PARTS):
         if not _should_scan(path):
             continue
@@ -107,6 +137,14 @@ def _iter_scan_paths(root: Path) -> Iterable[Path]:
 
 
 def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
+    """Iterate text files under a directory.
+
+    Args:
+        path (Path): Directory path.
+
+    Yields:
+        Path: Candidate file paths.
+    """
     for candidate in iter_paths_by_glob(path, ['*'], skip_parts=DEFAULT_SKIP_PARTS):
         if not _should_scan(candidate):
             continue
@@ -114,6 +152,14 @@ def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
 
 
 def _safe_exists(path: Path) -> bool:
+    """Return whether a path exists without raising.
+
+    Args:
+        path (Path): Path to check.
+
+    Returns:
+        bool: True when the path exists.
+    """
     try:
         return path.exists()
     except OSError:
@@ -121,6 +167,14 @@ def _safe_exists(path: Path) -> bool:
 
 
 def _safe_is_dir(path: Path) -> bool:
+    """Return whether a path is a directory without raising.
+
+    Args:
+        path (Path): Path to check.
+
+    Returns:
+        bool: True when the path is a directory.
+    """
     try:
         return path.is_dir()
     except OSError:
@@ -128,6 +182,14 @@ def _safe_is_dir(path: Path) -> bool:
 
 
 def _safe_resolve(path: Path) -> Path:
+    """Resolve a path without raising on errors.
+
+    Args:
+        path (Path): Path to resolve.
+
+    Returns:
+        Path: Resolved path when possible, otherwise the input path.
+    """
     try:
         return path.resolve()
     except OSError:
@@ -135,6 +197,15 @@ def _safe_resolve(path: Path) -> Path:
 
 
 def _normalize_candidate(root: Path, raw: Optional[Path]) -> Optional[Path]:
+    """Normalize a raw path candidate to an existing path.
+
+    Args:
+        root (Path): Repo root.
+        raw (Optional[Path]): Raw path value.
+
+    Returns:
+        Optional[Path]: Normalized path or None when missing.
+    """
     if raw is None:
         return None
     candidate = raw if raw.is_absolute() else root / raw
@@ -144,6 +215,15 @@ def _normalize_candidate(root: Path, raw: Optional[Path]) -> Optional[Path]:
 
 
 def _collect_dir_paths(path: Path, seen: set) -> List[Path]:
+    """Collect normalized scan paths under a directory.
+
+    Args:
+        path (Path): Directory path.
+        seen (set): Resolved paths already collected.
+
+    Returns:
+        List[Path]: Unique resolved file paths.
+    """
     resolved: List[Path] = []
     for entry in _iter_paths_for_dir(path):
         resolved_path = _safe_resolve(entry)
@@ -155,6 +235,15 @@ def _collect_dir_paths(path: Path, seen: set) -> List[Path]:
 
 
 def _collect_file_path(path: Path, seen: set) -> List[Path]:
+    """Collect a normalized file path when eligible.
+
+    Args:
+        path (Path): File path to inspect.
+        seen (set): Resolved paths already collected.
+
+    Returns:
+        List[Path]: Single-item list or empty list when skipped.
+    """
     if not _should_scan(path):
         return []
     resolved_path = _safe_resolve(path)
@@ -165,6 +254,16 @@ def _collect_file_path(path: Path, seen: set) -> List[Path]:
 
 
 def _expand_paths(root: Path, raw: Optional[Path], seen: set) -> List[Path]:
+    """Expand a raw path into normalized scan paths.
+
+    Args:
+        root (Path): Repo root.
+        raw (Optional[Path]): Raw path value.
+        seen (set): Resolved paths already collected.
+
+    Returns:
+        List[Path]: Normalized file paths.
+    """
     candidate = _normalize_candidate(root, raw)
     if candidate is None:
         return []
@@ -174,6 +273,15 @@ def _expand_paths(root: Path, raw: Optional[Path], seen: set) -> List[Path]:
 
 
 def _resolve_paths(root: Path, raw_paths: List[Path]) -> List[Path]:
+    """Resolve CLI paths into scan targets.
+
+    Args:
+        root (Path): Repo root.
+        raw_paths (List[Path]): Raw CLI paths.
+
+    Returns:
+        List[Path]: Normalized file paths.
+    """
     if not raw_paths:
         return list(_iter_scan_paths(root))
     resolved: List[Path] = []
@@ -184,6 +292,15 @@ def _resolve_paths(root: Path, raw_paths: List[Path]) -> List[Path]:
 
 
 def _normalize_bytes(data: bytes, *, strip_bom: bool) -> Tuple[bytes, bool, bool, bool]:
+    """Normalize line endings and optional BOM markers.
+
+    Args:
+        data (bytes): File bytes.
+        strip_bom (bool): Whether to strip UTF-8 BOM markers.
+
+    Returns:
+        Tuple[bytes, bool, bool, bool]: Normalized bytes, changed flag, BOM flag, CRLF flag.
+    """
     original = data
     had_bom = data.startswith(BOM)
     if had_bom and strip_bom:
@@ -196,6 +313,17 @@ def _normalize_bytes(data: bytes, *, strip_bom: bool) -> Tuple[bytes, bool, bool
 
 
 class _ScanResult(NamedTuple):
+    """Normalized scan result for a single file.
+
+    Attributes:
+        path (Path): Absolute file path.
+        rel_path (Path): Path relative to repo root.
+        normalized (bytes): Normalized file bytes.
+        changed (bool): Whether normalization changed the file.
+        had_bom (bool): Whether the file had a BOM marker.
+        had_crlf (bool): Whether the file had CRLF or CR line endings.
+    """
+
     path: Path
     rel_path: Path
     normalized: bytes
@@ -210,6 +338,16 @@ def _process_path(
     root: Path,
     strip_bom: bool,
 ) -> Optional[_ScanResult]:
+    """Read and normalize a file path.
+
+    Args:
+        path (Path): File path to process.
+        root (Path): Repo root.
+        strip_bom (bool): Whether to strip UTF-8 BOM markers.
+
+    Returns:
+        Optional[_ScanResult]: Scan result or None on read errors.
+    """
     try:
         data = path.read_bytes()
     except OSError:
@@ -226,6 +364,16 @@ def _process_path(
 
 
 def _collect_results(paths: List[Path], *, root: Path, strip_bom: bool) -> List[_ScanResult]:
+    """Collect scan results for target paths.
+
+    Args:
+        paths (List[Path]): File paths to scan.
+        root (Path): Repo root.
+        strip_bom (bool): Whether to strip UTF-8 BOM markers.
+
+    Returns:
+        List[_ScanResult]: Scan results.
+    """
     results: List[_ScanResult] = []
     for path in paths:
         result = _process_path(path, root=root, strip_bom=strip_bom)
@@ -238,6 +386,14 @@ def _collect_results(paths: List[Path], *, root: Path, strip_bom: bool) -> List[
 def _summarize_results(
     results: List[_ScanResult],
 ) -> Tuple[List[Path], List[Path], List[Path]]:
+    """Summarize scan results into offender lists.
+
+    Args:
+        results (List[_ScanResult]): Scan results.
+
+    Returns:
+        Tuple[List[Path], List[Path], List[Path]]: BOM, CRLF, and changed paths.
+    """
     bom_offenders = [result.rel_path for result in results if result.had_bom]
     crlf_offenders = [result.rel_path for result in results if result.had_crlf]
     changed_files = [result.rel_path for result in results if result.changed]
@@ -245,6 +401,15 @@ def _summarize_results(
 
 
 def _emit_check_results(bom_offenders: List[Path], crlf_offenders: List[Path]) -> int:
+    """Emit check-only results and return status.
+
+    Args:
+        bom_offenders (List[Path]): Files with BOM markers.
+        crlf_offenders (List[Path]): Files with CRLF/CR line endings.
+
+    Returns:
+        int: Exit code.
+    """
     failed = False
     if bom_offenders:
         failed = True
@@ -263,6 +428,11 @@ def _emit_check_results(bom_offenders: List[Path], crlf_offenders: List[Path]) -
 
 
 def _apply_changes(results: List[_ScanResult]) -> None:
+    """Write normalized bytes for changed files.
+
+    Args:
+        results (List[_ScanResult]): Scan results to apply.
+    """
     for result in results:
         if not result.changed:
             continue
@@ -273,6 +443,14 @@ def _apply_changes(results: List[_ScanResult]) -> None:
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Run the normalization workflow.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        int: Exit code.
+    """
     root = ROOT
     paths = _resolve_paths(root, args.paths)
     results = _collect_results(paths, root=root, strip_bom=args.strip_bom)
@@ -292,6 +470,7 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
+    """Run the line ending normalization CLI."""
     return run_app(app)
 
 

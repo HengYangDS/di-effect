@@ -43,7 +43,7 @@ package), **Planned** (not delivered).
 | di-effect-fp            | core, compat             | FP adapters           | IO/State/Reader/Writer wrappers + laws | Implemented |
 | di-effect-data          | core, compat, stdlib, db | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
 | di-effect-validators    | core, compat             | Validation adapters   | Minimal validation reports + adapters  | Implemented |
-| di-effect-perf          | core, compat             | Performance analysis  | Graph stats + caching                  | Implemented |
+| di-effect-perf          | core, compat, stdlib     | Performance analysis  | Graph stats + caching                  | Implemented |
 | di-effect-async         | core, compat             | Async enhancements    | Async scope + concurrency              | Implemented |
 | di-effect-test          | core                     | Testing utilities     | Mock injection + fixtures              | Implemented |
 | di-effect-cli           | core, compat, stdlib     | CLI helpers           | Rich/typer/tqdm adapters               | Implemented |

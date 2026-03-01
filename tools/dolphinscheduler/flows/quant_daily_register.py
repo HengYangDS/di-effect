@@ -17,6 +17,7 @@ from di_effect_cli.output import emit_line
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.config.env import require_env
 from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
@@ -39,7 +40,17 @@ def _post_form(
     *,
     method: str = 'POST',
 ) -> Dict[str, object]:
-    """Return post form."""
+    """Return post form.
+
+    Args:
+        url (str): Endpoint URL.
+        payload (Dict[str, object]): Form payload.
+        headers (Optional[Dict[str, str]]): Optional headers.
+        method (str): HTTP method.
+
+    Returns:
+        Dict[str, object]: Parsed JSON response.
+    """
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {}, method=method)
     with request.urlopen(req, timeout=10) as resp:
@@ -53,7 +64,16 @@ def _request_json(
     *,
     method: Optional[str] = None,
 ) -> Dict[str, object]:
-    """Return request JSON."""
+    """Return request JSON.
+
+    Args:
+        url (str): Endpoint URL.
+        headers (Optional[Dict[str, str]]): Optional headers.
+        method (Optional[str]): HTTP method override.
+
+    Returns:
+        Dict[str, object]: Parsed JSON response.
+    """
     req = request.Request(url, headers=headers or {}, method=method)
     with request.urlopen(req, timeout=10) as resp:
         body = resp.read().decode('utf-8')
@@ -61,12 +81,31 @@ def _request_json(
 
 
 def _session_headers(session_id: str) -> Dict[str, str]:
-    """Return session headers."""
+    """Return session headers.
+
+    Args:
+        session_id (str): Session id.
+
+    Returns:
+        Dict[str, str]: Session headers mapping.
+    """
     return {'sessionId': session_id}
 
 
 def _login(base_url: str, username: str, password: str) -> str:
-    """Return login."""
+    """Return login.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        username (str): Username.
+        password (str): Password.
+
+    Returns:
+        str: Session id.
+
+    Raises:
+        RuntimeError: If login fails.
+    """
     payload = {'userName': username, 'userPassword': password}
     response = _post_form(f'{base_url}/login', payload)
     data = response.get('data') if isinstance(response.get('data'), dict) else {}
@@ -78,7 +117,20 @@ def _login(base_url: str, username: str, password: str) -> str:
 
 
 def _ensure_project(base_url: str, session_id: str, name: str, description: str) -> int:
-    """Ensure project."""
+    """Ensure project.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        session_id (str): Session id.
+        name (str): Project name.
+        description (str): Project description.
+
+    Returns:
+        int: Project code.
+
+    Raises:
+        RuntimeError: If project creation fails.
+    """
     headers = _session_headers(session_id)
     projects = _request_json(f'{base_url}/projects/list', headers=headers)
     items = projects.get('data') or []
@@ -98,7 +150,17 @@ def _ensure_project(base_url: str, session_id: str, name: str, description: str)
 def _find_process_definition(
     base_url: str, session_id: str, project_code: int, name: str
 ) -> Optional[int]:
-    """Find process definition."""
+    """Find process definition.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        session_id (str): Session id.
+        project_code (int): Project code.
+        name (str): Process definition name.
+
+    Returns:
+        Optional[int]: Process definition code if found.
+    """
     headers = _session_headers(session_id)
     query = parse.urlencode({'name': name})
     response = _request_json(
@@ -124,7 +186,18 @@ def _find_process_definition(
 
 
 def _get_user_info(base_url: str, session_id: str) -> Dict[str, object]:
-    """Return user info."""
+    """Return user info.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        session_id (str): Session id.
+
+    Returns:
+        Dict[str, object]: User info payload.
+
+    Raises:
+        RuntimeError: If user info retrieval fails.
+    """
     headers = _session_headers(session_id)
     response = _request_json(f'{base_url}/users/get-user-info', headers=headers)
     data = response.get('data')
@@ -135,7 +208,14 @@ def _get_user_info(base_url: str, session_id: str) -> Dict[str, object]:
 
 
 def _fetch_start_params(base_url: str) -> Optional[list]:
-    """Fetch start params."""
+    """Fetch start params.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+
+    Returns:
+        Optional[list]: Parameter spec list when available.
+    """
     try:
         spec = _request_json(f'{base_url}/v3/api-docs/v1')
     except (OSError, RuntimeError, TypeError, ValueError):
@@ -153,7 +233,14 @@ def _fetch_start_params(base_url: str) -> Optional[list]:
 
 
 def _default_param_value(param: Dict[str, object]) -> object:
-    """Return default param value."""
+    """Return default param value.
+
+    Args:
+        param (Dict[str, object]): Parameter schema.
+
+    Returns:
+        object: Default parameter value.
+    """
     schema = param.get('schema') if isinstance(param.get('schema'), dict) else {}
     if isinstance(schema, dict) and 'default' in schema:
         return schema['default']
@@ -169,7 +256,15 @@ def _default_param_value(param: Dict[str, object]) -> object:
 
 
 def _build_start_payload(process_code: int, params: Optional[list]) -> Dict[str, object]:
-    """Build start payload."""
+    """Build start payload.
+
+    Args:
+        process_code (int): Process definition code.
+        params (Optional[list]): Parameter definitions.
+
+    Returns:
+        Dict[str, object]: Start payload mapping.
+    """
     payload: Dict[str, object] = {}
     now = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
     if not params:
@@ -211,7 +306,20 @@ def _start_process_instance(
     project_code: int,
     process_code: int,
 ) -> Dict[str, object]:
-    """Start process instance."""
+    """Start process instance.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        session_id (str): Session id.
+        project_code (int): Project code.
+        process_code (int): Process definition code.
+
+    Returns:
+        Dict[str, object]: Start process response.
+
+    Raises:
+        RuntimeError: If the start request fails.
+    """
     headers = _session_headers(session_id)
     params = _fetch_start_params(base_url)
     payload = _build_start_payload(process_code, params)
@@ -233,7 +341,13 @@ def _normalize_task_definitions(
     project_code: int,
     user_id: int,
 ) -> None:
-    """Normalize task definitions."""
+    """Normalize task definitions.
+
+    Args:
+        definition (Dict[str, object]): Process definition payload.
+        project_code (int): Project code.
+        user_id (int): User id.
+    """
     raw_tasks = json.loads(definition['taskDefinitionJson'])
     for task in raw_tasks:
         task.setdefault('projectCode', project_code)
@@ -266,7 +380,21 @@ def _create_or_update_definition(
     *,
     code: Optional[int],
 ) -> int:
-    """Create or update definition."""
+    """Create or update definition.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        session_id (str): Session id.
+        project_code (int): Project code.
+        definition (Dict[str, object]): Process definition payload.
+        code (Optional[int]): Existing process code.
+
+    Returns:
+        int: Process definition code.
+
+    Raises:
+        RuntimeError: If create or update fails.
+    """
     headers = _session_headers(session_id)
     params = {
         'name': definition['name'],
@@ -347,7 +475,19 @@ def _set_release_state(
     name: str,
     state: str,
 ) -> None:
-    """Build set release state."""
+    """Build set release state.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        session_id (str): Session id.
+        project_code (int): Project code.
+        code (int): Process definition code.
+        name (str): Process definition name.
+        state (str): Release state.
+
+    Raises:
+        RuntimeError: If release update fails.
+    """
     headers = _session_headers(session_id)
     response = _post_form(
         f'{base_url}/projects/{project_code}/process-definition/{code}/release',
@@ -366,7 +506,15 @@ def _release_definition(
     code: int,
     name: str,
 ) -> None:
-    """Return release definition."""
+    """Return release definition.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        session_id (str): Session id.
+        project_code (int): Project code.
+        code (int): Process definition code.
+        name (str): Process definition name.
+    """
     _set_release_state(base_url, session_id, project_code, code, name, 'ONLINE')
 
 
@@ -376,15 +524,17 @@ def _release_definition(
 
 
 def main() -> int:
+    """Register the quant daily workflow in DolphinScheduler.
+
+    Returns:
+        int: Exit code.
+    """
     bootstrap_repo_paths(Path(__file__))
     from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quant_daily_pipeline
 
-    base_url = get_env(
-        'DOLPHINSCHEDULER_BASE_URL',
-        default='http://localhost:12345/dolphinscheduler',
-    ).rstrip('/')
-    username = get_env('DOLPHINSCHEDULER_USER', default='admin')
-    password = get_env('DOLPHINSCHEDULER_PASSWORD', default='ChangeMe_123!')
+    base_url = require_env('DOLPHINSCHEDULER_BASE_URL').rstrip('/')
+    username = require_env('DOLPHINSCHEDULER_USER')
+    password = require_env('DOLPHINSCHEDULER_PASSWORD')
     project_name = get_env('DOLPHINSCHEDULER_PROJECT', default='di_effect_demo')
     project_desc = get_env('DOLPHINSCHEDULER_PROJECT_DESC', default='di-effect demo')
     trade_date = get_env('DI_EFFECT_E2E_TRADE_DATE', default='2026-01-02')

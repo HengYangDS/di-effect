@@ -23,7 +23,7 @@ This document is the final part of the 03 series and focuses on **testing and qu
 ## Table of Contents
 
 1. [Test suite overview](#test-suite-overview)
-1. [P1-5: failure scenario tests](#p1-5-failure-scenario-tests)
+1. [P1-5: failure scenario tests](#failure-scenario-tests-p1-5)
 1. [Completeness checks](#completeness-checks)
 
 ---
@@ -54,7 +54,7 @@ fixture-scoped injector) to avoid cross-test leakage.
 
 ---
 
-## P1-5: failure scenario tests
+## Failure Scenario Tests (P1-5)
 
 - **Problem**: The original design only covered success paths, not failures.
 - **Priority**: P1 - important (production stability)

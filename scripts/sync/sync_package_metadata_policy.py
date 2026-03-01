@@ -67,6 +67,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Sync package metadata policy tables."""
     args = SimpleNamespace(check=check)
     apply_cli_options(
         ctx,
@@ -85,6 +86,7 @@ def run(
 
 
 def _extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
+    """Extract the project name from a pyproject."""
     project = pyproject.get('project')
     if isinstance(project, dict):
         name = project.get('name')
@@ -94,6 +96,7 @@ def _extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
 
 
 def _extract_extras(pyproject: Dict[str, object], source: Path) -> List[str]:
+    """Extract optional extras from a pyproject."""
     project = pyproject.get('project')
     if project is None:
         return []
@@ -107,6 +110,7 @@ def _extract_extras(pyproject: Dict[str, object], source: Path) -> List[str]:
 
 
 def _collect_extras(root: Path) -> Dict[str, List[str]]:
+    """Collect extras for each package."""
     extras_by_package: Dict[str, List[str]] = {}
     for pyproject_path in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
@@ -116,6 +120,7 @@ def _collect_extras(root: Path) -> Dict[str, List[str]]:
 
 
 def _build_shared_extras(extras_by_package: Dict[str, List[str]]) -> Dict[str, List[str]]:
+    """Build a map of shared extras to packages."""
     extras_to_packages: Dict[str, List[str]] = {}
     for package, extras in extras_by_package.items():
         for extra in extras:
@@ -128,10 +133,12 @@ def _build_shared_extras(extras_by_package: Dict[str, List[str]]) -> Dict[str, L
 
 
 def _format_list(values: List[str]) -> str:
+    """Format a list for markdown table cells."""
     return ', '.join(values) if values else 'none'
 
 
 def _format_shared_table(shared: Dict[str, List[str]]) -> List[str]:
+    """Format the shared extras markdown table."""
     lines = ['| Extra | Packages | Notes |', '| --- | --- | --- |']
     if not shared:
         lines.append('| none | none | none |')
@@ -150,6 +157,7 @@ def _format_shared_table(shared: Dict[str, List[str]]) -> List[str]:
 def _format_package_table(
     extras_by_package: Dict[str, List[str]], shared_extras: List[str]
 ) -> List[str]:
+    """Format the per-package extras markdown table."""
     shared_set = set(shared_extras)
     lines = ['| Package | Shared extras | Unique extras |', '| --- | --- | --- |']
     for package in sorted(extras_by_package.keys()):
@@ -163,6 +171,7 @@ def _format_package_table(
 def _replace_block(
     lines: List[str], start_marker: str, end_marker: str, block_lines: List[str]
 ) -> List[str]:
+    """Replace a marker-delimited block with new lines."""
     output: List[str] = []
     in_block = False
     replaced = False
@@ -188,6 +197,7 @@ def _replace_block(
 
 
 def _sync_doc(root: Path, check: bool) -> int:
+    """Sync the policy doc content with current extras."""
     doc_path = (root / DOC_PATH).resolve()
     config_dir = resolve_mdformat_config_dir(root)
     content = read_text(doc_path, encoding='utf-8-sig')
@@ -225,7 +235,7 @@ def _sync_doc(root: Path, check: bool) -> int:
 
 
 def _run(args) -> int:
-    """Run."""
+    """Execute the sync workflow."""
     root = repo_root()
     return _sync_doc(root, args.check)
 
@@ -236,6 +246,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

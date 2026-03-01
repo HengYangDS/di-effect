@@ -11,14 +11,16 @@ services:
       PYTHONPYCACHEPREFIX: /opt/dagster/di-effect/var/cache/pycache
       DI_EFFECT_E2E_USE_DOLPHINDB: "0"
       DI_EFFECT_E2E_KEEP_ARTIFACTS: "1"
-      DI_EFFECT_IT_MYSQL_HOST: mysql
-      DI_EFFECT_IT_MYSQL_USER: admin
-      DI_EFFECT_IT_MYSQL_PASSWORD: ChangeMe_123!
-      DI_EFFECT_IT_MYSQL_DATABASE: app_db
-      DI_EFFECT_IT_MYSQL_PORT: "3306"
-      DI_EFFECT_IT_DOLPHINDB_URL: dolphindb:8848
-      DI_EFFECT_IT_DOLPHINDB_USER: admin
-      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "ChangeMe_123!"
+      DI_EFFECT_IT_MYSQL_HOST: ${DI_EFFECT_IT_MYSQL_HOST}
+      DI_EFFECT_IT_MYSQL_USER: ${DI_EFFECT_IT_MYSQL_USER}
+      DI_EFFECT_IT_MYSQL_PASSWORD: ${DI_EFFECT_IT_MYSQL_PASSWORD}
+      DI_EFFECT_IT_MYSQL_DATABASE: ${DI_EFFECT_IT_MYSQL_DATABASE}
+      DI_EFFECT_IT_MYSQL_PORT: "${DI_EFFECT_IT_MYSQL_PORT}"
+      DI_EFFECT_IT_DOLPHINDB_URL: ${DI_EFFECT_IT_DOLPHINDB_URL}
+      DI_EFFECT_IT_DOLPHINDB_USER: ${DI_EFFECT_IT_DOLPHINDB_USER}
+      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "${DI_EFFECT_IT_DOLPHINDB_PASSWORD}"
+      DAGSTER_WEB_HOST: ${DAGSTER_WEB_HOST}
+      DAGSTER_WEB_PORT: "${DAGSTER_WEB_PORT}"
     ports:
       - "3000:3000"
     volumes:
@@ -30,9 +32,9 @@ services:
     command:
       - dagster-webserver
       - -h
-      - "0.0.0.0"
+      - "${DAGSTER_WEB_HOST}"
       - -p
-      - "3000"
+      - "${DAGSTER_WEB_PORT}"
       - -w
       - /opt/dagster/app/workspace.yaml
     networks:

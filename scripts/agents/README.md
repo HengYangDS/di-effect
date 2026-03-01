@@ -9,7 +9,7 @@ Purpose: Keep coordination tooling small, testable, and designed for extension.
 - State helpers: `packages/di-effect-cli/src/di_effect_cli/agents/state/*`.
 - IO helpers: `packages/di-effect-cli/src/di_effect_cli/agents/io/*`.
 - Git helpers: `packages/di-effect-cli/src/di_effect_cli/agents/git/*`.
-- Config/constants: `packages/di-effect-cli/src/di_effect_cli/agents/config.py` and `constants.py`.
+- Config/constants: `packages/di-effect-cli/src/di_effect_cli/agents/core/*`.
 
 ---
 

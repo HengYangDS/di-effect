@@ -91,6 +91,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the CLI completion freshness check."""
     args = SimpleNamespace(
         output_dir=output_dir,
         shells=shells,
@@ -158,6 +159,7 @@ def _has_outputs(path: Path) -> bool:
 
 
 def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    """Resolve cache enablement from CLI/env defaults."""
     if value is not None:
         return value
     raw = os.environ.get(CLI_COMPLETIONS_CACHE_ENV)
@@ -167,6 +169,7 @@ def _resolve_cache_enabled(value: Optional[bool]) -> bool:
 
 
 def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    """Resolve the cache path from CLI/env defaults."""
     if value:
         return Path(value).expanduser().resolve()
     raw = os.environ.get(CLI_COMPLETIONS_CACHE_PATH_ENV)
@@ -176,10 +179,12 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 
 
 def _cache_key() -> str:
+    """Return the cache entry key for this check."""
     return 'cli_completions'
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cache entries from disk."""
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -193,6 +198,7 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Persist cache entries to disk."""
     payload = {'version': CLI_COMPLETIONS_CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -204,12 +210,14 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _collect_cli_files(root: Path, paths: List[Path]) -> List[Path]:
+    """Collect CLI script paths for fingerprinting."""
     if paths:
         return _collect_cli_files_for_paths(root, paths)
     return _collect_cli_files_from_inventory(root)
 
 
 def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
+    """Collect CLI scripts from the inventory list."""
     files: List[Path] = []
     seen = set()
     cli_package_root = package_module_path('di-effect-cli', root)
@@ -226,6 +234,7 @@ def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
 
 
 def _collect_cli_files_for_paths(root: Path, paths: List[Path]) -> List[Path]:
+    """Collect CLI scripts within provided paths."""
     resolved_paths = [normalize_path(Path(raw), root) for raw in paths]
     targets, include_cli_package = _normalize_targets(root, resolved_paths)
     files: List[Path] = []
@@ -247,12 +256,14 @@ def _collect_cli_files_for_paths(root: Path, paths: List[Path]) -> List[Path]:
 
 
 def _iter_cli_package_files(cli_package_root: Path) -> List[Path]:
+    """Return CLI package python files."""
     return list(
         iter_repo_paths_by_suffix(cli_package_root, paths=[cli_package_root], suffixes=['.py'])
     )
 
 
 def _iter_cli_target_files(target_path: Path, is_dir: bool, is_python_file: bool) -> List[Path]:
+    """Return CLI script files under a target path."""
     if is_dir:
         return [
             path
@@ -267,6 +278,7 @@ def _iter_cli_target_files(target_path: Path, is_dir: bool, is_python_file: bool
 
 
 def _add_paths(files: List[Path], seen: set, paths: List[Path]) -> None:
+    """Add paths to the list while de-duplicating."""
     for path in paths:
         resolved = path.resolve()
         if resolved in seen:
@@ -276,6 +288,7 @@ def _add_paths(files: List[Path], seen: set, paths: List[Path]) -> None:
 
 
 def _compute_fingerprint(root: Path, paths: List[Path]) -> Optional[str]:
+    """Compute a fingerprint for CLI script inputs."""
     files = _collect_cli_files(root, paths)
     if not files:
         return None
@@ -290,6 +303,7 @@ def _compute_fingerprint(root: Path, paths: List[Path]) -> Optional[str]:
 
 
 def _update_cache(cache_path: Optional[Path], cache_entries: dict, fingerprint: str) -> None:
+    """Update the cache with the latest fingerprint."""
     if cache_path is None:
         return
     cache_entries[_cache_key()] = {'fingerprint': fingerprint}
@@ -302,6 +316,7 @@ def _update_cache(cache_path: Optional[Path], cache_entries: dict, fingerprint: 
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

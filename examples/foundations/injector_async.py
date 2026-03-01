@@ -24,6 +24,8 @@ from di_effect_core.result.outcomes import Success
 from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_equal
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_int
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
@@ -35,8 +37,9 @@ class DatabaseConfig:
     """Database configuration."""
 
     def __init__(self) -> None:
-        self.host = 'localhost'
-        self.port = 5432
+        """Initialize database configuration."""
+        self.host = get_env('DI_EFFECT_EXAMPLE_DB_HOST', default='localhost')
+        self.port = get_env_int('DI_EFFECT_EXAMPLE_DB_PORT', default=5432)
         _output().info('config_created')
 
 
@@ -44,6 +47,7 @@ class AsyncDatabase:
     """Async database connection."""
 
     def __init__(self, config: Inject[DatabaseConfig]) -> None:
+        """Initialize async database connection."""
         self.config = config
         _output().info('database_connected', host=config.host, port=config.port)
 
@@ -57,6 +61,7 @@ class AsyncUserRepository:
     """Async user repository."""
 
     def __init__(self, db: Inject[AsyncDatabase]) -> None:
+        """Initialize async user repository."""
         self.db = db
         _output().info('user_repo_created')
 

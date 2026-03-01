@@ -78,6 +78,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Sync the CLI inventory block in the runbook registry."""
     args = SimpleNamespace(check=check, cache=cache, cache_path=cache_path)
     apply_cli_options(
         ctx,
@@ -133,6 +134,7 @@ def _replace_block(lines: List[str], start: str, end: str, block_lines: List[str
 
 
 def _resolve_cache_enabled(*, value: Optional[bool]) -> bool:
+    """Resolve cache enablement from CLI/env defaults."""
     if value is not None:
         return value
     raw = os.environ.get(CACHE_ENV)
@@ -142,6 +144,7 @@ def _resolve_cache_enabled(*, value: Optional[bool]) -> bool:
 
 
 def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    """Resolve the cache path from CLI/env defaults."""
     if value:
         return Path(value).expanduser().resolve()
     raw = os.environ.get(CACHE_PATH_ENV)
@@ -151,10 +154,12 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 
 
 def _cache_key() -> str:
+    """Return the cache entry key for this sync."""
     return 'cli_inventory'
 
 
 def _timing_enabled() -> bool:
+    """Return True when timing output is enabled."""
     raw = os.environ.get(TIMING_ENV)
     if raw is None:
         return False
@@ -162,6 +167,7 @@ def _timing_enabled() -> bool:
 
 
 def _emit_timing(*, enabled: bool, label: str, started: float) -> None:
+    """Emit timing output for a labeled step."""
     if not enabled:
         return
     elapsed = time.monotonic() - started
@@ -169,6 +175,7 @@ def _emit_timing(*, enabled: bool, label: str, started: float) -> None:
 
 
 def _skip_format_if_unchanged() -> bool:
+    """Return True when formatting can be skipped if unchanged."""
     raw = os.environ.get(SKIP_FORMAT_ENV)
     if raw is None:
         return False
@@ -176,6 +183,7 @@ def _skip_format_if_unchanged() -> bool:
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cache entries from disk."""
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -189,6 +197,7 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Persist cache entries to disk."""
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -200,6 +209,7 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _script_token() -> Optional[str]:
+    """Return a fingerprint token for this script."""
     try:
         stat = Path(__file__).resolve().stat()
     except OSError:
@@ -208,6 +218,7 @@ def _script_token() -> Optional[str]:
 
 
 def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
+    """Append stat tokens for paths, returning success."""
     for path in paths:
         try:
             stat = path.stat()
@@ -218,6 +229,7 @@ def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
 
 
 def _collect_cli_sources(root: Path) -> List[Path]:
+    """Collect CLI source files for fingerprinting."""
     entries: List[Path] = []
     seen = set()
     for path in cli_inventory.iter_cli_scripts(root):
@@ -235,6 +247,7 @@ def _collect_cli_sources(root: Path) -> List[Path]:
 
 
 def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) -> Optional[str]:  # noqa: C901
+    """Compute a cache fingerprint for the CLI inventory inputs."""
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     script_token = _script_token()
     if script_token:
@@ -273,6 +286,7 @@ def _maybe_update_cache(
     cache_path: Optional[Path],
     cache_entries: Optional[dict],
 ) -> None:
+    """Update cache entries if a fingerprint is available."""
     if cache_path is None or cache_entries is None:
         return
     fingerprint = _compute_fingerprint(root, runbook, config_dir)
@@ -283,7 +297,7 @@ def _maybe_update_cache(
 
 
 def _run(args) -> int:  # noqa: C901
-    """Run."""
+    """Execute the CLI inventory sync."""
     root = repo_root()
     config_dir = resolve_mdformat_config_dir(root)
     runbook = root / 'docs' / 'ssot' / 'guides' / 'reference' / '05_RUNBOOK_REGISTRY.md'
@@ -342,6 +356,7 @@ def _run(args) -> int:  # noqa: C901
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

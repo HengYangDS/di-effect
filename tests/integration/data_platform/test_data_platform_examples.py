@@ -7,6 +7,7 @@
 import pytest
 
 from di_effect_compat.cache import cache
+from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_URI
 from tests._allure import attach_json
 from tests._allure import attach_markdown
 from tests._allure import epic
@@ -539,7 +540,7 @@ def test_stage3_streaming_example():
     assert payload['trigger']['trigger.source'] == 'kafka'
     step_meta = payload['step_metadata']
     assert step_meta['checkpoint.store.type'] == 'redis'
-    assert step_meta['checkpoint.store.uri'] == 'redis://localhost:6379/0'
+    assert step_meta['checkpoint.store.uri'] == CHECKPOINT_STORE_URI
     monitoring = payload['monitoring']
     assert monitoring['stream.batch_size'] >= 0
     assert monitoring['stream.batch_capacity'] >= 1

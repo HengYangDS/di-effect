@@ -80,6 +80,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the markdown format check."""
     args = SimpleNamespace(paths=paths, cache=cache, cache_path=cache_path)
     apply_cli_options(
         ctx,
@@ -133,6 +134,7 @@ def run(
 
 
 def _resolve_cache_enabled(*, value: Optional[bool]) -> bool:
+    """Resolve cache enablement from CLI/env defaults."""
     if value is not None:
         return value
     raw = os.environ.get(CACHE_ENV)
@@ -142,6 +144,7 @@ def _resolve_cache_enabled(*, value: Optional[bool]) -> bool:
 
 
 def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    """Resolve the cache path from CLI/env defaults."""
     if value:
         return Path(value).expanduser().resolve()
     raw = os.environ.get(CACHE_PATH_ENV)
@@ -151,10 +154,12 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 
 
 def _cache_key() -> str:
+    """Return the cache entry key for this check."""
     return 'markdown_format'
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cache entries from disk."""
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -168,6 +173,7 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Persist cache entries to disk."""
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -179,6 +185,7 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
+    """Normalize and resolve candidate paths for fingerprinting."""
     resolved: List[Path] = []
     for path in paths:
         normalized = path if path.is_absolute() else root / path
@@ -187,6 +194,7 @@ def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
 
 
 def _safe_resolve(path: Path) -> Path:
+    """Resolve paths, handling Windows long-path prefixes when needed."""
     try:
         resolved = path.resolve()
     except OSError:
@@ -204,6 +212,7 @@ def _safe_resolve(path: Path) -> Path:
 
 
 def _script_token() -> Optional[str]:
+    """Return a fingerprint token for this script."""
     try:
         stat = Path(__file__).resolve().stat()
     except OSError:
@@ -212,6 +221,7 @@ def _script_token() -> Optional[str]:
 
 
 def _compute_fingerprint(paths: List[Path], root: Path) -> Optional[str]:
+    """Compute a cache fingerprint for inputs and this script."""
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     script_token = _script_token()
     if script_token:
@@ -228,6 +238,7 @@ def _compute_fingerprint(paths: List[Path], root: Path) -> Optional[str]:
 def _update_cache(
     cache_path: Optional[Path], cache_entries: Optional[dict], fingerprint: str
 ) -> None:
+    """Update cache entries with the latest fingerprint."""
     if cache_path is None or cache_entries is None:
         return
     cache_entries[_cache_key()] = {'fingerprint': fingerprint}
@@ -235,6 +246,7 @@ def _update_cache(
 
 
 def _first_non_empty(lines: list, start: int = 0) -> tuple:
+    """Return the index and content of the first non-empty line."""
     for idx in range(start, len(lines)):
         if lines[idx].strip():
             return idx, lines[idx]
@@ -242,10 +254,12 @@ def _first_non_empty(lines: list, start: int = 0) -> tuple:
 
 
 def _is_front_matter(line: str) -> bool:
+    """Return True when the line starts front matter."""
     return line.strip() == '---'
 
 
 def _find_front_matter_end(lines: list, start: int) -> int:
+    """Return the index of the front-matter end marker."""
     for idx in range(start, len(lines)):
         if lines[idx].strip() == '---':
             return idx
@@ -348,6 +362,7 @@ def _check_package_readme(rel_path: Path, title: str) -> list:
 
 
 def _check_heading_prefix(rel_path: Path, title: str) -> list:
+    """Check heading prefixes against naming rules."""
     errors = []
     errors.extend(_check_ssot_title(rel_path, title))
     errors.extend(_check_ssot_special_files(rel_path, title))
@@ -359,7 +374,7 @@ def _check_heading_prefix(rel_path: Path, title: str) -> list:
 
 
 def _front_matter_start(lines: list) -> tuple:
-    """Return front matter start."""
+    """Return front-matter start position and first content line."""
     first_idx, first_line = _first_non_empty(lines)
     if first_line is None:
         return None, None, []
@@ -437,6 +452,7 @@ def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

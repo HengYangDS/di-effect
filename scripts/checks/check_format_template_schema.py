@@ -59,6 +59,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the format template schema validation."""
     args = SimpleNamespace(output=output, check=check)
     apply_cli_options(
         ctx,
@@ -78,10 +79,12 @@ def run(
 
 
 def _is_int(value: object) -> bool:
+    """Return True when value is an int but not a bool."""
     return isinstance(value, int) and not isinstance(value, bool)
 
 
 def _format_rel(path: Path, root: Path) -> str:
+    """Return a path relative to root when possible."""
     try:
         return path.relative_to(root).as_posix()
     except ValueError:
@@ -89,6 +92,7 @@ def _format_rel(path: Path, root: Path) -> str:
 
 
 def _load_schema(path: Path, errors: List[str]) -> Optional[dict]:
+    """Load and validate the JSON schema payload."""
     try:
         raw = read_text(path, encoding='utf-8')
     except OSError:
@@ -106,6 +110,7 @@ def _load_schema(path: Path, errors: List[str]) -> Optional[dict]:
 
 
 def _validate_required_keys(payload: dict, required: object, path: str, errors: List[str]) -> None:
+    """Validate required keys declared in the schema."""
     if not isinstance(required, list):
         return
     for key in required:
@@ -114,6 +119,7 @@ def _validate_required_keys(payload: dict, required: object, path: str, errors: 
 
 
 def _validate_object(payload: object, schema: dict, path: str, errors: List[str]) -> None:
+    """Validate a JSON object schema."""
     if not isinstance(payload, dict):
         errors.append('{0}: expected object'.format(path))
         return
@@ -136,6 +142,7 @@ def _validate_object(payload: object, schema: dict, path: str, errors: List[str]
 
 
 def _validate_array(payload: object, schema: dict, path: str, errors: List[str]) -> None:
+    """Validate a JSON array schema."""
     if not isinstance(payload, list):
         errors.append('{0}: expected array'.format(path))
         return
@@ -146,6 +153,7 @@ def _validate_array(payload: object, schema: dict, path: str, errors: List[str])
 
 
 def _validate_string(payload: object, schema: dict, path: str, errors: List[str]) -> None:
+    """Validate a JSON string schema."""
     if not isinstance(payload, str):
         errors.append('{0}: expected string'.format(path))
         return
@@ -155,6 +163,7 @@ def _validate_string(payload: object, schema: dict, path: str, errors: List[str]
 
 
 def _validate_integer(payload: object, schema: dict, path: str, errors: List[str]) -> None:
+    """Validate a JSON integer schema."""
     if not _is_int(payload):
         errors.append('{0}: expected integer'.format(path))
         return
@@ -164,6 +173,7 @@ def _validate_integer(payload: object, schema: dict, path: str, errors: List[str
 
 
 def _validate_boolean(payload: object, _schema: dict, path: str, errors: List[str]) -> None:
+    """Validate a JSON boolean schema."""
     if not isinstance(payload, bool):
         errors.append('{0}: expected boolean'.format(path))
 
@@ -178,6 +188,7 @@ _SCHEMA_VALIDATORS = {
 
 
 def _validate_schema(payload: object, schema: dict, path: str, errors: List[str]) -> None:
+    """Dispatch schema validation based on the schema type."""
     if not isinstance(schema, dict):
         errors.append('{0}: schema must be a mapping'.format(path))
         return
@@ -191,6 +202,7 @@ def _validate_schema(payload: object, schema: dict, path: str, errors: List[str]
 
 
 def _load_template(path: Path, errors: List[str]) -> Optional[dict]:
+    """Load a template TOML file into a mapping."""
     try:
         payload = load_toml_file(path.as_posix())
     except Exception as exc:
@@ -203,6 +215,7 @@ def _load_template(path: Path, errors: List[str]) -> Optional[dict]:
 
 
 def _collect_templates(root: Path) -> List[Path]:
+    """Collect template paths from defaults and globbed locations."""
     templates: List[Path] = [root / rel for rel in DEFAULT_TEMPLATES]
     for path in sorted(root.glob(TEMPLATE_GLOB)):
         if path not in templates:
@@ -211,6 +224,7 @@ def _collect_templates(root: Path) -> List[Path]:
 
 
 def _build_report(root: Path) -> Dict[str, object]:
+    """Build the template schema validation report."""
     schema_errors: List[str] = []
     schema_path = (root / SCHEMA_PATH).resolve()
     schema = _load_schema(schema_path, schema_errors)
@@ -261,6 +275,7 @@ def _build_report(root: Path) -> Dict[str, object]:
 
 
 def _write_report(report: Dict[str, object], output: Path, *, check: bool, root: Path) -> int:
+    """Write or check the report output."""
     output = ensure_output_file(output)
     content = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if check:
@@ -287,6 +302,7 @@ def _write_report(report: Dict[str, object], output: Path, *, check: bool, root:
 
 
 def _run(args, *, root: Path) -> int:
+    """Run the schema report flow."""
     report = _build_report(root)
     exit_code = 1 if report.get('error_count', 0) else 0
     write_code = _write_report(report, args.output, check=args.check, root=root)
@@ -301,6 +317,7 @@ def _run(args, *, root: Path) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

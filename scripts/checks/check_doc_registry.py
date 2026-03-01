@@ -77,6 +77,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the registry coverage and consistency check."""
     args = SimpleNamespace(root=root, registry=registry, paths=paths)
     apply_cli_options(
         ctx,
@@ -95,10 +96,12 @@ def run(
 
 
 def _ensure_repo_pythonpath() -> None:
+    """Ensure repo packages are available on sys.path."""
     apply_sys_path(repo_root(), include_root=False)
 
 
 def _resolve_frozen():
+    """Resolve the frozen decorator, loading repo paths if needed."""
     try:
         from di_effect_compat.attrs import frozen
     except ImportError:
@@ -126,6 +129,7 @@ def _iter_md_files(
     paths: Optional[List[Path]],
     repo: Path,
 ) -> Iterable[Path]:
+    """Yield markdown files under the root, honoring exclusions."""
     candidates = resolve_doc_paths(root, paths=paths, repo_root=repo)
     for path in candidates:
         if exclude_dirs and any(part in exclude_dirs for part in path.parts):
@@ -136,6 +140,7 @@ def _iter_md_files(
 
 
 def _parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
+    """Parse the domain mapping table from the registry."""
     lines = read_text(registry_path, encoding='utf-8-sig').splitlines()
     header_index: Optional[int] = None
     for idx, line in enumerate(lines):
@@ -169,6 +174,7 @@ def _parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
 
 
 def _domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
+    """Resolve the expected domain code from a relative path."""
     if '/' not in rel_path:
         return 'ROOT'
     ordered = sorted(domain_map, key=lambda item: len(item[0]), reverse=True)
@@ -179,6 +185,7 @@ def _domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
 
 
 def _parse_registry(path: Path) -> List[_RegistryEntry]:
+    """Parse registry entries from the REGISTRY table."""
     entries: List[_RegistryEntry] = []
     for line in read_text(path, encoding='utf-8-sig').splitlines():
         if not line.startswith('|'):
@@ -206,6 +213,7 @@ def _parse_registry(path: Path) -> List[_RegistryEntry]:
 def _validate_registry(
     entries: List[_RegistryEntry], domain_map: List[Tuple[str, str]]
 ) -> List[str]:
+    """Validate registry entries for ID, domain, and status issues."""
     errors: List[str] = []
     seen_ids: Dict[str, str] = {}
     seen_paths: Dict[str, str] = {}
@@ -244,6 +252,7 @@ def _validate_coverage(
     paths: Optional[List[Path]],
     repo: Path,
 ) -> List[str]:
+    """Validate registry coverage against markdown files on disk."""
     errors: List[str] = []
     registry_paths = {entry.path for entry in entries}
     for path in _iter_md_files(root, exclude_dirs={'archives'}, paths=paths, repo=repo):
@@ -258,7 +267,7 @@ def _validate_coverage(
 
 
 def _run(args) -> int:
-    """Run."""
+    """Execute the registry validation workflow."""
     root = resolve_docs_root(args.root)
     registry = resolve_docs_root(args.registry)
     if not root.exists():
@@ -294,6 +303,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

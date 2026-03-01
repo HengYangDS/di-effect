@@ -9,7 +9,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import di_effect_cli.agents.commands.claims as claims_cmd
-import di_effect_cli.agents.commands.commit as commit_cmd
+import di_effect_cli.agents.commands.commit.command as commit_cmd
+import di_effect_cli.agents.commands.commit.plan as commit_plan
+import di_effect_cli.agents.commands.commit.staging as commit_staging
 import di_effect_cli.agents.commands.diagnostics as diagnostics_cmd
 import di_effect_cli.agents.commands.runtime as runtime_cmd
 import di_effect_cli.agents.commands.tasks as tasks_cmd
@@ -204,8 +206,8 @@ def test_commit_command_plan(monkeypatch, tmp_path):
     monkeypatch.setattr(commit_cmd, 'git_has_staged_changes', lambda: False)
     monkeypatch.setattr(commit_cmd, 'git_current_branch', lambda: 'main')
     monkeypatch.setattr(commit_cmd, 'git_checkout_branch', lambda branch: True)
-    monkeypatch.setattr(commit_cmd, 'git_diff_numstat', lambda paths: {'a.py': (1, 0)})
-    monkeypatch.setattr(commit_cmd, 'git_count_file_lines', lambda path: 1)
+    monkeypatch.setattr(commit_plan, 'git_diff_numstat', lambda paths: {'a.py': (1, 0)})
+    monkeypatch.setattr(commit_plan, 'git_count_file_lines', lambda path: 1)
 
     class DummyLock:
         def __init__(self, _path):
@@ -265,7 +267,7 @@ def test_commit_command_plan(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(commit_cmd, 'get_agent_id', lambda args: args.agent)
     monkeypatch.setattr(
-        commit_cmd,
+        commit_plan,
         'git_status_entries',
         lambda: [{'path': 'a.py', 'untracked': False, 'rename_from': None}],
     )
@@ -463,7 +465,7 @@ def test_commit_command_execute(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(commit_cmd, 'get_agent_id', lambda args: args.agent)
     monkeypatch.setattr(
-        commit_cmd,
+        commit_plan,
         'git_status_entries',
         lambda: [
             {'path': 'a.py', 'untracked': False, 'rename_from': None},
@@ -471,9 +473,9 @@ def test_commit_command_execute(monkeypatch, tmp_path):
         ],
     )
     monkeypatch.setattr(
-        commit_cmd, 'git_diff_numstat', lambda paths: {'a.py': (1, 0), 'b.py': (2, 1)}
+        commit_plan, 'git_diff_numstat', lambda paths: {'a.py': (1, 0), 'b.py': (2, 1)}
     )
-    monkeypatch.setattr(commit_cmd, 'git_count_file_lines', lambda path: 1)
+    monkeypatch.setattr(commit_plan, 'git_count_file_lines', lambda path: 1)
 
     class DummyResult:
         def __init__(self, returncode=0, stdout='', stderr=''):
@@ -491,6 +493,7 @@ def test_commit_command_execute(monkeypatch, tmp_path):
         return DummyResult(stdout='ok')
 
     monkeypatch.setattr(commit_cmd, 'git_run', fake_git_run)
+    monkeypatch.setattr(commit_staging, 'git_run', fake_git_run)
 
     args = SimpleNamespace(
         agent='agent-1',

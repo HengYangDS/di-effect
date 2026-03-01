@@ -367,7 +367,7 @@ python -m examples.governance_and_quality.datahub_integration
 
 # Emit to DataHub instance
 DI_EFFECT_DATAHUB_EMIT=true \
-DI_EFFECT_DATAHUB_URL=http://localhost:8080 \
+DI_EFFECT_DATAHUB_URL=http://host:8080 \
 python -m examples.governance_and_quality.datahub_integration
 
 # Output:
@@ -751,7 +751,7 @@ pip install great-expectations
 
 ```bash
 # Test connection
-curl http://localhost:8080/health
+curl http://host:8080/health
 
 # Check URL in environment
 echo $DI_EFFECT_DATAHUB_URL

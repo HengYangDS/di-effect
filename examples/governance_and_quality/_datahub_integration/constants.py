@@ -1,18 +1,25 @@
 """Constants for the DataHub integration example."""
 
 # ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_stdlib.config.env import get_env
+
+# ============================================================================
 # Config
 # ============================================================================
 
 ARTIFACTS_DIRNAME = 'datahub_emit'
-DEFAULT_PLATFORM = 'dolphindb'
-DEFAULT_ENV = 'PROD'
-DEFAULT_URL = 'http://localhost:8086'
 
 ENV_PLATFORM = 'DI_EFFECT_DATAHUB_PLATFORM'
 ENV_ENV = 'DI_EFFECT_DATAHUB_ENV'
 ENV_EMIT = 'DI_EFFECT_DATAHUB_EMIT'
 ENV_URL = 'DI_EFFECT_DATAHUB_URL'
+
+DEFAULT_PLATFORM = get_env(ENV_PLATFORM, default='dolphindb')
+DEFAULT_ENV = get_env(ENV_ENV, default='PROD')
+DEFAULT_URL = get_env(ENV_URL, default='http://host:8086')
 
 DATASETS = (
     {

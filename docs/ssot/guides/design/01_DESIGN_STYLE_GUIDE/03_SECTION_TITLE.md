@@ -67,7 +67,7 @@ Minimal metadata block for new docs (example):
 - **Doc ID**: DOC-CORE-999
 - **Status**: Draft
 - **Owner**: Architecture Committee
-- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 ```
 
 Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use

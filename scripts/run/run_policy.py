@@ -211,6 +211,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run policy gates based on configured mode and changes."""
     args = SimpleNamespace(
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
@@ -348,6 +349,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
 
 
 def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+    """Run a command through the evidence logger."""
     return evidence.run_command(command, env=env, cwd=cwd)
 
 
@@ -367,6 +369,7 @@ def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
 
 
 def _is_text_path(path: str) -> bool:
+    """Return True when the path is a text file by suffix."""
     return any(path.endswith(suffix) for suffix in _TEXT_SUFFIXES)
 
 
@@ -583,9 +586,7 @@ def _append_docstr_coverage_step(
         docstr_targets = _collect_docstr_targets(root, changed_files)
         if not docstr_targets:
             return
-    config_path = (
-        DOCSTR_COVERAGE_STRICT_CONFIG if changed_only else DOCSTR_COVERAGE_CONFIG
-    )
+    config_path = DOCSTR_COVERAGE_STRICT_CONFIG if changed_only else DOCSTR_COVERAGE_CONFIG
     command = [
         sys.executable,
         'scripts/run/run_docstr_coverage.py',
@@ -686,10 +687,12 @@ def _filter_markdown_targets(markdown_targets: List[str], *, include_changes: bo
 
 
 def _is_cli_script_path(path: str) -> bool:
+    """Return True when a path is a CLI script under scripts/tools."""
     return path.startswith((f'{SCRIPTS_DIRNAME}/', f'{TOOLS_DIRNAME}/')) and path.endswith('.py')
 
 
 def _is_cli_script_file(path: Path) -> bool:
+    """Return True when the CLI script file exists."""
     return path.exists() and path.is_file()
 
 
@@ -744,6 +747,7 @@ def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List
 
 
 def _should_inline_bom_targets(targets: List[str]) -> bool:
+    """Return True when BOM targets are safe to inline on the command line."""
     if os.name != 'nt':
         return True
     if not targets:
@@ -753,6 +757,7 @@ def _should_inline_bom_targets(targets: List[str]) -> bool:
 
 
 def _should_inline_doc_targets(targets: List[str]) -> bool:
+    """Return True when doc targets are safe to inline on the command line."""
     if os.name != 'nt':
         return True
     if not targets:
@@ -1427,6 +1432,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
 
 
 def _apply_local_overrides(steps: List[dict]) -> None:
+    """Apply local overrides to step requirements."""
     overrides = {
         'Check IDE settings': ['idea', 'ide_config'],
         'Check config layout': ['config'],
@@ -1515,6 +1521,7 @@ def _validate_list_mode(args: SimpleNamespace) -> None:
 
 
 def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
+    """Normalize the policy mode string."""
     if not raw:
         return None
     value = raw.strip().lower()
@@ -1532,6 +1539,7 @@ def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
 
 
 def _apply_policy_mode(args: SimpleNamespace) -> None:
+    """Apply policy mode defaults based on args and env."""
     mode = _normalize_policy_mode(args.policy_mode)
     if mode is None:
         mode = _normalize_policy_mode(get_env(_POLICY_MODE_ENV, default=None))
@@ -1788,6 +1796,7 @@ def _emit_timing_summary(
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

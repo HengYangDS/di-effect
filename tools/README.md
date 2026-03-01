@@ -12,6 +12,18 @@ under `var/tools/<tool>/`.
 
 ---
 
+## Env
+
+- Tool stacks read from `.config/env/tools/.env.tools.local` (copy from `.env.tools.example`).
+
+- Start stacks with:
+
+  ```bash
+  docker compose --env-file .config/env/tools/.env.tools.local -f tools/<tool>/docker-compose.<tool>.yml up
+  ```
+
+---
+
 ## Layout
 
 - `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.

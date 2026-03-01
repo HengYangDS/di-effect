@@ -125,6 +125,32 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Generate architecture graphs using repo defaults.
+
+    Args:
+        ctx: Typer context.
+        package: Base package/module name for graph tools.
+        source: Source directory for pydeps/pyan.
+        likec4_dir: Directory containing LikeC4 models.
+        likec4_outdir: LikeC4 Mermaid output directory.
+        summary: Summary report output path.
+        continue_on_error: Whether to continue after failures.
+        changed_only: Whether to skip if no relevant changes are detected.
+        base: Git base ref for change detection.
+        head: Git head ref for change detection.
+        skip_likec4: Skip LikeC4 generation.
+        skip_import_linter: Skip Import Linter checks.
+        skip_grimp: Skip Grimp export.
+        skip_pydeps: Skip pydeps export.
+        skip_pyan: Skip pyan export.
+        skip_pyreverse: Skip Pyreverse export.
+        config_path: Optional configuration file path.
+        config_section: Optional configuration section name.
+        log_json: When True, emit log output as JSON.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     args = SimpleNamespace(
         package=package,
         source=source,
@@ -167,6 +193,7 @@ def _append_step(
     command: Optional[List[str]] = None,
     outputs: Optional[Dict[str, str]] = None,
 ) -> None:
+    """Append a step record to the summary payload."""
     step: Dict[str, object] = {'name': name, 'status': status}
     if returncode is not None:
         step['returncode'] = returncode
@@ -180,6 +207,12 @@ def _append_step(
 
 
 def _write_summary(summary: Dict[str, object], path: Path) -> None:
+    """Write the summary report to disk.
+
+    Args:
+        summary: Summary payload to write.
+        path: Target output path.
+    """
     output_path = ensure_output_file(path)
     output_path.write_text(
         json.dumps(summary, indent=2, sort_keys=True) + '\n',
@@ -189,12 +222,14 @@ def _write_summary(summary: Dict[str, object], path: Path) -> None:
 
 
 def _run_command(name: str, command: List[str], *, env: dict) -> int:
+    """Run a command and return its exit code."""
     emit_line(f'Running {name}...')
     result = run_command(command, cwd=SCRIPT_ROOT, env=env)
     return result.returncode
 
 
 def _is_under(path: Path, root: Path) -> bool:
+    """Return True when a path is under the given root."""
     try:
         path.relative_to(root)
     except ValueError:
@@ -203,6 +238,7 @@ def _is_under(path: Path, root: Path) -> bool:
 
 
 def _should_skip_changed_only(args) -> bool:
+    """Return True when changed-only mode should skip execution."""
     base = resolve_diff_base(SCRIPT_ROOT, args.base)
     changed = git_changed_files(SCRIPT_ROOT, base, args.head)
     if changed is None:
@@ -222,6 +258,14 @@ def _should_skip_changed_only(args) -> bool:
 
 
 def _run(args) -> int:
+    """Execute architecture graph generation.
+
+    Args:
+        args: Parsed CLI arguments.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     env = apply_pythonpath()
     if args.changed_only and _should_skip_changed_only(args):
         emit_line('No relevant architecture changes detected; skipping graph generation.')
@@ -341,6 +385,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """Run the CLI entry point."""
     return run_app(app)
 
 

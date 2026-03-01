@@ -65,6 +65,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the compliance diff report."""
     args = SimpleNamespace(
         baseline=baseline,
         current=current,
@@ -90,6 +91,7 @@ def run(
 
 
 def _load_report(path: Path) -> Dict[str, object]:
+    """Load a compliance report JSON file."""
     if not path.exists():
         emit_line(f'Missing report at {path}', file=sys.stderr)
         raise SystemExit(1)
@@ -105,22 +107,26 @@ def _load_report(path: Path) -> Dict[str, object]:
 
 
 def _as_list(value: object) -> List:
+    """Coerce a value to a list if possible."""
     if isinstance(value, list):
         return value
     return []
 
 
 def _extract_format_section(report: Dict[str, object]) -> Dict[str, object]:
+    """Extract the format_selection section from a report."""
     section = report.get('format_selection')
     return section if isinstance(section, dict) else {}
 
 
 def _extract_allowlist(fs: Dict[str, object]) -> List[str]:
+    """Extract JSON allowlist violations from a report section."""
     allowlist = _as_list(fs.get('json_allowlist_violations'))
     return sorted({item for item in allowlist if isinstance(item, str)})
 
 
 def _extract_extension_violations(fs: Dict[str, object]) -> List[Tuple[str, str]]:
+    """Extract extension violations from a report section."""
     violations = _as_list(fs.get('extension_violations'))
     pairs: List[Tuple[str, str]] = []
     for item in violations:
@@ -134,10 +140,12 @@ def _extract_extension_violations(fs: Dict[str, object]) -> List[Tuple[str, str]
 
 
 def _diff_sets(current: Sequence, baseline: Sequence) -> List:
+    """Return items present in current but not in baseline."""
     return sorted(set(current) - set(baseline))
 
 
 def _build_report(current: Path, baseline: Path) -> Dict[str, object]:
+    """Build the compliance diff report payload."""
     current_payload = _load_report(current)
     baseline_payload = _load_report(baseline)
 
@@ -168,6 +176,7 @@ def _build_report(current: Path, baseline: Path) -> Dict[str, object]:
 
 
 def _write_report(report: Dict[str, object], output: Path, *, check: bool, root: Path) -> int:
+    """Write or check the diff report output."""
     output = ensure_output_file(output)
     content = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if check:
@@ -186,6 +195,7 @@ def _write_report(report: Dict[str, object], output: Path, *, check: bool, root:
 
 
 def _run(args, *, root: Path) -> int:
+    """Execute the diff report workflow."""
     report = _build_report(args.current, args.baseline)
     exit_code = _write_report(report, args.output, check=args.check, root=root)
     if args.fail_on_new and not report.get('ok', False):
@@ -199,6 +209,7 @@ def _run(args, *, root: Path) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

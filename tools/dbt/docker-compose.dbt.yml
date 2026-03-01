@@ -6,11 +6,11 @@ services:
       DBT_PROFILES_DIR: /opt/dbt
       DBT_USER_CONFIG_DIR: /opt/dbt/var
       DI_EFFECT_DBT_VAR: /opt/dbt/var
-      DBT_POSTGRES_HOST: postgres
-      DBT_POSTGRES_USER: admin
-      DBT_POSTGRES_PASSWORD: ChangeMe_123!
-      DBT_POSTGRES_DB: db
-      DBT_POSTGRES_PORT: "5432"
+      DBT_POSTGRES_HOST: ${DBT_POSTGRES_HOST}
+      DBT_POSTGRES_USER: ${DBT_POSTGRES_USER}
+      DBT_POSTGRES_PASSWORD: ${DBT_POSTGRES_PASSWORD}
+      DBT_POSTGRES_DB: ${DBT_POSTGRES_DB}
+      DBT_POSTGRES_PORT: "${DBT_POSTGRES_PORT}"
       PYTHONPYCACHEPREFIX: /opt/dbt/var/cache/pycache
     volumes:
       - ./:/opt/dbt
@@ -20,13 +20,7 @@ services:
       - "8085:8085"
     entrypoint:
       - /bin/bash
-      - -c
-    command:
-      - |
-        dbt seed --full-refresh
-        dbt run
-        dbt docs generate
-        dbt docs serve --host 0.0.0.0 --port 8085
+      - /opt/dbt/scripts/run_dbt.sh
     networks:
       - tools_default
 

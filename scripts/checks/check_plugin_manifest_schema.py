@@ -90,6 +90,7 @@ def _check_validation(errors: List[str]) -> None:
 
 
 def _resolve_cache_enabled() -> bool:
+    """Return True when cache usage is enabled via environment."""
     raw = os.environ.get(CACHE_ENV)
     if raw is None:
         return False
@@ -97,6 +98,14 @@ def _resolve_cache_enabled() -> bool:
 
 
 def _resolve_cache_path(root: Path) -> Path:
+    """Resolve the cache file path.
+
+    Args:
+        root: Repository root.
+
+    Returns:
+        Absolute cache file path.
+    """
     raw = os.environ.get(CACHE_PATH_ENV)
     if raw:
         return Path(raw).expanduser().resolve()
@@ -104,10 +113,19 @@ def _resolve_cache_path(root: Path) -> Path:
 
 
 def _cache_key() -> str:
+    """Return the cache key for schema entries."""
     return 'plugin_manifest_schema'
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cached entries from disk.
+
+    Args:
+        path: Cache file path.
+
+    Returns:
+        Cache entries dict (empty when missing or invalid).
+    """
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -123,6 +141,12 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Write cache entries to disk.
+
+    Args:
+        path: Cache file path.
+        entries: Cache entry mapping to persist.
+    """
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -134,6 +158,15 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
+    """Append file stat tokens for cache fingerprinting.
+
+    Args:
+        tokens: Token list to append to.
+        paths: Paths to include in the fingerprint.
+
+    Returns:
+        True when all stats were read successfully.
+    """
     for path in paths:
         try:
             stat = path.stat()
@@ -144,6 +177,14 @@ def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
 
 
 def _compute_fingerprint(root: Path) -> Optional[str]:
+    """Compute a fingerprint of schema-related inputs.
+
+    Args:
+        root: Repository root.
+
+    Returns:
+        SHA-256 fingerprint string, or None when unable to compute.
+    """
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     paths = [
         Path(__file__).resolve(),
@@ -161,6 +202,7 @@ def _compute_fingerprint(root: Path) -> Optional[str]:
 
 
 def main() -> int:
+    """Run the plugin manifest schema check."""
     apply_sys_path(SCRIPT_ROOT)
     root = repo_root()
     cache_enabled = _resolve_cache_enabled()

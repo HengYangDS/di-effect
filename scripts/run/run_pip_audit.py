@@ -121,6 +121,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run pip-audit with repo defaults."""
     args = SimpleNamespace(
         requirements=requirements,
         output=output,
@@ -170,11 +171,13 @@ def run(  # noqa: PLR0913 - CLI options surface
 
 
 def _resolve_requirements(requirements: Optional[List[Path]]) -> List[Path]:
+    """Resolve requirement paths to audit."""
     req_files = requirements or [DEFAULT_REQUIREMENTS]
     return [Path(path).resolve() for path in req_files]
 
 
 def _validate_requirement_paths(req_paths: List[Path]) -> bool:
+    """Validate that all requirement files exist."""
     for path in req_paths:
         if not path.exists():
             emit_line(f'Requirements not found: {format_path(path, SCRIPT_ROOT)}')
@@ -183,10 +186,12 @@ def _validate_requirement_paths(req_paths: List[Path]) -> bool:
 
 
 def _resolve_command() -> Optional[str]:
+    """Resolve the pip-audit executable."""
     return require_executable('pip-audit', install_hint='Install pip-audit first.')
 
 
 def _is_dependency_change(path: str) -> bool:
+    """Return True when a path indicates a dependency change."""
     normalized = normalize_slash_path(path)
     if normalized == 'pyproject.toml':
         return True
@@ -196,6 +201,7 @@ def _is_dependency_change(path: str) -> bool:
 
 
 def _should_skip_changed_only(args) -> bool:
+    """Return True when changed-only mode can skip pip-audit."""
     base = resolve_diff_base(SCRIPT_ROOT, args.base)
     changed = git_changed_files(SCRIPT_ROOT, base, args.head)
     if changed is None:
@@ -207,6 +213,7 @@ def _should_skip_changed_only(args) -> bool:
 
 
 def _resolve_output_path(output: Optional[Path]) -> Optional[Path]:
+    """Resolve the output path for the report."""
     if not output:
         return None
     return ensure_output_file(output)
@@ -219,6 +226,7 @@ def _build_args(
     output_path: Optional[Path],
     cache_dir: Optional[Path],
 ) -> List[str]:
+    """Build the pip-audit command arguments."""
     args_list = [command]
     for req_path in req_paths:
         args_list.extend(['-r', str(req_path)])
@@ -240,6 +248,7 @@ def _build_args(
 
 
 def _resolve_cache_dir(cache_dir: Optional[Path]) -> Optional[Path]:
+    """Resolve the cache directory for pip-audit."""
     if not cache_dir:
         return None
     return ensure_output_dir(cache_dir)
@@ -251,6 +260,7 @@ def _resolve_cache_dir(cache_dir: Optional[Path]) -> Optional[Path]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

@@ -21,21 +21,21 @@ evaluations, and platform exploration **Scope**: Exploratory analysis - not norm
 
 ```mermaid
 graph TB
-    Research[Research Documentation]
+    Research["Research Documentation"]
 
-    Research --> DDB[DolphinDB Evaluation<br/>128 files]
-    Research --> GOV[Platform Governance<br/>87 files]
+    Research --> DDB["DolphinDB Evaluation<br/>128 files"]
+    Research --> GOV["Platform Governance<br/>87 files"]
 
-    DDB --> DDB_L0[00 Executive Summary ⭐]
-    DDB --> DDB_L1[01-04 Assessment & POC]
-    DDB --> DDB_L2[05-09 Implementation]
-    DDB --> DDB_L3[10-14 Operations & Scale]
-    DDB --> DDB_REF[90 References]
+    DDB --> DDB_L0["Executive Summary"]
+    DDB --> DDB_L1["Assess POC 01-04"]
+    DDB --> DDB_L2["Implement 05-09"]
+    DDB --> DDB_L3["Ops Scale 10-14"]
+    DDB --> DDB_REF["References 90"]
 
-    GOV --> GOV_L0[00 Executive Summary ⭐]
-    GOV --> GOV_L1[01-08 Standards]
-    GOV --> GOV_L2[09-13 Advanced Topics]
-    GOV --> GOV_REF[90 References]
+    GOV --> GOV_L0["Executive Summary"]
+    GOV --> GOV_L1["Standards 01-08"]
+    GOV --> GOV_L2["Advanced 09-13"]
+    GOV --> GOV_REF["References 90"]
 
     DDB_L1 --> |Fit Assessment| DDB_L2
     DDB_L2 --> |Ready for Ops| DDB_L3

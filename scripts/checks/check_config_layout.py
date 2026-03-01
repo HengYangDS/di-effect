@@ -39,8 +39,8 @@ IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 LINT_ALLOWED_FILES = {
     'README.md',
-    'markdownlint-cli2.yaml',
     'markdown.md',
+    '.markdownlint-cli2.yaml',
     'mdformat.toml',
     'mermaid.json',
     'prose.md',
@@ -65,10 +65,12 @@ LINT_REQUIRED_FILES = [
     MDFORMAT_CONFIG,
 ]
 LINT_FORBIDDEN_PATHS = [
-    LINT_DIR / '.markdownlint-cli2.yaml',
+    LINT_DIR / 'markdownlint-cli2.yaml',
     LINT_DIR / 'markdown.markdownlint-cli2.yaml',
+    LINT_DIR / 'md.markdownlint-cli2.yaml',
     LINT_DIR / '.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdownlint-cli2.jsonc',
+    LINT_DIR / 'md.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdown.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdown',
     LINT_DIR / 'prose',
@@ -102,6 +104,7 @@ CONFIG_ALLOWED_FILES = {'README.md'}
 
 
 def _check_root_files(root: Path) -> list:
+    """Check required root-level config files."""
     issues = []
     if not (root / ROOT_PRE_COMMIT).is_file():
         issues.append('Missing root pre-commit config: .pre-commit-config.yaml')
@@ -115,6 +118,7 @@ def _check_root_files(root: Path) -> list:
 
 
 def _check_config_root_entries(root: Path) -> list:
+    """Check entries under the .config root."""
     issues = []
     config_root = root / CONFIG_ROOT
     if not config_root.is_dir():
@@ -132,6 +136,7 @@ def _check_config_root_entries(root: Path) -> list:
 
 
 def _check_runtime_env(root: Path) -> list:
+    """Check runtime env template layout."""
     issues = []
     if (root / RUNTIME_CONDA_DIR).exists():
         issues.append('Runtime env templates must not include conda: .config/env/conda')
@@ -147,6 +152,7 @@ def _check_runtime_env(root: Path) -> list:
 
 
 def _check_deprecated_ide_module(root: Path) -> list:
+    """Check for deprecated IDE module templates."""
     if (root / DEPRECATED_IDE_MODULE).exists():
         return [
             'Deprecated PyCharm module template still exists: .config/ide/pycharm/di-effect.iml'
@@ -155,6 +161,7 @@ def _check_deprecated_ide_module(root: Path) -> list:
 
 
 def _check_lint_baselines(root: Path) -> list:
+    """Check that lint baselines live under rules/lint/baselines."""
     issues = []
     lint_dir = root / LINT_DIR
     if lint_dir.is_dir():
@@ -165,6 +172,7 @@ def _check_lint_baselines(root: Path) -> list:
 
 
 def _check_lint_layout(root: Path) -> list:
+    """Check lint directory layout and required files."""
     issues = []
     lint_root = root / LINT_DIR
     if not lint_root.exists():
@@ -178,6 +186,7 @@ def _check_lint_layout(root: Path) -> list:
 
 
 def _check_lint_root_entries(root: Path, lint_root: Path) -> list:
+    """Check lint root entries against allowed lists."""
     issues = []
     for entry in lint_root.iterdir():
         rel = entry.relative_to(root).as_posix()
@@ -191,6 +200,7 @@ def _check_lint_root_entries(root: Path, lint_root: Path) -> list:
 
 
 def _check_lint_required_files(root: Path) -> list:
+    """Check that required lint config files exist."""
     issues = []
     for rel_path in LINT_REQUIRED_FILES:
         if not (root / rel_path).is_file():
@@ -199,6 +209,7 @@ def _check_lint_required_files(root: Path) -> list:
 
 
 def _check_lint_forbidden_paths(root: Path) -> list:
+    """Check for deprecated lint config paths."""
     issues = []
     for rel_path in LINT_FORBIDDEN_PATHS:
         if (root / rel_path).exists():

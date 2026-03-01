@@ -116,6 +116,21 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Scaffold format templates under the requested directory.
+
+    Args:
+        ctx: Typer context.
+        output_dir: Output directory for template files.
+        include_yaml: Whether to include the YAML template.
+        include_json: Whether to include the JSON template.
+        overwrite: Whether to overwrite existing templates.
+        config_path: Optional configuration file path.
+        config_section: Optional configuration section name.
+        log_json: When True, emit log output as JSON.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     args = SimpleNamespace(
         output_dir=output_dir,
         include_yaml=include_yaml,
@@ -150,6 +165,14 @@ def run(
 
 
 def _resolve_output_dir(output_dir: str) -> Path:
+    """Resolve the output directory to an absolute path.
+
+    Args:
+        output_dir: Raw output directory path.
+
+    Returns:
+        Absolute output directory path.
+    """
     path = Path(output_dir)
     if not path.is_absolute():
         path = ROOT / path
@@ -157,6 +180,15 @@ def _resolve_output_dir(output_dir: str) -> Path:
 
 
 def _is_prefix_allowed(rel: str, prefixes: Tuple[str, ...]) -> bool:
+    """Return True when the relative path matches an allowed prefix.
+
+    Args:
+        rel: Relative path to check.
+        prefixes: Allowed prefix list.
+
+    Returns:
+        True when the path matches an allowed prefix.
+    """
     for prefix in prefixes:
         prefix_clean = prefix.rstrip('/')
         if rel == prefix_clean or rel.startswith(prefix):
@@ -165,6 +197,16 @@ def _is_prefix_allowed(rel: str, prefixes: Tuple[str, ...]) -> bool:
 
 
 def _validate_output_dir(output_dir: Path, *, include_yaml: bool, include_json: bool) -> None:
+    """Validate that the output directory is within allowed prefixes.
+
+    Args:
+        output_dir: Target directory for scaffolding.
+        include_yaml: Whether YAML templates are enabled.
+        include_json: Whether JSON templates are enabled.
+
+    Raises:
+        typer.BadParameter: When the output directory is invalid.
+    """
     try:
         rel = output_dir.relative_to(ROOT).as_posix()
     except ValueError as exc:
@@ -180,6 +222,16 @@ def _validate_output_dir(output_dir: Path, *, include_yaml: bool, include_json: 
 def _build_targets(
     output_dir: Path, *, include_yaml: bool, include_json: bool
 ) -> List[Tuple[Path, str]]:
+    """Build the list of template targets to scaffold.
+
+    Args:
+        output_dir: Output directory for templates.
+        include_yaml: Whether YAML templates are enabled.
+        include_json: Whether JSON templates are enabled.
+
+    Returns:
+        List of template file paths and their contents.
+    """
     targets: List[Tuple[Path, str]] = [(output_dir / 'config.template.toml', TOML_TEMPLATE)]
     if include_yaml:
         targets.append((output_dir / 'config.template.yaml', YAML_TEMPLATE))
@@ -189,18 +241,36 @@ def _build_targets(
 
 
 def _ensure_newline(content: str) -> str:
+    """Ensure content ends with a newline."""
     if content.endswith('\n'):
         return content
     return content + '\n'
 
 
 def _write_file(path: Path, content: str) -> None:
+    """Write a template file and emit a log line.
+
+    Args:
+        path: Output file path.
+        content: Template content.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     write_text(path, _ensure_newline(content), encoding='utf-8', newline='\n')
     emit_line('Wrote: {0}'.format(format_path(path, ROOT)))
 
 
 def _scaffold(output_dir: Path, *, include_yaml: bool, include_json: bool, overwrite: bool) -> int:
+    """Create template files in the output directory.
+
+    Args:
+        output_dir: Output directory for templates.
+        include_yaml: Whether YAML templates are enabled.
+        include_json: Whether JSON templates are enabled.
+        overwrite: Whether to overwrite existing files.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     targets = _build_targets(output_dir, include_yaml=include_yaml, include_json=include_json)
     existing = [path for path, _ in targets if path.exists()]
     if existing and not overwrite:
@@ -220,6 +290,7 @@ def _scaffold(output_dir: Path, *, include_yaml: bool, include_json: bool, overw
 
 
 def main() -> int:
+    """Run the CLI entry point."""
     return run_app(app)
 
 

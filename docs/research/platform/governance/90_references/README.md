@@ -1,13 +1,9 @@
 # Governance References
 
 - **Category**: 90 - References & Supporting Materials
-
 - **Purpose**: Glossary, tier rules, mappings, and reference documentation
-
 - **Audience**: All platform users
-
 - **Parent**: [../README.md](../README.md)
-
 - **Last Updated**: 2026-02-20
 
 ## Overview

@@ -106,6 +106,25 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run fast doc checks on selected Markdown files.
+
+    Args:
+        ctx: Typer context.
+        paths: Markdown files or directories to scan.
+        base: Git base ref for diff when no paths are provided.
+        head: Git head ref for diff when no paths are provided.
+        doc_jobs: Override doc link check parallelism.
+        jobs: Override parallel command workers.
+        mermaid_jobs: Override Mermaid render parallelism.
+        mermaid_cache: Toggle Mermaid render cache.
+        mermaid_config: Mermaid CLI config file path override.
+        config_path: Optional configuration file path.
+        config_section: Optional configuration section name.
+        log_json: When True, emit log output as JSON.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     args = SimpleNamespace(
         paths=paths,
         base=base,
@@ -165,6 +184,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
 
 def _is_excluded(path: Path) -> bool:
+    """Return True when a path is excluded from doc checks."""
     return any(part.lower() in EXCLUDE_PARTS for part in path.parts)
 
 
@@ -174,6 +194,16 @@ def _collect_changed_markdown(
     base: Optional[str],
     head: Optional[str],
 ) -> Optional[List[Path]]:
+    """Collect changed markdown files from git diff.
+
+    Args:
+        root: Repository root.
+        base: Git base ref for diff.
+        head: Git head ref for diff.
+
+    Returns:
+        List of markdown paths, or None when diff cannot be resolved.
+    """
     changed = git_changed_files(root, base, head)
     if changed is None:
         return None
@@ -193,6 +223,7 @@ def _collect_changed_markdown(
 
 
 def _run_command(label: str, command: List[str], *, root: Path, env: dict) -> int:
+    """Run a command step and return its exit code."""
     emit_line(f'{label}...')
     result = run_command(command, cwd=root, env=env)
     if result.returncode != 0:
@@ -201,6 +232,15 @@ def _run_command(label: str, command: List[str], *, root: Path, env: dict) -> in
 
 
 def _resolve_markdown_paths(args: SimpleNamespace, root: Path) -> Optional[List[Path]]:
+    """Resolve markdown paths from explicit input or git diff.
+
+    Args:
+        args: Parsed CLI arguments.
+        root: Repository root.
+
+    Returns:
+        List of markdown paths, or None when diff cannot be resolved.
+    """
     raw_paths = [Path(item) for item in (args.paths or [])]
     if raw_paths:
         return sorted(resolve_doc_paths(root, paths=raw_paths, repo_root=root))
@@ -208,6 +248,7 @@ def _resolve_markdown_paths(args: SimpleNamespace, root: Path) -> Optional[List[
 
 
 def _resolve_parallelism(task_count: int, override: Optional[int]) -> int:
+    """Resolve the worker count for parallel execution."""
     if override is not None:
         return max(1, override)
     if task_count <= 1:
@@ -223,6 +264,17 @@ def _run_commands(
     env: dict,
     max_workers: Optional[int],
 ) -> int:
+    """Run command steps with limited parallelism.
+
+    Args:
+        steps: Command steps to execute.
+        root: Repository root.
+        env: Environment variables for commands.
+        max_workers: Optional worker override.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     if not steps:
         return 0
     primary = list(steps[:2])
@@ -261,6 +313,7 @@ def _run_commands(
 
 
 def main() -> int:
+    """Run the CLI entry point."""
     return run_app(app)
 
 

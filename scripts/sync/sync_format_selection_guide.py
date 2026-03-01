@@ -38,6 +38,7 @@ ALLOWLIST_END = '<!-- format-json-allowlist:end -->'
 DEFAULT_CHECK = False
 
 FILE_METADATA: Dict[str, Tuple[str, str]] = {
+    '.ai/mcp/mcp.json': ('Tool-bound', 'Local MCP client configuration.'),
     '.config/lint/mermaid.json': ('Tool-bound', 'Mermaid CLI config.'),
     'packages/di-effect-data/src/di_effect_data/policy/registry.json': (
         'Generated',
@@ -56,6 +57,7 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'tests/allure_categories.json': ('Tool-bound', 'Allure configuration.'),
     'tools/likec4/package.json': ('Tool-bound', 'Node package metadata.'),
     'tools/likec4/package-lock.json': ('Tool-bound', 'Node lockfile.'),
+    'tools/mcp/mcp.json': ('Tool-bound', 'MCP client configuration template.'),
 }
 
 PREFIX_METADATA: Dict[str, Tuple[str, str, str]] = {
@@ -90,6 +92,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Sync the format selection guide allowlist table."""
     args = SimpleNamespace(check=check)
     apply_cli_options(
         ctx,
@@ -212,6 +215,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

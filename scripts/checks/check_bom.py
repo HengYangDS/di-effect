@@ -59,10 +59,12 @@ TEXT_SUFFIXES = {
 
 
 def _should_scan(path: Path) -> bool:
+    """Return True when the file suffix is eligible for scanning."""
     return path.suffix.lower() in TEXT_SUFFIXES
 
 
 def _iter_scan_paths(root: Path) -> Iterable[Path]:
+    """Yield repository paths that should be scanned."""
     for path in iter_paths_by_glob(root, ['*'], skip_parts=EXCLUDED_PARTS):
         if not _should_scan(path):
             continue
@@ -70,6 +72,7 @@ def _iter_scan_paths(root: Path) -> Iterable[Path]:
 
 
 def _scan_file(path: Path) -> Tuple[bool, bool]:
+    """Return (has_bom, has_crlf) flags for a file."""
     try:
         data = path.read_bytes()
     except OSError:
@@ -78,6 +81,7 @@ def _scan_file(path: Path) -> Tuple[bool, bool]:
 
 
 def _resolve_cache_enabled() -> bool:
+    """Return True when BOM cache is enabled via env."""
     raw = os.environ.get(CACHE_ENV)
     if raw is None:
         return False
@@ -85,6 +89,7 @@ def _resolve_cache_enabled() -> bool:
 
 
 def _resolve_cache_path(root: Path) -> Path:
+    """Return the cache path from env or default."""
     raw = os.environ.get(CACHE_PATH_ENV)
     if raw:
         return Path(raw).expanduser().resolve()
@@ -92,6 +97,7 @@ def _resolve_cache_path(root: Path) -> Path:
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cache entries from disk."""
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -105,6 +111,7 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Persist cache entries to disk."""
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -116,6 +123,7 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _compute_fingerprint(paths: Iterable[Path]) -> str:
+    """Compute a fingerprint for the scanned paths."""
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     for path in sorted(paths):
         try:
@@ -127,12 +135,14 @@ def _compute_fingerprint(paths: Iterable[Path]) -> str:
 
 
 def _print_offenders(title: str, offenders: Iterable[Path]) -> None:
+    """Emit a formatted list of offending paths."""
     emit_line(title)
     for path in offenders:
         emit_line(f'- {path}')
 
 
 def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
+    """Yield scannable files under a directory."""
     for candidate in iter_paths_by_glob(path, ['*'], skip_parts=EXCLUDED_PARTS):
         if not _should_scan(candidate):
             continue
@@ -142,6 +152,7 @@ def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
 def _resolve_scan_paths(  # noqa: C901 - path expansion handles multiple input forms
     root: Path, raw_paths: Iterable[str]
 ) -> List[Path]:
+    """Resolve CLI-provided paths into scan targets."""
     resolved: List[Path] = []
     seen = set()
     for raw in raw_paths:
@@ -178,6 +189,7 @@ def _resolve_scan_paths(  # noqa: C901 - path expansion handles multiple input f
 
 
 def _safe_resolve(path: Path) -> Path:
+    """Resolve a path, falling back to the original on error."""
     try:
         return path.resolve()
     except OSError:
@@ -185,12 +197,14 @@ def _safe_resolve(path: Path) -> Path:
 
 
 def _prepare_scan(root: Path, raw_paths: List[str]) -> Tuple[List[Path], bool]:
+    """Prepare scan targets and cache mode from CLI input."""
     if raw_paths:
         return _resolve_scan_paths(root, raw_paths), False
     return list(_iter_scan_paths(root)), _resolve_cache_enabled()
 
 
 def _resolve_cache_state(root: Path, cache_enabled: bool) -> Tuple[Optional[Path], Optional[dict]]:
+    """Resolve cache path and entries when caching is enabled."""
     if not cache_enabled:
         return None, None
     cache_path = _resolve_cache_path(root)
@@ -198,6 +212,7 @@ def _resolve_cache_state(root: Path, cache_enabled: bool) -> Tuple[Optional[Path
 
 
 def _check_cache(cache_entries: dict, paths: Iterable[Path]) -> Tuple[bool, str]:
+    """Return (cache_hit, fingerprint) for the current paths."""
     fingerprint = _compute_fingerprint(paths)
     cached = cache_entries.get('bom', {})
     if cached.get('fingerprint') == fingerprint:
@@ -207,6 +222,7 @@ def _check_cache(cache_entries: dict, paths: Iterable[Path]) -> Tuple[bool, str]
 
 
 def _scan_paths(root: Path, paths: Iterable[Path]) -> Tuple[List[Path], List[Path]]:
+    """Scan paths and return BOM and CRLF offenders."""
     offenders: List[Path] = []
     crlf_offenders: List[Path] = []
     for path in paths:
@@ -224,6 +240,7 @@ def _scan_paths(root: Path, paths: Iterable[Path]) -> Tuple[List[Path], List[Pat
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     raw_paths = [arg for arg in sys.argv[1:] if arg]
     paths, cache_enabled = _prepare_scan(root, raw_paths)

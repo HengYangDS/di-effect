@@ -97,6 +97,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Record quality trend metrics."""
     args = SimpleNamespace(output=output)
     apply_cli_options(
         ctx,
@@ -116,6 +117,7 @@ def run(
 
 
 def _run_check(name: str, command: List[str], *, root: Path) -> Dict[str, object]:
+    """Run a check command and return its result metadata."""
     emit_line(f'Running {name}...')
     start = time.monotonic()
     result = run_command(command, cwd=root)
@@ -128,6 +130,7 @@ def _run_check(name: str, command: List[str], *, root: Path) -> Dict[str, object
 
 
 def _run_checks(root: Path) -> Dict[str, Dict[str, object]]:
+    """Run all configured checks and return their results."""
     results: Dict[str, Dict[str, object]] = {}
     for name, command in CHECKS:
         results[name] = _run_check(name, command, root=root)
@@ -135,11 +138,13 @@ def _run_checks(root: Path) -> Dict[str, Dict[str, object]]:
 
 
 def _overall_ok(results: Dict[str, Dict[str, object]]) -> bool:
+    """Return True when all required checks passed."""
     required = [name for name in results if name != 'doc_metrics']
     return all(results[name].get('ok', False) for name in required)
 
 
 def _collect_doc_metrics(root: Path) -> Dict[str, object]:
+    """Collect documentation metrics from the metrics artifact."""
     path = root / DOC_METRICS_PATH
     if not path.exists():
         return {}
@@ -166,6 +171,7 @@ def _collect_doc_metrics(root: Path) -> Dict[str, object]:
 
 
 def _resolve_git_metadata(root: Path) -> Dict[str, str]:
+    """Resolve git metadata for the report entry."""
     commit = os.getenv('CI_COMMIT_SHA') or git_head_sha(root) or 'unknown'
     branch = os.getenv('CI_COMMIT_BRANCH') or git_head_branch(root) or 'unknown'
     return {'commit': commit, 'branch': branch}
@@ -176,6 +182,7 @@ def _build_entry(
     root: Path,
     results: Dict[str, Dict[str, object]],
 ) -> Dict[str, object]:
+    """Build the quality trend entry payload."""
     meta = _resolve_git_metadata(root)
     doc_metrics = _collect_doc_metrics(root)
     ok = _overall_ok(results)
@@ -190,12 +197,14 @@ def _build_entry(
 
 
 def _append_entry(output: Path, entry: Dict[str, object]) -> None:
+    """Append a quality trend entry to the JSONL file."""
     output_path = ensure_output_file(output)
     with output_path.open('a', encoding='utf-8') as handle:
         handle.write(json.dumps(entry, sort_keys=True) + '\n')
 
 
 def _run(args: SimpleNamespace, *, root: Path) -> int:
+    """Execute the quality trend recording workflow."""
     results = _run_checks(root)
     entry = _build_entry(root=root, results=results)
     _append_entry(args.output, entry)
@@ -212,6 +221,7 @@ def _run(args: SimpleNamespace, *, root: Path) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

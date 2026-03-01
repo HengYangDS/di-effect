@@ -23,6 +23,8 @@ from di_effect_core.markers.keys import Value
 from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_equal
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_int
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
@@ -39,6 +41,7 @@ class Database:
         port: Value[int],  # Resolved by name "port"
         max_connections: ConfigKey[int],  # Resolved as "config.max_connections"
     ) -> None:
+        """Initialize database service."""
         self.host = host
         self.port = port
         self.max_connections = max_connections
@@ -59,6 +62,7 @@ class Repository:
         table_name: Param[str],  # Runtime parameter
         timeout: Value[int],  # Named value
     ) -> None:
+        """Initialize repository dependencies."""
         self.db = db
         self.table_name = table_name
         self.timeout = timeout
@@ -97,9 +101,9 @@ def main() -> None:
     injector.register(Repository)
 
     # Provide named values (for Value[T] markers)
-    injector.provide_value('host', 'localhost')
-    injector.provide_value('port', 5432)
-    injector.provide_value('timeout', 30)
+    injector.provide_value('host', get_env('DI_EFFECT_EXAMPLE_DB_HOST', default='localhost'))
+    injector.provide_value('port', get_env_int('DI_EFFECT_EXAMPLE_DB_PORT', default=5432))
+    injector.provide_value('timeout', get_env_int('DI_EFFECT_EXAMPLE_DB_TIMEOUT', default=30))
 
     # Provide config values (for ConfigKey[T] markers)
     injector.provide_value('config.max_connections', 100)

@@ -39,7 +39,8 @@ class HybridCache(AsyncCacheBase):
     Provides process-local fast access with distributed fallback.
 
     Example:
-        >>> cache = HybridCache(l1_maxsize=128, l2_host='localhost')
+        >>> cache = HybridCache(l1_maxsize=128)
+        >>> # configure via DI_EFFECT_REDIS_HOST / DI_EFFECT_REDIS_PORT or pass l2_host
         >>> @cache.cached(ttl=300)
         ... async def expensive_query():
         ...     return result
@@ -48,9 +49,9 @@ class HybridCache(AsyncCacheBase):
     def __init__(
         self,
         l1_maxsize: int = 128,
-        l2_host: str = 'localhost',
-        l2_port: int = 6379,
-        l2_db: int = 0,
+        l2_host: Optional[str] = None,
+        l2_port: Optional[int] = None,
+        l2_db: Optional[int] = None,
         **l2_kwargs,
     ):
         """Initialize hybrid cache.

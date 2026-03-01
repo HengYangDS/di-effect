@@ -109,6 +109,7 @@ def _task_entry(task_id: str) -> Dict:
     return {
         'id': task_id,
         'title': 'UNDEFINED',
+        'commit_type': '',
         'status': 'next',
         'scope': '',
         'files': [],
@@ -122,6 +123,8 @@ def _task_entry(task_id: str) -> Dict:
 def _apply_task_fields(task: Dict, event: Dict) -> None:
     if 'title' in event and event.get('title'):
         task['title'] = str(event['title'])
+    if 'commit_type' in event:
+        task['commit_type'] = str(event.get('commit_type') or '')
     if 'scope' in event:
         task['scope'] = str(event.get('scope') or '')
     if 'files' in event:

@@ -81,6 +81,7 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
+    """Normalize reference line breaks in markdown files."""
     args = SimpleNamespace(
         check=check,
         header_lines=header_lines,
@@ -105,12 +106,15 @@ def run(
 
 @frozen
 class _Paragraph:
+    """Represent a paragraph with start/end indices and lines."""
+
     start: int
     end: int
     lines: Tuple[str, ...]
 
 
 def _iter_markdown_files(paths: List[Path]) -> List[Path]:
+    """Resolve markdown paths to normalize."""
     return resolve_doc_paths(
         ROOT,
         paths=paths or [ROOT],
@@ -121,6 +125,7 @@ def _iter_markdown_files(paths: List[Path]) -> List[Path]:
 
 
 def _header_end(lines: List[str], limit: int) -> int:
+    """Return the header scan end index."""
     for idx, line in enumerate(lines):
         if line.startswith('## '):
             return idx
@@ -128,12 +133,14 @@ def _header_end(lines: List[str], limit: int) -> int:
 
 
 def _footer_start(lines: List[str], limit: int) -> int:
+    """Return the footer scan start index."""
     return max(len(lines) - max(limit, 0), 0)
 
 
 def _update_fence_state(
     line: str, fence: Optional[str], fence_len: int
 ) -> Tuple[Optional[str], int, bool]:
+    """Return updated fenced-block state."""
     match = FENCE_RE.match(line)
     if not match:
         return fence, fence_len, False
@@ -146,6 +153,7 @@ def _update_fence_state(
 
 
 def _iter_paragraphs(lines: List[str]) -> Iterable[_Paragraph]:
+    """Yield paragraphs outside of fenced code blocks."""
     fence = None
     fence_len = 0
     start = None
@@ -170,16 +178,19 @@ def _iter_paragraphs(lines: List[str]) -> Iterable[_Paragraph]:
 
 
 def _is_list_item(line: str) -> bool:
+    """Return True for markdown list items."""
     stripped = line.lstrip()
     return any(stripped.startswith(prefix) for prefix in LIST_PREFIXES)
 
 
 def _is_skipped_block(line: str) -> bool:
+    """Return True for blocks that should be skipped."""
     stripped = line.lstrip()
     return stripped.startswith(SKIP_PREFIXES)
 
 
 def _strip_list_prefix(line: str) -> str:
+    """Strip list bullet prefixes from a line."""
     stripped = line.lstrip()
     for prefix in LIST_PREFIXES:
         if stripped.startswith(prefix):
@@ -188,10 +199,12 @@ def _strip_list_prefix(line: str) -> str:
 
 
 def _reference_matches(text: str) -> List[re.Match]:
+    """Return regex matches for reference sentences."""
     return list(REFERENCE_SENTENCE_RE.finditer(text))
 
 
 def _split_reference_paragraph(text: str, matches: List[re.Match]) -> List[str]:
+    """Split a reference paragraph into individual segments."""
     if not matches or matches[0].start() != 0:
         return []
     segments: List[str] = []
@@ -203,6 +216,7 @@ def _split_reference_paragraph(text: str, matches: List[re.Match]) -> List[str]:
 
 
 def _rewrite_reference_paragraph(lines: Tuple[str, ...]) -> Optional[List[str]]:
+    """Rewrite a reference paragraph into list items when needed."""
     stripped_first = lines[0].lstrip()
     if _is_list_item(stripped_first) or _is_skipped_block(stripped_first):
         return None
@@ -222,6 +236,7 @@ def _normalize_reference_list_items(
     header_end: int,
     footer_start: int,
 ) -> Tuple[List[str], bool]:
+    """Normalize wrapped reference list items."""
     updated = False
     new_lines: List[str] = []
     idx = 0
@@ -264,6 +279,7 @@ def _normalize_text(
     header_lines: int,
     footer_lines: int,
 ) -> Tuple[str, bool]:
+    """Normalize reference line breaks for a markdown document."""
     lines = text.splitlines()
     if not lines:
         return text, False
@@ -288,6 +304,7 @@ def _normalize_text(
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Run the normalization over the requested files."""
     changed: List[Path] = []
     for path in _iter_markdown_files(args.paths):
         text = read_text(path, encoding='utf-8')
@@ -317,6 +334,7 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

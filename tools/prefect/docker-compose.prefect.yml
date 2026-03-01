@@ -4,24 +4,24 @@ services:
     container_name: di-effect-prefect-server
     restart: unless-stopped
     environment:
-      PREFECT_API_URL: http://prefect-server:4200/api
-      PREFECT_UI_URL: http://localhost:4200
-      PREFECT_SERVER_API_AUTH_STRING: admin:ChangeMe_123!
-      PREFECT_API_AUTH_STRING: admin:ChangeMe_123!
+      PREFECT_API_URL: ${PREFECT_API_URL}
+      PREFECT_UI_URL: ${PREFECT_UI_URL}
+      PREFECT_SERVER_API_AUTH_STRING: ${PREFECT_SERVER_API_AUTH_STRING}
+      PREFECT_API_AUTH_STRING: ${PREFECT_API_AUTH_STRING}
       PREFECT_SERVER_ANALYTICS_ENABLED: "False"
       PREFECT_HOME: /opt/prefect/var
       PYTHONPYCACHEPREFIX: /opt/prefect/di-effect/var/cache/pycache
+      PREFECT_SERVER_HOST: ${PREFECT_SERVER_HOST}
+      PREFECT_SERVER_PORT: "${PREFECT_SERVER_PORT}"
+      PREFECT_BOOTSTRAP_PACKAGES: ${PREFECT_BOOTSTRAP_PACKAGES}
     ports:
       - "4200:4200"
     volumes:
       - ../../:/opt/prefect/di-effect
       - ../../var/tools/prefect:/opt/prefect/var
-    command:
+    entrypoint:
       - /bin/bash
-      - -c
-      - |
-        pip install --no-cache-dir attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions
-        prefect server start --host 0.0.0.0 --port 4200
+      - /opt/prefect/di-effect/tools/prefect/scripts/run_prefect_server.sh
     networks:
       - tools_default
 
@@ -32,31 +32,29 @@ services:
     depends_on:
       - prefect-server
     environment:
-      PREFECT_API_URL: http://prefect-server:4200/api
-      PREFECT_API_AUTH_STRING: admin:ChangeMe_123!
+      PREFECT_API_URL: ${PREFECT_API_URL}
+      PREFECT_API_AUTH_STRING: ${PREFECT_API_AUTH_STRING}
       DI_EFFECT_E2E_USE_DOLPHINDB: "0"
       DI_EFFECT_E2E_KEEP_ARTIFACTS: "1"
-      DI_EFFECT_IT_MYSQL_HOST: mysql
-      DI_EFFECT_IT_MYSQL_USER: admin
-      DI_EFFECT_IT_MYSQL_PASSWORD: ChangeMe_123!
-      DI_EFFECT_IT_MYSQL_DATABASE: app_db
-      DI_EFFECT_IT_MYSQL_PORT: "3306"
-      DI_EFFECT_IT_DOLPHINDB_URL: dolphindb:8848
-      DI_EFFECT_IT_DOLPHINDB_USER: admin
-      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "ChangeMe_123!"
+      DI_EFFECT_IT_MYSQL_HOST: ${DI_EFFECT_IT_MYSQL_HOST}
+      DI_EFFECT_IT_MYSQL_USER: ${DI_EFFECT_IT_MYSQL_USER}
+      DI_EFFECT_IT_MYSQL_PASSWORD: ${DI_EFFECT_IT_MYSQL_PASSWORD}
+      DI_EFFECT_IT_MYSQL_DATABASE: ${DI_EFFECT_IT_MYSQL_DATABASE}
+      DI_EFFECT_IT_MYSQL_PORT: "${DI_EFFECT_IT_MYSQL_PORT}"
+      DI_EFFECT_IT_DOLPHINDB_URL: ${DI_EFFECT_IT_DOLPHINDB_URL}
+      DI_EFFECT_IT_DOLPHINDB_USER: ${DI_EFFECT_IT_DOLPHINDB_USER}
+      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "${DI_EFFECT_IT_DOLPHINDB_PASSWORD}"
       PREFECT_HOME: /opt/prefect/var
       PYTHONPYCACHEPREFIX: /opt/prefect/di-effect/var/cache/pycache
+      PREFECT_BOOTSTRAP_PACKAGES: ${PREFECT_BOOTSTRAP_PACKAGES}
+      PREFECT_WORK_POOL_NAME: ${PREFECT_WORK_POOL_NAME}
+      PREFECT_WORKER_DELAY: "${PREFECT_WORKER_DELAY}"
     volumes:
       - ../../:/opt/prefect/di-effect
       - ../../var/tools/prefect:/opt/prefect/var
-    command:
+    entrypoint:
       - /bin/bash
-      - -c
-      - |
-        sleep 10
-        pip install --no-cache-dir attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions
-        prefect work-pool create --type process default || true
-        prefect worker start -p default
+      - /opt/prefect/di-effect/tools/prefect/scripts/run_prefect_worker.sh
     networks:
       - tools_default
 

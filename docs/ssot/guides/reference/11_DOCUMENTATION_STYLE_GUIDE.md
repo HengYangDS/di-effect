@@ -120,7 +120,7 @@ These are already wired into the repo and are the default path:
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
 - Markdown lint (non-SSOT): `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
-  config `.config/lint/markdownlint-cli2.yaml`).
+  config `.config/lint/.markdownlint-cli2.yaml`).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
   `.config/lint/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.
@@ -143,6 +143,8 @@ Notes:
 
 - mdformat excludes `docs/ssot` by default; use `--include-ssot` only with intent.
 - Pre-commit hooks are configured in `.pre-commit-config.yaml`.
+- markdownlint-cli2 requires config filenames to end with `.markdownlint-cli2.*`; we use
+  `.markdownlint-cli2.yaml` as the fixed canonical name.
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
   force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune
@@ -159,6 +161,7 @@ Notes:
 ## Recommended Modern Tools (Optional)
 
 - `cspell`: spelling checks across docs and code (alternative to codespell).
+- `textlint`: optional prose linting for multilingual docs (use only if Vale rules are insufficient).
 
 Use these if you want stricter editorial enforcement beyond the repo baseline.
 

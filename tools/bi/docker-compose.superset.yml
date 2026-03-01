@@ -3,27 +3,25 @@ services:
     image: dockerproxy.com/apache/superset:latest
     container_name: di-effect-superset
     environment:
-      SUPERSET_SECRET_KEY: "di-effect-superset-secret"
+      SUPERSET_SECRET_KEY: "${SUPERSET_SECRET_KEY}"
       SUPERSET_LOAD_EXAMPLES: "no"
       SUPERSET_HOME: /app/superset_home
       PYTHONPYCACHEPREFIX: /app/superset_home/pycache
+      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD}
+      SUPERSET_ADMIN_EMAIL: ${SUPERSET_ADMIN_EMAIL}
+      SUPERSET_ADMIN_FIRSTNAME: ${SUPERSET_ADMIN_FIRSTNAME}
+      SUPERSET_ADMIN_LASTNAME: ${SUPERSET_ADMIN_LASTNAME}
+      SUPERSET_RUN_HOST: ${SUPERSET_RUN_HOST}
+      SUPERSET_RUN_PORT: "${SUPERSET_RUN_PORT}"
     volumes:
       - ../../var/tools/bi/superset:/app/superset_home
+      - ../../tools/bi/scripts:/opt/di-effect/bi/scripts:ro
     ports:
       - "8088:8088"
-    command:
+    entrypoint:
       - /bin/bash
-      - -c
-      - |
-        superset db upgrade
-        superset fab create-admin \
-          --username admin \
-          --firstname admin \
-          --lastname admin \
-          --email admin@example.com \
-          --password ChangeMe_123! || true
-        superset init
-        superset run -h 0.0.0.0 -p 8088
+      - /opt/di-effect/bi/scripts/run_superset.sh
     networks:
       - tools_default
 

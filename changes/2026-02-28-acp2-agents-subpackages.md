@@ -19,10 +19,10 @@
 - `scripts/agents/cli.py`
 - `scripts/agents/README.md`
 - `packages/di-effect-cli/src/di_effect_cli/agents/__init__.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/constants.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/config.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/identity.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/time.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/constants.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/config.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/identity.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/time.py`
 - `packages/di-effect-cli/src/di_effect_cli/agents/io/*`
 - `packages/di-effect-cli/src/di_effect_cli/agents/git/*`
 - `packages/di-effect-cli/src/di_effect_cli/agents/state/*`

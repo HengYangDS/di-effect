@@ -57,6 +57,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the ADR metadata validation."""
     args = SimpleNamespace(paths=paths)
     apply_cli_options(
         ctx,
@@ -75,6 +76,7 @@ def run(
 
 
 def _find_metadata(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
+    """Find Latest Version and Updated metadata values."""
     latest = None
     updated = None
     for line in lines:
@@ -93,6 +95,7 @@ def _find_metadata(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
 
 
 def _parse_table_header(lines: List[str], start_idx: int) -> Tuple[List[str], int]:
+    """Parse a markdown table header starting at the given index."""
     idx = start_idx
     while idx < len(lines):
         if lines[idx].strip().startswith('|'):
@@ -113,6 +116,7 @@ def _parse_table_header(lines: List[str], start_idx: int) -> Tuple[List[str], in
 
 
 def _find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
+    """Find the latest version/date from the Version History table."""
     idx = 0
     while idx < len(lines):
         if HISTORY_HEADING_RE.match(lines[idx]):
@@ -129,6 +133,7 @@ def _find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str
 
 
 def _find_split_version_history(path: Path) -> Tuple[Optional[str], Optional[str]]:
+    """Find Version History data from split history files."""
     candidates = sorted(path.parent.glob('*_VERSION_HISTORY.md'))
     for candidate in candidates:
         lines = read_text(candidate, encoding='utf-8-sig').splitlines()
@@ -172,6 +177,7 @@ def _find_version_row(
 
 
 def _collect_adr_files(root: Path, adr_root: Path, raw_paths: List[Path]) -> List[Path]:
+    """Collect ADR markdown files under the ADR root."""
     candidates = resolve_doc_paths(
         adr_root,
         paths=raw_paths or [adr_root],
@@ -190,6 +196,7 @@ def _collect_adr_files(root: Path, adr_root: Path, raw_paths: List[Path]) -> Lis
 
 
 def _validate_adr_file(path: Path) -> List[str]:
+    """Validate a single ADR file's metadata."""
     errors: List[str] = []
     lines = read_text(path, encoding='utf-8-sig').splitlines()
     latest, updated = _find_metadata(lines)
@@ -214,6 +221,7 @@ def _validate_adr_file(path: Path) -> List[str]:
 
 
 def _validate_adr_files(paths: List[Path]) -> List[str]:
+    """Validate all ADR files and return errors."""
     errors: List[str] = []
     for path in sorted(paths):
         errors.extend(_validate_adr_file(path))
@@ -221,6 +229,7 @@ def _validate_adr_files(paths: List[Path]) -> List[str]:
 
 
 def _run(args) -> int:
+    """Execute the ADR metadata check."""
     root = repo_root()
     adr_root = root / 'docs' / 'ssot' / 'adr'
 
@@ -246,6 +255,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

@@ -14,6 +14,20 @@ content drift.
 
 ---
 
+## Tool Stack Env
+
+- Copy `.config/env/tools/.env.tools.example` to `.config/env/tools/.env.tools.local`.
+
+- Start stacks with:
+
+  ```bash
+  docker compose --env-file .config/env/tools/.env.tools.local -f tools/<tool>/docker-compose.<tool>.yml up
+  ```
+
+- Notes: `tools/README.md`, `.config/env/tools/README.md`.
+
+---
+
 ## Why This File Is Short
 
 The repository uses SSOT as the single source of truth. Keeping only a portal here avoids

@@ -728,7 +728,7 @@ from di_effect_dataeng.io_connectors.dolphindb_real import register_dolphindb_io
 io_manager = IOManager()
 register_dolphindb_io_real(
     io_manager,
-    host="localhost",
+    host="host",
     port=8848,
     username="admin",
     password="123456",

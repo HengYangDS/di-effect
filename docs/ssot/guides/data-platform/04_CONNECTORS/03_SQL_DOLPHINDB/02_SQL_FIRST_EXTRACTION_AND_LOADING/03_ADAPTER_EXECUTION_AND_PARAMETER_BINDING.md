@@ -35,13 +35,13 @@ from di_effect_db.sqlalchemy.providers import sqlalchemy_session_factory
 from di_effect_db.postgres import create_postgres_pool
 from di_effect_db.sessions.scope import connection_scope
 
-engine = create_sqlalchemy_engine("postgresql://admin:ChangeMe_123!@localhost/db")
+engine = create_sqlalchemy_engine("postgresql://admin:__SET_ME__@localhost/db")
 session_factory = create_sqlalchemy_session_factory(
     engine, autoflush=False, expire_on_commit=False
 )
 
 pool = create_postgres_pool(
-    "postgres://admin:ChangeMe_123!@localhost/db", min_size=1, max_size=10
+    "postgres://admin:__SET_ME__@localhost/db", min_size=1, max_size=10
 )
 
 with connection_scope(pool) as conn:
@@ -50,7 +50,7 @@ with connection_scope(pool) as conn:
 
 # DI provider wiring (optional)
 session_factory = sqlalchemy_session_factory(
-    SqlAlchemyEngineConfig(url="postgresql://admin:ChangeMe_123!@localhost/db"),
+    SqlAlchemyEngineConfig(url="postgresql://admin:__SET_ME__@localhost/db"),
     SqlAlchemySessionConfig(session_kwargs={"autoflush": False}),
 )
 ```

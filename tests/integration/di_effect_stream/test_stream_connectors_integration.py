@@ -56,7 +56,7 @@ class _StubPikaModule:
 
 def test_kafka_clients_integration():
     _skip_if('DI_EFFECT_IT_SKIP_KAFKA', 'kafka skipped via DI_EFFECT_IT_SKIP_KAFKA')
-    bootstrap = _env_or_default('DI_EFFECT_IT_KAFKA_BOOTSTRAP', 'localhost:9092')
+    bootstrap = _env_or_default('DI_EFFECT_IT_KAFKA_BOOTSTRAP', 'host:9092')
     option = optional('kafka-python', import_path='kafka')
     module = _require_real(option, 'kafka') if _use_real() else _StubKafkaModule()
     consumer = create_kafka_consumer(
@@ -84,7 +84,7 @@ def test_kafka_clients_integration():
 
 def test_rabbitmq_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_RABBITMQ', 'rabbitmq skipped via DI_EFFECT_IT_SKIP_RABBITMQ')
-    url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://admin:ChangeMe_123!@localhost:5672')
+    url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://host:5672')
     option = optional('pika')
     module = _require_real(option, 'pika') if _use_real() else _StubPikaModule()
     connection = create_rabbitmq_connection(url, module=module)

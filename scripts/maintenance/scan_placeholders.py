@@ -68,6 +68,20 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Scan documentation for placeholder tokens.
+
+    Args:
+        ctx: Typer context.
+        root: Root directory to scan.
+        paths: Explicit files or directories to scan.
+        allow_paths: Repo-relative paths allowed to contain placeholders.
+        config_path: Optional configuration file path.
+        config_section: Optional configuration section name.
+        log_json: When True, emit log output as JSON.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     args = SimpleNamespace(root=root, paths=paths, allow_paths=allow_paths or [])
     apply_cli_options(
         ctx,
@@ -86,6 +100,15 @@ def run(
 
 
 def _resolve_root(raw: str, repo: Path) -> Path:
+    """Resolve the scan root relative to the repository.
+
+    Args:
+        raw: Raw root path.
+        repo: Repository root.
+
+    Returns:
+        Absolute scan root path.
+    """
     root = Path(raw)
     if not root.is_absolute():
         root = (repo / root).resolve()
@@ -93,6 +116,15 @@ def _resolve_root(raw: str, repo: Path) -> Path:
 
 
 def _resolve_allow_roots(repo: Path, values: Sequence[Path]) -> List[Path]:
+    """Resolve allowed placeholder roots from defaults and CLI input.
+
+    Args:
+        repo: Repository root.
+        values: Additional allowed paths.
+
+    Returns:
+        List of absolute allowed roots.
+    """
     roots: List[Path] = []
     for entry in DEFAULT_ALLOW_ROOTS:
         roots.append((repo / entry).resolve())
@@ -105,6 +137,7 @@ def _resolve_allow_roots(repo: Path, values: Sequence[Path]) -> List[Path]:
 
 
 def _dedupe_paths(paths: Iterable[Path]) -> List[Path]:
+    """Deduplicate a sequence of paths while preserving order."""
     seen = set()
     normalized: List[Path] = []
     for path in paths:
@@ -116,6 +149,16 @@ def _dedupe_paths(paths: Iterable[Path]) -> List[Path]:
 
 
 def _iter_candidates(root: Path, repo: Path, paths: Sequence[Path]) -> List[Path]:
+    """Resolve candidate markdown files to scan.
+
+    Args:
+        root: Scan root directory.
+        repo: Repository root.
+        paths: Explicit paths to scan.
+
+    Returns:
+        List of markdown files to inspect.
+    """
     if paths:
         return resolve_doc_paths(
             root,
@@ -133,6 +176,7 @@ def _iter_candidates(root: Path, repo: Path, paths: Sequence[Path]) -> List[Path
 
 
 def _is_allowed(path: Path, allow_roots: Sequence[Path]) -> bool:
+    """Return True when the path is within an allowed root."""
     for root in allow_roots:
         try:
             path.relative_to(root)
@@ -143,6 +187,15 @@ def _is_allowed(path: Path, allow_roots: Sequence[Path]) -> bool:
 
 
 def _iter_hits(path: Path, pattern: re.Pattern) -> List[Tuple[int, str, str]]:
+    """Collect placeholder hits in a file outside code fences.
+
+    Args:
+        path: File to scan.
+        pattern: Compiled regex for placeholder tokens.
+
+    Returns:
+        List of (line number, token, snippet) tuples.
+    """
     hits: List[Tuple[int, str, str]] = []
     text = read_text(path, encoding='utf-8')
     in_fence = False
@@ -158,6 +211,14 @@ def _iter_hits(path: Path, pattern: re.Pattern) -> List[Tuple[int, str, str]]:
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Execute the placeholder scan.
+
+    Args:
+        args: Parsed CLI arguments.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     repo = repo_root()
     root = _resolve_root(args.root, repo)
     if not root.exists():
@@ -193,6 +254,7 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
+    """Run the CLI entry point."""
     return run_app(app)
 
 

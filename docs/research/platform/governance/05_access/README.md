@@ -1,13 +1,9 @@
 # Access & Security
 
 - **Category**: 05 - Access & Security
-
 - **Purpose**: Access controls, security policies, audit standards, and data governance
-
 - **Audience**: Security teams, compliance officers, data stewards
-
 - **Parent**: [../README.md](../README.md)
-
 - **Last Updated**: 2026-02-20
 
 ## Overview

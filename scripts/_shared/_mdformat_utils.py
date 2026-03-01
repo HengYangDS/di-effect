@@ -38,29 +38,34 @@ def override_thematic_break_renderer() -> None:
 
 
 def resolve_mdformat_config_dir(root: Path) -> Optional[Path]:
-    """Return mdformat config directory when present."""
-    root_config = root / 'mdformat.toml'
-    if root_config.exists():
-        return root
-    legacy_root = root / '.mdformat.toml'
-    if legacy_root.exists():
-        return root
+    """Return mdformat config directory when present.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Optional[Path]: Directory containing the mdformat config, if found.
+    """
     lint_config = root / MDFORMAT_CONFIG
     if lint_config.exists():
         return lint_config.parent
-    legacy_dirs = (
-        root / '.config' / 'lint' / 'markdown',
-        root / '.config' / 'markdown',
-    )
-    for config_dir in legacy_dirs:
-        for name in ('mdformat.toml', '.mdformat.toml'):
-            if (config_dir / name).exists():
-                return config_dir
     return None
 
 
 def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> str:
-    """Format markdown text using repo config."""
+    """Format markdown text using repo config.
+
+    Args:
+        path (Path): Source path for resolving config defaults.
+        content (str): Markdown content to format.
+        config_dir (Optional[Path]): Optional config directory override.
+
+    Returns:
+        str: Formatted markdown content.
+
+    Raises:
+        RuntimeError: If the mdformat config is invalid.
+    """
     import mdformat.plugins
     from mdformat import _api as mdformat_api
     from mdformat._conf import DEFAULT_OPTS

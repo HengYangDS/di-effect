@@ -9,9 +9,9 @@ server:
 
 db:
   driverClass: org.postgresql.Driver
-  url: jdbc:postgresql://${POSTGRES_HOST:-marquez-db}:${POSTGRES_PORT:-5432}/marquez
-  user: ${POSTGRES_USER:-admin}
-  password: ${POSTGRES_PASSWORD:-ChangeMe_123!}
+  url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+  user: ${DB_USER}
+  password: ${DB_PASSWORD}
 
 migrateOnStartup: true
 
@@ -28,8 +28,8 @@ search:
   scheme: http
   host: ${SEARCH_HOST:-opensearch}
   port: ${SEARCH_PORT:-9200}
-  username: admin
-  password: admin
+  username: ${MARQUEZ_SEARCH_USER}
+  password: ${MARQUEZ_SEARCH_PASSWORD}
 
 tags:
   - name: PII

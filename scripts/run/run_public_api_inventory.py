@@ -86,6 +86,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the public API inventory scan."""
     args = SimpleNamespace(
         targets=targets,
         output=output,
@@ -110,12 +111,14 @@ def run(
 
 
 def _iter_targets(targets: Optional[Sequence[Path]]) -> List[Path]:
+    """Resolve target directories for scanning."""
     if targets:
         return [Path(path).resolve() for path in targets]
     return [path.resolve() for path in DEFAULT_TARGETS]
 
 
 def _iter_py_files(root: Path) -> List[Path]:
+    """Collect Python files under a root."""
     paths: List[Path] = []
     for path in iter_repo_paths_by_suffix(root, suffixes=['.py']):
         if path.is_file():
@@ -124,6 +127,7 @@ def _iter_py_files(root: Path) -> List[Path]:
 
 
 def _is_under(path: Path, root: Path) -> bool:
+    """Return True when path is under root."""
     try:
         path.relative_to(root)
     except ValueError:
@@ -137,6 +141,7 @@ def _should_skip_changed_only(
     base: Optional[str],
     head: Optional[str],
 ) -> bool:
+    """Return True when changed-only mode can skip the scan."""
     changed = git_changed_files(SCRIPT_ROOT, base, head)
     if changed is None:
         emit_line('Unable to resolve git diff; running full public API scan.')
@@ -154,6 +159,7 @@ def _should_skip_changed_only(
 
 
 def _module_name(path: Path, root: Path) -> Optional[str]:
+    """Return the module name for a path under root."""
     try:
         rel = path.relative_to(root)
     except ValueError:
@@ -171,6 +177,7 @@ def _module_name(path: Path, root: Path) -> Optional[str]:
 
 
 def _extract_str_sequence(node: ast.AST) -> Optional[List[str]]:
+    """Extract a sequence of strings from an AST node."""
     if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
         values = []
         for item in node.elts:
@@ -182,6 +189,7 @@ def _extract_str_sequence(node: ast.AST) -> Optional[List[str]]:
 
 
 def _collect_exports(tree: ast.AST) -> Tuple[List[str], bool]:
+    """Collect __all__ exports and whether they are dynamic."""
     exports: List[str] = []
     dynamic = False
     for node in tree.body:
@@ -214,6 +222,7 @@ def _collect_exports(tree: ast.AST) -> Tuple[List[str], bool]:
 
 
 def _scan_target(root: Path) -> Tuple[Dict[str, List[str]], List[str], List[str]]:
+    """Scan a target root for __all__ exports."""
     modules: Dict[str, List[str]] = {}
     dynamic_modules: List[str] = []
     errors: List[str] = []
@@ -235,6 +244,7 @@ def _scan_target(root: Path) -> Tuple[Dict[str, List[str]], List[str], List[str]
 
 
 def _run(args) -> int:
+    """Execute the public API inventory run."""
     targets = _iter_targets(args.targets)
     if args.changed_only:
         base = resolve_diff_base(SCRIPT_ROOT, args.base)
@@ -285,6 +295,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

@@ -86,6 +86,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the compliance report generator."""
     args = SimpleNamespace(
         output=output,
         check=check,
@@ -136,6 +137,7 @@ def run(
 
 
 def _collect_format_selection(root: Path) -> Dict[str, object]:
+    """Collect format-selection compliance data."""
     json_paths = (
         git_ls_files(
             root,
@@ -173,6 +175,7 @@ def _collect_format_selection(root: Path) -> Dict[str, object]:
 
 
 def _collect_script_literals(root: Path) -> Dict[str, object]:
+    """Collect script literal policy violations."""
     scan_paths = list(check_script_literals._iter_scan_paths(root))
     offenders: List[str] = []
     for path in scan_paths:
@@ -186,6 +189,7 @@ def _collect_script_literals(root: Path) -> Dict[str, object]:
 
 
 def _collect_resource_registry(root: Path) -> Dict[str, object]:
+    """Collect resource registry status information."""
     registry_path = root / 'resources' / 'registry' / 'resources.json'
     if not registry_path.exists():
         return {'path': format_path(registry_path, root), 'missing': True}
@@ -206,10 +210,12 @@ def _collect_resource_registry(root: Path) -> Dict[str, object]:
 
 
 def _collect_format_template_schema(root: Path) -> Dict[str, object]:
+    """Collect the format template schema report."""
     return check_format_template_schema._build_report(root)
 
 
 def _collect_ir_status(root: Path) -> Dict[str, object]:
+    """Collect IR runtime/query status details."""
     runtime_path = (
         root / 'packages' / 'di-effect-data' / 'src' / 'di_effect_data' / 'ir' / 'runtime.py'
     )
@@ -233,6 +239,7 @@ def _collect_ir_status(root: Path) -> Dict[str, object]:
 
 
 def _build_report(root: Path) -> Dict[str, object]:
+    """Build the full compliance report payload."""
     return {
         'generated_at': utc_now(),
         'format_selection': _collect_format_selection(root),
@@ -248,6 +255,7 @@ def _sync_nested_generated_at(
     current_payload: Dict[str, object],
     key: str,
 ) -> None:
+    """Preserve nested generated_at fields when checking."""
     nested = report_payload.get(key)
     current_nested = current_payload.get(key)
     if not isinstance(nested, dict) or not isinstance(current_nested, dict):
@@ -263,6 +271,8 @@ def _write_report(
     check: bool,
     evidence: Optional[EvidenceSession],
 ) -> int:
+    """Write or check the compliance report output."""
+
     def _emit(message: str) -> None:
         if evidence:
             evidence.emit(message)
@@ -300,6 +310,7 @@ def _write_report(
 
 
 def _run(args: SimpleNamespace, *, root: Path, evidence: EvidenceSession) -> int:
+    """Execute the compliance report workflow."""
     report = _build_report(root)
     return _write_report(report, args.output, check=args.check, evidence=evidence)
 
@@ -310,6 +321,7 @@ def _run(args: SimpleNamespace, *, root: Path, evidence: EvidenceSession) -> int
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

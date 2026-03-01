@@ -43,6 +43,7 @@ and assumption schema.
 | `python -m scripts.checks.check_cli_config`                         | Check CLI scripts for config option wiring.                                      | `scripts/checks/check_cli_config.py`                         |
 | `python -m scripts.checks.check_cli_framework`                      | Ensure repo CLI scripts do not use argparse.                                     | `scripts/checks/check_cli_framework.py`                      |
 | `python -m scripts.checks.check_cli_smoke`                          | Smoke test CLI scripts by running --help (and --version when available).         | `scripts/checks/check_cli_smoke.py`                          |
+| `python -m scripts.checks.check_commit_messages`                    | Validate commit subjects against Conventional Commit rules.                      | `scripts/checks/check_commit_messages.py`                    |
 | `python -m scripts.checks.check_diff_coverage`                      | Check coverage on changed lines using a coverage JSON report.                    | `scripts/checks/check_diff_coverage.py`                      |
 | `python -m scripts.checks.check_doc_anchors`                        | Check internal markdown anchor links in docs/ssot.                               | `scripts/checks/check_doc_anchors.py`                        |
 | `python -m scripts.checks.check_doc_format`                         | Check documentation formatting issues.                                           | `scripts/checks/check_doc_format.py`                         |
@@ -148,6 +149,11 @@ and assumption schema.
 | `python -m scripts.sync.update_design_doc_counts`                   | Update design-doc line counts in docs/ssot README and core status.               | `scripts/sync/update_design_doc_counts.py`                   |
 | `python -m tools.data_map.scripts.run_local`                        | Cross-platform runner for local data map snapshots.                              | `tools/data_map/scripts/run_local.py`                        |
 | `python -m tools.dolphinscheduler.flows.quant_daily_export`         | Export a fine-grained DolphinScheduler payload from PipelineSpec.                | `tools/dolphinscheduler/flows/quant_daily_export.py`         |
+| `python -m tools.mcp.install`                                       | Install di-effect MCP servers for supported clients.                             | `tools/mcp/install.py`                                       |
+| `python -m tools.mcp.servers.agents_server`                         | MCP server for ACP-2 agent automation commands.                                  | `tools/mcp/servers/agents_server.py`                         |
+| `python -m tools.mcp.servers.runbook_server`                        | MCP server for runbook registry lookups.                                         | `tools/mcp/servers/runbook_server.py`                        |
+| `python -m tools.mcp.servers.ssot_server`                           | MCP server for SSOT and rules lookups.                                           | `tools/mcp/servers/ssot_server.py`                           |
+| `python -m tools.mcp.smoke`                                         | MCP smoke test for di-effect servers (STDIO).                                    | `tools/mcp/smoke.py`                                         |
 
 <!-- CLI-INVENTORY:END -->
 

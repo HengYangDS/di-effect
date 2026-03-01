@@ -109,6 +109,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the module layout check."""
     args = SimpleNamespace(
         changed_only=changed_only,
         base=base,
@@ -177,6 +178,7 @@ def run(
 
 
 def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    """Resolve cache enablement from CLI/env defaults."""
     if value is not None:
         return value
     raw = os.environ.get(CACHE_ENV)
@@ -186,6 +188,7 @@ def _resolve_cache_enabled(value: Optional[bool]) -> bool:
 
 
 def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    """Resolve the cache path from CLI/env defaults."""
     if value:
         return Path(value).expanduser().resolve()
     raw = os.environ.get(CACHE_PATH_ENV)
@@ -195,10 +198,12 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 
 
 def _cache_key() -> str:
+    """Return the cache entry key for this check."""
     return 'module_layout'
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cache entries from disk."""
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -212,6 +217,7 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Persist cache entries to disk."""
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -223,6 +229,7 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _script_token() -> Optional[str]:
+    """Return a fingerprint token for this script."""
     try:
         stat = Path(__file__).resolve().stat()
     except OSError:
@@ -231,6 +238,7 @@ def _script_token() -> Optional[str]:
 
 
 def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
+    """Append stat tokens for paths, returning success."""
     for path in paths:
         try:
             stat = path.stat()
@@ -241,6 +249,7 @@ def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
 
 
 def _compute_fingerprint(target_files: List[Path], schema: dict) -> Optional[str]:
+    """Compute a cache fingerprint for inputs and schema."""
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     script_token = _script_token()
     if script_token:
@@ -257,6 +266,7 @@ def _compute_fingerprint(target_files: List[Path], schema: dict) -> Optional[str
 def _update_cache(
     cache_path: Optional[Path], cache_entries: Optional[dict], fingerprint: str
 ) -> None:
+    """Update cache entries with the latest fingerprint."""
     if cache_path is None or cache_entries is None:
         return
     cache_entries[_cache_key()] = {'fingerprint': fingerprint}
@@ -1556,6 +1566,7 @@ def _print_issue_block(
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

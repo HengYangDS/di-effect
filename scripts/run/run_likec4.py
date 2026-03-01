@@ -74,6 +74,21 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run LikeC4 with repo-standard paths and configuration.
+
+    Args:
+        ctx: Typer context.
+        cwd: Working directory for LikeC4.
+        install: Whether to install LikeC4 if missing.
+        force_install: Whether to force reinstall LikeC4.
+        command: CLI arguments forwarded to LikeC4.
+        config_path: Optional configuration file path.
+        config_section: Optional configuration section name.
+        log_json: When True, emit log output as JSON.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     args = SimpleNamespace(
         cwd=cwd,
         install=install,
@@ -118,11 +133,20 @@ def run(
 
 
 def _likec4_bin_path(state_root: Path) -> Path:
+    """Return the LikeC4 binary path for the given state root."""
     name = 'likec4.cmd' if os.name == 'nt' else 'likec4'
     return state_root / 'node_modules' / '.bin' / name
 
 
 def _apply_default_outdir(command: List[str]) -> Tuple[List[str], bool]:
+    """Append the default output directory when generating Mermaid diagrams.
+
+    Args:
+        command: LikeC4 CLI arguments.
+
+    Returns:
+        Tuple of updated arguments and a flag indicating default output usage.
+    """
     if not _is_mermaid_codegen(command):
         return command, False
     if _command_has_outdir(command):
@@ -131,12 +155,14 @@ def _apply_default_outdir(command: List[str]) -> Tuple[List[str], bool]:
 
 
 def _is_mermaid_codegen(command: List[str]) -> bool:
+    """Return True when the command runs Mermaid code generation."""
     if len(command) < _MERMAID_COMMAND_MIN_LEN:
         return False
     return command[0] == 'gen' and command[1] == 'mermaid'
 
 
 def _command_has_outdir(command: List[str]) -> bool:
+    """Return True when the command explicitly sets an output directory."""
     for arg in command:
         if arg in ('--outdir', '-o'):
             return True
@@ -146,12 +172,21 @@ def _command_has_outdir(command: List[str]) -> bool:
 
 
 def _prepare_output_root() -> None:
+    """Prepare the default output directory for Mermaid generation."""
     if get_env_bool(_LIKEC4_CLEAN_ENV, default=True):
         shutil.rmtree(OUTPUT_ROOT, ignore_errors=True)
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
 
 
 def _sync_tool_config(state_root: Path) -> None:
+    """Sync tool configuration files into the state directory.
+
+    Args:
+        state_root: LikeC4 state directory.
+
+    Raises:
+        FileNotFoundError: When required tool config files are missing.
+    """
     state_root.mkdir(parents=True, exist_ok=True)
     for filename in ('package.json', 'package-lock.json'):
         source = TOOLS_ROOT / filename
@@ -161,6 +196,15 @@ def _sync_tool_config(state_root: Path) -> None:
 
 
 def _ensure_installed(*, install: bool, force: bool) -> Optional[int]:
+    """Ensure LikeC4 is installed and return an error code if not.
+
+    Args:
+        install: Whether installation is allowed.
+        force: Whether to force reinstall.
+
+    Returns:
+        Error code when installation fails, otherwise None.
+    """
     tool_bin = _likec4_bin_path(STATE_ROOT)
     if tool_bin.exists() and not force:
         return None
@@ -190,6 +234,7 @@ def _ensure_installed(*, install: bool, force: bool) -> Optional[int]:
 
 
 def main() -> int:
+    """Run the CLI entry point."""
     return run_app(app)
 
 

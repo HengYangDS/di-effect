@@ -44,11 +44,13 @@ CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/markdownlint.json')
 _WINDOWS_LONG_PATH_THRESHOLD = 248
 LEGACY_CONFIGS = [
-    Path('.config/lint/.markdownlint-cli2.yaml'),
     Path('.config/lint/.markdownlint-cli2.jsonc'),
+    Path('.config/lint/markdownlint-cli2.yaml'),
     Path('.config/lint/markdown.markdownlint-cli2.yaml'),
+    Path('.config/lint/md.markdownlint-cli2.yaml'),
     Path('.config/lint/markdownlint-cli2.jsonc'),
     Path('.config/lint/markdown.markdownlint-cli2.jsonc'),
+    Path('.config/lint/md.markdownlint-cli2.jsonc'),
 ]
 
 # ============================================================================
@@ -153,6 +155,14 @@ def run(
 
 
 def _probe_command(cmd: Sequence[str]) -> bool:
+    """Probe a command for a working --version call.
+
+    Args:
+        cmd (Sequence[str]): Command tokens.
+
+    Returns:
+        bool: True when the command executes successfully.
+    """
     try:
         result = run_command(
             [*cmd, '--version'],
@@ -164,12 +174,25 @@ def _probe_command(cmd: Sequence[str]) -> bool:
 
 
 def _wrap_cmd(exe: str) -> Sequence[str]:
+    """Wrap a command for Windows shell execution when needed.
+
+    Args:
+        exe (str): Executable name.
+
+    Returns:
+        Sequence[str]: Wrapped command tokens.
+    """
     if sys.platform.startswith('win') and exe.lower().endswith(('.cmd', '.bat')):
         return ['cmd', '/c', exe]
     return [exe]
 
 
 def _select_command() -> Sequence[str]:
+    """Select the markdownlint-cli2 command.
+
+    Returns:
+        Sequence[str]: Command tokens.
+    """
     cmd = resolve_npx_command(
         'markdownlint-cli2',
         exec_name='markdownlint-cli2',
@@ -181,6 +204,14 @@ def _select_command() -> Sequence[str]:
 
 
 def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    """Resolve whether markdown lint cache is enabled.
+
+    Args:
+        value (Optional[bool]): CLI cache flag override.
+
+    Returns:
+        bool: True when cache is enabled.
+    """
     if value is not None:
         return value
     raw = os.environ.get(CACHE_ENV)
@@ -190,6 +221,15 @@ def _resolve_cache_enabled(value: Optional[bool]) -> bool:
 
 
 def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    """Resolve the cache path.
+
+    Args:
+        root (Path): Repo root.
+        value (Optional[str]): Cache path override.
+
+    Returns:
+        Path: Cache file path.
+    """
     if value:
         return Path(value).expanduser().resolve()
     raw = os.environ.get(CACHE_PATH_ENV)
@@ -199,6 +239,14 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 
 
 def _find_legacy_configs(root: Path) -> List[Path]:
+    """Find deprecated markdownlint config paths.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        List[Path]: Legacy config paths.
+    """
     hits: List[Path] = []
     for path in LEGACY_CONFIGS:
         candidate = root / path
@@ -208,10 +256,26 @@ def _find_legacy_configs(root: Path) -> List[Path]:
 
 
 def _cache_key(config_path: Path) -> str:
+    """Return cache key for the config path.
+
+    Args:
+        config_path (Path): Config path.
+
+    Returns:
+        str: Cache key string.
+    """
     return config_path.resolve().as_posix()
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cache entries from disk.
+
+    Args:
+        path (Path): Cache file path.
+
+    Returns:
+        dict: Cache entries mapping.
+    """
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -225,6 +289,12 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Persist cache entries to disk.
+
+    Args:
+        path (Path): Cache file path.
+        entries (dict): Cache entries mapping.
+    """
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -236,6 +306,15 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
+    """Normalize paths for fingerprinting.
+
+    Args:
+        paths (List[Path]): Paths to normalize.
+        root (Path): Repo root.
+
+    Returns:
+        List[Path]: Normalized resolved paths.
+    """
     resolved: List[Path] = []
     for path in paths:
         normalized = path if path.is_absolute() else root / path
@@ -244,6 +323,14 @@ def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
 
 
 def _safe_resolve(path: Path) -> Path:
+    """Resolve paths with Windows long-path handling.
+
+    Args:
+        path (Path): Path to resolve.
+
+    Returns:
+        Path: Resolved path with long-path prefix when needed.
+    """
     try:
         resolved = path.resolve()
     except OSError:
@@ -261,6 +348,16 @@ def _safe_resolve(path: Path) -> Path:
 
 
 def _compute_fingerprint(config_path: Path, md_paths: List[Path], root: Path) -> Optional[str]:
+    """Compute a fingerprint for markdownlint inputs.
+
+    Args:
+        config_path (Path): Config file path.
+        md_paths (List[Path]): Markdown paths to lint.
+        root (Path): Repo root.
+
+    Returns:
+        Optional[str]: Fingerprint token or None on errors.
+    """
     try:
         config_stat = config_path.stat()
     except OSError:
@@ -285,6 +382,14 @@ def _update_cache(
     config_path: Path,
     fingerprint: str,
 ) -> None:
+    """Update the markdown lint cache.
+
+    Args:
+        cache_path (Optional[Path]): Cache file path.
+        cache_entries (Optional[dict]): Cache entries mapping.
+        config_path (Path): Config file path.
+        fingerprint (str): Fingerprint token.
+    """
     if cache_path is None or cache_entries is None:
         return
     cache_entries[_cache_key(config_path)] = {
@@ -294,6 +399,16 @@ def _update_cache(
 
 
 def _run_markdownlint(config_path: Path, paths: List[Path], root: Path) -> int:
+    """Run markdownlint-cli2.
+
+    Args:
+        config_path (Path): Config file path.
+        paths (List[Path]): Optional explicit paths.
+        root (Path): Repo root.
+
+    Returns:
+        int: Exit code.
+    """
     cmd = list(_select_command())
     cmd.extend(['--config', str(config_path)])
     if paths:
@@ -307,6 +422,15 @@ def _run_markdownlint(config_path: Path, paths: List[Path], root: Path) -> int:
 
 
 def _normalize_scoped_paths(paths: List[Path], root: Path) -> List[str]:
+    """Normalize scoped paths for the markdownlint config.
+
+    Args:
+        paths (List[Path]): Paths to normalize.
+        root (Path): Repo root.
+
+    Returns:
+        List[str]: Normalized relative paths.
+    """
     rel_paths: List[str] = []
     seen = set()
     for path in paths:
@@ -323,6 +447,15 @@ def _normalize_scoped_paths(paths: List[Path], root: Path) -> List[str]:
 
 
 def _replace_globs_section(config_text: str, globs: List[str]) -> str:  # noqa: C901
+    """Replace or append the globs section in the config text.
+
+    Args:
+        config_text (str): Original config text.
+        globs (List[str]): Glob patterns to insert.
+
+    Returns:
+        str: Updated config text.
+    """
     lines = config_text.splitlines()
     new_lines: List[str] = []
     in_globs = False
@@ -356,6 +489,16 @@ def _replace_globs_section(config_text: str, globs: List[str]) -> str:  # noqa: 
 
 
 def _write_scoped_config(config_path: Path, md_paths: List[Path], root: Path) -> Path:
+    """Write a scoped markdownlint config for specific paths.
+
+    Args:
+        config_path (Path): Base config path.
+        md_paths (List[Path]): Markdown paths to lint.
+        root (Path): Repo root.
+
+    Returns:
+        Path: Scoped config path.
+    """
     scoped_dir = root / 'var' / 'tmp' / 'markdownlint'
     scoped_dir.mkdir(parents=True, exist_ok=True)
     scoped_config = scoped_dir / 'scoped.markdownlint-cli2.yaml'

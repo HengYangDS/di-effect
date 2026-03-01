@@ -1,11 +1,8 @@
 # DolphinDB POC Planning
 
 - **Category**: 02 - POC Planning
-
 - **Purpose**: Plan and execute DolphinDB proof-of-concept validation
-
 - **Audience**: Implementation teams, QA engineers
-
 - **Last Updated**: 2026-02-20
 
 ## Overview

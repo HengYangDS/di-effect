@@ -103,6 +103,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the anchor checker with CLI options."""
     args = SimpleNamespace(
         root=root,
         include_archives=include_archives,
@@ -128,10 +129,12 @@ def run(
 
 
 def _strip_code_fences(text: str) -> str:
+    """Remove fenced code blocks from markdown text."""
     return re.sub(r'```.*?```', '', text, flags=re.S)
 
 
 def _slugify_heading(text: str, slugify: Callable[[str], str]) -> str:
+    """Normalize a heading line before applying slugify."""
     text = re.sub(r'\s+#*\s*$', '', text).strip()
     text = re.sub(r'<[^>]+>', '', text)
     return slugify(text)
@@ -145,6 +148,7 @@ def _iter_md_files(
     paths: Optional[List[Path]],
     repo: Path,
 ) -> Iterable[Path]:
+    """Yield markdown files under root honoring include/exclude rules."""
     candidates = resolve_doc_paths(root, paths=paths, repo_root=repo)
     for path in candidates:
         if _is_excluded_part(path, exclude_dirs):
@@ -160,6 +164,7 @@ def _build_heading_slugs(
     md_files: Iterable[Path],
     slugify: Callable[[str], str],
 ) -> Dict[Path, Set[str]]:
+    """Build a map of markdown paths to their heading slugs."""
     heading_slugs: Dict[Path, Set[str]] = {}
     for path in md_files:
         heading_slugs[path.resolve()] = _load_heading_slugs(path, slugify)
@@ -167,6 +172,7 @@ def _build_heading_slugs(
 
 
 def _load_heading_slugs(path: Path, slugify: Callable[[str], str]) -> Set[str]:
+    """Extract slugified headings for a markdown file."""
     used: Dict[str, int] = {}
     slugs: Set[str] = set()
     for line in read_text(path, encoding='utf-8-sig').splitlines():
@@ -184,24 +190,29 @@ def _load_heading_slugs(path: Path, slugify: Callable[[str], str]) -> Set[str]:
 
 
 def _is_external(target: str) -> bool:
+    """Return True when the target is an absolute URL."""
     return bool(re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*://', target))
 
 
 def _should_skip_file_target(file_part: str) -> bool:
+    """Return True when the link points to a non-markdown file."""
     return bool(file_part and Path(file_part).suffix and not file_part.lower().endswith('.md'))
 
 
 def _normalize_exclude_dirs(raw: str) -> Set[str]:
+    """Parse and normalize the exclude directory list."""
     parts = {part.strip() for part in raw.split(',') if part.strip()}
     parts.update(DEFAULT_SKIP_PARTS)
     return {part.lower() for part in parts}
 
 
 def _is_excluded_part(path: Path, exclude_dirs: Set[str]) -> bool:
+    """Return True when any path segment is excluded."""
     return bool(exclude_dirs and any(part.lower() in exclude_dirs for part in path.parts))
 
 
 def _is_under_root(path: Path, root: Path) -> bool:
+    """Return True when path is under root."""
     try:
         path.relative_to(root)
     except ValueError:
@@ -217,6 +228,7 @@ def _is_anchor_target_allowed(
     include_archives: bool,
     include_translation_backup: bool,
 ) -> bool:
+    """Return True when an anchor target should be checked."""
     if not _is_under_root(path, root):
         return False
     if _is_excluded_part(path, exclude_dirs):
@@ -227,6 +239,7 @@ def _is_anchor_target_allowed(
 
 
 def _split_target(target: str) -> Tuple[str, str]:
+    """Split a markdown target into file and anchor parts."""
     if '#' in target:
         file_part, anchor = target.split('#', 1)
     else:
@@ -237,6 +250,7 @@ def _split_target(target: str) -> Tuple[str, str]:
 
 
 def _resolve_target_path(path: Path, file_part: str) -> Path:
+    """Resolve a target path relative to the source file."""
     return path.resolve() if file_part == '' else (path.parent / file_part).resolve()
 
 
@@ -250,6 +264,7 @@ def _ensure_heading_slugs(
     include_archives: bool,
     include_translation_backup: bool,
 ) -> Set[str]:
+    """Ensure heading slugs are loaded for a target path."""
     if target_path not in heading_slugs and _is_anchor_target_allowed(
         target_path,
         root,
@@ -272,6 +287,7 @@ def _check_link_target(
     include_archives: bool,
     include_translation_backup: bool,
 ) -> Optional[Tuple[Path, str, str]]:
+    """Validate a link target and return a broken-link record."""
     if not target or _is_external(target):
         return None
     file_part, anchor = _split_target(target)
@@ -314,6 +330,7 @@ def _find_broken_links(
     include_archives: bool,
     include_translation_backup: bool,
 ) -> List[Tuple[Path, str, str]]:
+    """Return all broken anchor link records for the scan."""
     broken: List[Tuple[Path, str, str]] = []
     for path in md_files:
         text = _strip_code_fences(read_text(path, encoding='utf-8-sig'))
@@ -400,6 +417,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

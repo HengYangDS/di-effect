@@ -28,7 +28,7 @@ Quick Start Paths
 
    README
    QUICKSTART
-   EXAMPLES
+   examples
    ARCHITECTURE
    CONTRIBUTING
 

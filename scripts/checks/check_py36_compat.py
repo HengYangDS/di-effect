@@ -51,6 +51,18 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Check Python 3.6 compatibility for selected files.
+
+    Args:
+        ctx: Typer context.
+        paths: Python files or directories to scan.
+        config_path: Optional configuration file path.
+        config_section: Optional configuration section name.
+        log_json: When True, emit log output as JSON.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     args = SimpleNamespace(paths=paths)
     apply_cli_options(
         ctx,
@@ -69,6 +81,7 @@ def run(
 
 
 def _has_future_annotations(tree: ast.AST) -> bool:
+    """Return True when __future__ annotations are imported."""
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom):
             continue
@@ -81,6 +94,14 @@ def _has_future_annotations(tree: ast.AST) -> bool:
 
 
 def _check_syntax_py36(path: Path) -> Optional[str]:
+    """Validate that a file parses as Python 3.6 syntax.
+
+    Args:
+        path: Python file path.
+
+    Returns:
+        Error message if incompatible, otherwise None.
+    """
     try:
         text = read_text(path, encoding='utf-8')
     except UnicodeDecodeError:
@@ -105,6 +126,7 @@ def _check_syntax_py36(path: Path) -> Optional[str]:
 
 
 def _collect_targets(root: Path) -> List[Path]:
+    """Collect default target directories for scanning."""
     targets: List[Path] = []
     targets.extend(package_src_paths(root))
     for extra in ('examples', 'tests', 'scripts'):
@@ -115,6 +137,15 @@ def _collect_targets(root: Path) -> List[Path]:
 
 
 def _iter_python_files(root: Path, paths: Optional[List[Path]] = None) -> List[Path]:
+    """Resolve Python files to scan.
+
+    Args:
+        root: Repository root.
+        paths: Optional explicit file or directory paths.
+
+    Returns:
+        List of Python file paths.
+    """
     if paths:
         return iter_repo_paths_by_suffix(root, paths=paths, suffixes=['.py'])
 
@@ -131,6 +162,7 @@ def _iter_python_files(root: Path, paths: Optional[List[Path]] = None) -> List[P
 
 
 def _format_violation_path(path: Path, root: Path) -> str:
+    """Format a path for output."""
     try:
         return str(path.relative_to(root))
     except ValueError:
@@ -138,6 +170,14 @@ def _format_violation_path(path: Path, root: Path) -> str:
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Execute the Python 3.6 compatibility check.
+
+    Args:
+        args: Parsed CLI arguments.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     root = repo_root()
     candidates = _iter_python_files(root, args.paths)
     if not candidates:
@@ -167,6 +207,7 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
+    """Run the CLI entry point."""
     return run_app(app)
 
 

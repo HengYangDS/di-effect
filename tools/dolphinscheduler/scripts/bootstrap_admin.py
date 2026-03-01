@@ -1,4 +1,4 @@
-"""Bootstrap DolphinScheduler admin credentials to admin/ChangeMe_123!.
+"""Bootstrap DolphinScheduler admin credentials from environment variables.
 
 Best-effort helper for local/demo stacks. Uses the REST API and retries until the service is
 available.
@@ -20,6 +20,7 @@ from urllib import request
 
 from di_effect_cli.output import emit_line
 from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import require_env
 
 # ============================================================================
 # Helpers
@@ -27,7 +28,14 @@ from di_effect_stdlib.config.env import get_env
 
 
 def _normalize_base_url(raw: str) -> str:
-    """Normalize base url."""
+    """Normalize base url.
+
+    Args:
+        raw (str): Base URL string.
+
+    Returns:
+        str: Normalized base URL.
+    """
     url = raw.rstrip('/')
     if not url.endswith('/dolphinscheduler'):
         url = f'{url}/dolphinscheduler'
@@ -37,7 +45,16 @@ def _normalize_base_url(raw: str) -> str:
 def _post_form(
     url: str, payload: Dict[str, object], headers: Optional[Dict[str, str]] = None
 ) -> Dict[str, object]:
-    """Return post form."""
+    """Return post form.
+
+    Args:
+        url (str): Endpoint URL.
+        payload (Dict[str, object]): Form payload.
+        headers (Optional[Dict[str, str]]): Optional headers.
+
+    Returns:
+        Dict[str, object]: Parsed JSON response or raw payload.
+    """
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {})
     try:
@@ -53,7 +70,15 @@ def _post_form(
 
 
 def _get_json(url: str, headers: Optional[Dict[str, str]] = None) -> Dict[str, object]:
-    """Return JSON."""
+    """Return JSON.
+
+    Args:
+        url (str): Endpoint URL.
+        headers (Optional[Dict[str, str]]): Optional headers.
+
+    Returns:
+        Dict[str, object]: Parsed JSON response or raw payload.
+    """
     req = request.Request(url, headers=headers or {})
     with request.urlopen(req, timeout=10) as resp:
         body = resp.read().decode('utf-8')
@@ -64,14 +89,28 @@ def _get_json(url: str, headers: Optional[Dict[str, str]] = None) -> Dict[str, o
 
 
 def _is_success(payload: Dict[str, object]) -> bool:
-    """Return whether success."""
+    """Return whether success.
+
+    Args:
+        payload (Dict[str, object]): Response payload.
+
+    Returns:
+        bool: Whether the response indicates success.
+    """
     if payload.get('success') is True:
         return True
     return payload.get('code') == 0
 
 
 def _extract_token(payload: Dict[str, object]) -> Optional[str]:
-    """Return extract token."""
+    """Return extract token.
+
+    Args:
+        payload (Dict[str, object]): Response payload.
+
+    Returns:
+        Optional[str]: Session token when available.
+    """
     data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
     for key in ('token', 'sessionId', 'session_id', 'session'):
         value = data.get(key)
@@ -81,7 +120,14 @@ def _extract_token(payload: Dict[str, object]) -> Optional[str]:
 
 
 def _extract_user_id(payload: Dict[str, object]) -> Optional[int]:
-    """Return extract user ID."""
+    """Return extract user ID.
+
+    Args:
+        payload (Dict[str, object]): Response payload.
+
+    Returns:
+        Optional[int]: User id when available.
+    """
     data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
     for key in ('userId', 'user_id', 'id'):
         value = data.get(key)
@@ -95,7 +141,16 @@ def _extract_user_id(payload: Dict[str, object]) -> Optional[int]:
 def _try_login(
     base_url: str, username: str, password: str
 ) -> Tuple[Optional[str], Optional[int], Dict[str, object]]:
-    """Return try login."""
+    """Return try login.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        username (str): Username.
+        password (str): Password.
+
+    Returns:
+        Tuple[Optional[str], Optional[int], Dict[str, object]]: Token, user id, response.
+    """
     payload = {'userName': username, 'userPassword': password}
     response = _post_form(f'{base_url}/login', payload)
     if not _is_success(response):
@@ -119,7 +174,26 @@ def _update_password(  # noqa: PLR0913 - explicit API params
     queue: str,
     time_zone: str,
 ) -> Dict[str, object]:
-    """Return update password."""
+    """Return update password.
+
+    Args:
+        base_url (str): DolphinScheduler base URL.
+        token_header (str): Token header name.
+        token (str): Session token.
+        username (str): Username.
+        new_password (str): New password.
+        admin_id (int): Admin user id.
+        tenant_id (int): Tenant id.
+        email (str): Admin email.
+        phone (str): Admin phone.
+        user_type (str): User type.
+        state (int): User state.
+        queue (str): Queue name.
+        time_zone (str): Time zone.
+
+    Returns:
+        Dict[str, object]: Response payload.
+    """
     headers = {token_header: token}
     payload = {
         'id': admin_id,
@@ -142,11 +216,17 @@ def _update_password(  # noqa: PLR0913 - explicit API params
 
 
 def main() -> int:
-    base_url = _normalize_base_url(
-        get_env('DOLPHINSCHEDULER_BASE_URL', default='http://localhost:12345/dolphinscheduler')
-    )
-    username = get_env('DOLPHINSCHEDULER_USER', default='admin')
-    new_password = get_env('DOLPHINSCHEDULER_NEW_PASSWORD', default='ChangeMe_123!')
+    """Bootstrap the DolphinScheduler admin password.
+
+    Returns:
+        int: Exit code.
+
+    Raises:
+        RuntimeError: If login or password updates fail.
+    """
+    base_url = _normalize_base_url(require_env('DOLPHINSCHEDULER_BASE_URL'))
+    username = require_env('DOLPHINSCHEDULER_USER')
+    new_password = require_env('DOLPHINSCHEDULER_NEW_PASSWORD')
     password = get_env('DOLPHINSCHEDULER_PASSWORD', default=new_password)
     admin_id = int(get_env('DOLPHINSCHEDULER_ADMIN_ID', default='1'))
     tenant_id = int(get_env('DOLPHINSCHEDULER_TENANT_ID', default='1'))
@@ -195,7 +275,7 @@ def main() -> int:
             if not token:
                 raise RuntimeError('Password update did not apply.')
 
-            emit_line('DolphinScheduler admin password updated to ChangeMe_123!.')
+            emit_line('DolphinScheduler admin password updated.')
             return 0
         except (error.URLError, RuntimeError, ValueError) as exc:
             last_error = exc

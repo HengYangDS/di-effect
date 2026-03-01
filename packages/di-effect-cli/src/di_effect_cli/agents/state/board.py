@@ -89,6 +89,8 @@ def _render_task_line(task: Dict, claim: Optional[Dict]) -> str:
         meta.append('claim: none')
     if task.get('scope'):
         meta.append('scope: {0}'.format(task['scope']))
+    if task.get('commit_type'):
+        meta.append('type: {0}'.format(task['commit_type']))
     if task.get('priority'):
         meta.append('priority: {0}'.format(task['priority']))
     if task.get('status') == 'blocked' and task.get('reason'):

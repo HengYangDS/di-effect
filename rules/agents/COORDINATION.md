@@ -29,7 +29,8 @@ Purpose: Provide a single, durable coordination protocol for multi-agent work.
 - `var/tools/agents/git.lock` (git automation lock)
 - Task `files` should be repo-relative with forward slashes (for cross-platform overlap checks).
 - Scoring config lives at `.config/tooling/agents/score.toml` (override with `--score-config`).
-- Git config lives at `.config/tooling/agents/git.toml` (override with `--git-config`).
+- Git config lives at `.config/tooling/agents/git.toml` (override with `--git-config`); keep
+  long-lived unattended overrides in `.config/tooling/agents/git.unattended.toml`.
 - Priority contributes via `priority_weight` in the score config.
 - Override the coordination root with `AGENTS_DIR` (environment variable) for shared storage.
 
@@ -157,7 +158,7 @@ Example output (`commit --plan --json`):
   "total_lines": 18,
   "branch": "agents/codex-alpha",
   "message": {
-    "subject": "task-42: Align example output",
+    "subject": "chore(core): task-42 | Align example output",
     "body": ""
   },
   "push": false
@@ -188,7 +189,8 @@ Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
 ## Unattended Inclusion Policy
 
 - Multi-agent unattended runs include unrelated and untracked changes by default.
-- Enforce via `.config/tooling/agents/git.toml`:
+- Enforce via `.config/tooling/agents/git.toml` or
+  `.config/tooling/agents/git.unattended.toml`:
   - `auto_include_unrelated=true`
   - `auto_include_untracked=true`
   - `allow_untracked=true` (optional if `auto_include_untracked` is enabled)

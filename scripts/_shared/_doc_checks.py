@@ -88,6 +88,26 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     path_limited: bool,
     ssot_mode: str = 'full',
 ) -> List[Dict[str, List[str]]]:
+    """Build the ordered doc-check command plan.
+
+    Args:
+        rel_all (Sequence[str]): All changed doc-relative paths.
+        rel_docs (Sequence[str]): Changed docs paths.
+        rel_ssot (Sequence[str]): Changed SSOT doc paths.
+        doc_jobs (Optional[int]): Parallel job count for doc checks.
+        mermaid_jobs (Optional[int]): Parallel job count for Mermaid rendering.
+        mermaid_cache (Optional[bool]): Whether to enable Mermaid cache.
+        mermaid_config (Optional[str]): Optional Mermaid config path.
+        markdown_root (Optional[str]): Markdown root override.
+        docs_linkcheck_output (Optional[str]): Output directory for linkcheck.
+        include_ssot (bool): Whether to include SSOT checks.
+        include_linkcheck (bool): Whether to include Sphinx linkcheck.
+        path_limited (bool): Whether the scope is limited by path selection.
+        ssot_mode (str): SSOT mode ("full" or "fast").
+
+    Returns:
+        List[Dict[str, List[str]]]: Ordered list of step descriptors.
+    """
     if _should_expand_scope(rel_all):
         rel_all = []
         rel_docs = []
@@ -147,10 +167,27 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
 
 
 def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
+    """Return a standardized step mapping.
+
+    Args:
+        label (str): Human-friendly step label.
+        command (List[str]): Command arguments.
+
+    Returns:
+        Dict[str, List[str]]: Step mapping with label and command.
+    """
     return {'label': label, 'command': command}
 
 
 def _should_expand_scope(rel_all: Sequence[str]) -> bool:
+    """Return True when Windows command length limits are at risk.
+
+    Args:
+        rel_all (Sequence[str]): Candidate path arguments.
+
+    Returns:
+        bool: Whether to expand scope to avoid length limits.
+    """
     if os.name != 'nt':
         return False
     if not rel_all:
@@ -161,6 +198,14 @@ def _should_expand_scope(rel_all: Sequence[str]) -> bool:
 
 
 def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
+    """Build markdown-related check steps.
+
+    Args:
+        rel_all (Sequence[str]): Changed paths to include.
+
+    Returns:
+        List[Dict[str, List[str]]]: Ordered markdown check steps.
+    """
     suffix = list(rel_all) if rel_all else []
     steps = [
         _make_step(
@@ -213,6 +258,14 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
 
 
 def _build_mdformat_command(rel_all: Sequence[str]) -> List[str]:
+    """Build the mdformat check command.
+
+    Args:
+        rel_all (Sequence[str]): Changed paths to include.
+
+    Returns:
+        List[str]: Command arguments.
+    """
     return build_module_command(
         'scripts.run.run_markdown_format',
         '--check',
@@ -222,6 +275,14 @@ def _build_mdformat_command(rel_all: Sequence[str]) -> List[str]:
 
 
 def _build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
+    """Build the markdownlint command with fallbacks.
+
+    Args:
+        rel_all (Sequence[str]): Changed paths to include.
+
+    Returns:
+        List[str]: Command arguments.
+    """
     exe = find_executable('markdownlint-cli2')
     if exe and rel_all:
         return [exe, '--config', str(MARKDOWNLINT_CONFIG), *rel_all]
@@ -229,6 +290,14 @@ def _build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
 
 
 def _build_prose_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
+    """Build prose checking steps.
+
+    Args:
+        rel_all (Sequence[str]): Changed paths to include.
+
+    Returns:
+        List[Dict[str, List[str]]]: Ordered prose check steps.
+    """
     steps: List[Dict[str, List[str]]] = []
     codespell_command = _build_codespell_command(rel_all)
     if codespell_command:
@@ -240,6 +309,14 @@ def _build_prose_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
 
 
 def _build_codespell_command(rel_all: Sequence[str]) -> Optional[List[str]]:
+    """Build the codespell command if available.
+
+    Args:
+        rel_all (Sequence[str]): Changed paths to include.
+
+    Returns:
+        Optional[List[str]]: Command arguments or None if unavailable.
+    """
     if not _has_codespell():
         return None
     targets = list(rel_all) if rel_all else list(DOCS_SCOPE)
@@ -250,6 +327,14 @@ def _build_codespell_command(rel_all: Sequence[str]) -> Optional[List[str]]:
 
 
 def _build_vale_command(rel_all: Sequence[str]) -> Optional[List[str]]:
+    """Build the vale command if available.
+
+    Args:
+        rel_all (Sequence[str]): Changed paths to include.
+
+    Returns:
+        Optional[List[str]]: Command arguments or None if unavailable.
+    """
     if not _has_vale():
         return None
     command = build_module_command(VALE_RUN, '--include-ssot')
@@ -259,12 +344,22 @@ def _build_vale_command(rel_all: Sequence[str]) -> Optional[List[str]]:
 
 
 def _has_codespell() -> bool:
+    """Return True when codespell is available.
+
+    Returns:
+        bool: Whether codespell is available.
+    """
     if find_executable('codespell'):
         return True
     return importlib.util.find_spec(CODESPELL_MODULE) is not None
 
 
 def _has_vale() -> bool:
+    """Return True when vale is available.
+
+    Returns:
+        bool: Whether vale is available.
+    """
     env_override = os.getenv('DI_EFFECT_VALE_BIN')
     if env_override:
         path = Path(env_override).expanduser()
@@ -286,6 +381,16 @@ def _build_doc_links_command(
     doc_jobs: Optional[int],
     markdown_root: Optional[str],
 ) -> List[str]:
+    """Build the doc links checking command.
+
+    Args:
+        rel_docs (Sequence[str]): Changed docs paths.
+        doc_jobs (Optional[int]): Parallel job count for doc links.
+        markdown_root (Optional[str]): Markdown root override.
+
+    Returns:
+        List[str]: Command arguments.
+    """
     command = build_module_command(DOC_LINKS)
     if doc_jobs is not None:
         command.extend(['--jobs', str(doc_jobs)])
@@ -302,6 +407,15 @@ def _build_lychee_command(
     rel_docs: Sequence[str],
     rel_all: Sequence[str],
 ) -> Optional[List[str]]:
+    """Build the lychee link-check command.
+
+    Args:
+        rel_docs (Sequence[str]): Changed docs paths.
+        rel_all (Sequence[str]): All changed paths.
+
+    Returns:
+        Optional[List[str]]: Command arguments or None if no targets.
+    """
     exe = require_executable(
         'lychee',
         install_hint='Install lychee to enable external link checks.',
@@ -325,6 +439,17 @@ def _build_mermaid_command(
     mermaid_cache: Optional[bool],
     mermaid_config: Optional[str],
 ) -> List[str]:
+    """Build the mermaid render command.
+
+    Args:
+        rel_docs (Sequence[str]): Changed docs paths.
+        mermaid_jobs (Optional[int]): Parallel job count for Mermaid.
+        mermaid_cache (Optional[bool]): Whether to enable Mermaid cache.
+        mermaid_config (Optional[str]): Optional Mermaid config path.
+
+    Returns:
+        List[str]: Command arguments.
+    """
     command = build_module_command(MERMAID_RENDER, '--root', DOCS_DIRNAME)
     if mermaid_jobs is not None:
         command.extend(['--jobs', str(mermaid_jobs)])
@@ -342,6 +467,15 @@ def _build_ssot_steps(
     *,
     doc_jobs: Optional[int],
 ) -> List[Dict[str, List[str]]]:
+    """Build full SSOT doc-check steps.
+
+    Args:
+        rel_ssot (Sequence[str]): Changed SSOT paths.
+        doc_jobs (Optional[int]): Parallel job count.
+
+    Returns:
+        List[Dict[str, List[str]]]: Ordered SSOT check steps.
+    """
     job_args = ['--jobs', str(doc_jobs)] if doc_jobs is not None else []
     suffix = list(rel_ssot) if rel_ssot else []
     return [
@@ -381,6 +515,15 @@ def _build_ssot_fast_steps(
     *,
     doc_jobs: Optional[int],
 ) -> List[Dict[str, List[str]]]:
+    """Build fast SSOT doc-check steps.
+
+    Args:
+        rel_ssot (Sequence[str]): Changed SSOT paths.
+        doc_jobs (Optional[int]): Parallel job count.
+
+    Returns:
+        List[Dict[str, List[str]]]: Ordered SSOT check steps.
+    """
     job_args = ['--jobs', str(doc_jobs)] if doc_jobs is not None else []
     suffix = list(rel_ssot) if rel_ssot else []
     return [
@@ -396,6 +539,14 @@ def _build_ssot_fast_steps(
 
 
 def _build_linkcheck_command(output_dir: str) -> List[str]:
+    """Build the Sphinx linkcheck command.
+
+    Args:
+        output_dir (str): Linkcheck output directory.
+
+    Returns:
+        List[str]: Command arguments.
+    """
     return build_module_command(
         DOCS_LINKCHECK,
         '--builder',

@@ -104,6 +104,7 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
+    """Run documentation formatting checks."""
     args = SimpleNamespace(
         baseline=baseline,
         update_baseline=update_baseline,
@@ -129,6 +130,7 @@ def run(
 
 
 def _content_flags(lines: list) -> list:
+    """Return content-eligible line flags."""
     flags = [False] * len(lines)
     in_frontmatter = bool(lines) and lines[0].strip() == '---'
     fence = None
@@ -292,6 +294,7 @@ def _check_chinese_english_spacing(lines: list, flags: list, filepath: str) -> L
 
 
 def _load_baseline(path: Optional[Path]) -> Set[str]:
+    """Load the baseline issue set from disk."""
     if path is None or not path.exists():
         return set()
     try:
@@ -302,12 +305,14 @@ def _load_baseline(path: Optional[Path]) -> Set[str]:
 
 
 def _write_baseline(path: Path, issues: List[str]) -> None:
+    """Write the baseline issue list to disk."""
     unique = sorted(set(issues))
     text = '\n'.join(unique) + ('\n' if unique else '')
     write_text(path, text, encoding='utf-8', newline='\n', ensure_parent=True)
 
 
 def _print_header() -> None:
+    """Emit the report header."""
     emit_line('=' * 80)
     emit_line('DOCUMENTATION FORMAT CHECK')
     emit_line('=' * 80)
@@ -315,6 +320,7 @@ def _print_header() -> None:
 
 
 def _collect_issues(root: Path, docs_dir: Path, paths: List[Path], jobs: int) -> List[str]:
+    """Collect formatting issues across markdown files."""
     all_issues: List[str] = []
     md_files = resolve_doc_paths(
         docs_dir,
@@ -344,6 +350,7 @@ def _collect_issues(root: Path, docs_dir: Path, paths: List[Path], jobs: int) ->
 
 
 def _collect_file_issues(md_file: Path, docs_dir: Path) -> List[str]:
+    """Collect formatting issues for a single markdown file."""
     content = read_text(md_file, encoding='utf-8')
     filepath = md_file.relative_to(docs_dir).as_posix()
     lines = content.split('\n')
@@ -359,6 +366,7 @@ def _collect_file_issues(md_file: Path, docs_dir: Path) -> List[str]:
 
 
 def _update_baseline(baseline_path: Optional[Path], issues: List[str]) -> int:
+    """Update the baseline file with current issues."""
     if baseline_path is None:
         emit_line('ERROR: --update-baseline requires a baseline path.')
         return 2
@@ -368,6 +376,7 @@ def _update_baseline(baseline_path: Optional[Path], issues: List[str]) -> int:
 
 
 def _group_issues(issues: List[str]) -> Dict[str, List[str]]:
+    """Group issues by file path."""
     by_file: Dict[str, List[str]] = {}
     for issue in issues:
         file = issue.split(':')[0]
@@ -376,6 +385,7 @@ def _group_issues(issues: List[str]) -> Dict[str, List[str]]:
 
 
 def _report_issues(filtered_issues: List[str], ignored: int) -> int:
+    """Report issues and return an exit code."""
     if not filtered_issues:
         if ignored:
             emit_line(f'[OK] All format checks passed! (ignored {ignored} baseline issues)')

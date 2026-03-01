@@ -42,7 +42,7 @@ Optional dependencies:
 - Optional: point the service at a custom snapshot with `DI_EFFECT_DATA_MAP_PATH`.
 - Example flow:
   - `python tools/data_map/scripts/run_local.py --serve --port 8000`
-  - `curl http://localhost:8000/data-map`
+  - `curl http://host:8000/data-map`
 
 ---
 
@@ -75,6 +75,8 @@ Optional dependencies:
 | `DI_EFFECT_DATA_MAP_HEALTH_DATASETS` | Dataset ids for override generation                  | `ds://market/minute_rt`                    |
 | `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE` | Override template or mapping path                    | unset                                      |
 | `DI_EFFECT_DATA_MAP_HEALTH_OUT`      | Overrides output path                                | `var/tools/data_map/health_overrides.json` |
+| `DATA_MAP_HOST`                      | Local API server host                                | `127.0.0.1`                                |
+| `DATA_MAP_PORT`                      | Local API server port                                | `8000`                                     |
 
 ---
 

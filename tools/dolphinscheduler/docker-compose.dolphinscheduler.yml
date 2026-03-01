@@ -14,18 +14,16 @@ services:
     depends_on:
       - dolphinscheduler
     environment:
-      DOLPHINSCHEDULER_BASE_URL: ${DOLPHINSCHEDULER_BASE_URL:-http://dolphinscheduler:12345/dolphinscheduler}
-      DOLPHINSCHEDULER_USER: ${DOLPHINSCHEDULER_USER:-admin}
-      DOLPHINSCHEDULER_PASSWORD: ${DOLPHINSCHEDULER_PASSWORD:-dolphinscheduler123}
-      DOLPHINSCHEDULER_NEW_PASSWORD: ${DOLPHINSCHEDULER_NEW_PASSWORD:-ChangeMe_123!}
+      DOLPHINSCHEDULER_BASE_URL: ${DOLPHINSCHEDULER_BASE_URL}
+      DOLPHINSCHEDULER_USER: ${DOLPHINSCHEDULER_USER}
+      DOLPHINSCHEDULER_PASSWORD: ${DOLPHINSCHEDULER_PASSWORD}
+      DOLPHINSCHEDULER_NEW_PASSWORD: ${DOLPHINSCHEDULER_NEW_PASSWORD}
       PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
     volumes:
       - ../../:/opt/di-effect
     command:
-      - /bin/bash
-      - -c
-      - |
-        python /opt/di-effect/tools/dolphinscheduler/scripts/bootstrap_admin.py
+      - python
+      - /opt/di-effect/tools/dolphinscheduler/scripts/bootstrap_admin.py
     networks:
       - tools_default
 

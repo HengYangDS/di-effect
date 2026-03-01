@@ -8,6 +8,7 @@ import json
 
 import pytest
 
+from examples.data_ingestion._database.constants import KAFKA_BOOTSTRAP
 from examples.data_ingestion.database import build_connector_demo
 from examples.dsl_and_pipelines.pipeline import build_export
 from examples.dsl_and_pipelines.pipeline import build_mermaid
@@ -73,7 +74,7 @@ def test_connector_example():
     assert payload['redis'][0] == 'redis'
     assert payload['duckdb'][0] == 'duckdb'
     assert payload['kafka_consumer'].topics == ('market_ticks',)
-    assert payload['kafka_producer'].kwargs['bootstrap_servers'] == 'localhost:9092'
+    assert payload['kafka_producer'].kwargs['bootstrap_servers'] == KAFKA_BOOTSTRAP
     assert payload['rabbitmq'].params.url.startswith('amqp://')
 
 
@@ -159,7 +160,7 @@ def test_factory_pattern_with_lambda():
 
     class PostgresConfig:
         def __init__(self) -> None:
-            self.connection_string = 'postgresql://localhost/test'
+            self.connection_string = 'postgresql://host/test'
 
     class PostgresDatabase:
         def __init__(self, config: Inject[PostgresConfig]) -> None:

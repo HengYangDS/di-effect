@@ -13,6 +13,7 @@ from urllib.request import urlopen
 # Local Imports
 # ============================================================================
 
+from di_effect_stdlib.config.env import get_env
 from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
@@ -21,6 +22,11 @@ from scripts._shared._bootstrap import bootstrap_repo_paths
 
 
 def main() -> int:
+    """Emit a sample OpenLineage event to the configured endpoint.
+
+    Returns:
+        int: Exit code.
+    """
     bootstrap_repo_paths(Path(__file__))
     from di_effect_governance.openlineage import openlineage_run_event
 
@@ -32,8 +38,9 @@ def main() -> int:
         outputs=('ddb.a_share_daily_zipper', 'factor_daily'),
     )
     payload = json.dumps(event).encode('utf-8')
+    endpoint = get_env('DI_EFFECT_OPENLINEAGE_URL', default='http://host:5000/api/v1/lineage')
     request = Request(
-        'http://localhost:5000/api/v1/lineage',
+        endpoint,
         data=payload,
         headers={'Content-Type': 'application/json'},
         method='POST',

@@ -106,6 +106,7 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
+    """Run mermaid rendering for markdown files."""
     args = SimpleNamespace(
         root=root,
         mermaid_config=mermaid_config,
@@ -144,6 +145,7 @@ def run(
 
 
 def _probe_command(cmd: Sequence[str]) -> bool:
+    """Return True when the command can run successfully."""
     try:
         result = run_command(
             [*cmd, '--version'],
@@ -155,12 +157,14 @@ def _probe_command(cmd: Sequence[str]) -> bool:
 
 
 def _wrap_cmd(exe: str) -> Sequence[str]:
+    """Wrap Windows batch executables with cmd when needed."""
     if sys.platform.startswith('win') and exe.lower().endswith(('.cmd', '.bat')):
         return ['cmd', '/c', exe]
     return [exe]
 
 
 def _select_command(repo: Path) -> Sequence[str]:
+    """Select the mermaid-cli command to execute."""
     local_bin = repo / 'node_modules' / '.bin'
     local_mmdc = local_bin / 'mmdc'
     local_mmdc_cmd = local_bin / 'mmdc.cmd'
@@ -179,6 +183,7 @@ def _select_command(repo: Path) -> Sequence[str]:
 
 
 def _expand_paths(paths: List[Path], repo: Path) -> List[Path]:
+    """Expand input paths into markdown files."""
     expanded: List[Path] = []
     seen: Set[Path] = set()
     for path in resolve_doc_paths(
@@ -196,6 +201,7 @@ def _expand_paths(paths: List[Path], repo: Path) -> List[Path]:
 
 
 def _extract_blocks(path: Path) -> List[str]:
+    """Extract Mermaid code blocks from a markdown file."""
     try:
         lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
     except OSError:
@@ -236,6 +242,7 @@ def _extract_blocks(path: Path) -> List[str]:
 
 
 def _artifact_paths(output_dir: Path, rel_path: Path, index: int) -> Tuple[Path, Path, Path]:
+    """Return artifact paths for a Mermaid block."""
     digest = hashlib.sha256(f'{rel_path.as_posix()}:{index}'.encode('utf-8')).hexdigest()[:12]
     stem = rel_path.stem.replace(' ', '_')
     base = f'{stem}_{index:02d}_{digest}'
@@ -243,6 +250,7 @@ def _artifact_paths(output_dir: Path, rel_path: Path, index: int) -> Tuple[Path,
 
 
 def _block_hash(block: str, config_hash: str) -> str:
+    """Return a content hash for a Mermaid block and config."""
     digest = hashlib.sha256()
     digest.update(config_hash.encode('utf-8'))
     digest.update(b'\n')
@@ -251,6 +259,7 @@ def _block_hash(block: str, config_hash: str) -> str:
 
 
 def _read_int_env(name: str, default: int) -> int:
+    """Read an integer from environment with fallback."""
     raw = get_env(name, default=None)
     if not raw:
         return default
@@ -262,6 +271,7 @@ def _read_int_env(name: str, default: int) -> int:
 
 
 def _resolve_jobs(jobs: int, total_jobs: int) -> int:
+    """Resolve the number of render workers."""
     if jobs > 0:
         return max(1, jobs)
     cpu_count = os.cpu_count() or 1
@@ -281,6 +291,7 @@ def _render_block(
     output_path: Path,
     root: Path,
 ) -> int:
+    """Render a single Mermaid block via mermaid-cli."""
     render_cmd = [
         *cmd,
         '-i',
@@ -302,6 +313,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     config_path: Path,
     output_dir_path: Path,
 ) -> int:
+    """Execute Mermaid rendering flow."""
     if not config_path.exists():
         emit_line(f'Config file not found: {config_path}', file=sys.stderr)
         return 2
@@ -450,6 +462,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

@@ -84,6 +84,7 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
+    """Run the documentation freshness check."""
     args = SimpleNamespace(
         governance_config=governance_config,
         changed_only=changed_only,
@@ -140,6 +141,8 @@ def run(
 
 @frozen
 class _DocClass:
+    """Describe a governed documentation class."""
+
     name: str
     patterns: Tuple[str, ...]
     max_age_days: int
@@ -148,11 +151,13 @@ class _DocClass:
 
 
 def _load_policy(path: Path) -> dict:
+    """Load the governance policy TOML."""
     payload = read_text(path, encoding='utf-8')
     return tomllib.loads(payload)
 
 
 def _load_doc_classes(policy: dict) -> List[_DocClass]:
+    """Build doc class definitions from policy."""
     classes = []
     raw = policy.get('doc_classes', {})
     if not isinstance(raw, dict):
@@ -188,6 +193,7 @@ def _resolve_docs_to_check(
     head: Optional[str],
     paths: Sequence[Path],
 ) -> List[Path]:
+    """Resolve which documents should be checked."""
     if paths:
         return resolve_doc_paths(root, paths=paths, repo_root=root)
 
@@ -208,11 +214,13 @@ def _resolve_docs_to_check(
 def _resolve_changed_files(
     root: Path, *, base: Optional[str], head: Optional[str]
 ) -> Optional[List[str]]:
+    """Resolve changed files using the configured git diff base."""
     base_ref = resolve_diff_base(root, base)
     return git_changed_files(root, base_ref, head)
 
 
 def _select_changed_docs(root: Path, changed: Sequence[str]) -> Iterable[Path]:
+    """Yield changed markdown files that still exist on disk."""
     for entry in changed:
         if not entry.endswith('.md'):
             continue
@@ -222,6 +230,7 @@ def _select_changed_docs(root: Path, changed: Sequence[str]) -> Iterable[Path]:
 
 
 def _signals_active(policy: dict, changed: Sequence[str]) -> bool:
+    """Return True when any freshness signal is triggered."""
     signals = policy.get('signals', {})
     if not isinstance(signals, dict):
         return False
@@ -243,11 +252,13 @@ def _signals_active(policy: dict, changed: Sequence[str]) -> bool:
 
 
 def _expand_high_impact(root: Path, policy: dict) -> Set[Path]:
+    """Expand high-impact document patterns from policy."""
     patterns = policy.get('paths', {}).get('high_impact', [])
     return set(_expand_patterns(root, patterns))
 
 
 def _collect_class_docs(root: Path, classes: Sequence[_DocClass]) -> List[Path]:
+    """Collect docs covered by class patterns."""
     patterns: List[str] = []
     for doc_class in classes:
         patterns.extend(doc_class.patterns)
@@ -255,6 +266,7 @@ def _collect_class_docs(root: Path, classes: Sequence[_DocClass]) -> List[Path]:
 
 
 def _expand_patterns(root: Path, patterns: Sequence[str]) -> Iterable[Path]:
+    """Expand glob patterns into unique markdown paths."""
     seen: Set[Path] = set()
     for pattern in patterns:
         if not pattern:
@@ -273,6 +285,7 @@ def _expand_patterns(root: Path, patterns: Sequence[str]) -> Iterable[Path]:
 
 
 def _match_doc_class(path: Path, classes: Sequence[_DocClass], root: Path) -> Optional[_DocClass]:
+    """Return the doc class for a path if any."""
     posix_path = path.relative_to(root).as_posix()
     for doc_class in classes:
         for pattern in doc_class.patterns:
@@ -282,6 +295,7 @@ def _match_doc_class(path: Path, classes: Sequence[_DocClass], root: Path) -> Op
 
 
 def _check_docs(paths: Sequence[Path], classes: Sequence[_DocClass]) -> List[str]:
+    """Check document freshness against the configured classes."""
     root = repo_root()
     failures: List[str] = []
     today = datetime.now(tz=timezone.utc).date()
@@ -310,6 +324,7 @@ def _check_docs(paths: Sequence[Path], classes: Sequence[_DocClass]) -> List[str
 
 
 def _read_metadata(path: Path, field: str) -> Optional[date]:
+    """Read a date metadata field from a markdown file."""
     marker = '- **{0}**:'.format(field)
     content = read_text(path, encoding='utf-8')
     for line in content.splitlines():
@@ -323,6 +338,7 @@ def _read_metadata(path: Path, field: str) -> Optional[date]:
 
 
 def _parse_date(value: str) -> Optional[date]:
+    """Parse a date token from a metadata value."""
     token = value.strip()
     if len(token) >= DATE_PREFIX_LEN:
         token = token[:DATE_PREFIX_LEN]
@@ -338,6 +354,7 @@ def _parse_date(value: str) -> Optional[date]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

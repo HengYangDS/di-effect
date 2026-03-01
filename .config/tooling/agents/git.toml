@@ -1,7 +1,10 @@
 enabled = false
 branch_strategy = "agent"
 branch_prefix = "agents"
-commit_message_template = "{task_id}: {title}"
+commit_message_template = "{type}{scope}: {task_id} | {title}"
+commit_type_default = "chore"
+commit_types = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert"]
+commit_subject_max = 72
 footers = ["Task: {task_id}", "Agent: {agent_id}"]
 require_claim = true
 require_clean = true

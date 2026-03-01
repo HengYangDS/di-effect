@@ -95,6 +95,25 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Build grimp import graphs and optional diagrams.
+
+    Args:
+        ctx: Typer context.
+        packages: Package or module names to analyze.
+        output: Output JSON path.
+        include_external: Include external packages in the graph.
+        include_type_checking: Include TYPE_CHECKING-only imports.
+        cache: Whether to enable the grimp cache.
+        cache_dir: Cache directory to use when caching.
+        mermaid: Optional Mermaid output path.
+        graphviz: Optional GraphViz output path.
+        config_path: Optional configuration file path.
+        config_section: Optional configuration section name.
+        log_json: When True, emit log output as JSON.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     args = SimpleNamespace(
         packages=packages,
         output=output,
@@ -163,6 +182,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
 
 def _load_grimp() -> Optional[Any]:
+    """Return the grimp module if available."""
     try:
         import grimp  # type: ignore
     except ImportError:
@@ -171,6 +191,7 @@ def _load_grimp() -> Optional[Any]:
 
 
 def _build_edges(graph) -> List[Dict[str, str]]:
+    """Build edge records from the grimp graph."""
     edges: List[Dict[str, str]] = []
     for module in sorted(graph.modules):
         for imported in sorted(graph.find_modules_directly_imported_by(module)):
@@ -179,6 +200,7 @@ def _build_edges(graph) -> List[Dict[str, str]]:
 
 
 def _build_payload(graph, args: SimpleNamespace) -> Dict[str, Any]:
+    """Build the JSON payload for the graph output."""
     modules = sorted(graph.modules)
     return {
         'packages': args.packages,
@@ -192,10 +214,12 @@ def _build_payload(graph, args: SimpleNamespace) -> Dict[str, Any]:
 
 
 def _escape_mermaid_label(label: str) -> str:
+    """Escape a module name for Mermaid labels."""
     return label.replace('"', '\\"')
 
 
 def _render_mermaid(modules: List[str], edges: List[Dict[str, str]]) -> str:
+    """Render a Mermaid flowchart for the import graph."""
     node_map = {module: f'm{index}' for index, module in enumerate(modules, start=1)}
     lines = ['flowchart LR']
     for module in modules:
@@ -210,6 +234,7 @@ def _render_mermaid(modules: List[str], edges: List[Dict[str, str]]) -> str:
 
 
 def _render_dot(modules: List[str], edges: List[Dict[str, str]]) -> str:
+    """Render a GraphViz dot graph for the import graph."""
     lines = ['digraph import_graph {', '  rankdir=LR;', '  node [shape=box];']
     for module in modules:
         lines.append(f'  "{module}";')
@@ -225,6 +250,7 @@ def _render_dot(modules: List[str], edges: List[Dict[str, str]]) -> str:
 
 
 def main() -> int:
+    """Run the CLI entry point."""
     return run_app(app)
 
 

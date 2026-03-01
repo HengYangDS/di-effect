@@ -63,14 +63,16 @@
 
 ## CI Local Equivalents
 
-GitLab CI is enabled for dev -> master sync; use these local commands to reproduce the gates.
+GitLab CI runs validation gates on branch and merge request pipelines; use these local commands to
+reproduce the gates.
 
-| CI Job            | Local Command                                         | Notes  |
-| ----------------- | ----------------------------------------------------- | ------ |
-| Quality trends    | `python -m scripts.maintenance.record_quality_trends` | RUN-99 |
-| Compliance report | `python -m scripts.run.run_compliance_report`         | RUN-01 |
-| Tests (fast)      | `python -m scripts.run.run_tests --fast`              | RUN-10 |
-| Policy gates      | `python -m scripts.run.run_policy`                    | RUN-01 |
-| Docs checks       | `python -m scripts.run.run_doc_checks`                | RUN-16 |
-| Lint + format     | `make lint`                                           | RUN-76 |
-| Pre-commit all    | `python -m pre_commit run --all-files`                | RUN-96 |
+| CI Job            | Local Command                                         | Notes                                              |
+| ----------------- | ----------------------------------------------------- | -------------------------------------------------- |
+| Quality trends    | `python -m scripts.maintenance.record_quality_trends` | RUN-99                                             |
+| Compliance report | `python -m scripts.run.run_compliance_report`         | RUN-01                                             |
+| Tests (fast)      | `python -m scripts.run.run_tests --fast`              | RUN-10                                             |
+| Policy gates      | `python -m scripts.run.run_policy`                    | RUN-01                                             |
+| Docs checks       | `python -m scripts.run.run_doc_checks`                | RUN-16                                             |
+| Lint + format     | `make lint`                                           | RUN-76                                             |
+| Commit messages   | `python -m scripts.checks.check_commit_messages`      | RUN-01 (local: `@{upstream}..HEAD`, use `--range`) |
+| Pre-commit all    | `python -m pre_commit run --all-files`                | RUN-96                                             |

@@ -16,6 +16,7 @@ from typing import Optional
 
 from di_effect_core.optional.core import optional
 from di_effect_perf.caching.base import AsyncCacheBase
+from di_effect_perf.caching.config import resolve_redis_settings
 
 # ============================================================================
 # Dependency Guard
@@ -40,7 +41,8 @@ class RedisCache(AsyncCacheBase):
     """Redis-based distributed cache.
 
     Example:
-        >>> cache = RedisCache(host='localhost', port=6379)
+        >>> cache = RedisCache()
+        >>> # configure via DI_EFFECT_REDIS_HOST / DI_EFFECT_REDIS_PORT or pass host/port
         >>> @cache.cached(ttl=300)
         ... async def fetch_data():
         ...     return expensive_computation()
@@ -48,7 +50,13 @@ class RedisCache(AsyncCacheBase):
 
     cache_feature = 'perf.cached_redis'
 
-    def __init__(self, host: str = 'localhost', port: int = 6379, db: int = 0, **kwargs):
+    def __init__(
+        self,
+        host: Optional[str] = None,
+        port: Optional[int] = None,
+        db: Optional[int] = None,
+        **kwargs,
+    ):
         """Initialize Redis cache.
 
         Args:
@@ -58,7 +66,8 @@ class RedisCache(AsyncCacheBase):
             **kwargs: Additional redis connection parameters
         """
         redis = _AIREDIS.require('RedisCache')
-        self.redis = redis.Redis(host=host, port=port, db=db, **kwargs)
+        settings = resolve_redis_settings(host=host, port=port, db=db)
+        self.redis = redis.Redis(host=settings.host, port=settings.port, db=settings.db, **kwargs)
 
     async def get(self, key: str) -> Optional[Any]:
         """Get value from cache.

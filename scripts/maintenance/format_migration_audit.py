@@ -101,6 +101,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the format migration audit."""
     args = SimpleNamespace(
         output=output,
         output_md=output_md,
@@ -126,6 +127,7 @@ def run(
 
 
 def _priority_for(path: str) -> int:
+    """Return priority for a candidate path."""
     for prefix, priority in _PRIORITY_PREFIXES:
         if path.startswith(prefix):
             return priority
@@ -133,6 +135,7 @@ def _priority_for(path: str) -> int:
 
 
 def _normalize_path_filter(value: str, root: Path) -> str:
+    """Normalize a path filter to repo-relative form."""
     candidate = Path(value)
     if candidate.is_absolute():
         try:
@@ -143,6 +146,7 @@ def _normalize_path_filter(value: str, root: Path) -> str:
 
 
 def _normalize_path_filters(values: Sequence[str], root: Path) -> List[str]:
+    """Normalize and de-duplicate path filters."""
     seen = set()
     normalized: List[str] = []
     for value in values:
@@ -158,6 +162,7 @@ def _normalize_path_filters(values: Sequence[str], root: Path) -> List[str]:
 
 
 def _normalize_owner_filters(values: Sequence[str]) -> List[str]:
+    """Normalize and de-duplicate owner filters."""
     seen = set()
     normalized: List[str] = []
     for value in values:
@@ -172,6 +177,7 @@ def _normalize_owner_filters(values: Sequence[str]) -> List[str]:
 
 
 def _matches_path_filters(rel: str, filters: Sequence[str]) -> bool:
+    """Return True when a path matches any filter."""
     if not filters:
         return True
     for entry in filters:
@@ -182,6 +188,7 @@ def _matches_path_filters(rel: str, filters: Sequence[str]) -> bool:
 
 
 def _resolve_codeowners_path(root: Path) -> Optional[Path]:
+    """Resolve the first CODEOWNERS file available."""
     for candidate in _CODEOWNERS_CANDIDATES:
         path = (root / candidate).resolve()
         if path.exists():
@@ -190,6 +197,7 @@ def _resolve_codeowners_path(root: Path) -> Optional[Path]:
 
 
 def _load_codeowners(path: Path) -> List[Tuple[str, List[str]]]:
+    """Load CODEOWNERS entries from a file."""
     entries: List[Tuple[str, List[str]]] = []
     for line in read_text(path, encoding='utf-8').splitlines():
         stripped = line.strip()
@@ -205,6 +213,7 @@ def _load_codeowners(path: Path) -> List[Tuple[str, List[str]]]:
 
 
 def _match_codeowners(pattern: str, rel: str) -> bool:
+    """Return True when a CODEOWNERS pattern matches."""
     candidate = rel.lstrip('/')
     normalized = pattern.strip()
     if normalized.startswith('/'):
@@ -215,6 +224,7 @@ def _match_codeowners(pattern: str, rel: str) -> bool:
 
 
 def _resolve_owners(rel: str, entries: Sequence[Tuple[str, List[str]]]) -> List[str]:
+    """Resolve owners for a path from CODEOWNERS entries."""
     matched: List[str] = []
     for pattern, owners in entries:
         if _match_codeowners(pattern, rel):
@@ -223,6 +233,7 @@ def _resolve_owners(rel: str, entries: Sequence[Tuple[str, List[str]]]) -> List[
 
 
 def _classify_candidate(path: str) -> Dict[str, object]:
+    """Classify a JSON candidate and recommend a migration action."""
     action = 'migrate_to_toml'
     recommended = 'toml'
     rationale = 'Human-authored config default.'
@@ -257,6 +268,7 @@ def _build_report(
     owner_filters: Sequence[str],
     codeowners_path: Optional[Path],
 ) -> Dict[str, object]:
+    """Build the format migration audit report."""
     allowlist_violations = collect_json_allowlist_violations(root)
     disallowed = collect_json_violations(root)
     normalized_paths = _normalize_path_filters(path_filters, root)
@@ -323,6 +335,7 @@ def _build_report(
 
 
 def _format_markdown(report: Dict[str, object]) -> str:
+    """Render the audit report as Markdown."""
     filters = report.get('filters') if isinstance(report.get('filters'), dict) else {}
     path_filters = filters.get('paths') if isinstance(filters.get('paths'), list) else []
     owner_filters = filters.get('owners') if isinstance(filters.get('owners'), list) else []
@@ -366,6 +379,7 @@ def _write_report(
     check: bool,
     root: Path,
 ) -> int:
+    """Write or check the audit report outputs."""
     output = ensure_output_file(output)
     content = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if check:
@@ -398,6 +412,7 @@ def _write_report(
 
 
 def _run(args, *, root: Path) -> int:
+    """Execute the audit workflow."""
     codeowners_path = _resolve_codeowners_path(root)
     owners_filter = _normalize_owner_filters(args.owners)
     if owners_filter and codeowners_path is None:
@@ -424,6 +439,7 @@ def _run(args, *, root: Path) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

@@ -76,6 +76,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the markdown structure check."""
     args = SimpleNamespace(paths=paths, cache=cache, cache_path=cache_path)
     apply_cli_options(
         ctx,
@@ -127,6 +128,7 @@ def run(
 
 
 def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    """Resolve cache enablement from CLI/env defaults."""
     if value is not None:
         return value
     raw = os.environ.get(CACHE_ENV)
@@ -136,6 +138,7 @@ def _resolve_cache_enabled(value: Optional[bool]) -> bool:
 
 
 def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    """Resolve the cache path from CLI/env defaults."""
     if value:
         return Path(value).expanduser().resolve()
     raw = os.environ.get(CACHE_PATH_ENV)
@@ -145,10 +148,12 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 
 
 def _cache_key() -> str:
+    """Return the cache entry key for this check."""
     return 'markdown_structure'
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cache entries from disk."""
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -162,6 +167,7 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Persist cache entries to disk."""
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -173,6 +179,7 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
+    """Normalize and resolve candidate paths for fingerprinting."""
     resolved: List[Path] = []
     for path in paths:
         normalized = path if path.is_absolute() else root / path
@@ -181,6 +188,7 @@ def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
 
 
 def _safe_resolve(path: Path) -> Path:
+    """Resolve paths, handling Windows long-path prefixes when needed."""
     try:
         resolved = path.resolve()
     except OSError:
@@ -198,6 +206,7 @@ def _safe_resolve(path: Path) -> Path:
 
 
 def _script_token() -> Optional[str]:
+    """Return a fingerprint token for this script."""
     try:
         stat = Path(__file__).resolve().stat()
     except OSError:
@@ -206,6 +215,7 @@ def _script_token() -> Optional[str]:
 
 
 def _compute_fingerprint(paths: List[Path], root: Path) -> Optional[str]:
+    """Compute a cache fingerprint for inputs and this script."""
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     script_token = _script_token()
     if script_token:
@@ -222,6 +232,7 @@ def _compute_fingerprint(paths: List[Path], root: Path) -> Optional[str]:
 def _update_cache(
     cache_path: Optional[Path], cache_entries: Optional[dict], fingerprint: str
 ) -> None:
+    """Update cache entries with the latest fingerprint."""
     if cache_path is None or cache_entries is None:
         return
     cache_entries[_cache_key()] = {'fingerprint': fingerprint}
@@ -229,6 +240,7 @@ def _update_cache(
 
 
 def _split_table_cells(line: str) -> list:
+    """Split a markdown table row into cells."""
     stripped = line.strip()
     if stripped.startswith('|'):
         stripped = stripped[1:]
@@ -259,7 +271,7 @@ def _update_fence_state(
     fence: Optional[str],
     fence_len: int,
 ) -> tuple:
-    """Build update fence state."""
+    """Return updated fenced-block state."""
     fence_match = FENCE_RE.match(line)
     if not fence_match:
         return fence, fence_len, False
@@ -291,7 +303,7 @@ def _content_flags(lines: list) -> List[bool]:
 
 
 def _next_non_empty(lines: list, flags: List[bool], start: int) -> Optional[int]:
-    """Return next non empty."""
+    """Return the next non-empty content line index."""
     for idx in range(start, len(lines)):
         if flags[idx] and lines[idx].strip():
             return idx
@@ -299,7 +311,7 @@ def _next_non_empty(lines: list, flags: List[bool], start: int) -> Optional[int]
 
 
 def _prev_non_empty(lines: list, flags: List[bool], start: int) -> Optional[int]:
-    """Return prev non empty."""
+    """Return the previous non-empty content line index."""
     for idx in range(start, -1, -1):
         if flags[idx] and lines[idx].strip():
             return idx
@@ -394,6 +406,7 @@ def _check_tables(lines: list, flags: List[bool], rel_path: str) -> list:
 
 
 def _check_file(path: Path, rel_path: str) -> list:
+    """Check a markdown file for structural issues."""
     text = read_text(path, encoding='utf-8-sig', errors='replace')
     lines = text.splitlines()
     errors = []
@@ -411,6 +424,7 @@ def _check_file(path: Path, rel_path: str) -> list:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

@@ -1,6 +1,6 @@
 # Examples
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
 This file is a portal. Canonical examples live in SSOT.
 

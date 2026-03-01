@@ -1,0 +1,133 @@
+#!/usr/bin/env python
+"""Commit message validation for di-effect.
+
+Enforces Conventional Commit headers with optional ACP-2 task prefix:
+  type(scope): task_id | subject
+  type(scope): subject
+"""
+
+import contextlib
+import re
+import sys
+from pathlib import Path
+from typing import List
+from typing import Pattern
+from typing import Tuple
+
+
+# Bootstrap repo/package paths for di_effect_* imports.
+def _bootstrap_paths() -> Path:
+    repo_root = Path(__file__).resolve().parent.parent
+    root_value = str(repo_root)
+    if root_value not in sys.path:
+        sys.path.insert(0, root_value)
+    packages_dir = repo_root / 'packages'
+    if packages_dir.is_dir():
+        for entry in sorted(packages_dir.iterdir()):
+            src = entry / 'src'
+            if not src.is_dir():
+                continue
+            src_value = str(src)
+            if src_value not in sys.path:
+                sys.path.insert(0, src_value)
+    return repo_root
+
+
+REPO_ROOT = _bootstrap_paths()
+
+from di_effect_core.exceptions.config import ConfigError  # noqa: E402
+from di_effect_stdlib.config.loaders.files import load_toml_file  # noqa: E402
+
+DEFAULT_TYPES = (
+    'feat',
+    'fix',
+    'docs',
+    'style',
+    'refactor',
+    'perf',
+    'test',
+    'build',
+    'ci',
+    'chore',
+    'revert',
+)
+DEFAULT_SUBJECT_MAX = 72
+MIN_ARGS = 2
+
+
+def _load_config(root: Path) -> Tuple[List[str], int]:
+    types = list(DEFAULT_TYPES)
+    subject_max = DEFAULT_SUBJECT_MAX
+    config_path = root / '.config' / 'tooling' / 'agents' / 'git.toml'
+    if not config_path.is_file():
+        return types, subject_max
+    try:
+        data = load_toml_file(str(config_path))
+    except (OSError, ValueError, ConfigError):
+        return types, subject_max
+    raw_types = data.get('commit_types')
+    if isinstance(raw_types, list):
+        normalized = [str(item).strip().lower() for item in raw_types if str(item).strip()]
+        if normalized:
+            types = normalized
+    raw_max = data.get('commit_subject_max')
+    if isinstance(raw_max, int):
+        subject_max = raw_max
+    else:
+        with contextlib.suppress(TypeError, ValueError):
+            subject_max = int(raw_max)
+    return types, subject_max
+
+
+def _first_subject(lines: List[str]) -> str:
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith('#'):
+            continue
+        return stripped
+    return ''
+
+
+def _build_regex(types: List[str]) -> Pattern:
+    types_pattern = '|'.join(re.escape(item) for item in types)
+    scope = r'(?:\([A-Za-z0-9][A-Za-z0-9._/-]*\))?'
+    bang = r'!?'
+    task = r'(?:[A-Za-z0-9][A-Za-z0-9_-]*\s+\|\s+)?'
+    return re.compile(rf'^(?:{types_pattern}){scope}{bang}:\s+{task}.+$')
+
+
+def main() -> int:
+    """Run commit message validation."""
+    if len(sys.argv) < MIN_ARGS:
+        return 0
+    message_path = Path(sys.argv[1])
+    if not message_path.is_file():
+        return 0
+    subject = _first_subject(
+        message_path.read_text(encoding='utf-8', errors='replace').splitlines()
+    )
+    if not subject:
+        return 0
+    if subject.startswith(('Merge ', 'Revert "', 'fixup! ', 'squash! ')):
+        return 0
+    types, subject_max = _load_config(REPO_ROOT)
+    if subject_max and len(subject) > subject_max:
+        sys.stderr.write('ERROR: Commit subject too long (max {0}).\n'.format(subject_max))
+        sys.stderr.write('Got: {0}\n'.format(subject))
+        return 1
+    pattern = _build_regex(types)
+    if not pattern.match(subject):
+        sys.stderr.write('ERROR: Commit subject must follow Conventional Commits.\n')
+        sys.stderr.write('Examples:\n')
+        sys.stderr.write('  feat(scope): task_id | summary\n')
+        sys.stderr.write('  fix: summary\n')
+        sys.stderr.write('Allowed types: {0}\n'.format(', '.join(types)))
+        sys.stderr.write('Got: {0}\n'.format(subject))
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

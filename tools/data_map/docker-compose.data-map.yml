@@ -4,19 +4,17 @@ services:
     container_name: di-effect-data-map
     environment:
       PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
+      DATA_MAP_HOST: ${DATA_MAP_HOST}
+      DATA_MAP_PORT: "${DATA_MAP_PORT}"
     ports:
       - "8000:8000"
     volumes:
       - ../../:/opt/di-effect
       - ../../var/tools/data_map:/opt/di-effect/var/tools/data_map
     working_dir: /opt/di-effect/tools/data_map
-    command:
+    entrypoint:
       - /bin/bash
-      - -c
-      - |
-        pip install --no-cache-dir fastapi uvicorn
-        python scripts/generate_snapshot.py
-        uvicorn app:app --host 0.0.0.0 --port 8000
+      - /opt/di-effect/tools/data_map/scripts/run_data_map.sh
     networks:
       - tools_default
 

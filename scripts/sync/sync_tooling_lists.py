@@ -60,6 +60,18 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Sync tooling lists in the root pyproject.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        check (bool): Whether to only check for changes.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(check=check)
     apply_cli_options(
         ctx,
@@ -78,6 +90,14 @@ def run(
 
 
 def _iter_packages(root: Path) -> Iterable[Tuple[str, str, str]]:
+    """Yield package names, module names, and source paths.
+
+    Args:
+        root (Path): Repository root.
+
+    Yields:
+        Iterable[Tuple[str, str, str]]: (package, module, src_path) entries.
+    """
     for entry in _iter_package_dirs(root):
         pyproject = entry / 'pyproject.toml'
         if not pyproject.exists():
@@ -95,6 +115,15 @@ def _iter_packages(root: Path) -> Iterable[Tuple[str, str, str]]:
 
 
 def _normalize_order(modules: List[str], preferred: Optional[List[str]]) -> List[str]:
+    """Normalize module order, honoring preferred ordering.
+
+    Args:
+        modules (List[str]): Module names to order.
+        preferred (Optional[List[str]]): Optional preferred ordering.
+
+    Returns:
+        List[str]: Ordered module names.
+    """
     if preferred:
         ordered = [item for item in preferred if item in modules]
         remaining = sorted(item for item in modules if item not in ordered)
@@ -103,6 +132,14 @@ def _normalize_order(modules: List[str], preferred: Optional[List[str]]) -> List
 
 
 def _format_addopts(tokens: Sequence[str]) -> str:
+    """Format pytest addopts tokens for multiline output.
+
+    Args:
+        tokens (Sequence[str]): Pytest addopts tokens.
+
+    Returns:
+        str: Multiline formatted addopts.
+    """
     grouped: List[str] = []
     skip_next = False
     for idx, token in enumerate(tokens):
@@ -118,6 +155,15 @@ def _format_addopts(tokens: Sequence[str]) -> str:
 
 
 def _build_addopts(existing: str, modules: Sequence[str]) -> str:
+    """Build pytest addopts with coverage entries.
+
+    Args:
+        existing (str): Existing addopts string.
+        modules (Sequence[str]): Module names to add.
+
+    Returns:
+        str: Updated addopts string.
+    """
     tokens = shlex.split(existing)
     cleaned: List[str] = []
     skip_next = False
@@ -149,6 +195,17 @@ def _replace_list(
     key: str,
     values: Sequence[str],
 ) -> None:
+    """Replace a TOML list value inside a section.
+
+    Args:
+        lines (List[str]): TOML file lines.
+        section (str): Section name.
+        key (str): Key to replace.
+        values (Sequence[str]): List values to set.
+
+    Raises:
+        ValueError: When the section or key cannot be resolved.
+    """
     start, end = require_section(lines, section)
     key_line_idx = None
     for idx in range(start, end):
@@ -180,6 +237,14 @@ _MIN_QUOTE_COUNT = 2
 
 
 def _detect_multiline_quote(line: str) -> Optional[str]:
+    """Detect triple-quote delimiters in a line.
+
+    Args:
+        line (str): Line to inspect.
+
+    Returns:
+        Optional[str]: Quote delimiter when present.
+    """
     for quote in _TRIPLE_QUOTES:
         if quote in line:
             return quote
@@ -187,6 +252,17 @@ def _detect_multiline_quote(line: str) -> Optional[str]:
 
 
 def _find_multiline_end(lines: List[str], start: int, end: int, quote: str) -> int:
+    """Find the end index for a multiline quoted scalar.
+
+    Args:
+        lines (List[str]): TOML file lines.
+        start (int): Start line index.
+        end (int): Section end index.
+        quote (str): Quote delimiter.
+
+    Returns:
+        int: End line index for the multiline scalar.
+    """
     if lines[start].count(quote) >= _MIN_QUOTE_COUNT:
         return start
     for idx in range(start + 1, end):
@@ -202,6 +278,17 @@ def _format_multiline_scalar_block(
     parts: List[str],
     quote: str,
 ) -> List[str]:
+    """Format a multiline scalar assignment block.
+
+    Args:
+        indent (str): Leading indentation.
+        key (str): Scalar key name.
+        parts (List[str]): Scalar content lines.
+        quote (str): Quote delimiter.
+
+    Returns:
+        List[str]: Formatted scalar block lines.
+    """
     if not parts:
         return [f'{indent}{key} = ""']
     if len(parts) == 1:
@@ -218,6 +305,17 @@ def _replace_scalar(
     key: str,
     value: str,
 ) -> None:
+    """Replace a scalar value inside a TOML section.
+
+    Args:
+        lines (List[str]): TOML file lines.
+        section (str): Section name.
+        key (str): Key to replace.
+        value (str): Scalar value to set.
+
+    Raises:
+        ValueError: When the section or key cannot be resolved.
+    """
     start, end = require_section(lines, section)
     for idx in range(start, end):
         if lines[idx].lstrip().startswith(f'{key} ='):
@@ -240,8 +338,18 @@ def _replace_scalar(
     raise ValueError(f'Key {key!r} not found in section [{section}]')
 
 
-def _run(args) -> int:
-    """Run."""
+def _run(args: SimpleNamespace) -> int:
+    """Execute the tooling list sync.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+
+    Returns:
+        int: Exit code.
+
+    Raises:
+        TypeError: When pytest addopts are not a string.
+    """
     root = repo_root()
     pyproject_path = root / 'pyproject.toml'
 
@@ -302,6 +410,11 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint.
+
+    Returns:
+        int: Exit code.
+    """
     return run_app(app)
 
 

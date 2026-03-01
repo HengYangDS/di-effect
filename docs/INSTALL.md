@@ -12,6 +12,20 @@ This file is a portal. Canonical installation and environment setup lives in SSO
 
 ---
 
+## Tool Stack Env
+
+- Copy `.config/env/tools/.env.tools.example` to `.config/env/tools/.env.tools.local`.
+
+- Start stacks with:
+
+  ```bash
+  docker compose --env-file .config/env/tools/.env.tools.local -f tools/<tool>/docker-compose.<tool>.yml up
+  ```
+
+- Notes: `tools/README.md`, `.config/env/tools/README.md`.
+
+---
+
 ## Why This File Is Short
 
 SSOT runbooks are maintained alongside the tooling and are the authoritative source for installation

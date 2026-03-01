@@ -225,6 +225,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the di-effect test suite with reporting hooks."""
     remainder = _normalize_remainder(list(ctx.args))
     args = SimpleNamespace(
         pytest_args=pytest_args,
@@ -282,6 +283,7 @@ def _normalize_remainder(raw_args: List[str]) -> List[str]:
 
 
 def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+    """Run a command through the evidence logger."""
     return evidence.run_command(command, env=env, cwd=cwd)
 
 
@@ -307,6 +309,7 @@ def _load_pytest_addopts(root: Path) -> Optional[str]:
 
 
 def _has_addopts_override() -> bool:
+    """Return True when addopts is overridden via env."""
     return _ADDOPTS_ENV in os.environ
 
 
@@ -347,6 +350,7 @@ def _strip_addopts(
 
 
 def _resolve_allure_command(root: Path) -> Optional[List[str]]:
+    """Resolve the Allure CLI command."""
     env_path = os.environ.get('ALLURE_BIN')
     if env_path:
         return [env_path]
@@ -371,7 +375,6 @@ def _resolve_allure_command(root: Path) -> Optional[List[str]]:
 
 def _write_allure_environment(results_dir: Path, root: Path) -> None:
     """Write allure environment."""
-
     entries = {
         'python.version': sys.version.split()[0],
         'platform': platform.platform(),
@@ -431,6 +434,7 @@ def _copy_allure_history(results_dir: Path, report_dir: Path) -> None:
 
 
 def _prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> None:
+    """Prepare Allure results directory with metadata."""
     results_dir.mkdir(parents=True, exist_ok=True)
     _write_allure_environment(results_dir, root)
     _write_allure_executor(results_dir)
@@ -439,6 +443,7 @@ def _prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> 
 
 
 def _run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
+    """Run the registry sync steps before tests."""
     steps = [
         (
             'Validating policy registry...',
@@ -619,6 +624,7 @@ def _build_pytest_args(
 
 
 def _configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Optional[Path]:
+    """Configure report output environment variables."""
     if args.no_report:
         return None
     report_dir = Path(args.report_dir) if args.report_dir else root / 'var' / 'reports' / 'tests'
@@ -640,6 +646,7 @@ def _configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Opti
 def _run_allure_report(
     args: SimpleNamespace, env: dict, root: Path, evidence: EvidenceSession
 ) -> int:
+    """Generate the Allure HTML report."""
     evidence.emit('Generating Allure report...')
     allure_cmd = _resolve_allure_command(root)
     if allure_cmd is None:
@@ -794,6 +801,7 @@ def _resolve_coverage_xml_path(
     report_root: Optional[Path],
     root: Path,
 ) -> Path:
+    """Resolve the coverage XML path."""
     if args.coverage_xml:
         return Path(args.coverage_xml)
     report_root = _resolve_report_root(report_root, root)
@@ -801,6 +809,7 @@ def _resolve_coverage_xml_path(
 
 
 def _read_coverage_percent(path: Path) -> Optional[float]:
+    """Read coverage percent from a Cobertura XML file."""
     if not path.exists():
         return None
     try:
@@ -946,7 +955,7 @@ def _run_allure_suite(
 
 
 def _run(args, remainder: List[str]) -> int:
-    """Run."""
+    """Execute the test runner workflow."""
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -1006,6 +1015,7 @@ def _run(args, remainder: List[str]) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

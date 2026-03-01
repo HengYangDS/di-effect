@@ -82,6 +82,7 @@ def run_task_add(args: SimpleNamespace) -> int:
     if args.task_id in tasks:
         return fail('Task already exists. Use task update instead.')
     files = normalize_files(args.files)
+    commit_type = str(getattr(args, 'commit_type', '') or '')
     if args.files_from_git:
         files = merge_files(files, git_status_files())
     event = {
@@ -94,6 +95,8 @@ def run_task_add(args: SimpleNamespace) -> int:
         'priority': args.priority,
         'files': files,
     }
+    if commit_type:
+        event['commit_type'] = commit_type
     append_event(event)
     sync_board()
     return 0
@@ -117,6 +120,7 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901
     if not task_exists(args.task_id):
         return fail('Task not found. Use task add first.')
     files: List[str] = []
+    commit_type_provided = getattr(args, 'commit_type', None) is not None
     files_changed = False
     if args.files_from_git:
         files = merge_files(files, git_status_files())
@@ -124,8 +128,14 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901
     if args.files:
         files = merge_files(files, normalize_files(args.files))
         files_changed = True
-    if not (args.title or args.scope or files_changed or args.priority is not None):
-        return fail('No updates provided. Use --title, --scope, or --files.')
+    if not (
+        args.title
+        or args.scope
+        or files_changed
+        or args.priority is not None
+        or commit_type_provided
+    ):
+        return fail('No updates provided. Use --title, --scope, --type, or --files.')
     event = {
         'type': 'task.update',
         'agent': agent_id,
@@ -137,6 +147,8 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901
         event['scope'] = args.scope
     if args.priority is not None:
         event['priority'] = args.priority
+    if commit_type_provided:
+        event['commit_type'] = str(args.commit_type or '')
     if files_changed:
         event['files'] = files
     append_event(event)

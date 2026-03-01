@@ -6,6 +6,7 @@
 
 import functools
 
+from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._factory.interfaces import DatabaseConfig
 
@@ -18,7 +19,10 @@ class PostgresConfig:
     """PostgreSQL configuration."""
 
     def __init__(self) -> None:
-        self._connection_string = 'postgresql://localhost:5432/mydb'
+        self._connection_string = get_env(
+            'DI_EFFECT_EXAMPLE_FACTORY_POSTGRES_DSN',
+            default='postgresql://localhost:5432/mydb',
+        )
 
     @property
     def connection_string(self) -> str:
@@ -29,7 +33,10 @@ class MySQLConfig:
     """MySQL configuration."""
 
     def __init__(self) -> None:
-        self._connection_string = 'mysql://localhost:3306/mydb'
+        self._connection_string = get_env(
+            'DI_EFFECT_EXAMPLE_FACTORY_MYSQL_DSN',
+            default='mysql://localhost:3306/mydb',
+        )
 
     @property
     def connection_string(self) -> str:

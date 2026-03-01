@@ -35,6 +35,7 @@ CANONICAL_PACKAGE = CORE_PACKAGE
 
 
 def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]]:
+    """Yield package names and pyproject paths for repo packages."""
     for pyproject in iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
         project = data.get('project')
@@ -46,10 +47,12 @@ def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]
 
 
 def _normalize_license(value: object) -> object:
+    """Normalize license metadata for comparison."""
     return value
 
 
 def _normalize_readme(value: object) -> Optional[Tuple[str, Optional[str], Optional[str]]]:
+    """Normalize readme metadata for comparison."""
     if value is None:
         return None
     if isinstance(value, str):
@@ -65,6 +68,7 @@ def _normalize_readme(value: object) -> Optional[Tuple[str, Optional[str], Optio
 
 
 def _normalize_authors(value: object) -> Tuple[Tuple[str, str], ...]:
+    """Normalize authors metadata for comparison."""
     if not value:
         return ()
     if not isinstance(value, list):
@@ -81,6 +85,7 @@ def _normalize_authors(value: object) -> Tuple[Tuple[str, str], ...]:
 
 
 def _normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[str]]:
+    """Normalize build-system metadata for comparison."""
     if not isinstance(value, dict):
         return (), None
     requires = value.get('requires')
@@ -170,6 +175,7 @@ def _print_mismatches(mismatches: List[str]) -> None:
 
 
 def main() -> int:
+    """Run the package metadata consistency check."""
     root = repo_root()
     packages = dict(_iter_package_pyprojects_with_names(root))
 

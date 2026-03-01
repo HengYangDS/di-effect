@@ -283,6 +283,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the test matrix across configured Python versions."""
     remainder = _normalize_remainder(list(ctx.args))
     args = SimpleNamespace(
         python36=python36,
@@ -575,6 +576,7 @@ def _is_supported_version(
 
 
 def _resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Optional[str]:
+    """Resolve a Python executable from explicit value or candidates."""
     if explicit:
         return explicit
     for candidate in candidates:
@@ -631,6 +633,7 @@ def _build_posix_candidates() -> List[str]:
 
 
 def _build_candidates(version: str, root: Path) -> List[str]:
+    """Build candidate Python executables for a version."""
     short = version.replace('.', '')
     candidates: List[str] = []
     conda_env_names = ('py' + short, 'test-py' + short)
@@ -653,6 +656,7 @@ def _build_candidates(version: str, root: Path) -> List[str]:
 def _build_env_for_python(
     python_exe: str, base_env: Optional[Dict[str, str]] = None
 ) -> Dict[str, str]:
+    """Build an environment with the target Python on PATH."""
     env = dict(base_env or os.environ)
     python_dir = Path(python_exe).resolve().parent
     path_entries = [str(python_dir)]
@@ -688,6 +692,7 @@ def _run_with_tee(
     log_path: Path,
     evidence: Optional[EvidenceSession] = None,
 ) -> int:
+    """Run a command while teeing output to a log file."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open('w', encoding='utf-8') as handle:
         try:
@@ -769,6 +774,7 @@ def _get_python_version(
     log_path: Path,
     evidence: Optional[EvidenceSession] = None,
 ) -> Optional[Tuple[int, int]]:
+    """Return the (major, minor) version for a Python executable."""
     command = [
         python_exe,
         '-c',
@@ -828,6 +834,7 @@ def _maybe_upgrade_pip(
     log_path: Path,
     evidence: Optional[EvidenceSession] = None,
 ) -> int:
+    """Upgrade pip to a compatible version when needed."""
     version = _get_python_version(python_exe, env, cwd, log_path, evidence)
     if version is None:
         return 0
@@ -852,6 +859,7 @@ def _bootstrap_requirements(
     requirements: Path,
     evidence: Optional[EvidenceSession] = None,
 ) -> int:
+    """Install bootstrap requirements for a Python executable."""
     if not requirements.exists():
         message = f'Requirements file not found: {requirements}\n'
         log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1335,6 +1343,7 @@ def _run(args, remainder: List[str]) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

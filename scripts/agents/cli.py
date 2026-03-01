@@ -13,7 +13,7 @@ from di_effect_cli.agents.commands.claims import run_claim
 from di_effect_cli.agents.commands.claims import run_note
 from di_effect_cli.agents.commands.claims import run_release
 from di_effect_cli.agents.commands.claims import run_touch
-from di_effect_cli.agents.commands.commit import run_commit
+from di_effect_cli.agents.commands.commit.command import run_commit
 from di_effect_cli.agents.commands.diagnostics import run_doctor
 from di_effect_cli.agents.commands.diagnostics import run_focus
 from di_effect_cli.agents.commands.runtime import run_autopilot
@@ -125,6 +125,7 @@ def _task_add(
     title: str,
     status: str = typer.Option('next', '--status', callback=status_option),
     scope: str = typer.Option('', '--scope'),
+    commit_type: str = typer.Option('', '--type'),
     files: str = typer.Option('', '--files'),
     files_from_git: bool = typer.Option(False, '--files-from-git'),
     priority: int = typer.Option(0, '--priority', callback=priority_option),
@@ -137,6 +138,7 @@ def _task_add(
         title (str): Task title.
         status (str): Task status value.
         scope (str): Optional task scope.
+        commit_type (str): Optional commit type (feat/fix/etc).
         files (str): File list string.
         files_from_git (bool): Whether to infer files from git.
         priority (int): Task priority.
@@ -151,6 +153,7 @@ def _task_add(
             title=title,
             status=status,
             scope=scope,
+            commit_type=commit_type,
             files=files,
             files_from_git=files_from_git,
             priority=priority,
@@ -164,6 +167,7 @@ def _task_update(
     task_id: str,
     title: str = typer.Option('', '--title'),
     scope: Optional[str] = typer.Option(None, '--scope'),
+    commit_type: Optional[str] = typer.Option(None, '--type'),
     files: str = typer.Option('', '--files'),
     files_from_git: bool = typer.Option(False, '--files-from-git'),
     priority: Optional[int] = typer.Option(None, '--priority', callback=priority_option),
@@ -175,6 +179,7 @@ def _task_update(
         task_id (str): Task identifier.
         title (str): Updated task title.
         scope (Optional[str]): Updated task scope.
+        commit_type (Optional[str]): Updated commit type (feat/fix/etc).
         files (str): File list string.
         files_from_git (bool): Whether to infer files from git.
         priority (Optional[int]): Updated task priority.
@@ -188,6 +193,7 @@ def _task_update(
             task_id=task_id,
             title=title,
             scope=scope,
+            commit_type=commit_type,
             files=files,
             files_from_git=files_from_git,
             priority=priority,

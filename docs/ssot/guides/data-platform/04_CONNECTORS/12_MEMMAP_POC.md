@@ -75,12 +75,14 @@ load = memmap_sink_step(
 spec = pipeline("memmap_etl").steps(extract, scale_array, load).build()
 ```
 
-Expected Mermaid shape:
+Expected Mermaid diagram:
 
-```text
-flowchart TD
-  extract_memmap --> scale_array
-  scale_array --> load_memmap
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  Extract["Extract memmap"] --> Scale["Scale array"] --> Load["Load memmap"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Extract,Scale,Load step
 ```
 
 ---

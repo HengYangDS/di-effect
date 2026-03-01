@@ -28,7 +28,9 @@ for SSOT decisions inside each ADR.
 
 ---
 
-## Reference Map - by ADR
+## Reference Map
+
+By ADR:
 
 | ADR                                    | References (ADR IDs)                                                                     |
 | -------------------------------------- | ---------------------------------------------------------------------------------------- |

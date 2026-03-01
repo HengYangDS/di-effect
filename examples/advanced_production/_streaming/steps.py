@@ -12,6 +12,7 @@ from di_effect_data.pipeline.steps import step
 from examples.advanced_production._streaming.constants import CHECKPOINT_KEY
 from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_TYPE
 from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_URI
+from examples.advanced_production._streaming.constants import KAFKA_BOOTSTRAP
 from examples.advanced_production._streaming.constants import KAFKA_MAX_MESSAGES
 from examples.advanced_production._streaming.constants import KAFKA_TIMEOUT_S
 from examples.advanced_production._streaming.constants import KAFKA_TOPICS
@@ -31,7 +32,7 @@ from examples.advanced_production._streaming.types import Event
     metadata={
         'source.type': TRIGGER_SOURCE,
         'source.params': {
-            'bootstrap_servers': 'localhost:9092',
+            'bootstrap_servers': KAFKA_BOOTSTRAP,
             'topics': KAFKA_TOPICS,
             'max_messages': KAFKA_MAX_MESSAGES,
             'timeout_s': KAFKA_TIMEOUT_S,
@@ -43,5 +44,12 @@ from examples.advanced_production._streaming.types import Event
     },
 )
 def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
-    """Apply CDC events to the PIT zipper table."""
+    """Apply CDC events to the PIT zipper table.
+
+    Args:
+        events (List[Event]): CDC events to merge.
+
+    Returns:
+        List[Mapping[str, object]]: Zippered records after applying events.
+    """
     return merge_cdc_events(events)

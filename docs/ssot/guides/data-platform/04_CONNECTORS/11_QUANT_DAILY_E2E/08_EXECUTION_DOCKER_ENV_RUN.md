@@ -13,7 +13,7 @@ Env vars (minimum):
 ```text
 DI_EFFECT_IT_MYSQL_HOST=localhost
 DI_EFFECT_IT_MYSQL_USER=admin
-DI_EFFECT_IT_MYSQL_PASSWORD=ChangeMe_123!
+DI_EFFECT_IT_MYSQL_PASSWORD=__SET_ME__
 DI_EFFECT_IT_MYSQL_DATABASE=app_db
 DI_EFFECT_IT_MYSQL_PORT=3306
 ```
@@ -28,11 +28,11 @@ Optional DolphinDB:
 DI_EFFECT_E2E_USE_DOLPHINDB=1
 DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
 DI_EFFECT_IT_DOLPHINDB_USER=admin
-DI_EFFECT_IT_DOLPHINDB_PASSWORD=ChangeMe_123!
+DI_EFFECT_IT_DOLPHINDB_PASSWORD=__SET_ME__
 ```
 
 Note: the integration compose includes a DolphinDB bootstrap that switches the admin password to
-`ChangeMe_123!`.
+`__SET_ME__`.
 
 Optional artifacts:
 

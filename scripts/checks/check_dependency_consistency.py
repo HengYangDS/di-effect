@@ -44,7 +44,10 @@ MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
 
 
 class _RequirementState:
+    """Track dependency specs and validation issues."""
+
     def __init__(self, *, internal: Set[str]) -> None:
+        """Initialize state with internal package names."""
         self.internal = internal
         self.seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]] = {}
         self.marker_usage: Dict[str, Dict[str, MarkerSet]] = {}
@@ -54,6 +57,7 @@ class _RequirementState:
 
 
 def _collect_internal_packages(root: Path) -> Set[str]:
+    """Collect internal package names from pyprojects."""
     internal: Set[str] = set()
     for pyproject in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
@@ -67,6 +71,7 @@ def _collect_internal_packages(root: Path) -> Set[str]:
 
 
 def _iter_requirements(project: Dict[str, object]) -> Iterable[Tuple[str, str]]:
+    """Yield (requirement, group) entries from a project."""
     dependencies = project.get('dependencies') or []
     if isinstance(dependencies, list):
         for dep in dependencies:
@@ -85,6 +90,7 @@ def _iter_requirements(project: Dict[str, object]) -> Iterable[Tuple[str, str]]:
 
 
 def _parse_requirement(requirement: str) -> Tuple[Optional[str], Optional[str], str]:
+    """Parse a requirement into name, marker, and specifier string."""
     base, sep, marker = requirement.partition(';')
     base = base.strip()
     marker = ' '.join(marker.split()) if sep else None
@@ -105,6 +111,7 @@ def _parse_requirement(requirement: str) -> Tuple[Optional[str], Optional[str], 
 
 
 def _is_self_extra(requirement: str, project_name: str) -> bool:
+    """Return True when the requirement references its own extra."""
     if not project_name:
         return False
     base = requirement.split(';', 1)[0].strip()
@@ -114,6 +121,7 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
 
 
 def _has_min_version(requirement: Requirement) -> bool:
+    """Return True when a requirement has a minimum version."""
     if requirement.url:
         return True
     if not requirement.specifier:
@@ -128,7 +136,7 @@ def _process_requirement(
     group: str,
     state: _RequirementState,
 ) -> None:
-    """Return process requirement."""
+    """Process a requirement and update shared state."""
     if _is_self_extra(requirement, package_name):
         return
     req_name = parse_requirement_name(requirement)
@@ -161,6 +169,7 @@ def _collect_dependency_state(
     List[str],
     List[str],
 ]:
+    """Collect dependency state across package pyprojects."""
     state = _RequirementState(internal=_collect_internal_packages(root))
     for pyproject in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
@@ -187,6 +196,7 @@ def _collect_dependency_state(
 
 
 def _print_conflicts(conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]]) -> None:
+    """Emit dependency spec conflicts."""
     emit_line('Dependency version mismatches detected:')
     for (name, marker), specs in sorted(conflicts.items()):
         marker_label = marker if marker else 'no marker'
@@ -200,6 +210,7 @@ def _print_conflicts(conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[E
 
 
 def _print_issue_list(title: str, entries: List[str]) -> None:
+    """Emit a titled list of issues."""
     emit_line(title)
     for entry in sorted(entries):
         emit_line(f'- {entry}')
@@ -209,6 +220,7 @@ def _print_issue_list(title: str, entries: List[str]) -> None:
 def _find_marker_mismatches(
     marker_usage: Dict[str, Dict[str, MarkerSet]],
 ) -> Dict[str, Dict[str, MarkerSet]]:
+    """Find marker mismatches across packages."""
     mismatches: Dict[str, Dict[str, MarkerSet]] = {}
     for name, usage in marker_usage.items():
         if len(usage) <= 1:
@@ -220,6 +232,7 @@ def _find_marker_mismatches(
 
 
 def _print_marker_mismatches(mismatches: Dict[str, Dict[str, MarkerSet]]) -> None:
+    """Emit marker mismatch details."""
     emit_line('Dependency marker variants must be consistent across packages:')
     for name, usage in sorted(mismatches.items()):
         emit_line(f'- {name}:')
@@ -233,6 +246,7 @@ def _print_marker_mismatches(mismatches: Dict[str, Dict[str, MarkerSet]]) -> Non
 
 
 def _find_group_marker_mismatches(group_usage: GroupMarkerUsage) -> GroupMarkerUsage:
+    """Find marker mismatches within groups per package."""
     mismatches: GroupMarkerUsage = {}
     for name, usage in group_usage.items():
         for package_name, groups in usage.items():
@@ -245,6 +259,7 @@ def _find_group_marker_mismatches(group_usage: GroupMarkerUsage) -> GroupMarkerU
 
 
 def _print_group_marker_mismatches(mismatches: GroupMarkerUsage) -> None:
+    """Emit group marker mismatch details."""
     emit_line('Dependency marker variants must match within each package:')
     for name, packages in sorted(mismatches.items()):
         emit_line(f'- {name}:')
@@ -265,6 +280,7 @@ def _print_group_marker_mismatches(mismatches: GroupMarkerUsage) -> None:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     seen, marker_usage, group_marker_usage, invalid_requirements, missing_min_versions = (
         _collect_dependency_state(root)

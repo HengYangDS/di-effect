@@ -115,6 +115,22 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 ---
 
+## Commit Messages
+
+- Use Conventional Commit headers: `type(scope): summary`.
+- When using ACP-2 tasks, use: `type(scope): task_id | summary`.
+- For pure human contributions, `task_id |` is optional, but `type` is required.
+- Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`,
+  `revert`.
+- Enable hooks locally with `python -m scripts.git.setup` to enforce `commit-msg`.
+- CI validates commit subjects (and MR title when present) on merge requests and branch
+  pipelines to prevent bypass.
+- Local `python -m scripts.checks.check_commit_messages` defaults to
+  `@{upstream}..HEAD` (or `HEAD` without an upstream); use `--range` to override.
+- Prefer squash merges in GitLab/GitHub to keep history linear and avoid merge commit noise.
+
+---
+
 ## Tips
 
 - Prefer `di_effect_compat.*` modules for cross-version shims.

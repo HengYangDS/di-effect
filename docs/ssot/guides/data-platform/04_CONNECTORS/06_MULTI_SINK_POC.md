@@ -76,13 +76,16 @@ builder = pipeline("orders_multi_sink").steps(
 spec = builder.build()
 ```
 
-Expected Mermaid shape:
+Expected Mermaid diagram:
 
-```text
-flowchart TD
-  extract_orders --> transform_orders
-  transform_orders --> load_csv
-  transform_orders --> load_json
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  Extract["Extract orders"] --> Transform["Transform orders"]
+  Transform --> Csv["Load CSV"]
+  Transform --> Json["Load JSON"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Extract,Transform,Csv,Json step
 ```
 
 ---

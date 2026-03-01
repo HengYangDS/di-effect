@@ -23,6 +23,8 @@ from scripts._shared._config import apply_cli_options
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_int
 
 # ============================================================================
 # Config
@@ -30,6 +32,8 @@ from di_effect_cli.runtime import typer
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUT_DIR = REPO_ROOT / 'var' / 'tools' / 'data_map'
+DEFAULT_HOST = get_env('DATA_MAP_HOST', default='127.0.0.1')
+DEFAULT_PORT = get_env_int('DATA_MAP_PORT', default=8000)
 
 # ============================================================================
 # CLI
@@ -54,8 +58,8 @@ def run(  # noqa: PLR0913 - CLI options surface
     ),
     skip_snapshot: bool = typer.Option(False, '--skip-snapshot', help='Skip snapshot generation.'),
     serve: bool = typer.Option(False, '--serve', help='Start the data map API server.'),
-    host: str = typer.Option('127.0.0.1', '--host', help='Server host.'),
-    port: int = typer.Option(8000, '--port', help='Server port.'),
+    host: str = typer.Option(DEFAULT_HOST, '--host', help='Server host.'),
+    port: int = typer.Option(DEFAULT_PORT, '--port', help='Server port.'),
     reload: bool = typer.Option(False, '--reload', help='Enable uvicorn reload.'),
     data_map_path: str = typer.Option(
         '', '--data-map-path', help='Snapshot path for the API server.'
@@ -64,6 +68,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run local data map snapshot generation."""
     _bootstrap_runtime()
     args = SimpleNamespace(
         datasets=datasets,
@@ -186,6 +191,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

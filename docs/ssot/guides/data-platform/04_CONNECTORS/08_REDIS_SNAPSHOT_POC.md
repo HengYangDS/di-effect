@@ -62,11 +62,14 @@ spec = (
 )
 ```
 
-Expected Mermaid shape:
+Expected Mermaid diagram:
 
-```text
-flowchart TD
-  extract_redis --> load_snapshot
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  Extract["Extract Redis"] --> Load["Load snapshot"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Extract,Load step
 ```
 
 ---

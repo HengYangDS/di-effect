@@ -62,6 +62,19 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
+    """Normalize thematic breaks for the requested markdown files.
+
+    Args:
+        ctx: Typer context.
+        check: When True, validate files without writing changes.
+        config_path: Optional configuration file path.
+        config_section: Optional configuration section name.
+        log_json: When True, emit log output as JSON.
+        paths: Files or directories to process.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     args = SimpleNamespace(check=check, paths=paths)
     apply_cli_options(
         ctx,
@@ -80,6 +93,14 @@ def run(
 
 
 def _iter_markdown_files(paths: List[Path]) -> List[Path]:
+    """Resolve markdown files from the provided paths.
+
+    Args:
+        paths: User-supplied file or directory paths.
+
+    Returns:
+        List of markdown file paths to process.
+    """
     return resolve_doc_paths(
         ROOT,
         paths=paths or [ROOT],
@@ -90,6 +111,14 @@ def _iter_markdown_files(paths: List[Path]) -> List[Path]:
 
 
 def _normalize_line(line: str) -> Tuple[str, bool, bool]:
+    """Normalize a single line if it is a thematic break.
+
+    Args:
+        line: Line to inspect.
+
+    Returns:
+        Tuple of normalized line, changed flag, and thematic break flag.
+    """
     stripped = line.strip()
     if not stripped:
         return line, False, False
@@ -113,6 +142,16 @@ def _update_fence_state(
     fence: Optional[str],
     fence_len: int,
 ) -> Tuple[Optional[str], int, bool]:
+    """Track fenced code block state.
+
+    Args:
+        line: Current line being scanned.
+        fence: Active fence marker character, if any.
+        fence_len: Length of the opening fence marker.
+
+    Returns:
+        Updated fence marker, fence length, and a flag indicating a fence line.
+    """
     fence_match = FENCE_RE.match(line)
     if not fence_match:
         return fence, fence_len, False
@@ -125,6 +164,7 @@ def _update_fence_state(
 
 
 def _is_h2_heading(line: str) -> bool:
+    """Return True when the line is an H2 heading."""
     stripped = line.lstrip()
     return stripped.startswith('## ')
 
@@ -135,6 +175,16 @@ def _normalize_content_line(
     seen_first_h2: bool,
     prev_non_empty_break: bool,
 ) -> Tuple[List[str], bool, bool, bool]:
+    """Normalize a content line and manage thematic break state.
+
+    Args:
+        line: Current line to normalize.
+        seen_first_h2: Whether the first H2 has been encountered.
+        prev_non_empty_break: Whether the previous non-empty line was a break.
+
+    Returns:
+        Tuple of updated lines, changed flag, updated H2 flag, and break flag.
+    """
     updated_lines: List[str] = []
     changed = False
     if _is_h2_heading(line):
@@ -156,6 +206,14 @@ def _normalize_content_line(
 
 
 def _normalize(text: str) -> Tuple[str, bool]:
+    """Normalize thematic breaks in a markdown document.
+
+    Args:
+        text: Original markdown content.
+
+    Returns:
+        Tuple of normalized content and changed flag.
+    """
     lines = text.splitlines()
     changed = False
     normalized: List[str] = []
@@ -193,6 +251,14 @@ def _normalize(text: str) -> Tuple[str, bool]:
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Execute thematic break normalization for the requested files.
+
+    Args:
+        args: Parsed CLI arguments.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     changed: List[Path] = []
     for path in _iter_markdown_files(args.paths):
         text = read_text(path, encoding='utf-8')
@@ -219,6 +285,7 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
+    """Run the CLI entry point."""
     return run_app(app)
 
 

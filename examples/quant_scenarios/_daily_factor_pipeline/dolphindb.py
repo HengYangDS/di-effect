@@ -42,7 +42,7 @@ def _ddb_env_config() -> Dict[str, object]:
     return {
         'enabled': get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False),
         'reset': get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True),
-        'url': get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+        'url': get_env('DI_EFFECT_IT_DOLPHINDB_URL', default='localhost:8848'),
         'user': get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
         'password': get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
     }

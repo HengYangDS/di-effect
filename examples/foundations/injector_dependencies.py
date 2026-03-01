@@ -20,6 +20,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_equal
+from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
@@ -31,7 +32,11 @@ class Config:
     """Configuration service."""
 
     def __init__(self) -> None:
-        self.db_url = 'postgresql://localhost/mydb'
+        """Initialize configuration values."""
+        self.db_url = get_env(
+            'DI_EFFECT_EXAMPLE_DB_URL',
+            default='postgresql://localhost/mydb',
+        )
         _output().info('[Config] Initialized')
 
 
@@ -39,6 +44,7 @@ class Database:
     """Database service with Config dependency."""
 
     def __init__(self, config: Inject[Config]) -> None:
+        """Initialize database service."""
         self.config = config
         _output().info('[Database] Connected to {db_url}', db_url=config.db_url)
 
@@ -51,6 +57,7 @@ class UserRepository:
     """Repository with Database dependency."""
 
     def __init__(self, db: Inject[Database]) -> None:
+        """Initialize repository with database dependency."""
         self.db = db
         _output().info('[UserRepository] Initialized')
 

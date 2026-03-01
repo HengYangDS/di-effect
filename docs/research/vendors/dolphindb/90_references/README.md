@@ -1,11 +1,8 @@
 # DolphinDB References
 
 - **Category**: 90 - References & Supporting Materials
-
 - **Purpose**: Glossary, mappings, and reference documentation
-
 - **Audience**: All users
-
 - **Last Updated**: 2026-02-20
 
 ## Documents

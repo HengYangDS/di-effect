@@ -1,13 +1,9 @@
 # Quality & Lineage
 
 - **Category**: 02 - Quality & Lineage
-
 - **Purpose**: Standards for data quality validation, lineage tracking, and metadata management
-
 - **Audience**: Quality engineers, data engineers, platform teams
-
 - **Parent**: [../README.md](../README.md)
-
 - **Last Updated**: 2026-02-20
 
 ## Overview

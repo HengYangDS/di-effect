@@ -60,6 +60,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the CLI config wiring check."""
     args = SimpleNamespace()
     apply_cli_options(
         ctx,
@@ -86,6 +87,7 @@ def _missing_tokens(text: str) -> List[str]:
 
 
 def _resolve_cache_enabled() -> bool:
+    """Return True when cache is enabled via env."""
     raw = os.environ.get(CACHE_ENV)
     if raw is None:
         return False
@@ -93,6 +95,7 @@ def _resolve_cache_enabled() -> bool:
 
 
 def _resolve_cache_path(root: Path) -> Path:
+    """Resolve the cache path from env or default."""
     raw = os.environ.get(CACHE_PATH_ENV)
     if raw:
         return Path(raw).expanduser().resolve()
@@ -100,10 +103,12 @@ def _resolve_cache_path(root: Path) -> Path:
 
 
 def _cache_key() -> str:
+    """Return the cache entry key for this check."""
     return 'cli_config'
 
 
 def _load_cache(path: Path) -> dict:
+    """Load cache entries from disk."""
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -119,6 +124,7 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
+    """Persist cache entries to disk."""
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -130,6 +136,7 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
+    """Append stat tokens for paths, returning success."""
     for path in paths:
         try:
             stat = path.stat()
@@ -140,6 +147,7 @@ def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
 
 
 def _compute_fingerprint(root: Path) -> Optional[str]:
+    """Compute a cache fingerprint for inputs and docs."""
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     if not _append_stat_tokens(tokens, [Path(__file__).resolve()]):
         return None
@@ -155,6 +163,7 @@ def _compute_fingerprint(root: Path) -> Optional[str]:
 
 
 def _resolve_cache_state(root: Path) -> Tuple[Optional[Path], Optional[dict]]:
+    """Resolve cache path and entries when caching is enabled."""
     if not _resolve_cache_enabled():
         return None, None
     cache_path = _resolve_cache_path(root)
@@ -166,6 +175,7 @@ def _resolve_cache_state(root: Path) -> Tuple[Optional[Path], Optional[dict]]:
 def _resolve_cache_fingerprint(
     root: Path, cache_entries: Optional[dict]
 ) -> Tuple[Optional[str], bool]:
+    """Return (fingerprint, cache_hit) for current inputs."""
     if cache_entries is None:
         return None, False
     fingerprint = _compute_fingerprint(root)
@@ -176,6 +186,7 @@ def _resolve_cache_fingerprint(
 
 
 def _collect_failures(root: Path) -> List[str]:
+    """Collect CLI config wiring failures."""
     failures: List[str] = []
     doc_path = root / DOC_PATH
     if not doc_path.exists():
@@ -193,7 +204,7 @@ def _collect_failures(root: Path) -> List[str]:
 
 
 def _run() -> int:
-    """Run."""
+    """Execute the CLI config wiring check."""
     root = repo_root()
     cache_path, cache_entries = _resolve_cache_state(root)
     fingerprint, cache_hit = _resolve_cache_fingerprint(root, cache_entries)
@@ -220,6 +231,7 @@ def _run() -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

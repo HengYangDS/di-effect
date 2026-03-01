@@ -13,6 +13,7 @@
 | Path                      | Purpose            | Notes                                                                                                                                                                                                             |
 | ------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.config/`                | Tooling configs    | Curated config surface. Source templates under `.config/ci/`, `.config/env/`, `.config/lint/`, `.config/ide/`; generated manifests under `.config/requirements/`; tooling env manifests under `.config/tooling/`. |
+| `.ai/`                    | Local AI configs   | MCP client configuration and related local AI tooling metadata.                                                                                                                                                   |
 | `.pre-commit-config.yaml` | Pre-commit hooks   | Must live at repo root for default discovery by pre-commit.                                                                                                                                                       |
 | `.github/`                | GitHub workflows   | Actions/workflows; keep templates under `.config/ci/`.                                                                                                                                                            |
 | `.gitlab-ci.yml`          | GitLab CI pipeline | Dev -> master sync and quality gates; keep templates under `.config/ci/`.                                                                                                                                         |
@@ -56,6 +57,7 @@
   `NOTICE.md`, `REGISTRY.md`, `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
 - ADR docs: `ADR-000-TITLE.md` under `docs/ssot/adr/current/`.
 - `changes/`, `decisions/`, `specs/`: lowercase `YYYY-MM-DD-slug.md` or `0001-slug.md`.
+- Templates: `template.md` in `changes/`, `decisions/`, and `specs/`.
 
 ### Naming Rules
 
@@ -141,8 +143,8 @@ regenerate with RUN-16 or `make docs`.
 - Runtime env templates live in `.config/env/`; tooling env manifests (conda/venv) live in
   `.config/tooling/`.
 - Lint configs live under `.config/lint/` with domain prefixes (`python-*`, `prose-*`,
-  `markdownlint-*`) plus `mdformat.toml`, `mermaid.json`, and `markdownlint-cli2.yaml`; baselines
-  and Vale styles live under `rules/lint/`.
+  `markdown.*`) plus `mdformat.toml`, `mermaid.json`, and `.markdownlint-cli2.yaml`;
+  baselines and Vale styles live under `rules/lint/`.
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`,
   `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
   `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).

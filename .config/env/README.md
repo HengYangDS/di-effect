@@ -1,7 +1,7 @@
 # Runtime Env Templates
 
-Runtime `.env` templates for applications and integration stacks. Tooling environments live under
-`.config/tooling/`.
+Runtime `.env` templates for applications and integration stacks. Tool environments live under
+`.config/env/tools/`.
 
 ## Role
 
@@ -23,3 +23,6 @@ Runtime `.env` templates for applications and integration stacks. Tooling enviro
 - Integration template: `.config/env/integration/.env.integration.example` (copy to
   `.config/env/integration/.env.integration.local`).
 - Integration notes: `.config/env/integration/README.md`.
+- Tools template: `.config/env/tools/.env.tools.example` (copy to
+  `.config/env/tools/.env.tools.local`).
+- Tools notes: `.config/env/tools/README.md`.

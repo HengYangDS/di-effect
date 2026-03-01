@@ -24,6 +24,13 @@ before_script:
     else
       python -m pip install -r .config/requirements/requirements-dev.txt
     fi
+commit_messages:
+  stage: validate
+  script:
+    - python -m scripts.checks.check_commit_messages
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
 quality_trends:
   stage: validate
   script:

@@ -92,22 +92,22 @@ Key takeaways:
 - Most compose files share the external network `tools_default` for easy interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
-| Capability     | Service          | Compose                                                               | URL                      | Default                                     |
-| -------------- | ---------------- | --------------------------------------------------------------------- | ------------------------ | ------------------------------------------- |
-| Orchestration  | Airflow 3        | `tools/airflow/docker-compose.airflow.yml` (RUN-28)                   | `http://localhost:8080`  | `admin/ChangeMe_123!`                       |
-| Orchestration  | Dagster          | `tools/dagster/docker-compose.dagster.yml` (RUN-33)                   | `http://localhost:3000`  | no auth (local)                             |
-| Orchestration  | Prefect          | `tools/prefect/docker-compose.prefect.yml` (RUN-33)                   | `http://localhost:4200`  | basic auth `admin/ChangeMe_123!`            |
-| Orchestration  | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` (RUN-33) | `http://localhost:12345` | bootstrap to `admin/ChangeMe_123!`          |
-| Transformation | dbt docs         | `tools/dbt/docker-compose.dbt.yml` (RUN-33)                           | `http://localhost:8085`  | no auth (local)                             |
-| Lineage        | Marquez API      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)                   | `http://localhost:5000`  | no auth (local)                             |
-| Lineage UI     | Marquez Web      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)                   | `http://localhost:3001`  | no auth (local)                             |
-| Catalog        | DataHub GMS      | `tools/datahub/docker-compose.datahub.yml` (RUN-33)                   | `http://localhost:8086`  | no auth (local)                             |
-| Catalog UI     | DataHub UI       | `tools/datahub/docker-compose.datahub.yml` (RUN-33)                   | `http://localhost:9002`  | `admin/ChangeMe_123!`                       |
-| Data map       | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33)                 | `http://localhost:8000`  | no auth (local)                             |
-| BI             | Metabase         | `tools/bi/docker-compose.metabase.yml` (RUN-33)                       | `http://localhost:3002`  | first-run setup (use `admin/ChangeMe_123!`) |
-| BI             | Superset         | `tools/bi/docker-compose.superset.yml` (RUN-33)                       | `http://localhost:8088`  | `admin/ChangeMe_123!`                       |
-| Monitoring     | Prometheus       | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33)             | `http://localhost:9090`  | no auth (local)                             |
-| Monitoring     | Grafana          | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33)             | `http://localhost:3003`  | `admin/ChangeMe_123!`                       |
+| Capability     | Service          | Compose                                                               | URL                      | Default                                  |
+| -------------- | ---------------- | --------------------------------------------------------------------- | ------------------------ | ---------------------------------------- |
+| Orchestration  | Airflow 3        | `tools/airflow/docker-compose.airflow.yml` (RUN-28)                   | `http://localhost:8080`  | `admin/__SET_ME__`                       |
+| Orchestration  | Dagster          | `tools/dagster/docker-compose.dagster.yml` (RUN-33)                   | `http://localhost:3000`  | no auth (local)                          |
+| Orchestration  | Prefect          | `tools/prefect/docker-compose.prefect.yml` (RUN-33)                   | `http://localhost:4200`  | basic auth `admin/__SET_ME__`            |
+| Orchestration  | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` (RUN-33) | `http://localhost:12345` | bootstrap to `admin/__SET_ME__`          |
+| Transformation | dbt docs         | `tools/dbt/docker-compose.dbt.yml` (RUN-33)                           | `http://localhost:8085`  | no auth (local)                          |
+| Lineage        | Marquez API      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)                   | `http://localhost:5000`  | no auth (local)                          |
+| Lineage UI     | Marquez Web      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)                   | `http://localhost:3001`  | no auth (local)                          |
+| Catalog        | DataHub GMS      | `tools/datahub/docker-compose.datahub.yml` (RUN-33)                   | `http://localhost:8086`  | no auth (local)                          |
+| Catalog UI     | DataHub UI       | `tools/datahub/docker-compose.datahub.yml` (RUN-33)                   | `http://localhost:9002`  | `admin/__SET_ME__`                       |
+| Data map       | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33)                 | `http://localhost:8000`  | no auth (local)                          |
+| BI             | Metabase         | `tools/bi/docker-compose.metabase.yml` (RUN-33)                       | `http://localhost:3002`  | first-run setup (use `admin/__SET_ME__`) |
+| BI             | Superset         | `tools/bi/docker-compose.superset.yml` (RUN-33)                       | `http://localhost:8088`  | `admin/__SET_ME__`                       |
+| Monitoring     | Prometheus       | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33)             | `http://localhost:9090`  | no auth (local)                          |
+| Monitoring     | Grafana          | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33)             | `http://localhost:3003`  | `admin/__SET_ME__`                       |
 
 Notes:
 
@@ -119,7 +119,7 @@ Notes:
   `var/tools/lineage/marquez-db`, Monitoring: `var/tools/monitoring/*`).
 - DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs
   `tools/dolphinscheduler/scripts/bootstrap_admin.py` to switch the admin password to
-  `ChangeMe_123!`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
+  `__SET_ME__`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch
   with port offsets.
 - Marquez uses `tools/lineage/marquez.yml` for DB credentials and can be customized as needed.

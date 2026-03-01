@@ -20,7 +20,7 @@ from typing import List
 
 from di_effect_cli.agents.commands.claims import claim_task
 from di_effect_cli.agents.commands.claims import release_task
-from di_effect_cli.agents.commands.commit import run_commit
+from di_effect_cli.agents.commands.commit.command import run_commit
 from di_effect_cli.agents.commands.diagnostics import run_doctor
 from di_effect_cli.agents.commands.diagnostics import run_focus
 from di_effect_cli.agents.commands.tasks import run_files

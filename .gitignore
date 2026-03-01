@@ -66,6 +66,7 @@ Desktop.ini
 .idea/
 .vscode/
 .history/
+.ai/
 
 # ==============================================================================
 # Tool State (non-canonical locations; prefer var/tools/*)
@@ -89,3 +90,4 @@ tools/datahub/.datahub/
 /.env.*
 !/.env.example
 .config/env/integration/.env.integration.local
+.config/env/tools/.env.tools.local

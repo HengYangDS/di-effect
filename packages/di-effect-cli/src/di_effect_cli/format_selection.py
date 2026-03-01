@@ -50,7 +50,7 @@ ROOT_ALLOWED_FILES = {
 YAML_PREFIXES = {'.config/', '.github/', 'rules/', 'tools/'}
 XML_PREFIXES = {'.config/'}
 INI_PREFIXES = {'.config/'}
-TOOL_PREFIXES = {'.config/', '.github/', 'tools/'}
+TOOL_PREFIXES = {'.ai/', '.config/', '.github/', 'tools/'}
 
 DISALLOWED_JSON = {
     '.config/ci/test-impact-map.json': 'Use .config/ci/test-impact-map.toml instead.',
@@ -60,6 +60,7 @@ DISALLOWED_JSON = {
 }
 
 JSON_ALLOWED_FILES = {
+    '.ai/mcp/mcp.json',
     '.config/lint/mermaid.json',
     'packages/di-effect-data/src/di_effect_data/policy/registry.json',
     'resources/locks/format-compliance.baseline.json',
@@ -72,6 +73,7 @@ JSON_ALLOWED_FILES = {
     'tests/allure_categories.json',
     'tools/likec4/package.json',
     'tools/likec4/package-lock.json',
+    'tools/mcp/mcp.json',
 }
 
 JSON_ALLOWED_PREFIXES = {

@@ -79,6 +79,19 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Generate or validate the bundled guidelines markdown.
+
+    Args:
+        ctx: Typer context.
+        check: When True, validate the bundle without writing it.
+        output_path: Optional override path for the bundle output.
+        config_path: Optional configuration file path.
+        config_section: Optional configuration section name.
+        log_json: When True, emit log output as JSON.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     args = SimpleNamespace(check=check, output_path=output_path)
     apply_cli_options(
         ctx,
@@ -97,6 +110,14 @@ def run(
 
 
 def _resolve_output_path(raw: Optional[str]) -> Path:
+    """Resolve the output path from the CLI argument.
+
+    Args:
+        raw: CLI value for the output path.
+
+    Returns:
+        Absolute output path for the bundle.
+    """
     if raw:
         path = Path(raw)
         return path if path.is_absolute() else ROOT / path
@@ -104,6 +125,14 @@ def _resolve_output_path(raw: Optional[str]) -> Path:
 
 
 def _validate_sources(paths: Sequence[Path]) -> Optional[int]:
+    """Validate that all guideline source files exist.
+
+    Args:
+        paths: Source files to validate.
+
+    Returns:
+        Exit code when missing sources are found, otherwise None.
+    """
     missing = [path for path in paths if not path.exists()]
     if not missing:
         return None
@@ -113,6 +142,15 @@ def _validate_sources(paths: Sequence[Path]) -> Optional[int]:
 
 
 def _shift_headings(text: str, shift: int = 1) -> str:
+    """Shift markdown heading levels by the requested amount.
+
+    Args:
+        text: Markdown content to modify.
+        shift: Heading level increment.
+
+    Returns:
+        Markdown with adjusted heading levels.
+    """
     lines: List[str] = []
     for line in text.splitlines():
         current = line
@@ -126,10 +164,26 @@ def _shift_headings(text: str, shift: int = 1) -> str:
 
 
 def _read_section(path: Path) -> str:
+    """Read and normalize a guideline section.
+
+    Args:
+        path: Path to the markdown file.
+
+    Returns:
+        Section content with shifted headings.
+    """
     return _shift_headings(read_text(path, encoding='utf-8'), shift=1)
 
 
 def _build_bundle(paths: Sequence[Path]) -> str:
+    """Build the bundled guidelines document.
+
+    Args:
+        paths: Ordered list of sections to include.
+
+    Returns:
+        Combined markdown content.
+    """
     header = [
         '# Development Guidelines (Bundle)',
         '',
@@ -144,6 +198,15 @@ def _build_bundle(paths: Sequence[Path]) -> str:
 
 
 def _check_bundle(output_path: Path, content: str) -> int:
+    """Validate that the existing bundle matches the expected content.
+
+    Args:
+        output_path: Path to the current bundled guidelines file.
+        content: Expected bundle content.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     if not output_path.exists():
         emit_line(f'Missing bundle at {output_path}.')
         return 1
@@ -156,6 +219,14 @@ def _check_bundle(output_path: Path, content: str) -> int:
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Execute bundle generation or validation.
+
+    Args:
+        args: Parsed CLI arguments.
+
+    Returns:
+        Process exit code, where 0 is success.
+    """
     paths = [*MAIN_FILES, *APPENDIX_FILES, *TAIL_FILES]
     missing = _validate_sources(paths)
     if missing:
@@ -181,6 +252,7 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
+    """Run the CLI entry point."""
     return run_app(app)
 
 

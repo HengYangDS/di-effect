@@ -39,6 +39,7 @@ _HEADER_LABELS = {'adr', 'code path'}
 
 
 def _normalize_rel_path(raw: str) -> str:
+    """Normalize a registry path cell into a relative path."""
     value = raw.strip().strip('`').replace('\\', '/').strip()
     if value.startswith('./'):
         value = value[2:]
@@ -46,24 +47,29 @@ def _normalize_rel_path(raw: str) -> str:
 
 
 def _split_entries(raw: str) -> List[str]:
+    """Split a cell containing multiple paths into entries."""
     normalized = raw.replace('<br>', ',').replace(';', ',')
     parts = [_normalize_rel_path(part) for part in normalized.split(',')]
     return [part for part in parts if part]
 
 
 def _extract_adr_ids(raw: str) -> List[str]:
+    """Extract ADR IDs from a cell."""
     return sorted(set(ADR_ID_RE.findall(raw)))
 
 
 def _is_table_row(line: str) -> bool:
+    """Return True if the line looks like a markdown table row."""
     return line.strip().startswith('|')
 
 
 def _is_separator_row(line: str) -> bool:
+    """Return True if the row is a table separator."""
     return bool(_SEPARATOR_ROW_RE.match(line.strip()))
 
 
 def _parse_section_marker(stripped: str) -> Optional[str]:
+    """Parse section markers and return the active section key."""
     lowered = stripped.lower()
     if lowered == '## adr to code mapping':
         return _SECTION_ADR_TO_CODE
@@ -75,6 +81,7 @@ def _parse_section_marker(stripped: str) -> Optional[str]:
 
 
 def _parse_table_row(stripped: str) -> Optional[Tuple[str, str]]:
+    """Parse a table row into its left and right cells."""
     if not _is_table_row(stripped) or _is_separator_row(stripped):
         return None
     columns = [part.strip() for part in stripped.strip('|').split('|')]
@@ -84,6 +91,7 @@ def _parse_table_row(stripped: str) -> Optional[Tuple[str, str]]:
 
 
 def _is_header_cell(value: str) -> bool:
+    """Return True when the cell is a header label."""
     return value.lower() in _HEADER_LABELS
 
 
@@ -94,6 +102,7 @@ def _apply_adr_to_code(
     adr_to_code: Dict[str, Set[str]],
     errors: List[str],
 ) -> None:
+    """Apply ADR-to-code mappings from a table row."""
     adr_ids = _extract_adr_ids(left)
     if len(adr_ids) != 1:
         errors.append('line {0}: invalid ADR cell: {1}'.format(idx, left))
@@ -113,6 +122,7 @@ def _apply_code_to_adr(
     code_to_adr: Dict[str, Set[str]],
     errors: List[str],
 ) -> None:
+    """Apply code-to-ADR mappings from a table row."""
     path = _normalize_rel_path(left)
     if not path:
         errors.append('line {0}: empty code path cell'.format(idx))
@@ -127,6 +137,7 @@ def _apply_code_to_adr(
 def _parse_registry(
     text: str,
 ) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]], List[str]]:
+    """Parse the registry markdown and return mappings plus errors."""
     adr_to_code: Dict[str, Set[str]] = {}
     code_to_adr: Dict[str, Set[str]] = {}
     errors: List[str] = []
@@ -162,6 +173,7 @@ def _parse_registry(
 
 
 def _adr_file_exists(adr_root: Path, adr_id: str) -> bool:
+    """Return True when an ADR file exists for the given ID."""
     return any(adr_root.glob('**/{0}-*.md'.format(adr_id)))
 
 
@@ -172,6 +184,7 @@ def _validate_forward_mappings(
     code_to_adr: Dict[str, Set[str]],
     errors: List[str],
 ) -> None:
+    """Validate ADR-to-code mappings and their reverse links."""
     for adr_id, code_paths in sorted(adr_to_code.items()):
         if not _adr_file_exists(adr_root, adr_id):
             errors.append('ADR file not found for {0}'.format(adr_id))
@@ -190,6 +203,7 @@ def _validate_reverse_mappings(
     code_to_adr: Dict[str, Set[str]],
     errors: List[str],
 ) -> None:
+    """Validate code-to-ADR mappings and their reverse links."""
     for code_path, adr_ids in sorted(code_to_adr.items()):
         if not (root / code_path).exists():
             errors.append('code path not found: {0}'.format(code_path))
@@ -202,6 +216,7 @@ def _validate_reverse_mappings(
 
 
 def _validate_registry(root: Path, registry: Path, adr_root: Path) -> List[str]:
+    """Validate the ADR code link registry and return errors."""
     if not registry.exists():
         return [
             'ADR code link registry not found: {0}'.format(registry.relative_to(root).as_posix())
@@ -222,6 +237,7 @@ def _validate_registry(root: Path, registry: Path, adr_root: Path) -> List[str]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     registry = root / REGISTRY_REL
     adr_root = root / ADR_ROOT_REL

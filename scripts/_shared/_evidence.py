@@ -10,6 +10,7 @@ import platform
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
@@ -65,6 +66,15 @@ EVIDENCE_TAG_OPTION = typer.Option(
 
 
 def validate_evidence_options(evidence_dir: Optional[str], evidence_tag: Optional[str]) -> None:
+    """Validate that evidence directory options do not conflict.
+
+    Args:
+        evidence_dir (Optional[str]): Explicit evidence directory.
+        evidence_tag (Optional[str]): Evidence tag for var/evidence/<tag>.
+
+    Raises:
+        typer.BadParameter: If both evidence options are provided.
+    """
     if evidence_dir and evidence_tag:
         raise typer.BadParameter('--evidence-dir and --evidence-tag are mutually exclusive')
 
@@ -74,6 +84,16 @@ def resolve_evidence_dir(
     evidence_dir: Optional[str],
     evidence_tag: Optional[str],
 ) -> Optional[Path]:
+    """Resolve the evidence directory from args or environment.
+
+    Args:
+        root (Path): Repository root.
+        evidence_dir (Optional[str]): Explicit evidence directory.
+        evidence_tag (Optional[str]): Evidence tag for var/evidence/<tag>.
+
+    Returns:
+        Optional[Path]: Resolved evidence directory path.
+    """
     if evidence_tag:
         return root / 'var' / 'evidence' / evidence_tag
     if evidence_dir:
@@ -97,12 +117,28 @@ def resolve_evidence_dir(
 
 
 def assumptions_path(evidence_dir: Optional[Path]) -> Optional[Path]:
+    """Return the assumptions file path under the evidence directory.
+
+    Args:
+        evidence_dir (Optional[Path]): Evidence directory root.
+
+    Returns:
+        Optional[Path]: Path to the assumptions JSON file.
+    """
     if not evidence_dir:
         return None
     return evidence_dir / 'assumptions.json'
 
 
 def load_assumptions(path: Path) -> list:
+    """Load recorded assumptions from disk.
+
+    Args:
+        path (Path): Assumptions JSON file path.
+
+    Returns:
+        list: List of recorded assumption entries.
+    """
     if not path.exists():
         return []
     try:
@@ -121,6 +157,16 @@ def record_assumption(
     reason: str = '',
     revisit: bool = False,
 ) -> None:
+    """Append an assumption record to the evidence log.
+
+    Args:
+        evidence_dir (Optional[Path]): Evidence directory root.
+        context (str): Context description.
+        decision (str): Decision summary.
+        alternatives (Optional[Sequence[str]]): Alternative options considered.
+        reason (str): Reason for the decision.
+        revisit (bool): Whether the decision should be revisited.
+    """
     path = assumptions_path(evidence_dir)
     if not path:
         return
@@ -139,6 +185,13 @@ def record_assumption(
 
 
 def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> None:
+    """Update the latest evidence index with a named entry.
+
+    Args:
+        root (Path): Repository root.
+        name (str): Entry name.
+        entry (Mapping[str, object]): Entry payload.
+    """
     latest_path = root / 'var' / 'evidence' / 'latest.json'
     latest_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {'updated_at': _utc_now(), 'entries': {}}
@@ -170,6 +223,16 @@ class EvidenceSession:
         metadata: Optional[Mapping[str, object]] = None,
         evidence_tag: Optional[str] = None,
     ) -> None:
+        """Initialize the evidence session.
+
+        Args:
+            root (Path): Repository root.
+            evidence_dir (Optional[Path]): Evidence directory path.
+            log_name (str): Evidence log filename.
+            command (Optional[Sequence[str]]): Command override.
+            metadata (Optional[Mapping[str, object]]): Metadata payload.
+            evidence_tag (Optional[str]): Evidence tag for this session.
+        """
         self._root = root
         self._evidence_dir = evidence_dir
         self._log_name = log_name
@@ -204,19 +267,31 @@ class EvidenceSession:
 
     @property
     def evidence_dir(self) -> Optional[Path]:
+        """Return the evidence directory for this session."""
         return self._evidence_dir
 
     @property
     def log_handle(self) -> Optional[TextIO]:
+        """Return the open log handle if evidence logging is enabled."""
         return self._log_handle
 
     def write(self, message: str) -> None:
+        """Write a message to the evidence log.
+
+        Args:
+            message (str): Message to write.
+        """
         if not self._log_handle:
             return
         self._log_handle.write(message + '\n')
         self._log_handle.flush()
 
     def emit(self, message: str) -> None:
+        """Emit a message to stdout and the evidence log.
+
+        Args:
+            message (str): Message to emit.
+        """
         emit_line(message, flush=True)
         self.write(message)
 
@@ -227,6 +302,16 @@ class EvidenceSession:
         env: Optional[Mapping[str, str]] = None,
         cwd: Optional[Path] = None,
     ) -> int:
+        """Run a command and capture its output in the evidence log.
+
+        Args:
+            command (Sequence[str]): Command arguments.
+            env (Optional[Mapping[str, str]]): Environment overrides.
+            cwd (Optional[Path]): Working directory override.
+
+        Returns:
+            int: Exit code.
+        """
         if not self._log_handle:
             result = run_command(command, env=env, cwd=cwd)
             return result.returncode
@@ -249,6 +334,12 @@ class EvidenceSession:
         return proc.wait()
 
     def record_latest(self, name: str, *, extra: Optional[Mapping[str, object]] = None) -> None:
+        """Record the latest evidence entry in the shared index.
+
+        Args:
+            name (str): Entry name.
+            extra (Optional[Mapping[str, object]]): Additional metadata.
+        """
         if not self._evidence_dir:
             return
         entry = {
@@ -264,6 +355,12 @@ class EvidenceSession:
         update_latest_index(self._root, name, entry)
 
     def close(self, *, status: str, exit_code: Optional[int] = None) -> None:
+        """Close the evidence session and finalize the manifest.
+
+        Args:
+            status (str): Final session status.
+            exit_code (Optional[int]): Optional exit code.
+        """
         if not self._log_handle:
             return
         finished_at = _utc_now()
@@ -278,7 +375,13 @@ class EvidenceSession:
         finished_at: Optional[str] = None,
         exit_code: Optional[int] = None,
     ) -> None:
-        """Write manifest."""
+        """Write the session manifest.
+
+        Args:
+            status (str): Manifest status.
+            finished_at (Optional[str]): Finished timestamp.
+            exit_code (Optional[int]): Exit code.
+        """
         if not self._manifest_path:
             return
         manifest = dict(self._manifest)
@@ -298,11 +401,23 @@ class EvidenceSession:
         cls,
         *,
         root: Path,
-        args,
+        args: Any,
         log_name: str,
         command: Optional[Sequence[str]] = None,
         metadata: Optional[Mapping[str, object]] = None,
     ) -> 'EvidenceSession':
+        """Create an evidence session from CLI args.
+
+        Args:
+            root (Path): Repository root.
+            args (Any): Parsed CLI args with evidence options.
+            log_name (str): Evidence log filename.
+            command (Optional[Sequence[str]]): Command override.
+            metadata (Optional[Mapping[str, object]]): Metadata payload.
+
+        Returns:
+            EvidenceSession: Configured evidence session.
+        """
         evidence_dir = resolve_evidence_dir(root, args.evidence_dir, args.evidence_tag)
         return cls(
             root=root,
@@ -320,12 +435,23 @@ class EvidenceSession:
 
 
 def _utc_now() -> str:
-    """Return utc now."""
+    """Return the current UTC timestamp.
+
+    Returns:
+        str: UTC timestamp string.
+    """
     return utc_now()
 
 
 def _safe_json(value: object) -> object:
-    """Return safe JSON."""
+    """Coerce a value into JSON-serializable form.
+
+    Args:
+        value (object): Value to normalize.
+
+    Returns:
+        object: JSON-serializable value.
+    """
     if value is None:
         return None
     if isinstance(value, (str, int, float, bool)):
@@ -338,7 +464,15 @@ def _safe_json(value: object) -> object:
 
 
 def _relative_to_root(root: Path, path: Path) -> str:
-    """Return relative to root."""
+    """Return a path relative to the repo root.
+
+    Args:
+        root (Path): Repository root.
+        path (Path): Target path.
+
+    Returns:
+        str: Relative path when possible.
+    """
     try:
         return str(path.relative_to(root))
     except ValueError:

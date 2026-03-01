@@ -36,7 +36,7 @@ pip install jupyter ipykernel
 jupyter notebook --notebook-dir=examples/notebooks
 ```
 
-Your browser will open to `http://localhost:8888`
+Your browser will open to `http://host:8888`
 
 ### Open a Notebook
 

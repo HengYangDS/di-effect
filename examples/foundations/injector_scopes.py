@@ -18,6 +18,7 @@ import functools
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
+from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
@@ -31,9 +32,13 @@ class Config:
     _count = 0
 
     def __init__(self) -> None:
+        """Initialize configuration instance."""
         Config._count += 1
         self.id = Config._count
-        self.db_url = 'postgresql://localhost/db'
+        self.db_url = get_env(
+            'DI_EFFECT_EXAMPLE_DB_URL',
+            default='postgresql://localhost/db',
+        )
         _output().info('[Config #{config_id}] Created', config_id=self.id)
 
 
@@ -43,6 +48,7 @@ class ConnectionPool:
     _count = 0
 
     def __init__(self, config: Inject[Config]) -> None:
+        """Initialize connection pool."""
         ConnectionPool._count += 1
         self.id = ConnectionPool._count
         self.config = config
@@ -59,6 +65,7 @@ class RequestHandler:
     _count = 0
 
     def __init__(self, pool: Inject[ConnectionPool]) -> None:
+        """Initialize request handler."""
         RequestHandler._count += 1
         self.id = RequestHandler._count
         self.pool = pool

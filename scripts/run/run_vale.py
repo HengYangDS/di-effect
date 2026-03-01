@@ -118,6 +118,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run Vale with optional baseline comparison."""
     args = SimpleNamespace(
         paths=paths or [],
         config=config,
@@ -199,6 +200,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
 
 
 def _resolve_vale_bin() -> Optional[Path]:
+    """Resolve the Vale executable path."""
     env_override = os.getenv('DI_EFFECT_VALE_BIN')
     if env_override:
         path = Path(env_override).expanduser()
@@ -216,12 +218,14 @@ def _resolve_vale_bin() -> Optional[Path]:
 
 
 def _normalize_path(path: Path, root: Path) -> Path:
+    """Resolve a path relative to the repo root."""
     if path.is_absolute():
         return path
     return (root / path).resolve()
 
 
 def _should_include(path: Path, root: Path, include_ssot: bool) -> bool:
+    """Return True when a file should be linted by Vale."""
     rel = path.relative_to(root).as_posix()
     if not include_ssot and rel.startswith('docs/ssot/'):
         return False
@@ -229,6 +233,7 @@ def _should_include(path: Path, root: Path, include_ssot: bool) -> bool:
 
 
 def _is_under(path: Path, root: Path) -> bool:
+    """Return True when path is under root."""
     try:
         path.relative_to(root)
     except ValueError:
@@ -243,6 +248,7 @@ def _collect_changed_targets(
     include_ssot: bool,
     roots: Iterable[Path],
 ) -> List[Path]:
+    """Collect changed markdown targets under requested roots."""
     targets: List[Path] = []
     root_paths = [_normalize_path(path, root) for path in roots]
     for rel in changed_files:
@@ -259,6 +265,7 @@ def _collect_changed_targets(
 
 
 def _collect_targets(paths: Iterable[Path], root: Path, include_ssot: bool) -> List[Path]:
+    """Collect markdown targets from paths."""
     targets: List[Path] = []
     for path in paths:
         resolved = _normalize_path(path, root)
@@ -282,11 +289,13 @@ def _collect_targets(paths: Iterable[Path], root: Path, include_ssot: bool) -> L
 
 
 def _chunk_targets(targets: List[Path], batch_size: int) -> Iterable[List[Path]]:
+    """Yield targets in batches."""
     for idx in range(0, len(targets), batch_size):
         yield targets[idx : idx + batch_size]
 
 
 def _maybe_print_stderr(result: Any) -> None:
+    """Emit stderr content when the command failed."""
     if result.returncode == 0:
         return
     stderr = result.stderr.strip()
@@ -300,6 +309,7 @@ def _run_vale(
     targets: List[Path],
     root: Path,
 ) -> Tuple[int, List[Dict[str, object]]]:
+    """Run Vale and return (exit_code, alerts)."""
     if not targets:
         return 0, []
     exit_code = 0
@@ -331,6 +341,7 @@ def _run_vale(
 
 
 def _normalize_alerts(payload: Dict[str, object], root: Path) -> List[Dict[str, object]]:
+    """Normalize Vale JSON output to a list of alerts."""
     alerts: List[Dict[str, object]] = []
     for path, entries in payload.items():
         if not isinstance(entries, list):
@@ -359,6 +370,7 @@ def _normalize_alerts(payload: Dict[str, object], root: Path) -> List[Dict[str, 
 
 
 def _load_baseline(path: Path) -> List[Dict[str, object]]:
+    """Load the Vale baseline alerts."""
     if not path.exists():
         return []
     data = json.loads(path.read_text(encoding='utf-8'))
@@ -369,6 +381,7 @@ def _load_baseline(path: Path) -> List[Dict[str, object]]:
 
 
 def _write_baseline(path: Path, alerts: List[Dict[str, object]]) -> None:
+    """Write a Vale baseline file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {'version': 1, 'alerts': alerts}
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
@@ -377,6 +390,8 @@ def _write_baseline(path: Path, alerts: List[Dict[str, object]]) -> None:
 def _diff_alerts(
     alerts: List[Dict[str, object]], baseline: List[Dict[str, object]]
 ) -> List[Dict[str, object]]:
+    """Return alerts missing from the baseline."""
+
     def _key(item: Dict[str, object]) -> Tuple[object, ...]:
         return (item.get('path'), item.get('line'), item.get('check'), item.get('message'))
 
@@ -390,6 +405,7 @@ def _diff_alerts(
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 
