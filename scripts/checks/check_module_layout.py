@@ -61,6 +61,7 @@ DOCSTRING_MIN_LINES = 4
 DOCSTRING_MAX_LINES = 6
 DOCSTRING_BLANK_INDEX = 1
 DOCSTRING_CLOSING_QUOTES = ('"""', "'''")
+PRIVATE_DOCSTRING_REASON_LABELS = ('Notes:', 'Raises:')
 
 CACHE_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE_PATH'
@@ -709,6 +710,32 @@ def _docstring_format_violations(tree: ast.Module, context: str) -> List[str]:
     issues.extend(_docstring_blank_line_violations(lines))
     label_lines = _docstring_label_lines(lines)
     issues.extend(_docstring_label_violations(label_lines))
+    return issues
+
+
+def _private_docstring_reason_violations(tree: ast.Module, context: str) -> List[str]:
+    """Return private docstring reason violations."""
+    if context in ('test', 'other'):
+        return []
+    issues: List[str] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        name = node.name
+        if not name.startswith('_') or (name.startswith('__') and name.endswith('__')):
+            continue
+        docstring = ast.get_docstring(node)
+        if not docstring:
+            continue
+        lines = [line.strip() for line in docstring.splitlines() if line.strip()]
+        if len(lines) <= 1:
+            continue
+        if not any(
+            line.startswith(label) for line in lines for label in PRIVATE_DOCSTRING_REASON_LABELS
+        ):
+            issues.append(
+                f'Private docstring for "{name}" must include Notes: or Raises: when multi-line'
+            )
     return issues
 
 
@@ -1449,6 +1476,7 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
 
     issues.extend(_docstring_format_violations(tree, context))
     issues.extend(_docstring_quote_violations(lines, tree, context))
+    issues.extend(_private_docstring_reason_violations(tree, context))
     issues.extend(_import_block_violations(tree, context))
     issues.extend(_side_effect_violations(tree, context))
 

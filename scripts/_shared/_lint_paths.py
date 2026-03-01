@@ -22,9 +22,12 @@ __all__ = [
     'DOCSTR_COVERAGE_STRICT_CONFIG',
     'IMPORT_LINTER_CONFIG',
     'LINT_DIR',
+    'MARKDOWN_LINT_DIR',
     'MARKDOWNLINT_CONFIG',
     'MDFORMAT_CONFIG',
     'MERMAID_CONFIG',
+    'PROSE_LINT_DIR',
+    'PYTHON_LINT_DIR',
     'VALE_CONFIG',
 ]
 
@@ -33,15 +36,18 @@ __all__ = [
 # ============================================================================
 
 LINT_DIR = Path('.config/lint')
+PYTHON_LINT_DIR = LINT_DIR / 'python'
+MARKDOWN_LINT_DIR = LINT_DIR / 'markdown'
+PROSE_LINT_DIR = LINT_DIR / 'prose'
 
-BANDIT_CONFIG = LINT_DIR / 'python-bandit.toml'
-IMPORT_LINTER_CONFIG = LINT_DIR / 'python-import-linter.ini'
-DOCSTR_COVERAGE_CONFIG = LINT_DIR / 'python-docstr-coverage.yaml'
-DOCSTR_COVERAGE_STRICT_CONFIG = LINT_DIR / 'python-docstr-coverage-strict.yaml'
+BANDIT_CONFIG = PYTHON_LINT_DIR / 'bandit.toml'
+IMPORT_LINTER_CONFIG = PYTHON_LINT_DIR / 'import-linter.ini'
+DOCSTR_COVERAGE_CONFIG = PYTHON_LINT_DIR / 'docstr-coverage.yaml'
+DOCSTR_COVERAGE_STRICT_CONFIG = PYTHON_LINT_DIR / 'docstr-coverage-strict.yaml'
 
-VALE_CONFIG = LINT_DIR / 'prose-vale.ini'
-CODESPELL_CONFIG = LINT_DIR / 'prose-codespell.ini'
+VALE_CONFIG = PROSE_LINT_DIR / 'vale.ini'
+CODESPELL_CONFIG = PROSE_LINT_DIR / 'codespell.ini'
 
-MARKDOWNLINT_CONFIG = LINT_DIR / 'markdown.markdownlint-cli2.yaml'
-MDFORMAT_CONFIG = LINT_DIR / 'mdformat.toml'
-MERMAID_CONFIG = LINT_DIR / 'mermaid.json'
+MARKDOWNLINT_CONFIG = MARKDOWN_LINT_DIR / '.markdownlint-cli2.yaml'
+MDFORMAT_CONFIG = MARKDOWN_LINT_DIR / 'mdformat.toml'
+MERMAID_CONFIG = MARKDOWN_LINT_DIR / 'mermaid.json'

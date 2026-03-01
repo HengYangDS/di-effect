@@ -22,29 +22,13 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._text_suffixes import TEXT_SUFFIXES
 
 # ============================================================================
 # Config
 # ============================================================================
 
 ROOT = bootstrap_script(Path(__file__))
-
-TEXT_SUFFIXES = {
-    '.py',
-    '.pyi',
-    '.md',
-    '.rst',
-    '.txt',
-    '.toml',
-    '.yaml',
-    '.yml',
-    '.json',
-    '.cfg',
-    '.ini',
-    '.sh',
-    '.bat',
-    '.ps1',
-}
 
 BOM = b'\xef\xbb\xbf'
 
@@ -117,6 +101,9 @@ def _should_scan(path: Path) -> bool:
 
     Returns:
         bool: True when the suffix is a known text type.
+
+    Notes:
+        Internal helper.
     """
     return path.suffix.lower() in TEXT_SUFFIXES
 
@@ -129,6 +116,9 @@ def _iter_scan_paths(root: Path) -> Iterable[Path]:
 
     Yields:
         Path: Candidate file paths.
+
+    Notes:
+        Internal helper.
     """
     for path in iter_paths_by_glob(root, ['*'], skip_parts=DEFAULT_SKIP_PARTS):
         if not _should_scan(path):
@@ -144,6 +134,9 @@ def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
 
     Yields:
         Path: Candidate file paths.
+
+    Notes:
+        Internal helper.
     """
     for candidate in iter_paths_by_glob(path, ['*'], skip_parts=DEFAULT_SKIP_PARTS):
         if not _should_scan(candidate):
@@ -159,6 +152,9 @@ def _safe_exists(path: Path) -> bool:
 
     Returns:
         bool: True when the path exists.
+
+    Notes:
+        Internal helper.
     """
     try:
         return path.exists()
@@ -174,6 +170,9 @@ def _safe_is_dir(path: Path) -> bool:
 
     Returns:
         bool: True when the path is a directory.
+
+    Notes:
+        Internal helper.
     """
     try:
         return path.is_dir()
@@ -189,6 +188,9 @@ def _safe_resolve(path: Path) -> Path:
 
     Returns:
         Path: Resolved path when possible, otherwise the input path.
+
+    Notes:
+        Internal helper.
     """
     try:
         return path.resolve()
@@ -205,6 +207,9 @@ def _normalize_candidate(root: Path, raw: Optional[Path]) -> Optional[Path]:
 
     Returns:
         Optional[Path]: Normalized path or None when missing.
+
+    Notes:
+        Internal helper.
     """
     if raw is None:
         return None
@@ -223,6 +228,9 @@ def _collect_dir_paths(path: Path, seen: set) -> List[Path]:
 
     Returns:
         List[Path]: Unique resolved file paths.
+
+    Notes:
+        Internal helper.
     """
     resolved: List[Path] = []
     for entry in _iter_paths_for_dir(path):
@@ -243,6 +251,9 @@ def _collect_file_path(path: Path, seen: set) -> List[Path]:
 
     Returns:
         List[Path]: Single-item list or empty list when skipped.
+
+    Notes:
+        Internal helper.
     """
     if not _should_scan(path):
         return []
@@ -263,6 +274,9 @@ def _expand_paths(root: Path, raw: Optional[Path], seen: set) -> List[Path]:
 
     Returns:
         List[Path]: Normalized file paths.
+
+    Notes:
+        Internal helper.
     """
     candidate = _normalize_candidate(root, raw)
     if candidate is None:
@@ -281,6 +295,9 @@ def _resolve_paths(root: Path, raw_paths: List[Path]) -> List[Path]:
 
     Returns:
         List[Path]: Normalized file paths.
+
+    Notes:
+        Internal helper.
     """
     if not raw_paths:
         return list(_iter_scan_paths(root))
@@ -300,6 +317,9 @@ def _normalize_bytes(data: bytes, *, strip_bom: bool) -> Tuple[bytes, bool, bool
 
     Returns:
         Tuple[bytes, bool, bool, bool]: Normalized bytes, changed flag, BOM flag, CRLF flag.
+
+    Notes:
+        Internal helper.
     """
     original = data
     had_bom = data.startswith(BOM)
@@ -338,16 +358,7 @@ def _process_path(
     root: Path,
     strip_bom: bool,
 ) -> Optional[_ScanResult]:
-    """Read and normalize a file path.
-
-    Args:
-        path (Path): File path to process.
-        root (Path): Repo root.
-        strip_bom (bool): Whether to strip UTF-8 BOM markers.
-
-    Returns:
-        Optional[_ScanResult]: Scan result or None on read errors.
-    """
+    """Read and normalize a file path."""
     try:
         data = path.read_bytes()
     except OSError:
@@ -373,6 +384,9 @@ def _collect_results(paths: List[Path], *, root: Path, strip_bom: bool) -> List[
 
     Returns:
         List[_ScanResult]: Scan results.
+
+    Notes:
+        Internal helper.
     """
     results: List[_ScanResult] = []
     for path in paths:
@@ -386,14 +400,7 @@ def _collect_results(paths: List[Path], *, root: Path, strip_bom: bool) -> List[
 def _summarize_results(
     results: List[_ScanResult],
 ) -> Tuple[List[Path], List[Path], List[Path]]:
-    """Summarize scan results into offender lists.
-
-    Args:
-        results (List[_ScanResult]): Scan results.
-
-    Returns:
-        Tuple[List[Path], List[Path], List[Path]]: BOM, CRLF, and changed paths.
-    """
+    """Summarize scan results into offender lists."""
     bom_offenders = [result.rel_path for result in results if result.had_bom]
     crlf_offenders = [result.rel_path for result in results if result.had_crlf]
     changed_files = [result.rel_path for result in results if result.changed]
@@ -409,6 +416,9 @@ def _emit_check_results(bom_offenders: List[Path], crlf_offenders: List[Path]) -
 
     Returns:
         int: Exit code.
+
+    Notes:
+        Internal helper.
     """
     failed = False
     if bom_offenders:
@@ -418,7 +428,7 @@ def _emit_check_results(bom_offenders: List[Path], crlf_offenders: List[Path]) -
             emit_line(f'- {path}')
     if crlf_offenders:
         failed = True
-        emit_line('CRLF line endings detected:')
+        emit_line('CRLF/CR line endings detected:')
         for path in crlf_offenders:
             emit_line(f'- {path}')
     if failed:
@@ -432,6 +442,9 @@ def _apply_changes(results: List[_ScanResult]) -> None:
 
     Args:
         results (List[_ScanResult]): Scan results to apply.
+
+    Notes:
+        Internal helper.
     """
     for result in results:
         if not result.changed:
@@ -450,6 +463,9 @@ def _run(args: SimpleNamespace) -> int:
 
     Returns:
         int: Exit code.
+
+    Notes:
+        Internal helper.
     """
     root = ROOT
     paths = _resolve_paths(root, args.paths)

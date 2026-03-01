@@ -39,7 +39,7 @@ DEFAULT_CHECK = False
 
 FILE_METADATA: Dict[str, Tuple[str, str]] = {
     '.ai/mcp/mcp.json': ('Tool-bound', 'Local MCP client configuration.'),
-    '.config/lint/mermaid.json': ('Tool-bound', 'Mermaid CLI config.'),
+    '.config/lint/markdown/mermaid.json': ('Tool-bound', 'Mermaid CLI config.'),
     'packages/di-effect-data/src/di_effect_data/policy/registry.json': (
         'Generated',
         'Export from TOML registry.',
@@ -57,7 +57,11 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'tests/allure_categories.json': ('Tool-bound', 'Allure configuration.'),
     'tools/likec4/package.json': ('Tool-bound', 'Node package metadata.'),
     'tools/likec4/package-lock.json': ('Tool-bound', 'Node lockfile.'),
-    'tools/mcp/mcp.json': ('Tool-bound', 'MCP client configuration template.'),
+    'tools/mcp/templates/mcp.json': ('Tool-bound', 'MCP client configuration template.'),
+    'tools/mcp/templates/mcp.shared.json': (
+        'Tool-bound',
+        'Shared MCP client configuration overlay.',
+    ),
 }
 
 PREFIX_METADATA: Dict[str, Tuple[str, str, str]] = {

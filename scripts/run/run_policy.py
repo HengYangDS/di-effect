@@ -46,6 +46,7 @@ from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_suffixes import TEXT_SUFFIXES
 
 # ============================================================================
 # Config
@@ -78,22 +79,7 @@ _DOCSTRING_TARGET_DIRS = [
     TOOLS_DIRNAME,
     EXAMPLES_DIRNAME,
 ]
-_TEXT_SUFFIXES = {
-    '.py',
-    '.pyi',
-    '.md',
-    '.rst',
-    '.txt',
-    '.toml',
-    '.yaml',
-    '.yml',
-    '.json',
-    '.cfg',
-    '.ini',
-    '.sh',
-    '.bat',
-    '.ps1',
-}
+_TEXT_SUFFIXES = TEXT_SUFFIXES
 
 # ============================================================================
 # CLI

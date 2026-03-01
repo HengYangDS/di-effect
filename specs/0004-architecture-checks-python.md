@@ -43,9 +43,9 @@
 
 ## Interfaces
 
-- Config: `.config/lint/python-import-linter.ini`.
-- Config: `.config/lint/python-bandit.toml`.
-- Config: `.config/lint/python-docstr-coverage.yaml`.
+- Config: `.config/lint/python/import-linter.ini`.
+- Config: `.config/lint/python/bandit.toml`.
+- Config: `.config/lint/python/docstr-coverage.yaml`.
 - Import Linter runner: `scripts/run/run_import_linter.py`.
 - Pyreverse runner: `scripts/run/run_pyreverse.py`.
 - Grimp runner: `scripts/run/run_grimp.py`.
