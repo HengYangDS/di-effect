@@ -1,8 +1,8 @@
-# 6. Core Scope (di-effect-core)
+# Core Scope (di-effect-core)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
 Baseline module set (current layout):
 
@@ -22,7 +22,7 @@ Baseline module set (current layout):
   `markers/`, `normalize/`, `optional/`, `policy/`, `serde/`, `typing/`
 - Observability formatters and OpenTelemetry plugin live in di-effect-observability (extension-only)
 
-## 6.1 Field Capability Absorption (inside core, no facade)
+## Field Capability Absorption (inside core, no facade)
 
 Goal: fully subsume Field capabilities in core without a separate package.
 
@@ -60,7 +60,7 @@ Required additions to core:
 Core remains the only runtime engine; no Field facade exists and no separate runtime or dependency
 system is introduced.
 
-### 6.2 Prior Field-to-Core Mapping (migration only)
+### Prior Field-to-Core Mapping (migration only)
 
 | Prior Name  | Core Equivalent                       | Notes                                   |
 | ----------- | ------------------------------------- | --------------------------------------- |
@@ -72,7 +72,7 @@ system is introduced.
 | Path        | DepKey str                            | Path resolves to canonical str keys.    |
 | ScopedCache | ScopeManager cache                    | Scope-aware cache with contextvars.     |
 
-### 6.3 DepKey Policy
+### DepKey Policy
 
 DepKey allows Type and str in the same registry:
 
@@ -85,7 +85,7 @@ Path normalization:
 - Path("a", "b", "c") resolves to "a.b.c".
 - No implicit conversion from Type to str or vice versa.
 
-### 6.4 Functional Abstractions Policy (IO/State/Reader)
+### Functional Abstractions Policy (IO/State/Reader)
 
 - Core exposes Result and Effect as the only FP abstractions today; no additional monad types or
   runtime layers (ADR-003).

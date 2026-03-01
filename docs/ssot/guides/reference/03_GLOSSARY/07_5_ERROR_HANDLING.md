@@ -1,10 +1,10 @@
-# 5. Error Handling
+# Error Handling
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 5.1 Exception Types
+## Exception Types
 
 | Standard term (EN)      | Gloss (EN)                 | Forbidden terms                                | Notes           |
 | ----------------------- | -------------------------- | ---------------------------------------------- | --------------- |

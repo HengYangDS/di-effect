@@ -1,7 +1,7 @@
 # Developer Cheat Sheet
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Quick reference** | Print this page for day-to-day development

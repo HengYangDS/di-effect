@@ -1,10 +1,10 @@
 # Core Concepts
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
 
-## 1. Five-Layer Effect Architecture
+## Five-Layer Effect Architecture
 
 ```python
 from di_effect_core.runtime.effect import Effect
@@ -68,7 +68,7 @@ user_message = result.fold(
 **Note**: For pure functions that return a plain value, use `di.pure` or `Computation.from_pure` to
 wrap into a Result.
 
-### 2. Result Monad
+### Result Monad
 
 ```python
 # Type-safe error handling
@@ -102,7 +102,7 @@ result = Result.success("bad").flat_map(parse_int)
 | Platform/system failures | -                                                          | infra outages, adapter bugs, misconfiguration, programming errors | Exceptions bubble to failure boundary |
 | Boundary crossing        | Result -> exception only at adapter boundaries             | Exception -> Failure only when explicitly captured                | Keep classification stable            |
 
-### 3. Dependency Injection
+### Dependency Injection
 
 ```python
 from typing import Any

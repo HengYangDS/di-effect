@@ -1,4 +1,4 @@
-# 10 Cross-Region and Lifecycle: Retirement Notice Windows
+# Cross-Region and Lifecycle: Retirement Notice Windows
 
 - **Last Updated**: 2026-02-20
 

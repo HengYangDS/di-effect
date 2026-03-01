@@ -1,10 +1,10 @@
-# 10. Documentation Terminology
+# Documentation Terminology
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 10.1 Document Types
+## Document Types
 
 | Standard term (EN)   | Gloss (EN)             | Forbidden terms        | Notes                  |
 | -------------------- | ---------------------- | ---------------------- | ---------------------- |
@@ -13,7 +13,7 @@
 | Quick Reference      | quick reference        | Cheat Sheet            | Document name          |
 | Implementation Guide | implementation guide   | How-to Guide           | Document name          |
 
-### 10.2 Repo Artifacts
+### Repo Artifacts
 
 | Standard term (EN) | Gloss (EN)       | Forbidden terms      | Notes                                        |
 | ------------------ | ---------------- | -------------------- | -------------------------------------------- |

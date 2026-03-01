@@ -1,4 +1,4 @@
-# 12. Scale & Multi-Environment
+# Scale & Multi-Environment
 
 Scaling strategies, multi-asset models, and multi-market deployments
 

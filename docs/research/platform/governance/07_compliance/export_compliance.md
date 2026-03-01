@@ -1,4 +1,4 @@
-# 07 Quality and Reliability: Export Compliance
+# Quality and Reliability: Export Compliance
 
 - **Last Updated**: 2026-02-20
 

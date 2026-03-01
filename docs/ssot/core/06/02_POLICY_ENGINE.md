@@ -1,11 +1,11 @@
-# 06.02 - Policy Engine
+# Policy Engine
 
 - **Document Series**: 06 Optimization Strategy (Part 2/2)
-- **Previous**: [../06/01_OPTIMIZATION_STRATEGY.md](01_OPTIMIZATION_STRATEGY.md)
-- **Next**: [../README.md](../README.md)
+- **Previous**: [06 Unified Optimization Strategy](01_OPTIMIZATION_STRATEGY.md)
+- **Next**: [Core Documents Index](../README.md)
 - **Reading Time**: 15 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
@@ -22,15 +22,15 @@ This document defines the **policy engine** used to unify semantic validation un
 
 ## Table of Contents
 
-1. [Overview](#1-overview)
-2. [Core primitives](#2-core-primitives)
-3. [Evaluation flow](#3-evaluation-flow)
-4. [Data metadata integration](#4-data-metadata-integration)
-5. [Extension guidance](#5-extension-guidance)
+1. [Overview](#overview)
+1. [Core primitives](#core-primitives)
+1. [Evaluation flow](#evaluation-flow)
+1. [Data metadata integration](#data-metadata-integration)
+1. [Extension guidance](#extension-guidance)
 
 ---
 
-## 1. Overview
+## Overview
 
 > **Section Goal**: Establish the policy engine as the SSOT for semantic validation rules.
 
@@ -42,7 +42,7 @@ This document defines the **policy engine** used to unify semantic validation un
 
 ---
 
-## 2. Core primitives
+## Core primitives
 
 > **Section Goal**: Define the minimal API surface for policy evaluation.
 
@@ -54,7 +54,7 @@ This document defines the **policy engine** used to unify semantic validation un
 
 ---
 
-## 3. Evaluation flow
+## Evaluation flow
 
 > **Section Goal**: Show the execution path from context to issues.
 
@@ -74,7 +74,7 @@ flowchart LR
 
 ---
 
-## 4. Data metadata integration
+## Data metadata integration
 
 > **Section Goal**: Explain how metadata semantics use the policy engine.
 
@@ -84,13 +84,13 @@ flowchart LR
 
 ---
 
-## 5. Extension guidance
+## Extension guidance
 
 > **Section Goal**: Provide a strict path for adding new policy rules.
 
 1. Implement a rule as a pure function returning `ValidationIssue` items.
-2. Register the rule on a `PolicyEngine` instance (avoid module globals).
-3. Pass the engine explicitly to validation entry points.
+1. Register the rule on a `PolicyEngine` instance (avoid module globals).
+1. Pass the engine explicitly to validation entry points.
 
 ```python
 from di_effect_core.policy.context import PolicyContext

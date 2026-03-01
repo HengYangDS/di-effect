@@ -1,4 +1,4 @@
-# 11 Ops Serving and Quality: Service Interfaces
+# Ops Serving and Quality: Service Interfaces
 
 - **Last Updated**: 2026-02-20
 

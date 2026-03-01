@@ -1,7 +1,7 @@
 # SSOT Documentation Structure
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](README.md)
 
 Complete file tree and structure of SSOT design documentation. Large documents are split into
@@ -82,11 +82,11 @@ Key entries:
 
 ## ADRs
 
-- **current/**: Active ADRs, single file per ADR.
+- **current/**: Active ADRs; primary file per ADR, with optional section folders for appendices.
 - **archives/**: Superseded ADRs retained for history.
 - **reports/**: Audit report and supporting analysis sections.
 
-See [adr/ADR_INDEX.md](adr/ADR_INDEX.md) for the canonical list and status.
+See [ADR Index (di-effect-core)](adr/ADR_INDEX.md) for the canonical list and status.
 
 ---
 
@@ -105,5 +105,5 @@ See [adr/ADR_INDEX.md](adr/ADR_INDEX.md) for the canonical list and status.
 
 ## Statistics
 
-- **Counts**: see [REGISTRY.md](REGISTRY.md) for canonical doc counts and identifiers.
+- **Counts**: see [REGISTRY - Document Registry (SSOT)](REGISTRY.md) for canonical doc counts and identifiers.
 - **Metrics**: see `var/artifacts/docs/metrics.json` for size and link stats.

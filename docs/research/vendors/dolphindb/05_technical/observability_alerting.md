@@ -1,4 +1,4 @@
-# 05 Implementation Core: Observability and Alerting
+# Implementation Core: Observability and Alerting
 
 - **Last Updated**: 2026-02-20
 

@@ -253,18 +253,18 @@ class Serializable(Protocol): ...
 ```python
 """Module docstring: what it does and how to use it."""
 
-# 1. Imports: stdlib -> third-party -> first-party
+# Imports: stdlib -> third-party -> first-party
 import sys
 from typing_extensions import Protocol
 from myproject.core import base
 
-# 2. Exports
+# Exports
 __all__ = ["PublicClass", "public_function"]
-# 3. Types & Constants
+# Types & Constants
 DEFAULT_TIMEOUT: int = 30
 
 
-# 4. Public API
+# Public API
 class PublicClass: ...
 
 
@@ -272,7 +272,7 @@ def public_function(): ...
 def _private_helper(): ...
 
 
-# 5. Module state (contiguous, last block)
+# Module state (contiguous, last block)
 _state = {}
 ```
 

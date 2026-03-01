@@ -1,10 +1,10 @@
-# 4. Concurrency Model
+# Concurrency Model
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 4.1 Thread Safety
+## Thread Safety
 
 | Standard term (EN) | Gloss (EN)   | Forbidden terms             | Notes          |
 | ------------------ | ------------ | --------------------------- | -------------- |
@@ -37,7 +37,7 @@ class BadService:
     pass
 ```
 
-### 4.2 Async
+### Async
 
 | Standard term (EN) | Gloss (EN)     | Forbidden terms         | Notes       |
 | ------------------ | -------------- | ----------------------- | ----------- |

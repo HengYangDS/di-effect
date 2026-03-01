@@ -1,4 +1,4 @@
-# 03 Metadata and Runbooks: Market Structure and Fusion
+# Metadata and Runbooks: Market Structure and Fusion
 
 - **Last Updated**: 2026-02-20
 

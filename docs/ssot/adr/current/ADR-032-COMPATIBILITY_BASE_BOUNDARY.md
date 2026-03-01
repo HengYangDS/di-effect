@@ -3,7 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-02-13
 - **Latest Version**: 1.6
@@ -98,7 +98,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` (wrapper with capability-driven slots
   guard for Generic + slots) for simple value objects; no dataclasses
-  ([context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; no bespoke compat

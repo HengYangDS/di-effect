@@ -1,8 +1,8 @@
 # Signals Registry and Naming - Minimal
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Keep signals discoverable without mixing them with metadata keys.
 
@@ -10,7 +10,7 @@ Key takeaways:
 
 - Metadata keys are validated by the policy registry (`di_effect_data/policy/registry.toml`);
   signals are emitted by hooks/adapters. Policy DSL - Metadata Keys in
-  [90_APPENDIX.md](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md) is the documentation
+  [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md) is the documentation
   mirror.
 - Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
 - A lightweight signal registry is recommended as documentation only (no runtime enforcement).

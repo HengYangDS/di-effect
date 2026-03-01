@@ -1,14 +1,14 @@
-# 04.4 Lazy[T] cycle handling
+# Lazy[T] cycle handling
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [04 Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Use Lazy[T] proxies to break dependency cycles and keep the graph acyclic.
 
 **B-3 decision**: Lazy[T] breaks cycles
 
-## 4.1 Problem
+## Problem
 
 ```python
 # Circular dependency
@@ -39,7 +39,7 @@ injector.resolve(UserService)
 # DependencyCycleError: UserService -> OrderService -> UserService
 ```
 
-### 4.2 Lazy resolution flow
+### Lazy resolution flow
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -76,13 +76,13 @@ flowchart LR
 #### Diagram highlights (continued)
 
 1. **Deferred resolution**: create Lazy proxy during init, resolve on first access.
-2. **Cycle breaking**: UserService init does not trigger OrderService resolution.
-3. **On-demand loading**: .get() or attribute access triggers resolver.
-4. **Transparent proxy**: Lazy behaves like the real object.
+1. **Cycle breaking**: UserService init does not trigger OrderService resolution.
+1. **On-demand loading**: .get() or attribute access triggers resolver.
+1. **Transparent proxy**: Lazy behaves like the real object.
 
 **Key takeaway**: Lazy breaks cycles through deferred resolution.
 
-### 4.3 Core implementation
+### Core implementation
 
 ```python
 """Lazy[T] - deferred dependency (B-3)."""
@@ -115,7 +115,7 @@ class Lazy(Generic[T]):
         return self._instance
 ```
 
-### 4.4 Usage example
+### Usage example
 
 ```python
 # Break cycles

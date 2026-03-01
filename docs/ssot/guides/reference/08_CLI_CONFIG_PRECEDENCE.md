@@ -1,10 +1,10 @@
 # CLI Config Precedence
 
 - **Status**: Active
-- **Last Updated**: 2026-02-16
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
-Back: [README.md](README.md)
+Back: [Guides - Reference](README.md)
 
 ---
 
@@ -18,9 +18,9 @@ Back: [README.md](README.md)
 ## Precedence Order (Highest to Lowest)
 
 1. CLI options (`--flag`, `--value`)
-2. Environment variables (`DI_EFFECT_<SCRIPT>_<KEY>`)
-3. Config file values (`--config` + optional `--config-section`)
-4. Script defaults
+1. Environment variables (`DI_EFFECT_<SCRIPT>_<KEY>`)
+1. Config file values (`--config` + optional `--config-section`)
+1. Script defaults
 
 ---
 

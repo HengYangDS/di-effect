@@ -1,13 +1,13 @@
-# 01.4 Core Components
+# Core Components
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [01 Architecture Layers and DSL](../01_LAYERS_DSL.md)
 
 > **Section Goal**: Detail the design and implementation of DependencyGraph, ScopeManager,
 > ExecutionPlan, and more.
 
-## 4.1 DependencyGraph - ADR-001
+## DependencyGraph - ADR-001
 
 **Responsibility**: Model dependencies and provide algorithms.
 
@@ -112,7 +112,7 @@ def to_mermaid(self) -> str:
     return "\n".join(lines)
 ```
 
-### 4.2 ScopeManager - ADR-005
+### ScopeManager - ADR-005
 
 **Responsibility**: Manage dependency lifecycles.
 
@@ -292,7 +292,7 @@ injector = Injector()
 injector.register(TenantState, lambda: TenantState(), Scope.SESSION)
 ```
 
-### 4.3 ExecutionPlan compiler - ADR-013
+### ExecutionPlan compiler - ADR-013
 
 **Responsibility**: Compile Computation into an optimized execution plan.
 
@@ -356,12 +356,12 @@ class Injector:
 **Compilation optimizations**:
 
 1. Pre-split dependencies into `precompiled`, `lazy`, `dynamic` lists
-2. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
-3. Plan normalization (stable ordering, avoid dict order effects)
+1. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
+1. Plan normalization (stable ordering, avoid dict order effects)
 
 **Performance target**: reduce reflection overhead (see `guides/perf/01_BENCHMARKS.md`)
 
-### 4.4 Exception system - ADR-007
+### Exception system - ADR-007
 
 **Design**: Exceptions are implemented in di_effect_core.exceptions as the single source.
 

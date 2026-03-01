@@ -1,4 +1,4 @@
-# 03 Architecture and Models: Performance and Security
+# Architecture and Models: Performance and Security
 
 ## DDB-03.04 Performance, Capacity, and Reliability Strategy
 

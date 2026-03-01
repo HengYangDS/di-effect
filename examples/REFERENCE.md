@@ -329,23 +329,23 @@ result = effect.run(context)
 ### Beginner (2-3 hours)
 
 1. `foundations/injector_basics.py` - DI fundamentals
-2. `foundations/result_basics.py` - Error handling
-3. `foundations/effect_basics.py` - Context-aware computation
-4. `notebooks/quickstart/hello_di.ipynb` - Interactive DI
+1. `foundations/result_basics.py` - Error handling
+1. `foundations/effect_basics.py` - Context-aware computation
+1. `notebooks/quickstart/hello_di.ipynb` - Interactive DI
 
 ### Intermediate (4-5 hours)
 
 1. `foundations/result_patterns.py` - Composition patterns
-2. `foundations/effect_patterns.py` - Effect chains
-3. `dsl_and_pipelines/pipeline.py` - Pipeline DSL
-4. `notebooks/quickstart/first_pipeline.ipynb` - Build pipelines
+1. `foundations/effect_patterns.py` - Effect chains
+1. `dsl_and_pipelines/pipeline.py` - Pipeline DSL
+1. `notebooks/quickstart/first_pipeline.ipynb` - Build pipelines
 
 ### Advanced (5-6 hours)
 
 1. `cdc_and_pit/cdc_to_pit.py` - CDC/PIT concepts
-2. `quant_scenarios/daily_factor_pipeline.py` - Real E2E pipeline
-3. `notebooks/quickstart/production_patterns.ipynb` - Production patterns
-4. `governance_and_quality/quality_lineage.py` - Quality + lineage
+1. `quant_scenarios/daily_factor_pipeline.py` - Real E2E pipeline
+1. `notebooks/quickstart/production_patterns.ipynb` - Production patterns
+1. `governance_and_quality/quality_lineage.py` - Quality + lineage
 
 **Total**: ~12-15 hours for mastery
 
@@ -384,18 +384,18 @@ result = effect.run(context)
 ## 🆘 Getting Help
 
 1. **Check error section**: See "🔧 Troubleshooting" above
-2. **Run examples**: All examples are runnable with `python -m examples.path.to.file`
-3. **Read docstrings**: Each file has detailed module and function documentation
-4. **Try notebooks**: Interactive learning at `notebooks/quickstart/`
-5. **Review ADRs**: Architecture decisions at `docs/ssot/adr/ADR_INDEX.md`
+1. **Run examples**: All examples are runnable with `python -m examples.path.to.file`
+1. **Read docstrings**: Each file has detailed module and function documentation
+1. **Try notebooks**: Interactive learning at `notebooks/quickstart/`
+1. **Review ADRs**: Architecture decisions at `docs/ssot/adr/ADR_INDEX.md`
 
 ---
 
 ## 🎯 Next Steps After This Reference
 
 1. Run `python -m examples.foundations.injector_basics`
-2. Work through notebooks `hello_di.ipynb` → `production_patterns.ipynb`
-3. Study `daily_factor_pipeline.py` for complete E2E example
-4. Read full documentation at `examples/README.md`
+1. Work through notebooks `hello_di.ipynb` → `production_patterns.ipynb`
+1. Study `daily_factor_pipeline.py` for complete E2E example
+1. Read full documentation at `examples/README.md`
 
 **Last Updated**: 2026-02-21 **Version**: 1.0 **Coverage**: 39 examples, 4 notebooks, ~9400+ lines

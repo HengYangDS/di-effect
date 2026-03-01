@@ -1,4 +1,4 @@
-# 15 Downstream and Exchange: Export Formats
+# Downstream and Exchange: Export Formats
 
 - **Last Updated**: 2026-02-20
 

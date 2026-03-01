@@ -15,8 +15,8 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.agents.constants import DEFAULT_GIT_CONFIG
-from di_effect_cli.agents.constants import DEFAULT_SCORE_CONFIG
+from di_effect_cli.agents.core.constants import DEFAULT_GIT_CONFIG
+from di_effect_cli.agents.core.constants import DEFAULT_SCORE_CONFIG
 from di_effect_cli.agents.io.paths import get_paths
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.config.loaders.files import load_toml_file

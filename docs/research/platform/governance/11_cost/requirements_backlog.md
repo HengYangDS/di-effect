@@ -1,4 +1,4 @@
-# 11 Change and FinOps: Requirements Backlog
+# Change and FinOps: Requirements Backlog
 
 - **Last Updated**: 2026-02-20
 

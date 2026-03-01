@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Budget and Gates
+# Scale and SLA: Budget and Gates
 
 - **Last Updated**: 2026-02-20
 

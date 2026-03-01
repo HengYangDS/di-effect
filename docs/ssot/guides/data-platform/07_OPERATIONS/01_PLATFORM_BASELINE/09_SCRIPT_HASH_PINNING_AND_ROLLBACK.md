@@ -1,8 +1,8 @@
 # Script Hash Pinning and Rollback
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Ensure reproducible runs and safe rollback without code drift.
 

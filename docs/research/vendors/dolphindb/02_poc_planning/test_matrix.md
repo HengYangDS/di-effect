@@ -1,4 +1,4 @@
-# 07 Core Templates: POC Test Matrix
+# Core Templates: POC Test Matrix
 
 - **Last Updated**: 2026-02-20
 

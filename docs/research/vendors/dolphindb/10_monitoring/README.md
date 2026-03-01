@@ -1,4 +1,4 @@
-# 10. Monitoring & Capacity
+# Monitoring & Capacity
 
 Monitoring dashboards, capacity planning, and resource governance
 

@@ -1,9 +1,9 @@
 # Documentation Style Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
-- **Back**: [README.md](README.md)
+- **Back**: [Guides - Reference](README.md)
 
 ---
 
@@ -52,6 +52,7 @@
 
 - Indent list items with 2 or 4 spaces; never odd indentation.
 - Use a blank line before a list when it follows a paragraph.
+- Use `1.` for ordered list markers; let Markdown auto-number.
 - Keep list items consistent in grammar and tense.
 
 ### Code Blocks
@@ -119,7 +120,7 @@ These are already wired into the repo and are the default path:
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
 - Markdown lint (non-SSOT): `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
-  config `.config/lint/.markdownlint-cli2.yaml`).
+  config `.config/lint/markdown.markdownlint-cli2.jsonc`).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
   `.config/lint/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.

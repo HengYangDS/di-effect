@@ -1,4 +1,4 @@
-# 06 Implementation Delivery Readiness: Baseline Load Tests
+# Implementation Delivery Readiness: Baseline Load Tests
 
 - **Last Updated**: 2026-02-20
 

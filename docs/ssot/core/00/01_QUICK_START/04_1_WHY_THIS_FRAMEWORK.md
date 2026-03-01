@@ -1,13 +1,13 @@
-# 00.1 Why This Framework
+# Why This Framework
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
 
 > **Section Goal**: Understand the core problems solved by the DI + Effect framework and the value
 > it provides.
 
-## 1.1 Problems Solved
+## Problems Solved
 
 ### Problem 1: Dependency management is messy
 
@@ -281,7 +281,7 @@ else:
     message = f"Error: {result.error}"  # Type-safe; use logger.error in production
 ```
 
-### 1.2 Core Advantages
+### Core Advantages
 
 | Capability                | Traditional              | DI + Effect Framework                                               |
 | ------------------------- | ------------------------ | ------------------------------------------------------------------- |

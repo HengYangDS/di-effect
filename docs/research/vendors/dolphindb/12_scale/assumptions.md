@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Scale Assumptions
+# Scale and SLA: Scale Assumptions
 
 - **Last Updated**: 2026-02-20
 

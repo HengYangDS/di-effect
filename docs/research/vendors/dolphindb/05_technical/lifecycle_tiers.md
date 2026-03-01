@@ -1,4 +1,4 @@
-# 04 Governance and Quality: Lifecycle and Tiers
+# Governance and Quality: Lifecycle and Tiers
 
 - **Last Updated**: 2026-02-20
 

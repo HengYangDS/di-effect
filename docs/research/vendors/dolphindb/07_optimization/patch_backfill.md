@@ -1,4 +1,4 @@
-# 09 Ops Foundation: Patch and Backfill
+# Ops Foundation: Patch and Backfill
 
 - **Last Updated**: 2026-02-20
 

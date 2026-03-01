@@ -1,4 +1,4 @@
-# 01 Overview and Fit: Release Highlights
+# Overview and Fit: Release Highlights
 
 - **Last Updated**: 2026-02-20
 

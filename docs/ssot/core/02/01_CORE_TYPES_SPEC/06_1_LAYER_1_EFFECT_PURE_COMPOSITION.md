@@ -1,13 +1,13 @@
-# 02.1 Layer 1: Effect - pure composition
+# Layer 1: Effect - pure composition
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [02 Core Type System Specification](../01_CORE_TYPES_SPEC.md)
 
 > **Section Goal**: Define the pure functional Effect type, implement monad laws, and avoid
 > dependency on the DI injector.
 
-## 1.1 Design principles - ADR-002
+## Design principles - ADR-002
 
 The Effect layer is a **pure functional abstraction** and does not depend on the DI injector:
 
@@ -52,9 +52,9 @@ flowchart LR
 ### Diagram highlights
 
 1. **Four monad operations**: pure lifts values, map transforms, flat_map chains, run executes.
-2. **Law validation**: left identity, right identity, associativity guarantee correctness.
-3. **Independent design**: Effect does not depend on the DI injector, preserving pure semantics.
-4. **Strong composition**: flat_map enables chainable computation.
+1. **Law validation**: left identity, right identity, associativity guarantee correctness.
+1. **Independent design**: Effect does not depend on the DI injector, preserving pure semantics.
+1. **Strong composition**: flat_map enables chainable computation.
 
 **Key takeaway**: Pure compositional abstraction (ctx + Result).
 
@@ -67,7 +67,7 @@ flowchart LR
 | Correctness   | flat_map returns Effect[R, E, U]    | Type signature |
 | Async support | AsyncInjector handles execution     | ADR-010        |
 
-### 1.2 Full type definition
+### Full type definition
 
 **Core type signatures**:
 
@@ -135,7 +135,7 @@ class Effect(Generic[R, E, T]):
 **Note**: Async execution is handled by AsyncInjector, together with explicit boundaries such as
 `safe/attempt` in `di_effect_core.result.safe`. Async Effect types are not in core.
 
-### 1.3 Monad law validation
+### Monad law validation
 
 **Three laws**:
 

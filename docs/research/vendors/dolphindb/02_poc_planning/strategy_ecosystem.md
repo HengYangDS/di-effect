@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Full-Potential Strategy (Ecosystem and Governance)
+# POC and Strategy: Full-Potential Strategy (Ecosystem and Governance)
 
 - **Last Updated**: 2026-02-20
 

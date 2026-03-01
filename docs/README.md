@@ -90,36 +90,36 @@ flowchart LR
 ### Add a New Feature
 
 1. Review related ADRs: [ADR Index](ssot/adr/ADR_INDEX.md)
-2. Check core types: [Core Types Spec](ssot/core/02/01_CORE_TYPES_SPEC.md)
-3. Follow implementation guide: [Implementation Guide](ssot/core/05/01_IMPLEMENTATION_GUIDE.md)
-4. Write tests: [Testing Strategy](ssot/guides/reference/04_TESTING_STRATEGY.md)
+1. Check core types: [Core Types Spec](ssot/core/02/01_CORE_TYPES_SPEC.md)
+1. Follow implementation guide: [Implementation Guide](ssot/core/05/01_IMPLEMENTATION_GUIDE.md)
+1. Write tests: [Testing Strategy](ssot/guides/reference/04_TESTING_STRATEGY.md)
 
 ### Debug Performance Issues
 
 1. Check resource limits: [Resource Limits Tuning](ssot/guides/perf/02_RESOURCE_LIMITS_TUNING.md)
-2. Use diagnostics: [Lifecycle Diagnostics](ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md)
-3. Troubleshoot: [Troubleshooting Guide](ssot/guides/perf/06_TROUBLESHOOTING.md)
+1. Use diagnostics: [Lifecycle Diagnostics](ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md)
+1. Troubleshoot: [Troubleshooting Guide](ssot/guides/perf/06_TROUBLESHOOTING.md)
 
 ### Write a New ADR
 
 1. Use template: [ADR Template](ssot/adr/templates/ADR_TEMPLATE.md)
-2. Check dependencies: [ADR Dependency Map](ssot/adr/ADR_DEPENDENCY_MAP.md)
-3. Follow style guide: [Design Style Guide](ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
-4. Register document: [REGISTRY.md](ssot/REGISTRY.md)
+1. Check dependencies: [ADR Dependency Map](ssot/adr/ADR_DEPENDENCY_MAP.md)
+1. Follow style guide: [Design Style Guide](ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
+1. Register document: [REGISTRY.md](ssot/REGISTRY.md)
 
 ### Evaluate a New Technology
 
 1. Create research doc in [research/](research/README.md)
-2. Follow the existing research structure
-3. Prepare evidence pack: [POC Planning](research/vendors/dolphindb/02_poc_planning/README.md)
-4. Promote to SSOT using the governance workflow
+1. Follow the existing research structure
+1. Prepare evidence pack: [POC Planning](research/vendors/dolphindb/02_poc_planning/README.md)
+1. Promote to SSOT using the governance workflow
 
 ### Set Up Development Environment
 
 1. Quick start: [QUICKSTART.md](QUICKSTART.md)
-2. Repo layout: [Repo Layout](ssot/guides/reference/06_REPO_LAYOUT.md)
-3. Run checks: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
-4. IDE setup: [IDE Tooling](ssot/guides/reference/10_IDE_TOOLING.md)
+1. Repo layout: [Repo Layout](ssot/guides/reference/06_REPO_LAYOUT.md)
+1. Run checks: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
+1. IDE setup: [IDE Tooling](ssot/guides/reference/10_IDE_TOOLING.md)
 
 ---
 
@@ -167,7 +167,7 @@ python -m scripts.run.run_policy
 
 - Document Registry: [REGISTRY.md](ssot/REGISTRY.md)
 - SSOT Notice: [NOTICE.md](ssot/NOTICE.md)
-- Runbook Registry: [05_RUNBOOK_REGISTRY.md](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
+- Runbook Registry: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
 - Release Hub: [release/README.md](release/README.md)
 
 ---
@@ -194,10 +194,10 @@ Documentation guidelines:
 Contribution workflow:
 
 1. Check existing docs in [REGISTRY](ssot/REGISTRY.md)
-2. Create or update documentation
-3. Run validation: `python -m scripts.run.run_policy`
-4. Register new docs in [REGISTRY.md](ssot/REGISTRY.md)
-5. Update relevant indexes
+1. Create or update documentation
+1. Run validation: `python -m scripts.run.run_policy`
+1. Register new docs in [REGISTRY.md](ssot/REGISTRY.md)
+1. Update relevant indexes
 
 See main [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 

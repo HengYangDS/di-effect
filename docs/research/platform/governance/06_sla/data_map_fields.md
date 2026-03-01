@@ -1,4 +1,4 @@
-# 06 SLA and Supplier Management: Data Map Fields
+# SLA and Supplier Management: Data Map Fields
 
 - **Last Updated**: 2026-02-20
 

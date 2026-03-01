@@ -1,8 +1,8 @@
-# 7. Core Dependency Policy
+# Core Dependency Policy
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
 Core dependencies are minimal and stable:
 
@@ -12,7 +12,7 @@ Core dependencies are minimal and stable:
 Optional dependencies in core are allowed only for plugin integrations, and must degrade to no-op
 when missing.
 
-## 7.1 Compatibility Base (di-effect-compat)
+## Compatibility Base (di-effect-compat)
 
 Compatibility is extracted into a minimal, stable package:
 

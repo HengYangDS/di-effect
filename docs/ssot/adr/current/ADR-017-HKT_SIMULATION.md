@@ -3,7 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 1.3
@@ -98,7 +98,7 @@ This ADR defines which budgets apply.
   ADR-008.
 - **Type system**: Use typing and typing_extensions only; no type-checker plugins.
 - **Project Standard**: Follow
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#type-system).
+  [Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#type-system).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **FP Boundary**: Result and Effect are the only FP abstractions in core (ADR-003).
 - **Dependency Policy**: Limit typing dependencies to stdlib and `typing_extensions`; avoid external

@@ -1,19 +1,19 @@
-# 5. Code Blocks
+# Code Blocks
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
-## 5.1 Basic Rules
+## Basic Rules
 
 - Always specify a language: `python`, `typescript`, `java`.
 - Add comments for key lines.
 - Keep within 100 lines.
 - Use 4 spaces for indentation.
 - Python examples follow
-  [context_rationale.md](../../../../rules/guidelines/context_rationale.md#31-code-standards).
+  [Guidelines: Context + Rationale (Docs Mirror)](../../../../rules/guidelines/context_rationale.md#31-code-standards).
 
-### 5.2 Code Example
+### Code Example
 
 ```python
 # Example: flat_map implementation for Effect

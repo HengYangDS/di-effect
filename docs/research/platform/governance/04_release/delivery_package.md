@@ -1,4 +1,4 @@
-# 05 Isolation and Ops: Delivery Package
+# Isolation and Ops: Delivery Package
 
 - **Last Updated**: 2026-02-20
 

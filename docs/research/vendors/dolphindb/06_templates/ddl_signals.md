@@ -1,4 +1,4 @@
-# 08 Streaming Templates: DDL (Signals)
+# Streaming Templates: DDL (Signals)
 
 - **Last Updated**: 2026-02-20
 

@@ -1,4 +1,4 @@
-# 07 Quality and Reliability: Reconciliation Pipeline
+# Quality and Reliability: Reconciliation Pipeline
 
 - **Last Updated**: 2026-02-20
 

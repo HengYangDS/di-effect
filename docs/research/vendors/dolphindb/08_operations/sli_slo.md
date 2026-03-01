@@ -1,4 +1,4 @@
-# 10 Ops Productization: SLI and SLO Templates
+# Ops Productization: SLI and SLO Templates
 
 - **Last Updated**: 2026-02-20
 

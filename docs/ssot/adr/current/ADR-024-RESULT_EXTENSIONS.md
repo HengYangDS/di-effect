@@ -5,7 +5,7 @@
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-02-28
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Latest Version**: 1.5
 - **Scope**: di-effect-core / Modules / result.combinators + result.inspectors
 - **Constraints**: See [Constraints](#constraints)
@@ -103,7 +103,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 - **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
+  [Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
 - **TypeVar Policy**: Must follow ADR-009 TypeVar Registry and naming conventions.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../../pyproject.toml)
   and lock files; older versions may be pinned while newer versions use compatible ranges.

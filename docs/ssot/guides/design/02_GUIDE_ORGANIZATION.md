@@ -2,7 +2,7 @@
 
 - **Purpose**: Keep guides consistent, navigable, and maintainable.
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Design Guides Index](README.md)
 
 ## Structure and Scope
@@ -71,4 +71,4 @@ Guide domains:
 - Update or add stubs for moved files.
 - Verify internal references after splits.
 
-Back: [README.md](README.md)
+Back: [Guides - Design](README.md)

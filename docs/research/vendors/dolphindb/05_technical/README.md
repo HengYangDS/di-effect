@@ -1,4 +1,4 @@
-# 05. Technical Infrastructure
+# Technical Infrastructure
 
 Technical specifications, baselines, and infrastructure standards
 

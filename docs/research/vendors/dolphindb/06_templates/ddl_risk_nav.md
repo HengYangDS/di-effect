@@ -1,4 +1,4 @@
-# 08 Streaming Templates: DDL (Risk and NAV)
+# Streaming Templates: DDL (Risk and NAV)
 
 - **Last Updated**: 2026-02-20
 

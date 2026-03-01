@@ -1,7 +1,7 @@
 # Capability Map (Full)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Show complete platform capabilities without over-designing internals.
@@ -30,7 +30,7 @@ Notes:
 
 - “External” means the platform integrates but does not implement the engine.
 - “Extension” means optional adapters provide the capability without core changes.
-- See [12_INTEGRATION_RECOMMENDATIONS.md](../../12_INTEGRATION_RECOMMENDATIONS.md) for practical
+- See [Data Platform - Integration Recommendations](../../12_INTEGRATION_RECOMMENDATIONS.md) for practical
   integration options.
 
 ## Operating Model

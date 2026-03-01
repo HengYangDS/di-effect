@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Multi-Model Mapping
+# Advanced Optimizations: Multi-Model Mapping
 
 - **Last Updated**: 2026-02-20
 

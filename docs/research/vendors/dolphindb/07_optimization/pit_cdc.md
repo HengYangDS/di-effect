@@ -1,4 +1,4 @@
-# 09 Ops Foundation: PIT and CDC
+# Ops Foundation: PIT and CDC
 
 - **Last Updated**: 2026-02-20
 

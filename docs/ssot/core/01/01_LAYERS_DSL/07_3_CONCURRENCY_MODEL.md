@@ -1,13 +1,13 @@
-# 01.3 Concurrency Model
+# Concurrency Model
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [01 Architecture Layers and DSL](../01_LAYERS_DSL.md)
 
 > **Section Goal**: Introduce the three-tier concurrency design from single-threaded to
 > multi-threaded to async.
 
-## 3.1 Three-tier architecture - ADR-012, ADR-010
+## Three-tier architecture - ADR-012, ADR-010
 
 ### Tier 1: Injector (single-threaded)
 
@@ -29,7 +29,7 @@
 - Local `to_thread` shim for sync factories
 - Use for FastAPI, aiohttp, async orchestration
 
-### 3.2 Choosing a concurrency strategy
+### Choosing a concurrency strategy
 
 **Decision tree**:
 
@@ -41,7 +41,7 @@
 - `asyncio.gather` concurrent resolution
 - Scope writes locked
 
-### 3.3 Tier 1: Injector - single-threaded
+### Tier 1: Injector - single-threaded
 
 **Implementation**:
 
@@ -69,7 +69,7 @@ class Injector:
 - Fastest performance
 - Not multi-threaded-safe
 
-### 3.4 Tier 2: ThreadSafeInjector - multi-threaded
+### Tier 2: ThreadSafeInjector - multi-threaded
 
 **Implementation** (ADR-012: Scope writes locked):
 
@@ -101,7 +101,7 @@ class ThreadSafeInjector(Injector):
 - Background thread pool jobs
 - Medium concurrency (< 100 threads)
 
-### 3.5 Tier 3: AsyncInjector - async
+### Tier 3: AsyncInjector - async
 
 **Implementation** (ADR-010):
 
@@ -156,7 +156,7 @@ class AsyncInjector:
 - Async orchestration
 - High concurrency (> 1000 connections)
 
-### 3.6 Concurrency model comparison
+### Concurrency model comparison
 
 | Model                | Resolution cost | Concurrency     | Use cases        |
 | -------------------- | --------------- | --------------- | ---------------- |

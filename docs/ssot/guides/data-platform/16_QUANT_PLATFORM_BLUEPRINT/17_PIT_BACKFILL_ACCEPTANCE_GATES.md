@@ -1,8 +1,8 @@
 # PIT Backfill Acceptance Gates
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Quant Blueprint (Centralized, Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Define minimal pass/fail checks for PIT backfills.
 

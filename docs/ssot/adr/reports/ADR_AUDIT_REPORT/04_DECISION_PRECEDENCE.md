@@ -1,18 +1,18 @@
 # ADR Audit Report: Decision Precedence
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
 
 Resolve conflicts in this order:
 
-1. [`rules/guidelines.md`](../../../../rules/guidelines.md)
+1. [Guidelines](../../../../rules/guidelines.md)
 1. ADR SSOTs in `docs/ssot/adr/`
 1. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Policy DSL -
    Metadata Keys in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional
    machine-readable exports are derived from the policy registry.
 1. `pyproject.toml` for dependency ranges and extras; `tox.ini` for the Python support matrix.
-1. [planning/00/01_ECOSYSTEM_PLAN.md](../../../planning/00/01_ECOSYSTEM_PLAN.md)
+1. [Ecosystem Plan (Monorepo + Extensions)](../../../planning/00/01_ECOSYSTEM_PLAN.md)
 1. Core docs in `docs/ssot/core/`
 1. Guides in `docs/ssot/guides/`
 

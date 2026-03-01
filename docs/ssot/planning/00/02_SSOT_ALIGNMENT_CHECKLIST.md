@@ -1,10 +1,10 @@
-# 00.02 - SSOT Alignment Checklist
+# SSOT Alignment Checklist
 
 - **Document Series**: 00 Planning (Part 2/4)
-- **Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
-- **Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
+- **Previous**: [Ecosystem Plan (Monorepo + Extensions)](01_ECOSYSTEM_PLAN.md)
+- **Next**: [Closed-Loop Checklist (Ecosystem Completion)](03_CLOSED_LOOP_CHECKLIST.md)
 - **Reading Time**: 10 minutes
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-03-01
 - **Status**: Active
 - **Status Notes**: Aligned + metadata audit
 - **Version**: 0.6
@@ -12,14 +12,14 @@
 - **Destination**: docs/ssot (this repo)
 - **Reference map**: [Planning Index](../README.md)
 
-## 1. SSOT Baseline
+## SSOT Baseline
 
 - Canonical source: docs/ssot (this repo).
 - Maintenance: update docs/ssot directly; use SSOT-09 for count checks.
 
 ---
 
-## 2. Core Alignment (Docs -> Code)
+## Core Alignment (Docs -> Code)
 
 | Area                      | SSOT Doc                                                                  | Code                                       | Status | Notes                                          |
 | ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------ | ------ | ---------------------------------------------- |
@@ -32,7 +32,7 @@
 
 ---
 
-## 3. Extension Alignment (Docs -> Code)
+## Extension Alignment (Docs -> Code)
 
 | Package                 | SSOT           | Code                             | Status | Notes                                                                                       |
 | ----------------------- | -------------- | -------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@
 
 ---
 
-## 4. Quality Gates Alignment (Docs -> Tooling)
+## Quality Gates Alignment (Docs -> Tooling)
 
 | Item                             | SSOT Reference                                 | Status  | Notes                                                                                          |
 | -------------------------------- | ---------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
@@ -102,7 +102,7 @@
 
 ---
 
-## 5. Known SSOT Drift (Requires SSOT Update)
+## Known SSOT Drift (Requires SSOT Update)
 
 Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mirror these deltas.
 Benchmark baseline remains environment-specific by design; compare script skips on platform/python
@@ -110,7 +110,7 @@ mismatch.
 
 ---
 
-## 6. Next Actions (Stage 0-6)
+## Next Actions (Stage 0-6)
 
 - Benchmark validation + baseline refresh completed (2026-02-07).
 - ADR-034/ADR-035 parity + determinism gates completed (tests + policy registry sync).
@@ -120,7 +120,7 @@ mismatch.
 
 ---
 
-## 7. Pyproject Metadata Audit (2026-02-09)
+## Pyproject Metadata Audit (2026-02-09)
 
 - Package metadata normalized to Markdown readme format (`file` + `content-type`) across all
   packages.

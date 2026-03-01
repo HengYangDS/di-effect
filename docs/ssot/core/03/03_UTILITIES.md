@@ -1,11 +1,11 @@
-# 03.03 - Utility Implementations
+# Utility Implementations
 
 - **Document Series**: 03 Implementation Guide (Part 3/5)
-- **Previous**: [../03/02_DI_SYSTEM.md](02_DI_SYSTEM.md)
-- **Next**: [../03/04_HOOKS_PLUGINS.md](04_HOOKS_PLUGINS.md)
+- **Previous**: [03 Dependency Injection System Implementation](02_DI_SYSTEM.md)
+- **Next**: [03 Hooks and Plugin System](04_HOOKS_PLUGINS.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
@@ -31,15 +31,15 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 
 ## Table of Contents
 
-1. [scope/manager.py](#1-scopemanagerpy) - Scope management (ADR-005)
-2. [runtime/lazy.py](#2-runtimelazypy) - Lazy[T] (B-3)
-3. [registry/registry.py](#3-registryregistrypy) - registry (ADR-013)
-4. [normalize/\*](#4-normalize) - canonicalization helpers (SSOT)
-5. [collections/pmap.py](#5-collectionspmappy) - pmap conversion helper (SSOT)
+1. [scope/manager.py](#scopemanagerpy) - Scope management (ADR-005)
+1. [runtime/lazy.py](#runtimelazypy) - Lazy[T] (B-3)
+1. [registry/registry.py](#registryregistrypy) - registry (ADR-013)
+1. [normalize/\*](#normalize) - canonicalization helpers (SSOT)
+1. [collections/pmap.py](#collectionspmappy) - pmap conversion helper (SSOT)
 
 ---
 
-## 1. scope/manager.py
+## scope/manager.py
 
 > **Section Goal**: Implement the Scope manager using contextvars to support nested scopes, lookup
 > chains, and automatic cleanup for Request/Session isolation.
@@ -91,7 +91,7 @@ with builder.scope(context):
 
 ---
 
-## 2. runtime/lazy.py
+## runtime/lazy.py
 
 > **Section Goal**: Provide a Lazy[T] wrapper for deferred resolution and cycle breaking.
 
@@ -125,7 +125,7 @@ class Lazy(Generic[T]):
 
 ---
 
-## 3. registry/registry.py
+## registry/registry.py
 
 > **Section Goal**: Provide registry storage with version tracking and override control.
 
@@ -153,7 +153,7 @@ class Registry:
 
 ---
 
-## 4. normalize/\*
+## normalize/\*
 
 > **Section Goal**: Centralize canonicalization helpers to eliminate duplicate normalization logic.
 
@@ -173,7 +173,7 @@ path = normalize_path(["data", "raw"], field="path")
 
 ---
 
-## 5. collections/pmap.py
+## collections/pmap.py
 
 > **Section Goal**: Provide a shared helper for optional mapping -> PMap conversion.
 
@@ -223,7 +223,7 @@ Coverage target: Line >=95%, Branch >=90%
 
 ## Next Steps
 
-Read [../03/04_HOOKS_PLUGINS.md](04_HOOKS_PLUGINS.md) for:
+Read [03 Hooks and Plugin System](04_HOOKS_PLUGINS.md) for:
 
 - Hooks/plugin system (Pluggy-based)
 - OpenTelemetry integration plugin (extension-only)

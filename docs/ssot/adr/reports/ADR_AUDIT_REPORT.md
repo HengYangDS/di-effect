@@ -1,7 +1,7 @@
 # ADR: Audit Report - di-effect-core End State
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [ADR Index](../ADR_INDEX.md)
 
 ## Section Index

@@ -1,8 +1,8 @@
-# 14. Version History
+# Version History
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
 | Version | Date       | Key changes                                                                    |
 | ------- | ---------- | ------------------------------------------------------------------------------ |

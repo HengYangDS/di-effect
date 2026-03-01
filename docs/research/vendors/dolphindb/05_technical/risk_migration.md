@@ -1,4 +1,4 @@
-# 05 Implementation Core: Risk and Migration
+# Implementation Core: Risk and Migration
 
 - **Last Updated**: 2026-02-20
 

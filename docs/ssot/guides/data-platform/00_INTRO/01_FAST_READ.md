@@ -1,10 +1,10 @@
 # Data Platform - Fast Read
 
-- **Index**: [README.md](../README.md)
-- **Back**: [../README.md](../README.md)
-- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](../README.md)
+- **Back**: [Data Platform Guide](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](02_OVERVIEW.md)
 
 ---
@@ -60,7 +60,7 @@ Minimum contracts:
 
 Notes:
 
-- Policy keys follow the policy registry SSOT; see [02_METADATA_POLICY.md](../02_METADATA_POLICY.md)
+- Policy keys follow the policy registry SSOT; see [Data Platform - Metadata Policy](../02_METADATA_POLICY.md)
   and Policy DSL - Metadata Keys.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
@@ -76,7 +76,7 @@ Key takeaways:
 - One policy plane: metadata keys and validation rules are shared.
 - One adapter contract: exports preserve determinism and Result boundaries.
 
-See [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) for the full convergence map.
+See [Data Platform - Overview](02_OVERVIEW.md) for the full convergence map.
 
 ---
 
@@ -116,7 +116,7 @@ Notes:
 
 ## Evidence bundle (execution)
 
-- Batch runner: RUN-21 in [05_RUNBOOK_REGISTRY.md](../../reference/05_RUNBOOK_REGISTRY.md)
+- Batch runner: RUN-21 in [Runbook Registry](../../reference/05_RUNBOOK_REGISTRY.md)
 - Smoke tests: `tests/integration/data_platform/test_data_platform_examples.py` (stage0-5 + CDC/PIT
   \+ binlog)
 - Optional E2E: `examples/quant_scenarios/daily_factor_pipeline.py` +
@@ -130,20 +130,20 @@ Notes:
 
 ## Where to go next
 
-- Start with [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) for principles and architecture.
-- Go to [01_DSL.md](../01_DSL.md) for the DSL contract.
-- Use [03_ADAPTERS.md](../03_ADAPTERS.md) for adapter parity.
-- See [02_METADATA_POLICY.md](../02_METADATA_POLICY.md) for registry/lint order.
-- Refer to [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md) for governance and
+- Start with [Data Platform - Overview](02_OVERVIEW.md) for principles and architecture.
+- Go to [Data Platform - DSL Core](../01_DSL.md) for the DSL contract.
+- Use [Data Platform - Orchestration Adapters](../03_ADAPTERS.md) for adapter parity.
+- See [Data Platform - Metadata Policy](../02_METADATA_POLICY.md) for registry/lint order.
+- Refer to [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md) for governance and
   lineage.
-- Use [05_PIT_CDC/02_OPERATIONS_RECOVERY.md](../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) for PIT
+- Use [Data Platform - PIT and CDC - Operations and Recovery](../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) for PIT
   recovery.
-- For BI consumption and semantic models, use [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md).
+- For BI consumption and semantic models, use [Data Platform - BI and Consumption](../08_BI_CONSUMPTION.md).
 
 **Continued**:
 
 - For streaming, ML features, APIs, and integration choices, see
-  [09_STREAMING_REALTIME.md](../09_STREAMING_REALTIME.md),
-  [10_FEATURE_STORE_ML.md](../10_FEATURE_STORE_ML.md),
-  [11_DATA_APIS_SHARING.md](../11_DATA_APIS_SHARING.md), and
-  [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md).
+  [Data Platform - Streaming and Real-time](../09_STREAMING_REALTIME.md),
+  [Data Platform - Feature Store and ML](../10_FEATURE_STORE_ML.md),
+  [Data Platform - Data APIs and Sharing](../11_DATA_APIS_SHARING.md), and
+  [Data Platform - Integration Recommendations](../12_INTEGRATION_RECOMMENDATIONS.md).

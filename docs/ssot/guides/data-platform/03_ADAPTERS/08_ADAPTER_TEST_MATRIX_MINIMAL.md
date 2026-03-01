@@ -1,8 +1,8 @@
 # Adapter Test Matrix - Minimal
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
 
 Key takeaways:
 
@@ -36,4 +36,4 @@ Notes:
 - These tests validate the adapter layer only; engines remain external.
 - Store evidence snapshots in CI artifacts.
 - Tier gates align with Tier-to-Threshold Matrix (Minimal) (see
-  [22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+  [Tier-to-Threshold Matrix (Minimal)](../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).

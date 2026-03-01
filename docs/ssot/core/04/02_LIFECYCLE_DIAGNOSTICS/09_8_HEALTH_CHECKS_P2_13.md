@@ -1,15 +1,15 @@
-# 04.8 Health checks - P2-13
+# Health checks - P2-13
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [04 Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Provide production health monitoring for DI injectors, supporting K8s probes and
 > Prometheus metrics (optional observability extra).
 
 **Implementation phase**: Phase 4 (production readiness)
 
-## 8.1 Health state transitions
+## Health state transitions
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -44,13 +44,13 @@ flowchart LR
 ### Diagram highlights (continued 5)
 
 1. **Three-state model**: HEALTHY -> DEGRADED -> UNHEALTHY.
-2. **Progressive degradation**: optional failure -> degraded, critical failure -> unhealthy.
-3. **Recoverability**: both degraded and unhealthy can return to healthy.
-4. **Color semantics**: green healthy, yellow warning, red failure.
+1. **Progressive degradation**: optional failure -> degraded, critical failure -> unhealthy.
+1. **Recoverability**: both degraded and unhealthy can return to healthy.
+1. **Color semantics**: green healthy, yellow warning, red failure.
 
 **Key takeaway**: staged health states support graceful degradation.
 
-### 8.2 Core implementation
+### Core implementation
 
 ```python
 """Health checks (P2-13)."""
@@ -81,7 +81,7 @@ class HealthCheck:
         return {"status": status, "checks": checks}
 ```
 
-### 8.3 K8s integration
+### K8s integration
 
 | Probe     | Path            | Purpose               | Failure action            |
 | --------- | --------------- | --------------------- | ------------------------- |

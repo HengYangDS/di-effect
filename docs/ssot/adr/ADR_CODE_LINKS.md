@@ -1,7 +1,7 @@
 # ADR Code Link Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Scope**: ADR-to-code and code-to-ADR bidirectional mapping
 - **Reference map**: [ADR Index](ADR_INDEX.md)
 

@@ -1,10 +1,10 @@
-# 7. Performance Terminology
+# Performance Terminology
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 7.1 Optimization
+## Optimization
 
 | Standard term (EN) | Gloss (EN)        | Forbidden terms      | Notes                        |
 | ------------------ | ----------------- | -------------------- | ---------------------------- |

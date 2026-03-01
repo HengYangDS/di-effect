@@ -1,11 +1,11 @@
 # Documentation System Next Steps Roadmap
 
 - **Status**: Planning
-- **Last Updated**: 2026-02-22
+- **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](README.md)
 - **Current State**: Phase 1-9 complete, production ready
 - **Version**: 1.1
-- **Back**: [README.md](README.md)
+- **Back**: [DI+Effect Framework - SSOT Design Documentation](README.md)
 
 ---
 
@@ -76,7 +76,7 @@ Goal: integrate documentation checks into pre-commit and CI.
 Tasks:
 
 1. Add doc checks to `.pre-commit-config.yaml` (doc links and size).
-2. Ensure GitHub Actions workflow validates links, size, and metrics.
+1. Ensure GitHub Actions workflow validates links, size, and metrics.
 
 ### Priority 3: Documentation Style Guide
 
@@ -93,7 +93,7 @@ Deliverable: `docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md` coveri
 
 ## Short-Term Improvements (Month 1)
 
-### 1. Address Non-Critical Format Issues
+### Address Non-Critical Format Issues
 
 Heading level jumps (157 instances):
 
@@ -121,7 +121,7 @@ Example fix:
 ### Subsection
 ```
 
-### 2. Standardize List Indentation
+### Standardize List Indentation
 
 List indentation (82 instances):
 
@@ -142,7 +142,7 @@ EditorConfig addition:
 indent_size = 2
 ```
 
-### 3. Improve Date Field Coverage
+### Improve Date Field Coverage
 
 Current: 77.4% date coverage. Target: 90%+.
 
@@ -156,19 +156,19 @@ Approach:
 
 ## Medium-Term Enhancements (Quarter 1)
 
-Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
+Moved to [Next Steps Roadmap Appendix](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 
 ---
 
 ## Long-Term Vision (Quarter 2-4)
 
-Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
+Moved to [Next Steps Roadmap Appendix](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 
 ---
 
 ## Optional Enhancements
 
-Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
+Moved to [Next Steps Roadmap Appendix](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 
 ---
 
@@ -260,36 +260,36 @@ Skills required:
 This week:
 
 1. Review roadmap with team
-2. Decide commit strategy
-3. Begin selective commits
-4. Document commit process
+1. Decide commit strategy
+1. Begin selective commits
+1. Document commit process
 
 Next week:
 
 1. Complete all commits
-2. Add pre-commit hooks
-3. Create style guide
-4. Test CI integration
+1. Add pre-commit hooks
+1. Create style guide
+1. Test CI integration
 
 This month:
 
 1. Set up GitHub Actions
-2. Begin format cleanup
-3. Improve date coverage
-4. Review and iterate
+1. Begin format cleanup
+1. Improve date coverage
+1. Review and iterate
 
 ---
 
 ## Questions for Discussion
 
 1. Commit strategy: all at once or selective?
-2. Format issues: fix now or gradually?
-3. CI integration: which checks to enforce?
-4. Style guide: strict or flexible?
-5. Documentation portal: deploy timeline?
-6. Versioning: when to start?
-7. API docs: when to auto-generate?
-8. i18n: is internationalization required?
+1. Format issues: fix now or gradually?
+1. CI integration: which checks to enforce?
+1. Style guide: strict or flexible?
+1. Documentation portal: deploy timeline?
+1. Versioning: when to start?
+1. API docs: when to auto-generate?
+1. i18n: is internationalization required?
 
 ---
 
@@ -298,9 +298,9 @@ This month:
 The documentation system is production-ready with a solid foundation. Next focus areas:
 
 1. Commit remaining changes
-2. Integrate checks into CI/CD
-3. Create and enforce a documentation style guide
-4. Plan portal deployment milestones
+1. Integrate checks into CI/CD
+1. Create and enforce a documentation style guide
+1. Plan portal deployment milestones
 
 Status: ready to proceed with the next phase.
 

@@ -1,10 +1,10 @@
 # Best Practices
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Metrics Aggregation Guide](../03_METRICS_AGGREGATION.md)
 
-## 1. Aggregate at Appropriate Scope
+## Aggregate at Appropriate Scope
 
 Choose aggregation scope based on analysis goals:
 
@@ -19,7 +19,7 @@ request_aggregator = MetricsAggregator()
 minute_aggregator = MetricsAggregator()
 ```
 
-### 2. Reset Periodically for Time-Windowed Analysis
+### Reset Periodically for Time-Windowed Analysis
 
 ```python
 import time
@@ -41,7 +41,7 @@ while True:
         last_report = time.time()
 ```
 
-### 3. Export to Monitoring Systems
+### Export to Monitoring Systems
 
 Integrate with Prometheus, Datadog, etc.:
 
@@ -65,7 +65,7 @@ def export_to_prometheus(summary):
     cache_hit_rate.observe(summary.avg_cache_hit_rate)
 ```
 
-### 4. Alert on Anomalies
+### Alert on Anomalies
 
 Set up automated alerts based on percentiles:
 

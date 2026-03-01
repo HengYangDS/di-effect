@@ -20,7 +20,7 @@ Interactive Jupyter notebooks for hands-on learning of di-effect patterns.
 
 ## Getting Started
 
-### 1. Install Jupyter (Optional)
+### Install Jupyter (Optional)
 
 ```bash
 # Install core + data packages (from repo)
@@ -30,7 +30,7 @@ pip install -e packages/di-effect-core -e packages/di-effect-data
 pip install jupyter ipykernel
 ```
 
-### 2. Launch Jupyter
+### Launch Jupyter
 
 ```bash
 jupyter notebook --notebook-dir=examples/notebooks
@@ -38,7 +38,7 @@ jupyter notebook --notebook-dir=examples/notebooks
 
 Your browser will open to `http://localhost:8888`
 
-### 3. Open a Notebook
+### Open a Notebook
 
 Start with: **`quickstart/01_hello_di.ipynb`**
 
@@ -299,9 +299,9 @@ pip install -e packages/di-effect-data
 **Solutions**:
 
 1. **Restart kernel**: Kernel → Restart Kernel
-2. **Clear outputs**: Cell → All Output → Clear
-3. **Check memory**: Large datasets may exhaust RAM
-4. **Update packages**: `pip install --upgrade jupyter ipykernel`
+1. **Clear outputs**: Cell → All Output → Clear
+1. **Check memory**: Large datasets may exhaust RAM
+1. **Update packages**: `pip install --upgrade jupyter ipykernel`
 
 #### Issue 3: Cells Execute Out of Order
 
@@ -325,15 +325,15 @@ pip install -e packages/di-effect-data
    jupyter nbextension enable --py jupyter_mermaid
    ```
 
-2. **JupyterLab**: Install extension
+1. **JupyterLab**: Install extension
 
    ```bash
    jupyter labextension install jupyterlab-mermaid
    ```
 
-3. **VS Code**: Built-in support (should work automatically)
+1. **VS Code**: Built-in support (should work automatically)
 
-4. **Alternative**: Copy Mermaid code to <https://mermaid.live> for rendering
+1. **Alternative**: Copy Mermaid code to <https://mermaid.live> for rendering
 
 #### Issue 5: Import Errors in Notebook Cells
 
@@ -354,10 +354,10 @@ from di_effect_core.injector import Injector  # Missing .core
 ### Getting Help
 
 1. **Check error messages**: Read the full traceback
-2. **Restart kernel**: Often fixes transient issues
-3. **Run from fresh**: Kernel → Restart & Run All
-4. **Check examples**: Compare with working Python examples in `examples/`
-5. **Open issue**: If problem persists, report with notebook + error
+1. **Restart kernel**: Often fixes transient issues
+1. **Run from fresh**: Kernel → Restart & Run All
+1. **Check examples**: Compare with working Python examples in `examples/`
+1. **Open issue**: If problem persists, report with notebook + error
 
 ---
 

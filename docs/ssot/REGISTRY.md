@@ -1,12 +1,12 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
 - **Reference map**: [SSOT Index](README.md)
 
-## 1. Purpose
+## Purpose
 
 > **Section Goal**: Provide a single registry for all SSOT docs and prevent drift.
 
@@ -15,7 +15,7 @@ registry. New documents must be registered here before they are linked elsewhere
 
 ---
 
-## 2. Doc ID Scheme
+## Doc ID Scheme
 
 > **Section Goal**: Define stable identifiers that do not change on rename.
 
@@ -36,7 +36,7 @@ Rules:
 
 ---
 
-## 2.1 Domain Map (Path Prefixes)
+## Domain Map (Path Prefixes)
 
 > **Section Goal**: Provide a single SSOT map from path prefixes to domains.
 
@@ -56,7 +56,7 @@ Rules:
 
 ---
 
-## 3. Governance
+## Governance
 
 > **Section Goal**: Enforce SSOT, MECE, and deterministic updates.
 
@@ -68,13 +68,13 @@ Rules:
 - `Index` and `Template` roles are navigational, not canonical.
 - Do not auto-regenerate IDs; append new entries and preserve existing IDs.
 - Naming rules are enforced by SSOT-02 in
-  [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md).
+  [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md).
 
 ---
 
-## 4. Registry
+## Registry
 
-### 4.1 Root
+### Root
 
 | Doc ID       | Path                              | Role      | Status | Notes                                 |
 | ------------ | --------------------------------- | --------- | ------ | ------------------------------------- |
@@ -87,7 +87,7 @@ Rules:
 | DOC-ROOT-013 | 00_DEPLOYMENT_CHECKLIST.md        | Checklist | Active | Documentation portal deployment guide |
 | DOC-ROOT-014 | 01_NEXT_STEPS_ROADMAP_APPENDIX.md | Appendix  | Active | Detailed roadmap appendix             |
 
-### 4.2 Core
+### Core
 
 | Doc ID       | Path                                                                                          | Role     | Status   | Notes                                 |
 | ------------ | --------------------------------------------------------------------------------------------- | -------- | -------- | ------------------------------------- |
@@ -177,7 +177,7 @@ Rules:
 | DOC-CORE-084 | core/05/05_PHASE4_PRODUCTION/09_TYPE_SYSTEM_IMPLEMENTATION_GUIDE.md                           | Appendix | Active   |                                       |
 | DOC-CORE-085 | core/05/05_PHASE4_PRODUCTION/10_SUMMARY.md                                                    | Spec     | Active   |                                       |
 
-### 4.3 ADR
+### ADR
 
 | Doc ID      | Path                                                                                       | Role     | Status     | Notes                                |
 | ----------- | ------------------------------------------------------------------------------------------ | -------- | ---------- | ------------------------------------ |
@@ -238,6 +238,8 @@ Rules:
 | DOC-ADR-096 | adr/reports/ADR_AUDIT_REPORT/12_MECE_AXES.md                                               | Appendix | Active     |                                      |
 | DOC-ADR-097 | adr/reports/ADR_AUDIT_REPORT/13_MECE_AND_OVERLAP_DIAGNOSTICS.md                            | Appendix | Active     |                                      |
 | DOC-ADR-098 | adr/reports/ADR_AUDIT_REPORT/14_MERGE_SPLIT_AND_NEW_ADR_ASSESSMENT.md                      | Appendix | Active     |                                      |
+| DOC-ADR-099 | adr/current/ADR-001-IMMUTABILITY/APPENDIX.md                                               | Appendix | Active     |                                      |
+| DOC-ADR-100 | adr/current/ADR-029-MAPBACKEND_STRATEGY/APPENDIX.md                                        | Appendix | Active     |                                      |
 | DOC-ADR-099 | adr/reports/ADR_AUDIT_REPORT/15_PROOF_OBLIGATIONS_AND_QUALITY_GATES.md                     | Appendix | Active     |                                      |
 | DOC-ADR-100 | adr/reports/ADR_AUDIT_REPORT/16_CI_VERIFICATION_MATRIX.md                                  | Appendix | Active     |                                      |
 | DOC-ADR-101 | adr/reports/ADR_AUDIT_REPORT/17_GAP_REGISTER.md                                            | Appendix | Active     |                                      |
@@ -260,7 +262,7 @@ Rules:
 | DOC-ADR-118 | adr/reports/ADR_AUDIT_REPORT/34_ACCEPTANCE_SUMMARY.md                                      | Appendix | Active     |                                      |
 | DOC-ADR-119 | adr/reports/ADR_AUDIT_REPORT/35_EXECUTION_STATUS.md                                        | Appendix | Active     |                                      |
 
-### 4.4 Guides
+### Guides
 
 | Doc ID        | Path                                                                                                                                  | Role   | Status | Notes                                         |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | --------------------------------------------- |
@@ -433,7 +435,7 @@ Rules:
 | DOC-GUIDE-167 | guides/usage/08_APPLICATION_PATTERNS/06_VERSION_HISTORY.md                                                                            | Guide  | Active |                                               |
 | DOC-GUIDE-168 | guides/usage/08_APPLICATION_PATTERNS/07_MAINTENANCE.md                                                                                | Guide  | Active |                                               |
 
-### 4.5 Data Platform
+### Data Platform
 
 | Doc ID       | Path                                                                                                                                                                             | Role     | Status | Notes                         |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ | ----------------------------- |
@@ -726,45 +728,54 @@ Rules:
 | DOC-DATA-287 | guides/data-platform/90_APPENDIX/27_UNIFIED_SUBSTRATE_MATRIX.md                                                                                                                  | Appendix | Active |                               |
 | DOC-DATA-288 | guides/data-platform/90_APPENDIX/28_EVOLUTION_PATH_MATRIX.md                                                                                                                     | Appendix | Active |                               |
 
-### 4.6 Planning
+### Planning
 
-| Doc ID       | Path                                                                    | Role     | Status | Notes                   |
-| ------------ | ----------------------------------------------------------------------- | -------- | ------ | ----------------------- |
-| DOC-PLAN-001 | planning/00/01_ECOSYSTEM_PLAN.md                                        | Plan     | Active |                         |
-| DOC-PLAN-002 | planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md                              | Plan     | Active |                         |
-| DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md                                 | Plan     | Active |                         |
-| DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md                                 | Plan     | Active |                         |
-| DOC-PLAN-005 | planning/README.md                                                      | Index    | Active |                         |
-| DOC-PLAN-006 | planning/00/05_ECOSYSTEM_PLAN_APPENDIX.md                               | Appendix | Active | Ecosystem plan appendix |
-| DOC-PLAN-007 | planning/01/01_IR_EXECUTION_PLAN.md                                     | Plan     | Active | IR execution plan       |
-| DOC-PLAN-008 | planning/00/01_ECOSYSTEM_PLAN/01_1_EXECUTIVE_SUMMARY.md                 | Plan     | Active |                         |
-| DOC-PLAN-009 | planning/00/01_ECOSYSTEM_PLAN/02_2_GOALS.md                             | Plan     | Active |                         |
-| DOC-PLAN-010 | planning/00/01_ECOSYSTEM_PLAN/03_3_NON_GOALS.md                         | Plan     | Active |                         |
-| DOC-PLAN-011 | planning/00/01_ECOSYSTEM_PLAN/04_4_ALIGNMENT_WITH_FINAL_DESIGN_SSOT.md  | Plan     | Active |                         |
-| DOC-PLAN-012 | planning/00/01_ECOSYSTEM_PLAN/05_5_CORE_ARCHITECTURE_OVERVIEW.md        | Plan     | Active |                         |
-| DOC-PLAN-013 | planning/00/01_ECOSYSTEM_PLAN/06_6_CORE_SCOPE_DI_EFFECT_CORE.md         | Plan     | Active |                         |
-| DOC-PLAN-014 | planning/00/01_ECOSYSTEM_PLAN/07_7_CORE_DEPENDENCY_POLICY.md            | Plan     | Active |                         |
-| DOC-PLAN-015 | planning/00/01_ECOSYSTEM_PLAN/08_8_STDLIB_SCOPE_DI_EFFECT_STDLIB.md     | Plan     | Active |                         |
-| DOC-PLAN-016 | planning/00/01_ECOSYSTEM_PLAN/09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md | Plan     | Active |                         |
-| DOC-PLAN-017 | planning/00/01_ECOSYSTEM_PLAN/10_OBSERVABILITY_PACKAGE_DETAIL.md        | Plan     | Active |                         |
-| DOC-PLAN-018 | planning/00/01_ECOSYSTEM_PLAN/11_TESTING_PACKAGE_DETAIL.md              | Plan     | Active |                         |
-| DOC-PLAN-019 | planning/00/01_ECOSYSTEM_PLAN/12_FUNCTIONAL_AND_DATA_PACKAGE_DETAIL.md  | Plan     | Active |                         |
-| DOC-PLAN-020 | planning/00/01_ECOSYSTEM_PLAN/13_MONOREPO_LAYOUT.md                     | Plan     | Active |                         |
-| DOC-PLAN-021 | planning/00/01_ECOSYSTEM_PLAN/14_VERSIONING_AND_RELEASE.md              | Plan     | Active |                         |
-| DOC-PLAN-022 | planning/00/01_ECOSYSTEM_PLAN/15_MIGRATION_GUIDANCE.md                  | Plan     | Active |                         |
-| DOC-PLAN-023 | planning/00/01_ECOSYSTEM_PLAN/16_RISK_REGISTER.md                       | Plan     | Active |                         |
-| DOC-PLAN-024 | planning/00/01_ECOSYSTEM_PLAN/17_EXPERT_COMMITTEE_REVIEW_SUMMARY.md     | Plan     | Active |                         |
-| DOC-PLAN-025 | planning/00/01_ECOSYSTEM_PLAN/18_MULTI_AGENT_COORDINATION_ROADMAP.md    | Plan     | Active |                         |
-| DOC-PLAN-026 | planning/00/01_ECOSYSTEM_PLAN/19_OPEN_DECISIONS.md                      | Plan     | Active |                         |
-| DOC-PLAN-027 | planning/00/01_ECOSYSTEM_PLAN/20_NEXT_ACTIONS.md                        | Plan     | Active |                         |
-| DOC-PLAN-028 | planning/00/01_ECOSYSTEM_PLAN/21_EXECUTION_ROADMAP_STAGES_0_5.md        | Plan     | Active |                         |
+| Doc ID       | Path                                                                                  | Role     | Status | Notes                   |
+| ------------ | ------------------------------------------------------------------------------------- | -------- | ------ | ----------------------- |
+| DOC-PLAN-001 | planning/00/01_ECOSYSTEM_PLAN.md                                                      | Plan     | Active |                         |
+| DOC-PLAN-002 | planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md                                            | Plan     | Active |                         |
+| DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md                                               | Plan     | Active |                         |
+| DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md                                               | Plan     | Active |                         |
+| DOC-PLAN-005 | planning/README.md                                                                    | Index    | Active |                         |
+| DOC-PLAN-006 | planning/00/05_ECOSYSTEM_PLAN_APPENDIX.md                                             | Appendix | Active | Ecosystem plan appendix |
+| DOC-PLAN-007 | planning/01/01_IR_EXECUTION_PLAN.md                                                   | Plan     | Active | IR execution plan       |
+| DOC-PLAN-008 | planning/00/01_ECOSYSTEM_PLAN/01_1_EXECUTIVE_SUMMARY.md                               | Plan     | Active |                         |
+| DOC-PLAN-009 | planning/00/01_ECOSYSTEM_PLAN/02_2_GOALS.md                                           | Plan     | Active |                         |
+| DOC-PLAN-010 | planning/00/01_ECOSYSTEM_PLAN/03_3_NON_GOALS.md                                       | Plan     | Active |                         |
+| DOC-PLAN-011 | planning/00/01_ECOSYSTEM_PLAN/04_4_ALIGNMENT_WITH_FINAL_DESIGN_SSOT.md                | Plan     | Active |                         |
+| DOC-PLAN-012 | planning/00/01_ECOSYSTEM_PLAN/05_5_CORE_ARCHITECTURE_OVERVIEW.md                      | Plan     | Active |                         |
+| DOC-PLAN-013 | planning/00/01_ECOSYSTEM_PLAN/06_6_CORE_SCOPE_DI_EFFECT_CORE.md                       | Plan     | Active |                         |
+| DOC-PLAN-014 | planning/00/01_ECOSYSTEM_PLAN/07_7_CORE_DEPENDENCY_POLICY.md                          | Plan     | Active |                         |
+| DOC-PLAN-015 | planning/00/01_ECOSYSTEM_PLAN/08_8_STDLIB_SCOPE_DI_EFFECT_STDLIB.md                   | Plan     | Active |                         |
+| DOC-PLAN-016 | planning/00/01_ECOSYSTEM_PLAN/09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md               | Plan     | Active |                         |
+| DOC-PLAN-017 | planning/00/01_ECOSYSTEM_PLAN/10_OBSERVABILITY_PACKAGE_DETAIL.md                      | Plan     | Active |                         |
+| DOC-PLAN-018 | planning/00/01_ECOSYSTEM_PLAN/11_TESTING_PACKAGE_DETAIL.md                            | Plan     | Active |                         |
+| DOC-PLAN-019 | planning/00/01_ECOSYSTEM_PLAN/12_FUNCTIONAL_AND_DATA_PACKAGE_DETAIL.md                | Plan     | Active |                         |
+| DOC-PLAN-020 | planning/00/01_ECOSYSTEM_PLAN/13_MONOREPO_LAYOUT.md                                   | Plan     | Active |                         |
+| DOC-PLAN-021 | planning/00/01_ECOSYSTEM_PLAN/14_VERSIONING_AND_RELEASE.md                            | Plan     | Active |                         |
+| DOC-PLAN-022 | planning/00/01_ECOSYSTEM_PLAN/15_MIGRATION_GUIDANCE.md                                | Plan     | Active |                         |
+| DOC-PLAN-023 | planning/00/01_ECOSYSTEM_PLAN/16_RISK_REGISTER.md                                     | Plan     | Active |                         |
+| DOC-PLAN-024 | planning/00/01_ECOSYSTEM_PLAN/17_EXPERT_COMMITTEE_REVIEW_SUMMARY.md                   | Plan     | Active |                         |
+| DOC-PLAN-025 | planning/00/01_ECOSYSTEM_PLAN/18_MULTI_AGENT_COORDINATION_ROADMAP.md                  | Plan     | Active |                         |
+| DOC-PLAN-026 | planning/00/01_ECOSYSTEM_PLAN/19_OPEN_DECISIONS.md                                    | Plan     | Active |                         |
+| DOC-PLAN-027 | planning/00/01_ECOSYSTEM_PLAN/20_NEXT_ACTIONS.md                                      | Plan     | Active |                         |
+| DOC-PLAN-028 | planning/00/01_ECOSYSTEM_PLAN/21_EXECUTION_ROADMAP_STAGES_0_5.md                      | Plan     | Active |                         |
+| DOC-PLAN-029 | planning/01/01_IR_EXECUTION_PLAN/01_1_EXECUTIVE_SUMMARY_AND_GOALS.md                  | Plan     | Active |                         |
+| DOC-PLAN-030 | planning/01/01_IR_EXECUTION_PLAN/02_2_PHASE_PLAN_MONTH_1.md                           | Plan     | Active |                         |
+| DOC-PLAN-031 | planning/01/01_IR_EXECUTION_PLAN/03_3_PHASE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md | Plan     | Active |                         |
+| DOC-PLAN-032 | planning/01/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION.md                     | Plan     | Active |                         |
+| DOC-PLAN-033 | planning/01/01_IR_EXECUTION_PLAN/05_5_PHASE_2_6_DETAILED_PLAN.md                      | Plan     | Active |                         |
+| DOC-PLAN-034 | planning/01/01_IR_EXECUTION_PLAN/06_6_PHASE_2_6_EXECUTION_BREAKDOWN.md                | Plan     | Active |                         |
+| DOC-PLAN-035 | planning/01/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING.md               | Plan     | Active |                         |
+| DOC-PLAN-036 | planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md         | Plan     | Active |                         |
 
 ---
 
-## 5. Version History
+## Version History
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 4.1     | 2026-03-01 | Split IR execution plan into section files; register new planning section docs.                                       |
 | 4.0     | 2026-02-28 | Split long docs into section files; register new section docs; resolve DOC-GUIDE-039 duplication.                     |
 | 3.9     | 2026-02-28 | Register ADR code link registry and dashboard templates guide.                                                        |
 | 3.8     | 2026-02-27 | Register IR execution architecture guide.                                                                             |

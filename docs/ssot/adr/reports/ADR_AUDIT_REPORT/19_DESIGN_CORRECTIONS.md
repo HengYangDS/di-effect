@@ -1,8 +1,8 @@
 # ADR Audit Report: Design Corrections
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
 
 1. Introduce a dependency identity SSOT to unify type-based DI and name-based string keys (ADR-030).
 1. Absorb Field capabilities and remove facade/metaphor wrappers from core (ADR-031).

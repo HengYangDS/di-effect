@@ -1,11 +1,11 @@
 # Data Platform - Operations Runbook - Performance and Backfill
 
-- **Index**: [../README.md](../README.md)
-- **Section Index**: [README.md](README.md)
-- **Back**: [../../README.md](../../README.md)
-- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](../README.md)
+- **Section Index**: [Data Platform - Operations Runbook](README.md)
+- **Back**: [Guides Index](../../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---

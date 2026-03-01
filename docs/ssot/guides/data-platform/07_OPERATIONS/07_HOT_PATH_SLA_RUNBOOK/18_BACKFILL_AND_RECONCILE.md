@@ -1,8 +1,8 @@
 # Backfill and Reconcile
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Recover correctness without breaking L1 SLA.
 
@@ -15,10 +15,10 @@ Trigger conditions:
 Procedure (minimal):
 
 1. Freeze patch writes for the affected window.
-2. Recompute minute bars from tick/quote source for the window.
-3. Write patch rows with incremented `patch_version`.
-4. Validate `quality.pass` and PIT invariants.
-5. Resume patch and update the data map status.
+1. Recompute minute bars from tick/quote source for the window.
+1. Write patch rows with incremented `patch_version`.
+1. Validate `quality.pass` and PIT invariants.
+1. Resume patch and update the data map status.
 
 Notes:
 

@@ -27,9 +27,9 @@ remain authoritative; this folder records local decisions and references them.
 ## Workflow
 
 1. Draft a spec in `specs/` if behavior or API changes are involved.
-2. Record the durable choice here when it is accepted.
-3. Add a change note in `changes/` for the implementation delta.
-4. Promote to SSOT/ADR when the decision crosses architecture boundaries.
+1. Record the durable choice here when it is accepted.
+1. Add a change note in `changes/` for the implementation delta.
+1. Promote to SSOT/ADR when the decision crosses architecture boundaries.
 
 ---
 

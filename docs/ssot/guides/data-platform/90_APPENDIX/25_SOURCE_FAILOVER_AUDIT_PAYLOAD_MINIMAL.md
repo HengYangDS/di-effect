@@ -1,8 +1,8 @@
 # Source Failover Audit Payload (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
 
 > **Goal**: Provide a consistent audit payload for source failover and degradation.
 
@@ -47,4 +47,4 @@ Notes:
 - Emit `source.failover.count` and `source.degraded` signals alongside the audit event.
 - Store payloads in append-only audit sinks.
 - Source resilience overview: see
-  [04_SOURCE_RESILIENCE_CHEATSHEET.md](../04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+  [Data Platform - Source Resilience Cheatsheet](../04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).

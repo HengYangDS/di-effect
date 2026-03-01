@@ -1,9 +1,8 @@
-# 4.2 Data Retention, Deletion, and Legal Hold (Minimal)
+# Data Retention, Deletion, and Legal Hold (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Other Focus Areas - Governance and Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
 
 > **Goal**: Ensure deletion is approved, auditable, and blocked by legal hold.
 
@@ -20,9 +19,9 @@ Lifecycle states (minimal):
 Deletion flow:
 
 1. Submit delete request + approvals.
-2. Check `governance.legal_hold` + downstream dependencies.
-3. Execute purge and generate `purge_report.json`.
-4. Update data map + emit audit event.
+1. Check `governance.legal_hold` + downstream dependencies.
+1. Execute purge and generate `purge_report.json`.
+1. Update data map + emit audit event.
 
 Notes:
 

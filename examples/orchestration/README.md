@@ -105,21 +105,21 @@ class FactorCalculator:
         self, factor_name: str, config: FactorConfig
     ) -> Result[str, FactorResult]:
         """Calculate factor with caching"""
-        # 1. Check cache
+        # Check cache
         cached = self.cache.get(f"factor:{factor_name}:{config.target_date}")
         if cached.is_success():
             return Success(cached.value)
 
-        # 2. Query data
+        # Query data
         data = self.db.query_ohlcv(config.universe, ...)
 
-        # 3. Calculate
+        # Calculate
         factor_values = compute_factor(data, factor_name)
 
-        # 4. Upload to storage
+        # Upload to storage
         self.storage.upload_factor(factor_name, config.target_date, factor_values)
 
-        # 5. Cache result
+        # Cache result
         self.cache.set(cache_key, factor_values, ttl_seconds=86400)
 
         return Success(factor_values)

@@ -1,19 +1,19 @@
-# 4. Alignment with Final Design SSOT
+# Alignment with Final Design SSOT
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
 Core stays aligned with the SSOT design set:
 
-- [core/00/00_STATUS.md](../../../core/00/00_STATUS.md)
-- [core/01/01_LAYERS_DSL.md](../../../core/01/01_LAYERS_DSL.md)
-- [core/02/01_CORE_TYPES_SPEC.md](../../../core/02/01_CORE_TYPES_SPEC.md)
-- [core/03/01_CORE_TYPES_IMPLEMENTATION.md](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
-- [core/03/02_DI_SYSTEM.md](../../../core/03/02_DI_SYSTEM.md)
-- [core/03/03_UTILITIES.md](../../../core/03/03_UTILITIES.md)
-- [core/03/04_HOOKS_PLUGINS.md](../../../core/03/04_HOOKS_PLUGINS.md)
-- [adr/ADR_INDEX.md](../../../adr/ADR_INDEX.md) and [adr/README.md](../../../adr/README.md)
+- [DI + Effect Framework - Project Status Report](../../../core/00/00_STATUS.md)
+- [01 Architecture Layers and DSL](../../../core/01/01_LAYERS_DSL.md)
+- [02 Core Type System Specification](../../../core/02/01_CORE_TYPES_SPEC.md)
+- [03 Core Type Implementation](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+- [03 Dependency Injection System Implementation](../../../core/03/02_DI_SYSTEM.md)
+- [03 Utility Implementations](../../../core/03/03_UTILITIES.md)
+- [03 Hooks and Plugin System](../../../core/03/04_HOOKS_PLUGINS.md)
+- [ADR Index (di-effect-core)](../../../adr/ADR_INDEX.md) and [Architecture Decision Records (ADR)](../../../adr/README.md)
 
 Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across
 docs is required.

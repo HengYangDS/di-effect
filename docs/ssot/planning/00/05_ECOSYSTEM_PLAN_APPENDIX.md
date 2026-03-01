@@ -1,14 +1,14 @@
-# 00.05 - Ecosystem Plan Appendix
+# Ecosystem Plan Appendix
 
 - **Document Series**: 00 Planning (Appendix)
-- **Parent**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
+- **Parent**: [Ecosystem Plan (Monorepo + Extensions)](01_ECOSYSTEM_PLAN.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Planning Index](../README.md)
 
 ---
 
-## 20. Execution Roadmap (Stages 0-5)
+## Execution Roadmap (Stages 0-5)
 
 > **Section Goal**: Track the execution stages and completion status.
 

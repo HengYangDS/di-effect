@@ -1,7 +1,7 @@
 # ADR Index (di-effect-core)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-03-01
 - **Reference map**: This document
 
 ## Purpose

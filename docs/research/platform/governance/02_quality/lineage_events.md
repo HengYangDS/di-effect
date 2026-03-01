@@ -1,4 +1,4 @@
-# 02 Access and Standards: Lineage Events
+# Access and Standards: Lineage Events
 
 - **Last Updated**: 2026-02-20
 

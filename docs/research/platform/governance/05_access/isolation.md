@@ -1,4 +1,4 @@
-# 05 Isolation and Ops: Access and Enforcement
+# Isolation and Ops: Access and Enforcement
 
 - **Last Updated**: 2026-02-20
 
@@ -7,9 +7,9 @@
 Execution flow:
 
 1. Submit access request with `tenant_id`, `role`, `dataset_id`.
-2. Approval generates a policy version with audit logs.
-3. Enforce field filters and masking at view/API layers.
-4. Periodic review and access revocation with compliance reports.
+1. Approval generates a policy version with audit logs.
+1. Enforce field filters and masking at view/API layers.
+1. Periodic review and access revocation with compliance reports.
 
 Isolation levels:
 

@@ -1,7 +1,7 @@
 # ADR: Dependency Map - di-effect-core
 
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-03-01
 - **Reference map**: [ADR Index](ADR_INDEX.md)
 
 ## Purpose

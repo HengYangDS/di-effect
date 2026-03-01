@@ -1,4 +1,4 @@
-# 03 Metadata and Runbooks: Risk Monitoring
+# Metadata and Runbooks: Risk Monitoring
 
 - **Last Updated**: 2026-02-20
 

@@ -1,4 +1,4 @@
-# 01 Overview and Fit: Summary
+# Overview and Fit: Summary
 
 ## DDB-01.01 Executive Summary
 

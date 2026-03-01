@@ -1,4 +1,4 @@
-# 01 Overview and Fit: Version Facts and Limits
+# Overview and Fit: Version Facts and Limits
 
 ## DDB-01.09 Version Facts and Limits (Baseline)
 

@@ -1,4 +1,4 @@
-# 11. Cost & Workload Management
+# Cost & Workload Management
 
 Cost optimization, workload classification, and resource tiering
 

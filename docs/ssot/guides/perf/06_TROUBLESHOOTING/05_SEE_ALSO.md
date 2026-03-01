@@ -2,9 +2,9 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
+- **Reference map**: [Performance Troubleshooting Guide](../06_TROUBLESHOOTING.md)
 
 - [Benchmark Guide](../01_BENCHMARKS.md)
 

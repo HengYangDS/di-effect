@@ -1,4 +1,4 @@
-# 13 Delivery Readiness: Alignment with di-effect
+# Delivery Readiness: Alignment with di-effect
 
 - **Last Updated**: 2026-02-20
 

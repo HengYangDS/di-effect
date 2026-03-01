@@ -1,4 +1,4 @@
-# 17 Closeout Summary: Integration Map
+# Closeout Summary: Integration Map
 
 - **Last Updated**: 2026-02-20
 

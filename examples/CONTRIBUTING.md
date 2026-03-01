@@ -315,16 +315,16 @@ Directory purpose:
 **Decision Guide**:
 
 1. **Core patterns** (DI, Result, Effect) → `foundations/`
-2. **Pipeline patterns** → `dsl_and_pipelines/`
-3. **Data connectors** → `data_ingestion/`
-4. **Domain-specific** (finance, etc.) → `quant_scenarios/`
-5. **Advanced topics** → `advanced_production/`
+1. **Pipeline patterns** → `dsl_and_pipelines/`
+1. **Data connectors** → `data_ingestion/`
+1. **Domain-specific** (finance, etc.) → `quant_scenarios/`
+1. **Advanced topics** → `advanced_production/`
 
 ---
 
 ## 🔗 Cross-Reference Integration
 
-### 1. Add to INDEX.md
+### Add to INDEX.md
 
 Update `examples/INDEX.md` in appropriate sections:
 
@@ -338,7 +338,7 @@ Update `examples/INDEX.md` in appropriate sections:
 | **your_example.py** | 15min | Your description | `python -m examples.category.your_example` |
 ```
 
-### 2. Update Category README
+### Update Category README
 
 Add to category's README (e.g., `foundations/README.md`):
 
@@ -349,7 +349,7 @@ X. **`your_example.py`** - [Brief description]
    *Learn: [Key concepts]*
 ```
 
-### 3. Add Related Examples Footer
+### Add Related Examples Footer
 
 At the end of your file:
 
@@ -603,10 +603,10 @@ output.section("[OK] Concept demonstrated")
 When improving an existing example:
 
 1. **Don't change the core concept** - keep original purpose
-2. **Add, don't replace** - add new examples, keep old ones
-3. **Update docstrings** - ensure documentation is current
-4. **Test thoroughly** - verify no regressions
-5. **Update cross-references** - if file moved/renamed
+1. **Add, don't replace** - add new examples, keep old ones
+1. **Update docstrings** - ensure documentation is current
+1. **Test thoroughly** - verify no regressions
+1. **Update cross-references** - if file moved/renamed
 
 ### Example Enhancement Checklist
 
@@ -623,24 +623,24 @@ When improving an existing example:
 
 ## 📦 Submission Process
 
-### 1. Fork and Branch
+### Fork and Branch
 
 ```bash
 git checkout -b examples/your-example-name
 ```
 
-### 2. Create Your Example
+### Create Your Example
 
 Follow all checklists and templates above.
 
-### 3. Update Documentation
+### Update Documentation
 
 - Add to `INDEX.md`
 - Update category README
 - Add Related Examples footer
 - Update main `examples/README.md` if adding new category
 
-### 4. Self-Review Checklist
+### Self-Review Checklist
 
 - [ ] Follows template structure
 - [ ] Module docstring complete
@@ -656,7 +656,7 @@ Follow all checklists and templates above.
 - [ ] Guidelines compliant ([rules/guidelines.md](../rules/guidelines.md))
 - [ ] English only (no Chinese)
 
-### 5. Submit Pull Request
+### Submit Pull Request
 
 **PR Title**: `feat(examples): add [your example name]`
 
@@ -714,9 +714,9 @@ Brief description of the example
 Before contributing, review:
 
 1. **Existing Examples**: Study `foundations/` directory
-2. **Guidelines**: Read [rules/guidelines.md](../rules/guidelines.md)
-3. **INDEX**: Review `examples/INDEX.md` for organization
-4. **Quick Reference**: Check `REFERENCE.md` for patterns
+1. **Guidelines**: Read [rules/guidelines.md](../rules/guidelines.md)
+1. **INDEX**: Review `examples/INDEX.md` for organization
+1. **Quick Reference**: Check `REFERENCE.md` for patterns
 
 ---
 

@@ -1,4 +1,4 @@
-# 17 Closeout Phase Plan: Phase 1 Execution
+# Closeout Phase Plan: Phase 1 Execution
 
 - **Last Updated**: 2026-02-20
 
@@ -9,12 +9,12 @@ Goal: validate DolphinDB capability, SLA, and consistency with a minimal closed 
 Steps:
 
 1. Scope freeze: select 1-2 critical paths (tick to minute to serving).
-2. Data prep: confirm `schema.version`, partition keys, and sample window.
-3. Pipeline build: ingest to clean to aggregate to publish.
-4. Performance tests: throughput, P95/P99 baselines.
-5. Consistency checks: batch/stream parity, PIT/replay alignment.
-6. Reliability drills: subscription interruptions, patch, HA failover.
-7. Evidence pack: generate auditable outputs (per DDB-09.01 in
+1. Data prep: confirm `schema.version`, partition keys, and sample window.
+1. Pipeline build: ingest to clean to aggregate to publish.
+1. Performance tests: throughput, P95/P99 baselines.
+1. Consistency checks: batch/stream parity, PIT/replay alignment.
+1. Reliability drills: subscription interruptions, patch, HA failover.
+1. Evidence pack: generate auditable outputs (per DDB-09.01 in
    `../02_poc_planning/evidence_pack.md`).
 
 Minimum acceptance:

@@ -46,7 +46,7 @@ documentation.
 ## Related Sections
 
 - **Main Evaluation**: [DolphinDB README](../README.md)
-- **Executive Summary**: [00_EXECUTIVE_SUMMARY.md](../00_EXECUTIVE_SUMMARY.md)
+- **Executive Summary**: [executive_summary.md](../executive_summary.md)
 
 **Navigation**:
 

@@ -1,8 +1,8 @@
 # PIT Backfill Run Template
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Quant Blueprint (Centralized, Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a minimal, auditable backfill run template for PIT datasets.
 
@@ -42,10 +42,10 @@ metadata:
 Backfill steps (minimal):
 
 1. Freeze patch writes for the target window.
-2. Recompute minute bars from tick/quote sources.
-3. Write patch rows with incremented `patch_version`.
-4. Validate `quality.pass`, `pit.gap.count`, and parity diff.
-5. Resume patch writes and emit lineage + audit events.
+1. Recompute minute bars from tick/quote sources.
+1. Write patch rows with incremented `patch_version`.
+1. Validate `quality.pass`, `pit.gap.count`, and parity diff.
+1. Resume patch writes and emit lineage + audit events.
 
 Outputs and evidence:
 

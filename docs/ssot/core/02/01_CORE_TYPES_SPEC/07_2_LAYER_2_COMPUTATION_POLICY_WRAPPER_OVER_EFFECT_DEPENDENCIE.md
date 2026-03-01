@@ -1,14 +1,14 @@
-# 02.2 Layer 2: Computation - policy wrapper over Effect + dependencies
+# Layer 2: Computation - policy wrapper over Effect + dependencies
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [02 Core Type System Specification](../01_CORE_TYPES_SPEC.md)
 
 > **Section Goal**: Add dependency metadata on top of Effect and implement lazy dependency analysis.
 
 Computation is a policy wrapper over Effect, not an FP abstraction.
 
-## 2.1 Design principles - ADR-002
+## Design principles - ADR-002
 
 Computation is an **extension of Effect** with dependency metadata:
 
@@ -73,9 +73,9 @@ flowchart LR
 
 1. **Composition pattern**: Computation wraps Effect and adds dependency metadata and extension
    hooks.
-2. **Lazy analysis**: cached_property delays dependency analysis to avoid startup cost.
-3. **Three-step extraction**: signature reflection -> type hints -> explicit marker parsing.
-4. **Independence**: no Injector references, single responsibility.
+1. **Lazy analysis**: cached_property delays dependency analysis to avoid startup cost.
+1. **Three-step extraction**: signature reflection -> type hints -> explicit marker parsing.
+1. **Independence**: no Injector references, single responsibility.
 
 **Key takeaway**: Effect is enhanced, not replaced.
 
@@ -89,7 +89,7 @@ flowchart LR
 | Extension hooks | metadata/policy/hooks | ADR-002 |
 | Composability   | map/flat_map          | ADR-002 |
 
-### 2.2 Full type definition
+### Full type definition
 
 **Core components**:
 

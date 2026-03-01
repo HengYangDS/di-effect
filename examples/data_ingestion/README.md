@@ -584,8 +584,8 @@ async def fetch_data():
 **A**: Your connection pool is exhausted. Either:
 
 1. Increase max_size in ConnectionPool
-2. Reduce concurrent queries
-3. Check for connection leaks (unclosed connections)
+1. Reduce concurrent queries
+1. Check for connection leaks (unclosed connections)
 
 **See**: `rdbms_connector.py` (connection pool configuration)
 
@@ -594,8 +594,8 @@ async def fetch_data():
 **A**: Check your query plan with `explain` and ensure:
 
 1. Partition pruning is working (WHERE clause on partition key)
-2. You're not selecting unnecessary columns (use specific columns, not `SELECT *`)
-3. Date range is reasonable (\<1 month for minute data)
+1. You're not selecting unnecessary columns (use specific columns, not `SELECT *`)
+1. Date range is reasonable (\<1 month for minute data)
 
 **See**: `dolphindb_timeseries.py` (optimization section)
 

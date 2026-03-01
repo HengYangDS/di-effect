@@ -1,12 +1,12 @@
-# 00.3 Quick Start
+# Quick Start
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
 
 > **Section Goal**: Get up and running with DI + Effect in 5 minutes.
 
-## 3.1 Install
+## Install
 
 ```bash
 # The framework is implemented in di-effect-core
@@ -17,7 +17,7 @@ ENV-10
 # ENV-11
 ```
 
-### 3.2 Hello World - DI
+### Hello World - DI
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -26,11 +26,11 @@ from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 
-# 1. Create injector
+# Create injector
 injector = Injector()
 
 
-# 2. Register dependencies
+# Register dependencies
 class Database:
     def query(self, sql: str) -> str:
         return f"Result of {sql}"
@@ -39,25 +39,25 @@ class Database:
 injector.register(Database, lambda: Database(), Scope.SINGLETON)
 
 
-# 3. Declare dependency function
+# Declare dependency function
 @di.injectable
 def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, str]:
     return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
 
 
-# 4. Execute (db is injected automatically)
+# Execute (db is injected automatically)
 result = injector.run(get_users, limit=5)
 query_result = (
     result.unwrap()
 )  # Example output; in production use logger.info('query_result', result=result)
 ```
 
-### 3.3 Hello World - Effect
+### Hello World - Effect
 
 ```python
 from di_effect_core.runtime.effect import Effect
 
-# 1. Create Effect
+# Create Effect
 effect = (
     Effect.pure(10)
     .map(lambda x: x * 2)  # 20
@@ -65,12 +65,12 @@ effect = (
     .map(lambda x: f"Result: {x}")
 )
 
-# 2. Execute (lazy evaluation)
+# Execute (lazy evaluation)
 result = effect.run({})
 value_or_error = result.fold(lambda error: f"Error: {error}", lambda value: value)
 ```
 
-### 3.4 DI + Effect Composition
+### DI + Effect Composition
 
 ```python
 from di_effect_core.injector.core import Injector

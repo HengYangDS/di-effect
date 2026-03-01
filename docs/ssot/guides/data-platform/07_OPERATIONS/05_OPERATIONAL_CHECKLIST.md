@@ -1,11 +1,11 @@
 # Data Platform - Operations Runbook - Operational Checklist
 
-- **Index**: [../README.md](../README.md)
-- **Section Index**: [README.md](README.md)
-- **Back**: [../../README.md](../../README.md)
-- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](../README.md)
+- **Section Index**: [Data Platform - Operations Runbook](README.md)
+- **Back**: [Guides Index](../../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-22
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -33,9 +33,9 @@ Key takeaways:
 - Versioning and observability are non-optional.
 - Compatibility must be preserved across adapters.
 - Policy keys follow the policy registry (`di_effect_data/policy/registry.toml`); Policy DSL -
-  Metadata Keys in [../90_APPENDIX.md](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+  Metadata Keys in [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
   is the documentation mirror; signals are emitted by adapters and hooks.
-- Hot path SLA handling is centralized in [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md).
+- Hot path SLA handling is centralized in [Data Platform - Operations Runbook - Hot Path SLA (5s)](07_HOT_PATH_SLA_RUNBOOK.md).
 
 Summary:
 
@@ -191,7 +191,7 @@ Required report (weekly):
 - top cost drivers by `ownership.team`
 
 Template: see Ops Report Template (Minimal) (Ops Report Template) in
-[../90_APPENDIX.md](../90_APPENDIX/18_OPS_REPORT_TEMPLATE_MINIMAL.md).
+[Ops Report Template (Minimal)](../90_APPENDIX/18_OPS_REPORT_TEMPLATE_MINIMAL.md).
 
 ---
 

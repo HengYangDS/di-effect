@@ -4,7 +4,7 @@
 
 ## Guidance
 
-### 3.1 Code Standards
+### Code Standards
 
 #### File Encoding and Line Endings
 
@@ -284,7 +284,7 @@ handling.
 Use `typing.List/Dict/Tuple` for annotations; built-in generics (`list[T]`, `dict[K, V]`) are 3.9+
 only. Do not use `from __future__ import annotations` to preserve Python 3.6 parsing compatibility.
 
-### 3.2 Python Idioms
+### Python Idioms
 
 #### Context Managers (Always for resources, see Quick Ref)
 
@@ -328,7 +328,7 @@ paths; select the `immutables` backend when installed, otherwise fall back per t
 - Use async for I/O-bound work; use multiprocessing for CPU-bound work. Example (project-flavored):
   see Project Example Snippets: Async Design.
 
-### 3.3 Quality
+### Quality
 
 #### Testing Strategy (Pyramid)
 
@@ -474,7 +474,7 @@ secure vaults.
   - OR memory > 100MB AND growing unbounded
   - OR user latency > 100ms (perceptible delay)
 
-### 3.4 Core Principles
+### Core Principles
 
 #### SSOT (Single Source of Truth)
 
@@ -508,7 +508,7 @@ Extract and abstract common patterns. Single point of change.
   subclasses; convert only at boundaries (ADR-028).
 - **Output**: Core returns data only; emit telemetry via hooks/plugins (ADR-011).
 
-### 3.5 Repo Hygiene and Artifact Policy
+### Repo Hygiene and Artifact Policy
 
 Keep the repo root clean; all generated output goes under the artifact root (Artifact Paths).
 Rationale: keep working trees diff-stable and CI reproducible. Canonical output map: Artifact Paths.
@@ -521,7 +521,7 @@ Rationale: keep working trees diff-stable and CI reproducible. Canonical output 
 - Use project cache-routing hooks (Operational Flags and Commands).
 - Use repo hygiene scripts per the runbook registry (SSOT Reference Map).
 
-### 3.6 Documentation and SSOT
+### Documentation and SSOT
 
 SSOT documents live under the SSOT root (SSOT Reference Map) and are policy-gated. Rationale:
 SSOT prevents conflicting guidance and enables automated validation. **SSOT metadata (required):**
@@ -539,7 +539,7 @@ SSOT prevents conflicting guidance and enables automated validation. **SSOT meta
   Reference Map). Docs build output goes to the artifact root (Artifact Paths); see the docs build
   gate in SSOT Reference Map.
 
-### 3.7 Package Metadata and Dependency Policy
+### Package Metadata and Dependency Policy
 
 Package metadata is SSOT in the Package Metadata Policy (SSOT Reference Map). Rationale: consistent
 metadata and explicit deps prevent drift and surprise breakages. **PEP 621 metadata (SSOT):**
@@ -578,7 +578,7 @@ metadata and explicit deps prevent drift and surprise breakages. **PEP 621 metad
 
 - Use dependency/metadata gates and sync helpers per the runbook registry (SSOT Reference Map).
 
-### 3.8 CLI Conventions and Config Precedence
+### CLI Conventions and Config Precedence
 
 CLI guidance is SSOT in the CLI Config Precedence doc (SSOT Reference Map). Rationale: stable CLI
 contracts and precedence reduce environmental surprises. **Framework & options:**

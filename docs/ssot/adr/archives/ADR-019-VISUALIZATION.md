@@ -3,7 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Superseded
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 3.0

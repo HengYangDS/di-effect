@@ -1,4 +1,4 @@
-# 06 Implementation Delivery Readiness: Schema and Script Standards
+# Implementation Delivery Readiness: Schema and Script Standards
 
 - **Last Updated**: 2026-02-20
 

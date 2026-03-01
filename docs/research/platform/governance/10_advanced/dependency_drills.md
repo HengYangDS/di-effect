@@ -1,4 +1,4 @@
-# 10 Cross-Region and Lifecycle: Dependency Drills
+# Cross-Region and Lifecycle: Dependency Drills
 
 - **Last Updated**: 2026-02-20
 

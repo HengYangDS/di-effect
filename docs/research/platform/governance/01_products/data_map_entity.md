@@ -1,4 +1,4 @@
-# 01 Data Products and Examples: Data Map Entity
+# Data Products and Examples: Data Map Entity
 
 - **Last Updated**: 2026-02-20
 

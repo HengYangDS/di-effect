@@ -1,8 +1,8 @@
 # Usage Notes
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
 This document defines the standard terminology used across all design docs and code, following
 **enterprise framework design principles**:
@@ -23,5 +23,5 @@ Follow the classic translation triad:
 ### Requirements
 
 1. **Must use** terms in the "Standard term" column
-2. **Must not use** terms in the "Forbidden terms" column
-3. Prefer English terms in code; keep comments in English for consistency
+1. **Must not use** terms in the "Forbidden terms" column
+1. Prefer English terms in code; keep comments in English for consistency

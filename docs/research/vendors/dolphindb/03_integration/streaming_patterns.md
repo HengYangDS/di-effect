@@ -1,4 +1,4 @@
-# 03 Architecture and Models: Streaming Patterns
+# Architecture and Models: Streaming Patterns
 
 - **Last Updated**: 2026-02-20
 

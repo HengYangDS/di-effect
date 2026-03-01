@@ -1,11 +1,11 @@
-# 03.04 - Hooks and Plugin System
+# Hooks and Plugin System
 
 - **Document Series**: 03 Implementation Guide (Part 4/5)
-- **Previous**: [../03/03_UTILITIES.md](03_UTILITIES.md)
-- **Next**: [../03/05_TESTING.md](05_TESTING.md)
+- **Previous**: [03 Utility Implementations](03_UTILITIES.md)
+- **Next**: [03 Testing and Acceptance Standards](05_TESTING.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
@@ -27,13 +27,13 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 
 ## Table of Contents
 
-1. [hooks.py](#1-hookspy) - hook system (ADR-027)
-2. [plugins/opentelemetry.py](#2-pluginsopentelemetrypy---extension-only) - telemetry plugin
+1. [hooks.py](#hookspy) - hook system (ADR-027)
+1. [plugins/opentelemetry.py](#pluginsopentelemetrypy---extension-only) - telemetry plugin
    (ADR-015, extension-only, di-effect-observability)
 
 ---
 
-## 1. hooks.py
+## hooks.py
 
 > **Section Goal**: Implement the plugin hook system using Pluggy, define HookSpecs and HookManager,
 > and support dependency resolution, Computation execution, and Scope lifecycle extension points.
@@ -217,7 +217,7 @@ class MyPlugin:
 
 ---
 
-## 2. plugins/opentelemetry.py - extension-only
+## plugins/opentelemetry.py - extension-only
 
 > **Location**:
 > `packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py` (extension
@@ -344,7 +344,7 @@ Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path cove
 
 ## Next Steps
 
-Read [../03/05_TESTING.md](05_TESTING.md) for:
+Read [03 Testing and Acceptance Standards](05_TESTING.md) for:
 
 - Failure scenario testing (P1-5)
 - Performance checks (P1-6)

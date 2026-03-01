@@ -4,7 +4,7 @@
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-02-24
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
 ---

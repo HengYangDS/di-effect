@@ -42,20 +42,20 @@ including capability analysis, compatibility risks, and version baselines.
 ### For Decision Makers
 
 1. Read [overview.md](overview.md) - 5 minute summary
-2. Review [compatibility_risks.md](compatibility_risks.md) - Understand risks
-3. Check [Executive Summary](../00_EXECUTIVE_SUMMARY.md) - Final decision guide
+1. Review [compatibility_risks.md](compatibility_risks.md) - Understand risks
+1. Check [Executive Summary](../executive_summary.md) - Final decision guide
 
 ### For Architects
 
 1. Read [capabilities.md](capabilities.md) - Full capability matrix
-2. Review [assessment.md](assessment.md) - Detailed technical fit
-3. Check [version_facts.md](version_facts.md) - Technical constraints
+1. Review [assessment.md](assessment.md) - Detailed technical fit
+1. Check [version_facts.md](version_facts.md) - Technical constraints
 
 ### For Developers
 
 1. Review [sdk_plugins.md](sdk_plugins.md) - Integration APIs
-2. Check [streaming_batch.md](streaming_batch.md) - Processing patterns
-3. See [02_poc_planning](../02_poc_planning/README.md) - Next steps
+1. Check [streaming_batch.md](streaming_batch.md) - Processing patterns
+1. See [DolphinDB POC Planning](../02_poc_planning/README.md) - Next steps
 
 ---
 
@@ -71,9 +71,9 @@ including capability analysis, compatibility risks, and version baselines.
 
 ## Related Sections
 
-- **Next**: [02. POC Planning](../02_poc_planning/README.md) - Validation planning
-- **Integration**: [03. Integration](../03_integration/README.md) - Architecture patterns
-- **Execution**: [04. Phase Execution](../04_phase_execution/README.md) - Rollout plan
+- **Next**: [POC Planning](../02_poc_planning/README.md) - Validation planning
+- **Integration**: [Integration](../03_integration/README.md) - Architecture patterns
+- **Execution**: [Phase Execution](../04_phase_execution/README.md) - Rollout plan
 
 ---
 

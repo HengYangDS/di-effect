@@ -1,8 +1,8 @@
 # Script Registry and Promotion
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Allow analysts to submit `.sql` and `.dos` while keeping app code minimal and policies
 > centralized.

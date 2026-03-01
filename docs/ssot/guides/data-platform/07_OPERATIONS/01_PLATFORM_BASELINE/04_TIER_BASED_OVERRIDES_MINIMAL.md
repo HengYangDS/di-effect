@@ -1,8 +1,8 @@
 # Tier-Based Overrides (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Provide tier-specific defaults without expanding policy surface.
 
@@ -16,9 +16,9 @@ Notes:
 
 - Apply overrides by `catalog.tier`.
 - Defaults align with Default Thresholds (Minimal) (see
-  [21_DEFAULT_THRESHOLDS_MINIMAL.md](../../90_APPENDIX/21_DEFAULT_THRESHOLDS_MINIMAL.md)).
+  [Default Thresholds (Minimal)](../../90_APPENDIX/21_DEFAULT_THRESHOLDS_MINIMAL.md)).
 - Tier-to-signal mapping lives in Tier-to-Threshold Matrix (Minimal) (see
-  [22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+  [Tier-to-Threshold Matrix (Minimal)](../../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
 
 ---
 

@@ -1,10 +1,10 @@
-# 00.04 - Full Picture and Progress Control
+# Full Picture and Progress Control
 
 - **Document Series**: 00 Planning (Part 4/4)
-- **Previous**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
+- **Previous**: [Closed-Loop Checklist (Ecosystem Completion)](03_CLOSED_LOOP_CHECKLIST.md)
 - **Next**: -
 - **Reading Time**: 15 minutes
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-03-01
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
 - **Version**: 2.57
@@ -13,7 +13,7 @@
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
 
-## 1. Executive Summary
+## Executive Summary
 
 > **Section Goal**: Provide a full-picture map and a visible progress ledger.
 
@@ -30,7 +30,7 @@ Key outcomes:
 
 ---
 
-## 2. First-Principles Architecture (Dao -> Fa -> Shu -> Yong)
+## First-Principles Architecture (Dao -> Fa -> Shu -> Yong)
 
 > **Section Goal**: Map philosophy to implementable layers and package boundaries.
 
@@ -52,17 +52,17 @@ flowchart TB
  class Yong highlight
 ```
 
-| Layer | Meaning                      | SSOT Anchors                                                                                | Primary Artifacts                          |
-| ----- | ---------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Dao   | Principles + invariants      | [`rules/guidelines/quick_reference.md`](../../../rules/guidelines/quick_reference.md), ADRs | SSOT rules, invariants, scope policies     |
-| Fa    | Contracts + runtime boundary | core docs (01-04)                                                                           | Result/Effect/Computation, DI graph, scope |
-| Shu   | Tools + composition          | compat + stdlib + DSL                                                                       | config, casting, logging, pipeline DSL     |
-| Yong  | Solutions + verticals        | extensions + data platform                                                                  | dataeng, orchestration, observability      |
+| Layer | Meaning                      | SSOT Anchors                                                                                    | Primary Artifacts                          |
+| ----- | ---------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Dao   | Principles + invariants      | [Guidelines: Quick Reference (Docs Mirror)](../../../rules/guidelines/quick_reference.md), ADRs | SSOT rules, invariants, scope policies     |
+| Fa    | Contracts + runtime boundary | core docs (01-04)                                                                               | Result/Effect/Computation, DI graph, scope |
+| Shu   | Tools + composition          | compat + stdlib + DSL                                                                           | config, casting, logging, pipeline DSL     |
+| Yong  | Solutions + verticals        | extensions + data platform                                                                      | dataeng, orchestration, observability      |
 
 **Rule**: Fa is the only runtime engine. Shu and Yong compile into Fa; they do not add new runtime
 layers.
 
-### 2.1 Dao: Invariants (First Principles)
+### Dao: Invariants (First Principles)
 
 - Single runtime truth: Result/Effect/Computation is the only execution engine.
 - Deterministic compile: specs compile to stable graphs and plans (same input, same output).
@@ -70,21 +70,21 @@ layers.
 - Observability is a contract: events and hooks are first-class, not logging afterthoughts.
 - No shadow models: DSL and adapters never introduce new semantics outside canonical artifacts.
 
-### 2.2 Fa: Runtime Contracts (Non-Negotiable Interfaces)
+### Fa: Runtime Contracts (Non-Negotiable Interfaces)
 
 - Effect runtime: Result/Effect/Computation define execution semantics.
 - DI graph: DepKey + DependencyGraph define wiring and lifecycle boundaries.
 - Scope + policy: runtime context, policy rules, and enforcement live in core.
 - Event envelope: structured signals are uniform across all tiers.
 
-### 2.3 Shu: Composition Tools (Canonical Builders)
+### Shu: Composition Tools (Canonical Builders)
 
 - Spec layer: PipelineSpec/StepSpec + MetadataPolicy are the single data-platform model.
 - Adapter layer: connectors (db/stream/cloud) bind external systems without changing Fa.
 - Utility layer: compat + stdlib provide compatibility and ergonomic composition.
 - Control layer: plan compiler + runner turn specs into executable plans.
 
-### 2.4 Yong: Scenario Composition (Data Platform as Reference)
+### Yong: Scenario Composition (Data Platform as Reference)
 
 Data platform is the reference scenario because it exercises every layer: spec + compile + policy +
 connectors + governance + observability.
@@ -97,7 +97,7 @@ connectors + governance + observability.
 | Analytics/BI              | PipelineSpec + Connectors              | data, dataframe, db, web                                        | Dataset construction and export remain spec-driven.   |
 | AI integration            | Effect + Policy + Events               | ai, api, perf, observability                                    | Tool orchestration and caching via core runtime.      |
 
-### 2.5 Cross-Scenario Substrate (Common Ground)
+### Cross-Scenario Substrate (Common Ground)
 
 - Spec -> compile -> plan -> run: one path across all scenarios.
 - Policies and metadata are gates, not optional comments.
@@ -106,7 +106,7 @@ connectors + governance + observability.
 
 ---
 
-## 3. Canonical SSOT Model
+## Canonical SSOT Model
 
 > **Section Goal**: Define the single authoritative artifacts per concept.
 
@@ -126,22 +126,22 @@ SSOT rules:
 - No re-export layers; import from the owning package directly.
 
 Data platform execution protocol detail:
-[guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md).
+[Data Platform - Spec/Plan/Runner Architecture](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md).
 Reference map for Dao -> Fa -> Shu -> Yong:
-[guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md).
+[Data Platform - Overview](../../guides/data-platform/00_INTRO/02_OVERVIEW.md).
 
 ---
 
-## 4. DSL Minimalism and Deterministic Compile
+## DSL Minimalism and Deterministic Compile
 
 > **Section Goal**: Minimize syntax while preserving explicitness and debuggability.
 
 Design rules:
 
 1. Canonical edges live in EdgeSpec; DSL is a sugar layer only.
-2. DSL expressions compile into EdgeSpec with `edge_origin` metadata.
-3. Linear flows may omit explicit edges; the compiler expands deterministically.
-4. The compiled graph is immutable and hash-stable (same input -> same output).
+1. DSL expressions compile into EdgeSpec with `edge_origin` metadata.
+1. Linear flows may omit explicit edges; the compiler expands deterministically.
+1. The compiled graph is immutable and hash-stable (same input -> same output).
 
 ```python
 # Pseudocode: DSL sugar -> canonical edges + origin metadata.
@@ -163,7 +163,7 @@ debugging/observability anchors.
 
 ---
 
-## 5. Progress Snapshot (Single Source)
+## Progress Snapshot (Single Source)
 
 > **Section Goal**: Provide an at-a-glance progress map with evidence.
 
@@ -191,24 +191,24 @@ evidence changes.
 
 ---
 
-## 6. Progress Update Protocol
+## Progress Update Protocol
 
 > **Section Goal**: Keep doc-driven execution and avoid drift.
 
 Update order:
 
 1. Update SSOT doc (design change).
-2. Implement code (compile to canonical artifacts).
-3. Run policy gates and tests.
-4. Update this progress snapshot and the alignment checklist.
-5. Refresh doc counts.
+1. Implement code (compile to canonical artifacts).
+1. Run policy gates and tests.
+1. Update this progress snapshot and the alignment checklist.
+1. Refresh doc counts.
 
 **Source of truth**: `02_SSOT_ALIGNMENT_CHECKLIST.md` for alignment and
 `03_CLOSED_LOOP_CHECKLIST.md` for closure evidence.
 
 ---
 
-## 7. Next Actions (P0-P2)
+## Next Actions (P0-P2)
 
 > **Section Goal**: Keep a clear, prioritized short-term focus.
 
@@ -230,21 +230,21 @@ P2:
 
 ---
 
-## 8. Ultimate Evolution Path (Dao -> Fa -> Shu -> Yong)
+## Ultimate Evolution Path (Dao -> Fa -> Shu -> Yong)
 
 > **Section Goal**: Define the long-range path from principles to scalable delivery.
 
 Path (single runtime truth throughout):
 
 1. Dao: lock invariants and canonical artifacts; forbid shadow semantics.
-2. Fa: harden deterministic compile + stable plan IDs; policy gates remain non-negotiable.
-3. Shu: expand evidence tooling (plan diff, profiling, replay) and adapter conformance.
-4. Yong: grow scenario templates (data platform first) without adding semantics.
-5. Feedback: evidence-driven optimization loops for policy, observability, and performance.
+1. Fa: harden deterministic compile + stable plan IDs; policy gates remain non-negotiable.
+1. Shu: expand evidence tooling (plan diff, profiling, replay) and adapter conformance.
+1. Yong: grow scenario templates (data platform first) without adding semantics.
+1. Feedback: evidence-driven optimization loops for policy, observability, and performance.
 
 ---
 
-## 9. Version History
+## Version History
 
 | Version | Date       | Notes                                                                                             |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------- |

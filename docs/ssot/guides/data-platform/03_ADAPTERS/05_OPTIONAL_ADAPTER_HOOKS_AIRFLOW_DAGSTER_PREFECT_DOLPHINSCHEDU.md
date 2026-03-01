@@ -1,8 +1,8 @@
 # Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
 
 > **Goal**: Show minimal optional hooks without coupling core.
 

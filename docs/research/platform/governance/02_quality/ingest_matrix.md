@@ -1,4 +1,4 @@
-# 02 Access and Standards: Ingest Strategy
+# Access and Standards: Ingest Strategy
 
 - **Last Updated**: 2026-02-20
 

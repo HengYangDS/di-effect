@@ -1,9 +1,8 @@
-# 4.2 Cost Anomaly Detection and Budget Alerts (Minimal)
+# Cost Anomaly Detection and Budget Alerts (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Other Focus Areas - Reliability and Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Detect unexpected cost spikes before they impact budgets.
 

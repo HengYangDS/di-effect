@@ -1,8 +1,8 @@
 # FAQ
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
 
 ## Q: Do I have to use Effect?
 
@@ -99,5 +99,5 @@ def test_user_service() -> Any:
 Recommended staged migration:
 
 1. New features use di-effect-core
-2. Migrate prior modules gradually
-3. Run both frameworks in parallel for a while
+1. Migrate prior modules gradually
+1. Run both frameworks in parallel for a while

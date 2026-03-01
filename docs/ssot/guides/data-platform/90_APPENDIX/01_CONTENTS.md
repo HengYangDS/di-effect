@@ -2,9 +2,9 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
 
 - [Policy DSL - Metadata Keys](02_POLICY_DSL_METADATA_KEYS.md)
 

@@ -1,4 +1,4 @@
-# 10. Advanced Governance
+# Advanced Governance
 
 Advanced governance procedures, cross-region strategies, and lifecycle management
 

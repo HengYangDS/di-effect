@@ -1,4 +1,4 @@
-# 01 Data Products and Examples: End-to-End Example
+# Data Products and Examples: End-to-End Example
 
 - **Last Updated**: 2026-02-20
 

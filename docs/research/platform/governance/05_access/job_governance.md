@@ -1,4 +1,4 @@
-# 05 Isolation and Ops: Job Governance
+# Isolation and Ops: Job Governance
 
 - **Last Updated**: 2026-02-20
 

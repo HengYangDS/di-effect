@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Domain Dictionary
+# Ops Tooling: Domain Dictionary
 
 - **Last Updated**: 2026-02-20
 

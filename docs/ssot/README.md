@@ -1,11 +1,11 @@
 # DI+Effect Framework - SSOT Design Documentation
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: This document
 - **Project**: di-effect DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Back**: [../README.md](../README.md)
+- **Back**: [DI+Effect Documentation](../README.md)
 
 ---
 
@@ -25,8 +25,8 @@
 
 ### Essential References
 
-- **[NOTICE.md](NOTICE.md)** - SSOT context and validation tools
-- **[REGISTRY.md](REGISTRY.md)** - Complete document registry (canonical index)
+- **[SSOT Notice](NOTICE.md)** - SSOT context and validation tools
+- **[REGISTRY - Document Registry (SSOT)](REGISTRY.md)** - Complete document registry (canonical index)
 - **[Document Structure](00_STRUCTURE.md)** - Detailed documentation structure and file tree
 - **[Reading Guide](00_HOW_TO_READ.md)** - How to navigate and read SSOT documentation
 
@@ -55,7 +55,7 @@
 | **Guide**          | 5         | Implementation guide + phase breakdown     |
 | **Policy**         | 2         | Optimization strategy, policy engine       |
 
-**Entry**: [core/README.md](core/README.md)
+**Entry**: [Core Documents Index](core/README.md)
 
 ### Architecture Decision Records
 
@@ -76,7 +76,7 @@ Key ADRs:
 - [Dependency Map](adr/ADR_DEPENDENCY_MAP.md) - ADR dependencies
 - [Audit Report](adr/reports/ADR_AUDIT_REPORT.md) - Consistency audit
 
-**Template**: [ADR_TEMPLATE.md](adr/templates/ADR_TEMPLATE.md)
+**Template**: [ADR-XXX: [English Title]](adr/templates/ADR_TEMPLATE.md)
 
 ### Guides
 
@@ -91,7 +91,7 @@ Key ADRs:
 | **Performance**   | 8         | Benchmarks, tuning, monitoring                   |
 | **Data Platform** | 51        | Data engineering patterns and POCs               |
 
-**Entry**: [guides/README.md](guides/README.md)
+**Entry**: [Guides Index](guides/README.md)
 
 ### Planning
 
@@ -102,7 +102,7 @@ Key ADRs:
 - Closed-loop checklist
 - Full picture progress
 
-**Entry**: [planning/README.md](planning/README.md)
+**Entry**: [Planning Directory](planning/README.md)
 
 ---
 
@@ -111,36 +111,36 @@ Key ADRs:
 ### New Developer
 
 1. [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) (5 min)
-2. [Quick Start](core/00/01_QUICK_START.md) (30 min)
-3. [Code Examples](guides/usage/01_CODE_EXAMPLES.md) (browse)
-4. [Developer Cheatsheet](guides/reference/02_DEVELOPER_CHEATSHEET.md) (reference)
+1. [Quick Start](core/00/01_QUICK_START.md) (30 min)
+1. [Code Examples](guides/usage/01_CODE_EXAMPLES.md) (browse)
+1. [Developer Cheatsheet](guides/reference/02_DEVELOPER_CHEATSHEET.md) (reference)
 
 ### Technical Architect
 
 1. [Project Status](core/00/00_STATUS.md) (15 min)
-2. [Layers & DSL](core/01/01_LAYERS_DSL.md) (40 min)
-3. [ADR Index](adr/README.md) (browse)
-4. [Data Platform Overview](guides/data-platform/00_INTRO/02_OVERVIEW.md) (30 min)
+1. [Layers & DSL](core/01/01_LAYERS_DSL.md) (40 min)
+1. [ADR Index](adr/README.md) (browse)
+1. [Data Platform Overview](guides/data-platform/00_INTRO/02_OVERVIEW.md) (30 min)
 
 ### Data Engineer
 
 1. [Data Platform Fast Read](guides/data-platform/00_INTRO/01_FAST_READ.md) (10 min)
-2. [DSL Contract](guides/data-platform/01_DSL.md) (20 min)
-3. [Connectors Guide](guides/data-platform/04_CONNECTORS/README.md) (browse)
-4. [Operations Runbook](guides/data-platform/07_OPERATIONS/README.md) (reference)
+1. [DSL Contract](guides/data-platform/01_DSL.md) (20 min)
+1. [Connectors Guide](guides/data-platform/04_CONNECTORS/README.md) (browse)
+1. [Operations Runbook](guides/data-platform/07_OPERATIONS/README.md) (reference)
 
 ### SRE / DevOps
 
 1. [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md) (reference)
-2. [Operations Guide](guides/data-platform/07_OPERATIONS/README.md) (browse)
-3. [Performance Tuning](guides/perf/README.md) (browse)
-4. [Lifecycle Diagnostics](core/04/02_LIFECYCLE_DIAGNOSTICS.md) (reference)
+1. [Operations Guide](guides/data-platform/07_OPERATIONS/README.md) (browse)
+1. [Performance Tuning](guides/perf/README.md) (browse)
+1. [Lifecycle Diagnostics](core/04/02_LIFECYCLE_DIAGNOSTICS.md) (reference)
 
 ---
 
 ## Documentation Statistics
 
-- **Canonical inventory**: [REGISTRY.md](REGISTRY.md)
+- **Canonical inventory**: [REGISTRY - Document Registry (SSOT)](REGISTRY.md)
 - **Line counts**: `python -m scripts.sync.update_design_doc_counts`
 - **Freshness**: `python -m scripts.checks.check_doc_freshness --all`
 
@@ -156,7 +156,7 @@ Key ADRs:
 
 ### Validation Gates
 
-All SSOT validation tools are documented in [NOTICE.md](NOTICE.md):
+All SSOT validation tools are documented in [SSOT Notice](NOTICE.md):
 
 - SSOT-01: doc anchors
 - SSOT-02: doc naming
@@ -167,18 +167,18 @@ Run full policy gate: `python -m scripts.run.run_policy` (RUN-01)
 
 ### Document Registration
 
-All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linking elsewhere. See
-[NOTICE.md](NOTICE.md) for governance rules.
+All new documents must be registered in [REGISTRY - Document Registry (SSOT)](REGISTRY.md) before linking elsewhere. See
+[SSOT Notice](NOTICE.md) for governance rules.
 
 ---
 
 ## Related Documentation
 
-- **Documentation Hub**: See [../README.md](../README.md) for overall documentation hub
-- **Research Documentation**: See [../research/README.md](../research/README.md) for exploratory
+- **Documentation Hub**: See [DI+Effect Documentation](../README.md) for overall documentation hub
+- **Research Documentation**: See [Research Documentation](../research/README.md) for exploratory
   findings
-- **QUICKSTART**: See [../QUICKSTART.md](../QUICKSTART.md) for environment setup
-- **ARCHITECTURE**: See [../ARCHITECTURE.md](../ARCHITECTURE.md) for system overview
+- **QUICKSTART**: See [Quick Start](../QUICKSTART.md) for environment setup
+- **ARCHITECTURE**: See [Architecture](../ARCHITECTURE.md) for system overview
 
 ---
 

@@ -1,9 +1,9 @@
 # Observability Dashboard Templates
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Guides Index](README.md)
-- **Back**: [README.md](README.md)
+- **Back**: [Guides - Performance](README.md)
 
 Provide a minimal, reusable dashboard baseline for performance and reliability rollouts.
 
@@ -14,10 +14,10 @@ Provide a minimal, reusable dashboard baseline for performance and reliability r
 Required panels:
 
 1. `resolution.latency.p50/p95/p99`
-2. `resolution.throughput.rps`
-3. `resolution.error_rate`
-4. `cache.hit_ratio`
-5. `resource.saturation` (thread/queue/memory pressure)
+1. `resolution.throughput.rps`
+1. `resolution.error_rate`
+1. `cache.hit_ratio`
+1. `resource.saturation` (thread/queue/memory pressure)
 
 Recommended refresh: 30s (prod), 10s (staging).
 
@@ -28,10 +28,10 @@ Recommended refresh: 30s (prod), 10s (staging).
 Required panels:
 
 1. `benchmark.resolution.simple.median_ms`
-2. `benchmark.resolution.deep.median_ms`
-3. `benchmark.concurrency_graph.large_graph.median_ms`
-4. `benchmark.concurrency_graph.singleton_contention.median_ms`
-5. `benchmark.regression_ratio` (current vs baseline)
+1. `benchmark.resolution.deep.median_ms`
+1. `benchmark.concurrency_graph.large_graph.median_ms`
+1. `benchmark.concurrency_graph.singleton_contention.median_ms`
+1. `benchmark.regression_ratio` (current vs baseline)
 
 Suggested alerting thresholds:
 

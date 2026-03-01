@@ -1,4 +1,4 @@
-# 11 Change and FinOps: Cost Anomalies
+# Change and FinOps: Cost Anomalies
 
 - **Last Updated**: 2026-02-20
 

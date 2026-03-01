@@ -1,8 +1,8 @@
 # Integration Rollout Runbook (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Provide a short, repeatable rollout path for new integrations.
 
@@ -19,8 +19,8 @@
 Notes:
 
 - Use Integration Acceptance Checklist (Minimum) as the acceptance checklist (see
-  [19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md](../../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
-- Reference [12_INTEGRATION_RECOMMENDATIONS.md](../../12_INTEGRATION_RECOMMENDATIONS.md) for landing
+  [Integration Acceptance Checklist (Minimum)](../../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+- Reference [Data Platform - Integration Recommendations](../../12_INTEGRATION_RECOMMENDATIONS.md) for landing
   templates.
 - Use Canary and Rollback Template (Minimal) for canary/rollback template (see
-  [24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md](../../90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
+  [Canary and Rollback Template (Minimal)](../../90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).

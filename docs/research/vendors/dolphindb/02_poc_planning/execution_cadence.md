@@ -1,4 +1,4 @@
-# 07 Core Templates: POC Cadence
+# Core Templates: POC Cadence
 
 - **Last Updated**: 2026-02-20
 

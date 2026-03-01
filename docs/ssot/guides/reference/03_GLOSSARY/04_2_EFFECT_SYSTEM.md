@@ -1,10 +1,10 @@
-# 2. Effect System
+# Effect System
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 2.1 Effect Monad
+## Effect Monad
 
 | Standard term (EN) | Gloss (EN) | Forbidden terms          | Notes                   |
 | ------------------ | ---------- | ------------------------ | ----------------------- |
@@ -43,7 +43,7 @@ effect >>= lambda x: x * 2  # Haskell operator
 - `pure`: functional programming convention
 - `run`: conveys "execute effects"
 
-### 2.2 Result Monad
+### Result Monad
 
 > **Core**: Success/Failure replace Ok/Err (enterprise self-documentation)
 
@@ -86,7 +86,7 @@ if result.is_success():
 
 **Reference**: ADR-023
 
-### 2.3 Computation
+### Computation
 
 | Standard term (EN) | Gloss (EN)    | Forbidden terms                 | Notes                                        |
 | ------------------ | ------------- | ------------------------------- | -------------------------------------------- |
@@ -132,7 +132,7 @@ comp = Computation.of(handler)  # do not add aliases
 - ADR-002: Five-Layer Effect Architecture
 - Section 2.4: dep vs ctx
 
-### 2.4 dep vs ctx - dual abstraction
+### dep vs ctx - dual abstraction
 
 > **Core**: dep = DI metadata layer (infrastructure), ctx = Effect layer (application)
 

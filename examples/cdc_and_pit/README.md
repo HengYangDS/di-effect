@@ -622,7 +622,7 @@ stream = BinLogStreamReader(
 
 ## Performance Considerations
 
-### 1. Zipper Table Size
+### Zipper Table Size
 
 **Problem**: Zipper table grows unbounded (stores all historical versions)
 
@@ -644,7 +644,7 @@ CREATE TABLE fundamentals_zipper (
 ALTER TABLE fundamentals_zipper DROP PARTITION p2020;
 ```
 
-### 2. PIT Query Performance
+### PIT Query Performance
 
 **Problem**: PIT query with range scan is slow
 
@@ -663,7 +663,7 @@ CREATE INDEX idx_pit_lookup ON fundamentals_pit (publish_date, valid_from, valid
 -- Query now uses index seek → 100x faster
 ```
 
-### 3. CDC Processing Throughput
+### CDC Processing Throughput
 
 **Bottleneck**: Single-threaded CDC processing → 10k events/sec limit
 
@@ -697,8 +697,8 @@ with ThreadPoolExecutor(max_workers=NUM_SHARDS) as executor:
 **A**: Likely look-ahead bias. Check:
 
 1. Using `publish_date` (not `report_date`) for PIT lookup
-2. CDC events are processed in timestamp order
-3. No accidental use of latest data in historical analysis
+1. CDC events are processed in timestamp order
+1. No accidental use of latest data in historical analysis
 
 **Debug**:
 
@@ -721,9 +721,9 @@ logger.info("Max difference: %.2f%%", diff.max() * 100)  # Investigate if >5%
 **A**: Downstream processing is slower than source writes. Solutions:
 
 1. Increase parallel processing (shard by symbol)
-2. Batch commits to target database (every 100 events vs every event)
-3. Add more CDC processing workers
-4. Check for slow queries in target database (add indexes)
+1. Batch commits to target database (every 100 events vs every event)
+1. Add more CDC processing workers
+1. Check for slow queries in target database (add indexes)
 
 **Monitor**:
 

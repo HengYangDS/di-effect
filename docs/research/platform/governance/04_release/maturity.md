@@ -1,4 +1,4 @@
-# 04 Performance and Cost: Maturity and Asset Partitioning
+# Performance and Cost: Maturity and Asset Partitioning
 
 - **Last Updated**: 2026-02-20
 

@@ -1,4 +1,4 @@
-# 02 Access and Standards: Access and Masking
+# Access and Standards: Access and Masking
 
 - **Last Updated**: 2026-02-20
 

@@ -1,13 +1,13 @@
 # ADR Audit Report: Executive Intent
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
 
 This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent,
 and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of
 Three, and Zero-Overhead per
-[`rules/guidelines/quick_reference.md`](../../../../rules/guidelines/quick_reference.md). It
+[Guidelines: Quick Reference (Docs Mirror)](../../../../rules/guidelines/quick_reference.md). It
 optimizes for testability, minimal app code, readability, maintainability, flexibility,
 extensibility, observability, and enterprise integration readiness under Python 3.6-3.13 constraints
 and modern Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted

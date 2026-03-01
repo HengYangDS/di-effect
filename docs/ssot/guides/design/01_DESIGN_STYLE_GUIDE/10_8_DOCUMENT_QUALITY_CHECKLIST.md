@@ -1,10 +1,10 @@
-# 8. Document Quality Checklist
+# Document Quality Checklist
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
-## 8.1 Content Completeness
+## Content Completeness
 
 - [ ] Key sections have a lead-in or goal statement.
 - [ ] Key concepts have diagrams or tables.
@@ -12,7 +12,7 @@
 - [ ] Decision points and constraints are clear and traceable to SSOT.
 - [ ] Reference map entry is present (domain map or parent doc for split sections).
 
-### 8.2 Visual Quality
+### Visual Quality
 
 - [ ] Mermaid diagrams avoid wasted whitespace.
 - [ ] Table columns \<= 5.
@@ -22,7 +22,7 @@
 - [ ] Code blocks have syntax highlighting.
 - [ ] Clear hierarchy and scannability.
 
-### 8.3 Professionalism
+### Professionalism
 
 - [ ] Terminology is consistent.
 - [ ] No informal language or emoji.

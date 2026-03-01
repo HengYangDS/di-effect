@@ -9,6 +9,7 @@ Boundary: Reads ACP-2 state and emits summaries without mutating tasks.
 # Imports
 # ============================================================================
 
+import sys
 from types import SimpleNamespace
 
 from di_effect_cli.agents.commands.claims import claim_task
@@ -113,7 +114,7 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
     """
     tasks, _ = build_state(load_events())
     if not tasks:
-        emit_line('No tasks available.')
+        emit_line('No tasks available.', stream=sys.stdout)
         return 1
     json_lines = getattr(args, 'json_lines', False)
     if json_lines:
@@ -128,7 +129,7 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         score_config=score_config,
     )
     if not candidate:
-        emit_line('No eligible tasks found.')
+        emit_line('No eligible tasks found.', stream=sys.stdout)
         return 1
     overlap = candidate.get('overlap') or []
 
@@ -142,10 +143,13 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
             if len(overlap) > OVERLAP_PREVIEW_LIMIT:
                 preview = '{0}, ...'.format(preview)
             summary = '{0}; overlap: {1}'.format(summary, preview)
-        emit_line('Recommended: {0} ({1})'.format(candidate['task_id'], summary))
+        emit_line(
+            'Recommended: {0} ({1})'.format(candidate['task_id'], summary),
+            stream=sys.stdout,
+        )
         if args.explain:
             for reason in candidate.get('reasons') or []:
-                emit_line('- {0}'.format(reason))
+                emit_line('- {0}'.format(reason), stream=sys.stdout)
     if not args.claim:
         if args.json:
             emit_json(payload, json_lines=json_lines)

@@ -1,4 +1,4 @@
-# 11 Change and FinOps: Tier Rules
+# Change and FinOps: Tier Rules
 
 ## GOV-11.06 Product Tier Upgrade/Downgrade Rules
 

@@ -60,7 +60,8 @@ Optional dependencies:
 
 - Sample overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`.
 - Health fields are data map extensions, not policy keys; schema lives in
-  `docs/ssot/guides/data-platform/90_APPENDIX.md` (Appendix N.2).
+  `docs/ssot/guides/data-platform/90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md`
+  (Data Map Health Extension - Optional).
 
 ---
 

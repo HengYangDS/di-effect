@@ -1,4 +1,4 @@
-# 17 Closeout Summary: Configuration Baselines
+# Closeout Summary: Configuration Baselines
 
 - **Last Updated**: 2026-02-20
 

@@ -9,7 +9,7 @@
 - **Latest Version**: X.Y
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-03-01
 - **Reference map**: [ADR Index](../ADR_INDEX.md)
 
 > **Boundary Statement**: \[One sentence describing the boundary (avoid duplication with "Scope";
@@ -122,7 +122,7 @@ budgets apply; do not duplicate target values here.
 - **Compatibility**: \[Python version range; CI matrix is the SSOT in `tox.ini` `envlist`\]
 - **Backports**: \[Allowed/not allowed, e.g., `typing_extensions`\]
 - **Project Standard**: \[e.g., di_effect_compat.attrs.frozen, no dataclasses; see
-  [`/rules/guidelines/context_rationale.md#attrs-reduce-boilerplate`](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)\]
+  [Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)\]
 - **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in `pyproject.toml`
   and lock files\]
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]
@@ -258,9 +258,9 @@ flowchart LR
 ### Performance Conclusion
 
 System and performance check results are in
-[B. Performance and Test Results](#b-performance-and-test-results). If there are no performance
-targets or checks, remove this section and "Acceptance". If only partial performance checks exist,
-state coverage and gaps; keep targets as SSOT here. If you use estimates, label them explicitly and
+[Performance and Test Results](#performance-and-test-results). If there are no performance targets
+or checks, remove this section and "Acceptance". If only partial performance checks exist, state
+coverage and gaps; keep targets as SSOT here. If you use estimates, label them explicitly and
 describe the method; prefer measured data.
 
 **Acceptance**: Implementation stage only.
@@ -355,13 +355,13 @@ Remove this section if scoring is not needed.
 
 > Keep the main body concise. Put prototypes, performance checks, and proofs here.
 
-### A. Design Prototypes
+### Design Prototypes
 
 ```python
 # Representative prototype code (only key points)
 ```
 
-### B. Performance and Test Results
+### Performance and Test Results
 
 **Test Environment**:
 
@@ -392,7 +392,7 @@ Remove this section if scoring is not needed.
 
 **Notes**: [Numbers vary by hardware and environment; re-run locally]
 
-### C. Other Notes
+### Other Notes
 
 [Migration details/proofs/extensions]
 

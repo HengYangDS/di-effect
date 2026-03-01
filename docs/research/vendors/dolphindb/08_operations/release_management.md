@@ -1,4 +1,4 @@
-# 10 Ops Productization: Release and Change Management
+# Ops Productization: Release and Change Management
 
 - **Last Updated**: 2026-02-20
 

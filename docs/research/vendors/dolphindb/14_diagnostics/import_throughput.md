@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Import Throughput
+# Advanced Optimizations: Import Throughput
 
 - **Last Updated**: 2026-02-20
 

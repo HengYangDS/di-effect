@@ -1,24 +1,24 @@
-# 05 - Phase 3: Advanced Features Implementation - 8 Days
+# Phase 3: Advanced Features Implementation - 8 Days
 
 - **Version**: 6.3 Final
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-01
 - **Status**: Extracted from Implementation Guide
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
+- **Parent**: [05 Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [Core Index](../README.md)
 
 ---
 
 ## Navigation
 
-- **Previous**: [03_PHASE2_CORE_FEATURES.md](03_PHASE2_CORE_FEATURES.md)
-- **Next**: [05_PHASE4_PRODUCTION.md](05_PHASE4_PRODUCTION.md)
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [05 Phase 2: Core Features Implementation - 15 Days](03_PHASE2_CORE_FEATURES.md)
+- **Next**: [05 Phase 4: Production Ready Implementation - 5 Days](05_PHASE4_PRODUCTION.md)
+- **Parent**: [05 Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
   - [ADR-013](../../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive compilation
   - [ADR-016](../../adr/current/ADR-016-GLOBAL_CACHE.md) - Global cache
   - [ADR-006](../../adr/current/ADR-006-CONSTRUCTOR_INJECTION.md) - Constructor injection
   - [ADR-033](../../adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy resolution
-  - [../../guides/perf/01_BENCHMARKS.md](../../guides/perf/01_BENCHMARKS.md) - Performance targets
+  - [Benchmark Guide](../../guides/perf/01_BENCHMARKS.md) - Performance targets
 
 ---
 
@@ -61,16 +61,16 @@ flowchart LR
 
 1. **Dual track**: Performance optimization (compilation+cache) and developer experience
    (injection+Lazy+diagnostics)
-2. **Performance goal**: compilation speedup targets in `guides/perf/01_BENCHMARKS.md` + optional
+1. **Performance goal**: compilation speedup targets in `guides/perf/01_BENCHMARKS.md` + optional
    GlobalCache cross-instance sharing
-3. **Experience improvements**: Constructor injection, Lazy cycle breaking, lifecycle management
-4. **8 days total**: 3 days performance + 5 days experience, full advanced feature coverage
+1. **Experience improvements**: Constructor injection, Lazy cycle breaking, lifecycle management
+1. **8 days total**: 3 days performance + 5 days experience, full advanced feature coverage
 
 **Key insight**: Balance performance and experience
 
 ---
 
-## 1. Scope
+## Scope
 
 | Feature                 | ADR     | Effort |
 | ----------------------- | ------- | ------ |
@@ -84,7 +84,7 @@ flowchart LR
 
 ---
 
-## 2. Key Tasks
+## Key Tasks
 
 ### Track 1: Performance Optimization (3 days)
 
@@ -145,9 +145,9 @@ class Injector:
 **Progressive compilation workflow**:
 
 1. **First calls**: Interpret the computation (slow but flexible)
-2. **Threshold reached**: Compile to execution plan (one-time cost)
-3. **Subsequent calls**: Execute compiled plan (fast path)
-4. **Invalidation**: Recompile when registry/graph versions change
+1. **Threshold reached**: Compile to execution plan (one-time cost)
+1. **Subsequent calls**: Execute compiled plan (fast path)
+1. **Invalidation**: Recompile when registry/graph versions change
 
 **Performance targets**:
 
@@ -272,9 +272,9 @@ class OrderService:
 **Design decisions**:
 
 1. **Explicit markers**: Use `Inject[T]` to distinguish injected from regular parameters
-2. **Type hint extraction**: Use `inspect` and `get_type_hints` for parameter analysis
-3. **Forward references**: Support string forward references for circular imports
-4. **Lazy injection**: Combine with `Lazy[T]` for cycle breaking
+1. **Type hint extraction**: Use `inspect` and `get_type_hints` for parameter analysis
+1. **Forward references**: Support string forward references for circular imports
+1. **Lazy injection**: Combine with `Lazy[T]` for cycle breaking
 
 **Acceptance criteria**:
 
@@ -447,7 +447,7 @@ class DiagnosticInjector(Injector):
 
 ---
 
-## 3. Phase 3 Deliverables
+## Phase 3 Deliverables
 
 | Deliverable          | Description                      |
 | -------------------- | -------------------------------- |
@@ -460,7 +460,7 @@ class DiagnosticInjector(Injector):
 
 ---
 
-## 4. Performance Validation
+## Performance Validation
 
 After Phase 3 completion, validate against performance targets:
 

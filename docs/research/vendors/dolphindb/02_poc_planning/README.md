@@ -114,29 +114,29 @@ pack templates for systematic DolphinDB evaluation.
 ### For Project Managers
 
 1. Review [validation_plan.md](validation_plan.md) - Understand POC scope
-2. Check [execution_cadence.md](execution_cadence.md) - Timeline
-3. Track [evidence_pack.md](evidence_pack.md) - Deliverables
+1. Check [execution_cadence.md](execution_cadence.md) - Timeline
+1. Track [evidence_pack.md](evidence_pack.md) - Deliverables
 
 ### For Engineers
 
 1. Start with [learning_path.md](learning_path.md) - Get trained
-2. Use [templates_ddl.md](templates_ddl.md) - Setup schemas
-3. Run [load_test_script.md](load_test_script.md) - Validate performance
-4. Follow [l1_checklist.md](l1_checklist.md) - Complete validation
+1. Use [templates_ddl.md](templates_ddl.md) - Setup schemas
+1. Run [load_test_script.md](load_test_script.md) - Validate performance
+1. Follow [l1_checklist.md](l1_checklist.md) - Complete validation
 
 ### For QA
 
 1. Review [test_matrix.md](test_matrix.md) - Test coverage
-2. Execute [acceptance_metrics.md](acceptance_metrics.md) - Measure success
-3. Document in [evidence_pack.md](evidence_pack.md) - Compile results
+1. Execute [acceptance_metrics.md](acceptance_metrics.md) - Measure success
+1. Document in [evidence_pack.md](evidence_pack.md) - Compile results
 
 ---
 
 ## Related Sections
 
-- **Previous**: [01. Fit Assessment](../01_fit_assessment/README.md) - Initial evaluation
-- **Next**: [04. Phase Execution](../04_phase_execution/README.md) - Full rollout
-- **Integration**: [03. Integration](../03_integration/README.md) - Architecture details
+- **Previous**: [Fit Assessment](../01_fit_assessment/README.md) - Initial evaluation
+- **Next**: [Phase Execution](../04_phase_execution/README.md) - Full rollout
+- **Integration**: [Integration](../03_integration/README.md) - Architecture details
 
 ---
 

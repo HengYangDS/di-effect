@@ -1,7 +1,7 @@
 # Monad Decision Guide
 
 - **Version**: 0.1
-- **Last Updated**: 2026-02-03
+- **Last Updated**: 2026-03-01
 - **Scope**: di-effect-core / di-effect-fp / monad selection
 - **Audience**: architects, library designers, advanced users
 - **Status**: Active
@@ -12,7 +12,7 @@
 
 ---
 
-## 1. Decision Summary
+## Decision Summary
 
 | Need                     | Use               | Location         | Notes                      |
 | ------------------------ | ----------------- | ---------------- | -------------------------- |
@@ -28,7 +28,7 @@
 
 ---
 
-## 2. Decision Tree
+## Decision Tree
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -56,23 +56,23 @@ flowchart LR
 
 ---
 
-## 3. Monad Roles and Boundaries
+## Monad Roles and Boundaries
 
-### 3.1 Result (Core)
+### Result (Core)
 
 > **Section Goal**: Error/value channel for pure computations.
 
 - Use when you need explicit Success/Failure without runtime context.
 - Enforced in core (ADR-023), with law tests and safe combinators.
 
-### 3.2 Effect (Core)
+### Effect (Core)
 
 > **Section Goal**: Composition + DI + policy/hook boundary.
 
 - Use when you need context (`R`) and lifecycle/registry integration.
 - Encapsulates IO/Reader semantics plus DI and hooks (ADR-002/003).
 
-### 3.3 IO (Extension)
+### IO (Extension)
 
 > **Section Goal**: Side effects as values when DI is not needed.
 
@@ -86,7 +86,7 @@ Avoid IO when:
 
 - You already need DI or hook policies (use Effect directly).
 
-### 3.4 State (Extension)
+### State (Extension)
 
 > **Section Goal**: Explicit state threading for pure transformations.
 
@@ -99,7 +99,7 @@ Avoid State when:
 
 - State is already in DI context or can be passed explicitly.
 
-### 3.5 Reader (Extension)
+### Reader (Extension)
 
 > **Section Goal**: Dependency context without IO.
 
@@ -112,7 +112,7 @@ Avoid Reader when:
 
 - You already use DI or need lifecycle/registry integration.
 
-### 3.6 Writer (Extension)
+### Writer (Extension)
 
 > **Section Goal**: Accumulate logs/metrics as values.
 
@@ -127,22 +127,22 @@ Avoid Writer when:
 
 ---
 
-## 4. Promotion Criteria (Extension -> Core)
+## Promotion Criteria (Extension -> Core)
 
 > **Section Goal**: When to move a monad into core.
 
 Promote only if all are true:
 
 1. **Cross-package usage**: ≥ 3 packages depend on it (Rule of Three).
-2. **Core fit**: Maps to Layer 1 only; no new runtime layers (ADR-002).
-3. **Behavioral clarity**: No overlap with Result/Effect (MECE).
-4. **Performance evidence**: Measured benefit or reduced allocations.
-5. **Law coverage**: Functor/Monad laws validated by tests.
-6. **ADR approved**: New ADR documenting scope and constraints.
+1. **Core fit**: Maps to Layer 1 only; no new runtime layers (ADR-002).
+1. **Behavioral clarity**: No overlap with Result/Effect (MECE).
+1. **Performance evidence**: Measured benefit or reduced allocations.
+1. **Law coverage**: Functor/Monad laws validated by tests.
+1. **ADR approved**: New ADR documenting scope and constraints.
 
 ---
 
-## 5. Testing and Observability Impact
+## Testing and Observability Impact
 
 | Monad  | Testing Benefit               | Observability Cost  | Mitigation               |
 | ------ | ----------------------------- | ------------------- | ------------------------ |
@@ -155,9 +155,9 @@ Promote only if all are true:
 
 ---
 
-## 6. Minimal Examples
+## Minimal Examples
 
-### 6.1 IO -> Effect
+### IO -> Effect
 
 ```python
 from di_effect_fp.io import IO
@@ -167,7 +167,7 @@ effect = io.to_effect()
 result = effect.run({})
 ```
 
-### 6.2 State for Pure State Transitions
+### State for Pure State Transitions
 
 ```python
 from di_effect_fp.state import State

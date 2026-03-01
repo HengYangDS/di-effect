@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Multi-Asset Models
+# Scale and SLA: Multi-Asset Models
 
 - **Last Updated**: 2026-02-20
 

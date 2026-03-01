@@ -3,7 +3,7 @@
 - **Doc ID**: DOC-DATA-047
 - **Status**: Active
 - **Owner**: Architecture Committee
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 > **Section Goal**: Define canonical reference services for multi-market, multi-asset quant
@@ -12,7 +12,7 @@
 This document defines the reference-service layer that all pipelines rely on for calendar alignment,
 symbology resolution, and universe membership under PIT rules.
 
-## 1. Scope
+## Scope
 
 > **Section Goal**: Identify what belongs to reference services (MECE boundary).
 
@@ -31,7 +31,7 @@ symbology resolution, and universe membership under PIT rules.
 
 ---
 
-## 2. Market Registry Service
+## Market Registry Service
 
 > **Section Goal**: Normalize market, venue, and currency metadata.
 
@@ -50,7 +50,7 @@ Rules:
 
 ---
 
-## 3. Calendar Service
+## Calendar Service
 
 > **Section Goal**: Standardize trading-day and session semantics.
 
@@ -68,7 +68,7 @@ Rules:
 
 ---
 
-## 4. Symbology Service
+## Symbology Service
 
 > **Section Goal**: Provide deterministic symbol resolution with PIT.
 
@@ -86,7 +86,7 @@ Rules:
 
 ---
 
-## 5. Universe Service
+## Universe Service
 
 > **Section Goal**: Model membership events and PIT membership.
 
@@ -103,7 +103,7 @@ Rules:
 
 ---
 
-## 6. Derivatives Chains
+## Derivatives Chains
 
 > **Section Goal**: Support futures rolls and option chains.
 
@@ -120,7 +120,7 @@ Rules:
 
 ---
 
-## 7. RunContext Integration
+## RunContext Integration
 
 > **Section Goal**: Bind services to execution context.
 
@@ -138,7 +138,7 @@ Adapters and runners must fail early if any required reference id is missing.
 
 ---
 
-## 8. Validation and Automation
+## Validation and Automation
 
 > **Section Goal**: Ensure strong correctness guarantees with high automation.
 
@@ -157,7 +157,7 @@ Automation targets:
 
 ---
 
-## 9. Version History
+## Version History
 
 | Version | Date       | Notes                                     |
 | ------- | ---------- | ----------------------------------------- |

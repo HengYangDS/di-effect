@@ -1,7 +1,7 @@
-# 06.01 Unified Optimization Strategy
+# Unified Optimization Strategy
 
 - **Version**: 1.0
-- **Last Updated**: 2026-01-30
+- **Last Updated**: 2026-03-01
 - **Status**: Complete
 - **Reference map**: [Core Index](../README.md)
 
@@ -11,7 +11,7 @@
 
 ---
 
-## 1. Dialectical Analysis (Thesis → Antithesis → Synthesis)
+## Dialectical Analysis (Thesis → Antithesis → Synthesis)
 
 > **Section Goal**: Expose core contradictions and synthesize stable architectural axioms.
 
@@ -25,7 +25,7 @@
 
 ---
 
-## 2. Kernelized Architecture (SSOT/MECE)
+## Kernelized Architecture (SSOT/MECE)
 
 > **Section Goal**: Define a minimal, stable core and explicit extension lanes.
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ---
 
-## 3. Unified Mechanisms (SSOT Targets)
+## Unified Mechanisms (SSOT Targets)
 
 > **Section Goal**: Identify the small set of mechanisms that absorb duplication.
 
@@ -74,7 +74,7 @@ flowchart LR
 
 ---
 
-## 4. Optimization Matrix (7 Dimensions)
+## Optimization Matrix (7 Dimensions)
 
 > **Section Goal**: Map design moves to measurable outcomes.
 
@@ -90,19 +90,19 @@ flowchart LR
 
 ---
 
-## 5. Execution Plan (Phased)
+## Execution Plan (Phased)
 
 > **Section Goal**: Provide a minimal-risk, maximal-impact rollout.
 
 1. **Normalize Plane**: move all normalize logic into `core.normalize`, refactor callers.
-2. **Policy Plane**: unify validators and metadata rules into one policy engine.
-3. **Spec/Plan/Runner Plane**: one protocol for compilation/execution.
-4. **Event Plane**: standardize event envelope and sampling policy.
-5. **Perf Guards**: merge retry/bulkhead/timeout/circuit into guard chain.
+1. **Policy Plane**: unify validators and metadata rules into one policy engine.
+1. **Spec/Plan/Runner Plane**: one protocol for compilation/execution.
+1. **Event Plane**: standardize event envelope and sampling policy.
+1. **Perf Guards**: merge retry/bulkhead/timeout/circuit into guard chain.
 
 ---
 
-## 6. Guardrails (Non-Negotiables)
+## Guardrails (Non-Negotiables)
 
 > **Section Goal**: Define hard constraints that preserve SSOT/MECE/DRY.
 
@@ -114,7 +114,7 @@ flowchart LR
 
 ---
 
-## 7. Risks and Mitigations
+## Risks and Mitigations
 
 > **Section Goal**: make trade-offs explicit and testable.
 
@@ -126,7 +126,7 @@ flowchart LR
 
 ---
 
-## 8. Breaking Change Policy (Allowed)
+## Breaking Change Policy (Allowed)
 
 > **Section Goal**: enforce clean cuts and avoid shim debt.
 
@@ -136,7 +136,7 @@ flowchart LR
 
 ---
 
-## 9. Acceptance Checklist
+## Acceptance Checklist
 
 > **Section Goal**: the system is "done" when all checks pass.
 

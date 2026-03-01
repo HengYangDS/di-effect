@@ -1,4 +1,4 @@
-# 13 Delivery Readiness: Promotion Checklist
+# Delivery Readiness: Promotion Checklist
 
 - **Last Updated**: 2026-02-20
 

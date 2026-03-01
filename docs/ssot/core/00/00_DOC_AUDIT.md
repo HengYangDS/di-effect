@@ -1,9 +1,9 @@
-# 00 Documentation Audit
+# Documentation Audit
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
-- **Back**: [00_STATUS.md](00_STATUS.md)
+- **Back**: [DI + Effect Framework - Project Status Report](00_STATUS.md)
 
 ---
 

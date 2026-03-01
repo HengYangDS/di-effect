@@ -1,7 +1,7 @@
 # CI Integration for Benchmarks
 
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Guides Index](README.md)
 
 ---
@@ -305,22 +305,21 @@ Choose baseline update strategy:
    python -m scripts.benchmarks.baseline save v1.2.0
    ```
 
-2. **Automatic on main**: Auto-update when merging to main
+1. **Automatic on main**: Auto-update when merging to main
 
    ```yaml
+   - name: Auto-save baseline
+     if: github.ref == 'refs/heads/main'
+     run: python -m scripts.benchmarks.baseline save main
    ```
 
-- name: Auto-save baseline if: github.ref == 'refs/heads/main' run: python -m
-  scripts.benchmarks.baseline save main
+1. **Weekly snapshot**: Scheduled baseline updates
 
-````text
-
-3. **Weekly snapshot**: Scheduled baseline updates
-```yaml
-on:
-  schedule:
-- cron: '0 0 * * 0'  # Sunday midnight
-````
+   ```yaml
+   on:
+     schedule:
+       - cron: '0 0 * * 0'  # Sunday midnight
+   ```
 
 ---
 
@@ -342,7 +341,8 @@ on:
             "type": "section",
             "text": {
               "type": "mrkdwn",
-              "text": "*PR*: ${{ github.event.pull_request.html_url }}\n*Author*: ${{ github.actor }}"
+              "text": "*PR*: ${{ github.event.pull_request.html_url }}
+*Author*: ${{ github.actor }}"
             }
           }
         ]
@@ -372,7 +372,7 @@ on:
 
 ## Best Practices
 
-### 1. Fail Fast
+### Fail Fast
 
 ```yaml
 - name: Quick smoke test
@@ -383,7 +383,7 @@ on:
   run: pytest tests/benchmarks/ --benchmark-only
 ```
 
-### 2. Parallel Execution
+### Parallel Execution
 
 ```yaml
 strategy:
@@ -395,7 +395,7 @@ strategy:
 parallel: 3
 ```
 
-### 3. Cache Dependencies
+### Cache Dependencies
 
 ```yaml
 - uses: actions/cache@v4
@@ -404,7 +404,7 @@ parallel: 3
     key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
 ```
 
-### 4. Conditional Runs
+### Conditional Runs
 
 ```yaml
 # Only run on performance-related changes

@@ -1,4 +1,4 @@
-# 09 Ops Foundation: Performance Tuning
+# Ops Foundation: Performance Tuning
 
 - **Last Updated**: 2026-02-20
 

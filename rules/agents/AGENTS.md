@@ -19,9 +19,9 @@ the architecture itself. For engineering principles and system contracts, use SS
 ## Authority Order
 
 1. SSOT: [docs/ssot/](../../docs/ssot/)
-2. ADRs: [docs/ssot/adr/](../../docs/ssot/adr/)
-3. Rules: [rules/](../) (this file is the agent entrypoint)
-4. Local conventions
+1. ADRs: [docs/ssot/adr/](../../docs/ssot/adr/)
+1. Rules: [rules/](../) (this file is the agent entrypoint)
+1. Local conventions
 
 If conflicts exist, obey the highest authority.
 
@@ -29,16 +29,16 @@ If conflicts exist, obey the highest authority.
 
 ## Required Reading (SSOT-first)
 
-01. [rules/README.md](../README.md)
-02. [rules/agents/AGENTS.md](./AGENTS.md) (this file)
-03. [rules/agents/AUTONOMY.md](./AUTONOMY.md)
-04. [rules/agents/COORDINATION.md](./COORDINATION.md)
-05. [rules/guidelines.md](../guidelines.md)
-06. [docs/ssot/README.md](../../docs/ssot/README.md)
-07. [docs/ssot/adr/ADR_INDEX.md](../../docs/ssot/adr/ADR_INDEX.md)
-08. [docs/ssot/guides/reference/06_REPO_LAYOUT.md](../../docs/ssot/guides/reference/06_REPO_LAYOUT.md)
-09. [docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md)
-10. [docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md](../../docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
+1. [rules/README.md](../README.md)
+1. [rules/agents/AGENTS.md](./AGENTS.md) (this file)
+1. [rules/agents/AUTONOMY.md](./AUTONOMY.md)
+1. [rules/agents/COORDINATION.md](./COORDINATION.md)
+1. [rules/guidelines.md](../guidelines.md)
+1. [docs/ssot/README.md](../../docs/ssot/README.md)
+1. [docs/ssot/adr/ADR_INDEX.md](../../docs/ssot/adr/ADR_INDEX.md)
+1. [docs/ssot/guides/reference/06_REPO_LAYOUT.md](../../docs/ssot/guides/reference/06_REPO_LAYOUT.md)
+1. [docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md)
+1. [docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md](../../docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
 
 ---
 

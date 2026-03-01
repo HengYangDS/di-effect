@@ -1,4 +1,4 @@
-# 05 Isolation and Ops: Audit Report
+# Isolation and Ops: Audit Report
 
 - **Last Updated**: 2026-02-20
 

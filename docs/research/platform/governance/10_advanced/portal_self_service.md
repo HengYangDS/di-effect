@@ -1,4 +1,4 @@
-# 10 Cross-Region and Lifecycle: Self-Service Portal
+# Cross-Region and Lifecycle: Self-Service Portal
 
 - **Last Updated**: 2026-02-20
 
@@ -16,9 +16,9 @@ Portal capabilities:
 Self-service flow:
 
 1. Search `dataset_id` and review contract.
-2. Submit access request with role selection.
-3. Generate API/subscription credentials after approval.
-4. Retrieve sample queries and rate limits.
+1. Submit access request with role selection.
+1. Generate API/subscription credentials after approval.
+1. Retrieve sample queries and rate limits.
 
 Notes:
 

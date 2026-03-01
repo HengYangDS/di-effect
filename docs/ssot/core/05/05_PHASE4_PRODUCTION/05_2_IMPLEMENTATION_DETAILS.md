@@ -1,8 +1,8 @@
-# 05.2 Implementation Details
+# Implementation Details
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [05_PHASE4_PRODUCTION.md](../05_PHASE4_PRODUCTION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [05 Phase 4: Production Ready Implementation - 5 Days](../05_PHASE4_PRODUCTION.md)
 
 ## Day 1-2: OpenTelemetry Integration (ADR-015, extension-only)
 
@@ -148,20 +148,20 @@ logger.info(service.db.query("SELECT * FROM users"))
 #### Profiling Workflow
 
 ```bash
-# 1. Run profiler on a representative test run
+# Run profiler on a representative test run
 python -m cProfile -o profile.stats -m pytest tests/unit/di_effect_core
 
-# 2. Analyze results
+# Analyze results
 python -m pstats profile.stats
 >>> sort cumtime
 >>> stats 20
 
-# 3. Identify bottlenecks
+# Identify bottlenecks
 # - Look for hot paths in resolution
 # - Check for unnecessary allocations
 # - Verify cache hit rates
 
-# 4. Optimize identified bottlenecks
+# Optimize identified bottlenecks
 # - Add memoization where appropriate
 # - Reduce object creation in hot paths
 # - Optimize cache lookup algorithms

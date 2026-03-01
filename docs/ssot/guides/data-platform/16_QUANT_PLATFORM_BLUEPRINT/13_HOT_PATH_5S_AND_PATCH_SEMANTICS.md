@@ -1,8 +1,8 @@
 # Hot Path (5s) and Patch Semantics
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Quant Blueprint (Centralized, Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Keep L1 under 5s without sacrificing correctness.
 
@@ -19,4 +19,4 @@ Rules:
 - Consumers read base + latest patch; L3 finalizes PIT correctness.
 - Watermarks are externalized and controlled by SLA policy.
 
-Reference details: [09_STREAMING_REALTIME.md](../09_STREAMING_REALTIME.md).
+Reference details: [Data Platform - Streaming and Real-time](../09_STREAMING_REALTIME.md).

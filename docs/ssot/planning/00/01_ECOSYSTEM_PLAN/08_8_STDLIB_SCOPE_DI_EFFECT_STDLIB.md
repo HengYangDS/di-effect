@@ -1,8 +1,8 @@
-# 8. Stdlib Scope (di-effect-stdlib)
+# Stdlib Scope (di-effect-stdlib)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
 Stdlib provides utilities not required by the runtime semantics. Core must not depend on stdlib to
 avoid circular dependency and inflation.

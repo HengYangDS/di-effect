@@ -2,9 +2,9 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
+- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute](../01_DISTRIBUTED_COMPUTE.md)
 
 - [Compute and DataFrame Integrations](02_COMPUTE_AND_DATAFRAME_INTEGRATIONS.md)
 

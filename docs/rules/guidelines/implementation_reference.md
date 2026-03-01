@@ -6,4 +6,4 @@ Canonical source: `rules/guidelines/implementation_reference.md`.
 
 Back: [Guidelines](README.md)
 
-## 21-structural-patterns-protocol-abc-composition
+## Structural Patterns (Protocol, ABC, Composition)

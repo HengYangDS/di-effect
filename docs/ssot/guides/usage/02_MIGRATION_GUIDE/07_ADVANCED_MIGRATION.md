@@ -1,8 +1,8 @@
 # Advanced Migration
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
 
 ## Async Support
 

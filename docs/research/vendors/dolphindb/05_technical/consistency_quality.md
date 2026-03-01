@@ -1,4 +1,4 @@
-# 04 Governance and Quality: Consistency and Quality
+# Governance and Quality: Consistency and Quality
 
 - **Last Updated**: 2026-02-20
 

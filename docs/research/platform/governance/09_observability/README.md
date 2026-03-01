@@ -1,4 +1,4 @@
-# 09. Observability & Data Management
+# Observability & Data Management
 
 Observability, monitoring, security baselines, and data management
 

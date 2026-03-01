@@ -1,4 +1,4 @@
-# 07 Quality and Reliability: Governance KPIs
+# Quality and Reliability: Governance KPIs
 
 - **Last Updated**: 2026-02-20
 

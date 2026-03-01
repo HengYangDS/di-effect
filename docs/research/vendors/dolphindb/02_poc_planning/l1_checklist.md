@@ -1,4 +1,4 @@
-# 07 Core Templates: POC L1 Checklist
+# Core Templates: POC L1 Checklist
 
 - **Last Updated**: 2026-02-20
 

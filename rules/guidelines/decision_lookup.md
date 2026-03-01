@@ -4,7 +4,7 @@
 
 ## Checklist
 
-### 1.1 Decision Matrix (Summary)
+### Decision Matrix (Summary)
 
 Use the full matrix for detailed, project-specific guardrails (Full Decision Matrix (Reference)).
 
@@ -13,7 +13,7 @@ Use the full matrix for detailed, project-specific guardrails (Full Decision Mat
 - Use stable import paths and the compat boundary; do not add call-site version checks.
 - Optimize only with evidence; preserve testability and observability.
 
-### 1.2 Before Commit Checklist
+### Before Commit Checklist
 
 Run the canonical gates from the runbook registry (SSOT Reference Map):
 

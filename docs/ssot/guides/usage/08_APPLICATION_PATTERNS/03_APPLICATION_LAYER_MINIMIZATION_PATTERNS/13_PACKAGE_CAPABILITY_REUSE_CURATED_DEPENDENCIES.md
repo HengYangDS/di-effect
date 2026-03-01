@@ -1,11 +1,10 @@
-# 11.13 Package Capability Reuse - Curated Dependencies
+# Package Capability Reuse - Curated Dependencies
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**:
-  [03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [Application-Layer Minimization Patterns](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 
 - **Example ID**: `APP-REUSE-001`
 

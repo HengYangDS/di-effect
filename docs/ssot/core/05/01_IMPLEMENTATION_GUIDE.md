@@ -1,7 +1,7 @@
-# 05 - Implementation Guide
+# Implementation Guide
 
 - **Version**: 7.0 (Refactored for clarity)
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-01
 - **Status**: Active
 - **Reference map**: [Core Index](../README.md)
 
@@ -37,8 +37,8 @@ flowchart LR
 **Key Principles**:
 
 1. **Incremental Delivery**: Each phase produces working functionality
-2. **Test-First**: TDD with ≥95% line coverage, ≥90% branch coverage
-3. **Documentation Alignment**: Update docs after each phase
+1. **Test-First**: TDD with ≥95% line coverage, ≥90% branch coverage
+1. **Documentation Alignment**: Update docs after each phase
 
 **Risk Mitigation**: Phased approach enables early validation and course correction.
 
@@ -46,21 +46,21 @@ flowchart LR
 
 ## Phase Roadmap
 
-| Phase       | Duration | Focus                     | Document                                                 |
-| ----------- | -------- | ------------------------- | -------------------------------------------------------- |
-| **Phase 1** | 10 days  | MVP - Basic DI            | [02_PHASE1_MVP.md](02_PHASE1_MVP.md)                     |
-| **Phase 2** | 15 days  | Core Features - DI+Effect | [03_PHASE2_CORE_FEATURES.md](03_PHASE2_CORE_FEATURES.md) |
-| **Phase 3** | 8 days   | Advanced Features         | [04_PHASE3_ADVANCED.md](04_PHASE3_ADVANCED.md)           |
-| **Phase 4** | 5 days   | Production Ready          | [05_PHASE4_PRODUCTION.md](05_PHASE4_PRODUCTION.md)       |
+| Phase       | Duration | Focus                     | Document                                                                         |
+| ----------- | -------- | ------------------------- | -------------------------------------------------------------------------------- |
+| **Phase 1** | 10 days  | MVP - Basic DI            | [05 Phase 1: MVP Implementation - 10 Days](02_PHASE1_MVP.md)                     |
+| **Phase 2** | 15 days  | Core Features - DI+Effect | [05 Phase 2: Core Features Implementation - 15 Days](03_PHASE2_CORE_FEATURES.md) |
+| **Phase 3** | 8 days   | Advanced Features         | [05 Phase 3: Advanced Features Implementation - 8 Days](04_PHASE3_ADVANCED.md)   |
+| **Phase 4** | 5 days   | Production Ready          | [05 Phase 4: Production Ready Implementation - 5 Days](05_PHASE4_PRODUCTION.md)  |
 
 **Total**: 38 days code implementation
 
 **Navigation**:
 
-- [02_PHASE1_MVP](02_PHASE1_MVP.md)
-- [03_PHASE2_CORE_FEATURES](03_PHASE2_CORE_FEATURES.md)
-- [04_PHASE3_ADVANCED](04_PHASE3_ADVANCED.md)
-- [05_PHASE4_PRODUCTION](05_PHASE4_PRODUCTION.md)
+- [05 Phase 1: MVP Implementation - 10 Days](02_PHASE1_MVP.md)
+- [05 Phase 2: Core Features Implementation - 15 Days](03_PHASE2_CORE_FEATURES.md)
+- [05 Phase 3: Advanced Features Implementation - 8 Days](04_PHASE3_ADVANCED.md)
+- [05 Phase 4: Production Ready Implementation - 5 Days](05_PHASE4_PRODUCTION.md)
 
 ---
 
@@ -102,7 +102,7 @@ container)
 ## Coverage Standards
 
 All phases must meet these quality gates
-([context_rationale.md](../../../rules/guidelines/context_rationale.md#33-quality)):
+([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#33-quality)):
 
 | Metric                    | Target | Description                    |
 | ------------------------- | ------ | ------------------------------ |

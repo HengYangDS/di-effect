@@ -1,4 +1,4 @@
-# 04 Governance and Quality: Reliability and Recovery
+# Governance and Quality: Reliability and Recovery
 
 - **Last Updated**: 2026-02-20
 

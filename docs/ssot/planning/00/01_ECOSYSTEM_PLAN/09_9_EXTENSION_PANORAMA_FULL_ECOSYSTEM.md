@@ -1,12 +1,12 @@
-# 9. Extension Panorama (Full Ecosystem)
+# Extension Panorama (Full Ecosystem)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
 The extension landscape includes 27 packages grouped by tier.
 
-## 9.0 Progress Snapshot (2026-01-31)
+## Progress Snapshot (2026-01-31)
 
 > **Section Goal**: Provide a clear delivery snapshot for tiers and packages.
 
@@ -30,13 +30,13 @@ package), **Planned** (not delivered).
 | Tier 4 | Advanced extensions  | Implemented | observability + distributed/dataframe/reactive/events/saga                                          |
 | Tier 5 | Enterprise scenarios | Implemented | di-effect-orchestration + dataeng/governance/ai/api                                                 |
 
-### 9.1 Tier 1: Core
+### Tier 1: Core
 
 | Package        | Dependencies                                                    | Responsibility             | Status      |
 | -------------- | --------------------------------------------------------------- | -------------------------- | ----------- |
 | di-effect-core | attrs, pyrsistent, pluggy, lazy-object-proxy, typing-extensions | Core runtime + Effect + DI | Implemented |
 
-### 9.2 Tier 2: Domain Extensions
+### Tier 2: Domain Extensions
 
 | Package                 | Dependencies             | Responsibility        | Core Value                             | Status      |
 | ----------------------- | ------------------------ | --------------------- | -------------------------------------- | ----------- |
@@ -53,7 +53,7 @@ package), **Planned** (not delivered).
 | di-effect-system        | core                     | System helpers        | filelock adapter                       | Implemented |
 | di-effect-collections   | core                     | Collection helpers    | bidict adapter                         | Implemented |
 
-### 9.3 Tier 3: Integrations
+### Tier 3: Integrations
 
 | Package          | Dependencies         | Responsibility        | Core Value                                                                           | Status      |
 | ---------------- | -------------------- | --------------------- | ------------------------------------------------------------------------------------ | ----------- |
@@ -62,7 +62,7 @@ package), **Planned** (not delivered).
 | di-effect-cloud  | core, compat         | Cloud SDK integration | Env credentials + boto3 session/client/resource helpers                              | Implemented |
 | di-effect-stream | core, compat, stdlib | Messaging             | Message scope + context builders + Kafka/RabbitMQ adapters                           | Implemented |
 
-### 9.4 Tier 4: Advanced Extensions
+### Tier 4: Advanced Extensions
 
 | Package                 | Dependencies         | Responsibility      | Core Value                                                  | Status      |
 | ----------------------- | -------------------- | ------------------- | ----------------------------------------------------------- | ----------- |
@@ -73,7 +73,7 @@ package), **Planned** (not delivered).
 | di-effect-events        | core, compat, db     | Event driven        | Event envelopes + in-memory store + Kafka/Postgres adapters | Implemented |
 | di-effect-saga          | core, compat         | Saga orchestration  | Saga execution + compensation                               | Implemented |
 
-### 9.5 Tier 5: Enterprise Scenarios
+### Tier 5: Enterprise Scenarios
 
 | Package                 | Dependencies                             | Responsibility       | Core Value                                             | Status      |
 | ----------------------- | ---------------------------------------- | -------------------- | ------------------------------------------------------ | ----------- |
@@ -83,13 +83,13 @@ package), **Planned** (not delivered).
 | di-effect-ai            | core, compat                             | AI agent integration | LangChain/LlamaIndex/MCP                               | Implemented |
 | di-effect-api           | core, compat                             | API service          | gRPC/MCP integration                                   | Implemented |
 
-#### 9.5.1 Platform Verticals (Future Optional)
+#### Platform Verticals (Future Optional)
 
 The data-platform guide introduces finer-grained verticals (io/sql/quality/catalog/lineage/otel).
 For now, these map to existing packages (dataeng/governance/observability). Split them out only when
 the adapter surface justifies separate packages.
 
-### 9.6 Enterprise Readiness and Infinite Potential
+### Enterprise Readiness and Infinite Potential
 
 - Stable core contracts enable long-term extension across domains.
 - Multi-tenant scope and observability hooks support compliance and audit.

@@ -3,7 +3,7 @@
 - **Doc ID**: DOC-DATA-046
 - **Status**: Active
 - **Owner**: Architecture Committee
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 > **Section Goal**: Define a single SSOT for CSV read/write parameters across engines.
@@ -11,7 +11,7 @@
 CSV options are normalized once and then mapped into stdlib `csv`, pandas, and polars. This avoids
 per-engine drift and guarantees consistent behavior.
 
-## 1. CSVOptions (SSOT)
+## CSVOptions (SSOT)
 
 > **Section Goal**: Provide a stable, engine-neutral schema.
 
@@ -37,7 +37,7 @@ Rules:
 
 ---
 
-## 2. Mapping to Engines
+## Mapping to Engines
 
 > **Section Goal**: Preserve behavior across stdlib, pandas, and polars.
 
@@ -59,7 +59,7 @@ Notes:
 
 ---
 
-## 3. Financial Data Defaults
+## Financial Data Defaults
 
 > **Section Goal**: Provide sane defaults for quant workflows.
 
@@ -78,7 +78,7 @@ Rationale:
 
 ---
 
-## 4. Example
+## Example
 
 ```python
 from di_effect_data.io_spec.files import file_source
@@ -101,7 +101,7 @@ extract_step(
 
 ---
 
-## 5. Version History
+## Version History
 
 | Version | Date       | Notes                            |
 | ------- | ---------- | -------------------------------- |

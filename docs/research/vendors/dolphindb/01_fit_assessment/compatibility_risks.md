@@ -1,4 +1,4 @@
-# 01 Overview and Fit: Compatibility Risks
+# Overview and Fit: Compatibility Risks
 
 - **Last Updated**: 2026-02-20
 

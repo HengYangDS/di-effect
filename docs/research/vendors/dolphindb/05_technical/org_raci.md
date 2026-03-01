@@ -1,4 +1,4 @@
-# 06 Implementation Delivery Readiness: Organizational RACI
+# Implementation Delivery Readiness: Organizational RACI
 
 - **Last Updated**: 2026-02-20
 

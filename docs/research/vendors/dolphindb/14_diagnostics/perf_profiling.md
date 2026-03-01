@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Performance and Profiling
+# Advanced Optimizations: Performance and Profiling
 
 - **Last Updated**: 2026-02-20
 
@@ -28,8 +28,8 @@ Goal: identify L1 bottlenecks and close the optimization loop.
 Steps:
 
 1. Decompose: ingest to normalize to aggregate to publish.
-2. Capture P95/P99 and throughput per stage.
-3. Map against SLA budget to find bottlenecks.
+1. Capture P95/P99 and throughput per stage.
+1. Map against SLA budget to find bottlenecks.
 
 Example metric table (align with DDB-14.01 in `../12_scale/sla_budget_gates.md`):
 

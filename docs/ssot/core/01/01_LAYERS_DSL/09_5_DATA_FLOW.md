@@ -1,12 +1,12 @@
-# 01.5 Data Flow
+# Data Flow
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [01 Architecture Layers and DSL](../01_LAYERS_DSL.md)
 
 > **Section Goal**: Show the full data flow for registration, execution, and async resolution.
 
-## 5.1 Dependency registration flow
+## Dependency registration flow
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -23,12 +23,12 @@ flowchart LR
 ### Diagram highlights (continued)
 
 1. **Simple registration flow**: register -> Registry -> Graph -> version, 4 steps
-2. **Version management**: increment on each registration for plan invalidation
-3. **Graph sync**: registration updates the dependency graph immediately
+1. **Version management**: increment on each registration for plan invalidation
+1. **Graph sync**: registration updates the dependency graph immediately
 
 **Key takeaway**: Registration takes effect immediately.
 
-### 5.2 Execution flow - not compiled
+### Execution flow - not compiled
 
 **User call**: `result = injector.run(handler, user_id=1)`
 
@@ -45,12 +45,12 @@ flowchart LR
 - `resolve(Cache)`: `factory()` -> `<RedisCache>`
 
 1. **Execute**: `handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
-2. **Return**: `Result[Exception, User]` (ADR-004)
+1. **Return**: `Result[Exception, User]` (ADR-004)
 
 Note: `RedisCache` is illustrative; any Redis-protocol engine (for example, Dragonfly) works when
 you stay within core Redis commands.
 
-### 5.3 Execution flow - compiled, ADR-013
+### Execution flow - compiled, ADR-013
 
 **User call**: `result = injector.run(handler, user_id=1)` (3rd+ call)
 
@@ -70,7 +70,7 @@ you stay within core Redis commands.
 1. **Return**: `Result[Exception, User]` - avoid reflection; speedup targets in
    `guides/perf/01_BENCHMARKS.md`
 
-### 5.4 Async execution flow - ADR-010
+### Async execution flow - ADR-010
 
 **User call**: `result = await async_injector.run(async_handler, user_id=1)`
 
@@ -82,4 +82,4 @@ you stay within core Redis commands.
 - Benefit: targeted speedup via I/O overlap (see `guides/perf/01_BENCHMARKS.md`)
 
 1. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
-2. **Return**: `Result[Exception, User]`
+1. **Return**: `Result[Exception, User]`

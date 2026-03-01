@@ -67,7 +67,7 @@ pip install acryl-datahub        # For DataHub catalog emission
 
 ## Examples in This Directory
 
-### 1. quality_lineage.py
+### quality_lineage.py
 
 **Time**: 40 minutes | **Level**: 🔴 Advanced | **Lines**: 217
 
@@ -179,13 +179,13 @@ python -m examples.governance_and_quality.quality_lineage
    - Metadata (owners, tags, tiers)
    - Snapshot timestamp for versioning
 
-2. **Lineage Graph** tracks:
+1. **Lineage Graph** tracks:
 
    - Upstream dependencies (which datasets feed into this one)
    - Downstream consumers (which datasets depend on this one)
    - Pipeline attribution (which pipeline created the relationship)
 
-3. **Quality Frameworks Comparison**:
+1. **Quality Frameworks Comparison**:
 
 | Framework              | Strengths                 | Weaknesses       | Use When              |
 | ---------------------- | ------------------------- | ---------------- | --------------------- |
@@ -193,7 +193,7 @@ python -m examples.governance_and_quality.quality_lineage
 | **Great Expectations** | Rich expectations library | Heavy dependency | Complex validation    |
 | **Soda**               | YAML DSL, readable        | Requires pandas  | Data analyst-friendly |
 
-### 2. hotpath_monitoring.py
+### hotpath_monitoring.py
 
 **Time**: 20 minutes | **Level**: 🟡 Intermediate | **Lines**: 153
 
@@ -299,7 +299,7 @@ metrics = export_prometheus_metrics(snapshot, dataset="ds://market/minute_rt")
 # - pipeline_availability{dataset="minute_rt"} 0.9999
 ```
 
-### 3. datahub_integration.py
+### datahub_integration.py
 
 **Time**: 10 minutes | **Level**: 🟡 Intermediate | **Lines**: 166
 
@@ -400,19 +400,19 @@ flowchart TB
 
 ### For New Users (Start Here)
 
-#### 1. datahub_integration.py (10 min)
+#### datahub_integration.py (10 min)
 
 - Simplest example: define catalog entries
 - Learn DataHub payload structure
 - Optional emission (dry-run by default)
 
-##### 2. hotpath_monitoring.py (20 min)
+##### hotpath_monitoring.py (20 min)
 
 - Learn critical path identification
 - Add health SLA metadata
 - Generate monitoring dashboards
 
-###### 3. quality_lineage.py (40 min)
+###### quality_lineage.py (40 min)
 
 - Complete governance workflow
 - Compare quality frameworks
@@ -483,7 +483,7 @@ requests.post(
 
 ## Real-World Applications
 
-### 1. Daily Quality Validation (Implemented in Examples)
+### Daily Quality Validation (Implemented in Examples)
 
 **Scenario**: Hedge fund runs 50+ daily pipelines producing 200+ datasets.
 
@@ -524,7 +524,7 @@ def daily_quality_validation():
 - Processing time: 10 minutes (parallel execution)
 - Incidents prevented: 15-20/month (before reaching production)
 
-### 2. Hot Path SLA Monitoring (Extend Example)
+### Hot Path SLA Monitoring (Extend Example)
 
 **Scenario**: Real-time trading system requires minute bars with \<1s latency SLA.
 
@@ -571,7 +571,7 @@ apply_health_template(
 - Mean time to detection (MTTD): 15 minutes → 30 seconds (30x improvement)
 - False positive rate: 80% → 5%
 
-### 3. Catalog-Driven Development (Design Pattern)
+### Catalog-Driven Development (Design Pattern)
 
 **Scenario**: Data engineering team adds 10+ new datasets/month. Manual catalog updates fall behind.
 
@@ -609,7 +609,7 @@ for entry in entries:
 
 ## Performance Considerations
 
-### 1. Quality Check Parallelization
+### Quality Check Parallelization
 
 Run quality checks in parallel across datasets:
 
@@ -635,7 +635,7 @@ with ThreadPoolExecutor(max_workers=8) as executor:
 | Sequential           | 60 minutes | 1x       |
 | Parallel (8 workers) | 8 minutes  | **7.5x** |
 
-### 2. Lineage Graph Caching
+### Lineage Graph Caching
 
 Cache lineage graphs to avoid recomputation:
 
@@ -816,12 +816,12 @@ After mastering governance and quality:
    - Integrate quality checks into factor pipelines
    - Track lineage for audit compliance
 
-2. **Orchestrate Validation** → [`orchestration/`](../orchestration/README.md)
+1. **Orchestrate Validation** → [`orchestration/`](../orchestration/README.md)
 
    - Schedule daily quality validation jobs
    - Alert on failures via Slack/PagerDuty
 
-3. **Advanced Patterns** → [`advanced_production/`](../advanced_production/README.md)
+1. **Advanced Patterns** → [`advanced_production/`](../advanced_production/README.md)
 
    - Real-time quality monitoring
    - Streaming lineage updates

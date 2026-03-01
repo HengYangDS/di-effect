@@ -1,8 +1,8 @@
 # Section Title
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
 > **Section Goal**: One sentence.
 
@@ -18,7 +18,7 @@
 
 ---
 
-## 1.3 Information Density
+## Information Density
 
 | Element       | Limit                                                  |
 | ------------- | ------------------------------------------------------ |
@@ -29,7 +29,7 @@
 
 ---
 
-## 1.4 Document Naming and Series Labels
+## Document Naming and Series Labels
 
 - Use numeric series labels: `01.01`, `01.02`, `02.01`, `02.02`, `03.01`... (no A/B/C).
 - Series container lives in the **directory name** (domain folder or `NN_NAME` folder); file names
@@ -42,11 +42,11 @@
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
 - Headings should be descriptive; avoid letter/number prefixes (A1, Q1, L0) unless required for
   series numbering.
-- Repo-wide naming conventions live in [06_REPO_LAYOUT.md](../../reference/06_REPO_LAYOUT.md).
+- Repo-wide naming conventions live in [Repo Layout and Artifact Policy](../../reference/06_REPO_LAYOUT.md).
 
 ---
 
-## 1.5 Doc Registry and Doc IDs
+## Doc Registry and Doc IDs
 
 All SSOT documents are registered in `docs/ssot/REGISTRY.md`. Doc IDs are the only stable
 identifiers; file names are organizational only.

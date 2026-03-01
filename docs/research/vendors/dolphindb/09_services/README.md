@@ -1,4 +1,4 @@
-# 09. Services & Interfaces
+# Services & Interfaces
 
 Service contracts, APIs, quality standards, and testing
 

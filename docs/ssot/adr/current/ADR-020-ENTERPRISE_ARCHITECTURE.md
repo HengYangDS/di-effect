@@ -3,7 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-02-01
 - **Latest Version**: 1.7
@@ -114,7 +114,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  ([context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -436,7 +436,7 @@ Notes:
 - If an extension exposes extras, align them to optional groups in pyproject (SSOT).
 - Stdlib modules (config/serde/logging) live in `di-effect-stdlib` and are not listed in the
   extension index.
-- See [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md) for the full
+- See [Ecosystem Plan (Monorepo + Extensions)](../../planning/00/01_ECOSYSTEM_PLAN.md) for the full
   package panorama.
 
 #### Compatibility Matrix Sketch - Illustrative Only

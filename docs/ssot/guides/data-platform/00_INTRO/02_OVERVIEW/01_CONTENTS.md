@@ -2,7 +2,7 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 

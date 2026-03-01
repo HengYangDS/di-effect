@@ -1,4 +1,4 @@
-# 05 Implementation Core: Reference Blueprint
+# Implementation Core: Reference Blueprint
 
 - **Last Updated**: 2026-02-20
 

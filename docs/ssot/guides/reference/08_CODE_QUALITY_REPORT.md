@@ -3,7 +3,7 @@
 - **Document ID**: DOC-GUIDE-035
 - **Owner**: Engineering Team
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
 ## Executive Summary
@@ -261,14 +261,14 @@ All passing:
 ### Short-term (Next Sprint)
 
 1. Document benchmark workflow in contributor guide
-2. Add baseline comparison to CI (optional)
-3. Create quarterly quality review process
+1. Add baseline comparison to CI (optional)
+1. Create quarterly quality review process
 
 ### Long-term (Next Quarter)
 
 1. Evaluate multi-version testing strategy
-2. Consider mutation testing pilot
-3. Explore automated API documentation
+1. Consider mutation testing pilot
+1. Explore automated API documentation
 
 ---
 

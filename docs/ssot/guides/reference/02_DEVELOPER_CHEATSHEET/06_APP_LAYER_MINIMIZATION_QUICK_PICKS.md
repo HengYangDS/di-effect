@@ -1,8 +1,8 @@
 # App-Layer Minimization - Quick Picks
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
 
 **SSOT**: guides/usage/03_ENTERPRISE_POSITIONING.md Section 9
 

@@ -1,4 +1,4 @@
-# 08 Streaming Templates: DDL (Cash and Corporate Actions)
+# Streaming Templates: DDL (Cash and Corporate Actions)
 
 - **Last Updated**: 2026-02-20
 

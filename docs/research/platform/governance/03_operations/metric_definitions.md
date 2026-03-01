@@ -1,4 +1,4 @@
-# 05 Isolation and Ops: Metric Definitions
+# Isolation and Ops: Metric Definitions
 
 - **Last Updated**: 2026-02-20
 

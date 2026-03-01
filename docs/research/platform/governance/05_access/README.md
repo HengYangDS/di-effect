@@ -60,20 +60,20 @@ enforced at multiple layers from authentication to data masking.
 ### For Security Teams
 
 1. Define access policies: [isolation.md](isolation.md)
-2. Implement masking: [access_masking.md](access_masking.md)
-3. Configure audit logging: [audit_report.md](audit_report.md)
+1. Implement masking: [access_masking.md](access_masking.md)
+1. Configure audit logging: [audit_report.md](audit_report.md)
 
 ### For Platform Engineers
 
 1. Set up query limits: [query_governance.md](query_governance.md)
-2. Configure job queues: [job_governance.md](job_governance.md)
-3. Implement isolation boundaries
+1. Configure job queues: [job_governance.md](job_governance.md)
+1. Implement isolation boundaries
 
 ### For Compliance Officers
 
 1. Review audit reports: [audit_report.md](audit_report.md)
-2. Verify data masking compliance
-3. Validate access controls
+1. Verify data masking compliance
+1. Validate access controls
 
 ---
 
@@ -94,10 +94,10 @@ enforced at multiple layers from authentication to data masking.
 
 ## Related Sections
 
-- **Quality**: [02. Quality](../02_quality/README.md) - Data quality validation
-- **Compliance**: [07. Compliance](../07_compliance/README.md) - Regulatory compliance
-- **Audit**: [12. Audit](../12_audit/README.md) - Audit trails and accountability
-- **Observability**: [09. Observability](../09_observability/README.md) - Security monitoring
+- **Quality**: [Quality](../02_quality/README.md) - Data quality validation
+- **Compliance**: [Compliance](../07_compliance/README.md) - Regulatory compliance
+- **Audit**: [Audit](../12_audit/README.md) - Audit trails and accountability
+- **Observability**: [Observability](../09_observability/README.md) - Security monitoring
 
 ---
 

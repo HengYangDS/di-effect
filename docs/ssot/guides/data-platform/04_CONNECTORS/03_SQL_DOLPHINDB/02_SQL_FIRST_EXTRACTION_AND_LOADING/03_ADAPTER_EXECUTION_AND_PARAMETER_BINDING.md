@@ -1,9 +1,8 @@
 # Adapter Execution and Parameter Binding
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_SQL_FIRST_EXTRACTION_AND_LOADING.md](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
 
 ```python
 from di_effect_compat.attrs import frozen

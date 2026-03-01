@@ -13,8 +13,8 @@ This directory hosts release artifacts and publishing guides for di-effect.
 ## Release Flow (Quick)
 
 1. Update [CHANGELOG.md](CHANGELOG.md) and create a new release notes file.
-2. Run policy + tests (RUN-01, RUN-10) and verify artifacts.
-3. Tag the release and follow [GITLAB_RELEASE_GUIDE.md](GITLAB_RELEASE_GUIDE.md).
+1. Run policy + tests (RUN-01, RUN-10) and verify artifacts.
+1. Tag the release and follow [GITLAB_RELEASE_GUIDE.md](GITLAB_RELEASE_GUIDE.md).
 
 ---
 

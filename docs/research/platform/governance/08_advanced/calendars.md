@@ -1,4 +1,4 @@
-# 08 ML and Research Governance: Calendars and Rolls
+# ML and Research Governance: Calendars and Rolls
 
 - **Last Updated**: 2026-02-20
 

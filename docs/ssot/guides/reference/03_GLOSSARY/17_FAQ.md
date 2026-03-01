@@ -1,8 +1,8 @@
-# 13. FAQ
+# FAQ
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
 > **Section goal**: answer 10 key questions (dep/R/ctx/Success naming decisions)
 

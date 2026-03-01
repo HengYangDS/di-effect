@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Script Versioning
+# Advanced Optimizations: Script Versioning
 
 - **Last Updated**: 2026-02-20
 
@@ -15,5 +15,5 @@ Governance:
 Release flow (recommended):
 
 1. Develop/review/regression.
-2. Canary rollout with baseline comparison.
-3. Production release with rollback window.
+1. Canary rollout with baseline comparison.
+1. Production release with rollback window.

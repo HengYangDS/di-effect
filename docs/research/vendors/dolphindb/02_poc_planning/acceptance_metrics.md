@@ -1,4 +1,4 @@
-# 07 Core Templates: POC Acceptance Metrics
+# Core Templates: POC Acceptance Metrics
 
 - **Last Updated**: 2026-02-20
 

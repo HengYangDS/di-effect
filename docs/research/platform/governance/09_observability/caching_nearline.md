@@ -1,4 +1,4 @@
-# 09 Observability and Contracts: Caching
+# Observability and Contracts: Caching
 
 - **Last Updated**: 2026-02-20
 

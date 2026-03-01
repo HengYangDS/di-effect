@@ -1,4 +1,4 @@
-# 08. Operations & Productization
+# Operations & Productization
 
 Operational procedures, release management, and production workflows
 

@@ -1,7 +1,7 @@
 # Core Code Examples - Optimization & Error Handling
 
 - **Document version**: 2.0
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Purpose**: Performance optimization, error handling, and visualization examples
 - **Status**: Active
 - **Reference map**: [Usage Guides Index](README.md)
@@ -11,15 +11,15 @@
 
 ## Document Navigation
 
-- **Previous**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
-- **Next**: [07 Conventions & Types](07_CONVENTIONS_TYPES.md)
+- **Previous**: [Advanced Features](05_ADVANCED_FEATURES.md)
+- **Next**: [Conventions & Types](07_CONVENTIONS_TYPES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
 
-## 6. Performance Optimization Examples
+## Performance Optimization Examples
 
-### 6.1 Progressive Compilation
+### Progressive Compilation
 
 - **Example ID**: `PERF-COMPILE-001`
 - **Document references**: core/04/01_COMPILATION_CACHE.md Section 1, ADR-013
@@ -64,7 +64,7 @@ stats = injector.plan_cache_stats()
 
 **Performance targets**: see guides/perf/01_BENCHMARKS.md (numbers are workload-dependent).
 
-### 6.2 Signature Cache
+### Signature Cache
 
 - **Example ID**: `PERF-CACHE-001`
 - **Document references**: core/04/01_COMPILATION_CACHE.md Section 1.2
@@ -107,9 +107,9 @@ sig3 = _cached_signature(expensive_signature_function)
 
 ---
 
-## 7. Error Handling Examples
+## Error Handling Examples
 
-### 7.1 Dependency Not Found
+### Dependency Not Found
 
 - **Example ID**: `ERROR-DEP-001`
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 8
@@ -152,7 +152,7 @@ except DependencyNotFoundError as e:
 - Shows the call chain (who requires it)
 - Provides fix suggestions
 
-### 7.2 Circular Dependency Error
+### Circular Dependency Error
 
 - **Example ID**: `ERROR-CYCLE-001`
 - **Document references**: core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 4
@@ -201,9 +201,9 @@ except DependencyCycleError as e:
 
 ---
 
-## 8. Visualization Examples
+## Visualization Examples
 
-### 8.1 Dependency Graph Export
+### Dependency Graph Export
 
 - **Example ID**: `VIZ-GRAPH-001`
 - **Document references**: core/03/02_DI_SYSTEM.md Section 2, ADR-018
@@ -257,8 +257,8 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 ## Document Navigation (continued)
 
-- **Previous**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
-- **Next**: [07 Conventions & Types](07_CONVENTIONS_TYPES.md)
+- **Previous**: [Advanced Features](05_ADVANCED_FEATURES.md)
+- **Next**: [Conventions & Types](07_CONVENTIONS_TYPES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---

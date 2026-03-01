@@ -1,4 +1,4 @@
-# 01 Overview and Fit: Platform Fit
+# Overview and Fit: Platform Fit
 
 - **Last Updated**: 2026-02-20
 

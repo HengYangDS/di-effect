@@ -1,8 +1,8 @@
 # Data Map Access Control Matrix
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Define who can see what in the data map UI.
 

@@ -1,4 +1,4 @@
-# 17 Closeout Phase Plan: Phase 2
+# Closeout Phase Plan: Phase 2
 
 - **Last Updated**: 2026-02-20
 

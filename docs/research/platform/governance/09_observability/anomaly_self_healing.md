@@ -1,4 +1,4 @@
-# 09 Observability and Contracts: Anomaly Response
+# Observability and Contracts: Anomaly Response
 
 - **Last Updated**: 2026-02-20
 

@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Validation Checklist
+# POC and Strategy: Validation Checklist
 
 - **Last Updated**: 2026-02-20
 

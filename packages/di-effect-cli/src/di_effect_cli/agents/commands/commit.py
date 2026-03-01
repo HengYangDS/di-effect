@@ -336,6 +336,38 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
             'total_lines': total_lines,
         }, None
 
+    def _chunk_git_add(candidates: List[str]) -> List[List[str]]:
+        batches: List[List[str]] = []
+        batch: List[str] = []
+        size = 0
+        max_items = 150
+        max_chars = 8000
+        for path in candidates:
+            path_len = len(path) + 1
+            if batch and (len(batch) >= max_items or size + path_len > max_chars):
+                batches.append(batch)
+                batch = []
+                size = 0
+            batch.append(path)
+            size += path_len
+        if batch:
+            batches.append(batch)
+        return batches
+
+    def _run_git_add(candidates: List[str]) -> Tuple[bool, str]:
+        result = git_run(['add', '--', *candidates])
+        if result and result.returncode == 0:
+            return True, ''
+        stderr = result.stderr.strip() if result else ''
+        if not candidates:
+            return False, stderr or 'git add failed'
+        for batch in _chunk_git_add(candidates):
+            batch_result = git_run(['add', '--', *batch])
+            if not batch_result or batch_result.returncode != 0:
+                batch_err = batch_result.stderr.strip() if batch_result else ''
+                return False, batch_err or stderr or 'git add failed'
+        return True, ''
+
     with FileLock(get_paths().git_lock_file):
         if config.get('require_index_clean') and git_has_staged_changes():
             return quiet_fail('Staged changes present; commit or reset the index first.')
@@ -430,10 +462,9 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 emit_line('- push: {0}'.format('yes' if config.get('push') else 'no'))
             return 0
 
-        add_result = git_run(['add', '--'] + plan_data['candidates'])
-        if not add_result or add_result.returncode != 0:
-            stderr = add_result.stderr.strip() if add_result else 'git add failed'
-            return quiet_fail('Git add failed: {0}'.format(stderr))
+        added, add_error = _run_git_add(plan_data['candidates'])
+        if not added:
+            return quiet_fail('Git add failed: {0}'.format(add_error))
 
         commit_args = ['commit', '-m', subject]
         if body:

@@ -1,10 +1,10 @@
-# 3. Table Rules
+# Table Rules
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
-## 3.1 Format
+## Format
 
 - Use backticks for code: `code`.
 - Emphasis uses bold: **key point**.
@@ -13,7 +13,7 @@
 - Escape literal `|` as `\|` inside table cells.
 - Keep column counts consistent; use empty cells for section dividers or split tables.
 
-### 3.2 Table Example
+### Table Example
 
 | Component              | Responsibility          | Notes                 |
 | ---------------------- | ----------------------- | --------------------- |

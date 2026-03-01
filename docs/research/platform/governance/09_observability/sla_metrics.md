@@ -1,4 +1,4 @@
-# 09 Observability and Contracts: SLA Metrics
+# Observability and Contracts: SLA Metrics
 
 - **Last Updated**: 2026-02-20
 

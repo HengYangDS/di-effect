@@ -1,4 +1,4 @@
-# 04 Governance and Quality: Security and Access
+# Governance and Quality: Security and Access
 
 - **Last Updated**: 2026-02-20
 

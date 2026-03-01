@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Regression Scenarios
+# Ops Tooling: Regression Scenarios
 
 - **Last Updated**: 2026-02-20
 

@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Full-Potential Strategy (Modeling)
+# POC and Strategy: Full-Potential Strategy (Modeling)
 
 - **Last Updated**: 2026-02-20
 

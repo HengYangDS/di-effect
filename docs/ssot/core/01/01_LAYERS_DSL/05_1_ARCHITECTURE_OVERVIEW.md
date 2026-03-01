@@ -1,12 +1,12 @@
-# 01.1 Architecture Overview
+# Architecture Overview
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [01 Architecture Layers and DSL](../01_LAYERS_DSL.md)
 
 > **Section Goal**: Present the full layered architecture from user code down to dependencies.
 
-## 1.1 Overall Architecture Diagram
+## Overall Architecture Diagram
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -65,10 +65,10 @@ flowchart LR
 
 1. **Clear layering**: five-layer architecture from user code to dependencies with explicit
    boundaries
-2. **Five-layer path**: Layer 0 error boundary -> Layer 1 pure composition -> Layer 2 extension
+1. **Five-layer path**: Layer 0 error boundary -> Layer 1 pure composition -> Layer 2 extension
    carrier -> Layer 3 dependency management -> Layer 4 orchestration
-3. **Optional concurrency modes**: single-threaded -> thread-safe -> async, choose per scenario
-4. **Isolation**: each layer depends only on lower layers, avoiding cycles and tight coupling
+1. **Optional concurrency modes**: single-threaded -> thread-safe -> async, choose per scenario
+1. **Isolation**: each layer depends only on lower layers, avoiding cycles and tight coupling
 
 **Key takeaway**: Layered responsibilities ensure maintainability.
 
@@ -83,7 +83,7 @@ flowchart LR
 - **Foundation** - pyrsistent/graphlib/di_effect_compat modules (networkx optional) and other base
   dependencies
 
-### 1.2 Layer responsibilities
+### Layer responsibilities
 
 | Layer         | Component                              | Responsibility                                                        | ADR     |
 | ------------- | -------------------------------------- | --------------------------------------------------------------------- | ------- |

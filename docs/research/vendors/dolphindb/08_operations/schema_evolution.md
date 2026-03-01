@@ -1,4 +1,4 @@
-# 10 Ops Productization: Schema Evolution
+# Ops Productization: Schema Evolution
 
 - **Last Updated**: 2026-02-20
 

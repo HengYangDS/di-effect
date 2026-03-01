@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Diagnostics and Capacity
+# Advanced Optimizations: Diagnostics and Capacity
 
 - **Last Updated**: 2026-02-20
 

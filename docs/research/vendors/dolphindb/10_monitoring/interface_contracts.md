@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Interface Contracts
+# Ops Tooling: Interface Contracts
 
 - **Last Updated**: 2026-02-20
 

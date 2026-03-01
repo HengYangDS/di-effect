@@ -1,4 +1,4 @@
-# 03 Architecture and Models: Reference Architecture
+# Architecture and Models: Reference Architecture
 
 - **Last Updated**: 2026-02-20
 

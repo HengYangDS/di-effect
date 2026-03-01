@@ -1,4 +1,4 @@
-# 03 Architecture and Models: Roadmap and Acceptance
+# Architecture and Models: Roadmap and Acceptance
 
 ## DDB-03.06 Delivery Roadmap and Milestones
 

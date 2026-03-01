@@ -1,15 +1,15 @@
-# 01 - Next Steps Roadmap Appendix
+# Next Steps Roadmap Appendix
 
-- **Parent**: [00_NEXT_STEPS_ROADMAP.md](00_NEXT_STEPS_ROADMAP.md)
+- **Parent**: [Documentation System Next Steps Roadmap](00_NEXT_STEPS_ROADMAP.md)
 - **Status**: Planning
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](README.md)
 
 ---
 
 ## Medium-term Enhancements (Quarter 1)
 
-### 1. Documentation Portal
+### Documentation Portal
 
 **Goal**: Create searchable documentation website
 
@@ -41,11 +41,11 @@
 **Tasks**:
 
 1. Verify `.readthedocs.yml` configuration
-2. Build and test locally
-3. Deploy to ReadTheDocs
-4. Configure custom domain
+1. Build and test locally
+1. Deploy to ReadTheDocs
+1. Configure custom domain
 
-### 2. Documentation Versioning
+### Documentation Versioning
 
 **Goal**: Version documentation with releases
 
@@ -69,7 +69,7 @@ flowchart TB
   class Docs,Versions,V1,V2,Latest step
 ```
 
-### 3. Enhanced Search
+### Enhanced Search
 
 **Goal**: Improve documentation searchability
 
@@ -93,7 +93,7 @@ flowchart TB
 - Powerful search
 - More complex setup
 
-### 4. API Documentation
+### API Documentation
 
 **Goal**: Auto-generate API docs from docstrings
 
@@ -106,15 +106,15 @@ flowchart TB
 **Tasks**:
 
 1. Ensure all public APIs have docstrings
-2. Configure autodoc in `conf.py`
-3. Generate API reference pages
-4. Link to usage guides
+1. Configure autodoc in `conf.py`
+1. Generate API reference pages
+1. Link to usage guides
 
 ---
 
 ## Long-term Vision (Quarter 2-4)
 
-### 1. Interactive Documentation
+### Interactive Documentation
 
 **Features**:
 
@@ -123,7 +123,7 @@ flowchart TB
 - Embedded REPL for trying code
 - Video tutorials
 
-### 2. Documentation Testing
+### Documentation Testing
 
 **Goal**: Ensure code examples in docs are correct
 
@@ -140,7 +140,7 @@ flowchart TB
 pytest --doctest-modules docs/
 ```
 
-### 3. Documentation Metrics Dashboard
+### Documentation Metrics Dashboard
 
 **Goal**: Track documentation health over time
 
@@ -159,23 +159,23 @@ pytest --doctest-modules docs/
 - Google Analytics
 - Custom metrics collection
 
-### 4. Community Contributions
+### Community Contributions
 
 **Goal**: Enable external contributions to docs
 
 **Setup**:
 
 1. CONTRIBUTING.md (✅ already exists)
-2. Documentation templates
-3. PR review checklist
-4. Automated quality checks
-5. Contributor recognition
+1. Documentation templates
+1. PR review checklist
+1. Automated quality checks
+1. Contributor recognition
 
 ---
 
 ## Optional Enhancements
 
-### 1. Internationalization (i18n)
+### Internationalization (i18n)
 
 **Languages to consider**:
 
@@ -189,7 +189,7 @@ pytest --doctest-modules docs/
 - Transifex for translation management
 - Crowdin for community translations
 
-### 2. Documentation Analytics
+### Documentation Analytics
 
 **Track**:
 
@@ -205,7 +205,7 @@ pytest --doctest-modules docs/
 - Plausible (privacy-friendly)
 - Matomo (self-hosted)
 
-### 3. Automated Screenshots
+### Automated Screenshots
 
 **Goal**: Keep UI screenshots up-to-date
 
@@ -215,7 +215,7 @@ pytest --doctest-modules docs/
 - Percy for visual testing
 - Selenium for screenshots
 
-### 4. Documentation Chatbot
+### Documentation Chatbot
 
 **Goal**: AI-powered documentation assistant
 

@@ -2,9 +2,9 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [11_QUANT_DAILY_E2E.md](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
 
 - Example: `examples/quant_scenarios/daily_factor_pipeline.py`
 

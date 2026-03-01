@@ -1,12 +1,12 @@
-# 01.2 Five-Layer Architecture - User View, Three Segments
+# Five-Layer Architecture - User View, Three Segments
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_LAYERS_DSL.md](../01_LAYERS_DSL.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [01 Architecture Layers and DSL](../01_LAYERS_DSL.md)
 
 > **Section Goal**: Explain the five-layer model and the user-facing path.
 
-## 2.1 Architecture principle - ADR-002 + ADR-007
+## Architecture principle - ADR-002 + ADR-007
 
 **Core idea**: Separate composition semantics from runtime, progressively adding responsibility
 across five layers.
@@ -27,7 +27,7 @@ flowchart TB
   class L0,L1,L2,L3,L4 step
 ```
 
-### 2.2 Layer 0: Result[E, T] - explicit error boundary
+### Layer 0: Result[E, T] - explicit error boundary
 
 **Design constraints**:
 
@@ -35,7 +35,7 @@ flowchart TB
 - Exceptions are not captured implicitly (Safe API defines the boundary).
 - Composition laws and observability are preserved (ADR-023).
 
-### 2.3 Layer 1: Effect[R, E, T] - pure composition
+### Layer 1: Effect[R, E, T] - pure composition
 
 **Design constraints**:
 
@@ -74,7 +74,7 @@ class Effect(Generic[R, E, T]):
         # return self._fn(ctx).map(lambda value: f(value)._fn(ctx))
 ```
 
-### 2.4 Layer 2: Computation[R, E, T] - policy wrapper over Effect + dependencies
+### Layer 2: Computation[R, E, T] - policy wrapper over Effect + dependencies
 
 Computation is a policy wrapper over Effect, not an FP abstraction; it carries dependency metadata
 and extension hooks.
@@ -143,7 +143,7 @@ class Computation(Generic[R, E, T]):
         return analyze_signature(self._fn, self.map_backend_selection)
 ```
 
-### 2.5 Layer 3: Dependency management
+### Layer 3: Dependency management
 
 **Responsibility**:
 
@@ -151,7 +151,7 @@ class Computation(Generic[R, E, T]):
 - Lifecycle control and caching strategy
 - Stable resolution interface for Injector
 
-### 2.6 Layer 4: Injector - runtime orchestration
+### Layer 4: Injector - runtime orchestration
 
 **Design constraints**:
 
@@ -170,17 +170,17 @@ from di_effect_core.types import R, E, T
 
 class Injector:
     def run(self, computation: Computation[R, E, T], **overrides) -> Result[E, T]:
-        # 1. Resolve dependencies
+        # Resolve dependencies
         resolved_dependencies = self.resolve_all(computation.dep, overrides)
         ctx = {**resolved_dependencies, **overrides}
 
-        # 2. Execute computation
+        # Execute computation
         return computation.effect.run(ctx)
 
         # Incorrect: implicit exception capture (forbidden by ADR-004)
 ```
 
-### 2.7 Layer interaction flow
+### Layer interaction flow
 
 **User code**:
 

@@ -1,8 +1,8 @@
 # Performance Checklist
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Performance Troubleshooting Guide](../06_TROUBLESHOOTING.md)
 
 Before deploying to production:
 

@@ -1,10 +1,10 @@
 # Data Platform - Overview
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
 - **Status**: Active
 - **Maturity**: Draft (design-ready)
-- **Reference map**: This document (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: This document
 
 > **Thesis**: A policy-first data platform DSL built on a stable DI-Effect kernel, with adapters
 > that enable broad integration.
@@ -24,7 +24,7 @@
 >
 > - SSOT: `di_effect_data/policy/registry.toml` (policy registry).
 > - Policy DSL - Metadata Keys in
->   [90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+>   [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
 >   is the documentation mirror.
 > - CI enforces policy registry lint in strict mode; runtime warns and preserves unknown keys.
 > - Governance-sensitive deployments should include `audit.sink` and `ownership.team`
@@ -34,11 +34,11 @@
 > **Execution protocol**:
 >
 > - Spec/Plan/Runner architecture and 00_04 coverage live in
->   [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md).
+>   [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md).
 
-- **Index**: [README.md](../README.md)
-- **Back**: [../README.md](../README.md)
-- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](../README.md)
+- **Back**: [Data Platform Guide](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
 
 ---
 

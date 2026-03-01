@@ -1,11 +1,11 @@
-# 03.02 - Dependency Injection System Implementation
+# Dependency Injection System Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 2/5)
-- **Previous**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](01_CORE_TYPES_IMPLEMENTATION.md)
-- **Next**: [../03/03_UTILITIES.md](03_UTILITIES.md)
+- **Previous**: [03 Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)
+- **Next**: [03 Utility Implementations](03_UTILITIES.md)
 - **Reading Time**: 35 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
@@ -20,12 +20,12 @@ implementation:
 - **Injector**: core injector (Layer 4), supports Singleton/Transient/Request/Session scopes
 - **ThreadSafeInjector**: thread-safe injector with lock-free reads and locked Scope writes
 - **AsyncInjector**: async injector using asyncio.gather for concurrent resolution
-- **Dependency markers**: Inject/Value/ConfigKey are required for dependency discovery; unmarked
-  params are runtime-only
+- **Dependency markers**: Inject/Value/ConfigKey mark DI dependencies; Param marks explicit runtime
+  inputs. Unmarked params are ignored by the dependency scanner.
 
 **Related document**:
 
-- [../03/01_CORE_TYPES_IMPLEMENTATION.md](01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions
+- [03 Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions
   (Effect, Result, Computation)
 
 **Key ADRs applied**:
@@ -43,15 +43,15 @@ implementation:
 
 ## Table of Contents
 
-1. [Module structure](#1-module-structure)
-2. [graph/core.py](#2-graphcorepy) - dependency graph (ADR-018)
-3. [injector/core.py](#3-injectorcorepy) - base injector
-4. [injector/threading.py](#4-injectorthreadingpy) - thread safety (ADR-012)
-5. [injector/asyncio.py](#5-injectorasynciopy) - async injection (ADR-010)
+1. [Module structure](#module-structure)
+1. [graph/core.py](#graphcorepy) - dependency graph (ADR-018)
+1. [injector/core.py](#injectorcorepy) - base injector
+1. [injector/threading.py](#injectorthreadingpy) - thread safety (ADR-012)
+1. [injector/asyncio.py](#injectorasynciopy) - async injection (ADR-010)
 
 ---
 
-## 1. Module structure
+## Module structure
 
 > **Section Goal**: Show where DI system modules sit in the framework, clarify responsibilities, and
 > dependencies.
@@ -68,6 +68,7 @@ flowchart TB
   Root --> Hooks["hooks/"]
   Root --> Policy["policy/"]
   Root --> Keys["keys/"]
+  Root --> Markers["markers/"]
   Root --> Diagnostics["diagnostics/"]
   Root --> Exceptions["exceptions/"]
 
@@ -97,6 +98,10 @@ flowchart TB
 
   Hooks --> HooksCore["core.py hooks"]
   Hooks --> HooksPlugins["plugins.py"]
+
+  Markers --> MarkersInjection["injection.py"]
+  Markers --> MarkersValues["values.py"]
+  Markers --> MarkersSpec["spec.py"]
 ```
 
 DI system spans graph/registry/injector/compiler/scope/hook modules. See 03.01 for Result/Effect.
@@ -116,7 +121,7 @@ flowchart LR
 
 ---
 
-## 2. graph/core.py
+## graph/core.py
 
 > **Section Goal**: Implement dependency graph analysis tooling: topological sort, cycle detection,
 > Mermaid visualization, JSON export, and statistics output.
@@ -171,7 +176,7 @@ class GraphStatistics:
 
 ---
 
-## 3. injector/core.py
+## injector/core.py
 
 > **Section Goal**: Provide the primary DI facade responsible for resolution orchestration, plan
 > compilation, and hook emission.
@@ -202,7 +207,7 @@ policy/config enforcement centralized.
 
 ---
 
-## 4. injector/threading.py
+## injector/threading.py
 
 > **Section Goal**: Provide a thread-safe injector with scoped locking for cache writes.
 
@@ -231,7 +236,7 @@ class ThreadSafeInjector(Injector):
 
 ---
 
-## 5. injector/asyncio.py
+## injector/asyncio.py
 
 > **Section Goal**: Provide an async injector with concurrent resolution and async scopes.
 
@@ -283,7 +288,7 @@ Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path cove
 
 ## Next Steps
 
-Read [../03/03_UTILITIES.md](03_UTILITIES.md) for:
+Read [03 Utility Implementations](03_UTILITIES.md) for:
 
 - Scope/Lazy/Registry utilities
 - Hooks/Plugins extension mechanisms

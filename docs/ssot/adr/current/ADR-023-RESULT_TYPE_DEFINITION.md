@@ -5,7 +5,7 @@
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-02-28
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Latest Version**: 4.9
 - **Scope**: Core (di-effect-core)
 - **Constraints**: See [Constraints](#constraints)
@@ -140,7 +140,7 @@ This ADR defines which budgets apply.
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 
 - **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
+  [Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
 
 - **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an
   explicit subset only.

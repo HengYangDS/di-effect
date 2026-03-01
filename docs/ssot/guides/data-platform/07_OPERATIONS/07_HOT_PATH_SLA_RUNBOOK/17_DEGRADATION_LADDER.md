@@ -1,18 +1,18 @@
 # Degradation Ladder
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Preserve the 5s SLA by reducing hot path work.
 
 Ordered actions:
 
 1. Drop heavy metrics from L1 (keep OHLCV only).
-2. Increase watermark for late-event handling.
-3. Batch patch writes (reduce patch frequency).
-4. Defer L2 enrich and non-critical joins.
-5. Trigger L3 backfill and reconcile.
+1. Increase watermark for late-event handling.
+1. Batch patch writes (reduce patch frequency).
+1. Defer L2 enrich and non-critical joins.
+1. Trigger L3 backfill and reconcile.
 
 Rules:
 

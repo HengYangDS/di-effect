@@ -1,10 +1,10 @@
-# 7. Architecture Diagram Principles
+# Architecture Diagram Principles
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
-## 7.1 Layering
+## Layering
 
 - **Swimlane layout** (`flowchart LR` + subgraph `TB`): architecture boundaries
   (Core/Boundary/User).
@@ -13,7 +13,7 @@
   show execution flow.
 - **Vertical layout** (`flowchart TB`): hierarchy and call stack.
 
-### 7.2 Node Count
+### Node Count
 
 | Diagram Type | Nodes | Reason                    |
 | ------------ | ----- | ------------------------- |
@@ -21,13 +21,13 @@
 | Detail       | 6-12  | Show full flow            |
 | Interaction  | 2-4   | Focus on key interactions |
 
-### 7.3 Naming Rules
+### Naming Rules
 
 - **Node names**: noun phrases, 2-3 words.
 - **Edge labels**: verbs or prepositions, 1-2 words.
 - **Avoid**: `<` `>` comparison symbols, long sentences, implementation details.
 
-### 7.4 Full Example
+### Full Example
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%

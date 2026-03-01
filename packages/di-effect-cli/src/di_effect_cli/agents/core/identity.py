@@ -13,7 +13,7 @@ import os
 from typing import Any
 from typing import Optional
 
-from di_effect_cli.agents.constants import TASK_ID_RE
+from di_effect_cli.agents.core.constants import TASK_ID_RE
 
 # ============================================================================
 # Exports

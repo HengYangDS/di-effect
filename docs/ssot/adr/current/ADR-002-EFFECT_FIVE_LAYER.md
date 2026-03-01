@@ -5,7 +5,7 @@
 - **Status**: Accepted
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-02-28
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Latest Version**: 3.5
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
@@ -109,7 +109,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Follow
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate);
+  [Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate);
   use di_effect_compat.attrs.frozen for simple value objects; no dataclasses.
 - **Immutability**: Core data structures follow ADR-001.
 - **TypeVar Policy**: Core type variables follow ADR-009.

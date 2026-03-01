@@ -1,14 +1,14 @@
 # Data Platform - IR Execution Architecture
 
-- **Index**: [README.md](README.md)
-- **Back**: [../README.md](../README.md)
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
 
-## 1. Executive Summary
+## Executive Summary
 
 This guide closes the IR planning and execution gap by documenting the canonical artifacts, emission
 points, and migration phases for Pipeline IR + Query IR + audit envelope.
@@ -23,7 +23,7 @@ Key outcomes:
 
 ---
 
-## 2. Scope and Non-Goals
+## Scope and Non-Goals
 
 Scope:
 
@@ -40,9 +40,9 @@ Non-goals:
 
 ---
 
-## 3. IR Artifact Model
+## IR Artifact Model
 
-### 3.1 Pipeline IR (Schema v1)
+### Pipeline IR (Schema v1)
 
 Pipeline IR is produced from `PipelineSpec` and is the canonical pipeline semantic artifact.
 Canonical fields:
@@ -61,7 +61,7 @@ Canonical fields:
 
 Evidence: `packages/di-effect-data/src/di_effect_data/ir/pipeline.py`.
 
-### 3.2 Query IR (Schema v1)
+### Query IR (Schema v1)
 
 Query IR is produced for SQL steps only and is logical-only in the initial phase. Canonical fields:
 
@@ -83,7 +83,7 @@ SQL step payload fields:
 
 Evidence: `packages/di-effect-data/src/di_effect_data/ir/query.py`.
 
-### 3.3 Audit Envelope
+### Audit Envelope
 
 Required fields:
 
@@ -104,7 +104,7 @@ Evidence: `packages/di-effect-data/src/di_effect_data/ir/envelope.py`.
 
 ---
 
-## 4. Canonicalization and Hashing
+## Canonicalization and Hashing
 
 Canonicalization uses `safe_encode` and stable ordering for mappings, sequences, and sets. Payloads
 are serialized with sorted keys and compact separators before hashing. Hashes use sha256 and follow
@@ -121,7 +121,7 @@ Evidence:
 
 ---
 
-## 5. CAS Layout and Environment
+## CAS Layout and Environment
 
 CAS stores IR artifacts under `var/artifacts/ir-cas` by default. Override with
 `DI_EFFECT_IR_CAS_ROOT` when redirecting artifacts. CAS is content-addressable storage: artifacts
@@ -138,7 +138,7 @@ Evidence: `packages/di-effect-data/src/di_effect_data/ir/cas.py`.
 
 ---
 
-## 6. Emission and Attachment Points
+## Emission and Attachment Points
 
 Emission occurs in two primary paths.
 
@@ -150,7 +150,7 @@ Emission occurs in two primary paths.
 
 ---
 
-## 7. IR Emission and Failure Semantics
+## IR Emission and Failure Semantics
 
 - IR emission is always on for compile and export paths.
 - Failures raise `RuntimeError` and stop the run for compile/export callers.
@@ -159,7 +159,7 @@ Evidence: `packages/di-effect-data/src/di_effect_data/ir/runtime.py`.
 
 ---
 
-## 8. Substrait Strategy and DolphinDB Integration
+## Substrait Strategy and DolphinDB Integration
 
 Substrait adoption is logical-only in Phase 1. The format string remains
 `substrait.logical.placeholder` and is used for audit, replay, and semantic parity, not direct
@@ -173,7 +173,7 @@ Evidence: ADR-037 and `packages/di-effect-data/src/di_effect_data/ir/query.py`.
 
 ---
 
-## 9. Gap Ledger (Phases)
+## Gap Ledger (Phases)
 
 | Phase | Scope                                       | Status      | Evidence / Notes                                                  |
 | ----- | ------------------------------------------- | ----------- | ----------------------------------------------------------------- |
@@ -185,7 +185,7 @@ Evidence: ADR-037 and `packages/di-effect-data/src/di_effect_data/ir/query.py`.
 | 5     | Compute Unit Manifest migration             | Planned     | Migration plan defined below; execution pending.                  |
 | 6     | Conformance + physical optimization         | Planned     | Physical plans + conformance suite; long-term target.             |
 
-### 9.1 Phase 2 - IR-First Engine Adapter (DuckDB or Polars)
+### Phase 2 - IR-First Engine Adapter (DuckDB or Polars)
 
 Deliverables:
 
@@ -211,7 +211,7 @@ Evidence targets:
 - `var/evidence/<run_id>/ir_phase2_adapter.log`
 - `var/evidence/<run_id>/ir_phase2_parity.json`
 
-### 9.2 Phase 3 - Governance Hardening and Consistency Tests
+### Phase 3 - Governance Hardening and Consistency Tests
 
 Deliverables:
 
@@ -236,7 +236,7 @@ Evidence targets:
 - `var/evidence/<run_id>/ir_phase3_governance_checks.log`
 - `var/evidence/<run_id>/ir_phase3_parity_matrix.json`
 
-### 9.3 Phase 4 - Rust Canonicalizer + DataFusion Adapter
+### Phase 4 - Rust Canonicalizer + DataFusion Adapter
 
 Deliverables:
 
@@ -261,7 +261,7 @@ Evidence targets:
 - `var/evidence/<run_id>/ir_phase4_hash_parity.json`
 - `var/evidence/<run_id>/ir_phase4_datafusion.log`
 
-### 9.4 Phase 5 - Compute Unit Manifest Migration
+### Phase 5 - Compute Unit Manifest Migration
 
 Deliverables:
 
@@ -285,7 +285,7 @@ Evidence targets:
 - `var/evidence/<run_id>/ir_phase5_manifest_migration.log`
 - `var/evidence/<run_id>/ir_phase5_manifest_inventory.json`
 
-### 9.5 Phase 6 - Conformance and Physical Optimization (Ultimate)
+### Phase 6 - Conformance and Physical Optimization (Ultimate)
 
 Deliverables:
 
@@ -313,19 +313,19 @@ Evidence targets:
 
 ---
 
-## 10. Developer Workflow (Minimal)
+## Developer Workflow (Minimal)
 
 - IR emission is always on; set `DI_EFFECT_IR_CAS_ROOT` to redirect CAS storage.
 - Inspect artifacts under `var/artifacts/ir-cas/pipeline-ir` and
   `var/artifacts/ir-cas/query-ir-logical`.
 
-### 10.1 Runbooks
+### Runbooks
 
 - RUN-84: Emit IR artifacts for data platform examples.
 - RUN-85: Emit IR artifacts for the golden path run.
 - RUN-86: IR unit tests.
 
-### 10.2 Runtime Validation (2026-02-28)
+### Runtime Validation (2026-02-28)
 
 - Command:
 
@@ -340,7 +340,7 @@ Evidence targets:
 
 - Evidence: `var/evidence/ir-cas-validation-20260228/run-tests.log`
 
-### 10.3 Developer Experience, Coverage, and Cost
+### Developer Experience, Coverage, and Cost
 
 IR remains spec-first: authors work in `PipelineSpec` and metadata policy, while IR emission,
 canonicalization, and CAS storage happen automatically in compile/export paths. Substrait is
@@ -366,8 +366,8 @@ IR-first adapters are gated by parity tests and audit envelope validation.
 
 ---
 
-## 11. References
+## References
 
 - [ADR-037](../../adr/current/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md)
-- [01_IR_EXECUTION_PLAN.md](../../planning/01/01_IR_EXECUTION_PLAN.md)
-- [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../../planning/01/01_IR_EXECUTION_PLAN.md)
+- [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)

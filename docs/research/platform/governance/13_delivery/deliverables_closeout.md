@@ -1,4 +1,4 @@
-# 13 Closeout and Pilot: Deliverables
+# Closeout and Pilot: Deliverables
 
 ## GOV-13.01 Deliverables and Archival
 

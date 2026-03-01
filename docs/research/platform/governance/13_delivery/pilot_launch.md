@@ -1,4 +1,4 @@
-# 13 Closeout and Pilot: Pilot Launch
+# Closeout and Pilot: Pilot Launch
 
 ## GOV-13.11 Phase 2 Pilot Launch Checklist
 

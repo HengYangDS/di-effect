@@ -1,10 +1,10 @@
 # Data Platform - DSL Core
 
-- **Index**: [README.md](README.md)
-- **Back**: [../README.md](../README.md)
-- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -25,11 +25,11 @@
 - **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no
   deep-merge).
 - **Conflict rules**: Conflict resolution is deterministic; see Policy Conflict Resolution (Policy Conflict
-  Resolution) in [90_APPENDIX.md](90_APPENDIX/10_POLICY_CONFLICT_RESOLUTION.md).
+  Resolution) in [Policy Conflict Resolution](90_APPENDIX/10_POLICY_CONFLICT_RESOLUTION.md).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce
   with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or
-  `.require_run_context()`; see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
+  `.require_run_context()`; see [Data Domain and Business Domain Modeling](14_DOMAIN_MODELING.md).
 
 ---
 
@@ -120,7 +120,7 @@ Notes:
 - `run_context` is required for PIT and multi-market determinism (calendar/symbology/universe).
 - `run_context` should include `calendar_id`, `symbology_id`, and `universe_id` when reference
   services are enabled.
-- Spec/Plan/Runner execution protocol: see [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md).
+- Spec/Plan/Runner execution protocol: see [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md).
 - `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none
   are inferred or provided, the spec auto-chains steps in order (linear ETL).
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid
@@ -128,7 +128,7 @@ Notes:
 - Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges
   are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
-- Policy DSL - Metadata Keys in [90_APPENDIX.md](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+- Policy DSL - Metadata Keys in [Policy DSL - Metadata Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
   is the documentation mirror; optional exports are derived from the policy registry
   (`di_effect_data/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
@@ -147,7 +147,7 @@ Key takeaways:
 - Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO
   shapes).
 - Canonical DSL examples live in Canonical Examples (see
-  [90_APPENDIX.md](90_APPENDIX/13_CANONICAL_EXAMPLES.md)); snippets here are
+  [Canonical Examples](90_APPENDIX/13_CANONICAL_EXAMPLES.md)); snippets here are
   illustrative.
 
 ```python
@@ -224,7 +224,7 @@ Notes:
 - IO managers or object refs carry data.
 - In-memory passing is for local debugging only.
 - Source resilience patterns: see
-  [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+  [Data Platform - Source Resilience Cheatsheet](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
 
 Minimal IO runner shortcut:
 

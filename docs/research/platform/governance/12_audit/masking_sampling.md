@@ -1,4 +1,4 @@
-# 12 Policy and Audit: Masking and Sampling
+# Policy and Audit: Masking and Sampling
 
 ## GOV-12.07 Masked Sharing and Minimization
 

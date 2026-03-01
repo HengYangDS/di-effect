@@ -1,4 +1,4 @@
-# 01 Data Products and Examples: Hot Path Products
+# Data Products and Examples: Hot Path Products
 
 - **Last Updated**: 2026-02-20
 

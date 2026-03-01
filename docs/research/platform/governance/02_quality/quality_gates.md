@@ -1,4 +1,4 @@
-# 02 Access and Standards: Quality Gates
+# Access and Standards: Quality Gates
 
 - **Last Updated**: 2026-02-20
 

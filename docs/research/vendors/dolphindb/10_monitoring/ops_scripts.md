@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Operations Scripts
+# Ops Tooling: Operations Scripts
 
 - **Last Updated**: 2026-02-20
 

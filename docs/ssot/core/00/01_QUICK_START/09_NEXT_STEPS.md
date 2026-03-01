@@ -1,10 +1,10 @@
-# 00 Next Steps
+# Next Steps
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
 
-Read [../02_EXAMPLES_FAQ.md](../02_EXAMPLES_FAQ.md) for:
+Read [00 Examples and FAQ](../02_EXAMPLES_FAQ.md) for:
 
 - FastAPI integration examples
 - Testing best practices

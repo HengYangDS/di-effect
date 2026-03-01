@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Release Mechanism
+# Ops Tooling: Release Mechanism
 
 - **Last Updated**: 2026-02-20
 

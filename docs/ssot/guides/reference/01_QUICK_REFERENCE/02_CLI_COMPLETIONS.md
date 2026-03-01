@@ -2,13 +2,13 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
 
-- Generate: see RUN-37 in [05_RUNBOOK_REGISTRY.md](../05_RUNBOOK_REGISTRY.md).
+- Generate: see RUN-37 in [Runbook Registry](../05_RUNBOOK_REGISTRY.md).
 
-- Check: see SSOT-10D in [05_RUNBOOK_REGISTRY.md](../05_RUNBOOK_REGISTRY.md).
+- Check: see SSOT-10D in [Runbook Registry](../05_RUNBOOK_REGISTRY.md).
 
 - Scaffold: `di-effect init --completions --shell powershell`.
 

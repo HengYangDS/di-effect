@@ -1,10 +1,10 @@
 # Resource URI Migration Notice
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
-Back: [README.md](README.md)
+Back: [Guides - Reference](README.md)
 
 ---
 
@@ -27,10 +27,10 @@ Back: [README.md](README.md)
 ## Required Actions
 
 1. Identify pipelines still using legacy SQL/DDB path metadata keys.
-2. Register scripts in resource packs and map them to `resource.uri`.
-3. Set `resource.type` to `sql` or `ddb` in step metadata.
-4. Keep `sql.params` / `ddb.params` unchanged; only the script locator moves.
-5. Validate locally with:
+1. Register scripts in resource packs and map them to `resource.uri`.
+1. Set `resource.type` to `sql` or `ddb` in step metadata.
+1. Keep `sql.params` / `ddb.params` unchanged; only the script locator moves.
+1. Validate locally with:
 
 - `python -m scripts.checks.check_script_literals`
 - `python -m scripts.run.run_policy`

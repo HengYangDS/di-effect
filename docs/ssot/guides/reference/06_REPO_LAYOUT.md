@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
 ---
@@ -55,7 +55,7 @@
 - ADR docs: `ADR-000-TITLE.md` under `docs/ssot/adr/current/`.
 - `changes/`, `decisions/`, `specs/`: lowercase `YYYY-MM-DD-slug.md` or `0001-slug.md`.
 
-### Rules
+### Naming Rules
 
 - Do not mix casing styles within the same directory; `README.md` is exempt as the index file.
 - When adding new files, match the local convention and update links if you rename.
@@ -131,15 +131,16 @@ regenerate with RUN-16 or `make docs`.
 
 ---
 
-## Rules
+## Artifact Rules
 
 - All generated output must go under `var/`.
 - Dependency manifests and lockfiles (`.config/requirements/requirements-*.txt`,
   `.config/requirements/requirements-*.lock`) are versioned inputs, not runtime artifacts.
 - Runtime env templates live in `.config/env/`; tooling env manifests (conda/venv) live in
   `.config/tooling/`.
-- Lint configs live under `.config/lint/` with domain prefixes (`python-*`, `prose-*`, `markdown*`);
-  baselines and Vale styles live under `rules/lint/`.
+- Lint configs live under `.config/lint/` with domain prefixes (`python-*`, `prose-*`,
+  `markdownlint-*`) plus `mdformat.toml` and `mermaid.json`; baselines and Vale styles live under
+  `rules/lint/`.
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`,
   `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
   `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).

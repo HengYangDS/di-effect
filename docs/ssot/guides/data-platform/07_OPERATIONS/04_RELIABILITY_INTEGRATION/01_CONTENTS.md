@@ -2,9 +2,9 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [04_RELIABILITY_INTEGRATION.md](../04_RELIABILITY_INTEGRATION.md)
+- **Reference map**: [Data Platform - Operations Runbook - Reliability and Integration](../04_RELIABILITY_INTEGRATION.md)
 
 - [Other Focus Areas - Reliability and Integration](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 

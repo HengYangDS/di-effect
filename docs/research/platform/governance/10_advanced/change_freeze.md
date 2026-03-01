@@ -1,4 +1,4 @@
-# 10 Cross-Region and Lifecycle: Change Freeze
+# Cross-Region and Lifecycle: Change Freeze
 
 - **Last Updated**: 2026-02-20
 

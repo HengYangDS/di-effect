@@ -1,4 +1,4 @@
-# 14. Diagnostics & Profiling
+# Diagnostics & Profiling
 
 Performance diagnostics, profiling, and troubleshooting
 

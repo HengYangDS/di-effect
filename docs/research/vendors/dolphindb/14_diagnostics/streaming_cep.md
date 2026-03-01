@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Streaming and CEP
+# Advanced Optimizations: Streaming and CEP
 
 - **Last Updated**: 2026-02-20
 

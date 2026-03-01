@@ -1,4 +1,4 @@
-# 03 Metadata and Runbooks: Runbook Template
+# Metadata and Runbooks: Runbook Template
 
 - **Last Updated**: 2026-02-20
 

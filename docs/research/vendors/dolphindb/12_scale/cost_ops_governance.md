@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Cost and Ops Governance
+# Scale and SLA: Cost and Ops Governance
 
 ## DDB-14.04 Data Cost Optimization and Hot/Cold Tiering
 

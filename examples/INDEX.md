@@ -425,14 +425,14 @@ flowchart TB
 **Saturday** (4-5 hours):
 
 1. Morning: Foundations (injector_basics → result_basics → effect_basics)
-2. Afternoon: Pipelines (pipeline.py → first_pipeline.ipynb)
-3. Evening: Practice exercises in notebooks
+1. Afternoon: Pipelines (pipeline.py → first_pipeline.ipynb)
+1. Evening: Practice exercises in notebooks
 
 **Sunday** (4-5 hours):
 
 1. Morning: Data Engineering (data_ingestion/\*)
-2. Afternoon: CDC/PIT (cdc_to_pit.py → binlog_realtime.py)
-3. Evening: Production (production_patterns.ipynb)
+1. Afternoon: CDC/PIT (cdc_to_pit.py → binlog_realtime.py)
+1. Evening: Production (production_patterns.ipynb)
 
 **Outcome**: Ready to build production pipelines
 
@@ -491,10 +491,10 @@ Use the "Related Examples" footer in each file to navigate to connected topics.
 ## 🆘 Need Help?
 
 1. **Can't find right example**: Use this index or [REFERENCE.md](REFERENCE.md)
-2. **Example fails to run**: Check
+1. **Example fails to run**: Check
    [notebooks/README.md troubleshooting](notebooks/README.md#troubleshooting)
-3. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)
-4. **Still stuck**: Open GitHub issue with `examples` label
+1. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)
+1. **Still stuck**: Open GitHub issue with `examples` label
 
 **Last Updated**: 2026-02-21 **Examples Count**: 39+ files across 9 categories **Total Learning
 Time**: 12-15 hours for complete mastery

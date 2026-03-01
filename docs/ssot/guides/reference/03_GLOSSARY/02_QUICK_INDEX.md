@@ -1,8 +1,8 @@
 # Quick Index
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
 > **How to use**: locate terms quickly by alphabet or frequency; use comparisons to resolve common
 > confusions

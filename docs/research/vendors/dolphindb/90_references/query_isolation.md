@@ -1,4 +1,4 @@
-# 17 Closeout Summary: Query Isolation
+# Closeout Summary: Query Isolation
 
 - **Last Updated**: 2026-02-20
 

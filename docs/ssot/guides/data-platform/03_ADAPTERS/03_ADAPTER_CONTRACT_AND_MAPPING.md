@@ -1,8 +1,8 @@
 # Adapter Contract and Mapping
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
 
 Adapters compile PipelineSpec into orchestrator-native artifacts and enforce policy mappings without
 altering core semantics.
@@ -71,7 +71,7 @@ compare outputs, and rollback remains available until governance gates pass.
 
 Reference:
 
-- [17_IR_EXECUTION_ARCHITECTURE.md](../17_IR_EXECUTION_ARCHITECTURE.md)
+- [Data Platform - IR Execution Architecture](../17_IR_EXECUTION_ARCHITECTURE.md)
 
 ### Orchestrator Mapping - Graph + Runtime + Policy
 

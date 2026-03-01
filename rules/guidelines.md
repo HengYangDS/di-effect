@@ -9,8 +9,8 @@ agents can load only the pieces they need.
 
 1. Start with [rules/guidelines/quick_reference.md](guidelines/quick_reference.md) for the
    checklist.
-2. Jump to the relevant layer file for deeper guidance.
-3. Open appendices only when you need tables, commands, or examples:
+1. Jump to the relevant layer file for deeper guidance.
+1. Open appendices only when you need tables, commands, or examples:
    [rules/guidelines/appendices/README.md](guidelines/appendices/README.md).
 
 ---

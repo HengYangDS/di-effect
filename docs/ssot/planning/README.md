@@ -1,6 +1,6 @@
 # Planning Directory
 
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-03-01
 - **Status**: Active
 - **Scope**: SSOT planning docs (ecosystem + alignment + closure + progress + IR execution)
 - **Reference map**: This document
@@ -9,21 +9,21 @@
 
 ## Documents
 
-- [00/01_ECOSYSTEM_PLAN.md](00/01_ECOSYSTEM_PLAN.md): Monorepo layout, core boundary, extension
+- [Ecosystem Plan (Monorepo + Extensions)](00/01_ECOSYSTEM_PLAN.md): Monorepo layout, core boundary, extension
   panorama.
-- [00/02_SSOT_ALIGNMENT_CHECKLIST.md](00/02_SSOT_ALIGNMENT_CHECKLIST.md): SSOT baseline and code
+- [SSOT Alignment Checklist](00/02_SSOT_ALIGNMENT_CHECKLIST.md): SSOT baseline and code
   alignment checklist.
-- [00/03_CLOSED_LOOP_CHECKLIST.md](00/03_CLOSED_LOOP_CHECKLIST.md): Closed-loop completion checklist
+- [Closed-Loop Checklist (Ecosystem Completion)](00/03_CLOSED_LOOP_CHECKLIST.md): Closed-loop completion checklist
   and boundaries.
-- [00/04_FULL_PICTURE_PROGRESS.md](00/04_FULL_PICTURE_PROGRESS.md): Full-picture architecture map
+- [Full Picture and Progress Control](00/04_FULL_PICTURE_PROGRESS.md): Full-picture architecture map
   and progress ledger.
-- [01/01_IR_EXECUTION_PLAN.md](01/01_IR_EXECUTION_PLAN.md): IR foundation execution plan and
+- [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](01/01_IR_EXECUTION_PLAN.md): IR foundation execution plan and
   migration phases.
 
 ---
 
 ## Related SSOT
 
-- [adr/README.md](../adr/README.md)
-- [core/README.md](../core/README.md)
-- [guides/README.md](../guides/README.md)
+- [Architecture Decision Records (ADR)](../adr/README.md)
+- [Core Documents Index](../core/README.md)
+- [Guides Index](../guides/README.md)

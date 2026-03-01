@@ -1,11 +1,11 @@
 # Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario
 
-- **Index**: [../README.md](../README.md)
-- **Section Index**: [README.md](README.md)
-- **Back**: [../../README.md](../../README.md)
-- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](../README.md)
+- **Section Index**: [Data Platform - Connectors and IO](README.md)
+- **Back**: [Guides Index](../../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -44,16 +44,16 @@ These are not abstract demos; they emulate a realistic A-share workflow.
 
 ## Pipeline Outline (Daily + Fundamentals PIT)
 
-01. Extract daily bars from RDBMS (MySQL-style).
-02. Extract income/balance/cashflow tables.
-03. Merge statements into a unified fundamentals view.
-04. Build PIT validity windows by announcement date.
-05. Compute daily factors using PIT lookup.
-06. Run quality checks (row count + schema + drift).
-07. Backtest (simple top-1 signal).
-08. Emit orders for execution handoff.
-09. Persist factors and orders (CSV + DolphinDB sink).
-10. Emit governance artifacts (data map + catalog + audit).
+1. Extract daily bars from RDBMS (MySQL-style).
+1. Extract income/balance/cashflow tables.
+1. Merge statements into a unified fundamentals view.
+1. Build PIT validity windows by announcement date.
+1. Compute daily factors using PIT lookup.
+1. Run quality checks (row count + schema + drift).
+1. Backtest (simple top-1 signal).
+1. Emit orders for execution handoff.
+1. Persist factors and orders (CSV + DolphinDB sink).
+1. Emit governance artifacts (data map + catalog + audit).
 
 ---
 

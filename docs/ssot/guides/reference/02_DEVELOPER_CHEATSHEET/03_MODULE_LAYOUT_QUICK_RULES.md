@@ -2,9 +2,9 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
 
 - Scripts/examples: `Main` section contains only `main()` and the `if __name__ == '__main__':`
   guard.

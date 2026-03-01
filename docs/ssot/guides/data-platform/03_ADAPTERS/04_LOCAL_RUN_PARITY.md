@@ -1,8 +1,8 @@
 # Local Run Parity
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
 
 > **Goal**: Execute the same PipelineSpec locally with deterministic semantics.
 
@@ -12,7 +12,7 @@ Key takeaways:
 - Execution order is deterministic via `validate_spec`.
 - Overrides inject test data without changing the graph.
 - Canonical PipelineSpec and AdapterContext examples live in Canonical Examples (see
-  [13_CANONICAL_EXAMPLES.md](../90_APPENDIX/13_CANONICAL_EXAMPLES.md)).
+  [Canonical Examples](../90_APPENDIX/13_CANONICAL_EXAMPLES.md)).
 
 ---
 
@@ -52,9 +52,9 @@ Notes:
 Notes:
 
 - Use Integration Acceptance Checklist (Minimum) as the acceptance checklist (see
-  [19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+  [Integration Acceptance Checklist (Minimum)](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
 - Integration landing guidance is in
-  [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md).
+  [Data Platform - Integration Recommendations](../12_INTEGRATION_RECOMMENDATIONS.md).
 - Source resilience evidence is required only when `source.candidates` is configured.
 
 ---

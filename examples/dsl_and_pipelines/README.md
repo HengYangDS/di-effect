@@ -149,8 +149,8 @@ Step 4: spec_plan_runner.py (25min)
 If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 
 1. Read `pipeline_hello_world.py` (5min skim)
-2. Study `spec_plan_runner.py` (25min deep dive)
-3. Skip to `quant_scenarios/daily_factor_pipeline.py` (real-world example)
+1. Study `spec_plan_runner.py` (25min deep dive)
+1. Skip to `quant_scenarios/daily_factor_pipeline.py` (real-world example)
 
 ---
 
@@ -177,7 +177,7 @@ If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 
 ## Real-World Quantitative Finance Applications
 
-### 1. Factor Calculation Pipelines
+### Factor Calculation Pipelines
 
 **Pattern**: Multi-stage factor computation with data quality checks
 
@@ -195,7 +195,7 @@ pipeline("factor_calculation").steps(
 
 **See**: `quant_scenarios/daily_factor_pipeline.py`
 
-### 2. Data Ingestion Workflows
+### Data Ingestion Workflows
 
 **Pattern**: Extract-Transform-Load with error recovery
 
@@ -211,7 +211,7 @@ pipeline("data_ingestion").steps(
 
 **See**: `data_ingestion/database.py`, `data_fusion/multi_source_fusion.py`
 
-### 3. Real-Time Market Data Processing
+### Real-Time Market Data Processing
 
 **Pattern**: Stream processing with windowing and aggregation
 
@@ -227,7 +227,7 @@ pipeline("market_data_stream").steps(
 
 **See**: `quant_scenarios/minute_bars.py`, `quant_scenarios/tick_snapshot.py`
 
-### 4. Backtest Data Preparation
+### Backtest Data Preparation
 
 **Pattern**: Historical data alignment with PIT semantics
 
@@ -312,20 +312,20 @@ spec_60d = pipeline("momentum_60d").steps(
 
 ## Performance Considerations
 
-### 1. Parallel Execution
+### Parallel Execution
 
 - **Default**: Independent steps run in parallel automatically
 - **Control**: Use `.sequential()` flag to force serial execution
 - **Benefit**: 2-3x speedup for I/O-bound workloads
 - **Trade-off**: Higher memory usage for concurrent execution
 
-### 2. Lazy Evaluation
+### Lazy Evaluation
 
 - **Default**: Steps are lazy - only execute when result is needed
 - **Benefit**: Skip unnecessary work in conditional pipelines
 - **Example**: Early-exit on data quality failure
 
-### 3. Plan Caching
+### Plan Caching
 
 - **Strategy**: Cache compiled PipelinePlan for reuse
 - **Benefit**: Avoid recompiling spec on each run (10-50ms saved)

@@ -1,8 +1,8 @@
 # Multi-Tenancy and Access Control
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Quant Blueprint (Centralized, Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Ensure tenant isolation without over-fragmenting storage.
 
@@ -39,7 +39,7 @@ Access matrix (quant example):
 Notes:
 
 - Align with RBAC/ABAC guidance in
-  [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md).
+  [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md).
 - Use `catalog.tier`, `governance.classification`, and `governance.region` as ABAC conditions.
 
 Field-level redaction (example):

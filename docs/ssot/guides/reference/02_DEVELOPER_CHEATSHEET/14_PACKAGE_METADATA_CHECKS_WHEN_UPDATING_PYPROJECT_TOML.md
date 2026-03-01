@@ -2,9 +2,9 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
 
 - SSOT policy: `07_PACKAGE_METADATA_POLICY.md`
 

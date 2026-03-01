@@ -1,4 +1,4 @@
-# 04 Performance and Cost: Billing and Capacity
+# Performance and Cost: Billing and Capacity
 
 - **Last Updated**: 2026-02-20
 

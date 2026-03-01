@@ -1,10 +1,10 @@
-# 04 Next Steps
+# Next Steps
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [04 Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
 
-Read [../../05/01_IMPLEMENTATION_GUIDE.md](../../05/01_IMPLEMENTATION_GUIDE.md) for the phased
+Read [05 Implementation Guide](../../05/01_IMPLEMENTATION_GUIDE.md) for the phased
 implementation plan.
 
 - **Copyright**: (c) 2026 di-effect Project

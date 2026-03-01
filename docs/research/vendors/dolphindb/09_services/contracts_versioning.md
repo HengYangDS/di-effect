@@ -1,4 +1,4 @@
-# 11 Ops Serving and Quality: Contracts and Versioning
+# Ops Serving and Quality: Contracts and Versioning
 
 - **Last Updated**: 2026-02-20
 

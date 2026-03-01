@@ -1,4 +1,4 @@
-# 07 Core Templates: Source Onboarding
+# Core Templates: Source Onboarding
 
 - **Last Updated**: 2026-02-20
 

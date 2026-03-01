@@ -1,4 +1,4 @@
-# 10 Ops Productization: Ingest Standardization
+# Ops Productization: Ingest Standardization
 
 - **Last Updated**: 2026-02-20
 

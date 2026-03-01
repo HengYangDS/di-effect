@@ -1,9 +1,9 @@
 # IDE Tooling Alignment (PyCharm + Ruff + Mypy)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
-- **Back**: [README.md](README.md)
+- **Back**: [Guides - Reference](README.md)
 
 ## Goals
 

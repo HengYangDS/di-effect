@@ -1,10 +1,10 @@
-# 12. Terminology Quick Map - EN Gloss
+# Terminology Quick Map - EN Gloss
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 12.1 Core Concepts
+## Core Concepts
 
 | Term                 | Gloss (EN)                      | Category                                 |
 | -------------------- | ------------------------------- | ---------------------------------------- |
@@ -24,7 +24,7 @@
 | **dep**              | dependency (metadata attribute) | Term (infrastructure team)               |
 | **ctx**              | context (runtime value)         | Term (application developers)            |
 
-### 12.2 Operation Terms
+### Operation Terms
 
 | Term         | Gloss (EN)    | Category                                |
 | ------------ | ------------- | --------------------------------------- |

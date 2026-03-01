@@ -1,15 +1,15 @@
 # Overview
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
 
 This guide helps you migrate from other Python DI frameworks to di-effect-core. We compare three
 popular frameworks:
 
 1. **dependency-injector** - the most popular Python DI framework
-2. **injector** - Google-style DI
-3. **pinject** - Pinterest's lightweight DI framework
+1. **injector** - Google-style DI
+1. **pinject** - Pinterest's lightweight DI framework
 
 ## Why di-effect-core?
 

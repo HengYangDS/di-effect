@@ -79,9 +79,9 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 ## Batch Order When Told to Continue
 
 1. Apply safe defaults and proceed.
-2. Batch related work into a single pass.
-3. Run sync and count updates when required.
-4. Summarize changes and assumptions.
+1. Batch related work into a single pass.
+1. Run sync and count updates when required.
+1. Summarize changes and assumptions.
 
 ---
 

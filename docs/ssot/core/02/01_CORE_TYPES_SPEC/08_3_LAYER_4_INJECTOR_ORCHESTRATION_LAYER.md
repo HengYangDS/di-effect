@@ -1,8 +1,8 @@
-# 02.3 Layer 4: Injector - orchestration layer
+# Layer 4: Injector - orchestration layer
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [02 Core Type System Specification](../01_CORE_TYPES_SPEC.md)
 
 > **Section Goal**: Implement the runtime orchestrator responsible for dependency resolution and
 > computation execution.
@@ -11,7 +11,7 @@
 
 handles runtime orchestration and execution.
 
-### 3.1 Design principles - ADR-004, ADR-005, ADR-012
+### Design principles - ADR-004, ADR-005, ADR-012
 
 The orchestration layer handles **dependency resolution and runtime execution**; dependency
 management and lifecycle belong to Layer 3.
@@ -72,11 +72,11 @@ flowchart LR
 #### Diagram highlights (continued 3)
 
 1. **Clear execution flow**: User computation -> resolve dependencies -> run -> return Result[E, T].
-2. **Component separation**: Layer 3 manages registration and lifecycle, Layer 4 orchestrates and
+1. **Component separation**: Layer 3 manages registration and lifecycle, Layer 4 orchestrates and
    executes.
-3. **Variant inheritance**: ThreadSafeInjector and AsyncInjector inherit the base class and add
+1. **Variant inheritance**: ThreadSafeInjector and AsyncInjector inherit the base class and add
    features.
-4. **Return Result**: Follows ADR-004, business errors are returned explicitly.
+1. **Return Result**: Follows ADR-004, business errors are returned explicitly.
 
 **Key takeaway**: The DI injector centrally manages dependencies.
 
@@ -89,9 +89,9 @@ flowchart LR
 | Thread safety    | ThreadSafeInjector optional                                   | ADR-012 |
 | Async support    | AsyncInjector fully implemented                               | ADR-010 |
 
-### 3.2 Core types
+### Core types
 
-#### 3.2.1 Scope enum - ADR-005
+#### Scope enum - ADR-005
 
 **Scope types**:
 
@@ -125,7 +125,7 @@ class Registration:
     scope: Scope
 ```
 
-#### 3.2.2 DependencyGraph - ADR-001
+#### DependencyGraph - ADR-001
 
 **Design constraint**: Immutable persistent graph (pyrsistent); updates return new instances.
 
@@ -182,7 +182,7 @@ class DependencyGraph:
 
 > **Tip**: The full implementation includes detect_cycles and to_mermaid. See the source.
 
-#### 3.2.3 Injector - ADR-003, ADR-005
+#### Injector - ADR-003, ADR-005
 
 **Core responsibilities**:
 
@@ -273,7 +273,7 @@ class Injector:
 
 > **Tip**: The full implementation includes resolve_all and error suggestions. See the source.
 
-#### 3.2.4 ThreadSafeInjector - ADR-012
+#### ThreadSafeInjector - ADR-012
 
 **Use cases**: Flask/Django multithreading, worker thread pools
 
@@ -308,7 +308,7 @@ class ThreadSafeInjector(Injector):
         )
 ```
 
-#### 3.2.5 AsyncInjector - ADR-010
+#### AsyncInjector - ADR-010
 
 **Use cases**: FastAPI, aiohttp, async orchestration
 

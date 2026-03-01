@@ -1,4 +1,4 @@
-# 09 Ops Foundation: Evidence Pack
+# Ops Foundation: Evidence Pack
 
 - **Last Updated**: 2026-02-20
 

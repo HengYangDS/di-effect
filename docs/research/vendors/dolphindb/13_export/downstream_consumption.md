@@ -1,4 +1,4 @@
-# 15 Downstream and Exchange: Consumption
+# Downstream and Exchange: Consumption
 
 - **Last Updated**: 2026-02-20
 

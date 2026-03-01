@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Partition and Index Tuning
+# Ops Tooling: Partition and Index Tuning
 
 - **Last Updated**: 2026-02-20
 

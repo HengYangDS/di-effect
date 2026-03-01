@@ -1,4 +1,4 @@
-# 09 Observability and Contracts: Data Map Sync
+# Observability and Contracts: Data Map Sync
 
 - **Last Updated**: 2026-02-20
 

@@ -1,11 +1,11 @@
-# 04.01 - Compilation Optimization and Caching
+# Compilation Optimization and Caching
 
 - **Document Series**: 04 Advanced Features (Part 1/2)
-- **Previous**: [../03/05_TESTING.md](../03/05_TESTING.md)
-- **Next**: [../04/02_LIFECYCLE_DIAGNOSTICS.md](02_LIFECYCLE_DIAGNOSTICS.md)
+- **Previous**: [03 Testing and Acceptance Standards](../03/05_TESTING.md)
+- **Next**: [04 Lifecycle and Diagnostics](02_LIFECYCLE_DIAGNOSTICS.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
@@ -26,7 +26,7 @@ strategies.
 
 ## Prerequisites
 
-- Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
+- Read [02 Core Type System Specification](../02/01_CORE_TYPES_SPEC.md)
 
 - Understand DI injector basics
 
@@ -46,14 +46,14 @@ features are ADR-driven.
 
 ---
 
-## 1. Progressive compilation
+## Progressive compilation
 
 > **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and
 > meet targets in `guides/perf/01_BENCHMARKS.md`.
 
 **ADR-013**: versioning + ExecutionPlan
 
-### 1.1 Motivation
+### Motivation
 
 ```python
 # Problem: run() repeats dependency analysis every time
@@ -83,7 +83,7 @@ for i in range(1000):
 - Calls 1-2: normal execution (collect profiling data)
 - Call 3+: use compiled ExecutionPlan (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 
-### 1.2 Execution flow
+### Execution flow
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -118,7 +118,7 @@ flowchart LR
  class F1,F2,F3 layer3
 ```
 
-### 1.3 Core implementation
+### Progressive compilation implementation
 
 ```python
 """Progressive compilation (ADR-013)."""
@@ -286,7 +286,7 @@ class Injector:
   with version/mismatch details; `mismatch_samples` includes a small alias/registration sample for
   debugging. Pass `strict=False` only for controlled migrations or testing.
 
-### 1.4 Performance comparison
+### Progressive compilation performance comparison
 
 | Phase                    | Time per call              | Target                            |
 | ------------------------ | -------------------------- | --------------------------------- |
@@ -296,7 +296,7 @@ class Injector:
 
 ---
 
-## 2. Global cache
+## Global cache
 
 > **Section Goal**: Describe the optional cross-injector cache, reduce expensive external calls, and
 > improve hot-path performance.
@@ -309,7 +309,7 @@ class Injector:
   replacement.
 - Cache entries must include scope identifiers to avoid cross-scope pollution.
 
-### 2.1 Usage scenario
+### Usage scenario
 
 ```python
 # Scenario: expensive external call
@@ -329,7 +329,7 @@ class WeatherService:
 # Solution: GlobalCache (shared across injectors)
 ```
 
-### 2.2 Cache architecture
+### Cache architecture
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -367,7 +367,7 @@ flowchart LR
  class S1,S2,S3 layer3
 ```
 
-### 2.3 Core implementation
+### Global cache implementation
 
 ```python
 """GlobalCache (ADR-016)."""
@@ -425,7 +425,7 @@ class CachingInjector(Injector):
         self.register(dep_type, cached_factory, Scope.TRANSIENT)
 ```
 
-### 2.4 Performance comparison
+### Global cache performance comparison
 
 | Scenario   | Time      | Savings             |
 | ---------- | --------- | ------------------- |
@@ -474,7 +474,7 @@ descriptive only.
 
 ## Next Steps
 
-Read [../04/02_LIFECYCLE_DIAGNOSTICS.md](02_LIFECYCLE_DIAGNOSTICS.md) for:
+Read [04 Lifecycle and Diagnostics](02_LIFECYCLE_DIAGNOSTICS.md) for:
 
 - Constructor injection
 

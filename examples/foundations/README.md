@@ -13,15 +13,15 @@ Work through these examples in 4 phases:
 1. **`injector_basics.py`** - Your first DI example *Learn: Service registration, Inject[T],
    resolution*
 
-2. **`injector_dependencies.py`** - Dependency graph construction *Learn: Dependency chains,
+1. **`injector_dependencies.py`** - Dependency graph construction *Learn: Dependency chains,
    auto-wiring, graph resolution*
 
-3. **`injector_providers.py`** - Provider pattern with factory functions *Learn:
+1. **`injector_providers.py`** - Provider pattern with factory functions *Learn:
    register(factory=...), provider functions, lazy initialization*
 
-4. **`injector_scopes.py`** - Service lifecycle management *Learn: SINGLETON vs TRANSIENT scopes*
+1. **`injector_scopes.py`** - Service lifecycle management *Learn: SINGLETON vs TRANSIENT scopes*
 
-5. **`injector_async.py`** - Concurrent dependency resolution *Learn: AsyncInjector, parallel
+1. **`injector_async.py`** - Concurrent dependency resolution *Learn: AsyncInjector, parallel
    execution*
 
 ### Phase 2: Error Handling (2 examples)
@@ -29,7 +29,7 @@ Work through these examples in 4 phases:
 1. **`result_basics.py`** - Error handling without exceptions *Learn: Result[E, T], Success/Failure,
    is_success()*
 
-2. **`result_patterns.py`** - Railway-oriented programming *Learn: map(), flat_map(), error
+1. **`result_patterns.py`** - Railway-oriented programming *Learn: map(), flat_map(), error
    propagation*
 
 ### Phase 3: Functional Effects (3 examples)
@@ -37,10 +37,10 @@ Work through these examples in 4 phases:
 1. **`effect_basics.py`** - Deferred computation with context *Learn: Effect[R, E, T], lazy
    evaluation, context passing*
 
-2. **`effect_patterns.py`** - Composing effects for complex workflows *Learn: Effect chains, error
+1. **`effect_patterns.py`** - Composing effects for complex workflows *Learn: Effect chains, error
    handling, practical patterns*
 
-3. **`computation_basics.py`** - Wrapping functions for DI *Learn: Computation[R, E, T], dependency
+1. **`computation_basics.py`** - Wrapping functions for DI *Learn: Computation[R, E, T], dependency
    metadata*
 
 ### Phase 4: Advanced Techniques (3 examples)
@@ -48,9 +48,9 @@ Work through these examples in 4 phases:
 1. **`factory.py`** - Factory pattern with protocols *Learn: Protocol types, factory lambdas,
    implementation swapping*
 
-2. **`markers_advanced.py`** - Beyond Inject[T] *Learn: Param[T], Value[str], ConfigKey[str]*
+1. **`markers_advanced.py`** - Beyond Inject[T] *Learn: Param[T], Value[str], ConfigKey[str]*
 
-3. **`lazy_dependencies.py`** - Breaking circular dependencies *Learn: Lazy[T], cycle resolution
+1. **`lazy_dependencies.py`** - Breaking circular dependencies *Learn: Lazy[T], cycle resolution
    strategies*
 
 ---
@@ -189,8 +189,8 @@ Each example connects to other concepts. Here's how they relate:
 ## Tips
 
 1. **Follow the order** - Each example builds on previous concepts
-2. **Run the code** - Don't just read, execute and experiment
-3. **Read docstrings** - Each file explains what/why/how
-4. **Modify and break** - Best way to learn is by experimenting
-5. **Take breaks** - Absorb one phase before moving to next
-6. **Use cross-references** - Jump to related examples when concepts connect
+1. **Run the code** - Don't just read, execute and experiment
+1. **Read docstrings** - Each file explains what/why/how
+1. **Modify and break** - Best way to learn is by experimenting
+1. **Take breaks** - Absorb one phase before moving to next
+1. **Use cross-references** - Jump to related examples when concepts connect

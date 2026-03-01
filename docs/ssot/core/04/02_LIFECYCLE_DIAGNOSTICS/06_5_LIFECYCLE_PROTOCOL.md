@@ -1,15 +1,15 @@
-# 04.5 Lifecycle protocol
+# Lifecycle protocol
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [04 Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Provide lifecycle hooks for initialization and cleanup to ensure safe resource
 > management.
 
 ## B-5 decision\*\*: ****post_init**** and \*\***pre_destroy**
 
-### 5.1 Lifecycle flow
+### Lifecycle flow
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -47,13 +47,13 @@ flowchart LR
 #### Diagram highlights (continued 3)
 
 1. **Three phases**: create -> use -> destroy.
-2. **Hook timing**: ****post_init**** after injection; ****pre_destroy**** before teardown.
-3. **Resource management**: connect on create, release on destroy.
-4. **Business isolation**: usage phase focuses on logic, lifecycle handled automatically.
+1. **Hook timing**: ****post_init**** after injection; ****pre_destroy**** before teardown.
+1. **Resource management**: connect on create, release on destroy.
+1. **Business isolation**: usage phase focuses on logic, lifecycle handled automatically.
 
 **Key takeaway**: Lifecycle hooks manage resources reliably.
 
-### 5.2 Protocol definition
+### Protocol definition
 
 ```python
 """Lifecycle protocol (B-5)."""
@@ -78,7 +78,7 @@ class Lifecycle(Protocol):
         raise NotImplementedError("Lifecycle.__pre_destroy__ must be implemented")
 ```
 
-### 5.3 Core implementation
+### Core implementation
 
 ```python
 """Lifecycle protocol implementation (B-5)."""
@@ -119,7 +119,7 @@ class Injector:
                     reg.instance.__pre_destroy__()
 ```
 
-### 5.4 Usage example
+### Usage example
 
 ```python
 from typing import Any

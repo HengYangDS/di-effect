@@ -1,8 +1,8 @@
-# 14. Versioning and Release
+# Versioning and Release
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
 Recommended approach:
 
@@ -12,6 +12,6 @@ Recommended approach:
 Release flow:
 
 1. Lint and type check per package.
-2. Unit tests per package.
-3. Integration tests for tier 3+ packages.
-4. Publish core first, then extensions.
+1. Unit tests per package.
+1. Integration tests for tier 3+ packages.
+1. Publish core first, then extensions.

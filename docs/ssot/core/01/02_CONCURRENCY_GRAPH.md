@@ -1,11 +1,11 @@
-# 01.02 - Module Dependencies and Extensions
+# Module Dependencies and Extensions
 
 - **Document Series**: 01 Architecture (Part 2/2)
-- **Previous**: [../01/01_LAYERS_DSL.md](01_LAYERS_DSL.md)
-- **Next**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
+- **Previous**: [01 Architecture Layers and DSL](01_LAYERS_DSL.md)
+- **Next**: [02 Core Type System Specification](../02/01_CORE_TYPES_SPEC.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
@@ -26,16 +26,16 @@ Developers who need to understand the internal module layout and extension mecha
 
 ## Prerequisites
 
-- Read [../01/01_LAYERS_DSL.md](01_LAYERS_DSL.md)
+- Read [01 Architecture Layers and DSL](01_LAYERS_DSL.md)
 - Understand the five-layer architecture and concurrency model
 
 ---
 
-## 6. Module Dependencies
+## Module Dependencies
 
 > **Section Goal**: Show internal module structure and external dependencies.
 
-### 6.1 Internal module structure
+### Internal module structure
 
 **`packages/di-effect-core/src/di_effect_core/`** modules:
 
@@ -82,7 +82,7 @@ Developers who need to understand the internal module layout and extension mecha
 - **OpenTelemetry plugin** - extension-only
   (`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`)
 
-### 6.2 Dependency graph
+### Dependency graph
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -144,7 +144,7 @@ flowchart LR
 Note: Lazy dependencies are recorded as edges but are excluded from topological sort and cycle
 detection; graph exports do not annotate lazy edges.
 
-### 6.3 External dependencies - pyproject.toml
+### External dependencies - pyproject.toml
 
 **Core dependencies** (design baseline):
 
@@ -182,11 +182,11 @@ def normalize_name(name: str) -> str:
 
 ---
 
-## 7. Extension Points
+## Extension Points
 
 > **Section Goal**: Explain how to extend the framework via Protocols, Hooks, and decorators.
 
-### 7.1 Protocol-based extension
+### Protocol-based extension
 
 Users can extend functionality by implementing Protocols:
 
@@ -222,7 +222,7 @@ class Resolver(Protocol):
         raise NotImplementedError("Resolver.resolve must be implemented")
 ```
 
-### 7.2 Hook extension - ADR-027
+### Hook extension - ADR-027
 
 ```python
 # Reuse di_effect_core hook system
@@ -241,7 +241,7 @@ class TracingPlugin:
             self.tracer.record_error(RuntimeError(str(error_message)))
 ```
 
-### 7.3 Decorator extension
+### Decorator extension
 
 ```python
 from typing import Any
@@ -261,16 +261,16 @@ def my_decorator(func: Any) -> Any:
 
 ---
 
-## 8. Design Constraints
+## Design Constraints
 
-### 8.1 Must-follow constraints
+### Must-follow constraints
 
 1. **One-way dependencies**: Layer N can only depend on Layer N-1
-2. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.attrs.frozen)
-3. **Type safety**: 100% RUN-90
-4. **No exception leakage**: framework errors inherit from Error
+1. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.attrs.frozen)
+1. **Type safety**: 100% RUN-90
+1. **No exception leakage**: framework errors inherit from Error
 
-### 8.2 Performance constraints - ADR targets
+### Performance constraints - ADR targets
 
 | Metric               | Not compiled         | Compiled              | ADR           |
 | -------------------- | -------------------- | --------------------- | ------------- |
@@ -279,7 +279,7 @@ def my_decorator(func: Any) -> Any:
 | Memory growth        | < 5%                 | < 5%                  | ADR-001       |
 | Startup time         | Lazy load, no impact | -                     | auto-accepted |
 
-### 8.3 Compatibility constraints
+### Compatibility constraints
 
 1. **Python versions**: 3.6-3.13 (full support via compat modules, ADR-008)
 
@@ -289,8 +289,8 @@ def my_decorator(func: Any) -> Any:
 - `contextvars` uses same module name (3.6 uses backport)
 
 1. **asyncio**: compatible with 3.6-3.13 event loops (ADR-010)
-2. **typing**: use typing_extensions for generic support
-3. **Backward compatibility**: existing exceptions API preserved (ADR-007)
+1. **typing**: use typing_extensions for generic support
+1. **Backward compatibility**: existing exceptions API preserved (ADR-007)
 
 ---
 
@@ -326,7 +326,7 @@ This architecture fully implements the ADR decisions:
 
 ## Next Steps
 
-Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad
+Read [02 Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad
 laws.
 
 - **Copyright**: (c) 2026 di-effect Project

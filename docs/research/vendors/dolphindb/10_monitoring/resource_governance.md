@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Resource Governance
+# Ops Tooling: Resource Governance
 
 - **Last Updated**: 2026-02-20
 

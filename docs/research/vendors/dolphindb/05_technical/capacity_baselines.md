@@ -1,4 +1,4 @@
-# 04 Governance and Quality: Capacity Baselines
+# Governance and Quality: Capacity Baselines
 
 - **Last Updated**: 2026-02-20
 

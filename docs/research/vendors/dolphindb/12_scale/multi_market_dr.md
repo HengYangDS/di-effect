@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Multi-Market and DR
+# Scale and SLA: Multi-Market and DR
 
 ## DDB-14.05 Multi-Market and Multi-Timezone Rules
 

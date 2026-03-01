@@ -1,4 +1,4 @@
-# 17 Closeout Summary: Pitfalls
+# Closeout Summary: Pitfalls
 
 - **Last Updated**: 2026-02-20
 

@@ -3,7 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-01-26
 - **Latest Version**: 1.0
@@ -116,7 +116,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses
-  ([context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../../pyproject.toml).
 - **Core boundary**: Core semantics in ADR-002/ADR-023/ADR-028 remain unchanged.
@@ -297,7 +297,7 @@ canonical checklist.
 1. Metadata validation runs in CI with strict mode; runtime warns and preserves unknown keys.
 1. Governance profile in CI requires `audit.sink` and `ownership.team`.
 1. Policy registry lint passes (SSOT-11 in
-   [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md)).
+   [Runbook Registry](../../guides/reference/05_RUNBOOK_REGISTRY.md)).
 1. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
 
 ---

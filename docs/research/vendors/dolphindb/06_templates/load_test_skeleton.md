@@ -1,4 +1,4 @@
-# 08 Streaming Templates: Load Test Skeleton
+# Streaming Templates: Load Test Skeleton
 
 - **Last Updated**: 2026-02-20
 

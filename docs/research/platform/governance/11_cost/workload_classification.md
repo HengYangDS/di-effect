@@ -1,4 +1,4 @@
-# 11 Change and FinOps: Workload Classification
+# Change and FinOps: Workload Classification
 
 - **Last Updated**: 2026-02-20
 

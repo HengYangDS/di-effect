@@ -1,28 +1,28 @@
 # Escalation Playbook
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Standardize response for hot path incidents.
 
 P1 (SLA breach, publish errors):
 
 1. Page ops + platform; declare incident.
-2. Apply degradation ladder step 1-2 immediately.
-3. Trigger failover if source or storage errors persist.
-4. Notify trading + risk stakeholders within 15 minutes.
+1. Apply degradation ladder step 1-2 immediately.
+1. Trigger failover if source or storage errors persist.
+1. Notify trading + risk stakeholders within 15 minutes.
 
 P2 (lag or backlog growth):
 
 1. Open ticket; assign platform + data engineering.
-2. Tune watermarks, scale consumers, or batch patch writes.
-3. Schedule backfill if backlog persists beyond 60 minutes.
+1. Tune watermarks, scale consumers, or batch patch writes.
+1. Schedule backfill if backlog persists beyond 60 minutes.
 
 P3 (non-critical drift):
 
 1. Notify owner; track in weekly report.
-2. Document root cause and prevention steps.
+1. Document root cause and prevention steps.
 
 Closure criteria:
 

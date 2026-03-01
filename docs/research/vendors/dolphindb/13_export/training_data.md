@@ -1,4 +1,4 @@
-# 15 Downstream and Exchange: Training Data
+# Downstream and Exchange: Training Data
 
 - **Last Updated**: 2026-02-20
 

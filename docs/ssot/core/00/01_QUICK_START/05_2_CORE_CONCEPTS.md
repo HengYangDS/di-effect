@@ -1,10 +1,10 @@
-# 00.2 Core Concepts
+# Core Concepts
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
 
-## 2.1 Five-Layer Architecture - ADR-002
+## Five-Layer Architecture - ADR-002
 
 > **Section Goal**: Understand the five-layer separation of responsibilities and the user-facing
 > path.
@@ -93,7 +93,7 @@ handler_message = result.fold(
 at boundaries or in tests. Business flows should prefer `fold` or combinators
 (`map`/`flat_map`/`or_else`).
 
-### 2.2 Key ADR Decisions
+### Key ADR Decisions
 
 **ADR-002**: Five-layer architecture
 

@@ -1,7 +1,7 @@
-# 02 Target Audience
+# Target Audience
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [02 Core Type System Specification](../01_CORE_TYPES_SPEC.md)
 
 Developers who need to understand the framework type system and monad implementation.

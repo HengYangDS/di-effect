@@ -1,7 +1,7 @@
 # Runbook: Architecture + Analysis
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Runbooks Index](README.md)
 - **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
 - **Up**: [Runbooks Index](README.md)

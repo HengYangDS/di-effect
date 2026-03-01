@@ -1,4 +1,4 @@
-# 17 Closeout Summary: SSOT Promotion Map
+# Closeout Summary: SSOT Promotion Map
 
 - **Last Updated**: 2026-02-20
 

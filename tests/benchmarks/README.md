@@ -18,8 +18,8 @@ Benchmarks are excluded from normal test runs because:
 
 1. pytest-xdist conflict: benchmarks require single-threaded execution, but normal tests use
    pytest-xdist (`-n auto`) for parallelization.
-2. Time intensive: benchmarks run multiple rounds (100-1000) to get statistically valid results.
-3. Different purpose: benchmarks track performance trends, not functional correctness.
+1. Time intensive: benchmarks run multiple rounds (100-1000) to get statistically valid results.
+1. Different purpose: benchmarks track performance trends, not functional correctness.
 
 ---
 

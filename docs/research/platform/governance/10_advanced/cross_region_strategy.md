@@ -1,4 +1,4 @@
-# 10 Cross-Region and Lifecycle: Strategy
+# Cross-Region and Lifecycle: Strategy
 
 - **Last Updated**: 2026-02-20
 

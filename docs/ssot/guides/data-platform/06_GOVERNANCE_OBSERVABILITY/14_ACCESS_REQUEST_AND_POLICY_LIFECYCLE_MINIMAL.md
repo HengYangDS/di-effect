@@ -1,17 +1,17 @@
 # Access Request and Policy Lifecycle (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Make permission changes explicit and auditable.
 
 Lifecycle (minimum):
 
 1. Request access with `tenant_id`, `role`, and `dataset_id`.
-2. Approve and emit a policy version.
-3. Enforce in view/API layer with allow/mask rules.
-4. Review periodically and revoke when expired.
+1. Approve and emit a policy version.
+1. Enforce in view/API layer with allow/mask rules.
+1. Review periodically and revoke when expired.
 
 Audit events (minimum):
 

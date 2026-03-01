@@ -1,8 +1,8 @@
 # Platform KPIs and SLOs
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Tie platform health to observable contracts.
 
@@ -28,4 +28,4 @@ Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
 - Tier-based expectations are defined in Tier-to-Threshold Matrix (Minimal) (see
-  [22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+  [Tier-to-Threshold Matrix (Minimal)](../../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).

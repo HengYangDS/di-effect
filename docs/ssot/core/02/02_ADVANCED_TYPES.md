@@ -1,11 +1,11 @@
-# 02.02 - Type Constraints and Generics
+# Type Constraints and Generics
 
 - **Document Series**: 02 Type System (Part 2/2)
-- **Previous**: [../02/01_CORE_TYPES_SPEC.md](01_CORE_TYPES_SPEC.md)
-- **Next**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)
+- **Previous**: [02 Core Type System Specification](01_CORE_TYPES_SPEC.md)
+- **Next**: [03 Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **Reading Time**: 15 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
@@ -25,17 +25,17 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 ## Prerequisites
 
-- Read [../02/01_CORE_TYPES_SPEC.md](01_CORE_TYPES_SPEC.md)
+- Read [02 Core Type System Specification](01_CORE_TYPES_SPEC.md)
 - Understand the Python type system
 - Familiar with covariance and contravariance
 
 ---
 
-## 5. Type Constraints and Generic Rules
+## Type Constraints and Generic Rules
 
 > **Section Goal**: Define type variable constraints and variance rules.
 
-### 5.1 Generic constraints - auto-accepted ADR items
+### Generic constraints - auto-accepted ADR items
 
 **Type variable definitions**:
 
@@ -55,7 +55,7 @@ from di_effect_core.types import R, E, T
 TypeVars = (R, E, T)
 ```
 
-### 5.1.1 Centralized type variable management
+### Centralized type variable management
 
 > **Design standard**: This section defines the type variable management standard for
 > implementation.
@@ -269,7 +269,7 @@ RUN-90
 - [ ] Do not re-export type vars in `__init__.py` (use `di_effect_core.types` only)
 - [ ] RUN-90 passes
 
-### 5.2 Variance rules - ADR-017 no HKT
+### Variance rules - ADR-017 no HKT
 
 **Variance rules**:
 
@@ -342,7 +342,7 @@ flowchart LR
 
 ## Next Steps
 
-Read [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) for
+Read [03 Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md) for
 implementation details.
 
 - **Copyright**: (c) 2026 di-effect Project

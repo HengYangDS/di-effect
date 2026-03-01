@@ -1,9 +1,8 @@
-# 1. Automated Regression and Replay Testing
+# Automated Regression and Replay Testing
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Other Focus Areas - Reliability and Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Catch regressions before production runs.
 
@@ -29,7 +28,7 @@ Notes:
 
 - Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Policy
   DSL - Metadata Keys is the documentation mirror (see
-  [02_POLICY_DSL_METADATA_KEYS.md](../../../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)).
+  [Policy DSL - Metadata Keys](../../../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)).
 
 Required artifacts:
 

@@ -1,6 +1,6 @@
 # DI + Effect Framework - Project Status Report
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Status**: Active
 - **Reference map**: [Core Index](../README.md)
 
@@ -9,16 +9,16 @@
 ## Project Status
 
 This report is based on repo evidence (tests, coverage, ADR index, package count). For freshness
-signals and review obligations across docs, see [00_DOC_AUDIT.md](00_DOC_AUDIT.md).
+signals and review obligations across docs, see [00 Documentation Audit](00_DOC_AUDIT.md).
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 2345 total, 0 failed, 0 skipped
-- Coverage (line-rate): 95.05% (source: var/reports/tests/coverage.xml)
+- Tests (latest junit): 2387 total, 0 failed, 0 skipped
+- Coverage (line-rate): 95.12% (source: var/reports/tests/coverage.xml)
 - ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
 - Packages: 30 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test run: 2026-02-28T23:19:22Z
+- Test run: 2026-03-01T00:24:38Z
 
 <!-- /DOC-AUTO -->
 
@@ -83,24 +83,24 @@ signals and review obligations across docs, see [00_DOC_AUDIT.md](00_DOC_AUDIT.m
 Large documents are split into section folders that share the parent file name (without `.md`). Use
 the parent file as the entry point.
 
-| Document                                                                                                                                                                         | Scope                                          |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| [../00/01_QUICK_START.md](01_QUICK_START.md)                                                                                                                                     | 26                                             |
-| [../00/02_EXAMPLES_FAQ.md](02_EXAMPLES_FAQ.md)                                                                                                                                   | 158                                            |
-| [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)                                                                | Architecture, concurrency model, data flow     |
-| [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)                                                            | Type system, five-layer architecture, generics |
-| [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | Core implementation modules                    |
-| [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md)                                                                              | Plugin system, testing standards               |
-| [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)                                          | Performance and diagnostics implementation     |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 178                                            |
-| [adr/README.md](../../adr/README.md)                                                                                                                                             | 168                                            |
-| [../../planning/README.md](../../planning/README.md)                                                                                                                             | 29                                             |
+| Document                                                                                                                                                                                            | Scope                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| [00 Quick Start Guide](01_QUICK_START.md)                                                                                                                                                           | 26                                             |
+| [00 Examples and FAQ](02_EXAMPLES_FAQ.md)                                                                                                                                                           | 158                                            |
+| [01 Architecture Layers and DSL](../01/01_LAYERS_DSL.md) + [01 Module Dependencies and Extensions](../01/02_CONCURRENCY_GRAPH.md)                                                                   | Architecture, concurrency model, data flow     |
+| [02 Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) + [02 Type Constraints and Generics](../02/02_ADVANCED_TYPES.md)                                                                   | Type system, five-layer architecture, generics |
+| [03 Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [03 Dependency Injection System Implementation](../03/02_DI_SYSTEM.md) + [03 Utility Implementations](../03/03_UTILITIES.md) | Core implementation modules                    |
+| [03 Hooks and Plugin System](../03/04_HOOKS_PLUGINS.md) + [03 Testing and Acceptance Standards](../03/05_TESTING.md)                                                                                | Plugin system, testing standards               |
+| [04 Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md) + [04 Lifecycle and Diagnostics](../04/02_LIFECYCLE_DIAGNOSTICS.md)                                                        | Performance and diagnostics implementation     |
+| [05 Implementation Guide](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                                                         | 178                                            |
+| [Architecture Decision Records (ADR)](../../adr/README.md)                                                                                                                                          | 169                                            |
+| [Planning Directory](../../planning/README.md)                                                                                                                                                      | 29                                             |
 
 ---
 
 ## ADR Summary
 
-- Canonical list: [adr/ADR_INDEX.md](../../adr/ADR_INDEX.md).
+- Canonical list: [ADR Index (di-effect-core)](../../adr/ADR_INDEX.md).
 - Status counts are tracked in the status metrics block above.
 
 ---
@@ -210,7 +210,7 @@ tests/
 - RUN-92: ruff format
 - RUN-94: coverage
 
-See [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) for details.
+See [Runbook Registry](../../guides/reference/05_RUNBOOK_REGISTRY.md) for details.
 
 ---
 
@@ -237,10 +237,10 @@ See [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) for 
 
 ## Next Actions
 
-- Active milestones and owners live in [planning/README.md](../../planning/README.md).
-- Release status and notes live in [release/README.md](../../../release/README.md) and
-  [release/CHANGELOG.md](../../../release/CHANGELOG.md).
-- Doc freshness and review obligations live in [00_DOC_AUDIT.md](00_DOC_AUDIT.md).
+- Active milestones and owners live in [Planning Directory](../../planning/README.md).
+- Release status and notes live in [Release Hub](../../../release/README.md) and
+  [Changelog](../../../release/CHANGELOG.md).
+- Doc freshness and review obligations live in [00 Documentation Audit](00_DOC_AUDIT.md).
 
 ---
 

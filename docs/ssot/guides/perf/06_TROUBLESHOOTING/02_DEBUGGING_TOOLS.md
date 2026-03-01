@@ -1,10 +1,10 @@
 # Debugging Tools
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Performance Troubleshooting Guide](../06_TROUBLESHOOTING.md)
 
-## 1. Enable Debug Logging
+## Enable Debug Logging
 
 ```python
 import logging
@@ -17,7 +17,7 @@ logger.setLevel(logging.DEBUG)
 service = injector.resolve(MyService)
 ```
 
-### 2. Metrics Aggregation
+### Metrics Aggregation
 
 ```python
 import logging
@@ -39,7 +39,7 @@ logger.info("P99: %sms", summary.p99_resolution_time_ms)
 logger.info("Max: %sms", summary.max_resolution_time_ms)
 ```
 
-### 3. Profile Resolution
+### Profile Resolution
 
 ```python
 import cProfile
@@ -58,7 +58,7 @@ stats.sort_stats("cumulative")
 stats.print_stats(20)  # Top 20 functions
 ```
 
-### 4. Memory Profiling
+### Memory Profiling
 
 ```python
 from memory_profiler import profile

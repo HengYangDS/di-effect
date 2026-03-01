@@ -1,8 +1,8 @@
-# 04.6 Enhanced error diagnostics
+# Enhanced error diagnostics
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [04 Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Provide intelligent diagnostics including spell checks, dependency path tracing,
 > and fix suggestions.
@@ -15,7 +15,7 @@ Diagnostics in v0.3.x are structured and composable:
 - `Injector.diagnostics()` emits a snapshot of graph, plan cache, config, and unresolved edges.
 - `Injector.plan_cache_snapshot()` captures plan compatibility details for `doctor plan`.
 
-## 6.1 Diagnostics flow
+## Diagnostics flow
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -53,13 +53,13 @@ flowchart LR
 ### Diagram highlights (continued 4)
 
 1. **Three-phase diagnostics**: detect -> analyze -> report.
-2. **Path tracing**: record full dependency path for quick root cause.
-3. **Smart suggestions**: spell + similarity recommendations reduce debug time.
-4. **Registry snapshot**: show all registered types for troubleshooting.
+1. **Path tracing**: record full dependency path for quick root cause.
+1. **Smart suggestions**: spell + similarity recommendations reduce debug time.
+1. **Registry snapshot**: show all registered types for troubleshooting.
 
 **Key takeaway**: Intelligent diagnostics speed up root cause analysis.
 
-### 6.2 Error message example
+### Error message example
 
 ```python
 # Example error
@@ -104,7 +104,7 @@ Fix suggestions:
  2. Or fix typo -> Databasee
 ```
 
-### 6.3 Diagnostic features
+### Diagnostic features
 
 | Feature             | Description                           | Example                                                          |
 | ------------------- | ------------------------------------- | ---------------------------------------------------------------- |
@@ -115,7 +115,7 @@ Fix suggestions:
 | DiagnosticsReport   | structured payload attached to errors | `error.diagnostics.to_dict()`                                    |
 | Plan cache snapshot | plan compatibility + cache stats      | `injector.plan_cache_snapshot()`                                 |
 
-### 6.4 DiagnosticsReport payloads
+### DiagnosticsReport payloads
 
 `DiagnosticsReport` turns diagnostics into a first-class data object.
 
@@ -129,7 +129,7 @@ report = DiagnosticsReport(
 raise ContractError("Marker validation failed", diagnostics=report)
 ```
 
-### 6.5 Injector diagnostics and plan cache snapshots
+### Injector diagnostics and plan cache snapshots
 
 ```python
 from di_effect_core.injector.config import DIConfig

@@ -1,4 +1,4 @@
-# 12 Policy and Audit: Accountability and Access
+# Policy and Audit: Accountability and Access
 
 ## GOV-12.01 Cross-Team Sharing and Accountability
 

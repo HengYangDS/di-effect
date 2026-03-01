@@ -1,4 +1,4 @@
-# 11 Change and FinOps: Change Announcements
+# Change and FinOps: Change Announcements
 
 - **Last Updated**: 2026-02-20
 

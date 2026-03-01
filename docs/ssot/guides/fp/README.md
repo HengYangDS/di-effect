@@ -1,10 +1,10 @@
 # Guides - FP
 
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-03-01
 - **Reference map**: This document
-- **Back**: [../README.md](../README.md)
+- **Back**: [Guides Index](../README.md)
 
 ## Documents
 
-- [01_MONAD_DECISION.md](01_MONAD_DECISION.md): monad selection and boundaries.
+- [Monad Decision Guide](01_MONAD_DECISION.md): monad selection and boundaries.

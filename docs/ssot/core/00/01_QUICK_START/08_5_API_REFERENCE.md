@@ -1,12 +1,12 @@
-# 00.5 API Reference
+# API Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
 
 > **Section Goal**: Understand the core APIs and type signatures.
 
-## 5.0 Decorator Terminology
+## Decorator Terminology
 
 > **Important**: The framework provides three decorators for different purposes.
 
@@ -47,64 +47,48 @@ class UserRepository:
         self.db = db
 ```
 
-### 5.1 Injector API
+### Injector API
 
 ```python
-from typing import Callable, Type
+from typing import Any, Callable, Optional, Union
 
 from di_effect_core.computation.core import Computation
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
-from di_effect_core.types import R, E, T
-
-
-class DIConfig:
-    pass
 
 
 class Injector:
     """DI injector (single-threaded)."""
 
-    def __init__(self, config: DIConfig = None) -> None:
+    def __init__(self, config: Optional[DIConfig] = None) -> None:
         """Create injector."""
 
     def register(
         self,
-        dep_type: Type[T],
-        factory: Callable[[], T],
+        dep_key: Optional[DepKey] = None,
+        factory: Optional[Callable[..., Any]] = None,
+        *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
-    ) -> None:
-        """Register a dependency (programmatic API).
+    ):
+        """Register a dependency or use as a class decorator."""
 
-        Args:
-        dep_type: Dependency type (lookup key).
-        factory: Factory function.
-        scope: Lifecycle strategy.
-        override: Whether to override an existing registration.
-        """
-
-    def resolve(self, dep_type: Type[T]) -> T:
+    def resolve(self, dep_key: DepKey) -> Any:
         """Resolve a single dependency."""
 
-    def run(self, computation: Computation[R, E, T], **overrides) -> Result[E, T]:
-        """Execute a computation.
+    def run(
+        self,
+        computation: Union[Computation, Callable[..., Any]],
+        **overrides: Any,
+    ) -> Result:
+        """Execute a computation."""
 
-        Args:
-        computation: The computation to run.
-        **overrides: Temporary dependency overrides.
-
-        Returns:
-        Result[E, T]: Business result (success or failure).
-
-        Raises:
-        Error: Framework error (missing dependency, cycles, etc.).
-        """
-
-        # Decorator APIs are defined in the di.* DSL (ADR-006).
+        # Decorator APIs live in di_effect_core.runtime.di (ADR-006).
 ```
 
-### 5.2 Effect API
+### Effect API
 
 ```python
 from typing import Callable, Generic, TypeVar
@@ -144,7 +128,7 @@ class Effect(Generic[R, E, T]):
         return self._thunk(ctx)
 ```
 
-### 5.3 Result API
+### Result API
 
 ```python
 from typing import Callable, Generic, TypeVar
@@ -202,7 +186,7 @@ class Failure(Result[E, T]):
     error: E
 ```
 
-### 5.4 Scope Enum
+### Scope Enum
 
 ```python
 from enum import Enum

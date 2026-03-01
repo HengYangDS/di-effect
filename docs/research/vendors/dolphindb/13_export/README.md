@@ -1,4 +1,4 @@
-# 13. Export & Downstream
+# Export & Downstream
 
 Data export, downstream consumption, and training data pipelines
 

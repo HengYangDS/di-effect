@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Full-Potential Strategy (Batch and Stream)
+# POC and Strategy: Full-Potential Strategy (Batch and Stream)
 
 - **Last Updated**: 2026-02-20
 

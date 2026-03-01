@@ -1,9 +1,8 @@
-# 3. Integration Go-Live Checklist (Minimum)
+# Integration Go-Live Checklist (Minimum)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Other Focus Areas - Reliability and Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Provide a minimal, repeatable go-live path for integrations.
 
@@ -19,9 +18,9 @@
 Notes:
 
 - Use Integration Acceptance Checklist (Minimum) for minimum acceptance evidence (see
-  [19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md](../../../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+  [Integration Acceptance Checklist (Minimum)](../../../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
 - Use Signal Dictionary (Minimal) for signal dictionary (see
-  [20_SIGNAL_DICTIONARY_MINIMAL.md](../../../90_APPENDIX/20_SIGNAL_DICTIONARY_MINIMAL.md)).
+  [Signal Dictionary (Minimal)](../../../90_APPENDIX/20_SIGNAL_DICTIONARY_MINIMAL.md)).
 - Keep a rollback plan and a single owner (`ownership.team`).
 - Use Canary and Rollback Template (Minimal) for canary/rollback template (see
-  [24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md](../../../90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
+  [Canary and Rollback Template (Minimal)](../../../90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).

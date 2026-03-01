@@ -1,7 +1,7 @@
 # Benchmark Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Guides Index](README.md)
 - **Purpose**: Guide for writing, running, and analyzing performance benchmarks
 
@@ -15,10 +15,10 @@ benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
 ### Key Principles
 
 1. **Reproducibility**: Same environment = same results
-2. **Standard Tooling**: Use pytest-benchmark (no custom runners)
-3. **Clear Separation**: Tests in `tests/benchmarks/`, tools in `scripts/benchmarks/`, data in
+1. **Standard Tooling**: Use pytest-benchmark (no custom runners)
+1. **Clear Separation**: Tests in `tests/benchmarks/`, tools in `scripts/benchmarks/`, data in
    `var/benchmarks/`
-4. **Regression Detection**: Compare against versioned baselines
+1. **Regression Detection**: Compare against versioned baselines
 
 ---
 
@@ -316,13 +316,13 @@ python -m scripts.benchmarks.baseline save ci_py311
 
 ## Best Practices
 
-### 1. Consistent Environment
+### Consistent Environment
 
 - Use same Python version for baselines (3.13 recommended)
 - Same machine/VM specifications
 - Minimal background processes
 
-### 2. Meaningful Names
+### Meaningful Names
 
 ```python
 # Good
@@ -335,7 +335,7 @@ def test_perf1(benchmark):
     """Test performance."""
 ```
 
-### 3. Separate Setup from Benchmark
+### Separate Setup from Benchmark
 
 Use `benchmark.pedantic()` to exclude setup time:
 
@@ -354,7 +354,7 @@ def run(injector):
 benchmark.pedantic(run, setup=setup, rounds=100)
 ```
 
-### 4. Assertions
+### Assertions
 
 Always assert results are valid:
 
@@ -364,7 +364,7 @@ assert result is not None
 assert result.value == "expected"
 ```
 
-### 5. Grouping
+### Grouping
 
 Group related benchmarks:
 

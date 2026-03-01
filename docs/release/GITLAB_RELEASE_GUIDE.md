@@ -15,8 +15,8 @@
 ## Step 1: Navigate to Release Page
 
 1. Open GitLab: <http://192.168.64.101:18086/cfi-data-foundation/di-effect>
-2. Click **"Deployments"** → **"Releases"** in left sidebar
-3. Click **"New release"** button (top right)
+1. Click **"Deployments"** → **"Releases"** in left sidebar
+1. Click **"New release"** button (top right)
 
 ---
 
@@ -175,9 +175,9 @@ di_effect_data-0.3.0-py3-none-any.whl
 In GitLab Release form:
 
 1. Click **"Upload file"** button
-2. Select wheel file(s) from `packages/*/dist/`
-3. Repeat for all packages
-4. Or drag-and-drop multiple files at once
+1. Select wheel file(s) from `packages/*/dist/`
+1. Repeat for all packages
+1. Or drag-and-drop multiple files at once
 
 ---
 
@@ -202,7 +202,7 @@ In GitLab Release form:
 ## Step 5: Publish Release
 
 1. Review all information
-2. Click **"Create release"** button
+1. Click **"Create release"** button
 
 ---
 
@@ -216,7 +216,7 @@ After release creation:
    - Check release notes rendered correctly
    - Verify wheel files are downloadable
 
-2. **Test Download**
+1. **Test Download**
 
    ```bash
    # Download a wheel from GitLab
@@ -227,7 +227,7 @@ After release creation:
    python -c "import sys; sys.stdout.write('✅ Works!\\n')"
    ```
 
-3. **Verify Release Link**
+1. **Verify Release Link**
 
    - Share with team: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0>
 
@@ -284,8 +284,8 @@ git push origin v0.3.0  # Push tag
 **Problem**: File too large or network error **Solution**:
 
 1. Upload smaller batches
-2. Use GitLab API for bulk upload
-3. Host wheels on shared network drive instead
+1. Use GitLab API for bulk upload
+1. Host wheels on shared network drive instead
 
 ### Release Notes Not Formatted
 
@@ -338,7 +338,7 @@ After publishing:
 After release:
 
 1. Monitor for installation issues
-2. Update internal documentation links
-3. Prepare for the next release planning (v0.3.x or v0.4.0).
+1. Update internal documentation links
+1. Prepare for the next release planning (v0.3.x or v0.4.0).
 
 **Need Help?** Contact DevOps or see GitLab documentation.

@@ -2,15 +2,15 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
-**Back**: [README.md](README.md)
+**Back**: [Guides - Reference](README.md)
 
 ---
 
-## 1. Purpose
+## Purpose
 
 > **Section Goal**: Define the autonomous execution protocol for agents and document how
 > assumptions, evidence, and safety gates are handled.
@@ -21,7 +21,7 @@ gates consistent.
 
 ---
 
-## 2. Scope and Non-Goals
+## Scope and Non-Goals
 
 > **Section Goal**: Set clear boundaries for what this protocol covers.
 
@@ -39,7 +39,7 @@ Out of scope:
 
 ---
 
-## 3. Definitions
+## Definitions
 
 > **Section Goal**: Clarify key terms and avoid ambiguity.
 
@@ -53,7 +53,7 @@ Out of scope:
 
 ---
 
-## 4. Execution Protocol
+## Execution Protocol
 
 > **Section Goal**: Provide the MECE rules for when to proceed or stop.
 
@@ -79,7 +79,7 @@ Stop and request confirmation when any condition is true:
 
 ---
 
-## 5. Creative-Destructive Mode (Opt-in)
+## Creative-Destructive Mode (Opt-in)
 
 > **Section Goal**: Allow destructive, creative refactors while enforcing SSOT convergence and
 > evidence discipline.
@@ -118,7 +118,7 @@ Stop conditions (must request confirmation):
 
 ---
 
-## 6. Assumptions and Defaults
+## Assumptions and Defaults
 
 > **Section Goal**: Standardize how defaults are recorded.
 
@@ -141,7 +141,7 @@ Schema:
 
 ---
 
-## 7. Evidence and Artifacts
+## Evidence and Artifacts
 
 > **Section Goal**: Keep evidence placement consistent and DRY.
 
@@ -151,7 +151,7 @@ Schema:
 
 ---
 
-## 8. Runbook Mapping
+## Runbook Mapping
 
 > **Section Goal**: Link the protocol to canonical commands.
 
@@ -165,7 +165,7 @@ Default flags:
 
 ---
 
-## 9. Session Closure
+## Session Closure
 
 > **Section Goal**: Ensure autonomous runs conclude with a consistent, actionable summary.
 
@@ -180,7 +180,7 @@ Default flags:
 
 ---
 
-## 10. Review Checklist
+## Review Checklist
 
 > **Section Goal**: Provide a closing checklist for autonomous runs.
 

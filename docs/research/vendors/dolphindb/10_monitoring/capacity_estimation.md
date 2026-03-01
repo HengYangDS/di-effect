@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Capacity Estimation
+# Ops Tooling: Capacity Estimation
 
 - **Last Updated**: 2026-02-20
 

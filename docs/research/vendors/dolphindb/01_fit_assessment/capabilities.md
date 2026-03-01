@@ -1,4 +1,4 @@
-# 01 Overview and Fit: Capability Landscape
+# Overview and Fit: Capability Landscape
 
 - **Last Updated**: 2026-02-20
 

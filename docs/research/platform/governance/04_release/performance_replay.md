@@ -1,4 +1,4 @@
-# 04 Performance and Cost: Performance and Replay
+# Performance and Cost: Performance and Replay
 
 - **Last Updated**: 2026-02-20
 

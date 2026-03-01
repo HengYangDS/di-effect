@@ -1,24 +1,24 @@
-# 00.03 - Closed-Loop Checklist (Ecosystem Completion)
+# Closed-Loop Checklist (Ecosystem Completion)
 
 - **Document Series**: 00 Planning (Part 3/4)
-- **Previous**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
-- **Next**: [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md)
+- **Previous**: [SSOT Alignment Checklist](02_SSOT_ALIGNMENT_CHECKLIST.md)
+- **Next**: [Full Picture and Progress Control](04_FULL_PICTURE_PROGRESS.md)
 - **Reading Time**: 15 minutes
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-03-01
 - **Status**: Active
 - **Version**: 1.0
 - **Scope**: Closed-loop completion criteria for all packages
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
 
-## 1. Executive Summary
+## Executive Summary
 
 > **Section Goal**: Define closed-loop completion and show current status.
 
 This checklist formalizes the "closed loop" definition for each package: contract, implementation,
 verification, observability, and distribution. It does not redefine responsibilities; see
-[01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md) for scope/tiering and
-[02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md) for SSOT alignment evidence.
+[Ecosystem Plan (Monorepo + Extensions)](01_ECOSYSTEM_PLAN.md) for scope/tiering and
+[SSOT Alignment Checklist](02_SSOT_ALIGNMENT_CHECKLIST.md) for SSOT alignment evidence.
 
 Key points:
 
@@ -29,7 +29,7 @@ Key points:
 
 ---
 
-## 2. Closed-Loop Definition
+## Closed-Loop Definition
 
 > **Section Goal**: Define the minimal loop elements required for "done".
 
@@ -45,7 +45,7 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 
 ---
 
-## 3. Status Model
+## Status Model
 
 > **Section Goal**: Make completion status consistent.
 
@@ -57,7 +57,7 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 
 ---
 
-## 4. Verification Snapshot
+## Verification Snapshot
 
 > **Section Goal**: Record the current verification footprint.
 
@@ -73,7 +73,7 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 
 ---
 
-## 5. Package Closed-Loop Checklist
+## Package Closed-Loop Checklist
 
 > **Section Goal**: Record closed-loop status per package.
 
@@ -83,20 +83,20 @@ Baseline boundaries (apply to all extension packages unless noted):
 - Optional dependencies are opt-in; missing deps degrade gracefully.
 - Core never re-exports compat or stdlib symbols.
 
-### 5.1 Foundation (Compat + Stdlib)
+### Foundation (Compat + Stdlib)
 
 | Package          | Loop Scope         | Status   | Boundary                                             |
 | ---------------- | ------------------ | -------- | ---------------------------------------------------- |
 | di-effect-compat | Compatibility base | Complete | Backports only; no re-exports                        |
 | di-effect-stdlib | Utilities          | Complete | Utilities only; validators in `di-effect-validators` |
 
-### 5.2 Tier 1 - Core
+### Tier 1 - Core
 
 | Package        | Loop Scope   | Status   | Boundary                                                          |
 | -------------- | ------------ | -------- | ----------------------------------------------------------------- |
 | di-effect-core | Core runtime | Complete | No stdlib dependency; exporters live in `di-effect-observability` |
 
-### 5.3 Tier 2 - Domain Extensions
+### Tier 2 - Domain Extensions
 
 | Package                 | Loop Scope          | Status   | Boundary |
 | ----------------------- | ------------------- | -------- | -------- |
@@ -113,7 +113,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 | di-effect-system        | System adapters     | Complete | -        |
 | di-effect-collections   | Collection adapters | Complete | -        |
 
-### 5.4 Tier 3 - Integrations
+### Tier 3 - Integrations
 
 | Package          | Loop Scope      | Status   | Boundary |
 | ---------------- | --------------- | -------- | -------- |
@@ -122,7 +122,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 | di-effect-cloud  | Cloud adapters  | Complete | -        |
 | di-effect-stream | Stream adapters | Complete | -        |
 
-### 5.5 Tier 4 - Advanced Extensions
+### Tier 4 - Advanced Extensions
 
 | Package                 | Loop Scope             | Status   | Boundary                                           |
 | ----------------------- | ---------------------- | -------- | -------------------------------------------------- |
@@ -133,7 +133,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 | di-effect-events        | Event primitives       | Complete | In-memory store + optional Kafka/Postgres adapters |
 | di-effect-saga          | Saga orchestration     | Complete | -                                                  |
 
-### 5.6 Tier 5 - Enterprise Scenarios
+### Tier 5 - Enterprise Scenarios
 
 | Package                 | Loop Scope             | Status   | Boundary                                                              |
 | ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------- |
@@ -145,19 +145,19 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ---
 
-## 6. Enhancement Backlog (Post-Closure)
+## Enhancement Backlog (Post-Closure)
 
 > **Section Goal**: Identify optional expansions beyond the closed loop.
 
 1. Expand the quality catalog (null ratio, uniqueness, referential integrity) in
    `di-effect-dataeng`.
-2. Expand governance connectors beyond DataHub/OpenLineage when demand justifies it.
-3. Expand event adapters beyond Kafka/Postgres when demand justifies it.
-4. Expand AI adapters beyond chat completions when demand justifies it.
+1. Expand governance connectors beyond DataHub/OpenLineage when demand justifies it.
+1. Expand event adapters beyond Kafka/Postgres when demand justifies it.
+1. Expand AI adapters beyond chat completions when demand justifies it.
 
 ---
 
-## 7. Next Actions
+## Next Actions
 
 > **Section Goal**: Keep the checklist current.
 
@@ -169,5 +169,5 @@ Baseline boundaries (apply to all extension packages unless noted):
 - Run the internal import gate to keep pyproject dependencies honest.
 - Run the BOM gate to prevent encoding drift.
 - Run SSOT doc validation (anchors, version history, CJK scan, counts, architecture).
-- Use RUN-01 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) to execute
+- Use RUN-01 in [Runbook Registry](../../guides/reference/05_RUNBOOK_REGISTRY.md) to execute
   the full gate set in one pass.

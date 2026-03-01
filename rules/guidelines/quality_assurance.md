@@ -4,7 +4,7 @@
 
 ## Guidance
 
-### 5.1 Consolidated Self-Check Questions
+### Consolidated Self-Check Questions
 
 #### Purpose
 
@@ -50,7 +50,7 @@ explicit exception.
 - [ ] Proposed refactor reduces LOC or CCN by >= 20% and reduces dependency count by >= 1.
 - [ ] Risk classification set (low/medium/high) and matching test scope planned.
 
-### 5.2 Progressive Enhancement Strategy
+### Progressive Enhancement Strategy
 
 #### Architectural maturity stages
 
@@ -58,11 +58,11 @@ explicit exception.
    - Goal: Validate ideas quickly
    - Approach: Convention over configuration, declarative over imperative
    - Success metric: Data flow explainable in 5 minutes
-2. **Robustness** (Managing growth)
+1. **Robustness** (Managing growth)
    - Goal: Handle increasing complexity gracefully
    - Approach: Domain-driven decomposition, composition over inheritance
    - Success metric: Changes localized to single modules
-3. **Scalability** (Long-term sustainability)
+1. **Scalability** (Long-term sustainability)
    - Goal: Maintain comprehensibility at scale
    - Approach: Observability, immutable infrastructure, versioning
    - Success metric: New developers productive within one day

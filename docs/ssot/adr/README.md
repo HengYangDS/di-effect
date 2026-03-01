@@ -1,13 +1,14 @@
 # Architecture Decision Records (ADR)
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Scope**: ADR index and reading guide
 - **Status**: Active
 - **Reference map**: [ADR Index](ADR_INDEX.md)
 
-Each ADR is a single Markdown file under `current/`: `current/ADR-000-TITLE.md`. Superseded ADRs are
-kept under `archives/` and are not part of the default reading order. ADR audit materials and
-supporting analysis live under `reports/`.
+Each ADR has a primary Markdown file under `current/`: `current/ADR-000-TITLE.md`. Large ADRs may
+include a same-named section folder (e.g., `ADR-000-TITLE/`) for appendices; the primary file stays
+the entry point. Superseded ADRs are kept under `archives/` and are not part of the default reading
+order. ADR audit materials and supporting analysis live under `reports/`.
 
 ---
 
@@ -93,7 +94,7 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
 
 ## ADR Format
 
-ADRs must follow the unified structure (see [ADR_TEMPLATE.md](templates/ADR_TEMPLATE.md)):
+ADRs must follow the unified structure (see [ADR-XXX: [English Title]](templates/ADR_TEMPLATE.md)):
 
 ```markdown
 # ADR-XXX: Title
@@ -102,7 +103,7 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](templates/ADR_TEMP
 - **Priority**: ...
 - **Status**: Draft / Accepted / Superseded
 - **Decision Date**: YYYY-MM-DD
-- **Updated**: YYYY-MM-DD
+- **Updated**: 2026-03-01
 - **Latest Version**: X.Y
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
@@ -137,10 +138,10 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](templates/ADR_TEMP
 
 ## Supporting ADR Artifacts
 
-- [ADR_INDEX.md](ADR_INDEX.md) - ADR reading order SSOT
-- [ADR_DEPENDENCY_MAP.md](ADR_DEPENDENCY_MAP.md) - ADR dependency map
-- [ADR_CODE_LINKS.md](ADR_CODE_LINKS.md) - ADR/code bidirectional link registry
-- [ADR_AUDIT_REPORT.md](reports/ADR_AUDIT_REPORT.md) - ADR audit report and SSOT alignment review
+- [ADR Index (di-effect-core)](ADR_INDEX.md) - ADR reading order SSOT
+- [ADR: Dependency Map - di-effect-core](ADR_DEPENDENCY_MAP.md) - ADR dependency map
+- [ADR Code Link Registry](ADR_CODE_LINKS.md) - ADR/code bidirectional link registry
+- [ADR: Audit Report - di-effect-core End State](reports/ADR_AUDIT_REPORT.md) - ADR audit report and SSOT alignment review
 
 ---
 

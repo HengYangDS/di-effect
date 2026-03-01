@@ -1,8 +1,8 @@
 # Compute and DataFrame Integrations
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_DISTRIBUTED_COMPUTE.md](../01_DISTRIBUTED_COMPUTE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute](../01_DISTRIBUTED_COMPUTE.md)
 
 > **Goal**: Make Dask, Ray, Polars, and Arrow first-class extensions without changing core.
 

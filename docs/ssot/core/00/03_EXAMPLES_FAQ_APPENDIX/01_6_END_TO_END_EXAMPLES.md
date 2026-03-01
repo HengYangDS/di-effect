@@ -1,19 +1,19 @@
-# 00.6 End-to-End Examples
+# End-to-End Examples
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_EXAMPLES_FAQ_APPENDIX.md](../03_EXAMPLES_FAQ_APPENDIX.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [00 Examples and FAQ Appendix](../03_EXAMPLES_FAQ_APPENDIX.md)
 
 > **Section Goal**: Understand usage in web apps, testing, and multi-threading through concrete
 > examples.
 
-## 6.0 Example Scripts (runnable)
+## Example Scripts (runnable)
 
 - `examples/core/basic_di.py`: minimal sync Injector flow.
 - `examples/core/async_di.py`: AsyncInjector concurrency example.
 - Full list: `examples/README.md`.
 
-### 6.1 Web App - FastAPI + AsyncInjector
+### Web App - FastAPI + AsyncInjector
 
 ```python
 from typing import Any
@@ -54,11 +54,11 @@ class aioredis:
             return None
 
 
-# 1. Create async injector
+# Create async injector
 async_injector = AsyncInjector()
 
 
-# 2. Database connection pool
+# Database connection pool
 class Database:
     def __init__(self) -> None:
         self.pool = create_pool()
@@ -71,7 +71,7 @@ class Database:
 async_injector.register(Database, lambda: Database(), Scope.SINGLETON)
 
 
-# 3. Cache
+# Cache
 class Cache:
     def __init__(self) -> None:
         self.client = aioredis.Redis()
@@ -86,19 +86,19 @@ class Cache:
 async_injector.register(Cache, lambda: Cache(), Scope.SINGLETON)
 
 
-# 4. Business logic
+# Business logic
 @di.injectable
 async def get_user_orders(
     user_id: Param[int],
     db: Inject[Database],
     cache: Inject[Cache],
 ) -> Result[Exception, list]:
-    # 1. Check cache
+    # Check cache
     cached = await cache.get(f"orders:{user_id}")
     if cached:
         return Result.success(cached)
 
-    # 2. Query database
+    # Query database
     try:
         orders = await db.query(f"SELECT * FROM orders WHERE user_id={user_id}")
         await cache.set(f"orders:{user_id}", orders, ttl=3600)
@@ -107,7 +107,7 @@ async def get_user_orders(
         return Result.failure(e)
 
 
-# 5. FastAPI route
+# FastAPI route
 app = FastAPI()
 
 
@@ -125,7 +125,7 @@ async def orders_endpoint(user_id: int) -> Any:
 Note: Redis cache backends can be Redis-protocol engines (for example, Dragonfly) when you stay
 within core Redis commands.
 
-### 6.2 Testing - Override Injection
+### Testing - Override Injection
 
 ```python
 from typing import Any
@@ -164,10 +164,10 @@ async def get_user_orders(
 
 @pytest.mark.asyncio
 async def test_get_user_orders() -> Any:
-    # 1. Create test injector
+    # Create test injector
     test_di = AsyncInjector()
 
-    # 2. Mock dependencies
+    # Mock dependencies
     mock_db = AsyncMock(spec=Database)
     mock_db.query.return_value = [{"id": 1, "item": "laptop"}]
 
@@ -177,10 +177,10 @@ async def test_get_user_orders() -> Any:
     test_di.register(Database, lambda: mock_db)
     test_di.register(Cache, lambda: mock_cache)
 
-    # 3. Run test
+    # Run test
     result = await test_di.run(get_user_orders, user_id=1)
 
-    # 4. Assertions
+    # Assertions
     assert result.is_success()
     assert result.value == [{"id": 1, "item": "laptop"}]
 
@@ -190,7 +190,7 @@ async def test_get_user_orders() -> Any:
     mock_cache.set.assert_called_once_with("orders:1", [{"id": 1, "item": "laptop"}])
 ```
 
-### 6.3 Circular Dependency Handling - Lazy[T]
+### Circular Dependency Handling - Lazy[T]
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -240,7 +240,7 @@ injector.register(ServiceB, lambda: ServiceB(injector.resolve(ServiceA)))
 # Lazy edges are not treated as cycles
 ```
 
-### 6.4 Multi-Threading - ThreadSafeInjector
+### Multi-Threading - ThreadSafeInjector
 
 ```python
 import threading
@@ -297,7 +297,7 @@ for t in threads:
 # ThreadSafeInjector serializes registry mutations and scope writes; concurrent runs are safe.
 ```
 
-### 6.5 App-Layer Minimization - Enterprise
+### App-Layer Minimization - Enterprise
 
 For minimal application code with strong testability and deterministic behavior:
 

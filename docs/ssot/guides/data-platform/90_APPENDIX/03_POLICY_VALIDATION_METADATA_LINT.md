@@ -1,8 +1,8 @@
 # Policy Validation - Metadata Lint
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
 
 > **Goal**: Validate metadata keys and types without blocking evolution.
 
@@ -31,9 +31,9 @@ Notes:
 - `validate_policy_semantics` follows Semantic Validation Rules - Summary.
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
 - CI should lint the policy registry (SSOT-11 in
-  [05_RUNBOOK_REGISTRY.md](../../reference/05_RUNBOOK_REGISTRY.md)).
+  [Runbook Registry](../../reference/05_RUNBOOK_REGISTRY.md)).
 - Verify Policy DSL - Metadata Keys mirror alignment. Optional JSON export generation uses SSOT-12 in
-  [05_RUNBOOK_REGISTRY.md](../../reference/05_RUNBOOK_REGISTRY.md).
+  [Runbook Registry](../../reference/05_RUNBOOK_REGISTRY.md).
 
 ### Semantic Validation Rules - Summary
 

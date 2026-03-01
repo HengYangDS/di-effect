@@ -1,12 +1,12 @@
-# 02.4 Supporting Types
+# Supporting Types
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [02 Core Type System Specification](../01_CORE_TYPES_SPEC.md)
 
 > **Section Goal**: Define supporting types such as config, lazy loading, and execution plans.
 
-## 4.1 DIConfig - ADR-013, ADR-016, ADR-036
+## DIConfig - ADR-013, ADR-016, ADR-036
 
 **Configuration categories**:
 
@@ -79,7 +79,7 @@ selection for the process; use with care when multiple injectors share a runtime
 accept `None` in `DIConfig.limits` to disable enforcement; timeout values are guidance only unless
 enforced by wrappers.
 
-### 4.2 Lazy[T] - break cycles
+### Lazy[T] - break cycles
 
 **Purpose**: Break bidirectional cycles.
 
@@ -96,8 +96,8 @@ flowchart LR
 #### Diagram highlights (continued 4)
 
 1. **Break cycles**: ClassA directly depends on B, B lazily depends on A.
-2. **Dependency distinction**: solid edge is direct, dashed edge is Lazy.
-3. **Bidirectional reference**: Lazy enables two-way references without cycles.
+1. **Dependency distinction**: solid edge is direct, dashed edge is Lazy.
+1. **Bidirectional reference**: Lazy enables two-way references without cycles.
 
 **Key takeaway**: Lazy is the standard way to break dependency cycles.
 
@@ -141,7 +141,7 @@ class Lazy(Generic[T]):
         return getattr(self._proxy, name)
 ```
 
-### 4.3 ExecutionPlan - ADR-013 compiler
+### ExecutionPlan - ADR-013 compiler
 
 **Performance target**: see `guides/perf/01_BENCHMARKS.md` (precompiled dependency resolution
 order). **ExecutionPlan structure**:

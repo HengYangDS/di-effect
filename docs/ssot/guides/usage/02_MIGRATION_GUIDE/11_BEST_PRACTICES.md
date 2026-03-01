@@ -1,10 +1,10 @@
 # Best Practices
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_MIGRATION_GUIDE.md](../02_MIGRATION_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
 
-## 1. Use type annotations
+## Use type annotations
 
 ```python
 # Best practices around registration
@@ -33,7 +33,7 @@ def create_database() -> Database:
 di.register(Database, create_database, scope=Scope.SINGLETON)
 ```
 
-### 2. Separate configuration
+### Separate configuration
 
 ```python
 # Not recommended (hard-coded)
@@ -64,7 +64,7 @@ di.register(
 )
 ```
 
-### 3. Use Computation
+### Use Computation
 
 ```python
 # Not recommended (manual resolve)
@@ -132,7 +132,7 @@ def get_user_auto(
 result = di.run(get_user_auto, user_id=123)
 ```
 
-### 4. Test-first
+### Test-first
 
 ```python
 # Write tests first

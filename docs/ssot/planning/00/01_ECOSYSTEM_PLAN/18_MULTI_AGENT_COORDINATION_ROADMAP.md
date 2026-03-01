@@ -1,8 +1,8 @@
-# 18. Multi-Agent Coordination Roadmap
+# Multi-Agent Coordination Roadmap
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
 > **Section Goal**: Define the staged rollout for cross-provider, unattended agent coordination.
 

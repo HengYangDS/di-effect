@@ -1,10 +1,10 @@
 # Common Issues
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [06_TROUBLESHOOTING.md](../06_TROUBLESHOOTING.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Performance Troubleshooting Guide](../06_TROUBLESHOOTING.md)
 
-## 1. Slow Resolution Performance
+## Slow Resolution Performance
 
 **Symptoms**:
 
@@ -59,7 +59,7 @@ if metrics.max_stack_depth > 20:
     # Refactor to flatten dependencies
 ```
 
-### 2. Low Cache Hit Rate
+### Low Cache Hit Rate
 
 **Symptoms**:
 
@@ -119,7 +119,7 @@ class GoodService:
     some_service: SomeService = field()  # Injected and cached
 ```
 
-### 3. Memory Growth
+### Memory Growth
 
 **Symptoms**:
 
@@ -182,7 +182,7 @@ except DependencyCycleError as e:
     # Refactor to break cycle (use Lazy[T])
 ```
 
-### 4. Compilation Takes Too Long
+### Compilation Takes Too Long
 
 **Symptoms**:
 
@@ -239,7 +239,7 @@ pr.disable()
 pr.print_stats(sort="cumulative")
 ```
 
-### 5. Excessive Dependencies
+### Excessive Dependencies
 
 **Symptoms**:
 
@@ -311,7 +311,7 @@ class Service:
             return self.optional_dep.get().process()
 ```
 
-### 6. Resolution Depth Exceeded
+### Resolution Depth Exceeded
 
 **Symptoms**:
 
@@ -373,7 +373,7 @@ class ServiceB:
 # After: A -> [B, C, D, E] (depth 2 with proper design)
 ```
 
-### 7. Benchmark Variance
+### Benchmark Variance
 
 **Symptoms**:
 

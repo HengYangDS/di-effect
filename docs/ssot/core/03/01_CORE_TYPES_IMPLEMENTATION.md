@@ -1,11 +1,11 @@
-# 03.01 - Core Type Implementation
+# Core Type Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 1/5)
-- **Previous**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
-- **Next**: [../03/02_DI_SYSTEM.md](02_DI_SYSTEM.md)
+- **Previous**: [02 Type Constraints and Generics](../02/02_ADVANCED_TYPES.md)
+- **Next**: [03 Dependency Injection System Implementation](02_DI_SYSTEM.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
@@ -23,8 +23,8 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 **Other parts**:
 
-- [../03/02_DI_SYSTEM.md](02_DI_SYSTEM.md) - dependency injection system implementation
-- [../03/03_UTILITIES.md](03_UTILITIES.md) - utilities and testing standards
+- [03 Dependency Injection System Implementation](02_DI_SYSTEM.md) - dependency injection system implementation
+- [03 Utility Implementations](03_UTILITIES.md) - utilities and testing standards
 
 **Key ADRs applied**:
 
@@ -37,17 +37,17 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 ## Table of Contents
 
-1. [Module structure](#1-module-structure)
-2. [exceptions/base.py](#2-exceptionsbasepy) - exception system (ADR-007)
-3. [result/base.py](#3-resultbasepy) - Result[E, T] monad
-4. [runtime/effect.py](#4-runtimeeffectpy) - Effect[R, E, T] monad (Layer 1)
-5. [computation/core.py](#5-computationcorepy) - Computation[R, E, T] (Layer 2)
-6. [diagnostics/core.py](#6-diagnosticscorepy) - DiagnosticsReport payloads
-7. [diagnostics/validation.py](#7-diagnosticsvalidationpy) - ValidationIssue/ValidationReport
+1. [Module structure](#module-structure)
+1. [exceptions/base.py](#exceptionsbasepy) - exception system (ADR-007)
+1. [result/base.py](#resultbasepy) - Result[E, T] monad
+1. [runtime/effect.py](#runtimeeffectpy) - Effect[R, E, T] monad (Layer 1)
+1. [computation/core.py](#computationcorepy) - Computation[R, E, T] (Layer 2)
+1. [diagnostics/core.py](#diagnosticscorepy) - DiagnosticsReport payloads
+1. [diagnostics/validation.py](#diagnosticsvalidationpy) - ValidationIssue/ValidationReport
 
 ---
 
-## 1. Module structure
+## Module structure
 
 > **Section Goal**: Show where core type modules sit in the DI + Effect framework, clarify
 > responsibilities, estimated LOC, and dependencies.
@@ -105,7 +105,7 @@ flowchart LR
 
 ---
 
-## 2. exceptions/base.py
+## exceptions/base.py
 
 > **Section Goal**: Implement the DI exception base with structured context and diagnostics. The
 > concrete error types live in `exceptions/` (missing.py, cycle.py, scope.py, contract.py,
@@ -169,13 +169,13 @@ def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
 
 ---
 
-## 3. result/base.py
+## result/base.py
 
-Moved to [06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
+Moved to [03 Core Type Implementation Appendix](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
 
 ---
 
-## 4. runtime/effect.py
+## runtime/effect.py
 
 > **Section Goal**: Implement Effect[R, E, T] pure composition (Layer 1) with map, flat_map, and
 > combinators for chaining.
@@ -228,13 +228,13 @@ class Effect(Generic[R, E, T]):
 
 ---
 
-## 5. computation/core.py
+## computation/core.py
 
-Moved to [06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
+Moved to [03 Core Type Implementation Appendix](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
 
 ---
 
-## 6. diagnostics/core.py
+## diagnostics/core.py
 
 > **Section Goal**: Provide a structured diagnostics payload for errors and validation.
 
@@ -249,7 +249,7 @@ payload = report.to_dict()
 
 ---
 
-## 7. diagnostics/validation.py
+## diagnostics/validation.py
 
 > **Section Goal**: Provide reusable validation primitives for marker and config checks.
 
@@ -306,7 +306,7 @@ Coverage target: Line >=95%, Branch >=90% (see 00_STATUS.md) Critical paths: 100
 
 ## Next Steps
 
-Read [../03/02_DI_SYSTEM.md](02_DI_SYSTEM.md) for:
+Read [03 Dependency Injection System Implementation](02_DI_SYSTEM.md) for:
 
 - DependencyGraph construction
 - Injector core implementation

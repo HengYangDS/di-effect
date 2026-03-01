@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Multi-Cluster Collaboration
+# Ops Tooling: Multi-Cluster Collaboration
 
 - **Last Updated**: 2026-02-20
 

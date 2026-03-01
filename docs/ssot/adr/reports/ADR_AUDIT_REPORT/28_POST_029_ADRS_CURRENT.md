@@ -1,8 +1,8 @@
 # ADR Audit Report: Post-029 ADRs - Current
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
 
 | ADR                                              | Scope     | Decision focus                                                                                                                | Status   |
 | ------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------- | -------- |

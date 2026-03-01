@@ -1,4 +1,4 @@
-# 01 Data Products and Examples: Batch Products
+# Data Products and Examples: Batch Products
 
 - **Last Updated**: 2026-02-20
 

@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Forward Plan
+# POC and Strategy: Forward Plan
 
 - **Last Updated**: 2026-02-20
 

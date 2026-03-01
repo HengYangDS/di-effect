@@ -1,11 +1,11 @@
 # Documentation Portal Deployment Checklist
 
 - **Status**: Ready for Deployment
-- **Last Updated**: 2026-02-23
+- **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](README.md)
 - **Doc ID**: DOC-ROOT-013
 - **Version**: 1.1
-- **Back**: [README.md](README.md)
+- **Back**: [DI+Effect Framework - SSOT Design Documentation](README.md)
 
 ---
 

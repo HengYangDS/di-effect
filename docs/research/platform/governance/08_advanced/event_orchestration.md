@@ -1,4 +1,4 @@
-# 08 ML and Research Governance: Event-Driven Orchestration
+# ML and Research Governance: Event-Driven Orchestration
 
 - **Last Updated**: 2026-02-20
 

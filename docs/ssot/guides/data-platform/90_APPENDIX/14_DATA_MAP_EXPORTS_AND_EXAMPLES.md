@@ -1,8 +1,8 @@
 # Data Map Exports and Examples
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
 
 > **Goal**: Provide minimal, portable export formats for data map and lineage.
 

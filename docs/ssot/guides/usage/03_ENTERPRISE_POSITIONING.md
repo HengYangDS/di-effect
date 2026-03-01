@@ -1,7 +1,7 @@
 # Enterprise Positioning and Infinite Extensibility - Matured View
 
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-03-01
 - **Scope**: di-effect-core
 - **Reference map**: [Usage Guides Index](README.md)
 
@@ -13,7 +13,7 @@ Consolidate the mature, stable opinions from final planning discussions into a s
 
 ---
 
-## 1. Positioning Anchor
+## Positioning Anchor
 
 di-effect-core is positioned as an **enterprise-grade framework kernel** with a **10+ year
 horizon**. The design favors:
@@ -28,9 +28,9 @@ horizon**. The design favors:
 
 ---
 
-## 2. Architecture View Model - Two Views, One System
+## Architecture View Model - Two Views, One System
 
-### 2.1 User View - 3-Level Abstraction
+### User View - 3-Level Abstraction
 
 | Level       | Role                  | Responsibility                           |
 | ----------- | --------------------- | ---------------------------------------- |
@@ -40,7 +40,7 @@ horizon**. The design favors:
 
 This view is for application developers and onboarding materials.
 
-### 2.2 Design View - 5-Layer Core
+### Design View - 5-Layer Core
 
 | Layer   | Responsibility        | Core Components           |
 | ------- | --------------------- | ------------------------- |
@@ -55,12 +55,12 @@ public layers.
 
 ---
 
-## 3. Infinite Extensibility Anchor: Computation
+## Infinite Extensibility Anchor: Computation
 
 Computation is the **enterprise extension anchor**. It keeps Effect pure while enabling future
 expansion without changing core semantics.
 
-### 3.1 Extension Surface Map
+### Extension Surface Map
 
 | Extension Domain   | Attachment Point | Enterprise Purpose      | Examples                        |
 | ------------------ | ---------------- | ----------------------- | ------------------------------- |
@@ -72,7 +72,7 @@ expansion without changing core semantics.
 | Serialization      | Computation      | Remote execution        | export, graph storage           |
 | Versioning         | Computation      | Long-term evolution     | schema version, migration hooks |
 
-### 3.2 Why Effect Must Stay Pure
+### Why Effect Must Stay Pure
 
 - Effect represents **pure composition** and must not depend on runtime or DI.
 - All enterprise concerns attach to Computation, which is **non-executing** and **descriptive**.
@@ -80,11 +80,11 @@ expansion without changing core semantics.
 
 ---
 
-## 4. Boundary and Terminology Discipline
+## Boundary and Terminology Discipline
 
 Clear naming and boundaries prevent cross-layer confusion.
 
-### 4.1 Dependency vs Context
+### Dependency vs Context
 
 - **dep**: dependency declarations on Computation (type-level).
 - **ctx**: runtime context passed to Effect (value-level).
@@ -92,7 +92,7 @@ Clear naming and boundaries prevent cross-layer confusion.
 
 These terms are distinct and must not be collapsed.
 
-### 4.2 Error Boundaries
+### Error Boundaries
 
 - **Framework errors** (misconfiguration, cycles) are **exceptions** and fail fast.
 - **Business errors** are **Result[E, T]** values and compose normally.
@@ -101,19 +101,19 @@ This two-level model is intentional and should remain explicit (ADR-028).
 
 ---
 
-## 5. Enterprise Evolution Rules
+## Enterprise Evolution Rules
 
 To preserve infinite extensibility, the core must remain stable while extension points evolve.
 
 1. **SSOT for semantics**: Result, Effect, and Computation contracts are single-source.
-2. **Backward compatibility**: extension points are additive; breaking changes require major version
+1. **Backward compatibility**: extension points are additive; breaking changes require major version
    policy.
-3. **Governed plugins**: hooks and policies are opt-in, versioned, and audited.
-4. **Observability as default**: tracing and metrics attach at Computation, not Effect.
+1. **Governed plugins**: hooks and policies are opt-in, versioned, and audited.
+1. **Observability as default**: tracing and metrics attach at Computation, not Effect.
 
 ---
 
-## 6. Adoption Pattern - Functional Core, Policy Wrapper, Imperative Shell
+## Adoption Pattern - Functional Core, Policy Wrapper, Imperative Shell
 
 The recommended enterprise integration pattern is:
 
@@ -125,7 +125,7 @@ This preserves FP correctness while meeting enterprise operational needs.
 
 ---
 
-## 7. Scenario-Driven Extension Backlog - Out of Core 1.x
+## Scenario-Driven Extension Backlog - Out of Core 1.x
 
 Scenario analysis surfaced several high-value capabilities that do not belong in the 1.x core kernel
 and should remain extension-level or future ADR topics:
@@ -143,7 +143,7 @@ These items guide ecosystem planning without changing core semantics.
 
 ---
 
-## 8. Matured Decisions Summary
+## Matured Decisions Summary
 
 - di-effect-core is an **enterprise-grade kernel** with long-term evolution as a primary goal.
 - **Computation is not redundant**; it is the extensibility anchor.
@@ -153,7 +153,7 @@ These items guide ecosystem planning without changing core semantics.
 
 ---
 
-## 9. Application-Layer Minimization Patterns - SSOT
+## Application-Layer Minimization Patterns - SSOT
 
 Goal: reduce app-layer code without sacrificing testability, debuggability, determinism, or
 performance. These patterns are composition-first and extension-friendly; they do not add core
@@ -166,7 +166,7 @@ Non-negotiables:
 - Optional dependencies are lazy and isolated (ADR-025).
 - Performance claims are validated; hot paths stay minimal.
 
-### 9.1 Registry Module Packs - Explicit Registration
+### Registry Module Packs - Explicit Registration
 
 - Mechanism: `register_`domain`(registry)` with explicit `registry.register`.
 - Reuse: share packs across services; fewer per-app registrations.
@@ -174,7 +174,7 @@ Non-negotiables:
 - ADR links: ADR-006, ADR-020, ADR-031.
 - Example: CODE_EXAMPLES `APP-MODULE-001`.
 
-### 9.2 Typed Config Adapter Boundary
+### Typed Config Adapter Boundary
 
 - Mechanism: config adapter produces typed `Config`; DI injects `Config` only.
 - Reuse: centralized parsing/validation; no raw env dicts in app code.
@@ -182,7 +182,7 @@ Non-negotiables:
 - ADR links: ADR-021, ADR-025.
 - Example: CODE_EXAMPLES `APP-CONFIG-001`.
 
-### 9.3 DepKey Alias Map - TypeKey \<-> NameKey
+### DepKey Alias Map - TypeKey \<-> NameKey
 
 - Mechanism: explicit alias map; no implicit conversion.
 - Reuse: stable identity and naming; less glue code.
@@ -190,7 +190,7 @@ Non-negotiables:
 - ADR links: ADR-030, ADR-031.
 - Example: CODE_EXAMPLES `APP-ALIAS-001`.
 
-### 9.4 Provider Templates + Lifecycle Protocol
+### Provider Templates + Lifecycle Protocol
 
 - Mechanism: provider templates honoring `__post_init__` / `__pre_destroy__`.
 - Reuse: consistent init/cleanup for shared infra.
@@ -198,7 +198,7 @@ Non-negotiables:
 - ADR links: ADR-005, ADR-006.
 - Example: CODE_EXAMPLES `APP-PROVIDER-001`.
 
-### 9.5 Result Pipelines for Business Flow
+### Result Pipelines for Business Flow
 
 - Mechanism: `Result.map/flat_map/ensure/map_error` instead of try/except ladders.
 - Reuse: fewer per-service handlers; deterministic business flow.
@@ -206,7 +206,7 @@ Non-negotiables:
 - ADR links: ADR-023, ADR-028.
 - Example: CODE_EXAMPLES `APP-RESULT-001`.
 
-### 9.6 Data-Only Diagnostics + Hooks
+### Data-Only Diagnostics + Hooks
 
 - Mechanism: core emits hooks and returns data; formatting/export in extensions.
 - Reuse: consistent debug signals without app glue.
@@ -214,7 +214,7 @@ Non-negotiables:
 - ADR links: ADR-011, ADR-027.
 - Example: CODE_EXAMPLES `APP-HOOKS-001`.
 
-### 9.7 Registry Composition + Environment Overlays
+### Registry Composition + Environment Overlays
 
 - Mechanism: base registrations + explicit overlays via `override=True`.
 - Reuse: environment-specific code stays small and deterministic.
@@ -222,7 +222,7 @@ Non-negotiables:
 - ADR links: ADR-005, ADR-013.
 - Example: CODE_EXAMPLES `APP-OVERLAY-001`.
 
-### 9.8 Progressive Compilation + Optional GlobalCache
+### Progressive Compilation + Optional GlobalCache
 
 - Mechanism: reuse compiled plans via registry versioning; optional GlobalCache overlay.
 - Reuse: centralized performance gains; no app-level micro-optimizations.
@@ -230,7 +230,7 @@ Non-negotiables:
 - ADR links: ADR-013, ADR-016.
 - Example: core/04/01_COMPILATION_CACHE.md (no app code required).
 
-### 9.9 Extension Adapters - Optional Integrations
+### Extension Adapters - Optional Integrations
 
 - Mechanism: adapters live in extensions; optional dependencies are lazy-loaded.
 - Reuse: standard adapter glue for external systems.
@@ -238,7 +238,7 @@ Non-negotiables:
 - ADR links: ADR-020, ADR-025, ADR-035.
 - Example: CODE_EXAMPLES `APP-ADAPTER-001`.
 
-### 9.10 Core DSL Decorators - di.py
+### Core DSL Decorators - di.py
 
 - Mechanism: `@di.register`, `@di.injectable` (Result-returning), and `@di.pure` (pure).
 - Reuse: consistent registration syntax; less boilerplate.
@@ -246,7 +246,7 @@ Non-negotiables:
 - ADR links: ADR-006.
 - Example: CODE_EXAMPLES `BASIC-DI-001`.
 
-### 9.11 Test Harness Packs
+### Test Harness Packs
 
 - Mechanism: shared `build_test_injector()` helper + override packs.
 - Reuse: consistent unit/integration setup.
@@ -254,7 +254,7 @@ Non-negotiables:
 - ADR links: ADR-020, ADR-013.
 - Example: CODE_EXAMPLES `APP-TEST-001`.
 
-### 9.12 Extension Pipeline DSL - Code-as-Config
+### Extension Pipeline DSL - Code-as-Config
 
 - Mechanism: PipelineSpec/StepSpec compile to core constructs (extension-only).
 - Reuse: minimal app code for orchestration and governance flows.
@@ -262,7 +262,7 @@ Non-negotiables:
 - ADR links: ADR-034, ADR-035.
 - Example: guides/data-platform/README.md.
 
-### 9.13 Package Capability Reuse - No Bespoke Frameworks
+### Package Capability Reuse - No Bespoke Frameworks
 
 - Mechanism: reuse curated packages from `pyproject.toml`.
 - Reuse: standard retry/cache/logging/metrics across services.
@@ -270,7 +270,7 @@ Non-negotiables:
 - ADR links: ADR-020, ADR-025, ADR-008.
 - Example: CODE_EXAMPLES `APP-REUSE-001`.
 
-### 9.14 Provider Manifest - Data-Driven Registration
+### Provider Manifest - Data-Driven Registration
 
 - Mechanism: declare `ProviderSpec` entries; register in a small loop.
 - Reuse: diff-friendly registration data; easy to share.
@@ -278,7 +278,7 @@ Non-negotiables:
 - ADR links: ADR-006, ADR-020, ADR-025.
 - Example: CODE_EXAMPLES `APP-MANIFEST-001`.
 
-### 9.15 Hook Packs - Single Registration
+### Hook Packs - Single Registration
 
 - Mechanism: group hookimpls into one plugin object.
 - Reuse: cross-cutting diagnostics without per-service glue.
@@ -286,7 +286,7 @@ Non-negotiables:
 - ADR links: ADR-011, ADR-027, ADR-015, ADR-025.
 - Example: CODE_EXAMPLES `APP-HOOK-PACK-001`.
 
-### 9.16 Bootstrap Blueprint - Explicit Assembly
+### Bootstrap Blueprint - Explicit Assembly
 
 - Mechanism: compose Config + Manifest + HookPack in one assembly function.
 - Reuse: one-line bootstrap; test builds reuse with overrides.
@@ -294,7 +294,7 @@ Non-negotiables:
 - ADR links: ADR-006, ADR-020, ADR-025, ADR-013.
 - Example: CODE_EXAMPLES `APP-BOOT-001`.
 
-### 9.17 Declarative SystemSpec - Composition Root
+### Declarative SystemSpec - Composition Root
 
 - Mechanism: immutable spec data; explicit merge; compile to Injector.
 - Reuse: one diffable assembly artifact; overlays are data-only.
@@ -302,7 +302,7 @@ Non-negotiables:
 - ADR links: ADR-006, ADR-013, ADR-020, ADR-025, ADR-027.
 - Example: CODE_EXAMPLES `APP-SPEC-001`.
 
-### 9.18 Spec Validation and Diagnostics - Deterministic Checks
+### Spec Validation and Diagnostics - Deterministic Checks
 
 - Mechanism: pre-compile checks for duplicates, override misuse, required keys, invalid scope,
   non-callable providers, invalid version token.
@@ -321,7 +321,7 @@ Non-negotiables:
   must not change code semantics.
 - Diagnostics: CODE_EXAMPLES `APP-SPEC-ISSUE-001` (filter/format).
 
-### 9.19 Spec Packs - Pure Data Composition
+### Spec Packs - Pure Data Composition
 
 - Mechanism: reusable `SystemSpec` builders that return pure data.
 - Reuse: compose specs instead of calling register repeatedly.
@@ -329,7 +329,7 @@ Non-negotiables:
 - ADR links: ADR-006, ADR-013, ADR-020, ADR-025.
 - Example: CODE_EXAMPLES `APP-SPEC-PACK-001`.
 
-### 9.20 Spec Composition Order - Base -> Env -> Test
+### Spec Composition Order - Base -> Env -> Test
 
 - Mechanism: explicit merge order; later specs override earlier ones.
 - Reuse: tiny env/test overlays; deterministic assembly.
@@ -337,7 +337,7 @@ Non-negotiables:
 - ADR links: ADR-013, ADR-020, ADR-025.
 - Example: CODE_EXAMPLES `APP-SPEC-MERGE-001`.
 
-### 9.21 Spec Fingerprint + Injector Cache
+### Spec Fingerprint + Injector Cache
 
 - Mechanism: compute a deterministic spec fingerprint; cache compiled injectors by fingerprint.
 - Reuse: fast bootstrap across tests/tenants; avoids repeated assembly.

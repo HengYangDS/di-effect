@@ -1,4 +1,4 @@
-# 11 Ops Serving and Quality: Serving and Views
+# Ops Serving and Quality: Serving and Views
 
 - **Last Updated**: 2026-02-20
 

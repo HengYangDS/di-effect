@@ -1,4 +1,4 @@
-# 09 Observability and Contracts: Chaos Drills
+# Observability and Contracts: Chaos Drills
 
 - **Last Updated**: 2026-02-20
 

@@ -1,4 +1,4 @@
-# 11 Ops Serving and Quality: Quality Dictionary
+# Ops Serving and Quality: Quality Dictionary
 
 - **Last Updated**: 2026-02-20
 

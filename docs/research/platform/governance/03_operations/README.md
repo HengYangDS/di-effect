@@ -64,29 +64,29 @@ operational excellence and rapid incident resolution.
 ### For SRE Teams
 
 1. Set up health scoring: [health_score.md](health_score.md)
-2. Configure alerts: [health_alerts.md](health_alerts.md)
-3. Create runbooks: [runbook_template.md](runbook_template.md)
+1. Configure alerts: [health_alerts.md](health_alerts.md)
+1. Create runbooks: [runbook_template.md](runbook_template.md)
 
 ### For On-Call Engineers
 
 1. Review incident procedures: [incident_escalation.md](incident_escalation.md)
-2. Practice with drills: [drill_checklist.md](drill_checklist.md)
-3. Monitor risks: [risk_monitoring.md](risk_monitoring.md)
+1. Practice with drills: [drill_checklist.md](drill_checklist.md)
+1. Monitor risks: [risk_monitoring.md](risk_monitoring.md)
 
 ### For Operations Managers
 
 1. Define metrics: [metric_definitions.md](metric_definitions.md)
-2. Implement flow control: [flow_control.md](flow_control.md)
-3. Review operational readiness
+1. Implement flow control: [flow_control.md](flow_control.md)
+1. Review operational readiness
 
 ---
 
 ## Related Sections
 
-- **Quality**: [02. Quality](../02_quality/README.md) - Quality monitoring
-- **SLA**: [06. SLA](../06_sla/README.md) - SLA definitions and tracking
-- **Observability**: [09. Observability](../09_observability/README.md) - Monitoring infrastructure
-- **Advanced**: [10. Advanced](../10_advanced/README.md) - Incident response playbooks
+- **Quality**: [Quality](../02_quality/README.md) - Quality monitoring
+- **SLA**: [SLA](../06_sla/README.md) - SLA definitions and tracking
+- **Observability**: [Observability](../09_observability/README.md) - Monitoring infrastructure
+- **Advanced**: [Advanced](../10_advanced/README.md) - Incident response playbooks
 
 ---
 

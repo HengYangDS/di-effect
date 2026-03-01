@@ -1,4 +1,4 @@
-# 12. Audit & Compliance
+# Audit & Compliance
 
 Audit trails, data masking, compliance reporting, and accountability
 

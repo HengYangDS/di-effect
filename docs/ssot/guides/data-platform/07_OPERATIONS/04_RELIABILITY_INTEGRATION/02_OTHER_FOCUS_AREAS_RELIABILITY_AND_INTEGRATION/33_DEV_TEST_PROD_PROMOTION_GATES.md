@@ -1,9 +1,8 @@
-# 13. Dev/Test/Prod Promotion Gates
+# Dev/Test/Prod Promotion Gates
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Other Focus Areas - Reliability and Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Provide a clear release path with rollback guards.
 

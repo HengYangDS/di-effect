@@ -73,9 +73,9 @@
 
 ## Related Sections
 
-- **Quality**: [02. Quality](../02_quality/README.md) - Quality gates and lineage
-- **Operations**: [03. Operations](../03_operations/README.md) - Runbooks and health monitoring
-- **Release**: [04. Release](../04_release/README.md) - Release management
+- **Quality**: [Quality](../02_quality/README.md) - Quality gates and lineage
+- **Operations**: [Operations](../03_operations/README.md) - Runbooks and health monitoring
+- **Release**: [Release](../04_release/README.md) - Release management
 
 **Navigation**:
 

@@ -1,8 +1,8 @@
 # Hot Path Signal Names - Minimal
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Keep hot path signals aligned with the SLA runbook.
 
@@ -24,4 +24,4 @@ Notes:
 
 - Signals are emitted, not metadata keys.
 - Keep thresholds consistent with
-  [../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+  [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).

@@ -1,10 +1,10 @@
 # Data Platform - Governance and Observability
 
-- **Index**: [README.md](README.md)
-- **Back**: [../README.md](../README.md)
-- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---

@@ -1,4 +1,4 @@
-# 10 Cross-Region and Lifecycle: Contract Tests
+# Cross-Region and Lifecycle: Contract Tests
 
 - **Last Updated**: 2026-02-20
 

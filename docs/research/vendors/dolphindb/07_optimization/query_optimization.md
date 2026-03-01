@@ -1,4 +1,4 @@
-# 09 Ops Foundation: Query Optimization
+# Ops Foundation: Query Optimization
 
 - **Last Updated**: 2026-02-20
 

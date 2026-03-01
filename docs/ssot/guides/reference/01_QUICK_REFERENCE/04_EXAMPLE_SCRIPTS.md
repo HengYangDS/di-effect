@@ -2,9 +2,9 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
 
 - `examples/core/basic_di.py` (run: RUN-80 `examples.core.basic_di`)
 

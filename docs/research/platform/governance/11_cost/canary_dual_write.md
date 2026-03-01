@@ -1,4 +1,4 @@
-# 11 Change and FinOps: Canary and Dual Write
+# Change and FinOps: Canary and Dual Write
 
 - **Last Updated**: 2026-02-20
 

@@ -1,4 +1,4 @@
-# 03 Metadata and Runbooks: Drill Checklist
+# Metadata and Runbooks: Drill Checklist
 
 - **Last Updated**: 2026-02-20
 

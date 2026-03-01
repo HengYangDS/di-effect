@@ -1,4 +1,4 @@
-# 10 Ops Productization: Data Productization and Service Layer
+# Ops Productization: Data Productization and Service Layer
 
 - **Last Updated**: 2026-02-20
 

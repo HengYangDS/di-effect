@@ -1,15 +1,15 @@
-# 05.2 Implementation Tasks
+# Implementation Tasks
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_PHASE1_MVP.md](../02_PHASE1_MVP.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [05 Phase 1: MVP Implementation - 10 Days](../02_PHASE1_MVP.md)
 
 ## Day 1: exceptions/base.py - ADR-007
 
 **Tasks**:
 
 ```python
-# 1. Define Error base class and extend framework exceptions
+# Define Error base class and extend framework exceptions
 import hashlib
 from typing import Any
 
@@ -53,7 +53,7 @@ class DependencyNotFoundError(Error):
         return [c for c in candidates if str(c).lower().startswith(prefix[:2])][:3]
 
 
-# 2. Test
+# Test
 def test_error_inheritance() -> Any:
     """Verify Error features"""
     error = Error("test", code="DI000", key="value")
@@ -74,7 +74,7 @@ def test_error_inheritance() -> Any:
 **Tasks**:
 
 ```python
-# 1. Implement Success/Failure (Phase 1 simplified example, full implementation in ../03/01_CORE_TYPES_IMPLEMENTATION.md)
+# Implement Success/Failure (Phase 1 simplified example, full implementation in ../03/01_CORE_TYPES_IMPLEMENTATION.md)
 from typing import Generic, TypeVar, Any
 from di_effect_compat.attrs import frozen
 
@@ -100,7 +100,7 @@ def value_or_raise(result: Any) -> Any:
     return result.fold(raise_error, lambda value: value)
 
 
-# 2. Monad law tests
+# Monad law tests
 def test_left_identity() -> Any:
     """Success(a).flat_map(f) == f(a)"""
 

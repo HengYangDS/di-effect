@@ -1,11 +1,11 @@
 # Data Platform - RDBMS CDC to PIT PoC
 
-- **Index**: [../README.md](../README.md)
-- **Section Index**: [README.md](README.md)
-- **Back**: [../../README.md](../../README.md)
-- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](../README.md)
+- **Section Index**: [Data Platform - PIT and CDC](README.md)
+- **Back**: [Guides Index](../../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -39,7 +39,7 @@ alongside the PIT sink.
 - PIT merge produces a zipper table with `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted as a file sink for audit and replay.
 - CDC + PIT are Stage 1 deliverables (see
-  [00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW/16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)).
+  [Execution Roadmap - Quant Platform (Batch First, PIT Required)](../00_INTRO/02_OVERVIEW/16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)).
 
 ---
 

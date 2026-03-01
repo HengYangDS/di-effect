@@ -3,7 +3,7 @@
 - **Doc ID**: DOC-DATA-045
 - **Status**: Active
 - **Owner**: Architecture Committee
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 > **Section Goal**: Define the canonical domain model for a multi-market quant data platform with
@@ -14,7 +14,7 @@ multi-market, multi-asset, multi-frequency data, with point-in-time correctness 
 requirement. It avoids environment-variable-based time control and instead mandates explicit run
 context metadata.
 
-## 1. Scope and Non-Goals
+## Scope and Non-Goals
 
 > **Section Goal**: Make the modeling boundary explicit and MECE.
 
@@ -37,7 +37,7 @@ context metadata.
 
 ---
 
-## 2. Design Principles
+## Design Principles
 
 > **Section Goal**: State the unified paradigm and extensibility rules.
 
@@ -51,7 +51,7 @@ Principles:
 
 ---
 
-## 3. Time Semantics and PIT
+## Time Semantics and PIT
 
 > **Section Goal**: Standardize time dimensions and their usage.
 
@@ -72,7 +72,7 @@ Reference: `05_PIT_CDC/01_FOUNDATIONS.md` and `05_PIT_CDC/03_CDC_MERGE_CHECKPOIN
 
 ---
 
-## 4. Run Context (SSOT)
+## Run Context (SSOT)
 
 > **Section Goal**: Replace env-driven time control with explicit metadata.
 
@@ -98,7 +98,7 @@ RunManifest and propagated to all steps. Use `run.context.required=true` (or
 
 ---
 
-## 5. Domain Architecture Overview
+## Domain Architecture Overview
 
 > **Section Goal**: Show the core entities and boundaries.
 
@@ -154,7 +154,7 @@ flowchart LR
 
 ---
 
-## 6. Data Domain Model (SSOT)
+## Data Domain Model (SSOT)
 
 > **Section Goal**: Define core data entities and invariants.
 
@@ -180,7 +180,7 @@ Invariants:
 - `Universe` membership is **event-based** (add/remove with validity).
 - `Session` controls intraday trading windows and bar alignment.
 
-### 6.1 Cross-Scenario Asset Identity and Contracts
+### Cross-Scenario Asset Identity and Contracts
 
 > **Section Goal**: Keep asset identity and dataset contracts stable across data, ML, research, BI,
 > and AI.
@@ -205,7 +205,7 @@ Notes:
 
 ---
 
-## 7. Unified Instrument Schema and Derivatives
+## Unified Instrument Schema and Derivatives
 
 > **Section Goal**: Provide a unified schema for all tradable contracts.
 
@@ -242,7 +242,7 @@ Rules:
 - Options require explicit `option_type` and `style` for correct payoffs.
 - ETF basket metadata is versioned and time-bounded.
 
-### 7.1 Multi-Asset Partitioning and Field Extensions (Minimal)
+### Multi-Asset Partitioning and Field Extensions (Minimal)
 
 > **Section Goal**: Keep partitioning and PIT requirements consistent across assets.
 
@@ -261,7 +261,7 @@ Notes:
 
 ---
 
-## 8. Session and Intraday Semantics
+## Session and Intraday Semantics
 
 > **Section Goal**: Define how intraday and multi-session data align to time.
 
@@ -280,7 +280,7 @@ Rules:
 
 ---
 
-## 9. Symbology, Calendar, Universe
+## Symbology, Calendar, Universe
 
 > **Section Goal**: Make cross-market semantics explicit.
 
@@ -300,11 +300,11 @@ Rules:
 - `Universe` must be PIT-queryable for any `as_of`.
 
 Service contracts and interfaces are defined in
-[15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md).
+[Reference Services (Calendar, Symbology, Universe)](15_REFERENCE_SERVICES.md).
 
 ---
 
-## 10. Business Domain Model
+## Business Domain Model
 
 > **Section Goal**: Define the core business objects for quant workflows.
 
@@ -322,7 +322,7 @@ Rules:
 
 ---
 
-## 11. Universe Construction and Composition
+## Universe Construction and Composition
 
 > **Section Goal**: Provide deterministic, auditable universe building.
 
@@ -343,7 +343,7 @@ Rules:
 
 ---
 
-## 12. Multi-Market and Multi-Frequency Dimensions
+## Multi-Market and Multi-Frequency Dimensions
 
 > **Section Goal**: Define canonical dimension keys.
 
@@ -359,7 +359,7 @@ Dimension keys are **always** part of RunContext or dataset metadata.
 
 ---
 
-## 13. Frequency Coverage and Data Types
+## Frequency Coverage and Data Types
 
 > **Section Goal**: Clarify primary vs secondary scenarios.
 
@@ -375,7 +375,7 @@ Rules:
 
 ---
 
-## 14. Constraints and Automation
+## Constraints and Automation
 
 > **Section Goal**: Enforce strong constraints with high automation.
 
@@ -394,7 +394,7 @@ Automation targets:
 
 ---
 
-## 15. CSV Format Control (Design Baseline)
+## CSV Format Control (Design Baseline)
 
 > **Section Goal**: Provide a uniform CSV option model across engines.
 
@@ -415,7 +415,7 @@ Rules:
 
 ---
 
-## 16. Integration with DSL and Spec
+## Integration with DSL and Spec
 
 > **Section Goal**: Anchor the domain model to the execution layer.
 
@@ -428,7 +428,7 @@ Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
 
 ---
 
-## 17. Version History
+## Version History
 
 | Version | Date       | Notes                                                                  |
 | ------- | ---------- | ---------------------------------------------------------------------- |

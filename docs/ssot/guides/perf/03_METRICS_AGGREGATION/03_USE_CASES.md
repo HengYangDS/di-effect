@@ -1,10 +1,10 @@
 # Use Cases
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Metrics Aggregation Guide](../03_METRICS_AGGREGATION.md)
 
-## 1. Batch Resolution Monitoring
+## Batch Resolution Monitoring
 
 Monitor performance when resolving multiple dependencies at startup:
 
@@ -34,7 +34,7 @@ def initialize_services(injector, service_types):
     return instances, summary
 ```
 
-### 2. Performance Regression Detection
+### Performance Regression Detection
 
 Compare metrics across application versions:
 
@@ -61,7 +61,7 @@ def run_performance_benchmark(injector, service_types):
     return summary
 ```
 
-### 3. Production Health Monitoring
+### Production Health Monitoring
 
 Track resolution metrics in production to identify issues:
 
@@ -101,7 +101,7 @@ def monitor_resolution_health(aggregator, injector):
         logger.warning(f"Cache pressure at {summary.max_cache_pressure:.1%} of limit")
 ```
 
-### 4. Request-Scoped Metrics
+### Request-Scoped Metrics
 
 Aggregate metrics within a request scope:
 

@@ -1,11 +1,11 @@
 # Data Platform - Source Resilience Cheatsheet
 
-- **Index**: [../README.md](../README.md)
-- **Section Index**: [README.md](README.md)
-- **Back**: [../../README.md](../../README.md)
-- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](../README.md)
+- **Section Index**: [Data Platform - Connectors and IO](README.md)
+- **Back**: [Guides Index](../../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -44,7 +44,7 @@ Use when:
 Notes:
 
 - Key names are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT).
-  Policy DSL - Metadata Keys in [../90_APPENDIX.md](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+  Policy DSL - Metadata Keys in [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
   mirrors the registry for documentation.
 
 ---
@@ -78,10 +78,10 @@ Do not:
 ## Pointers
 
 - Full failover spec:
-  [02_SCHEMA_CHECKPOINT.md](02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal)
+  [Data Platform - Connectors and IO - Schema and Checkpoint](02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal)
 - Ops runbook:
-  [../07_OPERATIONS/04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/19_8_1_SOURCE_FAILOVER_AND_DEGRADATION_MINIMAL.md](../07_OPERATIONS/04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/19_8_1_SOURCE_FAILOVER_AND_DEGRADATION_MINIMAL.md)
+  [Source Failover and Degradation (Minimal)](../07_OPERATIONS/04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/19_8_1_SOURCE_FAILOVER_AND_DEGRADATION_MINIMAL.md)
 - Acceptance evidence:
-  [../90_APPENDIX.md](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
+  [Integration Acceptance Checklist (Minimum)](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
 - Incident template:
-  [../07_OPERATIONS/06_INCIDENT_TEMPLATE.md](../07_OPERATIONS/06_INCIDENT_TEMPLATE.md)
+  [Data Platform - Operations Runbook - Incident Template (Minimal)](../07_OPERATIONS/06_INCIDENT_TEMPLATE.md)

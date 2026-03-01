@@ -6,24 +6,24 @@ Canonical source: `rules/guidelines/context_rationale.md`.
 
 Back: [Guidelines](README.md)
 
-## attrs-reduce-boilerplate
+## Attrs Reduce Boilerplate
 
 See canonical source for the full rationale and examples.
 
 ---
 
-## 31-code-standards
+## Code Standards
 
 See canonical source for the full rationale and examples.
 
 ---
 
-## type-system
+## Type System
 
 See canonical source for the full rationale and examples.
 
 ---
 
-## 33-quality
+## Quality
 
 See canonical source for the full rationale and examples.

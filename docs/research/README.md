@@ -9,9 +9,9 @@ evaluations, and platform exploration **Scope**: Exploratory analysis - not norm
 ### I need to...
 
 - **Decide on DolphinDB adoption** →
-  [DolphinDB Executive Summary](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md) (Go/No-Go in 5 min)
+  [DolphinDB Executive Summary](vendors/dolphindb/executive_summary.md) (Go/No-Go in 5 min)
 - **Understand governance framework** →
-  [Governance Executive Summary](platform/governance/00_EXECUTIVE_SUMMARY.md) (Platform standards
+  [Governance Executive Summary](platform/governance/executive_summary.md) (Platform standards
   overview)
 - **Find a specific document** → Jump to [Quick Navigation Index](#-quick-navigation-index) below
 
@@ -55,10 +55,10 @@ graph TB
 
 **Goal**: Fast Go/No-Go decisions with risk analysis
 
-| Document                                                                    | Time  | What You Get                                     |
-| --------------------------------------------------------------------------- | ----- | ------------------------------------------------ |
-| [DolphinDB Executive Summary](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md)    | 5 min | Go/No-Go criteria, fit score (8/10), risk matrix |
-| [Governance Executive Summary](platform/governance/00_EXECUTIVE_SUMMARY.md) | 3 min | Platform standards framework, quick navigation   |
+| Document                                                                 | Time  | What You Get                                     |
+| ------------------------------------------------------------------------ | ----- | ------------------------------------------------ |
+| [DolphinDB Executive Summary](vendors/dolphindb/executive_summary.md)    | 5 min | Go/No-Go criteria, fit score (8/10), risk matrix |
+| [Governance Executive Summary](platform/governance/executive_summary.md) | 3 min | Platform standards framework, quick navigation   |
 
 **Decision Tree**: [Should we adopt DolphinDB?](#decision-tree-dolphindb-adoption)
 
@@ -69,9 +69,9 @@ graph TB
 **Workflow**:
 
 1. [Fit Assessment](vendors/dolphindb/01_fit_assessment/README.md) → Capability evaluation (8 docs)
-2. [Integration Patterns](vendors/dolphindb/03_integration/README.md) → Architecture & data models
+1. [Integration Patterns](vendors/dolphindb/03_integration/README.md) → Architecture & data models
    (8 docs)
-3. [Governance Standards](platform/governance/README.md) → Quality gates & SLAs
+1. [Governance Standards](platform/governance/README.md) → Quality gates & SLAs
 
 **Key Questions Answered**:
 
@@ -87,18 +87,18 @@ graph TB
 **POC Workflow**:
 
 1. [POC Planning](vendors/dolphindb/02_poc_planning/README.md) → Validation strategy (17 docs)
-2. [Technical Infrastructure](vendors/dolphindb/05_technical/README.md) → Baselines & standards (17
+1. [Technical Infrastructure](vendors/dolphindb/05_technical/README.md) → Baselines & standards (17
    docs)
-3. [Templates & Examples](vendors/dolphindb/06_templates/README.md) → Ready-to-use DDL (10 docs)
-4. [Operations](vendors/dolphindb/08_operations/README.md) → Runbooks & SLI/SLO (8 docs)
+1. [Templates & Examples](vendors/dolphindb/06_templates/README.md) → Ready-to-use DDL (10 docs)
+1. [Operations](vendors/dolphindb/08_operations/README.md) → Runbooks & SLI/SLO (8 docs)
 
 **Production Workflow**:
 
 1. [Operations](vendors/dolphindb/08_operations/README.md) → Productization & release management
-2. [Monitoring](vendors/dolphindb/10_monitoring/README.md) → Dashboards & capacity planning (10
+1. [Monitoring](vendors/dolphindb/10_monitoring/README.md) → Dashboards & capacity planning (10
    docs)
-3. [Optimization](vendors/dolphindb/07_optimization/README.md) → Performance tuning (5 docs)
-4. [Diagnostics](vendors/dolphindb/14_diagnostics/README.md) → Troubleshooting (6 docs)
+1. [Optimization](vendors/dolphindb/07_optimization/README.md) → Performance tuning (5 docs)
+1. [Diagnostics](vendors/dolphindb/14_diagnostics/README.md) → Troubleshooting (6 docs)
 
 ### 🛡️ For Compliance & Governance
 
@@ -107,9 +107,9 @@ graph TB
 **Workflow**:
 
 1. [Governance Products](platform/governance/01_products/README.md) → Data product standards
-2. [Quality Gates](platform/governance/02_quality/README.md) → Quality & lineage (6 docs)
-3. [Compliance](platform/governance/07_compliance/README.md) → Compliance standards (5 docs)
-4. [Audit](platform/governance/12_audit/README.md) → Audit trails & masking (5 docs)
+1. [Quality Gates](platform/governance/02_quality/README.md) → Quality & lineage (6 docs)
+1. [Compliance](platform/governance/07_compliance/README.md) → Compliance standards (5 docs)
+1. [Audit](platform/governance/12_audit/README.md) → Audit trails & masking (5 docs)
 
 ---
 
@@ -119,7 +119,7 @@ graph TB
 
 | Question                           | Go To                                                                                                                                                         |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Should we use DolphinDB?**       | [Executive Summary](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md) → [Fit Assessment](vendors/dolphindb/01_fit_assessment/README.md)                              |
+| **Should we use DolphinDB?**       | [Executive Summary](vendors/dolphindb/executive_summary.md) → [Fit Assessment](vendors/dolphindb/01_fit_assessment/README.md)                                 |
 | **How do I run a POC?**            | [POC Validation Plan](vendors/dolphindb/02_poc_planning/validation_plan.md) → [L1 Checklist](vendors/dolphindb/02_poc_planning/l1_checklist.md)               |
 | **What are the DDL templates?**    | [Templates](vendors/dolphindb/06_templates/README.md) → [DDL Examples](vendors/dolphindb/06_templates/ddl_cash_corp_actions.md)                               |
 | **How do I optimize performance?** | [Performance Tuning](vendors/dolphindb/07_optimization/performance_tuning.md) → [Query Optimization](vendors/dolphindb/07_optimization/query_optimization.md) |
@@ -138,44 +138,44 @@ graph TB
 
 #### Level 0: Executive (Fast Decision)
 
-| Category                                                              | Files | Purpose                     | Read Time |
-| --------------------------------------------------------------------- | ----- | --------------------------- | --------- |
-| [00. Executive Summary](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md) ⭐ | 1     | Go/No-Go decision framework | 5 min     |
+| Category                                                       | Files | Purpose                     | Read Time |
+| -------------------------------------------------------------- | ----- | --------------------------- | --------- |
+| [Executive Summary](vendors/dolphindb/executive_summary.md) ⭐ | 1     | Go/No-Go decision framework | 5 min     |
 
 #### Level 1: Assessment & POC (42 files)
 
-| Category                                                              | Files | Purpose                                | For              |
-| --------------------------------------------------------------------- | ----- | -------------------------------------- | ---------------- |
-| [01. Fit Assessment](vendors/dolphindb/01_fit_assessment/README.md)   | 8     | Capability evaluation, risks, versions | Architects       |
-| [02. POC Planning](vendors/dolphindb/02_poc_planning/README.md)       | 17    | Validation plans, L1/L2/L3 checklists  | POC Leads        |
-| [03. Integration](vendors/dolphindb/03_integration/README.md)         | 8     | Architecture, ecosystems, data models  | Architects       |
-| [04. Phase Execution](vendors/dolphindb/04_phase_execution/README.md) | 9     | Phase 0-4 plans, roadmap               | Project Managers |
+| Category                                                          | Files | Purpose                                | For              |
+| ----------------------------------------------------------------- | ----- | -------------------------------------- | ---------------- |
+| [Fit Assessment](vendors/dolphindb/01_fit_assessment/README.md)   | 8     | Capability evaluation, risks, versions | Architects       |
+| [POC Planning](vendors/dolphindb/02_poc_planning/README.md)       | 17    | Validation plans, L1/L2/L3 checklists  | POC Leads        |
+| [Integration](vendors/dolphindb/03_integration/README.md)         | 8     | Architecture, ecosystems, data models  | Architects       |
+| [Phase Execution](vendors/dolphindb/04_phase_execution/README.md) | 9     | Phase 0-4 plans, roadmap               | Project Managers |
 
 #### Level 2: Implementation (47 files)
 
-| Category                                                                 | Files | Purpose                                | For                   |
-| ------------------------------------------------------------------------ | ----- | -------------------------------------- | --------------------- |
-| [05. Technical Infrastructure](vendors/dolphindb/05_technical/README.md) | 17    | Capacity, quality, security baselines  | Engineers             |
-| [06. Templates & Examples](vendors/dolphindb/06_templates/README.md)     | 10    | DDL templates, streaming examples      | Developers            |
-| [07. Optimization](vendors/dolphindb/07_optimization/README.md)          | 5     | Performance tuning, query optimization | Performance Engineers |
-| [08. Operations](vendors/dolphindb/08_operations/README.md)              | 8     | Productization, release management     | DevOps                |
-| [09. Services](vendors/dolphindb/09_services/README.md)                  | 7     | Contracts, APIs, quality standards     | Service Owners        |
+| Category                                                             | Files | Purpose                                | For                   |
+| -------------------------------------------------------------------- | ----- | -------------------------------------- | --------------------- |
+| [Technical Infrastructure](vendors/dolphindb/05_technical/README.md) | 17    | Capacity, quality, security baselines  | Engineers             |
+| [Templates & Examples](vendors/dolphindb/06_templates/README.md)     | 10    | DDL templates, streaming examples      | Developers            |
+| [Optimization](vendors/dolphindb/07_optimization/README.md)          | 5     | Performance tuning, query optimization | Performance Engineers |
+| [Operations](vendors/dolphindb/08_operations/README.md)              | 8     | Productization, release management     | DevOps                |
+| [Services](vendors/dolphindb/09_services/README.md)                  | 7     | Contracts, APIs, quality standards     | Service Owners        |
 
 #### Level 3: Production & Scale (33 files)
 
-| Category                                                      | Files | Purpose                               | For               |
-| ------------------------------------------------------------- | ----- | ------------------------------------- | ----------------- |
-| [10. Monitoring](vendors/dolphindb/10_monitoring/README.md)   | 10    | Dashboards, capacity planning         | SRE               |
-| [11. Integration](vendors/dolphindb/11_integration/README.md) | 5     | DI+Effect alignment, checklists       | Integration Teams |
-| [12. Scale](vendors/dolphindb/12_scale/README.md)             | 7     | Multi-asset, multi-market scaling     | Platform Teams    |
-| [13. Export](vendors/dolphindb/13_export/README.md)           | 5     | Downstream consumption, training data | Data Engineers    |
-| [14. Diagnostics](vendors/dolphindb/14_diagnostics/README.md) | 6     | Performance diagnostics, profiling    | SRE               |
+| Category                                                  | Files | Purpose                               | For               |
+| --------------------------------------------------------- | ----- | ------------------------------------- | ----------------- |
+| [Monitoring](vendors/dolphindb/10_monitoring/README.md)   | 10    | Dashboards, capacity planning         | SRE               |
+| [Integration](vendors/dolphindb/11_integration/README.md) | 5     | DI+Effect alignment, checklists       | Integration Teams |
+| [Scale](vendors/dolphindb/12_scale/README.md)             | 7     | Multi-asset, multi-market scaling     | Platform Teams    |
+| [Export](vendors/dolphindb/13_export/README.md)           | 5     | Downstream consumption, training data | Data Engineers    |
+| [Diagnostics](vendors/dolphindb/14_diagnostics/README.md) | 6     | Performance diagnostics, profiling    | SRE               |
 
 #### References
 
-| Category                                                    | Files | Purpose                                   |
-| ----------------------------------------------------------- | ----- | ----------------------------------------- |
-| [90. References](vendors/dolphindb/90_references/README.md) | 6     | Glossary, config baselines, SSOT mappings |
+| Category                                                | Files | Purpose                                   |
+| ------------------------------------------------------- | ----- | ----------------------------------------- |
+| [References](vendors/dolphindb/90_references/README.md) | 6     | Glossary, config baselines, SSOT mappings |
 
 **DolphinDB Cross-References**: See [Platform Governance](#-platform-governance-87-files) for
 quality gates, SLA baselines, and compliance standards that apply to DolphinDB integration.
@@ -184,38 +184,38 @@ quality gates, SLA baselines, and compliance standards that apply to DolphinDB i
 
 #### Level 0: Executive (Fast Overview)
 
-| Category                                                                | Files | Purpose                              | Read Time |
-| ----------------------------------------------------------------------- | ----- | ------------------------------------ | --------- |
-| [00. Executive Summary](platform/governance/00_EXECUTIVE_SUMMARY.md) ⭐ | 1     | Framework overview, quick navigation | 3 min     |
+| Category                                                         | Files | Purpose                              | Read Time |
+| ---------------------------------------------------------------- | ----- | ------------------------------------ | --------- |
+| [Executive Summary](platform/governance/executive_summary.md) ⭐ | 1     | Framework overview, quick navigation | 3 min     |
 
 #### Level 1: Core Standards (46 files)
 
-| Category                                                      | Files | Purpose                                | For               |
-| ------------------------------------------------------------- | ----- | -------------------------------------- | ----------------- |
-| [01. Products](platform/governance/01_products/README.md)     | 6     | Data product standards, hot path       | Product Managers  |
-| [02. Quality](platform/governance/02_quality/README.md)       | 6     | Quality gates, lineage, naming         | Quality Engineers |
-| [03. Operations](platform/governance/03_operations/README.md) | 8     | Health scores, runbooks, monitoring    | SRE               |
-| [04. Release](platform/governance/04_release/README.md)       | 7     | Release acceptance, performance replay | Release Managers  |
-| [05. Access](platform/governance/05_access/README.md)         | 5     | Audit, isolation, access control       | Security Teams    |
-| [06. SLA](platform/governance/06_sla/README.md)               | 6     | SLA baselines, contracts, impact       | SRE               |
-| [07. Compliance](platform/governance/07_compliance/README.md) | 5     | Reconciliation, backup, streaming HA   | Compliance        |
-| [08. Advanced](platform/governance/08_advanced/README.md)     | 3     | Market structure, calendars, features  | Advanced Users    |
+| Category                                                  | Files | Purpose                                | For               |
+| --------------------------------------------------------- | ----- | -------------------------------------- | ----------------- |
+| [Products](platform/governance/01_products/README.md)     | 6     | Data product standards, hot path       | Product Managers  |
+| [Quality](platform/governance/02_quality/README.md)       | 6     | Quality gates, lineage, naming         | Quality Engineers |
+| [Operations](platform/governance/03_operations/README.md) | 8     | Health scores, runbooks, monitoring    | SRE               |
+| [Release](platform/governance/04_release/README.md)       | 7     | Release acceptance, performance replay | Release Managers  |
+| [Access](platform/governance/05_access/README.md)         | 5     | Audit, isolation, access control       | Security Teams    |
+| [SLA](platform/governance/06_sla/README.md)               | 6     | SLA baselines, contracts, impact       | SRE               |
+| [Compliance](platform/governance/07_compliance/README.md) | 5     | Reconciliation, backup, streaming HA   | Compliance        |
+| [Advanced](platform/governance/08_advanced/README.md)     | 3     | Market structure, calendars, features  | Advanced Users    |
 
 #### Level 2: Advanced Topics (35 files)
 
-| Category                                                             | Files | Purpose                               | For                 |
-| -------------------------------------------------------------------- | ----- | ------------------------------------- | ------------------- |
-| [09. Observability](platform/governance/09_observability/README.md)  | 9     | Monitoring, security, chaos drills    | SRE                 |
-| [10. Advanced Governance](platform/governance/10_advanced/README.md) | 11    | Cross-region, incident response       | Platform Architects |
-| [11. Cost Management](platform/governance/11_cost/README.md)         | 6     | Cost optimization, tier rules         | FinOps              |
-| [12. Audit & Compliance](platform/governance/12_audit/README.md)     | 5     | Audit trails, masking, accountability | Compliance          |
-| [13. Delivery](platform/governance/13_delivery/README.md)            | 5     | Project delivery, handover, training  | Project Managers    |
+| Category                                                         | Files | Purpose                               | For                 |
+| ---------------------------------------------------------------- | ----- | ------------------------------------- | ------------------- |
+| [Observability](platform/governance/09_observability/README.md)  | 9     | Monitoring, security, chaos drills    | SRE                 |
+| [Advanced Governance](platform/governance/10_advanced/README.md) | 11    | Cross-region, incident response       | Platform Architects |
+| [Cost Management](platform/governance/11_cost/README.md)         | 6     | Cost optimization, tier rules         | FinOps              |
+| [Audit & Compliance](platform/governance/12_audit/README.md)     | 5     | Audit trails, masking, accountability | Compliance          |
+| [Delivery](platform/governance/13_delivery/README.md)            | 5     | Project delivery, handover, training  | Project Managers    |
 
 #### References (continued)
 
-| Category                                                      | Files | Purpose                          |
-| ------------------------------------------------------------- | ----- | -------------------------------- |
-| [90. References](platform/governance/90_references/README.md) | 1     | Glossary and governance mappings |
+| Category                                                  | Files | Purpose                          |
+| --------------------------------------------------------- | ----- | -------------------------------- |
+| [References](platform/governance/90_references/README.md) | 1     | Glossary and governance mappings |
 
 **Governance Cross-References**: See [DolphinDB Evaluation](#-dolphindb-evaluation-128-files) for
 vendor-specific applications of these governance standards.
@@ -286,14 +286,14 @@ graph TD
 **Usage**:
 
 1. Begin at root node, evaluate each decision criterion sequentially
-2. Follow directed edges based on evaluation outcomes
-3. Gray nodes (e0e0e0) indicate rejection paths
-4. White nodes with bold borders indicate approval paths
-5. Dashed-border nodes require conditional validation via POC
+1. Follow directed edges based on evaluation outcomes
+1. Gray nodes (e0e0e0) indicate rejection paths
+1. White nodes with bold borders indicate approval paths
+1. Dashed-border nodes require conditional validation via POC
 
 **Key Documents**:
 
-- Fit Score: [Executive Summary](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md)
+- Fit Score: [Executive Summary](vendors/dolphindb/executive_summary.md)
 - Risk Matrix: [Compatibility Risks](vendors/dolphindb/01_fit_assessment/compatibility_risks.md)
 - L1/L2/L3 Metrics: [POC L1 Checklist](vendors/dolphindb/02_poc_planning/l1_checklist.md)
 

@@ -1,4 +1,4 @@
-# 03 Architecture and Models: Data Models
+# Architecture and Models: Data Models
 
 - **Last Updated**: 2026-02-20
 

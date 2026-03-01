@@ -1,4 +1,4 @@
-# 07 Quality and Reliability: Quality Profiles and Drift
+# Quality and Reliability: Quality Profiles and Drift
 
 - **Last Updated**: 2026-02-20
 

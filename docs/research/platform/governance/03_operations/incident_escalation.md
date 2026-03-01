@@ -1,4 +1,4 @@
-# 06 SLA and Supplier Management: Incident Response
+# SLA and Supplier Management: Incident Response
 
 - **Last Updated**: 2026-02-20
 

@@ -1,9 +1,9 @@
 # Data Platform - Spec/Plan/Runner Architecture
 
-- **Index**: [README.md](README.md)
-- **Back**: [../README.md](../README.md)
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -14,7 +14,7 @@
 - [Data Platform Canonical Mapping](#data-platform-canonical-mapping)
 - [Cross-Scenario Alignment](#cross-scenario-alignment)
 - [Deterministic Compile Rules](#deterministic-compile-rules)
-- [00_04 Coverage Matrix](#00_04-coverage-matrix)
+- [Coverage Matrix](#coverage-matrix)
 - [Next Steps](#next-steps)
 
 ---
@@ -25,9 +25,9 @@
 
 Reference map:
 
-- Dao -> Fa -> Shu -> Yong in [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md).
+- Dao -> Fa -> Shu -> Yong in [Data Platform - Overview](00_INTRO/02_OVERVIEW.md).
 - Full-picture SSOT in
-  [00_04_FULL_PICTURE_PROGRESS.md](../../planning/00/04_FULL_PICTURE_PROGRESS.md).
+  [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md).
 
 ```mermaid
 flowchart LR
@@ -82,7 +82,7 @@ Key takeaways:
   adapters.
 - Deterministic compile and Result boundaries remain the invariant regardless of orchestration
   target.
-- See Unified Substrate Matrix in [90_APPENDIX.md](90_APPENDIX.md) for the shared contract matrix.
+- See Unified Substrate Matrix in [Data Platform - Appendix](90_APPENDIX.md) for the shared contract matrix.
 
 ---
 
@@ -111,9 +111,9 @@ Canonical references:
 
 ---
 
-## 00_04 Coverage Matrix
+## Coverage Matrix
 
-| 00_04 item                                 | Canonical artifact                                                | Evidence                                                                                                                                                           |
+| Coverage item                              | Canonical artifact                                                | Evidence                                                                                                                                                           |
 | ------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule                                | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/core/01/01_LAYERS_DSL.md`                                                                          |
 | Canonical SSOT model                       | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/REGISTRY.md`, `docs/ssot/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md`                        |
@@ -127,11 +127,11 @@ Canonical references:
 ## Next Steps
 
 - Follow the global priority list in
-  [00_04_FULL_PICTURE_PROGRESS.md](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (P0 publish + CI
+  [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (P0 publish + CI
   tier boundaries; P1 profiling + label normalization; P2 rollout templates + CDC/PIT smoke tests).
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering +
   Result boundary).
 - Add compiler determinism tests for edge normalization and metadata precedence.
 - Keep reference scenario framing aligned with 00_04 and 00_INTRO/02_OVERVIEW.md.
 - Keep policy registry and Policy DSL - Metadata Keys aligned; validate with SSOT-11 in
-  [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
+  [Runbook Registry](../reference/05_RUNBOOK_REGISTRY.md).

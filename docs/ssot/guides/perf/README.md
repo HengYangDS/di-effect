@@ -1,9 +1,9 @@
 # Guides - Performance
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: This document
-- **Back**: [../README.md](../README.md)
+- **Back**: [Guides Index](../README.md)
 
 ## Overview
 
@@ -23,9 +23,9 @@ Perf observability for developer workflows (policy/tests) is tracked under `var/
 Large documents are split into section folders that share the parent file name (without `.md`). Use
 the parent file as the entry point.
 
-### 01. Benchmarks
+### Benchmarks
 
-**[01_BENCHMARKS.md](01_BENCHMARKS.md)**: Performance benchmarking guide
+**[Benchmark Guide](01_BENCHMARKS.md)**: Performance benchmarking guide
 
 - **Writing benchmarks**: pytest + pytest-benchmark patterns
 - **Running benchmarks**: pytest commands and options
@@ -35,9 +35,9 @@ the parent file as the entry point.
 
 **Implementation**: `tests/benchmarks/`
 
-### 02. Resource Limits
+### Resource Limits
 
-**[02_RESOURCE_LIMITS_TUNING.md](02_RESOURCE_LIMITS_TUNING.md)**: Production resource configuration
+**[Resource Limits Tuning Guide](02_RESOURCE_LIMITS_TUNING.md)**: Production resource configuration
 
 - **Environment variables**: Manual mapping into `DIConfig`
 - **Programmatic configuration**: `DIConfig`
@@ -47,9 +47,9 @@ the parent file as the entry point.
 
 **Implementation**: `packages/di-effect-core/src/di_effect_core/injector/config.py`
 
-### 03. Metrics Aggregation
+### Metrics Aggregation
 
-**[03_METRICS_AGGREGATION.md](03_METRICS_AGGREGATION.md)**: Statistical metrics analysis
+**[Metrics Aggregation Guide](03_METRICS_AGGREGATION.md)**: Statistical metrics analysis
 
 - **MetricsAggregator API**: Batch metrics collection
 - **Percentiles**: P50/P95/P99 calculations
@@ -59,9 +59,9 @@ the parent file as the entry point.
 
 **Implementation**: `packages/di-effect-core/src/di_effect_core/injector/metrics.py`
 
-### 04. CI Integration
+### CI Integration
 
-**[04_CI_INTEGRATION.md](04_CI_INTEGRATION.md)**: CI/CD pipeline integration
+**[CI Integration for Benchmarks](04_CI_INTEGRATION.md)**: CI/CD pipeline integration
 
 - **GitHub Actions**: Automated benchmark runs
 - **GitLab CI**: Pipeline configuration
@@ -71,9 +71,9 @@ the parent file as the entry point.
 
 **Tools**: GitHub Actions, GitLab CI, Jenkins
 
-### 05. Monitoring Integration
+### Monitoring Integration
 
-**[05_MONITORING_INTEGRATION.md](05_MONITORING_INTEGRATION.md)**: Production monitoring
+**[Monitoring Integration](05_MONITORING_INTEGRATION.md)**: Production monitoring
 
 - **Prometheus**: Metrics export and queries
 - **Datadog**: Custom metrics and dashboards
@@ -83,9 +83,9 @@ the parent file as the entry point.
 
 **Platforms**: Prometheus, Datadog, CloudWatch, Grafana
 
-### 06. Troubleshooting
+### Troubleshooting
 
-**[06_TROUBLESHOOTING.md](06_TROUBLESHOOTING.md)**: Performance issue diagnosis
+**[Performance Troubleshooting Guide](06_TROUBLESHOOTING.md)**: Performance issue diagnosis
 
 - **Common issues**: Slow resolution, low cache hits, memory growth
 - **Diagnosis tools**: Metrics analysis, profiling
@@ -95,9 +95,9 @@ the parent file as the entry point.
 
 **Use Case**: Problem solving, optimization
 
-### 07. Dashboard Templates
+### Dashboard Templates
 
-**[07_DASHBOARD_TEMPLATES.md](07_DASHBOARD_TEMPLATES.md)**: Standard observability dashboard starter
+**[Observability Dashboard Templates](07_DASHBOARD_TEMPLATES.md)**: Standard observability dashboard starter
 pack
 
 - **Golden panels**: latency, throughput, errors, saturation
@@ -214,26 +214,26 @@ flowchart TB
 
 ## Design Principles
 
-### 1. Standard Tooling
+### Standard Tooling
 
 - Use pytest-benchmark (industry standard)
 - No custom benchmark runners
 - Standard JSON output format
 
-### 2. Separation of Concerns
+### Separation of Concerns
 
 - Tests in `tests/benchmarks/`
 - Tools in `scripts/benchmarks/`
 - Data in `var/benchmarks/`
 - Docs in `docs/ssot/guides/perf/`
 
-### 3. Versioned Baselines
+### Versioned Baselines
 
 - Baseline snapshots: `var/benchmarks/.baseline/NNNN_name.json`
 - Current baseline: symlink or copy to active snapshot
 - Historical tracking for trend analysis
 
-### 4. CI-Friendly
+### CI-Friendly
 
 - Exit codes for regression detection
 - Configurable thresholds

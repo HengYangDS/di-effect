@@ -89,7 +89,6 @@ def analyze_state(  # noqa: C901
 def select_candidate(
     tasks: Dict[str, Dict],
     claims: Dict[str, Dict],
-    *,
     include_stale: bool,
     avoid_overlap: bool,
     score_config: Dict[str, Any],

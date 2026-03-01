@@ -7,7 +7,7 @@ Reference Map for authoritative paths and policy IDs.
 
 ## Reference
 
-### 2.1 Structural Patterns (Protocol, ABC, Composition)
+### Structural Patterns (Protocol, ABC, Composition)
 
 #### Protocol vs ABC (See Section 1.1 for decision criteria)
 
@@ -43,7 +43,7 @@ flowchart TB
   class OOP,Domain,Attrs,FP,Comp,Util step
 ```
 
-### 2.2 Behavioral Patterns (Strategy, Observer, Adapter)
+### Behavioral Patterns (Strategy, Observer, Adapter)
 
 #### Strategy - Multiple algorithms, runtime selection
 
@@ -60,25 +60,25 @@ other. Example (project-flavored): see Project Example Snippets: Observer Patter
 Rule: keep the external surface stable while mapping to modern domain types; isolate translation in
 one adapter. Example (project-flavored): see Project Example Snippets: Adapter Pattern.
 
-### 2.3 Dependency Injection (3-Layer Model)
+### Dependency Injection (3-Layer Model)
 
 Rule: start with type-level contracts, add hooks for extensibility, then lazy-load optional deps.
 Example (project-flavored): see Project Example Snippets: DI 3-Layer Model.
 
-### 2.4 Dependency Markers and Parameter Semantics
+### Dependency Markers and Parameter Semantics
 
 Rule: mark every dependency parameter with Inject/Param/Value/ConfigKey; unmarked params are
 runtime-only.
 
 Example (project-flavored): see Project Example Snippets: Dependency Markers.
 
-### 2.5 Lazy Dependencies and Cycle Breaks
+### Lazy Dependencies and Cycle Breaks
 
 Rule: cycles are errors unless explicitly broken with `Lazy`.
 
 Example (project-flavored): see Project Example Snippets: Lazy Cycle Break.
 
-### 2.6 Core Runtime Contracts (Result, Effect, Computation, Injector)
+### Core Runtime Contracts (Result, Effect, Computation, Injector)
 
 Rule: Result and Effect are the core contracts; keep error channels explicit.
 

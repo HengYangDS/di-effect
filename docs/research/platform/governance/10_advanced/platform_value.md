@@ -1,4 +1,4 @@
-# 10 Cross-Region and Lifecycle: Platform Value
+# Cross-Region and Lifecycle: Platform Value
 
 - **Last Updated**: 2026-02-20
 

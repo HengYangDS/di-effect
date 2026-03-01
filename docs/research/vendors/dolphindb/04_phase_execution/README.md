@@ -1,4 +1,4 @@
-# 17 Closeout Phase Plan: Detailed
+# Closeout Phase Plan: Detailed
 
 **Up:** [..](../README.md)
 

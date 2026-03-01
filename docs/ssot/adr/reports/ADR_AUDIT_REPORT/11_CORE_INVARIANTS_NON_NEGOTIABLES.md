@@ -1,8 +1,8 @@
 # ADR Audit Report: Core Invariants - Non-Negotiables
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
 
 1. **Single runtime engine**: five-layer architecture remains the only runtime engine.
 1. **Explicit error boundaries**: Result is the business failure channel; framework failures are

@@ -1,4 +1,4 @@
-# 03 Metadata and Runbooks: Feature Service Consistency
+# Metadata and Runbooks: Feature Service Consistency
 
 - **Last Updated**: 2026-02-20
 

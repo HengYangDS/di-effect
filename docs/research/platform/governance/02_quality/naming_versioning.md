@@ -1,4 +1,4 @@
-# 02 Access and Standards: Naming and Versioning
+# Access and Standards: Naming and Versioning
 
 - **Last Updated**: 2026-02-20
 

@@ -2,9 +2,9 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [03_ADAPTERS.md](../03_ADAPTERS.md)
+- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
 
 - [Triggers and Events](02_TRIGGERS_AND_EVENTS.md)
 

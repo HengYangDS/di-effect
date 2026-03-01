@@ -1,8 +1,8 @@
-# 00.4 ADR Decision Summary
+# ADR Decision Summary
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
 
 > **Section Goal**: Quick overview of key architecture decisions.
 
@@ -12,7 +12,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ---
 
-## 4.1 Core ADRs - first 11
+## Core ADRs - first 11
 
 | ADR     | Decision                       | Key Impact                                                      |
 | ------- | ------------------------------ | --------------------------------------------------------------- |
@@ -30,7 +30,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ---
 
-## 4.2 Auto-Accepted Items - 6 non-controversial
+## Auto-Accepted Items - 6 non-controversial
 
 | Item    | Content                              | Effort  |
 | ------- | ------------------------------------ | ------- |
@@ -43,7 +43,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ---
 
-## 4.3 Other Key Decisions - ADR-007 to ADR-033
+## Other Key Decisions - ADR-007 to ADR-033
 
 | ADR     | Decision                     | Notes                                                                    |
 | ------- | ---------------------------- | ------------------------------------------------------------------------ |
@@ -76,7 +76,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ---
 
-## 4.4 Extension Boundary ADRs - Accepted
+## Extension Boundary ADRs - Accepted
 
 | ADR     | Decision                       | Notes                                                              |
 | ------- | ------------------------------ | ------------------------------------------------------------------ |

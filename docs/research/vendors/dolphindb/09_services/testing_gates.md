@@ -1,4 +1,4 @@
-# 11 Ops Serving and Quality: Testing and Gates
+# Ops Serving and Quality: Testing and Gates
 
 - **Last Updated**: 2026-02-20
 

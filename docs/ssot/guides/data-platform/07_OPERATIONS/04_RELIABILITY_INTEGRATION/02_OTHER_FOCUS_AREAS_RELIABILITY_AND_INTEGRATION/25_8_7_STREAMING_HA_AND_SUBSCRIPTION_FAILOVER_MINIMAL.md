@@ -1,18 +1,17 @@
-# 8.7 Streaming HA and Subscription Failover (Minimal)
+# Streaming HA and Subscription Failover (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Other Focus Areas - Reliability and Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Recover streaming subscriptions without breaking L1 SLAs.
 
 Minimum flow:
 
 1. Detect subscription timeout or disconnect.
-2. Resolve new leader and rebuild subscription.
-3. Replay from `last_offset` to close gaps.
-4. Validate `row_count` and `quality.pass`.
+1. Resolve new leader and rebuild subscription.
+1. Replay from `last_offset` to close gaps.
+1. Validate `row_count` and `quality.pass`.
 
 Notes:
 

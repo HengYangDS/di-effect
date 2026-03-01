@@ -1,10 +1,10 @@
 # Data Platform - Metadata Policy
 
-- **Index**: [README.md](README.md)
-- **Back**: [../README.md](../README.md)
-- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -22,7 +22,7 @@
 Notes:
 
 - Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT);
-  Policy DSL - Metadata Keys in [90_APPENDIX.md](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+  Policy DSL - Metadata Keys in [Policy DSL - Metadata Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
   is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
 - When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required;
   `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
@@ -266,7 +266,7 @@ Precedence:
 | 3     | Runtime overrides | Orchestrator context and per-run values           |
 
 Note: Policy conflict precedence is centralized in Policy Conflict Resolution (see
-[90_APPENDIX.md](90_APPENDIX/10_POLICY_CONFLICT_RESOLUTION.md)); avoid ad-hoc rules in
+[Policy Conflict Resolution](90_APPENDIX/10_POLICY_CONFLICT_RESOLUTION.md)); avoid ad-hoc rules in
 adapters.
 
 Notes:
@@ -278,4 +278,4 @@ Notes:
 - Secrets should be injected via providers and never stored in `PipelineSpec.metadata` or logs.
 - Rotate credentials and audit access outside the pipeline.
 - Source resilience patterns: see
-  [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+  [Data Platform - Source Resilience Cheatsheet](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).

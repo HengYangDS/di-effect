@@ -1,7 +1,7 @@
 # Core Code Examples - Advanced Features
 
 - **Document version**: 2.0
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Purpose**: Advanced features including concurrency, async, type system, and testing
 - **Status**: Active
 - **Reference map**: [Usage Guides Index](README.md)
@@ -11,15 +11,15 @@
 
 ## Document Navigation
 
-- **Previous**: [04 Basic Usage](04_BASIC_USAGE.md)
-- **Next**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
+- **Previous**: [Basic Usage](04_BASIC_USAGE.md)
+- **Next**: [Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
 
-## 3. Advanced Feature Examples
+## Advanced Feature Examples
 
-### 3.1 Multi-Threading Concurrency
+### Multi-Threading Concurrency
 
 - **Example ID**: `CONCURRENT-001`
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6, core/01/01_LAYERS_DSL.md Section 3
@@ -73,7 +73,7 @@ values = sorted(result.value for result in results if result.is_success())
 - Singletons need internal synchronization (e.g., Lock)
 - Scope write paths are locked; read paths are lock-free
 
-### 3.2 Async Execution
+### Async Execution
 
 - **Example ID**: `ASYNC-001`
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6, core/01/01_LAYERS_DSL.md Section 3
@@ -121,7 +121,7 @@ async def run_async() -> Any:
 - `@di.injectable`: can decorate async functions
 - `asyncio.gather()`: concurrent execution of Effects
 
-### 3.3 Constructor Injection
+### Constructor Injection
 
 - **Example ID**: `CONSTRUCTOR-001`
 - **Document references**: core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 3, ADR-006
@@ -169,9 +169,9 @@ result = injector.run(use_database)
 
 ---
 
-## 4. Type System Examples
+## Type System Examples
 
-### 4.1 Computation Type
+### Computation Type
 
 - **Example ID**: `COMPUTATION-001`
 - **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 2
@@ -231,7 +231,7 @@ outcome = result.fold(
 - Supports static analysis (dependency graph)
 - Deferred execution (declarative programming)
 
-### 4.2 Custom Effect Type
+### Custom Effect Type
 
 - **Example ID**: `CUSTOM-EFFECT-001`
 - **Document references**: core/02/02_ADVANCED_TYPES.md Section 6
@@ -282,9 +282,9 @@ result_error = validate_age(-5).run({})
 
 ---
 
-## 5. Testing Examples
+## Testing Examples
 
-### 5.1 DI Testing
+### DI Testing
 
 - **Example ID**: `TEST-DI-001`
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6
@@ -332,7 +332,7 @@ def test_notify_with_mock() -> Any:
   override (test double)
 - `Injector()` fixture: create a fresh injector per test (isolation)
 
-### 5.2 Effect Testing
+### Effect Testing
 
 - **Example ID**: `TEST-EFFECT-001`
 - **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 1.3
@@ -368,8 +368,8 @@ def test_effect_monad_laws() -> Any:
 
 ## Document Navigation (continued)
 
-- **Previous**: [04 Basic Usage](04_BASIC_USAGE.md)
-- **Next**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
+- **Previous**: [Basic Usage](04_BASIC_USAGE.md)
+- **Next**: [Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---

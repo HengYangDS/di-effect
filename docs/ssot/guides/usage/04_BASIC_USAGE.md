@@ -1,7 +1,7 @@
 # Core Code Examples - Basic Usage
 
 - **Document version**: 2.0
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Purpose**: Basic DI, Scope Management, and Effect Monad examples
 - **Status**: Active
 - **Reference map**: [Usage Guides Index](README.md)
@@ -12,14 +12,14 @@
 ## Document Navigation
 
 - **Previous**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
-- **Next**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
+- **Next**: [Advanced Features](05_ADVANCED_FEATURES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
 
-## 1. Basic Usage Examples
+## Basic Usage Examples
 
-### 1.1 Basic Dependency Injection
+### Basic Dependency Injection
 
 - **Example ID**: `BASIC-DI-001`
 - **Document references**: core/00/01_QUICK_START.md Section 3, core/02/01_CORE_TYPES_SPEC.md
@@ -76,7 +76,7 @@ result = injector.run(notify_user, user_id=123)
 - `injector.run()`: Entry point; auto-resolves and injects dependencies
 - Return type: `Result[Exception, T]` (Success/Failure)
 
-### 1.2 Scope Management
+### Scope Management
 
 - **Example ID**: `SCOPE-001`
 - **Document references**: core/00/01_QUICK_START.md Section 3, core/01/01_LAYERS_DSL.md Section 2
@@ -144,7 +144,7 @@ result2 = injector.run(process_request)
 - `Scope.SESSION`: unique per session/tenant until cleared
 - `Scope.TRANSIENT`: new instance per injection
 
-### 1.3 Circular Dependency Handling - Lazy
+### Circular Dependency Handling - Lazy
 
 - **Example ID**: `LAZY-001`
 - **Document references**: core/03/03_UTILITIES.md Section 2, core/04/02_LIFECYCLE_DIAGNOSTICS.md
@@ -192,14 +192,14 @@ result = injector.run(use_services)
 **Lazy mechanics**:
 
 1. `Lazy[T]`: deferred proxy
-2. `.get()`: resolves dependency on first access
-3. Cycles are still detected during graph build
+1. `.get()`: resolves dependency on first access
+1. Cycles are still detected during graph build
 
 ---
 
-## 2. Effect Monad Examples
+## Effect Monad Examples
 
-### 2.1 Effect Basics
+### Effect Basics
 
 - **Example ID**: `EFFECT-001`
 - **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 1, core/01/01_LAYERS_DSL.md Section
@@ -238,7 +238,7 @@ result_error = safe_divide_and_double(10, 0).run({})
 - `.map(f)`: functor map
 - `.run(ctx)`: execute Effect and get Result
 
-### 2.2 Result Monad Operations
+### Result Monad Operations
 
 - **Example ID**: `RESULT-001`
 - **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 0
@@ -297,7 +297,7 @@ value = result.fold(lambda e: 0, lambda value: value)  # 21
 ## Document Navigation (continued)
 
 - **Previous**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
-- **Next**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
+- **Next**: [Advanced Features](05_ADVANCED_FEATURES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---

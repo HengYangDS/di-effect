@@ -1,4 +1,4 @@
-# 01 Data Products and Examples: Consumer Mapping
+# Data Products and Examples: Consumer Mapping
 
 - **Last Updated**: 2026-02-20
 

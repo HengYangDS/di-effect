@@ -1,8 +1,8 @@
 # SLI/SLA Dashboard Template (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_PLATFORM_BASELINE.md](../01_PLATFORM_BASELINE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Provide a shared dashboard layout for platform SLI/SLA review.
 
@@ -19,5 +19,5 @@ Panels (minimum):
 
 Notes:
 
-- Use [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md) for L1 latency thresholds.
+- Use [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_HOT_PATH_SLA_RUNBOOK.md) for L1 latency thresholds.
 - Keep panels tagged by `catalog.tier` and `ownership.team`.

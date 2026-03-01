@@ -1,7 +1,7 @@
 # Core Code Examples - Conventions & Types
 
 - **Document version**: 2.0
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Purpose**: Naming conventions and advanced type system examples
 - **Status**: Active
 - **Reference map**: [Usage Guides Index](README.md)
@@ -11,15 +11,15 @@
 
 ## Document Navigation
 
-- **Previous**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
-- **Next**: [08 Application Patterns](08_APPLICATION_PATTERNS.md)
+- **Previous**: [Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
+- **Next**: [Application Patterns](08_APPLICATION_PATTERNS.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
 
-## 9. Naming Conventions Examples
+## Naming Conventions Examples
 
-### 9.1 Standard Terminology Mapping
+### Standard Terminology Mapping
 
 - **Example ID**: `NAMING-001`
 - **Document references**: guides/reference/03_GLOSSARY.md
@@ -44,9 +44,9 @@ effect.flatMap(lambda x: Effect.pure(x * 2))  # Non-standard alias
 
 ---
 
-## 10. Advanced Type System Examples
+## Advanced Type System Examples
 
-### 10.1 Centralized TypeVar Management
+### Centralized TypeVar Management
 
 - **Example ID**: `TYPEVAR-001`
 - **Document references**: core/02/02_ADVANCED_TYPES.md Section 5.1.1,
@@ -93,7 +93,7 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 1. **Maintainability**: naming and variance strategies are centralized
 1. **Automated checks**: pre-commit hooks can detect violations
 
-### 10.2 Variance Decision Rules
+### Variance Decision Rules
 
 - **Example ID**: `VARIANCE-001`
 - **Document references**: core/02/02_ADVANCED_TYPES.md Section 5.1.1
@@ -128,8 +128,8 @@ ErrorHandler = Callable[[E_contra], None]
 
 ## Document Navigation (continued)
 
-- **Previous**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
-- **Next**: [08 Application Patterns](08_APPLICATION_PATTERNS.md)
+- **Previous**: [Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
+- **Next**: [Application Patterns](08_APPLICATION_PATTERNS.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---

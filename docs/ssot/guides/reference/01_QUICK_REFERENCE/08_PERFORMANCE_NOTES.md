@@ -1,8 +1,8 @@
 # Performance Notes
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
 
 | Optimization            | Notes                                         |
 | ----------------------- | --------------------------------------------- |

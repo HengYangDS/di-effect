@@ -1,4 +1,4 @@
-# 03 Architecture and Models: Decision Matrices
+# Architecture and Models: Decision Matrices
 
 - **Last Updated**: 2026-02-20
 

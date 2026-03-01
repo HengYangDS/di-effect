@@ -1,10 +1,10 @@
-# 8. Type System
+# Type System
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 8.1 Generic Types - single-letter scheme
+## Generic Types - single-letter scheme
 
 > **Core**: R = Requirement, E = Error, T = Type (initial-letter convention)
 

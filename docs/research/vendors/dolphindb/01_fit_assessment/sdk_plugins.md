@@ -1,4 +1,4 @@
-# 01 Overview and Fit: SDK and Plugin Updates
+# Overview and Fit: SDK and Plugin Updates
 
 - **Last Updated**: 2026-02-20
 

@@ -1,22 +1,22 @@
-# 00.0 Minimal Onboarding Path (Week 1)
+# Minimal Onboarding Path (Week 1)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_QUICK_START.md](../01_QUICK_START.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [00 Quick Start Guide](../01_QUICK_START.md)
 
 > **Section Goal**: Provide a lowest-friction path that covers roughly 20% of materials and reaches
 > 80% day-to-day contribution readiness.
 
-## 0.1 Must Read (in order)
+## Must Read (in order)
 
-1. [README.md](../../../README.md) - project map and package entry points
-2. [../00_STATUS.md](../00_STATUS.md) - current implementation status and quality baseline
-3. [../../01/01_LAYERS_DSL.md](../../01/01_LAYERS_DSL.md) - five-layer mental model
-4. [ADR-002](../../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - architecture decision anchor
-5. [../../../guides/reference/04_TESTING_STRATEGY.md](../../../guides/reference/04_TESTING_STRATEGY.md)
+1. [DI+Effect Framework - SSOT Design Documentation](../../../README.md) - project map and package entry points
+1. [DI + Effect Framework - Project Status Report](../00_STATUS.md) - current implementation status and quality baseline
+1. [01 Architecture Layers and DSL](../../01/01_LAYERS_DSL.md) - five-layer mental model
+1. [ADR-002](../../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - architecture decision anchor
+1. [Testing Strategy](../../../guides/reference/04_TESTING_STRATEGY.md)
    \- test and verification expectations
 
-### 0.2 Day-1 Command Checklist
+### Day-1 Command Checklist
 
 ```bash
 # Environment and dependency baseline
@@ -30,7 +30,7 @@ python -m scripts.run.run_policy --mode fast --changed-only
 python -m pytest tests/unit/di_effect_core -q
 ```
 
-### 0.3 Exit Criteria (End of Week 1)
+### Exit Criteria (End of Week 1)
 
 - Can explain `Result -> Effect -> Computation -> Dependency -> Injector` in own words.
 - Can add one dependency-injected service and pass existing unit tests.

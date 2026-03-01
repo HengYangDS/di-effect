@@ -1,4 +1,4 @@
-# 11 Ops Serving and Quality: Audit and Isolation
+# Ops Serving and Quality: Audit and Isolation
 
 ## DDB-11.07 Event Sourcing and Audit
 

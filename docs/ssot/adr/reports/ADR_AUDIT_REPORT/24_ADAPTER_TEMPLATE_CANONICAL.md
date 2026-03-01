@@ -1,8 +1,8 @@
 # ADR Audit Report: Adapter Template - Canonical
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
 
 Minimal adapter contract for extensions (operational checklist derived from the Integration
 Architecture Pattern Set):

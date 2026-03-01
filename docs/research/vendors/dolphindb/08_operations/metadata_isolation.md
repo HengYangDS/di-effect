@@ -1,4 +1,4 @@
-# 10 Ops Productization: Metadata and Isolation
+# Ops Productization: Metadata and Isolation
 
 - **Last Updated**: 2026-02-20
 

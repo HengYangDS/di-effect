@@ -1,4 +1,4 @@
-# 08 ML and Research Governance: Backtest Traceability
+# ML and Research Governance: Backtest Traceability
 
 - **Last Updated**: 2026-02-20
 

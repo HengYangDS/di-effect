@@ -1,9 +1,8 @@
 # DolphinDB Ecosystem Constraints (SSOT)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_SQL_FIRST_EXTRACTION_AND_LOADING.md](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
 
 > **Goal**: Keep connectors and plugins aligned with server baselines.
 

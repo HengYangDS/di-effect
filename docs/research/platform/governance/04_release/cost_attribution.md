@@ -1,4 +1,4 @@
-# 04 Performance and Cost: Cost Attribution
+# Performance and Cost: Cost Attribution
 
 - **Last Updated**: 2026-02-20
 

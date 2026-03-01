@@ -1,4 +1,4 @@
-# 08 ML and Research Governance: Feature and Model Monitoring
+# ML and Research Governance: Feature and Model Monitoring
 
 - **Last Updated**: 2026-02-20
 

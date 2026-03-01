@@ -5,7 +5,7 @@
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-02-28
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Latest Version**: 3.6
 - **Scope**: di-effect-core / Core / type system
 - **Constraints**: See [Constraints](#constraints)
@@ -114,7 +114,7 @@ This ADR defines which budgets apply.
 - **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are
   handled in ADR-008.
 - **Project Standard**: Follow
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#type-system); no PEP 695
+  [Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#type-system); no PEP 695
   syntax; use classic TypeVar.
 - **Dependency Policy**: Restrict typing dependencies to `typing_extensions`; avoid extra typing
   libraries in core.

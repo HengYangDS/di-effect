@@ -1,4 +1,4 @@
-# 08 Streaming Templates: Engine Configuration
+# Streaming Templates: Engine Configuration
 
 - **Last Updated**: 2026-02-20
 

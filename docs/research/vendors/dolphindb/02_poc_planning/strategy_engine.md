@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Full-Potential Strategy (Engine Matching)
+# POC and Strategy: Full-Potential Strategy (Engine Matching)
 
 - **Last Updated**: 2026-02-20
 

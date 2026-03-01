@@ -1,4 +1,4 @@
-# 10 Ops Productization: Operations Runbook
+# Ops Productization: Operations Runbook
 
 - **Last Updated**: 2026-02-20
 

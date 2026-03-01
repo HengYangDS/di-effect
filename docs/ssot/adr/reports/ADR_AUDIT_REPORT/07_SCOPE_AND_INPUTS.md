@@ -2,17 +2,17 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
 
 - Scope: di-effect-core ADRs (ADR-001 to ADR-033) plus extension boundary ADRs (ADR-034 to ADR-035)
   for pipeline/orchestration alignment with core and guides.
 
 - Inputs (local):
 
-  - [ADR_INDEX.md](../../ADR_INDEX.md) (ADR-001 through ADR-035)
-  - [ADR_DEPENDENCY_MAP.md](../../ADR_DEPENDENCY_MAP.md)
+  - [ADR Index (di-effect-core)](../../ADR_INDEX.md) (ADR-001 through ADR-035)
+  - [ADR: Dependency Map - di-effect-core](../../ADR_DEPENDENCY_MAP.md)
   - `docs/ssot/core/*`
   - `docs/ssot/guides/*` (including `docs/ssot/guides/data-platform/*`)
   - Policy DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md` (documentation mirror
@@ -21,7 +21,7 @@
     (intended human-facing DSL/orchestration source)
   - `guides/usage/03_ENTERPRISE_POSITIONING.md` (app-layer minimization patterns)
   - `guides/usage/01_CODE_EXAMPLES.md` (minimal app workflow exemplars)
-  - [planning/00/01_ECOSYSTEM_PLAN.md](../../../planning/00/01_ECOSYSTEM_PLAN.md)
+  - [Ecosystem Plan (Monorepo + Extensions)](../../../planning/00/01_ECOSYSTEM_PLAN.md)
 
 - Historical references (external, non-SSOT):
 

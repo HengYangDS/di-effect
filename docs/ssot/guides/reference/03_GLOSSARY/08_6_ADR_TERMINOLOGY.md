@@ -1,10 +1,10 @@
-# 6. ADR Terminology
+# ADR Terminology
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 6.1 Architectural Decision Records
+## Architectural Decision Records
 
 | Standard term (EN) | Gloss (EN)                    | Forbidden terms       | Notes                 |
 | ------------------ | ----------------------------- | --------------------- | --------------------- |

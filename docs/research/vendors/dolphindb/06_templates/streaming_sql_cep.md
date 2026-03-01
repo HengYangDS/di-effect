@@ -1,4 +1,4 @@
-# 08 Streaming Templates: Streaming SQL and CEP
+# Streaming Templates: Streaming SQL and CEP
 
 - **Last Updated**: 2026-02-20
 

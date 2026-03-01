@@ -152,7 +152,9 @@ All packages use new structure. Update imports:
 from di_effect import Effect, Injector, Result
 
 # After (new structure)
-from di_effect_core import Result, Effect, Injector
+from di_effect_core.injector.core import Injector
+from di_effect_core.result.base import Result
+from di_effect_core.runtime.effect import Effect
 from di_effect_data import pipeline, StepSpec
 ```
 
@@ -170,7 +172,8 @@ class Service: ...
 
 
 # After (explicit binding)
-from di_effect_core.dsl import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.runtime.di import di
 
 injector = Injector()
 di = di.use(injector)  # ← Required!
@@ -281,24 +284,27 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
 
 1. **Review Breaking Changes** (see above)
 
-2. **Update Import Paths**
+1. **Update Import Paths**
 
    ```python
    # Update all imports to new package structure
-   from di_effect_core import Result, Effect, Injector
+   from di_effect_core.injector.core import Injector
+   from di_effect_core.result.base import Result
+   from di_effect_core.runtime.effect import Effect
    from di_effect_data import pipeline
    ```
 
-3. **Update DI Binding**
+1. **Update DI Binding**
 
    ```python
-   from di_effect_core.dsl import di
+   from di_effect_core.injector.core import Injector
+   from di_effect_core.runtime.di import di
 
    injector = Injector()
    di = di.use(injector)  # Add this line
    ```
 
-4. **Update Exception Names**
+1. **Update Exception Names**
 
    ```python
    # Old: CircularDependencyError
@@ -306,7 +312,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
    from di_effect_core.exceptions import DependencyCycleError
    ```
 
-5. **Test Thoroughly**
+1. **Test Thoroughly**
 
    ```bash
    pytest tests/ --cov --cov-report=term-missing

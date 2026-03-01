@@ -2,15 +2,15 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
 
-- [09_STREAMING_REALTIME.md](../../09_STREAMING_REALTIME.md) - streaming and real-time
+- [Data Platform - Streaming and Real-time](../../09_STREAMING_REALTIME.md) - streaming and real-time
 
-- [05_PIT_CDC/02_OPERATIONS_RECOVERY.md](../../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) - PIT recovery
+- [Data Platform - PIT and CDC - Operations and Recovery](../../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) - PIT recovery
 
-- [04_RELIABILITY_INTEGRATION.md](../04_RELIABILITY_INTEGRATION.md) - reliability integration
+- [Data Platform - Operations Runbook - Reliability and Integration](../04_RELIABILITY_INTEGRATION.md) - reliability integration
 
 - [tools/dagster/flows/repo.py](../../../../../../tools/dagster/flows/repo.py) - hot path L1
   skeleton job

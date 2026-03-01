@@ -1,4 +1,4 @@
-# 04 Performance and Cost: Release Acceptance
+# Performance and Cost: Release Acceptance
 
 - **Last Updated**: 2026-02-20
 

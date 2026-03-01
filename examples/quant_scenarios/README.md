@@ -610,7 +610,7 @@ industry_2020 = db.query("""
 
 ## Performance Optimization
 
-### 1. Parallel Factor Calculation
+### Parallel Factor Calculation
 
 **Sequential** (slow):
 
@@ -637,7 +637,7 @@ with ThreadPoolExecutor(max_workers=4) as executor:
 # Total: 10 seconds (3x speedup)
 ```
 
-### 2. Incremental Updates
+### Incremental Updates
 
 **Full Recalculation** (slow):
 
@@ -659,7 +659,7 @@ factors_all = merge_with_cache(factors_new, factors_cached)
 
 **Speedup**: 60s → 2s (30x faster for typical day)
 
-### 3. Database Indexing
+### Database Indexing
 
 **Slow Query** (full table scan):
 
@@ -690,9 +690,9 @@ CREATE INDEX idx_prices_symbol_date ON stock_prices (symbol, date);
 **A**: Likely causes:
 
 1. Data quality issue (missing/incorrect data)
-2. Market regime change (factor stopped working)
-3. Look-ahead bias introduced (check PIT semantics)
-4. Corporate action not adjusted (check adj_factor)
+1. Market regime change (factor stopped working)
+1. Look-ahead bias introduced (check PIT semantics)
+1. Corporate action not adjusted (check adj_factor)
 
 **Debug**:
 
@@ -722,9 +722,9 @@ logger.info("Correlation with yesterday: %.2f", corr)  # Should be >0.9
 **A**: Check bottlenecks:
 
 1. Database queries (add indexes, use connection pooling)
-2. Sequential processing (parallelize independent steps)
-3. Data transfer (use columnar formats like Parquet)
-4. Memory swapping (reduce DataFrame size, use chunking)
+1. Sequential processing (parallelize independent steps)
+1. Data transfer (use columnar formats like Parquet)
+1. Memory swapping (reduce DataFrame size, use chunking)
 
 **Profile**:
 
@@ -754,10 +754,10 @@ factors = profile_step("Factor calculation", lambda: calculate_factors(prices))
 **A**: Check for:
 
 1. Look-ahead bias (use PIT semantics)
-2. Survivorship bias (use historical constituents)
-3. Transaction costs (include slippage, commission)
-4. Execution timing (use realistic trade prices)
-5. Market impact (model price impact of large orders)
+1. Survivorship bias (use historical constituents)
+1. Transaction costs (include slippage, commission)
+1. Execution timing (use realistic trade prices)
+1. Market impact (model price impact of large orders)
 
 **Validation**:
 

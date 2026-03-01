@@ -49,7 +49,7 @@ __all__ = [
 # ============================================================================
 
 
-def claim_task(task_id: str, agent_id: str, ttl_min: int, *, force: bool) -> int:
+def claim_task(task_id: str, agent_id: str, ttl_min: int, force: bool = False) -> int:
     """Create or take over a claim for a task.
 
     Args:

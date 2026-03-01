@@ -1,4 +1,4 @@
-# 15 Downstream and Exchange: Governance Templates
+# Downstream and Exchange: Governance Templates
 
 - **Last Updated**: 2026-02-20
 

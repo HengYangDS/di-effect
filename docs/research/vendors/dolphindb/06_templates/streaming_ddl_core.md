@@ -1,4 +1,4 @@
-# 08 Streaming Templates: Core DDL
+# Streaming Templates: Core DDL
 
 - **Last Updated**: 2026-02-20
 

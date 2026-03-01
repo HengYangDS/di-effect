@@ -1,4 +1,4 @@
-# 06. Templates & Examples
+# Templates & Examples
 
 DDL templates, stream processing examples, and code skeletons
 

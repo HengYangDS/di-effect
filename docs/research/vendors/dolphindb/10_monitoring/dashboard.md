@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Monitoring Dashboard
+# Ops Tooling: Monitoring Dashboard
 
 - **Last Updated**: 2026-02-20
 

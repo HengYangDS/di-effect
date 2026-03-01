@@ -1,4 +1,4 @@
-# 02 Access and Standards: Research vs Production Consistency
+# Access and Standards: Research vs Production Consistency
 
 - **Last Updated**: 2026-02-20
 
@@ -7,9 +7,9 @@
 Steps:
 
 1. Freeze `schema.name/version` and `as_of_time`.
-2. Run key DAGs in research and production.
-3. Compare `row_count`, `checksum`, and quantiles.
-4. Sample diff details and record root cause.
+1. Run key DAGs in research and production.
+1. Compare `row_count`, `checksum`, and quantiles.
+1. Sample diff details and record root cause.
 
 Suggested gates:
 

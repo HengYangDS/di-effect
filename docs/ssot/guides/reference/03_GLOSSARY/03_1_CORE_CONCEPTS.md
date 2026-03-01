@@ -1,12 +1,12 @@
-# 1. Core Concepts
+# Core Concepts
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
 > **Section goal**: define standard terms for DI, lifecycle, and lazy evaluation
 
-## 1.1 Dependency Injection
+## Dependency Injection
 
 > **Core**: standardize Injector/Registry/injectable; avoid IoC/Container/bean
 
@@ -26,7 +26,7 @@
 - Section 2.3: Computation.dep
 - Section 2.4: dep vs ctx dual abstraction
 
-### 1.1.1 Dependency Identity - ADR-030
+### Dependency Identity - ADR-030
 
 | Standard term (EN) | Gloss (EN)     | Forbidden terms                    | Notes                 |
 | ------------------ | -------------- | ---------------------------------- | --------------------- |
@@ -37,8 +37,8 @@
 **Rules**:
 
 1. Use explicit key wrappers (`TypeKey`/`NameKey`) for identity.
-2. Bare Python types are allowed as shorthand at API boundaries and normalized to `TypeKey`.
-3. No implicit conversion between type and name keys.
+1. Bare Python types are allowed as shorthand at API boundaries and normalized to `TypeKey`.
+1. No implicit conversion between type and name keys.
 
 **Example**:
 
@@ -62,7 +62,7 @@ class UserServicePrior:
     pass
 ```
 
-### 1.2 Scope
+### Scope
 
 | Standard term (EN) | Gloss (EN)      | Forbidden terms                      | Notes                      |
 | ------------------ | --------------- | ------------------------------------ | -------------------------- |
@@ -112,7 +112,7 @@ class BadPrototype:
 - **SESSION**: session lifecycle; persists across related requests until cleared
 - **TRANSIENT**: no lifecycle management; new instance on each injection
 
-### 1.3 Lazy Loading
+### Lazy Loading
 
 | Standard term (EN) | Gloss (EN)      | Forbidden terms                           | Notes               |
 | ------------------ | --------------- | ----------------------------------------- | ------------------- |

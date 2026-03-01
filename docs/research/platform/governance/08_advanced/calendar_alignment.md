@@ -1,4 +1,4 @@
-# 03 Metadata and Runbooks: Calendar Alignment
+# Metadata and Runbooks: Calendar Alignment
 
 - **Last Updated**: 2026-02-20
 

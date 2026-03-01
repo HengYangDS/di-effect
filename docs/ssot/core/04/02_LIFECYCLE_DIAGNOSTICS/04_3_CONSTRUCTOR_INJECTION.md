@@ -1,15 +1,15 @@
-# 04.3 Constructor injection
+# Constructor injection
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_LIFECYCLE_DIAGNOSTICS.md](../02_LIFECYCLE_DIAGNOSTICS.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [04 Lifecycle and Diagnostics](../02_LIFECYCLE_DIAGNOSTICS.md)
 
 > **Section Goal**: Automatically resolve constructor dependencies via decorators and avoid manual
 > registration.
 
 **ADR-006**: @di.register class decorator
 
-## 3.1 Motivation
+## Motivation
 
 ```python
 # Manual registration example
@@ -44,7 +44,7 @@ injector.register(
 )
 ```
 
-### 3.2 Automatic injection flow
+### Automatic injection flow
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -82,9 +82,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Three-phase flow**: decorate analysis -> register factory -> resolve dependencies
-2. **Automated injection**: analyze ****init**** signature and generate factory automatically
-3. **Type extraction**: filter type hints for injectable dependencies
-4. **Transparent return**: decorator returns the original class unchanged
+1. **Automated injection**: analyze ****init**** signature and generate factory automatically
+1. **Type extraction**: filter type hints for injectable dependencies
+1. **Transparent return**: decorator returns the original class unchanged
 
 **Constraints**:
 
@@ -93,7 +93,7 @@ flowchart LR
 
 **Key takeaway**: constructor dependencies are injected automatically.
 
-### 3.3 Core implementation
+### Core implementation
 
 ```python
 """Constructor injection (ADR-006)."""
@@ -149,7 +149,7 @@ class Injector:
         return factory
 ```
 
-### 3.4 Usage example
+### Usage example
 
 ```python
 # Automatic constructor injection

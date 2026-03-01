@@ -1,4 +1,4 @@
-# 05 Isolation and Ops: Replay Orchestration
+# Isolation and Ops: Replay Orchestration
 
 - **Last Updated**: 2026-02-20
 

@@ -1,4 +1,4 @@
-# 10 Cross-Region and Lifecycle: Key Lifecycle
+# Cross-Region and Lifecycle: Key Lifecycle
 
 - **Last Updated**: 2026-02-20
 

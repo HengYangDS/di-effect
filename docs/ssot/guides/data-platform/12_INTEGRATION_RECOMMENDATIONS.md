@@ -1,10 +1,10 @@
 # Data Platform - Integration Recommendations
 
-- **Index**: [README.md](README.md)
-- **Back**: [../README.md](../README.md)
-- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -231,15 +231,15 @@ Notes:
 - Keep the first landing minimal; expand only after usage is proven.
 - Use the same dataset ids across catalog, lineage, and BI.
 - The canonical acceptance list is Integration Acceptance Checklist (Minimum) (see
-  [90_APPENDIX.md](90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+  [Integration Acceptance Checklist (Minimum)](90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
 - Use Canary and Rollback Template (Minimal) for canary/rollback template (see
-  [90_APPENDIX.md](90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
+  [Canary and Rollback Template (Minimal)](90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
 - Use Signal Dictionary (Minimal) for minimal signal names (see
-  [90_APPENDIX.md](90_APPENDIX/20_SIGNAL_DICTIONARY_MINIMAL.md)).
+  [Signal Dictionary (Minimal)](90_APPENDIX/20_SIGNAL_DICTIONARY_MINIMAL.md)).
 - Use Default Thresholds (Minimal) for default threshold hints (see
-  [90_APPENDIX.md](90_APPENDIX/21_DEFAULT_THRESHOLDS_MINIMAL.md)).
+  [Default Thresholds (Minimal)](90_APPENDIX/21_DEFAULT_THRESHOLDS_MINIMAL.md)).
 - Use Tier-to-Threshold Matrix (Minimal) for tier-to-threshold mapping (see
-  [90_APPENDIX.md](90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+  [Tier-to-Threshold Matrix (Minimal)](90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
 
 **Continued**:
 
@@ -375,7 +375,7 @@ Notes:
 - Use Integration Acceptance Checklist (Minimum) and Tier-to-Threshold Matrix (Minimal) for tier
   gate guidance.
 - Use Template-to-Acceptance Mapping (Minimal) for template-to-acceptance mapping (see
-  [90_APPENDIX.md](90_APPENDIX/23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)).
+  [Template-to-Acceptance Mapping (Minimal)](90_APPENDIX/23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)).
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 

@@ -1,8 +1,8 @@
 # DolphinDB In-Database Transform
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_SQL_DOLPHINDB.md](../03_SQL_DOLPHINDB.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB](../03_SQL_DOLPHINDB.md)
 
 > **Goal**: Keep computation inside DolphinDB without dataframe extraction.
 

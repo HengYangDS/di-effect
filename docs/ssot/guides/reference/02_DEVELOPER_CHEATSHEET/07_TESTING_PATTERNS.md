@@ -1,8 +1,8 @@
 # Testing Patterns
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
 
 ## Unit Test
 

@@ -1,4 +1,4 @@
-# 13 Closeout and Pilot: Training
+# Closeout and Pilot: Training
 
 - **Last Updated**: 2026-02-20
 

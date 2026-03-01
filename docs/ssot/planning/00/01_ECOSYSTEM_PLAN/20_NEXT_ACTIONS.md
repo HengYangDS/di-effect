@@ -1,12 +1,12 @@
-# 20. Next Actions
+# Next Actions
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
 > **Section Goal**: Identify remaining delivery gaps after core completion.
 
-- Track progress in [04_FULL_PICTURE_PROGRESS.md](../04_FULL_PICTURE_PROGRESS.md) and keep it
+- Track progress in [Full Picture and Progress Control](../04_FULL_PICTURE_PROGRESS.md) and keep it
   aligned with 00_02/00_03.
 - Publish packages (v0.3.0 artifacts pending).
 - Publish extension compatibility matrix and support policy.

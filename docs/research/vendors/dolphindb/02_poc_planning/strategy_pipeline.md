@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Full-Potential Strategy (Pipeline and Topology)
+# POC and Strategy: Full-Potential Strategy (Pipeline and Topology)
 
 - **Last Updated**: 2026-02-20
 

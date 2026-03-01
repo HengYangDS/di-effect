@@ -1,10 +1,10 @@
-# 02 Next Steps
+# Next Steps
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [02 Core Type System Specification](../01_CORE_TYPES_SPEC.md)
 
-Read [../02_ADVANCED_TYPES.md](../02_ADVANCED_TYPES.md) for:
+Read [02 Type Constraints and Generics](../02_ADVANCED_TYPES.md) for:
 
 - Type constraints and generic rules
 

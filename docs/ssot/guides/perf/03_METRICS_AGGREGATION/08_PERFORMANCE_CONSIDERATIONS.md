@@ -1,8 +1,8 @@
 # Performance Considerations
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_METRICS_AGGREGATION.md](../03_METRICS_AGGREGATION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Metrics Aggregation Guide](../03_METRICS_AGGREGATION.md)
 
 ## Memory Usage
 

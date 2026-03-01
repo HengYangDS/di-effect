@@ -1,4 +1,4 @@
-# 09 Observability and Contracts: Security Baseline
+# Observability and Contracts: Security Baseline
 
 - **Last Updated**: 2026-02-20
 

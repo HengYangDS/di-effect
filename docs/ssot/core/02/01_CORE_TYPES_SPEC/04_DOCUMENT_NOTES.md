@@ -1,8 +1,8 @@
-# 02 Document Notes
+# Document Notes
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_CORE_TYPES_SPEC.md](../01_CORE_TYPES_SPEC.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [02 Core Type System Specification](../01_CORE_TYPES_SPEC.md)
 
 This document defines the complete DI + Effect type system based on all ADR decisions.
 

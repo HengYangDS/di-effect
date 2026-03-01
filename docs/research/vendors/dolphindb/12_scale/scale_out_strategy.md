@@ -1,4 +1,4 @@
-# 15 Downstream and Exchange: Scale-Out Strategy
+# Downstream and Exchange: Scale-Out Strategy
 
 - **Last Updated**: 2026-02-20
 

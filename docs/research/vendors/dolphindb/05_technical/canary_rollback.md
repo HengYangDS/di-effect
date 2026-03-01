@@ -1,4 +1,4 @@
-# 06 Implementation Delivery Readiness: Canary and Rollback
+# Implementation Delivery Readiness: Canary and Rollback
 
 - **Last Updated**: 2026-02-20
 

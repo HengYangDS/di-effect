@@ -1,4 +1,4 @@
-# 13 Delivery Readiness: Catalog and Security
+# Delivery Readiness: Catalog and Security
 
 ## DDB-13.04 Data Catalog and Lineage Template
 

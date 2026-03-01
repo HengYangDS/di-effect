@@ -1,12 +1,12 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Reference guide** | canonical run/test commands (SSOT)
 
-Back: [README.md](README.md)
+Back: [Guides - Reference](README.md)
 
 ---
 
@@ -155,21 +155,21 @@ and assumption schema.
 
 Use these focused runbooks for exact commands by workflow.
 
-- [runbooks/README.md](runbooks/README.md): runbook index and navigation.
-- [runbooks/01_ENVIRONMENT_SETUP.md](runbooks/01_ENVIRONMENT_SETUP.md): Environment bootstrap,
+- [Runbooks - Reference](runbooks/README.md): runbook index and navigation.
+- [Runbook: Environment Setup](runbooks/01_ENVIRONMENT_SETUP.md): Environment bootstrap,
   dependency installs, and key flags.
-- [runbooks/02_POLICY_GATES.md](runbooks/02_POLICY_GATES.md): Policy gates and direct SSOT checks.
-- [runbooks/03_TESTS_AND_DOCS.md](runbooks/03_TESTS_AND_DOCS.md): Tests, documentation publishing,
+- [Runbook: Policy + SSOT Gates](runbooks/02_POLICY_GATES.md): Policy gates and direct SSOT checks.
+- [Runbook: Tests + Docs + Quality](runbooks/03_TESTS_AND_DOCS.md): Tests, documentation publishing,
   and local code-quality gates.
-- [runbooks/04_ANALYSIS_AND_ARCH.md](runbooks/04_ANALYSIS_AND_ARCH.md): Architecture graphs,
+- [Runbook: Architecture + Analysis](runbooks/04_ANALYSIS_AND_ARCH.md): Architecture graphs,
   dependency analysis, and security scans.
-- [runbooks/05_SCENARIOS_AND_IR.md](runbooks/05_SCENARIOS_AND_IR.md): Examples, scenarios, and
+- [Runbook: Scenarios + IR](runbooks/05_SCENARIOS_AND_IR.md): Examples, scenarios, and
   IR/governance flows.
-- [runbooks/06_OPS_AND_DIAGNOSTICS.md](runbooks/06_OPS_AND_DIAGNOSTICS.md): Smoke checks, tooling
+- [Runbook: Ops + Diagnostics](runbooks/06_OPS_AND_DIAGNOSTICS.md): Smoke checks, tooling
   ops, and integration stack management.
-- [runbooks/07_BENCHMARKS.md](runbooks/07_BENCHMARKS.md): Benchmark execution and baseline
+- [Runbook: Benchmarks](runbooks/07_BENCHMARKS.md): Benchmark execution and baseline
   management.
-- [runbooks/08_MAINTENANCE_AND_SYNC.md](runbooks/08_MAINTENANCE_AND_SYNC.md): Maintenance routines
+- [Runbook: Maintenance + Sync](runbooks/08_MAINTENANCE_AND_SYNC.md): Maintenance routines
   and dependency/tooling sync tasks.
-- [runbooks/09_MAKEFILE_AND_CI.md](runbooks/09_MAKEFILE_AND_CI.md): Makefile shortcuts, packaging,
+- [Runbook: Makefile + CI](runbooks/09_MAKEFILE_AND_CI.md): Makefile shortcuts, packaging,
   and CI local equivalents.

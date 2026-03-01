@@ -1,8 +1,8 @@
 # Data Map Health Extension (Optional)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
 
 > **Goal**: Provide an optional health extension for hot path datasets.
 
@@ -43,4 +43,4 @@ Notes:
 - `freshness_sla_s` mirrors `obs.freshness_sla_s` for convenience in the data map UI.
 - `backlog_limit_rows` should be defined in catalog config or data map settings, not metadata keys.
 - For hot path guidance, see
-  [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+  [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).

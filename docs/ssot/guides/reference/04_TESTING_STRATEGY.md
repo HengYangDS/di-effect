@@ -1,12 +1,12 @@
 # Testing Strategy
 
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Reference guide** | test layers, property tests, scenario coverage
 
-Back: [README.md](README.md)
+Back: [Guides - Reference](README.md)
 
 ---
 
@@ -21,7 +21,7 @@ Back: [README.md](README.md)
 
 ## Runbook Registry (SSOT)
 
-Canonical command forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use the registry
+Canonical command forms live in [Runbook Registry](05_RUNBOOK_REGISTRY.md). Use the registry
 for exact CLI invocations; this guide focuses on intent.
 
 ---
@@ -37,10 +37,10 @@ for exact CLI invocations; this guide focuses on intent.
 ## Test Layers (MECE)
 
 1. **Unit tests (default):** pure functions, adapters, validation, policy. Always on.
-2. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
-3. **Integration tests (default):** connectors + lightweight scenario smoke (stubs by default; set
+1. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
+1. **Integration tests (default):** connectors + lightweight scenario smoke (stubs by default; set
    `DI_EFFECT_IT_REAL=1` + env vars for real connectors).
-4. **E2E tests (opt-in):** env + services; require `DI_EFFECT_IT_REAL=1` plus service env vars for
+1. **E2E tests (opt-in):** env + services; require `DI_EFFECT_IT_REAL=1` plus service env vars for
    full A-share flows. Default folder mapping:
 
 - `tests/unit/<component>/` -> `unit`
@@ -112,9 +112,9 @@ Test summaries:
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Integration/Airflow/Dagster/DataHub/dbt/BI).
-- Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move non-canonical outputs into
+- Use RUN-50 in [Runbook Registry](05_RUNBOOK_REGISTRY.md) to move non-canonical outputs into
   the canonical tree.
-- Use RUN-51 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to remove non-canonical root
+- Use RUN-51 in [Runbook Registry](05_RUNBOOK_REGISTRY.md) to remove non-canonical root
   artifacts.
 
 ---
@@ -131,7 +131,7 @@ Test summaries:
 
 ## Agile Execution
 
-Canonical CLI forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Guidance:
+Canonical CLI forms live in [Runbook Registry](05_RUNBOOK_REGISTRY.md). Guidance:
 
 - Fast iteration uses RUN-11 (`--fast`: no coverage, maxfail=1).
 - Focused runs use RUN-10 with coverage/workers/maxfail overrides.
@@ -143,7 +143,7 @@ Canonical CLI forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Gu
 ## Diff Coverage
 
 Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07. See
-[05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
+[Runbook Registry](05_RUNBOOK_REGISTRY.md) for the canonical commands.
 
 ---
 

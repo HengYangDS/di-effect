@@ -1,4 +1,4 @@
-# 06 SLA and Supplier Management: Change Impact
+# SLA and Supplier Management: Change Impact
 
 - **Last Updated**: 2026-02-20
 

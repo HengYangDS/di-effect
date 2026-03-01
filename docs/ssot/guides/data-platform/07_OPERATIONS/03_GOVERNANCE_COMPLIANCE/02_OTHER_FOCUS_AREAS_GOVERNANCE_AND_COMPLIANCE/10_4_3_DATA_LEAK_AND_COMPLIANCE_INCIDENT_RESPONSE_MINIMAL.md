@@ -1,9 +1,8 @@
-# 4.3 Data Leak and Compliance Incident Response (Minimal)
+# Data Leak and Compliance Incident Response (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Other Focus Areas - Governance and Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
 
 > **Goal**: Contain data leaks and preserve audit evidence.
 

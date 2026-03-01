@@ -1,14 +1,14 @@
-# 2. Mermaid Diagram Rules
+# Mermaid Diagram Rules
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
 Baseline compatibility: Mermaid 9.1.7. Prefer minimal syntax and avoid renderer-specific features.
 Approved diagram types are limited to the table below; newer types
 (mindmap/timeline/quadrant/sankey) are not used in this repo.
 
-## 2.1 Diagram Types - v9.1.7 Approved
+## Diagram Types - v9.1.7 Approved
 
 | Scenario                                     | Mermaid Type      | Default Layout       | Notes                                       |
 | -------------------------------------------- | ----------------- | -------------------- | ------------------------------------------- |
@@ -27,7 +27,7 @@ Approved diagram types are limited to the table below; newer types
 | Proportions                                  | `pie`             | N/A                  | Use only when numbers matter                |
 | User journey                                 | `journey`         | N/A                  | \<= 5 steps per section                     |
 
-### 2.2 Color Palette - Soft Tones
+### Color Palette - Soft Tones
 
 | Type        | Fill      | Stroke    | Stroke Width | Use             |
 | ----------- | --------- | --------- | ------------ | --------------- |
@@ -57,7 +57,7 @@ flowchart TB
  class L3 layer3
 ```
 
-### 2.3 Flowchart Rules
+### Flowchart Rules
 
 - Use the standard init line for consistent spacing:
 
@@ -86,7 +86,7 @@ legend if needed.
   (`nodeSpacing`, `rankSpacing`).
 - Keep edge labels short.
 
-### 2.4 Mermaid Example
+### Mermaid Example
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%

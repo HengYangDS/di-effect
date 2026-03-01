@@ -1,8 +1,8 @@
 # End-to-End Metadata Threading
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [90_APPENDIX.md](../90_APPENDIX.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
 
 > **Goal**: Show how metadata is passed from DSL to adapters.
 

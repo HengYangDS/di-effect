@@ -8,7 +8,7 @@
 - **Latest Version**: 1.1
 - **Scope**: di-effect-data / Extension / IR + Governance
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-02-27
+- **Last Updated**: 2026-03-01
 - **Reference map**: [ADR Index](../ADR_INDEX.md)
 
 > **Boundary Statement**: This ADR introduces an extension-level IR substrate and audit envelope;

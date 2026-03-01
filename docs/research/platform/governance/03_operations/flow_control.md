@@ -1,4 +1,4 @@
-# 05 Isolation and Ops: Flow Control
+# Isolation and Ops: Flow Control
 
 - **Last Updated**: 2026-02-20
 

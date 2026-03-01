@@ -1,7 +1,7 @@
 # Execution Roadmap - Quant Platform (Batch First, PIT Required)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Provide a strict priority plan for minute-frequency quant workloads with PIT as a hard

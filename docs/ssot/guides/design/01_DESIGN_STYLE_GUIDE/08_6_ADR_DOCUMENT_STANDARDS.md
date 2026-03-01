@@ -1,10 +1,10 @@
-# 6. ADR Document Standards
+# ADR Document Standards
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
-## 6.1 Standard Structure
+## Standard Structure
 
 Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid duplication):
 
@@ -32,7 +32,7 @@ backslashes to force line breaks. Keep a blank line before thematic breaks (`---
 accidental setext headings in GitLab. Avoid manual line breaks inside tables, blockquotes, and
 Mermaid labels.
 
-### 6.2 Title Rules
+### Title Rules
 
 - **Length**: 8-32 characters, keep it short but descriptive.
 - **Format**: `ADR-123: Noun Phrase` or `ADR-123: Verb + Noun`.
@@ -45,9 +45,9 @@ Examples:
 - `ADR-001: Immutability (Immutability for Core)`
 - Counterexample: `ADR-123: Detailed Plan for Designing the Effect Type System`
 
-### 6.3 Full Template
+### Full Template
 
-Use the complete ADR template: [ADR_TEMPLATE.md](../../../adr/templates/ADR_TEMPLATE.md)
+Use the complete ADR template: [ADR-XXX: [English Title]](../../../adr/templates/ADR_TEMPLATE.md)
 
 The template includes:
 

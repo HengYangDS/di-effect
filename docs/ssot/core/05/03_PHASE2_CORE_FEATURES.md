@@ -1,18 +1,18 @@
-# 05 - Phase 2: Core Features Implementation - 15 Days
+# Phase 2: Core Features Implementation - 15 Days
 
 - **Version**: 6.3 Final
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Status**: Extracted from Implementation Guide
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
+- **Parent**: [05 Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [Core Index](../README.md)
 
 ---
 
 ## Navigation
 
-- **Previous**: [02_PHASE1_MVP.md](02_PHASE1_MVP.md)
-- **Next**: [04_PHASE3_ADVANCED.md](04_PHASE3_ADVANCED.md)
-- **Parent**: [01_IMPLEMENTATION_GUIDE.md](01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [05 Phase 1: MVP Implementation - 10 Days](02_PHASE1_MVP.md)
+- **Next**: [05 Phase 3: Advanced Features Implementation - 8 Days](04_PHASE3_ADVANCED.md)
+- **Parent**: [05 Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
   - [ADR-003](../../adr/current/ADR-003-EFFECT_STANDARDIZATION.md) - Effect system decisions
   - [ADR-002](../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - Computation layer
@@ -57,15 +57,15 @@ flowchart LR
 
 1. **Two-week structure**: Week 1 five-layer core (Effect/Computation/Async) + Week 2 concurrency
    (ThreadSafe/Scopes)
-2. **Layered building**: Effect -> Computation -> AsyncInjector, progressive abstraction
-3. **Concurrency safety**: ThreadSafeInjector ensures multi-threaded correctness
-4. **Scope expansion**: Add REQUEST/SESSION scopes for web scenarios
+1. **Layered building**: Effect -> Computation -> AsyncInjector, progressive abstraction
+1. **Concurrency safety**: ThreadSafeInjector ensures multi-threaded correctness
+1. **Scope expansion**: Add REQUEST/SESSION scopes for web scenarios
 
 **Key insight**: Five-layer + concurrency is the core competency
 
 ---
 
-## 1. Scope
+## Scope
 
 | Module             | ADR | Effort |
 | ------------------ | --- | ------ |
@@ -80,7 +80,7 @@ flowchart LR
 
 ---
 
-## 2. Key Tasks
+## Key Tasks
 
 ### Week 1: Five-Layer Architecture Core - L0-L2
 
@@ -417,7 +417,7 @@ class ScopeManager:
 
 ---
 
-## 3. Phase 2 Deliverables
+## Phase 2 Deliverables
 
 | Deliverable        | Description                |
 | ------------------ | -------------------------- |

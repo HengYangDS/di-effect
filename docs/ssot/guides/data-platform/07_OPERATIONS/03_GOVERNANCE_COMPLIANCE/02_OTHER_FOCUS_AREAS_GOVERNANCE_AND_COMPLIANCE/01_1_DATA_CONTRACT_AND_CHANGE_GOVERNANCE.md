@@ -1,9 +1,8 @@
-# 1. Data Contract and Change Governance
+# Data Contract and Change Governance
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Other Focus Areas - Governance and Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
 
 > **Goal**: Prevent silent breakage across producers and consumers.
 
@@ -22,9 +21,9 @@ Key takeaways:
 Change workflow:
 
 1. Propose new `schema.version` and compatibility.
-2. Run shadow validation in test.
-3. Promote with `release.version` pinned.
-4. Deprecate old version after TTL.
+1. Run shadow validation in test.
+1. Promote with `release.version` pinned.
+1. Deprecate old version after TTL.
 
 Compatibility rules (minimal):
 

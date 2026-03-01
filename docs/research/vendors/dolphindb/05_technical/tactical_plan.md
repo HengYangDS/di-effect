@@ -1,4 +1,4 @@
-# 06 Implementation Delivery Readiness: Tactical Plan
+# Implementation Delivery Readiness: Tactical Plan
 
 - **Last Updated**: 2026-02-20
 

@@ -21,7 +21,6 @@ All Docs
    ../release/README
    ../release/RELEASE_NOTES_v0.3.0
    ../research/README
-   ../research/platform/governance/00_EXECUTIVE_SUMMARY
    ../research/platform/governance/01_products/README
    ../research/platform/governance/01_products/batch
    ../research/platform/governance/01_products/consumer_mapping
@@ -123,7 +122,7 @@ All Docs
    ../research/platform/governance/90_references/README
    ../research/platform/governance/90_references/glossary
    ../research/platform/governance/README
-   ../research/vendors/dolphindb/00_EXECUTIVE_SUMMARY
+   ../research/platform/governance/executive_summary
    ../research/vendors/dolphindb/01_fit_assessment/README
    ../research/vendors/dolphindb/01_fit_assessment/assessment
    ../research/vendors/dolphindb/01_fit_assessment/capabilities
@@ -268,6 +267,7 @@ All Docs
    ../research/vendors/dolphindb/90_references/query_isolation
    ../research/vendors/dolphindb/90_references/ssot_promotion
    ../research/vendors/dolphindb/README
+   ../research/vendors/dolphindb/executive_summary
    ../rules/README
    ../rules/guidelines
    ../rules/guidelines/README
@@ -289,6 +289,7 @@ All Docs
    ../ssot/adr/README
    ../ssot/adr/archives/ADR-019-VISUALIZATION
    ../ssot/adr/current/ADR-001-IMMUTABILITY
+   ../ssot/adr/current/ADR-001-IMMUTABILITY/APPENDIX
    ../ssot/adr/current/ADR-002-EFFECT_FIVE_LAYER
    ../ssot/adr/current/ADR-003-EFFECT_STANDARDIZATION
    ../ssot/adr/current/ADR-004-DI_RUN_RETURN
@@ -316,6 +317,7 @@ All Docs
    ../ssot/adr/current/ADR-027-HOOK_CONTRACTS
    ../ssot/adr/current/ADR-028-ERROR_CHANNEL_POLICY
    ../ssot/adr/current/ADR-029-MAPBACKEND_STRATEGY
+   ../ssot/adr/current/ADR-029-MAPBACKEND_STRATEGY/APPENDIX
    ../ssot/adr/current/ADR-030-DEPENDENCY_KEY_POLICY
    ../ssot/adr/current/ADR-031-FIELD_CAPABILITY_ABSORPTION
    ../ssot/adr/current/ADR-032-COMPATIBILITY_BASE_BOUNDARY
@@ -930,4 +932,12 @@ All Docs
    ../ssot/planning/00/04_FULL_PICTURE_PROGRESS
    ../ssot/planning/00/05_ECOSYSTEM_PLAN_APPENDIX
    ../ssot/planning/01/01_IR_EXECUTION_PLAN
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/01_1_EXECUTIVE_SUMMARY_AND_GOALS
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/02_2_PHASE_PLAN_MONTH_1
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/03_3_PHASE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/05_5_PHASE_2_6_DETAILED_PLAN
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/06_6_PHASE_2_6_EXECUTION_BREAKDOWN
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES
    ../ssot/planning/README

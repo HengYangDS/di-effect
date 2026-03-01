@@ -1,8 +1,8 @@
 # SLA Runbook and Degradation
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [16_QUANT_PLATFORM_BLUEPRINT.md](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Quant Blueprint (Centralized, Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Keep the 5s SLA stable under load.
 
@@ -23,10 +23,10 @@ Monitor signals:
 Degradation ladder (ordered):
 
 1. Drop heavy metrics from L1 (keep OHLCV only).
-2. Increase watermark temporarily (reduce late-event stalls).
-3. Reduce patch frequency, batch patch writes.
-4. Defer non-critical L2 enrich until L1 stabilizes.
-5. Trigger L3 backfill and reconcile.
+1. Increase watermark temporarily (reduce late-event stalls).
+1. Reduce patch frequency, batch patch writes.
+1. Defer non-critical L2 enrich until L1 stabilizes.
+1. Trigger L3 backfill and reconcile.
 
 Operational detail:
-[../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+[Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).

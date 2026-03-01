@@ -1,4 +1,4 @@
-# 05 Isolation and Ops: Query Governance
+# Isolation and Ops: Query Governance
 
 - **Last Updated**: 2026-02-20
 

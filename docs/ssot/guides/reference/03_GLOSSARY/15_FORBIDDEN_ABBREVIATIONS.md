@@ -1,10 +1,10 @@
-# 11. Forbidden Abbreviations
+# Forbidden Abbreviations
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 11.1 Variable Naming
+## Variable Naming
 
 | Full name       | Forbidden abbreviation | Notes           |
 | --------------- | ---------------------- | --------------- |

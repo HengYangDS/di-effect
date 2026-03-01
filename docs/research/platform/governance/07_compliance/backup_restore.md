@@ -1,4 +1,4 @@
-# 07 Quality and Reliability: Backup and Restore
+# Quality and Reliability: Backup and Restore
 
 - **Last Updated**: 2026-02-20
 

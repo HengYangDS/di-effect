@@ -1,8 +1,8 @@
 # ADR Audit Report: MECE Axes
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
 
 1. **Semantics**: Result algebra, error channel policy, operators.
 1. **Architecture**: five-layer model, core types, contracts.

@@ -1,4 +1,4 @@
-# 12 Policy and Audit: Data Map Audit
+# Policy and Audit: Data Map Audit
 
 ## GOV-12.05 Data Map Change Audit and Rollback
 

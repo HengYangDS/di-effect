@@ -1,22 +1,22 @@
-# 4. Content Blocks
+# Content Blocks
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_DESIGN_STYLE_GUIDE.md](../01_DESIGN_STYLE_GUIDE.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
-## 4.1 Lead-in
+## Lead-in
 
 ```markdown
 > **Section Goal**: Explain the purpose.
 ```
 
-### 4.2 Tip
+### Tip
 
 ```markdown
 > **Tip**: Important information.
 ```
 
-### 4.3 Warning
+### Warning
 
 ```markdown
 > **Note**: Items that need attention.

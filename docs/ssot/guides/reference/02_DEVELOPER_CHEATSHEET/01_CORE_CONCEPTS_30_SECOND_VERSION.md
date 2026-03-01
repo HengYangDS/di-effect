@@ -1,8 +1,8 @@
 # Core Concepts - 30-Second Version
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [02_DEVELOPER_CHEATSHEET.md](../02_DEVELOPER_CHEATSHEET.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
 
 ```python
 from di_effect_core.result.base import Result
@@ -14,7 +14,7 @@ class Databasee:
     pass
 
 
-# 1. Result[E, T] - type-safe error handling
+# Result[E, T] - type-safe error handling
 result = Result.success(42).map(lambda x: x * 2)  # Success(84)
 result = Result.failure(ValueError("error")).map(
     lambda x: x * 2
@@ -23,7 +23,7 @@ result = Result.failure(ValueError("error")).map(
 # Result extensions: di_effect_core.result.combinators (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure)
 # Result inspections: di_effect_core.result.inspectors (inspect_success/inspect_failure)
 
-# 2. Effect[R, E, T] - pure composition with explicit ctx + Result
+# Effect[R, E, T] - pure composition with explicit ctx + Result
 effect = Effect.pure(42).flat_map(lambda x: Effect.pure(x * 2))
 result = effect.run({})  # Result[Exception, int]
 effect_message = result.fold(
@@ -31,7 +31,7 @@ effect_message = result.fold(
     lambda value: f"Value: {value}",
 )
 
-# 3. Injector - dependency injection
+# Injector - dependency injection
 injector = Injector()
 injector.register(Databasee, lambda: Databasee())
 db = injector.resolve(Databasee)

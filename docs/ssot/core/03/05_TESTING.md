@@ -1,11 +1,11 @@
-# 03.05 - Testing and Acceptance Standards
+# Testing and Acceptance Standards
 
 - **Document Series**: 03 Implementation Guide (Part 5/5)
-- **Previous**: [../03/04_HOOKS_PLUGINS.md](04_HOOKS_PLUGINS.md)
-- **Next**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
+- **Previous**: [03 Hooks and Plugin System](04_HOOKS_PLUGINS.md)
+- **Next**: [04 Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md)
 - **Reading Time**: 30 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
@@ -22,13 +22,13 @@ This document is the final part of the 03 series and focuses on **testing and qu
 
 ## Table of Contents
 
-1. [Test suite overview](#1-test-suite-overview)
-2. [P1-5: failure scenario tests](#2-p1-5-failure-scenario-tests)
-3. [Completeness checks](#3-completeness-checks)
+1. [Test suite overview](#test-suite-overview)
+1. [P1-5: failure scenario tests](#p1-5-failure-scenario-tests)
+1. [Completeness checks](#completeness-checks)
 
 ---
 
-## 1. Test suite overview
+## Test suite overview
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -49,18 +49,18 @@ requirement)
 keep tests small and deterministic (see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and
 guides/usage/01_CODE_EXAMPLES.md Section 11).
 
-**Global injector note**: If you rely on the default `di` injector, call `di.reset()` between tests
-to avoid cross-test leakage.
+**Injector state note**: There is no implicit global injector. Use a fresh Injector per test (or a
+fixture-scoped injector) to avoid cross-test leakage.
 
 ---
 
-## 2. P1-5: failure scenario tests
+## P1-5: failure scenario tests
 
 - **Problem**: The original design only covered success paths, not failures.
 - **Priority**: P1 - important (production stability)
 - **Effort**: 3 days
 
-### 2.1 test_factory_failures.py
+### test_factory_failures.py
 
 **Goal**: Validate behavior when factories raise exceptions.
 
@@ -142,7 +142,7 @@ def test_dependency_chain_failure_propagation() -> Any:
     assert "C -> B -> A" in str(exc_info.value)
 ```
 
-### 2.2 test_concurrent_failures.py
+### test_concurrent_failures.py
 
 **Goal**: Validate thread behavior when concurrent resolves fail.
 
@@ -223,7 +223,7 @@ def test_thread_safe_injector_exception_cleanup() -> Any:
     assert duration < 0.1, "Lock should be released immediately"
 ```
 
-### 2.3 test_async_cancellation.py
+### test_async_cancellation.py
 
 **Goal**: Validate cleanup when AsyncInjector cancellation occurs.
 
@@ -234,6 +234,7 @@ import asyncio
 import pytest
 
 from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.keys.core import NameKey
 from di_effect_core.registry.scope import Scope
 
 
@@ -299,16 +300,20 @@ async def test_async_partial_failure_rollback() -> Any:
     async def resource_c_factory() -> Any:
         return Resource("C")
 
-    async_injector.register(Resource, resource_a_factory, name="A")
-    async_injector.register(Resource, resource_b_factory, name="B")
-    async_injector.register(Resource, resource_c_factory, name="C")
+    resource_a = NameKey("resource.A")
+    resource_b = NameKey("resource.B")
+    resource_c = NameKey("resource.C")
+
+    async_injector.register(resource_a, resource_a_factory)
+    async_injector.register(resource_b, resource_b_factory)
+    async_injector.register(resource_c, resource_c_factory)
 
     # Concurrent resolve should fail
     with pytest.raises(ValueError, match="B failed"):
         await asyncio.gather(
-            async_injector.resolve(Resource, name="A"),
-            async_injector.resolve(Resource, name="B"),
-            async_injector.resolve(Resource, name="C"),
+            async_injector.resolve(resource_a),
+            async_injector.resolve(resource_b),
+            async_injector.resolve(resource_c),
         )
 
     # Verify rollback: created resources should be cleaned up
@@ -328,9 +333,9 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ---
 
-## 3. Completeness checks
+## Completeness checks
 
-### 4.1 ADR implementation checklist
+### ADR implementation checklist
 
 | ADR | Decision                      | Location                                                                                              |
 | --- | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -348,7 +353,7 @@ async def test_async_partial_failure_rollback() -> Any:
 | 023 | Result type definition        | result/base.py                                                                                        |
 | B-3 | Lazy[T] cycle breaking        | runtime/lazy.py (lazy-object-proxy)                                                                   |
 
-### 4.2 Code statistics
+### Code statistics
 
 ```text
 Module Path Purpose
@@ -366,7 +371,7 @@ packages/di-effect-observability/src/di_effect_observability/plugins/opentelemet
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
-### 4.3 Type checking
+### Type checking
 
 ```bash
 RUN-90
@@ -377,7 +382,7 @@ RUN-90
 
 ## Next Steps
 
-Read [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) for:
+Read [04 Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md) for:
 
 - Progressive compilation (ADR-013)
 - Global cache (ADR-016)

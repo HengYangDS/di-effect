@@ -1,4 +1,4 @@
-# 11. Integration & Alignment
+# Integration & Alignment
 
 Integration with DI+Effect, promotion checklists, and end-to-end flows
 

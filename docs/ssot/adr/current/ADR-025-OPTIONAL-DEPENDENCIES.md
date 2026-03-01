@@ -3,7 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-24
 - **Updated**: 2026-02-18
 - **Latest Version**: 1.5
@@ -125,7 +125,7 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  ([context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Compat boundary**: Backport packages are accessed via `di_effect_compat`; stdlib path is used
   when identical (ADR-032).
 - **Isolation**: The module does not import optional packages at import time.

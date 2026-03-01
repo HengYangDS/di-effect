@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Environment and Release
+# Scale and SLA: Environment and Release
 
 - **Last Updated**: 2026-02-20
 

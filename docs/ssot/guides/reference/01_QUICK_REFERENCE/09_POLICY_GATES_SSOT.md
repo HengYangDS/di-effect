@@ -2,11 +2,11 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [01_QUICK_REFERENCE.md](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
 
-- Full policy gate: RUN-01 in [05_RUNBOOK_REGISTRY.md](../05_RUNBOOK_REGISTRY.md).
+- Full policy gate: RUN-01 in [Runbook Registry](../05_RUNBOOK_REGISTRY.md).
 
 - Preview gate list: `python -m scripts.run.run_policy --list` (`--json` for machine output).
 
@@ -19,4 +19,4 @@
 - Format selection guard: `python -m scripts.checks.check_format_selection`.
 
 - Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in
-  [05_RUNBOOK_REGISTRY.md](../05_RUNBOOK_REGISTRY.md).
+  [Runbook Registry](../05_RUNBOOK_REGISTRY.md).

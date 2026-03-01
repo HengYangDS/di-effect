@@ -73,7 +73,7 @@ pip install acryl-datahub  # For catalog emission
 
 ## Examples in This Directory
 
-### 1. monitoring.py (Stage 1: Monitoring Foundation)
+### monitoring.py (Stage 1: Monitoring Foundation)
 
 **Time**: 25 minutes | **Level**: 🟡 Intermediate | **Lines**: 152
 
@@ -152,7 +152,7 @@ python -m examples.advanced_production.monitoring
 
 **Production Use Case**: Daily monitoring dashboard for batch ETL pipelines
 
-### 2. governance.py (Stage 2: Governance & Catalog)
+### governance.py (Stage 2: Governance & Catalog)
 
 **Time**: 40 minutes | **Level**: 🔴 Advanced | **Lines**: 186
 
@@ -262,19 +262,19 @@ python -m examples.advanced_production.governance
    - `deny` rules: Negative match blocks access (takes precedence)
    - `default_allow=False`: Fail-closed security posture
 
-2. **Data Map Views**:
+1. **Data Map Views**:
 
    - Role-specific: Analyst sees gold-tier datasets only
    - Redaction: Sensitive fields (contact info) hidden
    - Audit trail: All access attempts logged
 
-3. **Multi-Platform Integration**:
+1. **Multi-Platform Integration**:
 
    - DataHub: Search and discovery UI
    - OpenLineage: Job lineage tracking (Airflow/Dagster)
    - BI contracts: Tableau/PowerBI integration metadata
 
-### 3. streaming.py (Stage 3: Streaming & PIT Parity)
+### streaming.py (Stage 3: Streaming & PIT Parity)
 
 **Time**: 35 minutes | **Level**: 🔴 Advanced | **Lines**: 213
 
@@ -382,19 +382,19 @@ python -m examples.advanced_production.streaming
    - On crash: Resume from last checkpoint offset
    - No duplicate processing (idempotent zipper merge)
 
-2. **PIT Parity Guarantee**:
+1. **PIT Parity Guarantee**:
 
    - Streaming must produce same result as batch for same events
    - Critical for backtesting accuracy (no streaming-specific bugs)
    - Validated in integration tests
 
-3. **Micro-Batch Size Tuning**:
+1. **Micro-Batch Size Tuning**:
 
    - Too small (1-10): High overhead, frequent checkpoints
    - Too large (10K+): Memory pressure, long crash recovery
    - Sweet spot (100-1000): Balance latency vs throughput
 
-### 4. compliance.py (Stage 4: Compliance & Cost Guardrails)
+### compliance.py (Stage 4: Compliance & Cost Guardrails)
 
 **Time**: 20 minutes | **Level**: 🟡 Intermediate | **Lines**: 156
 
@@ -488,19 +488,19 @@ data)
    - Automatic: No manual code changes per dataset
    - Audit trail: All redactions logged
 
-2. **Access Control**:
+1. **Access Control**:
 
    - Deny rules take precedence (fail-closed security)
    - Reason codes for audit (why access was blocked)
    - Role-based: analyst vs platform vs viewer
 
-3. **Cost Guardrails**:
+1. **Cost Guardrails**:
 
    - Pre-execution cost estimation (no surprise bills)
    - Automatic rejection if over budget
    - Granular tracking (CPU, memory, row processing)
 
-### 5. feature_store.py (Stage 5: Feature Store & ML)
+### feature_store.py (Stage 5: Feature Store & ML)
 
 **Time**: 30 minutes | **Level**: 🔴 Advanced | **Lines**: 269
 
@@ -632,13 +632,13 @@ python -m examples.advanced_production.feature_store
    - Features computed from historical data only
    - Labels aligned with publish dates (not report dates)
 
-2. **Online vs Offline**:
+1. **Online vs Offline**:
 
    - Offline features: Full history for backtesting/training
    - Online features: Latest-only for real-time serving (\<1ms)
    - Lineage tracks both paths
 
-3. **Quality Checks**:
+1. **Quality Checks**:
 
    - Feature validation: All rows have required features
    - Label validation: Training dataset has targets
@@ -653,10 +653,10 @@ python -m examples.advanced_production.feature_store
 **Prerequisites**: Complete all foundation and intermediate examples first!
 
 1. **monitoring.py (25 min)** - Start with monitoring foundation
-2. **compliance.py (20 min)** - Learn PII redaction and cost guardrails
-3. **governance.py (40 min)** - Complete governance workflow
-4. **streaming.py (35 min)** - Add streaming capabilities
-5. **feature_store.py (30 min)** - ML integration patterns
+1. **compliance.py (20 min)** - Learn PII redaction and cost guardrails
+1. **governance.py (40 min)** - Complete governance workflow
+1. **streaming.py (35 min)** - Add streaming capabilities
+1. **feature_store.py (30 min)** - ML integration patterns
 
 ### For Experienced Users
 
@@ -728,7 +728,7 @@ scheduler.run_every(streaming_spec, interval_ms=100)
 
 ## Real-World Applications
 
-### 1. Multi-Stage Data Platform (All Examples Combined)
+### Multi-Stage Data Platform (All Examples Combined)
 
 **Architecture**:
 
@@ -759,7 +759,7 @@ Stage details:
 - Feature count: 500+ factors
 - ML models: 20+ daily retraining
 
-### 2. Cost Optimization Case Study
+### Cost Optimization Case Study
 
 **Before Cost Guardrails** (manual tracking):
 
@@ -794,7 +794,7 @@ if decision.status != "APPROVED":
     raise BudgetExceededError(decision.reason)
 ```
 
-### 3. PII Compliance Case Study
+### PII Compliance Case Study
 
 **Challenge**: Regulatory requirement to redact PII in all non-production environments.
 
@@ -828,7 +828,7 @@ if env != "production":
 
 ## Performance Considerations
 
-### 1. Streaming Micro-Batch Tuning
+### Streaming Micro-Batch Tuning
 
 **Kafka Consumer Optimization**:
 
@@ -840,7 +840,7 @@ if env != "production":
 
 **Recommendation**: Use batch size 100-500 for balance.
 
-### 2. Cost Estimation Overhead
+### Cost Estimation Overhead
 
 **Benchmark** (estimate_run_cost):
 
@@ -996,10 +996,10 @@ zipper = merge_cdc_events(events_sorted)
 ### Apply to Your Platform
 
 1. **Start with Monitoring** (Stage 1) - Add observability to existing pipelines
-2. **Add Governance** (Stage 2) - Implement catalog and lineage tracking
-3. **Enable Streaming** (Stage 3) - Migrate hot paths to real-time
-4. **Enforce Compliance** (Stage 4) - Add PII redaction and cost guardrails
-5. **Build Feature Store** (Stage 5) - Integrate ML workflows
+1. **Add Governance** (Stage 2) - Implement catalog and lineage tracking
+1. **Enable Streaming** (Stage 3) - Migrate hot paths to real-time
+1. **Enforce Compliance** (Stage 4) - Add PII redaction and cost guardrails
+1. **Build Feature Store** (Stage 5) - Integrate ML workflows
 
 ### Contribute Back
 

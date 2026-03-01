@@ -1,9 +1,8 @@
-# 8.5 Source Failover Dashboard (Minimal)
+# Source Failover Dashboard (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**:
-  [02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Other Focus Areas - Reliability and Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Make failover/degradation visible at a glance.
 
@@ -21,7 +20,7 @@ Notes:
 
 - Filter by `catalog.tier`, `ownership.team`, and `release.version`.
 - Annotate with audit events (`source.failover`, `source.degraded`) for context.
-- Incident template: [06_INCIDENT_TEMPLATE.md](../../06_INCIDENT_TEMPLATE.md).
+- Incident template: [Data Platform - Operations Runbook - Incident Template (Minimal)](../../06_INCIDENT_TEMPLATE.md).
 
 Minimal Grafana panel snippet (illustrative):
 

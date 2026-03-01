@@ -1,10 +1,10 @@
-# 3. Architecture Concepts
+# Architecture Concepts
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 3.1 Dependency Graph
+## Dependency Graph
 
 | Standard term (EN) | Gloss (EN)        | Forbidden terms  | Notes                       |
 | ------------------ | ----------------- | ---------------- | --------------------------- |
@@ -41,7 +41,7 @@ def detect_cycles_incorrect(self) -> Any:
 
 - Full descriptive names improve readability and reduce cognitive load
 
-### 3.2 Registry
+### Registry
 
 | Standard term (EN) | Gloss (EN)     | Forbidden terms | Notes         |
 | ------------------ | -------------- | --------------- | ------------- |

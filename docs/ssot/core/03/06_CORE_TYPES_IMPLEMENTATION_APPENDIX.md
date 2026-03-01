@@ -1,14 +1,14 @@
-# 03.06 - Core Type Implementation Appendix
+# Core Type Implementation Appendix
 
 - **Document Series**: 03 Implementation Guide (Appendix)
-- **Parent**: [01_CORE_TYPES_IMPLEMENTATION.md](01_CORE_TYPES_IMPLEMENTATION.md)
+- **Parent**: [03 Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)
 - **Status**: Complete
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Core Index](../README.md)
 
 ---
 
-## 3. result/base.py
+## result/base.py
 
 > **Section Goal**: Implement the type-safe Result[E, T] base type and shared combinators. The
 > Success/Failure outcomes live in `result/outcomes.py`.
@@ -85,7 +85,7 @@ class Result(Generic[E, T]):
 
 ---
 
-## 5. computation/core.py
+## computation/core.py
 
 > **Section Goal**: Implement Computation[R, E, T] (Layer 2), combine Effect and dependency
 > analysis, extract dependencies via inspect.signature, and apply ADR-008 caching optimization.

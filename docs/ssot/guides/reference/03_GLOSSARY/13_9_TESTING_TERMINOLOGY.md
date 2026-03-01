@@ -1,10 +1,10 @@
-# 9. Testing Terminology
+# Testing Terminology
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [03_GLOSSARY.md](../03_GLOSSARY.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-## 9.1 Testing Tools
+## Testing Tools
 
 | Standard term (EN) | Gloss (EN) | Forbidden terms | Notes              |
 | ------------------ | ---------- | --------------- | ------------------ |
@@ -37,7 +37,7 @@ injector.register(EmailService, lambda: mock_email, override=True)
 test_injector = Injector()
 ```
 
-### 9.2 Validation and Parity
+### Validation and Parity
 
 | Standard term (EN)            | Gloss (EN)                    | Forbidden terms                              | Notes                                                                  |
 | ----------------------------- | ----------------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |

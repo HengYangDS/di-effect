@@ -1,11 +1,11 @@
 # Data Platform - PIT and CDC - Query and Failure Handling
 
-- **Index**: [../README.md](../README.md)
-- **Section Index**: [README.md](README.md)
-- **Back**: [../../README.md](../../README.md)
-- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](../README.md)
+- **Section Index**: [Data Platform - PIT and CDC](README.md)
+- **Back**: [Guides Index](../../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -137,12 +137,12 @@ Case B: **binlog truncated**
 Recovery checklist (compact):
 
 1. Detect: confirm `data.cdc.lag_s` breach and missing binlog window.
-2. Freeze: pause compaction, hold promotion gates, open incident.
-3. Snapshot: take consistent snapshot and record `snapshot_store.binlog_pos`.
-4. Repair: apply snapshot repair (diff -> close + insert -> tombstone).
-5. Validate: run zipper checks + checksum vs snapshot.
-6. Resume: reset checkpoint, restart CDC from next offset.
-7. Monitor: confirm `pit.gap.count=0` and `quality.pass=true`.
+1. Freeze: pause compaction, hold promotion gates, open incident.
+1. Snapshot: take consistent snapshot and record `snapshot_store.binlog_pos`.
+1. Repair: apply snapshot repair (diff -> close + insert -> tombstone).
+1. Validate: run zipper checks + checksum vs snapshot.
+1. Resume: reset checkpoint, restart CDC from next offset.
+1. Monitor: confirm `pit.gap.count=0` and `quality.pass=true`.
 
 Notes:
 

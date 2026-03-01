@@ -1,7 +1,7 @@
 # Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Expand the Dao -> Fa -> Shu -> Yong map across data platform, ML, research, BI, and AI.

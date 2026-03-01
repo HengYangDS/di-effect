@@ -1,8 +1,8 @@
 # ADR Audit Report: Integration Architecture Pattern Set
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [ADR_AUDIT_REPORT.md](../ADR_AUDIT_REPORT.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
 
 Each adapter follows a standard contract and remains protocol-first and compositional (avoid deep
 inheritance and keep the surface small). The list below captures principles; the Adapter Template is

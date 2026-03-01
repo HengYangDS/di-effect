@@ -4,7 +4,7 @@
 
 ## Guidance
 
-### 4.1 Decision Frameworks
+### Decision Frameworks
 
 #### Trade-off Hierarchy (High weight wins)
 
@@ -30,15 +30,15 @@
 
 > 15: Immediate | 10-15: Schedule | < 10: Defer
 
-### 4.2 Refactoring Strategies
+### Refactoring Strategies
 
 #### 4-Phase Methodology
 
 1. **Understand**: Characterization tests (> 80%), bug patterns, dependency map
-2. **Define**: Check SOLID/DRY/MECE (fix if > 2 violations), match patterns (> 30% complexity
+1. **Define**: Check SOLID/DRY/MECE (fix if > 2 violations), match patterns (> 30% complexity
    reduction)
-3. **Implement**: Single principle/commit, tests green, reversible, < 200 lines diff
-4. **Validate**: LOC -20% (DRY), CCN < 10, coupling -30% (DI), test speed < 10% slower
+1. **Implement**: Single principle/commit, tests green, reversible, < 200 lines diff
+1. **Validate**: LOC -20% (DRY), CCN < 10, coupling -30% (DI), test speed < 10% slower
 
 #### Rule of Three
 
@@ -71,14 +71,14 @@ flags + rollout
 - Test coverage: >= 95%
 - Type checking: 100% pass rate
 
-### 4.3 API Evolution
+### API Evolution
 
 #### 4-Phase Model
 
 1. **Add** (v0.5): Keep old + add new side-by-side
-2. **Document** (v0.5): Deprecation warnings + migration guide
-3. **Deprecate** (v0.6-0.9): 3+ minor versions grace period
-4. **Remove** (v1.0): Major version bump, old API deleted
+1. **Document** (v0.5): Deprecation warnings + migration guide
+1. **Deprecate** (v0.6-0.9): 3+ minor versions grace period
+1. **Remove** (v1.0): Major version bump, old API deleted
 
 #### Versioning
 

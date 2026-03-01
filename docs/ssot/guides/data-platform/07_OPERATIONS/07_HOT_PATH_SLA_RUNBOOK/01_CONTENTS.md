@@ -2,15 +2,15 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 
-- **Reference map**: [07_HOT_PATH_SLA_RUNBOOK.md](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 - [Scope](02_SCOPE.md)
 
 - [SLOs and Budget](03_SLOS_AND_BUDGET.md)
 
-- [Error Budget and Go/No-Go (Minimal)](04_ERROR_BUDGET_AND_GO_NO_GO_MINIMAL.md)
+- [Error Budget and Go-No-Go (Minimal)](04_ERROR_BUDGET_AND_GO_NO_GO_MINIMAL.md)
 
 - [Signals and Dashboards](05_SIGNALS_AND_DASHBOARDS.md)
 

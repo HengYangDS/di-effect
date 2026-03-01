@@ -1,4 +1,4 @@
-# 13. Delivery & Enablement
+# Delivery & Enablement
 
 Project delivery, operations handover, pilot launches, and training
 

@@ -1,4 +1,4 @@
-# 10 Cross-Region and Lifecycle: Retention and Legal Hold
+# Cross-Region and Lifecycle: Retention and Legal Hold
 
 - **Last Updated**: 2026-02-20
 
@@ -17,9 +17,9 @@ Lifecycle states:
 Deletion flow:
 
 1. Submit deletion request and compliance approval.
-2. Validate legal_hold and dependencies.
-3. Execute deletion and generate `purge_report.json`.
-4. Update data map and audit events.
+1. Validate legal_hold and dependencies.
+1. Execute deletion and generate `purge_report.json`.
+1. Update data map and audit events.
 
 Notes:
 

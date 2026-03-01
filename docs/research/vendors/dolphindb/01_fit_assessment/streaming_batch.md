@@ -1,4 +1,4 @@
-# 01 Overview and Fit: Streaming and Unified Batch
+# Overview and Fit: Streaming and Unified Batch
 
 - **Last Updated**: 2026-02-20
 

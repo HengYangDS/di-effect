@@ -1,4 +1,4 @@
-# 17 Closeout Phase Plan: Roadmap
+# Closeout Phase Plan: Roadmap
 
 - **Last Updated**: 2026-02-20
 

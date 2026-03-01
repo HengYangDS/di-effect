@@ -1,4 +1,4 @@
-# 08 Streaming Templates: Quality Validation
+# Streaming Templates: Quality Validation
 
 - **Last Updated**: 2026-02-20
 

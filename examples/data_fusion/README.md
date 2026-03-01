@@ -64,7 +64,7 @@ pip install faker
 
 ## Examples in This Directory
 
-### 1. multi_source_fusion.py
+### multi_source_fusion.py
 
 **Time**: 30 minutes | **Level**: 🔴 Advanced | **Lines**: 277
 
@@ -109,12 +109,12 @@ flowchart LR
 **Business Logic**:
 
 1. `extract_rdbms`: Query SQLite for vendor A data (updated_at=100, 120)
-2. `extract_csv`: Read CSV for vendor B data (updated_at=180, 140)
-3. `merge_bars`: For overlapping `bar_id='2026-01-02|000001.SZ'`:
+1. `extract_csv`: Read CSV for vendor B data (updated_at=180, 140)
+1. `merge_bars`: For overlapping `bar_id='2026-01-02|000001.SZ'`:
    - Vendor A has `updated_at=120` → `close=13.4`
    - Vendor B has `updated_at=180` → `close=13.6`
    - **Result**: Use vendor B (latest timestamp) → `close=13.6`
-4. `load_ddb` + `load_csv`: Write 3 fused rows to both sinks
+1. `load_ddb` + `load_csv`: Write 3 fused rows to both sinks
 
 **Run**:
 
@@ -131,7 +131,7 @@ python -m examples.data_fusion.multi_source_fusion
 
 **Production Use Case**: Daily close price updates with multiple vendor feeds
 
-### 2. multi_source_pit.py
+### multi_source_pit.py
 
 **Time**: 40 minutes | **Level**: 🔴 Advanced | **Lines**: 362
 
@@ -203,10 +203,10 @@ flowchart LR
 **Business Logic**:
 
 1. Extract from 2 sources (RDBMS + CSV)
-2. Normalize into CDC events with conflict resolution
-3. Generate zipper table rows with `valid_from`, `valid_to`, `is_current`
-4. Produce checkpoint for next incremental run
-5. Export metrics (conflicts resolved, sources used)
+1. Normalize into CDC events with conflict resolution
+1. Generate zipper table rows with `valid_from`, `valid_to`, `is_current`
+1. Produce checkpoint for next incremental run
+1. Export metrics (conflicts resolved, sources used)
 
 **Run**:
 
@@ -230,7 +230,7 @@ python -m examples.data_fusion.multi_source_pit
 - Maintaining full history of revisions (vendor A's 13.4 → vendor B's 13.6)
 - Producing checkpoint for incremental updates (only process new data)
 
-### 3. multi_sink.py
+### multi_sink.py
 
 **Time**: 10 minutes | **Level**: 🟡 Intermediate | **Lines**: 148
 
@@ -291,19 +291,19 @@ python -m examples.data_fusion.multi_sink
 
 ### For New Users (Start Here)
 
-#### 1. multi_sink.py (10 min)
+#### multi_sink.py (10 min)
 
 - Simplest pattern: fan-out writes
 - No fusion logic, multiple destinations
 - Learn declarative sink specification
 
-##### 2. multi_source_fusion.py (30 min)
+##### multi_source_fusion.py (30 min)
 
 - Core fusion algorithm: `merge_latest_rows()`
 - Conflict resolution with timestamps
 - Multi-source extraction + multi-sink loads
 
-###### 3. multi_source_pit.py (40 min)
+###### multi_source_pit.py (40 min)
 
 - Complete production workflow
 - Integration with CDC/PIT patterns
@@ -370,7 +370,7 @@ production database configuration.
 
 ## Real-World Applications
 
-### 1. Multi-Vendor Price Consolidation (Implemented in Examples)
+### Multi-Vendor Price Consolidation (Implemented in Examples)
 
 **Scenario**: Hedge fund receives A-share daily bars from 3 vendors:
 
@@ -395,7 +395,7 @@ production database configuration.
 - Storage: 3x raw data size (full history in zipper)
 - Accuracy: 99.97% match with manual verification
 
-### 2. Fundamental Data Aggregation (Extend Example)
+### Fundamental Data Aggregation (Extend Example)
 
 **Scenario**: Quantitative researcher needs financial statement data from:
 
@@ -434,7 +434,7 @@ def normalize_events_multi(rdbms, csv, api) -> Dict[str, object]:
 - Fusion → 6,000 consolidated records (conflicts resolved)
 - Processing time: 5 minutes (parallel extraction)
 
-### 3. Alternative Data Integration (Design Pattern)
+### Alternative Data Integration (Design Pattern)
 
 **Scenario**: Integrate alternative data (social sentiment, satellite imagery, web scraping) with
 traditional market data.
@@ -488,7 +488,7 @@ def normalize_timestamp(row: Row, source: str) -> Row:
 
 ## Performance Considerations
 
-### 1. In-Memory Fusion
+### In-Memory Fusion
 
 **Current Implementation**: `merge_latest_rows()` loads all sources into memory.
 
@@ -529,7 +529,7 @@ def merge_bars_db(rdbms_rows, csv_rows) -> List[Row]:
 - Multiple daily runs (can reuse temp tables)
 - Database has sufficient resources
 
-### 2. Parallel Source Extraction
+### Parallel Source Extraction
 
 The DSL automatically parallelizes independent extractions:
 
@@ -551,7 +551,7 @@ pipeline("fusion").steps(extract_rdbms, extract_csv, extract_api, merge_bars, lo
 
 **Note**: Speedup is linear with number of independent sources.
 
-### 3. Sink Fan-Out Parallelism
+### Sink Fan-Out Parallelism
 
 Multiple sinks for the same dataset execute in parallel:
 
@@ -773,12 +773,12 @@ After mastering data fusion:
    - See fusion in daily factor pipelines
    - Real-world performance characteristics
 
-2. **Orchestrate Daily Jobs** → [`orchestration/`](../orchestration/README.md)
+1. **Orchestrate Daily Jobs** → [`orchestration/`](../orchestration/README.md)
 
    - Schedule multi-source fusion with Airflow
    - Incremental processing with checkpoints
 
-3. **Add Data Quality Checks** → [`governance_and_quality/`](../governance_and_quality/README.md)
+1. **Add Data Quality Checks** → [`governance_and_quality/`](../governance_and_quality/README.md)
 
    - Validate fusion output
    - Track data lineage across vendors

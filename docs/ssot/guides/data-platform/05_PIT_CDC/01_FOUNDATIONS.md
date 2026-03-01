@@ -1,11 +1,11 @@
 # Data Platform - PIT and CDC - Foundations
 
-- **Index**: [../README.md](../README.md)
-- **Section Index**: [README.md](README.md)
-- **Back**: [../../README.md](../../README.md)
-- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](../README.md)
+- **Section Index**: [Data Platform - PIT and CDC](README.md)
+- **Back**: [Guides Index](../../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -163,13 +163,13 @@ Key takeaways:
 - Store `table_name` as STRING; cast from SYMBOL when writing from raw CDC.
 - Schema details are defined in the PIT/CDC chapters (linked below).
 
-| Table              | Purpose             | Partition key | Notes                                                                                    |
-| ------------------ | ------------------- | ------------- | ---------------------------------------------------------------------------------------- |
-| `cdc_checkpoint`   | resume CDC          | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-checkpoint---minimal)    |
-| `cdc_event_log`    | idempotency         | `event_id`    | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
-| `cdc_watermark`    | event-time boundary | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
-| `cdc_late_buffer`  | late-event buffer   | `table_name`  | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
-| `cdc_gap_registry` | missing intervals   | `table_name`  | see [04_PIT_QUERY_FAILURES.md](04_PIT_QUERY_FAILURES.md#gap-registry-table-dolphindb)    |
+| Table              | Purpose             | Partition key | Notes                                                                                                                   |
+| ------------------ | ------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `cdc_checkpoint`   | resume CDC          | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-checkpoint---minimal)    |
+| `cdc_event_log`    | idempotency         | `event_id`    | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
+| `cdc_watermark`    | event-time boundary | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
+| `cdc_late_buffer`  | late-event buffer   | `table_name`  | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
+| `cdc_gap_registry` | missing intervals   | `table_name`  | see [Data Platform - PIT and CDC - Query and Failure Handling](04_PIT_QUERY_FAILURES.md#gap-registry-table-dolphindb)   |
 
 Notes:
 
@@ -414,6 +414,6 @@ Notes:
 
 - Policy keys live in the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Policy
   DSL - Metadata Keys is the documentation mirror (see
-  [../90_APPENDIX.md](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)); metrics are
+  [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)); metrics are
   emitted by adapters and hooks.
 - Prefer adapter defaults only when metadata is missing.

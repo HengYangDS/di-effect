@@ -1,4 +1,4 @@
-# 06 SLA and Supplier Management: SLA Contracts
+# SLA and Supplier Management: SLA Contracts
 
 - **Last Updated**: 2026-02-20
 

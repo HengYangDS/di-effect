@@ -1,4 +1,4 @@
-# 06 SLA and Supplier Management: Vendor Strategy
+# SLA and Supplier Management: Vendor Strategy
 
 - **Last Updated**: 2026-02-20
 

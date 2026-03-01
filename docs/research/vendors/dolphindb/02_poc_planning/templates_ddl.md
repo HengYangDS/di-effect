@@ -1,4 +1,4 @@
-# 07 Core Templates: DDL
+# Core Templates: DDL
 
 - **Last Updated**: 2026-02-20
 

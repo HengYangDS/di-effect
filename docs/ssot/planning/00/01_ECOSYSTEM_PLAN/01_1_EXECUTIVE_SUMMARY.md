@@ -1,8 +1,8 @@
-# 1. Executive Summary
+# Executive Summary
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
-- **Reference map**: [01_ECOSYSTEM_PLAN.md](../01_ECOSYSTEM_PLAN.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
 This plan defines the full di-effect ecosystem with a strict core and a wide extension landscape.
 The five-layer core architecture remains the only runtime engine. Field capabilities are absorbed

@@ -1,4 +1,4 @@
-# 07. Optimization & Tuning
+# Optimization & Tuning
 
 Performance tuning, query optimization, and advanced techniques
 

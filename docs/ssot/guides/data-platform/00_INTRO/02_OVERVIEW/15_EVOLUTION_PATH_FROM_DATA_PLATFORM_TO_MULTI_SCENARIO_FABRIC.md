@@ -1,7 +1,7 @@
 # Evolution Path - From Data Platform to Multi-Scenario Fabric
 
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 > **Goal**: Show how the platform evolves without rewriting the kernel.
@@ -9,10 +9,10 @@
 Phases (top-down):
 
 1. **Kernel stabilization**: DI-Effect core + policy registry are stable and audited.
-2. **Data platform baseline**: ingestion + PIT/CDC + quality + deterministic export.
-3. **Governance hardening**: lineage, catalog, and audit sink in strict mode.
-4. **Scenario expansion**: ML, BI, AI, and research layers adopt the same spec + policy contracts.
-5. **Fabric convergence**: cross-domain workflows (features -> strategies -> BI) share lineage and
+1. **Data platform baseline**: ingestion + PIT/CDC + quality + deterministic export.
+1. **Governance hardening**: lineage, catalog, and audit sink in strict mode.
+1. **Scenario expansion**: ML, BI, AI, and research layers adopt the same spec + policy contracts.
+1. **Fabric convergence**: cross-domain workflows (features -> strategies -> BI) share lineage and
    policy gates.
 
 Notes:
