@@ -61,7 +61,7 @@ DISALLOWED_JSON = {
 
 JSON_ALLOWED_FILES = {
     '.ai/mcp/mcp.json',
-    '.config/lint/mermaid.json',
+    '.config/lint/markdown/mermaid.json',
     'packages/di-effect-data/src/di_effect_data/policy/registry.json',
     'resources/locks/format-compliance.baseline.json',
     'resources/locks/release.lock.json',
@@ -73,7 +73,8 @@ JSON_ALLOWED_FILES = {
     'tests/allure_categories.json',
     'tools/likec4/package.json',
     'tools/likec4/package-lock.json',
-    'tools/mcp/mcp.json',
+    'tools/mcp/templates/mcp.json',
+    'tools/mcp/templates/mcp.shared.json',
 }
 
 JSON_ALLOWED_PREFIXES = {

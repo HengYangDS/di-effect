@@ -28,6 +28,12 @@ def _quote_issues(doc_literal: str, context: str = 'library') -> List[str]:
     return check_module_layout._docstring_quote_violations(code.splitlines(), tree, context)
 
 
+def _private_docstring_issues(code: str, context: str = 'library') -> List[str]:
+    """Return private docstring issues."""
+    tree = ast.parse(code)
+    return check_module_layout._private_docstring_reason_violations(tree, context)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -69,3 +75,58 @@ def test_docstring_template_requires_closing_quotes_on_new_line():
 def test_docstring_template_allows_closing_quotes_on_new_line():
     doc = '"""Module summary.\n\nResponsibility: Own X.\nUsage: Use for Y.\nBoundary: No Z.\n"""'
     assert _quote_issues(doc) == []
+
+
+def test_private_multiline_docstring_requires_reason():
+    code = '''\
+def _helper(value):
+    """Summary.
+
+    Args:
+        value: Something.
+    """
+    return value
+'''
+    issues = _private_docstring_issues(code)
+    assert any('Private docstring' in issue for issue in issues)
+
+
+def test_private_multiline_docstring_allows_notes():
+    code = '''\
+def _helper():
+    """Summary.
+
+    Notes:
+        Explains why this helper exists.
+    """
+    return None
+'''
+    assert _private_docstring_issues(code) == []
+
+
+def test_private_multiline_docstring_allows_raises():
+    code = '''\
+def _helper(value):
+    """Summary.
+
+    Raises:
+        ValueError: When value is invalid.
+    """
+    if value:
+        raise ValueError('bad')
+    return None
+'''
+    assert _private_docstring_issues(code) == []
+
+
+def test_private_docstring_rule_skips_test_context():
+    code = '''\
+def _helper(value):
+    """Summary.
+
+    Args:
+        value: Something.
+    """
+    return value
+'''
+    assert _private_docstring_issues(code, context='test') == []
