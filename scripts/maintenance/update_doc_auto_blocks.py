@@ -968,7 +968,11 @@ def _parse_date(value: str) -> Optional[date]:
 
 
 def main() -> int:
-    """Run the auto-block updater CLI."""
+    """Run the auto-block updater CLI.
+
+    Returns:
+        int: Exit code.
+    """
     return run_app(app)
 
 

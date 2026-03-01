@@ -56,7 +56,20 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    """Run the fast-forward sync CLI."""
+    """Run the fast-forward sync CLI.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        source (str): Source ref to fast-forward from.
+        target (str): Target ref to fast-forward.
+        push (bool): Whether to push the update.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(source=source, target=target, push=push)
     apply_cli_options(
         ctx,
@@ -173,7 +186,11 @@ def _run(args: SimpleNamespace, *, root: Path) -> int:
 
 
 def main() -> int:
-    """Run the CLI application."""
+    """Run the CLI application.
+
+    Returns:
+        int: Exit code.
+    """
     return run_app(app)
 
 
