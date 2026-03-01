@@ -43,6 +43,13 @@ CACHE_PATH_ENV = 'DI_EFFECT_MARKDOWN_LINT_CACHE_PATH'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/markdownlint.json')
 _WINDOWS_LONG_PATH_THRESHOLD = 248
+LEGACY_CONFIGS = [
+    Path('.config/lint/markdownlint-cli2.yaml'),
+    Path('.config/lint/.markdownlint-cli2.jsonc'),
+    Path('.config/lint/markdown.markdownlint-cli2.yaml'),
+    Path('.config/lint/markdownlint-cli2.jsonc'),
+    Path('.config/lint/markdown.markdownlint-cli2.jsonc'),
+]
 
 # ============================================================================
 # CLI
@@ -91,6 +98,13 @@ def run(
         script_path=Path(__file__),
     )
     root = repo_root()
+    legacy_configs = _find_legacy_configs(root)
+    if legacy_configs:
+        emit_line('Deprecated markdownlint config paths detected:', file=sys.stderr)
+        for path in legacy_configs:
+            rel = path.relative_to(root).as_posix()
+            emit_line(f'- {rel}', file=sys.stderr)
+        return 2
     config_path = normalize_path(Path(args.config), root)
     if not config_path.exists():
         emit_line(f'Config file not found: {config_path}', file=sys.stderr)
@@ -167,6 +181,15 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
     if raw:
         return Path(raw).expanduser().resolve()
     return (root / DEFAULT_CACHE_PATH).resolve()
+
+
+def _find_legacy_configs(root: Path) -> List[Path]:
+    hits: List[Path] = []
+    for path in LEGACY_CONFIGS:
+        candidate = root / path
+        if candidate.exists():
+            hits.append(candidate)
+    return hits
 
 
 def _cache_key(config_path: Path) -> str:

@@ -9,16 +9,17 @@ Boundary: Re-exports di_effect_cli.agents.core.identity only.
 # Imports
 # ============================================================================
 
-from di_effect_cli.agents.core.identity import get_agent_id
-from di_effect_cli.agents.core.identity import validate_task_id
+from di_effect_cli.agents._legacy_shim import export_legacy_shim
 
 # ============================================================================
 # Exports
 # ============================================================================
 
-_LEGACY_SHIM = True
-
-__all__ = [
-    'get_agent_id',
-    'validate_task_id',
-]
+export_legacy_shim(
+    globals(),
+    'di_effect_cli.agents.core.identity',
+    (
+        'get_agent_id',
+        'validate_task_id',
+    ),
+)

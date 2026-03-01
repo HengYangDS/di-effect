@@ -79,6 +79,7 @@ and assumption schema.
 | `python -m scripts.generate.generate_pyproject_layout`              | Generate canonical pyproject.                                                    | `scripts/generate/generate_pyproject_layout.py`              |
 | `python -m scripts.generate.generate_resource_registry`             | Generate resource registry and lock data from resource packs.                    | `scripts/generate/generate_resource_registry.py`             |
 | `python -m scripts.generate.resource_tool`                          | Resource pack helper tooling.                                                    | `scripts/generate/resource_tool.py`                          |
+| `python -m scripts.git.fast_forward_master`                         | Fast-forward master from dev with guardrails.                                    | `scripts/git/fast_forward_master.py`                         |
 | `python -m scripts.git.setup`                                       | Git setup command.                                                               | `scripts/git/setup.py`                                       |
 | `python -m scripts.lint.check_doc_links`                            | Check documentation internal links for broken references.                        | `scripts/lint/check_doc_links.py`                            |
 | `python -m scripts.maintenance.add_doc_dates`                       | Add 'Last Updated' field to documents missing it.                                | `scripts/maintenance/add_doc_dates.py`                       |
@@ -97,6 +98,7 @@ and assumption schema.
 | `python -m scripts.maintenance.normalize_module_layout`             | Normalize module layout section ordering and divider spacing.                    | `scripts/maintenance/normalize_module_layout.py`             |
 | `python -m scripts.maintenance.normalize_tools_state`               | Normalize tool state from tools/ into var/tools.                                 | `scripts/maintenance/normalize_tools_state.py`               |
 | `python -m scripts.maintenance.normalize_var_layout`                | Normalize var/ layout into canonical subdirectories.                             | `scripts/maintenance/normalize_var_layout.py`                |
+| `python -m scripts.maintenance.record_quality_trends`               | Record quality trend metrics for lint/doc/layout checks.                         | `scripts/maintenance/record_quality_trends.py`               |
 | `python -m scripts.maintenance.scaffold_creative_mode`              | Scaffold creative-destructive evidence templates.                                | `scripts/maintenance/scaffold_creative_mode.py`              |
 | `python -m scripts.maintenance.scaffold_format_templates`           | Scaffold format templates for repo configs.                                      | `scripts/maintenance/scaffold_format_templates.py`           |
 | `python -m scripts.maintenance.scan_placeholders`                   | Scan documentation for placeholder tokens outside template roots.                | `scripts/maintenance/scan_placeholders.py`                   |

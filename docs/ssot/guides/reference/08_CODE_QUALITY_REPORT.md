@@ -249,6 +249,13 @@ All passing:
 - Ruff: Zero issues ✅
 - Mypy: Zero errors ✅
 - All tests passing ✅
+- Lint/doc/layout gates must pass before dev -> master sync ✅
+
+### Quality Trend Tracking
+
+- `python -m scripts.maintenance.record_quality_trends` records lint/doc/layout gate outcomes.
+- Outputs: `var/reports/quality/quality-trends.jsonl`, `var/artifacts/docs/metrics.json`.
+- CI stores these outputs as artifacts for historical trend review.
 
 ---
 

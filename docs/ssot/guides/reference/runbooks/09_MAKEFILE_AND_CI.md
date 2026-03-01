@@ -43,14 +43,34 @@
 
 ---
 
+## GitLab CI Branch Sync
+
+- Pipeline file: `.gitlab-ci.yml`.
+- Runs on pushes to `dev`.
+- Gates: quality trends (lint/doc/layout), compliance report, fast tests.
+- Sync job uses `python -m scripts.git.fast_forward_master` to fast-forward `master` from `dev`.
+- Push auth requires `CI_REPOSITORY_URL` or `CI_PUSH_TOKEN` (preferred) or `CI_JOB_TOKEN` with write access.
+- If `master` diverges, sync fails and requires manual resolution.
+
+---
+
+## Merge Request Hygiene
+
+- If a dev -> master MR remains open after sync, close it as merged to avoid stale status.
+- Use fast-forward only; avoid merge commits for `dev -> master` alignment.
+
+---
+
 ## CI Local Equivalents
 
-CI workflows are disabled; use these local commands instead.
+GitLab CI is enabled for dev -> master sync; use these local commands to reproduce the gates.
 
-| CI Job         | Local Command                          | Notes  |
-| -------------- | -------------------------------------- | ------ |
-| Policy gates   | `python -m scripts.run.run_policy`     | RUN-01 |
-| Tests          | `python -m scripts.run.run_tests`      | RUN-10 |
-| Docs checks    | `python -m scripts.run.run_doc_checks` | RUN-16 |
-| Lint + format  | `make lint`                            | RUN-76 |
-| Pre-commit all | `python -m pre_commit run --all-files` | RUN-96 |
+| CI Job            | Local Command                                         | Notes  |
+| ----------------- | ----------------------------------------------------- | ------ |
+| Quality trends    | `python -m scripts.maintenance.record_quality_trends` | RUN-99 |
+| Compliance report | `python -m scripts.run.run_compliance_report`         | RUN-01 |
+| Tests (fast)      | `python -m scripts.run.run_tests --fast`              | RUN-10 |
+| Policy gates      | `python -m scripts.run.run_policy`                    | RUN-01 |
+| Docs checks       | `python -m scripts.run.run_doc_checks`                | RUN-16 |
+| Lint + format     | `make lint`                                           | RUN-76 |
+| Pre-commit all    | `python -m pre_commit run --all-files`                | RUN-96 |

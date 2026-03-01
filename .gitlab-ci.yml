@@ -1,0 +1,72 @@
+# ==============================================================================
+# GitLab CI - Dev -> Master Sync
+# ==============================================================================
+image: python:3.12
+
+stages:
+  - validate
+  - sync
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_NO_PYTHON_VERSION_WARNING: "1"
+  DI_EFFECT_POLICY_DOCS_CHANGED_ONLY: "1"
+
+cache:
+  paths:
+    - .cache/pip
+
+before_script:
+  - python -m pip install --upgrade pip
+  - |
+    if [ -f .config/requirements/requirements-dev.lock ]; then
+      python -m pip install -r .config/requirements/requirements-dev.lock
+    else
+      python -m pip install -r .config/requirements/requirements-dev.txt
+    fi
+quality_trends:
+  stage: validate
+  script:
+    - apt-get update
+    - apt-get install -y nodejs npm
+    - python -m scripts.maintenance.record_quality_trends
+  artifacts:
+    when: always
+    paths:
+      - var/reports/quality/
+      - var/artifacts/docs/metrics.json
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+compliance_report:
+  stage: validate
+  script:
+    - python -m scripts.run.run_compliance_report
+  artifacts:
+    when: always
+    paths:
+      - var/reports/compliance/
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+tests_fast:
+  stage: validate
+  script:
+    - python -m scripts.run.run_tests --fast
+  artifacts:
+    when: always
+    paths:
+      - var/reports/tests/
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+sync_master:
+  stage: sync
+  needs:
+    - quality_trends
+    - compliance_report
+    - tests_fast
+  variables:
+    GIT_STRATEGY: fetch
+    GIT_DEPTH: "0"
+  script:
+    - python -m scripts.git.fast_forward_master --source origin/dev --target origin/master
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'

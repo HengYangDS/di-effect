@@ -10,6 +10,7 @@ Thanks for contributing to di-effect!
 - dev: active development work
 
 Open merge requests from feature branches into dev, then merge dev into master for releases.
+Close dev -> master MRs once master is fast-forwarded to avoid stale open requests.
 
 ---
 

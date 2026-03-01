@@ -1,0 +1,219 @@
+#!/usr/bin/env python
+"""Record quality trend metrics for lint/doc/layout checks.
+
+Responsibility: Run mandatory quality checks and append trend data.
+Usage: python -m scripts.maintenance.record_quality_trends --output <path>
+Boundary: Records metrics under var/reports without mutating source files.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import os
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Optional
+
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
+from di_effect_stdlib.logging.formatting import utc_now
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._git_utils import git_head_branch
+from scripts._shared._git_utils import git_head_sha
+from scripts._shared._script_utils import ensure_output_file
+from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'quality' / 'quality-trends.jsonl'
+RUFF_PATHS = [
+    'packages',
+    'scripts',
+    'tests',
+    'examples',
+    'tools',
+    'docs',
+    'conftest.py',
+    'sitecustomize.py',
+]
+
+CHECKS = [
+    (
+        'ruff_check',
+        [sys.executable, '-m', 'ruff', 'check', *RUFF_PATHS],
+    ),
+    (
+        'ruff_format',
+        [sys.executable, '-m', 'ruff', 'format', '--check', *RUFF_PATHS],
+    ),
+    (
+        'config_layout',
+        [sys.executable, '-m', 'scripts.checks.check_config_layout'],
+    ),
+    (
+        'doc_checks_fast',
+        [sys.executable, '-m', 'scripts.run.run_doc_checks_fast'],
+    ),
+    (
+        'doc_metrics',
+        [sys.executable, '-m', 'scripts.checks.check_doc_metrics'],
+    ),
+]
+DOC_METRICS_PATH = Path('var/artifacts/docs/metrics.json')
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Record quality trend metrics.', add_completion=False)
+
+_OUTPUT_OPTION = typer.Option(
+    DEFAULT_OUTPUT,
+    '--output',
+    help='Output JSONL path for quality trends.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    output: Path = _OUTPUT_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(output=output)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = repo_root()
+    return _run(args, root=root)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run_check(name: str, command: List[str], *, root: Path) -> Dict[str, object]:
+    emit_line(f'Running {name}...')
+    start = time.monotonic()
+    result = run_command(command, cwd=root)
+    duration_ms = int((time.monotonic() - start) * 1000)
+    return {
+        'ok': result.returncode == 0,
+        'exit_code': result.returncode,
+        'duration_ms': duration_ms,
+    }
+
+
+def _run_checks(root: Path) -> Dict[str, Dict[str, object]]:
+    results: Dict[str, Dict[str, object]] = {}
+    for name, command in CHECKS:
+        results[name] = _run_check(name, command, root=root)
+    return results
+
+
+def _overall_ok(results: Dict[str, Dict[str, object]]) -> bool:
+    required = [name for name in results if name != 'doc_metrics']
+    return all(results[name].get('ok', False) for name in required)
+
+
+def _collect_doc_metrics(root: Path) -> Dict[str, object]:
+    path = root / DOC_METRICS_PATH
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    file_counts = payload.get('file_counts', {})
+    quality = payload.get('quality_indicators', {})
+    size = payload.get('size_distribution', {})
+    metadata = payload.get('metadata_coverage', {})
+    return {
+        'total_docs': file_counts.get('total_docs'),
+        'ssot_docs': file_counts.get('ssot_docs'),
+        'documentation_health': quality.get('documentation_health'),
+        'size_compliance_pct': quality.get('size_compliance_pct'),
+        'metadata_completeness': quality.get('metadata_completeness'),
+        'oversized_docs_count': quality.get('oversized_docs_count'),
+        'size_average': size.get('average'),
+        'size_max': size.get('max'),
+        'status_coverage_pct': metadata.get('status_coverage_pct'),
+        'reference_map_coverage_pct': metadata.get('reference_map_coverage_pct'),
+    }
+
+
+def _resolve_git_metadata(root: Path) -> Dict[str, str]:
+    commit = os.getenv('CI_COMMIT_SHA') or git_head_sha(root) or 'unknown'
+    branch = os.getenv('CI_COMMIT_BRANCH') or git_head_branch(root) or 'unknown'
+    return {'commit': commit, 'branch': branch}
+
+
+def _build_entry(
+    *,
+    root: Path,
+    results: Dict[str, Dict[str, object]],
+) -> Dict[str, object]:
+    meta = _resolve_git_metadata(root)
+    doc_metrics = _collect_doc_metrics(root)
+    ok = _overall_ok(results)
+    return {
+        'timestamp': utc_now(),
+        'commit': meta['commit'],
+        'branch': meta['branch'],
+        'checks': results,
+        'doc_metrics': doc_metrics,
+        'ok': ok,
+    }
+
+
+def _append_entry(output: Path, entry: Dict[str, object]) -> None:
+    output_path = ensure_output_file(output)
+    with output_path.open('a', encoding='utf-8') as handle:
+        handle.write(json.dumps(entry, sort_keys=True) + '\n')
+
+
+def _run(args: SimpleNamespace, *, root: Path) -> int:
+    results = _run_checks(root)
+    entry = _build_entry(root=root, results=results)
+    _append_entry(args.output, entry)
+    emit_line(f'Quality trend entry appended: {args.output}')
+    if not entry.get('ok', False):
+        emit_line('Quality gates failed; see check results.', file=sys.stderr)
+        return 1
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

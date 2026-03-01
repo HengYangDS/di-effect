@@ -9,16 +9,17 @@ Boundary: Re-exports di_effect_cli.agents.core.config only.
 # Imports
 # ============================================================================
 
-from di_effect_cli.agents.core.config import load_git_config
-from di_effect_cli.agents.core.config import load_score_config
+from di_effect_cli.agents._legacy_shim import export_legacy_shim
 
 # ============================================================================
 # Exports
 # ============================================================================
 
-_LEGACY_SHIM = True
-
-__all__ = [
-    'load_git_config',
-    'load_score_config',
-]
+export_legacy_shim(
+    globals(),
+    'di_effect_cli.agents.core.config',
+    (
+        'load_git_config',
+        'load_score_config',
+    ),
+)
