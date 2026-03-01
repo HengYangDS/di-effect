@@ -13,12 +13,12 @@ signals and review obligations across docs, see [00 Documentation Audit](00_DOC_
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 2387 total, 0 failed, 0 skipped
-- Coverage (line-rate): 95.12% (source: var/reports/tests/coverage.xml)
+- Tests (latest junit): unknown total, unknown failed, unknown skipped
+- Coverage (line-rate): unknown (source: var/reports/tests/coverage.xml)
 - ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
 - Packages: 30 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test run: 2026-03-01T00:24:38Z
+- Test run: unknown
 
 <!-- /DOC-AUTO -->
 

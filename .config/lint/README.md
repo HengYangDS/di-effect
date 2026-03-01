@@ -21,7 +21,7 @@ Centralized linting and formatting configs used by repo tooling and pre-commit h
 ### Markdown + Prose
 
 - `markdown.md`: Entry point for Markdown lint configs.
-- `markdown.markdownlint-cli2.jsonc`: markdownlint config (`scripts.checks.check_markdown_lint`).
+- `markdown.markdownlint-cli2.yaml`: markdownlint config (`scripts.checks.check_markdown_lint`).
 - `mermaid.json`: Mermaid CLI config (`scripts.checks.check_mermaid_render`).
 - `mdformat.toml`: mdformat config (`scripts.run.run_markdown_format`), with explicit
   extensions/codeformatters to avoid environment drift.
