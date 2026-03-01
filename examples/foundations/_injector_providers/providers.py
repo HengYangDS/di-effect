@@ -7,6 +7,7 @@
 import functools
 
 from di_effect_core.markers.injection import Inject
+from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_int
 from di_effect_stdlib.logging.output import ConsoleOutput
@@ -30,7 +31,7 @@ def provide_database_config() -> DatabaseConfig:
         DatabaseConfig: Configured database settings.
     """
     _output().info('provider_database_config')
-    host = get_env('DI_EFFECT_EXAMPLE_DB_HOST', default='localhost')
+    host = get_env('DI_EFFECT_EXAMPLE_DB_HOST', default=resolve_default_host())
     port = get_env_int('DI_EFFECT_EXAMPLE_DB_PORT', default=5432)
     database = get_env('DI_EFFECT_EXAMPLE_DB_NAME', default='production_db')
     return DatabaseConfig(host=host, port=port, database=database)

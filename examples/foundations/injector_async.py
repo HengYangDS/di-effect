@@ -24,6 +24,7 @@ from di_effect_core.result.outcomes import Success
 from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_equal
+from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_int
 from di_effect_stdlib.logging.output import ConsoleOutput
@@ -38,7 +39,7 @@ class DatabaseConfig:
 
     def __init__(self) -> None:
         """Initialize database configuration."""
-        self.host = get_env('DI_EFFECT_EXAMPLE_DB_HOST', default='localhost')
+        self.host = get_env('DI_EFFECT_EXAMPLE_DB_HOST', default=resolve_default_host())
         self.port = get_env_int('DI_EFFECT_EXAMPLE_DB_PORT', default=5432)
         _output().info('config_created')
 

@@ -64,17 +64,19 @@ annualized.
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  l1["Layer 1: Core Contracts (foundations/)"]
-  l2["Layer 2: Pipeline DSL (dsl_and_pipelines/)"]
-  l3["Layer 3: Data Ingestion (data_ingestion/)"]
-  l4["Layer 4: CDC/PIT (cdc_and_pit/)"]
-  l5["Layer 5: Quant Scenarios (quant_scenarios/)"]
-  l6["Layer 6: Data Fusion (data_fusion/)"]
-  l7["Layer 7: Governance & Quality (governance_and_quality/)"]
-  l8["Layer 8: Orchestration (orchestration/)"]
-  l9["Layer 9: Advanced Topics (advanced_production/)"]
+  l1["L1 Core"]
+  l2["L2 Pipeline"]
+  l3["L3 Ingest"]
+  l4["L4 CDC/PIT"]
+  l5["L5 Quant"]
+  l6["L6 Fusion"]
+  l7["L7 Gov+Q"]
+  l8["L8 Orchestr"]
+  l9["L9 Advanced"]
   l1 --> l2 --> l3 --> l4 --> l5 --> l6 --> l7 --> l8 --> l9
 ```
+
+Legend: L1 foundations/ · L2 dsl_and_pipelines/ · L3 data_ingestion/ · L4 cdc_and_pit/ · L5 quant_scenarios/ · L6 data_fusion/ · L7 governance_and_quality/ · L8 orchestration/ · L9 advanced_production/
 
 Layer focus notes:
 

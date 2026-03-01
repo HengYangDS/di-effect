@@ -20,8 +20,10 @@ from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_db.dolphindb.client import create_dolphindb_session
 from di_effect_db.dolphindb.client import run_dolphindb_script
+from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.io.text import read_text
 from examples.quant_scenarios._daily_factor_pipeline.types import FactorRow
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
 
@@ -31,6 +33,9 @@ from examples.quant_scenarios._daily_factor_pipeline.types import Row
 
 DOLPHINDB = optional('dolphindb')
 PANDAS = optional('pandas')
+TEMPLATE_DIR = Path(__file__).resolve().parent / 'scripts'
+ENSURE_TABLE_TEMPLATE = TEMPLATE_DIR / 'ensure_table.dos'
+RESET_TABLE_TEMPLATE = TEMPLATE_DIR / 'reset_table.dos'
 
 # ============================================================================
 # Helpers
@@ -39,13 +44,22 @@ PANDAS = optional('pandas')
 
 def _ddb_env_config() -> Dict[str, object]:
     """Return DolphinDB env config."""
+    default_host = resolve_default_host()
     return {
         'enabled': get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False),
         'reset': get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True),
-        'url': get_env('DI_EFFECT_IT_DOLPHINDB_URL', default='localhost:8848'),
+        'url': get_env('DI_EFFECT_IT_DOLPHINDB_URL', default=f'{default_host}:8848'),
         'user': get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
         'password': get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
     }
+
+
+def _render_ddb_template(path: Path, **params: object) -> str:
+    """Render a DolphinDB script template with placeholders."""
+    template = read_text(path, encoding='utf-8')
+    for key, value in params.items():
+        template = template.replace(f'__{key.upper()}__', str(value))
+    return template
 
 
 def _connect_dolphindb_from_env(*, enabled: Optional[bool] = None) -> Tuple[Optional[object], bool]:
@@ -121,33 +135,25 @@ def _ensure_ddb_table(session, database: str, table_name: str, schema: str) -> D
     columns = '`' + '`'.join(spec['columns'])
     types = '[' + ', '.join(spec['types']) + ']'
     schema_expr = f'table(1:0, {columns}, {types})'
-    session.run(
-        f'if (!existsDatabase("{database}")) {{ database("{database}", HASH, [STRING, 16]) }}'
+    script = _render_ddb_template(
+        ENSURE_TABLE_TEMPLATE,
+        database=database,
+        table=table_name,
+        schema_expr=schema_expr,
+        partition_col=spec['partition_col'],
     )
-    session.run(
-        f'''
-schema = {schema_expr}
-if (!existsTable("{database}", "{table_name}")) {{
-    db = database("{database}")
-    db.createPartitionedTable(schema, `{table_name}, `{spec['partition_col']})
-}}
-'''
-    )
+    session.run(script)
     return spec
 
 
 def _reset_ddb_table(session, database: str, table_name: str) -> None:
     """Reset DDB table."""
-    session.run(
-        f'''
-if (existsDatabase("{database}")) {{
-    db = database("{database}")
-    if (existsTable("{database}", "{table_name}")) {{
-        dropTable(db, "{table_name}")
-    }}
-}}
-'''
+    script = _render_ddb_template(
+        RESET_TABLE_TEMPLATE,
+        database=database,
+        table=table_name,
     )
+    session.run(script)
 
 
 def _reset_dolphindb_tables(session) -> None:

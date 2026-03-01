@@ -1,0 +1,7 @@
+if (!existsDatabase("__DATABASE__")) { database("__DATABASE__", HASH, [STRING, 16]) }
+
+schema = __SCHEMA_EXPR__
+if (!existsTable("__DATABASE__", "__TABLE__")) {
+    db = database("__DATABASE__")
+    db.createPartitionedTable(schema, `__TABLE__, `__PARTITION_COL__)
+}

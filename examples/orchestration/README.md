@@ -48,10 +48,10 @@ clean, testable workflows.
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  scheduler["FactorScheduler (daily job)"] --> calculator["FactorCalculator"]
-  calculator --> db["DatabaseConnection (SINGLETON)"]
-  calculator --> cache["CacheService (SINGLETON)"]
-  calculator --> storage["StorageService (SINGLETON)"]
+  scheduler["FactorScheduler"] --> calculator["FactorCalculator"]
+  calculator --> db["DB (single)"]
+  calculator --> cache["Cache (single)"]
+  calculator --> storage["Storage (single)"]
 ```
 
 All dependencies are resolved automatically by the Injector.
@@ -182,18 +182,18 @@ def main():
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  resolve["Injector.resolve(FactorScheduler)"] --> need_calc["Needs FactorCalculator"]
-  need_calc --> need_db["Needs DatabaseConnection (SINGLETON)"]
-  need_calc --> need_cache["Needs CacheService (SINGLETON)"]
-  need_calc --> need_storage["Needs StorageService (SINGLETON)"]
-  need_db --> build_db["Construct DatabaseConnection (once)"]
-  need_cache --> build_cache["Construct CacheService (once)"]
-  need_storage --> build_storage["Construct StorageService (once)"]
-  build_db --> build_calc["Construct FactorCalculator"]
+  resolve["Resolve Scheduler"] --> need_calc["Need Calculator"]
+  need_calc --> need_db["Need DB (single)"]
+  need_calc --> need_cache["Need Cache"]
+  need_calc --> need_storage["Need Storage"]
+  need_db --> build_db["Build DB"]
+  need_cache --> build_cache["Build Cache"]
+  need_storage --> build_storage["Build Storage"]
+  build_db --> build_calc["Build Calculator"]
   build_cache --> build_calc
   build_storage --> build_calc
-  build_calc --> build_sched["Construct FactorScheduler"]
-  build_sched --> return_sched["Return FactorScheduler instance"]
+  build_calc --> build_sched["Build Scheduler"]
+  build_sched --> return_sched["Return Scheduler"]
 ```
 
 All wiring is automatic; no manual factory code is needed.
@@ -353,16 +353,16 @@ def daily_factor_job():
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  scheduler["Airflow Scheduler"] --> dag["Airflow DAG: daily_factor_calculation"]
-  dag --> task["PythonOperator: calculate_factors"]
+  scheduler["Airflow Sched"] --> dag["DAG daily_factor"]
+  dag --> task["Task calc_factors"]
   task --> injector["di-effect Injector"]
-  injector --> db["DatabaseConnection (SINGLETON)"]
-  injector --> cache["CacheService (SINGLETON)"]
-  injector --> storage["StorageService (SINGLETON)"]
+  injector --> db["DB (single)"]
+  injector --> cache["Cache (single)"]
+  injector --> storage["Storage (single)"]
   injector --> factor_scheduler["FactorScheduler"]
   factor_scheduler --> calculator["FactorCalculator"]
-  calculator --> results["Factor Results (S3 + PostgreSQL)"]
-  results --> callback["Airflow Success Callback (Slack)"]
+  calculator --> results["Factor Results"]
+  results --> callback["Slack Callback"]
 ```
 
 **Deployment**:

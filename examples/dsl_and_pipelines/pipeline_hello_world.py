@@ -1,5 +1,4 @@
-"""
-Pipeline Hello World - Simplest Possible Pipeline
+"""Pipeline Hello World - Simplest Possible Pipeline.
 
 This example demonstrates the absolute minimum required to create and run a pipeline:
 - Define a simple step function
@@ -31,6 +30,9 @@ def greet(name: str) -> str:
 
     This is the most basic building block of a pipeline - a pure function
     decorated with @step.
+
+    Returns:
+        str: Greeting message.
     """
     return f'Hello, {name}!'
 
@@ -41,6 +43,9 @@ def make_enthusiastic(message: str) -> str:
 
     Notice: This step depends on the output of the previous step.
     di-effect automatically detects this dependency from the type signature.
+
+    Returns:
+        str: Enthusiastic message.
     """
     return message + ' Welcome to di-effect pipelines!'
 
@@ -57,6 +62,9 @@ def build_hello_pipeline():
     1. pipeline('name') - Start building a pipeline
     2. .steps(...) - Add steps to the pipeline
     3. .build() - Finalize and return the PipelineSpec
+
+    Returns:
+        PipelineSpec: Compiled pipeline specification.
     """
     return (
         pipeline('hello_world')

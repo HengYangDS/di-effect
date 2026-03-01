@@ -39,7 +39,7 @@ streams.
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
-  db["Database Modification"] --> binlog["Binary Log Entry"] --> parser["CDC Parser"] --> stream["Event Stream"]
+  db["DB Change"] --> binlog["Binlog Entry"] --> parser["CDC Parser"] --> stream["Event Stream"]
 ```
 
 Example event:
@@ -117,7 +117,7 @@ def backtest_2023():
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  stream["CDC Event Stream"] --> normalize["Step 1: Normalize Events"] --> zipper["Step 2: Build Zipper Table (SCD2)"] --> pit["Step 3: Generate PIT Snapshots"]
+  stream["CDC Stream"] --> normalize["Normalize"] --> zipper["Build Zipper"] --> pit["PIT Snapshots"]
 ```
 
 Normalized payload includes: `{operation, table, before, after, timestamp, watermark}`.
@@ -229,10 +229,10 @@ calculation
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  mysql["MySQL Database (Source)"] -->|"binlog replication"| reader["Binlog Stream Reader"]
-  reader --> parser["CDC Event Parser"] --> buffer["Event Buffer (in-memory)"]
-  buffer --> checkpoint["Checkpoint Manager (per 1000 events)"] --> pit["PIT Table Builder"]
-  pit --> target["Target Database (PIT Replica)"]
+  mysql["MySQL Source"] -->|"binlog replication"| reader["Binlog Reader"]
+  reader --> parser["CDC Parser"] --> buffer["Event Buffer"]
+  buffer --> checkpoint["Checkpoint 1k"] --> pit["PIT Builder"]
+  pit --> target["Target DB"]
 ```
 
 **Key Code Pattern**:
@@ -511,7 +511,7 @@ returns_correct = backtest_with_pit()  # 22% annualized return
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  s1["cdc_to_pit.py (25m)"] --> s2["binlog_realtime.py (30m)"] --> s3["fundamental_pit.py (30m)"]
+  s1["cdc_to_pit 25m"] --> s2["binlog_rt 30m"] --> s3["fund_pit 30m"]
 ```
 
 Learning focus:
@@ -544,23 +544,23 @@ Learning focus:
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  source["Source Database (MySQL)"] -->|"binlog replication"| capture["CDC Capture (binlog_realtime.py)"]
-  capture --> kafka["Kafka (event buffer)"]
+  source["MySQL Source"] -->|"binlog replication"| capture["CDC Capture"]
+  capture --> kafka["Kafka Buffer"]
 
-  subgraph processor["CDC Processor"]
+  subgraph processor["CDC Proc"]
     direction TB
     parse["Parse events"]
-    zipper["Build zipper table"]
-    snapshots["Generate PIT snapshots"]
+    zipper["Build zipper"]
+    snapshots["PIT snaps"]
     parse --> zipper --> snapshots
   end
 
   kafka --> parse
-  snapshots --> targets["Target Databases"]
-  targets --> pg["PostgreSQL (analytical queries)"]
-  targets --> ddb["DolphinDB (time-series analysis)"]
-  targets --> s3["Parquet on S3 (long-term archive)"]
-  targets --> backtest["Backtest Engine (uses PIT data)"]
+  snapshots --> targets["Target DBs"]
+  targets --> pg["Postgres"]
+  targets --> ddb["DolphinDB"]
+  targets --> s3["Parquet S3"]
+  targets --> backtest["Backtest"]
 ```
 
 **This Directory Covers**: CDC Capture + CDC Processor components

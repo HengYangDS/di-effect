@@ -138,14 +138,14 @@ soda_report = run_soda_checks(rows, soda_checks_yaml)
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  spec["Pipeline Spec"] --> snapshot["build_data_map_snapshot()"]
-  snapshot --> data_map["Data Map (15 datasets)"]
-  snapshot --> lineage["Lineage Graph (42 edges)"]
+  spec["Pipeline Spec"] --> snapshot["build_data_map"]
+  snapshot --> data_map["Data Map (15)"]
+  snapshot --> lineage["Lineage (42)"]
   data_map --> quality["Quality Checks"]
   lineage --> quality
-  quality --> builtin["Builtin (5 checks)"]
-  quality --> ge["GE (2 expectations)"]
-  quality --> soda["Soda (3 rules)"]
+  quality --> builtin["Builtin (5)"]
+  quality --> ge["GE (2)"]
+  quality --> soda["Soda (3)"]
 ```
 
 **Run**:
@@ -383,8 +383,8 @@ python -m examples.governance_and_quality.datahub_integration
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  cicd["CI/CD Pipeline"] --> deploy["Deploy new pipeline spec"] --> extract["Extract catalog entries"]
-  extract --> payloads["Generate DataHub payloads"] --> emit["Emit to DataHub"] --> ui["DataHub UI updated"]
+  cicd["CI/CD Pipeline"] --> deploy["Deploy spec"] --> extract["Extract entries"]
+  extract --> payloads["Gen DataHub"] --> emit["Emit DataHub"] --> ui["UI updated"]
 ```
 
 **DataHub Integration Benefits**:
@@ -537,10 +537,10 @@ def daily_quality_validation():
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  tick["Tick Events (100Hz)"] --> ingest["Ingest (SLA <100ms)"]
-  ingest --> aggregate["Minute Aggregation (SLA <500ms)"]
-  aggregate --> publish["Publish to Consumers (SLA <1s)"]
-  publish --> strategies["Trading Strategies"]
+  tick["Tick Events"] --> ingest["Ingest <100ms"]
+  ingest --> aggregate["Aggregate <500ms"]
+  aggregate --> publish["Publish <1s"]
+  publish --> strategies["Trading Strats"]
 ```
 
 **Health Template**:

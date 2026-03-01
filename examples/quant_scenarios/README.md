@@ -60,29 +60,29 @@ quantitative finance problems.
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  start["Daily Factor Pipeline"]
-  s1["Step 1: Data Collection (parallel)"]
-  s2["Step 2: Data Validation"]
-  s3["Step 3: Factor Calculation (parallel)"]
-  s4["Step 4: Post-Processing"]
-  s5["Step 5: Quality Checks"]
-  s6["Step 6: Storage (parallel)"]
-  s7["Step 7: Monitoring"]
+  start["Daily Factor"]
+  s1["Collect data"]
+  s2["Validate"]
+  s3["Calc factors"]
+  s4["Post-process"]
+  s5["Quality checks"]
+  s6["Store"]
+  s7["Monitor"]
   start --> s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7
 
-  s1 --> ohlcv["DolphinDB: OHLCV"]
-  s1 --> pit["PostgreSQL: Fundamentals PIT"]
-  s1 --> structure["Redis: Market structure"]
+  s1 --> ohlcv["DolphinDB OHLCV"]
+  s1 --> pit["Postgres PIT"]
+  s1 --> structure["Redis Market"]
 
-  s3 --> momentum["Momentum factors"]
-  s3 --> value["Value factors"]
-  s3 --> quality["Quality factors"]
-  s3 --> size["Size factors"]
-  s3 --> volatility["Volatility factors"]
+  s3 --> momentum["Momentum"]
+  s3 --> value["Value"]
+  s3 --> quality["Quality"]
+  s3 --> size["Size"]
+  s3 --> volatility["Volatility"]
 
-  s6 --> pg["PostgreSQL: Factor values"]
-  s6 --> s3parquet["S3 Parquet: Daily snapshots"]
-  s6 --> redis["Redis: Latest factors"]
+  s6 --> pg["Postgres Factors"]
+  s6 --> s3parquet["S3 Parquet"]
+  s6 --> redis["Redis Latest"]
 ```
 
 Step detail notes:
@@ -202,8 +202,8 @@ def neutralize_factors(
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  tick["Tick Stream (exchange feed)"] --> parser["Tick Parser"]
-  parser --> aggregator["Window Aggregator (1-min)"] --> output["Bar Output (every 60s)"]
+  tick["Tick Stream"] --> parser["Tick Parser"]
+  parser --> aggregator["Window 1m"] --> output["Bar Output"]
 ```
 
 Parser outputs:
@@ -484,10 +484,10 @@ logger.info(
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  s1["fundamental_pit.py (30m)"]
-  s2["minute_bars.py (30m)"]
-  s3["tick_snapshot.py (30m)"]
-  s4["daily_factor_pipeline.py (45m + 1h hands-on)"]
+  s1["fund_pit 30m"]
+  s2["minute_bars 30m"]
+  s3["tick_snapshot 30m"]
+  s4["daily_factor 45m"]
   s1 --> s2 --> s3 --> s4
 ```
 
@@ -496,7 +496,7 @@ Learning focus:
 - Step 1: PIT semantics (prevent look-ahead bias).
 - Step 2: Real-time stream processing, OHLCV aggregation.
 - Step 3: Level-2 market data, order book analysis.
-- Step 4: Complete production pipeline, integrate all concepts.
+- Step 4: Complete production pipeline, integrate all concepts (~45m + 1h hands-on).
 
 ---
 
@@ -524,14 +524,14 @@ Learning focus:
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  t0["09:00 Market Close"]
-  t1["09:01 Data Collection Starts"]
-  t2["09:01:10 Data Validation"]
-  t3["09:01:12 Factor Calculation"]
-  t4["09:01:42 Post-Processing"]
-  t5["09:01:47 Quality Checks"]
-  t6["09:01:50 Storage"]
-  t7["09:02:00 Complete"]
+  t0["09:00 Close"]
+  t1["09:01 Collect"]
+  t2["09:01:10 Validate"]
+  t3["09:01:12 Calc"]
+  t4["09:01:42 Post"]
+  t5["09:01:47 Quality"]
+  t6["09:01:50 Store"]
+  t7["09:02:00 Done"]
   t0 --> t1 --> t2 --> t3 --> t4 --> t5 --> t6 --> t7
 ```
 

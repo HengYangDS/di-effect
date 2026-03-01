@@ -72,14 +72,14 @@
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  s1["injector_basics.py (10m)"]
-  s2["hello_di.ipynb (20m)"]
-  s3["injector_dependencies.py (15m)"]
-  s4["injector_scopes.py (15m)"]
-  s5["injector_providers.py (20m)"]
-  s6["lazy_dependencies.py (20m)"]
-  s7["injector_async.py (25m)"]
-  s8["markers_advanced.py (20m)"]
+  s1["inj_basics 10m"]
+  s2["hello_di 20m"]
+  s3["injector_deps 15m"]
+  s4["inj_scopes 15m"]
+  s5["inj_providers 20m"]
+  s6["lazy_deps 20m"]
+  s7["inj_async 25m"]
+  s8["markers_adv 20m"]
   s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7 --> s8
 ```
 
@@ -92,13 +92,13 @@ flowchart TB
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  s1["result_basics.py (10m)"]
-  s2["result_patterns.py (15m)"]
-  s3["result_patterns.ipynb (20m)"]
-  s4["effect_basics.py (15m)"]
-  s5["effect_patterns.py (20m)"]
-  s6["computation_basics.py (15m)"]
-  s7["factory.py (20m)"]
+  s1["result_basics 10m"]
+  s2["result_ptrn 15m"]
+  s3["result_nb 20m"]
+  s4["effect_basics 15m"]
+  s5["effect_ptrn 20m"]
+  s6["comp_basics 15m"]
+  s7["factory 20m"]
   s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7
 ```
 
@@ -111,17 +111,17 @@ flowchart TB
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  s1["pipeline.py (20m)"]
-  s2["first_pipeline.ipynb (30m)"]
-  s3["pipeline_steps.py (25m)"]
-  s4["data_ingestion/ (90m)"]
-  s5["multi_source_fusion.py (30m)"]
-  s6["quality_lineage.py (30m)"]
-  s7["production_patterns.ipynb (45m)"]
-  rdbms["rdbms_connector.py"]
-  redis["redis_snapshot.py"]
-  ddb["dolphindb_timeseries.py"]
-  object_store["object_store.py"]
+  s1["pipeline 20m"]
+  s2["first_pipeline 30m"]
+  s3["pipeline_steps 25m"]
+  s4["data_ingest 90m"]
+  s5["multi_fusion 30m"]
+  s6["quality_line 30m"]
+  s7["prod_patterns 45m"]
+  rdbms["rdbms_conn"]
+  redis["redis_snap"]
+  ddb["ddb_timeseries"]
+  object_store["object_store"]
   s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7
   s4 --> rdbms
   s4 --> redis
@@ -138,14 +138,14 @@ flowchart TB
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  s1["Glossary (10m)"]
-  s2["cdc_to_pit.py (25m)"]
-  s3["binlog_realtime.py (30m)"]
-  s4["fundamental_pit.py (30m)"]
-  s5["daily_factor_pipeline.py (45m)"]
-  s6["minute_bars.py (30m)"]
-  s7["tick_snapshot.py (30m)"]
-  s8["streaming.py (40m)"]
+  s1["Glossary 10m"]
+  s2["cdc_to_pit 25m"]
+  s3["binlog_rt 30m"]
+  s4["fund_pit 30m"]
+  s5["daily_factor 45m"]
+  s6["minute_bars 30m"]
+  s7["tick_snapshot 30m"]
+  s8["streaming 40m"]
   s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7 --> s8
 ```
 
@@ -389,26 +389,26 @@ flowchart TB
   root["Complexity"]
 
   subgraph low["Low (🟢)"]
-    l1["Dependency Injection basics"]
-    l2["Result Success/Failure"]
-    l3["Simple pipelines"]
+    l1["DI basics"]
+    l2["Result OK/Fail"]
+    l3["Simple pipes"]
     l4["File I/O"]
   end
 
   subgraph mid["Medium (🟡)"]
-    m1["Dependency graphs"]
-    m2["Effect composition"]
-    m3["Multi-step pipelines"]
-    m4["Database connectors"]
+    m1["Dep graphs"]
+    m2["Effect compose"]
+    m3["Multi-step pipes"]
+    m4["DB connectors"]
     m5["Basic CDC"]
   end
 
   subgraph high["High (🔴)"]
-    h1["Async DI resolution"]
-    h2["CDC/PIT conversion"]
-    h3["Real-time streaming"]
-    h4["Multi-source fusion"]
-    h5["Production patterns"]
+    h1["Async DI"]
+    h2["CDC/PIT conv"]
+    h3["Real-time stream"]
+    h4["Multi-source fuse"]
+    h5["Prod patterns"]
   end
 
   root --> l1
