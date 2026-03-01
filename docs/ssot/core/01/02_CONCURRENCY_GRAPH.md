@@ -1,4 +1,4 @@
-# Module Dependencies and Extensions
+# 01 Module Dependencies and Extensions
 
 - **Document Series**: 01 Architecture (Part 2/2)
 - **Previous**: [01 Architecture Layers and DSL](01_LAYERS_DSL.md)

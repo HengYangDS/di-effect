@@ -1,4 +1,4 @@
-# Core Concepts
+# 00 Core Concepts
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

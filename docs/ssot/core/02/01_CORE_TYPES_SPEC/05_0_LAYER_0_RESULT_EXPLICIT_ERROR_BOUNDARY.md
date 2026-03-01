@@ -1,4 +1,4 @@
-# Layer 0: Result - explicit error boundary
+# 02 Layer 0: Result - explicit error boundary
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

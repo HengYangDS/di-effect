@@ -1,4 +1,4 @@
-# Implementation Guide
+# 05 Implementation Guide
 
 - **Version**: 7.0 (Refactored for clarity)
 - **Last Updated**: 2026-03-01
@@ -102,7 +102,7 @@ container)
 ## Coverage Standards
 
 All phases must meet these quality gates
-([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#33-quality)):
+([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#quality)):
 
 | Metric                    | Target | Description                    |
 | ------------------------- | ------ | ------------------------------ |

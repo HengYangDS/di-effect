@@ -1,4 +1,4 @@
-# Type System Implementation Guide
+# 05 Type System Implementation Guide
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

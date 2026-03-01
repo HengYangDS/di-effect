@@ -1,4 +1,4 @@
-# Architecture Layers and DSL
+# 01 Architecture Layers and DSL
 
 - **Document Series**: 01 Architecture (Part 1/2)
 - **Previous**: [00 Examples and FAQ](../00/02_EXAMPLES_FAQ.md)

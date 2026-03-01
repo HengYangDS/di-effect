@@ -1,4 +1,4 @@
-# Completeness checks
+# 04 Completeness checks
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

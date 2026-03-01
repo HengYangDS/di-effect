@@ -39,7 +39,7 @@ DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 LINT_ALLOWED_FILES = {
     'README.md',
     'markdown.md',
-    'markdown.markdownlint-cli2.yaml',
+    '.markdownlint-cli2.yaml',
     'mdformat.toml',
     'mermaid.json',
     'prose.md',
@@ -62,9 +62,9 @@ LINT_REQUIRED_FILES = [
     MDFORMAT_CONFIG,
 ]
 LINT_FORBIDDEN_PATHS = [
-    LINT_DIR / '.markdownlint-cli2.yaml',
-    LINT_DIR / '.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdownlint-cli2.yaml',
+    LINT_DIR / '.markdownlint-cli2.jsonc',
+    LINT_DIR / 'markdown.markdownlint-cli2.yaml',
     LINT_DIR / 'markdownlint-cli2.jsonc',
     LINT_DIR / 'markdown.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdown',
@@ -224,7 +224,7 @@ def main() -> int:
             emit_line(f'- {issue}')
         emit_line(
             'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs flat under'
-            ' .config/lint with domain-prefixed filenames.'
+            ' .config/lint with the approved filenames.'
         )
         return 1
 

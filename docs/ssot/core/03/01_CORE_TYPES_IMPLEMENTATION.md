@@ -1,4 +1,4 @@
-# Core Type Implementation
+# 03 Core Type Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 1/5)
 - **Previous**: [02 Type Constraints and Generics](../02/02_ADVANCED_TYPES.md)

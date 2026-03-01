@@ -1,4 +1,4 @@
-# Examples and FAQ Appendix
+# 00 Examples and FAQ Appendix
 
 - **Document Series**: 00 Overview (Appendix)
 - **Parent**: [00 Examples and FAQ](02_EXAMPLES_FAQ.md)

@@ -224,7 +224,7 @@ def _build_mdformat_command(rel_all: Sequence[str]) -> List[str]:
 def _build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
     exe = find_executable('markdownlint-cli2')
     if exe and rel_all:
-        return [exe, '--config', MARKDOWNLINT_CONFIG, *rel_all]
+        return [exe, '--config', str(MARKDOWNLINT_CONFIG), *rel_all]
     return build_module_command(MARKDOWN_LINT, *list(rel_all))
 
 

@@ -320,11 +320,11 @@ def _replace_globs_section(config_text: str, globs: List[str]) -> str:  # noqa: 
 def _write_scoped_config(config_path: Path, md_paths: List[Path], root: Path) -> Path:
     scoped_dir = root / 'var' / 'tmp' / 'markdownlint'
     scoped_dir.mkdir(parents=True, exist_ok=True)
-    scoped_config = scoped_dir / 'markdown.markdownlint-cli2.yaml'
-    config_text = config_path.read_text(encoding='utf-8')
+    scoped_config = scoped_dir / 'scoped.markdownlint-cli2.yaml'
+    config_text = read_text(config_path, encoding='utf-8')
     globs = _normalize_scoped_paths(md_paths, root)
     scoped_text = _replace_globs_section(config_text, globs)
-    scoped_config.write_text(scoped_text, encoding='utf-8', newline='\n')
+    write_text(scoped_config, scoped_text, encoding='utf-8', newline='\n')
     return scoped_config
 
 

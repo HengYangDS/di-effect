@@ -1,4 +1,4 @@
-# Core Components
+# 01 Core Components
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
