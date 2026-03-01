@@ -25,23 +25,23 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 
-from .runtime.bootstrap import _apply_repo_pythonpath
-from .runtime.clients import _default_ai_path
-from .runtime.clients import _default_junie_path
-from .runtime.clients import _resolve_clients
-from .runtime.config import _merge_mcp_config
-from .runtime.config import _merge_mcp_config_file
-from .runtime.config import _render_template
-from .runtime.config import _write_json
-from .runtime.paths import _resolve_repo_root
-from .runtime.paths import _shared_template_path
-from .runtime.paths import _template_path
-from .runtime.pycharm import _resolve_pycharm_root
-from .runtime.pycharm import _update_pycharm_servers
-from .runtime.smoke import DEFAULT_TIMEOUT
-from .runtime.smoke import _resolve_config
-from .runtime.smoke import _run_smoke_sync
-from .runtime.venv import _resolve_mcp_python
+from tools.mcp.runtime.bootstrap import _apply_repo_pythonpath
+from tools.mcp.runtime.clients import _default_ai_path
+from tools.mcp.runtime.clients import _default_junie_path
+from tools.mcp.runtime.clients import _resolve_clients
+from tools.mcp.runtime.config import _merge_mcp_config
+from tools.mcp.runtime.config import _merge_mcp_config_file
+from tools.mcp.runtime.config import _render_template
+from tools.mcp.runtime.config import _write_json
+from tools.mcp.runtime.paths import _resolve_repo_root
+from tools.mcp.runtime.paths import _shared_template_path
+from tools.mcp.runtime.paths import _template_path
+from tools.mcp.runtime.pycharm import _resolve_pycharm_root
+from tools.mcp.runtime.pycharm import _update_pycharm_servers
+from tools.mcp.runtime.smoke import DEFAULT_TIMEOUT
+from tools.mcp.runtime.smoke import _resolve_config
+from tools.mcp.runtime.smoke import _run_smoke_sync
+from tools.mcp.runtime.venv import _resolve_mcp_python
 
 # ============================================================================
 # Config
