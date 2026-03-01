@@ -151,9 +151,9 @@ and assumption schema.
 | `python -m tools.data_map.scripts.run_local`                        | Cross-platform runner for local data map snapshots.                              | `tools/data_map/scripts/run_local.py`                        |
 | `python -m tools.dolphinscheduler.flows.quant_daily_export`         | Export a fine-grained DolphinScheduler payload from PipelineSpec.                | `tools/dolphinscheduler/flows/quant_daily_export.py`         |
 | `python -m tools.mcp.cli`                                           | Unified MCP CLI (install, smoke, render, paths).                                 | `tools/mcp/cli.py`                                           |
-| `python -m tools.mcp.servers.agents_server`                         | MCP server for ACP-2 agent automation commands.                                  | `tools/mcp/servers/agents_server.py`                         |
-| `python -m tools.mcp.servers.runbook_server`                        | MCP server for runbook registry lookups.                                         | `tools/mcp/servers/runbook_server.py`                        |
-| `python -m tools.mcp.servers.ssot_server`                           | MCP server for SSOT and rules lookups.                                           | `tools/mcp/servers/ssot_server.py`                           |
+| `python -m tools.mcp.servers.agents`                                | MCP server for ACP-2 agent automation commands.                                  | `tools/mcp/servers/agents.py`                                |
+| `python -m tools.mcp.servers.runbook`                               | MCP server for runbook registry lookups.                                         | `tools/mcp/servers/runbook.py`                               |
+| `python -m tools.mcp.servers.ssot`                                  | MCP server for SSOT and rules lookups.                                           | `tools/mcp/servers/ssot.py`                                  |
 
 <!-- CLI-INVENTORY:END -->
 

@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized, Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
+  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Show minimal orchestration layouts for L1 and L3.
 

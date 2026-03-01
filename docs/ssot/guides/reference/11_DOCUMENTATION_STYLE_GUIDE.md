@@ -162,7 +162,8 @@ Notes:
 ## Recommended Modern Tools (Optional)
 
 - `cspell`: spelling checks across docs and code (alternative to codespell).
-- `textlint`: optional prose linting for multilingual docs (use only if Vale rules are insufficient).
+- `textlint`: optional prose linting for multilingual docs (use only if Vale rules are
+  insufficient).
 
 Use these if you want stricter editorial enforcement beyond the repo baseline.
 

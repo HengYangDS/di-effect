@@ -24,7 +24,8 @@
 - **Strictness boundary**: CI validates strictly; runtime warns and preserves unknown keys.
 - **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no
   deep-merge).
-- **Conflict rules**: Conflict resolution is deterministic; see Policy Conflict Resolution (Policy Conflict
+- **Conflict rules**: Conflict resolution is deterministic; see Policy Conflict Resolution (Policy
+  Conflict
   Resolution) in [Policy Conflict Resolution](90_APPENDIX/10_POLICY_CONFLICT_RESOLUTION.md).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce
@@ -120,7 +121,8 @@ Notes:
 - `run_context` is required for PIT and multi-market determinism (calendar/symbology/universe).
 - `run_context` should include `calendar_id`, `symbology_id`, and `universe_id` when reference
   services are enabled.
-- Spec/Plan/Runner execution protocol: see [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md).
+- Spec/Plan/Runner execution protocol: see [Data Platform - Spec/Plan/Runner
+  Architecture](13_SPEC_PLAN_RUNNER.md).
 - `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none
   are inferred or provided, the spec auto-chains steps in order (linear ETL).
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid
@@ -128,7 +130,8 @@ Notes:
 - Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges
   are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
-- Policy DSL - Metadata Keys in [Policy DSL - Metadata Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+- Policy DSL - Metadata Keys in [Policy DSL - Metadata
+  Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
   is the documentation mirror; optional exports are derived from the policy registry
   (`di_effect_data/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.

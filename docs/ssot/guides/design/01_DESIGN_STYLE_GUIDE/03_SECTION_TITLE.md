@@ -44,7 +44,8 @@
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
 - Headings should be descriptive; avoid letter/number prefixes (A1, Q1, L0). Numeric-leading
   headings are acceptable only when the number is part of the meaning (for example, durations).
-- Repo-wide naming conventions live in [Repo Layout and Artifact Policy](../../reference/06_REPO_LAYOUT.md).
+- Repo-wide naming conventions live in [Repo Layout and Artifact
+  Policy](../../reference/06_REPO_LAYOUT.md).
 
 ---
 

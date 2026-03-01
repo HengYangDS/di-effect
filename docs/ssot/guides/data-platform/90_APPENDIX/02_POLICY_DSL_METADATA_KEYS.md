@@ -37,7 +37,8 @@ Notes:
 ### Pipeline and Step Keys - Compact
 
 Do not edit derived exports by hand. Update the policy registry
-(`di_effect_data/policy/registry.toml`) and regenerate Policy DSL - Metadata Keys and optional exports.
+(`di_effect_data/policy/registry.toml`) and regenerate Policy DSL - Metadata Keys and optional
+exports.
 
 <!-- REGISTRY:BEGIN -->
 

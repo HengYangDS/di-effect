@@ -20,7 +20,8 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 
 ## Notes
 
-- Optional globals supported by tools/examples: `DI_EFFECT_DEFAULT_HOST`, `DI_EFFECT_DEFAULT_BIND_HOST`, `DI_EFFECT_DEFAULT_PORT`.
+- Optional globals supported by tools/examples: `DI_EFFECT_DEFAULT_HOST`,
+  `DI_EFFECT_DEFAULT_BIND_HOST`, `DI_EFFECT_DEFAULT_PORT`.
 
 ---
 

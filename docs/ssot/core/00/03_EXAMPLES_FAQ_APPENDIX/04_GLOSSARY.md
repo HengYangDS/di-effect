@@ -1,4 +1,4 @@
-# Glossary
+# 00 Glossary
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

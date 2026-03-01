@@ -12,7 +12,8 @@ Architecture Pattern Set):
 1. Validate optional dependency at first use.
 1. Validate metadata against the policy registry (SSOT) with the selected profile; strict in CI;
    runtime warns and preserves unknown keys; default profile is base; governance profile requires
-   `audit.sink` and `ownership.team`. Keep Policy DSL - Metadata Keys aligned as the documentation mirror.
+   `audit.sink` and `ownership.team`. Keep Policy DSL - Metadata Keys aligned as the documentation
+   mirror.
 1. Normalize runtime context (run_id, task_id, schedule_time, attempt, upstream_tasks).
 1. Derive deterministic event run keys from event.id plus optional partition for event-triggered
    exports.

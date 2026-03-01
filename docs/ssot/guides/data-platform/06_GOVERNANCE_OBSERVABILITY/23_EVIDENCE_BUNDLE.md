@@ -4,7 +4,8 @@
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [Data Platform - Governance and
+  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
 
 - Example file: `examples/advanced_production/monitoring.py`
 

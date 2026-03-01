@@ -105,5 +105,6 @@ See [ADR Index (di-effect-core)](adr/ADR_INDEX.md) for the canonical list and st
 
 ## Statistics
 
-- **Counts**: see [REGISTRY - Document Registry (SSOT)](REGISTRY.md) for canonical doc counts and identifiers.
+- **Counts**: see [REGISTRY - Document Registry (SSOT)](REGISTRY.md) for canonical doc counts and
+  identifiers.
 - **Metrics**: see `var/artifacts/docs/metrics.json` for size and link stats.

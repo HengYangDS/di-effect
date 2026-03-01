@@ -64,7 +64,8 @@ Minimum contracts:
 
 Notes:
 
-- Policy keys follow the policy registry SSOT; see [Data Platform - Metadata Policy](../02_METADATA_POLICY.md)
+- Policy keys follow the policy registry SSOT; see [Data Platform - Metadata
+  Policy](../02_METADATA_POLICY.md)
   and Policy DSL - Metadata Keys.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
@@ -138,11 +139,14 @@ Notes:
 - Go to [Data Platform - DSL Core](../01_DSL.md) for the DSL contract.
 - Use [Data Platform - Orchestration Adapters](../03_ADAPTERS.md) for adapter parity.
 - See [Data Platform - Metadata Policy](../02_METADATA_POLICY.md) for registry/lint order.
-- Refer to [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md) for governance and
+- Refer to [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md) for
+  governance and
   lineage.
-- Use [Data Platform - PIT and CDC - Operations and Recovery](../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) for PIT
+- Use [Data Platform - PIT and CDC - Operations and
+  Recovery](../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) for PIT
   recovery.
-- For BI consumption and semantic models, use [Data Platform - BI and Consumption](../08_BI_CONSUMPTION.md).
+- For BI consumption and semantic models, use [Data Platform - BI and
+  Consumption](../08_BI_CONSUMPTION.md).
 
 **Continued**:
 

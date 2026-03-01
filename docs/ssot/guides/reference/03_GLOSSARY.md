@@ -27,7 +27,8 @@ This document is split into focused sections:
 - [Concurrency Model](03_GLOSSARY/06_4_CONCURRENCY_MODEL.md)
 - [Error Handling](03_GLOSSARY/07_5_ERROR_HANDLING.md)
 - [ADR Terminology](03_GLOSSARY/08_6_ADR_TERMINOLOGY.md)
-- [ADR-007: Exceptions Implementation Strategy](03_GLOSSARY/09_ADR_007_EXCEPTIONS_IMPLEMENTATION_STRATEGY.md)
+- [ADR-007: Exceptions Implementation
+  Strategy](03_GLOSSARY/09_ADR_007_EXCEPTIONS_IMPLEMENTATION_STRATEGY.md)
 - [Architecture Decision 030 # use ADR](03_GLOSSARY/10_ARCHITECTURE_DECISION_030_USE_ADR.md)
 - [Performance Terminology](03_GLOSSARY/11_7_PERFORMANCE_TERMINOLOGY.md)
 - [Type System](03_GLOSSARY/12_8_TYPE_SYSTEM.md)

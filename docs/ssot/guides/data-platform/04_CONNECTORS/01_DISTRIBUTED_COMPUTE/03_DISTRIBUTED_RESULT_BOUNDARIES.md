@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute](../01_DISTRIBUTED_COMPUTE.md)
+- **Reference map**: [Data Platform - Connectors and IO - Distributed
+  Compute](../01_DISTRIBUTED_COMPUTE.md)
 
 > **Goal**: Preserve Result semantics under distributed execution.
 

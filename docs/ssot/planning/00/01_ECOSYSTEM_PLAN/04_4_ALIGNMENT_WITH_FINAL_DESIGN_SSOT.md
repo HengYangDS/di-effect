@@ -13,7 +13,8 @@ Core stays aligned with the SSOT design set:
 - [Dependency Injection System Implementation](../../../core/03/02_DI_SYSTEM.md)
 - [Utility Implementations](../../../core/03/03_UTILITIES.md)
 - [Hooks and Plugin System](../../../core/03/04_HOOKS_PLUGINS.md)
-- [ADR Index (di-effect-core)](../../../adr/ADR_INDEX.md) and [Architecture Decision Records (ADR)](../../../adr/README.md)
+- [ADR Index (di-effect-core)](../../../adr/ADR_INDEX.md) and [Architecture Decision Records
+  (ADR)](../../../adr/README.md)
 
 Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across
 docs is required.

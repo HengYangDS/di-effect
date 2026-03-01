@@ -1,4 +1,4 @@
-# Lifecycle protocol
+# 04 Lifecycle protocol
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

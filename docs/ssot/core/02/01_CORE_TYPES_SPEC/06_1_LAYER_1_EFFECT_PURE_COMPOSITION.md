@@ -1,4 +1,4 @@
-# Layer 1: Effect - pure composition
+# 02 Layer 1: Effect - pure composition
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

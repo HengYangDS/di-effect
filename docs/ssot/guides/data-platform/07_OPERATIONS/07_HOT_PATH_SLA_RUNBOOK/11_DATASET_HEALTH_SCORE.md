@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
+  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
 
 > **Goal**: Provide a single numeric health signal for dashboards and policy gating.
 
@@ -85,4 +86,5 @@ Workflow (minimal):
 Schema reference:
 [Data Map Health Extension (Optional)](../../90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
 Governance anchor:
-[Data Map Health Extensions - Hot Path](../../06_GOVERNANCE_OBSERVABILITY/21_DATA_MAP_HEALTH_EXTENSIONS_HOT_PATH.md).
+[Data Map Health Extensions - Hot
+Path](../../06_GOVERNANCE_OBSERVABILITY/21_DATA_MAP_HEALTH_EXTENSIONS_HOT_PATH.md).

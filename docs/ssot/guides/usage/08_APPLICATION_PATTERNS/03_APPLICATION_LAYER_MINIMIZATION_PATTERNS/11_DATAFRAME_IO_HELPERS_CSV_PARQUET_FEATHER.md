@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [Application-Layer Minimization
+  Patterns](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 - **Example ID**: `APP-DF-IO-001`
 - **Document references**: guides/data-platform/04_CONNECTORS/01_DISTRIBUTED_COMPUTE.md
 

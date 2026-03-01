@@ -26,6 +26,7 @@ This document is split into focused sections:
 - [Validation Checklist](11_QUANT_DAILY_E2E/10_VALIDATION_CHECKLIST.md)
 - [Orchestration and Researcher Flow](11_QUANT_DAILY_E2E/11_ORCHESTRATION_AND_RESEARCHER_FLOW.md)
 - [Evidence Bundle](11_QUANT_DAILY_E2E/12_EVIDENCE_BUNDLE.md)
-- [Run Evidence (Local Airflow 3, 2026-02-09)](11_QUANT_DAILY_E2E/13_RUN_EVIDENCE_LOCAL_AIRFLOW_3_2026_02_09.md)
+- [Run Evidence (Local Airflow 3,
+  2026-02-09)](11_QUANT_DAILY_E2E/13_RUN_EVIDENCE_LOCAL_AIRFLOW_3_2026_02_09.md)
 
 For cross-links and navigation, use the section index above.

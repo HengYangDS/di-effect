@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform
+  Baseline](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Clarify ownership across submission, promotion, and execution.
 

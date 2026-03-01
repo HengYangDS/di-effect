@@ -13,9 +13,11 @@
    extras, Python version range.
 1. **Observability**: hooks taxonomy, payload contracts, extension boundaries.
 
-**Continued**: 8. **Ecosystem boundary**: core vs di-effect-stdlib vs compat vs extensions. 9.
-**Quality and usability**: testability contract and minimal app-facing surface. 10.
-**Evolvability**: readability, maintainability, flexibility, extensibility constraints. 11.
-**Integration and policy governance**: adapter contracts, metadata governance/validation, optional
-dependencies, ecosystem alignment, DSL and orchestration boundaries. 12. **Functional boundary**:
-Result/Effect in core, FP adapters in extensions only.
+**Continued**:
+
+1. **Ecosystem boundary**: core vs di-effect-stdlib vs compat vs extensions.
+1. **Quality and usability**: testability contract and minimal app-facing surface.
+1. **Evolvability**: readability, maintainability, flexibility, extensibility constraints.
+1. **Integration and policy governance**: adapter contracts, metadata governance/validation, optional
+   dependencies, ecosystem alignment, DSL and orchestration boundaries.
+1. **Functional boundary**: Result/Effect in core, FP adapters in extensions only.

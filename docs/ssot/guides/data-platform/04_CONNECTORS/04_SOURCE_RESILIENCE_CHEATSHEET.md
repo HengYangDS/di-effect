@@ -44,7 +44,8 @@ Use when:
 Notes:
 
 - Key names are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT).
-  Policy DSL - Metadata Keys in [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+  Policy DSL - Metadata Keys in [Policy DSL - Metadata
+  Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
   mirrors the registry for documentation.
 
 ---
@@ -78,10 +79,14 @@ Do not:
 ## Pointers
 
 - Full failover spec:
-  [Data Platform - Connectors and IO - Schema and Checkpoint](02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal)
+  [Data Platform - Connectors and IO - Schema and
+  Checkpoint](02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal)
 - Ops runbook:
-  [Source Failover and Degradation (Minimal)](../07_OPERATIONS/04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/19_8_1_SOURCE_FAILOVER_AND_DEGRADATION_MINIMAL.md)
+  [Source Failover and Degradation
+  (Minimal)](../07_OPERATIONS/04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/19_8_1_SOURCE_FAILOVER_AND_DEGRADATION_MINIMAL.md)
 - Acceptance evidence:
-  [Integration Acceptance Checklist (Minimum)](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
+  [Integration Acceptance Checklist
+  (Minimum)](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
 - Incident template:
-  [Data Platform - Operations Runbook - Incident Template (Minimal)](../07_OPERATIONS/06_INCIDENT_TEMPLATE.md)
+  [Data Platform - Operations Runbook - Incident Template
+  (Minimal)](../07_OPERATIONS/06_INCIDENT_TEMPLATE.md)

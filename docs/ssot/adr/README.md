@@ -141,7 +141,8 @@ ADRs must follow the unified structure (see [ADR-XXX: [English Title]](templates
 - [ADR Index (di-effect-core)](ADR_INDEX.md) - ADR reading order SSOT
 - [ADR: Dependency Map - di-effect-core](ADR_DEPENDENCY_MAP.md) - ADR dependency map
 - [ADR Code Link Registry](ADR_CODE_LINKS.md) - ADR/code bidirectional link registry
-- [ADR: Audit Report - di-effect-core End State](reports/ADR_AUDIT_REPORT.md) - ADR audit report and SSOT alignment review
+- [ADR: Audit Report - di-effect-core End State](reports/ADR_AUDIT_REPORT.md) - ADR audit report and
+  SSOT alignment review
 
 ---
 

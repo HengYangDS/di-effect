@@ -1,4 +1,4 @@
-# Quick Start Guide
+# 00 Quick Start Guide
 
 - **Document Series**: 00 Overview (Part 1/2)
 - **Next**: [Examples and FAQ](02_EXAMPLES_FAQ.md)

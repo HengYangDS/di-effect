@@ -97,7 +97,8 @@ the parent file as the entry point.
 
 ### Dashboard Templates
 
-**[Observability Dashboard Templates](07_DASHBOARD_TEMPLATES.md)**: Standard observability dashboard starter
+**[Observability Dashboard Templates](07_DASHBOARD_TEMPLATES.md)**: Standard observability dashboard
+starter
 pack
 
 - **Golden panels**: latency, throughput, errors, saturation

@@ -52,7 +52,8 @@ Notes:
 Notes:
 
 - Use Integration Acceptance Checklist (Minimum) as the acceptance checklist (see
-  [Integration Acceptance Checklist (Minimum)](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+  [Integration Acceptance Checklist
+  (Minimum)](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
 - Integration landing guidance is in
   [Data Platform - Integration Recommendations](../12_INTEGRATION_RECOMMENDATIONS.md).
 - Source resilience evidence is required only when `source.candidates` is configured.

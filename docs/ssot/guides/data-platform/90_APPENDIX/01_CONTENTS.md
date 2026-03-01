@@ -32,7 +32,8 @@
 
 **Continued**:
 
-- [Data Map Snapshot Schema (Minimal)](15_IMPACT_ANALYSIS_REPORT_TEMPLATE.md#data-map-snapshot-schema-minimal)
+- [Data Map Snapshot Schema
+  (Minimal)](15_IMPACT_ANALYSIS_REPORT_TEMPLATE.md#data-map-snapshot-schema-minimal)
 - [Data Map Health Extension (Optional)](16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md)
 - [Access Review Template (Minimal)](17_ACCESS_REVIEW_TEMPLATE_MINIMAL.md)
 - [Ops Report Template (Minimal)](18_OPS_REPORT_TEMPLATE_MINIMAL.md)

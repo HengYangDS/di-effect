@@ -1,4 +1,4 @@
-# Examples and FAQ
+# 00 Examples and FAQ
 
 - **Document Series**: 00 Overview (Part 2/2)
 - **Previous**: [Quick Start Guide](01_QUICK_START.md)
@@ -95,14 +95,16 @@ Moved to [Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
 ### Deepen Understanding
 
 1. **Architecture**: Read [Architecture Layers and DSL](../01/01_LAYERS_DSL.md) and
-   [Module Dependencies and Extensions](../01/02_CONCURRENCY_GRAPH.md). Focus: five-layer architecture,
+   [Module Dependencies and Extensions](../01/02_CONCURRENCY_GRAPH.md). Focus: five-layer
+   architecture,
    three-tier concurrency model, DependencyGraph algorithms.
 1. **Type system**: Read [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) and
    [Type Constraints and Generics](../02/02_ADVANCED_TYPES.md). Focus: Monad law validation, generic
    constraints, variance rules.
 1. **Implementation**: Read
    [Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md) +
-   [Dependency Injection System Implementation](../03/02_DI_SYSTEM.md) + [Utility Implementations](../03/03_UTILITIES.md).
+   [Dependency Injection System Implementation](../03/02_DI_SYSTEM.md) + [Utility
+   Implementations](../03/03_UTILITIES.md).
    Focus: core algorithms, optimization techniques, edge case handling.
 
 ### Implementation Guide

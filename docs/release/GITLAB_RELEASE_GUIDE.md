@@ -86,7 +86,8 @@ See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
 **Method 1: Git Reference (Recommended)**
 ```bash
-pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
+pip install
+git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 ````
 
 #### Method 2: Clone + Editable

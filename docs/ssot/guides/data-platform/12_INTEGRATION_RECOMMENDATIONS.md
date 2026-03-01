@@ -15,7 +15,8 @@
 - [Adapter Contract Quick Map](#adapter-contract-quick-map)
 - [Recommended Stacks by Capability](#recommended-stacks-by-capability)
 - [Selection Matrix (Quick)](#selection-matrix-quick)
-- [Redis vs Dragonfly (Cache and Checkpoint Stores)](#redis-vs-dragonfly-cache-and-checkpoint-stores)
+- [Redis vs Dragonfly (Cache and Checkpoint
+  Stores)](#redis-vs-dragonfly-cache-and-checkpoint-stores)
 - [Landing Paths (Minimum Viable)](#landing-paths-minimum-viable)
 - [Landing Checklist (Minimum)](#landing-checklist-minimum)
 - [Evaluation Matrix (Minimum)](#evaluation-matrix-minimum)
@@ -60,7 +61,8 @@ Notes:
 
 - Contracts remain metadata-only; adapters implement the actual integrations.
 - Start with catalog + lineage before adding BI or APIs.
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata Keys.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
+  Keys.
 - Signals (for example, `quality.pass`, `data.freshness.s`) are emitted metrics, not metadata keys.
 
 ---
@@ -89,7 +91,7 @@ Notes:
 Key takeaways:
 
 - Each service has a docker compose file under `tools/` (RUN-33; Airflow uses RUN-28).
-- Most compose files share the external network `tools_default` for easy interop.
+- Most compose files share the external network `tools_default` for cross-service interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
 | Capability     | Service          | Compose                                                               | URL                 | Default                                  |
@@ -231,7 +233,8 @@ Notes:
 - Keep the first landing minimal; expand only after usage is proven.
 - Use the same dataset ids across catalog, lineage, and BI.
 - The canonical acceptance list is Integration Acceptance Checklist (Minimum) (see
-  [Integration Acceptance Checklist (Minimum)](90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+  [Integration Acceptance Checklist
+  (Minimum)](90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
 - Use Canary and Rollback Template (Minimal) for canary/rollback template (see
   [Canary and Rollback Template (Minimal)](90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
 - Use Signal Dictionary (Minimal) for minimal signal names (see
@@ -304,7 +307,8 @@ pipeline:
 
 Notes:
 
-- BI marts in gold tier must satisfy lineage + quality gates (Integration Acceptance Checklist (Minimum)).
+- BI marts in gold tier must satisfy lineage + quality gates (Integration Acceptance Checklist
+  (Minimum)).
 
 Streaming pipeline:
 
@@ -375,7 +379,8 @@ Notes:
 - Use Integration Acceptance Checklist (Minimum) and Tier-to-Threshold Matrix (Minimal) for tier
   gate guidance.
 - Use Template-to-Acceptance Mapping (Minimal) for template-to-acceptance mapping (see
-  [Template-to-Acceptance Mapping (Minimal)](90_APPENDIX/23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)).
+  [Template-to-Acceptance Mapping
+  (Minimal)](90_APPENDIX/23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)).
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 

@@ -1,4 +1,4 @@
-# Observability Implementation Guide - ADR-011
+# 05 Observability Implementation Guide - ADR-011
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

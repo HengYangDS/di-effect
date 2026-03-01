@@ -259,7 +259,8 @@ HTML(html)
 
 Run notebooks in the cloud (no setup):
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/your-org/di-effect/blob/main/examples/notebooks/quickstart/hello_di.ipynb)
+[![Open In
+Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/your-org/di-effect/blob/main/examples/notebooks/quickstart/hello_di.ipynb)
 
 **Note**: You'll need to install di-effect in Colab:
 

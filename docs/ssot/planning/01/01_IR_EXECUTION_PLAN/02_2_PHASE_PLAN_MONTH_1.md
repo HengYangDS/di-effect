@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../01_IR_EXECUTION_PLAN.md)
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit
+  Envelope)](../01_IR_EXECUTION_PLAN.md)
 
 ---
 

@@ -300,7 +300,8 @@ flowchart TB
   examples --> advanced
 ```
 
-Legend: dsl_and_pipes/ = dsl_and_pipelines/ · gov_quality/ = governance_and_quality/ · advanced_prod/ = advanced_production/
+Legend: dsl_and_pipes/ = dsl_and_pipelines/ · gov_quality/ = governance_and_quality/ ·
+advanced_prod/ = advanced_production/
 
 Directory purpose:
 

@@ -42,8 +42,10 @@
 
 ## Environment Flags (Selected)
 
-- `DI_EFFECT_DEFAULT_HOST`: default host for client connections in examples/tools when service-specific envs are unset.
-- `DI_EFFECT_DEFAULT_BIND_HOST`: default bind host for local servers when service-specific envs are unset.
+- `DI_EFFECT_DEFAULT_HOST`: default host for client connections in examples/tools when
+  service-specific envs are unset.
+- `DI_EFFECT_DEFAULT_BIND_HOST`: default bind host for local servers when service-specific envs are
+  unset.
 - `DI_EFFECT_DEFAULT_PORT`: default port for local servers when service-specific envs are unset.
 - `DI_EFFECT_DIFF_BASE`: base ref for `run_changed_tests.py`.
 - `DI_EFFECT_POLICY_MODE`: override policy mode (`fast`, `full`, `scheduled`).

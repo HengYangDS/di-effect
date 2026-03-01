@@ -19,7 +19,8 @@
 **Continued**: 8. **Reuse-first**: prefer mature packages listed in `pyproject.toml`; avoid bespoke
 core frameworks. 9. **Keying consistency**: identity for dependencies must be deterministic and
 collision-safe. 10. **Scope correctness**: lifecycle semantics must be explicit and audit-friendly.
-11\. **Testability**: core behavior must be deterministic, observable, and straightforward to test in
+11\. **Testability**: core behavior must be deterministic, observable, and straightforward to test
+in
 isolation. 12. **Application simplicity**: the default usage path must be minimal and intuitive for
 app developers. 13. **Readability and maintainability**: designs must be straightforward to
 understand, change, and audit. 14. **Flexibility and extensibility**: core stays small while

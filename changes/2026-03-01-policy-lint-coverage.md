@@ -24,6 +24,7 @@
 ---
 
 ## Spec Delta
+
 - RUN-01 full mode is repo-wide by default; changed-only is reserved for fast/local modes.
 - Markdown formatting defaults include SSOT unless `--exclude-ssot` is set.
 

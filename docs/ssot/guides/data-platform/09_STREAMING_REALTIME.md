@@ -58,7 +58,8 @@ Notes:
   `checkpoint.store.type` as `redis` for portability.
 - `trigger.*` is sufficient for event-driven orchestration.
 - For Kafka sources, set `source.params` (bootstrap servers, topics) or `source.uri`.
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata Keys.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
+  Keys.
 
 ---
 
@@ -312,7 +313,8 @@ Notes:
 
 - `backlog_limit_rows` is a catalog/data map config value, not a policy key.
 - Health scoring rules live in the runbook; see
-  [Data Platform - Operations Runbook - Hot Path SLA (5s)](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+  [Data Platform - Operations Runbook - Hot Path SLA
+  (5s)](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 - For snapshot fields, see
   [Data Map Health Extension (Optional)](90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
 
@@ -369,7 +371,9 @@ Helper APIs:
 
 ## Related Guides
 
-- [Data Platform - Quant Blueprint (Centralized, Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md) - quant platform blueprint
+- [Data Platform - Quant Blueprint (Centralized, Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md) - quant
+  platform blueprint
   (centralized, non-colo)
-- [Data Platform - Operations Runbook - Hot Path SLA (5s)](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md) - hot path
-  SLA runbook
+- [Data Platform - Operations Runbook - Hot Path SLA (5s)](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md)
+  - hot path
+    SLA runbook

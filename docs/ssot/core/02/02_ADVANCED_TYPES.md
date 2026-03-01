@@ -1,4 +1,4 @@
-# Type Constraints and Generics
+# 02 Type Constraints and Generics
 
 - **Document Series**: 02 Type System (Part 2/2)
 - **Previous**: [Core Type System Specification](01_CORE_TYPES_SPEC.md)

@@ -122,5 +122,6 @@
 - Data quality and schema: Great Expectations, Soda, Pandera, PyArrow.
 - Lineage and catalog: OpenLineage, DataHub, OpenMetadata.
 - Governance and policy: PII redaction, RBAC, audit controls.
-- See [Ecosystem Plan (Monorepo + Extensions)](../../../planning/00/01_ECOSYSTEM_PLAN.md) for the full
+- See [Ecosystem Plan (Monorepo + Extensions)](../../../planning/00/01_ECOSYSTEM_PLAN.md) for the
+  full
   package panorama.

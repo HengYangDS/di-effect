@@ -15,6 +15,7 @@
 This document is split into focused sections:
 
 - [Contents](03_GOVERNANCE_COMPLIANCE/01_CONTENTS.md)
-- [Other Focus Areas - Governance and Compliance](03_GOVERNANCE_COMPLIANCE/02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+- [Other Focus Areas - Governance and
+  Compliance](03_GOVERNANCE_COMPLIANCE/02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
 
 For cross-links and navigation, use the section index above.

@@ -5,7 +5,8 @@
 - **Status**: Active
 - **Reference map**: [Design Guides Index](README.md)
 
-> This guide aligns with [Guidelines: Quick Reference (Docs Mirror)](../../../rules/guidelines/quick_reference.md).
+> This guide aligns with [Guidelines: Quick Reference (Docs
+> Mirror)](../../../rules/guidelines/quick_reference.md).
 > SSOT/MECE/DRY are the core principles.
 
 ---

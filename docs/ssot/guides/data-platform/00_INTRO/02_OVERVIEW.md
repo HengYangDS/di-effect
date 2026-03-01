@@ -57,11 +57,14 @@ This document is split into focused sections:
 - [Optimal Balance - Under Constraints](02_OVERVIEW/09_OPTIMAL_BALANCE_UNDER_CONSTRAINTS.md)
 - [Integration Strategy](02_OVERVIEW/10_INTEGRATION_STRATEGY.md)
 - [Data Platform Positioning](02_OVERVIEW/11_DATA_PLATFORM_POSITIONING.md)
-- [Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)](02_OVERVIEW/12_CROSS_SCENARIO_CONVERGENCE_DAO_FA_SHU_YONG.md)
+- [Cross-Scenario Convergence (Dao -> Fa -> Shu ->
+  Yong)](02_OVERVIEW/12_CROSS_SCENARIO_CONVERGENCE_DAO_FA_SHU_YONG.md)
 - [Unified Substrate (Shared Contracts)](02_OVERVIEW/13_UNIFIED_SUBSTRATE_SHARED_CONTRACTS.md)
 - [Ultimate Form - End-State Architecture](02_OVERVIEW/14_ULTIMATE_FORM_END_STATE_ARCHITECTURE.md)
-- [Evolution Path - From Data Platform to Multi-Scenario Fabric](02_OVERVIEW/15_EVOLUTION_PATH_FROM_DATA_PLATFORM_TO_MULTI_SCENARIO_FABRIC.md)
-- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](02_OVERVIEW/16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)
+- [Evolution Path - From Data Platform to Multi-Scenario
+  Fabric](02_OVERVIEW/15_EVOLUTION_PATH_FROM_DATA_PLATFORM_TO_MULTI_SCENARIO_FABRIC.md)
+- [Execution Roadmap - Quant Platform (Batch First, PIT
+  Required)](02_OVERVIEW/16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)
 - [BI and Consumption](02_OVERVIEW/17_BI_AND_CONSUMPTION.md)
 - [Capability Coverage (Minimum)](02_OVERVIEW/18_CAPABILITY_COVERAGE_MINIMUM.md)
 - [Capability Map (Full)](02_OVERVIEW/19_CAPABILITY_MAP_FULL.md)

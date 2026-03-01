@@ -49,7 +49,8 @@
 - Runs on pushes to `dev`.
 - Gates: quality trends (lint/doc/layout), compliance report, fast tests.
 - Sync job uses `python -m scripts.git.fast_forward_master` to fast-forward `master` from `dev`.
-- Push auth requires `CI_REPOSITORY_URL` or `CI_PUSH_TOKEN` (preferred) or `CI_JOB_TOKEN` with write access.
+- Push auth requires `CI_REPOSITORY_URL` or `CI_PUSH_TOKEN` (preferred) or `CI_JOB_TOKEN` with write
+  access.
 - If `master` diverges, sync fails and requires manual resolution.
 
 ---

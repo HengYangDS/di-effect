@@ -76,7 +76,9 @@ flowchart TB
   l1 --> l2 --> l3 --> l4 --> l5 --> l6 --> l7 --> l8 --> l9
 ```
 
-Legend: L1 foundations/ · L2 dsl_and_pipelines/ · L3 data_ingestion/ · L4 cdc_and_pit/ · L5 quant_scenarios/ · L6 data_fusion/ · L7 governance_and_quality/ · L8 orchestration/ · L9 advanced_production/
+Legend: L1 foundations/ · L2 dsl_and_pipelines/ · L3 data_ingestion/ · L4 cdc_and_pit/ · L5
+quant_scenarios/ · L6 data_fusion/ · L7 governance_and_quality/ · L8 orchestration/ · L9
+advanced_production/
 
 Layer focus notes:
 
@@ -504,7 +506,8 @@ pytest tests/integration/examples/ -v
 - [Architecture Overview](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
 - [Spec/Plan/Runner Protocol](../docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md)
 - [ADR-034: Pipeline DSL](../docs/ssot/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md)
-- [ADR-035: Orchestration Adapter Contract](../docs/ssot/adr/current/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md)
+- [ADR-035: Orchestration Adapter
+  Contract](../docs/ssot/adr/current/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md)
 
 ### External Resources
 

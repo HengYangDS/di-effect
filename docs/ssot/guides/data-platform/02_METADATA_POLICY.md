@@ -16,13 +16,15 @@
 - [Resource URI Enforcement Checklist](#resource-uri-enforcement-checklist)
 - [Config Overrides and Validation Order](#config-overrides-and-validation-order)
 - [Runtime Policy Evaluation Order](#runtime-policy-evaluation-order)
-- [Caching, Resources, SLA, Schema, Retention, Governance](#caching-resources-sla-schema-retention-governance)
+- [Caching, Resources, SLA, Schema, Retention,
+  Governance](#caching-resources-sla-schema-retention-governance)
 - [Config, YAML Overrides, Secrets](#config-yaml-overrides-secrets)
 
 Notes:
 
 - Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT);
-  Policy DSL - Metadata Keys in [Policy DSL - Metadata Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+  Policy DSL - Metadata Keys in [Policy DSL - Metadata
+  Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
   is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
 - When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required;
   `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
