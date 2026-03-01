@@ -1,4 +1,4 @@
-# 02 Layer 4: Injector - orchestration layer
+# Layer 4: Injector - orchestration layer
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

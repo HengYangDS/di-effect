@@ -1,4 +1,4 @@
-# 04 Lifecycle and Diagnostics
+# Lifecycle and Diagnostics
 
 - **Document Series**: 04 Advanced Features (Part 2/2)
 - **Previous**: [Compilation Optimization and Caching](01_COMPILATION_CACHE.md)

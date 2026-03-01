@@ -11,7 +11,7 @@ configs.
 - `vale/styles/project/`: Vale style rules (Terms, Weasel).
 - `vale/styles/project_strict/`: Determinism rules applied to rules/ and SSOT reference docs.
 
-Configs live under `.config/lint/` and `pyproject.toml`.
+Configs live under `.config/lint/{python,markdown,prose}/` and `pyproject.toml`.
 
 ---
 

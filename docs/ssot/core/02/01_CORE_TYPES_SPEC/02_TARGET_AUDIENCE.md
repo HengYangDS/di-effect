@@ -1,4 +1,4 @@
-# 02 Target Audience
+# Target Audience
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

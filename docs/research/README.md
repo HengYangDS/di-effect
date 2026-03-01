@@ -21,26 +21,26 @@ evaluations, and platform exploration **Scope**: Exploratory analysis - not norm
 
 ```mermaid
 graph TB
-    Research["Research Documentation"]
+    Research["Research Docs"]
 
-    Research --> DDB["DolphinDB Evaluation<br/>128 files"]
-    Research --> GOV["Platform Governance<br/>87 files"]
+    Research --> DDB["DDB Eval 128"]
+    Research --> GOV["Platform Gov 87"]
 
-    DDB --> DDB_L0["Executive Summary"]
+    DDB --> DDB_L0["Exec Summary"]
     DDB --> DDB_L1["Assess POC 01-04"]
     DDB --> DDB_L2["Implement 05-09"]
     DDB --> DDB_L3["Ops Scale 10-14"]
-    DDB --> DDB_REF["References 90"]
+    DDB --> DDB_REF["Refs 90"]
 
-    GOV --> GOV_L0["Executive Summary"]
+    GOV --> GOV_L0["Exec Summary"]
     GOV --> GOV_L1["Standards 01-08"]
     GOV --> GOV_L2["Advanced 09-13"]
-    GOV --> GOV_REF["References 90"]
+    GOV --> GOV_REF["Refs 90"]
 
     DDB_L1 --> |Fit Assessment| DDB_L2
     DDB_L2 --> |Ready for Ops| DDB_L3
 
-    GOV_L1 --> |Products→Quality→Ops| GOV_L2
+    GOV_L1 --> |Prod→Qual→Ops| GOV_L2
 
     style DDB_L0 fill:#f5f5f5,stroke:#666,stroke-width:2px,color:#000
     style GOV_L0 fill:#f5f5f5,stroke:#666,stroke-width:2px,color:#000
@@ -228,49 +228,49 @@ vendor-specific applications of these governance standards.
 
 ```mermaid
 graph TD
-    Start[Should we adopt DolphinDB?]
+    Start["Adopt DDB?"]
 
-    Start --> Q1{Do we need<br/>time-series<br/>capabilities?}
-    Q1 -->|No| NoGo1[❌ Consider other solutions]
-    Q1 -->|Yes| Q2{Real-time<br/>streaming?}
+    Start --> Q1{Need TS?}
+    Q1 -->|No| NoGo1["No: Other tools"]
+    Q1 -->|Yes| Q2{Real-time?}
 
-    Q2 -->|No| Q3{Batch analytics<br/>on historical data?}
-    Q2 -->|Yes| Q4{Complex event<br/>processing CEP?}
+    Q2 -->|No| Q3{Batch hist?}
+    Q2 -->|Yes| Q4{CEP needed?}
 
-    Q3 -->|No| NoGo2[❌ Overengineered for needs]
-    Q3 -->|Yes| CheckFit1[Check Fit Score]
+    Q3 -->|No| NoGo2["No: Overkill"]
+    Q3 -->|Yes| CheckFit1["Check Fit"]
 
     Q4 -->|No| CheckFit1
-    Q4 -->|Yes| CheckFit2[Check Fit Score<br/>+ Streaming Patterns]
+    Q4 -->|Yes| CheckFit2["Fit + Stream"]
 
-    CheckFit1 --> FitScore{Fit Score<br/>from Executive<br/>Summary}
+    CheckFit1 --> FitScore{Fit Score OK?}
     CheckFit2 --> FitScore
 
-    FitScore -->|< 6| NoGo3[❌ Poor fit - high risk]
-    FitScore -->|6-7| Conditional[⚠️ Conditional: Run POC]
-    FitScore -->|8-10| CheckRisks{Critical risks<br/>identified?}
+    FitScore -->|< 6| NoGo3["No: High risk"]
+    FitScore -->|6-7| Conditional["Conditional POC"]
+    FitScore -->|8-10| CheckRisks{Risks critical?}
 
-    CheckRisks -->|Yes| Mitigate[Can risks<br/>be mitigated?]
-    CheckRisks -->|No| Go1[✅ Proceed to POC]
+    CheckRisks -->|Yes| Mitigate["Mitigate risks?"]
+    CheckRisks -->|No| Go1["Proceed to POC"]
 
-    Mitigate -->|No| NoGo4[❌ Unacceptable risk]
-    Mitigate -->|Yes| Go2[✅ Proceed with<br/>risk mitigation plan]
+    Mitigate -->|No| NoGo4["No: Unacceptable"]
+    Mitigate -->|Yes| Go2["POC + Mitigate"]
 
-    Conditional --> POC[Run Phase 1 POC]
+    Conditional --> POC["Run Phase 1"]
     Go1 --> POC
     Go2 --> POC
 
-    POC --> L1{L1 metrics<br/>pass?}
-    L1 -->|No| NoGo5[❌ Failed basic validation]
-    L1 -->|Yes| L2{L2 metrics<br/>pass?}
+    POC --> L1{L1 pass?}
+    L1 -->|No| NoGo5["No: Basic fail"]
+    L1 -->|Yes| L2{L2 pass?}
 
-    L2 -->|No| Review[Review & adjust]
-    L2 -->|Yes| L3{L3 metrics<br/>pass?}
+    L2 -->|No| Review["Review & tune"]
+    L2 -->|Yes| L3{L3 pass?}
 
     Review --> L2
 
     L3 -->|No| Review
-    L3 -->|Yes| Final[✅ ADOPT: Proceed to Phase 2]
+    L3 -->|Yes| Final["Adopt Phase 2"]
 
     style NoGo1 fill:#e0e0e0,stroke:#666,stroke-width:2px,color:#000
     style NoGo2 fill:#e0e0e0,stroke:#666,stroke-width:2px,color:#000
@@ -282,6 +282,8 @@ graph TD
     style Go2 fill:#f5f5f5,stroke:#333,stroke-width:3px,color:#000
     style Conditional fill:#fafafa,stroke:#666,stroke-width:2px,stroke-dasharray: 5 5,color:#000
 ```
+
+Legend: TS = time-series, CEP = complex event processing.
 
 **Usage**:
 
@@ -303,12 +305,12 @@ graph TD
 
 ```mermaid
 graph LR
-    Research[Research<br/>Exploratory]
-    POC[POC Validation<br/>Evidence]
-    SSOT[SSOT<br/>Normative]
+    Research["Research"]
+    POC["POC Evidence"]
+    SSOT["SSOT Norms"]
 
     Research -->|Evaluate| POC
-    POC -->|Promote with<br/>Evidence Pack| SSOT
+    POC -->|Promote with Evidence Pack| SSOT
     SSOT -->|Feedback| Research
 
     style Research fill:#fff,stroke:#999,stroke-width:2px,color:#000

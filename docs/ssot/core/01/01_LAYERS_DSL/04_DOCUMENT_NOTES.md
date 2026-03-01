@@ -1,4 +1,4 @@
-# 01 Document Notes
+# Document Notes
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [ADR-001-IMMUTABILITY.md](../ADR-001-IMMUTABILITY.md)
+- **Reference map**: [ADR-001-IMMUTABILITY.md](../../ADR_INDEX.md)
 
 ---
 

@@ -29,5 +29,5 @@ def register_data_access(registry: Injector, dsn: str) -> None:
 
 
 injector = Injector()
-register_data_access(injector, dsn="postgresql://localhost")
+register_data_access(injector, dsn="postgresql://host")
 ```

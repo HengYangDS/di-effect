@@ -26,7 +26,7 @@ class AppModule(Module):
     @singleton
     @provider
     def provide_database(self) -> Database:
-        return Database(host="localhost")
+        return Database(host="host")
 
     @provider
     def provide_user_service(self, db: Database) -> UserService:
@@ -56,7 +56,7 @@ class UserService:
 di = Injector()
 
 # Singleton
-di.register(Database, lambda: Database(host="localhost"), scope=Scope.SINGLETON)
+di.register(Database, lambda: Database(host="host"), scope=Scope.SINGLETON)
 
 # Transient (auto-inject dependencies)
 di.register(
@@ -164,7 +164,7 @@ from di_effect_core.registry.scope import Scope
 
 
 class Config:
-    def __init__(self, db_host: str = "localhost", pool_size: int = 5) -> None:
+    def __init__(self, db_host: str = "host", pool_size: int = 5) -> None:
         self.db_host = db_host
         self.pool_size = pool_size
 

@@ -13,7 +13,7 @@ from di_effect_stream.kafka import create_kafka_consumer
 
 pg = create_postgres_connection("postgres://admin:__SET_ME__@host/db")
 redis = create_redis_client(url="redis://host:6379/0")
-consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
+consumer = create_kafka_consumer(["events"], bootstrap_servers="host:9092")
 ```
 
 **Notes**:

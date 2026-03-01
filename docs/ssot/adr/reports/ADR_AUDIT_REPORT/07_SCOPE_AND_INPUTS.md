@@ -4,7 +4,7 @@
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
 - Scope: di-effect-core ADRs (ADR-001 to ADR-033) plus extension boundary ADRs (ADR-034 to ADR-035)
   for pipeline/orchestration alignment with core and guides.

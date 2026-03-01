@@ -48,7 +48,7 @@ compliance
 
 ```mermaid
 graph TD
-    A["Data Platform Governance"] --> B["Products 01"]
+    A["Platform Gov"] --> B["Products 01"]
     A --> C["Quality 02"]
     A --> D["Operations 03"]
     A --> E["Release 04"]
@@ -57,20 +57,20 @@ graph TD
     A --> H["Compliance 07"]
     A --> I["Advanced 08"]
 
-    B --> B1["Hot Path Products"]
+    B --> B1["Hot Path Prod"]
     B --> B2["Batch Products"]
     C --> C1["Quality Gates"]
     C --> C2["Lineage Events"]
     D --> D1["Health Score"]
     D --> D2["Runbook Template"]
-    E --> E1["Release Acceptance"]
-    E --> E2["Performance Replay"]
+    E --> E1["Release Accept"]
+    E --> E2["Perf Replay"]
     F --> F1["Access Masking"]
     F --> F2["Isolation"]
     G --> G1["SLA Baselines"]
     G --> G2["SLA Contracts"]
     H --> H1["Reconciliation"]
     H --> H2["Backup/Restore"]
-    I --> I1["Backtest Traceability"]
-    I --> I2["Event Orchestration"]
+    I --> I1["Backtest Trace"]
+    I --> I2["Event Orchestr"]
 ```

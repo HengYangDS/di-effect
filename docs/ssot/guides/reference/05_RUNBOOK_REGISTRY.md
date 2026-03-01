@@ -127,6 +127,7 @@ and assumption schema.
 | `python -m scripts.run.run_likec4`                                  | Run LikeC4 CLI with repo-standard tooling layout.                                | `scripts/run/run_likec4.py`                                  |
 | `python -m scripts.run.run_markdown_format`                         | Format Markdown files with mdformat.                                             | `scripts/run/run_markdown_format.py`                         |
 | `python -m scripts.run.run_matrix_tests`                            | Run test matrix across multiple Python versions.                                 | `scripts/run/run_matrix_tests.py`                            |
+| `python -m scripts.run.run_mcp_setup`                               | Install and validate MCP configs for Junie + AI Assistant.                       | `scripts/run/run_mcp_setup.py`                               |
 | `python -m scripts.run.run_mermaid_render`                          | Run Mermaid render checks with optional overrides.                               | `scripts/run/run_mermaid_render.py`                          |
 | `python -m scripts.run.run_mutation_tests`                          | Run mutation tests using mutmut (optional).                                      | `scripts/run/run_mutation_tests.py`                          |
 | `python -m scripts.run.run_mypy`                                    | Run mypy with SSOT Python target.                                                | `scripts/run/run_mypy.py`                                    |
@@ -149,11 +150,10 @@ and assumption schema.
 | `python -m scripts.sync.update_design_doc_counts`                   | Update design-doc line counts in docs/ssot README and core status.               | `scripts/sync/update_design_doc_counts.py`                   |
 | `python -m tools.data_map.scripts.run_local`                        | Cross-platform runner for local data map snapshots.                              | `tools/data_map/scripts/run_local.py`                        |
 | `python -m tools.dolphinscheduler.flows.quant_daily_export`         | Export a fine-grained DolphinScheduler payload from PipelineSpec.                | `tools/dolphinscheduler/flows/quant_daily_export.py`         |
-| `python -m tools.mcp.install`                                       | Install di-effect MCP servers for supported clients.                             | `tools/mcp/install.py`                                       |
+| `python -m tools.mcp.cli`                                           | Unified MCP CLI (install, smoke, render, paths).                                 | `tools/mcp/cli.py`                                           |
 | `python -m tools.mcp.servers.agents_server`                         | MCP server for ACP-2 agent automation commands.                                  | `tools/mcp/servers/agents_server.py`                         |
 | `python -m tools.mcp.servers.runbook_server`                        | MCP server for runbook registry lookups.                                         | `tools/mcp/servers/runbook_server.py`                        |
 | `python -m tools.mcp.servers.ssot_server`                           | MCP server for SSOT and rules lookups.                                           | `tools/mcp/servers/ssot_server.py`                           |
-| `python -m tools.mcp.smoke`                                         | MCP smoke test for di-effect servers (STDIO).                                    | `tools/mcp/smoke.py`                                         |
 
 <!-- CLI-INVENTORY:END -->
 

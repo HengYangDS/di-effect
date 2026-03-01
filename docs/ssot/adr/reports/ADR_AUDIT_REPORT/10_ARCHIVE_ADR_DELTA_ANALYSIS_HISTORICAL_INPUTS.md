@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
 Historical ADR documents are non-SSOT and include pre-final assumptions. Only items that strengthen
 current boundaries or fill gaps are adopted.

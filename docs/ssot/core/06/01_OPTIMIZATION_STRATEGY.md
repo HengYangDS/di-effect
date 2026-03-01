@@ -1,4 +1,4 @@
-# 06 Unified Optimization Strategy
+# Unified Optimization Strategy
 
 - **Version**: 1.0
 - **Last Updated**: 2026-03-01

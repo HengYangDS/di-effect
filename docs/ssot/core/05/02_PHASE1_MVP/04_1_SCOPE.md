@@ -1,4 +1,4 @@
-# 05 Scope
+# Scope
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

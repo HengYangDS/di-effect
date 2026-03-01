@@ -1,4 +1,4 @@
-# 01 Concurrency Model
+# Concurrency Model
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Runbooks Index](README.md)
+- **Reference map**: [Runbooks Index](../README.md)
 - **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
 - **Up**: [Runbooks Index](README.md)
 
@@ -42,6 +42,9 @@
 
 ## Environment Flags (Selected)
 
+- `DI_EFFECT_DEFAULT_HOST`: default host for client connections in examples/tools when service-specific envs are unset.
+- `DI_EFFECT_DEFAULT_BIND_HOST`: default bind host for local servers when service-specific envs are unset.
+- `DI_EFFECT_DEFAULT_PORT`: default port for local servers when service-specific envs are unset.
 - `DI_EFFECT_DIFF_BASE`: base ref for `run_changed_tests.py`.
 - `DI_EFFECT_POLICY_MODE`: override policy mode (`fast`, `full`, `scheduled`).
 - `DI_EFFECT_POLICY_CHANGED_ONLY`: set `0` to force full policy gates in CI templates.

@@ -1,4 +1,4 @@
-# 06 Policy Engine
+# Policy Engine
 
 - **Document Series**: 06 Optimization Strategy (Part 2/2)
 - **Previous**: [Unified Optimization Strategy](01_OPTIMIZATION_STRATEGY.md)

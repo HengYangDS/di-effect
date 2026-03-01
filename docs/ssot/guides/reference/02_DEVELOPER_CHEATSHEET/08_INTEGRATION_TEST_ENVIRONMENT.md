@@ -11,7 +11,7 @@ Integration tests and smoke scripts always run. By default they use deterministi
 | ------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | DI_EFFECT_IT_REAL               | Enable real integration connectors (default uses stubs) | 1                                                                                   |
 | DI_EFFECT_IT_POSTGRES_DSN       | PostgreSQL DSN                                          | postgres://admin:__SET_ME__@host:5432/db                                            |
-| DI_EFFECT_IT_MYSQL_HOST         | MySQL host                                              | localhost                                                                           |
+| DI_EFFECT_IT_MYSQL_HOST         | MySQL host                                              | host                                                                                |
 | DI_EFFECT_IT_MYSQL_USER         | MySQL user                                              | admin                                                                               |
 | DI_EFFECT_IT_MYSQL_PASSWORD     | MySQL password                                          | __SET_ME__                                                                          |
 | DI_EFFECT_IT_MYSQL_DATABASE     | MySQL database                                          | app_db                                                                              |

@@ -1,4 +1,4 @@
-# 02 Layer 2: Computation - policy wrapper over Effect + dependencies
+# Layer 2: Computation - policy wrapper over Effect + dependencies
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

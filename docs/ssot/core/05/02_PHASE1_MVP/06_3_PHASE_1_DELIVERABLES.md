@@ -1,4 +1,4 @@
-# 05 Phase 1 Deliverables
+# Phase 1 Deliverables
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

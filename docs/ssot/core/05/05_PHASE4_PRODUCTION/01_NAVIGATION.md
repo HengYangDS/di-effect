@@ -1,4 +1,4 @@
-# 05 Navigation
+# Navigation
 
 - **Status**: Active
 

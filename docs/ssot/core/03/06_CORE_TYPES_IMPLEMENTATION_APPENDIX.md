@@ -1,4 +1,4 @@
-# 03 Core Type Implementation Appendix
+# Core Type Implementation Appendix
 
 - **Document Series**: 03 Implementation Guide (Appendix)
 - **Parent**: [Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)

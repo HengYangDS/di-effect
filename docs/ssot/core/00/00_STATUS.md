@@ -1,4 +1,4 @@
-# 00 DI + Effect Framework - Project Status Report
+# DI + Effect Framework - Project Status Report
 
 - **Last Updated**: 2026-03-01
 - **Status**: Active

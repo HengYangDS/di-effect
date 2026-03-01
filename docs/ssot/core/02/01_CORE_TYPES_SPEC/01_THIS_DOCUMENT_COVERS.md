@@ -1,4 +1,4 @@
-# 02 This Document Covers
+# This Document Covers
 
 - **Status**: Active
 

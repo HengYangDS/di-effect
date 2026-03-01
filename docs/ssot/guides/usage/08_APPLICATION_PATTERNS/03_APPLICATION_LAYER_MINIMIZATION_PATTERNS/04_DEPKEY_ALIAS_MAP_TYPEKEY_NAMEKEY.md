@@ -23,7 +23,7 @@ DB_KEY = NameKey("infra.db.primary")
 alias_map: Dict[DepKey, DepKey] = {TypeKey(Database): DB_KEY}
 
 injector = Injector()
-injector.register(DB_KEY, lambda: Database("postgresql://localhost"))
+injector.register(DB_KEY, lambda: Database("postgresql://host"))
 
 
 def resolve_with_aliases(

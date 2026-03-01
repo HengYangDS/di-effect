@@ -1,4 +1,4 @@
-# 00 Table of Contents
+# Table of Contents
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

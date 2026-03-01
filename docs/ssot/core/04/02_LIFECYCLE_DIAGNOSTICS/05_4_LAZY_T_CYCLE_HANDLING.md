@@ -1,4 +1,4 @@
-# 04 Lazy[T] cycle handling
+# Lazy[T] cycle handling
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

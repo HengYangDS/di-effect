@@ -1,4 +1,4 @@
-# 03 Testing and Acceptance Standards
+# Testing and Acceptance Standards
 
 - **Document Series**: 03 Implementation Guide (Part 5/5)
 - **Previous**: [Hooks and Plugin System](04_HOOKS_PLUGINS.md)

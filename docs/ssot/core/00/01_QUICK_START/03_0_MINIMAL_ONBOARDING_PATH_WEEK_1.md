@@ -1,4 +1,4 @@
-# 00 Minimal Onboarding Path (Week 1)
+# Minimal Onboarding Path (Week 1)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

@@ -1,4 +1,4 @@
-# 05 Tasks
+# Tasks
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

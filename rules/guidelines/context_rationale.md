@@ -216,6 +216,12 @@ handling.
   - No documented exceptions beyond obvious built-ins.
   - Return value is obvious from name/signature. Private helpers should use a one-line summary
     unless the behavior is fully self-explanatory from the name/signature.
+- **Private helper rule**: Default to a one-line summary. Use multi-line only when the helper has
+  non-obvious behavior (side effects, branching semantics, or error contracts). If a private
+  docstring is multi-line, it **must** include a `Notes:` or `Raises:` section to justify why a
+  one-line summary is insufficient.
+- **Decision tree**: Self-evident behavior -> omit or one-line. Non-obvious behavior or error
+  contract -> multi-line with `Notes:` or `Raises:`. If neither applies, collapse to one line.
 - **Standard template** (sections in order; omit only when truly not applicable):
   - Summary line (single sentence stating **purpose** and **what**).
   - Blank line.
@@ -230,6 +236,9 @@ handling.
   - Focus on “why this exists” and “what guarantee it provides,” not “how it is implemented.”
 - **Precision**: Avoid repeating the symbol name; explain what is non-obvious.
 - **Comments**: Use comments only for non-obvious implementation details; do not restate docstrings.
+- **Comment intent**: Explain why, constraints, invariants, or performance/security rationale.
+- **Comment placement**: Keep comments adjacent to the smallest block they explain; avoid narrative
+  paragraphs and trailing commentary.
 - Module docstring template (enforced for packages/):
   - Line 1: single-responsibility summary.
   - Then 2-3 labeled lines in this order, one sentence each:

@@ -120,15 +120,15 @@ These are already wired into the repo and are the default path:
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
 - Markdown lint: `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
-  config `.config/lint/markdown.markdownlint-cli2.yaml`).
+  config `.config/lint/markdown/.markdownlint-cli2.yaml`).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
-  `.config/lint/mermaid.json`).
+  `.config/lint/markdown/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.
 - External link check: `lychee` (config `.config/tooling/docs/lychee.toml`, required for full doc
   checks).
-- Spelling: `codespell` (config `.config/lint/prose-codespell.ini`).
+- Spelling: `codespell` (config `.config/lint/prose/codespell.ini`).
 - Prose lint: `python -m scripts.run.run_vale --include-ssot` (config
-  `.config/lint/prose-vale.ini`).
+  `.config/lint/prose/vale.ini`).
 - Size check: `python -m scripts.checks.check_doc_size`.
 - EOF cleanup: `pre-commit run end-of-file-fixer --all-files` (preferred).
 - Line endings: `pre-commit run mixed-line-ending --all-files` (preferred).
@@ -144,7 +144,7 @@ Notes:
 - mdformat includes `docs/ssot` by default; use `--exclude-ssot` to skip SSOT.
 - Pre-commit hooks are configured in `.pre-commit-config.yaml`.
 - markdownlint-cli2 requires config filenames to end with `.markdownlint-cli2.*`; we use
-  `markdown.markdownlint-cli2.yaml` as the fixed canonical name (no leading dot).
+  `.config/lint/markdown/.markdownlint-cli2.yaml` as the canonical dotfile name.
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
   force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune

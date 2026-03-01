@@ -1,4 +1,4 @@
-# 03 Hooks and Plugin System
+# Hooks and Plugin System
 
 - **Document Series**: 03 Implementation Guide (Part 4/5)
 - **Previous**: [Utility Implementations](03_UTILITIES.md)

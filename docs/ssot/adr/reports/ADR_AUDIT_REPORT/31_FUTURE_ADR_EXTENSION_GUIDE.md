@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
 1. Confirm the concept is not already defined (SSOT check in ADRs and core docs).
 1. Apply the Rule of Three; avoid abstraction before the third duplication.

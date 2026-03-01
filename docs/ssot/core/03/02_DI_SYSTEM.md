@@ -1,4 +1,4 @@
-# 03 Dependency Injection System Implementation
+# Dependency Injection System Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 2/5)
 - **Previous**: [Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)

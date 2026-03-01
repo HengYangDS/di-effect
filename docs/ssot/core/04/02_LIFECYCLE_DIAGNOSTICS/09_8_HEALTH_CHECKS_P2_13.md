@@ -1,4 +1,4 @@
-# 04 Health checks - P2-13
+# Health checks - P2-13
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

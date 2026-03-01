@@ -1,4 +1,4 @@
-# 04 Constructor injection
+# Constructor injection
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

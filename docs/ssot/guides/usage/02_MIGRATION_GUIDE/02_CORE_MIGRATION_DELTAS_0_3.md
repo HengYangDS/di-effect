@@ -7,6 +7,7 @@
 - **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
 
 - **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime
+
   params.
 
 - **Result-only computations**: `Computation.from_function` requires `Result`; use

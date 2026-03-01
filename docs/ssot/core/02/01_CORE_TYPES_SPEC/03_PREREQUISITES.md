@@ -1,4 +1,4 @@
-# 02 Prerequisites
+# Prerequisites
 
 - **Status**: Active
 

@@ -48,12 +48,12 @@ class Database:
 
 di = Injector()
 
-di.register(Database, lambda: Database(host="localhost"))
+di.register(Database, lambda: Database(host="host"))
 
 
 # Recommended (separate config)
 class Config:
-    DB_HOST = "localhost"
+    DB_HOST = "host"
     DB_PORT = 5432
 
 

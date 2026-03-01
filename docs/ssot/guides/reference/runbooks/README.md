@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: This document
+- **Reference map**: [Guides - Reference](../README.md)
 - **Back**: [Reference Guides](../README.md)
 - **Parent**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
 

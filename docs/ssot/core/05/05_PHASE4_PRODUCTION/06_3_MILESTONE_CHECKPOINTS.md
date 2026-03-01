@@ -1,4 +1,4 @@
-# 05 Milestone Checkpoints
+# Milestone Checkpoints
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
