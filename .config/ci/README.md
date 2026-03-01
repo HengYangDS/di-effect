@@ -27,6 +27,8 @@ file that matches your hosting platform.
 - Policy runs generate `var/reports/compliance/format-compliance.json`; archive it as a CI artifact
   when available.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1` scopes markdown/doc checks to changed markdown files.
+- CLI smoke caches live under `var/cache/cli_smoke.json` plus related `var/cache/cli_*.json`; cache
+  them in CI to speed repeated policy runs.
 - GitHub template includes a weekly schedule; remove or adjust as needed.
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - Additional jobs validate pydantic v1 vs v2 compatibility using optional lockfiles.

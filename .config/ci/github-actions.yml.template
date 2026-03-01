@@ -41,6 +41,17 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
+      - name: Restore policy caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            var/cache/cli_smoke.json
+            var/cache/cli_scripts.json
+            var/cache/cli_docstrings.json
+            var/cache/cli_inventory.json
+          key: ${{ runner.os }}-policy-cache-${{ hashFiles('.config/requirements/requirements-dev.lock', '.config/requirements/requirements-dev.txt', 'pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-policy-cache-
       - name: Setup Node
         if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
         uses: actions/setup-node@v4

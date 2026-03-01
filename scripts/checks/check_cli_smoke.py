@@ -51,6 +51,12 @@ CACHE_ENV = 'DI_EFFECT_CLI_SMOKE_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_CLI_SMOKE_CACHE_PATH'
 CACHE_VERSION = 2
 DEFAULT_CACHE_PATH = Path('var/cache/cli_smoke.json')
+ENV_FINGERPRINT_SOURCES = (
+    '.config/requirements/requirements-dev.lock',
+    '.config/requirements/requirements-dev.txt',
+    'pyproject.toml',
+)
+_ENV_FINGERPRINT: Optional[str] = None
 
 # ============================================================================
 # CLI
@@ -307,6 +313,25 @@ def _cache_key(entry) -> str:
     return entry.command
 
 
+def _resolve_env_fingerprint(root: Path) -> str:
+    global _ENV_FINGERPRINT
+    if _ENV_FINGERPRINT is not None:
+        return _ENV_FINGERPRINT
+    tokens = [sys.version, sys.executable]
+    for rel in ENV_FINGERPRINT_SOURCES:
+        path = (root / rel).resolve()
+        if not path.exists():
+            continue
+        try:
+            stat = path.stat()
+        except OSError:
+            continue
+        tokens.append('{0}:{1}:{2}'.format(rel, stat.st_mtime_ns, stat.st_size))
+    digest = hashlib.sha256('|'.join(tokens).encode('utf-8')).hexdigest()
+    _ENV_FINGERPRINT = digest
+    return digest
+
+
 def _entry_fingerprint(entry, root: Path) -> Optional[str]:
     source_path = _resolve_entry_source_path(entry, root)
     if source_path is None or not source_path.exists() or not source_path.is_file():
@@ -315,7 +340,10 @@ def _entry_fingerprint(entry, root: Path) -> Optional[str]:
         stat = source_path.stat()
     except OSError:
         return None
-    token = '{0}:{1}:{2}'.format(source_path.as_posix(), stat.st_mtime_ns, stat.st_size)
+    env_fingerprint = _resolve_env_fingerprint(root)
+    token = '{0}:{1}:{2}:{3}'.format(
+        source_path.as_posix(), stat.st_mtime_ns, stat.st_size, env_fingerprint
+    )
     return hashlib.sha256(token.encode('utf-8')).hexdigest()
 
 

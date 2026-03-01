@@ -88,7 +88,21 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
-    """Run markdownlint-cli2 with repo config and caching."""
+    """Run markdownlint-cli2 with repo config and caching.
+
+    Args:
+        ctx (typer.Context): Typer context.
+        config (str): Config file path for markdownlint-cli2.
+        cache (Optional[bool]): Toggle cache usage.
+        cache_path (Optional[str]): Cache file path override.
+        config_path (Optional[str]): Optional config path override.
+        config_section (Optional[str]): Optional config section override.
+        log_json (bool): Whether to emit JSON logs.
+        paths (List[Path]): Files or directories to lint.
+
+    Returns:
+        int: Exit code.
+    """
     args = SimpleNamespace(config=config, paths=paths, cache=cache, cache_path=cache_path)
     apply_cli_options(
         ctx,
@@ -358,7 +372,11 @@ def _write_scoped_config(config_path: Path, md_paths: List[Path], root: Path) ->
 
 
 def main() -> int:
-    """Run the CLI application."""
+    """Run the CLI application.
+
+    Returns:
+        int: Exit code.
+    """
     return run_app(app)
 
 

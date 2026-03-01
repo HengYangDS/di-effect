@@ -677,7 +677,11 @@ def _ctx_args(ctx: typer.Context, **kwargs) -> SimpleNamespace:
 
 
 def main() -> int:
-    """Run the agent coordination CLI."""
+    """Run the agent coordination CLI.
+
+    Returns:
+        int: Exit code.
+    """
     return run_app(app)
 
 

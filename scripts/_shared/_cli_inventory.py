@@ -57,13 +57,7 @@ DEFAULT_CLI_DOCSTRING_CACHE_PATH = Path('var/cache/cli_docstrings.json')
 
 
 class CliEntry(object):
-    """CLI command inventory entry.
-
-    Attributes:
-        command (str): CLI invocation string.
-        purpose (str): Short purpose string.
-        source (str): Source module path.
-    """
+    """CLI command inventory entry."""
 
     __slots__ = ('command', 'purpose', 'source')
 

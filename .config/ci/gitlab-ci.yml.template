@@ -36,8 +36,18 @@ variables:
   DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR: "var/cache/pip-audit"
 
 cache:
+  key:
+    files:
+      - .config/requirements/requirements-dev.lock
+      - .config/requirements/requirements-dev.txt
+      - pyproject.toml
+    prefix: policy-cache
   paths:
     - .cache/pip
+    - var/cache/cli_smoke.json
+    - var/cache/cli_scripts.json
+    - var/cache/cli_docstrings.json
+    - var/cache/cli_inventory.json
 
 before_script:
   - |

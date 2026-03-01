@@ -39,7 +39,7 @@ IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 LINT_ALLOWED_FILES = {
     'README.md',
-    '.markdownlint-cli2.yaml',
+    'markdownlint-cli2.yaml',
     'markdown.md',
     'mdformat.toml',
     'mermaid.json',
@@ -65,7 +65,7 @@ LINT_REQUIRED_FILES = [
     MDFORMAT_CONFIG,
 ]
 LINT_FORBIDDEN_PATHS = [
-    LINT_DIR / 'markdownlint-cli2.yaml',
+    LINT_DIR / '.markdownlint-cli2.yaml',
     LINT_DIR / 'markdown.markdownlint-cli2.yaml',
     LINT_DIR / '.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdownlint-cli2.jsonc',
@@ -212,7 +212,11 @@ def _check_lint_forbidden_paths(root: Path) -> list:
 
 
 def main() -> int:
-    """Run config layout checks and report violations."""
+    """Run config layout checks and report violations.
+
+    Returns:
+        int: Exit code.
+    """
     root = repo_root()
     issues = []
     issues.extend(_check_root_files(root))
