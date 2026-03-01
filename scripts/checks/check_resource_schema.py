@@ -7,6 +7,7 @@
 import json
 import os
 from pathlib import Path
+from typing import Callable
 from typing import List
 from typing import Optional
 
@@ -304,7 +305,7 @@ def _validate_pack_payloads(
     toml_name: str,
     json_name: str,
     required: bool,
-    loader,
+    loader: Callable[[Path, List[str]], Optional[dict]],
 ) -> None:
     """Validate per-pack payload files against a schema.
 
@@ -316,7 +317,7 @@ def _validate_pack_payloads(
         toml_name (str): TOML filename.
         json_name (str): JSON filename.
         required (bool): Whether payload files are required.
-        loader: Loader function for the payload.
+        loader (Callable[[Path, List[str]], Optional[dict]]): Loader function for the payload.
     """
     if schema is None:
         return
@@ -467,7 +468,11 @@ def _validate_lock(root: Path, schema: Optional[dict], errors: List[str]) -> Non
 
 
 def main() -> int:
-    """Run the resource schema validation."""
+    """Run the resource schema validation.
+
+    Returns:
+        int: Exit code.
+    """
     root = repo_root()
     errors: List[str] = []
     schema_pack = _load_schema(root / SCHEMA_PACK, errors)

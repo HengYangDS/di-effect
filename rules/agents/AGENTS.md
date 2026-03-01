@@ -69,8 +69,7 @@ If conflicts exist, obey the highest authority.
 ## Coordination (ACP-2)
 
 - ACP-2 is the standard multi-agent workflow; see [rules/agents/COORDINATION.md](./COORDINATION.md).
-- Coordination state lives under [var/tools/agents/](../../var/tools/agents/) and is the shared
-  source of truth.
+- Coordination state lives under `var/tools/agents/` and is the shared source of truth.
 
 ---
 

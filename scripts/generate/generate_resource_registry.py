@@ -1074,7 +1074,11 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
-    """Run the registry generation CLI."""
+    """Run the registry generation CLI.
+
+    Returns:
+        int: Exit code.
+    """
     return run_app(app)
 
 

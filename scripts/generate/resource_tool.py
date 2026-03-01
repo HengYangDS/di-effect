@@ -1377,7 +1377,11 @@ def _run_health() -> int:
 
 
 def main() -> int:
-    """Run the resource tool CLI."""
+    """Run the resource tool CLI.
+
+    Returns:
+        int: Exit code.
+    """
     return run_app(app)
 
 

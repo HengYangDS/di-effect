@@ -44,9 +44,9 @@ CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/markdownlint.json')
 _WINDOWS_LONG_PATH_THRESHOLD = 248
 LEGACY_CONFIGS = [
+    Path('.config/lint/.markdownlint-cli2.yaml'),
     Path('.config/lint/.markdownlint-cli2.jsonc'),
     Path('.config/lint/markdown.markdownlint-cli2.yaml'),
-    Path('.config/lint/markdownlint-cli2.yaml'),
     Path('.config/lint/markdownlint-cli2.jsonc'),
     Path('.config/lint/markdown.markdownlint-cli2.jsonc'),
 ]
