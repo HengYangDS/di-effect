@@ -9,8 +9,8 @@
 
 Consumer to tier:
 
-| Consumer | Tier | Primary signals |
-| --- | --- | --- |
+| Consumer            | Tier   | Primary signals                                     |
+| ------------------- | ------ | --------------------------------------------------- |
 | Live trading        | Gold   | `hot.e2e_latency_ms`, `hot.publish_error_rate`      |
 | Risk                | Gold   | `hot.minute_publish_delay_ms`, `patch.backlog_rows` |
 | Research (analysis) | Silver | `hot.e2e_latency_ms`, `stream.watermark_lag_ms`     |
@@ -19,8 +19,8 @@ Consumer to tier:
 
 Tier thresholds (defaults):
 
-| Tier | P99 e2e latency | Publish error rate | Patch backlog | Action |
-| --- | --- | --- | --- | --- |
+| Tier   | P99 e2e latency      | Publish error rate | Patch backlog | Action         |
+| ------ | -------------------- | ------------------ | ------------- | -------------- |
 | Gold   | > 5s for 3 windows   | > 1% for 2 windows | > 100k rows   | page + degrade |
 | Silver | > 15s for 5 windows  | > 2% for 3 windows | > 300k rows   | ticket + tune  |
 | Bronze | > 60s for 10 windows | > 5% for 5 windows | > 1M rows     | notify         |

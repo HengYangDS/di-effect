@@ -6,8 +6,8 @@
 
 ## Dependency Graph
 
-| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
-| --- | --- | --- | --- |
+| Standard term (EN) | Gloss (EN)        | Forbidden terms  | Notes                       |
+| ------------------ | ----------------- | ---------------- | --------------------------- |
 | DependencyGraph    | dependency graph  | -                | Class name                  |
 | topological_sort   | topological sort  | topo_sort        | Method name (full spelling) |
 | detect_cycles      | cycle detection   | find_cycles      | Method name                 |
@@ -23,10 +23,12 @@ from typing import Any
 
 node = "A"
 
+
 def detect_cycles_correct(self) -> Any:
     recursion_stack = []  # full name
     cycle_start_index = recursion_stack.index(node)
     return cycle_start_index
+
 
 # Incorrect (avoid abbreviations)
 def detect_cycles_incorrect(self) -> Any:
@@ -41,8 +43,8 @@ def detect_cycles_incorrect(self) -> Any:
 
 ### Registry
 
-| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
-| --- | --- | --- | --- |
+| Standard term (EN) | Gloss (EN)     | Forbidden terms | Notes         |
+| ------------------ | -------------- | --------------- | ------------- |
 | Registry           | registry       | Container       | Class name    |
 | register           | register       | add, put        | Method name   |
 | resolve            | resolve        | get, lookup     | Method name   |
@@ -54,8 +56,10 @@ def detect_cycles_incorrect(self) -> Any:
 ```python
 from di_effect_core.registry.registry import Registry
 
+
 class UserService:
     pass
+
 
 registry = Registry()
 

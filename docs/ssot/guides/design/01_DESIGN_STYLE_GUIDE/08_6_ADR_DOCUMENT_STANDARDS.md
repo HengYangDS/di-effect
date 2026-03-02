@@ -8,8 +8,8 @@
 
 Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid duplication):
 
-| Section | Content | Requirement |
-| --- | --- | --- |
+| Section                 | Content                                                        | Requirement    |
+| ----------------------- | -------------------------------------------------------------- | -------------- |
 | Metadata                | Decision makers/priority/status/date/version/scope/constraints | Required       |
 | Background              | Context + goals                                                | 2-3 paragraphs |
 | Problem Statement       | Core problem + requirements + performance goals                | Required       |

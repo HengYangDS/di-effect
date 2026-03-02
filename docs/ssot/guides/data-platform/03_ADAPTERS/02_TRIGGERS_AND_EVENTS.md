@@ -19,6 +19,7 @@ under `trigger.*` and mapped by adapters.
 ```python
 from typing import Optional
 
+
 def event_run_key(event_id: str, partition: Optional[str] = None) -> str:
     return f"{event_id}:{partition}" if partition else event_id
 ```
@@ -32,8 +33,8 @@ Notes:
 
 ## Event Trigger Mapping - Adapters
 
-| Orchestrator | Native Construct | Mapping | Run Key |
-| --- | --- | --- | --- |
+| Orchestrator     | Native Construct   | Mapping                                                                                              | Run Key         |
+| ---------------- | ------------------ | ---------------------------------------------------------------------------------------------------- | --------------- |
 | Airflow          | Dataset schedule   | If `trigger.type=event` and `trigger.source=dataset`, set DAG schedule to `[Dataset(trigger.event)]` | n/a             |
 | Dagster          | Sensor             | Sensor emits `RunRequest` when event is available; tag `trigger.event`                               | `event_run_key` |
 | Prefect          | Automation + event | Automation matches `trigger.event` and runs deployment                                               | `event_run_key` |
@@ -41,8 +42,8 @@ Notes:
 
 ### Event API Examples - Prefect, DolphinScheduler
 
-| System | Action | Example Endpoint | Auth | Payload Keys |
-| --- | --- | --- | --- | --- |
+| System           | Action            | Example Endpoint                                                                                    | Auth                     | Payload Keys                                                                                                                                                       |
+| ---------------- | ----------------- | --------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Prefect          | Create automation | `POST {PREFECT_API_URL}/automations` (if base includes `/api`)                                      | Bearer `PREFECT_API_KEY` | `name`, `enabled`, `description`; `trigger:{type:event,match:{event},within}`; `actions:[{type:run-deployment,deployment_id,parameters:{'trigger.event': event}}]` |
 | Prefect          | Emit event        | `POST {PREFECT_API_URL}/events` (if base includes `/api`)                                           | Bearer `PREFECT_API_KEY` | `event`, `resource:{id,name}`, `related:[]`, `payload:{source}`, `occurred`                                                                                        |
 | Prefect          | Create flow run   | `POST {PREFECT_API_URL}/deployments/{deployment_id}/create_flow_run` (if base includes `/api`)      | n/a                      | `parameters:{'trigger.event': event_id}`                                                                                                                           |
@@ -51,8 +52,8 @@ Notes:
 
 ### Event Payload Contract
 
-| Field | Type | Purpose | Notes |
-| --- | --- | --- | --- |
+| Field             | Type | Purpose                 | Notes                            |
+| ----------------- | ---- | ----------------------- | -------------------------------- |
 | `event.id`        | str  | Unique event identifier | Used for dedup and run keys      |
 | `event.time`      | str  | Event time (ISO-8601)   | Used for `backfill.event_window` |
 | `event.source`    | str  | Source system           | Matches `trigger.source`         |
@@ -65,6 +66,7 @@ Run key helper:
 from typing import Mapping, Sequence
 
 from typing_extensions import Protocol
+
 
 class SqlExecutor(Protocol):
     def fetch_path(
@@ -103,8 +105,8 @@ Key takeaways:
 - Policy semantics are identical; only mapping differs.
 - Retries and timeouts are enforced at task boundaries.
 
-| Behavior | Airflow | Dagster | Prefect | DolphinScheduler |
-| --- | --- | --- | --- | --- |
+| Behavior    | Airflow             | Dagster         | Prefect             | DolphinScheduler    |
+| ----------- | ------------------- | --------------- | ------------------- | ------------------- |
 | Schedule    | DAG schedule        | schedule/sensor | deployment schedule | workflow schedule   |
 | Retries     | `retries` + delay   | op retry policy | task retry settings | task retry params   |
 | Timeout     | `execution_timeout` | op timeout      | task timeout        | task timeout        |

@@ -14,8 +14,8 @@
 
 ## Decision Summary
 
-| Need | Use | Location | Notes |
-| --- | --- | --- | --- |
+| Need                     | Use               | Location         | Notes                      |
+| ------------------------ | ----------------- | ---------------- | -------------------------- |
 | Error/value channel      | `Result[E, T]`    | `di-effect-core` | Core error monad           |
 | DI + error + composition | `Effect[R, E, T]` | `di-effect-core` | Core runtime + composition |
 | Side effects without DI  | `IO[E, T]`        | `di-effect-fp`   | Compiles to Effect         |
@@ -144,8 +144,8 @@ Promote only if all are true:
 
 ## Testing and Observability Impact
 
-| Monad | Testing Benefit | Observability Cost | Mitigation |
-| --- | --- | --- | --- |
+| Monad  | Testing Benefit               | Observability Cost  | Mitigation               |
+| ------ | ----------------------------- | ------------------- | ------------------------ |
 | Result | Deterministic failure tests   | None                | N/A                      |
 | Effect | Test with DI + hooks          | Hooks add overhead  | Use hook suppression     |
 | IO     | Pure tests with deferred exec | No hooks by default | Compile to Effect        |
@@ -172,6 +172,7 @@ result = effect.run({})
 ```python
 from di_effect_fp.state import State
 
+
 def inc(x: int) -> State[int, int]:
     return State(lambda s: (s + x, s + x))
 ```
@@ -191,6 +192,6 @@ def inc(x: int) -> State[int, int]:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change        |
+| ------- | ---------- | ------------- |
 | 0.1     | 2026-02-03 | Initial guide |

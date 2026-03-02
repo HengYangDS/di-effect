@@ -11,8 +11,8 @@ Key takeaways:
 - Mappings are adapter responsibilities.
 - Core semantics remain unchanged.
 
-| Policy Key | Airflow | Dagster | Prefect | DolphinScheduler |
-| --- | --- | --- | --- | --- |
+| Policy Key                 | Airflow                   | Dagster                   | Prefect                   | DolphinScheduler          |
+| -------------------------- | ------------------------- | ------------------------- | ------------------------- | ------------------------- |
 | `resource.queue`           | `pool`                    | `run_tags`                | `work_pool`               | `worker_group`            |
 | `resource.concurrency`     | `pool_slots`              | `max_concurrency`         | `concurrency_limit`       | `max_running`             |
 | `sla.max_duration_s`       | SLA callback              | run alerts                | task/flow alerts          | timeout rule              |

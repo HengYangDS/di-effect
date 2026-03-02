@@ -4,8 +4,8 @@
 
 ## GOV-03.02 L1/L2/L3 Runbook Template
 
-| Tier | Trigger | Action | Rollback/Degrade | Owner |
-| --- | --- | --- | --- | --- |
+| Tier | Trigger                                                                          | Action                             | Rollback/Degrade                                                              | Owner         |
+| ---- | -------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------- | ------------- |
 | L1   | e2e P99 greater than L1 baseline (per GOV-06.07 in `../06_sla/sla_baselines.md`) | isolate resources + watermark tune | degrade to minute-only                                                        | platform/data |
 | L1   | patch backlog greater than threshold                                             | pause publish + backfill           | rollback to prior version                                                     | data          |
 | L2   | delay greater than L2 baseline (per GOV-06.07 in `../06_sla/sla_baselines.md`)   | expand queue + limit concurrency   | degrade to L3 baseline window (per GOV-06.07 in `../06_sla/sla_baselines.md`) | platform      |

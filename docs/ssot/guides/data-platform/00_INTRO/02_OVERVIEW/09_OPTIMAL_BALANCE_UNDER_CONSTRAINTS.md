@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
-| Tension | Decision | Rationale |
-| --- | --- | --- |
+| Tension                         | Decision                                          | Rationale                              |
+| ------------------------------- | ------------------------------------------------- | -------------------------------------- |
 | Core stability vs features      | Keep core minimal; add integrations in extensions | Stable kernel and long-term evolution  |
 | DSL brevity vs clarity          | Small builder, explicit names                     | Readable and audit-friendly            |
 | Type safety vs flexibility      | Typed config + DI overrides                       | Safe defaults with escape hatches      |

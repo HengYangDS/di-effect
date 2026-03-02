@@ -16,8 +16,8 @@ pack templates for systematic DolphinDB evaluation.
 
 ### POC Planning
 
-| Document | Description | Read Time |
-| --- | --- | --- |
+| Document                                       | Description                       | Read Time |
+| ---------------------------------------------- | --------------------------------- | --------- |
 | [validation_plan.md](validation_plan.md)       | POC scope and validation approach | 15 min    |
 | [acceptance_metrics.md](acceptance_metrics.md) | L1/L2/L3 success criteria         | 10 min    |
 | [evidence_pack.md](evidence_pack.md)           | POC deliverables template         | 15 min    |
@@ -25,8 +25,8 @@ pack templates for systematic DolphinDB evaluation.
 
 ### Strategy Documents
 
-| Document | Description | Read Time |
-| --- | --- | --- |
+| Document                                             | Description                      | Read Time |
+| ---------------------------------------------------- | -------------------------------- | --------- |
 | [forward_plan.md](forward_plan.md)                   | Forward-looking strategy         | 10 min    |
 | [strategy_batch_stream.md](strategy_batch_stream.md) | Batch/stream processing strategy | 15 min    |
 | [strategy_ecosystem.md](strategy_ecosystem.md)       | Ecosystem integration strategy   | 15 min    |
@@ -37,16 +37,16 @@ pack templates for systematic DolphinDB evaluation.
 
 ### Execution Guides
 
-| Document | Description | Read Time |
-| --- | --- | --- |
+| Document                                     | Description               | Read Time |
+| -------------------------------------------- | ------------------------- | --------- |
 | [execution_cadence.md](execution_cadence.md) | POC execution timeline    | 10 min    |
 | [l1_checklist.md](l1_checklist.md)           | L1 validation checklist   | 10 min    |
 | [test_matrix.md](test_matrix.md)             | Comprehensive test matrix | 15 min    |
 
 ### Templates and Scripts
 
-| Document | Description | Type |
-| --- | --- | --- |
+| Document                                         | Description            | Type     |
+| ------------------------------------------------ | ---------------------- | -------- |
 | [templates_ddl.md](templates_ddl.md)             | DDL templates          | Template |
 | [batch_stream_script.md](batch_stream_script.md) | Batch/stream scripts   | Script   |
 | [load_test_script.md](load_test_script.md)       | Load testing scripts   | Script   |

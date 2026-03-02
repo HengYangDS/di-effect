@@ -1,6 +1,6 @@
 enabled = true
-branch_strategy = "agent"
-branch_prefix = "agents"
+branch_strategy = "task"
+branch_prefix = "task"
 commit_message_template = "{type}{scope}: {task_id} | {title}"
 commit_type_default = "chore"
 commit_types = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert"]
@@ -9,11 +9,11 @@ footers = ["Task: {task_id}", "Agent: {agent_id}"]
 require_claim = true
 require_clean = true
 require_index_clean = true
-auto_include_unrelated = true
-auto_include_untracked = true
+auto_include_unrelated = false
+auto_include_untracked = false
 allow_untracked = true
-max_files = 1000
-max_lines = 100000
+max_files = 200
+max_lines = 2000
 sync_files_on_commit = true
 pre_commit_commands = [
   "python -m scripts.checks.check_module_layout --changed-only",

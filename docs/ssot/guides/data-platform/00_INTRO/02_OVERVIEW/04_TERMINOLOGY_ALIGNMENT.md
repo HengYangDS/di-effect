@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
-| Term | Meaning | Used in |
-| --- | --- | --- |
+| Term                          | Meaning                                                                | Used in                        |
+| ----------------------------- | ---------------------------------------------------------------------- | ------------------------------ |
 | Spec determinism              | PipelineSpec build/compile yields stable step/edge order               | ADR-034, determinism tests     |
 | Deterministic export ordering | Adapter exports are stable and ordered with deterministic tie-breakers | ADR-035, export ordering tests |
 | Local parity                  | Local Injector run behavior matches adapter export semantics           | Guide parity matrix            |

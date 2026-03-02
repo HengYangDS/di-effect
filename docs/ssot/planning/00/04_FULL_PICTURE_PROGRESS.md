@@ -52,8 +52,8 @@ flowchart TB
  class Yong highlight
 ```
 
-| Layer | Meaning | SSOT Anchors | Primary Artifacts |
-| --- | --- | --- | --- |
+| Layer | Meaning                      | SSOT Anchors                                                                                    | Primary Artifacts                          |
+| ----- | ---------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | Dao   | Principles + invariants      | [Guidelines: Quick Reference (Docs Mirror)](../../../rules/guidelines/quick_reference.md), ADRs | SSOT rules, invariants, scope policies     |
 | Fa    | Contracts + runtime boundary | core docs (01-04)                                                                               | Result/Effect/Computation, DI graph, scope |
 | Shu   | Tools + composition          | compat + stdlib + DSL                                                                           | config, casting, logging, pipeline DSL     |
@@ -89,8 +89,8 @@ layers.
 Data platform is the reference scenario because it exercises every layer: spec + compile + policy +
 connectors + governance + observability.
 
-| Scenario | Canonical artifacts | Primary packages | Notes |
-| --- | --- | --- | --- |
+| Scenario                  | Canonical artifacts                    | Primary packages                                                | Notes                                                 |
+| ------------------------- | -------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
 | Data platform (reference) | PipelineSpec + MetadataPolicy + Effect | data, dataeng, db, stream, dataframe, governance, observability | End-to-end ingestion, PIT/CDC, quality, and serving.  |
 | ML platform               | PipelineSpec + Policy + Effect         | data, dataframe, distributed, observability, governance, ai     | Training/serving as pipelines with policy gates.      |
 | Strategy research         | PipelineSpec + Effect                  | data, perf, serialization, db, stream                           | Backtest and signal generation reuse canonical plans. |
@@ -110,8 +110,8 @@ connectors + governance + observability.
 
 > **Section Goal**: Define the single authoritative artifacts per concept.
 
-| Concept | Canonical Artifact | Owner | Notes |
-| --- | --- | --- | --- |
+| Concept               | Canonical Artifact        | Owner                  | Notes                       |
+| --------------------- | ------------------------- | ---------------------- | --------------------------- |
 | Runtime semantics     | Result/Effect/Computation | di-effect-core         | One engine only             |
 | Dependency graph      | DependencyGraph + DepKey  | di-effect-core         | Explicit TypeKey/NameKey    |
 | Pipeline structure    | PipelineSpec + StepSpec   | di-effect-data         | Stable schema, compile-only |
@@ -170,8 +170,8 @@ debugging/observability anchors.
 Status derives from the SSOT checklists and test reports. Update here only when the underlying
 evidence changes.
 
-| Area | Status | Evidence | Notes |
-| --- | --- | --- | --- |
+| Area                                         | Status   | Evidence                                                                              | Notes                                                                 |
+| -------------------------------------------- | -------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Core + compat + stdlib                       | Complete | 00_02, 00_03                                                                          | Runtime contracts closed                                              |
 | Tier 2-5 extensions                          | Complete | 00_01, 00_02, 00_03                                                                   | Adapters are extension-only                                           |
 | Data platform guides                         | Complete | guides/data-platform                                                                  | SSOT docs + PoCs + convergence map                                    |
@@ -246,8 +246,8 @@ Path (single runtime truth throughout):
 
 ## Version History
 
-| Version | Date | Notes |
-| --- | --- | --- |
+| Version | Date       | Notes                                                                                             |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------- |
 | 2.57    | 2026-02-25 | Refresh CDC/PIT PoC smoke evidence.                                                               |
 | 2.56    | 2026-02-25 | Refresh perf profiling benchmarks + data platform example evidence.                               |
 | 2.55    | 2026-02-25 | Refresh observability label normalization evidence.                                               |

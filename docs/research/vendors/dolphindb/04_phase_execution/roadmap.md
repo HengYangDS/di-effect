@@ -6,8 +6,8 @@
 
 Goal: convert evaluation into an executable rollout plan.
 
-| Phase | Goal | Key deliverables | Gate |
-| --- | --- | --- | --- |
+| Phase                       | Goal                  | Key deliverables                      | Gate                                                                                                                                                                    |
+| --------------------------- | --------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Phase 0 - Assess and Design | scope and baselines   | data inventory, SLA, license decision | scope frozen                                                                                                                                                            |
 | Phase 1 - POC               | capability validation | POC evidence pack, performance checks | per DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`, DDB-09.01 in `../02_poc_planning/evidence_pack.md`                                                         |
 | Phase 2 - Pilot             | small production      | HA/monitoring/access ready            | L1/L2 meet targets (per DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`)                                                                                        |

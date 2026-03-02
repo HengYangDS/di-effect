@@ -13,8 +13,8 @@ Suggested tables:
 
 Roll rules (example):
 
-| Asset | Rule | Notes |
-| --- | --- | --- |
+| Asset | Rule                      | Notes                                             |
+| ----- | ------------------------- | ------------------------------------------------- |
 | IF    | roll N days before expiry | N=`policy.roll.days_before_expiry`                |
 | CU    | volume-based switch       | volume share above `policy.roll.volume_share_pct` |
 | FX    | no roll                   | continuous quotes                                 |

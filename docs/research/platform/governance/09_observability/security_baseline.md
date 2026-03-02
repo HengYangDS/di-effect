@@ -19,8 +19,8 @@ Audit automation:
 
 Checklist:
 
-| Check | Cadence | Action |
-| --- | --- | --- |
+| Check                   | Cadence | Action          |
+| ----------------------- | ------- | --------------- |
 | privileged role changes | daily   | approval review |
 | stale permissions       | weekly  | auto revoke     |
 | external exports        | daily   | audit archive   |

@@ -23,7 +23,7 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from di_effect_cli.cli import rich_print
+from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.constants import EVIDENCE_DIR_ENV
 from di_effect_cli.doctor.constants import PLUGIN_GROUP
 from di_effect_cli.doctor.constants import PLUGIN_SNAPSHOT_NAME

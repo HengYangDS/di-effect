@@ -7,8 +7,8 @@
 > **Goal**: Map template checklist items to Integration Acceptance Checklist (Minimum) acceptance
 > items.
 
-| Template checklist item | Acceptance item (Integration Acceptance Checklist (Minimum)) |
-| --- | --- |
+| Template checklist item                                           | Acceptance item (Integration Acceptance Checklist (Minimum)) |
+| ----------------------------------------------------------------- | ------------------------------------------------------------ |
 | `catalog.name` + `tier`                                           | Catalog/data map                                             |
 | `schema.name/version`                                             | Catalog/data map                                             |
 | `lineage.emit`                                                    | Lineage                                                      |
@@ -26,8 +26,8 @@ Notes:
 
 > **Goal**: Tie acceptance artifacts to Integration Acceptance Checklist (Minimum) checks.
 
-| Evidence artifact | Acceptance item (Integration Acceptance Checklist (Minimum)) |
-| --- | --- |
+| Evidence artifact       | Acceptance item (Integration Acceptance Checklist (Minimum)) |
+| ----------------------- | ------------------------------------------------------------ |
 | `sla_metrics.csv`       | Data quality + freshness                                     |
 | `quality_report.json`   | Data quality                                                 |
 | `lineage_snapshot.json` | Lineage                                                      |

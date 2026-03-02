@@ -9,6 +9,7 @@ from typing import Mapping
 
 from typing_extensions import Protocol
 
+
 class DolphinDbClient(Protocol):
     def run_script(self, path: str, params: Mapping[str, object]) -> object:
         raise NotImplementedError("DolphinDbClient.run_script must be implemented")

@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from di_effect_cli.cli import rich_print
+from di_effect_cli.console import rich_print
 
 # ============================================================================
 # Exports

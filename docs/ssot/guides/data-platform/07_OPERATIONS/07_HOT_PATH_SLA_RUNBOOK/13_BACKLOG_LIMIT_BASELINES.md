@@ -9,8 +9,8 @@
 
 Defaults (minute_patch):
 
-| Tier | backlog_limit_rows | Notes |
-| --- | --- | --- |
+| Tier   | backlog_limit_rows | Notes                                 |
+| ------ | ------------------ | ------------------------------------- |
 | Gold   | 100000             | align with P1 patch backlog threshold |
 | Silver | 300000             | align with P2 patch backlog threshold |
 | Bronze | 1000000            | align with P3 patch backlog threshold |
@@ -33,8 +33,8 @@ backlog_limit_rows = active_symbols * allowed_backlog_minutes
 
 Suggested `allowed_backlog_minutes`:
 
-| Tier | Minutes | Notes |
-| --- | --- | --- |
+| Tier   | Minutes | Notes                               |
+| ------ | ------- | ----------------------------------- |
 | Gold   | 20      | aligns with 5s SLA + fast recovery  |
 | Silver | 60      | aligns with P2 patch backlog window |
 | Bronze | 200     | best-effort, non-critical           |
@@ -57,8 +57,8 @@ Notes:
 
 Defaults (rows):
 
-| Dataset class | Gold | Silver | Bronze | Notes |
-| --- | --- | --- | --- | --- |
+| Dataset class    | Gold   | Silver | Bronze  | Notes                                   |
+| ---------------- | ------ | ------ | ------- | --------------------------------------- |
 | tick/quote patch | 200000 | 600000 | 2000000 | high volume, patch only for late/repair |
 | snapshot patch   | 120000 | 360000 | 1200000 | aligns to 1-3 hours of late snapshots   |
 | minute patch     | 100000 | 300000 | 1000000 | aligns to tier thresholds               |

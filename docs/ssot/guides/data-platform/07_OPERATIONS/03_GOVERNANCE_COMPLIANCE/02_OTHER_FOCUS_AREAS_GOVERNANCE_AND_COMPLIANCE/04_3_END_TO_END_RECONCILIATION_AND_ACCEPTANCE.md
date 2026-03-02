@@ -7,8 +7,8 @@
 
 > **Goal**: Confirm data correctness after changes or recovery.
 
-| Check | Signal | Tool | Pass criteria |
-| --- | --- | --- | --- |
+| Check       | Signal             | Tool            | Pass criteria    |
+| ----------- | ------------------ | --------------- | ---------------- |
 | Row count   | `data.volume.rows` | hooks + audit   | within bounds    |
 | Checksums   | hash comparison    | snapshot diff   | match for window |
 | As-of joins | PIT join counts    | query           | expected range   |
@@ -21,8 +21,8 @@ Notes:
 
 Reconciliation strategy (minimal):
 
-| Step | Method | Output |
-| --- | --- | --- |
+| Step    | Method                | Output          |
+| ------- | --------------------- | --------------- |
 | Profile | count + min/max       | baseline stats  |
 | Hash    | checksum by partition | drift signal    |
 | Join    | PIT as-of join        | integrity check |

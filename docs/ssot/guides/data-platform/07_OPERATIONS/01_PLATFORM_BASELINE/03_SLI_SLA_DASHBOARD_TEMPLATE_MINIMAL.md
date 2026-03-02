@@ -9,8 +9,8 @@
 
 Panels (minimum):
 
-| Panel | Signals | Notes |
-| --- | --- | --- |
+| Panel         | Signals                                         | Notes             |
+| ------------- | ----------------------------------------------- | ----------------- |
 | Freshness SLA | `data.freshness.s` vs `obs.freshness_sla_s`     | tier overlay      |
 | Quality gate  | `quality.pass`                                  | block on false    |
 | Latency       | `hot.e2e_latency_ms` p95/p99                    | hot path only     |

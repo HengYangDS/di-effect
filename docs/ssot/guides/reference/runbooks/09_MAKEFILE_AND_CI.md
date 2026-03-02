@@ -10,8 +10,8 @@
 
 ## Makefile Shortcuts
 
-| ID | Command | Purpose | Outputs | Notes |
-| --- | --- | --- | --- | --- |
+| ID      | Command                  | Purpose                             | Outputs                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Notes                                                                                                                                                                                      |
+| ------- | ------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | RUN-70  | `make policy`            | Makefile policy gate                | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Wraps RUN-01.                                                                                                                                                                              |
 | RUN-71  | `make test`              | Makefile test suite                 | `var/reports/tests/`                                                                                                                                                                                                                                                                                                                                                                                                                                           | Wraps RUN-10.                                                                                                                                                                              |
 | RUN-71A | `make test-changed`      | Diff-based test selection           | `var/reports/tests/`                                                                                                                                                                                                                                                                                                                                                                                                                                           | Wraps RUN-12 (changed tests).                                                                                                                                                              |
@@ -34,8 +34,8 @@
 
 ## Packaging + CI
 
-| ID | Command | Purpose | Outputs | Notes |
-| --- | --- | --- | --- | --- |
+| ID     | Command                                | Purpose                          | Outputs          | Notes                                  |
+| ------ | -------------------------------------- | -------------------------------- | ---------------- | -------------------------------------- |
 | RUN-93 | `python -m pre_commit install`         | Install pre-commit hooks         | `.git/hooks/`    | Requires ENV-19.                       |
 | RUN-96 | `python -m pre_commit run --all-files` | Run pre-commit hooks             | stdout           | Use after updating tooling or configs. |
 | RUN-97 | `hatch build`                          | Build a package artifact         | `dist/`          | Run inside a package directory.        |
@@ -67,8 +67,8 @@
 GitLab CI runs validation gates on branch and merge request pipelines; use these local commands to
 reproduce the gates.
 
-| CI Job | Local Command | Notes |
-| --- | --- | --- |
+| CI Job            | Local Command                                         | Notes                                              |
+| ----------------- | ----------------------------------------------------- | -------------------------------------------------- |
 | Quality trends    | `python -m scripts.maintenance.record_quality_trends` | RUN-99                                             |
 | Compliance report | `python -m scripts.run.run_compliance_report`         | RUN-01                                             |
 | Tests (fast)      | `python -m scripts.run.run_tests --fast`              | RUN-10                                             |

@@ -13,8 +13,8 @@ Key takeaways:
 - Secrets are scoped by tenant.
 - Cross-tenant access is deny-by-default.
 
-| Dimension | Mechanism | Policy |
-| --- | --- | --- |
+| Dimension | Mechanism                    | Policy                   |
+| --------- | ---------------------------- | ------------------------ |
 | Namespace | `resource.queue` / namespace | isolate per team         |
 | Data tier | `catalog.tier`               | access gating            |
 | Env       | `env`                        | dev/test/prod separation |

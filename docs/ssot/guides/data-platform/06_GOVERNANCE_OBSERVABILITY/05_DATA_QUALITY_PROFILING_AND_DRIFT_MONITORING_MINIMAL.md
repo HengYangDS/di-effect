@@ -21,8 +21,8 @@ Profile signals (minimum):
 
 Drift triggers (example):
 
-| Metric | Threshold | Action |
-| --- | --- | --- |
+| Metric             | Threshold     | Action            |
+| ------------------ | ------------- | ----------------- |
 | PSI                | > 0.2         | alert + observe   |
 | KS                 | > 0.1         | replay comparison |
 | key quantile shift | > 2x baseline | quarantine window |

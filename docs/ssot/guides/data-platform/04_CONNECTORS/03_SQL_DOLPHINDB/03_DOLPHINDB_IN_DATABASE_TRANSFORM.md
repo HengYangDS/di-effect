@@ -48,15 +48,18 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
+
 class DolphinDbClient:
     def run_script(self, resource_uri: str, params: Mapping[str, object]) -> object:
         return None
+
 
 class DolphinDbSession(DolphinDbClient):
     def __init__(self, url: str, user: str, password: str) -> None:
         self.url = url
         self.user = user
         self.password = password
+
 
 def run_ddb_step(
     client: DolphinDbClient,
@@ -65,11 +68,13 @@ def run_ddb_step(
 ) -> object:
     return client.run_script(resource_uri, params)
 
+
 @frozen(slots=True)
 class DdbConfig:
     url: str
     user: str
     password: str
+
 
 @di.pure
 def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
@@ -93,6 +98,7 @@ Pooling (optional):
 from di_effect_db.dolphindb.pool import DolphinDbSessionPool
 from di_effect_db.dolphindb.pool import DolphinDbPooledClient
 
+
 @frozen(slots=True)
 class DdbPoolConfig:
     url: str
@@ -100,6 +106,7 @@ class DdbPoolConfig:
     password: str
     pool_size: int = 5
     keepalive_s: float = 0.0
+
 
 @di.pure
 def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool:
@@ -111,6 +118,7 @@ def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool
         keepalive_s=configuration.keepalive_s,
     )
 
+
 @di.pure
 def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClient:
     return DolphinDbPooledClient(pool)
@@ -118,8 +126,8 @@ def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClie
 
 ## Separation of Concerns - DolphinDB
 
-| Concern | Owner | Artifact | Notes |
-| --- | --- | --- | --- |
+| Concern                | Owner               | Artifact        | Notes                      |
+| ---------------------- | ------------------- | --------------- | -------------------------- |
 | Transformation logic   | Analyst or engineer | `.dos` scripts  | Versioned with code        |
 | Connection and session | Platform            | DI providers    | Pooling and auth           |
 | Execution policy       | Adapter             | DolphinDbClient | Retries, timeouts, metrics |

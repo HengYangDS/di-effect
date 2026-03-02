@@ -13,8 +13,8 @@ Key takeaways:
 - Orchestrators, compute, and IO each map from the same keys.
 - Pool configuration stays in providers, not steps.
 
-| Policy Key | Orchestrators | Dask/Ray | IO Clients |
-| --- | --- | --- | --- |
+| Policy Key             | Orchestrators  | Dask/Ray          | IO Clients       |
+| ---------------------- | -------------- | ----------------- | ---------------- |
 | `resource.cpu`         | task resources | `num_cpus`        | worker pool size |
 | `resource.gpu`         | task resources | `num_gpus`        | n/a              |
 | `resource.memory_mb`   | task memory    | memory limits     | client pool size |

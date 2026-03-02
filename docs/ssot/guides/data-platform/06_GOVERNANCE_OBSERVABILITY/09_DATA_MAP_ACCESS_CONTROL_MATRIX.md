@@ -13,8 +13,8 @@ Key takeaways:
 - Script content is never exposed through the data map.
 - PII is redacted consistently by governance policy.
 
-| Role | Visible fields | Actions | Redaction policy |
-| --- | --- | --- | --- |
+| Role    | Visible fields                                      | Actions                   | Redaction policy                  |
+| ------- | --------------------------------------------------- | ------------------------- | --------------------------------- |
 | Viewer  | `catalog.*`, `schema.*`, lineage edges              | search, view              | PII redacted, no script hashes    |
 | Owner   | viewer + `quality.pass`, `obs.*`, `release.version` | annotate, request refresh | PII redacted, script hash visible |
 | Auditor | viewer + `ownership.*`, approvals, impact reports   | export report             | PII redacted, no script content   |

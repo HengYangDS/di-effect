@@ -12,8 +12,8 @@ Triggers:
 
 Sync cadence:
 
-| Type | Frequency | Notes |
-| --- | --- | --- |
+| Type     | Frequency                                                   | Notes             |
+| -------- | ----------------------------------------------------------- | ----------------- |
 | metadata | real-time/near-real-time                                    | event-driven      |
 | lineage  | daily                                                       | backfill-friendly |
 | health   | aligned to GOV-09.01 in `sla_metrics.md` SLA metric windows | monitoring-driven |

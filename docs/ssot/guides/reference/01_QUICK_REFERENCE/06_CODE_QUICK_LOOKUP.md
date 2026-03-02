@@ -12,8 +12,10 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
+
 class Database:
     pass
+
 
 injector = Injector()
 
@@ -32,12 +34,15 @@ from typing import Any
 import inspect
 from di_effect_compat.cache import cache, cached_property
 
+
 @cache  # target: see BENCHMARK_SPEC
 def _cached_signature(fn: Any) -> Any:
     return inspect.signature(fn)
 
+
 def analyze(fn: Any) -> Any:
     return _cached_signature(fn)
+
 
 class Computation:
     @cached_property  # lazy
@@ -93,12 +98,15 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
+
 class Repo:
     pass
+
 
 def handler(repo: Inject[Repo], limit: Param[int], missing) -> Result[Exception, str]:
     _ = missing
     return Result.success("ok")
+
 
 report = Computation.from_function(handler, strict=False).validate_dependencies()
 assert report.ok is False
@@ -112,9 +120,11 @@ from typing import Any
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
+
 class OrderService:
     def find_by_user(self, user_id: int) -> Any:
         return []
+
 
 class UserService:
     def __init__(self, order_service: Lazy[Inject["OrderService"]]) -> None:
@@ -130,6 +140,7 @@ class UserService:
 # B-5: Lifecycle hooks
 from typing import Any
 
+
 def create_connection(*_args: Any, **_kwargs: Any) -> Any:
     class _Conn:
         def __init__(self) -> None:
@@ -139,6 +150,7 @@ def create_connection(*_args: Any, **_kwargs: Any) -> Any:
             self.closed = True
 
     return _Conn()
+
 
 class Databasee:
     def __post_init__(self) -> Any:
@@ -155,6 +167,7 @@ class Databasee:
 ```python
 from di_effect_core.injector.core import Injector
 
+
 class TextFormatter:
     def format(self, stats) -> str:
         return (
@@ -163,6 +176,7 @@ class TextFormatter:
             f"Edges: {stats.edge_count}\n"
             f"DAG: {stats.is_dag}"
         )
+
 
 injector = Injector()
 

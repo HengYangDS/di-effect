@@ -11,8 +11,8 @@ Key takeaways:
 - Decisions align with core constraints.
 - Each choice has an explicit rationale.
 
-| Question | Decision | Rationale |
-| --- | --- | --- |
+| Question                  | Decision                                                                                                                          | Rationale                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | Streaming/micro-batch     | use `PipelineSpec.mode` + `partition.*`/`checkpoint.*` (no core types)                                                            | preserve core purity, map to native orchestrators |
 | Minimal runtime context   | `run_id`, `task_id`, `schedule_time`, `attempt`, `upstream_tasks`                                                                 | smallest set for trace/retry/lineage              |
 | Minimal checkpoint schema | `checkpoint.key`, `checkpoint.store.type`, `checkpoint.store.uri`, `checkpoint.interval`                                          | replay/offsets without storage coupling           |

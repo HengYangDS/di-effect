@@ -6,8 +6,8 @@
 
 ## Optimization
 
-| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
-| --- | --- | --- | --- |
+| Standard term (EN) | Gloss (EN)        | Forbidden terms      | Notes                        |
+| ------------------ | ----------------- | -------------------- | ---------------------------- |
 | compilation        | compilation       | build                | Dependency graph compilation |
 | cache              | cache             | -                    | Noun                         |
 | performance check  | performance check | benchmark, perf_test | Noun                         |
@@ -23,8 +23,10 @@ from typing import Any
 compilation_time = 10  # ms
 cache_hit_rate = 0.95
 
+
 def run_performance_check() -> Any:
     return {"compilation_time": compilation_time, "cache_hit_rate": cache_hit_rate}
+
 
 performance_result = run_performance_check()
 

@@ -7,8 +7,8 @@
 
 > **Goal**: Reduce noise while keeping incidents actionable.
 
-| Severity | Signal | Action | TTL |
-| --- | --- | --- | --- |
+| Severity | Signal                 | Action          | TTL       |
+| -------- | ---------------------- | --------------- | --------- |
 | P1       | `pit.gap.count` > 0    | page + freeze   | immediate |
 | P2       | `data.cdc.lag_s` > SLA | ticket + replay | 1 hour    |
 | P3       | `quality.pass` warn    | notify owner    | 1 day     |
@@ -32,8 +32,8 @@ Escalation rules:
 
 Data map alert thresholds:
 
-| Severity | Signal | Threshold | Action | Notes |
-| --- | --- | --- | --- | --- |
+| Severity | Signal                   | Threshold | Action          | Notes                   |
+| -------- | ------------------------ | --------- | --------------- | ----------------------- |
 | P1       | `lineage.coverage_pct`   | < 0.95    | page + freeze   | gold tier only          |
 | P1       | `lineage.gap.count`      | > 0       | page + replay   | break in expected edges |
 | P2       | `lineage.refresh.lag_s`  | > SLA     | ticket + resync | refresh cadence breach  |

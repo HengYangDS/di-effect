@@ -4,8 +4,8 @@
 
 ## GOV-01.04 Consumer Scenario Mapping
 
-| Consumer | Tier | Access | Latency target | Notes |
-| --- | --- | --- | --- | --- |
+| Consumer          | Tier        | Access           | Latency target                                                 | Notes                     |
+| ----------------- | ----------- | ---------------- | -------------------------------------------------------------- | ------------------------- |
 | Research/analysis | Silver      | batch/API        | L2/L3 baseline (per GOV-06.07 in `../06_sla/sla_baselines.md`) | supports as-of and replay |
 | Strategy research | Gold/Silver | API/subscription | L1/L2 baseline (per GOV-06.07 in `../06_sla/sla_baselines.md`) | tiered supply             |
 | Live trading      | Gold        | subscription/API | L1 baseline (per GOV-06.07 in `../06_sla/sla_baselines.md`)    | read-only view            |

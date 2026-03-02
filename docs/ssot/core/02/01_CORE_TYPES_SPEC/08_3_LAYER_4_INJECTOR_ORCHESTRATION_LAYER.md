@@ -82,8 +82,8 @@ flowchart LR
 
 **Key properties**:
 
-| Property | Description | ADR |
-| --- | --- | --- |
+| Property         | Description                                                   | ADR     |
+| ---------------- | ------------------------------------------------------------- | ------- |
 | Return Result    | run() returns Result[E, T]; framework errors raise exceptions | ADR-004 |
 | Scope management | Singleton/Transient/Request/Session                           | ADR-005 |
 | Thread safety    | ThreadSafeInjector optional                                   | ADR-012 |
@@ -95,8 +95,8 @@ flowchart LR
 
 **Scope types**:
 
-| Scope | Lifecycle | Use |
-| --- | --- | --- |
+| Scope       | Lifecycle              | Use                  |
+| ----------- | ---------------------- | -------------------- |
 | `SINGLETON` | Process-wide singleton | Database pool        |
 | `TRANSIENT` | New instance per call  | Temporary objects    |
 | `REQUEST`   | Request/task scope     | HTTP request context |
@@ -109,11 +109,13 @@ from enum import Enum
 from di_effect_compat.attrs import frozen
 from typing import Any, Callable
 
+
 class Scope(Enum):
     SINGLETON = "singleton"
     TRANSIENT = "transient"
     REQUEST = "request"
     SESSION = "session"
+
 
 @frozen(slots=True)
 class Registration:
@@ -129,8 +131,8 @@ class Registration:
 
 **Core methods**:
 
-| Method | Complexity | Description |
-| --- | --- | --- |
+| Method             | Complexity | Description         |
+| ------------------ | ---------- | ------------------- |
 | `add_node/edge`    | O(1)       | Build-time addition |
 | `topological_sort` | O(V+E)     | Topological sort    |
 | `detect_cycles`    | O(V+E)     | Cycle detection     |
@@ -146,6 +148,7 @@ from pyrsistent import pmap, pset, PMap, PSet
 
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.keys.core import DepKey
+
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -183,8 +186,8 @@ class DependencyGraph:
 
 **Core responsibilities**:
 
-| Responsibility | Method | Description |
-| --- | --- | --- |
+| Responsibility        | Method       | Description                                               |
+| --------------------- | ------------ | --------------------------------------------------------- |
 | Register dependencies | `register()` | Add DepKey -> factory mapping (TypeKey shorthand allowed) |
 | Resolve dependencies  | `resolve()`  | Get instances (with cycle detection)                      |
 | Execute computation   | `run()`      | Return Result[E, T] (ADR-004)                             |
@@ -196,10 +199,12 @@ class DependencyGraph:
 
 from di_effect_core.exceptions.base import Error
 
+
 class DependencyNotFoundError(Error):
     """Dependency not registered (with suggestions)."""
 
     pass
+
 
 class DependencyCycleError(Error):
     """Cycle detection."""
@@ -224,8 +229,10 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.types import R, E, T
 
+
 class DIConfig:
     pass
+
 
 class Injector:
     """Single-thread DI injector."""
@@ -272,8 +279,8 @@ class Injector:
 
 **Performance characteristics**:
 
-| Metric | Value | Notes |
-| --- | --- | --- |
+| Metric        | Value               | Notes              |
+| ------------- | ------------------- | ------------------ |
 | Overhead      | ~5%                 | Write lock cost    |
 | Concurrency   | \<100 threads       | Medium concurrency |
 | Lock strategy | Scope writes locked | Reads lock-free    |
@@ -286,8 +293,10 @@ import threading
 from di_effect_core.injector.core import Injector
 from di_effect_core.scope.manager import ScopeManager
 
+
 class DIConfig:
     pass
+
 
 class ThreadSafeInjector(Injector):
     """Lock-free reads, locked Scope writes."""
@@ -305,8 +314,8 @@ class ThreadSafeInjector(Injector):
 
 **Core features**:
 
-| Feature | Implementation | Notes |
-| --- | --- | --- |
+| Feature               | Implementation   | Notes                                 |
+| --------------------- | ---------------- | ------------------------------------- |
 | Concurrent resolution | `asyncio.gather` | Resolve multiple dependencies at once |
 | Async lock            | `asyncio.Lock`   | Singleton safety                      |
 | Sync compatibility    | `to_thread` shim | Support sync factories                |
@@ -322,10 +331,13 @@ from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar("T")
 
+
 class DIConfig:
     pass
 
+
 from di_effect_core.registry.registry import Registry
+
 
 class AsyncInjector:
     """Full async support."""

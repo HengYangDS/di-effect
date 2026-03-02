@@ -123,8 +123,8 @@ plugins.
 
 ### Key Object Mapping - SSOT
 
-| Component | Mechanism | Rationale |
-| --- | --- | --- |
+| Component      | Mechanism             | Rationale                 |
+| -------------- | --------------------- | ------------------------- |
 | Event emission | Hook interface        | Decouples core from sinks |
 | Log payload    | Safe encoder contract | Prevents logging failures |
 
@@ -191,16 +191,16 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk              | Impact                 | Level  | Mitigation                         |
+| ----------------- | ---------------------- | ------ | ---------------------------------- |
 | No default output | Troubleshooting harder | Medium | Provide example plugins and guides |
 
 ---
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                    | Assessment                 | Conclusion  |
+| ------------------------- | -------------------------- | ----------- |
 | Print in core             | Not testable in production | Not adopted |
 | Mandatory logging library | Heavy dependency           | Not adopted |
 
@@ -227,6 +227,7 @@ from typing import Dict
 from pluggy import HookspecMarker
 
 hookspec = HookspecMarker("di_effect_core")
+
 
 class ObservabilitySpec:
     @hookspec
@@ -259,6 +260,7 @@ from di_effect_core.hooks.core import hookimpl
 
 logger = structlog.get_logger("di-effect-core")
 
+
 @hookimpl
 def on_event(name: Any, payload: Any) -> Any:
     logger.info(name, **payload)
@@ -273,7 +275,7 @@ Notes:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                 |
+| ------- | ---------- | -------------------------------------- |
 | 2.2     | 2026-01-26 | Clarify sink-agnostic logging boundary |
 | 1.0     | 2026-01-22 | Initial hook strategy                  |

@@ -16,8 +16,8 @@ via extension services.
 
 ## Orchestrator Policies
 
-| Policy | Airflow | Dagster | Prefect | DolphinScheduler |
-| --- | --- | --- | --- | --- |
+| Policy            | Airflow  | Dagster  | Prefect  | DolphinScheduler |
+| ----------------- | -------- | -------- | -------- | ---------------- |
 | `partition.*`     | Native   | Native   | Mapped   | Mapped           |
 | `backfill.*`      | Native   | Native   | Mapped   | Mapped           |
 | `trigger.*`       | Mapped   | Native   | Native   | Mapped           |

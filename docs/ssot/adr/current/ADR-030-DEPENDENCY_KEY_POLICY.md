@@ -117,15 +117,15 @@ normalization at API boundaries, and canonical string identity.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant              | How the design guarantees it                                                    |
+| ---------------------- | ------------------------------------------------------------------------------- |
 | Deterministic identity | Explicit key wrappers with canonical identity                                   |
 | Explicitness           | Deterministic normalization (type -> TypeKey); no implicit type/name conversion |
 
 ### Key Object Mapping - SSOT
 
-| Component | Data Structure | Rationale |
-| --- | --- | --- |
+| Component | Data Structure                                                | Rationale                         |
+| --------- | ------------------------------------------------------------- | --------------------------------- |
 | DepKey    | Union of TypeKey and NameKey                                  | Explicit key type boundary        |
 | TypeKey   | di_effect_compat.attrs.frozen wrapper around `type`           | Stable, hashable identity         |
 | NameKey   | di_effect_compat.attrs.frozen wrapper around canonical string | Stable, collision-safe names      |
@@ -220,8 +220,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk          | Impact                         | Level  | Mitigation                                |
+| ------------- | ------------------------------ | ------ | ----------------------------------------- |
 | Key confusion | Wrong key kind used            | Medium | Explicit constructors and naming guidance |
 | Alias drift   | Hidden mapping inconsistencies | Medium | Centralized alias map with diagnostics    |
 
@@ -229,8 +229,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                           | Assessment                 | Conclusion  |
+| -------------------------------- | -------------------------- | ----------- |
 | Raw type keys only               | No named dependencies      | Not adopted |
 | Raw string keys only             | Weak typing and collisions | Not adopted |
 | Implicit type\<->name conversion | Hidden behavior and drift  | Not adopted |
@@ -257,6 +257,7 @@ flowchart LR
 from typing import Tuple
 from di_effect_compat.attrs import frozen, field
 
+
 @frozen
 class TypeKey:
     typ: type
@@ -268,6 +269,7 @@ class TypeKey:
     @property
     def canonical(self) -> str:
         return f"{self.typ.__module__}.{self.typ.__qualname__}"
+
 
 @frozen
 class NameKey:
@@ -282,11 +284,14 @@ class NameKey:
         if self.display is None:
             object.__setattr__(self, "display", self.canonical)
 
+
 Path = Tuple[str, ...]
+
 
 def normalize_path(path: Path) -> str:
     parts = [segment.strip() for segment in path if segment.strip()]
     return ".".join(parts)
+
 
 def name_key_from_path(path: Path) -> NameKey:
     canonical = normalize_path(path)
@@ -297,7 +302,7 @@ def name_key_from_path(path: Path) -> NameKey:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                                                                         |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------- |
 | 1.1     | 2026-01-26 | Allow bare type shorthand at API boundaries; clarify normalization and key metadata properties |
 | 1.0     | 2026-01-26 | Initial version                                                                                |

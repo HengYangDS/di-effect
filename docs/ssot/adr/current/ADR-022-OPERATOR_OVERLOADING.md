@@ -111,8 +111,8 @@ This ADR defines which budgets apply.
 Functor/Monad/Applicative/Alternative laws, accepting a breaking change to restore intuitive choice
 semantics.
 
-| Operator | Method | Algebra | Signature | Notes |
-| --- | --- | --- | --- | --- |
+| Operator | Method   | Algebra             | Signature                                                      | Notes                                                 |
+| -------- | -------- | ------------------- | -------------------------------------------------------------- | ----------------------------------------------------- |
 | `<<`     | map      | Functor             | `Effect[R, E, T] << (T -> U) -> Effect[R, E, U]`               | Map only; keeps `\|` free for choice                  |
 | `>>`     | flat_map | Monad               | `Effect[R, E, T] >> (T -> Effect[R, E, U]) -> Effect[R, E, U]` | flat_map only (no "then"); sequencing with dependency |
 | `@`      | zip      | Applicative product | `Effect[R, E, T] @ Effect[R, E, U] -> Effect[R, E, (T, U)]`    | Associative up to reassociation (tuple nesting)       |
@@ -159,8 +159,8 @@ must satisfy C1-C6.
 
 ### Operator Precedence Summary
 
-| Operator | Python precedence group | Meaning |
-| --- | --- | --- |
+| Operator   | Python precedence group      | Meaning            |
+| ---------- | ---------------------------- | ------------------ |
 | `@`        | Multiplicative (same as `*`) | Product / zip      |
 | `<<`, `>>` | Shift                        | Map / flat_map     |
 | `\|`       | Bitwise OR                   | Alternative choice |
@@ -207,8 +207,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                                        | Impact                                | Level  | Mitigation                                                             |
+| ------------------------------------------- | ------------------------------------- | ------ | ---------------------------------------------------------------------- |
 | Breaking change (`\|` remapped, `<<` added) | Migration cost                        | High   | Provide migration guide and deprecations (separate migration doc)      |
 | Operator misuse                             | Reduced clarity                       | Medium | Document operator mappings and prefer methods                          |
 | Precedence surprises                        | Wrong grouping                        | Medium | Require parentheses; recommend methods in complex chains               |
@@ -233,8 +233,8 @@ at implementation stage.
 
 Selection is based on lawfulness, precedence, and operator semantics in Python.
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                                              | Assessment                                                                          | Conclusion  |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------- |
 | Keep `\|` for map and leave Alternative method-only | Avoids breaking change but choice reads wrong and `\|` conflicts with unions/merges | Not adopted |
 | Use `&` for Alternative                             | Precedence is higher but semantics suggest commutative intersection                 | Not adopted |
 | Use `>=` for flat_map                               | Comparison semantics and chaining ambiguity                                         | Not adopted |
@@ -259,6 +259,7 @@ Selection is based on lawfulness, precedence, and operator semantics in Python.
 
 ```python
 from typing import Any
+
 
 class Effect:
     def __lshift__(self, f: Any) -> Any:
@@ -448,7 +449,7 @@ Alternative is associative with an identity element but is generally not commuta
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                          |
+| ------- | ---------- | ----------------------------------------------- |
 | 7.1     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 6.0     | 2026-01-23 | Initial minimal operator set                    |

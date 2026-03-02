@@ -12,8 +12,8 @@ Key takeaways:
 - Use the same signal names across dashboards and audits.
 - Thresholds are driven by the hot path runbook.
 
-| Signal | Meaning | Notes |
-| --- | --- | --- |
+| Signal                        | Meaning                      | Notes                    |
+| ----------------------------- | ---------------------------- | ------------------------ |
 | `hot.e2e_latency_ms`          | end-to-end latency (p95/p99) | event_time -> publish    |
 | `hot.minute_publish_delay_ms` | minute publish delay         | minute_end -> publish    |
 | `patch.backlog_rows`          | patch backlog size           | align to tier thresholds |

@@ -146,8 +146,8 @@ validation; provide `optional_with_hooks` as an opt-in observability adapter tha
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant               | How the design guarantees it                     |
+| ----------------------- | ------------------------------------------------ |
 | Lazy resolution         | Proxy defers import until first attribute access |
 | Deterministic outcome   | Single resolution per optional instance          |
 | Explicit error boundary | `DependencyError` raised on use                  |
@@ -156,8 +156,8 @@ validation; provide `optional_with_hooks` as an opt-in observability adapter tha
 
 ### Public API Mapping - SSOT
 
-| API Surface | Behavior |
-| --- | --- |
+| API Surface               | Behavior                                                                  |
+| ------------------------- | ------------------------------------------------------------------------- |
 | `optional(...)`           | Returns a proxy bound to an internal resolution state                     |
 | `optional_available(...)` | Returns availability with optional override (SSOT)                        |
 | `require_optional(...)`   | Returns module or raises `DependencyError` with a normalized import error |
@@ -168,8 +168,8 @@ validation; provide `optional_with_hooks` as an opt-in observability adapter tha
 
 ### Integration Mapping
 
-| Dependency | Usage |
-| --- | --- |
+| Dependency                           | Usage                   |
+| ------------------------------------ | ----------------------- |
 | `lazy_object_proxy.Proxy`            | Transparent lazy proxy  |
 | `packaging.specifiers`               | PEP 440 validation      |
 | `di_effect_compat.metadata`          | Metadata version lookup |
@@ -265,8 +265,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                         | Impact                     | Level  | Mitigation                                      |
+| ---------------------------- | -------------------------- | ------ | ----------------------------------------------- |
 | Dependency surface increases | Larger core dependency set | Medium | Allowed by policy; document in pyproject extras |
 | Hook failures suppressed     | Lost telemetry signal      | Low    | Validate hooks in tests and plugin CI           |
 | Confusing proxy semantics    | Harder debugging for users | Low    | Clear `__repr__` and error messages             |
@@ -293,8 +293,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                           | Assessment                           | Conclusion  |
+| -------------------------------- | ------------------------------------ | ----------- |
 | No optional loader in core       | Forces call-site try/except          | Not adopted |
 | Eager imports with feature flags | Fails at import time                 | Not adopted |
 | No optional hook adapter         | Loses observability                  | Not adopted |
@@ -348,8 +348,8 @@ Notes:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                                             |
+| ------- | ---------- | ------------------------------------------------------------------ |
 | 1.5     | 2026-02-18 | Align optional module paths with `optional.core` and hooks adapter |
 | 1.4     | 2026-02-01 | Add `require_optional()` helper for consistent import handling     |
 | 1.3     | 2026-01-29 | Add `optional_available()` for SSOT availability checks            |

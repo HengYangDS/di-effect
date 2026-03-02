@@ -30,8 +30,8 @@ Coverage: 96.31%
 
 ### Package Breakdown
 
-| Package | Coverage | Status |
-| --- | --- | --- |
+| Package          | Coverage | Status             |
+| ---------------- | -------- | ------------------ |
 | di-effect-core   | 88.09%   | ✅ Excellent       |
 | di-effect-stdlib | 95%+     | ✅ Excellent       |
 | di-effect-data   | 95%+     | ✅ Excellent       |
@@ -47,8 +47,8 @@ Coverage: 96.31%
 
 **Purpose**: Python version compatibility shims
 
-| File | Coverage | Reason |
-| --- | --- | --- |
+| File         | Coverage | Reason                    |
+| ------------ | -------- | ------------------------- |
 | dispatch.py  | 0%       | Import fallbacks untested |
 | resources.py | 0%       | Import fallbacks untested |
 | toml.py      | 0%       | Import fallbacks untested |
@@ -92,8 +92,8 @@ Complexity: All checks passed! ✅
 
 Files over 400 lines requiring periodic review:
 
-| File | Lines | Complexity | Status |
-| --- | --- | --- | --- |
+| File                      | Lines | Complexity | Status             |
+| ------------------------- | ----- | ---------- | ------------------ |
 | scope/manager.py          | 665   | ✅ Pass    | Well-structured    |
 | doctor/config.py          | 499   | ✅ Pass    | CLI config         |
 | injector/core.py          | 431   | ✅ Pass    | Core injector      |
@@ -108,8 +108,8 @@ well-organized with 35 methods and 10 test cases.
 
 ### Current Baseline (Python 3.12, Windows)
 
-| Operation | Time | Throughput | Status |
-| --- | --- | --- | --- |
+| Operation                   | Time    | Throughput | Status       |
+| --------------------------- | ------- | ---------- | ------------ |
 | Singleton cache hit         | 5.7 μs  | 174K ops/s | ⚡ Excellent |
 | Simple resolution (2-level) | 39.6 μs | 25K ops/s  | ✅ Good      |
 | Deep resolution (5-level)   | 51.7 μs | 19K ops/s  | ✅ Good      |
@@ -177,8 +177,8 @@ testpaths = ["packages", "tests"]
 
 ### Key Documentation
 
-| Category | Files | Status |
-| --- | --- | --- |
+| Category    | Files | Status      |
+| ----------- | ----- | ----------- |
 | Core Design | 20+   | ✅ Complete |
 | ADRs        | 36    | ✅ Complete |
 | Guides      | 30+   | ✅ Complete |

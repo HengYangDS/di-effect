@@ -11,7 +11,7 @@ Boundary: Does not implement plugin inspection logic.
 
 from typing import Any
 
-from di_effect_cli.cli import rich_print
+from di_effect_cli.console import rich_print
 from di_effect_cli.doctor import plugins
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 from di_effect_cli.doctor.serializers import emit_json

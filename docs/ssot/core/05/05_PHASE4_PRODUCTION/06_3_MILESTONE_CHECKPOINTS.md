@@ -66,8 +66,8 @@ RUN-94  # Coverage report
 
 ### Risks and Mitigations
 
-| Risk | Probability | Mitigation |
-| --- | --- | --- |
+| Risk                                | Probability | Mitigation                              |
+| ----------------------------------- | ----------- | --------------------------------------- |
 | Concurrency bugs hard to reproduce  | Medium      | Increase test iterations, race detector |
 | Performance targets not met         | Low         | Reserve buffer, phased optimization     |
 | ADR decision changes                | Low         | Version management, quick rollback      |

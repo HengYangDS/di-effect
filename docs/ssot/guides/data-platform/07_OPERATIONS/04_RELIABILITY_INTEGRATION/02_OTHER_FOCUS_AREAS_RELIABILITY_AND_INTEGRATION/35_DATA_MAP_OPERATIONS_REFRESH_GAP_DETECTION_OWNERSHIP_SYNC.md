@@ -15,8 +15,8 @@ Key takeaways:
 
 Refresh jobs (minimal):
 
-| Job | Cadence | Input | Output | Owner |
-| --- | --- | --- | --- | --- |
+| Job                   | Cadence | Input                               | Output               | Owner    |
+| --------------------- | ------- | ----------------------------------- | -------------------- | -------- |
 | Catalog sync          | hourly  | script registry + pipeline registry | catalog entities     | platform |
 | Lineage consolidation | hourly  | lineage events + DAG edges          | lineage edges        | platform |
 | Search index refresh  | hourly  | catalog + lineage snapshot          | search index         | platform |
@@ -24,8 +24,8 @@ Refresh jobs (minimal):
 
 Gap detection rules:
 
-| Rule | Signal | Action | Notes |
-| --- | --- | --- | --- |
+| Rule                           | Signal                  | Action         | Notes                       |
+| ------------------------------ | ----------------------- | -------------- | --------------------------- |
 | Missing expected lineage edges | `lineage.gap.count`     | alert + replay | compare expected vs emitted |
 | Low coverage for gold tier     | `lineage.coverage_pct`  | page + freeze  | block prod promotion        |
 | Stale lineage snapshot         | `lineage.refresh.lag_s` | resync job     | refresh cadence breach      |
@@ -33,16 +33,16 @@ Gap detection rules:
 
 Ownership sync rules:
 
-| Rule | Signal | Action | Notes |
-| --- | --- | --- | --- |
+| Rule                            | Signal                   | Action                  | Notes                     |
+| ------------------------------- | ------------------------ | ----------------------- | ------------------------- |
 | Missing owner for gold datasets | `catalog.owner.missing`  | block prod + notify     | must set `catalog.owner`  |
 | Owner mismatch vs registry      | `ownership.drift.count`  | open ticket + reconcile | registry vs catalog       |
 | Missing operational team        | `ownership.team.missing` | block prod + notify     | `ownership.team` required |
 
 Runbook (compact):
 
-| Step | Signal | Action | Exit criteria |
-| --- | --- | --- | --- |
+| Step     | Signal                  | Action                   | Exit criteria     |
+| -------- | ----------------------- | ------------------------ | ----------------- |
 | Detect   | `lineage.gap.count`     | alert + freeze           | gap closed        |
 | Resync   | `catalog.refresh.lag_s` | run catalog sync job     | lag \<= SLA       |
 | Repair   | `ownership.drift.count` | reconcile ownership      | drift == 0        |
@@ -51,13 +51,13 @@ Runbook (compact):
 
 Index rebuild strategy:
 
-| Mode | Trigger | Latency | Cost |
-| --- | --- | --- | --- |
+| Mode         | Trigger                    | Latency | Cost |
+| ------------ | -------------------------- | ------- | ---- |
 | Incremental  | hourly sync, small diffs   | low     | low  |
 | Full rebuild | schema change, large drift | high    | high |
 
-| Mode | Risk | Use case |
-| --- | --- | --- |
+| Mode         | Risk                 | Use case                  |
+| ------------ | -------------------- | ------------------------- |
 | Incremental  | missed edges         | default path              |
 | Full rebuild | lowest inconsistency | major change or incidents |
 
@@ -80,8 +80,8 @@ Key takeaways:
 - Backfill uses audit + lineage events; no script access required.
 - Rebuild is a controlled, time-bounded operation.
 
-| Step | Input | Action | Exit criteria |
-| --- | --- | --- | --- |
+| Step     | Input                       | Action                    | Exit criteria     |
+| -------- | --------------------------- | ------------------------- | ----------------- |
 | Freeze   | `lineage.gap.count` > 0     | pause index refresh       | gap confirmed     |
 | Backfill | lineage + audit logs        | replay events for window  | coverage >= 0.99  |
 | Rebuild  | catalog snapshot + lineage  | rebuild search index      | index lag \<= SLA |

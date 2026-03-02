@@ -6,8 +6,8 @@
 
 ### DDB-07.06.01 Coverage matrix
 
-| Scenario | Datasets | Load | Key validation |
-| --- | --- | --- | --- |
+| Scenario              | Datasets             | Load                                                                                       | Key validation                                                     |
+| --------------------- | -------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | L1 hot path           | tick/snapshot/minute | peak ingest + realtime agg                                                                 | P99 target per DDB-07.05 in `acceptance_metrics.md`, watermark lag |
 | L2 incremental enrich | news/analyst         | nearline cadence (per GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md`) | patch consistency                                                  |
 | L3 PIT archive        | fundamentals/daily   | nightly backfills                                                                          | PIT diff                                                           |

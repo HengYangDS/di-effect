@@ -10,8 +10,8 @@ Approved diagram types are limited to the table below; newer types
 
 ## Diagram Types - v9.1.7 Approved
 
-| Scenario | Mermaid Type | Default Layout | Notes |
-| --- | --- | --- | --- |
+| Scenario                                     | Mermaid Type      | Default Layout       | Notes                                       |
+| -------------------------------------------- | ----------------- | -------------------- | ------------------------------------------- |
 | Architecture boundaries (Core/Boundary/User) | `flowchart`       | `LR` + subgraph `TB` | Swimlane layout, connect nodes across lanes |
 | Layered architecture / hierarchy             | `flowchart`       | `TB`                 | Use short labels and 3-5 layers             |
 | Five-layer architecture (Result -> Injector) | `flowchart`       | `LR`                 | Linear flow, keep 5 nodes                   |
@@ -29,8 +29,8 @@ Approved diagram types are limited to the table below; newer types
 
 ### Color Palette - Soft Tones
 
-| Type | Fill | Stroke | Stroke Width | Use |
-| --- | --- | --- | --- | --- |
+| Type        | Fill      | Stroke    | Stroke Width | Use             |
+| ----------- | --------- | --------- | ------------ | --------------- |
 | `layer1`    | `#fafafa` | `#424242` | `2px`        | Core layer      |
 | `layer2`    | `#f5f5f5` | `#616161` | `2px`        | Middle layer    |
 | `layer3`    | `#eeeeee` | `#757575` | `2px`        | Outer layer     |

@@ -7,8 +7,8 @@
 
 > **Goal**: Provide a minimal, repeatable go-live path for integrations.
 
-| Step | Action | Evidence |
-| --- | --- | --- |
+| Step | Action                                  | Evidence                     |
+| ---- | --------------------------------------- | ---------------------------- |
 | 1    | register catalog + schema               | catalog entry visible        |
 | 2    | enable lineage emit                     | lineage graph renders        |
 | 3    | enable quality checks + thresholds      | quality report pass          |

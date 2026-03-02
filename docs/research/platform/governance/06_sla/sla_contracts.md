@@ -26,8 +26,8 @@ contract.
 
 API rate limits:
 
-| Role/tenant | sustained_qps | burst_qps | concurrency | Notes |
-| --- | --- | --- | --- | --- |
+| Role/tenant   | sustained_qps                  | burst_qps                            | concurrency                            | Notes       |
+| ------------- | ------------------------------ | ------------------------------------ | -------------------------------------- | ----------- |
 | role:trading  | `policy.tier.l1.api.qps`       | `policy.tier.l1.api.burst_qps`       | `policy.tier.l1.api.concurrency`       | L1 priority |
 | role:research | `policy.tier.l2.api.qps`       | `policy.tier.l2.api.burst_qps`       | `policy.tier.l2.api.concurrency`       | controlled  |
 | role:external | `policy.tier.external.api.qps` | `policy.tier.external.api.burst_qps` | `policy.tier.external.api.concurrency` | hard limits |

@@ -34,7 +34,7 @@ __all__ = [
 # ============================================================================
 
 
-def build_commit_plan(  # noqa: C901, PLR0912, PLR0915
+def build_commit_plan(  # noqa: C901, PLR0911, PLR0912, PLR0915
     task_data: Optional[Dict[str, Any]],
     config: Dict[str, Any],
 ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
@@ -61,51 +61,53 @@ def build_commit_plan(  # noqa: C901, PLR0912, PLR0915
         entry_map[path] = entry
         changed_paths.append(path)
     task_files = task_data.get('files') or []
+    task_files_set = set(task_files)
+    if not task_files_set:
+        return None, 'Task files are empty. Record task.files before committing.'
     candidates: List[str] = []
-    if task_files:
-        task_file_set = set(task_files)
-        for entry in entries:
-            path = entry.get('path')
-            if not path:
-                continue
-            if path in task_file_set or entry.get('rename_from') in task_file_set:
-                candidates.append(path)
-    else:
-        candidates = list(changed_paths)
+    for entry in entries:
+        path = entry.get('path')
+        if not path:
+            continue
+        rename_from = entry.get('rename_from')
+        if path in task_files_set or (rename_from and rename_from in task_files_set):
+            candidates.append(path)
     candidates = [item for item in candidates if item]
     candidates = list(dict.fromkeys(candidates))
-    auto_include_unrelated = bool(config.get('auto_include_unrelated'))
-    auto_include_untracked = bool(config.get('auto_include_untracked'))
     if not candidates:
         return None, 'No matching git changes for task files. Sync task files first.'
+
     untracked = [entry['path'] for entry in entries if entry.get('untracked')]
     if untracked:
-        if auto_include_untracked:
-            candidates.extend(untracked)
-            candidates = list(dict.fromkeys(candidates))
-        elif not config.get('allow_untracked'):
-            preview = ', '.join(sorted(untracked)[:OVERLAP_PREVIEW_LIMIT])
+        outside_untracked = [path for path in untracked if path not in task_files_set]
+        if outside_untracked:
+            preview = ', '.join(sorted(outside_untracked)[:OVERLAP_PREVIEW_LIMIT])
             return (
                 None,
-                'Untracked files present: {0}. Add them or enable allow_untracked.'.format(preview),
+                'Untracked files outside task scope: {0}. Add to task.files or clean them.'.format(
+                    preview
+                ),
             )
-    if config.get('require_clean'):
-        allowed = set(candidates)
-        outside: List[str] = []
-        for entry in entries:
-            path = entry.get('path')
-            if not path or path in allowed:
-                continue
-            if entry.get('untracked') and (config.get('allow_untracked') or auto_include_untracked):
-                continue
-            outside.append(path)
-        if outside:
-            if auto_include_unrelated:
-                candidates.extend(outside)
-                candidates = list(dict.fromkeys(candidates))
-            else:
-                preview = ', '.join(sorted(outside)[:OVERLAP_PREVIEW_LIMIT])
-                return None, 'Unrelated git changes present: {0}.'.format(preview)
+        candidates.extend(untracked)
+        candidates = list(dict.fromkeys(candidates))
+
+    # Enforce strict subset: every changed path must belong to task.files
+    outside: List[str] = []
+    for entry in entries:
+        path = entry.get('path')
+        if not path:
+            continue
+        rename_from = entry.get('rename_from')
+        if path in task_files_set:
+            continue
+        if rename_from and rename_from in task_files_set:
+            continue
+        if entry.get('untracked') and path in task_files_set:
+            continue
+        outside.append(path)
+    if outside:
+        preview = ', '.join(sorted(outside)[:OVERLAP_PREVIEW_LIMIT])
+        return None, 'Changes outside task.files: {0}.'.format(preview)
     max_files = int(config.get('max_files') or 0)
     if max_files and len(candidates) > max_files:
         return (

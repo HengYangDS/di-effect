@@ -4,8 +4,8 @@
 
 ## GOV-07.06 Governance KPIs
 
-| KPI | Meaning | Target |
-| --- | --- | --- |
+| KPI                 | Meaning                    | Target                                 |
+| ------------------- | -------------------------- | -------------------------------------- |
 | gold_sla_pass_rate  | Gold dataset SLA pass rate | `policy.kpi.target.gold_sla_pass_pct`  |
 | quality_gate_pass   | quality gate pass rate     | `policy.kpi.target.quality_pass_pct`   |
 | replay_success_rate | replay success rate        | `policy.kpi.target.replay_success_pct` |

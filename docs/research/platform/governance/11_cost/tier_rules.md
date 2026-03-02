@@ -21,8 +21,8 @@ Notes:
 
 Use stable placeholder names in templates and resolve values via governance policy.
 
-| Placeholder | Usage |
-| --- | --- |
+| Placeholder                                                                               | Usage                                                                                                                   |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `policy.tier.{l1,l2,external}.query.{concurrency,scan_gb,timeout_s}`                      | query limits GOV-05.06 in `../05_access/query_governance.md`                                                            |
 | `policy.tier.{l1,l2,external}.api.{qps,burst_qps,concurrency}`                            | API rate limits GOV-06.02 in `../06_sla/sla_contracts.md`                                                               |
 | `policy.sla.availability_pct`                                                             | SLA contract availability target GOV-06.02 in `../06_sla/sla_contracts.md`                                              |

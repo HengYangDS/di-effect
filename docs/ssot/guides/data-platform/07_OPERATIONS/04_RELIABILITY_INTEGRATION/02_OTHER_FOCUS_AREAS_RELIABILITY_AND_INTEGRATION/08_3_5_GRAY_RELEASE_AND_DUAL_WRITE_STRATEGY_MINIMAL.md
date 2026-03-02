@@ -13,8 +13,8 @@ Key takeaways:
 - Keep the window time-boxed and evidence-driven.
 - Compare outputs before full promotion.
 
-| Mode | Use case | Exit condition | Evidence |
-| --- | --- | --- | --- |
+| Mode       | Use case             | Exit condition     | Evidence               |
+| ---------- | -------------------- | ------------------ | ---------------------- |
 | Shadow     | read-only comparison | diff \<= threshold | `diff_report.md`       |
 | Dual-write | old + new outputs    | stable window      | `dual_write_report.md` |
 | Cutover    | switch primary       | SLA stable         | `release.promoted`     |

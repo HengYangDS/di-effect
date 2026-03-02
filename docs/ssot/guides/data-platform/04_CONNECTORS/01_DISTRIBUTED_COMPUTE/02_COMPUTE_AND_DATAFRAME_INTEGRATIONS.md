@@ -15,8 +15,8 @@ Key takeaways:
 
 ## Integration Matrix
 
-| System | Surface | Best Fit | Notes |
-| --- | --- | --- | --- |
+| System | Surface                      | Best Fit             | Notes                          |
+| ------ | ---------------------------- | -------------------- | ------------------------------ |
 | Dask   | step adapter + IO manager    | distributed batch    | use futures for large payloads |
 | Ray    | step adapter + remote runner | distributed batch/ML | use object refs                |
 | Polars | step functions + IO manager  | local/medium batch   | use lazy frames                |
@@ -24,8 +24,8 @@ Key takeaways:
 
 ### Decision Checklist - Quick
 
-| If you need | Choose | Why |
-| --- | --- | --- |
+| If you need             | Choose | Why                              |
+| ----------------------- | ------ | -------------------------------- |
 | Large fan-out batch     | Dask   | task graph + dataset persistence |
 | Actor-style state or ML | Ray    | object store + actors            |
 | Single-node ETL         | Polars | fast lazy engine                 |
@@ -35,8 +35,8 @@ Key takeaways:
 
 > **Goal**: Match execution model to data gravity and minimize movement.
 
-| System | Execution model | Locality strategy | Data carrier |
-| --- | --- | --- | --- |
+| System | Execution model       | Locality strategy                        | Data carrier                 |
+| ------ | --------------------- | ---------------------------------------- | ---------------------------- |
 | Dask   | task graph scheduling | co-locate workers with storage           | futures + persisted datasets |
 | Ray    | actor/remote tasks    | object store locality + placement groups | object refs                  |
 | Polars | lazy/eager engine     | pushdown scans on partitioned files      | lazy frame                   |
@@ -73,8 +73,10 @@ steps:
 ```python
 from typing import Callable, Iterable, List
 
+
 def dask_map(client, fns: Iterable[Callable[..., object]]) -> List[object]:
     return client.gather([client.submit(fn) for fn in fns])
+
 
 def ray_map(fns: Iterable[Callable[..., object]]) -> List[object]:
     import ray
@@ -98,8 +100,8 @@ steps:
 
 ### Polars and Arrow IO Hints
 
-| Format | Reader | Writer |
-| --- | --- | --- |
+| Format      | Reader                      | Writer                        |
+| ----------- | --------------------------- | ----------------------------- |
 | CSV         | `polars.read_csv`           | `df.write_csv`                |
 | Parquet     | `polars.read_parquet`       | `df.write_parquet`            |
 | IPC/Feather | `polars.read_ipc`           | `df.write_ipc`                |
@@ -125,6 +127,7 @@ Example (Polars to Arrow):
 ```python
 from typing import Any
 import polars as pl
+
 
 def load_arrow(path: str) -> Any:
     lf = pl.scan_parquet(path)  # lazy scan with pushdown

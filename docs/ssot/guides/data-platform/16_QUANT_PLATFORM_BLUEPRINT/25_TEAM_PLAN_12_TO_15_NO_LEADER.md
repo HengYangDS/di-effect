@@ -14,8 +14,8 @@ Observation:
 
 Phase 1 (12 people):
 
-| Group | FTE | Focus |
-| --- | --- | --- |
+| Group                        | FTE | Focus                                      |
+| ---------------------------- | --- | ------------------------------------------ |
 | Platform                     | 3   | DSL, orchestration adapters, data services |
 | Data engineering             | 3   | ingestion, CDC/PIT, DolphinDB modeling     |
 | Research (analysis + mining) | 4   | analysis, mining, quality rules, ownership |
@@ -23,8 +23,8 @@ Phase 1 (12 people):
 
 Phase 2 (15 people, separate analysis and mining):
 
-| Group | FTE | Focus |
-| --- | --- | --- |
+| Group                 | FTE | Focus                                             |
+| --------------------- | --- | ------------------------------------------------- |
 | Platform + governance | 3   | platform runtime, metadata, governance automation |
 | Data engineering      | 3   | ingestion, CDC/PIT, batch pipelines               |
 | Analytics             | 3   | data products, BI, data quality ownership         |

@@ -2,8 +2,8 @@
 
 Project-specific reference for Python 3.6-3.13 support; keep import paths stable.
 
-| Feature | Native | Backport | When |
-| --- | --- | --- | --- |
+| Feature                 | Native      | Backport                                      | When                                 |
+| ----------------------- | ----------- | --------------------------------------------- | ------------------------------------ |
 | Protocol                | 3.8+        | `typing_extensions`                           | Always import from typing_extensions |
 | ParamSpec               | 3.10+       | `typing_extensions>=4.0`                      | Decorator signatures                 |
 | Literal                 | 3.8+        | `typing_extensions`                           | Always import from typing_extensions |

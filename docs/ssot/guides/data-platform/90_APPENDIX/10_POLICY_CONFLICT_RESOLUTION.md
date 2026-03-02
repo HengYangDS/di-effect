@@ -37,8 +37,8 @@ Precedence:
 - Adapter defaults apply only when metadata is missing.
 - Runtime overrides are explicit and should be logged.
 
-| Conflict | Resolution |
-| --- | --- |
+| Conflict                                      | Resolution                                    |
+| --------------------------------------------- | --------------------------------------------- |
 | `resource.concurrency` vs pool limit          | Take lower value                              |
 | `sla.max_duration_s` vs task timeout          | Take lower value                              |
 | `quality.severity` vs pipeline profile        | Step severity wins                            |

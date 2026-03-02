@@ -33,8 +33,8 @@ and assumption schema.
 
 <!-- CLI-INVENTORY:START -->
 
-| Command | Purpose | Source |
-| --- | --- | --- |
+| Command                                                             | Purpose                                                                          | Source                                                                    |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `python -m di_effect_cli.agents.cli`                                | Agent coordination CLI (ACP-2).                                                  | `packages/di-effect-cli/src/di_effect_cli/agents/cli.py`                  |
 | `python -m di_effect_tooling.mcp`                                   | Unified MCP CLI (install, smoke, render, paths).                                 | `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py`             |
 | `python -m di_effect_tooling.mcp.servers.agents`                    | MCP server for ACP-2 agent automation commands.                                  | `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py`  |

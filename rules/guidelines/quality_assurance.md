@@ -55,17 +55,22 @@ explicit exception.
 #### Architectural maturity stages
 
 1. **Foundation** (Rapid validation)
-  - Goal: Validate ideas quickly
-  - Approach: Convention over configuration, declarative over imperative
-  - Success metric: Data flow explainable in 5 minutes
+
+- Goal: Validate ideas quickly
+- Approach: Convention over configuration, declarative over imperative
+- Success metric: Data flow explainable in 5 minutes
+
 1. **Robustness** (Managing growth)
-  - Goal: Handle increasing complexity gracefully
-  - Approach: Domain-driven decomposition, composition over inheritance
-  - Success metric: Changes localized to single modules
+
+- Goal: Handle increasing complexity gracefully
+- Approach: Domain-driven decomposition, composition over inheritance
+- Success metric: Changes localized to single modules
+
 1. **Scalability** (Long-term sustainability)
-  - Goal: Maintain comprehensibility at scale
-  - Approach: Observability, immutable infrastructure, versioning
-  - Success metric: New developers productive within one day
+
+- Goal: Maintain comprehensibility at scale
+- Approach: Observability, immutable infrastructure, versioning
+- Success metric: New developers productive within one day
 
 #### Migration trigger
 

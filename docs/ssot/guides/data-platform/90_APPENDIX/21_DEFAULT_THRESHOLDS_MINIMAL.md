@@ -6,8 +6,8 @@
 
 > **Goal**: Provide a minimal default threshold map for common signals.
 
-| Signal | Default threshold key | Suggested default | Notes |
-| --- | --- | --- | --- |
+| Signal                  | Default threshold key            | Suggested default  | Notes                          |
+| ----------------------- | -------------------------------- | ------------------ | ------------------------------ |
 | `data.freshness.s`      | `obs.freshness_sla_s`            | `3600`             | 1 hour, override per tier      |
 | `data.cdc.lag_s`        | `obs.freshness_sla_s`            | `3600`             | align with freshness SLA       |
 | `pit.gap.count`         | runbook threshold                | `0`                | block or freeze if > 0         |
@@ -27,8 +27,8 @@ Notes:
 
 > **Goal**: Provide starting thresholds by data type.
 
-| Data type | Primary check | Suggested threshold | Failure action |
-| --- | --- | --- | --- |
+| Data type     | Primary check           | Suggested threshold   | Failure action     |
+| ------------- | ----------------------- | --------------------- | ------------------ |
 | tick/snapshot | dedupe ratio            | \<= 0.5%              | block publish      |
 | tick/snapshot | time order              | \<= 0.1% out-of-order | replay window      |
 | minute        | gap rate                | \<= 0.2%              | patch backfill     |

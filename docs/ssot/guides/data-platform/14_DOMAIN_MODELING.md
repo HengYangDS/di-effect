@@ -55,8 +55,8 @@ Principles:
 
 > **Section Goal**: Standardize time dimensions and their usage.
 
-| Time Dimension | Meaning | Source | Used For |
-| --- | --- | --- | --- |
+| Time Dimension   | Meaning                                  | Source        | Used For         |
+| ---------------- | ---------------------------------------- | ------------- | ---------------- |
 | `effective_time` | When the data is valid in business terms | Source system | PIT query        |
 | `system_time`    | When the data entered the platform       | Ingestion     | Audit and replay |
 | `as_of`          | The query evaluation time                | RunContext    | PIT query        |
@@ -80,8 +80,8 @@ RunContext is required for PIT-sensitive and multi-market pipeline runs. It is r
 RunManifest and propagated to all steps. Use `run.context.required=true` (or
 `pipeline(..., require_run_context=True)`) in pipeline metadata to enforce the requirement.
 
-| Field | Type | Required | Purpose | Example |
-| --- | --- | --- | --- | --- |
+| Field             | Type     | Required | Purpose                             | Example            |
+| ----------------- | -------- | -------- | ----------------------------------- | ------------------ |
 | `run_id`          | str      | Yes      | Traceability                        | `run_20260205_001` |
 | `mode`            | str      | Yes      | `backfill`, `replay`, `incremental` | `backfill`         |
 | `as_of`           | datetime | Yes      | PIT evaluation time                 | `2024-12-31`       |
@@ -158,8 +158,8 @@ flowchart LR
 
 > **Section Goal**: Define core data entities and invariants.
 
-| Entity | Keys | PIT Fields | Notes |
-| --- | --- | --- | --- |
+| Entity         | Keys                                 | PIT Fields       | Notes                   |
+| -------------- | ------------------------------------ | ---------------- | ----------------------- |
 | `Market`       | `market_id`                          | N/A              | Jurisdiction + regime   |
 | `Venue`        | `venue_id`                           | N/A              | Exchange or venue       |
 | `Currency`     | `currency_code`                      | N/A              | ISO code                |
@@ -191,8 +191,8 @@ Key takeaways:
 - Dataset identity is explicit and versioned; lineage binds to dataset ids, not ad-hoc filenames.
 - Scenario overlays add metadata keys but do not change the core entity model.
 
-| Contract layer | Canonical identifiers | Shared rule |
-| --- | --- | --- |
+| Contract layer   | Canonical identifiers                                  | Shared rule                                           |
+| ---------------- | ------------------------------------------------------ | ----------------------------------------------------- |
 | Asset identity   | `asset_id`, `instrument_id`, `listing_id`, `market_id` | Stable ids are SSOT and PIT-aware.                    |
 | Dataset identity | `dataset.*` + `release.version`                        | Versioned datasets are the unit of lineage and audit. |
 | Ownership        | `ownership.*`                                          | Responsible team is explicit and queryable.           |
@@ -211,8 +211,8 @@ Notes:
 
 Core instrument fields (applies to all types):
 
-| Field | Required | Notes |
-| --- | --- | --- |
+| Field             | Required | Notes                                               |
+| ----------------- | -------- | --------------------------------------------------- |
 | `instrument_id`   | Yes      | Stable internal id                                  |
 | `asset_id`        | Yes      | Economic entity                                     |
 | `instrument_type` | Yes      | `equity`, `etf`, `future`, `option`, `fx`, `crypto` |
@@ -226,8 +226,8 @@ Core instrument fields (applies to all types):
 
 Type-specific fields:
 
-| Instrument Type | Required Fields | Notes |
-| --- | --- | --- |
+| Instrument Type | Required Fields                                                           | Notes                        |
+| --------------- | ------------------------------------------------------------------------- | ---------------------------- |
 | `equity`        | `listing_id`, `share_class`                                               | Primary listing              |
 | `future`        | `underlying_id`, `expiry`, `contract_size`, `multiplier`, `exchange`      | Supports roll rules          |
 | `option`        | `underlying_id`, `expiry`, `strike`, `option_type`, `multiplier`, `style` | Chain is series of strikes   |
@@ -246,8 +246,8 @@ Rules:
 
 > **Section Goal**: Keep partitioning and PIT requirements consistent across assets.
 
-| Asset class | Field extensions | Partition hint | PIT/consistency note |
-| --- | --- | --- | --- |
+| Asset class | Field extensions                         | Partition hint  | PIT/consistency note                            |
+| ----------- | ---------------------------------------- | --------------- | ----------------------------------------------- |
 | Equity      | `sym`, `adj_factor`, `suspend_flag`      | `date+sym`      | adjust factors + suspensions must be replayable |
 | Futures     | `inst_id`, `expiry`, `roll_tag`          | `date+inst_id`  | continuous/roll rules must be pinned            |
 | Options     | `opt_id`, `strike`, `call_put`, `expiry` | `date+opt_id`   | strike/expiry views remain consistent           |
@@ -265,8 +265,8 @@ Notes:
 
 > **Section Goal**: Define how intraday and multi-session data align to time.
 
-| Concept | Definition | Notes |
-| --- | --- | --- |
+| Concept       | Definition                           | Notes                   |
+| ------------- | ------------------------------------ | ----------------------- |
 | Session       | Trading window for a market          | Supports night sessions |
 | Bar alignment | Bar boundaries tied to session clock | Time zone normalized    |
 | Minute bars   | `1m`, `5m`, `15m`, `30m`, `60m`      | Must respect breaks     |
@@ -308,8 +308,8 @@ Service contracts and interfaces are defined in
 
 > **Section Goal**: Define the core business objects for quant workflows.
 
-| Entity | Keys | Inputs | Output |
-| --- | --- | --- | --- |
+| Entity          | Keys           | Inputs                     | Output        |
+| --------------- | -------------- | -------------------------- | ------------- |
 | `FactorSpec`    | `factor_id`    | `Feature`                  | `Factor`      |
 | `SignalSpec`    | `signal_id`    | `Factor`                   | `Signal`      |
 | `PortfolioSpec` | `portfolio_id` | `Signal`                   | `Portfolio`   |
@@ -328,8 +328,8 @@ Rules:
 
 Universe construction modes (MECE):
 
-| Mode | Inputs | Output | Notes |
-| --- | --- | --- | --- |
+| Mode        | Inputs                | Output     | Notes                      |
+| ----------- | --------------------- | ---------- | -------------------------- |
 | Index-based | `index_id`, `as_of`   | membership | PIT by constituent history |
 | Rules-based | filters + constraints | membership | Liquidity, size, sector    |
 | Curated     | explicit list         | membership | Manual overrides           |
@@ -347,8 +347,8 @@ Rules:
 
 > **Section Goal**: Define canonical dimension keys.
 
-| Dimension | Canonical Key | Notes |
-| --- | --- | --- |
+| Dimension   | Canonical Key | Notes                                               |
+| ----------- | ------------- | --------------------------------------------------- |
 | Market      | `market`      | `CN-A`, `US`, `HK`                                  |
 | Asset class | `asset_class` | `equity`, `etf`, `future`, `option`, `fx`, `crypto` |
 | Venue       | `venue`       | `SSE`, `SZSE`, `NYSE`                               |
@@ -363,8 +363,8 @@ Dimension keys are **always** part of RunContext or dataset metadata.
 
 > **Section Goal**: Clarify primary vs secondary scenarios.
 
-| Priority | Frequency | Data Types | Notes |
-| --- | --- | --- | --- |
+| Priority  | Frequency          | Data Types         | Notes                |
+| --------- | ------------------ | ------------------ | -------------------- |
 | Primary   | `1m` to `1d`       | bars, fundamentals | Main platform target |
 | Secondary | `tick`, `snapshot` | trades, order book | Optional extensions  |
 
@@ -400,8 +400,8 @@ Automation targets:
 
 CSV is treated as a dialect-driven format with a single SSOT structure.
 
-| Field | Default | Purpose | Notes |
-| --- | --- | --- | --- |
+| Field            | Default | Purpose                 | Notes                       |
+| ---------------- | ------- | ----------------------- | --------------------------- |
 | `delimiter`      | `,`     | Column separator        | Single char                 |
 | `quotechar`      | `"`     | String quoting          | Single char                 |
 | `escapechar`     | `\\`    | Escape for `QUOTE_NONE` | Single char                 |
@@ -430,8 +430,8 @@ Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
 
 ## Version History
 
-| Version | Date | Notes |
-| --- | --- | --- |
+| Version | Date       | Notes                                                                  |
+| ------- | ---------- | ---------------------------------------------------------------------- |
 | 0.7     | 2026-02-08 | Add cross-scenario asset identity and dataset contract guidance        |
 | 0.6     | 2026-02-05 | Add run.context.required enforcement note                              |
 | 0.5     | 2026-02-05 | Add universe construction, hard constraints, and automation targets    |

@@ -6,8 +6,8 @@
 
 > **Goal**: Summarize the phased evolution from data platform baseline to multi-scenario fabric.
 
-| Phase | Focus | Anchor |
-| --- | --- | --- |
+| Phase | Focus                                                               | Anchor                                                                  |
+| ----- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | 1     | Kernel stabilization (core + policy registry)                       | core docs + ADR-034/035                                                 |
 | 2     | Data platform baseline (ingestion + PIT/CDC + deterministic export) | 00_INTRO/02_OVERVIEW.md + 05_PIT_CDC/                                   |
 | 3     | Governance hardening (lineage + catalog + audit sinks)              | 06_GOVERNANCE_OBSERVABILITY.md                                          |

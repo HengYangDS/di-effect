@@ -13,8 +13,8 @@ Key takeaways:
 - Targets vary by environment, but names stay stable.
 - Exceptions are time-bound and auditable.
 
-| Metric | Signal/Source | Dev/Test/Prod Target | Notes |
-| --- | --- | --- | --- |
+| Metric                | Signal/Source                                                        | Dev/Test/Prod Target                              | Notes                                       |
+| --------------------- | -------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------- |
 | Freshness SLA         | `data.freshness.s` (scheduler lag; threshold: `obs.freshness_sla_s`) | Dev: best-effort; Test: \<= 2x SLA; Prod: \<= SLA | Derived from hooks and audit events         |
 | Success rate          | `pipeline.run.count` + `step.completed` (orchestrator)               | Dev >= 95%; Test >= 98%; Prod >= 99%              | Avoid high-cardinality tags beyond `run_id` |
 | Data volume           | `data.volume.rows` (bounds: `obs.volume.min` / `obs.volume.max`)     | in bounds                                         | Bounds defined in metadata                  |

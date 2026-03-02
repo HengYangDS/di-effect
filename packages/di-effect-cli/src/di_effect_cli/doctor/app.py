@@ -9,7 +9,7 @@ Boundary: Does not execute commands or diagnostics.
 # Imports
 # ============================================================================
 
-from di_effect_cli.cli import require_typer
+from di_effect_cli.console import require_typer
 from di_effect_cli.doctor import plugins
 from di_effect_cli.doctor.commands.config_command import register_config_command
 from di_effect_cli.doctor.commands.format import register_format_command

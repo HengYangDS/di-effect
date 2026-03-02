@@ -35,8 +35,8 @@ symbology resolution, and universe membership under PIT rules.
 
 > **Section Goal**: Normalize market, venue, and currency metadata.
 
-| Capability | Inputs | Output | Notes |
-| --- | --- | --- | --- |
+| Capability         | Inputs          | Output | Notes                               |
+| ------------------ | --------------- | ------ | ----------------------------------- |
 | `market_profile`   | `market_id`     | dict   | Time zone, regime                   |
 | `venue_profile`    | `venue_id`      | dict   | Exchange metadata                   |
 | `currency_profile` | `currency_code` | dict   | ISO + settlement                    |
@@ -54,8 +54,8 @@ Rules:
 
 > **Section Goal**: Standardize trading-day and session semantics.
 
-| Capability | Inputs | Output | Notes |
-| --- | --- | --- | --- |
+| Capability         | Inputs                                         | Output       | Notes           |
+| ------------------ | ---------------------------------------------- | ------------ | --------------- |
 | `is_trading_day`   | `calendar_id`, `date`                          | bool         | Market-level    |
 | `next_trading_day` | `calendar_id`, `date`                          | date         | Skips holidays  |
 | `session_windows`  | `calendar_id`, `session_id`, `date`            | list[window] | Day + night     |
@@ -72,8 +72,8 @@ Rules:
 
 > **Section Goal**: Provide deterministic symbol resolution with PIT.
 
-| Capability | Inputs | Output | Notes |
-| --- | --- | --- | --- |
+| Capability       | Inputs                                   | Output          | Notes      |
+| ---------------- | ---------------------------------------- | --------------- | ---------- |
 | `resolve_symbol` | `symbology_id`, `symbol`, `as_of`        | `instrument_id` | PIT-bound  |
 | `reverse_lookup` | `symbology_id`, `instrument_id`, `as_of` | `symbol`        | PIT-bound  |
 | `list_mappings`  | `symbology_id`, `as_of`                  | list            | For audits |
@@ -90,8 +90,8 @@ Rules:
 
 > **Section Goal**: Model membership events and PIT membership.
 
-| Capability | Inputs | Output | Notes |
-| --- | --- | --- | --- |
+| Capability         | Inputs                      | Output              | Notes             |
+| ------------------ | --------------------------- | ------------------- | ----------------- |
 | `membership_as_of` | `universe_id`, `as_of`      | list[instrument_id] | PIT               |
 | `membership_range` | `universe_id`, `from`, `to` | events              | Add/remove stream |
 | `membership_diff`  | `universe_id`, `t1`, `t2`   | delta               | For rebalance     |
@@ -107,8 +107,8 @@ Rules:
 
 > **Section Goal**: Support futures rolls and option chains.
 
-| Capability | Inputs | Output | Notes |
-| --- | --- | --- | --- |
+| Capability      | Inputs                             | Output       | Notes          |
+| --------------- | ---------------------------------- | ------------ | -------------- |
 | `future_chain`  | `underlying_id`, `as_of`           | list[future] | Expiry ordered |
 | `roll_schedule` | `underlying_id`, `rule_id`         | events       | Roll windows   |
 | `option_chain`  | `underlying_id`, `expiry`, `as_of` | list[option] | Strike ladder  |
@@ -159,7 +159,7 @@ Automation targets:
 
 ## Version History
 
-| Version | Date | Notes |
-| --- | --- | --- |
+| Version | Date       | Notes                                     |
+| ------- | ---------- | ----------------------------------------- |
 | 0.2     | 2026-02-05 | Add market registry and FX/crypto regimes |
 | 0.1     | 2026-02-05 | Initial reference services baseline       |

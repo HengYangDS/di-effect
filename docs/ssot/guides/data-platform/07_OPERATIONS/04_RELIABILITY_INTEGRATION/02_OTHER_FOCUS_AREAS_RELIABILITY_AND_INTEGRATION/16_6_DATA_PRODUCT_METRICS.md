@@ -7,16 +7,16 @@
 
 > **Goal**: Track product health and adoption.
 
-| Metric | Signal | Use |
-| --- | --- | --- |
+| Metric    | Signal             | Use            |
+| --------- | ------------------ | -------------- |
 | Freshness | `data.freshness.s` | SLA compliance |
 | Quality   | `quality.pass`     | trust score    |
 | Usage     | query counts       | adoption       |
 
 Metric families (minimal):
 
-| Metric | Definition | SLO target | Action |
-| --- | --- | --- | --- |
+| Metric          | Definition            | SLO target     | Action         |
+| --------------- | --------------------- | -------------- | -------------- |
 | Freshness       | event-to-availability | \<= SLA        | alert + replay |
 | Completeness    | volume bounds         | within min/max | block publish  |
 | Accuracy        | rule-based checks     | `quality.pass` | fail or warn   |
@@ -34,8 +34,8 @@ Metric ownership:
 
 Data product dashboard (minimal):
 
-| Panel | Metric | Target | Action |
-| --- | --- | --- | --- |
+| Panel     | Metric             | Target        | Action        |
+| --------- | ------------------ | ------------- | ------------- |
 | Freshness | `data.freshness.s` | \<= SLA       | replay        |
 | Quality   | `quality.pass`     | true          | block publish |
 | Usage     | query count        | growth        | outreach      |
@@ -43,8 +43,8 @@ Data product dashboard (minimal):
 
 Data product SLO template (minimal):
 
-| SLO | Signal | Target | Notes |
-| --- | --- | --- | --- |
+| SLO          | Signal             | Target        | Notes       |
+| ------------ | ------------------ | ------------- | ----------- |
 | Freshness    | `data.freshness.s` | \<= SLA       | per tier    |
 | Quality      | `quality.pass`     | true          | fail blocks |
 | Availability | success rate       | >= 99%        | per week    |
@@ -52,8 +52,8 @@ Data product SLO template (minimal):
 
 PIT/CDC metrics (product view):
 
-| Metric | Signal | Target | Alert |
-| --- | --- | --- | --- |
+| Metric       | Signal             | Target  | Alert        |
+| ------------ | ------------------ | ------- | ------------ |
 | CDC lag      | `data.cdc.lag_s`   | \<= SLA | P2 if > SLA  |
 | PIT coverage | `pit.coverage_pct` | >= 0.99 | P1 if < 0.95 |
 | Gap count    | `pit.gap.count`    | 0       | P1 if > 0    |
@@ -65,32 +65,32 @@ Notes:
 
 PIT/CDC action map:
 
-| Condition | Action | Owner | Notes |
-| --- | --- | --- | --- |
+| Condition                 | Action            | Owner    | Notes         |
+| ------------------------- | ----------------- | -------- | ------------- |
 | `data.cdc.lag_s` > SLA    | schedule replay   | ops      | warn P2       |
 | `pit.coverage_pct` < 0.95 | freeze + backfill | platform | P1            |
 | `pit.gap.count` > 0       | quarantine window | owner    | block publish |
 
 Unified PIT/CDC recovery map:
 
-| Signal | Action | Owner | Recovery point |
-| --- | --- | --- | --- |
+| Signal                    | Action          | Owner    | Recovery point    |
+| ------------------------- | --------------- | -------- | ----------------- |
 | `pit.gap.count` > 0       | freeze + replay | platform | last checkpoint   |
 | `data.cdc.lag_s` > SLA    | replay window   | ops      | checkpoint window |
 | `pit.coverage_pct` < 0.95 | backfill        | owner    | snapshot boundary |
 
 Alert threshold map:
 
-| Severity | Signal | Threshold | Action |
-| --- | --- | --- | --- |
+| Severity | Signal           | Threshold | Action          |
+| -------- | ---------------- | --------- | --------------- |
 | P1       | `pit.gap.count`  | > 0       | freeze + replay |
 | P2       | `data.cdc.lag_s` | > SLA     | ticket + replay |
 | P3       | `quality.pass`   | false     | notify owner    |
 
 PIT/CDC recovery runbook (compact):
 
-| Step | Action | Signal | Exit |
-| --- | --- | --- | --- |
+| Step      | Action              | Signal             | Exit     |
+| --------- | ------------------- | ------------------ | -------- |
 | Detect    | `pit.gap.count` > 0 | P1 alert           | freeze   |
 | Stabilize | pause compaction    | `audit.degraded=0` | healthy  |
 | Backfill  | replay window       | `backfill.window`  | complete |

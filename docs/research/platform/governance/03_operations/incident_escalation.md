@@ -6,8 +6,8 @@
 
 Severity and response:
 
-| Level | Example trigger | Ack SLA | Escalation | Notes |
-| --- | --- | --- | --- | --- |
+| Level | Example trigger              | Ack SLA                | Escalation                            | Notes                   |
+| ----- | ---------------------------- | ---------------------- | ------------------------------------- | ----------------------- |
 | P0    | L1 SLA breach + quality fail | SSOT incident template | on-call to platform to business owner | immediate stabilization |
 | P1    | SLA near threshold           | SSOT incident template | on-call to platform                   | observe + mitigate      |
 | P2    | low priority                 | SSOT incident template | on-call                               | scheduled fix           |

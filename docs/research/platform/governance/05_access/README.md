@@ -16,8 +16,8 @@ enforced at multiple layers from authentication to data masking.
 
 ## Documents
 
-| Document | Description | Read Time |
-| --- | --- | --- |
+| Document                                   | Description                             | Read Time |
+| ------------------------------------------ | --------------------------------------- | --------- |
 | [access_masking.md](access_masking.md)     | Data masking and anonymization policies | 15 min    |
 | [isolation.md](isolation.md)               | Multi-tenant isolation strategies       | 15 min    |
 | [audit_report.md](audit_report.md)         | Audit reporting and compliance          | 10 min    |

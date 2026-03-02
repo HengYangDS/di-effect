@@ -11,8 +11,8 @@ Rules:
 - Record minor versions only (X.Y); roll fix/patch notes into the minor entry.
 - Keep 3-5 milestone entries.
 
-| Version | Date | Notes |
-| --- | --- | --- |
+| Version | Date       | Notes                                                                                                                        |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | 1.25    | 2026-03-02 | Strengthen table rules (2-7 columns, alignment, headers/units, and clarity) with tighter lint guidance.                      |
 | 1.24    | 2026-02-08 | Require Status + Last Updated/Date in SSOT metadata blocks (SSOT-26)                                                         |
 | 1.23    | 2026-02-08 | Require metadata blocks with Reference map (SSOT-26)                                                                         |

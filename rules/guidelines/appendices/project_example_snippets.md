@@ -14,15 +14,19 @@ from abc import ABC, abstractmethod
 from typing import Any, List
 from typing_extensions import Protocol, runtime_checkable
 
+
 @runtime_checkable
 class Serializable(Protocol):
     def to_dict(self) -> dict: ...
+
 
 class User:
     def to_dict(self) -> dict:
         return {"name": "Alice"}
 
+
 assert isinstance(User(), Serializable)  # OK
+
 
 class BaseValidator(ABC):
     @abstractmethod
@@ -37,11 +41,15 @@ class BaseValidator(ABC):
 # Bad: 4 levels
 class Animal: ...
 
+
 class Mammal(Animal): ...
+
 
 class Dog(Mammal): ...
 
+
 class Retriever(Dog): ...
+
 
 # Good: Composition
 class Retriever:
@@ -58,9 +66,11 @@ from typing_extensions import Protocol
 
 T = TypeVar("T")
 
+
 class CastStrategy(Protocol):
     def can_cast(self, value: Any, target: type) -> bool: ...
     def cast(self, value: Any, target: type) -> Any: ...
+
 
 def cast(value: Any, target: Type[T], strategies: List[CastStrategy]) -> T:
     for s in strategies:
@@ -77,9 +87,11 @@ from pluggy import HookimplMarker, HookspecMarker
 
 hookspec, hookimpl = HookspecMarker("proj"), HookimplMarker("proj")
 
+
 class ErrorHooks:
     @hookspec
     def on_error(self, error, phase, context): ...
+
 
 class MetricsPlugin:
     @hookimpl
@@ -92,9 +104,11 @@ class MetricsPlugin:
 ```python
 from typing import Any
 
+
 class SourceUserData:
     def get_user_info(self) -> Any:
         return {"userName": "Alice", "userAge": 30}
+
 
 class ModernDataAdapter:
     def __init__(self, source: SourceUserData) -> None:
@@ -111,6 +125,7 @@ class ModernDataAdapter:
 # Layer 1: Protocol-Based (compile-time type safety)
 from typing import Any
 
+
 class DataProcessor:
     def __init__(self, storage: Serializable) -> None:
         self.storage = storage
@@ -118,18 +133,22 @@ class DataProcessor:
     def process(self) -> dict:
         return self.storage.to_dict()
 
+
 # Layer 2: Hook-Based (runtime extensibility)
 from di_effect_core.hooks.core import hookimpl  # project hook system
+
 
 class MetricsPlugin:
     @hookimpl
     def on_error(self, error: Any, phase: Any, context: Any) -> Any:
         log_metrics(error)
 
+
 # Layer 3: Lazy Loading (optional dependencies)
 from di_effect_core.optional import optional  # project optional-dep helper
 
 pandas = optional("pandas", ">=1.0")
+
 
 def process_data(data: Any) -> Any:
     if pandas.available:
@@ -141,6 +160,7 @@ def process_data(data: Any) -> Any:
 
 ```python
 from di_effect_core.markers import ConfigKey, Inject, Param, Value  # project markers
+
 
 class Service:
     def __init__(
@@ -162,9 +182,11 @@ class Service:
 from di_effect_core.runtime.lazy import Lazy  # project Lazy wrapper
 from di_effect_core.markers import Inject
 
+
 class A:
     def __init__(self, b: Inject[Lazy["B"]]) -> None:
         self._b = b
+
 
 class B:
     def __init__(self, a: Inject[Lazy[A]]) -> None:
@@ -184,10 +206,12 @@ from di_effect_core.injector import Injector
 from di_effect_core.markers import Param
 from di_effect_core.result.core import Result
 
+
 def handler(limit: Param[int]) -> Result[ValueError, int]:
     if limit < 0:
         return Result.failure(ValueError("limit must be >=0"))
     return Result.success(limit)
+
 
 effect = Effect.pure(1).map(lambda x: x + 1)
 result = effect.run({})  # Result[Exception, int]
@@ -205,16 +229,20 @@ from typing import List
 
 user_count: int = 0
 
+
 def calculate_total(items: List[Decimal]) -> Decimal: ...
+
 
 # Classes: PascalCase
 class UserProfile: ...
+
 
 # Constants: UPPER_SNAKE_CASE
 MAX_RETRY_COUNT: int = 3
 
 # Private: leading underscore
 _internal_cache: dict = {}
+
 
 # Protocols: Adjective or NounStrategy
 class Serializable(Protocol): ...
@@ -235,11 +263,14 @@ __all__ = ["PublicClass", "public_function"]
 # Types & Constants
 DEFAULT_TIMEOUT: int = 30
 
+
 # Public API
 class PublicClass: ...
 
+
 def public_function(): ...
 def _private_helper(): ...
+
 
 # Module state (contiguous, last block)
 _state = {}
@@ -295,6 +326,7 @@ f.close()  # May not execute
 ```python
 from di_effect_compat.attrs import frozen  # import path per SSOT Reference Map
 
+
 @frozen
 class Point:
     x: float
@@ -325,12 +357,14 @@ from typing import Any
 from di_effect_compat.cache import cache  # import path per SSOT Reference Map
 from functools import lru_cache
 
+
 # @cache: Pure functions, bounded domain <= 1K keys
 @cache
 def fibonacci(n: Any) -> Any:
     if n < 2:
         return n
     return fibonacci(n - 1) + fibonacci(n - 2)
+
 
 # @lru_cache: Bounded cache, LRU eviction
 @lru_cache(maxsize=1000)
@@ -344,6 +378,7 @@ def get_user(user_id: int) -> Any:
 # __slots__: 40-50% memory for >1K instances
 from typing import Any
 
+
 class Point:
     __slots__ = ("x", "y")
 
@@ -351,12 +386,15 @@ class Point:
         self.x = x
         self.y = y
 
+
 # Generator: O(1) memory for >100K items
 def process_stream(data_source: Any) -> Any:
     return (transform(item) for item in data_source if item.is_valid())
 
+
 # pyrsistent: Structural sharing, 40-60% savings
 from pyrsistent import pmap
+
 
 class Error:
     def __init__(self, message: str, **context: Any) -> None:
@@ -382,10 +420,12 @@ state = state.set("key", "value")
 
 import asyncio
 
+
 async def fetch_user(user_id: int) -> User:
     async with httpx.AsyncClient() as client:
         response = await client.get(f"/users/{user_id}")
         return User(**response.json())
+
 
 # Run: asyncio.run(fetch_user(123))
 ```

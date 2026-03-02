@@ -93,8 +93,8 @@ Notes:
 
 ### Recovery Runbook - CDC Down
 
-| Step | Trigger | Action | Output |
-| --- | --- | --- | --- |
+| Step     | Trigger                | Action                               | Output          |
+| -------- | ---------------------- | ------------------------------------ | --------------- |
 | Detect   | `data.cdc.lag_s` > SLA | raise alert, freeze compaction       | gap window      |
 | Decide   | binlog retained?       | yes -> resume; no -> snapshot repair | recovery plan   |
 | Repair   | binlog truncated       | take consistent snapshot + diff      | repaired zipper |
@@ -153,8 +153,8 @@ Notes:
 
 ### Operational Controls
 
-| State | Signal | Action | Recovery |
-| --- | --- | --- | --- |
+| State    | Signal                   | Action            | Recovery       |
+| -------- | ------------------------ | ----------------- | -------------- |
 | Healthy  | `data.cdc.lag_s` \<= SLA | normal            | n/a            |
 | Lagging  | `data.cdc.lag_s` > SLA   | alert + throttle  | restart CDC    |
 | Degraded | `pit.gap.count` > 0      | snapshot repair   | mark gap       |
@@ -167,8 +167,8 @@ Notes:
 
 Operational ownership matrix (minimal):
 
-| Signal | Severity | Owner | Immediate action | Gate |
-| --- | --- | --- | --- | --- |
+| Signal                    | Severity | Owner          | Immediate action                   | Gate  |
+| ------------------------- | -------- | -------------- | ---------------------------------- | ----- |
 | `data.cdc.lag_s` > SLA    | P2       | Platform/SRE   | restart CDC, widen replay          | warn  |
 | `pit.gap.count` > 0       | P1       | SRE + Data Eng | freeze compaction, snapshot repair | block |
 | `pit.overlap.count` > 0   | P1       | Data Eng       | repair zipper window               | block |
@@ -195,8 +195,8 @@ Key takeaways:
 - Watermark advances only after merge + validation succeed.
 - Gap registry is the system of record for missing history.
 
-| Term | Meaning | Source | Used for |
-| --- | --- | --- | --- |
+| Term              | Meaning                      | Source               | Used for             |
+| ----------------- | ---------------------------- | -------------------- | -------------------- |
 | CDC               | change stream from source    | binlog/LSN/connector | zipper updates       |
 | Watermark         | safe event-time boundary     | merge pipeline       | late-event handling  |
 | Late event        | event earlier than watermark | CDC payload          | replay buffer        |
@@ -214,8 +214,8 @@ Key takeaways:
 - Backfill windows must align with gap windows and late buffers.
 - Gap registry is the authoritative source of missing intervals.
 
-| Concept | Key/Field | Store | Purpose | Notes |
-| --- | --- | --- | --- | --- |
+| Concept     | Key/Field                          | Store              | Purpose                     | Notes                  |
+| ----------- | ---------------------------------- | ------------------ | --------------------------- | ---------------------- |
 | Checkpoint  | `checkpoint.key`                   | metadata           | identifies checkpoint scope | pipeline or step       |
 | Checkpoint  | `last_source_ts`/`last_source_seq` | `cdc_checkpoint`   | resume CDC                  | align to snapshot      |
 | Watermark   | `event_time`                       | `cdc_watermark`    | safe event-time boundary    | advance after validate |
@@ -227,8 +227,8 @@ Key takeaways:
 
 Gap registry (minimal):
 
-| Field | Meaning | Notes |
-| --- | --- | --- |
+| Field          | Meaning                       | Notes                               |
+| -------------- | ----------------------------- | ----------------------------------- |
 | `gap_id`       | unique gap id                 | `{job}:{table_name}:{gap_start_ts}` |
 | `table_name`   | source table                  | aligns with CDC table               |
 | `gap_start_ts` | first missing event time      | from CDC lag window                 |
@@ -270,8 +270,8 @@ See "Zipper Validation - Minimal" for executable DolphinDB checks.
 
 Invariant -> Signal mapping (minimal):
 
-| Invariant | Check | Signal | Gate |
-| --- | --- | --- | --- |
+| Invariant         | Check                     | Signal              | Gate  |
+| ----------------- | ------------------------- | ------------------- | ----- |
 | No overlaps       | `overlap` empty           | `pit.overlap.count` | block |
 | Single current    | `dup_current` empty       | `pit.current.count` | block |
 | Range valid       | `bad_interval` empty      | `pit.range.count`   | block |

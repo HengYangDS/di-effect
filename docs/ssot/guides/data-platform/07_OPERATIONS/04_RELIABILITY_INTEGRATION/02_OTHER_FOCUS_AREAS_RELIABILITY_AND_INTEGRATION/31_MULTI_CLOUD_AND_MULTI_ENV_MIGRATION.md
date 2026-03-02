@@ -7,8 +7,8 @@
 
 > **Goal**: Keep migrations predictable and reversible.
 
-| Step | Action | Notes |
-| --- | --- | --- |
+| Step    | Action        | Notes                 |
+| ------- | ------------- | --------------------- |
 | Plan    | diff configs  | isolate env overrides |
 | Dry run | replay window | compare checksums     |
 | Cutover | pin release   | rollback path ready   |
@@ -20,8 +20,8 @@ Notes:
 
 Config layering (recommended):
 
-| Layer | Owner | Scope | Example |
-| --- | --- | --- | --- |
+| Layer  | Owner    | Scope           | Example             |
+| ------ | -------- | --------------- | ------------------- |
 | Base   | platform | shared defaults | `resource.*`        |
 | Env    | ops      | dev/test/prod   | `trigger.*`         |
 | Region | infra    | residency       | `governance.region` |
@@ -29,8 +29,8 @@ Config layering (recommended):
 
 Migration modes:
 
-| Mode | Use | Risk | Notes |
-| --- | --- | --- | --- |
+| Mode           | Use                | Risk   | Notes           |
+| -------------- | ------------------ | ------ | --------------- |
 | Dual run       | validation         | low    | compare outputs |
 | Canary         | limited partitions | medium | fast rollback   |
 | Blue/green     | cutover            | medium | isolate risk    |

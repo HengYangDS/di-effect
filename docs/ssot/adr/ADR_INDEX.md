@@ -101,8 +101,8 @@ change filenames.
 
 ## Canonical List - by ID
 
-| ADR | Title | Status | Scope | Notes |
-| --- | --- | --- | --- | --- |
+| ADR     | Title                                                 | Status     | Scope     | Notes                                                                                                                             |
+| ------- | ----------------------------------------------------- | ---------- | --------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | ADR-001 | Core Data Structure Immutability                      | Accepted   | Core      | MapBackend strategy in ADR-029                                                                                                    |
 | ADR-002 | Five-Layer Effect Architecture                        | Accepted   | Core      | Type list deferred to ADR-003 (SSOT)                                                                                              |
 | ADR-003 | Core Effect Type Standardization                      | Accepted   | Core      | Type set SSOT                                                                                                                     |

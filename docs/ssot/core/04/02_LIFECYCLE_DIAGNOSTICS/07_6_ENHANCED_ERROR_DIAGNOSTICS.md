@@ -66,8 +66,10 @@ flowchart LR
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     pass
+
 
 injector = Injector()
 
@@ -104,8 +106,8 @@ Fix suggestions:
 
 ### Diagnostic features
 
-| Feature | Description | Example |
-| --- | --- | --- |
+| Feature             | Description                           | Example                                                          |
+| ------------------- | ------------------------------------- | ---------------------------------------------------------------- |
 | Spell check         | similarity matching                   | `Database` -> `Databasee`                                        |
 | Dependency path     | full call chain                       | `A -> B -> C`                                                    |
 | Fix suggestions     | registration snippet                  | `injector.register(Databasee, lambda: Databasee("postgres://"))` |

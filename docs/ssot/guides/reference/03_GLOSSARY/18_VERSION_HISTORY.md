@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](../03_GLOSSARY.md)
 
-| Version | Date | Key changes |
-| --- | --- | --- |
+| Version | Date       | Key changes                                                                    |
+| ------- | ---------- | ------------------------------------------------------------------------------ |
 | 2.9     | 2026-02-11 | Add dataset identifier and artifact terminology                                |
 | 2.8     | 2026-01-31 | Rename dependency cycle error to DependencyCycleError; forbid deprecated alias |
 | 2.7     | 2026-01-27 | Add data platform parity/validation terms                                      |

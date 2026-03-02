@@ -52,6 +52,7 @@ from di_effect_core.events.envelope import EventEnvelope
 hookspec = pluggy.HookspecMarker("di_effect_core")
 hookimpl = pluggy.HookimplMarker("di_effect_core")
 
+
 class HookSpecs:
     """Hook specifications for extensions."""
 
@@ -73,6 +74,7 @@ import pluggy
 from typing import Any, Callable, Optional
 from di_effect_core.hooks.core import HookSpecs
 from di_effect_core.events.envelope import EventEnvelope
+
 
 class HookManager:
     """Hook manager.
@@ -146,8 +148,10 @@ class HookManager:
         except Exception:
             return True
 
+
 # Global HookManager (optional, for global hooks)
 _global_hooks: Optional[HookManager] = None
+
 
 def get_global_hooks() -> HookManager:
     """Get global HookManager."""
@@ -189,6 +193,7 @@ Example:
 
 ```python
 from di_effect_core.hooks.plugins import Manifest
+
 
 class MyPlugin:
     def manifest(self) -> Manifest:
@@ -233,6 +238,7 @@ class MyPlugin:
 from typing import Any
 
 from di_effect_core.hooks.core import hookimpl
+
 
 class OpenTelemetryPlugin:
     """OpenTelemetry integration plugin.

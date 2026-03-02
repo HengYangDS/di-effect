@@ -13,8 +13,8 @@ Key takeaways:
 - Registry controls approval and promotion.
 - Events provide auditability.
 
-| Endpoint | Method | Purpose | Fields |
-| --- | --- | --- | --- |
+| Endpoint                    | Method | Purpose               | Fields                                                    |
+| --------------------------- | ------ | --------------------- | --------------------------------------------------------- |
 | `/script-registry/register` | POST   | Register script       | `script.id`, `script.path`, `script.hash`, `script.owner` |
 | `/script-registry/approve`  | POST   | Approve for promotion | `script.id`, `approver`, `tag`                            |
 | `/script-registry/metadata` | GET    | Fetch metadata        | `script.id` -> metadata                                   |

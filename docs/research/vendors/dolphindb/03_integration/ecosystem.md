@@ -40,8 +40,8 @@ Notes:
 The plugin catalog is the primary extension surface. Use it to integrate external stores, file
 formats, and streaming systems.
 
-| Category | Example plugins | Typical use in platform | Notes |
-| --- | --- | --- | --- |
+| Category                | Example plugins                                     | Typical use in platform        | Notes                                                         |
+| ----------------------- | --------------------------------------------------- | ------------------------------ | ------------------------------------------------------------- |
 | Data import and export  | HBase, HDFS, Kdb+, MongoDB, MySQL, ODBC, OPC, OPCUA | upstream data sources          | Catalog list in DDB-90.01.06 in `../90_references/README.md`. |
 | Message queue           | Kafka, MQTT, ZeroMQ                                 | streaming ingress and egress   | Catalog list in DDB-90.01.06 in `../90_references/README.md`. |
 | Network                 | HttpClient                                          | API pulls and push integration | Catalog list in DDB-90.01.06 in `../90_references/README.md`. |
@@ -84,8 +84,8 @@ Notes:
 
 ### DDB-03.09.05 Integration control map
 
-| Surface | Primary use case | Evidence and governance |
-| --- | --- | --- |
+| Surface           | Primary use case                 | Evidence and governance                                                                                                                                           |
+| ----------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Streaming ingress | L1 hot path and patch feeds      | DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`; GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md`                                      |
 | Batch ingest      | L2/L3 backfill and PIT           | GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md`; GOV-07.02 in `../../../platform/governance/07_compliance/reconciliation.md`                  |
 | Query and API     | research and downstream delivery | GOV-06.02 in `../../../platform/governance/06_sla/sla_contracts.md`; DDB-11.09 in `../09_services/service_interfaces.md`                                          |
@@ -93,8 +93,8 @@ Notes:
 
 ### DDB-03.09.06 Integration validation checklist
 
-| Integration area | Validation focus | Evidence references |
-| --- | --- | --- |
+| Integration area | Validation focus                         | Evidence references                                                                                                                                               |
+| ---------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Streaming ingest | P99 latency, watermark lag, backpressure | DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`; GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md`                                      |
 | Batch ingest     | replay window, PIT reconciliation        | GOV-07.02 in `../../../platform/governance/07_compliance/reconciliation.md`; GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md`                  |
 | Query and API    | concurrency limits, timeout policy       | GOV-06.02 in `../../../platform/governance/06_sla/sla_contracts.md`; DDB-11.09 in `../09_services/service_interfaces.md`                                          |
@@ -106,8 +106,8 @@ Notes:
 Use this list as the initial P0 and P1 plugin candidates for a quant data platform. Replace with the
 approved list after `listRemotePlugins` and environment validation.
 
-| Priority | Plugin | Use case | Criticality | Evidence reference |
-| --- | --- | --- | --- | --- |
+| Priority | Plugin     | Use case                       | Criticality | Evidence reference                           |
+| -------- | ---------- | ------------------------------ | ----------- | -------------------------------------------- |
 | P0       | Kafka      | hot path feed integration      | high        | DDB-90.01.06 in `../90_references/README.md` |
 | P0       | Parquet    | file interchange and archive   | medium      | DDB-90.01.06 in `../90_references/README.md` |
 | P0       | ODBC       | RDBMS source and export        | medium      | DDB-90.01.06 in `../90_references/README.md` |
@@ -126,8 +126,8 @@ Notes:
 
 ### DDB-03.09.08 Integration ownership and audit
 
-| Area | Owner | Evidence |
-| --- | --- | --- |
+| Area                       | Owner         | Evidence                                                                       |
+| -------------------------- | ------------- | ------------------------------------------------------------------------------ |
 | Plugin registry            | platform ops  | DDB-09.01 in `../02_poc_planning/evidence_pack.md`                             |
 | Plugin version consistency | platform ops  | DDB-90.01.06 in `../90_references/README.md`                                   |
 | Integration runbooks       | data platform | GOV-03.02 in `../../../platform/governance/03_operations/runbook_template.md`  |

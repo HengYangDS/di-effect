@@ -62,8 +62,8 @@ system is introduced.
 
 ### Prior Field-to-Core Mapping (migration only)
 
-| Prior Name | Core Equivalent | Notes |
-| --- | --- | --- |
+| Prior Name  | Core Equivalent                       | Notes                                   |
+| ----------- | ------------------------------------- | --------------------------------------- |
 | Field       | Registry + DependencyGraph + Injector | Facade removed; use core APIs directly. |
 | Particle    | Registry.register                     | Registration with DepKey and metadata.  |
 | entangle    | DependencyGraph edge API              | Explicit graph operation.               |

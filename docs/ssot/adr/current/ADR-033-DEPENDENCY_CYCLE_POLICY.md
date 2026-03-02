@@ -119,15 +119,15 @@ with runtime guards.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant       | How the design guarantees it                  |
+| --------------- | --------------------------------------------- |
 | Determinism     | graphlib-based detection with stable ordering |
 | Explicit breaks | Lazy edges are required to break cycles       |
 
 ### Key Object Mapping - SSOT
 
-| Component | Data Structure | Rationale |
-| --- | --- | --- |
+| Component    | Data Structure         | Rationale                  |
+| ------------ | ---------------------- | -------------------------- |
 | Strong edge  | DepKey -> DepKey       | Required dependency        |
 | Lazy edge    | DepKey -> Lazy[DepKey] | Explicit cycle break       |
 | Cycle error  | DependencyCycleError   | Structured diagnostics     |
@@ -211,8 +211,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                  | Impact                | Level  | Mitigation                              |
+| --------------------- | --------------------- | ------ | --------------------------------------- |
 | Overuse of Lazy       | Hidden runtime cycles | Medium | Guard + documentation                   |
 | Cycle false positives | Blocked resolution    | Low    | Stable ordering and explicit Lazy edges |
 
@@ -226,8 +226,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                  | Assessment                 | Conclusion  |
+| ----------------------- | -------------------------- | ----------- |
 | Allow cycles by default | Non-deterministic runtime  | Not adopted |
 | Reject all cycles       | Blocks valid lazy patterns | Not adopted |
 
@@ -253,6 +253,7 @@ from graphlib import CycleError, TopologicalSorter
 
 Edge = Tuple[object, object, bool]  # (src, dst, is_lazy)
 
+
 def detect_cycles(edges: Iterable[Edge]) -> List[object]:
     ts = TopologicalSorter()
     for src, dst, is_lazy in edges:
@@ -271,6 +272,6 @@ def detect_cycles(edges: Iterable[Edge]) -> List[object]:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change          |
+| ------- | ---------- | --------------- |
 | 1.0     | 2026-01-26 | Initial version |

@@ -132,16 +132,16 @@ This ADR defines which budgets apply.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant                 | How the design guarantees it                            |
+| ------------------------- | ------------------------------------------------------- |
 | Semantic separation       | Layer 0-2 define composition only; runtime is Layer 3-4 |
 | Boundary clarity          | Each layer maps to a single responsibility              |
 | Deterministic composition | Composition does not depend on runtime execution        |
 
 ### Key Object Mapping - SSOT
 
-| Layer | Responsibility | Core Components |
-| --- | --- | --- |
+| Layer   | Responsibility        | Core Components           |
+| ------- | --------------------- | ------------------------- |
 | Layer 0 | Type foundation       | Result[E, T]              |
 | Layer 1 | Effect composition    | Effect[R, E, T]           |
 | Layer 2 | Policy wrapper        | Computation[R, E, T]      |
@@ -256,8 +256,8 @@ remains unconstrained.
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                 | Impact             | Level  | Mitigation                                 |
+| -------------------- | ------------------ | ------ | ------------------------------------------ |
 | Higher learning cost | Slower onboarding  | Medium | Provide layered examples and documentation |
 | Boundary misuse      | Semantic drift     | Medium | Review checklist and ADR cross-references  |
 | Over-engineering     | Excess abstraction | Low    | Rule of Three for new abstractions         |
@@ -272,8 +272,8 @@ remains unconstrained.
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                        | Assessment                                | Conclusion  |
+| ----------------------------- | ----------------------------------------- | ----------- |
 | Single-layer core             | Simple but tightly coupled                | Not adopted |
 | Three-layer model             | Lower learning cost but weaker boundaries | Not adopted |
 | Business-layered architecture | Out of scope for core framework           | Not adopted |
@@ -306,9 +306,11 @@ remains unconstrained.
 ```python
 from typing import Any
 
+
 class Effect:
     def __init__(self, run: Any) -> None:
         self._run = run
+
 
 class Computation:
     def __init__(self, effect: Any, metadata: Any = None, hooks: Any = None) -> None:
@@ -326,8 +328,10 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 
+
 def make_effect() -> Effect[dict, Exception, int]:
     return Effect(lambda env: Result.success(env["value"] + 1))
+
 
 comp = Computation(effect=make_effect(), metadata={"tag": "demo"})
 injector = Injector()
@@ -343,8 +347,8 @@ Notes:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                          |
+| ------- | ---------- | ----------------------------------------------- |
 | 3.5     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 3.4     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial three-layer concept                     |

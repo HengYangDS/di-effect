@@ -7,8 +7,8 @@
 
 > **Goal**: Allow emergency access without losing auditability.
 
-| Step | Action | Evidence |
-| --- | --- | --- |
+| Step    | Action                        | Evidence               |
+| ------- | ----------------------------- | ---------------------- |
 | Request | open incident + justification | `incident_id`          |
 | Grant   | time-boxed minimal role       | `access.granted` event |
 | Revoke  | auto-revoke at expiry         | `access.revoked` event |

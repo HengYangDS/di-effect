@@ -118,15 +118,15 @@ This ADR defines which budgets apply.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant        | How the design guarantees it                        |
+| ---------------- | --------------------------------------------------- |
 | Boundary clarity | Framework errors are exceptions, not Failure values |
 | Composability    | Business errors are Failure values in Result        |
 
 ### Key Object Mapping - SSOT
 
-| Component | Data Structure | Rationale |
-| --- | --- | --- |
+| Component        | Data Structure | Rationale                            |
+| ---------------- | -------------- | ------------------------------------ |
 | Injector.run     | Result[E, T]   | Single-layer return for composition  |
 | Framework errors | Exceptions     | Immediate failure and clear boundary |
 
@@ -201,8 +201,8 @@ boundary as Result failures.
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                 | Impact               | Level  | Mitigation                              |
+| -------------------- | -------------------- | ------ | --------------------------------------- |
 | Boundary confusion   | Mixed error handling | Medium | Documentation and review checklist      |
 | Misclassified errors | Incorrect channel    | Medium | Base exception hierarchy and lint rules |
 
@@ -216,8 +216,8 @@ boundary as Result failures.
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                                 | Assessment                  | Conclusion  |
+| -------------------------------------- | --------------------------- | ----------- |
 | Result\[FrameworkError, Result[E, T]\] | Too verbose and error-prone | Not adopted |
 | Optional[T] + exceptions               | Loses error payload         | Not adopted |
 
@@ -244,6 +244,7 @@ from typing import Any
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.base import Result
 
+
 def run(computation: Any, **overrides: Any) -> Any:
     # Returns Result[E, T]
     # Raises FrameworkError on configuration failures
@@ -261,6 +262,7 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.base import Result
 
+
 def run_handler(injector: Any, computation: Any) -> Any:
     try:
         return injector.run(computation)
@@ -270,6 +272,7 @@ def run_handler(injector: Any, computation: Any) -> Any:
     except ConfigError:
         # Framework error: invalid framework config
         raise
+
 
 def domain_handler() -> Result[Exception, int]:
     # Business error stays in Result
@@ -286,6 +289,7 @@ Notes:
 ```python
 from typing import Any
 
+
 async def run_with_async_injector(injector: Any, computation: Any) -> Any:
     result = await injector.run(computation)
     # Result boundary identical to sync path
@@ -296,8 +300,8 @@ async def run_with_async_injector(injector: Any, computation: Any) -> Any:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                          |
+| ------- | ---------- | ----------------------------------------------- |
 | 2.3     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial return strategy                         |

@@ -14,8 +14,8 @@ Assumptions:
 
 15 people (no leader) baseline:
 
-| Group | FTE | Total comp per person (RMB) | Subtotal (RMB) |
-| --- | --- | --- | --- |
+| Group                 | FTE | Total comp per person (RMB) | Subtotal (RMB) |
+| --------------------- | --- | --------------------------- | -------------- |
 | Platform + governance | 3   | 1.2M to 1.8M                | 3.6M to 5.4M   |
 | Data engineering      | 3   | 1.1M to 1.6M                | 3.3M to 4.8M   |
 | Analytics             | 3   | 0.8M to 1.2M                | 2.4M to 3.6M   |

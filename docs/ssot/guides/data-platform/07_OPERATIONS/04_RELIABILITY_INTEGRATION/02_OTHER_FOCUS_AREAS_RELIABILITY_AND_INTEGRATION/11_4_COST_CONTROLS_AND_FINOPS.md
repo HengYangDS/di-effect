@@ -7,8 +7,8 @@
 
 > **Goal**: Make cost visible and controllable.
 
-| Tag | Source | Use |
-| --- | --- | --- |
+| Tag              | Source   | Use             |
+| ---------------- | -------- | --------------- |
 | `ownership.team` | metadata | cost allocation |
 | `catalog.tier`   | metadata | storage class   |
 | `resource.queue` | metadata | pool budgeting  |
@@ -22,8 +22,8 @@ Guardrails:
 
 Cost model (minimal):
 
-| Cost driver | Meter | Attribution | Control |
-| --- | --- | --- | --- |
+| Cost driver   | Meter                                              | Attribution      | Control            |
+| ------------- | -------------------------------------------------- | ---------------- | ------------------ |
 | Compute       | `resource.cpu`/`resource.memory_mb`/`resource.gpu` | `ownership.team` | queue caps         |
 | Storage       | `catalog.tier`, `lifecycle.retention_days`         | `catalog.owner`  | retention/archival |
 | Network       | cross-region `source.uri`/`sink.uri`               | platform         | locality policy    |
@@ -31,8 +31,8 @@ Cost model (minimal):
 
 Budget enforcement tiers:
 
-| Tier | Trigger | Action | Notes |
-| --- | --- | --- | --- |
+| Tier     | Trigger       | Action             | Notes    |
+| -------- | ------------- | ------------------ | -------- |
 | Warn     | >= 80% budget | notify owner       | no block |
 | Throttle | >= 100%       | cap concurrency    | auto     |
 | Freeze   | >= 120%       | block non-critical | approval |

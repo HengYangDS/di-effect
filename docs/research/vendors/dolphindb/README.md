@@ -14,8 +14,8 @@ Start here for a 5-minute overview:
 
 ### By Role
 
-| If you are... | Start with... |
-| --- | --- |
+| If you are...                  | Start with...                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------- |
 | **Executive / Decision Maker** | [Executive Summary](executive_summary.md) → [Fit Assessment](01_fit_assessment/README.md) |
 | **Technical Architect**        | [Fit Assessment](01_fit_assessment/README.md) → [Integration](03_integration/README.md)   |
 | **POC Lead**                   | [POC Planning](02_poc_planning/README.md) → [Technical](05_technical/README.md)           |
@@ -28,8 +28,8 @@ Start here for a 5-minute overview:
 
 ### Phase 0-1: Assessment & POC (First 5 categories)
 
-| Category | Files | Description |
-| --- | --- | --- |
+| Category                                            | Files | Description                                               |
+| --------------------------------------------------- | ----- | --------------------------------------------------------- |
 | **[Executive Summary](executive_summary.md)** ⭐    | 1     | Fast decision guide (5 min read)                          |
 | **[Fit Assessment](01_fit_assessment/README.md)**   | 8     | Capability evaluation, compatibility risks, version facts |
 | **[POC Planning](02_poc_planning/README.md)**       | 17    | Validation plan, strategies, templates, L1/L2/L3 metrics  |
@@ -38,8 +38,8 @@ Start here for a 5-minute overview:
 
 ### Phase 2-3: Implementation & Operations (Next 5 categories)
 
-| Category | Files | Description |
-| --- | --- | --- |
+| Category                                               | Files | Description                                               |
+| ------------------------------------------------------ | ----- | --------------------------------------------------------- |
 | **[Technical Infrastructure](05_technical/README.md)** | 17    | Capacity, quality, security, baselines, tactical planning |
 | **[Templates & Examples](06_templates/README.md)**     | 10    | DDL templates, streaming examples, test skeletons         |
 | **[Optimization & Tuning](07_optimization/README.md)** | 5     | Performance tuning, query optimization, PIT/CDC           |
@@ -48,8 +48,8 @@ Start here for a 5-minute overview:
 
 ### Phase 3-4: Scale & Diagnostics (Final 5 categories)
 
-| Category | Files | Description |
-| --- | --- | --- |
+| Category                                                | Files | Description                                               |
+| ------------------------------------------------------- | ----- | --------------------------------------------------------- |
 | **[Monitoring & Capacity](10_monitoring/README.md)**    | 10    | Dashboards, capacity planning, resource governance        |
 | **[Integration & Alignment](11_integration/README.md)** | 5     | DI+Effect integration, checklists, end-to-end flows       |
 | **[Scale & Multi-Environment](12_scale/README.md)**     | 7     | Scaling strategies, multi-asset, multi-market deployments |
@@ -58,8 +58,8 @@ Start here for a 5-minute overview:
 
 ### References
 
-| Category | Files | Description |
-| --- | --- | --- |
+| Category                                  | Files | Description                                              |
+| ----------------------------------------- | ----- | -------------------------------------------------------- |
 | **[References](90_references/README.md)** | 6     | Glossary, config baselines, pitfalls, SSOT promotion map |
 
 ---
@@ -100,8 +100,8 @@ Start here for a 5-minute overview:
 
 ### Related SSOT Documentation
 
-| SSOT Document | Path |
-| --- | --- |
+| SSOT Document            | Path                                                                      |
+| ------------------------ | ------------------------------------------------------------------------- |
 | SQL DolphinDB Connector  | `docs/ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md`        |
 | DolphinDB POC            | `docs/ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md`  |
 | Quant Daily E2E          | `docs/ssot/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md`      |

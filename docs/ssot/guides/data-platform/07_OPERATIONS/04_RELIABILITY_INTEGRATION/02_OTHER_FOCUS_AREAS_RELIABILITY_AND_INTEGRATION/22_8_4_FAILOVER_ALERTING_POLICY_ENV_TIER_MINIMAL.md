@@ -7,8 +7,8 @@
 
 > **Goal**: Keep failover noise low while preserving safety.
 
-| Signal/Condition | Dev | Test | Prod (Gold/Silver/Bronze) |
-| --- | --- | --- | --- |
+| Signal/Condition                           | Dev              | Test             | Prod (Gold/Silver/Bronze)    |
+| ------------------------------------------ | ---------------- | ---------------- | ---------------------------- |
 | `source.failover.count` > 0                | warn             | ticket           | page / ticket / warn         |
 | `source.degraded=true`                     | warn             | ticket           | page / ticket / warn         |
 | `data.freshness.s` > `obs.freshness_sla_s` | warn             | ticket           | page / ticket / warn         |

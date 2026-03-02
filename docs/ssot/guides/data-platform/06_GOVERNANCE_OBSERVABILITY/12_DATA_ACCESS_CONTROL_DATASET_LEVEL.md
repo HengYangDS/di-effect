@@ -13,8 +13,8 @@ Key takeaways:
 - Dev access is scoped and read-only by default.
 - Unknown `governance.classification` denies by default.
 
-| Rule | Condition | Decision | Notes |
-| --- | --- | --- | --- |
+| Rule           | Condition                                | Decision                             | Notes                   |
+| -------------- | ---------------------------------------- | ------------------------------------ | ----------------------- |
 | Tier gate      | `catalog.tier=gold` and `env=prod`       | only `role:platform`                 | Protect critical assets |
 | PII gate       | `governance.classification=pii`          | `role:platform` or `role:governance` | Require approval        |
 | Residency gate | `governance.region=cn-hk` and `env=prod` | only `role:platform`                 | Keep data in-region     |

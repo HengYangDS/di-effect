@@ -22,8 +22,10 @@ from typing import Any, Dict
 from di_effect_core.injector.core import Injector
 from di_effect_data.runtime import unwrap_result
 
+
 def run_step(injector: Injector, fn, overrides: Dict[str, Any]) -> object:
     return unwrap_result(injector.run(fn, **overrides))
+
 
 def run_step_entry(
     module_path: str, pipeline_obj: str, step_name: str, overrides: Dict[str, Any]
@@ -74,8 +76,8 @@ Reference:
 
 ### Orchestrator Mapping - Graph + Runtime + Policy
 
-| Orchestrator | Native Graph | Step Wrapper | Context | Policy Mapping |
-| --- | --- | --- | --- | --- |
+| Orchestrator     | Native Graph    | Step Wrapper            | Context                        | Policy Mapping                        |
+| ---------------- | --------------- | ----------------------- | ------------------------------ | ------------------------------------- |
 | Airflow          | DAG + Operators | PythonOperator/TaskFlow | `context` dict -> DI overrides | retries, SLA, schedule, pools         |
 | Dagster          | Assets/Ops      | `op`/`asset`            | `AssetExecutionContext`        | assets from `inputs/outputs`, retries |
 | Prefect          | Flow + Task     | `task` + `flow`         | `task_run`/`flow_run`          | retries, timeouts, tags, concurrency  |
@@ -89,10 +91,12 @@ from typing import Any, Dict
 from di_effect_compat.attrs import frozen
 from dynaconf import Dynaconf
 
+
 @frozen(slots=True)
 class AppConfig:
     db_url: str
     retries: int = 2
+
 
 def load_config() -> AppConfig:
     settings = Dynaconf(settings_files=["settings.toml", ".secrets.toml"])
@@ -109,8 +113,8 @@ Notes:
 
 ### Metadata and Context Mapping
 
-| Field | Airflow | Dagster | Prefect | DolphinScheduler |
-| --- | --- | --- | --- | --- |
+| Field            | Airflow           | Dagster         | Prefect       | DolphinScheduler   |
+| ---------------- | ----------------- | --------------- | ------------- | ------------------ |
 | `schedule`       | DAG `schedule`    | job schedule    | flow schedule | workflow schedule  |
 | `retries`        | task retries      | op retry policy | task retries  | task retries       |
 | `timeout_s`      | execution timeout | op timeout      | task timeout  | task timeout       |
@@ -119,8 +123,8 @@ Notes:
 
 Runtime context normalization targets:
 
-| Field | Purpose |
-| --- | --- |
+| Field            | Purpose               |
+| ---------------- | --------------------- |
 | `run_id`         | run correlation       |
 | `task_id`        | task identity         |
 | `schedule_time`  | logical schedule time |
@@ -129,8 +133,8 @@ Runtime context normalization targets:
 
 Recommended keys by adapter:
 
-| Adapter | Keys |
-| --- | --- |
+| Adapter          | Keys                                                                   |
+| ---------------- | ---------------------------------------------------------------------- |
 | Airflow          | `dag_id`, `task_id`, `run_id`, `execution_date`, `try_number`          |
 | Dagster          | `run_id`, `job_name`, `op_name`, `partition_key`                       |
 | Prefect          | `flow_run_id`, `task_run_id`, `flow_name`, `task_name`                 |

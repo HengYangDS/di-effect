@@ -190,16 +190,16 @@ parallelism is handled by AsyncInjector.
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                 | Impact           | Level  | Mitigation                          |
+| -------------------- | ---------------- | ------ | ----------------------------------- |
 | Sync I/O performance | Lower throughput | Medium | Use AsyncInjector for I/O workloads |
 
 ---
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                   | Assessment                   | Conclusion  |
+| ------------------------ | ---------------------------- | ----------- |
 | Thread pool in sync path | Complexity and limited gains | Not adopted |
 | Process pool             | High IPC overhead            | Not adopted |
 
@@ -221,6 +221,7 @@ parallelism is handled by AsyncInjector.
 ```python
 from typing import Any
 
+
 def resolve_sequential(plan: Any, resolver: Any) -> Any:
     results = []
     for step in plan.steps:
@@ -239,6 +240,7 @@ Notes:
 from typing import Any
 from concurrent.futures import ThreadPoolExecutor
 
+
 def resolve_in_app_boundary(steps: Any, resolver: Any, max_workers: Any = 4) -> Any:
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         futures = [pool.submit(resolver, step) for step in steps]
@@ -255,6 +257,7 @@ Notes:
 ```python
 from typing import Any
 from concurrent.futures import ThreadPoolExecutor
+
 
 def resolve_parallel(dependencies: Any, resolve: Any) -> Any:
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -276,7 +279,7 @@ Notes:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                          |
+| ------- | ---------- | ----------------------------------------------- |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Rejected sync parallelism                       |

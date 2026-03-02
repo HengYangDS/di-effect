@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
 
-| Concern | Owner | Artifact | Notes |
-| --- | --- | --- | --- |
+| Concern          | Owner    | Artifact     | Notes                      |
+| ---------------- | -------- | ------------ | -------------------------- |
 | Query logic      | Analyst  | `.sql` files | Versioned with code        |
 | Credentials      | Platform | DI providers | Secrets externalized       |
 | Execution policy | Adapter  | SqlExecutor  | Retries, timeouts, metrics |

@@ -8,8 +8,8 @@ Goal: verify HA, replay, degradation, and recovery in controlled conditions.
 
 Scenarios (examples):
 
-| Scenario | Impact | Acceptance |
-| --- | --- | --- |
+| Scenario          | Impact          | Acceptance                                                                      |
+| ----------------- | --------------- | ------------------------------------------------------------------------------- |
 | compute node down | query jitter    | RTO meets tier baseline (per GOV-07.03 in `../07_compliance/backup_restore.md`) |
 | stream disconnect | L1 latency rise | auto reconnect + patch                                                          |
 | DFS disk full     | write failures  | alert + fast expansion                                                          |

@@ -6,8 +6,8 @@
 
 ## Core Concepts
 
-| Term | Gloss (EN) | Category |
-| --- | --- | --- |
+| Term                 | Gloss (EN)                      | Category                                 |
+| -------------------- | ------------------------------- | ---------------------------------------- |
 | Dependency Injection | dependency injection            | Design pattern                           |
 | Effect               | effect                          | Monad type                               |
 | Result               | result                          | Monad type                               |
@@ -26,8 +26,8 @@
 
 ### Operation Terms
 
-| Term | Gloss (EN) | Category |
-| --- | --- | --- |
+| Term         | Gloss (EN)    | Category                                |
+| ------------ | ------------- | --------------------------------------- |
 | flat_map     | flat map      | Monad operation                         |
 | map          | map           | Functor operation                       |
 | pure         | pure          | Constructor operation                   |

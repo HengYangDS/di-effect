@@ -15,19 +15,24 @@
 # Manual registration example
 from di_effect_core.injector.core import Injector
 
+
 class Databasee:
     pass
+
 
 class Cache:
     pass
 
+
 injector = Injector()
+
 
 # Problem: manual registration is verbose
 class UserService:
     def __init__(self, db: Databasee, cache: Cache) -> None:
         self.db = db
         self.cache = cache
+
 
 # Manual wiring
 injector.register(
@@ -99,6 +104,7 @@ from typing import Callable, Type, get_type_hints, Any
 from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
+
 class Injector:
     def register(
         self,
@@ -151,20 +157,25 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
+
 class Databasee:
     pass
+
 
 class Cache:
     pass
 
+
 injector = Injector()
 di = di.use(injector)
+
 
 @di.register
 class UserService:
     def __init__(self, db: Inject[Databasee], cache: Inject[Cache]) -> None:
         self.db = db
         self.cache = cache
+
 
 # Use
 user_service = injector.resolve(UserService)  # db and cache injected automatically

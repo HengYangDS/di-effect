@@ -111,6 +111,7 @@ def calculate_momentum_factors(
 
     return factors
 
+
 @step
 def calculate_value_factors_pit(
     prices: DataFrame, fundamentals_pit: DataFrame, as_of_date: date
@@ -134,6 +135,7 @@ def calculate_value_factors_pit(
     merged["value_pb"] = 1 - merged["pb_ratio"].rank(pct=True)
 
     return merged[["symbol", "value_pe", "value_pb", "ps_ratio"]]
+
 
 @step
 def neutralize_factors(
@@ -296,6 +298,7 @@ from typing import Tuple
 
 from di_effect_compat.attrs import frozen
 
+
 @frozen
 class L2Snapshot:
     """Level-2 market data snapshot (5-level bid/ask)"""
@@ -306,6 +309,7 @@ class L2Snapshot:
     asks: List[Tuple[float, int]]  # [(price, volume), ...] × 5 levels
     last_price: float
     last_volume: int
+
 
 # Example:
 snapshot = L2Snapshot(
@@ -730,12 +734,14 @@ import time
 
 logger = logging.getLogger(__name__)
 
+
 def profile_step(step_name, func):
     start = time.time()
     result = func()
     elapsed = time.time() - start
     logger.info("%s: %.1fs", step_name, elapsed)
     return result
+
 
 # Profile each step
 prices = profile_step("Data collection", lambda: fetch_prices())

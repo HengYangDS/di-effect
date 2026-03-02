@@ -16,8 +16,8 @@ Metrics:
 
 Checklist:
 
-| Check | Grain | Threshold source |
-| --- | --- | --- |
+| Check          | Grain    | Threshold source                 |
+| -------------- | -------- | -------------------------------- |
 | row_count_diff | date+sym | SSOT 03_GOVERNANCE_COMPLIANCE.md |
 | checksum_diff  | date     | SSOT 03_GOVERNANCE_COMPLIANCE.md |
 | quantile_diff  | date+sym | SSOT 03_GOVERNANCE_COMPLIANCE.md |

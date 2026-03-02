@@ -54,6 +54,7 @@ source = file_source(path="/data/raw/orders.csv", fmt="csv")
 sink_csv = file_sink(path="/data/curated/orders.csv", fmt="csv")
 sink_json = file_sink(path="/data/curated/orders.json", fmt="json")
 
+
 @step(inputs=("orders_raw",), outputs=("orders_curated",))
 def transform_orders(rows):
     return [
@@ -64,6 +65,7 @@ def transform_orders(rows):
         }
         for row in rows
     ]
+
 
 builder = pipeline("orders_multi_sink").steps(
     extract_step(name="extract_orders", source=source, outputs=("orders_raw",)),

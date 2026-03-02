@@ -14,8 +14,8 @@
 
 #### Compatibility Policy (Python 3.6-3.13)
 
-Compatibility is a design constraint, not a patch; keep import paths stable and centralize version
-handling.
+Compatibility is a design constraint, not a patch; keep import paths stable and centralize
+version handling.
 
 - Use the compatibility layer (SSOT Reference Map) and typing backports; do not import backport
   packages directly.
@@ -113,8 +113,7 @@ handling.
 - In scripts/tools/entrypoints that use Typer, define `app = typer.Typer(...)` and CLI
   option/argument constants in the CLI section, never in Imports or Config.
 - In Typer scripts/tools/entrypoints, place `@app.command`/`@app.callback` functions in the CLI
-  section; keep helper functions in Helpers, and keep Main limited to `main()` plus the `if
-  __name__` block below.
+  section; keep helper functions in Helpers, and keep Main limited to `main()` plus the `if __name__` block below.
 - Script/tool/entrypoint helper visibility: scripts/tools/entrypoints allow public only for CLI
   command/callbacks and `main()`; all other helpers must be private (prefix `_`). Examples may
   expose public helpers only when they are the teaching API or referenced externally; otherwise keep
@@ -452,8 +451,8 @@ paths; select the `immutables` backend when installed, otherwise fall back per t
 
 #### Testing Strategy (Pyramid)
 
-| Type | Ratio | Speed | Purpose |
-| --- | --- | --- | --- |
+| Type        | Ratio | Speed   | Purpose                                |
+| ----------- | ----- | ------- | -------------------------------------- |
 | Unit        | 70%   | < 1ms   | Functions/classes isolated, no I/O     |
 | Integration | 20%   | < 100ms | Module interactions, real dependencies |
 | E2E         | 10%   | Seconds | Full system, business-critical paths   |
@@ -568,8 +567,8 @@ Examples are narrative; tests verify behavior. Never leave a behavior only in ex
 
 #### Documentation Hierarchy
 
-| Level | Format | Required |
-| --- | --- | --- |
+| Level          | Format                                                                | Required     |
+| -------------- | --------------------------------------------------------------------- | ------------ |
 | Module         | `"""What + How to use"""`                                             | Always       |
 | Class          | `"""Responsibility + Architecture"""`                                 | Always       |
 | Public method  | `"""Behavior + Args/Returns/Raises + Example"""`                      | Always       |

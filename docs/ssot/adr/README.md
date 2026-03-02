@@ -16,8 +16,8 @@ order. ADR audit materials and supporting analysis live under `reports/`.
 
 ### Core, must-read
 
-| ADR | Title | Topic | Status |
-| --- | --- | --- | --- |
+| ADR                                                       | Title                                    | Topic                | Status   |
+| --------------------------------------------------------- | ---------------------------------------- | -------------------- | -------- |
 | [ADR-001](current/ADR-001-IMMUTABILITY.md)                | Core Data Structure Immutability         | Core data structures | Accepted |
 | [ADR-002](current/ADR-002-EFFECT_FIVE_LAYER.md)           | Five-Layer Effect Architecture           | Core architecture    | Accepted |
 | [ADR-004](current/ADR-004-DI_RUN_RETURN.md)               | Injector.run Return Semantics            | Dependency injection | Accepted |
@@ -32,8 +32,8 @@ order. ADR audit materials and supporting analysis live under `reports/`.
 
 ### Recommended
 
-| ADR | Title | Topic | Status |
-| --- | --- | --- | --- |
+| ADR                                                            | Title                                        | Topic                 | Status   |
+| -------------------------------------------------------------- | -------------------------------------------- | --------------------- | -------- |
 | [ADR-003](current/ADR-003-EFFECT_STANDARDIZATION.md)           | Core Effect Type Standardization             | Type system           | Accepted |
 | [ADR-006](current/ADR-006-CONSTRUCTOR_INJECTION.md)            | Constructor Injection Strategy               | Dependency injection  | Accepted |
 | [ADR-031](current/ADR-031-FIELD_CAPABILITY_ABSORPTION.md)      | No-Facade Field Capability Absorption        | Capability absorption | Accepted |
@@ -51,8 +51,8 @@ order. ADR audit materials and supporting analysis live under `reports/`.
 
 ### Extensions and optional
 
-| ADR | Title | Topic | Status |
-| --- | --- | --- | --- |
+| ADR                                                          | Title                                                 | Topic                  | Status     |
+| ------------------------------------------------------------ | ----------------------------------------------------- | ---------------------- | ---------- |
 | [ADR-014](current/ADR-014-PARALLEL_RESOLUTION.md)            | Synchronous Parallel Dependency Resolution            | Concurrency            | Accepted   |
 | [ADR-015](current/ADR-015-OPENTELEMETRY.md)                  | Optional OpenTelemetry Integration                    | Observability          | Accepted   |
 | [ADR-016](current/ADR-016-GLOBAL_CACHE.md)                   | Cross-Injector Global Cache Strategy                  | Performance            | Accepted   |
@@ -160,8 +160,8 @@ ADRs must follow the unified structure (see [ADR-XXX: [English Title]](templates
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                                            |
+| ------- | ---------- | ----------------------------------------------------------------- |
 | 3.4     | 2026-02-28 | Require ADR/code link registry updates for new ADRs               |
 | 3.3     | 2026-02-28 | Add ADR/code bidirectional link registry                          |
 | 3.2     | 2026-01-27 | Promote ADR-034/035 to Accepted (implementation gates defined)    |

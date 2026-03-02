@@ -6,8 +6,8 @@
 
 Primary owner is listed first; secondary references follow when needed.
 
-| Invariant | SSOT ADR(s) |
-| --- | --- |
+| Invariant                                      | SSOT ADR(s)                                                                                                                                              |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Single runtime engine                          | ADR-002                                                                                                                                                  |
 | Explicit error boundaries                      | ADR-028, ADR-023, ADR-004                                                                                                                                |
 | Immutable core structures                      | ADR-001, ADR-029                                                                                                                                         |

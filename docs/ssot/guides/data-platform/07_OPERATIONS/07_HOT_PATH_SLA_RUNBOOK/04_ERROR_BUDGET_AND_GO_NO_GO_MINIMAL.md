@@ -17,16 +17,16 @@ Error budget (example, monthly):
 
 Budget burn actions (minimal):
 
-| Condition | Action |
-| --- | --- |
+| Condition                          | Action                                                      |
+| ---------------------------------- | ----------------------------------------------------------- |
 | > 50% budget burn before mid-month | freeze non-critical changes; require approval for overrides |
 | > 80% budget burn                  | no-go for new releases; prefer degradation ladder           |
 | >= 100% budget burn                | declare incident; reduce scope until stable                 |
 
 Go/No-Go checklist (major change or new dataset):
 
-| Gate | Threshold | Evidence |
-| --- | --- | --- |
+| Gate              | Threshold                                       | Evidence                               |
+| ----------------- | ----------------------------------------------- | -------------------------------------- |
 | L1 P99 coverage   | \<= 5s for >= 95% trading windows (last 5 days) | hot path dashboard                     |
 | Patch backlog     | \<= tier threshold for >= 95% windows           | patch backlog panel                    |
 | PIT reconcile     | diff \<= 0.5% for last backfill window          | PIT report                             |

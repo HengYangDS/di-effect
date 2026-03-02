@@ -137,8 +137,8 @@ budgets apply; do not duplicate target values here.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant              | How the design guarantees it |
+| ---------------------- | ---------------------------- |
 | [Semantic invariant]   | [Design/constraint/proof]    |
 | [Behavioral invariant] | [Design/constraint/test]     |
 
@@ -146,8 +146,8 @@ budgets apply; do not duplicate target values here.
 
 > This table should include only objects in scope and avoid cross-layer duplication.
 
-| Component | Data Structure | Rationale |
-| --- | --- | --- |
+| Component     | Data Structure | Rationale   |
+| ------------- | -------------- | ----------- |
 | [Component A] | [Structure]    | [Rationale] |
 | [Component B] | [Structure]    | [Rationale] |
 
@@ -251,8 +251,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk     | Impact   | Level             | Mitigation   |
+| -------- | -------- | ----------------- | ------------ |
 | [Risk 1] | [Impact] | [High/Medium/Low] | [Mitigation] |
 | [Risk 2] | [Impact] | [High/Medium/Low] | [Mitigation] |
 
@@ -300,8 +300,8 @@ Remove this section if scoring is not needed.
 
 **Scoring model (weighted)**:
 
-| Dimension | Weight |
-| --- | ---: |
+| Dimension     | Weight |
+| ------------- | -----: |
 | [Dimension A] |   0.30 |
 | [Dimension B] |   0.30 |
 | [Dimension C] |   0.20 |
@@ -309,8 +309,8 @@ Remove this section if scoring is not needed.
 
 **Constraint**: Weights must sum to 1.0.
 
-| Dimension | Score | Notes |
-| --- | ---: | --- |
+| Dimension     | Score | Notes   |
+| ------------- | ----: | ------- |
 | [Dimension A] |   9.0 | [Notes] |
 | [Dimension B] |   9.0 | [Notes] |
 | [Dimension C] |   9.0 | [Notes] |
@@ -338,8 +338,8 @@ Remove this section if scoring is not needed.
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option     | Assessment     | Conclusion        |
+| ---------- | -------------- | ----------------- |
 | [Option A] | [One sentence] | [Why not adopted] |
 | [Option B] | [One sentence] | [Why not adopted] |
 
@@ -381,14 +381,14 @@ Remove this section if scoring is not needed.
 
 **Measured Results**:
 
-| Performance check | Measured | Status |
-| --- | ---: | --- |
+| Performance check | Measured | Status    |
+| ----------------- | -------: | --------- |
 | [Item A]          | [Result] | PASS/FAIL |
 
 **Micro performance check** (unit: us/op):
 
-| Operation | Time (us/op) | Notes |
-| --- | ---: | --- |
+| Operation     | Time (us/op) | Notes   |
+| ------------- | -----------: | ------- |
 | [Operation A] |      [Value] | [Notes] |
 
 **Notes**: [Numbers vary by hardware and environment; re-run locally]
@@ -404,8 +404,8 @@ Remove this section if scoring is not needed.
 Keep 3-5 milestone entries. Use reverse chronological order (newest first). Record minor versions
 only (X.Y); roll patch-level fixes into the minor entry. Use `YYYY-MM-DD` in the Date column.
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                               |
+| ------- | ---------- | ------------------------------------ |
 | 2.1     | YYYY-MM-DD | Consolidation and consistency rollup |
 | 2.0     | YYYY-MM-DD | Major upgrade/restructure            |
 | 1.0     | YYYY-MM-DD | Initial version                      |

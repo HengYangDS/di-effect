@@ -30,7 +30,7 @@
 
 ### Table Example
 
-| Metric | Target (ms) | Notes |
-| --- | ---: | --- |
+| Metric | Target (ms) | Notes        |
+| ------ | ----------: | ------------ |
 | P50    |          50 | steady-state |
 | P99    |         250 | burst budget |

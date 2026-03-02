@@ -138,8 +138,8 @@ patterns stay in perf.
 
 ### Package Responsibility Matrix - SSOT
 
-| Category | Core (`di-effect-core`) | Perf (`di-effect-perf`) | Observability (`di-effect-observability`) |
-| --- | --- | --- | --- |
+| Category                | Core (`di-effect-core`)                                                                     | Perf (`di-effect-perf`)                                                       | Observability (`di-effect-observability`)                        |
+| ----------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | **DoS Prevention**      | Yes: MAX_RESOLUTION_DEPTH; MAX_DEPENDENCY_GRAPH_SIZE; stack overflow guards                 | No                                                                            | Monitoring only                                                  |
 | **Contract Validation** | Yes: version checks; type validation; cycle detection                                       | No                                                                            | No                                                               |
 | **Resource Limits**     | Yes: graph size caps; resolution depth limits; singleton cache bounds                       | Yes: timeout policies; concurrency limits (bulkhead)                          | Yes: resource monitoring (psutil)                                |
@@ -187,11 +187,14 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 class ResourceLimitError(ContractError):
     """Base for resource limit violations."""
 
+
 class ResolutionDepthExceededError(ResourceLimitError):
     """Raised when dependency resolution exceeds MAX_RESOLUTION_DEPTH."""
 
+
 class GraphSizeExceededError(ResourceLimitError):
     """Raised when graph size exceeds MAX_DEPENDENCY_GRAPH_SIZE."""
+
 
 class CacheSizeExceededError(ResourceLimitError):
     """Raised when singleton cache exceeds MAX_SINGLETON_CACHE_SIZE."""
@@ -349,8 +352,8 @@ operational resilience and monitoring via hooks.
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                            | Impact             | Level  | Mitigation                                |
+| ------------------------------- | ------------------ | ------ | ----------------------------------------- |
 | Core limits too conservative    | Performance impact | Low    | Document tuning guidance in ADR           |
 | Users expect resilience in core | Confusion          | Medium | Clear documentation of package boundaries |
 | Duplicate implementations       | Maintenance burden | High   | This ADR prevents future duplication      |
@@ -376,8 +379,8 @@ operational resilience and monitoring via hooks.
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                            | Assessment                                         | Conclusion  |
+| --------------------------------- | -------------------------------------------------- | ----------- |
 | Move all safety to core           | Heavy dependencies, violates core independence     | Not adopted |
 | Move all safety to perf           | Core vulnerable to DoS attacks                     | Not adopted |
 | Create unified safety package     | Unnecessary abstraction, complicates versioning    | Not adopted |
@@ -406,6 +409,7 @@ operational resilience and monitoring via hooks.
 from typing import List, Optional
 
 from di_effect_core.exceptions.resource import ResolutionDepthExceededError
+
 
 def _validate_resolution_depth(
     current_depth: int,
@@ -445,6 +449,7 @@ class CircuitBreaker:
 # packages/di-effect-observability/src/di_effect_observability/metrics.py
 from di_effect_core.hooks.core import hook_impl
 
+
 class MetricsPlugin:
     """Prometheus metrics integration."""
 
@@ -459,8 +464,8 @@ class MetricsPlugin:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                                        |
+| ------- | ---------- | ------------------------------------------------------------- |
 | 1.4     | 2026-02-20 | Shorten diagram labels; refresh metadata                      |
 | 1.3     | 2026-02-19 | Clarify opt-out behavior and config-based enforcement example |
 | 1.2     | 2026-02-19 | Note breaking change for global resource limit helpers        |

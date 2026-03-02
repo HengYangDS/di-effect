@@ -6,8 +6,8 @@
 
 Lifecycle states:
 
-| State | Trigger | Allowed actions | Notes |
-| --- | --- | --- | --- |
+| State         | Trigger           | Allowed actions | Notes            |
+| ------------- | ----------------- | --------------- | ---------------- |
 | active        | normal production | read/write      | default          |
 | archived      | archive complete  | read-only       | cold storage     |
 | legal_hold    | legal hold        | read-only       | deletion blocked |

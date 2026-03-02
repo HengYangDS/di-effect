@@ -21,8 +21,8 @@
 
 ## Core Alignment (Docs -> Code)
 
-| Area | SSOT Doc | Code | Status | Notes |
-| --- | --- | --- | --- | --- |
+| Area                      | SSOT Doc                                                                  | Code                                       | Status | Notes                                          |
+| ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------ | ------ | ---------------------------------------------- |
 | Result/Effect/Computation | docs/ssot/core/02/01_CORE_TYPES_SPEC.md + 01_CORE_TYPES_IMPLEMENTATION.md | packages/di-effect-core/src/di_effect_core | ✅     | Implemented in code; tests present             |
 | DI + Graph + Registry     | docs/ssot/core/03/02_DI_SYSTEM.md                                         | packages/di-effect-core/src/di_effect_core | ✅     | Graph export + registry + injector implemented |
 | Scope + Lazy              | docs/ssot/core/03/03_UTILITIES.md                                         | packages/di-effect-core/src/di_effect_core | ✅     | Request + Session scopes implemented           |
@@ -34,8 +34,8 @@
 
 ## Extension Alignment (Docs -> Code)
 
-| Package | SSOT | Code | Status | Notes |
-| --- | --- | --- | --- | --- |
+| Package                 | SSOT           | Code                             | Status | Notes                                                                                       |
+| ----------------------- | -------------- | -------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
 | di-effect-compat        | ADR-032        | packages/di-effect-compat        | ✅     | Backports + map_backend consolidated                                                        |
 | di-effect-stdlib        | Ecosystem plan | packages/di-effect-stdlib        | ✅     | Utilities split, optional extras                                                            |
 | di-effect-fp            | Ecosystem plan | packages/di-effect-fp            | ✅     | IO/Reader/State/Writer implemented                                                          |
@@ -69,8 +69,8 @@
 
 ## Quality Gates Alignment (Docs -> Tooling)
 
-| Item | SSOT Reference | Status | Notes |
-| --- | --- | --- | --- |
+| Item                             | SSOT Reference                                 | Status  | Notes                                                                                          |
+| -------------------------------- | ---------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
 | tox matrix SSOT                  | docs/ssot/README.md references tox.ini         | ✅      | tox.ini added                                                                                  |
 | CI workflow                      | README.md                                      | Removed | CI workflows disabled; run policy gates locally (no workflow file).                            |
 | Matrix run logs                  | tox.ini (envlist)                              | ✅      | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix                             |

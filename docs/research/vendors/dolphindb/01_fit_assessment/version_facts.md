@@ -2,8 +2,8 @@
 
 ## DDB-01.09 Version Facts and Limits (Baseline)
 
-| Area | Fact | Value | Notes |
-| --- | --- | --- | --- |
+| Area            | Fact                     | Value          | Notes                                                                             |
+| --------------- | ------------------------ | -------------- | --------------------------------------------------------------------------------- |
 | Server baseline | version                  | 3.00.4         | release date 2025-09-05                                                           |
 | Compatibility   | level                    | Level 2        | compatible with 3.00.3                                                            |
 | SDK baseline    | Python API release notes | 3.0.3          | latest published Python API notes in DDB-90.01.05 in `../90_references/README.md` |
@@ -26,7 +26,7 @@ Notes:
 
 ## DDB-01.09.01 Baseline Change Log (Research)
 
-| Date | Change | Notes |
-| --- | --- | --- |
+| Date       | Change               | Notes                                               |
+| ---------- | -------------------- | --------------------------------------------------- |
 | 2026-02-11 | Baseline captured    | Initial research snapshot.                          |
 | 2026-02-12 | References refreshed | Aligned plugin and API references to official docs. |

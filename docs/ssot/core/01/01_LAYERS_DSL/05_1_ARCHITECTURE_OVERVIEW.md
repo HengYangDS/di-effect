@@ -85,8 +85,8 @@ flowchart LR
 
 ### Layer responsibilities
 
-| Layer | Component | Responsibility | ADR |
-| --- | --- | --- | --- |
+| Layer         | Component                              | Responsibility                                                        | ADR     |
+| ------------- | -------------------------------------- | --------------------------------------------------------------------- | ------- |
 | **User Code** | Application code                       | Business logic, dependency definitions                                | -       |
 | **DSL Layer** | di.\* API                              | User-facing API                                                       | -       |
 | **Layer 0**   | Result[E, T]                           | Explicit error boundary                                               | ADR-023 |

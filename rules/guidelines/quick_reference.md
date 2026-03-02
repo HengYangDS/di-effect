@@ -47,8 +47,8 @@ DI markers required: Inject/Param/Value/ConfigKey
 
 ### Key Thresholds (Quick Scan)
 
-| Topic | Threshold |
-| --- | --- |
+| Topic                                     | Threshold                                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Module size (prod/tests/scripts+examples) | 500/750, 800/1200, 800/1200                                                                 |
 | Module split trigger                      | LOC > soft threshold OR `len(__all__) > 12` OR public classes > 2 OR public functions > 8   |
 | Section dividers                          | required when a module has >= 2 content sections (excluding imports); line count irrelevant |

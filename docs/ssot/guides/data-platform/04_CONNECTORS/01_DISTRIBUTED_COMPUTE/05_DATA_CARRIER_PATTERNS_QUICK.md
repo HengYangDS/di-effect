@@ -7,16 +7,16 @@
 
 > **Goal**: Choose the safest data passing mode per runtime boundary.
 
-| Mode | Carrier | Best for | Boundary |
-| --- | --- | --- | --- |
+| Mode        | Carrier             | Best for             | Boundary         |
+| ----------- | ------------------- | -------------------- | ---------------- |
 | In-memory   | Python objects      | local unit tests     | same process     |
 | Remote refs | futures/object refs | distributed compute  | cross worker     |
 | Dataset ids | `inputs/outputs`    | large data + lineage | storage boundary |
 
 Decision rules (object ref vs dataset id):
 
-| If data | Choose | Reason | Example |
-| --- | --- | --- | --- |
+| If data                | Choose     | Reason            | Example                 |
+| ---------------------- | ---------- | ----------------- | ----------------------- |
 | < 10 MB, stable schema | object ref | low overhead      | Ray object ref          |
 | >= 10 MB or unknown    | dataset id | safe boundary     | `ds://curated/features` |
 | Needs lineage/audit    | dataset id | explicit tracking | `inputs/outputs`        |
@@ -24,24 +24,24 @@ Decision rules (object ref vs dataset id):
 
 Observability impact:
 
-| Carrier | Lineage | Quality | Audit |
-| --- | --- | --- | --- |
+| Carrier    | Lineage | Quality       | Audit        |
+| ---------- | ------- | ------------- | ------------ |
 | In-memory  | limited | local only    | minimal      |
 | Remote ref | partial | task-level    | adapter logs |
 | Dataset id | full    | dataset-level | audit sink   |
 
 Hook trigger map:
 
-| Carrier | Trigger point | Hook/Signal | Notes |
-| --- | --- | --- | --- |
+| Carrier    | Trigger point | Hook/Signal                       | Notes                        |
+| ---------- | ------------- | --------------------------------- | ---------------------------- |
 | In-memory  | step end      | `quality.pass` (local)            | no external audit            |
 | Remote ref | task end      | `task.failed`/`task.success`      | no dataset lineage           |
 | Dataset id | after write   | `lineage.emitted`, `quality.pass` | requires `lineage.emit=true` |
 
 Carrier guardrails:
 
-| Anti-pattern | Risk | Rule | Fix |
-| --- | --- | --- | --- |
+| Anti-pattern               | Risk           | Rule                      | Fix                      |
+| -------------------------- | -------------- | ------------------------- | ------------------------ |
 | Large payload in `Result`  | memory blowup  | disallow in prod          | use dataset id           |
 | Remote ref across env      | lost artifacts | block                     | persist to storage       |
 | In-memory for prod lineage | missing audit  | block                     | declare `inputs/outputs` |

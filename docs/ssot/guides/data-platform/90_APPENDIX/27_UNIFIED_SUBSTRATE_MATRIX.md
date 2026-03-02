@@ -11,8 +11,8 @@ Key takeaways:
 - All scenarios share the same spec/plan/runtime substrate.
 - Scenario-specific keys are additive (for example, `feature.*`, `bi.*`, `rag.*`).
 
-| Contract | Data platform | ML platform | Strategy research | BI/analytics | AI integration |
-| --- | --- | --- | --- | --- | --- |
+| Contract                                         | Data platform | ML platform              | Strategy research  | BI/analytics             | AI integration        |
+| ------------------------------------------------ | ------------- | ------------------------ | ------------------ | ------------------------ | --------------------- |
 | Spec/Plan (PipelineSpec/StepSpec)                | Shared        | Shared                   | Shared             | Shared                   | Shared                |
 | Metadata policy registry                         | Shared        | Shared                   | Shared             | Shared                   | Shared                |
 | Runtime context (run_id, schedule_time, attempt) | Shared        | Shared                   | Shared             | Shared                   | Shared                |

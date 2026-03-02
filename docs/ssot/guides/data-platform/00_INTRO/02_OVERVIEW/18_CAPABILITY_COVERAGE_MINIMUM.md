@@ -6,8 +6,8 @@
 
 > **Goal**: Confirm platform completeness without over-designing details.
 
-| Capability | Where covered | Boundary |
-| --- | --- | --- |
+| Capability                   | Where covered                                   | Boundary |
+| ---------------------------- | ----------------------------------------------- | -------- |
 | Ingestion and IO             | 04_CONNECTORS/                                  | adapters |
 | Orchestration + runtime      | 01_DSL.md + 03_ADAPTERS.md                      | adapters |
 | PIT/CDC/backfill             | 05_PIT_CDC/ + 07_OPERATIONS/                    | adapters |

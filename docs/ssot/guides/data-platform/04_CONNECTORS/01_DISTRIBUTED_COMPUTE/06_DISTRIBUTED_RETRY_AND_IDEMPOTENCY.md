@@ -13,8 +13,8 @@ Key takeaways:
 - Idempotency keys combine run + step + partition.
 - Storage boundaries enforce correctness, not the scheduler.
 
-| Layer | Strategy | Notes |
-| --- | --- | --- |
+| Layer        | Strategy                   | Notes                   |
+| ------------ | -------------------------- | ----------------------- |
 | Step         | idempotency key            | `run_id:step:partition` |
 | Storage      | upsert/merge               | deterministic writes    |
 | Messaging    | commit after durable write | Kafka/RabbitMQ          |
@@ -28,8 +28,8 @@ Notes:
 
 Retry budget (avoid double retry):
 
-| Layer | Scope | Default | Rule |
-| --- | --- | --- | --- |
+| Layer         | Scope        | Default | Rule                      |
+| ------------- | ------------ | ------- | ------------------------- |
 | Connector     | transient IO | 1-3     | small, fast               |
 | Orchestrator  | step-level   | 0-1     | only if connector retries |
 | Manual replay | window       | n/a     | use `backfill.*`          |
@@ -41,8 +41,8 @@ Notes:
 
 Workload defaults (rule of thumb):
 
-| Workload | Connector retries | Orchestrator retries | Why |
-| --- | --- | --- | --- |
+| Workload         | Connector retries | Orchestrator retries | Why                    |
+| ---------------- | ----------------- | -------------------- | ---------------------- |
 | Small API fetch  | 3                 | 0                    | avoid double retry     |
 | Large batch ETL  | 1                 | 1                    | keep wall time bounded |
 | ML feature build | 2                 | 0                    | idempotent at sink     |
@@ -50,8 +50,8 @@ Workload defaults (rule of thumb):
 
 Retry budget balance (cost/latency):
 
-| Priority | Budget | SLA impact | Cost impact |
-| --- | --- | --- | --- |
+| Priority | Budget      | SLA impact | Cost impact |
+| -------- | ----------- | ---------- | ----------- |
 | Low      | 0-1 retries | low        | low         |
 | Medium   | 1-2 retries | medium     | medium      |
 | High     | 2-3 retries | high       | high        |
@@ -63,16 +63,16 @@ Notes:
 
 Budget to max retries (rule of thumb):
 
-| Budget | Connector retries | Orchestrator retries | Total | Use case |
-| --- | --- | --- | --- | --- |
+| Budget | Connector retries | Orchestrator retries | Total | Use case     |
+| ------ | ----------------- | -------------------- | ----- | ------------ |
 | Low    | 1                 | 0                    | 1     | tight SLA    |
 | Medium | 2                 | 0-1                  | 2-3   | balanced     |
 | High   | 3                 | 0-1                  | 3-4   | non-critical |
 
 SLA and cost guardrails:
 
-| SLA tier | Cost cap | Budget | Action |
-| --- | --- | --- | --- |
+| SLA tier | Cost cap | Budget | Action          |
+| -------- | -------- | ------ | --------------- |
 | Tight    | strict   | low    | disable retries |
 | Standard | normal   | medium | limit retries   |
 | Flexible | high     | high   | allow retries   |

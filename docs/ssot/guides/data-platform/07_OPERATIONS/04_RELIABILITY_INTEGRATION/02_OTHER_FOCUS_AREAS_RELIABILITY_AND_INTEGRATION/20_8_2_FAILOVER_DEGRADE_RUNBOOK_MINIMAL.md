@@ -15,8 +15,8 @@ Triggers:
 
 Runbook (minimal):
 
-| Step | Action | Evidence | Exit criteria |
-| --- | --- | --- | --- |
+| Step | Action                                  | Evidence                            | Exit criteria               |
+| ---- | --------------------------------------- | ----------------------------------- | --------------------------- |
 | 1    | confirm primary outage                  | source health check logs            | issue confirmed             |
 | 2    | fail over to next candidate             | audit event with chosen source      | data available              |
 | 3    | if no candidates, enable degradation    | audit event + staleness window      | output within max staleness |

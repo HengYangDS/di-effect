@@ -6,8 +6,8 @@
 
 ### DDB-07.05.01 Performance and latency
 
-| Metric | Target | Notes |
-| --- | --- | --- |
+| Metric                       | Target                          | Notes                       |
+| ---------------------------- | ------------------------------- | --------------------------- |
 | Tick/snapshot/minute E2E P99 | hot path SLA baseline           | event_time to publish       |
 | Tick/snapshot/minute E2E P95 | hot path P95 guidance           | core trading hours          |
 | Minute publish_delay P99     | hot path publish-delay baseline | minute_end to publish       |
@@ -23,16 +23,16 @@ Notes:
 
 ### DDB-07.05.02 Throughput and mixed workload
 
-| Metric | Target | Notes |
-| --- | --- | --- |
+| Metric                     | Target              | Notes                     |
+| -------------------------- | ------------------- | ------------------------- |
 | Tick ingest throughput     | peak target         | baseline to business peak |
 | Snapshot ingest throughput | peak target         | same baseline             |
 | Research concurrency       | no impact on L1 P99 | isolation proof           |
 
 ### DDB-07.05.03 Correctness and governance
 
-| Metric | Target | Notes |
-| --- | --- | --- |
+| Metric                  | Target                                | Notes                 |
+| ----------------------- | ------------------------------------- | --------------------- |
 | PIT reconciliation diff | SSOT reconciliation thresholds        | sampled windows       |
 | quality.pass            | SSOT quality gates                    | critical checks       |
 | lineage coverage        | SSOT governance compliance thresholds | gold data             |
@@ -46,8 +46,8 @@ Notes:
 
 ### DDB-07.05.04 Availability and recovery
 
-| Metric | Target | Notes |
-| --- | --- | --- |
+| Metric           | Target                          | Notes                     |
+| ---------------- | ------------------------------- | ------------------------- |
 | Availability     | `policy.sla.availability_pct`   | trading hours             |
 | HA failover      | SSOT incident and drill targets | controller + stream table |
 | Backfill runtime | SSOT backfill window            | typical patch window      |

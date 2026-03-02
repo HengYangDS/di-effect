@@ -15,8 +15,8 @@ Scope (minimum):
 
 Checks (example):
 
-| Check | Granularity | Pass threshold |
-| --- | --- | --- |
+| Check            | Granularity | Pass threshold |
+| ---------------- | ----------- | -------------- |
 | `row_count_diff` | date+sym    | \<= 0.1%       |
 | `checksum_diff`  | date        | 0              |
 | `quantile_diff`  | date+sym    | \<= 0.5%       |

@@ -32,8 +32,8 @@ horizon**. The design favors:
 
 ### User View - 3-Level Abstraction
 
-| Level | Role | Responsibility |
-| --- | --- | --- |
+| Level       | Role                  | Responsibility                           |
+| ----------- | --------------------- | ---------------------------------------- |
 | Effect      | Pure composition      | Define computations without side effects |
 | Computation | Policy wrapper        | Attach metadata, hooks, and policies     |
 | Injector    | Runtime orchestration | Build context and execute                |
@@ -42,8 +42,8 @@ This view is for application developers and onboarding materials.
 
 ### Design View - 5-Layer Core
 
-| Layer | Responsibility | Core Components |
-| --- | --- | --- |
+| Layer   | Responsibility        | Core Components           |
+| ------- | --------------------- | ------------------------- |
 | Layer 0 | Type foundation       | Result[E, T]              |
 | Layer 1 | Composition           | Effect[R, E, T]           |
 | Layer 2 | Policy wrapper        | Computation[R, E, T]      |
@@ -62,8 +62,8 @@ expansion without changing core semantics.
 
 ### Extension Surface Map
 
-| Extension Domain | Attachment Point | Enterprise Purpose | Examples |
-| --- | --- | --- | --- |
+| Extension Domain   | Attachment Point | Enterprise Purpose      | Examples                        |
+| ------------------ | ---------------- | ----------------------- | ------------------------------- |
 | Metadata           | Computation      | Ownership, SLA, cost    | tags, ownership.team, sla.\*    |
 | Hooks              | Computation      | Observability and audit | compile/execute hooks           |
 | Policies           | Computation      | Resilience control      | retry, timeout, fallback        |

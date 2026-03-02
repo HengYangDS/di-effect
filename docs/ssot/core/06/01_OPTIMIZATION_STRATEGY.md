@@ -15,8 +15,8 @@
 
 > **Section Goal**: Expose core contradictions and synthesize stable architectural axioms.
 
-| Tension | Thesis | Antithesis | Synthesis (Axiom) |
-| --- | --- | --- | --- |
+| Tension                     | Thesis              | Antithesis            | Synthesis (Axiom)                               |
+| --------------------------- | ------------------- | --------------------- | ----------------------------------------------- |
 | Speed vs. Clarity           | Inline fast paths   | Abstractions slow     | **Kernelized fast paths + explicit plan cache** |
 | Flexibility vs. Consistency | Many ad-hoc APIs    | Single strict API     | **Spec/Plan/Runner protocol with adapters**     |
 | Observability vs. Overhead  | Trace everything    | Sampling loses detail | **Event envelope + sampling by policy**         |
@@ -65,8 +65,8 @@ flowchart LR
 
 > **Section Goal**: Identify the small set of mechanisms that absorb duplication.
 
-| Mechanism | Scope | SSOT Target | Notes |
-| --- | --- | --- | --- |
+| Mechanism          | Scope                  | SSOT Target                       | Notes                     |
+| ------------------ | ---------------------- | --------------------------------- | ------------------------- |
 | `Normalize`        | All keys/types/names   | Single source of canonicalization | No local variants         |
 | `Policy`           | Validation/constraints | Single rule engine                | Emits `Issue` only        |
 | `Spec/Plan/Runner` | Build/compile/execute  | One protocol for all flows        | DI + Data + Orchestration |
@@ -78,8 +78,8 @@ flowchart LR
 
 > **Section Goal**: Map design moves to measurable outcomes.
 
-| Dimension | Design Move | Metric |
-| --- | --- | --- |
+| Dimension       | Design Move                    | Metric                     |
+| --------------- | ------------------------------ | -------------------------- |
 | Performance     | Cached plans + micro-ops       | p95 latency, alloc count   |
 | Testability     | Pure cores + injected time/env | flaky rate, mutation score |
 | Maintainability | Kernel + strict boundaries     | defect density             |
@@ -118,8 +118,8 @@ flowchart LR
 
 > **Section Goal**: make trade-offs explicit and testable.
 
-| Risk | Impact | Mitigation |
-| --- | --- | --- |
+| Risk                | Impact                  | Mitigation                   |
+| ------------------- | ----------------------- | ---------------------------- |
 | Over-generalization | Slow dev cycles         | Phase gates + minimal kernel |
 | Over-abstraction    | Performance regressions | plan cache + profiling gates |
 | Policy bloat        | Complex rules           | rule registry + audit tests  |

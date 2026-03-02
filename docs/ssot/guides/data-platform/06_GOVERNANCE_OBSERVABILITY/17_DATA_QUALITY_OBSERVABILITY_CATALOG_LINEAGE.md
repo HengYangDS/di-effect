@@ -15,8 +15,8 @@ Key takeaways:
 
 Recommended integrations:
 
-| Area | Options | Notes |
-| --- | --- | --- |
+| Area       | Options                         | Notes             |
+| ---------- | ------------------------------- | ----------------- |
 | Validation | Great Expectations, Soda Core   | adapter-owned     |
 | Contracts  | Pydantic v1, marshmallow        | schema validation |
 | Catalog    | DataHub, OpenMetadata, Amundsen | metadata registry |
@@ -42,8 +42,8 @@ DataHub emit PoC (catalog payloads):
 
 Quality + SLI policy keys:
 
-| Policy | Meaning | Notes |
-| --- | --- | --- |
+| Policy                              | Meaning           | Notes                                      |
+| ----------------------------------- | ----------------- | ------------------------------------------ |
 | `quality.checks`                    | list of checks    | attach via metadata or `step.quality(...)` |
 | `quality.severity`                  | `fail` or `warn`  | `warn` is non-blocking                     |
 | `quality.profile`                   | profile name      | gate by policy                             |
@@ -60,8 +60,8 @@ Rules:
 
 Catalog + lineage surface:
 
-| Surface | Contract | Notes |
-| --- | --- | --- |
+| Surface         | Contract                                                                          | Notes                                               |
+| --------------- | --------------------------------------------------------------------------------- | --------------------------------------------------- |
 | Catalog adapter | `register_dataset(name, meta)`; `register_pipeline(spec)`                         | use `PipelineSpec.metadata` and `StepSpec.metadata` |
 | Lineage export  | dataset lineage via `inputs/outputs`                                              | separate from task edges                            |
 | Graph view      | `export_mermaid(spec)` => `graph LR` + nodes from steps + edges from `spec.edges` | human view                                          |

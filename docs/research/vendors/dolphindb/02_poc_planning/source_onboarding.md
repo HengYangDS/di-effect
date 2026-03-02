@@ -4,8 +4,8 @@
 
 ## DDB-07.07 Source Onboarding Mapping (Current Environment)
 
-| Upstream source | Recommended ingest | DolphinDB capability | Notes |
-| --- | --- | --- | --- |
+| Upstream source | Recommended ingest           | DolphinDB capability         | Notes                                       |
+| --------------- | ---------------------------- | ---------------------------- | ------------------------------------------- |
 | MySQL sync      | CDC + batch ingest           | MySQL plugin / ETL           | validate CDC latency and idempotency        |
 | FTP files       | batch ingest                 | `loadTextEx`                 | partition files to avoid large single files |
 | Object storage  | batch ingest                 | S3/OSS plugin + `loadTextEx` | good for cold replays                       |

@@ -38,8 +38,8 @@ Key takeaways:
 
 > **Goal**: Represent features with existing metadata keys.
 
-| Metadata key | Purpose | Example |
-| --- | --- | --- |
+| Metadata key      | Purpose                      | Example           |
+| ----------------- | ---------------------------- | ----------------- |
 | `catalog.name`    | feature group identity       | `features_orders` |
 | `schema.name`     | feature schema name          | `features_v1`     |
 | `schema.version`  | schema version               | `1.0.0`           |
@@ -58,8 +58,8 @@ Notes:
 
 ## Integration Patterns
 
-| Pattern | Description | When to use |
-| --- | --- | --- |
+| Pattern               | Description                                  | When to use                |
+| --------------------- | -------------------------------------------- | -------------------------- |
 | Offline store         | warehouse/lakehouse feature tables           | batch training + analytics |
 | Online store          | low-latency key/value or vector store        | real-time inference        |
 | Hybrid sync           | offline generates online deltas              | consistency + low latency  |
@@ -102,8 +102,8 @@ Example script: `examples/advanced_production/feature_store.py`.
 
 > **Goal**: Make feature store integrations operational with minimal artifacts.
 
-| Deliverable | Description | Verification signal |
-| --- | --- | --- |
+| Deliverable       | Description                         | Verification signal    |
+| ----------------- | ----------------------------------- | ---------------------- |
 | Feature registry  | feature group metadata + versioning | registry entry visible |
 | Offline store     | curated feature dataset in storage  | dataset queryable      |
 | Online sync       | delta sync or publish path          | serving freshness OK   |

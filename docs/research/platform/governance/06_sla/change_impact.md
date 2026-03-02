@@ -6,8 +6,8 @@
 
 Change record fields:
 
-| Field | Meaning |
-| --- | --- |
+| Field       | Meaning               |
+| ----------- | --------------------- |
 | dataset_id  | impacted dataset      |
 | change_type | schema/logic/backfill |
 | compat      | backward compatible?  |

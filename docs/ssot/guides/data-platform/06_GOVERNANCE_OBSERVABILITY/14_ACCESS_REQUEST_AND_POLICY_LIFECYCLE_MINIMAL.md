@@ -16,8 +16,8 @@ Lifecycle (minimum):
 
 Audit events (minimum):
 
-| Event | Required fields |
-| --- | --- |
+| Event              | Required fields                                     |
+| ------------------ | --------------------------------------------------- |
 | `access.requested` | `tenant_id`, `role`, `dataset_id`, `principal`      |
 | `access.granted`   | `tenant_id`, `role`, `dataset_id`, `policy_version` |
 | `access.revoked`   | `tenant_id`, `role`, `dataset_id`, `policy_version` |

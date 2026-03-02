@@ -14,8 +14,8 @@ Key takeaways:
 
 Export formats (minimal):
 
-| Format | Producer | Consumer | Use | Notes |
-| --- | --- | --- | --- | --- |
+| Format            | Producer        | Consumer             | Use               | Notes                         |
+| ----------------- | --------------- | -------------------- | ----------------- | ----------------------------- |
 | JSON snapshot     | catalog adapter | UI/search/index      | data map snapshot | portable, diff-friendly       |
 | OpenLineage event | lineage adapter | OpenLineage/DataHub  | run lineage       | dataset + job + run model     |
 | Catalog ingest    | catalog adapter | OpenMetadata/DataHub | metadata registry | map `catalog.*` + `schema.*`  |
@@ -23,8 +23,8 @@ Export formats (minimal):
 
 Minimum fields (dataset-centric):
 
-| Field | Source | Purpose |
-| --- | --- | --- |
+| Field                    | Source                      | Purpose                |
+| ------------------------ | --------------------------- | ---------------------- |
 | `dataset.id`             | `catalog.name` + namespace  | stable identifier      |
 | `dataset.owner`          | `catalog.owner`             | data product ownership |
 | `dataset.tier`           | `catalog.tier`              | access and SLO tiering |

@@ -13,8 +13,8 @@ Key takeaways:
 - Gold datasets fail fast on quality or SLA breaches.
 - Evidence is stored alongside the data map snapshot.
 
-| Test | Scope | Output | Gate |
-| --- | --- | --- | --- |
+| Test     | Scope                  | Output                | Gate                     |
+| -------- | ---------------------- | --------------------- | ------------------------ |
 | Schema   | compatibility + diff   | `schema_diff.json`    | block breaking changes   |
 | Quality  | row/null/unique checks | `quality_report.json` | block on failure         |
 | SLA      | freshness + latency    | `sla_metrics.csv`     | block on hot-path breach |

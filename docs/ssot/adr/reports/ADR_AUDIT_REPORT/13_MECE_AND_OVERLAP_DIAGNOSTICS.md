@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
-| Area | Overlap or gap | Resolution |
-| --- | --- | --- |
+| Area                                 | Overlap or gap                      | Resolution                                                                                                                                                                                                                                                                       |
+| ------------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Error boundaries                     | ADR-007 vs ADR-028 vs ADR-023       | ADR-028 owns error boundary rules; ADR-007 defines exception taxonomy; ADR-023 defines Result algebra.                                                                                                                                                                           |
 | Run/resolve return semantics         | ADR-004 vs ADR-028 vs ADR-023       | ADR-004 owns Injector.run/resolve return types; ADR-028 owns error boundary rules; ADR-023 owns Result algebra.                                                                                                                                                                  |
 | Observability                        | ADR-011 vs ADR-027 vs ADR-015       | ADR-027 is SSOT for hook names and payloads; ADR-011 defines strategy; ADR-015 remains extension-only.                                                                                                                                                                           |

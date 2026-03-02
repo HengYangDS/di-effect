@@ -10,8 +10,8 @@
 
 ## Top-Level Layout
 
-| Path | Purpose | Notes |
-| --- | --- | --- |
+| Path                      | Purpose            | Notes                                                                                                                                                                                                             |
+| ------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.config/`                | Tooling configs    | Curated config surface. Source templates under `.config/ci/`, `.config/env/`, `.config/lint/`, `.config/ide/`; generated manifests under `.config/requirements/`; tooling env manifests under `.config/tooling/`. |
 | `.ai/`                    | Local AI configs   | MCP client configuration and related local AI tooling metadata.                                                                                                                                                   |
 | `.pre-commit-config.yaml` | Pre-commit hooks   | Must live at repo root for default discovery by pre-commit.                                                                                                                                                       |
@@ -79,8 +79,8 @@
 
 ## `var/` Canonical Layout
 
-| Path | Purpose |
-| --- | --- |
+| Path              | Purpose                                           |
+| ----------------- | ------------------------------------------------- |
 | `var/artifacts/`  | Generated assets (docs, e2e artifacts).           |
 | `var/benchmarks/` | Benchmark data and baselines.                     |
 | `var/cache/`      | Caches (pytest, ruff, mypy, hypothesis, pycache). |

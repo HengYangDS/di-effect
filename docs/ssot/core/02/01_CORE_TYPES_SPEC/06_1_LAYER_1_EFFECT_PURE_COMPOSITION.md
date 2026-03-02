@@ -60,8 +60,8 @@ flowchart LR
 
 **Key properties**:
 
-| Property | Description | Validation |
-| --- | --- | --- |
+| Property      | Description                         | Validation     |
+| ------------- | ----------------------------------- | -------------- |
 | Monad laws    | Left/right identity + associativity | Unit tests     |
 | Independence  | No Injector references              | Type checking  |
 | Correctness   | flat_map returns Effect[R, E, U]    | Type signature |
@@ -71,8 +71,8 @@ flowchart LR
 
 **Core type signatures**:
 
-| Method | Type signature | Description |
-| --- | --- | --- |
+| Method     | Type signature                              | Description         |
+| ---------- | ------------------------------------------- | ------------------- |
 | `pure`     | `T -> Effect[R, E, T]`                      | Value lift          |
 | `map`      | `(T -> U) -> Effect[R, E, U]`               | Functor map         |
 | `flat_map` | `(T -> Effect[R, E, U]) -> Effect[R, E, U]` | Monad flat_map      |
@@ -93,6 +93,7 @@ from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 U = TypeVar("U")
+
 
 @frozen(slots=True)
 class Effect(Generic[R, E, T]):
@@ -138,8 +139,8 @@ class Effect(Generic[R, E, T]):
 
 **Three laws**:
 
-| Law | Formula | Meaning |
-| --- | --- | --- |
+| Law            | Formula                                                               | Meaning                              |
+| -------------- | --------------------------------------------------------------------- | ------------------------------------ |
 | Left identity  | `pure(a).flat_map(f) == f(a)`                                         | pure does not change computation     |
 | Right identity | `m.flat_map(pure) == m`                                               | pure is the right identity           |
 | Associativity  | `m.flat_map(f).flat_map(g) == m.flat_map(lambda x: f(x).flat_map(g))` | Order of composition does not matter |
@@ -152,6 +153,7 @@ class Effect(Generic[R, E, T]):
 from typing import Any
 from di_effect_core.runtime.effect import Effect
 
+
 def test_left_identity() -> Any:
     ctx: dict = {}
 
@@ -160,14 +162,18 @@ def test_left_identity() -> Any:
 
     assert Effect.pure(10).flat_map(f).run(ctx) == f(10).run(ctx)
 
+
 # Right identity
+
 
 def test_right_identity() -> Any:
     ctx: dict = {}
     m = Effect.pure(42)
     assert m.flat_map(Effect.pure).run(ctx) == m.run(ctx)
 
+
 # Associativity
+
 
 def test_associativity() -> Any:
     ctx: dict = {}

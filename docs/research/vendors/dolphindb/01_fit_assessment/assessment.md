@@ -23,8 +23,8 @@
 
 ### DDB-01.08.03 Layer mapping
 
-| Layer | Capabilities | Fit | Notes |
-| --- | --- | --- | --- |
+| Layer                                                                   | Capabilities                             | Fit         | Notes                                                                                                       |
+| ----------------------------------------------------------------------- | ---------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------- |
 | L1 (target per DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`) | Streaming engines + stream tables + TSDB | Conditional | Needs low-latency license, dedicated compute, strict watermarks                                             |
 | L2 (warm)                                                               | Streaming SQL + join engines + OLAP      | High        | Nearline enrichment aligned with GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md`        |
 | L3 (cold/PIT)                                                           | OLAP/TSDB + batch jobs                   | High        | PIT alignment and archival aligned with GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md` |

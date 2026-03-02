@@ -19,8 +19,8 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ## Module Structure
 
-| Module | File | Description | Lines |
-| --- | --- | --- | --- |
+| Module                   | File                                                                           | Description                                                     | Lines |
+| ------------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------------------- | ----- |
 | **Main Index**           | 01_CODE_EXAMPLES.md                                                            | This file - navigation hub                                      | ~150  |
 | **Basic Usage**          | [Core Code Examples - Basic Usage](04_BASIC_USAGE.md)                          | Basic DI, Scopes, Effect Monad                                  | ~300  |
 | **Advanced Features**    | [Core Code Examples - Advanced Features](05_ADVANCED_FEATURES.md)              | Concurrency, Async, Constructor Injection, Type System, Testing | ~350  |
@@ -144,8 +144,8 @@ See example `BASIC-DI-001` in CODE_EXAMPLES 04
 
 ## Version History
 
-| Version | Date | Changes |
-| --- | --- | --- |
+| Version | Date       | Changes                                                                |
+| ------- | ---------- | ---------------------------------------------------------------------- |
 | 2.2     | 2026-02-20 | Re-include application patterns module                                 |
 | 2.1     | 2026-02-20 | Align module list with numbered usage sub-guides                       |
 | 2.0     | 2026-02-20 | Restructured into 5 focused modules for better maintainability         |

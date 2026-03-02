@@ -25,8 +25,8 @@ Notes:
 - Use [RUN-10](../../reference/05_RUNBOOK_REGISTRY.md) with `--pytest-args -k <check>` for the
   examples below.
 
-| Gate | Evidence | Minimal check (keyword) |
-| --- | --- | --- |
+| Gate                          | Evidence                                       | Minimal check (keyword)                           |
+| ----------------------------- | ---------------------------------------------- | ------------------------------------------------- |
 | Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                            |
 | Export ordering               | Stable export identifiers + ordering           | `export_ordering`                                 |
 | Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                                  |
@@ -40,8 +40,8 @@ Notes:
 
 > **Goal**: Validate non-orchestrator integrations with lightweight evidence.
 
-| Capability | Evidence artifact | Verification signal |
-| --- | --- | --- |
+| Capability        | Evidence artifact                 | Verification signal    |
+| ----------------- | --------------------------------- | ---------------------- |
 | Lineage           | lineage export snapshot           | graph renders          |
 | Catalog/data map  | catalog ingest report             | dataset searchable     |
 | BI/semantic layer | BI model snapshot + access policy | dashboard connects     |
@@ -64,8 +64,8 @@ Notes:
 
 > **Goal**: Map adapter tests to acceptance evidence with minimal coverage.
 
-| Capability | Test focus | CI check (keyword) | Evidence artifact | Gate |
-| --- | --- | --- | --- | --- |
+| Capability        | Test focus                   | CI check (keyword) | Evidence artifact       | Gate |
+| ----------------- | ---------------------------- | ------------------ | ----------------------- | ---- |
 | Lineage           | export + event schema        | `lineage_export`   | lineage export snapshot | P1   |
 | Catalog/data map  | ingest + ownership fields    | `catalog_ingest`   | ingest report           | P1   |
 | BI/semantic layer | BI metadata + access tags    | `bi_metadata`      | BI model snapshot       | P2   |
@@ -110,6 +110,7 @@ try:
     import networkx as nx
 except ImportError:
     nx = None
+
 
 def validate_spec(spec: PipelineSpec) -> List[str]:
     if nx is not None:

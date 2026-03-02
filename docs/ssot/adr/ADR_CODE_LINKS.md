@@ -12,8 +12,8 @@ consistency in both directions.
 
 ## ADR to Code Mapping
 
-| ADR | Code Paths |
-| --- | --- |
+| ADR     | Code Paths                                                                                                                                                         |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ADR-001 | `packages/di-effect-core/src/di_effect_core/collections`, `packages/di-effect-core/src/di_effect_core/registry`                                                    |
 | ADR-002 | `packages/di-effect-core/src/di_effect_core`                                                                                                                       |
 | ADR-003 | `packages/di-effect-core/src/di_effect_core/runtime`, `packages/di-effect-core/src/di_effect_core/computation`                                                     |
@@ -55,8 +55,8 @@ consistency in both directions.
 
 ## Code to ADR Mapping
 
-| Code Path | ADRs |
-| --- | --- |
+| Code Path                                                      | ADRs                                                          |
+| -------------------------------------------------------------- | ------------------------------------------------------------- |
 | `packages/`                                                    | ADR-020                                                       |
 | `packages/di-effect-compat/src/di_effect_compat`               | ADR-008, ADR-029, ADR-032                                     |
 | `packages/di-effect-core/src/di_effect_core`                   | ADR-002                                                       |

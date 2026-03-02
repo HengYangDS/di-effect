@@ -10,8 +10,8 @@
 
 ## Tests
 
-| ID | Command | Purpose | Outputs | Notes |
-| --- | --- | --- | --- | --- |
+| ID      | Command                                                             | Purpose                                 | Outputs                            | Notes                                                                                                                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------- | --------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RUN-10  | `python -m scripts.run.run_tests`                                   | Default unit + integration run          | `var/reports/tests/`               | Emits `summary.json` + `summary.md`; pass extra pytest args after `--pytest-args`; add `--evidence-tag <tag>` for `var/evidence/<tag>/run-tests.log`.                                                                                                                            |
 | RUN-11  | `python -m scripts.run.run_tests --fast`                            | Fast iteration (no coverage, maxfail=1) | `var/reports/tests/`               | Caps failures; disables coverage.                                                                                                                                                                                                                                                |
 | RUN-11B | `python -m pytest -o addopts= --import-mode=importlib <path>`       | Focused pytest run without coverage     | stdout                             | Overrides repo `addopts` (coverage + fail-under) for quick local checks; keep for local iteration only.                                                                                                                                                                          |
@@ -25,8 +25,8 @@
 
 ## Docs + Publishing
 
-| ID | Command | Purpose | Outputs | Notes |
-| --- | --- | --- | --- | --- |
+| ID     | Command                                                                                        | Purpose         | Outputs                         | Notes                                                                                            |
+| ------ | ---------------------------------------------------------------------------------------------- | --------------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
 | RUN-16 | `python -m scripts.run.run_docs`                                                               | Build docs site | `var/artifacts/docs/html/`      | Wraps Sphinx; install toolchain with `python -m pip install -e "packages/di-effect-core[docs]"`. |
 | RUN-17 | `python -m scripts.run.run_docs --builder linkcheck --output-dir var/artifacts/docs/linkcheck` | Docs link check | `var/artifacts/docs/linkcheck/` | Writes `output.txt` under the output dir.                                                        |
 
@@ -34,8 +34,8 @@
 
 ## Code Quality (Local)
 
-| ID | Command | Purpose | Outputs | Notes |
-| --- | --- | --- | --- | --- |
+| ID      | Command                                                                                                                                      | Purpose                                                           | Outputs                                        | Notes                                                                                                                                                                                                                         |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RUN-90  | `python -m scripts.run.run_mypy`                                                                                                             | Type check (mypy)                                                 | stdout                                         | Uses `pyproject.toml` config (Python 3.6 target); supports `DI_EFFECT_MYPY_PYTHON`, `DI_EFFECT_MYPY_DAEMON`, and `--daemon/--no-daemon`.                                                                                      |
 | RUN-91  | `python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py`                                               | Repo lint (ruff)                                                  | stdout                                         | Requires Python 3.7+.                                                                                                                                                                                                         |
 | RUN-92  | `python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py`                                      | Repo format check (ruff)                                          | stdout                                         | Requires Python 3.7+. Use `python -m ruff format ...` to auto-format.                                                                                                                                                         |

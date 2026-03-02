@@ -22,8 +22,8 @@ Policy fields:
 
 Minimum policies:
 
-| Resource | Analyst | Developer | Platform |
-| --- | --- | --- | --- |
+| Resource   | Analyst        | Developer  | Platform           |
+| ---------- | -------------- | ---------- | ------------------ |
 | `script`   | read/write own | none       | read/write/approve |
 | `pipeline` | read           | read/write | read/write         |
 | `dataset`  | read own       | none       | read/write         |

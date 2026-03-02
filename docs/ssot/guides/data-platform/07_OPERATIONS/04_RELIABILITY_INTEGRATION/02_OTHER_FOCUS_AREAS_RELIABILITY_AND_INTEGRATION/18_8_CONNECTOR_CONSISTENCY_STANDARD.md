@@ -7,8 +7,8 @@
 
 > **Goal**: Keep connectors behaviorally consistent.
 
-| Aspect | Standard | Notes |
-| --- | --- | --- |
+| Aspect      | Standard           | Notes              |
+| ----------- | ------------------ | ------------------ |
 | Errors      | classify by type   | retry vs fail      |
 | Idempotency | required for sinks | use `sink.mode`    |
 | Timeouts    | explicit           | no hidden defaults |

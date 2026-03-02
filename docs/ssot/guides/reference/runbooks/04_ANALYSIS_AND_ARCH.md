@@ -10,8 +10,8 @@
 
 ## Architecture + Analysis
 
-| ID | Command | Purpose | Outputs | Notes |
-| --- | --- | --- | --- | --- |
+| ID      | Command                                                           | Purpose                               | Outputs                                       | Notes                                                                                                                                                                             |
+| ------- | ----------------------------------------------------------------- | ------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RUN-43  | `python -m scripts.run.run_import_linter`                         | Import boundary checks                | stdout                                        | Uses `.config/lint/python/import-linter.ini`; cache in `var/cache/import-linter`; add `--contract` to scope.                                                                      |
 | RUN-44  | `python -m scripts.run.run_grimp -- di_effect_core`               | Import graph export (JSON + optional) | `var/artifacts/diagrams/grimp/`               | Add `--mermaid <path>` or `--graphviz <path>`; cache in `var/cache/grimp`.                                                                                                        |
 | RUN-45  | `python -m scripts.run.run_pyreverse -- di_effect_core`           | Package/class diagrams (Mermaid)      | `var/artifacts/diagrams/pyreverse/`           | Default format is Mermaid (`--format mmd`); requires pylint.                                                                                                                      |

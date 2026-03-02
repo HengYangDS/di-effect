@@ -7,8 +7,8 @@
 
 > **Goal**: Provide tier-specific defaults without expanding policy surface.
 
-| Tier | Freshness SLA (`obs.freshness_sla_s`) | Quality profile | Volume bounds (`obs.volume.*`) | Notes |
-| --- | --- | --- | --- | --- |
+| Tier   | Freshness SLA (`obs.freshness_sla_s`) | Quality profile | Volume bounds (`obs.volume.*`) | Notes                |
+| ------ | ------------------------------------- | --------------- | ------------------------------ | -------------------- |
 | Gold   | `3600` (1 hour)                       | `strict`        | tighter bounds                 | customer-facing KPIs |
 | Silver | `14400` (4 hours)                     | `standard`      | normal bounds                  | internal analytics   |
 | Bronze | `86400` (24 hours)                    | `basic`         | loose bounds                   | exploratory/low risk |
@@ -25,8 +25,8 @@ Notes:
 
 ## SLO Exceptions and Escalation
 
-| Exception | Approval | TTL | Requirements |
-| --- | --- | --- | --- |
+| Exception                  | Approval              | TTL     | Requirements              |
+| -------------------------- | --------------------- | ------- | ------------------------- |
 | New pipeline               | platform              | 30 days | rollout plan              |
 | External dependency outage | platform              | 7 days  | incident ticket           |
 | Backfill campaign          | platform + governance | 14 days | limited to defined window |
@@ -49,8 +49,8 @@ Key takeaways:
 - Quality results are emitted as signals and used for promotion gates.
 - Lineage is derived from `inputs/outputs` plus catalog metadata.
 
-| Stage | Input | Metadata keys | Output |
-| --- | --- | --- | --- |
+| Stage    | Input          | Metadata keys                 | Output            |
+| -------- | -------------- | ----------------------------- | ----------------- |
 | Declare  | dataset ids    | `inputs/outputs`, `catalog.*` | lineage edges     |
 | Validate | step outputs   | `quality.*`, `schema.*`       | `quality.pass`    |
 | Emit     | hooks/adapters | `lineage.emit`, `audit.sink`  | `lineage.emitted` |
@@ -78,24 +78,24 @@ Key takeaways:
 
 Cadence by tier:
 
-| Tier | Catalog refresh target | Lineage refresh target | Search index target | Notes |
-| --- | --- | --- | --- | --- |
+| Tier   | Catalog refresh target | Lineage refresh target | Search index target | Notes             |
+| ------ | ---------------------- | ---------------------- | ------------------- | ----------------- |
 | Bronze | \<= 24h                | \<= 24h                | daily               | best-effort       |
 | Silver | \<= 6h                 | \<= 6h                 | \<= 6h              | alerts on breach  |
 | Gold   | \<= 2h                 | \<= 2h                 | \<= 2h              | SLO-gated in prod |
 
 Signals (metrics, not metadata):
 
-| Signal | Source | Target (prod) | Notes |
-| --- | --- | --- | --- |
+| Signal                  | Source           | Target (prod) | Notes                   |
+| ----------------------- | ---------------- | ------------- | ----------------------- |
 | `catalog.refresh.lag_s` | catalog adapter  | \<= tier SLA  | staleness from registry |
 | `lineage.refresh.lag_s` | lineage adapter  | \<= tier SLA  | staleness from events   |
 | `data.map.index.lag_s`  | search/index job | \<= tier SLA  | UI index freshness      |
 
 UI SLOs (prod):
 
-| Metric | Target | Notes |
-| --- | --- | --- |
+| Metric                   | Target   | Notes                  |
+| ------------------------ | -------- | ---------------------- |
 | `data.map.ui.p95_ms`     | \<= 800  | catalog + lineage view |
 | `data.map.ui.error_rate` | \<= 1%   | exclude 4xx            |
 | `data.map.availability`  | >= 99.9% | monthly                |
@@ -117,8 +117,8 @@ Key takeaways:
 - Gold tier exceptions require platform + governance approval.
 - Expired exceptions block prod promotion.
 
-| Exception type | Approval | TTL | Requirements | Notes |
-| --- | --- | --- | --- | --- |
+| Exception type          | Approval              | TTL     | Requirements                 | Notes                     |
+| ----------------------- | --------------------- | ------- | ---------------------------- | ------------------------- |
 | New data product        | platform              | 30 days | rollout plan + owners set    | gold tier requires review |
 | External catalog outage | platform              | 7 days  | incident ticket + workaround | resync after recovery     |
 | Large backfill campaign | platform + governance | 14 days | scoped window + replay plan  | log `backfill.window`     |
@@ -133,8 +133,8 @@ Notes:
 
 ## Lifecycle and Deprecation Policy
 
-| Item | Stage/Cadence | Window/Support | Notes |
-| --- | --- | --- | --- |
+| Item          | Stage/Cadence  | Window/Support        | Notes                                          |
+| ------------- | -------------- | --------------------- | ---------------------------------------------- |
 | Adapter API   | warn -> remove | 2 minor -> next major | docs first; migration required                 |
 | Schema change | warn -> remove | 1 minor -> next major | backward compatible only; new `schema.version` |
 | Release patch | monthly        | support 90 days       | bug fixes only                                 |
@@ -148,8 +148,8 @@ Support windows define security and critical bug fix eligibility.
 
 ## Governance, Risk, and Onboarding
 
-| Type | Item | Impact/Policy | Mitigation/Enforcement |
-| --- | --- | --- | --- |
+| Type    | Item           | Impact/Policy               | Mitigation/Enforcement                 |
+| ------- | -------------- | --------------------------- | -------------------------------------- |
 | Risk    | Adapter drift  | integration failures        | parity tests + compatibility matrix    |
 | Risk    | Script leakage | compliance breach           | RBAC/ABAC + redaction                  |
 | Risk    | Data loss      | integrity issues            | idempotent sinks + backfill            |

@@ -4,8 +4,8 @@
 
 ## GOV-06.06 Data Map Required Fields (Short)
 
-| Field | Required | Meaning | Example |
-| --- | --- | --- | --- |
+| Field                    | Required | Meaning            | Example                  |
+| ------------------------ | -------- | ------------------ | ------------------------ |
 | dataset_id               | yes      | global identifier  | ds://market/minute_rt    |
 | owner                    | yes      | owner team         | team:data                |
 | tier                     | yes      | gold/silver/bronze | gold                     |

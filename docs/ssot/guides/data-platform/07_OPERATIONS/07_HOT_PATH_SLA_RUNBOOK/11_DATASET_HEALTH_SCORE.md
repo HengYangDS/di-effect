@@ -17,8 +17,8 @@ Inputs (minimum set):
 
 Scoring rubric (default weights):
 
-| Component | Weight | Mapping (0..1) |
-| --- | --- | --- |
+| Component | Weight | Mapping (0..1)                                                            |
+| --------- | ------ | ------------------------------------------------------------------------- |
 | Latency   | 0.30   | 1 if p99 \<= SLA, linear to 0 at 2x SLA                                   |
 | Freshness | 0.25   | 1 if publish_delay \<= SLA, linear to 0 at 2x SLA                         |
 | Quality   | 0.25   | 0 if `quality.pass=false`, else `1 - min(1, error_rate / max_error_rate)` |
@@ -32,8 +32,8 @@ Score calculation (example):
 
 Status mapping (defaults):
 
-| Tier | Green | Yellow | Red |
-| --- | --- | --- | --- |
+| Tier   | Green | Yellow | Red  |
+| ------ | ----- | ------ | ---- |
 | Gold   | >= 90 | 75-89  | < 75 |
 | Silver | >= 85 | 70-84  | < 70 |
 | Bronze | >= 80 | 65-79  | < 65 |

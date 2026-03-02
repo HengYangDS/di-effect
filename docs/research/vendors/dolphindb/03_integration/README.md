@@ -7,8 +7,8 @@
 
 ## Documents
 
-| Document | Description | Read Time |
-| --- | --- | --- |
+| Document                                           | Description                                 | Read Time |
+| -------------------------------------------------- | ------------------------------------------- | --------- |
 | [architecture.md](architecture.md)                 | System architecture overview                | 20 min    |
 | [ecosystem.md](ecosystem.md)                       | Ecosystem integrations and plugins          | 15 min    |
 | [data_models.md](data_models.md)                   | Data modeling and partitioning strategies   | 20 min    |

@@ -115,15 +115,15 @@ selection; core depends on compat directly and does not re-export.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant      | How the design guarantees it              |
+| -------------- | ----------------------------------------- |
 | Centralization | Backports/backends live in compat package |
 | Zero overhead  | Stdlib paths used directly when available |
 
 ### Key Object Mapping - SSOT
 
-| Component | Location | Rationale |
-| --- | --- | --- |
+| Component             | Location                                                                     | Rationale                                |
+| --------------------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
 | Runtime backports     | `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` | Consolidated stdlib/backport shims       |
 | Metadata helpers      | `di_effect_compat.metadata`                                                  | importlib.metadata/entry_points boundary |
 | MapBackend selection  | `di_effect_compat.map_backend`                                               | Single backend selector                  |
@@ -205,8 +205,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                | Impact                | Level  | Mitigation                                         |
+| ------------------- | --------------------- | ------ | -------------------------------------------------- |
 | Split package drift | Inconsistent behavior | Medium | Shared CI matrix and contract tests                |
 | Import confusion    | Incorrect module path | Low    | Documentation and import-path migration (no shims) |
 
@@ -229,8 +229,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                | Assessment                       | Conclusion  |
+| --------------------- | -------------------------------- | ----------- |
 | Keep compat in core   | Blurs boundary and spreads logic | Not adopted |
 | Ad-hoc version checks | Drift and inconsistency          | Not adopted |
 
@@ -270,8 +270,8 @@ current = metadata.version("di-effect-core")
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                                              |
+| ------- | ---------- | ------------------------------------------------------------------- |
 | 1.6     | 2026-02-13 | Add fail-fast rule for required compat dependencies                 |
 | 1.5     | 2026-01-28 | Split compat backports into per-capability di_effect_compat modules |
 | 1.4     | 2026-01-28 | Rename compat backend selector module to map_backend                |

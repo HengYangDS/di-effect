@@ -20,17 +20,21 @@ from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
 import threading
 
+
 class Databasee:
     pass
+
 
 # ADR-012: lock-free reads + scope write locks
 injector = ThreadSafeInjector()
 
 injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
 
+
 def worker() -> Any:
     db = injector.resolve(Databasee)
     _ = db
+
 
 threads = [threading.Thread(target=worker) for _ in range(4)]
 for t in threads:

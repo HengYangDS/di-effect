@@ -16,7 +16,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.cli import rich_print
+from di_effect_cli.console import rich_print
 from di_effect_cli.doctor import config as config_ops
 from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import scripts

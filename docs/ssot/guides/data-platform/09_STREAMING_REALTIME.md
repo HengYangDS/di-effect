@@ -40,8 +40,8 @@ Key takeaways:
 
 > **Goal**: Keep streaming metadata consistent with batch contracts.
 
-| Metadata key | Purpose | Example |
-| --- | --- | --- |
+| Metadata key            | Purpose                   | Example                     |
+| ----------------------- | ------------------------- | --------------------------- |
 | `trigger.type`          | run trigger               | `event`                     |
 | `trigger.source`        | event source              | `kafka`                     |
 | `trigger.event`         | event identity            | `topic://orders`            |
@@ -65,8 +65,8 @@ Notes:
 
 ## Integration Patterns
 
-| Pattern | Description | When to use |
-| --- | --- | --- |
+| Pattern                     | Description                                 | When to use                      |
+| --------------------------- | ------------------------------------------- | -------------------------------- |
 | CDC stream ingestion        | CDC -> stream processor -> sink             | near real-time sync              |
 | Event-triggered pipelines   | events trigger batch-like steps             | lightweight event workflows      |
 | Dual-path batch + streaming | stream for freshness, batch for correctness | strict consistency + low latency |
@@ -105,8 +105,8 @@ and data services.
 
 ### Hot/Cold Path Split
 
-| Layer | SLA target | Scope | Examples | Notes |
-| --- | --- | --- | --- | --- |
+| Layer     | SLA target | Scope                     | Examples                                                | Notes                                    |
+| --------- | ---------- | ------------------------- | ------------------------------------------------------- | ---------------------------------------- |
 | L0 (colo) | sub-second | exchange proximity        | raw feeds, order book                                   | separate system; only backhaul to center |
 | L1 (hot)  | \<=5s      | centralized critical path | tick/quote/snapshot, minute bars                        | strict budget, minimal checks            |
 | L2 (warm) | 1-5 min    | intraday enrich           | news, analyst, supply/industry, virtual position adjust | may patch hot outputs                    |
@@ -141,8 +141,8 @@ Key notes:
 
 Use the standard streaming contract keys and fix the SLA:
 
-| Metadata key | Value (L1 hot path) | Notes |
-| --- | --- | --- |
+| Metadata key            | Value (L1 hot path)  | Notes                                      |
+| ----------------------- | -------------------- | ------------------------------------------ |
 | `obs.freshness_sla_s`   | `5`                  | end-to-end target for tick/snapshot/minute |
 | `trigger.type`          | `event`              | event-driven execution                     |
 | `trigger.source`        | `kafka` (or `redis`) | depends on upstream transport              |
@@ -230,8 +230,8 @@ on b.symbol = p.symbol and b.minute_ts = p.minute_ts
 
 ### Scheduler Responsibilities (Dagster vs Airflow)
 
-| Scheduler | Primary duties | Trigger |
-| --- | --- | --- |
+| Scheduler | Primary duties                                              | Trigger                 |
+| --------- | ----------------------------------------------------------- | ----------------------- |
 | Dagster   | hot path streaming assets, minute aggregation, SLA monitors | event or 1s micro-batch |
 | Airflow   | nightly reconcile, PIT fix, governance exports, backfill    | time (T+0/T+1)          |
 
@@ -324,8 +324,8 @@ Notes:
 
 > **Goal**: Make streaming integrations operational with minimal artifacts.
 
-| Deliverable | Description | Verification signal |
-| --- | --- | --- |
+| Deliverable       | Description                    | Verification signal   |
+| ----------------- | ------------------------------ | --------------------- |
 | Source connector  | stream source connector + auth | offsets advance       |
 | Checkpoint store  | offset/watermark persistence   | checkpoint resumes    |
 | Lineage + catalog | dataset ids + lineage emit     | lineage graph updates |

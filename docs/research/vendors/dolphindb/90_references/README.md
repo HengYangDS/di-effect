@@ -7,8 +7,8 @@
 
 ## Documents
 
-| Document | Description | Read Time |
-| --- | --- | --- |
+| Document                                   | Description                           | Read Time |
+| ------------------------------------------ | ------------------------------------- | --------- |
 | [glossary.md](glossary.md)                 | Terms, acronyms, and definitions      | Reference |
 | [ssot_promotion.md](ssot_promotion.md)     | Research → SSOT promotion map         | 10 min    |
 | [conclusion.md](conclusion.md)             | Evaluation conclusions and closeout   | 15 min    |

@@ -57,8 +57,8 @@ Key takeaways:
 - Repairs must be idempotent and auditable.
 - Validate, then reopen traffic.
 
-| Step | Trigger | Action | Output |
-| --- | --- | --- | --- |
+| Step | Trigger             | Action                             | Output          |
+| ---- | ------------------- | ---------------------------------- | --------------- |
 | 1    | `pit.gap.count` > 0 | freeze compaction + capture window | incident record |
 | 2    | checksum drift      | snapshot diff + identify pk range  | repair plan     |
 | 3    | CDC down            | resume or snapshot repair          | zipper patched  |
@@ -72,8 +72,8 @@ Notes:
 
 ### PIT Failure Modes - Cause -> Fix
 
-| Symptom | Likely cause | Fix | Prevent |
-| --- | --- | --- | --- |
+| Symptom                | Likely cause               | Fix                      | Prevent              |
+| ---------------------- | -------------------------- | ------------------------ | -------------------- |
 | PIT gaps               | CDC lag or truncation      | snapshot repair + replay | retain binlog longer |
 | Duplicate versions     | replay without dedup       | event log + idempotency  | enforce dedup        |
 | Slow PIT queries       | no time partitions         | add range partition      | cache PIT keys       |
@@ -89,8 +89,8 @@ Key takeaways:
 - Each step has a single owner and a fallback owner.
 - Escalation is time-bound and logged.
 
-| Step | Primary owner | Backup owner | SLA |
-| --- | --- | --- | --- |
+| Step                | Primary owner | Backup owner | SLA     |
+| ------------------- | ------------- | ------------ | ------- |
 | Detect + freeze     | SRE           | Platform     | 15 min  |
 | CDC restore         | Platform      | Data Eng     | 1 hour  |
 | Snapshot repair     | Data Eng      | Platform     | 4 hours |
@@ -138,8 +138,8 @@ Key takeaways:
 - Each level has a clear ownership boundary.
 - Escalation is time-boxed.
 
-| Level | Owner | Scope | Escalate if |
-| --- | --- | --- | --- |
+| Level | Owner       | Scope                          | Escalate if                  |
+| ----- | ----------- | ------------------------------ | ---------------------------- |
 | L1    | SRE on-call | detect/freeze/notify           | no recovery plan in 30 min   |
 | L2    | Platform    | CDC restore + replay           | repair not stable in 2 hours |
 | L3    | Data Eng    | snapshot repair + schema drift | data correctness risk        |
@@ -171,8 +171,8 @@ Key takeaways:
 - Recovery steps remain consistent; only the API surface differs.
 - Keep `run_id`, `release.version`, and `backfill.*` consistent across systems.
 
-| Orchestrator | Freeze compaction | Replay window | Restore run |
-| --- | --- | --- | --- |
+| Orchestrator     | Freeze compaction                   | Replay window                        | Restore run                   |
+| ---------------- | ----------------------------------- | ------------------------------------ | ----------------------------- |
 | Airflow          | pause DAG / set `max_active_runs=0` | trigger backfill DAG with `--conf`   | manual run with `dagrun.conf` |
 | Dagster          | stop schedules / disable sensor     | `RunRequest` with `backfill.*` tags  | re-run job with tags          |
 | Prefect          | pause deployment                    | `client.create_flow_run` with params | rerun deployment              |
@@ -196,8 +196,8 @@ Key takeaways:
 - Parameter names are stable across schedulers.
 - Defaults are explicit and overridable per env.
 
-| Key | Type | Required | Notes |
-| --- | --- | --- | --- |
+| Key                     | Type | Required | Notes                                            |
+| ----------------------- | ---- | -------- | ------------------------------------------------ |
 | `backfill.window`       | str  | yes      | ISO range (for example, `2024-01-01/2024-01-07`) |
 | `backfill.event_window` | str  | yes      | ISO duration (for example, `PT6H`)               |
 | `backfill.max_runs`     | int  | no       | cap for replay batches                           |
@@ -255,8 +255,8 @@ Key takeaways:
 
 Validation steps (minimal):
 
-| Step | Action | Artifact | Pass criteria |
-| --- | --- | --- | --- |
+| Step | Action                                  | Artifact                                                 | Pass criteria                                |
+| ---- | --------------------------------------- | -------------------------------------------------------- | -------------------------------------------- |
 | 1    | capture pre-run lineage snapshot        | lineage snapshot (before)                                | snapshot stored                              |
 | 2    | run replay with pinned version + hashes | replay run logs                                          | `release.version` + `script.hash` (registry) |
 | 3    | compare expected vs emitted lineage     | lineage diff report                                      | no unexpected edge loss                      |
@@ -321,8 +321,8 @@ Acceptance criteria:
 
 > **Goal**: Standardize audit fields for PIT recovery runs.
 
-| Field | Type | Example | Notes |
-| --- | --- | --- | --- |
+| Field             | Type | Example                 | Notes                     |
+| ----------------- | ---- | ----------------------- | ------------------------- |
 | `event`           | str  | `pit.recovery`          | fixed name                |
 | `release.version` | str  | `2.1.0`                 | pipeline version          |
 | `run_id`          | str  | `run_20240101_001`      | orchestrator id           |

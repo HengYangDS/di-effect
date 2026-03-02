@@ -148,8 +148,8 @@ detection; graph exports do not annotate lazy edges.
 
 **Core dependencies** (design baseline):
 
-| Package | Purpose | ADR |
-| --- | --- | --- |
+| Package                                       | Purpose                                           | ADR             |
+| --------------------------------------------- | ------------------------------------------------- | --------------- |
 | **attrs** (import via di_effect_compat.attrs) | frozen value object; faster than dataclasses      | ADR-001         |
 | **pyrsistent**                                | immutable data structures (pmap, pset)            | ADR-001         |
 | **graphlib** (networkx optional)              | graph algorithms (topological_sort, cycles)       | ADR-018         |
@@ -168,10 +168,12 @@ detection; graph exports do not annotate lazy edges.
 ```python
 from di_effect_compat.cache import cache, cached_property  # ADR-008
 
+
 class SignatureCache:
     @cached_property
     def signature(self) -> str:
         return "sig"
+
 
 @cache
 def normalize_name(name: str) -> str:
@@ -195,6 +197,7 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.computation.core import Computation
 from di_effect_core.compiler.core import ExecutionPlan
 
+
 # Custom scope strategy
 class ScopeStrategy(Protocol):
     def get_instance(self, dep_key: DepKey) -> Any:
@@ -203,10 +206,12 @@ class ScopeStrategy(Protocol):
     def cache_instance(self, dep_key: DepKey, instance: Any) -> None:
         raise NotImplementedError("ScopeStrategy.cache_instance must be implemented")
 
+
 # Custom compiler
 class Compiler(Protocol):
     def compile(self, computation: Computation) -> ExecutionPlan:
         raise NotImplementedError("Compiler.compile must be implemented")
+
 
 # Custom resolver
 class Resolver(Protocol):
@@ -225,6 +230,7 @@ from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks.core import hookimpl
 
+
 class TracingPlugin:
     @hookimpl
     def on_event(self, event: EventEnvelope) -> Any:
@@ -241,6 +247,7 @@ class TracingPlugin:
 from typing import Any
 from di_effect_core.runtime.di import di
 from di_effect_core.result.base import Result
+
 
 def my_decorator(func: Any) -> Any:
     @di.injectable
@@ -265,8 +272,8 @@ def my_decorator(func: Any) -> Any:
 
 ### Performance constraints - ADR targets
 
-| Metric | Not compiled | Compiled | ADR |
-| --- | --- | --- | --- |
+| Metric               | Not compiled         | Compiled              | ADR           |
+| -------------------- | -------------------- | --------------------- | ------------- |
 | DI resolution        | Baseline             | BENCHMARK_SPEC target | ADR-013       |
 | Compilation overhead | -                    | Low (one-time)        | ADR-013       |
 | Memory growth        | < 5%                 | < 5%                  | ADR-001       |

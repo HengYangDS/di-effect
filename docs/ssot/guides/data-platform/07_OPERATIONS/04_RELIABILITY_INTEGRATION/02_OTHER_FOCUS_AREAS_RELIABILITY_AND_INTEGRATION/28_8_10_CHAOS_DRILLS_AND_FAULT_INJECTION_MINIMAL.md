@@ -7,8 +7,8 @@
 
 > **Goal**: Validate RTO/RPO and alerting under controlled failures.
 
-| Drill | Fault | Expected | Evidence |
-| --- | --- | --- | --- |
+| Drill              | Fault             | Expected            | Evidence     |
+| ------------------ | ----------------- | ------------------- | ------------ |
 | Source outage      | stop primary feed | failover within SLA | drill report |
 | Storage loss       | snapshot restore  | restore \<= RTO     | restore log  |
 | Orchestrator stall | pause scheduler   | backlog alert       | incident log |

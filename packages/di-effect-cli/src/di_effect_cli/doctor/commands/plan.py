@@ -12,7 +12,7 @@ Boundary: Does not implement plan inspection logic.
 from typing import Any
 from typing import Optional
 
-from di_effect_cli.cli import rich_print
+from di_effect_cli.console import rich_print
 from di_effect_cli.doctor import formatters
 from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import plans

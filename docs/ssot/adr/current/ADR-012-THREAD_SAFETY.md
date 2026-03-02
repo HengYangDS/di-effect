@@ -117,8 +117,8 @@ non-thread-safe.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant        | How the design guarantees it          |
+| ---------------- | ------------------------------------- |
 | Safe concurrency | Lock-free reads + locked Scope writes |
 | Predictability   | Explicit thread-safe variant          |
 
@@ -188,16 +188,16 @@ threads.
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                  | Impact           | Level  | Mitigation              |
+| --------------------- | ---------------- | ------ | ----------------------- |
 | Wrong injector choice | Concurrency bugs | Medium | Clear docs and defaults |
 
 ---
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option             | Assessment               | Conclusion  |
+| ------------------ | ------------------------ | ----------- |
 | Always thread-safe | Overhead for all users   | Not adopted |
 | Runtime switch     | Complexity and ambiguity | Not adopted |
 
@@ -221,6 +221,7 @@ threads.
 from typing import Any
 from di_effect_core.injector.core import Injector
 
+
 class ThreadSafeInjector(Injector):
     def resolve(self, typ: Any) -> Any:
         # Read-only paths are lock-free; Scope writes are guarded internally.
@@ -238,6 +239,7 @@ Notes:
 from typing import Any
 from threading import Lock
 from di_effect_compat.map_backend import MapBackend, map_backend
+
 
 class ScopeStore:
     def __init__(self) -> None:
@@ -264,7 +266,7 @@ Notes:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                          |
+| ------- | ---------- | ----------------------------------------------- |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial thread safety strategy                  |

@@ -116,8 +116,8 @@ via a local to_thread shim (executor-backed) when needed.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant       | How the design guarantees it                 |
+| --------------- | -------------------------------------------- |
 | Semantic parity | Async path mirrors sync resolution semantics |
 | Explicit opt-in | Separate AsyncInjector API                   |
 
@@ -184,8 +184,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                       | Impact                              | Level  | Mitigation                                     |
+| -------------------------- | ----------------------------------- | ------ | ---------------------------------------------- |
 | Context switching overhead | Lower gains for CPU work            | Medium | Document suitable scenarios                    |
 | Version gaps               | to_thread missing on older versions | Medium | Backport and fallback strategy                 |
 | Ordering ambiguity         | Non-deterministic resolution        | Medium | Preserve gather order and stable plan ordering |
@@ -203,8 +203,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                 | Assessment                           | Conclusion  |
+| ---------------------- | ------------------------------------ | ----------- |
 | Sync-only              | Insufficient for I/O-heavy workloads | Not adopted |
 | Third-party event loop | Added dependency and complexity      | Not adopted |
 
@@ -239,6 +239,7 @@ except ImportError:
         loop = asyncio.get_event_loop()
         call = functools.partial(fn, *args, **kwargs)
         return await loop.run_in_executor(None, call)
+
 
 class AsyncInjector:
     def __init__(self) -> None:
@@ -286,8 +287,8 @@ Notes:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                       |
+| ------- | ---------- | -------------------------------------------- |
 | 2.3     | 2026-02-28 | Doc maintenance: update Result import paths. |
 | 2.2     | 2026-01-26 | Rename deps node ids to providers in diagram |
 | 1.0     | 2026-01-21 | Initial async direction                      |

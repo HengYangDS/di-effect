@@ -8,8 +8,8 @@ Goal: verify contracts, quality, and compatibility before release.
 
 Test scope:
 
-| Type | Content | Output |
-| --- | --- | --- |
+| Type     | Content                  | Output                |
+| -------- | ------------------------ | --------------------- |
 | schema   | field diff/compatibility | `schema_diff.json`    |
 | quality  | row/null/uniqueness      | `quality_report.json` |
 | sla      | freshness/latency        | `sla_metrics.csv`     |

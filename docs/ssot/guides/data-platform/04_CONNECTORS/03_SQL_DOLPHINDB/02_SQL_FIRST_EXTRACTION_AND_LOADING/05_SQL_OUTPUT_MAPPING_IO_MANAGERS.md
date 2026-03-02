@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
 
-| Dataset | Sink | Format | Example |
-| --- | --- | --- | --- |
+| Dataset           | Sink           | Format  | Example                          |
+| ----------------- | -------------- | ------- | -------------------------------- |
 | `orders_snapshot` | object storage | parquet | `s3://warehouse/orders_snapshot` |
 | `orders_raw`      | local fs       | csv     | `/data/orders_raw.csv`           |
 
@@ -31,9 +31,11 @@ SINK = duckdb_sink(
     mode="append",
 )
 
+
 @step
 def transform(rows: object) -> object:
     return rows
+
 
 etl = pipeline("orders_unified").steps(
     extract_step(name="extract_orders", source=SRC, outputs=("orders_stage",)),

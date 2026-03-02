@@ -4,8 +4,8 @@
 
 ## GOV-01.01 L1 Hot Path Data Products (tick/snapshot/minute)
 
-| dataset_id | tier | sla_s (freshness/publish) | storage (retention/partition) | notes |
-| --- | --- | --- | --- | --- |
+| dataset_id              | tier | sla_s (freshness/publish)                           | storage (retention/partition)                  | notes                                                          |
+| ----------------------- | ---- | --------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------- |
 | ds://market/tick_rt     | Gold | policy.sla.l1.baseline_s / policy.sla.l1.baseline_s | `lifecycle.retention_days` + archive; date+sym | e2e P99 per GOV-06.07 in `../06_sla/sla_baselines.md` baseline |
 | ds://market/snapshot_rt | Gold | policy.sla.l1.baseline_s / policy.sla.l1.baseline_s | `lifecycle.retention_days` + archive; date+sym | depth can be trimmed                                           |
 | ds://market/minute_rt   | Gold | policy.sla.l1.baseline_s / policy.sla.l1.baseline_s | `lifecycle.retention_days` + archive; date+sym | patch window per runbook                                       |

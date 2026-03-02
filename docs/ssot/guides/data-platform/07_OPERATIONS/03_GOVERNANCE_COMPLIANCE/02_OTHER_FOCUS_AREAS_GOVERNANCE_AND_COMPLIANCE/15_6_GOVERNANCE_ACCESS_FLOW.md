@@ -40,8 +40,8 @@ graph LR
 
 Access gates (minimal):
 
-| Gate | Policy | Signal | Action |
-| --- | --- | --- | --- |
+| Gate           | Policy                      | Signal            | Action     |
+| -------------- | --------------------------- | ----------------- | ---------- |
 | Role           | `ownership.team` + RBAC     | access report     | allow/deny |
 | Classification | `governance.classification` | audit event       | redact     |
 | Lineage        | `lineage.emit`              | `lineage.emitted` | register   |
@@ -49,8 +49,8 @@ Access gates (minimal):
 
 Role visibility (minimal):
 
-| Role | See scripts | See logic | See orchestration |
-| --- | --- | --- | --- |
+| Role      | See scripts | See logic | See orchestration |
+| --------- | ----------- | --------- | ----------------- |
 | Analyst   | yes         | yes       | no                |
 | Developer | no          | no        | yes               |
 | Owner     | yes         | yes       | yes               |
@@ -58,8 +58,8 @@ Role visibility (minimal):
 
 Approval automation (minimal):
 
-| Step | Trigger | Event | Owner |
-| --- | --- | --- | --- |
+| Step      | Trigger           | Event                            | Owner     |
+| --------- | ----------------- | -------------------------------- | --------- |
 | Request   | user submits      | `access.requested`               | requester |
 | Decision  | policy engine     | `access.granted`/`access.denied` | security  |
 | Provision | provisioning hook | `access.provisioned`             | platform  |
@@ -67,8 +67,8 @@ Approval automation (minimal):
 
 Field-level redaction (minimal):
 
-| Classification | Policy | Example | Notes |
-| --- | --- | --- | --- |
+| Classification | Policy | Example                | Notes                    |
+| -------------- | ------ | ---------------------- | ------------------------ |
 | `pii`          | mask   | email -> e\*\*\*@x.com | reversible only in vault |
 | `confidential` | hash   | id -> sha256           | keep joinable            |
 | `public`       | none   | n/a                    | no redaction             |
@@ -90,8 +90,8 @@ Audit event payload (minimal):
 
 Audit event catalog (minimal):
 
-| Event | When | Key fields |
-| --- | --- | --- |
+| Event                 | When            | Key fields      |
+| --------------------- | --------------- | --------------- |
 | `access.requested`    | before approval | actor, resource |
 | `access.granted`      | after approval  | actor, resource |
 | `access.denied`       | deny            | actor, reason   |
@@ -105,8 +105,8 @@ Audit event catalog (minimal):
 
 Audit payload required fields:
 
-| Field | Type | Purpose | Notes |
-| --- | --- | --- | --- |
+| Field       | Type | Purpose    | Notes            |
+| ----------- | ---- | ---------- | ---------------- |
 | `event`     | str  | event name | from catalog     |
 | `timestamp` | str  | UTC time   | ISO-8601         |
 | `actor`     | str  | identity   | user/service     |
@@ -116,8 +116,8 @@ Audit payload required fields:
 
 Audit optional fields:
 
-| Field | Type | Purpose | Notes |
-| --- | --- | --- | --- |
+| Field             | Type | Purpose     | Notes        |
+| ----------------- | ---- | ----------- | ------------ |
 | `latency_ms`      | int  | performance | p95          |
 | `row_count`       | int  | volume      | partition    |
 | `checksum`        | str  | integrity   | window hash  |
@@ -126,8 +126,8 @@ Audit optional fields:
 
 Retention and archival (minimal):
 
-| Item | Policy | Key | Action |
-| --- | --- | --- | --- |
+| Item        | Policy      | Key                        | Action              |
+| ----------- | ----------- | -------------------------- | ------------------- |
 | Audit logs  | >= 365 days | `lifecycle.retention_days` | archive then delete |
 | Lineage     | >= 365 days | `lifecycle.retention_days` | archive             |
 | Checkpoints | >= 90 days  | `lifecycle.retention_days` | prune               |

@@ -8,8 +8,8 @@
 
 ## Feature checklist
 
-| Feature | ADR | Status |
-| --- | --- | --- |
+| Feature                 | ADR | Status |
+| ----------------------- | --- | ------ |
 | Progressive compilation | 013 | Done   |
 | GlobalCache             | 016 | Done   |
 | Constructor injection   | 006 | Done   |
@@ -18,8 +18,8 @@
 
 ### Test coverage
 
-| Module | Tests |
-| --- | --- |
+| Module                 | Tests                                         |
+| ---------------------- | --------------------------------------------- |
 | `test_compilation.py`  | compilation correctness, version invalidation |
 | `test_global_cache.py` | TTL, maxsize, hit rate                        |
 | `test_constructor.py`  | decorator, signature preservation             |

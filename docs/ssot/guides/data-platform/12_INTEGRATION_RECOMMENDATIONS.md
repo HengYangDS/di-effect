@@ -47,8 +47,8 @@ Key takeaways:
 
 > **Goal**: Keep integrations consistent with minimal metadata contracts.
 
-| Capability | Minimal contract keys (examples) | Output surface |
-| --- | --- | --- |
+| Capability          | Minimal contract keys (examples)                           | Output surface                     |
+| ------------------- | ---------------------------------------------------------- | ---------------------------------- |
 | Lineage             | `lineage.emit`, `inputs/outputs`, `catalog.*`              | lineage events                     |
 | Data map/catalog    | `catalog.*`, `schema.*`, `ownership.*`                     | catalog ingest + data map snapshot |
 | Data quality        | `quality.*`, `obs.*`                                       | quality reports + signals          |
@@ -69,8 +69,8 @@ Notes:
 
 ## Recommended Stacks by Capability
 
-| Capability | Suggested options (examples) | Use when |
-| --- | --- | --- |
+| Capability       | Suggested options (examples)                     | Use when                         |
+| ---------------- | ------------------------------------------------ | -------------------------------- |
 | Lineage events   | OpenLineage + Marquez                            | need portable lineage emission   |
 | Metadata/catalog | DataHub or OpenMetadata or Apache Atlas          | need data map + governance       |
 | Data quality     | Great Expectations or Soda Core                  | need batch quality validation    |
@@ -94,8 +94,8 @@ Key takeaways:
 - Most compose files share the external network `tools_default` for cross-service interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
-| Capability | Service | Compose | URL | Default |
-| --- | --- | --- | --- | --- |
+| Capability     | Service          | Compose                                                               | URL                 | Default                                  |
+| -------------- | ---------------- | --------------------------------------------------------------------- | ------------------- | ---------------------------------------- |
 | Orchestration  | Airflow 3        | `tools/airflow/docker-compose.airflow.yml` (RUN-28)                   | `http://host:8080`  | `admin/__SET_ME__`                       |
 | Orchestration  | Dagster          | `tools/dagster/docker-compose.dagster.yml` (RUN-33)                   | `http://host:3000`  | no auth (local)                          |
 | Orchestration  | Prefect          | `tools/prefect/docker-compose.prefect.yml` (RUN-33)                   | `http://host:4200`  | basic auth `admin/__SET_ME__`            |
@@ -140,8 +140,8 @@ Notes:
 
 > **Goal**: Provide a pragmatic selection path without deep design.
 
-| Decision point | Default choice | When to deviate |
-| --- | --- | --- |
+| Decision point                | Default choice                  | When to deviate                     |
+| ----------------------------- | ------------------------------- | ----------------------------------- |
 | Need open lineage standard?   | OpenLineage + Marquez           | strict governance -> Atlas          |
 | Need enterprise catalog?      | DataHub or OpenMetadata         | complex policy model -> Atlas       |
 | Need open-source BI?          | Superset or Metabase            | enterprise SLAs -> Tableau/Power BI |
@@ -158,8 +158,8 @@ Both Redis and Dragonfly speak the Redis protocol and can be used with the same 
 connector. Treat Dragonfly as a drop-in option only when your usage stays within core Redis commands
 (strings, hashes, sets, streams).
 
-| Dimension | Redis | Dragonfly | Implication for di-effect |
-| --- | --- | --- | --- |
+| Dimension              | Redis                                            | Dragonfly                                      | Implication for di-effect                                     |
+| ---------------------- | ------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------- |
 | Protocol compatibility | Canonical Redis                                  | Redis protocol compatible                      | Use standard commands to keep drop-in portability.            |
 | Performance scaling    | Single-threaded core; scale via sharding/cluster | Multi-threaded; higher per-node throughput     | Dragonfly suits hot-path caches/checkpoints on fewer nodes.   |
 | Ecosystem/modules      | Wide module ecosystem (Search/JSON/TimeSeries)   | Limited module coverage                        | Use Redis if you need modules or advanced features.           |
@@ -180,8 +180,8 @@ Decision lens (Dao -> Fa -> Shu -> Yong):
 
 Scenario defaults (reference guidance):
 
-| Scenario | Default backend | Use Dragonfly when | Use Redis when |
-| --- | --- | --- | --- |
+| Scenario               | Default backend   | Use Dragonfly when                                    | Use Redis when                            |
+| ---------------------- | ----------------- | ----------------------------------------------------- | ----------------------------------------- |
 | Data platform (shared) | Redis             | single-node hot checkpoints or large in-memory caches | managed HA, multi-region, or module needs |
 | ML platform            | Redis             | training-time feature cache on a single node          | online feature store or shared infra      |
 | Strategy research      | Dragonfly (local) | local iteration with large ephemeral state            | shared multi-user research services       |
@@ -206,8 +206,8 @@ Decision checklist:
 
 ## Landing Paths (Minimum Viable)
 
-| Path | Steps (minimal) |
-| --- | --- |
+| Path                    | Steps (minimal)                                                              |
+| ----------------------- | ---------------------------------------------------------------------------- |
 | Lineage + data map      | Emit OpenLineage -> ingest into DataHub/OpenMetadata -> render lineage graph |
 | BI + semantic layer     | Curated datasets -> semantic model -> BI dashboards                          |
 | Quality + observability | Quality checks -> metrics + audit events -> alerting + dashboards            |
@@ -219,8 +219,8 @@ Decision checklist:
 
 > **Goal**: Provide a short, practical landing list per capability.
 
-| Capability | Minimum deliverables | Verification signal |
-| --- | --- | --- |
+| Capability        | Minimum deliverables                               | Verification signal        |
+| ----------------- | -------------------------------------------------- | -------------------------- |
 | Lineage           | dataset ids + lineage emit + adapter export        | lineage graph renders      |
 | Catalog/data map  | catalog ingest + ownership + schema version        | dataset searchable         |
 | BI/semantic layer | curated datasets + `bi.*` metadata + access policy | dashboard connects         |
@@ -255,8 +255,8 @@ Notes:
 
 > **Goal**: Confirm an external platform is safe to land in production.
 
-| Dimension | Evidence (minimum) | Pass criteria (minimum) |
-| --- | --- | --- |
+| Dimension    | Evidence (minimum)                                  | Pass criteria (minimum)                          |
+| ------------ | --------------------------------------------------- | ------------------------------------------------ |
 | Data quality | schema checks, null/continuity rules, key integrity | contracts pass with no critical violations       |
 | Performance  | ingest throughput, query p95/p99, stream lag        | meets tier SLOs or approved baselines            |
 | Consistency  | batch/stream parity, replay diff                    | parity within tolerance; idempotent replay       |
@@ -364,8 +364,8 @@ Notes:
 
 > **Goal**: Provide a single checklist that applies to all templates.
 
-| Item | Required for | Evidence |
-| --- | --- | --- |
+| Item                                                              | Required for      | Evidence                             |
+| ----------------------------------------------------------------- | ----------------- | ------------------------------------ |
 | `catalog.name` + `tier`                                           | all templates     | catalog entry visible                |
 | `schema.name/version`                                             | datasets/features | schema registry record               |
 | `lineage.emit`                                                    | gold/silver       | lineage export snapshot              |

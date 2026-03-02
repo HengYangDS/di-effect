@@ -6,8 +6,8 @@
 
 ### DDB-11.06.01 Field dictionary template
 
-| Field | Type | Description | Rule ID | Rule |
-| --- | --- | --- | --- | --- |
+| Field | Type      | Description    | Rule ID     | Rule                     |
+| ----- | --------- | -------------- | ----------- | ------------------------ |
 | ts    | TIMESTAMP | event time     | Q-TS-001    | not null                 |
 | sym   | SYMBOL    | instrument     | Q-SYM-001   | must exist in instrument |
 | price | DOUBLE    | price          | Q-PRICE-001 | non-negative             |

@@ -1,8 +1,8 @@
-"""CLI convenience utilities.
+"""CLI convenience utilities (rich/tqdm/typer helpers).
 
 Responsibility: Centralize optional rich/tqdm helpers and typer access.
-Usage: Use for CLI output without hard dependencies.
-Boundary: Does not register commands or run CLI apps.
+Usage: Import for CLI output without hard dependencies.
+Boundary: Pure helpers; no CLI registration or side effects.
 """
 
 # ============================================================================
@@ -14,7 +14,7 @@ from typing import Any
 from typing import Iterable
 from typing import cast
 
-import typer as _typer
+import typer
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
@@ -30,7 +30,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 _RICH = optional('rich')
@@ -41,15 +41,12 @@ _TQDM = optional('tqdm')
 # ============================================================================
 
 
-def _rich_print(*args: Any, **kwargs: Any) -> None:
+def rich_print(*args: Any, **kwargs: Any) -> None:
     """Print using rich when available, falling back to typer echo.
 
     Args:
         *args (Any): Positional args to print.
         **kwargs (Any): Keyword args forwarded to printer.
-
-    Notes:
-        Private helper.
     """
     if optional_available(_RICH):
         rich = _RICH.require('rich_print')
@@ -60,7 +57,7 @@ def _rich_print(*args: Any, **kwargs: Any) -> None:
     _echo(*args, **kwargs)
 
 
-def _progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
+def progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
     """Wrap an iterable with tqdm when available.
 
     Args:
@@ -69,9 +66,6 @@ def _progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
 
     Returns:
         Iterable[Any]: Wrapped iterable (tqdm when available).
-
-    Notes:
-        Private helper.
     """
     if optional_available(_TQDM):
         tqdm = _TQDM.require('progress')
@@ -79,7 +73,7 @@ def _progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
     return iterable
 
 
-def _require_typer(_feature: str = 'cli') -> Any:
+def require_typer(_feature: str = 'cli') -> Any:
     """Return typer module.
 
     Args:
@@ -87,11 +81,13 @@ def _require_typer(_feature: str = 'cli') -> Any:
 
     Returns:
         Any: Typer module.
-
-    Notes:
-        Private helper.
     """
-    return _typer
+    return typer
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _echo(*args: Any, **kwargs: Any) -> None:
@@ -110,15 +106,9 @@ def _echo(*args: Any, **kwargs: Any) -> None:
     kwargs.pop('flush', None)
     message = sep.join(str(arg) for arg in args) + end
     if file is None:
-        _typer.echo(message, nl=False, **kwargs)
+        typer.echo(message, nl=False, **kwargs)
         return
     if file is sys.stderr:
-        _typer.echo(message, nl=False, err=True, **kwargs)
+        typer.echo(message, nl=False, err=True, **kwargs)
         return
     file.write(message)
-
-
-# Public aliases
-rich_print = _rich_print
-progress = _progress
-require_typer = _require_typer

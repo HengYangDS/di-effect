@@ -151,8 +151,8 @@ Notes:
 
 ## Retry/Replay Runbook - Compact
 
-| Scenario | Window | Action | Safeguard | Retention |
-| --- | --- | --- | --- | --- |
+| Scenario      | Window                   | Action           | Safeguard            | Retention                   |
+| ------------- | ------------------------ | ---------------- | -------------------- | --------------------------- |
 | CDC retry     | last checkpoint -> now   | replay events    | dedup by `event_id`  | event log >= retry window   |
 | CDC gap       | gap_start -> snapshot_ts | snapshot repair  | gap registry         | keep gap >= audit SLA       |
 | Late arrivals | `backfill.event_window`  | reprocess window | idempotent sink      | keep checkpoints >= window  |
@@ -287,8 +287,8 @@ Notes:
 
 ## Watermark + Checkpoint Consistency Matrix
 
-| Scenario | Watermark | Checkpoint | Action | Rationale |
-| --- | --- | --- | --- | --- |
+| Scenario      | Watermark      | Checkpoint                | Action           | Rationale                |
+| ------------- | -------------- | ------------------------- | ---------------- | ------------------------ |
 | Merge success | advance        | advance                   | commit both      | safe to progress         |
 | Merge fail    | do not advance | do not advance            | retry            | keep event window intact |
 | Partial batch | do not advance | do not advance            | rerun batch      | avoid gaps               |
@@ -349,8 +349,8 @@ Notes:
 
 ## Late Buffer Trigger - Policy
 
-| Signal | Condition | Action | Guardrail |
-| --- | --- | --- | --- |
+| Signal             | Condition        | Action              | Guardrail        |
+| ------------------ | ---------------- | ------------------- | ---------------- |
 | `late.count`       | > 1e6            | trigger replay      | cap per-run      |
 | `late.max_age`     | > 24h            | trigger replay      | alert on failure |
 | `late.growth_rate` | rising 3 windows | widen watermark lag | preserve SLA     |

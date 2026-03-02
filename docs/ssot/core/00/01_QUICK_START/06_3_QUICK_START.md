@@ -29,17 +29,21 @@ from di_effect_core.result.base import Result
 # Create injector
 injector = Injector()
 
+
 # Register dependencies
 class Database:
     def query(self, sql: str) -> str:
         return f"Result of {sql}"
 
+
 injector.register(Database, lambda: Database(), Scope.SINGLETON)
+
 
 # Declare dependency function
 @di.injectable
 def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, str]:
     return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
+
 
 # Execute (db is injected automatically)
 result = injector.run(get_users, limit=5)
@@ -76,6 +80,7 @@ from di_effect_core.runtime.di import di
 
 injector = Injector()
 
+
 # Example service
 class UserService:
     def get(self, user_id: int) -> Result[ValueError, dict]:
@@ -83,7 +88,9 @@ class UserService:
             return Result.success({"id": user_id, "name": "Alice"})
         return Result.failure(ValueError("Invalid user_id"))
 
+
 injector.register(UserService, lambda: UserService())
+
 
 # Business logic (Result + DI)
 @di.injectable
@@ -98,6 +105,7 @@ def process_user(
         return Result.success(f"Hello, {user['name']}")
     else:
         return Result.failure(result.error)
+
 
 # Execute
 result = injector.run(process_user, user_id=1)

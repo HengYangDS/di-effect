@@ -15,8 +15,8 @@ comprehensive monitoring, and multi-stage governance workflows.
 **Production Reality**: Building a data platform for institutional finance requires enterprise
 capabilities:
 
-| Capability | Without Advanced Patterns | With di-effect Advanced |
-| --- | --- | --- |
+| Capability         | Without Advanced Patterns           | With di-effect Advanced        |
+| ------------------ | ----------------------------------- | ------------------------------ |
 | **Streaming**      | Custom Kafka consumers (500+ lines) | Declarative spec (\<50 lines)  |
 | **Cost Control**   | Manual budget tracking              | Automated guardrails + alerts  |
 | **Access Control** | Ad-hoc ACLs per system              | Unified policy + audit trail   |
@@ -258,21 +258,21 @@ python -m examples.advanced_production.governance
 
 1. **Access Policy Evaluation**:
 
-  - `allow` rules: Positive match grants access
-  - `deny` rules: Negative match blocks access (takes precedence)
-  - `default_allow=False`: Fail-closed security posture
+- `allow` rules: Positive match grants access
+- `deny` rules: Negative match blocks access (takes precedence)
+- `default_allow=False`: Fail-closed security posture
 
 1. **Data Map Views**:
 
-  - Role-specific: Analyst sees gold-tier datasets only
-  - Redaction: Sensitive fields (contact info) hidden
-  - Audit trail: All access attempts logged
+- Role-specific: Analyst sees gold-tier datasets only
+- Redaction: Sensitive fields (contact info) hidden
+- Audit trail: All access attempts logged
 
 1. **Multi-Platform Integration**:
 
-  - DataHub: Search and discovery UI
-  - OpenLineage: Job lineage tracking (Airflow/Dagster)
-  - BI contracts: Tableau/PowerBI integration metadata
+- DataHub: Search and discovery UI
+- OpenLineage: Job lineage tracking (Airflow/Dagster)
+- BI contracts: Tableau/PowerBI integration metadata
 
 ### streaming.py (Stage 3: Streaming & PIT Parity)
 
@@ -296,6 +296,7 @@ from di_effect_data.streaming import register_kafka_io
 from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.cdc.checkpoint import build_checkpoint, build_watermark
 
+
 # Define streaming step with Kafka metadata
 @step(
     name="apply_stream_events",
@@ -317,6 +318,7 @@ from di_effect_data.cdc.checkpoint import build_checkpoint, build_watermark
 )
 def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
     return merge_cdc_events(events)  # Build PIT zipper
+
 
 # Process in micro-batches
 events = load_from_kafka(...)  # 4 events total
@@ -376,21 +378,21 @@ python -m examples.advanced_production.streaming
 
 1. **Exactly-Once Semantics**:
 
-  - Checkpoint stores Kafka offset after successful zipper update
-  - On crash: Resume from last checkpoint offset
-  - No duplicate processing (idempotent zipper merge)
+- Checkpoint stores Kafka offset after successful zipper update
+- On crash: Resume from last checkpoint offset
+- No duplicate processing (idempotent zipper merge)
 
 1. **PIT Parity Guarantee**:
 
-  - Streaming must produce same result as batch for same events
-  - Critical for backtesting accuracy (no streaming-specific bugs)
-  - Validated in integration tests
+- Streaming must produce same result as batch for same events
+- Critical for backtesting accuracy (no streaming-specific bugs)
+- Validated in integration tests
 
 1. **Micro-Batch Size Tuning**:
 
-  - Too small (1-10): High overhead, frequent checkpoints
-  - Too large (10K+): Memory pressure, long crash recovery
-  - Sweet spot (100-1000): Balance latency vs throughput
+- Too small (1-10): High overhead, frequent checkpoints
+- Too large (10K+): Memory pressure, long crash recovery
+- Sweet spot (100-1000): Balance latency vs throughput
 
 ### compliance.py (Stage 4: Compliance & Cost Guardrails)
 
@@ -482,21 +484,21 @@ data)
 
 1. **Redaction Strategy**:
 
-  - Metadata-driven: `governance.redact_keys` defines fields to mask
-  - Automatic: No manual code changes per dataset
-  - Audit trail: All redactions logged
+- Metadata-driven: `governance.redact_keys` defines fields to mask
+- Automatic: No manual code changes per dataset
+- Audit trail: All redactions logged
 
 1. **Access Control**:
 
-  - Deny rules take precedence (fail-closed security)
-  - Reason codes for audit (why access was blocked)
-  - Role-based: analyst vs platform vs viewer
+- Deny rules take precedence (fail-closed security)
+- Reason codes for audit (why access was blocked)
+- Role-based: analyst vs platform vs viewer
 
 1. **Cost Guardrails**:
 
-  - Pre-execution cost estimation (no surprise bills)
-  - Automatic rejection if over budget
-  - Granular tracking (CPU, memory, row processing)
+- Pre-execution cost estimation (no surprise bills)
+- Automatic rejection if over budget
+- Granular tracking (CPU, memory, row processing)
 
 ### feature_store.py (Stage 5: Feature Store & ML)
 
@@ -521,6 +523,7 @@ from di_effect_dataeng.transforms.runner import run_transforms
 from di_effect_dataeng.transforms.step import TransformStep
 from di_effect_governance.lineage import LineageGraph
 
+
 # Step 1: Build training snapshot from PIT zipper
 @step(
     name="build_training_snapshot",
@@ -530,12 +533,15 @@ from di_effect_governance.lineage import LineageGraph
 def build_training_snapshot(rows):
     return rows  # Filter for training window (e.g., last 3 years)
 
+
 # Step 2: Generate factor features
 def _add_return(rows):
     return [{**row, "ret": row["close"] / row["open"] - 1.0} for row in rows]
 
+
 def _add_turnover(rows):
     return [{**row, "turnover": row["close"] * row["volume"]} for row in rows]
+
 
 report = run_transforms(
     training_rows,
@@ -546,6 +552,7 @@ report = run_transforms(
 )
 feature_rows = report.output
 
+
 # Step 3: Publish online features (latest-only for serving)
 @step(name="publish_online_features", ...)
 def publish_online_features(rows):
@@ -553,6 +560,7 @@ def publish_online_features(rows):
     for row in rows:
         latest[row["symbol"]] = row  # Keep only latest
     return list(latest.values())
+
 
 # Step 4: Build training dataset with labels
 @step(name="build_training_dataset", ...)
@@ -567,6 +575,7 @@ def build_training_dataset(rows):
         }
         for row in rows
     ]
+
 
 # Step 5: Track lineage from features to raw data
 lineage = LineageGraph()
@@ -619,21 +628,21 @@ python -m examples.advanced_production.feature_store
 
 1. **PIT Compliance**:
 
-  - Training snapshot uses PIT zipper (no look-ahead bias)
-  - Features computed from historical data only
-  - Labels aligned with publish dates (not report dates)
+- Training snapshot uses PIT zipper (no look-ahead bias)
+- Features computed from historical data only
+- Labels aligned with publish dates (not report dates)
 
 1. **Online vs Offline**:
 
-  - Offline features: Full history for backtesting/training
-  - Online features: Latest-only for real-time serving (\<1ms)
-  - Lineage tracks both paths
+- Offline features: Full history for backtesting/training
+- Online features: Latest-only for real-time serving (\<1ms)
+- Lineage tracks both paths
 
 1. **Quality Checks**:
 
-  - Feature validation: All rows have required features
-  - Label validation: Training dataset has targets
-  - Schema validation: Columns match expectations
+- Feature validation: All rows have required features
+- Label validation: Training dataset has targets
+- Schema validation: Columns match expectations
 
 ---
 
@@ -823,8 +832,8 @@ if env != "production":
 
 **Kafka Consumer Optimization**:
 
-| Batch Size | Latency | Throughput | Checkpoint Overhead |
-| --- | --- | --- | --- |
+| Batch Size | Latency | Throughput   | Checkpoint Overhead |
+| ---------- | ------- | ------------ | ------------------- |
 | 10         | 50 ms   | 200 msgs/sec | High (20%)          |
 | 100        | 150 ms  | 2K msgs/sec  | Medium (5%)         |
 | 1000       | 1.5 sec | 15K msgs/sec | Low (1%)            |
@@ -835,8 +844,8 @@ if env != "production":
 
 **Benchmark** (estimate_run_cost):
 
-| Operation | Time | Overhead |
-| --- | --- | --- |
+| Operation   | Time      | Overhead                |
+| ----------- | --------- | ----------------------- |
 | CPU cost    | 10 μs     | Negligible              |
 | Memory cost | 5 μs      | Negligible              |
 | Row cost    | 20 μs     | Negligible              |
@@ -860,6 +869,7 @@ if env != "production":
 # ❌ WRONG: Uses latest data (look-ahead bias)
 @step(inputs=("ds://raw/a_share/daily_bars",), ...)
 def build_features(rows): ...
+
 
 # ✅ CORRECT: Uses PIT zipper (no look-ahead)
 @step(inputs=("ds://pit/a_share/daily_bars_zipper",), ...)

@@ -9,8 +9,8 @@
 
 Lifecycle states (minimal):
 
-| State | Trigger | Allowed actions | Evidence |
-| --- | --- | --- | --- |
+| State         | Trigger            | Allowed actions | Evidence            |
+| ------------- | ------------------ | --------------- | ------------------- |
 | active        | normal production  | read/write      | catalog record      |
 | archived      | retention reached  | read-only       | archive log         |
 | legal_hold    | compliance request | read-only       | legal hold ticket   |

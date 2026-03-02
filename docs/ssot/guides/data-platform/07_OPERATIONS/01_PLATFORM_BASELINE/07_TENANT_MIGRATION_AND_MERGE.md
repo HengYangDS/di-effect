@@ -13,8 +13,8 @@ Key takeaways:
 - Old namespaces remain read-only during transition.
 - Backfills are pinned to known releases.
 
-| Scenario | Steps | Risk Control |
-| --- | --- | --- |
+| Scenario      | Steps                                    | Risk Control     |
+| ------------- | ---------------------------------------- | ---------------- |
 | Split tenant  | clone namespace, remap queues            | dry-run in test  |
 | Merge tenants | unify catalogs, re-tag tiers             | audit + approval |
 | Move pipeline | update `resource.queue`, `catalog.owner` | staged deploy    |

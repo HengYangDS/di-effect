@@ -71,8 +71,10 @@ extract = extract_step(
     },
 )
 
+
 @step(name="merge_zipper", inputs=("bars_cdc",), outputs=("merge_output",))
 def merge_zipper(events): ...
+
 
 spec = pipeline("a_share_daily_cdc_pit").steps(extract, merge_zipper, ...).build()
 ```

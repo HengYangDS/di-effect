@@ -9,8 +9,8 @@
 
 Baseline matrix (example):
 
-| Classification | Example fields | Default access | Redaction | Notes |
-| --- | --- | --- | --- | --- |
+| Classification | Example fields                        | Default access | Redaction    | Notes                     |
+| -------------- | ------------------------------------- | -------------- | ------------ | ------------------------- |
 | public         | symbol, trade_date                    | allow          | none         | safe for broad sharing    |
 | internal       | price, volume, vwap                   | allow          | none         | internal usage only       |
 | confidential   | order_id, position_id                 | restricted     | mask         | requires role + approval  |

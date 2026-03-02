@@ -8,8 +8,8 @@
 
 Required fields:
 
-| Field | Type | Notes |
-| --- | --- | --- |
+| Field            | Type | Notes                 |
+| ---------------- | ---- | --------------------- |
 | `review_id`      | str  | unique id             |
 | `window.start`   | date | review start date     |
 | `window.end`     | date | review end date       |

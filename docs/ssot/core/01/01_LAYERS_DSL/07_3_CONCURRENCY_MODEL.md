@@ -52,6 +52,7 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 T = TypeVar("T")
 
+
 class Injector:
     def resolve(self, dep_type: Type[T]) -> T:
         reg = self._registry.get(dep_type)
@@ -77,6 +78,7 @@ import threading
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.scope.manager import ScopeManager
+
 
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
@@ -113,6 +115,7 @@ from di_effect_core.registry.registry import Registry
 from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar("T")
+
 
 class AsyncInjector:
     def __init__(self) -> None:
@@ -155,8 +158,8 @@ class AsyncInjector:
 
 ### Concurrency model comparison
 
-| Model | Resolution cost | Concurrency | Use cases |
-| --- | --- | --- | --- |
+| Model                | Resolution cost | Concurrency     | Use cases        |
+| -------------------- | --------------- | --------------- | ---------------- |
 | Injector             | Baseline        | Single-threaded | CLI, scripts     |
 | ThreadSafeInjector   | Slight          | Medium (\<100)  | Flask, Django    |
 | AsyncInjector        | Slight          | High (>1000)    | FastAPI, aiohttp |

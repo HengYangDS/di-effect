@@ -18,7 +18,7 @@ from typing import Optional
 
 from typer import BadParameter
 
-from di_effect_cli.cli import rich_print
+from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.models import ConfigValue
 from di_effect_cli.doctor.serializers import emit_json
 from di_effect_cli.doctor.serializers import format_value

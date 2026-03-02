@@ -40,8 +40,8 @@ Scenario:
 
 Acceptance checks:
 
-| Check | Evidence | Pass criteria |
-| --- | --- | --- |
+| Check         | Evidence                                    | Pass criteria               |
+| ------------- | ------------------------------------------- | --------------------------- |
 | Row count     | counts by partition                         | within `obs.volume.min/max` |
 | Checksum      | hash diff by partition                      | within tolerance            |
 | Freshness     | `data.freshness.s` vs `obs.freshness_sla_s` | within SLA                  |
@@ -92,8 +92,8 @@ Scenario:
 
 Acceptance checks:
 
-| Check | Evidence | Pass criteria |
-| --- | --- | --- |
+| Check             | Evidence                       | Pass criteria     |
+| ----------------- | ------------------------------ | ----------------- |
 | Schema alignment  | schema registry or schema diff | compatible        |
 | Key uniqueness    | dedup sample report            | no duplicate keys |
 | Merge determinism | repeat merge result checksum   | stable            |

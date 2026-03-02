@@ -68,10 +68,12 @@ extract_csv = extract_step(
     outputs=("bars_csv",),
 )
 
+
 @step(
     name="normalize_events", inputs=("bars_rdbms", "bars_csv"), outputs=("cdc_payload",)
 )
 def normalize_events(rdbms_rows, csv_rows): ...
+
 
 spec = (
     pipeline("a_share_daily_multi_source_pit")

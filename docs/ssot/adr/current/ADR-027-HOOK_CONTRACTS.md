@@ -123,22 +123,22 @@ emissions.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant            | How the design guarantees it                                 |
+| -------------------- | ------------------------------------------------------------ |
 | Stable taxonomy      | Single hook list in this ADR and `di_effect_core.hooks.core` |
 | No-raise hook safety | Emission wrapper suppresses plugin exceptions                |
 
 ### Hook Interface - SSOT
 
-| Hook name | Required args | Purpose |
-| --- | --- | --- |
+| Hook name  | Required args          | Purpose                                                     |
+| ---------- | ---------------------- | ----------------------------------------------------------- |
 | `on_event` | `event: EventEnvelope` | Handle core event envelope                                  |
 | `encode`   | `obj`, `obj_type`      | Custom encoder used by `serde.hooks.safe_encode_with_hooks` |
 
 ### Event Taxonomy - SSOT
 
-| Event name | Required payload fields | Optional payload fields | Purpose |
-| --- | --- | --- | --- |
+| Event name             | Required payload fields                                         | Optional payload fields             | Purpose                        |
+| ---------------------- | --------------------------------------------------------------- | ----------------------------------- | ------------------------------ |
 | `di.resolve.start`     | `dependency`, `scope`, `path`, `backend`                        | -                                   | Start DI resolution            |
 | `di.resolve.end`       | `dependency`, `scope`, `path`, `backend`, `duration_ms`         | -                                   | End DI resolution              |
 | `di.resolve.error`     | `dependency`, `scope`, `path`, `backend`, `error`, `error_type` | `error_code`                        | DI resolution failure          |
@@ -262,8 +262,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk                                                                | Impact                  | Level  | Mitigation                       |
+| ------------------------------------------------------------------- | ----------------------- | ------ | -------------------------------- |
 | Overloaded payloads                                                 | Performance regressions | Medium | Keep payloads small; use context |
 | Drift across docs and code ([ADR_CODE_LINKS](../ADR_CODE_LINKS.md)) | Plugin breakage         | Medium | ADR is SSOT; enforce in reviews  |
 
@@ -278,8 +278,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option                       | Assessment                          | Conclusion  |
+| ---------------------------- | ----------------------------------- | ----------- |
 | Hard-coded logging in core   | Violates neutrality and testability | Not adopted |
 | Ad-hoc hook names per module | High drift risk                     | Not adopted |
 
@@ -306,6 +306,7 @@ from pluggy import HookspecMarker
 from di_effect_core.events.envelope import EventEnvelope
 
 hookspec = HookspecMarker("di_effect_core")
+
 
 class HookSpecs:
     @hookspec
@@ -334,8 +335,8 @@ def emit_event(pm, event) -> None:
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                                                  |
+| ------- | ---------- | ----------------------------------------------------------------------- |
 | 1.4     | 2026-02-18 | Align hook module paths to `hooks.core` and optional hooks adapter      |
 | 1.3     | 2026-02-10 | Add schema_version + context identifiers + error_code in event payloads |
 | 1.2     | 2026-01-31 | Switch to event envelope (`on_event`) and encoder hook (`encode`)       |

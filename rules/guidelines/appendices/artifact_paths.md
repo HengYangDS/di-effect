@@ -2,8 +2,8 @@
 
 All generated outputs live under the artifact root (`var/`). This map is project-specific reference.
 
-| Path | Purpose |
-| --- | --- |
+| Path                 | Purpose                                            |
+| -------------------- | -------------------------------------------------- |
 | `var/artifacts/`     | Generated assets (docs, E2E outputs).              |
 | `var/cache/`         | Pycache, pytest, Hypothesis, ruff, mypy caches.    |
 | `var/data/`          | Local DBs and snapshots (DuckDB/SQLite).           |

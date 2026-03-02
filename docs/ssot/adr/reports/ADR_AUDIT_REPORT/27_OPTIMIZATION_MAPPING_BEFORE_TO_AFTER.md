@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
-| ADR | Current role | Required change |
-| --- | --- | --- |
+| ADR     | Current role                    | Required change                                                                                                                                                                                                                                              |
+| ------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ADR-002 | Five-layer architecture         | Add minimal app workflow and API surface constraints                                                                                                                                                                                                         |
 | ADR-003 | Effect standardization          | Clarify FP boundary: Result/Effect are FP abstractions; Computation is a policy wrapper                                                                                                                                                                      |
 | ADR-005 | Scope abstraction               | Add SESSION scope, clear_session, lifecycle protocol, scoped cache policy                                                                                                                                                                                    |

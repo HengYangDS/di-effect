@@ -15,8 +15,8 @@ Profile metrics:
 
 Drift triggers (example):
 
-| Metric | Threshold | Action |
-| --- | --- | --- |
+| Metric             | Threshold                          | Action            |
+| ------------------ | ---------------------------------- | ----------------- |
 | PSI                | `policy.drift.psi_threshold`       | alert + observe   |
 | KS                 | `policy.drift.ks_threshold`        | replay comparison |
 | key quantile shift | `policy.drift.quantile_multiplier` | quarantine        |

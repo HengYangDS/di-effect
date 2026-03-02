@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
-| Section | Link |
-| --- | --- |
+| Section                              | Link                                                                                                       |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | Page Layout                          | [Page Layout](02_1_PAGE_LAYOUT.md#page-layout)                                                             |
 | Document Structure (Pyramid)         | [Document Structure (Pyramid)](02_1_PAGE_LAYOUT.md#document-structure---pyramid)                           |
 | Standard Section Template (Optional) | [Standard Section Template (Optional)](02_1_PAGE_LAYOUT.md#standard-section-template---optional)           |

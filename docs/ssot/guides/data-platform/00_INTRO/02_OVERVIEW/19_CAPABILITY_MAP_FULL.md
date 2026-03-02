@@ -12,8 +12,8 @@ Key takeaways:
 - Each capability maps to a clear boundary (core policy, adapter implementation, or external
   system).
 
-| Capability | Contract surface | Boundary | Coverage |
-| --- | --- | --- | --- |
+| Capability              | Contract surface                 | Boundary         | Coverage             |
+| ----------------------- | -------------------------------- | ---------------- | -------------------- |
 | Ingestion and IO        | `source.*`/`sink.*` + connectors | adapters         | Extension            |
 | Orchestration + runtime | PipelineSpec + AdapterContext    | adapters         | Extension            |
 | PIT/CDC/backfill        | `checkpoint.*` + `backfill.*`    | adapters         | Extension            |
@@ -36,8 +36,8 @@ Notes:
 
 ## Operating Model
 
-| Mode | Owner | Delivery |
-| --- | --- | --- |
+| Mode             | Owner       | Delivery            |
+| ---------------- | ----------- | ------------------- |
 | Self-serve       | analyst/dev | scripts + metadata  |
 | Platform-managed | platform    | adapters + policies |
 | Hybrid           | shared      | gated promotion     |

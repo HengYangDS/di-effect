@@ -7,8 +7,8 @@
 
 > **Goal**: Standardize quality checks before promotion.
 
-| Check | Purpose | Failure action |
-| --- | --- | --- |
+| Check          | Purpose                   | Failure action    |
+| -------------- | ------------------------- | ----------------- |
 | schema/version | enforce schema match      | block release     |
 | row_count      | detect volume drift       | quarantine window |
 | null_ratio     | guard critical fields     | warn or block     |

@@ -21,8 +21,8 @@ Deliverables:
 
 ### GOV-04.07.01 Evidence pack alignment
 
-| Deliverable | Related governance sections | Notes |
-| --- | --- | --- |
+| Deliverable             | Related governance sections                                                                            | Notes                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------- |
 | `sla_metrics.csv`       | GOV-06.07 in `../06_sla/sla_baselines.md`, GOV-09.01 in `../09_observability/sla_metrics.md`           | Baselines and metric list.          |
 | `quality_report.json`   | GOV-02.03 in `../02_quality/quality_gates.md`, GOV-07.01 in `../02_quality/quality_drift.md`           | Rule gates and drift thresholds.    |
 | `lineage_snapshot.json` | GOV-02.06 in `../02_quality/lineage_events.md`, GOV-09.03 in `../09_observability/data_map_sync.md`    | Lineage events and data map sync.   |

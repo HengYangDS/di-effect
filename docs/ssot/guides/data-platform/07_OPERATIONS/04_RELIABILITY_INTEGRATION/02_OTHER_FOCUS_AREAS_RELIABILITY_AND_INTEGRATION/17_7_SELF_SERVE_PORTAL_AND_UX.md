@@ -7,16 +7,16 @@
 
 > **Goal**: Let users discover and operate data safely.
 
-| Capability | Audience | Notes |
-| --- | --- | --- |
+| Capability         | Audience | Notes               |
+| ------------------ | -------- | ------------------- |
 | Catalog + search   | analysts | powered by lineage  |
 | Quality dashboards | owners   | show `quality.pass` |
 | Access request     | all      | RBAC/ABAC workflow  |
 
 Portal module map:
 
-| Module | Audience | Guardrail | Evidence |
-| --- | --- | --- | --- |
+| Module             | Audience  | Guardrail             | Evidence       |
+| ------------------ | --------- | --------------------- | -------------- |
 | Catalog search     | analysts  | classification filter | access log     |
 | Pipeline templates | engineers | policy lint           | run history    |
 | Quality dashboard  | owners    | SLA/SLO view          | audit          |
@@ -25,8 +25,8 @@ Portal module map:
 
 Role capability matrix:
 
-| Role | Request | Run | Approve | View raw |
-| --- | --- | --- | --- | --- |
+| Role     | Request | Run     | Approve | View raw |
+| -------- | ------- | ------- | ------- | -------- |
 | Analyst  | yes     | limited | no      | no       |
 | Engineer | yes     | yes     | no      | scoped   |
 | Owner    | yes     | yes     | yes     | scoped   |

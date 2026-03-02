@@ -48,8 +48,8 @@ Key takeaways:
 
 Why both `steps` and `edges` (MECE boundary):
 
-| Element | SSOT for | Carries | Missing if removed |
-| --- | --- | --- | --- |
+| Element | SSOT for         | Carries                                | Missing if removed                              |
+| ------- | ---------------- | -------------------------------------- | ----------------------------------------------- |
 | `steps` | Node definitions | `fn`, `name`, metadata, inputs/outputs | Cannot configure nodes or validate policies     |
 | `edges` | Graph topology   | execution order + fanout               | Cannot express dependencies or scheduling order |
 
@@ -58,15 +58,19 @@ from typing import Dict, List
 
 from di_effect_data.pipeline.steps import pipeline, step
 
+
 class Config:
     def __init__(self, source: str = "orders.csv") -> None:
         self.source = source
+
 
 class Rules:
     def __init__(self, keep_keys: List[str]) -> None:
         self.keep_keys = keep_keys
 
+
 Rows = List[Dict[str, object]]
+
 
 class Warehouse:
     def __init__(self) -> None:
@@ -76,6 +80,7 @@ class Warehouse:
         self.rows.extend(rows)
         return len(rows)
 
+
 @step
 def extract(configuration: Config) -> Rows:
     return [
@@ -83,13 +88,16 @@ def extract(configuration: Config) -> Rows:
         {"order_id": 2, "amount": 15.5, "source": configuration.source},
     ]
 
+
 @step
 def transform(rows: Rows, rules: Rules) -> Rows:
     return [{key: row[key] for key in rules.keep_keys if key in row} for row in rows]
 
+
 @step
 def load(rows: Rows, warehouse: Warehouse) -> int:
     return warehouse.write(rows)
+
 
 etl = (
     pipeline("orders_etl")
@@ -151,15 +159,19 @@ from typing import Dict, List
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 
+
 class Config:
     def __init__(self, source: str = "orders.csv") -> None:
         self.source = source
 
+
 Rows = List[Dict[str, object]]
+
 
 @step(name="extract", retries=2, timeout_s=300, tags=("etl",))
 def extract(configuration: Config) -> Rows:
     return [{"order_id": 1, "amount": 10.0, "source": configuration.source}]
+
 
 spec = pipeline("orders_etl").steps(extract).build()
 ```
@@ -199,8 +211,8 @@ The same PipelineSpec powers all paths.
 
 Data passing modes:
 
-| Mode | Data Flow | Orchestrator Fit | Notes |
-| --- | --- | --- | --- |
+| Mode                   | Data Flow                         | Orchestrator Fit | Notes                      |
+| ---------------------- | --------------------------------- | ---------------- | -------------------------- |
 | Materialized (default) | Read/write datasets               | All              | Use storage or IO managers |
 | In-memory (local)      | Pass Python objects               | Local only       | Not safe across processes  |
 | Hybrid                 | Small in memory, large in storage | Limited          | Validate payload size      |
@@ -280,8 +292,8 @@ Key takeaways:
 - IO, credentials, retries, and policy live in metadata or adapters.
 - External config drives environment differences.
 
-| Pattern | App code | Metadata focus | Best fit |
-| --- | --- | --- | --- |
+| Pattern        | App code                     | Metadata focus                                      | Best fit                |
+| -------------- | ---------------------------- | --------------------------------------------------- | ----------------------- |
 | SQL extract    | `sql_step`                   | `SQL_*`, `outputs`                                  | RDBMS to file/warehouse |
 | ELT in-db      | `dolphindb_step`             | `DDB_*`, `inputs/outputs`                           | in-db transforms        |
 | Extract + load | `extract_step` + `load_step` | `source.*`, `sink.*`                                | file/API ingestion      |
@@ -360,6 +372,7 @@ from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
+
 @frozen(slots=True)
 class TriggerSpec:
     type: str
@@ -392,6 +405,7 @@ from typing import Dict, Optional
 from di_effect_core.injector.core import Injector
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.validation import validate_spec
+
 
 def run_pipeline_locally(
     spec: PipelineSpec,

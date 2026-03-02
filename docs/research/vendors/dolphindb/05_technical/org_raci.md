@@ -11,8 +11,8 @@
 
 ### DDB-06.03.01 Responsibility matrix (simplified)
 
-| Role | L1 | L2 | L3 | Notes |
-| --- | --- | --- | --- | --- |
+| Role              | L1                  | L2                      | L3                | Notes             |
+| ----------------- | ------------------- | ----------------------- | ----------------- | ----------------- |
 | Platform          | SLA/resources       | orchestration/stability | archive/replay    | shared runbooks   |
 | Data engineering  | capture/processing  | patch/clean             | PIT/CDC           | data correctness  |
 | Research/analysis | validation/feedback | quality acceptance      | factor validation | business sign-off |

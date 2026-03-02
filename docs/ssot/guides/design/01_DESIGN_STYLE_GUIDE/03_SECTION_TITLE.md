@@ -20,8 +20,8 @@
 
 ## Information Density
 
-| Element | Limit |
-| --- | --- |
+| Element       | Limit                                                  |
+| ------------- | ------------------------------------------------------ |
 | Table columns | \<= 5                                                  |
 | List items    | \<= 7                                                  |
 | Code lines    | \<= 100                                                |

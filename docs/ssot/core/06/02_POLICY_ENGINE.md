@@ -34,8 +34,8 @@ This document defines the **policy engine** used to unify semantic validation un
 
 > **Section Goal**: Establish the policy engine as the SSOT for semantic validation rules.
 
-| Goal | Outcome |
-| --- | --- |
+| Goal              | Outcome                                                |
+| ----------------- | ------------------------------------------------------ |
 | **SSOT**          | All semantic validation routes through a single engine |
 | **MECE**          | Rules are registered once and scoped explicitly        |
 | **Injectability** | Policies are passed in, not hidden globals             |
@@ -46,8 +46,8 @@ This document defines the **policy engine** used to unify semantic validation un
 
 > **Section Goal**: Define the minimal API surface for policy evaluation.
 
-| Primitive | Role | Notes |
-| --- | --- | --- |
+| Primitive       | Role                  | Notes                                      |
+| --------------- | --------------------- | ------------------------------------------ |
 | `PolicyContext` | Inputs for evaluation | `data`, `scope`, `strict`, optional `meta` |
 | `PolicyRule`    | Single rule unit      | Optional `scopes` filtering                |
 | `PolicyEngine`  | Registry + executor   | Priority-ordered, stable iteration         |
@@ -98,10 +98,12 @@ from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.policy.rule import PolicyRule
 from di_effect_core.diagnostics.validation import issue
 
+
 def rule(ctx: PolicyContext):
     if ctx.data.get("feature.enabled") is True and not ctx.data.get("feature.owner"):
         return [issue("feature.owner is required", key="feature.owner")]
     return []
+
 
 engine = PolicyEngine()
 engine.register(PolicyRule(name="feature_owner", scopes=("pipeline",), handler=rule))

@@ -4,8 +4,8 @@
 
 ## GOV-02.02 Ingest Strategy Matrix
 
-| Source type | Mode | Target layer | Idempotent key | Latency and backfill |
-| --- | --- | --- | --- | --- |
+| Source type    | Mode          | Target layer | Idempotent key | Latency and backfill                            |
+| -------------- | ------------- | ------------ | -------------- | ----------------------------------------------- |
 | MySQL sync     | CDC + batch   | Raw to ODS   | pk + source_ts | `policy.sla.l2.baseline_s`; replay by source_ts |
 | FTP files      | batch         | Raw to ODS   | file_hash      | `policy.sla.l3.baseline_s`; replay + dedup      |
 | Object storage | batch         | Raw to ODS   | file_hash      | `policy.sla.l3.baseline_s`; replay + dedup      |

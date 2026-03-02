@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
 
-| Recipe | Source | Sink | Required Keys |
-| --- | --- | --- | --- |
+| Recipe                | Source                           | Sink                      | Required Keys                                                  |
+| --------------------- | -------------------------------- | ------------------------- | -------------------------------------------------------------- |
 | RDBMS -> File         | `source.type=rdbms`              | `sink.type=file`          | `RESOURCE_URI`, `SQL_DIALECT`, `sink.path`, `sink.format`      |
 | RDBMS -> DuckDB       | `source.type=rdbms`              | `sink.type=duckdb`        | `RESOURCE_URI`, `SQL_DIALECT`, `sink.table`                    |
 | File/FTP/S3 -> DuckDB | `source.type` in {file, ftp, s3} | `sink.type=duckdb`        | `source.path` or `source.uri`, `source.format`, `sink.table`   |

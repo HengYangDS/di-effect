@@ -69,8 +69,8 @@ DEFAULT_SCORE_CONFIG = {
 
 DEFAULT_GIT_CONFIG = {
     'enabled': False,
-    'branch_strategy': 'agent',
-    'branch_prefix': 'agents',
+    'branch_strategy': 'task',
+    'branch_prefix': 'task',
     'commit_message_template': '{type}{scope}: {task_id} | {title}',
     'commit_type_default': 'chore',
     'commit_types': [
@@ -96,7 +96,7 @@ DEFAULT_GIT_CONFIG = {
     'require_index_clean': True,
     'auto_include_unrelated': False,
     'auto_include_untracked': False,
-    'allow_untracked': False,
+    'allow_untracked': True,
     'max_files': 15,
     'max_lines': 200,
     'sync_files_on_commit': True,

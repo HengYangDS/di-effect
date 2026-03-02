@@ -8,8 +8,8 @@ Interactive Jupyter notebooks for hands-on learning of di-effect patterns.
 
 **Complement, not replace** the Python examples:
 
-| Python Examples (`examples/`) | Jupyter Notebooks (`examples/notebooks/`) |
-| --- | --- |
+| Python Examples (`examples/`)   | Jupyter Notebooks (`examples/notebooks/`) |
+| ------------------------------- | ----------------------------------------- |
 | ✅ Production-ready code        | 🎓 Interactive learning                   |
 | ✅ Tested in CI/CD              | 🧪 Experimentation                        |
 | ✅ Git-friendly                 | 📊 Rich visualizations                    |

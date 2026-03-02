@@ -58,8 +58,8 @@ Key points:
 
 ## Data Platform Canonical Mapping
 
-| Concept | Canonical Artifact | Evidence |
-| --- | --- | --- |
+| Concept               | Canonical Artifact                                                        | Evidence                                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pipeline spec         | `PipelineSpec`, `StepSpec`                                                | `packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py`, `docs/ssot/guides/data-platform/01_DSL.md`, `docs/ssot/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
 | Plan                  | `PipelinePlan`, `PipelineCompiler.compile_spec`                           | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`                                                                                                                 |
 | Runner                | `PipelineRunner.run_plan` -> `Injector.run`                               | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `packages/di-effect-core/src/di_effect_core/compiler/spec_plan.py`                                             |
@@ -114,8 +114,8 @@ Canonical references:
 
 ## Coverage Matrix
 
-| Coverage item | Canonical artifact | Evidence |
-| --- | --- | --- |
+| Coverage item                              | Canonical artifact                                                | Evidence                                                                                                                                                           |
+| ------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule                                | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/core/01/01_LAYERS_DSL.md`                                                                          |
 | Canonical SSOT model                       | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/REGISTRY.md`, `docs/ssot/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md`                        |
 | DSL minimalism + deterministic compile     | Edge normalization + stable order + metadata precedence           | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `docs/ssot/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md`                                       |

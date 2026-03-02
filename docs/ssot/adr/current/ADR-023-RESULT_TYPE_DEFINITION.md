@@ -171,8 +171,8 @@ encoder contract.
 
 ### Key Properties Coverage
 
-| Invariant | How the design guarantees it |
-| --- | --- |
+| Invariant             | How the design guarantees it                  |
+| --------------------- | --------------------------------------------- |
 | Sum type semantics    | Two explicit branches with mutual exclusivity |
 | Explicit boundary     | Core composition does not catch exceptions    |
 | Deterministic failure | Failure short-circuits in O(1)                |
@@ -180,8 +180,8 @@ encoder contract.
 
 #### Key Object Mapping - SSOT
 
-| Component | Data Structure | Rationale |
-| --- | --- | --- |
+| Component   | Data Structure                              | Rationale                                       |
+| ----------- | ------------------------------------------- | ----------------------------------------------- |
 | Result Core | Closed hierarchy (Result, Success, Failure) | Algebraic correctness and composability         |
 | Exact API   | Core combinators (no capture)               | Transparency, lawfulness, and minimal overhead  |
 | Safe API    | Explicit boundary layer                     | Opt-in exception capture without polluting core |
@@ -356,8 +356,8 @@ capture boundary.
 
 #### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-| --- | --- | --- | --- |
+| Risk               | Impact                          | Level  | Mitigation                                   |
+| ------------------ | ------------------------------- | ------ | -------------------------------------------- |
 | Misuse of Safe API | Boundary becomes implicit       | Medium | Document boundary rules and review checklist |
 | Metadata misuse    | Overloaded or sensitive context | Medium | Redaction policy and size limits             |
 | Error chain noise  | Overly large diagnostics        | Low    | Depth limit and cycle guard                  |
@@ -378,8 +378,8 @@ at implementation stage.
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-| --- | --- | --- |
+| Option            | Assessment                    | Conclusion  |
+| ----------------- | ----------------------------- | ----------- |
 | Exceptions only   | Not composable, not typed     | Not adopted |
 | Implicit capture  | Breaks algebraic transparency | Not adopted |
 | Heavy schema libs | Excessive dependency cost     | Not adopted |
@@ -412,8 +412,8 @@ Appendix content is retained in this ADR; no external appendix file is required.
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
+| Version | Date       | Change                                          |
+| ------- | ---------- | ----------------------------------------------- |
 | 4.9     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 4.8     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial Result concept                          |

@@ -18,8 +18,8 @@ Actions:
 
 State model:
 
-| State | Trigger | Action | Exit |
-| --- | --- | --- | --- |
+| State   | Trigger                 | Action           | Exit              |
+| ------- | ----------------------- | ---------------- | ----------------- |
 | normal  | backlog below threshold | publish normally | -                 |
 | warning | backlog rising          | watermark tuning | 3 windows stable  |
 | degrade | latency exceeds         | degrade output   | backlog falling   |

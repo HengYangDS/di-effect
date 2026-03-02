@@ -14,8 +14,8 @@ your production environment.
 
 ## Default Limits
 
-| Limit | Default | Purpose |
-| --- | --- | --- |
+| Limit                   | Default | Purpose                                               |
+| ----------------------- | ------- | ----------------------------------------------------- |
 | `max_resolution_depth`  | 100     | Prevent stack overflow from deep dependency chains    |
 | `max_graph_size`        | 10,000  | Prevent memory exhaustion from unbounded graphs       |
 | `max_singletons`        | 10,000  | Prevent memory exhaustion from singleton cache growth |

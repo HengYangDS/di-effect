@@ -8,8 +8,8 @@
 
 #### Trade-off Hierarchy (High weight wins)
 
-| Factor | Weight | Decision Rule | Hard Constraint |
-| --- | --- | --- | --- |
+| Factor          | Weight | Decision Rule                 | Hard Constraint              |
+| --------------- | ------ | ----------------------------- | ---------------------------- |
 | Simplicity      | High   | Fewer parts wins              | > 3 components = too complex |
 | Maintainability | High   | Understandable in 6mo wins    | > 15 min = refactor          |
 | Risk            | High   | Smaller blast radius wins     | System-wide failure = no     |
