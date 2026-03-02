@@ -69,6 +69,7 @@ LINT_ALLOWED_SUBDIR_FILES = {
     'yaml': {
         'README.md',
         'yamllint.yaml',
+        'spectral.yaml',
     },
     'toml': {
         'README.md',

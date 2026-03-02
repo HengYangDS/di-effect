@@ -129,6 +129,20 @@ policy:
       - var/artifacts/likec4/
       - var/reports/compliance/
 
+precommit:
+  stage: policy
+  script:
+    - apt-get update
+    - apt-get install -y nodejs npm
+    - python -m pip install --upgrade pip
+    - |
+      if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+        python -m pip install -r .config/requirements/requirements-dev.lock
+      else
+        python -m pip install -r .config/requirements/requirements-dev.txt
+      fi
+    - python -m pre_commit run --all-files --hook-stage manual --color always
+
 docs:
   stage: docs
   script:

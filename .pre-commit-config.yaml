@@ -13,7 +13,7 @@ repos:
   - id: check-json
     exclude: ^rules/lint/baselines/pydoclint-baseline\.json$
   - id: pretty-format-json
-    args: [--autofix, --indent, '2', --no-sort-keys]
+    args: [--autofix, --indent, "2", --no-sort-keys]
     exclude: (^rules/lint/baselines/pydoclint-baseline\.json$|\.ipynb$)
   - id: end-of-file-fixer
   - id: mixed-line-ending
@@ -27,7 +27,7 @@ repos:
   rev: v3.12.0-2
   hooks:
   - id: shfmt
-    args: [-i, '2', -bn, -ci, -s]
+    args: [-i, "2", -bn, -ci, -s]
 - repo: https://github.com/shellcheck-py/shellcheck-py
   rev: v0.11.0.1
   hooks:
@@ -42,7 +42,7 @@ repos:
   rev: v2.16.0
   hooks:
   - id: pretty-format-yaml
-    args: [--autofix, --indent, '2', --preserve-quotes]
+    args: [--autofix, --indent, "2", --preserve-quotes]
     exclude: ^\.config/lint/markdown/\.markdownlint-cli2\.yaml$
 - repo: https://github.com/adrienverge/yamllint
   rev: v1.35.1
@@ -72,7 +72,7 @@ repos:
     types: [python]
 
   # ============================================================================
-  # Notebooks / JSON Schema / Secrets
+  # Notebooks / JSON Schema / Secrets / Spectral
   # ============================================================================
 - repo: https://github.com/kynan/nbstripout
   rev: 0.6.1
@@ -85,7 +85,7 @@ repos:
   hooks:
   - id: check-jsonschema
     name: Validate JSON Schemas
-    files: ^resources/schema/.*\\.json$
+    files: ^resources/schema/.*\.json$
     args: [--schemafile, https://json-schema.org/draft-07/schema]
 - repo: https://github.com/gitleaks/gitleaks
   rev: v8.18.4
@@ -101,6 +101,14 @@ repos:
       # ------------------------------------------------------------------------
       # Code Quality
       # ------------------------------------------------------------------------
+  - id: spectral
+    name: Spectral lint (JSON/YAML schemas)
+    entry: npx spectral lint
+    language: system
+    types_or: [json, yaml]
+    files: ^resources/schema/.*\.(json|ya?ml)$
+    args: [--ruleset, .config/lint/yaml/spectral.yaml, --ignore-unknown-format]
+    stages: [manual]
   - id: docformatter
     name: Docstring format (docformatter)
     entry: python -m scripts.run.run_docformatter

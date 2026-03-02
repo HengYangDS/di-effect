@@ -41,6 +41,7 @@ Lint configs are organized by domain-specific subdirectories.
 - `README.md`: Entry point for YAML lint configs.
 - `yamllint.yaml`: yamllint rules (document-start disabled, 500-col warning, consistent seq
   indentation, relaxed truthy).
+- `spectral.yaml`: minimal Spectral ruleset to validate JSON/YAML files as draft-07 JSON Schema.
 
 ### TOML (`.config/lint/toml/`)
 
