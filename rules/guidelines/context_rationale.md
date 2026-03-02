@@ -113,7 +113,8 @@ version handling.
 - In scripts/tools/entrypoints that use Typer, define `app = typer.Typer(...)` and CLI
   option/argument constants in the CLI section, never in Imports or Config.
 - In Typer scripts/tools/entrypoints, place `@app.command`/`@app.callback` functions in the CLI
-  section; keep helper functions in Helpers, and keep Main limited to `main()` plus the `if __name__` block below.
+  section; keep helper functions in Helpers, and keep Main limited to `main()` plus the
+  `if __name__` block below.
 - Script/tool/entrypoint helper visibility: scripts/tools/entrypoints allow public only for CLI
   command/callbacks and `main()`; all other helpers must be private (prefix `_`). Examples may
   expose public helpers only when they are the teaching API or referenced externally; otherwise keep
