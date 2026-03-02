@@ -14,7 +14,7 @@ repos:
     exclude: ^rules/lint/baselines/pydoclint-baseline\.json$
   - id: pretty-format-json
     args: [--autofix, --indent, '2', --no-sort-keys]
-    exclude: ^rules/lint/baselines/pydoclint-baseline\.json$
+    exclude: (^rules/lint/baselines/pydoclint-baseline\.json$|\.ipynb$)
   - id: end-of-file-fixer
   - id: mixed-line-ending
     args: [--fix=lf]
@@ -42,7 +42,7 @@ repos:
   rev: v2.16.0
   hooks:
   - id: pretty-format-yaml
-    args: [--autofix, --indent, '2']
+    args: [--autofix, --indent, '2', --preserve-quotes]
     exclude: ^\.config/lint/markdown/\.markdownlint-cli2\.yaml$
 - repo: https://github.com/adrienverge/yamllint
   rev: v1.35.1
@@ -70,6 +70,28 @@ repos:
     name: Ruff format (check-only)
     args: [--check]
     types: [python]
+
+  # ============================================================================
+  # Notebooks / JSON Schema / Secrets
+  # ============================================================================
+- repo: https://github.com/kynan/nbstripout
+  rev: 0.6.1
+  hooks:
+  - id: nbstripout
+    name: Strip Jupyter outputs
+    files: \.ipynb$
+- repo: https://github.com/python-jsonschema/check-jsonschema
+  rev: 0.28.6
+  hooks:
+  - id: check-jsonschema
+    name: Validate JSON Schemas
+    files: ^resources/schema/.*\\.json$
+    args: [--schemafile, https://json-schema.org/draft-07/schema]
+- repo: https://github.com/gitleaks/gitleaks
+  rev: v8.18.4
+  hooks:
+  - id: gitleaks
+    args: [detect, --source, ., --redact]
 
   # ============================================================================
   # Local Repo Gates

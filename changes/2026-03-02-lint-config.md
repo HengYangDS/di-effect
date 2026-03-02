@@ -32,3 +32,10 @@
 ## Validation
 
 - `python -m pre_commit run --all-files` (fails only on compliance report stale)
+
+---
+
+## Updates
+
+- Added `nbstripout` for notebooks, `check-jsonschema` for `resources/schema/*.json`, and
+  `gitleaks` secrets scan.

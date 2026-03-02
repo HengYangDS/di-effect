@@ -60,9 +60,13 @@ DI markers required: Inject/Param/Value/ConfigKey
 
 Details: see Sections 3.1-3.3 and the appendices.
 
+---
+
 ## Non-negotiable
+
 - Branch name must be `task/<task-id>`; commits on other branches are rejected.
-- Staged paths must be a strict subset of `task.files`; `task.files` must be non-empty; untracked paths outside `task.files` are rejected.
+- Staged paths must be a strict subset of `task.files` and `task.files` must be non-empty;
+  untracked paths outside `task.files` are rejected.
 - Auto-include is forbidden (`auto_include_unrelated=false`, `auto_include_untracked=false`).
 - Shared files must list a single merge owner; commits to shared files by non-owner are rejected.
 - Task branches run scoped checks only; full CI required at merge into `dev`/MR.
