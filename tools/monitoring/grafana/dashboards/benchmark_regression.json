@@ -2,7 +2,10 @@
   "id": null,
   "uid": "benchmark-regression-gate",
   "title": "Benchmark Regression Gate",
-  "tags": ["di-effect", "template"],
+  "tags": [
+    "di-effect",
+    "template"
+  ],
   "timezone": "browser",
   "schemaVersion": 38,
   "version": 1,
@@ -19,9 +22,17 @@
       "description": "Metric alias: benchmark.resolution.simple.median_ms",
       "datasource": "Prometheus",
       "targets": [
-        {"expr": "benchmark_resolution_simple_median_ms", "legendFormat": "simple"}
+        {
+          "expr": "benchmark_resolution_simple_median_ms",
+          "legendFormat": "simple"
+        }
       ],
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      }
     },
     {
       "id": 2,
@@ -30,9 +41,17 @@
       "description": "Metric alias: benchmark.resolution.deep.median_ms",
       "datasource": "Prometheus",
       "targets": [
-        {"expr": "benchmark_resolution_deep_median_ms", "legendFormat": "deep"}
+        {
+          "expr": "benchmark_resolution_deep_median_ms",
+          "legendFormat": "deep"
+        }
       ],
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      }
     },
     {
       "id": 3,
@@ -41,9 +60,17 @@
       "description": "Metric alias: benchmark.concurrency_graph.large_graph.median_ms",
       "datasource": "Prometheus",
       "targets": [
-        {"expr": "benchmark_concurrency_graph_large_graph_median_ms", "legendFormat": "large_graph"}
+        {
+          "expr": "benchmark_concurrency_graph_large_graph_median_ms",
+          "legendFormat": "large_graph"
+        }
       ],
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      }
     },
     {
       "id": 4,
@@ -52,9 +79,17 @@
       "description": "Metric alias: benchmark.concurrency_graph.singleton_contention.median_ms",
       "datasource": "Prometheus",
       "targets": [
-        {"expr": "benchmark_concurrency_graph_singleton_contention_median_ms", "legendFormat": "singleton"}
+        {
+          "expr": "benchmark_concurrency_graph_singleton_contention_median_ms",
+          "legendFormat": "singleton"
+        }
       ],
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      }
     },
     {
       "id": 5,
@@ -63,9 +98,17 @@
       "description": "Metric alias: benchmark.regression_ratio",
       "datasource": "Prometheus",
       "targets": [
-        {"expr": "benchmark_regression_ratio", "legendFormat": "ratio"}
+        {
+          "expr": "benchmark_regression_ratio",
+          "legendFormat": "ratio"
+        }
       ],
-      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 16}
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      }
     }
   ]
 }

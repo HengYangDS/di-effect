@@ -15,9 +15,7 @@ description = "Observability extensions for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -38,15 +36,9 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-logging = [
-  "structlog>=20.1,<23; python_version < '3.8'",
-  "structlog>=21.1; python_version >= '3.8'",
-]
+logging = ["structlog>=20.1,<23; python_version < '3.8'", "structlog>=21.1; python_version >= '3.8'"]
 
-metrics = [
-  "prometheus-client==0.12.0; python_version < '3.8'",
-  "prometheus-client>=0.12.0; python_version >= '3.8'",
-]
+metrics = ["prometheus-client==0.12.0; python_version < '3.8'", "prometheus-client>=0.12.0; python_version >= '3.8'"]
 
 otel = [
   "opentelemetry-api==1.12.0; python_version < '3.8'",
@@ -55,14 +47,9 @@ otel = [
   "opentelemetry-sdk>=1.12.0; python_version >= '3.8'",
 ]
 
-resources = [
-  "psutil>=5.7,<5.10; python_version < '3.7'",
-  "psutil>=5.8; python_version >= '3.7'",
-]
+resources = ["psutil>=5.7,<5.10; python_version < '3.7'", "psutil>=5.8; python_version >= '3.7'"]
 
-stdlib = [
-  "di-effect-stdlib[logging]>=0.3.0",
-]
+stdlib = ["di-effect-stdlib[logging]>=0.3.0"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles

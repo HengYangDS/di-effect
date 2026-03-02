@@ -27,7 +27,7 @@ services:
     hostname: broker
     image: ${DATAHUB_CONFLUENT_KAFKA_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/confluentinc/cp-kafka}:${DATAHUB_CONFLUENT_VERSION:-7.9.2}
     ports:
-    - "9093:9092"
+    - 9093:9092
     volumes:
     - ../../var/tools/datahub/broker:/var/lib/kafka/data
   datahub-actions:
@@ -67,7 +67,7 @@ services:
     hostname: datahub-frontend-react
     image: ${DATAHUB_FRONTEND_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-frontend-react}:${DATAHUB_VERSION:-head}
     ports:
-    - "9002:9002"
+    - 9002:9002
     volumes:
     - ../../var/tools/datahub/plugins:/etc/datahub/plugins
     - ./user.props:/datahub-frontend/conf/user.props
@@ -113,7 +113,7 @@ services:
     hostname: datahub-gms
     image: ${DATAHUB_GMS_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-gms}:${DATAHUB_VERSION:-head}
     ports:
-    - "8086:8080"
+    - 8086:8080
     volumes:
     - ../../var/tools/datahub/plugins:/etc/datahub/plugins
   datahub-upgrade:
@@ -170,7 +170,7 @@ services:
     hostname: elasticsearch
     image: ${DATAHUB_SEARCH_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/elasticsearch}:${DATAHUB_SEARCH_TAG:-7.10.1}
     ports:
-    - "9201:9200"
+    - 9201:9200
     volumes:
     - ../../var/tools/datahub/elasticsearch:/usr/share/elasticsearch/data
   elasticsearch-setup:
@@ -216,7 +216,7 @@ services:
     hostname: mysql
     image: ${DATAHUB_MYSQL_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/mysql}:${DATAHUB_MYSQL_VERSION:-8.0}
     ports:
-    - "3307:3306"
+    - 3307:3306
     restart: on-failure
     volumes:
     - ../../var/tools/datahub/mysql:/var/lib/mysql
@@ -255,7 +255,7 @@ services:
     hostname: schema-registry
     image: ${DATAHUB_CONFLUENT_SCHEMA_REGISTRY_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/confluentinc/cp-schema-registry}:${DATAHUB_CONFLUENT_VERSION:-7.9.2}
     ports:
-    - "8082:8081"
+    - 8082:8081
   zookeeper:
     environment:
     - ZOOKEEPER_CLIENT_PORT=2181
@@ -269,7 +269,7 @@ services:
     hostname: zookeeper
     image: ${DATAHUB_CONFLUENT_ZOOKEEPER_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/confluentinc/cp-zookeeper}:${DATAHUB_CONFLUENT_ZOOKEEPER_VERSION:-7.5.0}
     ports:
-    - "2182:2181"
+    - 2182:2181
     volumes:
     - ../../var/tools/datahub/zookeeper/data:/var/lib/zookeeper/data
     - ../../var/tools/datahub/zookeeper/log:/var/lib/zookeeper/log

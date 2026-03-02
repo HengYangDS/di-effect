@@ -36,6 +36,17 @@ Lint configs are organized by domain-specific subdirectories.
 - `vale.ini`: Vale config (styles in `rules/lint/vale/styles/`; `project_strict` applies to
   `rules/` and `docs/ssot/guides/reference/`).
 
+### YAML (`.config/lint/yaml/`)
+
+- `README.md`: Entry point for YAML lint configs.
+- `yamllint.yaml`: yamllint rules (document-start disabled, 500-col warning, consistent seq
+  indentation, relaxed truthy).
+
+### TOML (`.config/lint/toml/`)
+
+- `README.md`: Entry point for TOML lint configs.
+- `taplo.toml`: taplo format/lint config (2-space indent, 120-col width, no key reorder).
+
 ---
 
 ## Baselines and Styles

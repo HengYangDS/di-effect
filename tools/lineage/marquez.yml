@@ -21,7 +21,7 @@ graphql:
 logging:
   level: INFO
   appenders:
-    - type: console
+  - type: console
 
 search:
   enabled: ${SEARCH_ENABLED:-true}
@@ -32,7 +32,7 @@ search:
   password: ${MARQUEZ_SEARCH_PASSWORD}
 
 tags:
-  - name: PII
-    description: Personally identifiable information
-  - name: SENSITIVE
-    description: Contains sensitive information
+- name: PII
+  description: Personally identifiable information
+- name: SENSITIVE
+  description: Contains sensitive information

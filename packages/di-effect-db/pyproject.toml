@@ -15,9 +15,7 @@ description = "Database session helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -39,25 +37,15 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-dolphindb = [
-  "dolphindb>=3.0.3.0; python_version >= '3.8'",
-]
+dolphindb = ["dolphindb>=3.0.3.0; python_version >= '3.8'"]
 
-duckdb = [
-  "duckdb>=0.9.0; python_version >= '3.7'",
-]
+duckdb = ["duckdb>=0.9.0; python_version >= '3.7'"]
 
-mssql = [
-  "pyodbc>=4.0.0",
-]
+mssql = ["pyodbc>=4.0.0"]
 
-mysql = [
-  "pymysql>=1.0.0",
-]
+mysql = ["pymysql>=1.0.0"]
 
-postgres = [
-  "psycopg2-binary>=2.9.0",
-]
+postgres = ["psycopg2-binary>=2.9.0"]
 
 adbc = [
   "adbc-driver-manager>=0.10.0; python_version >= '3.8'",
@@ -65,15 +53,9 @@ adbc = [
   "adbc-driver-sqlite>=0.10.0; python_version >= '3.8'",
 ]
 
-redis = [
-  "redis>=3.5.0; python_version < '3.7'",
-  "redis>=4.5.0; python_version >= '3.7'",
-]
+redis = ["redis>=3.5.0; python_version < '3.7'", "redis>=4.5.0; python_version >= '3.7'"]
 
-sqlalchemy = [
-  "sqlalchemy>=1.4,<2.0; python_version < '3.8'",
-  "sqlalchemy>=1.4; python_version >= '3.8'",
-]
+sqlalchemy = ["sqlalchemy>=1.4,<2.0; python_version < '3.8'", "sqlalchemy>=1.4; python_version >= '3.8'"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles

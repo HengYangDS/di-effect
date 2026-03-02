@@ -10,19 +10,19 @@ services:
       DBT_POSTGRES_USER: ${DBT_POSTGRES_USER}
       DBT_POSTGRES_PASSWORD: ${DBT_POSTGRES_PASSWORD}
       DBT_POSTGRES_DB: ${DBT_POSTGRES_DB}
-      DBT_POSTGRES_PORT: "${DBT_POSTGRES_PORT}"
+      DBT_POSTGRES_PORT: ${DBT_POSTGRES_PORT}
       PYTHONPYCACHEPREFIX: /opt/dbt/var/cache/pycache
     volumes:
-      - ./:/opt/dbt
-      - ../../var/tools/dbt:/opt/dbt/var
+    - ./:/opt/dbt
+    - ../../var/tools/dbt:/opt/dbt/var
     working_dir: /opt/dbt
     ports:
-      - "8085:8085"
+    - 8085:8085
     entrypoint:
-      - /bin/bash
-      - /opt/dbt/scripts/run_dbt.sh
+    - /bin/bash
+    - /opt/dbt/scripts/run_dbt.sh
     networks:
-      - tools_default
+    - tools_default
 
 networks:
   tools_default:

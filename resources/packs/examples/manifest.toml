@@ -10,10 +10,4 @@ owners = ["examples"]
 tags = ["examples"]
 registry = "../../registry/resources.json"
 
-types = [
-  "sql",
-  "ddb",
-  "data",
-  "schema",
-  "template",
-]
+types = ["sql", "ddb", "data", "schema", "template"]

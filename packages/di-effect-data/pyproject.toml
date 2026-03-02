@@ -15,9 +15,7 @@ description = "Pipeline DSL and metadata validation for di-effect."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -45,27 +43,16 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-croniter = [
-  "croniter>=1.0",
-]
+croniter = ["croniter>=1.0"]
 
-kafka = [
-  "kafka-python>=2.0.0",
-]
+kafka = ["kafka-python>=2.0.0"]
 
-memmap = [
-  "numpy>=1.19; python_version < '3.8'",
-  "numpy>=1.21; python_version >= '3.8'",
-]
+memmap = ["numpy>=1.19; python_version < '3.8'", "numpy>=1.21; python_version >= '3.8'"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-data[croniter]",
-  "di-effect-data[kafka]",
-  "di-effect-data[memmap]",
-]
+all = ["di-effect-data[croniter]", "di-effect-data[kafka]", "di-effect-data[memmap]"]
 
 # ==============================================================================
 # Build Tool Configuration

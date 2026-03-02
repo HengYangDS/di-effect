@@ -15,9 +15,7 @@ description = "Event sourcing helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -39,21 +37,14 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-kafka = [
-  "kafka-python>=2.0.0",
-]
+kafka = ["kafka-python>=2.0.0"]
 
-postgres = [
-  "psycopg2-binary>=2.9.0",
-]
+postgres = ["psycopg2-binary>=2.9.0"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-events[kafka]",
-  "di-effect-events[postgres]",
-]
+all = ["di-effect-events[kafka]", "di-effect-events[postgres]"]
 
 # ==============================================================================
 # Build Tool Configuration

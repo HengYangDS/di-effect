@@ -6,5 +6,5 @@ set -euo pipefail
 
 PREFECT_BOOTSTRAP_PACKAGES="${PREFECT_BOOTSTRAP_PACKAGES:-attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions}"
 
-pip install --no-cache-dir ${PREFECT_BOOTSTRAP_PACKAGES}
+pip install --no-cache-dir "${PREFECT_BOOTSTRAP_PACKAGES}"
 prefect server start --host "${PREFECT_SERVER_HOST}" --port "${PREFECT_SERVER_PORT}"

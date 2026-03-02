@@ -3,14 +3,14 @@ version: 1.0.0
 config-version: 2
 profile: di_effect_dbt
 
-model-paths: ["models"]
-seed-paths: ["seeds"]
+model-paths: [models]
+seed-paths: [seeds]
 target-path: "{{ env_var('DI_EFFECT_DBT_VAR', '../../var/tools/dbt') }}/target"
 log-path: "{{ env_var('DI_EFFECT_DBT_VAR', '../../var/tools/dbt') }}/logs"
 packages-install-path: "{{ env_var('DI_EFFECT_DBT_VAR', '../../var/tools/dbt') }}/dbt_packages"
 clean-targets:
-  - "{{ env_var('DI_EFFECT_DBT_VAR', '../../var/tools/dbt') }}/target"
-  - "{{ env_var('DI_EFFECT_DBT_VAR', '../../var/tools/dbt') }}/dbt_packages"
+- "{{ env_var('DI_EFFECT_DBT_VAR', '../../var/tools/dbt') }}/target"
+- "{{ env_var('DI_EFFECT_DBT_VAR', '../../var/tools/dbt') }}/dbt_packages"
 
 models:
   di_effect_dbt:

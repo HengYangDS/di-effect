@@ -15,9 +15,7 @@ description = "Security helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -37,26 +35,16 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-bcrypt = [
-  "bcrypt>=3.2.0",
-]
+bcrypt = ["bcrypt>=3.2.0"]
 
-cryptography = [
-  "cryptography>=3.4.0",
-]
+cryptography = ["cryptography>=3.4.0"]
 
-pyjwt = [
-  "pyjwt>=2.3.0",
-]
+pyjwt = ["pyjwt>=2.3.0"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-security[bcrypt]",
-  "di-effect-security[cryptography]",
-  "di-effect-security[pyjwt]",
-]
+all = ["di-effect-security[bcrypt]", "di-effect-security[cryptography]", "di-effect-security[pyjwt]"]
 
 # ==============================================================================
 # Build Tool Configuration

@@ -15,9 +15,7 @@ description = "Cloud environment helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -38,22 +36,14 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-boto3 = [
-  "boto3==1.23.10; python_version < '3.7'",
-  "boto3>=1.26.0; python_version >= '3.7'",
-]
+boto3 = ["boto3==1.23.10; python_version < '3.7'", "boto3>=1.26.0; python_version >= '3.7'"]
 
-oss = [
-  "oss2>=2.16.0",
-]
+oss = ["oss2>=2.16.0"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-cloud[boto3]",
-  "di-effect-cloud[oss]",
-]
+all = ["di-effect-cloud[boto3]", "di-effect-cloud[oss]"]
 
 # ==============================================================================
 # Build Tool Configuration

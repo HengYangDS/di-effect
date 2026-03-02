@@ -3,25 +3,48 @@
   "$id": "https://di-effect.dev/schema/resource-pack-sources.json",
   "title": "di-effect resource pack sources",
   "type": "object",
-  "required": ["schema_version"],
+  "required": [
+    "schema_version"
+  ],
   "properties": {
-    "schema_version": {"type": "integer", "minimum": 1},
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
     "roots": {
       "type": "array",
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "sources": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["root"],
+        "required": [
+          "root"
+        ],
         "properties": {
-          "root": {"type": "string", "minLength": 1},
-          "name": {"type": "string"},
-          "mode": {"type": "string"},
-          "trust": {"type": "string"},
-          "readonly": {"type": "boolean"},
-          "notes": {"type": "string"}
+          "root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "trust": {
+            "type": "string"
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string"
+          }
         }
       }
     }

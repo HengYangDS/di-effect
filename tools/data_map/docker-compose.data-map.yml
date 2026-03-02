@@ -5,18 +5,18 @@ services:
     environment:
       PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
       DATA_MAP_HOST: ${DATA_MAP_HOST}
-      DATA_MAP_PORT: "${DATA_MAP_PORT}"
+      DATA_MAP_PORT: ${DATA_MAP_PORT}
     ports:
-      - "8000:8000"
+    - 8000:8000
     volumes:
-      - ../../:/opt/di-effect
-      - ../../var/tools/data_map:/opt/di-effect/var/tools/data_map
+    - ../../:/opt/di-effect
+    - ../../var/tools/data_map:/opt/di-effect/var/tools/data_map
     working_dir: /opt/di-effect/tools/data_map
     entrypoint:
-      - /bin/bash
-      - /opt/di-effect/tools/data_map/scripts/run_data_map.sh
+    - /bin/bash
+    - /opt/di-effect/tools/data_map/scripts/run_data_map.sh
     networks:
-      - tools_default
+    - tools_default
 
 networks:
   tools_default:

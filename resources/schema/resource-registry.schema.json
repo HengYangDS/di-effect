@@ -3,27 +3,65 @@
   "$id": "https://di-effect.dev/schema/resource-registry.json",
   "title": "di-effect resource registry",
   "type": "object",
-  "required": ["schema_version", "resources"],
+  "required": [
+    "schema_version",
+    "resources"
+  ],
   "properties": {
-    "schema_version": {"type": "integer", "minimum": 1},
-    "generated_at": {"type": "string"},
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generated_at": {
+      "type": "string"
+    },
     "resources": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["uri", "cid", "path", "type", "pack"],
+        "required": [
+          "uri",
+          "cid",
+          "path",
+          "type",
+          "pack"
+        ],
         "properties": {
-          "uri": {"type": "string", "minLength": 1},
-          "cid": {"type": "string", "minLength": 1},
-          "path": {"type": "string", "minLength": 1},
-          "type": {"type": "string", "minLength": 1},
-          "pack": {"type": "string", "minLength": 1},
-          "version": {"type": "string"},
-          "dialect": {"type": "string"},
-          "owner": {"type": "string"},
+          "uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cid": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pack": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string"
+          },
+          "dialect": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
           "tags": {
             "type": "array",
-            "items": {"type": "string", "minLength": 1}
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }

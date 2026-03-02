@@ -15,9 +15,7 @@ description = "Reactive stream helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -37,16 +35,12 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-rx = [
-  "rx>=3.0.0; python_version >= '3.7'",
-]
+rx = ["rx>=3.0.0; python_version >= '3.7'"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-reactive[rx]",
-]
+all = ["di-effect-reactive[rx]"]
 
 # ==============================================================================
 # Build Tool Configuration

@@ -5,35 +5,35 @@ services:
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW_DB_URL}
-      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'False'
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
-      AIRFLOW__API__BASE_URL: "${AIRFLOW_API_BASE_URL}"
-      AIRFLOW__API__HOST: "${AIRFLOW_API_HOST}"
-      AIRFLOW__API__PORT: "${AIRFLOW_API_PORT}"
-      AIRFLOW__API__WORKERS: "1"
-      AIRFLOW__API__ENABLE_SWAGGER_UI: "True"
-      AIRFLOW__API__SECRET_KEY: "${AIRFLOW_API_SECRET_KEY}"
+      AIRFLOW__API__BASE_URL: ${AIRFLOW_API_BASE_URL}
+      AIRFLOW__API__HOST: ${AIRFLOW_API_HOST}
+      AIRFLOW__API__PORT: ${AIRFLOW_API_PORT}
+      AIRFLOW__API__WORKERS: '1'
+      AIRFLOW__API__ENABLE_SWAGGER_UI: 'True'
+      AIRFLOW__API__SECRET_KEY: ${AIRFLOW_API_SECRET_KEY}
       AIRFLOW__API__GRID_VIEW_SORTING_ORDER: topological
-      AIRFLOW__API__SSL_CERT: ""
-      AIRFLOW__API__SSL_KEY: ""
-      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "300"
-      AIRFLOW__LOGGING__LOG_FILENAME_TEMPLATE: "dag_id={{ ti.dag_id }}/run_id={{ ti.run_id }}/task_id={{ ti.task_id }}/{% if ti.map_index >= 0 %}map_index={{ ti.map_index }}/{% endif %}attempt={{ try_number|default(ti.try_number) }}.log"
-      PYTHONWARNINGS: "ignore:::airflow.providers.common.compat.security.permissions"
-      AIRFLOW__API_AUTH__JWT_SECRET: "${AIRFLOW_API_JWT_SECRET}"
-      AIRFLOW__CORE__FERNET_KEY: "${AIRFLOW_FERNET_KEY}"
+      AIRFLOW__API__SSL_CERT: ''
+      AIRFLOW__API__SSL_KEY: ''
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: '300'
+      AIRFLOW__LOGGING__LOG_FILENAME_TEMPLATE: dag_id={{ ti.dag_id }}/run_id={{ ti.run_id }}/task_id={{ ti.task_id }}/{% if ti.map_index >= 0 %}map_index={{ ti.map_index }}/{% endif %}attempt={{ try_number|default(ti.try_number) }}.log
+      PYTHONWARNINGS: ignore:::airflow.providers.common.compat.security.permissions
+      AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_API_JWT_SECRET}
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
       DI_EFFECT_REPO: /opt/airflow/di-effect
       PYTHONPYCACHEPREFIX: /opt/airflow/di-effect/var/cache/pycache
-      DI_EFFECT_E2E_USE_DOLPHINDB: "0"
-      DI_EFFECT_E2E_RESET_DOLPHINDB: "1"
+      DI_EFFECT_E2E_USE_DOLPHINDB: '0'
+      DI_EFFECT_E2E_RESET_DOLPHINDB: '1'
       DI_EFFECT_E2E_ARTIFACTS_DIR: /opt/airflow/di-effect/var/artifacts/e2e/airflow
       DI_EFFECT_IT_MYSQL_HOST: ${DI_EFFECT_IT_MYSQL_HOST}
       DI_EFFECT_IT_MYSQL_USER: ${DI_EFFECT_IT_MYSQL_USER}
       DI_EFFECT_IT_MYSQL_PASSWORD: ${DI_EFFECT_IT_MYSQL_PASSWORD}
       DI_EFFECT_IT_MYSQL_DATABASE: ${DI_EFFECT_IT_MYSQL_DATABASE}
-      DI_EFFECT_IT_MYSQL_PORT: "${DI_EFFECT_IT_MYSQL_PORT}"
+      DI_EFFECT_IT_MYSQL_PORT: ${DI_EFFECT_IT_MYSQL_PORT}
       DI_EFFECT_IT_DOLPHINDB_URL: ${DI_EFFECT_IT_DOLPHINDB_URL}
       DI_EFFECT_IT_DOLPHINDB_USER: ${DI_EFFECT_IT_DOLPHINDB_USER}
-      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "${DI_EFFECT_IT_DOLPHINDB_PASSWORD}"
+      DI_EFFECT_IT_DOLPHINDB_PASSWORD: ${DI_EFFECT_IT_DOLPHINDB_PASSWORD}
       AIRFLOW_ADMIN_USER: ${AIRFLOW_ADMIN_USER}
       AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
       AIRFLOW_ADMIN_EMAIL: ${AIRFLOW_ADMIN_EMAIL}
@@ -41,16 +41,16 @@ services:
       AIRFLOW_ADMIN_LASTNAME: ${AIRFLOW_ADMIN_LASTNAME}
       AIRFLOW_BOOTSTRAP_PACKAGES: ${AIRFLOW_BOOTSTRAP_PACKAGES}
     ports:
-      - "8080:8080"
+    - 8080:8080
     volumes:
-      - ../../:/opt/airflow/di-effect
-      - ./dags:/opt/airflow/dags
-      - ../../var/tools/airflow:/opt/airflow
+    - ../../:/opt/airflow/di-effect
+    - ./dags:/opt/airflow/dags
+    - ../../var/tools/airflow:/opt/airflow
     entrypoint:
-      - /bin/bash
-      - /opt/airflow/di-effect/tools/airflow/scripts/run_airflow.sh
+    - /bin/bash
+    - /opt/airflow/di-effect/tools/airflow/scripts/run_airflow.sh
     networks:
-      - tools_default
+    - tools_default
 
 networks:
   tools_default:

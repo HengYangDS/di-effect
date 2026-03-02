@@ -15,9 +15,7 @@ description = "CLI helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -54,21 +52,14 @@ di-effect = "di_effect_cli.doctor:main"
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-rich = [
-  "rich>=10.0.0",
-]
+rich = ["rich>=10.0.0"]
 
-tqdm = [
-  "tqdm>=4.62.0",
-]
+tqdm = ["tqdm>=4.62.0"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-cli[rich]",
-  "di-effect-cli[tqdm]",
-]
+all = ["di-effect-cli[rich]", "di-effect-cli[tqdm]"]
 
 # ==============================================================================
 # Build Tool Configuration
