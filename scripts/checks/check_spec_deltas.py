@@ -9,11 +9,11 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._git_utils import git_changed_files
-from scripts._shared._script_utils import normalize_slash_path
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -50,6 +50,7 @@ IGNORED_PREFIXES = (
 
 
 def _normalize_paths(paths: Iterable[str]) -> List[str]:
+    """Normalize paths."""
     return [normalize_slash_path(path).lstrip('./') for path in paths]
 
 
@@ -59,6 +60,7 @@ def _has_prefix(
     *,
     ignore: Optional[Iterable[str]] = None,
 ) -> bool:
+    """Return whether prefix."""
     ignore_prefixes = tuple(ignore or ())
     for path in paths:
         if ignore_prefixes and path.startswith(ignore_prefixes):
@@ -74,6 +76,7 @@ def _has_prefix(
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     changed = git_changed_files(root, base=None, head=None)
     if not changed:

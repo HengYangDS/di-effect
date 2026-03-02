@@ -13,22 +13,22 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._python_config import load_python_config
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import normalize_path
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.python.policy import load_python_config
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import normalize_path
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -82,6 +82,7 @@ def run(
     paths: Optional[List[Path]] = PATHS_ARGUMENT,
     daemon: Optional[bool] = DAEMON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(paths=paths, daemon=daemon)
     apply_cli_options(
         ctx,
@@ -274,6 +275,7 @@ def _run_mypy(
 
 
 def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
+    """Resolve targets."""
     if not paths:
         return []
     expanded: List[Path] = []
@@ -301,6 +303,7 @@ def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
 
 
 def _resolve_daemon(daemon: Optional[bool], targets: List[str]) -> bool:
+    """Resolve daemon."""
     if daemon is not None:
         return daemon
     raw = get_env('DI_EFFECT_MYPY_DAEMON', default=None)
@@ -311,6 +314,7 @@ def _resolve_daemon(daemon: Optional[bool], targets: List[str]) -> bool:
 
 
 def _resolve_dmypy_min_targets() -> int:
+    """Resolve dmypy min targets."""
     raw = get_env(DMYPY_MIN_TARGETS_ENV, default=None)
     if raw is None:
         return DMYPY_MIN_TARGETS_DEFAULT
@@ -329,6 +333,7 @@ def _resolve_dmypy_min_targets() -> int:
 
 
 def _probe_dmypy(python_exe: Path) -> bool:
+    """Probe dmypy."""
     result = run_command(
         [str(python_exe), '-m', 'mypy.dmypy', '--version'],
         capture_output=True,
@@ -337,6 +342,7 @@ def _probe_dmypy(python_exe: Path) -> bool:
 
 
 def _run_dmypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> Tuple[int, bool]:
+    """Run dmypy."""
     cache_root = root / 'var' / 'cache' / 'mypy'
     cache_root.mkdir(parents=True, exist_ok=True)
     status_file = cache_root / 'dmypy.json'
@@ -373,6 +379,7 @@ def _run_dmypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> T
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

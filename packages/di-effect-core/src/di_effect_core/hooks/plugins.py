@@ -261,7 +261,10 @@ def _manifest_payload_from_object(manifest: object) -> Optional[dict]:
     except AttributeError:
         return None
     try:
-        return to_dict()
+        payload = to_dict()
+        if isinstance(payload, dict):
+            return payload
+        return None
     except _MANIFEST_PAYLOAD_EXCEPTIONS:
         return None
 

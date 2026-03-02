@@ -15,14 +15,14 @@ from pathlib import Path
 from typing import List
 from typing import Tuple
 
-from di_effect_cli.format_selection import EXT_ALLOWLIST
-from di_effect_cli.format_selection import ROOT_ALLOWED_FILES
-from di_effect_cli.output import emit_line
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._format_selection import collect_extension_violations
-from scripts._shared._format_selection import collect_json_allowlist_violations
-from scripts._shared._format_selection import collect_json_violations
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.format.checks import collect_extension_violations
+from di_effect_tooling.format.checks import collect_json_allowlist_violations
+from di_effect_tooling.format.checks import collect_json_violations
+from di_effect_tooling.format.policy import EXT_ALLOWLIST
+from di_effect_tooling.format.policy import ROOT_ALLOWED_FILES
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -36,12 +36,14 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 def _emit_allowed_prefixes() -> None:
+    """Emit allowed prefixes."""
     for ext, prefixes in sorted(EXT_ALLOWLIST.items()):
         prefix_list = ', '.join(sorted(prefixes)) if prefixes else '(none)'
         emit_line(f'- {ext}: {prefix_list}')
 
 
 def _emit_allowed_root_files() -> None:
+    """Emit allowed root files."""
     for name in sorted(ROOT_ALLOWED_FILES):
         emit_line(f'- {name}')
 
@@ -51,6 +53,7 @@ def _emit_violations(
     json_violations: List[Tuple[str, str]],
     json_allowlist_violations: List[str],
 ) -> int:
+    """Emit violations."""
     if not violations and not json_violations and not json_allowlist_violations:
         emit_line('Format selection check passed.')
         return 0
@@ -85,6 +88,7 @@ def _emit_violations(
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     violations = collect_extension_violations(root)
     json_violations = collect_json_violations(root)

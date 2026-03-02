@@ -20,24 +20,24 @@ from typing import Tuple
 import click
 from typer.main import get_command
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._cli_inventory import CliEntry
-from scripts._shared._cli_inventory import iter_cli_scripts
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import CLI_PACKAGE
-from scripts._shared._script_utils import apply_sys_path
-from scripts._shared._script_utils import package_module_path
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import find_executable
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.inventory import CliEntry
+from di_effect_tooling.cli.inventory import iter_cli_scripts
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import CLI_PACKAGE
+from di_effect_tooling.repo.packages import package_module_path
+from di_effect_tooling.repo.pythonpath import apply_sys_path
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -93,6 +93,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(
         output_dir=output_dir,
         shells=shells,
@@ -263,6 +264,7 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
 
 
 def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
+    """Normalize targets."""
     targets: List[Tuple[str, bool]] = []
     include_cli_package = False
     for raw in paths:
@@ -284,6 +286,7 @@ def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, b
 
 
 def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
+    """Filter entries."""
     targets, include_cli_package = _normalize_targets(root, paths)
     if not targets and not include_cli_package:
         return entries
@@ -304,6 +307,7 @@ def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
 
 
 def _build_completion_entries(root: Path) -> List[CliEntry]:
+    """Build completion entries."""
     entries: List[CliEntry] = []
     for path in iter_cli_scripts(root):
         rel = path.relative_to(root).as_posix()
@@ -329,6 +333,7 @@ def _collect_entry_pending(
     shells: List[str],
     output_root: Path,
 ) -> Tuple[List[Tuple[Path, str]], List[str]]:
+    """Collect entry pending."""
     pending: List[Tuple[Path, str]] = []
     errors: List[str] = []
     try:
@@ -466,6 +471,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

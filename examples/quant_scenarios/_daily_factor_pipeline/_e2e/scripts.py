@@ -55,6 +55,7 @@ def _register_scripts(base_dir: Path) -> Dict[str, object]:
 
 
 def _resolve_dos_script_path(script_registry_info: Mapping[str, object]) -> Path:
+    """Resolve dos script path."""
     dos_script_path = resolve_resource_path(str(DOS_RESOURCE_URI), resource_type='ddb')
     for script in script_registry_info.get('scripts', []):
         if script.get('script.id') == 'quant_factor_daily':

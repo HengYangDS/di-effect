@@ -86,8 +86,7 @@ See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
 **Method 1: Git Reference (Recommended)**
 ```bash
-pip install
-git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
+pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 ````
 
 #### Method 2: Clone + Editable
@@ -142,8 +141,6 @@ Architecture Committee, Development Team, CFI Data Foundation
 
 🤖 Generated with Claude Code Co-Authored-By: Claude <noreply@anthropic.com>
 
-````text
-
 ---
 
 ## Step 3: Upload Release Assets (Wheel Files)
@@ -152,13 +149,13 @@ Architecture Committee, Development Team, CFI Data Foundation
 
 Navigate to each package dist directory and upload wheels:
 
-```bash
+```text
 packages/di-effect-core/dist/di_effect_core-0.3.0-py3-none-any.whl
 packages/di-effect-core/dist/di_effect_core-0.3.0.tar.gz
 packages/di-effect-compat/dist/di_effect_compat-0.3.0-py3-none-any.whl
 packages/di-effect-compat/dist/di_effect_compat-0.3.0.tar.gz
 ... (repeat for all 30 packages)
-````
+```
 
 ### Option B: Upload Core Packages Only
 

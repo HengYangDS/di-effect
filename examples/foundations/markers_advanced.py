@@ -80,6 +80,7 @@ class Repository:
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.markers_advanced')
 
 

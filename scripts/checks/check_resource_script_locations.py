@@ -9,11 +9,11 @@ from typing import List
 from typing import Set
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.resources.registry import ResourceRegistry
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -33,6 +33,7 @@ MIN_PACK_PARTS = 2
 
 
 def _load_registry_entries(root: Path) -> Set[Tuple[str, str]]:
+    """Load registry entries."""
     registry_path = (root / REGISTRY_PATH).resolve()
     if not registry_path.exists():
         emit_line(f'Resource registry not found: {registry_path}')
@@ -47,14 +48,17 @@ def _load_registry_entries(root: Path) -> Set[Tuple[str, str]]:
 
 
 def _is_allowed_non_pack(rel: str) -> bool:
+    """Return whether allowed non pack."""
     return any(rel.startswith(prefix) for prefix in ALLOWED_NON_PACK_PREFIXES)
 
 
 def _iter_scripts(root: Path) -> List[Path]:
+    """Iterate scripts."""
     return iter_repo_paths_by_suffix(root, suffixes=SCRIPT_SUFFIXES)
 
 
 def _split_pack_rel(rel: str) -> Tuple[str, str]:
+    """Split pack rel."""
     rel_path = Path(rel)
     pack_rel = rel_path.relative_to(PACKS_ROOT)
     parts = pack_rel.parts
@@ -71,6 +75,7 @@ def _split_pack_rel(rel: str) -> Tuple[str, str]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     try:
         registered = _load_registry_entries(root)

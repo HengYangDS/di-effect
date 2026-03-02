@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-02-26T08:24:27Z",
+  "generated_at": "2026-03-01T19:46:48Z",
   "packs": {
     "examples": "0.1.0"
   },
@@ -10,7 +10,9 @@
     "res://di-effect/examples/ddb/examples/orders/dwd_to_dm@v1": "sha256:b2e3fbb45c6a0d9dce13ec66bc25211e8062ac594029208bfff98739c542f8af",
     "res://di-effect/examples/ddb/examples/orders/load_orders@v1": "sha256:b7a5d612cae0e8b15bb0a91b320085a8393807841ae800c011447d60465a9b95",
     "res://di-effect/examples/ddb/examples/orders/ods_to_dwd@v1": "sha256:a9d2b7fcba212f76feec1dd18eaa9f7de47d29eba9f915760a76713ea3802d2c",
+    "res://di-effect/examples/ddb/examples/quant_scenarios/ensure_table@v1": "sha256:ac3d55bba50c79a5b7a858c0c22ef19f135a0e7709b64c0d70b992f3dea9ab5d",
     "res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1": "sha256:ee3fa54732014e38ada4d40adeff76bf8ddab333ed26fca0c82a2e431ec3b65d",
+    "res://di-effect/examples/ddb/examples/quant_scenarios/reset_table@v1": "sha256:ee46244c2d9dfbe31821f250ab42c8d9c8e65933afa15c73fb7a8e5dbde9fb48",
     "res://di-effect/examples/ddb/examples/read_factors@v1": "sha256:cd626bdd714dc3c2e1c69489ec753104ee212a829b3494f1044cff3ba849737f",
     "res://di-effect/examples/sql/common/examples/market/cdc_events@v1": "sha256:d9bf7d5752f411c4990838668cd58f197cd092afe22a7d65cb0e6a5e9124d0a4",
     "res://di-effect/examples/sql/common/examples/market/daily_bars@v1": "sha256:9c83400e5de26548668a2986f4c336d9e899feff9a4cbe968940ffb5eae5716a",

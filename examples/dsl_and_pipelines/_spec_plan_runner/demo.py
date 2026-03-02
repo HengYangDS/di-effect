@@ -118,4 +118,5 @@ def demonstrate_plan_execution(plan):
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.spec_plan_runner')

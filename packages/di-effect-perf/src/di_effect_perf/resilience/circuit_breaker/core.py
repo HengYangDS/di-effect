@@ -80,6 +80,9 @@ class CircuitBreaker:
 
         Returns:
             True if request allowed, False if circuit open
+
+        Notes:
+            Private helper.
         """
         if self.state == CircuitBreakerState.CLOSED:
             return True

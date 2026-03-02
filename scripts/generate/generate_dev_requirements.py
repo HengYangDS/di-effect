@@ -12,20 +12,20 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -77,6 +77,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(output=output, check=check, include_internal=include_internal)
     apply_cli_options(
         ctx,
@@ -130,6 +131,7 @@ def _append_marker_requirements(
 
 
 def _load_dev_tool_requirements(root: Path) -> List[str]:
+    """Load dev tool requirements."""
     data = load_pyproject(root / 'pyproject.toml')
     current: object = data
     for key in DEV_REQUIREMENTS_SECTION:
@@ -165,6 +167,7 @@ def _load_dev_tool_requirements(root: Path) -> List[str]:
 
 
 def _collect_internal_packages(root: Path) -> set:
+    """Collect internal packages."""
     names = set()
     for pyproject_path in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
@@ -178,6 +181,7 @@ def _collect_internal_packages(root: Path) -> set:
 
 
 def _extract_dependencies(pyproject: Dict[str, object], source: Path) -> List[str]:
+    """Extract dependencies."""
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return []
@@ -225,6 +229,7 @@ def _sort_requirements(requirements: List[str]) -> List[str]:
 
 
 def _build_requirements(root: Path, include_internal: bool) -> Tuple[List[str], List[str]]:
+    """Build requirements."""
     seen = set()
     package_requirements: List[str] = []
     tooling_requirements: List[str] = []
@@ -251,6 +256,7 @@ def _build_requirements(root: Path, include_internal: bool) -> Tuple[List[str], 
 
 
 def _format_requirements(package_requirements: List[str], tooling_requirements: List[str]) -> str:
+    """Format requirements."""
     lines = list(HEADER)
     if package_requirements:
         lines.extend(['', SECTION_PACKAGE_DEPS, *package_requirements])
@@ -286,6 +292,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

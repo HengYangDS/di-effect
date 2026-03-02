@@ -17,19 +17,19 @@ from examples.orchestration._web_flask.constants import OK
 from examples.orchestration._web_flask.responses import _json_response
 
 # ============================================================================
-# Types
-# ============================================================================
-
-Environ = Dict[str, Any]
-StartResponse = Callable[[str, List[Tuple[str, str]]], None]
-
-# ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
     'app',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+Environ = Dict[str, Any]
+StartResponse = Callable[[str, List[Tuple[str, str]]], None]
 
 # ============================================================================
 # Public API

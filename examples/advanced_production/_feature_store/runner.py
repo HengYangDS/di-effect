@@ -26,6 +26,7 @@ from examples.advanced_production._feature_store.steps import publish_online_fea
 
 
 def _build_stage5_feature_store_payload() -> Dict[str, object]:
+    """Build stage5 feature store payload."""
     spec = build_stage5_feature_store_spec()
     training_rows = sample_training_rows()
     feature_rows = build_factor_features(training_rows)
@@ -70,6 +71,7 @@ def _build_stage5_feature_store_payload() -> Dict[str, object]:
 
 
 def _build_stage5_feature_store_payload_summary() -> Dict[str, object]:
+    """Build stage5 feature store payload summary."""
     payload = _build_stage5_feature_store_payload()
     payload['stage'] = 'stage5'
     return payload

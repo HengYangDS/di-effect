@@ -10,12 +10,12 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -48,14 +48,7 @@ def _resolve_cache_enabled() -> bool:
 
 
 def _resolve_cache_path(root: Path) -> Path:
-    """Resolve the cache file path.
-
-    Args:
-        root: Repository root.
-
-    Returns:
-        Absolute cache file path.
-    """
+    """Resolve the cache file path."""
     raw = os.environ.get(CACHE_PATH_ENV)
     if raw:
         return Path(raw).expanduser().resolve()
@@ -68,14 +61,7 @@ def _cache_key() -> str:
 
 
 def _load_cache(path: Path) -> dict:
-    """Load cached entries from disk.
-
-    Args:
-        path: Cache file path.
-
-    Returns:
-        Cache entries dict (empty when missing or invalid).
-    """
+    """Load cached entries from disk."""
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
@@ -91,12 +77,7 @@ def _load_cache(path: Path) -> dict:
 
 
 def _save_cache(path: Path, entries: dict) -> None:
-    """Write cache entries to disk.
-
-    Args:
-        path: Cache file path.
-        entries: Cache entry mapping to persist.
-    """
+    """Write cache entries to disk."""
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
         path,
@@ -108,15 +89,7 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 
 def _append_stat_tokens(tokens: list, paths: list) -> bool:
-    """Append file stat tokens for cache fingerprinting.
-
-    Args:
-        tokens: Token list to append to.
-        paths: Paths to include in the fingerprint.
-
-    Returns:
-        True when all stats were read successfully.
-    """
+    """Append file stat tokens for cache fingerprinting."""
     for path in paths:
         try:
             stat = path.stat()
@@ -127,15 +100,7 @@ def _append_stat_tokens(tokens: list, paths: list) -> bool:
 
 
 def _compute_fingerprint(root: Path, docs_root: Path) -> Optional[str]:
-    """Compute a fingerprint of the docs inputs for cache validation.
-
-    Args:
-        root: Repository root.
-        docs_root: Root directory containing docs.
-
-    Returns:
-        SHA-256 fingerprint string, or None when unable to compute.
-    """
+    """Compute a fingerprint of the docs inputs for cache validation."""
     tokens = ['version:{0}'.format(CACHE_VERSION)]
     if not _append_stat_tokens(tokens, [Path(__file__).resolve()]):
         return None

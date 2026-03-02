@@ -15,6 +15,7 @@ ENV_PREFIX = 'DI_EFFECT_EXAMPLE_DATA_INGESTION_REDIS_SNAPSHOT_'
 
 
 def _env(key: str, default: object) -> object:
+    """Read environment value."""
     return get_env(f'{ENV_PREFIX}{key}', default=default)
 
 

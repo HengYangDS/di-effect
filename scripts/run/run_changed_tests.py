@@ -14,28 +14,27 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._evidence import EvidenceSession
-from scripts._shared._evidence import record_assumption
-from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._git_utils import git_diff_files
-from scripts._shared._git_utils import resolve_diff_base
-from scripts._shared._run_tests_args import append_run_tests_args
-from scripts._shared._script_utils import EXAMPLES_DIRNAME
-from scripts._shared._script_utils import PACKAGES_DIRNAME
-from scripts._shared._script_utils import TESTS_DIRNAME
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import as_list
-from scripts._shared._script_utils import normalize_slash_path
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.evidence.session import record_assumption
+from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.git.commands import git_diff_files
+from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
+from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
+from di_effect_tooling.repo.layout import TESTS_DIRNAME
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.tests.run_args import append_run_tests_args
 
 # ============================================================================
 # Config
@@ -213,6 +212,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     _, remainder = _split_args(list(ctx.args))
     args = SimpleNamespace(
         base=base,
@@ -291,6 +291,7 @@ def _load_impact_map() -> List[dict]:
 
 
 def _collect_from_impact_map(root: Path, path: str, mappings: List[dict]) -> List[Path]:
+    """Collect from impact map."""
     selected: List[Path] = []
     if not mappings:
         return selected
@@ -424,7 +425,8 @@ def _run(args, remainder: List[str]) -> int:
 
     pytest_args: List[str] = []
     pytest_args.extend(str(path) for path in selected)
-    pytest_args.extend(as_list(args.pytest_args))
+    if args.pytest_args:
+        pytest_args.extend(args.pytest_args)
     pytest_args.extend(remainder)
 
     if not pytest_args:
@@ -465,6 +467,7 @@ def _run(args, remainder: List[str]) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

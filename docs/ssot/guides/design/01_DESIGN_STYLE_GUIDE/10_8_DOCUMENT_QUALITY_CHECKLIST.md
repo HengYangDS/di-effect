@@ -1,7 +1,7 @@
 # Document Quality Checklist
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-02
 - **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
 ## Content Completeness
@@ -15,7 +15,7 @@
 ### Visual Quality
 
 - [ ] Mermaid diagrams avoid wasted whitespace.
-- [ ] Table columns \<= 5.
+- [ ] Table columns \<= 5 (6-7 only when justified; never >7).
 - [ ] No hard line breaks inside table cells.
 - [ ] Metadata blocks use bullet lists; avoid `<br>`, trailing backslashes, and non-canonical
   thematic breaks (`---`).

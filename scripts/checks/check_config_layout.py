@@ -6,20 +6,20 @@
 
 from pathlib import Path
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._lint_paths import BANDIT_CONFIG
-from scripts._shared._lint_paths import CODESPELL_CONFIG
-from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
-from scripts._shared._lint_paths import DOCSTR_COVERAGE_STRICT_CONFIG
-from scripts._shared._lint_paths import IMPORT_LINTER_CONFIG
-from scripts._shared._lint_paths import LINT_DIR
-from scripts._shared._lint_paths import MARKDOWNLINT_CONFIG
-from scripts._shared._lint_paths import MDFORMAT_CONFIG
-from scripts._shared._lint_paths import MERMAID_CONFIG
-from scripts._shared._lint_paths import VALE_CONFIG
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.lint.paths import BANDIT_CONFIG
+from di_effect_tooling.lint.paths import CODESPELL_CONFIG
+from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
+from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
+from di_effect_tooling.lint.paths import IMPORT_LINTER_CONFIG
+from di_effect_tooling.lint.paths import LINT_DIR
+from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
+from di_effect_tooling.lint.paths import MDFORMAT_CONFIG
+from di_effect_tooling.lint.paths import MERMAID_CONFIG
+from di_effect_tooling.lint.paths import VALE_CONFIG
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config

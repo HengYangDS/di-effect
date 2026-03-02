@@ -20,7 +20,7 @@ from di_effect_data.pipeline.steps import step
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
-# Step Definition
+# Public API
 # ============================================================================
 
 
@@ -48,11 +48,6 @@ def make_enthusiastic(message: str) -> str:
         str: Enthusiastic message.
     """
     return message + ' Welcome to di-effect pipelines!'
-
-
-# ============================================================================
-# Pipeline Construction
-# ============================================================================
 
 
 def build_hello_pipeline():

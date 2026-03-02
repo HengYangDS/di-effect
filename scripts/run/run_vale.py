@@ -15,22 +15,22 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._git_utils import git_changed_files
-from scripts._shared._git_utils import resolve_diff_base
-from scripts._shared._lint_paths import VALE_CONFIG
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import find_executable
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.lint.paths import VALE_CONFIG
+from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config

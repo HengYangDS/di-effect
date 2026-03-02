@@ -16,6 +16,7 @@ from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _E2ERunSt
 
 
 def _build_e2e_payload(*, state: _E2ERunState, parts: _E2EPayloadParts) -> Dict[str, object]:
+    """Build e2e payload."""
     return {
         'name': parts.spec.name,
         'edges': parts.spec.edges,

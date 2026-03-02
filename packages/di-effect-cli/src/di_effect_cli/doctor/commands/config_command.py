@@ -22,6 +22,12 @@ from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
 from di_effect_cli.doctor.serializers import safe_json
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.config.env import collect_env_keys
+from di_effect_tooling.config.env import default_env_prefix
+from di_effect_tooling.config.env import env_overrides
+from di_effect_tooling.config.env import env_prefix_from_path
+from di_effect_tooling.config.files import load_config_mapping
 
 # ============================================================================
 # Exports
@@ -146,9 +152,11 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
             raise typer.BadParameter('--json cannot be used with --template.')
         if export and json_output:
             raise typer.BadParameter('--json cannot be used with --export.')
-        prefix = env_prefix or (config_ops.env_prefix_from_script(script) if script else None)
+        prefix = env_prefix
+        if prefix is None and script:
+            prefix = env_prefix_from_path(Path(script).expanduser())
         if prefix is None:
-            prefix = 'DI_EFFECT_SCRIPT_'
+            prefix = default_env_prefix()
         if export:
             fmt = export_format.strip().lower()
             if fmt not in TEMPLATE_FORMATS:
@@ -192,9 +200,9 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
             io_utils.write_plain_output(output_path, payload)
             return
         try:
-            config_values = config_ops.load_config_file(config_path, section=config_section)
-        except ValueError as exc:
-            raise typer.BadParameter(str(exc)) from exc
+            config_values = load_config_mapping(config_path, section=config_section)
+        except ConfigError as exc:
+            raise typer.BadParameter(exc.message) from exc
         cli_overrides = config_ops.parse_overrides(overrides)
         requested_keys = list(keys or [])
         if export and not requested_keys and script:
@@ -208,9 +216,9 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
                 )
             except ValueError as exc:
                 raise typer.BadParameter(str(exc)) from exc
-        env_keys = config_ops.collect_env_keys(prefix)
+        env_keys = collect_env_keys(prefix)
         all_keys = config_ops.merge_keys(requested_keys, env_keys, config_values, cli_overrides)
-        env_values = config_ops.env_overrides(prefix, all_keys)
+        env_values = env_overrides(prefix, all_keys)
         resolved = config_ops.resolve_values(all_keys, cli_overrides, env_values, config_values)
         if export:
             export_values = {item.key: safe_json(item.value) for item in resolved}

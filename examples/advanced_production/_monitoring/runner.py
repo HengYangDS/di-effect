@@ -31,6 +31,7 @@ from examples.advanced_production._monitoring.types import Event
 
 
 def _build_stage1_monitoring_payload() -> Dict[str, object]:
+    """Build stage1 monitoring payload."""
     spec = build_stage1_monitoring_spec()
     snapshot = build_data_map_snapshot(spec, snapshot_time=SNAPSHOT_TIME)
 
@@ -95,6 +96,7 @@ def _build_stage1_monitoring_payload() -> Dict[str, object]:
 
 
 def _build_stage1_monitoring_payload_summary() -> Dict[str, object]:
+    """Build stage1 monitoring payload summary."""
     payload = _build_stage1_monitoring_payload()
     payload['stage'] = 'stage1'
     return payload

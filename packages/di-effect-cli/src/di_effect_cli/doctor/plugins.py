@@ -21,6 +21,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from di_effect_cli.cli import rich_print
 from di_effect_cli.doctor.constants import EVIDENCE_DIR_ENV
@@ -34,6 +35,10 @@ from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
 from di_effect_core.optional.core import require_callable
+from di_effect_tooling.repo.paths.cache import cache_file_path
+from di_effect_tooling.repo.paths.directories import (
+    resolve_evidence_dir as resolve_repo_evidence_dir,
+)
 
 # ============================================================================
 # Exports
@@ -56,7 +61,7 @@ __all__ = [
 PLUGIN_CACHE_ENV = 'DI_EFFECT_CLI_PLUGINS_CACHE'
 PLUGIN_CACHE_PATH_ENV = 'DI_EFFECT_CLI_PLUGINS_CACHE_PATH'
 PLUGIN_CACHE_VERSION = 1
-DEFAULT_PLUGIN_CACHE_PATH = Path('var/cache/cli_plugins.json')
+DEFAULT_PLUGIN_CACHE_PATH = cache_file_path('cli_plugins.json')
 
 # ============================================================================
 # Public API
@@ -132,8 +137,11 @@ def plugins_cache_hit(cache_ctx: Optional[dict], fingerprint: Optional[str]) -> 
     """
     if not cache_ctx or not fingerprint:
         return None
-    cached = cache_ctx['entries'].get(_cache_key(), {})
-    if cached.get('fingerprint') == fingerprint and cached.get('ok'):
+    entries = cache_ctx.get('entries')
+    if not isinstance(entries, dict):
+        return None
+    cached = entries.get(_cache_key())
+    if isinstance(cached, dict) and cached.get('fingerprint') == fingerprint and cached.get('ok'):
         return cached
     return None
 
@@ -237,9 +245,9 @@ def _iter_entry_points(group: str) -> Iterable[object]:
         return []
     select = _optional_callable(getattr(eps, 'select', None), message='entry point selector')
     if select is not None:
-        return select(group=group)
+        return list(select(group=group))
     if isinstance(eps, dict):
-        return eps.get(group, [])
+        return list(eps.get(group, []))
     try:
         return [ep for ep in eps if getattr(ep, 'group', None) == group]
     except TypeError:
@@ -293,7 +301,7 @@ def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
 def _coerce_plugin(plugin: object, typer) -> Optional[object]:
     """Coerce plugin."""
     if isinstance(plugin, typer.Typer):
-        return plugin
+        return cast(object, plugin)
     plugin_factory = _optional_callable(plugin, message='plugin factory')
     if plugin_factory is not None:
         try:
@@ -301,7 +309,7 @@ def _coerce_plugin(plugin: object, typer) -> Optional[object]:
         except (AttributeError, RuntimeError, TypeError, ValueError):
             return None
         if isinstance(candidate, typer.Typer):
-            return candidate
+            return cast(object, candidate)
     return None
 
 
@@ -325,9 +333,9 @@ def _resolve_evidence_dir() -> Optional[Path]:
     if env_dir:
         return Path(env_dir).expanduser()
     cwd = Path.cwd()
-    var_dir = cwd / 'var'
-    if var_dir.exists():
-        return var_dir / 'evidence'
+    evidence_dir = resolve_repo_evidence_dir(cwd)
+    if evidence_dir.exists():
+        return evidence_dir
     return None
 
 

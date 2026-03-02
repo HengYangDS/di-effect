@@ -85,18 +85,20 @@ def apply_health_template(
 
 
 # ============================================================================
-# Private Helpers
+# Helpers
 # ============================================================================
 
 
 def _build_health_entry(
     dataset_id: str, sla: Optional[Mapping[str, object]]
 ) -> Mapping[str, object]:
+    """Build a health entry payload for a dataset."""
     health_payload = _merge_sla(sla)
     return {'dataset': dataset_id, 'health': health_payload}
 
 
 def _merge_sla(sla: Optional[Mapping[str, object]]) -> Mapping[str, object]:
+    """Merge SLA overrides into the default health payload."""
     payload = {
         'health_score': DEFAULT_HOT_PATH_HEALTH['health_score'],
         'health_status': DEFAULT_HOT_PATH_HEALTH['health_status'],

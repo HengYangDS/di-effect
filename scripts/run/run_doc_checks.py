@@ -9,23 +9,23 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_checks import build_doc_check_steps
-from scripts._shared._doc_utils import partition_docs
-from scripts._shared._doc_utils import rel_paths
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._evidence import EvidenceSession
-from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import normalize_path
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import partition_docs
+from di_effect_tooling.docs.paths import rel_paths
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import normalize_path
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
+from scripts._internal.doc_checks import _build_doc_check_steps
 
 # ============================================================================
 # Config
@@ -123,6 +123,7 @@ def run(  # noqa: PLR0913
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(
         markdown_root=markdown_root,
         mermaid_jobs=mermaid_jobs,
@@ -189,10 +190,12 @@ def run(  # noqa: PLR0913
 
 
 def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+    """Run command."""
     return evidence.run_command(command, env=env, cwd=cwd)
 
 
 def _resolve_markdown_targets(args: SimpleNamespace, root: Path) -> tuple:
+    """Resolve markdown targets."""
     if not args.paths:
         return None, None, None
     md_paths = getattr(args, '_markdown_paths', None)
@@ -211,7 +214,7 @@ def _build_steps(args: SimpleNamespace) -> List[dict]:
     rel_all = rel_paths(root, md_paths) if md_paths is not None else []
     rel_docs = rel_paths(root, docs_paths) if docs_paths is not None else []
     rel_ssot = rel_paths(root, ssot_paths) if ssot_paths is not None else []
-    return build_doc_check_steps(
+    return _build_doc_check_steps(
         rel_all=rel_all,
         rel_docs=rel_docs,
         rel_ssot=rel_ssot,
@@ -234,6 +237,7 @@ def _build_steps(args: SimpleNamespace) -> List[dict]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

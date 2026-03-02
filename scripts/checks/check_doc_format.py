@@ -5,6 +5,7 @@ Validates:
 - Heading structure
 - List indentation
 - Trailing whitespace
+- Code block fences and language identifiers
 - Chinese/English spacing
 """
 
@@ -22,19 +23,19 @@ from typing import List
 from typing import Optional
 from typing import Set
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._doc_utils import resolve_worker_count
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.docs.paths import resolve_worker_count
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -45,7 +46,29 @@ MAX_FILES = 30
 DEFAULT_BASELINE = Path('docs/ssot/.format_baseline.txt')
 DEFAULT_MAX_JOBS = 8
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
+TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$')
+MIN_TABLE_COLS = 2
+MAX_TABLE_COLS = 7
 ORDERED_LIST_SUBITEM_INDENT = 3
+ALLOWED_FENCE_LANGS = {
+    'bash',
+    'diff',
+    'groovy',
+    'ini',
+    'json',
+    'markdown',
+    'mermaid',
+    'powershell',
+    'promql',
+    'python',
+    'sql',
+    'text',
+    'toml',
+    'yaml',
+}
+COMMAND_FENCE_LANGS = {'bash', 'powershell'}
+BASH_PROMPT_PREFIXES = ('$ ',)
+POWERSHELL_PROMPT_PREFIXES = ('PS> ',)
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
@@ -157,25 +180,58 @@ def _content_flags(lines: list) -> list:
     return flags
 
 
+def _split_table_cells(line: str) -> list:
+    """Split a markdown table row into cells."""
+    stripped = line.strip()
+    if stripped.startswith('|'):
+        stripped = stripped[1:]
+    if stripped.endswith('|'):
+        stripped = stripped[:-1]
+    cells = []
+    current = []
+    escape = False
+    for ch in stripped:
+        if escape:
+            current.append(ch)
+            escape = False
+        elif ch == '\\':
+            escape = True
+        elif ch == '|':
+            cells.append(''.join(current).strip())
+            current = []
+        else:
+            current.append(ch)
+    if escape:
+        current.append('\\')
+    cells.append(''.join(current).strip())
+    return cells
+
+
 def _check_tables(lines: list, flags: list, filepath: str) -> List[str]:
     """Check table formatting issues."""
     issues = []
-
-    for i, line in enumerate(lines, 1):
-        if not flags[i - 1]:
+    idx = 0
+    while idx < len(lines) - 1:
+        if not flags[idx]:
+            idx += 1
             continue
-        # Check for table separator lines
-        if re.match(r'^\|[\s\-:|]+\|$', line) and i > 1:
-            if not flags[i - 2]:
-                continue
-            # Check column count consistency
-            prev_line = lines[i - 2]
-            if prev_line.startswith('|') and '---' not in prev_line:
-                prev_cols = prev_line.count('|')
-                curr_cols = line.count('|')
-                if prev_cols != curr_cols:
-                    issues.append(f'{filepath}:{i} - Table column mismatch')
-
+        line = lines[idx]
+        if '|' in line and flags[idx + 1] and TABLE_SEP_RE.match(lines[idx + 1]):
+            header_cells = _split_table_cells(line)
+            sep_cells = _split_table_cells(lines[idx + 1])
+            col_count = len(header_cells)
+            if col_count < MIN_TABLE_COLS or col_count > MAX_TABLE_COLS:
+                issues.append(
+                    f'{filepath}:{idx + 1} - Table columns {col_count} out of range '
+                    f'{MIN_TABLE_COLS}-{MAX_TABLE_COLS}'
+                )
+            if any(cell == '' for cell in header_cells):
+                issues.append(f'{filepath}:{idx + 1} - Table header has empty column labels')
+            if len(sep_cells) != col_count:
+                issues.append(f'{filepath}:{idx + 2} - Table column mismatch')
+            idx += 2
+            continue
+        idx += 1
     return issues
 
 
@@ -250,6 +306,89 @@ def _is_ordered_list_subitem(lines: list, start_idx: int, indent: int) -> bool:
             continue
         return False
     return False
+
+
+def _check_code_blocks(lines: list, filepath: str) -> List[str]:
+    """Check code block formatting."""
+    issues: List[str] = []
+    in_frontmatter = bool(lines) and lines[0].strip() == '---'
+    in_fence = False
+    fence_char = ''
+    fence_len = 0
+    lang = ''
+    lang_line = 0
+    block_lines: List[str] = []
+
+    for idx, line in enumerate(lines, 1):
+        if in_frontmatter:
+            if idx != 1 and line.strip() == '---':
+                in_frontmatter = False
+            continue
+        match = FENCE_RE.match(line)
+        if match:
+            fence_chars = match.group(1)
+            tail = match.group(2).strip() if match.group(2) else ''
+            if not in_fence:
+                in_fence = True
+                fence_char = fence_chars[0]
+                fence_len = len(fence_chars)
+                block_lines = []
+                lang = tail.split()[0] if tail else ''
+                lang_line = idx
+                if fence_char == '~':
+                    issues.append(f'{filepath}:{idx} - Code fences must use backticks, not tildes')
+                if not lang:
+                    issues.append(f'{filepath}:{idx} - Code fence missing language identifier')
+                else:
+                    if lang != lang.lower():
+                        issues.append(
+                            f'{filepath}:{idx} - Code fence language must be lowercase ("{lang}")'
+                        )
+                    if len(tail.split()) > 1:
+                        issues.append(
+                            f'{filepath}:{idx} - Code fence language must be a single token'
+                        )
+                    if lang not in ALLOWED_FENCE_LANGS:
+                        issues.append(
+                            f'{filepath}:{idx} - Unsupported code fence language "{lang}"'
+                        )
+                continue
+            if fence_chars[0] == fence_char and len(fence_chars) >= fence_len:
+                if tail:
+                    issues.append(
+                        f'{filepath}:{idx} - Closing code fence must not include trailing text'
+                    )
+                if block_lines:
+                    if block_lines[0].strip() == '':
+                        issues.append(
+                            f'{filepath}:{lang_line} - Code block starts with a blank line'
+                        )
+                    if block_lines[-1].strip() == '':
+                        issues.append(f'{filepath}:{lang_line} - Code block ends with a blank line')
+                in_fence = False
+                fence_char = ''
+                fence_len = 0
+                lang = ''
+                lang_line = 0
+                block_lines = []
+                continue
+            continue
+        if not in_fence:
+            continue
+        block_lines.append(line)
+        stripped = line.lstrip()
+        if lang == 'bash':
+            if stripped.startswith(BASH_PROMPT_PREFIXES):
+                issues.append(f'{filepath}:{idx} - Bash blocks must not include shell prompts')
+            if stripped.startswith('>>>'):
+                issues.append(f'{filepath}:{idx} - Bash blocks must not include REPL prompts')
+        if lang == 'powershell' and stripped.startswith(POWERSHELL_PROMPT_PREFIXES):
+            issues.append(f'{filepath}:{idx} - PowerShell blocks must not include shell prompts')
+
+    if in_fence:
+        issues.append(f'{filepath}:{lang_line} - Unclosed code fence')
+
+    return issues
 
 
 def _check_whitespace(lines: list, flags: list, filepath: str) -> List[str]:
@@ -360,6 +499,7 @@ def _collect_file_issues(md_file: Path, docs_dir: Path) -> List[str]:
     issues.extend(_check_tables(lines, flags, filepath))
     issues.extend(_check_headings(lines, flags, filepath))
     issues.extend(_check_lists(lines, flags, filepath))
+    issues.extend(_check_code_blocks(lines, filepath))
     issues.extend(_check_whitespace(lines, flags, filepath))
     issues.extend(_check_chinese_english_spacing(lines, flags, filepath))
     return issues

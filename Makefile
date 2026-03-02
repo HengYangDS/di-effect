@@ -8,7 +8,7 @@
 DAG_ID ?=
 RUN_ID ?=
 STATES ?= failed,queued
-PYTHON_DEFAULT ?= $(shell python -m scripts._shared.print_python_default)
+PYTHON_DEFAULT ?= $(shell python -m di_effect_tooling.python.print_default)
 # Dataeng optional deps exclude py312; override to 3.11 to pin soda deps.
 PYTHON_DATAENG_LOCK ?= $(PYTHON_DEFAULT)
 RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomize.py

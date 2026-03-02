@@ -15,6 +15,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from graphlib import CycleError
 from graphlib import TopologicalSorter
@@ -397,7 +398,8 @@ def _dump_json(data: dict) -> str:
     if not optional_available(_ORJSON):
         return json.dumps(data, indent=2, sort_keys=True)
     orjson = _ORJSON.require('DependencyGraph.to_json')
-    return orjson.dumps(
+    payload = orjson.dumps(
         data,
         option=orjson.OPT_INDENT_2 | orjson.OPT_SORT_KEYS,
-    ).decode(DEFAULT_ENCODING)
+    )
+    return cast(bytes, payload).decode(DEFAULT_ENCODING)

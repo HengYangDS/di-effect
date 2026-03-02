@@ -242,7 +242,7 @@ class AsyncResolver:
             instance = await _to_thread(factory)
         if hasattr(instance, '__post_init__'):
             try:
-                instance.__post_init__()  # type: ignore[attr-defined]
+                instance.__post_init__()
             except _POST_INIT_EXCEPTIONS as exc:
                 raise ContractError(f'post_init failed: {exc}') from exc
         return instance

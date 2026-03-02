@@ -13,20 +13,20 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.format_selection import JSON_ALLOWED_FILES
-from di_effect_cli.format_selection import JSON_ALLOWED_PREFIXES
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._mdformat_utils import format_markdown
-from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.mdformat import format_markdown
+from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
+from di_effect_tooling.format.policy import JSON_ALLOWED_FILES
+from di_effect_tooling.format.policy import JSON_ALLOWED_PREFIXES
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -57,8 +57,11 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'tests/allure_categories.json': ('Tool-bound', 'Allure configuration.'),
     'tools/likec4/package.json': ('Tool-bound', 'Node package metadata.'),
     'tools/likec4/package-lock.json': ('Tool-bound', 'Node lockfile.'),
-    'tools/mcp/templates/mcp.json': ('Tool-bound', 'MCP client configuration template.'),
-    'tools/mcp/templates/mcp.shared.json': (
+    'packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.json': (
+        'Tool-bound',
+        'MCP client configuration template.',
+    ),
+    'packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.shared.json': (
         'Tool-bound',
         'Shared MCP client configuration overlay.',
     ),
@@ -115,6 +118,7 @@ def run(
 
 
 def _ensure_metadata() -> None:
+    """Ensure JSON allowlist metadata coverage is complete."""
     allowed_files = set(JSON_ALLOWED_FILES)
     allowed_prefixes = set(JSON_ALLOWED_PREFIXES)
 
@@ -134,6 +138,7 @@ def _ensure_metadata() -> None:
 
 
 def _format_table() -> List[str]:
+    """Format the JSON allowlist table rows."""
     lines = [
         '| Path | Scope | Classification | Rationale |',
         '| --- | --- | --- | --- |',
@@ -153,6 +158,7 @@ def _format_table() -> List[str]:
 def _replace_block(
     lines: List[str], start_marker: str, end_marker: str, block_lines: List[str]
 ) -> List[str]:
+    """Replace the marked block with new content."""
     output: List[str] = []
     in_block = False
     replaced = False
@@ -178,6 +184,7 @@ def _replace_block(
 
 
 def _sync_doc(root: Path, *, check: bool) -> int:
+    """Sync the allowlist table into the guide document."""
     doc_path = (root / DOC_PATH).resolve()
     config_dir = resolve_mdformat_config_dir(root)
     content = read_text(doc_path, encoding='utf-8-sig')
@@ -209,6 +216,7 @@ def _sync_doc(root: Path, *, check: bool) -> int:
 
 
 def _run(args) -> int:
+    """Run the sync operation."""
     root = repo_root()
     return _sync_doc(root, check=args.check)
 

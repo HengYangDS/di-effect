@@ -21,15 +21,15 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import CLIError
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import CLIError
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
 # Config
@@ -75,6 +75,7 @@ def _apply_config(
     config_section: str = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
+    """Apply shared CLI configuration defaults."""
     args = SimpleNamespace()
     apply_cli_options(
         ctx,
@@ -93,6 +94,20 @@ def run(
     current: Path = CURRENT_OPTION,
     baseline: Path = BASELINE_OPTION,
 ) -> int:
+    """Compare current benchmark results to a baseline.
+
+    Args:
+        threshold: Regression threshold (0.2 = 20%).
+        fail: Whether to exit non-zero on regressions.
+        current: Path to current results JSON.
+        baseline: Path to baseline results JSON.
+
+    Returns:
+        Exit code (0 on success).
+
+    Raises:
+        CLIError: When the regression threshold is exceeded.
+    """
     current_data = _load_results(current)
     baseline_data = _load_results(baseline)
 
@@ -123,6 +138,9 @@ def _load_results(path: Path) -> Dict:
 
     Returns:
         Parsed JSON data.
+
+    Raises:
+        CLIError: When the JSON results file is missing.
     """
     if not path.exists():
         raise CLIError(
@@ -142,6 +160,9 @@ def _extract_benchmarks(data: Dict) -> Dict[str, float]:
 
     Returns:
         Dict mapping benchmark names to median execution time (seconds).
+
+    Notes:
+        Internal helper to keep CLI comparison logic focused.
     """
     results: Dict[str, float] = {}
     for bench in data.get('benchmarks', []):
@@ -167,6 +188,9 @@ def _compare_results(
 
     Returns:
         Tuple of (regressions, improvements, unchanged).
+
+    Notes:
+        Internal helper to normalize comparison output for reporting.
     """
     regressions: List[Dict] = []
     improvements: List[Dict] = []
@@ -208,6 +232,9 @@ def _print_results(
         regressions: Regression items.
         improvements: Improvement items.
         unchanged: Unchanged items.
+
+    Notes:
+        Formats output for the CLI summary block.
     """
     emit_line('\n' + '=' * 80)
     emit_line('BENCHMARK COMPARISON')

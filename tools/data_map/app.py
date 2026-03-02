@@ -10,13 +10,19 @@ from typing import Mapping
 
 from fastapi import FastAPI
 
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+# isort: split
 from di_effect_stdlib.config.env import get_env
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 
 # ============================================================================
 # Config
 # ============================================================================
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 DEFAULT_PATH = REPO_ROOT / 'var' / 'tools' / 'data_map' / 'data_map.json'
 
 app = FastAPI(title='di-effect data map')
@@ -36,4 +42,5 @@ def _load_snapshot() -> Mapping[str, object]:
 
 @app.get('/data-map')
 def _get_data_map() -> Mapping[str, object]:
+    """Get data map."""
     return _load_snapshot()

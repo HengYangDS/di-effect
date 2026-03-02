@@ -273,6 +273,9 @@ def _build_event_insert_sql(table: str) -> str:
 
     Returns:
         str: Insert SQL for event payloads.
+
+    Notes:
+        Private helper.
     """
     return build_insert_sql(
         table,
@@ -289,6 +292,9 @@ def _build_event_select_sql(table: str) -> str:
 
     Returns:
         str: Select SQL for event payloads.
+
+    Notes:
+        Private helper.
     """
     return build_select_sql(table, _EVENT_COLUMNS)
 

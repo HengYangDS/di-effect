@@ -28,6 +28,7 @@ class UserService:
     """User service that needs OrderService."""
 
     def __init__(self, order_service: Inject['OrderService']) -> None:
+        """Initialize with the order service dependency."""
         # This creates a circular dependency:
         # UserService -> OrderService -> UserService
         self.order_service = order_service
@@ -42,6 +43,7 @@ class OrderService:
     """Order service that needs UserService."""
 
     def __init__(self, user_service: Inject[UserService]) -> None:
+        """Initialize with the user service dependency."""
         self.user_service = user_service
         _output().info('[OrderService] Initialized')
 
@@ -54,6 +56,7 @@ class LazyUserService:
     """User service with lazy OrderService reference."""
 
     def __init__(self, order_service: Inject[Lazy['LazyOrderService']]) -> None:
+        """Initialize with a lazy order service dependency."""
         # Lazy[T] breaks the cycle by deferring resolution
         self._order_service_lazy = order_service
         _output().info('[LazyUserService] Initialized (order_service is lazy)')
@@ -69,6 +72,7 @@ class LazyOrderService:
     """Order service with lazy UserService reference."""
 
     def __init__(self, user_service: Inject[Lazy[LazyUserService]]) -> None:
+        """Initialize with a lazy user service dependency."""
         self._user_service_lazy = user_service
         _output().info('[LazyOrderService] Initialized (user_service is lazy)')
 
@@ -85,6 +89,7 @@ class LazyOrderService:
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.lazy_dependencies')
 
 

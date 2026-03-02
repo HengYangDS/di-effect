@@ -1,0 +1,17 @@
+# Repo layout overrides (optional).
+# Values must be strings; omit keys to use defaults.
+
+# var_dirname = "var"
+# cache_dirname = "cache"
+# venv_dirname = "venvs"
+# pycache_dirname = "pycache"
+# hypothesis_dirname = "hypothesis"
+# artifacts_dirname = "artifacts"
+# benchmarks_dirname = "benchmarks"
+# data_dirname = "data"
+# evidence_dirname = "evidence"
+# reports_dirname = "reports"
+# tmp_dirname = "tmp"
+# tools_state_dirname = "tools"
+# config_dirname = "config"
+# plugins_dirname = "plugins"

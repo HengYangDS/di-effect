@@ -31,12 +31,14 @@ def run_web_flask_demo() -> int:
 
 
 def _start(status, headers) -> None:
+    """Start."""
     output = _output()
     output.info('Status: {status}', status=status)
     output.info('Headers: {headers}', headers=dict(headers))
 
 
 def _build_environ(path: str) -> Dict[str, str]:
+    """Build environ."""
     environ = {'PATH_INFO': path, 'REQUEST_METHOD': 'GET'}
     if path == '/':
         environ.update(
@@ -51,4 +53,5 @@ def _build_environ(path: str) -> Dict[str, str]:
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.web_flask')

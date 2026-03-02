@@ -6,7 +6,8 @@
 
 Core dependencies are minimal and stable:
 
-- attrs, pyrsistent, pluggy, lazy-object-proxy, typing-extensions
+- di-effect-compat (attrs via compat)
+- pyrsistent, pluggy, lazy-object-proxy, typing-extensions, packaging, cachetools
 - graphlib backport or networkx for graph operations
 
 Optional dependencies in core are allowed only for plugin integrations, and must degrade to no-op

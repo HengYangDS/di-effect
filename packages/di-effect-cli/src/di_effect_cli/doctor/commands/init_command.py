@@ -24,6 +24,11 @@ from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import scaffold
 from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
+from di_effect_tooling.config.env import default_env_prefix
+from di_effect_tooling.config.env import env_prefix_from_path
+from di_effect_tooling.repo.paths.artifacts import resolve_artifacts_subdir
+from di_effect_tooling.repo.paths.directories import resolve_config_dir
+from di_effect_tooling.repo.paths.directories import resolve_plugins_dir
 
 # ============================================================================
 # Exports
@@ -96,9 +101,9 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
         help='Generate shell completions.',
     )
     completions_output_option = typer.Option(
-        'var/artifacts/completions',
+        None,
         '--completions-output',
-        help='Completions output directory.',
+        help='Completions output directory (defaults to var/artifacts/completions).',
     )
     shells_option = typer.Option(
         None,
@@ -128,7 +133,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
         plugin_name: Optional[str] = plugin_name_option,
         plugin_dir: Optional[str] = plugin_dir_option,
         completions: bool = completions_option,
-        completions_output: str = completions_output_option,
+        completions_output: Optional[str] = completions_output_option,
         shells: Optional[List[str]] = shells_option,
         dry_run: bool = dry_run_option,
         force: bool = force_option,
@@ -143,9 +148,12 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
 
         if script or keys or config_output:
             did_any = True
-            prefix = env_prefix or (config_ops.env_prefix_from_script(script) if script else None)
+            root = scaffold.find_repo_root() or Path.cwd()
+            prefix = env_prefix
+            if prefix is None and script:
+                prefix = env_prefix_from_path(Path(script).expanduser())
             if prefix is None:
-                prefix = 'DI_EFFECT_SCRIPT_'
+                prefix = default_env_prefix()
             template_values: Dict[str, Any] = {}
             script_path = None
             if script:
@@ -171,7 +179,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
                 if script_path is None:
                     raise typer.BadParameter('--config is required when --script is not provided.')
                 suffix = '.json' if fmt == 'json' else '.toml'
-                output_path = str(Path('var') / 'config' / (script_path.stem + suffix))
+                output_path = str(resolve_config_dir(root) / (script_path.stem + suffix))
             if output_path != '-':
                 output_target = Path(output_path)
                 if output_target.exists() and not force and not dry_run:
@@ -197,10 +205,11 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
 
         if plugin_name:
             did_any = True
+            root = scaffold.find_repo_root() or Path.cwd()
             plugin_path = (
                 Path(plugin_dir).expanduser()
                 if plugin_dir
-                else Path('var') / 'plugins' / plugin_name
+                else resolve_plugins_dir(root) / plugin_name
             )
             try:
                 if plugin_path.exists() and not force and dry_run:
@@ -229,12 +238,14 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
 
         if completions:
             did_any = True
-            root = scaffold.find_repo_root()
-            if root is None:
+            completions_root = scaffold.find_repo_root()
+            if completions_root is None:
                 raise typer.BadParameter('Repo root not found for completions generation.')
+            if completions_output is None:
+                completions_output = str(resolve_artifacts_subdir(completions_root, 'completions'))
             command = [
                 sys.executable,
-                str(root / 'scripts' / 'generate' / 'generate_completions.py'),
+                str(completions_root / 'scripts' / 'generate' / 'generate_completions.py'),
                 '--output-dir',
                 completions_output,
             ]
@@ -245,7 +256,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
                 messages.append(f'Would run: {" ".join(command)}')
             else:
                 # Command built from repo paths and CLI options.
-                result = subprocess.run(command, cwd=str(root), check=False)  # nosec
+                result = subprocess.run(command, cwd=str(completions_root), check=False)  # nosec
                 if result.returncode != 0:
                     raise typer.Exit(code=result.returncode)
 

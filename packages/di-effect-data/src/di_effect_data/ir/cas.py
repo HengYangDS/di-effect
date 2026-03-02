@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Mapping
 from typing import Optional
 
+from di_effect_data.ir.constants import DEFAULT_IR_CAS_ROOT
 from di_effect_data.ir.constants import IR_CAS_ENV
 from di_effect_data.script_registry import compute_hash_text
 
@@ -46,7 +47,7 @@ def cas_root(path: Optional[str] = None) -> Path:
     env_value = os.getenv(IR_CAS_ENV)
     if env_value:
         return Path(env_value)
-    return Path('var') / 'artifacts' / 'ir-cas'
+    return Path(DEFAULT_IR_CAS_ROOT)
 
 
 def write_cas_json(

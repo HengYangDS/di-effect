@@ -13,17 +13,17 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -121,28 +121,13 @@ def _should_check(module: str) -> bool:
 
 
 def _module_exists(root: Path, module: str) -> bool:
-    """Return True when the module resolves to a file or package.
-
-    Args:
-        root: Repository root.
-        module: Module path to validate.
-
-    Returns:
-        True when the module exists in the repo.
-    """
+    """Return True when the module resolves to a file or package."""
     rel_path = Path(*module.split('.'))
     return (root / f'{rel_path}.py').exists() or (root / rel_path / '__main__.py').exists()
 
 
 def _extract_modules(lines: Iterable[str]) -> List[Tuple[str, int, str]]:
-    """Extract local module references from python -m lines.
-
-    Args:
-        lines: Markdown lines to scan.
-
-    Returns:
-        List of (module, line number, line) tuples.
-    """
+    """Extract local module references from python -m lines."""
     matches: List[Tuple[str, int, str]] = []
     for idx, line in enumerate(lines, 1):
         if 'python' not in line or '-m' not in line:
@@ -162,15 +147,7 @@ def _extract_modules(lines: Iterable[str]) -> List[Tuple[str, int, str]]:
 
 
 def _check_modules(md_paths: Sequence[Path], root: Path) -> List[Tuple[str, Path, int, str]]:
-    """Validate module references across markdown files.
-
-    Args:
-        md_paths: Markdown file paths to scan.
-        root: Repository root.
-
-    Returns:
-        List of missing module references with context.
-    """
+    """Validate module references across markdown files."""
     missing: List[Tuple[str, Path, int, str]] = []
     for md_path in md_paths:
         text = read_text(md_path, errors='ignore')

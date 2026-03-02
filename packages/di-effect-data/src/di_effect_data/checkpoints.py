@@ -408,6 +408,9 @@ def _build_checkpoint_table_sql(table: str) -> str:
 
     Returns:
         str: Table DDL statement.
+
+    Notes:
+        Private helper.
     """
     return build_create_table_sql(
         table,
@@ -425,6 +428,9 @@ def _build_checkpoint_select_sql(table: str) -> str:
 
     Returns:
         str: Select SQL for checkpoint payloads.
+
+    Notes:
+        Private helper.
     """
     return build_select_sql(table, _CHECKPOINT_SELECT_COLUMNS)
 
@@ -437,6 +443,9 @@ def _build_checkpoint_upsert_sql(table: str) -> str:
 
     Returns:
         str: Upsert SQL for checkpoint payloads.
+
+    Notes:
+        Private helper.
     """
     insert_sql = build_insert_sql(
         table,

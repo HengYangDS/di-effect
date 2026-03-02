@@ -40,6 +40,7 @@ def _add_package_paths(root: Path) -> None:
 
 
 def _bootstrap_paths() -> bool:
+    """Bootstrap repo and package paths for scripts."""
     _add_repo_root(_REPO_ROOT)
     _add_package_paths(_REPO_ROOT)
     return True

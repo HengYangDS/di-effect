@@ -19,4 +19,6 @@ Developer tooling environment manifests (not runtime `.env` templates).
 ## Files
 
 - Conda base dev env: `.config/tooling/conda/environment.yml` (ENV-01).
+- MCP runtime overrides: `.config/tooling/mcp/runtime.toml`.
+- Repo layout overrides: `.config/tooling/repo/layout.toml`.
 - Optional deps (pydantic split and pydantic2 profiles) are installed after env creation.

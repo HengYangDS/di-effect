@@ -49,6 +49,7 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 
 
 def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, object]:
+    """Run quant daily cdc pit."""
     _ensure_pymysql_available()
     trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
@@ -108,6 +109,7 @@ def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, o
 
 
 def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str, object]:
+    """Run quant daily factor ddb."""
     trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     ddb_session = None
@@ -161,6 +163,7 @@ def _maybe_run_e2e_dolphindb_factor(
     script_path: Path,
     factor_rows: List[FactorRow],
 ) -> Tuple[List[FactorRow], Optional[str]]:
+    """Maybe run e2e dolphindb factor."""
     if not (state.ddb_enabled and state.ddb_session is not None):
         return factor_rows, state.ddb_error
     ddb_error = state.ddb_error
@@ -182,6 +185,7 @@ def _maybe_run_e2e_dolphindb_factor(
 
 
 def _run_quant_daily_e2e() -> Dict[str, object]:
+    """Run quant daily e2e."""
     _ensure_pymysql_available()
     state = _prepare_e2e_state()
     try:
@@ -239,6 +243,7 @@ def _run_quant_daily_e2e() -> Dict[str, object]:
 
 
 def _build_quant_daily_e2e_payload() -> Dict[str, object]:
+    """Build quant daily e2e payload."""
     payload = _run_quant_daily_e2e()
     payload['steps'] = (
         'extract_mysql_snapshot',

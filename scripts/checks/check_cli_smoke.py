@@ -19,23 +19,23 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._cli_inventory import CliEntry
-from scripts._shared._cli_inventory import iter_cli_scripts
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import CLI_PACKAGE
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import package_module_path
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.inventory import CliEntry
+from di_effect_tooling.cli.inventory import iter_cli_scripts
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import CLI_PACKAGE
+from di_effect_tooling.repo.packages import package_module_path
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -155,6 +155,9 @@ def _command_to_argv(command: str) -> Optional[List[str]]:
 
     Returns:
         Optional[List[str]]: argv tokens or None when empty.
+
+    Notes:
+        Internal helper.
     """
     stripped = command.strip()
     tokens = shlex.split(stripped)
@@ -180,6 +183,9 @@ def _run_command(
 
     Returns:
         Tuple[int, str, float]: Exit code, output, and elapsed seconds.
+
+    Notes:
+        Internal helper.
     """
     started = time.monotonic()
     try:
@@ -209,6 +215,9 @@ def _should_check_version(output: str) -> bool:
 
     Returns:
         bool: True when --version should be checked.
+
+    Notes:
+        Internal helper.
     """
     if '--version' not in output:
         return False
@@ -239,6 +248,9 @@ def _check_entry(
 
     Returns:
         Tuple[List[Tuple[str, str, str]], List[str], dict]: Failures, logs, and timing data.
+
+    Notes:
+        Internal helper.
     """
     logs: List[str] = []
     timing = {'command': entry.command, 'source': entry.source, 'calls': []}
@@ -290,6 +302,9 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
 
     Returns:
         int: Worker count.
+
+    Notes:
+        Internal helper.
     """
     if entry_count <= 0:
         return 1
@@ -320,6 +335,9 @@ def _resolve_timeout(value: Optional[float]) -> Optional[float]:
 
     Returns:
         Optional[float]: Timeout value in seconds.
+
+    Notes:
+        Internal helper.
     """
     if value is not None:
         return value
@@ -340,6 +358,9 @@ def _resolve_check_version(value: bool) -> bool:
 
     Returns:
         bool: Resolved check flag.
+
+    Notes:
+        Internal helper.
     """
     raw = os.environ.get('DI_EFFECT_CLI_SMOKE_VERSION')
     if raw is None:
@@ -355,6 +376,9 @@ def _resolve_cache_enabled(value: Optional[bool]) -> bool:
 
     Returns:
         bool: True when cache is enabled.
+
+    Notes:
+        Internal helper.
     """
     if value is not None:
         return value
@@ -373,6 +397,9 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 
     Returns:
         Path: Cache file path.
+
+    Notes:
+        Internal helper.
     """
     if value:
         return Path(value).expanduser().resolve()
@@ -390,6 +417,9 @@ def _load_cache(path: Path) -> dict:
 
     Returns:
         dict: Cache entries mapping.
+
+    Notes:
+        Internal helper.
     """
     try:
         content = read_text(path, encoding='utf-8')
@@ -409,6 +439,9 @@ def _save_cache(path: Path, entries: dict) -> None:
     Args:
         path (Path): Cache file path.
         entries (dict): Cache entries mapping.
+
+    Notes:
+        Internal helper.
     """
     payload = {'version': CACHE_VERSION, 'entries': entries}
     write_text(
@@ -428,6 +461,9 @@ def _cache_key(entry: CliEntry) -> str:
 
     Returns:
         str: Cache key string.
+
+    Notes:
+        Internal helper.
     """
     return entry.command
 
@@ -440,6 +476,9 @@ def _resolve_env_fingerprint(root: Path) -> str:
 
     Returns:
         str: Environment fingerprint.
+
+    Notes:
+        Internal helper.
     """
     global _ENV_FINGERPRINT  # noqa: PLW0603
     if _ENV_FINGERPRINT is not None:
@@ -468,6 +507,9 @@ def _entry_fingerprint(entry: CliEntry, root: Path) -> Optional[str]:
 
     Returns:
         Optional[str]: Fingerprint token or None when unavailable.
+
+    Notes:
+        Internal helper.
     """
     source_path = _resolve_entry_source_path(entry, root)
     if source_path is None or not source_path.exists() or not source_path.is_file():
@@ -492,6 +534,9 @@ def _resolve_entry_source_path(entry: CliEntry, root: Path) -> Optional[Path]:
 
     Returns:
         Optional[Path]: Source path or None when unavailable.
+
+    Notes:
+        Internal helper.
     """
     if entry.source == 'di_effect_cli.doctor':
         return package_module_path(CLI_PACKAGE, root) / 'doctor.py'
@@ -509,6 +554,9 @@ def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, b
 
     Returns:
         Tuple[List[Tuple[str, bool]], bool]: Targets and CLI package inclusion flag.
+
+    Notes:
+        Internal helper.
     """
     targets: List[Tuple[str, bool]] = []
     include_cli_package = False
@@ -540,6 +588,9 @@ def _filter_entries(entries: List[CliEntry], root: Path, paths: List[Path]) -> L
 
     Returns:
         List[CliEntry]: Filtered CLI entries.
+
+    Notes:
+        Internal helper.
     """
     targets, include_cli_package = _normalize_targets(root, paths)
     if not targets and not include_cli_package:
@@ -568,6 +619,9 @@ def _build_smoke_entries(root: Path) -> List[CliEntry]:
 
     Returns:
         List[CliEntry]: Smoke test entries.
+
+    Notes:
+        Internal helper.
     """
     entries: List[CliEntry] = []
     for path in iter_cli_scripts(root):
@@ -607,6 +661,9 @@ def _run_serial(
 
     Returns:
         Tuple[List[Tuple[str, str, str]], List[str], List[dict]]: Failures, logs, and timings.
+
+    Notes:
+        Internal helper.
     """
     failures = []
     logs: List[str] = []
@@ -650,6 +707,9 @@ def _run_parallel(
 
     Returns:
         Tuple[List[Tuple[str, str, str]], List[str], List[dict]]: Failures, logs, and timings.
+
+    Notes:
+        Internal helper.
     """
     results: List[Tuple[int, List[Tuple[str, str, str]], List[str], dict]] = []
     with ThreadPoolExecutor(max_workers=jobs) as executor:
@@ -693,6 +753,9 @@ def _emit_logs(verbose: bool, logs: List[str]) -> None:
     Args:
         verbose (bool): Whether to emit logs.
         logs (List[str]): Log messages.
+
+    Notes:
+        Internal helper.
     """
     if verbose and logs:
         for message in logs:
@@ -707,6 +770,9 @@ def _emit_results(failures: List[Tuple[str, str, str]]) -> int:
 
     Returns:
         int: Exit code.
+
+    Notes:
+        Internal helper.
     """
     if failures:
         emit_line('CLI smoke failures:')
@@ -730,6 +796,9 @@ def _update_cache(
         cache_path (Optional[Path]): Cache file path.
         cache_entries (Optional[dict]): Cache entries mapping.
         timings (List[dict]): Timing payloads.
+
+    Notes:
+        Internal helper.
     """
     if cache_path is None or cache_entries is None:
         return
@@ -756,6 +825,9 @@ def _emit_timing_summary(timings: List[dict], *, top_n: int = 10) -> None:
     Args:
         timings (List[dict]): Timing payloads.
         top_n (int): Number of slow commands to list.
+
+    Notes:
+        Internal helper.
     """
     if not timings:
         return
@@ -793,6 +865,9 @@ def _run(args: SimpleNamespace) -> int:
 
     Returns:
         int: Exit code.
+
+    Notes:
+        Internal helper.
     """
     root = repo_root()
     env = apply_pythonpath()

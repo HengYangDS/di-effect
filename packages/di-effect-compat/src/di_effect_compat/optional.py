@@ -101,7 +101,10 @@ def _parse_spec(spec: Optional[str]) -> Optional[Tuple[str, int]]:
 
 def _resolve_version(name: str) -> Optional[str]:
     try:
-        return metadata.version(name)
+        value = metadata.version(name)
+        if isinstance(value, str):
+            return value
+        return None
     except PackageNotFoundError:
         return None
 

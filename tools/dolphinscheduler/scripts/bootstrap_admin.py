@@ -11,6 +11,7 @@ available.
 import json
 import sys
 import time
+from pathlib import Path
 from typing import Dict
 from typing import Optional
 from typing import Tuple
@@ -18,9 +19,22 @@ from urllib import error
 from urllib import parse
 from urllib import request
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import require_env
+
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+# isort: split
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
+
+# ============================================================================
+# Config
+# ============================================================================
+
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 
 # ============================================================================
 # Helpers
@@ -28,14 +42,7 @@ from di_effect_stdlib.config.env import require_env
 
 
 def _normalize_base_url(raw: str) -> str:
-    """Normalize base url.
-
-    Args:
-        raw (str): Base URL string.
-
-    Returns:
-        str: Normalized base URL.
-    """
+    """Normalize base url."""
     url = raw.rstrip('/')
     if not url.endswith('/dolphinscheduler'):
         url = f'{url}/dolphinscheduler'
@@ -45,16 +52,7 @@ def _normalize_base_url(raw: str) -> str:
 def _post_form(
     url: str, payload: Dict[str, object], headers: Optional[Dict[str, str]] = None
 ) -> Dict[str, object]:
-    """Return post form.
-
-    Args:
-        url (str): Endpoint URL.
-        payload (Dict[str, object]): Form payload.
-        headers (Optional[Dict[str, str]]): Optional headers.
-
-    Returns:
-        Dict[str, object]: Parsed JSON response or raw payload.
-    """
+    """Return post form."""
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {})
     try:
@@ -70,15 +68,7 @@ def _post_form(
 
 
 def _get_json(url: str, headers: Optional[Dict[str, str]] = None) -> Dict[str, object]:
-    """Return JSON.
-
-    Args:
-        url (str): Endpoint URL.
-        headers (Optional[Dict[str, str]]): Optional headers.
-
-    Returns:
-        Dict[str, object]: Parsed JSON response or raw payload.
-    """
+    """Return JSON."""
     req = request.Request(url, headers=headers or {})
     with request.urlopen(req, timeout=10) as resp:
         body = resp.read().decode('utf-8')
@@ -89,28 +79,14 @@ def _get_json(url: str, headers: Optional[Dict[str, str]] = None) -> Dict[str, o
 
 
 def _is_success(payload: Dict[str, object]) -> bool:
-    """Return whether success.
-
-    Args:
-        payload (Dict[str, object]): Response payload.
-
-    Returns:
-        bool: Whether the response indicates success.
-    """
+    """Return whether success."""
     if payload.get('success') is True:
         return True
     return payload.get('code') == 0
 
 
 def _extract_token(payload: Dict[str, object]) -> Optional[str]:
-    """Return extract token.
-
-    Args:
-        payload (Dict[str, object]): Response payload.
-
-    Returns:
-        Optional[str]: Session token when available.
-    """
+    """Return extract token."""
     data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
     for key in ('token', 'sessionId', 'session_id', 'session'):
         value = data.get(key)
@@ -120,14 +96,7 @@ def _extract_token(payload: Dict[str, object]) -> Optional[str]:
 
 
 def _extract_user_id(payload: Dict[str, object]) -> Optional[int]:
-    """Return extract user ID.
-
-    Args:
-        payload (Dict[str, object]): Response payload.
-
-    Returns:
-        Optional[int]: User id when available.
-    """
+    """Return extract user ID."""
     data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
     for key in ('userId', 'user_id', 'id'):
         value = data.get(key)
@@ -141,16 +110,7 @@ def _extract_user_id(payload: Dict[str, object]) -> Optional[int]:
 def _try_login(
     base_url: str, username: str, password: str
 ) -> Tuple[Optional[str], Optional[int], Dict[str, object]]:
-    """Return try login.
-
-    Args:
-        base_url (str): DolphinScheduler base URL.
-        username (str): Username.
-        password (str): Password.
-
-    Returns:
-        Tuple[Optional[str], Optional[int], Dict[str, object]]: Token, user id, response.
-    """
+    """Return try login."""
     payload = {'userName': username, 'userPassword': password}
     response = _post_form(f'{base_url}/login', payload)
     if not _is_success(response):
@@ -174,26 +134,7 @@ def _update_password(  # noqa: PLR0913 - explicit API params
     queue: str,
     time_zone: str,
 ) -> Dict[str, object]:
-    """Return update password.
-
-    Args:
-        base_url (str): DolphinScheduler base URL.
-        token_header (str): Token header name.
-        token (str): Session token.
-        username (str): Username.
-        new_password (str): New password.
-        admin_id (int): Admin user id.
-        tenant_id (int): Tenant id.
-        email (str): Admin email.
-        phone (str): Admin phone.
-        user_type (str): User type.
-        state (int): User state.
-        queue (str): Queue name.
-        time_zone (str): Time zone.
-
-    Returns:
-        Dict[str, object]: Response payload.
-    """
+    """Return update password."""
     headers = {token_header: token}
     payload = {
         'id': admin_id,

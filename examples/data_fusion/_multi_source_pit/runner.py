@@ -28,6 +28,7 @@ from examples.solutions.data_platform._shared._io_utils import write_csv
 
 
 def _run_multi_source_pit_etl() -> Dict[str, object]:
+    """Run multi source pit etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -65,6 +66,7 @@ def _run_multi_source_pit_etl() -> Dict[str, object]:
 
 
 def _build_multi_source_pit_payload() -> Dict[str, object]:
+    """Build multi source pit payload."""
     payload = _run_multi_source_pit_etl()
     payload['steps'] = (
         'extract_rdbms',

@@ -33,7 +33,16 @@ from examples.quant_scenarios._daily_factor_pipeline.types import Row
 
 DOLPHINDB = optional('dolphindb')
 PANDAS = optional('pandas')
-TEMPLATE_DIR = Path(__file__).resolve().parent / 'scripts'
+TEMPLATE_DIR = (
+    Path(__file__).resolve().parents[3]
+    / 'resources'
+    / 'packs'
+    / 'examples'
+    / 'scripts'
+    / 'ddb'
+    / 'examples'
+    / 'quant_scenarios'
+)
 ENSURE_TABLE_TEMPLATE = TEMPLATE_DIR / 'ensure_table.dos'
 RESET_TABLE_TEMPLATE = TEMPLATE_DIR / 'reset_table.dos'
 

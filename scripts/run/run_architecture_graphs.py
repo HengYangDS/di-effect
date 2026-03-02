@@ -11,23 +11,23 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.logging.formatting import utc_now
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._git_utils import git_changed_files
-from scripts._shared._git_utils import resolve_diff_base
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import ensure_output_dir
-from scripts._shared._script_utils import ensure_output_file
-from scripts._shared._script_utils import format_path
-from scripts._shared._tooling import build_module_command
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.process.commands import build_module_command
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import format_path
+from di_effect_tooling.repo.paths.output import ensure_output_dir
+from di_effect_tooling.repo.paths.output import ensure_output_file
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
 
 # ============================================================================
 # Config
@@ -207,12 +207,7 @@ def _append_step(
 
 
 def _write_summary(summary: Dict[str, object], path: Path) -> None:
-    """Write the summary report to disk.
-
-    Args:
-        summary: Summary payload to write.
-        path: Target output path.
-    """
+    """Write the summary report to disk."""
     output_path = ensure_output_file(path)
     output_path.write_text(
         json.dumps(summary, indent=2, sort_keys=True) + '\n',
@@ -258,14 +253,7 @@ def _should_skip_changed_only(args) -> bool:
 
 
 def _run(args) -> int:
-    """Execute architecture graph generation.
-
-    Args:
-        args: Parsed CLI arguments.
-
-    Returns:
-        Process exit code, where 0 is success.
-    """
+    """Execute architecture graph generation."""
     env = apply_pythonpath()
     if args.changed_only and _should_skip_changed_only(args):
         emit_line('No relevant architecture changes detected; skipping graph generation.')
@@ -294,7 +282,7 @@ def _run(args) -> int:
             'likec4',
             args.skip_likec4,
             build_module_command(
-                'scripts.run.run_likec4',
+                'di_effect_tooling.tools.likec4',
                 '--',
                 'gen',
                 'mermaid',

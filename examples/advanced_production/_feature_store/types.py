@@ -8,7 +8,7 @@ from typing import Dict
 from typing import Mapping
 
 # ============================================================================
-# Types
+# Types and Constants
 # ============================================================================
 
 Row = Mapping[str, object]

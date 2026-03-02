@@ -11,16 +11,16 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
 # Config
@@ -110,14 +110,7 @@ def run(
 
 
 def _resolve_output_path(raw: Optional[str]) -> Path:
-    """Resolve the output path from the CLI argument.
-
-    Args:
-        raw: CLI value for the output path.
-
-    Returns:
-        Absolute output path for the bundle.
-    """
+    """Resolve the output path from the CLI argument."""
     if raw:
         path = Path(raw)
         return path if path.is_absolute() else ROOT / path
@@ -125,14 +118,7 @@ def _resolve_output_path(raw: Optional[str]) -> Path:
 
 
 def _validate_sources(paths: Sequence[Path]) -> Optional[int]:
-    """Validate that all guideline source files exist.
-
-    Args:
-        paths: Source files to validate.
-
-    Returns:
-        Exit code when missing sources are found, otherwise None.
-    """
+    """Validate that all guideline source files exist."""
     missing = [path for path in paths if not path.exists()]
     if not missing:
         return None
@@ -142,15 +128,7 @@ def _validate_sources(paths: Sequence[Path]) -> Optional[int]:
 
 
 def _shift_headings(text: str, shift: int = 1) -> str:
-    """Shift markdown heading levels by the requested amount.
-
-    Args:
-        text: Markdown content to modify.
-        shift: Heading level increment.
-
-    Returns:
-        Markdown with adjusted heading levels.
-    """
+    """Shift markdown heading levels by the requested amount."""
     lines: List[str] = []
     for line in text.splitlines():
         current = line
@@ -164,26 +142,12 @@ def _shift_headings(text: str, shift: int = 1) -> str:
 
 
 def _read_section(path: Path) -> str:
-    """Read and normalize a guideline section.
-
-    Args:
-        path: Path to the markdown file.
-
-    Returns:
-        Section content with shifted headings.
-    """
+    """Read and normalize a guideline section."""
     return _shift_headings(read_text(path, encoding='utf-8'), shift=1)
 
 
 def _build_bundle(paths: Sequence[Path]) -> str:
-    """Build the bundled guidelines document.
-
-    Args:
-        paths: Ordered list of sections to include.
-
-    Returns:
-        Combined markdown content.
-    """
+    """Build the bundled guidelines document."""
     header = [
         '# Development Guidelines (Bundle)',
         '',
@@ -198,15 +162,7 @@ def _build_bundle(paths: Sequence[Path]) -> str:
 
 
 def _check_bundle(output_path: Path, content: str) -> int:
-    """Validate that the existing bundle matches the expected content.
-
-    Args:
-        output_path: Path to the current bundled guidelines file.
-        content: Expected bundle content.
-
-    Returns:
-        Process exit code, where 0 is success.
-    """
+    """Validate that the existing bundle matches the expected content."""
     if not output_path.exists():
         emit_line(f'Missing bundle at {output_path}.')
         return 1
@@ -219,14 +175,7 @@ def _check_bundle(output_path: Path, content: str) -> int:
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Execute bundle generation or validation.
-
-    Args:
-        args: Parsed CLI arguments.
-
-    Returns:
-        Process exit code, where 0 is success.
-    """
+    """Execute bundle generation or validation."""
     paths = [*MAIN_FILES, *APPENDIX_FILES, *TAIL_FILES]
     missing = _validate_sources(paths)
     if missing:

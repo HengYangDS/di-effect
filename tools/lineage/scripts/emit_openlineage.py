@@ -14,7 +14,13 @@ from urllib.request import urlopen
 # ============================================================================
 
 from di_effect_stdlib.config.env import get_env
-from scripts._shared._bootstrap import bootstrap_repo_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
+
+# ============================================================================
+# Config
+# ============================================================================
+
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 
 # ============================================================================
 # Main
@@ -27,7 +33,6 @@ def main() -> int:
     Returns:
         int: Exit code.
     """
-    bootstrap_repo_paths(Path(__file__))
     from di_effect_governance.openlineage import openlineage_run_event
 
     event = openlineage_run_event(

@@ -20,7 +20,13 @@ from prefect import task
 # ============================================================================
 
 from di_effect_data.pipeline import PipelineSpec
-from scripts._shared._bootstrap import bootstrap_repo_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
+
+# ============================================================================
+# Config
+# ============================================================================
+
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 
 # ============================================================================
 # Helpers
@@ -66,7 +72,7 @@ def _build_tasks(spec: PipelineSpec) -> Mapping[str, object]:
 
 @flow(name='a_share_daily_e2e_skeleton')
 def _quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
-    bootstrap_repo_paths(Path(__file__))
+    """Quant daily flow."""
     from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quant_daily_pipeline
 
     spec = _build_quant_daily_pipeline(
@@ -83,6 +89,7 @@ def _quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     _quant_daily_flow()
     return 0
 

@@ -19,6 +19,7 @@ from typing import Callable
 from typing import Iterable
 from typing import List
 from typing import Union
+from typing import cast
 
 from di_effect_core.result.base import Result
 from di_effect_core.result.helpers import is_result_instance
@@ -66,10 +67,13 @@ class BatchExecutor:
 
     def _get_semaphore(self) -> asyncio.Semaphore:
         """Return semaphore."""
-        return get_loop_resource(
-            self._semaphores,
-            self._semaphores_lock,
-            lambda: asyncio.Semaphore(self.max_concurrent),
+        return cast(
+            asyncio.Semaphore,
+            get_loop_resource(
+                self._semaphores,
+                self._semaphores_lock,
+                lambda: asyncio.Semaphore(self.max_concurrent),
+            ),
         )
 
     async def _call_task(self, task: Task) -> Any:
@@ -92,9 +96,12 @@ class BatchExecutor:
             self._stats['total'] += 1
             try:
                 value = await self._call_task(task)
-                result = value if is_result_instance(value) else Success(value)
+                result = cast(
+                    Result[Exception, Any],
+                    value if is_result_instance(value) else Success(value),
+                )
             except DEFAULT_SAFE_EXCEPTIONS as exc:
-                result = Failure(exc)
+                result = cast(Result[Exception, Any], Failure(exc))
 
             if result.is_success():
                 self._stats['successful'] += 1
@@ -126,7 +133,7 @@ class BatchExecutor:
             return results
 
         coros = [self.execute_one(task) for task in tasks]
-        return await asyncio.gather(*coros)
+        return cast(List[Result[Exception, Any]], await asyncio.gather(*coros))
 
     def get_stats(self) -> dict:
         """Return a copy of execution statistics."""

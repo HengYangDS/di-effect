@@ -38,7 +38,7 @@ from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
-from di_effect_cli.output import emit_line
+from di_effect_tooling.cli.output import emit_line
 
 # ============================================================================
 # Exports
@@ -378,6 +378,9 @@ def _format_scope_token(scope: str) -> str:
 
     Returns:
         str: Formatted scope token or empty string.
+
+    Notes:
+        Private helper.
     """
     scope = scope.strip()
     if not scope:

@@ -14,6 +14,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import cast
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
@@ -54,7 +55,7 @@ def parallel_map(
         joblib = _JOBLIB.require('parallel_map')
         delayed = joblib.delayed
         parallel = joblib.Parallel(n_jobs=n_jobs, backend=backend, prefer=prefer)
-        return parallel(delayed(func)(item) for item in items)
+        return cast(List[R], parallel(delayed(func)(item) for item in items))
     return [func(item) for item in items]
 
 

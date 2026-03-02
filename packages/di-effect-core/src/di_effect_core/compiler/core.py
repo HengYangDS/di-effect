@@ -237,7 +237,7 @@ def compile_execution_plan(
     """
     # Sort once per compilation; the plan cache (Executor layer) prevents
     # redundant compilations for the same computation + registry version.
-    dep_items = tuple(sorted(computation.dep.items(), key=lambda item: item[0]))
+    dep_items = tuple(sorted(computation.dep.items(), key=lambda item: str(item[0])))
     dependencies = []
     precompiled = []
     lazy = []

@@ -50,4 +50,5 @@ def compute_minute_features(rows: Iterable[Row]) -> List[Row]:
 
 
 def _split_date(trade_dt: str) -> str:
+    """Split date."""
     return trade_dt.split(' ', maxsplit=1)[0]

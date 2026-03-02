@@ -16,6 +16,7 @@ from typing import Callable
 from typing import Dict
 from typing import Mapping
 from typing import Tuple
+from typing import cast
 
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.graph.core import DependencyGraph
@@ -61,7 +62,7 @@ def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
     Examples:
         >>> hints = typing_get_type_hints(func)
     """
-    return get_type_hints_cached(target)
+    return cast(Dict[str, Any], get_type_hints_cached(target))
 
 
 # ============================================================================

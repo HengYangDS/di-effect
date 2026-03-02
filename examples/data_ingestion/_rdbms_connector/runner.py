@@ -24,6 +24,7 @@ from examples.data_ingestion._rdbms_connector.sqlite import _bootstrap_sqlite
 
 
 def _run_rdbms_etl() -> Dict[str, object]:
+    """Run rdbms etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -53,6 +54,7 @@ def _run_rdbms_etl() -> Dict[str, object]:
 
 
 def _build_rdbms_payload() -> Dict[str, object]:
+    """Build rdbms payload."""
     payload = _run_rdbms_etl()
     payload['steps'] = (
         'extract_rdbms',

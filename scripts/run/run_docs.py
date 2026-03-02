@@ -11,22 +11,22 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import ParameterSource
-from scripts._shared._config import apply_cli_options
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION
-from scripts._shared._evidence import EvidenceSession
-from scripts._shared._evidence import record_assumption
-from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import normalize_path
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import ParameterSource
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.evidence.session import EVIDENCE_DIR_OPTION
+from di_effect_tooling.evidence.session import EVIDENCE_TAG_OPTION
+from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.evidence.session import record_assumption
+from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import normalize_path
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -102,6 +102,7 @@ def run(  # noqa: PLR0913
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(
         builder=builder,
         source_dir=source_dir,
@@ -232,10 +233,12 @@ def run(  # noqa: PLR0913
 
 
 def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+    """Run command."""
     return evidence.run_command(command, env=env, cwd=cwd)
 
 
 def _param_is_default(ctx: typer.Context, param: str) -> bool:
+    """Param is default."""
     if ctx is None or ParameterSource is None:
         return True
     get_source = getattr(ctx, 'get_parameter_source', None)
@@ -248,6 +251,7 @@ def _param_is_default(ctx: typer.Context, param: str) -> bool:
 
 
 def _path_max(path: Path) -> Optional[int]:
+    """Path max."""
     if sys.platform.startswith('win'):
         return WINDOWS_PATH_MAX
     get_pathconf = getattr(os, 'pathconf', None)
@@ -268,6 +272,7 @@ def _path_max(path: Path) -> Optional[int]:
 def _estimate_sources_path_len(
     source_dir: Path, output_dir: Path, path_max: Optional[int]
 ) -> Optional[int]:
+    """Estimate sources path len."""
     if not source_dir.exists():
         return None
     base_dir = output_dir / '_sources'
@@ -287,6 +292,7 @@ def _estimate_sources_path_len(
 
 
 def _sphinx_command(*base_args: str, copy_source: bool) -> List[str]:
+    """Sphinx command."""
     command = list(base_args)
     if not copy_source:
         command.extend(['-D', 'html_copy_source=0'])
@@ -299,6 +305,7 @@ def _sphinx_command(*base_args: str, copy_source: bool) -> List[str]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

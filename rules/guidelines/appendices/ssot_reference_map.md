@@ -37,7 +37,8 @@ points to the domain map (or the parent document for split sections).
 
 - No CJK in SSOT docs.
 - Do not use `<br>`, trailing `\\`, or unseparated thematic breaks.
-- Keep heading levels and table columns consistent; escape `\\|` in table cells.
+- Keep heading levels consistent; tables require valid separators and 2-7 columns;
+  escape `\\|` in table cells.
 - No BOM; UTF-8 only.
 
 ###### SSOT metadata checks:

@@ -7,8 +7,8 @@
 import importlib.util
 import sys
 
-from di_effect_cli.output import emit_line
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.process.commands import run_command
 
 # ============================================================================
 # Main
@@ -16,6 +16,7 @@ from scripts._shared._tooling import run_command
 
 
 def main() -> int:
+    """CLI entrypoint."""
     if sys.version_info >= (3, 14):
         emit_line('Docformatter skipped: unsupported Python version >= 3.14')
         return 0

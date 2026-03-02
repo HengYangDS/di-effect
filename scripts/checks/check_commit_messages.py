@@ -22,15 +22,15 @@ from typing import Optional
 from typing import Pattern
 from typing import Tuple
 
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.config.loaders.files import load_toml_file
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
 # Config
@@ -139,11 +139,7 @@ def run(
 
 
 def _repo_root() -> Path:
-    """Resolve the repository root.
-
-    Returns:
-        Path: Repository root path.
-    """
+    """Resolve the repository root."""
     result = subprocess.run(
         ['git', 'rev-parse', '--show-toplevel'],
         stdout=subprocess.PIPE,
@@ -157,14 +153,7 @@ def _repo_root() -> Path:
 
 
 def _load_config(root: Path) -> Tuple[List[str], int]:
-    """Load Conventional Commit config overrides.
-
-    Args:
-        root (Path): Repository root.
-
-    Returns:
-        Tuple[List[str], int]: Allowed commit types and subject max length.
-    """
+    """Load Conventional Commit config overrides."""
     types = list(DEFAULT_TYPES)
     subject_max = DEFAULT_SUBJECT_MAX
     config_path = root / '.config' / 'tooling' / 'agents' / 'git.toml'
@@ -189,14 +178,7 @@ def _load_config(root: Path) -> Tuple[List[str], int]:
 
 
 def _build_regex(types: List[str]) -> Pattern:
-    """Build the Conventional Commit subject regex.
-
-    Args:
-        types (List[str]): Allowed commit types.
-
-    Returns:
-        Pattern: Compiled regex.
-    """
+    """Build the Conventional Commit subject regex."""
     types_pattern = '|'.join(re.escape(item) for item in types)
     scope = r'(?:\([A-Za-z0-9][A-Za-z0-9._/-]*\))?'
     bang = r'!?'
@@ -205,27 +187,12 @@ def _build_regex(types: List[str]) -> Pattern:
 
 
 def _is_zero_sha(value: str) -> bool:
-    """Return True when the value is an all-zero SHA.
-
-    Args:
-        value (str): SHA value.
-
-    Returns:
-        bool: True when the SHA is all-zero.
-    """
+    """Return True when the value is an all-zero SHA."""
     return value and set(value) == {'0'}
 
 
 def _resolve_range(range_value: str, env: Dict[str, str]) -> str:
-    """Resolve the git revision range for validation.
-
-    Args:
-        range_value (str): Explicit git range override.
-        env (Dict[str, str]): Environment variables.
-
-    Returns:
-        str: Git revision range.
-    """
+    """Resolve the git revision range for validation."""
     if range_value:
         return range_value
     target = env.get('CI_MERGE_REQUEST_TARGET_BRANCH_SHA')
@@ -300,26 +267,12 @@ def _collect_subjects(root: Path, rev_range: str, *, max_count: int = 0) -> List
 
 
 def _should_skip(subject: str) -> bool:
-    """Return True when the subject should be skipped.
-
-    Args:
-        subject (str): Commit subject.
-
-    Returns:
-        bool: True when the subject should be skipped.
-    """
+    """Return True when the subject should be skipped."""
     return subject.startswith(('Merge ', 'Revert "', 'fixup! ', 'squash! '))
 
 
 def _normalize_mr_title(title: str) -> str:
-    """Normalize merge request titles for validation.
-
-    Args:
-        title (str): Merge request title.
-
-    Returns:
-        str: Normalized title.
-    """
+    """Normalize merge request titles for validation."""
     title = title.strip()
     if not title:
         return ''
@@ -332,16 +285,7 @@ def _normalize_mr_title(title: str) -> str:
 
 
 def _validate_subject(subject: str, pattern: Pattern, subject_max: int) -> Optional[str]:
-    """Validate a commit subject and return an error reason.
-
-    Args:
-        subject (str): Commit subject.
-        pattern (Pattern): Compiled regex for validation.
-        subject_max (int): Maximum subject length.
-
-    Returns:
-        Optional[str]: Error reason or None when valid.
-    """
+    """Validate a commit subject and return an error reason."""
     if not subject or _should_skip(subject):
         return None
     if subject_max and len(subject) > subject_max:

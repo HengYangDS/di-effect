@@ -14,19 +14,19 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._git_utils import resolve_diff_base
-from scripts._shared._script_utils import normalize_slash_path
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -81,6 +81,22 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Check diff coverage using a coverage JSON report.
+
+    Args:
+        ctx: Typer context.
+        coverage_json: Path to the coverage JSON report.
+        base: Base git ref for diff.
+        head: Head git ref for diff.
+        fail_under: Minimum allowed coverage percentage.
+        show_missing: Whether to list missing lines.
+        config_path: Optional config path override.
+        config_section: Optional config section override.
+        log_json: Whether to emit JSON logs.
+
+    Returns:
+        Exit code.
+    """
     args = SimpleNamespace(
         coverage_json=coverage_json,
         base=base,
@@ -159,7 +175,14 @@ def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
 def _load_coverage(
     root: Path, coverage_json: Path
 ) -> Tuple[Dict[str, Set[int]], Dict[str, Set[int]]]:
-    """Load coverage."""
+    """Load coverage.
+
+    Returns:
+        Tuple[Dict[str, Set[int]], Dict[str, Set[int]]]: Executed and measured lines.
+
+    Raises:
+        FileNotFoundError: When the coverage JSON file is missing.
+    """
     if not coverage_json.exists():
         raise FileNotFoundError(str(coverage_json))
     payload = json.loads(read_text(coverage_json, encoding='utf-8'))
@@ -193,7 +216,11 @@ def _summarize(
     root: Path,
     show_missing: bool,
 ) -> Tuple[int, int, List[str]]:
-    """Return summarize."""
+    """Return summarize.
+
+    Notes:
+        Filters out non-source paths and non-Python changes before counting.
+    """
     ignored_prefixes = (
         'tests/',
         'docs/',
@@ -273,6 +300,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entry point."""
     return run_app(app)
 
 

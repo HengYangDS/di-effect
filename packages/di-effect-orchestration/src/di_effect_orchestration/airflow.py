@@ -115,7 +115,7 @@ class AirflowAdapter:
         profile: Optional[str] = 'base',
         export_format: Optional[str] = None,
         policy_engine: Optional[PolicyEngine] = None,
-    ) -> Mapping[str, object]:
+    ) -> object:
         """Export a pipeline spec into Airflow artifacts.
 
         Args:
@@ -127,7 +127,7 @@ class AirflowAdapter:
             policy_engine: Optional policy engine override.
 
         Returns:
-            Export payload mapping.
+            object: Mapping payload or Airflow DAG, depending on export_format.
 
         Raises:
             ValueError: If an unsupported export format is requested.

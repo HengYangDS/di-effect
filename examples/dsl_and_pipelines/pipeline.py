@@ -63,6 +63,11 @@ class DummyAdapter:
         strict: bool = True,
         profile: Optional[str] = 'base',
     ) -> list:
+        """Validate the pipeline spec against the metadata registry.
+
+        Returns:
+            list: Validation issues reported by the spec validator.
+        """
         return spec.validate(
             registry=DEFAULT_METADATA_REGISTRY,
             strict=strict,
@@ -74,6 +79,11 @@ class DummyAdapter:
         spec: PipelineSpec,
         context: Optional[runtime_module.AdapterContext] = None,
     ) -> Mapping[str, object]:
+        """Export the pipeline spec into an orchestration-friendly payload.
+
+        Returns:
+            Mapping[str, object]: Structured export payload for the pipeline spec.
+        """
         return {
             'name': spec.name,
             'order': spec.ordered_step_names(),
@@ -140,6 +150,11 @@ def build_mermaid() -> str:
 
 
 def main() -> int:
+    """Build the example summary payload.
+
+    Returns:
+        int: Summary payload for console output.
+    """
     build_export()
     return 0
 

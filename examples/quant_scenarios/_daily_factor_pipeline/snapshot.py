@@ -141,6 +141,7 @@ def _build_cdc_events(
     *,
     table: str,
 ) -> List[Event]:
+    """Build cdc events."""
     prev_map = _snapshot_map(prev_rows)
     curr_map = _snapshot_map(current_rows)
     events: List[Event] = []

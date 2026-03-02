@@ -14,22 +14,22 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_checks import build_doc_check_steps
-from scripts._shared._doc_utils import partition_docs
-from scripts._shared._doc_utils import rel_paths
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._git_utils import git_changed_files
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import partition_docs
+from di_effect_tooling.docs.paths import rel_paths
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
+from scripts._internal.doc_checks import _build_doc_check_steps
 
 # ============================================================================
 # Config
@@ -154,7 +154,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         return 0
 
     docs_paths, ssot_paths = partition_docs(root, md_paths)
-    steps = build_doc_check_steps(
+    steps = _build_doc_check_steps(
         rel_all=rel_paths(root, md_paths),
         rel_docs=rel_paths(root, docs_paths) if docs_paths else [],
         rel_ssot=rel_paths(root, ssot_paths) if ssot_paths else [],
@@ -194,16 +194,7 @@ def _collect_changed_markdown(
     base: Optional[str],
     head: Optional[str],
 ) -> Optional[List[Path]]:
-    """Collect changed markdown files from git diff.
-
-    Args:
-        root: Repository root.
-        base: Git base ref for diff.
-        head: Git head ref for diff.
-
-    Returns:
-        List of markdown paths, or None when diff cannot be resolved.
-    """
+    """Collect changed markdown files from git diff."""
     changed = git_changed_files(root, base, head)
     if changed is None:
         return None
@@ -232,15 +223,7 @@ def _run_command(label: str, command: List[str], *, root: Path, env: dict) -> in
 
 
 def _resolve_markdown_paths(args: SimpleNamespace, root: Path) -> Optional[List[Path]]:
-    """Resolve markdown paths from explicit input or git diff.
-
-    Args:
-        args: Parsed CLI arguments.
-        root: Repository root.
-
-    Returns:
-        List of markdown paths, or None when diff cannot be resolved.
-    """
+    """Resolve markdown paths from explicit input or git diff."""
     raw_paths = [Path(item) for item in (args.paths or [])]
     if raw_paths:
         return sorted(resolve_doc_paths(root, paths=raw_paths, repo_root=root))
@@ -264,17 +247,7 @@ def _run_commands(
     env: dict,
     max_workers: Optional[int],
 ) -> int:
-    """Run command steps with limited parallelism.
-
-    Args:
-        steps: Command steps to execute.
-        root: Repository root.
-        env: Environment variables for commands.
-        max_workers: Optional worker override.
-
-    Returns:
-        Process exit code, where 0 is success.
-    """
+    """Run command steps with limited parallelism."""
     if not steps:
         return 0
     primary = list(steps[:2])

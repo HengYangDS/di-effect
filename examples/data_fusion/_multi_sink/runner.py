@@ -23,6 +23,7 @@ from examples.solutions.data_platform._shared._io_utils import write_csv
 
 
 def _run_multi_sink_etl() -> Dict[str, object]:
+    """Run multi sink etl."""
     with tempfile.TemporaryDirectory() as tmpdir:
         base_dir = Path(tmpdir)
         source_path = base_dir / SOURCE_FILENAME
@@ -55,6 +56,7 @@ def _run_multi_sink_etl() -> Dict[str, object]:
 
 
 def _build_multi_sink_payload() -> Dict[str, object]:
+    """Build multi sink payload."""
     payload = _run_multi_sink_etl()
     payload['steps'] = (
         'extract_bars',

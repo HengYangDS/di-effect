@@ -1,0 +1,56 @@
+{
+  "_comment": "Template MCP config for di-effect (replace placeholders).",
+  "mcpServers": {
+    "di-effect-ssot": {
+      "command": "${MCP_PYTHON}",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.ssot",
+        "--root",
+        "${REPO_ROOT}"
+      ],
+      "env": {
+        "PYTHONPATH": "${REPO_PYTHONPATH}"
+      },
+      "_meta": {
+        "description": "SSOT/rules search and read utilities.",
+        "priority": "P0"
+      }
+    },
+    "di-effect-runbook": {
+      "command": "${MCP_PYTHON}",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.runbook",
+        "--root",
+        "${REPO_ROOT}"
+      ],
+      "env": {
+        "PYTHONPATH": "${REPO_PYTHONPATH}"
+      },
+      "_meta": {
+        "description": "Runbook registry search utilities.",
+        "priority": "P0"
+      }
+    },
+    "di-effect-agents": {
+      "command": "${MCP_PYTHON}",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.agents",
+        "--root",
+        "${REPO_ROOT}"
+      ],
+      "env": {
+        "PYTHONPATH": "${REPO_PYTHONPATH}"
+      },
+      "_meta": {
+        "description": "ACP-2 agent coordination bridge.",
+        "priority": "P0"
+      }
+    }
+  }
+}

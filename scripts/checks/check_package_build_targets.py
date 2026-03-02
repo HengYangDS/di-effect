@@ -11,11 +11,11 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import iter_package_pyprojects
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -32,6 +32,7 @@ EXPECTED_SOURCES = ['src']
 
 
 def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]]:
+    """Iterate package pyprojects with names."""
     for pyproject in iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
         project = data.get('project')
@@ -54,12 +55,14 @@ def _as_list(value: object) -> Optional[List[str]]:
 
 
 def _expected_include(module: str) -> List[str]:
+    """Expected include."""
     return [f'/src/{module}']
 
 
 def _validate_targets(
     data: Dict[str, object], *, project_name: str, rel_path: str, errors: List[str]
 ) -> None:
+    """Validate targets."""
     module = project_name.replace('-', '_')
     tool = data.get('tool', {})
     if not isinstance(tool, dict):
@@ -103,6 +106,7 @@ def _validate_targets(
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     errors: List[str] = []
 

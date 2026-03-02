@@ -10,11 +10,11 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -64,10 +64,12 @@ PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = KEY_PATTERNS + PATH_PATTERNS
 
 
 def _iter_scan_paths(root: Path) -> Iterable[Path]:
+    """Iterate scan paths."""
     return iter_repo_paths_by_suffix(root, suffixes=SCAN_SUFFIXES)
 
 
 def _is_allowed(path: Path, root: Path) -> bool:
+    """Return whether allowed."""
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:
@@ -76,6 +78,7 @@ def _is_allowed(path: Path, root: Path) -> bool:
 
 
 def _collect_path_issues(path: Path, root: Path) -> List[str]:
+    """Collect path issues."""
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:
@@ -100,6 +103,7 @@ def _collect_path_issues(path: Path, root: Path) -> List[str]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     offenders: List[str] = []
     for path in _iter_scan_paths(root):

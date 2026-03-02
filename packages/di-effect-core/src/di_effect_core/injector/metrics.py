@@ -243,6 +243,9 @@ def _percentile(sorted_values: List[float], percentile: int) -> float:
         3.0
         >>> _percentile([1.0, 2.0, 3.0, 4.0], 95)
         3.85
+
+    Notes:
+        Private helper.
     """
     if not sorted_values:
         return 0.0

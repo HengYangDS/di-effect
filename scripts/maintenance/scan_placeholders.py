@@ -15,19 +15,19 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import is_translation_backup
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import is_translation_backup
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -100,15 +100,7 @@ def run(
 
 
 def _resolve_root(raw: str, repo: Path) -> Path:
-    """Resolve the scan root relative to the repository.
-
-    Args:
-        raw: Raw root path.
-        repo: Repository root.
-
-    Returns:
-        Absolute scan root path.
-    """
+    """Resolve the scan root relative to the repository."""
     root = Path(raw)
     if not root.is_absolute():
         root = (repo / root).resolve()
@@ -116,15 +108,7 @@ def _resolve_root(raw: str, repo: Path) -> Path:
 
 
 def _resolve_allow_roots(repo: Path, values: Sequence[Path]) -> List[Path]:
-    """Resolve allowed placeholder roots from defaults and CLI input.
-
-    Args:
-        repo: Repository root.
-        values: Additional allowed paths.
-
-    Returns:
-        List of absolute allowed roots.
-    """
+    """Resolve allowed placeholder roots from defaults and CLI input."""
     roots: List[Path] = []
     for entry in DEFAULT_ALLOW_ROOTS:
         roots.append((repo / entry).resolve())
@@ -149,16 +133,7 @@ def _dedupe_paths(paths: Iterable[Path]) -> List[Path]:
 
 
 def _iter_candidates(root: Path, repo: Path, paths: Sequence[Path]) -> List[Path]:
-    """Resolve candidate markdown files to scan.
-
-    Args:
-        root: Scan root directory.
-        repo: Repository root.
-        paths: Explicit paths to scan.
-
-    Returns:
-        List of markdown files to inspect.
-    """
+    """Resolve candidate markdown files to scan."""
     if paths:
         return resolve_doc_paths(
             root,
@@ -187,15 +162,7 @@ def _is_allowed(path: Path, allow_roots: Sequence[Path]) -> bool:
 
 
 def _iter_hits(path: Path, pattern: re.Pattern) -> List[Tuple[int, str, str]]:
-    """Collect placeholder hits in a file outside code fences.
-
-    Args:
-        path: File to scan.
-        pattern: Compiled regex for placeholder tokens.
-
-    Returns:
-        List of (line number, token, snippet) tuples.
-    """
+    """Collect placeholder hits in a file outside code fences."""
     hits: List[Tuple[int, str, str]] = []
     text = read_text(path, encoding='utf-8')
     in_fence = False
@@ -211,14 +178,7 @@ def _iter_hits(path: Path, pattern: re.Pattern) -> List[Tuple[int, str, str]]:
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Execute the placeholder scan.
-
-    Args:
-        args: Parsed CLI arguments.
-
-    Returns:
-        Process exit code, where 0 is success.
-    """
+    """Execute the placeholder scan."""
     repo = repo_root()
     root = _resolve_root(args.root, repo)
     if not root.exists():

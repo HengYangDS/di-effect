@@ -7,10 +7,10 @@
 from pathlib import Path
 from typing import List
 
-from di_effect_cli.output import emit_line
-from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.artifacts.policy import VAR_CANONICAL_DIRS
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -24,6 +24,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     var_root = root / 'var'
     if not var_root.exists():

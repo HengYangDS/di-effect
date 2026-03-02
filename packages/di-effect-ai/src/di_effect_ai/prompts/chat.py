@@ -85,5 +85,5 @@ def build_prompt(messages: Sequence[Mapping[str, str]]) -> ChatPrompt:
     for item in messages:
         role = item.get('role')
         content = item.get('content')
-        items.append(ChatMessage(role=role, content=content))  # type: ignore[arg-type]
+        items.append(ChatMessage(role=role, content=content))
     return ChatPrompt(tuple(items))

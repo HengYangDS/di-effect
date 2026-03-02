@@ -11,6 +11,7 @@ Boundary: Does not orchestrate storage backends.
 
 from typing import Any
 from typing import Optional
+from typing import cast
 
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -302,7 +303,7 @@ def _resolve_pandas(module: Optional[object]) -> Optional[object]:
     if module is not None:
         return module
     try:
-        return _PANDAS.require('pandas')
+        return cast(object, _PANDAS.require('pandas'))
     except DependencyError:
         return None
 
@@ -312,7 +313,7 @@ def _resolve_pyarrow(module: Optional[object]) -> Optional[object]:
     if module is not None:
         return module
     try:
-        return _PYARROW.require('pyarrow')
+        return cast(object, _PYARROW.require('pyarrow'))
     except DependencyError:
         return None
 
@@ -322,6 +323,6 @@ def _resolve_polars(module: Optional[object]) -> Optional[object]:
     if module is not None:
         return module
     try:
-        return _POLARS.require('polars')
+        return cast(object, _POLARS.require('polars'))
     except DependencyError:
         return None

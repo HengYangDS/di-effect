@@ -14,21 +14,21 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import COMPAT_PACKAGE
-from scripts._shared._script_utils import iter_package_dirs as _iter_package_dirs
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import COMPAT_PACKAGE
+from di_effect_tooling.repo.packages import iter_package_dirs as _iter_package_dirs
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -60,6 +60,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(verbose=verbose)
     apply_cli_options(
         ctx,
@@ -114,6 +115,7 @@ def _extract_optional_dependencies(
     pyproject: Dict[str, object],
     source: Path,
 ) -> Set[str]:
+    """Extract optional dependencies."""
     project_name = _project_name(pyproject)
     optional_deps = _optional_dep_table(pyproject, source)
     names: Set[str] = set()
@@ -137,6 +139,7 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
 
 
 def _scan_optional_usage(src_dir: Path) -> Set[str]:
+    """Scan optional usage."""
     names: Set[str] = set()
     for path in iter_repo_paths_by_suffix(src_dir, suffixes=['.py']):
         text = read_text(path, encoding='utf-8')
@@ -184,6 +187,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

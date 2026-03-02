@@ -13,18 +13,18 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -39,7 +39,11 @@ DEFAULT_CACHE_PATH = Path('var/cache/markdown_structure.json')
 
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
-TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?[-]+:?\s*(\|\s*:?[-]+:?\s*)+\|?\s*$')
+MIN_TABLE_COLS = 2
+MAX_TABLE_COLS = 7
+MIN_TABLE_DASHES = 3
+TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$')
+TABLE_SEP_CELL_RE = re.compile(r'^:?-{3,}:?$')
 THEMATIC_BREAK_MARKERS = {'-'}
 MIN_BREAK_LEN = 3
 _WINDOWS_LONG_PATH_THRESHOLD = 248
@@ -113,7 +117,10 @@ def run(
         emit_line('Markdown structure issues detected:')
         for item in issues:
             emit_line(f'- {item}')
-        emit_line('Keep thematic breaks before H2 headings and consistent table column counts.')
+        emit_line(
+            'Keep thematic breaks before H2 headings and ensure tables have valid separators, '
+            '2-7 columns, and consistent column counts.'
+        )
         return 1
 
     if cache_enabled and cache_entries is not None and fingerprint:
@@ -266,6 +273,28 @@ def _split_table_cells(line: str) -> list:
     return cells
 
 
+def _has_pipe_edges(line: str) -> bool:
+    """Return True when a line starts and ends with a pipe."""
+    stripped = line.strip()
+    return stripped.startswith('|') and stripped.endswith('|')
+
+
+def _looks_like_separator(line: str) -> bool:
+    """Return True when a line resembles a table separator."""
+    stripped = line.strip()
+    if not stripped:
+        return False
+    if '|' not in stripped or '-' not in stripped:
+        return False
+    allowed = {'|', ':', '-', ' '}
+    return all(ch in allowed for ch in stripped)
+
+
+def _valid_separator_cell(cell: str) -> bool:
+    """Return True when a separator cell is valid."""
+    return bool(TABLE_SEP_CELL_RE.match(cell.strip()))
+
+
 def _update_fence_state(
     line: str,
     fence: Optional[str],
@@ -319,6 +348,7 @@ def _prev_non_empty(lines: list, flags: List[bool], start: int) -> Optional[int]
 
 
 def _is_thematic_break(line: str) -> bool:
+    """Return whether thematic break."""
     stripped = line.strip()
     if not stripped:
         return False
@@ -374,33 +404,62 @@ def _check_tables(lines: list, flags: List[bool], rel_path: str) -> list:
             idx += 1
             continue
         line = lines[idx]
-        if (
-            '|' in line
-            and idx + 1 < len(lines)
-            and flags[idx + 1]
-            and TABLE_SEP_RE.match(lines[idx + 1])
-        ):
-            header_cells = _split_table_cells(line)
-            col_count = len(header_cells)
-            row_idx = idx + 2
-            while row_idx < len(lines):
-                if not flags[row_idx]:
-                    break
-                row_line = lines[row_idx]
-                if not row_line.strip():
-                    break
-                if TABLE_SEP_RE.match(row_line):
-                    break
-                if '|' not in row_line:
-                    break
-                row_cells = _split_table_cells(row_line)
-                if len(row_cells) != col_count:
+        if '|' in line and idx + 1 < len(lines) and flags[idx + 1]:
+            sep_line = lines[idx + 1]
+            if TABLE_SEP_RE.match(sep_line):
+                header_cells = _split_table_cells(line)
+                sep_cells = _split_table_cells(sep_line)
+                col_count = len(header_cells)
+                if not _has_pipe_edges(line):
+                    errors.append(f'{rel_path}:{idx + 1} table header must start and end with |')
+                if not _has_pipe_edges(sep_line):
+                    errors.append(f'{rel_path}:{idx + 2} table separator must start and end with |')
+                if col_count < MIN_TABLE_COLS or col_count > MAX_TABLE_COLS:
                     errors.append(
-                        f'{rel_path}:{row_idx + 1} table columns {len(row_cells)} != {col_count}'
+                        f'{rel_path}:{idx + 1} table columns {col_count} out of range '
+                        f'{MIN_TABLE_COLS}-{MAX_TABLE_COLS}'
                     )
-                row_idx += 1
-            idx = row_idx
-            continue
+                if any(cell == '' for cell in header_cells):
+                    errors.append(f'{rel_path}:{idx + 1} table header has empty column labels')
+                if len(sep_cells) != col_count:
+                    errors.append(
+                        f'{rel_path}:{idx + 2} table separator columns '
+                        f'{len(sep_cells)} != {col_count}'
+                    )
+                if not all(_valid_separator_cell(cell) for cell in sep_cells):
+                    errors.append(
+                        f'{rel_path}:{idx + 2} table separator must use {MIN_TABLE_DASHES}+ '
+                        'dashes with optional alignment colons'
+                    )
+                row_idx = idx + 2
+                while row_idx < len(lines):
+                    if not flags[row_idx]:
+                        break
+                    row_line = lines[row_idx]
+                    if not row_line.strip():
+                        break
+                    if TABLE_SEP_RE.match(row_line):
+                        break
+                    if '|' not in row_line:
+                        break
+                    if not _has_pipe_edges(row_line):
+                        errors.append(
+                            f'{rel_path}:{row_idx + 1} table row must start and end with |'
+                        )
+                    row_cells = _split_table_cells(row_line)
+                    if len(row_cells) != col_count:
+                        errors.append(
+                            f'{rel_path}:{row_idx + 1} table columns {len(row_cells)} '
+                            f'!= {col_count}'
+                        )
+                    row_idx += 1
+                idx = row_idx
+                continue
+            if _looks_like_separator(sep_line):
+                errors.append(
+                    f'{rel_path}:{idx + 2} invalid table separator; use {MIN_TABLE_DASHES}+ '
+                    'dashes with optional alignment colons'
+                )
         idx += 1
     return errors
 

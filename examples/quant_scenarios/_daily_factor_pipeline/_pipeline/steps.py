@@ -37,6 +37,8 @@ from examples.solutions.data_platform._shared._run_context_utils import as_of_ts
 
 
 def _make_quality_snapshot_step():
+    """Make quality snapshot step."""
+
     @step(name='quality_snapshot', inputs=('daily_snapshot',), outputs=('quality_snapshot',))
     def quality_snapshot(rows: List[Row]) -> Dict[str, object]:
         return _quality_snapshot_report(rows)
@@ -45,6 +47,8 @@ def _make_quality_snapshot_step():
 
 
 def _make_build_cdc_step(*, checkpoint_path: Path, trade_date: str):
+    """Make build cdc step."""
+
     @step(name='build_cdc', inputs=('daily_snapshot',), outputs=('cdc_payload',))
     def build_cdc(snapshot: List[Row]) -> Dict[str, object]:
         store = FileCheckpointStore(str(checkpoint_path))
@@ -71,6 +75,8 @@ def _make_build_cdc_step(*, checkpoint_path: Path, trade_date: str):
 
 
 def _make_select_events_step():
+    """Make select events step."""
+
     @step(name='select_events', inputs=('cdc_payload',), outputs=('cdc_events',))
     def select_events(payload: Mapping[str, object]) -> List[Event]:
         return list(payload.get('events') or [])
@@ -79,6 +85,8 @@ def _make_select_events_step():
 
 
 def _make_select_checkpoint_step():
+    """Make select checkpoint step."""
+
     @step(name='select_checkpoint', inputs=('cdc_payload',), outputs=('cdc_checkpoint',))
     def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('checkpoint') or {})
@@ -87,6 +95,8 @@ def _make_select_checkpoint_step():
 
 
 def _make_select_watermark_step():
+    """Make select watermark step."""
+
     @step(name='select_watermark', inputs=('cdc_payload',), outputs=('cdc_watermark',))
     def select_watermark(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('watermark') or {})
@@ -95,6 +105,8 @@ def _make_select_watermark_step():
 
 
 def _make_merge_zipper_step():
+    """Make merge zipper step."""
+
     @step(name='merge_zipper', inputs=('cdc_payload',), outputs=('zipper_rows',))
     def merge_zipper(payload: Mapping[str, object]) -> List[Row]:
         return list(payload.get('zipper_rows') or [])
@@ -103,6 +115,8 @@ def _make_merge_zipper_step():
 
 
 def _make_expand_zipper_step():
+    """Make expand zipper step."""
+
     @step(name='expand_zipper', inputs=('zipper_rows',), outputs=('zipper_expanded',))
     def expand_zipper(rows: List[Row]) -> List[Row]:
         return _expand_zipper_rows(rows)
@@ -111,6 +125,8 @@ def _make_expand_zipper_step():
 
 
 def _make_compute_factor_step(*, run_context: RunContext, trade_date: str):
+    """Make compute factor step."""
+
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
     def compute_factor(rows: List[Row]) -> Dict[str, object]:
         as_of_ts = as_of_ts_from_context(run_context)
@@ -120,6 +136,8 @@ def _make_compute_factor_step(*, run_context: RunContext, trade_date: str):
 
 
 def _make_select_factor_rows_step():
+    """Make select factor rows step."""
+
     @step(name='select_factor_rows', inputs=('factor_payload',), outputs=('factor_rows',))
     def select_factor_rows(payload: Mapping[str, object]) -> List[FactorRow]:
         return list(payload.get('rows') or [])
@@ -128,6 +146,8 @@ def _make_select_factor_rows_step():
 
 
 def _make_quality_factor_step():
+    """Make quality factor step."""
+
     @step(name='quality_factor', inputs=('factor_rows',), outputs=('quality_factor',))
     def quality_factor(rows: List[FactorRow]) -> Dict[str, object]:
         return _quality_factor_report(rows)
@@ -136,6 +156,8 @@ def _make_quality_factor_step():
 
 
 def _make_select_factor_stats_step():
+    """Make select factor stats step."""
+
     @step(name='select_factor_stats', inputs=('factor_payload',), outputs=('factor_stats',))
     def select_factor_stats(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('stats') or {})

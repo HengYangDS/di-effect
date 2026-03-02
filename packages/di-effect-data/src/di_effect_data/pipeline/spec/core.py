@@ -10,6 +10,7 @@ Boundary: No runtime behavior beyond definitions.
 # ============================================================================
 
 from collections import Counter
+from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -184,11 +185,11 @@ class PipelineSpec:
         """
         return tuple(step.name for step in self.steps)
 
-    def step_map(self) -> dict:
+    def step_map(self) -> Dict[str, StepSpec]:
         """Return a mapping of step name to StepSpec.
 
         Returns:
-            Dict mapping step names to specs.
+            Dict[str, StepSpec]: Mapping of step names to specs.
         """
         return {step.name: step for step in self.steps}
 

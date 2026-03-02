@@ -18,18 +18,22 @@ ENV_PREFIX = 'DI_EFFECT_EXAMPLE_DATA_INGESTION_DATABASE_'
 
 
 def _env(key: str, default: object) -> object:
+    """Read environment value."""
     return get_env(f'{ENV_PREFIX}{key}', default=default)
 
 
 def _env_int(key: str, default: int) -> int:
+    """Read environment value."""
     return get_env_int(f'{ENV_PREFIX}{key}', default=default)
 
 
 def _env_bool(key: str, default: bool) -> bool:
+    """Read environment value."""
     return get_env_bool(f'{ENV_PREFIX}{key}', default=default)
 
 
 def _env_list(key: str, default: list) -> list:
+    """Read environment value."""
     return get_env_list(f'{ENV_PREFIX}{key}', default=default)
 
 

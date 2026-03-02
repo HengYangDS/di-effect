@@ -9,18 +9,18 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
 # Config
@@ -57,6 +57,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(check=check, output_path=output_path)
     apply_cli_options(
         ctx,
@@ -75,6 +76,7 @@ def run(
 
 
 def _iter_docs() -> List[str]:
+    """Iterate docs."""
     docnames: List[str] = []
     for path in resolve_doc_paths(
         DOCS_ROOT,
@@ -90,6 +92,7 @@ def _iter_docs() -> List[str]:
 
 
 def _build_toctree(docnames: List[str]) -> str:
+    """Build toctree."""
     lines = [
         'All Docs',
         '========',
@@ -104,6 +107,7 @@ def _build_toctree(docnames: List[str]) -> str:
 
 
 def _resolve_output_path(raw: Optional[str]) -> Path:
+    """Resolve output path."""
     if raw:
         path = Path(raw)
         return path if path.is_absolute() else ROOT / path
@@ -111,6 +115,7 @@ def _resolve_output_path(raw: Optional[str]) -> Path:
 
 
 def _check_toctree(path: Path, content: str) -> int:
+    """Check toctree."""
     if not path.exists():
         emit_line(f'Missing docs toctree at {path}.')
         return 1
@@ -123,6 +128,7 @@ def _check_toctree(path: Path, content: str) -> int:
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Run."""
     docnames = _iter_docs()
     output_path = _resolve_output_path(args.output_path)
     content = _build_toctree(docnames)
@@ -145,6 +151,7 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

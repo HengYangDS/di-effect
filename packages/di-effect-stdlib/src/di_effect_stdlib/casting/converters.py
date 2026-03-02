@@ -15,10 +15,13 @@ from functools import lru_cache
 from typing import Any
 from typing import Callable
 from typing import Dict
+from typing import FrozenSet
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Set
 from typing import Tuple
+from typing import cast
 
 from typing_extensions import Final
 
@@ -168,7 +171,7 @@ def _get_isoparse() -> IsoParser:
     """Return isoparse."""
     if optional_available(_DATEUTIL):
         dateutil = _DATEUTIL.require('cast._get_isoparse')
-        return dateutil.isoparse
+        return cast(IsoParser, dateutil.isoparse)
     return _stdlib_isoparse
 
 
@@ -268,7 +271,15 @@ def _to_datetime(value: Any, opts: Dict[str, Any]) -> datetime.datetime:
 
 
 def _to_date(value: Any) -> datetime.date:
-    """Convert to date."""
+    """Convert to date.
+
+    Returns:
+        datetime.date: Parsed date value.
+
+    Raises:
+        TypeError: When the value cannot be converted to a date.
+        make_cast_type_error: When the value type is not supported.
+    """
     if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
         return value
     if isinstance(value, datetime.datetime):
@@ -277,7 +288,9 @@ def _to_date(value: Any) -> datetime.date:
         result = _get_isoparse()(strip_or_raise(value, 'date'))
         if isinstance(result, datetime.datetime):
             return result.date()
-        return result
+        if isinstance(result, datetime.date):
+            return result
+        raise TypeError(f'Expected date, got {type(result).__name__}')
     raise make_cast_type_error(value, 'date')
 
 
@@ -316,7 +329,7 @@ def _to_dict(value: Any) -> Dict[str, Any]:
         v = strip_or_none(value)
         if v is None:
             return {}
-        return parse_json_safe(v, dict, JSON_MAX_SIZE)
+        return cast(Dict[str, Any], parse_json_safe(v, dict, JSON_MAX_SIZE))
     raise make_cast_type_error(value, 'dict')
 
 
@@ -338,17 +351,17 @@ def _build_collection(factory: Callable[[Iterable[Any]], Any], items: List[Any])
 
 def _to_tuple(value: Any, delim: str) -> Tuple[Any, ...]:
     """Convert to tuple."""
-    return _build_collection(tuple, _to_list(value, delim))
+    return cast(Tuple[Any, ...], _build_collection(tuple, _to_list(value, delim)))
 
 
-def _to_set(value: Any, delim: str) -> set:
+def _to_set(value: Any, delim: str) -> Set[Any]:
     """Convert to set."""
-    return _build_collection(set, _to_list(value, delim))
+    return cast(Set[Any], _build_collection(set, _to_list(value, delim)))
 
 
-def _to_frozenset(value: Any, delim: str) -> frozenset:
+def _to_frozenset(value: Any, delim: str) -> FrozenSet[Any]:
     """Convert to frozenset."""
-    return _build_collection(frozenset, _to_list(value, delim))
+    return cast(FrozenSet[Any], _build_collection(frozenset, _to_list(value, delim)))
 
 
 def _to_bytes(value: Any) -> bytes:

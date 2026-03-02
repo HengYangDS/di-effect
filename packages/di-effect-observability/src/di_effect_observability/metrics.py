@@ -20,11 +20,11 @@ from di_effect_core.optional.core import optional_available
 from di_effect_observability.manifest import PluginManifest
 
 if TYPE_CHECKING:  # pragma: no cover
-    from prometheus_client import Counter  # type: ignore
-    from prometheus_client import Histogram  # type: ignore
+    from prometheus_client import Counter
+    from prometheus_client import Histogram
 else:
-    Counter = Any  # type: ignore[misc,assignment]
-    Histogram = Any  # type: ignore[misc,assignment]
+    Counter = Any
+    Histogram = Any
 
 # ============================================================================
 # Dependency Guard
