@@ -13,40 +13,40 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._cli_inventory import is_cli_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._evidence import EvidenceSession
-from scripts._shared._evidence import record_assumption
-from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._git_utils import git_changed_files
-from scripts._shared._git_utils import resolve_diff_base
-from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
-from scripts._shared._lint_paths import DOCSTR_COVERAGE_STRICT_CONFIG
-from scripts._shared._script_utils import CLI_PACKAGE
-from scripts._shared._script_utils import COMPAT_PACKAGE
-from scripts._shared._script_utils import CORE_PACKAGE
-from scripts._shared._script_utils import DATA_PACKAGE
-from scripts._shared._script_utils import DOCS_DIRNAME
-from scripts._shared._script_utils import EXAMPLES_DIRNAME
-from scripts._shared._script_utils import PACKAGES_DIRNAME
-from scripts._shared._script_utils import SCRIPTS_DIRNAME
-from scripts._shared._script_utils import TESTS_DIRNAME
-from scripts._shared._script_utils import TOOLS_DIRNAME
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import normalize_slash_path
-from scripts._shared._script_utils import package_module_path
-from scripts._shared._script_utils import package_src_paths
-from scripts._shared._script_utils import repo_root
-from scripts._shared._text_suffixes import TEXT_SUFFIXES
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.inventory import is_cli_script
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.evidence.session import record_assumption
+from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
+from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
+from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import CLI_PACKAGE
+from di_effect_tooling.repo.layout import COMPAT_PACKAGE
+from di_effect_tooling.repo.layout import CORE_PACKAGE
+from di_effect_tooling.repo.layout import DATA_PACKAGE
+from di_effect_tooling.repo.layout import DOCS_DIRNAME
+from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
+from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
+from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
+from di_effect_tooling.repo.layout import TESTS_DIRNAME
+from di_effect_tooling.repo.layout import TOOLS_DIRNAME
+from di_effect_tooling.repo.packages import package_module_path
+from di_effect_tooling.repo.packages import package_src_paths
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -841,6 +841,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
     module_layout_command = [sys.executable, 'scripts/checks/check_module_layout.py']
+    visibility_command = [sys.executable, 'scripts/checks/check_visibility_paths.py']
     full_module_layout = get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False) or (
         policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
     )
@@ -850,6 +851,15 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             module_layout_command.extend(['--base', base])
         if head:
             module_layout_command.extend(['--head', head])
+    full_visibility = get_env_bool('DI_EFFECT_VISIBILITY_FULL', default=False) or (
+        policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
+    )
+    if changed_only or not full_visibility:
+        visibility_command.append('--changed-only')
+        if base:
+            visibility_command.extend(['--base', base])
+        if head:
+            visibility_command.extend(['--head', head])
     mermaid_command = [
         sys.executable,
         'scripts/checks/check_mermaid_render.py',
@@ -1133,6 +1143,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check module layout',
             module_layout_command,
             requires=['python'],
+        ),
+        _make_step(
+            'Check private import boundaries',
+            visibility_command,
+            requires=['packages'],
         ),
         _make_step(
             'Check non-canonical artifact paths',

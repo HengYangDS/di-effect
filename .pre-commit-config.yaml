@@ -61,6 +61,12 @@ repos:
         language: system
         pass_filenames: false
         types: [python]
+      - id: check-visibility-paths
+        name: Check visibility boundaries (SSOT)
+        entry: python -m scripts.checks.check_visibility_paths --changed-only
+        language: system
+        pass_filenames: false
+        types: [python]
       - id: check-config-layout
         name: Check config layout (SSOT)
         entry: python -m scripts.checks.check_config_layout

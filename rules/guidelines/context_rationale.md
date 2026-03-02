@@ -57,6 +57,17 @@ handling.
 - Core public API additions update the API registry (SSOT Reference Map).
 - TypeVars are SSOT in the TypeVar registry (SSOT Reference Map); never redeclare or re-export them.
 
+#### Visibility: Packages, Modules, and Symbols
+
+- Public packages/modules use names without a leading underscore. Private packages/modules use a
+  leading underscore and are internal-only.
+- Private directories (prefix `_`) are package-internal; do not import them across package
+  boundaries.
+- Cross-package imports must target public module paths only; importing any path segment that starts
+  with `_` outside the owning package is forbidden.
+- `__all__` is the public export contract; only public symbols belong there, and private names must
+  never be exported.
+
 #### Naming
 
 - Variables/functions: snake_case
@@ -120,6 +131,84 @@ handling.
 - Section ordering is schema-driven; update `rules/lint/module_layout.schema.json` when introducing
   new section headers.
 
+#### Section Headers (Enforced)
+
+- Section headers are a closed, context-specific vocabulary. Canonical names and ordering live in
+  `rules/lint/module_layout.schema.json`.
+- Use exact Title Case names; do not abbreviate or pluralize. Header names are case-sensitive and
+  must match the schema exactly. Allowed aliases are only those listed in the schema (currently
+  `Types & Constants` -> `Types and Constants`).
+- Each header has a content contract. Do not mix responsibilities across headers; if a section is
+  empty, omit it entirely.
+- Examples follow the same schema-bound header vocabulary as scripts. If a new header is required,
+  update the schema and this section before introducing it in code.
+- Unknown headers are violations for library/script/test/example contexts.
+- Header names are exact strings: no trailing punctuation, no composite headers, no
+  "Misc/Other/Utilities". If it does not fit, split the content or introduce a new schema entry.
+- A header is present only if it has at least one top-level statement that belongs to its contract.
+  Comment-only sections count as empty and must be removed.
+- Use exactly one helper header per file: `Private Helpers` for library modules, `Helpers` for
+  scripts/tests/examples.
+- When an item could belong to multiple headers, use the intent table below and keep `__all__` in
+  Exports. Do not move constants/types into Public API solely to make them "feel public".
+
+Header order (canonical):
+
+- Library (packages/): Imports -> Type Checking -> Dependency Guard -> Exports -> Types and
+  Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State
+- Script (scripts/, tools/): Imports -> Type Checking -> Local Imports -> Exports -> Types and
+  Constants -> Config -> CLI -> Public API -> Helpers -> Tests -> Main -> Definitions -> Module State
+- Test (tests/): Imports -> Type Checking -> Helpers -> Tests
+- Example (examples/): same as Script
+
+Header intent (what belongs where):
+
+- Imports: top-level, always-on imports only (stdlib -> third-party -> first-party). No runtime
+  logic.
+- Type Checking: `if TYPE_CHECKING:` blocks and typing-only imports/constants. No runtime imports
+  or logic.
+- Dependency Guard: optional/backport gating and dependency selection (for example,
+  `try/except ImportError`, `optional(...)`, or version switches). Keep free of business logic.
+- Local Imports: runtime or late imports to avoid cycles/heavy deps. Keep minimal and justified.
+- Exports: `__all__` only. When dividers are used, `__all__` must be defined inside Exports and the
+  section must contain no other top-level statements.
+- Types and Constants: type aliases, module constants, and simple type containers (for example,
+  `TypedDict`/`NamedTuple`/`Enum`). No behavior.
+- Exceptions: custom exception classes only.
+- Protocols: `Protocol` definitions only.
+- Config: configuration defaults, env var keys, and config dataclasses. No I/O.
+- CLI: CLI app instance, option/argument constants, and command/callback functions.
+- Public API: exported functions/classes meant for external use (or teaching API in examples).
+- Private Helpers / Helpers: private helpers, fixtures, factories, utilities. Must not contain public
+  defs.
+- Tests: test functions/classes only.
+- Main: `main()` and the `if __name__ == '__main__':` block only.
+- Definitions: exported DAGs/flows/graphs; must be deterministic and side-effect-light.
+- Module State: module-level caches, registries, singleton clients, feature flags; keep contiguous
+  at end.
+
+Header tie-breakers (if multiple could apply):
+
+- `__all__` and re-export metadata always belong in Exports.
+- Exception classes always belong in Exceptions, even when part of the public API.
+- Protocols always belong in Protocols, even when part of the public API.
+- Type aliases and simple type containers always belong in Types and Constants.
+- Public API contains callable/instantiable behavior only (functions/classes), never constants,
+  exceptions, protocols, or type aliases.
+- Module State is for runtime/mutable state; if it is a constant/config default, it belongs in
+  Types and Constants or Config.
+
+#### Module Layout Compliance Workflow (Humans + Agents)
+
+1. Determine context from path (`packages/`, `scripts/`/`tools/`, `tests/`, `examples/`).
+1. Enumerate required sections and map each top-level item to exactly one header intent.
+1. Apply standard divider blocks; keep section order per schema; omit empty sections.
+1. If a new header is required, update `rules/lint/module_layout.schema.json` and this section
+   before introducing it in code. If you cannot update the schema, stop and ask.
+1. Use `python -m scripts.maintenance.normalize_module_layout --apply` when reordering or divider
+   spacing would be noisy.
+1. Run RUN-95; use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans.
+
 #### Public vs Private Ordering (Enforced)
 
 - Applies to library modules (packages/). Scripts/tests/examples follow their context layout.
@@ -178,6 +267,8 @@ handling.
   - `# ============================================================================`
   - `# Section Name`
   - `# ============================================================================`
+- Do not insert blank lines between the divider line and the section header line inside a divider
+  block.
 - Surround each divider block with a single blank line above and below, except at file start/end.
 - If a divider is adjacent to a top-level `def`/`class` (nearest top-level neighbor), enforce the
   PEP8 two-blank-line rule between them; the two-blank-line rule overrides the single-blank-line
@@ -205,6 +296,13 @@ handling.
 
 - **Scope**: Required for module-level public functions/classes in `packages/`. Methods only need
   docstrings when behavior is non-obvious or they represent an external contract.
+- **Context-specific rule**:
+  - `packages/` (library): public top-level functions/classes require docstrings; private helpers
+    may omit only when behavior is self-evident.
+  - `scripts/` + `tools/` (operational): all top-level functions/classes require docstrings,
+    including private helpers (default one-line unless non-obvious).
+  - `examples/` (teaching): all top-level functions/classes require docstrings; follow
+    `examples/CONTRIBUTING.md` module template + Google style.
 - **Style**: Google docstring format (Summary + sections). Use Google section labels and keep
   sections minimal and relevant.
 - **Public API rule**: Public APIs default to the standard multi-line docstring. A one-line
