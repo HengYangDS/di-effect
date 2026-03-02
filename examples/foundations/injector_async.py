@@ -30,7 +30,7 @@ from di_effect_stdlib.config.env import get_env_int
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
-# Services
+# Public API
 # ============================================================================
 
 
@@ -83,6 +83,7 @@ class AsyncUserRepository:
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.injector_async')
 
 

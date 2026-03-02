@@ -3,7 +3,7 @@
 - **Document ID**: DOC-GUIDE-035
 - **Owner**: Engineering Team
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-02
 - **Reference map**: [Reference Guides Index](README.md)
 
 ## Executive Summary
@@ -71,16 +71,21 @@ multi-version CI testing if critical.
 
 ```bash
 # Ruff (linter)
-$ python -m ruff check packages/
-Success: no issues found in 422 source files ✅
+python -m ruff check packages/
 
 # Mypy (type checker)
-$ python -m scripts.run.run_mypy
-Success: no issues found in 422 source files ✅
+python -m scripts.run.run_mypy
 
 # Complexity (C901)
-$ python -m ruff check packages/ --select C901
-All checks passed! ✅
+python -m ruff check packages/ --select C901
+```
+
+Example output:
+
+```text
+Ruff: Success: no issues found in 422 source files ✅
+Mypy: Success: no issues found in 422 source files ✅
+Complexity: All checks passed! ✅
 ```
 
 ### Largest Files

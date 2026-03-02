@@ -14,18 +14,18 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._evidence import EvidenceSession
-from scripts._shared._evidence import record_assumption
-from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.evidence.session import record_assumption
+from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -119,6 +119,7 @@ def run(  # noqa: PLR0913
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(
         snapshot_id=snapshot_id,
         skip_policy=skip_policy,
@@ -422,6 +423,7 @@ def _run_snapshot_steps(
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

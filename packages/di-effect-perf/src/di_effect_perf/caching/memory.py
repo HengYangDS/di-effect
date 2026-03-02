@@ -16,6 +16,7 @@ import weakref
 from typing import Any
 from typing import Callable
 from typing import Optional
+from typing import cast
 
 from cachetools import LFUCache
 from cachetools import LRUCache
@@ -86,10 +87,13 @@ def cached(
         async_locks_lock = threading.Lock()
 
         def _get_async_lock() -> asyncio.Lock:
-            return get_loop_resource(
-                async_locks,
-                async_locks_lock,
+            return cast(
                 asyncio.Lock,
+                get_loop_resource(
+                    async_locks,
+                    async_locks_lock,
+                    asyncio.Lock,
+                ),
             )
 
         async def _get_async(cache_key: str) -> Any:
@@ -145,7 +149,7 @@ def cached(
 
 def memoize(func: Callable) -> Callable:
     """Simple memoization decorator (unbounded cache)."""
-    return cached(maxsize=sys.maxsize, strategy='lru')(func)
+    return cast(Callable, cached(maxsize=sys.maxsize, strategy='lru')(func))
 
 
 class CacheInvalidator:

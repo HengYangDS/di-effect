@@ -32,6 +32,7 @@ from examples.solutions.data_platform._shared._io_utils import write_json
 
 
 def _build_quality_lineage_payload() -> Dict[str, object]:
+    """Build quality lineage payload."""
     spec = _build_quant_daily_pipeline(
         checkpoint_path=Path(CHECKPOINT_PATH),
         trade_date=DEFAULT_TRADE_DATE,
@@ -88,6 +89,7 @@ def _build_quality_lineage_payload() -> Dict[str, object]:
 
 
 def _run_quality_lineage_poc() -> Dict[str, object]:
+    """Run quality lineage poc."""
     artifacts_dir, keep = resolve_e2e_artifacts_dir(ARTIFACTS_DIRNAME, keep_default=True)
     payload = _build_quality_lineage_payload()
     write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])

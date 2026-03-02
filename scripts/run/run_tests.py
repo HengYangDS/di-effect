@@ -18,26 +18,26 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._evidence import EvidenceSession
-from scripts._shared._evidence import record_assumption
-from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._git_utils import git_head_branch
-from scripts._shared._git_utils import git_head_sha
-from scripts._shared._git_utils import git_is_dirty
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import ensure_duckdb_path
-from scripts._shared._script_utils import load_env_file
-from scripts._shared._script_utils import repo_root
-from scripts._shared._script_utils import resolve_env_file
-from scripts._shared._tooling import find_executable
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.evidence.session import record_assumption
+from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.git.commands import git_head_branch
+from di_effect_tooling.git.commands import git_head_sha
+from di_effect_tooling.git.commands import git_is_dirty
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import ensure_duckdb_path
+from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import resolve_env_file
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -609,6 +609,7 @@ def _build_pytest_args(
     root: Path,
     report_root: Optional[Path],
 ) -> Tuple[List[str], Dict[str, Optional[str]]]:
+    """Build pytest args."""
     pytest_args = _base_pytest_args(args, remainder)
     pytest_args = _apply_addopts_overrides(args, root, pytest_args)
     report_root = _resolve_report_root(report_root, root)

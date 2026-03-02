@@ -34,6 +34,7 @@ NUMPY = optional('numpy')
 
 
 def _run_dolphindb_memmap_poc() -> Dict[str, object]:
+    """Run dolphindb memmap poc."""
     np = _require_numpy()
     if np is None:
         return {'skipped': True, 'reason': 'numpy not installed'}
@@ -78,6 +79,7 @@ def _run_dolphindb_memmap_poc() -> Dict[str, object]:
 
 
 def _build_dolphindb_memmap_payload() -> Dict[str, object]:
+    """Build dolphindb memmap payload."""
     payload = _run_dolphindb_memmap_poc()
     if payload.get('skipped'):
         return payload

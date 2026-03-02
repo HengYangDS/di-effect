@@ -25,7 +25,7 @@ Configs for Python-focused linting and architecture checks.
 - Reformat: docformatter (`scripts.run.run_docformatter`), config in `pyproject.toml` under
   `tool.docformatter`.
 - Style lint: ruff pydocstyle/pydoclint (`python -m ruff check`), Google convention.
-- Signature lint: pydoclint (`scripts.run.run_pydoclint`), Google style + baseline.
+- Signature lint: pydoclint (`scripts.run.run_pydoclint`), Google style + baseline (packages/ only).
 - Coverage: docstr-coverage (`scripts.run.run_docstr_coverage`).
 
 Strictness notes:
@@ -33,7 +33,8 @@ Strictness notes:
 - Google style is enforced end-to-end (ruff pydocstyle + pydoclint).
 - Pydoclint validates argument/return/yield consistency and style match.
 - Docstring coverage remains policy-gated (target: 95%+).
-- Changed-only policy uses strict docstring coverage (private included) for code changes.
+- Changed-only policy uses strict docstring coverage for code changes (public-only).
+- Private helper docstring rules are enforced via the module layout check for scripts/tools/examples.
 
 ---
 

@@ -25,6 +25,7 @@ from examples.cdc_and_pit._binlog_realtime.types import Row
 
 @step(name='route_events', inputs=('cdc_events',), outputs=('routed_events',))
 def _route_events(events: List[Event]) -> Dict[str, List[Event]]:
+    """Route events."""
     return {
         'daily_bars': _filter_table_events(events, 'daily_bars'),
         'fundamentals': _filter_table_events(events, 'fundamentals'),
@@ -33,16 +34,19 @@ def _route_events(events: List[Event]) -> Dict[str, List[Event]]:
 
 @step(name='merge_daily_bars_zipper', inputs=('routed_events',), outputs=('bars_merge',))
 def _merge_daily_bars_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
+    """Merge daily bars zipper."""
     return _merge_table_events(routed.get('daily_bars', []), 'daily_bars')
 
 
 @step(name='merge_fundamentals_zipper', inputs=('routed_events',), outputs=('fundamentals_merge',))
 def _merge_fundamentals_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
+    """Merge fundamentals zipper."""
     return _merge_table_events(routed.get('fundamentals', []), 'fundamentals')
 
 
 @step(name='select_daily_bars_zipper', inputs=('bars_merge',), outputs=('daily_bars_zipper',))
 def _select_daily_bars_zipper(payload: Mapping[str, object]) -> List[Row]:
+    """Select daily bars zipper."""
     return _select_zipper(payload)
 
 
@@ -50,6 +54,7 @@ def _select_daily_bars_zipper(payload: Mapping[str, object]) -> List[Row]:
     name='select_daily_bars_checkpoint', inputs=('bars_merge',), outputs=('daily_bars_checkpoint',)
 )
 def _select_daily_bars_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+    """Select daily bars checkpoint."""
     return _select_checkpoint(payload)
 
 
@@ -59,6 +64,7 @@ def _select_daily_bars_checkpoint(payload: Mapping[str, object]) -> Dict[str, ob
     outputs=('fundamentals_zipper',),
 )
 def _select_fundamentals_zipper(payload: Mapping[str, object]) -> List[Row]:
+    """Select fundamentals zipper."""
     return _select_zipper(payload)
 
 
@@ -68,14 +74,17 @@ def _select_fundamentals_zipper(payload: Mapping[str, object]) -> List[Row]:
     outputs=('fundamentals_checkpoint',),
 )
 def _select_fundamentals_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+    """Select fundamentals checkpoint."""
     return _select_checkpoint(payload)
 
 
 @step(name='select_metrics', inputs=('cdc_events',), outputs=('cdc_metrics',))
 def _select_metrics(events: List[Event]) -> Dict[str, object]:
+    """Select metrics."""
     return compute_cdc_metrics(events)
 
 
 @step(name='select_stream_checkpoint', inputs=('cdc_events',), outputs=('stream_checkpoint',))
 def _select_stream_checkpoint(events: List[Event]) -> Dict[str, object]:
+    """Select stream checkpoint."""
     return build_checkpoint(events, table='binlog')

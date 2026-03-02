@@ -20,17 +20,17 @@ from typer import Exit
 from di_effect_cli.cli import rich_print
 from di_effect_cli.doctor import scaffold
 from di_effect_cli.doctor.serializers import emit_json
-from di_effect_cli.format_selection import DISALLOWED_JSON
-from di_effect_cli.format_selection import EXT_ALLOWLIST
-from di_effect_cli.format_selection import JSON_ALLOWED_FILES
-from di_effect_cli.format_selection import JSON_ALLOWED_PREFIXES
-from di_effect_cli.format_selection import TOOL_PREFIXES
-from di_effect_cli.format_selection import allowed_prefixes_for_extension
-from di_effect_cli.format_selection import is_extension_allowed
-from di_effect_cli.format_selection import is_json_allowed
-from di_effect_cli.format_selection import is_lock_path
-from di_effect_cli.format_selection import is_schema_path
-from di_effect_cli.format_selection import is_test_path
+from di_effect_tooling.format.policy import DISALLOWED_JSON
+from di_effect_tooling.format.policy import EXT_ALLOWLIST
+from di_effect_tooling.format.policy import JSON_ALLOWED_FILES
+from di_effect_tooling.format.policy import JSON_ALLOWED_PREFIXES
+from di_effect_tooling.format.policy import TOOL_PREFIXES
+from di_effect_tooling.format.policy import allowed_prefixes_for_extension
+from di_effect_tooling.format.policy import is_extension_allowed
+from di_effect_tooling.format.policy import is_json_allowed
+from di_effect_tooling.format.policy import is_lock_path
+from di_effect_tooling.format.policy import is_schema_path
+from di_effect_tooling.format.policy import is_test_path
 
 # ============================================================================
 # Exports

@@ -17,6 +17,7 @@ from typing import Dict
 from typing import Mapping
 from typing import Tuple
 from typing import Type
+from typing import cast
 
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.keys.core import DepKey
@@ -74,7 +75,7 @@ def create_instance(_injector: 'InjectorContext', _key: DepKey, reg: Registratio
     instance = reg.factory()
     if hasattr(instance, '__post_init__'):
         try:
-            instance.__post_init__()  # type: ignore[attr-defined]
+            instance.__post_init__()
         except _POST_INIT_EXCEPTIONS as exc:
             raise ContractError(f'post_init failed: {exc}') from exc
     return instance
@@ -188,7 +189,8 @@ def _collect_dep_map(fn: Callable[..., Any]) -> Dict[str, Any]:
             continue
         target = spec.target
         if spec.kind == kinds.KIND_INJECT and spec.lazy and isinstance(target, type):
-            target = Lazy[target]  # type: ignore[valid-type]
+            lazy_type = cast(Any, Lazy)
+            target = lazy_type[target]
         if target is None:
             continue
         dep[name] = target

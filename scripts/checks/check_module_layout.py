@@ -16,26 +16,26 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._bootstrap import configure_pycache_prefix
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._git_utils import git_changed_files
-from scripts._shared._script_utils import EXAMPLES_DIRNAME
-from scripts._shared._script_utils import PACKAGES_DIRNAME
-from scripts._shared._script_utils import SCRIPTS_DIRNAME
-from scripts._shared._script_utils import TESTS_DIRNAME
-from scripts._shared._script_utils import TOOLS_DIRNAME
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.bootstrap import configure_pycache_prefix
+from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
+from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
+from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
+from di_effect_tooling.repo.layout import TESTS_DIRNAME
+from di_effect_tooling.repo.layout import TOOLS_DIRNAME
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -52,6 +52,13 @@ TARGET_DIRS = (
     EXAMPLES_DIRNAME,
     TOOLS_DIRNAME,
 )
+HELPER_SECTION_BY_CONTEXT = {
+    'library': 'Private Helpers',
+    'script': 'Helpers',
+    'example': 'Helpers',
+    'test': 'Helpers',
+}
+PUBLIC_IN_HELPERS_CONTEXTS = {'library', 'script', 'example'}
 SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
 MIN_CONTENT_SECTIONS = 2
 DIVIDER_BLANK_DEFAULT = 1
@@ -62,6 +69,7 @@ DOCSTRING_MAX_LINES = 6
 DOCSTRING_BLANK_INDEX = 1
 DOCSTRING_CLOSING_QUOTES = ('"""', "'''")
 PRIVATE_DOCSTRING_REASON_LABELS = ('Notes:', 'Raises:')
+DOCSTRING_IGNORE_DECORATORS = {'overload'}
 
 CACHE_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE_PATH'
@@ -325,8 +333,8 @@ def _last_import_line(tree: ast.Module) -> Optional[int]:
     return max(lines) if lines else None
 
 
-def _all_assign_line(tree: ast.Module) -> Optional[int]:
-    """Return all assign line."""
+def _all_assign_lines(tree: ast.Module) -> List[int]:
+    """Return __all__ assignment line numbers."""
     lines: List[int] = []
     for node in tree.body:
         if isinstance(node, ast.Assign):
@@ -339,6 +347,12 @@ def _all_assign_line(tree: ast.Module) -> Optional[int]:
             and node.target.id == '__all__'
         ):
             lines.append(node.lineno)
+    return lines
+
+
+def _all_assign_line(tree: ast.Module) -> Optional[int]:
+    """Return first __all__ assign line."""
+    lines = _all_assign_lines(tree)
     return min(lines) if lines else None
 
 
@@ -739,6 +753,48 @@ def _private_docstring_reason_violations(tree: ast.Module, context: str) -> List
     return issues
 
 
+def _decorator_base_name(node: ast.AST) -> str:
+    """Return base decorator name."""
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return ''
+
+
+def _is_docstring_optional(node: ast.AST) -> bool:
+    """Return whether docstring should be skipped."""
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return False
+    for decorator in node.decorator_list:
+        if _decorator_base_name(decorator) in DOCSTRING_IGNORE_DECORATORS:
+            return True
+    return False
+
+
+def _function_docstring_violations(tree: ast.Module, context: str) -> List[str]:
+    """Return function/class docstring violations."""
+    if context in ('test', 'other'):
+        return []
+    issues: List[str] = []
+    for node in tree.body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        name = node.name
+        is_private = name.startswith('_')
+        if context == 'library' and is_private:
+            continue
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _is_docstring_optional(
+            node
+        ):
+            continue
+        if ast.get_docstring(node) is None:
+            kind = 'class' if isinstance(node, ast.ClassDef) else 'function'
+            access = 'private' if is_private else 'public'
+            issues.append(f'Missing docstring for {access} {kind} "{name}"')
+    return issues
+
+
 def _divider_status(lines: List[str]) -> bool:
     """Return divider status."""
     return any(line.rstrip() == DIVIDER_LINE for line in lines)
@@ -1070,6 +1126,87 @@ def _exports_section_violations(lines: List[str]) -> List[str]:
     return issues
 
 
+def _exports_all_placement_violations(
+    tree: ast.Module,
+    lines: List[str],
+    context: str,
+) -> List[str]:
+    """Return __all__ placement violations for Exports sections."""
+    if context not in {'library', 'script', 'example'}:
+        return []
+
+    assign_lines = _all_assign_lines(tree)
+    if not assign_lines:
+        return []
+
+    exports_section = None
+    for name, start, end in _extract_sections(lines):
+        if name == 'Exports':
+            exports_section = (start + 3, end)
+            break
+
+    if exports_section is None:
+        return ['__all__ requires an "Exports" section when dividers are used']
+
+    start, end = exports_section
+    for line in assign_lines:
+        idx = line - 1
+        if idx < start or idx >= end:
+            return ['__all__ must be defined in the "Exports" section']
+
+    return []
+
+
+def _exports_section_content_violations(
+    tree: ast.Module,
+    lines: List[str],
+    context: str,
+) -> List[str]:
+    """Return exports section content violations."""
+    if context not in {'library', 'script', 'example'}:
+        return []
+
+    exports_section = None
+    for name, start, end in _extract_sections(lines):
+        if name == 'Exports':
+            exports_section = (start + 3, end)
+            break
+
+    if exports_section is None:
+        return []
+
+    start, end = exports_section
+    has_all = False
+    issues: List[str] = []
+    for node in tree.body:
+        if _is_docstring(node):
+            continue
+        lineno = getattr(node, 'lineno', None)
+        if lineno is None:
+            continue
+        idx = lineno - 1
+        if idx < start or idx >= end:
+            continue
+        if isinstance(node, ast.Assign):
+            if any(isinstance(t, ast.Name) and t.id == '__all__' for t in node.targets):
+                has_all = True
+                continue
+        elif (
+            isinstance(node, (ast.AnnAssign, ast.AugAssign))
+            and isinstance(node.target, ast.Name)
+            and node.target.id == '__all__'
+        ):
+            has_all = True
+            continue
+        issues.append('Exports section must contain only __all__ assignments')
+        break
+
+    if not has_all:
+        issues.append('Exports section must define __all__')
+
+    return issues
+
+
 def _typer_cli_assignments(tree: ast.Module) -> List[Tuple[int, int, str]]:
     """Return top-level Typer assignments with their line ranges."""
     assignments: List[Tuple[int, int, str]] = []
@@ -1349,11 +1486,10 @@ def _public_in_helpers_violations(
     context: str,
 ) -> List[str]:
     """Return public definitions placed in helper sections."""
-    if context == 'library':
-        target_section = 'Private Helpers'
-    elif context in ('example', 'script'):
-        target_section = 'Helpers'
-    else:
+    if context not in PUBLIC_IN_HELPERS_CONTEXTS:
+        return []
+    target_section = _helper_section_for_context(context)
+    if target_section is None:
         return []
 
     issues: List[str] = []
@@ -1377,22 +1513,36 @@ def _public_in_helpers_violations(
     return issues
 
 
-def _public_docstring_warnings(tree: ast.Module, context: str) -> List[str]:
-    """Return public teaching API docstring warnings."""
-    if context != 'example':
+def _helper_section_for_context(context: str) -> Optional[str]:
+    """Return helper section name for context."""
+    return HELPER_SECTION_BY_CONTEXT.get(context)
+
+
+def _helper_section_name_violations(lines: List[str], context: str) -> List[str]:
+    """Return helper section name violations."""
+    expected = _helper_section_for_context(context)
+    if expected is None:
         return []
-    warnings: List[str] = []
-    for node in tree.body:
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            continue
-        name = node.name
-        if name.startswith('_'):
-            continue
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and name == 'main':
-            continue
-        if ast.get_docstring(node) is None:
-            warnings.append(f'Public teaching API "{name}" is missing a docstring')
-    return warnings
+    disallowed = 'Helpers' if expected == 'Private Helpers' else 'Private Helpers'
+    sections = {name for name, _, _ in _extract_sections(lines)}
+    if disallowed not in sections:
+        return []
+    if context == 'library':
+        message = (
+            'Library modules must use "Private Helpers"; '
+            '"Helpers" is reserved for scripts/examples/tests'
+        )
+    else:
+        message = (
+            'Scripts/examples/tests must use "Helpers"; '
+            '"Private Helpers" is reserved for library modules'
+        )
+    return [message]
+
+
+def _public_docstring_warnings(_tree: ast.Module, _context: str) -> List[str]:
+    """Return public teaching API docstring warnings."""
+    return []
 
 
 def _module_state_violations(tree: ast.Module) -> List[str]:
@@ -1477,6 +1627,7 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
     issues.extend(_docstring_format_violations(tree, context))
     issues.extend(_docstring_quote_violations(lines, tree, context))
     issues.extend(_private_docstring_reason_violations(tree, context))
+    issues.extend(_function_docstring_violations(tree, context))
     issues.extend(_import_block_violations(tree, context))
     issues.extend(_side_effect_violations(tree, context))
 
@@ -1504,7 +1655,10 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
         issues.extend(_divider_pair_violations(lines))
         issues.extend(_divider_spacing_violations(lines, tree))
         issues.extend(_empty_section_violations(lines))
+        issues.extend(_helper_section_name_violations(lines, context))
         issues.extend(_exports_section_violations(lines))
+        issues.extend(_exports_all_placement_violations(tree, lines, context))
+        issues.extend(_exports_section_content_violations(tree, lines, context))
         issues.extend(_section_order_violations(lines, context, schema))
         issues.extend(_section_repeat_violations(lines))
         issues.extend(_typer_app_placement_violations(tree, lines, context))

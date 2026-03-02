@@ -34,7 +34,7 @@
 ## Interfaces
 
 - Tool config: `tools/likec4/package.json` + `tools/likec4/package-lock.json`.
-- Wrapper script: `scripts/run/run_likec4.py`.
+- Wrapper module: `di_effect_tooling.tools.likec4` (invoke with `python -m di_effect_tooling.tools.likec4`).
 - Node baseline: `.node-version` (Node 24 LTS).
 - Export: LikeC4 CLI `gen mermaid` (via wrapper).
 

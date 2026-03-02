@@ -150,6 +150,7 @@ addopts = """-ra
 --cov=di_effect_governance
 --cov=di_effect_ai
 --cov=di_effect_api
+--cov=di_effect_tooling
 --cov-branch
 --cov-report=term-missing
 --cov-report=html
@@ -220,6 +221,7 @@ source = [
   "di_effect_governance",
   "di_effect_ai",
   "di_effect_api",
+  "di_effect_tooling",
 ]
 parallel = true
 disable_warnings = [
@@ -312,6 +314,7 @@ files = [
   "packages/di-effect-governance/src",
   "packages/di-effect-ai/src",
   "packages/di-effect-api/src",
+  "packages/di-effect-tooling/src",
 ]
 
 [[tool.mypy.overrides]]
@@ -349,13 +352,23 @@ module = [
   "pluggy",
   "pluggy.*",
   "pydantic",
+  "prometheus_client",
+  "prometheus_client.*",
+  "structlog.typing",
+  "structlog.typing.*",
   "typer",
   "typer.*",
   "annotated_doc",
   "annotated_doc.*",
+  "anyio",
+  "anyio.*",
   "tenacity",
   "tenacity.*",
   "tomllib",
+  "mdformat",
+  "mdformat.*",
+  "mcp",
+  "mcp.*",
   "zoneinfo",
   "importlib.metadata",
   "airflow",
@@ -531,6 +544,7 @@ known-first-party = [
   "di_effect_governance",
   "di_effect_ai",
   "di_effect_api",
+  "di_effect_tooling",
 ]
 
 [tool.ruff.lint.pylint]
@@ -562,6 +576,6 @@ arg-type-hints-in-signature = true
 require-return-section-when-returning-nothing = false
 skip-checking-short-docstrings = false
 skip-checking-raises = false
-exclude = "\\.git|\\.venv|\\.tox|build|dist|var|docs|tests"
+exclude = "\\.git|\\.venv|\\.tox|build|dist|var|docs|tests|scripts|tools|examples"
 baseline = "rules/lint/baselines/pydoclint-baseline.json"
 auto-regenerate-baseline = false

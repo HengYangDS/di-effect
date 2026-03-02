@@ -9,15 +9,15 @@ from pathlib import Path
 from typing import Iterable
 from typing import List
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
 from di_effect_stdlib.resources.registry import ResourceRegistry
 from di_effect_stdlib.resources.resolver import parse_resource_uri
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -48,39 +48,18 @@ PLACEHOLDER_CHARS = '<>{}[]'
 
 
 def _iter_scan_paths(root: Path) -> Iterable[Path]:
-    """Yield repository paths that match the scan suffixes.
-
-    Args:
-        root: Repository root to scan.
-
-    Returns:
-        Iterable of matching file paths.
-    """
+    """Yield repository paths that match the scan suffixes."""
     return iter_repo_paths_by_suffix(root, suffixes=SCAN_SUFFIXES)
 
 
 def _strip_uri(value: str) -> str:
-    """Strip whitespace and trailing punctuation from a URI token.
-
-    Args:
-        value: Raw URI token.
-
-    Returns:
-        Cleaned URI token.
-    """
+    """Strip whitespace and trailing punctuation from a URI token."""
     cleaned = value.strip()
     return cleaned.rstrip(TRAILING_CHARS)
 
 
 def _is_placeholder(value: str) -> bool:
-    """Return True when the URI looks like a placeholder value.
-
-    Args:
-        value: Normalized URI token.
-
-    Returns:
-        True when the URI should be ignored during validation.
-    """
+    """Return True when the URI looks like a placeholder value."""
     if value in {'res://', 'resource://'}:
         return True
     if any(char in value for char in PLACEHOLDER_CHARS):
@@ -89,28 +68,14 @@ def _is_placeholder(value: str) -> bool:
 
 
 def _normalize_scheme(value: str) -> str:
-    """Normalize the resource URI scheme to res://.
-
-    Args:
-        value: Raw or normalized URI token.
-
-    Returns:
-        URI token with a standardized scheme.
-    """
+    """Normalize the resource URI scheme to res://."""
     if value.startswith('resource://'):
         return 'res://' + value[len('resource://') :]
     return value
 
 
 def _canonicalize_uri(parsed) -> str:
-    """Build a canonical resource URI string from parsed components.
-
-    Args:
-        parsed: Parsed resource URI value.
-
-    Returns:
-        Canonical resource URI string.
-    """
+    """Build a canonical resource URI string from parsed components."""
     segments = [parsed.pack, parsed.type]
     if parsed.type == SQL_RESOURCE_TYPE:
         segments.append(parsed.dialect or DEFAULT_SQL_DIALECT)
@@ -122,30 +87,13 @@ def _canonicalize_uri(parsed) -> str:
 
 
 def _iter_uris(line: str) -> Iterable[str]:
-    """Yield resource URIs found in a single line of text.
-
-    Args:
-        line: Line to scan.
-
-    Yields:
-        Iterable[str]: URI tokens.
-    """
+    """Yield resource URIs found in a single line of text."""
     for match in RESOURCE_URI_RE.finditer(line):
         yield _strip_uri(match.group(0))
 
 
 def _validate_uri(raw: str, rel: str, idx: int, known_uris: set) -> str:
-    """Validate a resource URI and return an error message if invalid.
-
-    Args:
-        raw: Raw URI token from the source file.
-        rel: Relative path to the source file.
-        idx: Line number where the URI appears.
-        known_uris: Set of known registry URIs.
-
-    Returns:
-        Error message, or an empty string when the URI is valid or ignored.
-    """
+    """Validate a resource URI and return an error message if invalid."""
     if not raw:
         return ''
     normalized = _normalize_scheme(raw)
@@ -166,16 +114,7 @@ def _validate_uri(raw: str, rel: str, idx: int, known_uris: set) -> str:
 
 
 def _scan_path(path: Path, root: Path, known_uris: set) -> List[str]:
-    """Scan a file for resource URIs and collect validation errors.
-
-    Args:
-        path: File path to scan.
-        root: Repository root used for relative paths.
-        known_uris: Set of known registry URIs.
-
-    Returns:
-        List of validation error strings for the file.
-    """
+    """Scan a file for resource URIs and collect validation errors."""
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:

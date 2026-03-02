@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Iterable
 from typing import List
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -36,6 +36,7 @@ MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
 
 
 def _iter_requirement_files(root: Path) -> List[Path]:
+    """Collect requirement files under the repo root."""
     files = iter_paths_by_root_glob(
         root,
         ['requirements*.txt'],
@@ -45,6 +46,7 @@ def _iter_requirement_files(root: Path) -> List[Path]:
 
 
 def _iter_requirements(path: Path) -> Iterable[str]:
+    """Yield requirement specifiers from a file."""
     for line in read_text(path, encoding='utf-8-sig').splitlines():
         stripped = line.strip()
         if not stripped:
@@ -59,6 +61,7 @@ def _iter_requirements(path: Path) -> Iterable[str]:
 
 
 def _has_min_version(requirement: Requirement) -> bool:
+    """Return True when a minimum version specifier is present."""
     if requirement.url:
         return True
     if not requirement.specifier:
@@ -72,6 +75,7 @@ def _has_min_version(requirement: Requirement) -> bool:
 
 
 def main() -> int:
+    """Run the dependency floor coverage check."""
     root = repo_root()
     missing_min_versions: List[str] = []
     invalid_requirements: List[str] = []

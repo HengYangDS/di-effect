@@ -91,21 +91,24 @@ def resolve_db_path(meta: Mapping[str, object], prefix: str) -> str:
 
 
 # ============================================================================
-# Private Helpers
+# Helpers
 # ============================================================================
 
 
 def _coerce_path(path: Path) -> Path:
+    """Coerce a value into a normalized Path."""
     if isinstance(path, Path):
         return path.expanduser()
     return Path(path).expanduser()
 
 
 def _ensure_parent(path: Path) -> None:
+    """Ensure the parent directory exists."""
     path.parent.mkdir(parents=True, exist_ok=True)
 
 
 def _lookup_db_path(meta: Mapping[str, object], prefix: str) -> Optional[object]:
+    """Resolve a database path key from metadata."""
     for key in (f'{prefix}.database', f'{prefix}.path'):
         value = meta.get(key)
         if value:
@@ -124,6 +127,7 @@ def _lookup_db_path(meta: Mapping[str, object], prefix: str) -> Optional[object]
 
 
 def _collect_fieldnames(rows: Sequence[object]) -> Tuple[str, ...]:
+    """Collect stable fieldnames from mapping rows."""
     fieldnames = []
     seen = set()
     for row in rows:

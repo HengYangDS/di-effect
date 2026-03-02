@@ -214,6 +214,9 @@ def _try_identity_cast(value: Any, target: Type[Any]) -> Tuple[bool, Any]:
 
     Returns:
         Tuple[bool, Any]: (success, value).
+
+    Notes:
+        Private helper.
     """
     if target is datetime.date and isinstance(value, datetime.datetime):
         return False, value
@@ -462,7 +465,7 @@ class _FallbackStrategy:
             make_cast_value_error: When construction fails for the target type.
         """
         try:
-            return ctx.target(ctx.value)  # type: ignore[call-arg]
+            return ctx.target(ctx.value)
         except _CAST_STRATEGY_EXCEPTIONS as exc:
             target_name = getattr(ctx.target, '__name__', repr(ctx.target))
             raise make_cast_value_error(ctx.value, target_name) from exc

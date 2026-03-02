@@ -10,13 +10,27 @@ DolphinDB version differences.
 
 import sys
 import time
+from pathlib import Path
 from typing import Iterable
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import require_env
+
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+# isort: split
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
+
+# ============================================================================
+# Config
+# ============================================================================
+
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 
 # ============================================================================
 # Helpers
@@ -24,14 +38,7 @@ from di_effect_stdlib.config.env import require_env
 
 
 def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
-    """Return split host port.
-
-    Args:
-        url (str): DolphinDB URL string.
-
-    Returns:
-        Tuple[str, Optional[int]]: Host and optional port.
-    """
+    """Return split host port."""
     stripped = url
     if '://' in stripped:
         stripped = stripped.split('://', 1)[1]
@@ -104,29 +111,13 @@ def _new_session() -> object:
 
 
 def _ddb_string(value: str) -> str:
-    """Return DDB string.
-
-    Args:
-        value (str): Value to escape.
-
-    Returns:
-        str: Escaped DolphinDB string literal.
-    """
+    """Return DDB string."""
     escaped = value.replace('\\', '\\\\').replace('"', '\\"')
     return f'"{escaped}"'
 
 
 def _change_password(session: object, user: str, new_password: str) -> bool:
-    """Return change password.
-
-    Args:
-        session (object): DolphinDB session instance.
-        user (str): Username.
-        new_password (str): New password.
-
-    Returns:
-        bool: Whether the password was changed.
-    """
+    """Return change password."""
     user_literal = _ddb_string(user)
     password_literal = _ddb_string(new_password)
     candidates = (
@@ -147,16 +138,7 @@ def _change_password(session: object, user: str, new_password: str) -> bool:
 
 
 def _try_login(url: str, user: str, password: str) -> bool:
-    """Return try login.
-
-    Args:
-        url (str): DolphinDB URL.
-        user (str): Username.
-        password (str): Password.
-
-    Returns:
-        bool: Whether login succeeded.
-    """
+    """Return try login."""
     session = _new_session()
     try:
         _connect(session, url, user, password)
@@ -171,28 +153,13 @@ def _try_login(url: str, user: str, password: str) -> bool:
 
 
 def _attempts(retries: int) -> Iterable[int]:
-    """Return attempts.
-
-    Args:
-        retries (int): Maximum retries.
-
-    Yields:
-        int: Attempt number.
-    """
+    """Return attempts."""
     for index in range(1, retries + 1):
         yield index
 
 
 def _iter_passwords(primary: str, bootstrap_raw: str) -> Iterable[str]:
-    """Return iter passwords.
-
-    Args:
-        primary (str): Primary password.
-        bootstrap_raw (str): Comma-separated passwords.
-
-    Yields:
-        str: Password candidates.
-    """
+    """Return iter passwords."""
     yield primary
     for item in (value.strip() for value in bootstrap_raw.split(',')):
         if not item:

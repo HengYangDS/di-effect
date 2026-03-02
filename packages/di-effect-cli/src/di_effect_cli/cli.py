@@ -12,6 +12,7 @@ Boundary: Does not register commands or run CLI apps.
 import sys
 from typing import Any
 from typing import Iterable
+from typing import cast
 
 import typer as _typer
 
@@ -55,7 +56,7 @@ def progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
     """Wrap an iterable with tqdm when available."""
     if optional_available(_TQDM):
         tqdm = _TQDM.require('progress')
-        return tqdm.tqdm(iterable, **kwargs)
+        return cast(Iterable[Any], tqdm.tqdm(iterable, **kwargs))
     return iterable
 
 

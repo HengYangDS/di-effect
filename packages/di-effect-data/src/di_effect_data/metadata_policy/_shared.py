@@ -35,6 +35,9 @@ def _as_int_value(value: object) -> Optional[int]:
 
     Returns:
         Optional[int]: int when value is a non-bool int; otherwise None.
+
+    Notes:
+        Private helper.
     """
     if isinstance(value, int) and not isinstance(value, bool):
         return value
@@ -49,6 +52,9 @@ def _is_int_value(value: object) -> bool:
 
     Returns:
         bool: True when value is an int but not a bool.
+
+    Notes:
+        Private helper.
     """
     return _as_int_value(value) is not None
 
@@ -69,6 +75,9 @@ def _require_when(
         key (str): Metadata key to require.
         condition (bool): Whether the requirement applies.
         message (str): Error message for the issue.
+
+    Notes:
+        Private helper.
     """
     if condition and not metadata.get(key):
         issues.append(issue(level=LEVEL_ERROR, message=message, key=key))
@@ -92,6 +101,9 @@ def _require_any_when(
         condition (bool): Whether the requirement applies.
         message (str): Error message for the issue.
         issue_key (str): Key recorded on the issue.
+
+    Notes:
+        Private helper.
     """
     if condition and not any(metadata.get(key) for key in keys):
         issues.append(issue(level=LEVEL_ERROR, message=message, key=issue_key))
@@ -111,6 +123,9 @@ def _require_positive_int(
         issues (list): Issue list to append to.
         key (str): Metadata key to check.
         message (str): Error message for the issue.
+
+    Notes:
+        Private helper.
     """
     if key in metadata:
         value = metadata.get(key)

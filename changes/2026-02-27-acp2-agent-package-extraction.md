@@ -80,5 +80,5 @@
 
 ## Migration Notes
 
-- CLI entrypoint remains `python -m scripts.agents.cli`; internal imports now resolve from
+- CLI entrypoint remains `python -m di_effect_cli.agents.cli`; internal imports now resolve from
   `di_effect_cli.agents`.

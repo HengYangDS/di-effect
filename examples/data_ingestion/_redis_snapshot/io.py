@@ -26,6 +26,8 @@ def _key_starts_with(key: object, prefix: str) -> bool:
 
 
 class _FakeRedis:
+    """Private fake Redis."""
+
     def __init__(self, store: Mapping[object, Mapping[str, object]]) -> None:
         self._store = store
 

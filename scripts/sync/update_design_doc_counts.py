@@ -15,19 +15,19 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -93,27 +93,13 @@ def run(
 
 
 def _line_count(path: Path) -> int:
-    """Return the number of lines in a file.
-
-    Args:
-        path (Path): File path.
-
-    Returns:
-        int: Line count.
-    """
+    """Return the number of lines in a file."""
     with path.open('r', encoding='utf-8', errors='replace') as handle:
         return sum(1 for _ in handle)
 
 
 def _sum_lines(paths: Iterable[Path]) -> int:
-    """Sum line counts across paths.
-
-    Args:
-        paths (Iterable[Path]): Files to count.
-
-    Returns:
-        int: Total line count.
-    """
+    """Sum line counts across paths."""
     total = 0
     for path in paths:
         total += _line_count(path)
@@ -121,16 +107,7 @@ def _sum_lines(paths: Iterable[Path]) -> int:
 
 
 def _replace_first_line_marker(line: str, marker: str, new_count: int) -> str:
-    """Replace the first marker count on a line.
-
-    Args:
-        line (str): Line to update.
-        marker (str): Marker to locate.
-        new_count (int): Replacement count.
-
-    Returns:
-        str: Updated line.
-    """
+    """Replace the first marker count on a line."""
     match = re.search(r'(\d+)(?=\s*' + re.escape(marker) + r')', line)
     if not match:
         return line
@@ -139,16 +116,7 @@ def _replace_first_line_marker(line: str, marker: str, new_count: int) -> str:
 
 
 def _update_table_line_count(line: str, new_count: object, column_index: int = 1) -> str:
-    """Update a markdown table row count.
-
-    Args:
-        line (str): Table row line.
-        new_count (object): New count value.
-        column_index (int): Column index for the count.
-
-    Returns:
-        str: Updated table row line.
-    """
+    """Update a markdown table row count."""
     parts = [part.strip() for part in line.strip().strip('|').split('|')]
     if len(parts) <= column_index:
         return line
@@ -157,12 +125,7 @@ def _update_table_line_count(line: str, new_count: object, column_index: int = 1
 
 
 def _align_markdown_table(lines: List[str], header_prefix: str) -> None:
-    """Align a markdown table to column widths.
-
-    Args:
-        lines (List[str]): Markdown lines.
-        header_prefix (str): Header prefix to locate.
-    """
+    """Align a markdown table to column widths."""
     start = None
     for idx, line in enumerate(lines):
         if line.strip().startswith(header_prefix):
@@ -193,15 +156,7 @@ def _align_markdown_table(lines: List[str], header_prefix: str) -> None:
 
 
 def _detect_section(line: str, section: Optional[str]) -> Optional[str]:
-    """Detect the current tree section.
-
-    Args:
-        line (str): Line to inspect.
-        section (Optional[str]): Current section name.
-
-    Returns:
-        Optional[str]: Updated section name.
-    """
+    """Detect the current tree section."""
     if f'{BRANCH} core/' in line:
         return 'core'
     if f'{BRANCH} guides/' in line:
@@ -216,27 +171,13 @@ def _detect_section(line: str, section: Optional[str]) -> Optional[str]:
 
 
 def _is_tree_line(line: str) -> bool:
-    """Return whether the line is part of the tree listing.
-
-    Args:
-        line (str): Line to inspect.
-
-    Returns:
-        bool: True when the line is a tree entry.
-    """
+    """Return whether the line is part of the tree listing."""
     stripped = line.lstrip()
     return stripped.startswith((f'{PIPE} {BRANCH}', f'{PIPE} {END}'))
 
 
 def _extract_tree_token(line: str) -> Optional[Tuple[int, str]]:
-    """Extract depth and token from a tree line.
-
-    Args:
-        line (str): Line to inspect.
-
-    Returns:
-        Optional[Tuple[int, str]]: Relative depth and token, when matched.
-    """
+    """Extract depth and token from a tree line."""
     tree_match = re.search(
         r'^(?P<prefix>(?:\s*\u2502\s*)*)(?:\u251c\u2500\u2500|\u2514\u2500\u2500)\s+(?P<token>[^\s]+)',
         line,
@@ -256,16 +197,7 @@ def _update_tree_line(
     stack: List[str],
     counts: Dict[str, int],
 ) -> Tuple[str, List[str]]:
-    """Update a tree line with line counts when matched.
-
-    Args:
-        line (str): Tree line to inspect.
-        stack (List[str]): Current path stack.
-        counts (Dict[str, int]): Line counts per relative path.
-
-    Returns:
-        Tuple[str, List[str]]: Updated line and updated stack.
-    """
+    """Update a tree line with line counts when matched."""
     token_info = _extract_tree_token(line)
     if token_info is None:
         return line, stack
@@ -286,12 +218,7 @@ def _update_tree_line(
 
 
 def _update_tree_block(lines: List[str], counts: Dict[str, Dict[str, int]]) -> None:
-    """Update the tree listing block in-place.
-
-    Args:
-        lines (List[str]): Markdown lines.
-        counts (Dict[str, Dict[str, int]]): Line counts by section.
-    """
+    """Update the tree listing block in-place."""
     section: Optional[str] = None
     core_stack: List[str] = []
     guide_stack: List[str] = []
@@ -323,12 +250,7 @@ def _update_tree_block(lines: List[str], counts: Dict[str, Dict[str, int]]) -> N
 
 
 def _update_explicit_refs(lines: List[str], counts: Dict[str, Dict[str, int]]) -> None:
-    """Update explicit references to line counts in-place.
-
-    Args:
-        lines (List[str]): Markdown lines.
-        counts (Dict[str, Dict[str, int]]): Line counts by section.
-    """
+    """Update explicit references to line counts in-place."""
     core_counts = counts['core']
     guide_counts = counts['guides']
     for idx, line in enumerate(lines):
@@ -343,12 +265,7 @@ def _update_explicit_refs(lines: List[str], counts: Dict[str, Dict[str, int]]) -
 
 
 def _update_stats_table(lines: List[str], totals: Dict[str, int]) -> None:
-    """Update the stats table counts in-place.
-
-    Args:
-        lines (List[str]): Markdown lines.
-        totals (Dict[str, int]): Total count summary.
-    """
+    """Update the stats table counts in-place."""
     for idx, line in enumerate(lines):
         if line.startswith('| Core design (core/)'):
             lines[idx] = _update_table_line_count(line, totals['core_files'], column_index=1)
@@ -380,16 +297,7 @@ def _update_readme(
     counts: Dict[str, Dict[str, int]],
     write: bool,
 ) -> bool:
-    """Update the SSOT README counts.
-
-    Args:
-        readme_path (Path): README path to update.
-        counts (Dict[str, Dict[str, int]]): Line counts by section.
-        write (bool): Whether to write changes.
-
-    Returns:
-        bool: True when changes were applied.
-    """
+    """Update the SSOT README counts."""
     if not readme_path.exists():
         return False
     content = read_text(readme_path, encoding='utf-8-sig')
@@ -411,16 +319,7 @@ def _update_readme(
 def _update_project_status(
     status_path: Path, counts: Dict[str, Dict[str, int]], write: bool
 ) -> bool:
-    """Update the core status table counts.
-
-    Args:
-        status_path (Path): Status document path.
-        counts (Dict[str, Dict[str, int]]): Line counts by section.
-        write (bool): Whether to write changes.
-
-    Returns:
-        bool: True when changes were applied.
-    """
+    """Update the core status table counts."""
     if not status_path.exists():
         return False
     content = read_text(status_path, encoding='utf-8-sig')
@@ -474,42 +373,19 @@ def _update_project_status(
 
 
 def _matches_all(line: str, tokens: Iterable[str]) -> bool:
-    """Return True when all tokens are present in a line.
-
-    Args:
-        line (str): Line to inspect.
-        tokens (Iterable[str]): Tokens to check.
-
-    Returns:
-        bool: True when all tokens are present.
-    """
+    """Return True when all tokens are present in a line."""
     return all(token in line for token in tokens)
 
 
 def _iter_markdown_files(root: Path, docs_root: Path) -> List[Path]:
-    """Collect markdown files under the docs root.
-
-    Args:
-        root (Path): Repository root.
-        docs_root (Path): Documentation root directory.
-
-    Returns:
-        List[Path]: Markdown file paths.
-    """
+    """Collect markdown files under the docs root."""
     if not docs_root.exists():
         return []
     return resolve_doc_paths(docs_root, repo_root=root)
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Execute the design doc count update.
-
-    Args:
-        args (SimpleNamespace): Parsed CLI args.
-
-    Returns:
-        int: Exit code.
-    """
+    """Execute the design doc count update."""
     root = repo_root()
     final_dir = root / 'docs' / 'ssot'
     if not final_dir.exists():

@@ -16,16 +16,16 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -89,6 +89,7 @@ def run(
 
 
 def _run_git(args: list, *, root: Path, capture_output: bool = False):
+    """Run git."""
     return run_command(
         ['git', *args],
         cwd=root,
@@ -99,6 +100,7 @@ def _run_git(args: list, *, root: Path, capture_output: bool = False):
 
 
 def _rev_parse(root: Path, ref: str) -> Optional[str]:
+    """Rev parse."""
     result = _run_git(['rev-parse', ref], root=root, capture_output=True)
     if result.returncode != 0:
         return None
@@ -107,11 +109,13 @@ def _rev_parse(root: Path, ref: str) -> Optional[str]:
 
 
 def _is_ancestor(root: Path, base_ref: str, head_ref: str) -> bool:
+    """Return whether ancestor."""
     result = _run_git(['merge-base', '--is-ancestor', base_ref, head_ref], root=root)
     return result.returncode == 0
 
 
 def _strip_remote(ref: str) -> str:
+    """Strip remote."""
     if ref.startswith('refs/heads/'):
         return ref[len('refs/heads/') :]
     if '/' in ref:
@@ -120,6 +124,7 @@ def _strip_remote(ref: str) -> str:
 
 
 def _resolve_push_url() -> Optional[str]:
+    """Resolve push url."""
     repo_url = os.getenv('CI_REPOSITORY_URL')
     if repo_url:
         return repo_url
@@ -139,6 +144,7 @@ def _resolve_push_url() -> Optional[str]:
 
 
 def _run(args: SimpleNamespace, *, root: Path) -> int:
+    """Run."""
     emit_line(f'Fetching refs to sync {args.source} -> {args.target}...')
     result = _run_git(['fetch', '--prune', 'origin'], root=root)
     if result.returncode != 0:

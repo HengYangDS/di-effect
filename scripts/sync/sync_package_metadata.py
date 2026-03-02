@@ -13,22 +13,22 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.text.sections import require_section
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import CORE_PACKAGE
-from scripts._shared._script_utils import format_path
-from scripts._shared._script_utils import iter_package_pyprojects
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import CORE_PACKAGE
+from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.paths.formatting import format_path
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -61,6 +61,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(check=check)
     apply_cli_options(
         ctx,
@@ -79,6 +80,7 @@ def run(
 
 
 def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]]:
+    """Iterate package pyprojects with names."""
     for pyproject in iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
         project = data.get('project')
@@ -90,6 +92,7 @@ def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]
 
 
 def _find_block_range(lines: List[str], section: str, key: str) -> Tuple[int, int]:
+    """Find block range."""
     start, end = require_section(lines, section)
     key_idx = None
     for idx in range(start + 1, end):
@@ -108,6 +111,7 @@ def _find_block_range(lines: List[str], section: str, key: str) -> Tuple[int, in
 
 
 def _extract_blocks(lines: List[str], section: str, keys: Tuple[str, ...]) -> Dict[str, List[str]]:
+    """Extract blocks."""
     blocks: Dict[str, List[str]] = {}
     for key in keys:
         start, end = _find_block_range(lines, section, key)
@@ -120,6 +124,7 @@ def _apply_blocks(
     section: str,
     blocks: Dict[str, List[str]],
 ) -> None:
+    """Apply blocks."""
     for key, block in blocks.items():
         start, end = _find_block_range(lines, section, key)
         lines[start : end + 1] = block
@@ -171,6 +176,7 @@ def _report_sync(touched: List[Path], root: Path, check: bool) -> int:
 
 
 def _sync_packages(root: Path, check: bool) -> int:
+    """Sync packages."""
     packages = dict(_iter_package_pyprojects_with_names(root))
     canonical_path = packages.get(CANONICAL_PACKAGE)
     if canonical_path is None:
@@ -200,6 +206,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

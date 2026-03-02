@@ -8,12 +8,12 @@ from pathlib import Path
 from typing import Any
 from typing import Optional
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.config.env import require_env
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import apply_sys_path
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.pythonpath import apply_sys_path
 
 # ============================================================================
 # Config
@@ -193,6 +193,7 @@ def _check_dolphindb(optional, safe_exceptions) -> Optional[str]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     apply_sys_path(SCRIPT_ROOT)
     from di_effect_core.optional import optional
     from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS

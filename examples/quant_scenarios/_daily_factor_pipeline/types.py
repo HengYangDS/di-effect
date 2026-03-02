@@ -12,7 +12,7 @@ Boundary: Example-only; not part of library APIs.
 from typing import Dict
 
 # ============================================================================
-# Types
+# Types and Constants
 # ============================================================================
 
 Row = Dict[str, object]

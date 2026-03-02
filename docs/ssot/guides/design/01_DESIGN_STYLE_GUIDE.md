@@ -1,7 +1,7 @@
 # Design Document Style Guide
 
-- **Version**: 1.24
-- **Last Updated**: 2026-03-01
+- **Version**: 1.25
+- **Last Updated**: 2026-03-02
 - **Status**: Active
 - **Reference map**: [Design Guides Index](README.md)
 

@@ -13,18 +13,24 @@ from typing import Optional
 from urllib import parse
 from urllib import request
 
-from di_effect_cli.output import emit_line
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.config.env import require_env
-from scripts._shared._bootstrap import bootstrap_repo_paths
+
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+# isort: split
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 
 # ============================================================================
 # Config
 # ============================================================================
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 PROCESS_DEFINITION_EXISTS_CODE = 10168
 PROCESS_DEFINITION_RELEASED_CODE = 50008
 
@@ -40,17 +46,7 @@ def _post_form(
     *,
     method: str = 'POST',
 ) -> Dict[str, object]:
-    """Return post form.
-
-    Args:
-        url (str): Endpoint URL.
-        payload (Dict[str, object]): Form payload.
-        headers (Optional[Dict[str, str]]): Optional headers.
-        method (str): HTTP method.
-
-    Returns:
-        Dict[str, object]: Parsed JSON response.
-    """
+    """Return post form."""
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {}, method=method)
     with request.urlopen(req, timeout=10) as resp:
@@ -64,16 +60,7 @@ def _request_json(
     *,
     method: Optional[str] = None,
 ) -> Dict[str, object]:
-    """Return request JSON.
-
-    Args:
-        url (str): Endpoint URL.
-        headers (Optional[Dict[str, str]]): Optional headers.
-        method (Optional[str]): HTTP method override.
-
-    Returns:
-        Dict[str, object]: Parsed JSON response.
-    """
+    """Return request JSON."""
     req = request.Request(url, headers=headers or {}, method=method)
     with request.urlopen(req, timeout=10) as resp:
         body = resp.read().decode('utf-8')
@@ -81,14 +68,7 @@ def _request_json(
 
 
 def _session_headers(session_id: str) -> Dict[str, str]:
-    """Return session headers.
-
-    Args:
-        session_id (str): Session id.
-
-    Returns:
-        Dict[str, str]: Session headers mapping.
-    """
+    """Return session headers."""
     return {'sessionId': session_id}
 
 
@@ -150,17 +130,7 @@ def _ensure_project(base_url: str, session_id: str, name: str, description: str)
 def _find_process_definition(
     base_url: str, session_id: str, project_code: int, name: str
 ) -> Optional[int]:
-    """Find process definition.
-
-    Args:
-        base_url (str): DolphinScheduler base URL.
-        session_id (str): Session id.
-        project_code (int): Project code.
-        name (str): Process definition name.
-
-    Returns:
-        Optional[int]: Process definition code if found.
-    """
+    """Find process definition."""
     headers = _session_headers(session_id)
     query = parse.urlencode({'name': name})
     response = _request_json(
@@ -208,14 +178,7 @@ def _get_user_info(base_url: str, session_id: str) -> Dict[str, object]:
 
 
 def _fetch_start_params(base_url: str) -> Optional[list]:
-    """Fetch start params.
-
-    Args:
-        base_url (str): DolphinScheduler base URL.
-
-    Returns:
-        Optional[list]: Parameter spec list when available.
-    """
+    """Fetch start params."""
     try:
         spec = _request_json(f'{base_url}/v3/api-docs/v1')
     except (OSError, RuntimeError, TypeError, ValueError):
@@ -233,14 +196,7 @@ def _fetch_start_params(base_url: str) -> Optional[list]:
 
 
 def _default_param_value(param: Dict[str, object]) -> object:
-    """Return default param value.
-
-    Args:
-        param (Dict[str, object]): Parameter schema.
-
-    Returns:
-        object: Default parameter value.
-    """
+    """Return default param value."""
     schema = param.get('schema') if isinstance(param.get('schema'), dict) else {}
     if isinstance(schema, dict) and 'default' in schema:
         return schema['default']
@@ -256,15 +212,7 @@ def _default_param_value(param: Dict[str, object]) -> object:
 
 
 def _build_start_payload(process_code: int, params: Optional[list]) -> Dict[str, object]:
-    """Build start payload.
-
-    Args:
-        process_code (int): Process definition code.
-        params (Optional[list]): Parameter definitions.
-
-    Returns:
-        Dict[str, object]: Start payload mapping.
-    """
+    """Build start payload."""
     payload: Dict[str, object] = {}
     now = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
     if not params:
@@ -341,13 +289,7 @@ def _normalize_task_definitions(
     project_code: int,
     user_id: int,
 ) -> None:
-    """Normalize task definitions.
-
-    Args:
-        definition (Dict[str, object]): Process definition payload.
-        project_code (int): Project code.
-        user_id (int): User id.
-    """
+    """Normalize task definitions."""
     raw_tasks = json.loads(definition['taskDefinitionJson'])
     for task in raw_tasks:
         task.setdefault('projectCode', project_code)
@@ -506,15 +448,7 @@ def _release_definition(
     code: int,
     name: str,
 ) -> None:
-    """Return release definition.
-
-    Args:
-        base_url (str): DolphinScheduler base URL.
-        session_id (str): Session id.
-        project_code (int): Project code.
-        code (int): Process definition code.
-        name (str): Process definition name.
-    """
+    """Return release definition."""
     _set_release_state(base_url, session_id, project_code, code, name, 'ONLINE')
 
 
@@ -529,7 +463,6 @@ def main() -> int:
     Returns:
         int: Exit code.
     """
-    bootstrap_repo_paths(Path(__file__))
     from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quant_daily_pipeline
 
     base_url = require_env('DOLPHINSCHEDULER_BASE_URL').rstrip('/')

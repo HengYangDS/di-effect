@@ -12,6 +12,7 @@ Boundary: No config file IO.
 import os
 from contextlib import contextmanager
 from typing import Any
+from typing import Dict
 from typing import Iterator
 from typing import Mapping
 from typing import Optional
@@ -200,7 +201,7 @@ def with_env(**overrides: str) -> Iterator[None]:
 def _resolve_env_key_cached(key: str, env: Mapping[str, str]) -> Optional[str]:
     """Resolve an env key using a cached case-folded map."""
     needle = key.lower()
-    cache = _ENV_KEY_CACHE
+    cache: Dict[str, str] = _ENV_KEY_CACHE
     env_size = len(env)
     if env_size != _ENV_KEY_CACHE_SIZE:
         cache = {candidate.lower(): candidate for candidate in env}
@@ -217,8 +218,16 @@ def _resolve_env_key_cached(key: str, env: Mapping[str, str]) -> Optional[str]:
     return None
 
 
-def _set_env_key_cache(cache: dict, size: int) -> None:
-    """Update the cached environment key map."""
+def _set_env_key_cache(cache: Dict[str, str], size: int) -> None:
+    """Update the cached environment key map.
+
+    Args:
+        cache (Dict[str, str]): Cached key mapping.
+        size (int): Cache size hint.
+
+    Notes:
+        Updates module-level cache state for case-insensitive lookups.
+    """
     global _ENV_KEY_CACHE, _ENV_KEY_CACHE_SIZE  # noqa: PLW0603
 
     _ENV_KEY_CACHE = cache
@@ -229,5 +238,5 @@ def _set_env_key_cache(cache: dict, size: int) -> None:
 # Module State
 # ============================================================================
 
-_ENV_KEY_CACHE = {}
+_ENV_KEY_CACHE: Dict[str, str] = {}
 _ENV_KEY_CACHE_SIZE = -1

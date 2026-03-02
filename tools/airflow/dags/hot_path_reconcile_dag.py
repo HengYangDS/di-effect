@@ -4,22 +4,20 @@
 # Imports
 # ============================================================================
 
-import os
-import sys
 from datetime import datetime
 from datetime import timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict
 
+# ============================================================================
+# Local Imports
+# ============================================================================
+
 try:
     from di_effect_compat.cache import cache
 except ImportError:
     cache = lru_cache(maxsize=None)
-
-# ============================================================================
-# Local Imports
-# ============================================================================
 
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.metadata_keys import DDB_DATABASE
@@ -29,28 +27,20 @@ from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_orchestration.airflow import AirflowAdapter
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
 from examples.solutions.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
 
 # ============================================================================
-# Helpers
+# Config
 # ============================================================================
 
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
+DATA_MAP_PATH = REPO_ROOT / 'var' / 'tools' / 'data_map' / 'data_map.json'
 
-def _bootstrap_repo_paths() -> None:
-    """Bootstrap repo paths."""
-    repo_root = Path(os.environ.get('DI_EFFECT_REPO', '/opt/airflow/di-effect'))
-    if str(repo_root) not in sys.path:
-        sys.path.insert(0, str(repo_root))
-    packages_dir = repo_root / 'packages'
-    if not packages_dir.exists():
-        return
-    for entry in sorted(packages_dir.iterdir()):
-        if not entry.is_dir():
-            continue
-        src = entry / 'src'
-        if src.is_dir() and str(src) not in sys.path:
-            sys.path.insert(0, str(src))
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -72,7 +62,8 @@ def _bootstrap_repo_paths() -> None:
     },
 )
 def _reconcile_minute_patch() -> None:
-    return None
+    """Reconcile minute patch."""
+    return
 
 
 @step(
@@ -88,7 +79,8 @@ def _reconcile_minute_patch() -> None:
     },
 )
 def _pit_finalize() -> None:
-    return None
+    """Pit finalize."""
+    return
 
 
 @step(
@@ -103,15 +95,17 @@ def _pit_finalize() -> None:
     },
 )
 def _data_map_snapshot() -> None:
+    """Data map snapshot."""
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     spec = _build_hot_path_reconcile_pipeline()
     snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
     apply_health_template(snapshot, 'ds://market/minute_rt')
-    write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
+    write_data_map_snapshot(DATA_MAP_PATH, snapshot)
 
 
 @cache
 def _build_hot_path_reconcile_pipeline():
+    """Build hot path reconcile pipeline."""
     return (
         pipeline(
             'hot_path_reconcile',
@@ -134,6 +128,7 @@ def _build_hot_path_reconcile_pipeline():
 
 
 def _run_hot_path_reconcile_step(step_name: str) -> Dict[str, object]:
+    """Run hot path reconcile step."""
     return {'step': step_name, 'status': 'ok'}
 
 
@@ -147,7 +142,6 @@ def _task_factory(_spec, step, _payload):
 
 def _build_dag():
     """Build DAG definition."""
-    _bootstrap_repo_paths()
     spec = _build_hot_path_reconcile_pipeline()
     return AirflowAdapter(export_format='dag', task_factory=_task_factory).export(spec)
 

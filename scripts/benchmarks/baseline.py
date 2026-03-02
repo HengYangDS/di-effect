@@ -20,16 +20,16 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import CLIError
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import CLIError
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
 # Config
@@ -57,6 +57,7 @@ def _apply_config(
     config_section: str = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
+    """Apply shared CLI configuration defaults."""
     args = SimpleNamespace()
     apply_cli_options(
         ctx,
@@ -74,6 +75,9 @@ def save_baseline(name: str) -> None:
 
     Args:
         name: Descriptive name for the baseline (e.g., 'initial', 'optimization_v2').
+
+    Raises:
+        CLIError: When the latest benchmark snapshot is missing.
     """
     if not LATEST_FILE.exists():
         raise CLIError(
@@ -161,6 +165,9 @@ def _set_baseline(number: int) -> None:
 
     Args:
         number: Baseline number (e.g., 1 for 0001_*.json).
+
+    Raises:
+        CLIError: When the baseline number does not resolve uniquely.
     """
     # Find baseline with this number
     pattern = f'{number:04d}_*.json'

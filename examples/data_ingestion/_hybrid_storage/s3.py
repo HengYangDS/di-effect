@@ -14,6 +14,8 @@ from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 
 
 class _FakeBody:
+    """Private fake Body."""
+
     def __init__(self, payload: bytes) -> None:
         self._payload = payload
 
@@ -22,6 +24,8 @@ class _FakeBody:
 
 
 class _FakeS3Client:
+    """Private fake S3 Client."""
+
     def __init__(self, store):
         self.store = store
 

@@ -48,6 +48,9 @@ def run_factor_scheduler_demo() -> int:
         - Implement circuit breaker for service protection
         - Add observability (metrics, tracing, structured logging)
         - Use async/await for concurrent factor calculation
+
+    Returns:
+        int: Exit code for CLI execution.
     """
     output = _output()
     output.section(
@@ -106,9 +109,13 @@ def _related_examples() -> None:
     Alternative: examples/dsl_and_pipelines/pipeline.py - Compare with pipeline pattern
     See also: examples/advanced_production/monitoring.py - Add observability
     Pattern: Service orchestration with DI - real-world quantitative platform scenario
+
+    Notes:
+        Private helper.
     """
 
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.factor_scheduler')

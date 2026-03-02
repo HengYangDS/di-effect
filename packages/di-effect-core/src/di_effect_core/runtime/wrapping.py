@@ -15,6 +15,7 @@ import inspect
 from typing import Any
 from typing import Callable
 from typing import Optional
+from typing import cast
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
@@ -81,7 +82,9 @@ def wraps(
     """
     if optional_available(_MAKEFUN):
         makefun = _MAKEFUN.require(feature)
-        return makefun.wraps(wrapped, **kwargs)
+        return cast(
+            Callable[[Callable[..., Any]], Callable[..., Any]], makefun.wraps(wrapped, **kwargs)
+        )
     if optional_available(_WRAPT):
         return _wrapt_wraps(wrapped, feature=feature, **kwargs)
     return functools.wraps(wrapped, **kwargs)
@@ -177,7 +180,7 @@ def _wrapt_wraps(
                 return wrapper(*args, **call_kwargs)
             return wrapper(instance, *args, **call_kwargs)
 
-        wrapped_fn = wrapt.FunctionWrapper(wrapped, _call)
+        wrapped_fn = cast(Callable[..., Any], wrapt.FunctionWrapper(wrapped, _call))
 
         update_kwargs: dict = {}
         if 'assigned' in kwargs:
@@ -189,4 +192,4 @@ def _wrapt_wraps(
             return functools.update_wrapper(wrapped_fn, wrapped, **update_kwargs)
         return functools.update_wrapper(wrapped_fn, wrapped)
 
-    return decorator
+    return cast(Callable[[Callable[..., Any]], Callable[..., Any]], decorator)

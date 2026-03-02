@@ -13,6 +13,7 @@ import re
 from typing import Iterable
 from typing import List
 from typing import Tuple
+from typing import cast
 
 from graphlib import CycleError
 
@@ -67,7 +68,7 @@ def _normalize_scope_name(scope_name: str) -> str:
 def _cycle_from_exception(exc: CycleError) -> List[DepKey]:
     """Return cycle from exception."""
     if len(exc.args) >= _CYCLE_ARGS_MIN and isinstance(exc.args[_CYCLE_ARGS_INDEX], list):
-        return exc.args[_CYCLE_ARGS_INDEX]
+        return cast(List[DepKey], exc.args[_CYCLE_ARGS_INDEX])
     return []
 
 

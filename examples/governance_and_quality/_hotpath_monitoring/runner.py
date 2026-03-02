@@ -22,6 +22,7 @@ from examples.solutions.data_platform._shared._io_utils import write_json
 
 
 def _build_hot_path_health_payload() -> Dict[str, object]:
+    """Build hot path health payload."""
     spec = build_hot_path_health_spec()
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
@@ -34,6 +35,7 @@ def _build_hot_path_health_payload() -> Dict[str, object]:
 
 
 def _run_hot_path_health_poc() -> Dict[str, object]:
+    """Run hot path health poc."""
     artifacts_dir, keep = resolve_e2e_artifacts_dir('data_map_hot_path_health', keep_default=True)
     payload = _build_hot_path_health_payload()
     write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])

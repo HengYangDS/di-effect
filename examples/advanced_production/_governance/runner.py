@@ -42,6 +42,7 @@ from examples.advanced_production._governance.pipeline import build_stage2_gover
 
 
 def _build_stage2_governance_payload() -> Dict[str, object]:
+    """Build stage2 governance payload."""
     spec = build_stage2_governance_spec()
     ir_envelope = emit_pipeline_ir(spec)['envelope']
     bi_contract = build_bi_contract(spec.metadata).to_dict()
@@ -123,6 +124,7 @@ def _build_stage2_governance_payload() -> Dict[str, object]:
 
 
 def _build_stage2_governance_payload_summary() -> Dict[str, object]:
+    """Build stage2 governance payload summary."""
     payload = _build_stage2_governance_payload()
     payload['stage'] = 'stage2'
     return payload

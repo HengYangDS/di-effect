@@ -206,7 +206,7 @@ def cast(
     for strategy in _custom_strategy_registry:
         try:
             if strategy.can_cast(value, target):
-                return strategy.cast(value, target)
+                return typing_cast(T, strategy.cast(value, target))
         except _CAST_STRATEGY_EXCEPTIONS:
             pass
 
@@ -227,7 +227,7 @@ def cast(
     _ensure_builtin_strategies()
     for strategy in _builtin_strategy_registry:
         if strategy.can_cast(context):
-            return strategy.cast(context)
+            return typing_cast(T, strategy.cast(context))
 
     raise TypeError(f'Unsupported cast target: {target!r}')
 

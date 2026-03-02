@@ -8,7 +8,7 @@ from typing import Protocol
 from typing import TypeVar
 
 # ============================================================================
-# Types
+# Types and Constants
 # ============================================================================
 
 ConfigT = TypeVar('ConfigT')

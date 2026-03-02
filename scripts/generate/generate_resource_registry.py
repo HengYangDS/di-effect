@@ -15,9 +15,6 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.io.text import read_text_optional
@@ -30,12 +27,15 @@ from di_effect_stdlib.resources.paths import SQL_EXTENSION
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import build_resource_relpath_from_uri
 from di_effect_stdlib.resources.resolver import parse_resource_uri
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -135,15 +135,7 @@ def run(
 
 
 def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve a path value relative to the repo root.
-
-    Args:
-        root (Path): Repo root.
-        value (str): Path value to resolve.
-
-    Returns:
-        Path: Absolute resolved path.
-    """
+    """Resolve a path value relative to the repo root."""
     candidate = Path(value)
     if candidate.is_absolute():
         return candidate
@@ -151,15 +143,7 @@ def _resolve_path(root: Path, value: str) -> Path:
 
 
 def _relpath(root: Path, value: Path) -> str:
-    """Render a path relative to the repo root when possible.
-
-    Args:
-        root (Path): Repo root.
-        value (Path): Path to render.
-
-    Returns:
-        str: Relative or absolute POSIX path.
-    """
+    """Render a path relative to the repo root when possible."""
     try:
         return value.relative_to(root).as_posix()
     except ValueError:
@@ -230,14 +214,7 @@ def _load_manifest(pack_dir: Path) -> Tuple[dict, Path]:
 
 
 def _load_metadata(pack_dir: Path) -> dict:
-    """Load pack metadata overrides if present.
-
-    Args:
-        pack_dir (Path): Pack directory.
-
-    Returns:
-        dict: Metadata payload or empty mapping.
-    """
+    """Load pack metadata overrides if present."""
     toml_path = pack_dir / METADATA_TOML
     if toml_path.exists():
         return load_toml_file(str(toml_path))
@@ -248,15 +225,7 @@ def _load_metadata(pack_dir: Path) -> dict:
 
 
 def _normalize_override(payload: object, *, uri: str) -> Tuple[dict, Optional[str]]:
-    """Normalize a metadata override payload.
-
-    Args:
-        payload (object): Raw override payload.
-        uri (str): Resource URI for error context.
-
-    Returns:
-        Tuple[dict, Optional[str]]: Normalized override and optional error.
-    """
+    """Normalize a metadata override payload."""
     if payload is None:
         return {}, None
     if not isinstance(payload, dict):
@@ -265,15 +234,7 @@ def _normalize_override(payload: object, *, uri: str) -> Tuple[dict, Optional[st
 
 
 def _apply_override(entry: dict, override: dict) -> Optional[str]:  # noqa: C901
-    """Apply a metadata override to an entry.
-
-    Args:
-        entry (dict): Registry entry to mutate.
-        override (dict): Override payload.
-
-    Returns:
-        Optional[str]: Error message on invalid input, otherwise None.
-    """
+    """Apply a metadata override to an entry."""
     if not override:
         return None
     updates: dict = {}
@@ -306,14 +267,7 @@ def _apply_override(entry: dict, override: dict) -> Optional[str]:  # noqa: C901
 
 
 def _extract_overrides(metadata: dict) -> Tuple[Dict[str, dict], List[str]]:
-    """Extract metadata overrides from a payload.
-
-    Args:
-        metadata (dict): Metadata payload.
-
-    Returns:
-        Tuple[Dict[str, dict], List[str]]: Overrides mapping and error list.
-    """
+    """Extract metadata overrides from a payload."""
     if not metadata:
         return {}, []
     errors: List[str] = []
@@ -341,14 +295,7 @@ def _extract_overrides(metadata: dict) -> Tuple[Dict[str, dict], List[str]]:
 
 
 def _load_pack_specs(packs_root: Path) -> Tuple[List[SimpleNamespace], List[str]]:
-    """Load pack specifications from the packs root.
-
-    Args:
-        packs_root (Path): Packs root directory.
-
-    Returns:
-        Tuple[List[SimpleNamespace], List[str]]: Pack specs and error list.
-    """
+    """Load pack specifications from the packs root."""
     specs: List[SimpleNamespace] = []
     errors: List[str] = []
     if not packs_root.exists() or not packs_root.is_dir():
@@ -410,14 +357,7 @@ def _parse_manifest(pack_dir: Path, manifest: dict, manifest_path: Path) -> Simp
 
 
 def _compute_cid(path: Path) -> str:
-    """Compute a content identifier for a file.
-
-    Args:
-        path (Path): File path.
-
-    Returns:
-        str: CID string.
-    """
+    """Compute a content identifier for a file."""
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     return f'sha256:{digest}'
 
@@ -453,21 +393,7 @@ def _build_uri(
     dialect: Optional[str] = None,
     version: Optional[str] = None,
 ) -> str:
-    """Build a resource URI from segments.
-
-    Args:
-        org (str): Organization identifier.
-        pack (str): Pack name.
-        resource_type (str): Resource type.
-        scope (str): Scope segment.
-        name (str): Resource name.
-        domain (Iterable[str]): Domain segments.
-        dialect (Optional[str]): SQL dialect segment.
-        version (Optional[str]): Version suffix.
-
-    Returns:
-        str: Resource URI.
-    """
+    """Build a resource URI from segments."""
     segments = [pack, resource_type]
     if resource_type == SQL_RESOURCE_TYPE:
         segments.append(dialect or DEFAULT_SQL_DIALECT)
@@ -479,14 +405,7 @@ def _build_uri(
 
 
 def _dedupe_tags(tags: Iterable[str]) -> List[str]:
-    """Remove duplicate tags while preserving order.
-
-    Args:
-        tags (Iterable[str]): Tags to deduplicate.
-
-    Returns:
-        List[str]: Deduplicated tag list.
-    """
+    """Remove duplicate tags while preserving order."""
     seen = set()
     ordered: List[str] = []
     for tag in tags:
@@ -503,17 +422,7 @@ def _build_tags(
     domain: Iterable[str],
     dialect: Optional[str],
 ) -> List[str]:
-    """Build tags for a resource entry.
-
-    Args:
-        pack_tags (Iterable[str]): Base pack tags.
-        resource_type (str): Resource type.
-        domain (Iterable[str]): Domain segments.
-        dialect (Optional[str]): SQL dialect segment.
-
-    Returns:
-        List[str]: Tag list.
-    """
+    """Build tags for a resource entry."""
     tags: List[str] = []
     tags.extend(pack_tags)
     tags.append(resource_type)
@@ -676,21 +585,7 @@ def _build_entry_payload(
     version: str,
     uri: str,
 ) -> dict:
-    """Build a registry entry payload for a resource.
-
-    Args:
-        pack (SimpleNamespace): Pack specification.
-        path (Path): Resource file path.
-        rel (str): Relative path within the pack.
-        resource_type (str): Resource type.
-        dialect (Optional[str]): SQL dialect segment.
-        domain (List[str]): Domain segments.
-        version (str): Resource version.
-        uri (str): Resource URI.
-
-    Returns:
-        dict: Registry entry payload.
-    """
+    """Build a registry entry payload for a resource."""
     entry = {
         'uri': uri,
         'cid': _compute_cid(path),
@@ -712,15 +607,7 @@ def _build_entry_payload(
 
 
 def _build_resource_entry(pack: SimpleNamespace, path: Path) -> dict:
-    """Build a registry entry for a pack resource.
-
-    Args:
-        pack (SimpleNamespace): Pack specification.
-        path (Path): Resource file path.
-
-    Returns:
-        dict: Registry entry payload.
-    """
+    """Build a registry entry for a pack resource."""
     rel = path.relative_to(pack.root_path).as_posix()
     segments = _resolve_resource_segments(pack, rel)
     resource_type, dialect, scope, domain, name, version = _parse_resource_segments(
@@ -752,14 +639,7 @@ def _build_resource_entry(pack: SimpleNamespace, path: Path) -> dict:
 
 
 def _collect_pack_entries(pack: SimpleNamespace) -> Tuple[List[dict], List[str]]:  # noqa: C901
-    """Collect registry entries for a pack.
-
-    Args:
-        pack (SimpleNamespace): Pack specification.
-
-    Returns:
-        Tuple[List[dict], List[str]]: Entry payloads and error list.
-    """
+    """Collect registry entries for a pack."""
     entries: List[dict] = []
     errors: List[str] = []
     metadata = _load_metadata(pack.root_path)
@@ -795,26 +675,12 @@ def _collect_pack_entries(pack: SimpleNamespace) -> Tuple[List[dict], List[str]]
 
 
 def _render_payload(payload: dict) -> str:
-    """Render a payload as pretty JSON.
-
-    Args:
-        payload (dict): Payload data.
-
-    Returns:
-        str: Rendered JSON text.
-    """
+    """Render a payload as pretty JSON."""
     return json.dumps(payload, indent=2, sort_keys=True) + '\n'
 
 
 def _load_generated_at(path: Path) -> Optional[str]:
-    """Load the generated_at timestamp from a JSON file.
-
-    Args:
-        path (Path): JSON file path.
-
-    Returns:
-        Optional[str]: Timestamp value or None when missing.
-    """
+    """Load the generated_at timestamp from a JSON file."""
     if not path.exists():
         return None
     try:
@@ -826,15 +692,7 @@ def _load_generated_at(path: Path) -> Optional[str]:
 
 
 def _build_registry_payload(entries: List[dict], *, generated_at: str) -> dict:
-    """Build the registry payload.
-
-    Args:
-        entries (List[dict]): Registry entries.
-        generated_at (str): Generation timestamp.
-
-    Returns:
-        dict: Registry payload.
-    """
+    """Build the registry payload."""
     return {
         'schema_version': DEFAULT_SCHEMA_VERSION,
         'generated_at': generated_at,
@@ -849,17 +707,7 @@ def _build_lock_payload(
     release: str,
     generated_at: str,
 ) -> dict:
-    """Build the lock payload.
-
-    Args:
-        entries (List[dict]): Registry entries.
-        pack_versions (Dict[str, str]): Pack versions map.
-        release (str): Release name.
-        generated_at (str): Generation timestamp.
-
-    Returns:
-        dict: Lock payload.
-    """
+    """Build the lock payload."""
     resources = {
         entry['uri']: entry['cid'] for entry in sorted(entries, key=lambda item: item['uri'])
     }
@@ -877,16 +725,7 @@ def _build_sources_payload(
     packs: List[SimpleNamespace],
     root: Path,
 ) -> dict:
-    """Build the sources payload for the lock file.
-
-    Args:
-        packs_root (Path): Packs root directory.
-        packs (List[SimpleNamespace]): Pack specifications.
-        root (Path): Repo root.
-
-    Returns:
-        dict: Sources payload.
-    """
+    """Build the sources payload for the lock file."""
     payload = {
         'packs_root': _relpath(root, packs_root),
     }
@@ -909,15 +748,7 @@ def _build_sources_payload(
 
 
 def _validate_manifest_registry(pack: SimpleNamespace, registry_path: Path) -> Optional[str]:
-    """Validate manifest registry path alignment.
-
-    Args:
-        pack (SimpleNamespace): Pack specification.
-        registry_path (Path): Output registry path.
-
-    Returns:
-        Optional[str]: Error message when invalid, otherwise None.
-    """
+    """Validate manifest registry path alignment."""
     if pack.registry is None:
         return None
     declared = (pack.root_path / pack.registry).resolve()
@@ -930,15 +761,7 @@ def _validate_manifest_registry(pack: SimpleNamespace, registry_path: Path) -> O
 
 
 def _register_pack_version(pack: SimpleNamespace, pack_versions: Dict[str, str]) -> Optional[str]:
-    """Register a pack version in the versions map.
-
-    Args:
-        pack (SimpleNamespace): Pack specification.
-        pack_versions (Dict[str, str]): Versions map to update.
-
-    Returns:
-        Optional[str]: Error message on mismatch, otherwise None.
-    """
+    """Register a pack version in the versions map."""
     existing = pack_versions.get(pack.name)
     if existing and existing != pack.version:
         return f'pack version mismatch for {pack.name}'
@@ -952,14 +775,7 @@ def _append_entries(
     seen_uris: set,
     errors: List[str],
 ) -> None:
-    """Append pack entries while checking for duplicate URIs.
-
-    Args:
-        pack_entries (List[dict]): Pack entry payloads.
-        entries (List[dict]): Aggregated entries list.
-        seen_uris (set): Seen URI set.
-        errors (List[str]): Error list to append to.
-    """
+    """Append pack entries while checking for duplicate URIs."""
     for entry in pack_entries:
         uri = entry['uri']
         if uri in seen_uris:
@@ -973,15 +789,7 @@ def _collect_registry_data(
     packs: List[SimpleNamespace],
     registry_path: Path,
 ) -> Tuple[List[dict], Dict[str, str], List[str]]:
-    """Collect registry data from packs.
-
-    Args:
-        packs (List[SimpleNamespace]): Pack specifications.
-        registry_path (Path): Output registry path.
-
-    Returns:
-        Tuple[List[dict], Dict[str, str], List[str]]: Entries, versions, and errors.
-    """
+    """Collect registry data from packs."""
     errors: List[str] = []
     entries: List[dict] = []
     pack_versions: Dict[str, str] = {}
@@ -1000,14 +808,7 @@ def _collect_registry_data(
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Execute the registry generation workflow.
-
-    Args:
-        args (SimpleNamespace): Parsed CLI args.
-
-    Returns:
-        int: Exit code.
-    """
+    """Execute the registry generation workflow."""
     root = repo_root()
     packs_root = _resolve_path(root, args.packs_root)
     registry_path = _resolve_path(root, args.registry)

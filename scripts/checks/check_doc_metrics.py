@@ -27,10 +27,10 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -361,6 +361,7 @@ class _DocMetricsCollector:
 
 
 def _is_under(path: Path, root: Path) -> bool:
+    """Return True when a path is nested under root."""
     try:
         path.relative_to(root)
     except ValueError:

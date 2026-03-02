@@ -94,6 +94,7 @@ def _resolve_sink_meta(meta: Mapping[str, object], *, base_dir: Path) -> Dict[st
 
 
 def _run_airflow_cleanup(step_ctx: _AirflowStepContext) -> Dict[str, object]:
+    """Run airflow cleanup."""
     removed = cleanup_external_payloads(base_dir=step_ctx.base_dir, run_id=step_ctx.run_id)
     return {'removed': removed}
 
@@ -106,6 +107,7 @@ def _run_airflow_io_step(
     context: Mapping[str, object],
     step_ctx: _AirflowStepContext,
 ) -> object:
+    """Run airflow io step."""
     resolved_meta = _resolve_sink_meta(meta, base_dir=step_ctx.base_dir)
     mysql_conn = None
     ddb_session = None
@@ -152,6 +154,7 @@ def _run_airflow_python_step(
     context: Mapping[str, object],
     step_ctx: _AirflowStepContext,
 ) -> object:
+    """Run airflow python step."""
     inputs = _pull_inputs_from_xcom(step=step, dataset_producers=dataset_producers, context=context)
     output = step.fn(*inputs)
     return externalize_payload(

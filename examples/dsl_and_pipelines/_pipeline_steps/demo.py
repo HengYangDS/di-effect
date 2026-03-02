@@ -91,4 +91,5 @@ def run_examples(spec) -> None:
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.pipeline_steps')

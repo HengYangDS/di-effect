@@ -14,6 +14,9 @@ from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 
+from di_effect_tooling.repo.paths.tools_state import resolve_tools_state_subdir
+from di_effect_tooling.repo.root import repo_root
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -35,8 +38,8 @@ def get_paths() -> SimpleNamespace:
     Returns:
         SimpleNamespace: Namespace with repo root and ACP-2 storage paths.
     """
-    root = _repo_root()
-    base_dir = Path(os.environ.get('AGENTS_DIR') or (root / 'var' / 'tools' / 'agents'))
+    root = repo_root()
+    base_dir = Path(os.environ.get('AGENTS_DIR') or resolve_tools_state_subdir(root, 'agents'))
     return SimpleNamespace(
         root=root,
         base_dir=base_dir,
@@ -59,21 +62,3 @@ def ensure_layout() -> None:
     paths.claims_dir.mkdir(parents=True, exist_ok=True)
     if not paths.events_file.exists():
         paths.events_file.write_text('', encoding='utf-8', newline='\n')
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    candidate = Path(__file__).resolve()
-    if candidate.is_file():
-        candidate = candidate.parent
-    pyproject_root = None
-    for parent in (candidate, *candidate.parents):
-        if (parent / '.git').exists():
-            return parent
-        if pyproject_root is None and (parent / 'pyproject.toml').is_file():
-            pyproject_root = parent
-    return pyproject_root or candidate

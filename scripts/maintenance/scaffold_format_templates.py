@@ -10,16 +10,16 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import format_path
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import format_path
 
 # ============================================================================
 # Config
@@ -165,14 +165,7 @@ def run(
 
 
 def _resolve_output_dir(output_dir: str) -> Path:
-    """Resolve the output directory to an absolute path.
-
-    Args:
-        output_dir: Raw output directory path.
-
-    Returns:
-        Absolute output directory path.
-    """
+    """Resolve the output directory to an absolute path."""
     path = Path(output_dir)
     if not path.is_absolute():
         path = ROOT / path
@@ -180,15 +173,7 @@ def _resolve_output_dir(output_dir: str) -> Path:
 
 
 def _is_prefix_allowed(rel: str, prefixes: Tuple[str, ...]) -> bool:
-    """Return True when the relative path matches an allowed prefix.
-
-    Args:
-        rel: Relative path to check.
-        prefixes: Allowed prefix list.
-
-    Returns:
-        True when the path matches an allowed prefix.
-    """
+    """Return True when the relative path matches an allowed prefix."""
     for prefix in prefixes:
         prefix_clean = prefix.rstrip('/')
         if rel == prefix_clean or rel.startswith(prefix):
@@ -222,16 +207,7 @@ def _validate_output_dir(output_dir: Path, *, include_yaml: bool, include_json: 
 def _build_targets(
     output_dir: Path, *, include_yaml: bool, include_json: bool
 ) -> List[Tuple[Path, str]]:
-    """Build the list of template targets to scaffold.
-
-    Args:
-        output_dir: Output directory for templates.
-        include_yaml: Whether YAML templates are enabled.
-        include_json: Whether JSON templates are enabled.
-
-    Returns:
-        List of template file paths and their contents.
-    """
+    """Build the list of template targets to scaffold."""
     targets: List[Tuple[Path, str]] = [(output_dir / 'config.template.toml', TOML_TEMPLATE)]
     if include_yaml:
         targets.append((output_dir / 'config.template.yaml', YAML_TEMPLATE))
@@ -248,29 +224,14 @@ def _ensure_newline(content: str) -> str:
 
 
 def _write_file(path: Path, content: str) -> None:
-    """Write a template file and emit a log line.
-
-    Args:
-        path: Output file path.
-        content: Template content.
-    """
+    """Write a template file and emit a log line."""
     path.parent.mkdir(parents=True, exist_ok=True)
     write_text(path, _ensure_newline(content), encoding='utf-8', newline='\n')
     emit_line('Wrote: {0}'.format(format_path(path, ROOT)))
 
 
 def _scaffold(output_dir: Path, *, include_yaml: bool, include_json: bool, overwrite: bool) -> int:
-    """Create template files in the output directory.
-
-    Args:
-        output_dir: Output directory for templates.
-        include_yaml: Whether YAML templates are enabled.
-        include_json: Whether JSON templates are enabled.
-        overwrite: Whether to overwrite existing files.
-
-    Returns:
-        Process exit code, where 0 is success.
-    """
+    """Create template files in the output directory."""
     targets = _build_targets(output_dir, include_yaml=include_yaml, include_json=include_json)
     existing = [path for path, _ in targets if path.exists()]
     if existing and not overwrite:

@@ -29,12 +29,12 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._doc_utils import resolve_worker_count
-from scripts._shared._script_utils import normalize_slash_path
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.docs.paths import resolve_worker_count
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -72,6 +72,7 @@ SIZE_EXEMPTIONS = {
 
 
 def _load_path_exemptions(ssot_root: Path) -> Set[str]:
+    """Load path exemptions."""
     path = ssot_root / '.size_exemptions.txt'
     if not path.exists():
         return set()
@@ -189,6 +190,7 @@ def _classify_file(
     ssot_root: Path,
     path_exemptions: Set[str],
 ) -> Optional[Tuple[str, Path, int]]:
+    """Classify file."""
     rel_path = file_path.relative_to(ssot_root).as_posix()
     if file_path.name in SIZE_EXEMPTIONS or rel_path in path_exemptions:
         return None
@@ -206,6 +208,7 @@ def _classify_file(
 
 
 def _parse_jobs(argv: List[str]) -> int:
+    """Parse jobs."""
     for idx, arg in enumerate(argv):
         if arg in ('--jobs', '-j') and idx + 1 < len(argv):
             try:

@@ -24,7 +24,19 @@ from dagster import Nothing
 from dagster import Out
 from dagster import op
 
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_data.pipeline import PipelineSpec
+
+# ============================================================================
+# Local Imports
+# ============================================================================
+
 from di_effect_stdlib.config.env import get_env
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 
 try:
     from di_effect_compat.cache import cache
@@ -32,11 +44,10 @@ except ImportError:
     cache = lru_cache(maxsize=None)
 
 # ============================================================================
-# Type Checking
+# Config
 # ============================================================================
 
-if TYPE_CHECKING:
-    from di_effect_data.pipeline import PipelineSpec
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 
 # ============================================================================
 # Helpers
@@ -139,6 +150,7 @@ def _job_from_spec(spec: 'PipelineSpec') -> GraphDefinition:
 
 
 def _quant_daily_skeleton_job():
+    """Quant daily skeleton job."""
     components = _load_pipeline_components()
     build_quant_daily_pipeline = components['_build_quant_daily_pipeline']
     spec = build_quant_daily_pipeline(
@@ -150,6 +162,7 @@ def _quant_daily_skeleton_job():
 
 
 def _build_hot_path_steps():
+    """Build hot path steps."""
     components = _load_pipeline_components()
     step = components['step']
     build_data_map_snapshot = components['build_data_map_snapshot']
@@ -259,6 +272,7 @@ def _build_hot_path_steps():
 
 
 def _build_hot_path_pipeline() -> 'PipelineSpec':
+    """Build hot path pipeline."""
     components = _load_pipeline_components()
     pipeline = components['pipeline']
     (
@@ -303,6 +317,7 @@ def _build_hot_path_pipeline() -> 'PipelineSpec':
 
 
 def _hot_path_skeleton_job():
+    """Hot path skeleton job."""
     spec = _build_hot_path_pipeline()
     graph = _job_from_spec(spec)
     return graph.to_job(name='hot_path_l1_skeleton')

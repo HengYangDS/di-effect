@@ -22,6 +22,7 @@ from examples.data_ingestion._redis_snapshot.pipeline import build_redis_snapsho
 
 
 def _run_redis_snapshot_etl() -> Dict[str, object]:
+    """Run redis snapshot etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -44,6 +45,7 @@ def _run_redis_snapshot_etl() -> Dict[str, object]:
 
 
 def _build_redis_snapshot_payload() -> Dict[str, object]:
+    """Build redis snapshot payload."""
     payload = _run_redis_snapshot_etl()
     payload['steps'] = (
         'extract_redis',

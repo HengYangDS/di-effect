@@ -9,6 +9,7 @@ Boundary: No runtime behavior beyond definitions.
 # Imports
 # ============================================================================
 
+from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -121,10 +122,17 @@ def _apply_lower_bounds(
     merged: Union[Mapping[str, object], MapBackend[str, object]],
     pipeline_meta: Mapping[str, object],
     step_meta: Mapping[str, object],
-) -> dict:
+) -> Dict[str, object]:
     """Apply lower bounds."""
     to_dict = getattr(merged, 'to_dict', None)
-    resolved = to_dict() if callable(to_dict) else dict(cast(Mapping[str, object], merged))
+    if callable(to_dict):
+        payload = to_dict()
+        if isinstance(payload, dict):
+            resolved = payload
+        else:
+            resolved = dict(cast(Mapping[str, object], merged))
+    else:
+        resolved = dict(cast(Mapping[str, object], merged))
     for key in MIN_POLICY_KEYS:
         pipeline_value = pipeline_meta.get(key)
         step_value = step_meta.get(key)

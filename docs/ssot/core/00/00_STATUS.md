@@ -1,6 +1,6 @@
 # DI + Effect Framework - Project Status Report
 
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-02
 - **Status**: Active
 - **Reference map**: [Core Index](../README.md)
 
@@ -16,7 +16,7 @@ signals and review obligations across docs, see [Documentation Audit](00_DOC_AUD
 - Tests (latest junit): unknown total, unknown failed, unknown skipped
 - Coverage (line-rate): unknown (source: var/reports/tests/coverage.xml)
 - ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
-- Packages: 30 under packages/
+- Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
 - Test run: unknown
 
@@ -69,6 +69,7 @@ signals and review obligations across docs, see [Documentation Audit](00_DOC_AUD
 | `di-effect-system`        | packages/di-effect-system        |
 | `di-effect-test`          | packages/di-effect-test          |
 | `di-effect-text`          | packages/di-effect-text          |
+| `di-effect-tooling`       | packages/di-effect-tooling       |
 | `di-effect-validators`    | packages/di-effect-validators    |
 | `di-effect-web`           | packages/di-effect-web           |
 

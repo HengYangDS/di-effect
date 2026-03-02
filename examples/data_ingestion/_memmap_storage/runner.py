@@ -33,6 +33,7 @@ NUMPY = optional('numpy')
 
 
 def _run_memmap_poc() -> Dict[str, object]:
+    """Run memmap poc."""
     np = _require_numpy()
     if np is None:
         return {
@@ -72,6 +73,7 @@ def _run_memmap_poc() -> Dict[str, object]:
 
 
 def _build_memmap_payload() -> Dict[str, object]:
+    """Build memmap payload."""
     payload = _run_memmap_poc()
     if payload.get('skipped'):
         return payload

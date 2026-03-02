@@ -12,22 +12,22 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.text.sections import find_section
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import format_path
-from scripts._shared._script_utils import iter_package_pyprojects
-from scripts._shared._script_utils import package_module_name
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.packages import package_module_name
+from di_effect_tooling.repo.paths.formatting import format_path
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -53,6 +53,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(check=check)
     apply_cli_options(
         ctx,
@@ -71,6 +72,7 @@ def run(
 
 
 def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]]:
+    """Iterate package pyprojects with names."""
     for pyproject in iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
         project = data.get('project')
@@ -82,6 +84,7 @@ def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]
 
 
 def _render_wheel_block(module: str) -> List[str]:
+    """Render wheel block."""
     return [
         f'[{SECTION_WHEEL}]',
         f'include = ["/src/{module}"]',
@@ -90,6 +93,7 @@ def _render_wheel_block(module: str) -> List[str]:
 
 
 def _replace_or_append_section(lines: List[str], block: List[str]) -> List[str]:
+    """Replace or append section."""
     start, end = find_section(lines, SECTION_WHEEL)
     if start == -1:
         if lines and lines[-1].strip():
@@ -99,6 +103,7 @@ def _replace_or_append_section(lines: List[str], block: List[str]) -> List[str]:
 
 
 def _sync_targets(root: Path, check: bool) -> int:
+    """Sync targets."""
     touched: List[Path] = []
     for name, path in _iter_package_pyprojects_with_names(root):
         module = package_module_name(name)
@@ -138,6 +143,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

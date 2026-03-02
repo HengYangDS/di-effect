@@ -1,0 +1,454 @@
+"""MCP smoke test helpers (STDIO).
+
+Responsibility: Run MCP smoke tests and resolve config for MCP servers.
+Usage: Call run_smoke_sync in MCP CLI tooling.
+Boundary: Executes local processes only; no external network access.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import os
+from pathlib import Path
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Tuple
+from typing import cast
+
+from di_effect_tooling.mcp.runtime.config import read_json
+from di_effect_tooling.mcp.runtime.config import render_template_text
+from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
+from di_effect_tooling.mcp.runtime.templates import load_template_text
+from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.layout_spec import RepoLayout
+from di_effect_tooling.repo.layout_spec import load_repo_layout
+from di_effect_tooling.repo.paths.output import ensure_output_dir
+from di_effect_tooling.repo.paths.tools_state import resolve_tools_state_subdir
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
+
+try:  # optional dependency
+    import anyio
+except ModuleNotFoundError:  # pragma: no cover
+    anyio = None
+
+try:  # optional dependency
+    from mcp.client.session import ClientSession
+    from mcp.client.stdio import StdioServerParameters
+    from mcp.client.stdio import stdio_client
+except ModuleNotFoundError:  # pragma: no cover
+    ClientSession = None
+    StdioServerParameters = None
+    stdio_client = None
+
+TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
+    'di-effect-ssot': ('ssot_paths', None),
+    'di-effect-runbook': ('runbook_get', {'command': '`python -m di_effect_tooling.mcp`'}),
+    'di-effect-agents': ('agents_doctor', {'json_lines': True}),
+}
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'resolve_config',
+    'run_smoke_sync',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def resolve_config(
+    *,
+    repo_root_path: Optional[str],
+    mcp_python: Optional[str],
+    python_cmd: str,
+    ensure_venv_flag: bool,
+    config_path: Optional[str],
+    layout: Optional[RepoLayout] = None,
+    spec: Optional[McpRuntimeSpec] = None,
+) -> Tuple[Dict[str, object], str, str]:
+    """Resolve MCP config and repo root for smoke tests.
+
+    Args:
+        repo_root_path (Optional[str]): Repository root override.
+        mcp_python (Optional[str]): Explicit MCP python interpreter.
+        python_cmd (str): Python interpreter for MCP venv creation.
+        ensure_venv_flag (bool): Create MCP venv when missing.
+        config_path (Optional[str]): MCP config path override.
+        layout (Optional[RepoLayout]): Repo layout override.
+        spec (Optional[McpRuntimeSpec]): MCP runtime spec override.
+
+    Returns:
+        Tuple[Dict[str, object], str, str]: Config payload, repo root, and python path.
+    """
+    resolved_root = repo_root_path or ''
+    config = None
+    if config_path:
+        config = _load_config_from_path(config_path)
+        if not resolved_root:
+            inferred = _infer_repo_root_from_config(config)
+            if inferred:
+                resolved_root = inferred
+    if not resolved_root:
+        resolved_root = str(repo_root())
+    resolved_root = os.path.abspath(resolved_root)
+    layout_value = _resolve_layout(resolved_root, layout)
+
+    if config is None:
+        resolved_python = resolve_mcp_python(
+            resolved_root,
+            mcp_python,
+            python_cmd,
+            ensure_venv_flag,
+            layout=layout_value,
+            spec=spec,
+        )
+        config = _load_config_from_template(resolved_root, resolved_python)
+    else:
+        resolved_python = mcp_python or python_cmd
+
+    return config, resolved_root, resolved_python
+
+
+def run_smoke_sync(
+    config: Dict[str, object],
+    repo_root_path: str,
+    timeout: int,
+    server_names: Optional[List[str]] = None,
+    *,
+    layout: Optional[RepoLayout] = None,
+) -> List[Dict[str, object]]:
+    """Run the smoke test synchronously using anyio.
+
+    Args:
+        config (Dict[str, object]): MCP config payload.
+        repo_root_path (str): Repository root path.
+        timeout (int): Timeout per server (seconds).
+        server_names (Optional[List[str]]): Optional server name filter.
+        layout (Optional[RepoLayout]): Repo layout override.
+
+    Returns:
+        List[Dict[str, object]]: Smoke test results per server.
+    """
+    _require_mcp()
+    result = anyio.run(_run_smoke, config, repo_root_path, timeout, server_names, layout)
+    return cast(List[Dict[str, object]], result)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _require_mcp() -> None:
+    """Ensure MCP client dependencies are available.
+
+    Raises:
+        SystemExit: If MCP client dependencies are missing.
+    """
+    if (
+        anyio is None
+        or ClientSession is None
+        or StdioServerParameters is None
+        or stdio_client is None
+    ):
+        raise SystemExit('Missing dependency: install "mcp" to run MCP smoke tests.')
+
+
+def _load_config_from_path(path: str) -> Dict[str, object]:
+    """Load MCP config from a file path.
+
+    Args:
+        path (str): Config file path.
+
+    Returns:
+        Dict[str, object]: MCP config payload.
+
+    Raises:
+        SystemExit: If the config path is missing, empty, or invalid.
+    """
+    expanded = os.path.expanduser(path)
+    if not os.path.exists(expanded):
+        message = 'MCP config not found: %s' % expanded
+        raise SystemExit(message)
+    try:
+        config = read_json(expanded)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    if config is None:
+        message = 'MCP config empty: %s' % expanded
+        raise SystemExit(message)
+    if not isinstance(config, dict) or 'mcpServers' not in config:
+        message = 'Invalid MCP config: %s' % expanded
+        raise SystemExit(message)
+    return config
+
+
+def _load_config_from_template(repo_root_path: str, mcp_python: str) -> Dict[str, object]:
+    """Load MCP config from the packaged template.
+
+    Args:
+        repo_root_path (str): Repository root path.
+        mcp_python (str): MCP python interpreter path.
+
+    Returns:
+        Dict[str, object]: MCP config payload.
+
+    Raises:
+        SystemExit: If the template cannot be loaded.
+    """
+    try:
+        template = load_template_text()
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc
+    return render_template_text(template, repo_root_path, mcp_python)
+
+
+def _infer_repo_root_from_config(config: Dict[str, object]) -> Optional[str]:
+    """Infer repo root from MCP config server args.
+
+    Args:
+        config (Dict[str, object]): MCP config payload.
+
+    Returns:
+        Optional[str]: Inferred repo root path.
+
+    Notes:
+        Private helper.
+    """
+    servers = config.get('mcpServers')
+    if not isinstance(servers, dict):
+        return None
+    for server in servers.values():
+        if not isinstance(server, dict):
+            continue
+        args = server.get('args')
+        if isinstance(args, list):
+            for idx, arg in enumerate(args):
+                if arg == '--root' and idx + 1 < len(args):
+                    candidate = args[idx + 1]
+                    if isinstance(candidate, str) and candidate:
+                        return candidate
+        cwd = server.get('cwd')
+        if isinstance(cwd, str) and cwd:
+            return cwd
+    return None
+
+
+def _resolve_layout(repo_root_path: str, layout: Optional[RepoLayout]) -> RepoLayout:
+    """Resolve layout overrides for a repo root.
+
+    Args:
+        repo_root_path (str): Repository root path.
+        layout (Optional[RepoLayout]): Layout override.
+
+    Returns:
+        RepoLayout: Resolved layout.
+
+    Notes:
+        Private helper.
+    """
+    if layout is not None:
+        return layout
+    return load_repo_layout(root=Path(repo_root_path))
+
+
+def _smoke_dir(root: str, layout: RepoLayout) -> Path:
+    return (
+        resolve_tools_state_subdir(
+            Path(root),
+            'mcp',
+            var_dirname=layout.var_dirname,
+            tools_dirname=layout.tools_state_dirname,
+        )
+        / 'smoke'
+    )
+
+
+def _agents_dir(root: str, layout: RepoLayout) -> Path:
+    return (
+        resolve_tools_state_subdir(
+            Path(root),
+            'mcp',
+            var_dirname=layout.var_dirname,
+            tools_dirname=layout.tools_state_dirname,
+        )
+        / 'agents_smoke'
+    )
+
+
+def _tool_call_for(name: str) -> Optional[Tuple[str, Optional[Dict[str, object]]]]:
+    return TOOL_CALLS.get(name)
+
+
+def _build_env(
+    repo_root_path: str,
+    server_env: Optional[Dict[str, str]],
+    extra_env: Optional[Dict[str, str]] = None,
+    *,
+    layout: Optional[RepoLayout] = None,
+) -> Dict[str, str]:
+    env = dict(os.environ)
+    if server_env:
+        env.update(server_env)
+    if 'PYTHONPATH' not in env:
+        env = apply_pythonpath(env=env, root=Path(repo_root_path), layout=layout)
+    if extra_env:
+        env.update(extra_env)
+    env.setdefault('PYTHONFAULTHANDLER', '1')
+    env.setdefault('PYTHONASYNCIODEBUG', '1')
+    return env
+
+
+def _normalize_env(value: object) -> Dict[str, str]:
+    if not isinstance(value, dict):
+        return {}
+    normalized: Dict[str, str] = {}
+    for key, raw in value.items():
+        if raw is None:
+            continue
+        normalized[str(key)] = str(raw)
+    return normalized
+
+
+def _require_str_field(mapping: Dict[str, object], key: str) -> str:
+    value = mapping.get(key)
+    if not isinstance(value, str) or not value:
+        raise SystemExit('MCP server config missing or invalid: %s' % key)
+    return value
+
+
+def _require_list_str_field(mapping: Dict[str, object], key: str) -> List[str]:
+    value = mapping.get(key)
+    if not isinstance(value, list) or not value or not all(isinstance(item, str) for item in value):
+        raise SystemExit('MCP server config missing or invalid: %s' % key)
+    return value
+
+
+def _ensure_agents_layout(
+    repo_root_path: str,
+    mcp_python: str,
+    pythonpath: Optional[str],
+    agents_dir: str,
+    *,
+    layout: Optional[RepoLayout] = None,
+) -> None:
+    env = apply_pythonpath(root=Path(repo_root_path), layout=layout)
+    if pythonpath:
+        env['PYTHONPATH'] = pythonpath
+    env['AGENTS_DIR'] = agents_dir
+    run_command(
+        [mcp_python, '-m', 'di_effect_cli.agents.cli', 'init'],
+        cwd=Path(repo_root_path),
+        env=env,
+        check=True,
+    )
+
+
+async def _check_server(
+    name: str,
+    server_config: Dict[str, object],
+    repo_root_path: str,
+    agents_dir: str,
+    timeout: int,
+    *,
+    layout: Optional[RepoLayout] = None,
+) -> Dict[str, object]:
+    command = _require_str_field(server_config, 'command')
+    args = _require_list_str_field(server_config, 'args')
+    server_env = _normalize_env(server_config.get('env'))
+    extra_env = {}
+    if name == 'di-effect-agents':
+        extra_env['AGENTS_DIR'] = agents_dir
+    env = _build_env(repo_root_path, server_env, extra_env, layout=layout)
+    if name == 'di-effect-agents':
+        _ensure_agents_layout(
+            repo_root_path,
+            command,
+            server_env.get('PYTHONPATH'),
+            agents_dir,
+            layout=layout,
+        )
+    server = StdioServerParameters(
+        command=command,
+        args=args,
+        env=env,
+        cwd=repo_root_path,
+    )
+    smoke_root = ensure_output_dir(
+        _smoke_dir(repo_root_path, _resolve_layout(repo_root_path, layout))
+    )
+    errlog_path = smoke_root / ('mcp_smoke_%s.log' % name)
+    with errlog_path.open('w', encoding='utf-8') as errlog:
+        async with stdio_client(server, errlog=errlog) as (read, write):
+            async with ClientSession(read, write) as session:
+                with anyio.fail_after(timeout):
+                    await session.initialize()
+                with anyio.fail_after(timeout):
+                    tools = await session.list_tools()
+                tool_names = [tool.name for tool in tools.tools]
+                call = _tool_call_for(name)
+                result = None
+                tool_error = False
+                if call:
+                    tool_name, tool_args = call
+                    with anyio.fail_after(timeout):
+                        result = await session.call_tool(tool_name, tool_args)
+                    if result is not None:
+                        tool_error = bool(getattr(result, 'isError', False))
+                return {
+                    'name': name,
+                    'tool_names': tool_names,
+                    'result': None if result is None else result.model_dump(),
+                    'tool_error': tool_error,
+                    'errlog': str(errlog_path),
+                }
+
+
+async def _run_smoke(
+    config: Dict[str, object],
+    repo_root_path: str,
+    timeout: int,
+    server_names: Optional[List[str]] = None,
+    layout: Optional[RepoLayout] = None,
+) -> List[Dict[str, object]]:
+    raw_servers = config.get('mcpServers', {})
+    if not isinstance(raw_servers, dict):
+        raise SystemExit('MCP config must define mcpServers as an object.')
+    mcp_servers: Dict[str, Dict[str, object]] = {}
+    for name, payload in raw_servers.items():
+        if not isinstance(name, str) or not isinstance(payload, dict):
+            continue
+        mcp_servers[name] = payload
+    if server_names:
+        mcp_servers = {k: v for k, v in mcp_servers.items() if k in server_names}
+    if not mcp_servers:
+        raise SystemExit('No MCP servers configured; run di_effect_tooling.mcp install first.')
+
+    layout_value = _resolve_layout(repo_root_path, layout)
+    ensure_output_dir(_smoke_dir(repo_root_path, layout_value))
+    agents_root = ensure_output_dir(_agents_dir(repo_root_path, layout_value))
+    results = []
+    for name in sorted(mcp_servers):
+        try:
+            with anyio.fail_after(timeout * 2):
+                payload = await _check_server(
+                    name,
+                    mcp_servers[name],
+                    repo_root_path,
+                    str(agents_root),
+                    timeout,
+                    layout=layout_value,
+                )
+            payload['ok'] = not payload.get('tool_error', False)
+            results.append(payload)
+        except Exception as exc:  # noqa: BLE001
+            results.append({'name': name, 'ok': False, 'error': str(exc)})
+    return results

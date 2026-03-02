@@ -311,7 +311,7 @@ def test_config_command_config_file_error(tmp_path):
         ],
     )
     assert result.exit_code != 0
-    assert 'Config file must be .toml or .json' in result.output
+    assert 'Unsupported config file extension' in result.output
 
 
 def test_config_command_export_script_error(tmp_path, monkeypatch):

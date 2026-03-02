@@ -54,6 +54,7 @@ def validate_range(n: int, min_val: int, max_val: int) -> Result[str, int]:
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.result_patterns')
 
 

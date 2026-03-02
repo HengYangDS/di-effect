@@ -270,10 +270,21 @@ def _manifest_path(spec: MemmapDirSpec) -> Path:
 
 
 def _load_manifest(path: Path) -> Mapping[str, object]:
-    """Load manifest."""
+    """Load manifest.
+
+    Returns:
+        Mapping[str, object]: Parsed manifest payload.
+
+    Raises:
+        FileNotFoundError: When the manifest file is missing.
+        TypeError: When the manifest payload is not a JSON object.
+    """
     if not path.exists():
         raise FileNotFoundError('memmap manifest not found')
-    return json.loads(path.read_text(encoding='utf-8'))
+    payload = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(payload, dict):
+        raise TypeError('memmap manifest must be a JSON object')
+    return payload
 
 
 def _build_manifest(

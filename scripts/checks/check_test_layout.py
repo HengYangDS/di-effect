@@ -9,9 +9,9 @@ from typing import Dict
 from typing import List
 from typing import Set
 
-from di_effect_cli.output import emit_line
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -44,6 +44,7 @@ def _check_layer(layer_root: Path, allowed_files: Set[str]) -> List[Path]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     tests_root = root / 'tests'
     if not tests_root.exists():

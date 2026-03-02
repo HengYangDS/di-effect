@@ -22,6 +22,7 @@
         "Type Checking",
         "Local Imports",
         "Exports",
+        "Types and Constants",
         "Config",
         "CLI",
         "Public API",
@@ -48,6 +49,7 @@
         "Type Checking",
         "Local Imports",
         "Exports",
+        "Types and Constants",
         "Config",
         "CLI",
         "Public API",
@@ -57,7 +59,7 @@
         "Definitions",
         "Module State"
       ],
-      "allow_unknown": true
+      "allow_unknown": false
     }
   },
   "aliases": {

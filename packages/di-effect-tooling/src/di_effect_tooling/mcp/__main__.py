@@ -1,0 +1,19 @@
+"""MCP CLI module entrypoint.
+
+Responsibility: Delegate `python -m di_effect_tooling.mcp` to the CLI.
+Usage: Execute this module to run the MCP CLI.
+Boundary: Imports the CLI only; no additional side effects.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_tooling.mcp.cli import main
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -12,16 +12,16 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -58,6 +58,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(paths=paths)
     apply_cli_options(
         ctx,
@@ -96,6 +97,7 @@ def run(
 
 
 def _scan_lines(lines: List[str], rel_path: str) -> List[str]:
+    """Scan lines."""
     offenders: List[str] = []
     fence = None
     fence_len = 0
@@ -117,6 +119,7 @@ def _update_fence_state(
     fence: Optional[str],
     fence_len: int,
 ) -> Tuple[Optional[str], int, bool]:
+    """Update fence state."""
     match = FENCE_RE.match(line)
     if not match:
         return fence, fence_len, False
@@ -129,6 +132,7 @@ def _update_fence_state(
 
 
 def _check_line(line: str, rel_path: str, line_no: int) -> List[str]:
+    """Check line."""
     offenders: List[str] = []
     stripped = line.strip()
     if not stripped:
@@ -146,6 +150,7 @@ def _check_line(line: str, rel_path: str, line_no: int) -> List[str]:
 
 
 def _strip_inline_code(line: str) -> str:
+    """Strip inline code."""
     result = []
     idx = 0
     inline_fence = None
@@ -173,6 +178,7 @@ def _strip_inline_code(line: str) -> str:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

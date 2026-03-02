@@ -58,7 +58,8 @@ def memory_rss() -> Optional[int]:
         try:
             psutil = _PSUTIL.require('memory_rss')
             process = psutil.Process(os.getpid())
-            return process.memory_info().rss
+            rss = process.memory_info().rss
+            return rss if isinstance(rss, int) else None
         except (AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError):
             return None
     return None

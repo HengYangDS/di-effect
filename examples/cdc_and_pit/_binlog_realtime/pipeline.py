@@ -61,6 +61,7 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
 
 
 def _build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
+    """Build binlog cdc poc."""
     run_context = build_run_context(**RUN_CONTEXT)
     binlog_path = base_dir / 'binlog.jsonl'
     write_jsonl(binlog_path, _build_binlog_events())

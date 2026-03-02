@@ -12,17 +12,17 @@ from typing import List
 from typing import Optional
 from typing import Set
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import CLI_PACKAGE
-from scripts._shared._script_utils import COMPAT_PACKAGE
-from scripts._shared._script_utils import CORE_PACKAGE
-from scripts._shared._script_utils import DATA_PACKAGE
-from scripts._shared._script_utils import iter_package_pyprojects
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import CLI_PACKAGE
+from di_effect_tooling.repo.layout import COMPAT_PACKAGE
+from di_effect_tooling.repo.layout import CORE_PACKAGE
+from di_effect_tooling.repo.layout import DATA_PACKAGE
+from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -62,6 +62,7 @@ _TOKEN_MAP = {
     'governance': 'di-effect-governance',
     'ai': 'di-effect-ai',
     'api': 'di-effect-api',
+    'tooling': 'di-effect-tooling',
 }
 
 _FOUNDATION_ALLOWED = {
@@ -70,12 +71,17 @@ _FOUNDATION_ALLOWED = {
     'di-effect-stdlib': {CORE_PACKAGE, COMPAT_PACKAGE},
 }
 
+_CORE_FORBIDDEN_DEPS = {
+    'attrs',
+}
+
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
 def _iter_pyproject_paths(root: Path) -> Iterable[Path]:
+    """Iterate pyproject paths."""
     return iter_package_pyprojects(root)
 
 
@@ -99,6 +105,7 @@ def _plan_path(root: Path) -> Path:
 
 
 def _is_table_separator(line: str) -> bool:
+    """Return whether table separator."""
     stripped = line.strip()
     if not stripped.startswith('|'):
         return False
@@ -179,6 +186,7 @@ def _parse_dependency_row(
 
 
 def _parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:
+    """Parse plan dependencies."""
     plan_path = _plan_path(root)
     lines = read_text(plan_path, encoding='utf-8').splitlines()
     allowed: Dict[str, Set[str]] = {}
@@ -196,22 +204,32 @@ def _parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:
     return allowed
 
 
-def _collect_internal_dependencies(pyproject: Path) -> Set[str]:
-    data = load_pyproject(pyproject)
-    project = data.get('project', {})
+def _collect_dependency_names(project: Dict[str, object]) -> Set[str]:
+    """Collect dependency names."""
     deps = list(project.get('dependencies', []) or [])
     optional = project.get('optional-dependencies', {}) or {}
     for entries in optional.values():
         deps.extend(entries or [])
 
-    internal: Set[str] = set()
+    names: Set[str] = set()
     for req in deps:
         name = parse_requirement_name(req)
         if not name:
             continue
-        if name.startswith('di-effect-'):
-            internal.add(name)
-    return internal
+        names.add(name)
+    return names
+
+
+def _collect_internal_dependencies(project: Dict[str, object]) -> Set[str]:
+    """Collect internal dependencies."""
+    names = _collect_dependency_names(project)
+    return {name for name in names if name.startswith('di-effect-')}
+
+
+def _core_forbidden_dependencies(project: Dict[str, object]) -> List[str]:
+    """Core forbidden dependencies."""
+    deps = _collect_dependency_names(project)
+    return sorted(name for name in deps if name in _CORE_FORBIDDEN_DEPS)
 
 
 # ============================================================================
@@ -220,10 +238,12 @@ def _collect_internal_dependencies(pyproject: Path) -> Set[str]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     allowed_map = _parse_plan_dependencies(root)
 
     violations: List[str] = []
+    policy_violations: List[str] = []
     missing: List[str] = []
 
     for pyproject in _iter_pyproject_paths(root):
@@ -232,8 +252,15 @@ def main() -> int:
         package_name = project.get('name')
         if not package_name:
             continue
-        internal = _collect_internal_dependencies(pyproject)
+        internal = _collect_internal_dependencies(project)
         internal.discard(package_name)
+
+        if package_name == CORE_PACKAGE:
+            forbidden = _core_forbidden_dependencies(project)
+            if forbidden:
+                policy_violations.append(
+                    f'{package_name}: forbidden dependency {forbidden} (use di-effect-compat.attrs)'
+                )
 
         if package_name not in allowed_map:
             missing.append(package_name)
@@ -245,6 +272,12 @@ def main() -> int:
             violations.append(
                 f'{package_name}: unexpected internal deps {extra} (allowed {sorted(allowed)})'
             )
+
+    if policy_violations:
+        emit_line('ERROR: Core dependency policy violations detected:', file=sys.stderr)
+        for line in policy_violations:
+            emit_line(f'- {line}', file=sys.stderr)
+        return 1
 
     if missing:
         missing_sorted = ', '.join(sorted(missing))

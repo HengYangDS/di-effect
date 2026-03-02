@@ -11,12 +11,12 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import COMPAT_PACKAGE
-from scripts._shared._script_utils import package_module_path
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import COMPAT_PACKAGE
+from di_effect_tooling.repo.packages import package_module_path
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -93,6 +93,7 @@ def _scan(path: Path) -> List[Tuple[int, str]]:
 
 
 def main() -> int:
+    """Run the compat public export check."""
     root = repo_root()
     violations: List[Tuple[Path, int, str]] = []
 

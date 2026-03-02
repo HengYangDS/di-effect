@@ -31,6 +31,7 @@ def _build_quant_daily_source() -> Mapping[str, object]:
 
 
 def _build_quant_daily_sinks(checkpoint_path: Path) -> Dict[str, object]:
+    """Build quant daily sinks."""
     sink_zipper = dolphindb_sink(
         database='dfs://ods',
         table='a_share_daily_zipper',
@@ -81,6 +82,7 @@ def _build_quant_daily_sinks(checkpoint_path: Path) -> Dict[str, object]:
 
 
 def _build_quant_daily_extract_step(source_mysql: Mapping[str, object], checkpoint_path: Path):
+    """Build quant daily extract step."""
     return extract_step(
         name='extract_mysql_snapshot',
         source=source_mysql,

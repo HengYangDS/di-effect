@@ -6,12 +6,12 @@
 
 from pathlib import Path
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
-from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS
-from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.artifacts.policy import TOOLS_CACHE_PATTERNS
+from di_effect_tooling.artifacts.policy import TOOLS_STATE_PATTERNS
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -25,6 +25,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     state_targets = iter_paths_by_root_glob(root, TOOLS_STATE_PATTERNS)
     cache_targets = iter_paths_by_root_glob(root, TOOLS_CACHE_PATTERNS)

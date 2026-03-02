@@ -152,7 +152,7 @@ def optional(  # noqa: C901 - option resolution is intentionally explicit
     state = _State(name=name, import_path=import_path or name, spec=_parse_spec(spec))
 
     def _result() -> Any:
-        return state.module if state.available else _Missing(state.error)  # type: ignore[arg-type]
+        return state.module if state.available else _Missing(state.error)
 
     def factory() -> Any:
         resolved = state.resolved
@@ -374,7 +374,7 @@ def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
         def __exit__(self, *_: Any) -> None:
             return None
 
-        def __repr__(self) -> str:  # type: ignore[override]
+        def __repr__(self) -> str:
             return _optional_repr(state)
 
     return _P(factory)

@@ -50,7 +50,9 @@ def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None
     def _as_dict(meta: Any) -> Dict[str, Any]:
         to_dict = getattr(meta, 'to_dict', None)
         if callable(to_dict):
-            return to_dict()
+            payload = to_dict()
+            if isinstance(payload, dict):
+                return payload
         return dict(meta)
 
     def _redact(meta: Dict[str, Any]) -> Dict[str, Any]:

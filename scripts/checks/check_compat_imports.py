@@ -11,12 +11,12 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import package_src_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.packages import package_src_paths
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -68,10 +68,12 @@ SCRIPT_TOML_IMPORT_PATTERN = re.compile(
 
 
 def _iter_python_files(root: Path) -> Iterable[Path]:
+    """Yield Python files under the provided root."""
     return iter_repo_paths_by_suffix(root, suffixes=['.py'])
 
 
 def _check_line_imports(line: str) -> List[str]:
+    """Return disallowed compat import names from a line."""
     match = IMPORT_LINE_PATTERN.match(line)
     if not match:
         return []
@@ -86,6 +88,7 @@ def _check_line_imports(line: str) -> List[str]:
 
 
 def _scan_file(path: Path, *, is_script: bool) -> List[Tuple[int, str]]:
+    """Scan a file for disallowed compat/backport imports."""
     hits: List[Tuple[int, str]] = []
     if 'di_effect_compat' in path.parts:
         return hits
@@ -118,6 +121,7 @@ def _scan_file(path: Path, *, is_script: bool) -> List[Tuple[int, str]]:
 
 
 def main() -> int:
+    """Run the compat import policy check."""
     root = repo_root()
     targets: List[Path] = []
     for src in package_src_paths(root):

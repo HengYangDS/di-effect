@@ -15,9 +15,9 @@ from pathlib import Path
 from typing import List
 from typing import Set
 
-from di_effect_cli.output import emit_line
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Helpers
@@ -25,6 +25,7 @@ from scripts._shared._tooling import run_command
 
 
 def _collect_targets(raw_args: List[str]) -> List[str]:
+    """Collect targets."""
     root = repo_root()
     targets: List[str] = []
     seen: Set[str] = set()
@@ -43,6 +44,7 @@ def _collect_targets(raw_args: List[str]) -> List[str]:
 
 
 def _resolve_targets(raw_args: List[str]) -> List[str]:
+    """Resolve targets."""
     if not raw_args:
         return ['packages']
     return _collect_targets(raw_args)
@@ -54,6 +56,7 @@ def _resolve_targets(raw_args: List[str]) -> List[str]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     if importlib.util.find_spec('pydoclint') is None:
         emit_line('pydoclint not installed; install dev requirements to enable')
         return 1

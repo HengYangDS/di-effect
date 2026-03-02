@@ -10,6 +10,7 @@ Suggested layout:
 packages/
   di-effect-core/
   di-effect-stdlib/
+  di-effect-tooling/
   di-effect-data/
   di-effect-validators/
   di-effect-async/

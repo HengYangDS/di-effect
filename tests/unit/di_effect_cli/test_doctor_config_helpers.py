@@ -8,8 +8,15 @@ import json
 
 import pytest
 
+import di_effect_stdlib.config.loaders.files as file_loaders
 from di_effect_cli.cli import require_typer
 from di_effect_cli.doctor import config
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.config.env import collect_env_keys
+from di_effect_tooling.config.env import env_prefix_from_path
+from di_effect_tooling.config.env import parse_env_value
+from di_effect_tooling.config.files import load_config_mapping
+from di_effect_tooling.config.files import resolve_config_section
 
 # ============================================================================
 # Tests
@@ -17,45 +24,45 @@ from di_effect_cli.doctor import config
 
 
 def test_parse_env_value_variants():
-    assert config._parse_env_value(None) is None
-    assert config._parse_env_value('') == ''
-    assert config._parse_env_value('true') is True
-    assert config._parse_env_value('0') is False
-    assert config._parse_env_value('[1, 2]') == [1, 2]
-    assert config._parse_env_value('not-json') == 'not-json'
+    assert parse_env_value(None) is None
+    assert parse_env_value('') == ''
+    assert parse_env_value('true') is True
+    assert parse_env_value('0') is False
+    assert parse_env_value('[1, 2]') == [1, 2]
+    assert parse_env_value('not-json') == 'not-json'
 
 
 def test_parse_overrides_rejects_invalid():
     typer = require_typer('doctor')
     with pytest.raises(typer.BadParameter):
-        config._parse_overrides(['foo'])
+        config.parse_overrides(['foo'])
     with pytest.raises(typer.BadParameter):
-        config._parse_overrides(['=bar'])
+        config.parse_overrides(['=bar'])
 
 
 def test_load_config_file_rejects_bad_files(tmp_path):
     invalid_ext = tmp_path / 'config.txt'
     invalid_ext.write_text('oops', encoding='utf-8')
-    with pytest.raises(ValueError, match='must be .toml or .json'):
-        config._load_config_file(str(invalid_ext), section=None)
+    with pytest.raises(ConfigError, match='Unsupported config file extension'):
+        load_config_mapping(str(invalid_ext), section=None)
 
     invalid_json = tmp_path / 'config.json'
     invalid_json.write_text('{', encoding='utf-8')
-    with pytest.raises(ValueError, match='Invalid JSON'):
-        config._load_config_file(str(invalid_json), section=None)
+    with pytest.raises(ConfigError, match='Failed to parse JSON config file'):
+        load_config_mapping(str(invalid_json), section=None)
 
 
 def test_resolve_config_section_errors():
-    with pytest.raises(ValueError, match='Config section not found'):
-        config._resolve_config_section({'a': {}}, 'a.b')
-    with pytest.raises(TypeError, match='must be a mapping'):
-        config._resolve_config_section({'a': 'x'}, 'a')
+    with pytest.raises(ConfigError, match='Config section not found'):
+        resolve_config_section({'a': {}}, 'a.b')
+    with pytest.raises(ConfigError, match='must be a mapping'):
+        resolve_config_section({'a': 'x'}, 'a')
 
 
 def test_render_config_no_keys(monkeypatch):
     messages = []
     monkeypatch.setattr(config, 'rich_print', messages.append)
-    config._render_config(
+    config.render_config(
         [],
         prefix='DI_EFFECT_',
         config_path=None,
@@ -66,32 +73,32 @@ def test_render_config_no_keys(monkeypatch):
 
 
 def test_format_toml_value_list():
-    value = config._format_toml_value([1, 'a'])
+    value = config.format_toml_value([1, 'a'])
     assert value == json.dumps([1, 'a'], ensure_ascii=True)
 
 
 def test_set_nested_section_overwrites_non_mapping():
     payload = {'section': 'value'}
-    config._set_nested_section(payload, 'section.child', {'alpha': 1})
+    config.set_nested_section(payload, 'section.child', {'alpha': 1})
     assert payload['section']['child']['alpha'] == 1
 
 
 def test_set_nested_section_preserves_mapping():
     payload = {'section': {'existing': 1}}
-    config._set_nested_section(payload, 'section.child', {'alpha': 1})
+    config.set_nested_section(payload, 'section.child', {'alpha': 1})
     assert payload['section']['existing'] == 1
     assert payload['section']['child']['alpha'] == 1
 
 
 def test_set_nested_section_empty_section():
     payload = {'alpha': 1}
-    config._set_nested_section(payload, '', {'beta': 2})
+    config.set_nested_section(payload, '', {'beta': 2})
     assert payload['alpha'] == 1
     assert payload['beta'] == 2
 
 
 def test_render_config_template_with_section():
-    payload = config._render_config_template(
+    payload = config.render_config_template(
         {'alpha': 1},
         prefix='DI_EFFECT_',
         config_section='policy',
@@ -102,7 +109,7 @@ def test_render_config_template_with_section():
 
 
 def test_render_config_template_toml_env_map():
-    payload = config._render_config_template(
+    payload = config.render_config_template(
         {'alpha': 'x'},
         prefix='DI_EFFECT_',
         config_section='policy',
@@ -114,7 +121,7 @@ def test_render_config_template_toml_env_map():
 
 
 def test_render_config_template_toml_no_keys():
-    payload = config._render_config_template(
+    payload = config.render_config_template(
         {},
         prefix='DI_EFFECT_',
         config_section=None,
@@ -125,7 +132,7 @@ def test_render_config_template_toml_no_keys():
 
 
 def test_render_export_config_with_section():
-    payload = config._render_export_config(
+    payload = config.render_export_config(
         {'alpha': 1},
         config_section='policy',
         export_format='json',
@@ -135,7 +142,7 @@ def test_render_export_config_with_section():
 
 
 def test_render_export_config_toml_section():
-    payload = config._render_export_config(
+    payload = config.render_export_config(
         {'alpha': 1},
         config_section='policy',
         export_format='toml',
@@ -143,28 +150,28 @@ def test_render_export_config_toml_section():
     assert '[policy]' in payload
 
 
-def test_env_prefix_from_script_none():
-    assert config._env_prefix_from_script(None) is None
+def test_env_prefix_from_path_none():
+    assert env_prefix_from_path(None) is None
 
 
 def test_collect_env_keys_skips_empty_suffix(monkeypatch):
     monkeypatch.setenv('DI_EFFECT_', '1')
     monkeypatch.setenv('DI_EFFECT_ALPHA', '2')
-    keys = config._collect_env_keys('DI_EFFECT_')
+    keys = collect_env_keys('DI_EFFECT_')
     assert 'alpha' in keys
     assert '' not in keys
 
 
 def test_merge_keys_without_requested():
-    result = config._merge_keys([], ['b'], {'a': 1}, {'c': 2})
+    result = config.merge_keys([], ['b'], {'a': 1}, {'c': 2})
     assert result == ['a', 'b', 'c']
 
 
 def test_load_config_file_rejects_bad_toml(tmp_path):
     invalid_toml = tmp_path / 'config.toml'
     invalid_toml.write_text('=', encoding='utf-8')
-    with pytest.raises(ValueError, match='Invalid TOML'):
-        config._load_config_file(str(invalid_toml), section=None)
+    with pytest.raises(ConfigError, match='Failed to parse TOML config file'):
+        load_config_mapping(str(invalid_toml), section=None)
 
 
 def test_load_config_file_read_error(tmp_path, monkeypatch):
@@ -174,30 +181,30 @@ def test_load_config_file_read_error(tmp_path, monkeypatch):
     def _raise(*_args, **_kwargs):
         raise OSError('boom')
 
-    monkeypatch.setattr(config.Path, 'read_text', _raise)
-    with pytest.raises(ValueError, match='Failed to read config file'):
-        config._load_config_file(str(config_path), section=None)
+    monkeypatch.setattr(file_loaders, 'open', _raise)
+    with pytest.raises(ConfigError, match='Failed to read JSON config file'):
+        load_config_mapping(str(config_path), section=None)
 
 
 def test_resolve_config_section_requires_mapping():
-    with pytest.raises(TypeError, match='must contain a mapping'):
-        config._resolve_config_section([], None)
+    with pytest.raises(ConfigError, match='must contain a mapping'):
+        resolve_config_section([], None)
 
 
 def test_resolve_config_section_top_level_mapping():
     data = {'alpha': 1}
-    assert config._resolve_config_section(data, None) == data
+    assert resolve_config_section(data, None) == data
 
 
 def test_resolve_values_file_source():
-    resolved = config._resolve_values(['alpha'], {}, {}, {'alpha': 1})
+    resolved = config.resolve_values(['alpha'], {}, {}, {'alpha': 1})
     assert resolved[0].source == 'file'
 
 
 def test_render_config_includes_paths(monkeypatch):
     messages = []
     monkeypatch.setattr(config, 'rich_print', messages.append)
-    config._render_config(
+    config.render_config(
         [],
         prefix='DI_EFFECT_',
         config_path='config.toml',

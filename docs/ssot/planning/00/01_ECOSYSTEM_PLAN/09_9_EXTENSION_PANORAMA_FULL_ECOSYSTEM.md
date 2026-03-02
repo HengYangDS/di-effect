@@ -4,7 +4,7 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01_ECOSYSTEM_PLAN.md)
 
-The extension landscape includes 27 packages grouped by tier.
+The extension landscape includes 27 packages grouped by tier, plus internal tooling.
 
 ## Progress Snapshot (2026-01-31)
 
@@ -22,36 +22,43 @@ package), **Planned** (not delivered).
 
 #### Tier Summary
 
-| Tier   | Scope                | Status      | Evidence                                                                                            |
-| ------ | -------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
-| Tier 1 | Core runtime         | Implemented | di-effect-core                                                                                      |
-| Tier 2 | Domain extensions    | Implemented | di-effect-fp, di-effect-data, di-effect-perf, di-effect-async, di-effect-test, di-effect-validators |
-| Tier 3 | Integrations         | Implemented | web/db/cloud/stream adapters                                                                        |
-| Tier 4 | Advanced extensions  | Implemented | observability + distributed/dataframe/reactive/events/saga                                          |
-| Tier 5 | Enterprise scenarios | Implemented | di-effect-orchestration + dataeng/governance/ai/api                                                 |
+| Tier    | Scope                | Status      | Evidence                                                                                            |
+| ------- | -------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| Tier 1  | Core runtime         | Implemented | di-effect-core                                                                                      |
+| Tier 2  | Domain extensions    | Implemented | di-effect-fp, di-effect-data, di-effect-perf, di-effect-async, di-effect-test, di-effect-validators |
+| Tier 3  | Integrations         | Implemented | web/db/cloud/stream adapters                                                                        |
+| Tier 4  | Advanced extensions  | Implemented | observability + distributed/dataframe/reactive/events/saga                                          |
+| Tier 5  | Enterprise scenarios | Implemented | di-effect-orchestration + dataeng/governance/ai/api                                                 |
+| Tooling | Internal automation  | Implemented | di-effect-tooling                                                                                   |
+
+### Tooling (Internal)
+
+| Package           | Dependencies         | Responsibility            | Core Value                | Status      |
+| ----------------- | -------------------- | ------------------------- | ------------------------- | ----------- |
+| di-effect-tooling | core, compat, stdlib | Repo tooling + automation | CLI runtime + MCP helpers | Implemented |
 
 ### Tier 1: Core
 
-| Package        | Dependencies                                                    | Responsibility             | Status      |
-| -------------- | --------------------------------------------------------------- | -------------------------- | ----------- |
-| di-effect-core | attrs, pyrsistent, pluggy, lazy-object-proxy, typing-extensions | Core runtime + Effect + DI | Implemented |
+| Package        | Dependencies                                                                                               | Responsibility             | Status      |
+| -------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------- | ----------- |
+| di-effect-core | compat (attrs via compat), pyrsistent, pluggy, lazy-object-proxy, typing-extensions, packaging, cachetools | Core runtime + Effect + DI | Implemented |
 
 ### Tier 2: Domain Extensions
 
-| Package                 | Dependencies             | Responsibility        | Core Value                             | Status      |
-| ----------------------- | ------------------------ | --------------------- | -------------------------------------- | ----------- |
-| di-effect-fp            | core, compat             | FP adapters           | IO/State/Reader/Writer wrappers + laws | Implemented |
-| di-effect-data          | core, compat, stdlib, db | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
-| di-effect-validators    | core, compat             | Validation adapters   | Minimal validation reports + adapters  | Implemented |
-| di-effect-perf          | core, compat, stdlib     | Performance analysis  | Graph stats + caching                  | Implemented |
-| di-effect-async         | core, compat             | Async enhancements    | Async scope + concurrency              | Implemented |
-| di-effect-test          | core                     | Testing utilities     | Mock injection + fixtures              | Implemented |
-| di-effect-cli           | core, compat, stdlib     | CLI helpers           | Rich/typer/tqdm adapters               | Implemented |
-| di-effect-text          | core                     | Text helpers          | inflection/humanize adapters           | Implemented |
-| di-effect-security      | core, compat             | Security helpers      | bcrypt/pyjwt/crypto adapters           | Implemented |
-| di-effect-serialization | core, compat             | Serialization helpers | orjson/msgpack adapters                | Implemented |
-| di-effect-system        | core                     | System helpers        | filelock adapter                       | Implemented |
-| di-effect-collections   | core                     | Collection helpers    | bidict adapter                         | Implemented |
+| Package                 | Dependencies                  | Responsibility        | Core Value                             | Status      |
+| ----------------------- | ----------------------------- | --------------------- | -------------------------------------- | ----------- |
+| di-effect-fp            | core, compat                  | FP adapters           | IO/State/Reader/Writer wrappers + laws | Implemented |
+| di-effect-data          | core, compat, stdlib, db      | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
+| di-effect-validators    | core, compat                  | Validation adapters   | Minimal validation reports + adapters  | Implemented |
+| di-effect-perf          | core, compat, stdlib          | Performance analysis  | Graph stats + caching                  | Implemented |
+| di-effect-async         | core, compat                  | Async enhancements    | Async scope + concurrency              | Implemented |
+| di-effect-test          | core                          | Testing utilities     | Mock injection + fixtures              | Implemented |
+| di-effect-cli           | core, compat, stdlib, tooling | CLI helpers           | Rich/typer/tqdm adapters               | Implemented |
+| di-effect-text          | core                          | Text helpers          | inflection/humanize adapters           | Implemented |
+| di-effect-security      | core, compat                  | Security helpers      | bcrypt/pyjwt/crypto adapters           | Implemented |
+| di-effect-serialization | core, compat                  | Serialization helpers | orjson/msgpack adapters                | Implemented |
+| di-effect-system        | core                          | System helpers        | filelock adapter                       | Implemented |
+| di-effect-collections   | core                          | Collection helpers    | bidict adapter                         | Implemented |
 
 ### Tier 3: Integrations
 
