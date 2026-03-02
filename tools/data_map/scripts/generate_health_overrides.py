@@ -17,14 +17,19 @@ from typing import Dict
 from typing import Mapping
 from typing import Tuple
 
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+# isort: split
 from di_effect_stdlib.config.env import get_env
-from scripts._shared._bootstrap import bootstrap_repo_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 
 # ============================================================================
 # Config
 # ============================================================================
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 
 # ============================================================================
 # Helpers
@@ -76,6 +81,7 @@ def _resolve_output_path() -> Path:
 def _build_health_overrides(
     template_defaults: Mapping[str, object],
 ) -> Dict[str, Mapping[str, object]]:
+    """Build health overrides."""
     dataset_ids = _parse_dataset_ids(get_env('DI_EFFECT_DATA_MAP_HEALTH_DATASETS', default=''))
     template = copy.deepcopy(template_defaults)
     overrides: Dict[str, Mapping[str, object]] = {}
@@ -102,7 +108,7 @@ def _build_health_overrides(
 
 
 def main() -> int:
-    bootstrap_repo_paths(Path(__file__))
+    """CLI entrypoint."""
     from examples.solutions.data_platform._shared._health_snapshot_utils import (
         DEFAULT_HOT_PATH_HEALTH,
     )

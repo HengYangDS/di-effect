@@ -102,8 +102,8 @@ def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
 flowchart LR
   rdbms["extract_rdbms"] --> merge["merge_bars"]
   csv["extract_csv"] --> merge
-  merge --> ddb["load_ddb (DolphinDB)"]
-  merge --> csv_out["load_csv (CSV export)"]
+  merge --> ddb["load_ddb"]
+  merge --> csv_out["load_csv"]
 ```
 
 **Business Logic**:
@@ -195,7 +195,7 @@ flowchart LR
   normalize --> select_events["select_events"]
   select_events --> merge_zipper["merge_zipper"]
   merge_zipper --> select_zipper["select_zipper"]
-  select_zipper --> load_zipper["load_zipper (DolphinDB)"]
+  select_zipper --> load_zipper["load_zipper"]
   select_events --> select_metrics["select_metrics"] --> load_metrics["load_metrics"]
   merge_zipper --> select_checkpoint["select_checkpoint"] --> load_checkpoint["load_checkpoint"]
 ```
@@ -263,8 +263,8 @@ pipeline("a_share_daily_multi_sink").steps(extract, transform_bars, load_csv, lo
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   extract["extract_bars"] --> transform["transform_bars"]
-  transform --> load_csv["load_csv (CSV)"]
-  transform --> load_json["load_json (JSON)"]
+  transform --> load_csv["load_csv"]
+  transform --> load_json["load_json"]
 ```
 
 **Run**:
@@ -444,13 +444,13 @@ traditional market data.
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  subgraph traditional["Traditional Sources"]
+  subgraph traditional["Traditional"]
     direction TB
     t1["RDBMS (prices)"]
     t2["CSV (factors)"]
   end
 
-  subgraph alternative["Alternative Sources"]
+  subgraph alternative["Alternative"]
     direction TB
     a1["S3 (sentiment)"]
     a2["API (satellite)"]
@@ -460,9 +460,9 @@ flowchart TB
   t2 --> normalize
   a1 --> normalize
   a2 --> normalize
-  normalize --> fusion["Fusion Engine (merge_latest_rows)"]
+  normalize --> fusion["Fusion Engine"]
   fusion --> merge["merge_zipper"]
-  merge --> pit["PIT Zipper Table (look-ahead safe)"]
+  merge --> pit["PIT Zipper"]
 ```
 
 **Key Consideration**: Timestamp alignment across heterogeneous sources.

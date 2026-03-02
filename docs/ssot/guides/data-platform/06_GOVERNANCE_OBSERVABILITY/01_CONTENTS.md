@@ -4,7 +4,8 @@
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [Data Platform - Governance and
+  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
 
 - [Observability Metric Names - Minimal](02_OBSERVABILITY_METRIC_NAMES_MINIMAL.md)
 
@@ -12,7 +13,8 @@
 
 - [Hot Path Signal Names - Minimal](04_HOT_PATH_SIGNAL_NAMES_MINIMAL.md)
 
-- [Data Quality Profiling and Drift Monitoring - Minimal](05_DATA_QUALITY_PROFILING_AND_DRIFT_MONITORING_MINIMAL.md)
+- [Data Quality Profiling and Drift Monitoring -
+  Minimal](05_DATA_QUALITY_PROFILING_AND_DRIFT_MONITORING_MINIMAL.md)
 
 - [Multi-Tenant Isolation - Minimal](06_MULTI_TENANT_ISOLATION_MINIMAL.md)
 
@@ -22,7 +24,8 @@
 
 - [Access Control Model - RBAC + ABAC](10_ACCESS_CONTROL_MODEL_RBAC_ABAC.md)
 
-- [Audit and Compliance - Events, Schema, Retention](11_AUDIT_AND_COMPLIANCE_EVENTS_SCHEMA_RETENTION.md)
+- [Audit and Compliance - Events, Schema,
+  Retention](11_AUDIT_AND_COMPLIANCE_EVENTS_SCHEMA_RETENTION.md)
 
 **Continued**:
 

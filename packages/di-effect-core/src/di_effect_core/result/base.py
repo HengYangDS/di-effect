@@ -9,6 +9,7 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
+from typing import Any
 from typing import Callable
 from typing import ClassVar
 from typing import Generic
@@ -17,7 +18,10 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Set
+from typing import Tuple
+from typing import Type
 from typing import TypeVar
+from typing import cast
 
 from di_effect_compat import attrs
 from di_effect_core.collections.pmap import PMap
@@ -208,7 +212,7 @@ class Result(Generic[E, T]):
             self.value,
             tracing_context=self.tracing_context,
             audit_metadata=self.audit_metadata,
-        )  # type: ignore[arg-type]
+        )
 
     def or_else(self, f: Callable[[E], 'Result[E2, T]']) -> 'Result[E2, T]':
         """Replace a failure with another Result.
@@ -229,7 +233,7 @@ class Result(Generic[E, T]):
             self.value,
             tracing_context=self.tracing_context,
             audit_metadata=self.audit_metadata,
-        )  # type: ignore[arg-type]
+        )
 
     def fold(self, on_failure: Callable[[E], U], on_success: Callable[[T], U]) -> U:
         """Fold the Result into a single value.
@@ -257,7 +261,7 @@ class Result(Generic[E, T]):
         """
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return self.value
+            return cast(T, self.value)
         raise UnwrapError(self)
 
     def expect(self, message: str) -> T:
@@ -274,7 +278,7 @@ class Result(Generic[E, T]):
         """
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return self.value
+            return cast(T, self.value)
         raise UnwrapError(self, message=message)
 
     @staticmethod
@@ -368,14 +372,17 @@ class Result(Generic[E, T]):
 # ============================================================================
 
 
-def _resolve_outcomes():
+def _resolve_outcomes() -> Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any]']]:
     """Resolve Success and Failure types with first-call caching.
 
     Uses a module-level cache to avoid repeated function-call overhead on
     hot paths (map, flat_map, unwrap, etc.).
 
     Returns:
-        Tuple of (Success type, Failure type).
+        Tuple[Type[Result[Any, Any]], Type[Result[Any, Any]]]: Success and failure types.
+
+    Notes:
+        Private helper.
     """
     global _cached_outcomes  # noqa: PLW0603 - deliberate hot-path cache
     cached = _cached_outcomes
@@ -413,4 +420,4 @@ def _next_error(error: Exception) -> Optional[Exception]:
 # Module State
 # ============================================================================
 
-_cached_outcomes = None
+_cached_outcomes: Optional[Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any]']]] = None

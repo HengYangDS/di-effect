@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform
+  Baseline](../01_PLATFORM_BASELINE.md)
 
 > **Goal**: Allow analysts to submit `.sql` and `.dos` while keeping app code minimal and policies
 > centralized.

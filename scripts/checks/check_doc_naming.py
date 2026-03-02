@@ -19,17 +19,17 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import is_translation_backup
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import is_translation_backup
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -74,6 +74,19 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Validate SSOT naming conventions for markdown files.
+
+    Args:
+        ctx: Typer context.
+        root: Root directory to scan.
+        paths: Optional markdown file or directory paths.
+        config_path: Optional config path override.
+        config_section: Optional config section override.
+        log_json: Whether to emit JSON logs.
+
+    Returns:
+        Exit code.
+    """
     args = SimpleNamespace(root=root, paths=paths)
     apply_cli_options(
         ctx,
@@ -92,6 +105,7 @@ def run(
 
 
 def _should_skip(path: Path, root: Path) -> bool:
+    """Return True when naming rules should be skipped."""
     rel = path.relative_to(root).as_posix()
     if rel.startswith('adr/'):
         return path.name in ALLOW_ADR or ADR_RE.match(path.name) is not None
@@ -99,6 +113,7 @@ def _should_skip(path: Path, root: Path) -> bool:
 
 
 def _validate_naming(path: Path, root: Path) -> List[str]:
+    """Return naming errors for a path relative to root."""
     errors: List[str] = []
     if _should_skip(path, root):
         return errors
@@ -154,6 +169,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entry point."""
     return run_app(app)
 
 

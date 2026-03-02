@@ -20,6 +20,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_equal
+from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.logging.output import ConsoleOutput
 
@@ -33,9 +34,10 @@ class Config:
 
     def __init__(self) -> None:
         """Initialize configuration values."""
+        default_host = resolve_default_host()
         self.db_url = get_env(
             'DI_EFFECT_EXAMPLE_DB_URL',
-            default='postgresql://localhost/mydb',
+            default=f'postgresql://{default_host}/mydb',
         )
         _output().info('[Config] Initialized')
 
@@ -78,6 +80,7 @@ class UserRepository:
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.injector_dependencies')
 
 

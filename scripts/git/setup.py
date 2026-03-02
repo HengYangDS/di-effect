@@ -15,12 +15,12 @@ from types import SimpleNamespace
 from typing import Optional
 from typing import Sequence
 
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
 # Exports
@@ -87,10 +87,12 @@ def run_cli(
 
 
 def _run_cmd(args: Sequence[str], check: bool = True) -> None:
+    """Run cmd."""
     subprocess.run(list(args), check=check)
 
 
 def _get_repo_root() -> str:
+    """Get repo root."""
     result = subprocess.run(
         ['git', 'rev-parse', '--show-toplevel'],
         check=True,
@@ -101,17 +103,20 @@ def _get_repo_root() -> str:
 
 
 def _configure_local(root: str) -> None:
+    """Configure local."""
     _run_cmd(['git', '-C', root, 'config', '--local', 'core.hooksPath', '.githooks'])
     _run_cmd(['git', '-C', root, 'config', '--local', 'fetch.prune', 'true'])
     _run_cmd(['git', '-C', root, 'config', '--local', 'fetch.pruneTags', 'true'])
 
 
 def _configure_global() -> None:
+    """Configure global."""
     _run_cmd(['git', 'config', '--global', 'fetch.prune', 'true'])
     _run_cmd(['git', 'config', '--global', 'fetch.pruneTags', 'true'])
 
 
 def _register_maintenance(root: str) -> None:
+    """Register maintenance."""
     subprocess.run(['git', '-C', root, 'maintenance', 'register'], check=False)
 
 
@@ -121,6 +126,7 @@ def _register_maintenance(root: str) -> None:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

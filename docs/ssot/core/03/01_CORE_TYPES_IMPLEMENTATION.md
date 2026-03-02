@@ -23,7 +23,8 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 **Other parts**:
 
-- [Dependency Injection System Implementation](02_DI_SYSTEM.md) - dependency injection system implementation
+- [Dependency Injection System Implementation](02_DI_SYSTEM.md) - dependency injection system
+  implementation
 - [Utility Implementations](03_UTILITIES.md) - utilities and testing standards
 
 **Key ADRs applied**:

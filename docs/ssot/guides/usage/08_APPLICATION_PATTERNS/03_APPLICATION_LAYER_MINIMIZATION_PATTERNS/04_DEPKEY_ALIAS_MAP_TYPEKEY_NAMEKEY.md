@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [Application-Layer Minimization
+  Patterns](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 - **Example ID**: `APP-ALIAS-001`
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.3
 
@@ -23,7 +24,7 @@ DB_KEY = NameKey("infra.db.primary")
 alias_map: Dict[DepKey, DepKey] = {TypeKey(Database): DB_KEY}
 
 injector = Injector()
-injector.register(DB_KEY, lambda: Database("postgresql://localhost"))
+injector.register(DB_KEY, lambda: Database("postgresql://host"))
 
 
 def resolve_with_aliases(

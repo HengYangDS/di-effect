@@ -64,6 +64,7 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 
 
 def _build_quant_daily_load_steps(sinks: Mapping[str, object]) -> Dict[str, object]:
+    """Build quant daily load steps."""
     return {
         'zipper': load_step(
             name='load_zipper_ddb', inputs=('zipper_expanded',), sink=sinks['zipper']
@@ -102,6 +103,7 @@ def _build_quant_daily_pipeline(
     trade_date: str,
     run_context: Optional[RunContext] = None,
 ) -> PipelineSpec:
+    """Build quant daily pipeline."""
     run_context = run_context or build_run_context(
         trade_date=trade_date,
         run_id=f'run_{trade_date}_e2e',
@@ -173,6 +175,7 @@ def _build_quant_daily_cdc_pipeline(
     trade_date: str,
     run_context: Optional[RunContext] = None,
 ) -> PipelineSpec:
+    """Build quant daily cdc pipeline."""
     run_context = run_context or build_run_context(
         trade_date=trade_date,
         run_id=f'run_{trade_date}_cdc',

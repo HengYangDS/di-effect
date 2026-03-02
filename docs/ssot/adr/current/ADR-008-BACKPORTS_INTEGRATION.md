@@ -124,7 +124,8 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via
   `typing_extensions`.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Prefer stdlib implementations when available; use backports only for
   defined gaps.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.

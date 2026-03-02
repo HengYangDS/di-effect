@@ -9,7 +9,7 @@ Boundary: Does not persist metadata or enforce runtime policy.
 # Imports
 # ============================================================================
 
-from typing import Any
+from typing import Callable
 from typing import Dict
 from typing import Mapping
 from typing import Optional
@@ -243,7 +243,7 @@ def _validate_enum_type(key: str, value: object, registry_key: RegistryKey) -> O
 # Module State
 # ============================================================================
 
-_TYPE_VALIDATORS: Final[Dict[str, Any]] = {
+_TYPE_VALIDATORS: Final[Dict[str, Callable[[str, object, RegistryKey], Optional[str]]]] = {
     'str': _validate_str_type,
     'bool': _validate_bool_type,
     'int': _validate_int_type,

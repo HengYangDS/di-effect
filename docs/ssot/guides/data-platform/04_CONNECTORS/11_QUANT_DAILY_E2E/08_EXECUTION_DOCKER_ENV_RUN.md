@@ -11,7 +11,7 @@ Start integration services (RUN-40; add `--profile heavy` for MSSQL/DolphinDB).
 Env vars (minimum):
 
 ```text
-DI_EFFECT_IT_MYSQL_HOST=localhost
+DI_EFFECT_IT_MYSQL_HOST=host
 DI_EFFECT_IT_MYSQL_USER=admin
 DI_EFFECT_IT_MYSQL_PASSWORD=__SET_ME__
 DI_EFFECT_IT_MYSQL_DATABASE=app_db
@@ -26,7 +26,7 @@ Optional DolphinDB:
 
 ```text
 DI_EFFECT_E2E_USE_DOLPHINDB=1
-DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
+DI_EFFECT_IT_DOLPHINDB_URL=host:8848
 DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=__SET_ME__
 ```

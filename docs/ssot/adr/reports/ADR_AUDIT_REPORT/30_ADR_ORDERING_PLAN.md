@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
 ADR IDs never change. Reading order remains the SSOT in `ADR_INDEX.md` and is aligned as follows:
 

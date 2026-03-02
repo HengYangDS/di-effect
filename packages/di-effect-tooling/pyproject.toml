@@ -1,0 +1,50 @@
+# ==============================================================================
+# Build System Configuration
+# ==============================================================================
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# ==============================================================================
+# Project Metadata
+# ==============================================================================
+[project]
+name = "di-effect-tooling"
+version = "0.3.0"
+description = "Repo tooling and automation utilities for di-effect"
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.6,<3.14"
+license = { text = "MIT" }
+authors = [
+  { name = "di-effect contributors" }
+]
+
+# ==============================================================================
+# Runtime Dependencies
+# ==============================================================================
+dependencies = [
+  # ---------------------------------------------------------------------------
+  # Internal Dependencies
+  # ---------------------------------------------------------------------------
+  "di-effect-core>=0.3.0",
+  "di-effect-compat>=0.3.0",
+  "di-effect-stdlib>=0.3.0",
+  # ---------------------------------------------------------------------------
+  # CLI Runtime
+  # ---------------------------------------------------------------------------
+  "click>=7.1.2,<8.1; python_version < '3.7'",
+  "click>=8.0; python_version >= '3.7'",
+  "typer>=0.9.0,<0.11.0; python_version < '3.7'",
+  "typer>=0.9.0; python_version >= '3.7'",
+]
+
+# ==============================================================================
+# Build Tool Configuration
+# ==============================================================================
+[tool.hatch.build.targets.wheel]
+include = [
+  "/src/di_effect_tooling",
+  "/src/di_effect_tooling/resources/mcp/*.json",
+  "/src/di_effect_tooling/resources/mcp/*.toml",
+]
+sources = ["src"]

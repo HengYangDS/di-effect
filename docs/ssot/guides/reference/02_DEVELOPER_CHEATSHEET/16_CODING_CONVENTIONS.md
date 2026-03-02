@@ -41,15 +41,24 @@ def resolve(self, dep_type: Type[T]) -> T:
     """Resolve a dependency.
 
     Args:
-    dep_type: Dependency type.
+        dep_type: Dependency type.
 
     Returns:
-    T: Dependency instance.
+        T: Dependency instance.
 
     Raises:
-    DependencyNotFoundError: Dependency not registered.
+        DependencyNotFoundError: Dependency not registered.
 
     Example:
-    >>> db = injector.resolve(Databasee)
+        >>> db = injector.resolve(Database)
     """
 ```
+
+Rules of thumb:
+
+- `packages/`: public top-level APIs always have docstrings; private helpers default to one-line.
+- `scripts/` + `tools/`: all top-level functions/classes are documented (private included).
+- `examples/`: all top-level functions/classes are documented; module docstring uses the example
+  template.
+- Signature-level docstring lint (pydoclint) targets `packages/` only; scripts/tools/examples use
+  module layout enforcement for presence and private multi-line reasons.

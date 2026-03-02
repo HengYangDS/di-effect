@@ -7,6 +7,7 @@
 - **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
 
 - **Adapter implementer**: ADR-035 Decision + Contract Clarifications. Guide sections: Local Run
+
   Parity, Runtime Context Normalization, Policy Conflict Resolution, Adapter Template.
 
 - **DSL author**: ADR-034 Decision + Contract Clarifications; guide sections on Minimal DSL

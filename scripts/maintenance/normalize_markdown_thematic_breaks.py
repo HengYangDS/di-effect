@@ -11,19 +11,19 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
 # Config
@@ -93,14 +93,7 @@ def run(
 
 
 def _iter_markdown_files(paths: List[Path]) -> List[Path]:
-    """Resolve markdown files from the provided paths.
-
-    Args:
-        paths: User-supplied file or directory paths.
-
-    Returns:
-        List of markdown file paths to process.
-    """
+    """Resolve markdown files from the provided paths."""
     return resolve_doc_paths(
         ROOT,
         paths=paths or [ROOT],
@@ -111,14 +104,7 @@ def _iter_markdown_files(paths: List[Path]) -> List[Path]:
 
 
 def _normalize_line(line: str) -> Tuple[str, bool, bool]:
-    """Normalize a single line if it is a thematic break.
-
-    Args:
-        line: Line to inspect.
-
-    Returns:
-        Tuple of normalized line, changed flag, and thematic break flag.
-    """
+    """Normalize a single line if it is a thematic break."""
     stripped = line.strip()
     if not stripped:
         return line, False, False
@@ -142,16 +128,7 @@ def _update_fence_state(
     fence: Optional[str],
     fence_len: int,
 ) -> Tuple[Optional[str], int, bool]:
-    """Track fenced code block state.
-
-    Args:
-        line: Current line being scanned.
-        fence: Active fence marker character, if any.
-        fence_len: Length of the opening fence marker.
-
-    Returns:
-        Updated fence marker, fence length, and a flag indicating a fence line.
-    """
+    """Track fenced code block state."""
     fence_match = FENCE_RE.match(line)
     if not fence_match:
         return fence, fence_len, False
@@ -175,16 +152,7 @@ def _normalize_content_line(
     seen_first_h2: bool,
     prev_non_empty_break: bool,
 ) -> Tuple[List[str], bool, bool, bool]:
-    """Normalize a content line and manage thematic break state.
-
-    Args:
-        line: Current line to normalize.
-        seen_first_h2: Whether the first H2 has been encountered.
-        prev_non_empty_break: Whether the previous non-empty line was a break.
-
-    Returns:
-        Tuple of updated lines, changed flag, updated H2 flag, and break flag.
-    """
+    """Normalize a content line and manage thematic break state."""
     updated_lines: List[str] = []
     changed = False
     if _is_h2_heading(line):
@@ -206,14 +174,7 @@ def _normalize_content_line(
 
 
 def _normalize(text: str) -> Tuple[str, bool]:
-    """Normalize thematic breaks in a markdown document.
-
-    Args:
-        text: Original markdown content.
-
-    Returns:
-        Tuple of normalized content and changed flag.
-    """
+    """Normalize thematic breaks in a markdown document."""
     lines = text.splitlines()
     changed = False
     normalized: List[str] = []
@@ -251,14 +212,7 @@ def _normalize(text: str) -> Tuple[str, bool]:
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Execute thematic break normalization for the requested files.
-
-    Args:
-        args: Parsed CLI arguments.
-
-    Returns:
-        Process exit code, where 0 is success.
-    """
+    """Execute thematic break normalization for the requested files."""
     changed: List[Path] = []
     for path in _iter_markdown_files(args.paths):
         text = read_text(path, encoding='utf-8')

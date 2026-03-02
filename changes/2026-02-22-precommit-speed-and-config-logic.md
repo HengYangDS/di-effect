@@ -11,9 +11,9 @@
 - Add `make precommit-fast`, `make test-changed`, and `make test-changed-fast` for faster loops.
 - Increase parallelism for SSOT doc format/size checks in pre-commit.
 - Move lint baselines and Vale style rules into `rules/lint` to keep `.config` config-only.
-- Group Python lint configs under `.config/lint/` with `python-*` prefixes (Bandit, Import Linter,
-  docstrings).
-- Flatten lint configs under each domain to avoid nested per-tool subfolders.
+- Group lint configs under `.config/lint/{python,markdown,prose}/` with tool-specific filenames
+  (Bandit, Import Linter, docstrings, markdownlint, mdformat, codespell, vale).
+- Make the domain subdirectory layout the canonical lint config policy.
 - Use `PYTHON_DATAENG_LOCK` to pin the dataeng optional lockfile (override default Python when
   needed).
 - Rename the PyCharm module template to `project.iml` and update sync paths.
@@ -32,12 +32,12 @@
 - `.config/tooling/README.md`
 - `.config/requirements/README.md`
 - `.config/lint/README.md`
-- `.config/lint/python.md`
-- `.config/lint/python-bandit.toml`
-- `.config/lint/python-import-linter.ini`
-- `.config/lint/python-docstr-coverage.yaml`
-- `.config/lint/prose.md`
-- `.config/lint/prose-vale.ini`
+- `.config/lint/python/README.md`
+- `.config/lint/python/bandit.toml`
+- `.config/lint/python/import-linter.ini`
+- `.config/lint/python/docstr-coverage.yaml`
+- `.config/lint/prose/README.md`
+- `.config/lint/prose/vale.ini`
 - `.config/ide/README.md`
 - `.config/ide/pycharm/project.iml`
 - `pyproject.toml`

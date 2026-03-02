@@ -3,7 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-02
 - **Decision Date**: 2026-01-23
 - **Updated**: 2026-01-26
 - **Latest Version**: 7.1
@@ -93,7 +93,8 @@ This ADR defines which budgets apply.
 - **Operator Precedence**: Python operator precedence rules are SSOT for grouping.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 
@@ -335,7 +336,6 @@ Applicative product:
 ```text
 zip : Effect[R, E, T] -> Effect[R, E, U] -> Effect[R, E, (T, U)]
 zip m n = flat_map (lambda a: map (lambda b: (a, b)) n) m
-
 ```
 
 Product laws (up to isomorphism):

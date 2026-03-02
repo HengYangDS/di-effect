@@ -1,4 +1,10 @@
-"""Validate common Markdown formatting pitfalls."""
+"""Validate common Markdown formatting pitfalls.
+
+Validates:
+- H1 placement and heading spacing
+- Code fence integrity and language identifiers
+- Common repository-specific title rules
+"""
 
 # ============================================================================
 # Imports
@@ -13,19 +19,19 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import PACKAGES_DIRNAME
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -48,6 +54,24 @@ ADR_SECTION_PARTS_MIN = 4
 PACKAGE_README_PARTS = 3
 MAX_HEADING_LEVEL = 6
 _WINDOWS_LONG_PATH_THRESHOLD = 248
+ALLOWED_FENCE_LANGS = {
+    'bash',
+    'diff',
+    'groovy',
+    'ini',
+    'json',
+    'markdown',
+    'mermaid',
+    'powershell',
+    'promql',
+    'python',
+    'sql',
+    'text',
+    'toml',
+    'yaml',
+}
+BASH_PROMPT_PREFIXES = ('$ ',)
+POWERSHELL_PROMPT_PREFIXES = ('PS> ',)
 
 # ============================================================================
 # CLI
@@ -114,6 +138,7 @@ def run(
         text = read_text(path, encoding='utf-8-sig', errors='replace')
         lines = text.splitlines()
         errors.extend(_check_h1(lines, rel_path))
+        errors.extend(_check_code_blocks(lines, rel_path))
         errors.extend(_scan_fences_and_headings(lines, rel_path))
 
     if errors:
@@ -416,6 +441,88 @@ def _heading_space_error(rel_path: Path, line_no: int, stripped: str) -> Optiona
     return None
 
 
+def _check_code_blocks(lines: list, rel_path: Path) -> list:
+    """Check code block formatting and language identifiers."""
+    errors = []
+    in_frontmatter = bool(lines) and lines[0].strip() == '---'
+    in_fence = False
+    fence_char = ''
+    fence_len = 0
+    lang = ''
+    lang_line = 0
+    block_lines: List[str] = []
+
+    for line_no, line in enumerate(lines, 1):
+        if in_frontmatter:
+            if line_no != 1 and line.strip() == '---':
+                in_frontmatter = False
+            continue
+        fence_match = FENCE_RE.match(line)
+        if fence_match:
+            fence_chars = fence_match.group(1)
+            tail = fence_match.group(2).strip() if fence_match.group(2) else ''
+            if not in_fence:
+                in_fence = True
+                fence_char = fence_chars[0]
+                fence_len = len(fence_chars)
+                block_lines = []
+                lang = tail.split()[0] if tail else ''
+                lang_line = line_no
+                if fence_char == '~':
+                    errors.append(
+                        f'{rel_path}:{line_no} code fences must use backticks, not tildes'
+                    )
+                if not lang:
+                    errors.append(f'{rel_path}:{line_no} code fence missing language identifier')
+                else:
+                    if len(tail.split()) > 1:
+                        errors.append(
+                            f'{rel_path}:{line_no} code fence language must be a single token'
+                        )
+                    if lang != lang.lower():
+                        errors.append(f'{rel_path}:{line_no} code fence language must be lowercase')
+                    if lang not in ALLOWED_FENCE_LANGS:
+                        errors.append(
+                            f'{rel_path}:{line_no} unsupported code fence language "{lang}"'
+                        )
+                continue
+            if fence_chars[0] == fence_char and len(fence_chars) >= fence_len:
+                if tail:
+                    errors.append(
+                        f'{rel_path}:{line_no} closing code fence must not include trailing text'
+                    )
+                if block_lines:
+                    if block_lines[0].strip() == '':
+                        errors.append(f'{rel_path}:{lang_line} code block starts with a blank line')
+                    if block_lines[-1].strip() == '':
+                        errors.append(f'{rel_path}:{lang_line} code block ends with a blank line')
+                in_fence = False
+                fence_char = ''
+                fence_len = 0
+                lang = ''
+                lang_line = 0
+                block_lines = []
+                continue
+            continue
+
+        if not in_fence:
+            continue
+        block_lines.append(line)
+        stripped = line.lstrip()
+        if lang == 'bash':
+            if stripped.startswith(BASH_PROMPT_PREFIXES):
+                errors.append(f'{rel_path}:{line_no} bash blocks must not include prompts')
+            if stripped.startswith('>>>'):
+                errors.append(f'{rel_path}:{line_no} bash blocks must not include REPL prompts')
+        if lang == 'powershell' and stripped.startswith(POWERSHELL_PROMPT_PREFIXES):
+            errors.append(f'{rel_path}:{line_no} powershell blocks must not include prompts')
+
+    if in_fence:
+        errors.append(f'{rel_path}:{lang_line} unclosed code fence')
+
+    return errors
+
+
 def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
     """Return scan fences and headings."""
     errors = []
@@ -441,8 +548,6 @@ def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
         if error:
             errors.append(error)
 
-    if fence is not None:
-        errors.append(f'{rel_path}: unclosed code fence')
     return errors
 
 

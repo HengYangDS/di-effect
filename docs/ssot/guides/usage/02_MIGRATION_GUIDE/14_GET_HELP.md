@@ -11,6 +11,7 @@
 - **API reference**: [Core Type System Specification](../../../core/02/01_CORE_TYPES_SPEC.md)
 
 - **Implementation details**:
+
   [Core Type Implementation](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 
 - **Issue tracking**: GitHub Issues (to be created)

@@ -49,7 +49,7 @@ class UserService:
         self.db = db
 
 
-config = {"db": {"host": "localhost", "port": 5432}}
+config = {"db": {"host": "host", "port": 5432}}
 
 di = Injector()
 
@@ -86,7 +86,7 @@ class UserService:
         self.db = db
 
 
-config = {"db": {"host": "localhost", "port": 5432}}
+config = {"db": {"host": "host", "port": 5432}}
 
 
 def register_data_access(registry: Injector, config: dict) -> None:

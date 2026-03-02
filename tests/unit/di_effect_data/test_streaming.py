@@ -92,7 +92,9 @@ def test_parse_kafka_source_config_from_uri():
 
 
 def test_build_kafka_events_json_auto():
-    messages = [_Message(b'{"pk":"1","op":"c","source_ts":"2026-01-01T00:00:00","payload":{"x":1}}')]
+    messages = [
+        _Message(b'{"pk":"1","op":"c","source_ts":"2026-01-01T00:00:00","payload":{"x":1}}')
+    ]
     events = build_kafka_events(messages, value_format='auto')
     assert events[0]['pk'] == '1'
     assert events[0]['op'] == 'c'

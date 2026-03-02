@@ -17,6 +17,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
 from di_effect_dataeng.quality.core import DataQualityCheck
 
@@ -174,7 +175,11 @@ def _iter_values(data: Any) -> Iterable[Any]:
     """Return iter values."""
     if isinstance(data, Mapping):
         return data.values()
-    return data
+    if isinstance(data, (str, bytes, bytearray)):
+        return (data,)
+    if hasattr(data, '__iter__'):
+        return cast(Iterable[Any], data)
+    return (data,)
 
 
 def _coerce_floats(values: Iterable[Any]) -> Tuple[float, ...]:

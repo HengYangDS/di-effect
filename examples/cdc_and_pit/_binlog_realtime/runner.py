@@ -31,6 +31,7 @@ def run_binlog_cdc_demo() -> Dict[str, object]:
 
 
 def _run_binlog_cdc_etl() -> Dict[str, object]:
+    """Run binlog cdc etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -92,6 +93,7 @@ def _run_binlog_cdc_etl() -> Dict[str, object]:
 
 
 def _build_binlog_cdc_payload() -> Dict[str, object]:
+    """Build binlog cdc payload."""
     payload = _run_binlog_cdc_etl()
     payload['steps'] = (
         'extract_binlog',

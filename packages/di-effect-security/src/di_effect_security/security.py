@@ -13,6 +13,7 @@ from typing import Any
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional.core import optional
@@ -46,7 +47,7 @@ def hash_password(password: bytes, *, rounds: int = 12) -> bytes:
     """Hash a password with bcrypt (requires bcrypt)."""
     bcrypt = _BCRYPT.require('hash_password')
     salt = bcrypt.gensalt(rounds)
-    return bcrypt.hashpw(password, salt)
+    return cast(bytes, bcrypt.hashpw(password, salt))
 
 
 def verify_password(password: bytes, hashed: bytes) -> bool:
@@ -61,7 +62,7 @@ def encode_jwt(payload: Mapping[str, Any], secret: str, algorithm: str = 'HS256'
     token = jwt.encode(payload, secret, algorithm=algorithm)
     if isinstance(token, bytes):
         return token.decode(DEFAULT_ENCODING)
-    return token
+    return cast(str, token)
 
 
 def decode_jwt(
@@ -70,7 +71,7 @@ def decode_jwt(
     """Decode a JWT (requires pyjwt)."""
     jwt = _JWT.require('decode_jwt')
     algo_list = list(algorithms) if algorithms else ['HS256']
-    return jwt.decode(token, secret, algorithms=algo_list)
+    return cast(Mapping[str, Any], jwt.decode(token, secret, algorithms=algo_list))
 
 
 def require_cryptography(feature: str = 'crypto') -> Any:

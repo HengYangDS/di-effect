@@ -20,26 +20,26 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._lint_paths import MERMAID_CONFIG
-from scripts._shared._script_utils import normalize_path
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import resolve_npx_command
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.lint.paths import MERMAID_CONFIG
+from di_effect_tooling.process.commands import resolve_npx_command
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import normalize_path
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config

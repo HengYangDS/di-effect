@@ -17,7 +17,8 @@ This document is split into focused sections:
 - [Contents](07_HOT_PATH_SLA_RUNBOOK/01_CONTENTS.md)
 - [Scope](07_HOT_PATH_SLA_RUNBOOK/02_SCOPE.md)
 - [SLOs and Budget](07_HOT_PATH_SLA_RUNBOOK/03_SLOS_AND_BUDGET.md)
-- [Error Budget and Go-No-Go (Minimal)](07_HOT_PATH_SLA_RUNBOOK/04_ERROR_BUDGET_AND_GO_NO_GO_MINIMAL.md)
+- [Error Budget and Go-No-Go
+  (Minimal)](07_HOT_PATH_SLA_RUNBOOK/04_ERROR_BUDGET_AND_GO_NO_GO_MINIMAL.md)
 - [Signals and Dashboards](07_HOT_PATH_SLA_RUNBOOK/05_SIGNALS_AND_DASHBOARDS.md)
 - [Alert Tiering](07_HOT_PATH_SLA_RUNBOOK/06_ALERT_TIERING.md)
 - [Consumer SLO Mapping](07_HOT_PATH_SLA_RUNBOOK/07_CONSUMER_SLO_MAPPING.md)

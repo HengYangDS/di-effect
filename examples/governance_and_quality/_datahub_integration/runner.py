@@ -31,6 +31,7 @@ from examples.solutions.data_platform._shared._io_utils import write_json
 
 
 def _run_datahub_emit_poc() -> Dict[str, object]:
+    """Run datahub emit poc."""
     artifacts_dir, keep = resolve_e2e_artifacts_dir(ARTIFACTS_DIRNAME, keep_default=True)
     entries = build_catalog_entries()
     platform = env(ENV_PLATFORM, DEFAULT_PLATFORM)

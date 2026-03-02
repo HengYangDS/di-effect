@@ -13,6 +13,7 @@ from typing import Optional
 
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 
 # ============================================================================
@@ -65,7 +66,7 @@ def resolve_redis_settings(
     env_host = get_env(f'{env_prefix}HOST', default=None)
     env_port = _env_int(f'{env_prefix}PORT')
     env_db = _env_int(f'{env_prefix}DB')
-    host_value = normalize_optional_str(host or env_host, field='host') or 'localhost'
+    host_value = normalize_optional_str(host or env_host, field='host') or resolve_default_host()
     port_value = port if port is not None else env_port if env_port is not None else 6379
     db_value = db if db is not None else env_db if env_db is not None else 0
     return RedisSettings(host=host_value, port=port_value, db=db_value)

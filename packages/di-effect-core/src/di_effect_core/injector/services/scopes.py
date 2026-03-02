@@ -80,6 +80,6 @@ class Scopes:
         for _, instance in self._ctx._scope.iter_singletons():
             if hasattr(instance, '__pre_destroy__'):
                 try:
-                    instance.__pre_destroy__()  # type: ignore[attr-defined]
+                    instance.__pre_destroy__()
                 except _PRE_DESTROY_EXCEPTIONS as exc:
                     raise ContractError(f'pre_destroy failed: {exc}') from exc

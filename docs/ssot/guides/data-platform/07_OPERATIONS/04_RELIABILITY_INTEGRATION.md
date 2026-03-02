@@ -15,6 +15,7 @@
 This document is split into focused sections:
 
 - [Contents](04_RELIABILITY_INTEGRATION/01_CONTENTS.md)
-- [Other Focus Areas - Reliability and Integration](04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- [Other Focus Areas - Reliability and
+  Integration](04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 For cross-links and navigation, use the section index above.

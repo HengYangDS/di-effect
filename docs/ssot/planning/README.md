@@ -9,15 +9,18 @@
 
 ## Documents
 
-- [Ecosystem Plan (Monorepo + Extensions)](00/01_ECOSYSTEM_PLAN.md): Monorepo layout, core boundary, extension
+- [Ecosystem Plan (Monorepo + Extensions)](00/01_ECOSYSTEM_PLAN.md): Monorepo layout, core boundary,
+  extension
   panorama.
 - [SSOT Alignment Checklist](00/02_SSOT_ALIGNMENT_CHECKLIST.md): SSOT baseline and code
   alignment checklist.
-- [Closed-Loop Checklist (Ecosystem Completion)](00/03_CLOSED_LOOP_CHECKLIST.md): Closed-loop completion checklist
+- [Closed-Loop Checklist (Ecosystem Completion)](00/03_CLOSED_LOOP_CHECKLIST.md): Closed-loop
+  completion checklist
   and boundaries.
 - [Full Picture and Progress Control](00/04_FULL_PICTURE_PROGRESS.md): Full-picture architecture map
   and progress ledger.
-- [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](01/01_IR_EXECUTION_PLAN.md): IR foundation execution plan and
+- [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](01/01_IR_EXECUTION_PLAN.md): IR
+  foundation execution plan and
   migration phases.
 
 ---

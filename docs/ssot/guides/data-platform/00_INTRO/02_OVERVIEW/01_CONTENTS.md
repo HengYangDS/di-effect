@@ -27,11 +27,14 @@
 - [Integration Strategy](10_INTEGRATION_STRATEGY.md)
 - [Data Platform Positioning](11_DATA_PLATFORM_POSITIONING.md)
 - [Platform Essentials (MECE)](11_DATA_PLATFORM_POSITIONING.md#platform-essentials-mece)
-- [Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)](12_CROSS_SCENARIO_CONVERGENCE_DAO_FA_SHU_YONG.md)
+- [Cross-Scenario Convergence (Dao -> Fa -> Shu ->
+  Yong)](12_CROSS_SCENARIO_CONVERGENCE_DAO_FA_SHU_YONG.md)
 - [Unified Substrate (Shared Contracts)](13_UNIFIED_SUBSTRATE_SHARED_CONTRACTS.md)
 - [Ultimate Form - End-State Architecture](14_ULTIMATE_FORM_END_STATE_ARCHITECTURE.md)
-- [Evolution Path - From Data Platform to Multi-Scenario Fabric](15_EVOLUTION_PATH_FROM_DATA_PLATFORM_TO_MULTI_SCENARIO_FABRIC.md)
-- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)
+- [Evolution Path - From Data Platform to Multi-Scenario
+  Fabric](15_EVOLUTION_PATH_FROM_DATA_PLATFORM_TO_MULTI_SCENARIO_FABRIC.md)
+- [Execution Roadmap - Quant Platform (Batch First, PIT
+  Required)](16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)
 - [BI and Consumption](17_BI_AND_CONSUMPTION.md)
 - [Capability Coverage (Minimum)](18_CAPABILITY_COVERAGE_MINIMUM.md)
 - [Capability Map (Full)](19_CAPABILITY_MAP_FULL.md)

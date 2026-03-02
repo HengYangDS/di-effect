@@ -413,7 +413,7 @@ def _step_name(value: object) -> str:
     """Return step name."""
     name = getattr(value, '__name__', None)
     if name:
-        return name
+        return str(name)
     return 'step'
 
 
@@ -431,6 +431,9 @@ def _validate_namespaced_keys(
 
     Returns:
         Tuple[Mapping[str, object], Sequence[str]]: The metadata mapping and any invalid keys.
+
+    Notes:
+        Private helper.
     """
     mapped = dict(values)
     invalid = [
@@ -448,6 +451,9 @@ def _format_namespaced_key_error(context: str, invalid: Sequence[str]) -> str:
 
     Returns:
         str: Error message describing invalid keys.
+
+    Notes:
+        Private helper.
     """
     sample = ', '.join(repr(key) for key in invalid[:5])
     return (

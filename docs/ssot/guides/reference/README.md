@@ -17,11 +17,13 @@ the parent file as the entry point.
 - [Runbook Registry](05_RUNBOOK_REGISTRY.md): run/test command registry index.
 - [Runbooks - Reference](runbooks/README.md): focused runbook collection.
 - [Repo Layout and Artifact Policy](06_REPO_LAYOUT.md): repo layout and artifact policy.
-- [Package Metadata Policy (pyproject.toml)](07_PACKAGE_METADATA_POLICY.md): package metadata policy.
+- [Package Metadata Policy (pyproject.toml)](07_PACKAGE_METADATA_POLICY.md): package metadata
+  policy.
 - [CLI Config Precedence](08_CLI_CONFIG_PRECEDENCE.md): CLI config precedence.
 - [Autonomous Execution](09_AUTONOMOUS_EXECUTION.md): autonomous execution protocol,
   assumptions, and evidence.
-- [IDE Tooling Alignment (PyCharm + Ruff + Mypy)](10_IDE_TOOLING.md): IDE tooling alignment (PyCharm + Ruff + Mypy).
+- [IDE Tooling Alignment (PyCharm + Ruff + Mypy)](10_IDE_TOOLING.md): IDE tooling alignment (PyCharm
+  - Ruff + Mypy).
 - [Documentation Style Guide](11_DOCUMENTATION_STYLE_GUIDE.md): documentation style guide.
 - [Spec Workflow (SpecKit)](12_SPEC_WORKFLOW.md): repo-local SpecKit workflow.
 - [Format Selection Guide](13_FORMAT_SELECTION_GUIDE.md): file format selection guide.

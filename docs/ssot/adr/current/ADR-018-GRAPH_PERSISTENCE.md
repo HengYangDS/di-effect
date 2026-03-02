@@ -106,7 +106,8 @@ This ADR defines which budgets apply.
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

@@ -25,6 +25,7 @@ from examples.data_ingestion._hybrid_storage.s3 import _build_io_manager
 
 
 def _run_db_object_store_etl() -> Dict[str, object]:
+    """Run db object store etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -63,6 +64,7 @@ def _run_db_object_store_etl() -> Dict[str, object]:
 
 
 def _build_db_object_store_payload() -> Dict[str, object]:
+    """Build db object store payload."""
     payload = _run_db_object_store_etl()
     payload['object_to_db']['steps'] = (
         'extract_fundamentals',

@@ -11,11 +11,11 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -36,6 +36,7 @@ _CALLABLE_PATTERN = re.compile(r'\bcallable\s*\(')
 
 
 def _iter_targets(root: Path) -> Iterable[Path]:
+    """Iterate targets."""
     packages = root / 'packages'
     if not packages.is_dir():
         return []
@@ -46,6 +47,7 @@ def _iter_targets(root: Path) -> Iterable[Path]:
 
 
 def _scan_file(path: Path) -> List[Tuple[int, str]]:
+    """Scan file."""
     try:
         content = read_text(path, encoding='utf-8')
     except UnicodeDecodeError:
@@ -63,6 +65,7 @@ def _scan_file(path: Path) -> List[Tuple[int, str]]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     violations: List[Tuple[Path, int, str]] = []
     for path in _iter_targets(root):

@@ -7,6 +7,7 @@
 - **Reference map**: [Phase 1: MVP Implementation - 10 Days](../02_PHASE1_MVP.md)
 
 - **Previous**:
+
   [Implementation Guide](../01_IMPLEMENTATION_GUIDE.md#implementation-principles)
 
 - **Next**: [Phase 2: Core Features Implementation - 15 Days](../03_PHASE2_CORE_FEATURES.md)

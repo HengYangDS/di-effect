@@ -1,5 +1,4 @@
-"""
-Injector Providers - Factory Functions as Providers
+"""Injector Providers - Factory Functions as Providers.
 
 This example demonstrates the Provider pattern in dependency injection:
 - Using factory functions to create instances

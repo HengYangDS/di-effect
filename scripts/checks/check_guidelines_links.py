@@ -17,17 +17,17 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -91,6 +91,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(
         paths=paths,
         root=root,
@@ -113,6 +114,7 @@ def run(
 
 
 def _iter_scan_paths(root: Path, include_var: bool) -> Iterable[Path]:
+    """Iterate scan paths."""
     skip_prefixes = tuple(prefix for prefix in SKIP_PREFIXES if include_var or prefix != 'var/')
     for path in iter_repo_paths_by_suffix(root, suffixes=SCAN_SUFFIXES):
         try:
@@ -129,6 +131,7 @@ def _iter_explicit_paths(
     root: Path,
     include_var: bool,
 ) -> Iterable[Path]:
+    """Iterate explicit paths."""
     skip_prefixes = tuple(prefix for prefix in SKIP_PREFIXES if include_var or prefix != 'var/')
     for item in paths:
         path = item if item.is_absolute() else (root / item)
@@ -146,6 +149,7 @@ def _iter_explicit_paths(
 
 
 def _collect_issues(path: Path, root: Path) -> List[str]:
+    """Collect issues."""
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:
@@ -173,6 +177,7 @@ def _collect_issues(path: Path, root: Path) -> List[str]:
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Run."""
     repo = repo_root()
     root = Path(args.root)
     if not root.is_absolute():
@@ -213,6 +218,7 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

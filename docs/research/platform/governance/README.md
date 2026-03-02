@@ -102,11 +102,11 @@ products and services
 
 ```mermaid
 graph LR
-    Define[Define Product<br/>Standards]
-    Quality[Set Quality<br/>Gates]
-    SLA[Define SLA]
-    Release[Release<br/>Acceptance]
-    Monitor[Monitor &<br/>Operate]
+    Define["Define Standards"]
+    Quality["Quality Gates"]
+    SLA["Define SLA"]
+    Release["Release Accept"]
+    Monitor["Monitor Ops"]
 
     Define --> Quality
     Quality --> SLA
@@ -138,10 +138,10 @@ graph LR
 
 ```mermaid
 graph TD
-    Access[Access Control<br/>Setup]
-    Audit[Audit Trail<br/>Implementation]
-    Compliance[Compliance<br/>Validation]
-    Review[Periodic<br/>Review]
+    Access["Access Setup"]
+    Audit["Audit Trail"]
+    Compliance["Compliance"]
+    Review["Periodic Review"]
 
     Access --> Audit
     Audit --> Compliance
@@ -169,10 +169,10 @@ graph TD
 
 ```mermaid
 graph LR
-    Detect[Detect<br/>Anomaly]
-    Assess[Assess<br/>Impact]
-    Respond[Execute<br/>Runbook]
-    Resolve[Resolve &<br/>Document]
+    Detect["Detect Anom"]
+    Assess["Assess Impact"]
+    Respond["Run Runbook"]
+    Resolve["Resolve Docs"]
 
     Detect --> Assess
     Assess --> Respond

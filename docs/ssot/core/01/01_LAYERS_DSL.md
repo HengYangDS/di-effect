@@ -19,7 +19,8 @@ This document is split into focused sections:
 - [Prerequisites](01_LAYERS_DSL/03_PREREQUISITES.md)
 - [Document Notes](01_LAYERS_DSL/04_DOCUMENT_NOTES.md)
 - [Architecture Overview](01_LAYERS_DSL/05_1_ARCHITECTURE_OVERVIEW.md)
-- [Five-Layer Architecture - User View, Three Segments](01_LAYERS_DSL/06_2_FIVE_LAYER_ARCHITECTURE_USER_VIEW_THREE_SEGMENTS.md)
+- [Five-Layer Architecture - User View, Three
+  Segments](01_LAYERS_DSL/06_2_FIVE_LAYER_ARCHITECTURE_USER_VIEW_THREE_SEGMENTS.md)
 - [Concurrency Model](01_LAYERS_DSL/07_3_CONCURRENCY_MODEL.md)
 - [Core Components](01_LAYERS_DSL/08_4_CORE_COMPONENTS.md)
 - [Data Flow](01_LAYERS_DSL/09_5_DATA_FLOW.md)

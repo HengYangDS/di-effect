@@ -1,0 +1,6 @@
+if (existsDatabase("__DATABASE__")) {
+    db = database("__DATABASE__")
+    if (existsTable("__DATABASE__", "__TABLE__")) {
+        dropTable(db, "__TABLE__")
+    }
+}

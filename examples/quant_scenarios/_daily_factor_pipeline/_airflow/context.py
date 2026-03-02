@@ -14,12 +14,14 @@ from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_air
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_artifacts_dir
 
 # ============================================================================
-# Types
+# Types and Constants
 # ============================================================================
 
 
 @frozen
 class _AirflowStepContext:
+    """Private Airflow Step Context."""
+
     trade_date: str
     base_dir: Path
     run_id: str
@@ -32,6 +34,7 @@ class _AirflowStepContext:
 
 
 def _build_airflow_step_context(context: Mapping[str, object]) -> _AirflowStepContext:
+    """Build airflow step context."""
     trade_date = _resolve_airflow_trade_date()
     base_dir, _ = _resolve_artifacts_dir(trade_date)
     return _AirflowStepContext(

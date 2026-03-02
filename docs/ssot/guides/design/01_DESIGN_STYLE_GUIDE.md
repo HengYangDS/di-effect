@@ -1,11 +1,12 @@
 # Design Document Style Guide
 
-- **Version**: 1.24
-- **Last Updated**: 2026-03-01
+- **Version**: 1.25
+- **Last Updated**: 2026-03-02
 - **Status**: Active
 - **Reference map**: [Design Guides Index](README.md)
 
-> This guide aligns with [Guidelines: Quick Reference (Docs Mirror)](../../../rules/guidelines/quick_reference.md).
+> This guide aligns with [Guidelines: Quick Reference (Docs
+> Mirror)](../../../rules/guidelines/quick_reference.md).
 > SSOT/MECE/DRY are the core principles.
 
 ---

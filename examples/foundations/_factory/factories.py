@@ -40,6 +40,12 @@ def _create_database_injector(
     """Factory helper to create injector with specific database implementation.
 
     This eliminates code duplication and demonstrates clean configuration patterns.
+
+    Returns:
+        Injector: Injector configured with the requested database implementation.
+
+    Notes:
+        Private helper.
     """
     injector = (
         Injector()

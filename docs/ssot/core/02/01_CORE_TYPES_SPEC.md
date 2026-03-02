@@ -18,10 +18,13 @@ This document is split into focused sections:
 - [Target Audience](01_CORE_TYPES_SPEC/02_TARGET_AUDIENCE.md)
 - [Prerequisites](01_CORE_TYPES_SPEC/03_PREREQUISITES.md)
 - [Document Notes](01_CORE_TYPES_SPEC/04_DOCUMENT_NOTES.md)
-- [Layer 0: Result - explicit error boundary](01_CORE_TYPES_SPEC/05_0_LAYER_0_RESULT_EXPLICIT_ERROR_BOUNDARY.md)
+- [Layer 0: Result - explicit error
+  boundary](01_CORE_TYPES_SPEC/05_0_LAYER_0_RESULT_EXPLICIT_ERROR_BOUNDARY.md)
 - [Layer 1: Effect - pure composition](01_CORE_TYPES_SPEC/06_1_LAYER_1_EFFECT_PURE_COMPOSITION.md)
-- [Layer 2: Computation - policy wrapper over Effect + dependencies](01_CORE_TYPES_SPEC/07_2_LAYER_2_COMPUTATION_POLICY_WRAPPER_OVER_EFFECT_DEPENDENCIE.md)
-- [Layer 4: Injector - orchestration layer](01_CORE_TYPES_SPEC/08_3_LAYER_4_INJECTOR_ORCHESTRATION_LAYER.md)
+- [Layer 2: Computation - policy wrapper over Effect +
+  dependencies](01_CORE_TYPES_SPEC/07_2_LAYER_2_COMPUTATION_POLICY_WRAPPER_OVER_EFFECT_DEPENDENCIE.md)
+- [Layer 4: Injector - orchestration
+  layer](01_CORE_TYPES_SPEC/08_3_LAYER_4_INJECTOR_ORCHESTRATION_LAYER.md)
 - [Supporting Types](01_CORE_TYPES_SPEC/09_4_SUPPORTING_TYPES.md)
 - [Next Steps](01_CORE_TYPES_SPEC/10_NEXT_STEPS.md)
 

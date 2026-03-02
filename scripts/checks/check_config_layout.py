@@ -6,20 +6,20 @@
 
 from pathlib import Path
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._lint_paths import BANDIT_CONFIG
-from scripts._shared._lint_paths import CODESPELL_CONFIG
-from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
-from scripts._shared._lint_paths import DOCSTR_COVERAGE_STRICT_CONFIG
-from scripts._shared._lint_paths import IMPORT_LINTER_CONFIG
-from scripts._shared._lint_paths import LINT_DIR
-from scripts._shared._lint_paths import MARKDOWNLINT_CONFIG
-from scripts._shared._lint_paths import MDFORMAT_CONFIG
-from scripts._shared._lint_paths import MERMAID_CONFIG
-from scripts._shared._lint_paths import VALE_CONFIG
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.lint.paths import BANDIT_CONFIG
+from di_effect_tooling.lint.paths import CODESPELL_CONFIG
+from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
+from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
+from di_effect_tooling.lint.paths import IMPORT_LINTER_CONFIG
+from di_effect_tooling.lint.paths import LINT_DIR
+from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
+from di_effect_tooling.lint.paths import MDFORMAT_CONFIG
+from di_effect_tooling.lint.paths import MERMAID_CONFIG
+from di_effect_tooling.lint.paths import VALE_CONFIG
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -39,20 +39,32 @@ IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 LINT_ALLOWED_FILES = {
     'README.md',
-    'markdown.md',
-    'markdown.markdownlint-cli2.yaml',
-    'mdformat.toml',
-    'mermaid.json',
-    'prose.md',
-    'prose-codespell.ini',
-    'prose-vale.ini',
-    'python.md',
-    'python-bandit.toml',
-    'python-import-linter.ini',
-    'python-docstr-coverage.yaml',
-    'python-docstr-coverage-strict.yaml',
 }
-LINT_ALLOWED_DIRS: set = set()
+LINT_ALLOWED_DIRS = {
+    'markdown',
+    'prose',
+    'python',
+}
+LINT_ALLOWED_SUBDIR_FILES = {
+    'python': {
+        'README.md',
+        'bandit.toml',
+        'import-linter.ini',
+        'docstr-coverage.yaml',
+        'docstr-coverage-strict.yaml',
+    },
+    'markdown': {
+        'README.md',
+        '.markdownlint-cli2.yaml',
+        'mdformat.toml',
+        'mermaid.json',
+    },
+    'prose': {
+        'README.md',
+        'codespell.ini',
+        'vale.ini',
+    },
+}
 LINT_REQUIRED_FILES = [
     BANDIT_CONFIG,
     IMPORT_LINTER_CONFIG,
@@ -65,28 +77,26 @@ LINT_REQUIRED_FILES = [
     MDFORMAT_CONFIG,
 ]
 LINT_FORBIDDEN_PATHS = [
-    LINT_DIR / '.markdownlint-cli2.yaml',
+    LINT_DIR / 'markdown.markdownlint-cli2.yaml',
     LINT_DIR / 'markdownlint-cli2.yaml',
     LINT_DIR / 'md.markdownlint-cli2.yaml',
+    LINT_DIR / '.markdownlint-cli2.yaml',
     LINT_DIR / '.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdownlint-cli2.jsonc',
     LINT_DIR / 'md.markdownlint-cli2.jsonc',
     LINT_DIR / 'markdown.markdownlint-cli2.jsonc',
-    LINT_DIR / 'markdown',
-    LINT_DIR / 'prose',
-    LINT_DIR / 'python',
     LINT_DIR / '.mdformat.toml',
-    LINT_DIR / 'markdown' / '.markdownlint-cli2.yaml',
-    LINT_DIR / 'markdown' / '.mdformat.toml',
-    LINT_DIR / 'markdown' / 'mermaid.json',
-    LINT_DIR / 'markdown' / 'README.md',
-    LINT_DIR / 'prose' / 'codespell.ini',
-    LINT_DIR / 'prose' / 'vale.ini',
-    LINT_DIR / 'prose' / 'README.md',
-    LINT_DIR / 'python' / 'bandit.toml',
-    LINT_DIR / 'python' / 'import-linter.ini',
-    LINT_DIR / 'python' / 'docstr-coverage.yaml',
-    LINT_DIR / 'python' / 'README.md',
+    LINT_DIR / 'mdformat.toml',
+    LINT_DIR / 'mermaid.json',
+    LINT_DIR / 'markdown.md',
+    LINT_DIR / 'prose.md',
+    LINT_DIR / 'python.md',
+    LINT_DIR / 'prose-codespell.ini',
+    LINT_DIR / 'prose-vale.ini',
+    LINT_DIR / 'python-bandit.toml',
+    LINT_DIR / 'python-import-linter.ini',
+    LINT_DIR / 'python-docstr-coverage.yaml',
+    LINT_DIR / 'python-docstr-coverage-strict.yaml',
 ]
 CONFIG_ALLOWED_DIRS = {
     'ci',
@@ -193,9 +203,29 @@ def _check_lint_root_entries(root: Path, lint_root: Path) -> list:
         if entry.is_dir():
             if entry.name not in LINT_ALLOWED_DIRS:
                 issues.append(f'Unexpected lint subdirectory: {rel}')
+                continue
+            issues.extend(_check_lint_subdir(root, entry))
             continue
         if entry.is_file() and entry.name not in LINT_ALLOWED_FILES:
             issues.append(f'Unexpected lint file: {rel}')
+    return issues
+
+
+def _check_lint_subdir(root: Path, lint_dir: Path) -> list:
+    """Check lint subdirectory contents against allowed lists."""
+    issues = []
+    allowed = LINT_ALLOWED_SUBDIR_FILES.get(lint_dir.name, set())
+    for entry in lint_dir.iterdir():
+        rel = entry.relative_to(root).as_posix()
+        if entry.is_dir():
+            issues.append(f'Unexpected lint nested directory: {rel}')
+            continue
+        if entry.is_file() and entry.name not in allowed:
+            issues.append(f'Unexpected lint file: {rel}')
+    missing = sorted(name for name in allowed if not (lint_dir / name).exists())
+    for name in missing:
+        rel = (lint_dir / name).relative_to(root).as_posix()
+        issues.append(f'Missing lint config: {rel}')
     return issues
 
 
@@ -242,8 +272,8 @@ def main() -> int:
         for issue in issues:
             emit_line(f'- {issue}')
         emit_line(
-            'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs flat under'
-            ' .config/lint with the approved filenames.'
+            'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs under'
+            ' .config/lint/{python,markdown,prose} with the approved filenames.'
         )
         return 1
 

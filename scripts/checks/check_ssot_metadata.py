@@ -10,17 +10,17 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -52,6 +52,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(paths=paths)
     apply_cli_options(
         ctx,
@@ -70,6 +71,7 @@ def run(
 
 
 def _skip_front_matter(lines: list) -> int:
+    """Skip front matter."""
     if lines and lines[0].strip() == '---':
         for idx in range(1, len(lines)):
             if lines[idx].strip() == '---':
@@ -79,6 +81,7 @@ def _skip_front_matter(lines: list) -> int:
 
 
 def _find_h1(lines: list, start: int) -> int:
+    """Find h1."""
     for idx in range(start, len(lines)):
         if lines[idx].startswith('# '):
             return idx
@@ -86,6 +89,7 @@ def _find_h1(lines: list, start: int) -> int:
 
 
 def _collect_metadata(lines: list, start: int) -> list:
+    """Collect metadata."""
     idx = start
     while idx < len(lines) and not lines[idx].strip():
         idx += 1
@@ -107,6 +111,7 @@ def _collect_metadata(lines: list, start: int) -> list:
 
 
 def _has_last_updated(fields: set, is_adr: bool) -> bool:
+    """Return whether last updated."""
     return bool(
         'last updated' in fields
         or 'last update' in fields
@@ -173,6 +178,7 @@ def _scan_ssot_file(path: Path, root: Path) -> list:
 
 
 def _run(args) -> int:
+    """Run."""
     root = repo_root()
     ssot_root = root / 'docs' / 'ssot'
     errors = []
@@ -205,6 +211,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

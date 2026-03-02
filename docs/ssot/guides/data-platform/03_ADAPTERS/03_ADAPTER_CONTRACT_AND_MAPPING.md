@@ -12,7 +12,8 @@ Key takeaways:
 - `export` is deterministic; `validate` enforces policy correctness.
 - Unknown metadata keys are preserved, not discarded.
 - Context normalization is adapter-owned.
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata Keys.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
+  Keys.
 
 ```python
 from importlib import import_module

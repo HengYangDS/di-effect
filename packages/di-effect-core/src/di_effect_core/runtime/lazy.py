@@ -90,12 +90,12 @@ class Lazy(Generic[T]):
         if self._is_async:
             raise ContractError('Async Lazy requires await lazy.aget()')
         if self._instance is not _LAZY_UNRESOLVED:
-            return self._instance
+            return cast(T, self._instance)
         with self._lock:
             if self._instance is not _LAZY_UNRESOLVED:
-                return self._instance
+                return cast(T, self._instance)
             self._instance = self._resolver()
-        return self._instance
+        return cast(T, self._instance)
 
     async def aget(self) -> T:
         """Resolve and return the value asynchronously.
@@ -111,11 +111,11 @@ class Lazy(Generic[T]):
             ContractError: When async resolution state is invalid.
         """
         if self._instance is not _LAZY_UNRESOLVED:
-            return self._instance
+            return cast(T, self._instance)
 
         pending, value = await self._resolve_or_wait()
         if value is not _LAZY_UNRESOLVED:
-            return value
+            return cast(T, value)
 
         if pending is None:
             raise ContractError('Lazy pending task missing')

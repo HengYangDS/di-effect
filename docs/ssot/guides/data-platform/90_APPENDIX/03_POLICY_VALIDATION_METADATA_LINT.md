@@ -32,7 +32,8 @@ Notes:
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
 - CI should lint the policy registry (SSOT-11 in
   [Runbook Registry](../../reference/05_RUNBOOK_REGISTRY.md)).
-- Verify Policy DSL - Metadata Keys mirror alignment. Optional JSON export generation uses SSOT-12 in
+- Verify Policy DSL - Metadata Keys mirror alignment. Optional JSON export generation uses SSOT-12
+  in
   [Runbook Registry](../../reference/05_RUNBOOK_REGISTRY.md).
 
 ### Semantic Validation Rules - Summary

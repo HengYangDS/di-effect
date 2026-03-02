@@ -34,12 +34,14 @@ from examples.solutions.data_platform._shared._run_context_utils import as_of_ts
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
-# Types
+# Types and Constants
 # ============================================================================
 
 
 @mutable
 class _E2ERunState:
+    """Private E2 E Run State."""
+
     trade_date: str
     base_dir: Path
     keep_artifacts: bool
@@ -54,6 +56,8 @@ class _E2ERunState:
 
 @frozen
 class _E2EPayloadParts:
+    """Private E2 E Payload Parts."""
+
     spec: PipelineSpec
     result: object
     expanded_zipper: List[Row]
@@ -72,11 +76,13 @@ class _E2EPayloadParts:
 
 
 def _ensure_pymysql_available() -> None:
+    """Ensure pymysql available."""
     if not optional_available(optional('pymysql')):
         raise RuntimeError('pymysql is required to run the quant daily e2e demo')
 
 
 def _prepare_e2e_state() -> _E2ERunState:
+    """Prepare e2e state."""
     trade_date = _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     checkpoint_path = base_dir / 'snapshot_checkpoint.json'

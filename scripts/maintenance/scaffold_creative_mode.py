@@ -9,20 +9,20 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION
-from scripts._shared._evidence import resolve_evidence_dir
-from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._script_utils import format_path
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.evidence.session import EVIDENCE_DIR_OPTION
+from di_effect_tooling.evidence.session import EVIDENCE_TAG_OPTION
+from di_effect_tooling.evidence.session import resolve_evidence_dir
+from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import format_path
 
 # ============================================================================
 # Config
@@ -80,6 +80,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
@@ -111,6 +112,7 @@ def run(
 
 
 def _scaffold(evidence_dir: Path, *, options: int, overwrite: bool) -> int:
+    """Scaffold."""
     paths = _build_paths(evidence_dir, options)
     existing = [path for path in paths if path.exists()]
     if existing and not overwrite:
@@ -134,6 +136,7 @@ def _scaffold(evidence_dir: Path, *, options: int, overwrite: bool) -> int:
 
 
 def _build_paths(evidence_dir: Path, options: int) -> List[Path]:
+    """Build paths."""
     paths = [
         evidence_dir / 'creative_charter.md',
         evidence_dir / 'responsibility_lattice.md',
@@ -145,12 +148,14 @@ def _build_paths(evidence_dir: Path, options: int) -> List[Path]:
 
 
 def _write_file(path: Path, content: str) -> None:
+    """Write file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     write_text(path, _ensure_newline(content), encoding='utf-8', newline='\n')
     emit_line('Wrote: {0}'.format(format_path(path, ROOT)))
 
 
 def _ensure_newline(content: str) -> str:
+    """Ensure newline."""
     if content.endswith('\n'):
         return content
     return content + '\n'
@@ -162,6 +167,7 @@ def _ensure_newline(content: str) -> str:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

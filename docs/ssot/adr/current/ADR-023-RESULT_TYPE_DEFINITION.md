@@ -140,7 +140,8 @@ This ADR defines which budgets apply.
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 
 - **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow
-  [Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
+  [Guidelines: Context + Rationale (Docs
+  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
 
 - **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an
   explicit subset only.

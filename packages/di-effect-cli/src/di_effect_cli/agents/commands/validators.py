@@ -12,7 +12,7 @@ Boundary: Pure validation; no I/O or state.
 from di_effect_cli.agents.core.constants import PRIORITY_MAX
 from di_effect_cli.agents.core.constants import PRIORITY_MIN
 from di_effect_cli.agents.core.constants import STATUS_ORDER
-from di_effect_cli.runtime import typer
+from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
 # Exports

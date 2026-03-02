@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+- **Reference map**: [Other Focus Areas - Reliability and
+  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
 > **Goal**: Clarify ownership for L1/L2/L3 operations.
 

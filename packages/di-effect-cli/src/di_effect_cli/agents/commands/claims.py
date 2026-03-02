@@ -29,7 +29,7 @@ from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import touch_claim_file
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.tasks import task_exists
-from di_effect_cli.output import emit_line
+from di_effect_tooling.cli.output import emit_line
 
 # ============================================================================
 # Exports

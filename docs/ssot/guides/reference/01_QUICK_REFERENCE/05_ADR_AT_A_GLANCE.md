@@ -1,11 +1,16 @@
 # ADR At-a-Glance
 
 - **Status**: Active
+
 - **Last Updated**: 2026-03-01
+
 - **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see
   [Architecture Decision Records (ADR)](../../../adr/README.md)
+
 - Key decisions:
+
   - ADR-001 immutability
   - ADR-002 five-layer architecture
   - ADR-004 Injector.run returns Result

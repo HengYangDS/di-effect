@@ -87,7 +87,8 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ### Application Patterns (21 patterns)
 
-See [Core Code Examples - Application Patterns](08_APPLICATION_PATTERNS.md) for comprehensive application-layer
+See [Core Code Examples - Application Patterns](08_APPLICATION_PATTERNS.md) for comprehensive
+application-layer
 minimization patterns including:
 
 - Registry Module Packs

@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized, Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
+  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Keep the 5s SLA stable under load.
 
@@ -29,4 +30,5 @@ Degradation ladder (ordered):
 1. Trigger L3 backfill and reconcile.
 
 Operational detail:
-[Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+[Data Platform - Operations Runbook - Hot Path SLA
+(5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).

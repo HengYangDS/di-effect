@@ -596,11 +596,11 @@ lineage.add(
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  pit["PIT Zipper Table (historical)"]
-  snapshot["Training Snapshot (3-year window)"]
-  features["Factor Features (ret, turnover)"]
-  online["Online Features (latest-only)"]
-  training["Training Dataset (labels)"]
+  pit["PIT Zipper"]
+  snapshot["Train Snapshot"]
+  features["Factor Feat"]
+  online["Online Feat"]
+  training["Train Labels"]
   pit --> snapshot --> features
   features --> online
   features --> training
@@ -735,11 +735,11 @@ scheduler.run_every(streaming_spec, interval_ms=100)
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  s1["Stage 1: Bronze (Raw Data)"]
-  s2["Stage 2: Silver (Curated)"]
-  s3["Stage 3: Hot Path (Streaming)"]
-  s4["Stage 4: Gold (Business)"]
-  s5["Stage 5: Feature Store (ML)"]
+  s1["Stage 1 Bronze"]
+  s2["Stage 2 Silver"]
+  s3["Stage 3 Hot Path"]
+  s4["Stage 4 Gold"]
+  s5["Stage 5 FeatStore"]
   s1 --> s2 --> s3 --> s4 --> s5
 ```
 

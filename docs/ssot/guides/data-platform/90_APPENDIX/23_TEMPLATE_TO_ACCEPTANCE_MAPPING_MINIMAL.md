@@ -4,7 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
 
-> **Goal**: Map template checklist items to Integration Acceptance Checklist (Minimum) acceptance items.
+> **Goal**: Map template checklist items to Integration Acceptance Checklist (Minimum) acceptance
+> items.
 
 | Template checklist item                                           | Acceptance item (Integration Acceptance Checklist (Minimum)) |
 | ----------------------------------------------------------------- | ------------------------------------------------------------ |

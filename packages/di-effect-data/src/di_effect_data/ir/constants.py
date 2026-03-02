@@ -16,6 +16,7 @@ from typing_extensions import Final
 # ============================================================================
 
 __all__ = [
+    'DEFAULT_IR_CAS_ROOT',
     'PIPELINE_IR_SCHEMA_VERSION',
     'QUERY_IR_SCHEMA_VERSION',
     'IR_CAS_ENV',
@@ -28,3 +29,4 @@ __all__ = [
 PIPELINE_IR_SCHEMA_VERSION: Final[int] = 1
 QUERY_IR_SCHEMA_VERSION: Final[int] = 1
 IR_CAS_ENV: Final[str] = 'DI_EFFECT_IR_CAS_ROOT'
+DEFAULT_IR_CAS_ROOT: Final[str] = 'var/artifacts/ir-cas'

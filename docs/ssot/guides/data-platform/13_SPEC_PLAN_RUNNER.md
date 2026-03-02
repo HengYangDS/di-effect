@@ -82,7 +82,8 @@ Key takeaways:
   adapters.
 - Deterministic compile and Result boundaries remain the invariant regardless of orchestration
   target.
-- See Unified Substrate Matrix in [Data Platform - Appendix](90_APPENDIX.md) for the shared contract matrix.
+- See Unified Substrate Matrix in [Data Platform - Appendix](90_APPENDIX.md) for the shared contract
+  matrix.
 
 ---
 
@@ -127,7 +128,8 @@ Canonical references:
 ## Next Steps
 
 - Follow the global priority list in
-  [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (P0 publish + CI
+  [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (P0 publish +
+  CI
   tier boundaries; P1 profiling + label normalization; P2 rollout templates + CDC/PIT smoke tests).
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering +
   Result boundary).

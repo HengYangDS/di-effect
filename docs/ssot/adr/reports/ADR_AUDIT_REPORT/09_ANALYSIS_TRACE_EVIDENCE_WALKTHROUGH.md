@@ -2,9 +2,10 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
-1. Apply [Guidelines: Quick Reference (Docs Mirror)](../../../../rules/guidelines/quick_reference.md)
+1. Apply [Guidelines: Quick Reference (Docs
+   Mirror)](../../../../rules/guidelines/quick_reference.md)
    as the top-level constraint system (SSOT/MECE/DRY, minimal core, Rule of Three).
 1. Cross-check all ADRs for SSOT ownership and overlap, then validate against core docs and the
    ecosystem plan.

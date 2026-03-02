@@ -251,7 +251,7 @@ def _encode_temporal(
     _depth: int = 0,
 ) -> str:
     """Encode temporal values."""
-    return obj.isoformat()
+    return str(obj.isoformat())
 
 
 @_safe_encode_impl.register(datetime.timedelta)

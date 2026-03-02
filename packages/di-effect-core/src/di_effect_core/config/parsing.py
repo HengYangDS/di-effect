@@ -11,7 +11,9 @@ Boundary: No heavy parsing or IO.
 
 import json
 from typing import Any
+from typing import List
 from typing import Optional
+from typing import cast
 
 from di_effect_core.constants import JSON_MAX_SIZE
 from di_effect_core.normalize.delimiter import normalize_delimiter
@@ -109,7 +111,7 @@ def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) 
     return result
 
 
-def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> list:
+def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> List[Any]:
     """Parse a list from JSON arrays or delimited strings.
 
     Args:
@@ -118,7 +120,7 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> li
         max_size: Maximum allowed JSON string size.
 
     Returns:
-        List of parsed items.
+        List[Any]: Parsed items.
 
     Notes:
         Delimiters are validated via normalize_delimiter.
@@ -130,7 +132,7 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> li
 
     if value.startswith('['):
         try:
-            return parse_json_safe(value, list, max_size)
+            return cast(List[Any], parse_json_safe(value, list, max_size))
         except _JSON_PARSE_EXCEPTIONS:
             pass
 

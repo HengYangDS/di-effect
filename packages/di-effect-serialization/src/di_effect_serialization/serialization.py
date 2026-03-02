@@ -11,6 +11,7 @@ Boundary: No transport or schema management.
 
 import json
 from typing import Any
+from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional.core import optional
@@ -48,7 +49,7 @@ def json_dumps(value: Any) -> bytes:
     """Serialize to JSON bytes, preferring orjson when available."""
     if optional_available(_ORJSON):
         orjson = _ORJSON.require('json_dumps')
-        return orjson.dumps(value)
+        return cast(bytes, orjson.dumps(value))
     return json.dumps(value).encode(DEFAULT_ENCODING)
 
 
@@ -65,7 +66,7 @@ def json_loads(payload: Any) -> Any:
 def msgpack_dumps(value: Any) -> bytes:
     """Serialize using msgpack (requires msgpack)."""
     msgpack = _MSGPACK.require('msgpack_dumps')
-    return msgpack.packb(value, use_bin_type=True)
+    return cast(bytes, msgpack.packb(value, use_bin_type=True))
 
 
 def msgpack_loads(payload: bytes) -> Any:
@@ -77,7 +78,7 @@ def msgpack_loads(payload: bytes) -> Any:
 def msgspec_json_dumps(value: Any) -> bytes:
     """Serialize to JSON bytes using msgspec (requires msgspec)."""
     msgspec = _MSGSPEC.require('msgspec_json_dumps')
-    return msgspec.json.encode(value)
+    return cast(bytes, msgspec.json.encode(value))
 
 
 def msgspec_json_loads(payload: Any) -> Any:
@@ -89,7 +90,7 @@ def msgspec_json_loads(payload: Any) -> Any:
 def msgspec_msgpack_dumps(value: Any) -> bytes:
     """Serialize using msgspec msgpack (requires msgspec)."""
     msgspec = _MSGSPEC.require('msgspec_msgpack_dumps')
-    return msgspec.msgpack.encode(value)
+    return cast(bytes, msgspec.msgpack.encode(value))
 
 
 def msgspec_msgpack_loads(payload: bytes) -> Any:

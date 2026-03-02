@@ -16,7 +16,7 @@
 
 ## Impacted Modules
 
-- `.config/lint/markdown.markdownlint-cli2.yaml`
+- `.config/lint/markdown/.markdownlint-cli2.yaml`
 - `scripts/run/run_policy.py`
 - `scripts/run/run_markdown_format.py`
 - `docs/ssot/guides/reference/runbooks/02_POLICY_GATES.md`
@@ -24,6 +24,7 @@
 ---
 
 ## Spec Delta
+
 - RUN-01 full mode is repo-wide by default; changed-only is reserved for fast/local modes.
 - Markdown formatting defaults include SSOT unless `--exclude-ssot` is set.
 

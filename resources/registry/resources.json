@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-02-26T08:24:27Z",
+  "generated_at": "2026-03-01T19:46:48Z",
   "resources": [
     {
       "cid": "sha256:19195b1005b9e36d1b28a148c0cee9bad38176fbf682daf131625c11f3714809",
@@ -72,6 +72,20 @@
       "version": "v1"
     },
     {
+      "cid": "sha256:ac3d55bba50c79a5b7a858c0c22ef19f135a0e7709b64c0d70b992f3dea9ab5d",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "scripts/ddb/examples/quant_scenarios/ensure_table.dos",
+      "tags": [
+        "examples",
+        "ddb",
+        "quant_scenarios"
+      ],
+      "type": "ddb",
+      "uri": "res://di-effect/examples/ddb/examples/quant_scenarios/ensure_table@v1",
+      "version": "v1"
+    },
+    {
       "cid": "sha256:ee3fa54732014e38ada4d40adeff76bf8ddab333ed26fca0c82a2e431ec3b65d",
       "owner": "examples",
       "pack": "examples",
@@ -83,6 +97,20 @@
       ],
       "type": "ddb",
       "uri": "res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1",
+      "version": "v1"
+    },
+    {
+      "cid": "sha256:ee46244c2d9dfbe31821f250ab42c8d9c8e65933afa15c73fb7a8e5dbde9fb48",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "scripts/ddb/examples/quant_scenarios/reset_table.dos",
+      "tags": [
+        "examples",
+        "ddb",
+        "quant_scenarios"
+      ],
+      "type": "ddb",
+      "uri": "res://di-effect/examples/ddb/examples/quant_scenarios/reset_table@v1",
       "version": "v1"
     },
     {

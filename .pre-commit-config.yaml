@@ -16,6 +16,20 @@ repos:
       - id: trailing-whitespace
 
   # ============================================================================
+  # Ruff (pinned, consistent tooling)
+  # ============================================================================
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.1
+    hooks:
+      - id: ruff
+        name: Ruff lint (changed files)
+        types: [python]
+      - id: ruff-format
+        name: Ruff format (check-only)
+        args: [--check]
+        types: [python]
+
+  # ============================================================================
   # Local Repo Gates
   # ============================================================================
   - repo: local
@@ -34,16 +48,6 @@ repos:
         language: system
         types: [python]
         files: ^packages/
-      - id: ruff-check
-        name: Ruff lint (changed files)
-        entry: python -m ruff check
-        language: system
-        types: [python]
-      - id: ruff-format
-        name: Ruff format (check-only)
-        entry: python -m ruff format --check
-        language: system
-        types: [python]
       - id: mypy
         name: Mypy type check (SSOT)
         entry: python -m scripts.run.run_mypy --no-daemon
@@ -54,6 +58,12 @@ repos:
       - id: check-module-layout
         name: Check module layout (RUN-95)
         entry: python -m scripts.checks.check_module_layout --changed-only
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: check-visibility-paths
+        name: Check visibility boundaries (SSOT)
+        entry: python -m scripts.checks.check_visibility_paths --changed-only
         language: system
         pass_filenames: false
         types: [python]
@@ -136,7 +146,7 @@ repos:
       # ------------------------------------------------------------------------
       - id: codespell
         name: Spelling check (codespell)
-        entry: python -m codespell_lib --config .config/lint/prose-codespell.ini
+        entry: python -m codespell_lib --config .config/lint/prose/codespell.ini
         language: system
         files: \.(md|rst|txt|py|toml|yml|yaml|json|ini|cfg)$
       - id: vale

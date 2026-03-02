@@ -26,7 +26,7 @@ from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import status_counts
-from di_effect_cli.output import emit_line
+from di_effect_tooling.cli.output import emit_line
 
 # ============================================================================
 # Exports

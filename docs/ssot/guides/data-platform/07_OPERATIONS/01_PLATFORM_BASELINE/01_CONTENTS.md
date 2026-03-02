@@ -4,7 +4,8 @@
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](../01_PLATFORM_BASELINE.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform
+  Baseline](../01_PLATFORM_BASELINE.md)
 
 - [Platform KPIs and SLOs](02_PLATFORM_KPIS_AND_SLOS.md)
 
@@ -12,13 +13,15 @@
 
 - [Tier-Based Overrides (Minimal)](04_TIER_BASED_OVERRIDES_MINIMAL.md)
 
-- [Data Map SLA and Refresh Cadence](04_TIER_BASED_OVERRIDES_MINIMAL.md#data-map-sla-and-refresh-cadence)
+- [Data Map SLA and Refresh
+  Cadence](04_TIER_BASED_OVERRIDES_MINIMAL.md#data-map-sla-and-refresh-cadence)
 
 - [Data Map SLA Exceptions](04_TIER_BASED_OVERRIDES_MINIMAL.md#data-map-sla-exceptions)
 
 - [Unified Resource Policy - Compute + IO](05_UNIFIED_RESOURCE_POLICY_COMPUTE_IO.md)
 
-- [Workload Classification and Scheduling (Minimal)](06_WORKLOAD_CLASSIFICATION_AND_SCHEDULING_MINIMAL.md)
+- [Workload Classification and Scheduling
+  (Minimal)](06_WORKLOAD_CLASSIFICATION_AND_SCHEDULING_MINIMAL.md)
 
 - [Tenant Migration and Merge](07_TENANT_MIGRATION_AND_MERGE.md)
 

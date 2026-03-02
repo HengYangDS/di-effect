@@ -154,11 +154,15 @@ def _related_examples() -> None:
     Advanced: injector_scopes.py - Understand lifecycle management (SINGLETON/TRANSIENT)
     See also: examples/notebooks/quickstart/hello_di.ipynb - Interactive learning with exercises
     Pattern: Dependency Injection basics - foundation for all other examples
+
+    Notes:
+        Private helper.
     """
 
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.injector_basics')
 
 
@@ -193,6 +197,9 @@ def main() -> int:
         Step 3: Use the service
         [Database] Executing: <query>
         [OK] Result: User 1: Result for: <query>
+
+    Returns:
+        int: Exit code for CLI execution.
     """
     output = _output()
     output.section('Example 1: Basic Dependency Injection')

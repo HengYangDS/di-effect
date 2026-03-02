@@ -97,6 +97,9 @@ def read_json(path: Path) -> Optional[Dict[str, Any]]:
         Optional[Dict[str, Any]]: Parsed JSON mapping or None on failure.
     """
     try:
-        return json.loads(path.read_text(encoding='utf-8'))
+        data = json.loads(path.read_text(encoding='utf-8'))
+        if isinstance(data, dict):
+            return data
+        return None
     except (OSError, json.JSONDecodeError):
         return None

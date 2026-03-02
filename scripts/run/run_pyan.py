@@ -12,18 +12,18 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import ensure_output_file
-from scripts._shared._script_utils import format_path
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import format_path
+from di_effect_tooling.repo.paths.output import ensure_output_file
 
 # ============================================================================
 # Config
@@ -103,6 +103,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(
         targets=targets,
         output=output,
@@ -160,10 +161,12 @@ def run(  # noqa: PLR0913 - CLI options surface
 
 
 def _should_skip_parts(path: Path) -> bool:
+    """Return whether skip parts."""
     return any(part.lower() in _SKIP_PARTS for part in path.parts)
 
 
 def _matches_exclude(path: Path, *, exclude_patterns: List[str]) -> bool:
+    """Matches exclude."""
     if not exclude_patterns:
         return False
     posix_path = path.as_posix()
@@ -171,6 +174,7 @@ def _matches_exclude(path: Path, *, exclude_patterns: List[str]) -> bool:
 
 
 def _iter_py_files(paths: Iterable[Path], *, exclude_patterns: List[str]) -> List[Path]:
+    """Iterate py files."""
     files: List[Path] = []
     for path in paths:
         if path.is_file() and path.suffix == '.py':
@@ -192,6 +196,7 @@ def _iter_py_files(paths: Iterable[Path], *, exclude_patterns: List[str]) -> Lis
 
 
 def _load_pyan() -> Optional[Any]:
+    """Load pyan."""
     try:
         import pyan  # type: ignore
     except ImportError:
@@ -201,6 +206,7 @@ def _load_pyan() -> Optional[Any]:
 
 
 def _patch_pyan_inner_scopes(pyan_module: Any) -> None:
+    """Patch pyan inner scopes."""
     executor = pyan_module.anutils.ExecuteInInnerScope
     if getattr(executor, '_di_effect_patched', False):
         return
@@ -237,6 +243,7 @@ def _patch_pyan_inner_scopes(pyan_module: Any) -> None:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

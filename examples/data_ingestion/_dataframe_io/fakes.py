@@ -12,6 +12,8 @@ from typing import Any
 
 
 class _FakePandasFrame:
+    """Private fake Pandas Frame."""
+
     def __init__(self, data: Any, **kwargs: Any) -> None:
         self.data = data
         self.kwargs = kwargs
@@ -27,6 +29,8 @@ class _FakePandasFrame:
 
 
 class _FakePandas:
+    """Private fake Pandas."""
+
     DataFrame = _FakePandasFrame
 
     @staticmethod
@@ -43,6 +47,8 @@ class _FakePandas:
 
 
 class _FakePolarsFrame:
+    """Private fake Polars Frame."""
+
     def __init__(self, data: Any, **kwargs: Any) -> None:
         self.data = data
         self.kwargs = kwargs
@@ -58,6 +64,8 @@ class _FakePolarsFrame:
 
 
 class _FakePolars:
+    """Private fake Polars."""
+
     DataFrame = _FakePolarsFrame
 
     @staticmethod
@@ -74,6 +82,8 @@ class _FakePolars:
 
 
 class _FakeArrowParquet:
+    """Private fake Arrow Parquet."""
+
     @staticmethod
     def read_table(path: str, **kwargs: Any) -> Any:
         return ('arrow', 'parquet', path, kwargs)
@@ -84,6 +94,8 @@ class _FakeArrowParquet:
 
 
 class _FakeArrowFeather:
+    """Private fake Arrow Feather."""
+
     @staticmethod
     def read_table(path: str, **kwargs: Any) -> Any:
         return ('arrow', 'feather', path, kwargs)
@@ -94,5 +106,7 @@ class _FakeArrowFeather:
 
 
 class _FakeArrow:
+    """Private fake Arrow."""
+
     parquet = _FakeArrowParquet
     feather = _FakeArrowFeather

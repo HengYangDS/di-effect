@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [Data Platform - Governance and
+  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Add hot path SLA health signals to the data map without changing policy keys.
 
@@ -96,5 +97,7 @@ Notes:
 - Generator: `python -m tools.data_map.scripts.generate_health_overrides`.
 
 Operational anchor:
-[Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md). Schema
-reference: [Data Map Health Extension (Optional)](../90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
+[Data Platform - Operations Runbook - Hot Path SLA
+(5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md). Schema
+reference: [Data Map Health Extension
+(Optional)](../90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).

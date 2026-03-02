@@ -11,20 +11,20 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import PACKAGES_DIRNAME
-from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
+from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -75,6 +75,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(package=package or [], output_dir=output_dir, check=check)
     apply_cli_options(
         ctx,
@@ -93,6 +94,7 @@ def run(
 
 
 def _extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
+    """Extract project name."""
     project = pyproject.get('project')
     if not isinstance(project, dict):
         raise TypeError(f'Missing [project] in {source}')
@@ -103,6 +105,7 @@ def _extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
 
 
 def _extract_dependencies(pyproject: Dict[str, object], source: Path) -> List[str]:
+    """Extract dependencies."""
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return []
@@ -120,6 +123,7 @@ def _extract_dependencies(pyproject: Dict[str, object], source: Path) -> List[st
 
 
 def _collect_packages(root: Path) -> List[Dict[str, object]]:
+    """Collect packages."""
     packages: List[Dict[str, object]] = []
     for pyproject_path in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
@@ -138,6 +142,7 @@ def _collect_packages(root: Path) -> List[Dict[str, object]]:
 def _resolve_packages(
     packages: List[Dict[str, object]], selections: List[str]
 ) -> List[Dict[str, object]]:
+    """Resolve packages."""
     if not selections:
         return packages
 
@@ -166,6 +171,7 @@ def _resolve_packages(
 
 
 def _format_requirements(root: Path, package: Dict[str, object]) -> str:
+    """Format requirements."""
     pyproject_path = Path(package['pyproject'])
     header = [
         line.format(source=pyproject_path.relative_to(root).as_posix()) for line in HEADER_TEMPLATE
@@ -214,6 +220,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

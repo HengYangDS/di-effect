@@ -93,10 +93,11 @@ def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, 
 
 
 def _bootstrap() -> Path:
+    """Bootstrap."""
     root_value = str(SCRIPT_ROOT)
     if root_value not in sys.path:
         sys.path.insert(0, root_value)
-    from scripts._shared._bootstrap import configure_pycache_prefix
+    from di_effect_tooling.repo.bootstrap import configure_pycache_prefix
 
     configure_pycache_prefix(SCRIPT_ROOT)
     return SCRIPT_ROOT
@@ -108,9 +109,10 @@ def _bootstrap() -> Path:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     script_root = _bootstrap()
-    from di_effect_cli.output import emit_line
-    from scripts._shared._script_utils import apply_sys_path
+    from di_effect_tooling.cli.output import emit_line
+    from di_effect_tooling.repo.pythonpath import apply_sys_path
 
     apply_sys_path(script_root)
     with tempfile.TemporaryDirectory() as tmpdir:

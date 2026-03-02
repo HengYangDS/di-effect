@@ -12,18 +12,18 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import package_src_paths
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.packages import package_src_paths
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -94,14 +94,7 @@ def _has_future_annotations(tree: ast.AST) -> bool:
 
 
 def _check_syntax_py36(path: Path) -> Optional[str]:
-    """Validate that a file parses as Python 3.6 syntax.
-
-    Args:
-        path: Python file path.
-
-    Returns:
-        Error message if incompatible, otherwise None.
-    """
+    """Validate that a file parses as Python 3.6 syntax."""
     try:
         text = read_text(path, encoding='utf-8')
     except UnicodeDecodeError:
@@ -137,15 +130,7 @@ def _collect_targets(root: Path) -> List[Path]:
 
 
 def _iter_python_files(root: Path, paths: Optional[List[Path]] = None) -> List[Path]:
-    """Resolve Python files to scan.
-
-    Args:
-        root: Repository root.
-        paths: Optional explicit file or directory paths.
-
-    Returns:
-        List of Python file paths.
-    """
+    """Resolve Python files to scan."""
     if paths:
         return iter_repo_paths_by_suffix(root, paths=paths, suffixes=['.py'])
 
@@ -170,14 +155,7 @@ def _format_violation_path(path: Path, root: Path) -> str:
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Execute the Python 3.6 compatibility check.
-
-    Args:
-        args: Parsed CLI arguments.
-
-    Returns:
-        Process exit code, where 0 is success.
-    """
+    """Execute the Python 3.6 compatibility check."""
     root = repo_root()
     candidates = _iter_python_files(root, args.paths)
     if not candidates:

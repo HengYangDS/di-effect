@@ -24,6 +24,7 @@ from examples.cdc_and_pit._cdc_to_pit.sqlite import _bootstrap_sqlite
 
 
 def _run_cdc_pit_etl() -> Dict[str, object]:
+    """Run cdc pit etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -55,6 +56,7 @@ def _run_cdc_pit_etl() -> Dict[str, object]:
 
 
 def _build_cdc_pit_payload() -> Dict[str, object]:
+    """Build cdc pit payload."""
     payload = _run_cdc_pit_etl()
     payload['steps'] = (
         'extract_cdc',

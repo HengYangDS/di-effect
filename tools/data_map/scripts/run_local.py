@@ -15,14 +15,16 @@ from typing import Optional
 # Local Imports
 # ============================================================================
 
-from scripts._shared._bootstrap import bootstrap_repo_paths
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
+from di_effect_stdlib.config.defaults import resolve_default_bind_host
+from di_effect_stdlib.config.defaults import resolve_default_port
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_int
 
@@ -30,10 +32,10 @@ from di_effect_stdlib.config.env import get_env_int
 # Config
 # ============================================================================
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 DEFAULT_OUT_DIR = REPO_ROOT / 'var' / 'tools' / 'data_map'
-DEFAULT_HOST = get_env('DATA_MAP_HOST', default='127.0.0.1')
-DEFAULT_PORT = get_env_int('DATA_MAP_PORT', default=8000)
+DEFAULT_HOST = get_env('DATA_MAP_HOST', default=resolve_default_bind_host())
+DEFAULT_PORT = get_env_int('DATA_MAP_PORT', default=resolve_default_port(8000))
 
 # ============================================================================
 # CLI
@@ -69,7 +71,6 @@ def run(  # noqa: PLR0913 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run local data map snapshot generation."""
-    _bootstrap_runtime()
     args = SimpleNamespace(
         datasets=datasets,
         health_template=health_template,
@@ -97,11 +98,6 @@ def run(  # noqa: PLR0913 - CLI options surface
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _bootstrap_runtime() -> None:
-    """Bootstrap runtime paths and cache policy."""
-    bootstrap_repo_paths(Path(__file__))
 
 
 def _resolve_path(raw: Optional[str], default: Path) -> Path:

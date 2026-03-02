@@ -12,7 +12,8 @@
 
 - [Local Run Parity](04_LOCAL_RUN_PARITY.md)
 
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler](05_OPTIONAL_ADAPTER_HOOKS_AIRFLOW_DAGSTER_PREFECT_DOLPHINSCHEDU.md)
+- [Optional Adapter Hooks -
+  Airflow/Dagster/Prefect/DolphinScheduler](05_OPTIONAL_ADAPTER_HOOKS_AIRFLOW_DAGSTER_PREFECT_DOLPHINSCHEDU.md)
 
 - [Pipeline Validation - Optional](06_PIPELINE_VALIDATION_OPTIONAL.md)
 

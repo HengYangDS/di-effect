@@ -22,7 +22,7 @@
 
 ## Impacted Modules
 
-- `.config/lint/python-import-linter.ini`
+- `.config/lint/python/import-linter.ini`
 - `.config/ci/README.md`
 - `.config/ci/test-impact-map.json`
 - `scripts/_shared/_script_utils.py`

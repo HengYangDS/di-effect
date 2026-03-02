@@ -306,13 +306,13 @@ class OpenTelemetryPlugin:
 
 def _load_otel() -> _OtelState:
     """Load otel."""
-    cached = globals().get('_OTEL_STATE')
-    if cached is not None:
-        return cached
+    global _OTEL_STATE  # noqa: PLW0603 - module cache
+    if _OTEL_STATE is not None:
+        return _OTEL_STATE
     try:
         if not optional_available(_OTEL) or not optional_available(_OTEL_SDK):
             cached = (None, None, None, None)
-            globals()['_OTEL_STATE'] = cached
+            _OTEL_STATE = cached
             return cached
         otel = _OTEL.require('opentelemetry')
         _OTEL_SDK.require('opentelemetry-sdk')
@@ -320,7 +320,7 @@ def _load_otel() -> _OtelState:
         cached = (otel.metrics, trace, trace.Status, trace.StatusCode)
     except (AttributeError, DependencyError, TypeError, ValueError):
         cached = (None, None, None, None)
-    globals()['_OTEL_STATE'] = cached
+    _OTEL_STATE = cached
     return cached
 
 

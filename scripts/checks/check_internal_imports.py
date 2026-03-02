@@ -14,14 +14,14 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import iter_package_dirs as _iter_package_dirs
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.packages import iter_package_dirs as _iter_package_dirs
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -35,6 +35,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 def _internal_deps(pyproject: Dict[str, object], project_name: str) -> Set[str]:
+    """Internal deps."""
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return set()
@@ -65,6 +66,7 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
 
 
 def _module_to_package(module: str) -> Optional[str]:
+    """Module to package."""
     if not module.startswith('di_effect_'):
         return None
     root = module.split('.', 1)[0]
@@ -99,6 +101,7 @@ def _collect_imports_from_text(text: str, pattern: re.Pattern) -> Set[str]:
 
 
 def _collect_internal_imports(src_dir: Path) -> Set[str]:
+    """Collect internal imports."""
     imported: Set[str] = set()
     optional_pattern = re.compile(
         r"(?:optional|require_optional)\(\s*['\"](di-effect-[^'\"]+)['\"]"
@@ -154,6 +157,7 @@ def _print_violations(violations: List[Tuple[str, List[str]]]) -> None:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     violations: List[Tuple[str, List[str]]] = []
     unused_deps: List[Tuple[str, List[str]]] = []

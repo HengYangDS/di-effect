@@ -1,4 +1,4 @@
-"""Fail if UTF-8 BOM markers or CRLF line endings are present in source files."""
+"""Fail if UTF-8 BOM markers or CRLF/CR line endings are present in source files."""
 
 # ============================================================================
 # Imports
@@ -14,13 +14,14 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -35,23 +36,6 @@ CACHE_ENV = 'DI_EFFECT_BOM_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_BOM_CACHE_PATH'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/bom.json')
-
-TEXT_SUFFIXES = {
-    '.py',
-    '.pyi',
-    '.md',
-    '.rst',
-    '.txt',
-    '.toml',
-    '.yaml',
-    '.yml',
-    '.json',
-    '.cfg',
-    '.ini',
-    '.sh',
-    '.bat',
-    '.ps1',
-}
 
 # ============================================================================
 # Helpers
@@ -77,7 +61,7 @@ def _scan_file(path: Path) -> Tuple[bool, bool]:
         data = path.read_bytes()
     except OSError:
         return False, False
-    return data.startswith(b'\xef\xbb\xbf'), b'\r\n' in data
+    return data.startswith(b'\xef\xbb\xbf'), b'\r' in data
 
 
 def _resolve_cache_enabled() -> bool:
@@ -259,7 +243,7 @@ def main() -> int:
         _print_offenders('UTF-8 BOM markers detected:', offenders)
     if crlf_offenders:
         failed = True
-        _print_offenders('CRLF line endings detected:', crlf_offenders)
+        _print_offenders('CRLF/CR line endings detected:', crlf_offenders)
     if failed:
         return 1
 

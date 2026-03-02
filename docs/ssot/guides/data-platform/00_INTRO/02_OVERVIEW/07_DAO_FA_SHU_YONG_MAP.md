@@ -38,5 +38,6 @@ Common substrate across scenarios:
 
 - ML, strategy research, BI, and AI reuse the same spec/plan/runtime substrate.
 - Data platform is the reference scenario because it exercises every layer.
-- See [Full Picture and Progress Control](../../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the
+- See [Full Picture and Progress Control](../../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for
+  the
   full map.

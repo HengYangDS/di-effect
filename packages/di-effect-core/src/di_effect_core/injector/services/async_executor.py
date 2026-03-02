@@ -69,7 +69,7 @@ class AsyncExecutor:
 
         async def _execute() -> Result:
             if is_async_callable(prepared._fn):
-                value = await cast(Awaitable[Any], prepared._fn(**ctx))
+                value = await cast(Awaitable[Result], prepared._fn(**ctx))
                 if not is_result_instance(value):
                     raise ContractError('Computation must return Result')
                 return value

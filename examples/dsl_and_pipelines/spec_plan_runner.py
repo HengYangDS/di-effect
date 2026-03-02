@@ -1,5 +1,4 @@
-"""
-Spec/Plan/Runner - Separation of Concerns
+"""Spec/Plan/Runner - Separation of Concerns.
 
 This example demonstrates the core di-effect pattern:
 - Spec: Declarative "what to do" (portable, serializable)

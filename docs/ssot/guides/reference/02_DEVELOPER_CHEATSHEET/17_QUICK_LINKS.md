@@ -11,6 +11,7 @@
 - **API reference**: [Quick Start Guide](../../../core/00/01_QUICK_START.md)
 
 - **Implementation**:
+
   [Core Type Implementation](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 
 - **ADR decisions**: [Architecture Decision Records (ADR)](../../../adr/README.md)

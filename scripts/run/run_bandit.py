@@ -9,21 +9,21 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._lint_paths import BANDIT_CONFIG
-from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import ensure_output_file
-from scripts._shared._script_utils import format_path
-from scripts._shared._tooling import require_executable
-from scripts._shared._tooling import resolve_config_path
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.lint.paths import BANDIT_CONFIG
+from di_effect_tooling.process.commands import require_executable
+from di_effect_tooling.process.commands import resolve_config_path
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import format_path
+from di_effect_tooling.repo.paths.output import ensure_output_file
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
 
 # ============================================================================
 # Config
@@ -75,6 +75,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(
         targets=targets,
         config=config,
@@ -124,6 +125,7 @@ def run(
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

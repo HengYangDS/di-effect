@@ -14,7 +14,8 @@
 - [Scope and Principles](#scope-and-principles)
 - [Capability Map](#capability-map)
 - [Minimal Contracts](#minimal-contracts)
-- [Metric Versioning and Definition Governance (Minimal)](#metric-versioning-and-definition-governance-minimal)
+- [Metric Versioning and Definition Governance
+  (Minimal)](#metric-versioning-and-definition-governance-minimal)
 - [Query Governance and Limits (Minimal)](#query-governance-and-limits-minimal)
 - [Integration Patterns](#integration-patterns)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
@@ -114,7 +115,8 @@ pipeline_meta = {
 
 Notes:
 
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata Keys.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
+  Keys.
 - `quality.*` are metadata keys; `quality.pass` is a signal emitted by the quality adapter.
 
 ---
@@ -181,10 +183,10 @@ Key takeaways:
 - These services are optional and run outside the core.
 - Compose files live under `tools/bi/` for quick local validation.
 
-| Service  | Compose                                         | URL                     | Default                                  |
-| -------- | ----------------------------------------------- | ----------------------- | ---------------------------------------- |
-| Metabase | `tools/bi/docker-compose.metabase.yml` (RUN-33) | `http://localhost:3002` | first-run setup (use `admin/__SET_ME__`) |
-| Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://localhost:8088` | `admin/__SET_ME__`                       |
+| Service  | Compose                                         | URL                | Default                                  |
+| -------- | ----------------------------------------------- | ------------------ | ---------------------------------------- |
+| Metabase | `tools/bi/docker-compose.metabase.yml` (RUN-33) | `http://host:3002` | first-run setup (use `admin/__SET_ME__`) |
+| Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://host:8088` | `admin/__SET_ME__`                       |
 
 Notes:
 

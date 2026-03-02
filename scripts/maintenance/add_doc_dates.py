@@ -19,19 +19,19 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._script_utils import repo_root
-from scripts._shared._tooling import run_command
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -129,11 +129,7 @@ def _today_iso() -> str:
 
 
 def _get_git_last_modified(filepath: pathlib.Path) -> str:
-    """Get last modification date from git history.
-
-    Returns:
-        Date string in YYYY-MM-DD format, or today's date if not in git
-    """
+    """Get last modification date from git history."""
     try:
         result = run_command(
             ['git', 'log', '-1', '--format=%ci', '--', str(filepath)],
@@ -159,15 +155,7 @@ def _has_date_field(content: str) -> bool:
 
 
 def _add_date_field(content: str, date: str) -> str:
-    """Add 'Last Updated' field after Status field if present.
-
-    Args:
-        content: Original file content
-        date: Date string in YYYY-MM-DD format
-
-    Returns:
-        Modified content with date field added
-    """
+    """Add 'Last Updated' field after Status field if present."""
     lines = content.split('\n')
     new_lines = []
     date_added = False
@@ -190,15 +178,7 @@ def _add_date_field(content: str, date: str) -> str:
 
 
 def _process_file(filepath: pathlib.Path, check_only: bool = False) -> bool:
-    """Process a single file.
-
-    Args:
-        filepath: Path to markdown file
-        check_only: If True, only check without modifying
-
-    Returns:
-        True if file was modified (or would be in check mode), False otherwise
-    """
+    """Process a single file."""
     try:
         content = read_text(filepath, encoding='utf-8')
 
@@ -226,6 +206,7 @@ def _process_file(filepath: pathlib.Path, check_only: bool = False) -> bool:
 
 
 def _iter_doc_files(docs_root: Path, *, include_archive: bool) -> list:
+    """Iterate doc files."""
     candidates = resolve_doc_paths(docs_root, repo_root=REPO_ROOT)
     if include_archive:
         return candidates
@@ -238,6 +219,7 @@ def _iter_doc_files(docs_root: Path, *, include_archive: bool) -> list:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

@@ -11,11 +11,11 @@ from typing import Any
 from typing import Callable
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import apply_sys_path
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.pythonpath import apply_sys_path
 
 # ============================================================================
 # Config
@@ -124,6 +124,7 @@ def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, A
 
 
 def main() -> int:
+    """CLI entrypoint."""
     if not _is_enabled():
         emit_line('DI_EFFECT_SMOKE_ENABLE not set; skipping dataframe IO smoke.')
         return 0

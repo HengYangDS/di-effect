@@ -1,5 +1,4 @@
-"""
-Pipeline Steps - Step Composition and Dependencies
+"""Pipeline Steps - Step Composition and Dependencies.
 
 This example demonstrates advanced pipeline concepts:
 - Automatic dependency resolution from type signatures

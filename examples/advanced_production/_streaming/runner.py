@@ -38,6 +38,7 @@ from examples.advanced_production._streaming.types import Event
 
 
 def _build_stage3_streaming_payload() -> Dict[str, object]:
+    """Build stage3 streaming payload."""
     spec = build_stage3_streaming_spec()
     events, streaming_used = _load_stream_events()
     batches = (events[:2], events[2:])
@@ -81,6 +82,7 @@ def _build_stage3_streaming_payload() -> Dict[str, object]:
 
 
 def _build_stage3_streaming_payload_summary() -> Dict[str, object]:
+    """Build stage3 streaming payload summary."""
     payload = _build_stage3_streaming_payload()
     payload['stage'] = 'stage3'
     return payload

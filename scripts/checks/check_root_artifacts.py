@@ -7,10 +7,10 @@
 from pathlib import Path
 from typing import List
 
-from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -47,6 +47,7 @@ ROOT_GLOBS = ('.coverage.*',)
 
 
 def _collect_root_artifacts(root: Path) -> List[Path]:
+    """Collect root artifacts."""
     patterns = list(ROOT_ARTIFACTS) + list(ROOT_GLOBS)
     return iter_paths_by_root_glob(root, patterns)
 
@@ -57,6 +58,7 @@ def _collect_root_artifacts(root: Path) -> List[Path]:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     offenders = _collect_root_artifacts(root)
     if offenders:

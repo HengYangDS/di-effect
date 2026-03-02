@@ -85,7 +85,7 @@ policy:
     - |
       if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
         if command -v npm >/dev/null 2>&1; then
-          python -m scripts.run.run_likec4 -- gen mermaid --cwd tools/likec4/models
+          python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
         else
           echo "npm not found; LikeC4 generation skipped."
           if [ "${DI_EFFECT_LIKEC4_REQUIRED:-0}" = "1" ]; then

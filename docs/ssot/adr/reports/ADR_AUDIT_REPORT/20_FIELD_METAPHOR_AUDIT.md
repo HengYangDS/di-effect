@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
 Conclusion: metaphor-heavy wrappers are not necessary in core. They duplicate
 Registry/Graph/Injector semantics, violate SSOT and MECE, and raise cognitive and testability costs.

@@ -64,12 +64,12 @@ class AsyncRegistryOps:
         """
         dependent_key = normalize_dep_key(dependent)
         dependency_key = normalize_dep_key(dependency)
-        self._ctx._graph = self._ctx._graph.add_edge(  # type: ignore[misc]
+        self._ctx._graph = self._ctx._graph.add_edge(
             dependent_key,
             dependency_key,
             lazy=lazy,
         )
-        self._ctx._graph_version = self._ctx._graph.get_version()  # type: ignore[misc]
+        self._ctx._graph_version = self._ctx._graph.get_version()
 
     def register(
         self,
@@ -124,19 +124,19 @@ class AsyncRegistryOps:
                 current_scope_name(),
             )
 
-        self._ctx._graph = self._ctx._graph.with_registration(key, reg)  # type: ignore[misc]
+        self._ctx._graph = self._ctx._graph.with_registration(key, reg)
         if dep_map:
             for _, dep_type in dep_map.items():
                 lazy_dep = lazy_target(dep_type)
                 dep_target = lazy_dep or dep_type
                 dependency_key = normalize_dep_key(dep_target)
-                self._ctx._graph = self._ctx._graph.add_edge(  # type: ignore[misc]
+                self._ctx._graph = self._ctx._graph.add_edge(
                     key,
                     dependency_key,
                     lazy=lazy_dep is not None,
                 )
-        self._ctx._version = self._ctx._registry.get_global_version()  # type: ignore[misc]
-        self._ctx._graph_version = self._ctx._graph.get_version()  # type: ignore[misc]
+        self._ctx._version = self._ctx._registry.get_global_version()
+        self._ctx._graph_version = self._ctx._graph.get_version()
         self._ctx._scope.update_version(self._ctx._version)
         return dep_key
 
@@ -157,5 +157,5 @@ class AsyncRegistryOps:
         alias_dep = normalize_dep_key(alias_key)
         target_dep = normalize_dep_key(target_key)
         self._ctx._registry.alias(alias_dep, target_dep, override=override)
-        self._ctx._version = self._ctx._registry.get_global_version()  # type: ignore[misc]
+        self._ctx._version = self._ctx._registry.get_global_version()
         self._ctx._scope.update_version(self._ctx._version)

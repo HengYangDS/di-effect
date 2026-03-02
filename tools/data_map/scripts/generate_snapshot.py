@@ -21,13 +21,13 @@ from typing import Mapping
 from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.config.env import get_env
-from scripts._shared._bootstrap import bootstrap_repo_paths
+from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 
 # ============================================================================
 # Config
 # ============================================================================
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 
 # ============================================================================
 # Helpers
@@ -77,6 +77,7 @@ def _apply_health_overrides(
 
 
 def _build_spec():
+    """Build spec."""
     from di_effect_data.pipeline.steps import pipeline
     from di_effect_data.pipeline.steps import step
 
@@ -109,7 +110,7 @@ def _build_spec():
 
 
 def main() -> int:
-    bootstrap_repo_paths(Path(__file__))
+    """CLI entrypoint."""
     from di_effect_data.data_map import build_data_map_snapshot
 
     spec = _build_spec()

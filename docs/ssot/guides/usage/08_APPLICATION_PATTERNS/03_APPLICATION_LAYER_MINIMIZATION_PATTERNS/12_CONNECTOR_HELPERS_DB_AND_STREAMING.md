@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
+- **Reference map**: [Application-Layer Minimization
+  Patterns](../03_APPLICATION_LAYER_MINIMIZATION_PATTERNS.md)
 - **Example ID**: `APP-CONNECTOR-001`
 - **Document references**: guides/data-platform/03_ADAPTERS.md
 
@@ -13,7 +14,7 @@ from di_effect_stream.kafka import create_kafka_consumer
 
 pg = create_postgres_connection("postgres://admin:__SET_ME__@host/db")
 redis = create_redis_client(url="redis://host:6379/0")
-consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
+consumer = create_kafka_consumer(["events"], bootstrap_servers="host:9092")
 ```
 
 **Notes**:

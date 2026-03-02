@@ -9,6 +9,7 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
+from typing import Any
 from typing import Callable
 from typing import Generic
 from typing import Optional
@@ -125,6 +126,6 @@ def _merge_logs(left: W, right: W) -> W:
         merged.update(right)
         return cast(W, merged)
     try:
-        return left + right  # type: ignore[operator]
+        return cast(W, cast(Any, left) + cast(Any, right))
     except TypeError:
-        return (left, right)  # type: ignore[return-value]
+        return cast(W, (left, right))

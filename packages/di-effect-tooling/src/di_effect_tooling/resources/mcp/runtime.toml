@@ -1,0 +1,53 @@
+# MCP runtime defaults (generic; repo-specific overrides live in .config/tooling).
+
+mcp_version = "mcp>=1.0.0"
+default_timeout = 20
+
+[[runtime_import_checks]]
+module = "anyio.lowlevel"
+spec = "anyio>=4.5"
+
+[[runtime_attr_checks]]
+module = "anyio"
+attr = "__version__"
+spec = "anyio>=4.5"
+
+[[runtime_attr_checks]]
+module = "annotated_types"
+attr = "BaseMetadata"
+spec = "annotated-types>=0.6.0"
+
+[[runtime_attr_checks]]
+module = "httpx_sse"
+attr = "aconnect_sse"
+spec = "httpx-sse>=0.4"
+
+[[runtime_attr_checks]]
+module = "httpx"
+attr = "TransportError"
+spec = "httpx>=0.27.1"
+
+[[runtime_attr_checks]]
+module = "dotenv"
+attr = "dotenv_values"
+spec = "python-dotenv>=0.21.0"
+
+[[runtime_attr_checks]]
+module = "jsonschema"
+attr = "ValidationError"
+spec = "jsonschema>=4.20.0"
+
+[[runtime_attr_checks]]
+module = "attrs"
+attr = "field"
+spec = "attrs>=22.2.0"
+
+[[runtime_attr_checks]]
+module = "click"
+attr = "exceptions"
+spec = "click>=7.0"
+
+[[runtime_attr_checks]]
+module = "typer"
+attr = "__version__"
+spec = "typer>=0.9.0"

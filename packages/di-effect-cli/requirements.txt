@@ -6,6 +6,7 @@
 di-effect-core>=0.3.0
 di-effect-compat>=0.3.0
 di-effect-stdlib>=0.3.0
+di-effect-tooling>=0.3.0
 click>=7.1.2,<8.1; python_version < '3.7'
 click>=8.0; python_version >= '3.7'
 typer>=0.9.0,<0.11.0; python_version < '3.7'

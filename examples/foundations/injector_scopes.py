@@ -18,6 +18,7 @@ import functools
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
+from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.logging.output import ConsoleOutput
 
@@ -35,9 +36,10 @@ class Config:
         """Initialize configuration instance."""
         Config._count += 1
         self.id = Config._count
+        default_host = resolve_default_host()
         self.db_url = get_env(
             'DI_EFFECT_EXAMPLE_DB_URL',
-            default='postgresql://localhost/db',
+            default=f'postgresql://{default_host}/db',
         )
         _output().info('[Config #{config_id}] Created', config_id=self.id)
 
@@ -83,6 +85,7 @@ class RequestHandler:
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.injector_scopes')
 
 

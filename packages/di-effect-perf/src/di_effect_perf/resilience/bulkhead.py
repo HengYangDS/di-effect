@@ -13,6 +13,7 @@ import asyncio
 import threading
 import weakref
 from typing import Callable
+from typing import cast
 
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_perf.async_utils import get_loop_resource
@@ -50,10 +51,13 @@ def bulkhead(max_concurrent: int) -> Callable:
     async_semaphores_lock = threading.Lock()
 
     def get_async_semaphore() -> asyncio.Semaphore:
-        return get_loop_resource(
-            async_semaphores,
-            async_semaphores_lock,
-            lambda: asyncio.Semaphore(max_concurrent),
+        return cast(
+            asyncio.Semaphore,
+            get_loop_resource(
+                async_semaphores,
+                async_semaphores_lock,
+                lambda: asyncio.Semaphore(max_concurrent),
+            ),
         )
 
     def decorator(func: Callable) -> Callable:

@@ -19,7 +19,7 @@ Airflow DAG (local docker):
 
 - Compose: `tools/airflow/docker-compose.airflow.yml` (RUN-28)
 - DAG file: `tools/airflow/dags/quant_daily_dag.py`
-- Default URL: `http://localhost:8080` (admin/__SET_ME__)
+- Default URL: `http://host:8080` (admin/SET_ME)
 - MySQL dependency: start RUN-33 (integration stack) so `mysql` + `mysql-bootstrap` create
   `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for external DBs.
 - Airflow metadata DB: RUN-33 provides `postgres` (LocalExecutor + Postgres).

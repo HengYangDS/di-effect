@@ -1,9 +1,10 @@
-"""Normalize module layout section ordering and divider spacing."""
+"""Normalize module layout section ordering, divider spacing, and private docstring notes."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import ast
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,24 +14,24 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._git_utils import git_changed_files
-from scripts._shared._script_utils import EXAMPLES_DIRNAME
-from scripts._shared._script_utils import PACKAGES_DIRNAME
-from scripts._shared._script_utils import SCRIPTS_DIRNAME
-from scripts._shared._script_utils import TESTS_DIRNAME
-from scripts._shared._script_utils import TOOLS_DIRNAME
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
+from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
+from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
+from di_effect_tooling.repo.layout import TESTS_DIRNAME
+from di_effect_tooling.repo.layout import TOOLS_DIRNAME
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -47,6 +48,7 @@ TARGET_DIRS = (
     EXAMPLES_DIRNAME,
     TOOLS_DIRNAME,
 )
+PRIVATE_DOCSTRING_REASON_LABELS = ('Notes:', 'Raises:')
 
 # ============================================================================
 # CLI
@@ -61,6 +63,11 @@ app = typer.Typer(help='Normalize module layout sections.', add_completion=False
 def run(
     ctx: typer.Context,
     apply: bool = typer.Option(False, '--apply', help='Write changes to disk.'),
+    fix_private_notes: bool = typer.Option(
+        True,
+        '--fix-private-notes/--no-fix-private-notes',
+        help='Add Notes: Private helper. to multi-line private docstrings missing Notes/Raises.',
+    ),
     changed_only: bool = typer.Option(
         True,
         '--changed-only/--all',
@@ -72,8 +79,10 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(
         apply=apply,
+        fix_private_notes=fix_private_notes,
         changed_only=changed_only,
         base=base,
         head=head,
@@ -97,7 +106,7 @@ def run(
         emit_line('No target files found.')
         return 0
 
-    changes, warnings = _process_targets(root, targets, schema, args.apply)
+    changes, warnings = _process_targets(root, targets, schema, args.apply, args.fix_private_notes)
     _emit_warnings(warnings)
 
     if not changes:
@@ -269,6 +278,74 @@ def _normalize_section_lines(lines: List[str]) -> List[str]:
     return _strip_blank_edges(lines)
 
 
+def _private_docstring_note_inserts(
+    tree: ast.Module,
+    lines: List[str],
+    context: str,
+) -> List[Tuple[int, List[str]]]:
+    """Return inserts for private docstring notes."""
+    if context in ('test', 'other'):
+        return []
+    inserts: List[Tuple[int, List[str]]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        name = node.name
+        if not name.startswith('_') or (name.startswith('__') and name.endswith('__')):
+            continue
+        docstring = ast.get_docstring(node)
+        if not docstring:
+            continue
+        doc_lines = [line.strip() for line in docstring.splitlines() if line.strip()]
+        if len(doc_lines) <= 1:
+            continue
+        if any(
+            line.startswith(label)
+            for line in doc_lines
+            for label in PRIVATE_DOCSTRING_REASON_LABELS
+        ):
+            continue
+        doc_node = node.body[0] if node.body else None
+        if not isinstance(doc_node, ast.Expr):
+            continue
+        start = getattr(doc_node, 'lineno', None)
+        end = getattr(doc_node, 'end_lineno', None)
+        if start is None or end is None:
+            continue
+        insert_at = end - 1
+        if insert_at <= 0 or insert_at > len(lines):
+            continue
+        indent = ' ' * getattr(doc_node, 'col_offset', 4)
+        insert_lines: List[str] = []
+        if lines[insert_at - 1].strip():
+            insert_lines.append('')
+        insert_lines.extend(
+            [
+                f'{indent}Notes:',
+                f'{indent}    Private helper.',
+            ]
+        )
+        inserts.append((insert_at, insert_lines))
+    return inserts
+
+
+def _add_private_docstring_notes(text: str, context: str) -> Tuple[str, bool]:
+    """Add Notes section to multi-line private docstrings."""
+    if context in ('test', 'other'):
+        return text, False
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return text, False
+    lines = text.splitlines()
+    inserts = _private_docstring_note_inserts(tree, lines, context)
+    if not inserts:
+        return text, False
+    for insert_at, insert_lines in sorted(inserts, key=lambda item: item[0], reverse=True):
+        lines[insert_at:insert_at] = insert_lines
+    return '\n'.join(lines) + '\n', True
+
+
 def _extract_sections(lines: List[str]) -> Tuple[List[str], List[Tuple[str, List[str]]], List[str]]:
     """Return extract sections."""
     prefix: List[str] = []
@@ -375,21 +452,35 @@ def _render_sections(
     return output
 
 
-def _normalize_file(path: Path, schema: dict, context: str, apply: bool) -> Tuple[bool, List[str]]:
+def _normalize_file(
+    path: Path,
+    schema: dict,
+    context: str,
+    apply: bool,
+    fix_private_notes: bool,
+) -> Tuple[bool, List[str]]:
     """Normalize file."""
     original = read_text(path, encoding='utf-8')
-    lines = original.splitlines()
-    if DIVIDER_LINE not in original:
-        return False, []
-    prefix, sections, suffix = _extract_sections(lines)
-    if not sections:
-        return False, []
-    reordered, issues = _reorder_sections(sections, context, schema)
-    if issues:
-        return False, issues
-    normalized_lines = _render_sections(prefix, reordered, suffix)
-    normalized = '\n'.join(normalized_lines) + '\n'
-    if normalized == original:
+    normalized = original
+    issues: List[str] = []
+    changed = False
+
+    if DIVIDER_LINE in original:
+        lines = original.splitlines()
+        prefix, sections, suffix = _extract_sections(lines)
+        if sections:
+            reordered, issues = _reorder_sections(sections, context, schema)
+            if issues:
+                return False, issues
+            normalized_lines = _render_sections(prefix, reordered, suffix)
+            normalized = '\n'.join(normalized_lines) + '\n'
+            changed = normalized != original
+
+    if fix_private_notes:
+        normalized, notes_changed = _add_private_docstring_notes(normalized, context)
+        changed = changed or notes_changed
+
+    if not changed:
         return False, []
     if apply:
         write_text(path, normalized, encoding='utf-8', newline='\n')
@@ -456,6 +547,7 @@ def _process_targets(
     targets: List[Path],
     schema: dict,
     apply: bool,
+    fix_private_notes: bool,
 ) -> Tuple[List[str], Dict[str, List[str]]]:
     """Return process targets."""
     changes: List[str] = []
@@ -464,7 +556,7 @@ def _process_targets(
         context = _context_for_path(root, path)
         if context == 'other':
             continue
-        changed, issues = _normalize_file(path, schema, context, apply)
+        changed, issues = _normalize_file(path, schema, context, apply, fix_private_notes)
         if issues:
             warnings[str(path.relative_to(root))] = issues
             continue
@@ -497,6 +589,7 @@ def _emit_changes(changes: List[str], apply: bool) -> None:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

@@ -6,6 +6,7 @@
 
 import functools
 
+from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._factory.interfaces import DatabaseConfig
@@ -19,9 +20,10 @@ class PostgresConfig:
     """PostgreSQL configuration."""
 
     def __init__(self) -> None:
+        default_host = resolve_default_host()
         self._connection_string = get_env(
             'DI_EFFECT_EXAMPLE_FACTORY_POSTGRES_DSN',
-            default='postgresql://localhost:5432/mydb',
+            default=f'postgresql://{default_host}:5432/mydb',
         )
 
     @property
@@ -33,9 +35,10 @@ class MySQLConfig:
     """MySQL configuration."""
 
     def __init__(self) -> None:
+        default_host = resolve_default_host()
         self._connection_string = get_env(
             'DI_EFFECT_EXAMPLE_FACTORY_MYSQL_DSN',
-            default='mysql://localhost:3306/mydb',
+            default=f'mysql://{default_host}:3306/mydb',
         )
 
     @property
@@ -78,4 +81,5 @@ class MySQLDatabase:
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.factory')

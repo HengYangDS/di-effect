@@ -31,11 +31,13 @@ This document is split into focused sections:
 - [Data Map Health Extension (Optional)](90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md)
 - [Access Review Template (Minimal)](90_APPENDIX/17_ACCESS_REVIEW_TEMPLATE_MINIMAL.md)
 - [Ops Report Template (Minimal)](90_APPENDIX/18_OPS_REPORT_TEMPLATE_MINIMAL.md)
-- [Integration Acceptance Checklist (Minimum)](90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
+- [Integration Acceptance Checklist
+  (Minimum)](90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
 - [Signal Dictionary (Minimal)](90_APPENDIX/20_SIGNAL_DICTIONARY_MINIMAL.md)
 - [Default Thresholds (Minimal)](90_APPENDIX/21_DEFAULT_THRESHOLDS_MINIMAL.md)
 - [Tier-to-Threshold Matrix (Minimal)](90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)
-- [Template-to-Acceptance Mapping (Minimal)](90_APPENDIX/23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)
+- [Template-to-Acceptance Mapping
+  (Minimal)](90_APPENDIX/23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)
 - [Canary and Rollback Template (Minimal)](90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)
 - [Source Failover Audit Payload (Minimal)](90_APPENDIX/25_SOURCE_FAILOVER_AUDIT_PAYLOAD_MINIMAL.md)
 - [CSV Params (File/Object Store)](90_APPENDIX/26_CSV_PARAMS_FILE_OBJECT_STORE.md)

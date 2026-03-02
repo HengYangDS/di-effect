@@ -326,7 +326,8 @@ This architecture fully implements the ADR decisions:
 
 ## Next Steps
 
-Read [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad
+Read [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) for full type definitions and
+monad
 laws.
 
 - **Copyright**: (c) 2026 di-effect Project

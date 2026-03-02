@@ -8,17 +8,18 @@
 
 ## Summary
 
-- Rename markdownlint config to `markdown.markdownlint-cli2.yaml` (canonical name).
-- Keep ordered lists strict with `MD029: one`.
-- Align lint layout policy and docs with the new config name.
+- Canonicalize markdownlint config to `.config/lint/markdown/.markdownlint-cli2.yaml`.
+- Relax ordered list markers with `MD029: one_or_ordered`.
+- Align lint layout policy and docs with the subdir layout and stable config name.
+- Enforce the canonical markdownlint config path in `scripts.checks.check_markdown_lint`.
 
 ---
 
 ## Impacted Modules
 
-- `.config/lint/markdown.markdownlint-cli2.yaml`
+- `.config/lint/markdown/.markdownlint-cli2.yaml`
 - `.config/lint/README.md`
-- `.config/lint/markdown.md`
+- `.config/lint/markdown/README.md`
 - `docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md`
 - `scripts/_shared/_lint_paths.py`
 - `scripts/checks/check_config_layout.py`
@@ -28,8 +29,9 @@
 
 ## Spec Delta
 
-- Canonical markdownlint config is `markdown.markdownlint-cli2.yaml`.
-- Ordered list markers are normalized to `1.` via `MD029` style `one`.
+- Canonical markdownlint config is `.config/lint/markdown/.markdownlint-cli2.yaml`.
+- Ordered list markers accept `1.` or ordered numbering via `MD029: one_or_ordered`.
+- `scripts.checks.check_markdown_lint` rejects non-canonical `--lint-config` values.
 
 ---
 
@@ -49,4 +51,8 @@
 
 ## Migration Notes
 
-- Update any overrides or editor settings to point at `.config/lint/markdown.markdownlint-cli2.yaml`.
+- Update any overrides or editor settings to point at
+  `.config/lint/markdown/.markdownlint-cli2.yaml`.
+- Remove references to the deprecated flat config names (including
+  `markdown.markdownlint-cli2.yaml`).
+- The markdownlint config path is now stable; do not rename or relocate it.

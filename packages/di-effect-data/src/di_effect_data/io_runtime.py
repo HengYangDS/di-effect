@@ -16,8 +16,10 @@ from typing import MutableMapping
 from typing import Optional
 
 from di_effect_compat.attrs import frozen
+from di_effect_core.computation.core import Computation
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.policy.engine import PolicyEngine
+from di_effect_core.runtime.effect import Effect
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.pipeline.plan import compile_pipeline
 from di_effect_data.pipeline.spec.core import PipelineSpec
@@ -221,7 +223,7 @@ def run_pipeline_with_io(
     step_map = spec.step_map()
     for step_name in plan.order:
         step = step_map[step_name]
-        meta = step.metadata or {}
+        meta = step.metadata.to_dict()
         if 'source.type' in meta:
             data = io_manager.read(meta)
             store[_step_output_key(step)] = data
@@ -235,7 +237,15 @@ def run_pipeline_with_io(
             continue
 
         inputs = _ensure_inputs(step, store)
-        result = step.fn(*inputs)
+        result: object
+        if isinstance(step.fn, Computation):
+            ctx = _inputs_context(step, inputs)
+            result = step.fn.effect.run(ctx)
+        elif isinstance(step.fn, Effect):
+            ctx = _inputs_context(step, inputs)
+            result = step.fn.run(ctx)
+        else:
+            result = step.fn(*inputs)
         if step.outputs or step.inputs:
             store[_step_output_key(step)] = result
         results[step.name] = result
@@ -253,6 +263,22 @@ def _step_output_key(step: StepSpec) -> str:
     if step.outputs:
         return step.outputs[0]
     return step.name
+
+
+def _inputs_context(step: StepSpec, inputs: list) -> Dict[str, object]:
+    """Build input context mapping for effect/computation steps.
+
+    Args:
+        step (StepSpec): Step specification.
+        inputs (list): Input values aligned with step.inputs.
+
+    Returns:
+        Dict[str, object]: Mapping of input names to values.
+
+    Notes:
+        Input order is preserved based on step.inputs.
+    """
+    return dict(zip(step.inputs, inputs))
 
 
 def _ensure_inputs(step: StepSpec, datasets: Mapping[str, object]) -> list:

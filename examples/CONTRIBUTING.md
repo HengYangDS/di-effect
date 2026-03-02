@@ -281,14 +281,14 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 flowchart TB
   examples["examples/"]
   foundations["foundations/"]
-  dsl["dsl_and_pipelines/"]
+  dsl["dsl_and_pipes/"]
   ingestion["data_ingestion/"]
   cdc["cdc_and_pit/"]
   quant["quant_scenarios/"]
   fusion["data_fusion/"]
-  governance["governance_and_quality/"]
+  governance["gov_quality/"]
   orchestration["orchestration/"]
-  advanced["advanced_production/"]
+  advanced["advanced_prod/"]
   examples --> foundations
   examples --> dsl
   examples --> ingestion
@@ -299,6 +299,9 @@ flowchart TB
   examples --> orchestration
   examples --> advanced
 ```
+
+Legend: dsl_and_pipes/ = dsl_and_pipelines/ · gov_quality/ = governance_and_quality/ ·
+advanced_prod/ = advanced_production/
 
 Directory purpose:
 

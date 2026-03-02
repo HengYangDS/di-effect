@@ -66,6 +66,7 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 
 
 def _build_airflow_sinks() -> Dict[str, object]:
+    """Build airflow sinks."""
     sink_zipper = dolphindb_sink(
         database='dfs://ods',
         table='a_share_daily_zipper',
@@ -84,6 +85,7 @@ def _build_airflow_sinks() -> Dict[str, object]:
 
 
 def _build_airflow_extract_step(source_mysql: Mapping[str, object]):
+    """Build airflow extract step."""
     return extract_step(
         name='extract_mysql_snapshot',
         source=source_mysql,
@@ -99,6 +101,8 @@ def _build_airflow_extract_step(source_mysql: Mapping[str, object]):
 
 
 def _make_airflow_seed_step(trade_date_default: str):
+    """Make airflow seed step."""
+
     @step(name='seed_mysql_snapshot', outputs=('seed_info',))
     def seed_mysql_snapshot() -> Dict[str, object]:
         trade_date = _resolve_airflow_trade_date(trade_date_default)
@@ -134,6 +138,8 @@ def _make_airflow_seed_step(trade_date_default: str):
 
 
 def _make_airflow_build_cdc_step(trade_date_default: str):
+    """Make airflow build cdc step."""
+
     @step(name='build_cdc', inputs=('daily_snapshot',), outputs=('cdc_payload',))
     def build_cdc(snapshot: List[Row]) -> Dict[str, object]:
         trade_date = _resolve_airflow_trade_date(trade_date_default)
@@ -163,6 +169,8 @@ def _make_airflow_build_cdc_step(trade_date_default: str):
 
 
 def _make_airflow_compute_factor_step(trade_date_default: str):
+    """Make airflow compute factor step."""
+
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
     def compute_factor(rows: List[Row]) -> Dict[str, object]:
         trade_date = _resolve_airflow_trade_date(trade_date_default)
@@ -210,6 +218,8 @@ def _make_airflow_compute_factor_step(trade_date_default: str):
 
 
 def _make_airflow_cleanup_step():
+    """Make airflow cleanup step."""
+
     @step(name='cleanup_xcom')
     def cleanup_xcom() -> Dict[str, object]:
         return {'removed': 0}
@@ -221,6 +231,7 @@ def _build_quant_daily_airflow_pipeline(
     *,
     run_context: Optional[RunContext] = None,
 ) -> PipelineSpec:
+    """Build quant daily airflow pipeline."""
     trade_date_default = _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     run_context = run_context or build_run_context(
         trade_date=trade_date_default,

@@ -26,7 +26,8 @@
 ### Essential References
 
 - **[SSOT Notice](NOTICE.md)** - SSOT context and validation tools
-- **[REGISTRY - Document Registry (SSOT)](REGISTRY.md)** - Complete document registry (canonical index)
+- **[REGISTRY - Document Registry (SSOT)](REGISTRY.md)** - Complete document registry (canonical
+  index)
 - **[Document Structure](00_STRUCTURE.md)** - Detailed documentation structure and file tree
 - **[Reading Guide](00_HOW_TO_READ.md)** - How to navigate and read SSOT documentation
 
@@ -167,7 +168,8 @@ Run full policy gate: `python -m scripts.run.run_policy` (RUN-01)
 
 ### Document Registration
 
-All new documents must be registered in [REGISTRY - Document Registry (SSOT)](REGISTRY.md) before linking elsewhere. See
+All new documents must be registered in [REGISTRY - Document Registry (SSOT)](REGISTRY.md) before
+linking elsewhere. See
 [SSOT Notice](NOTICE.md) for governance rules.
 
 ---

@@ -453,7 +453,7 @@ class _MapBackend(Generic[KMap, V], MappingABC):
         return key in self._data
 
     def __getitem__(self, key: KMap) -> V:
-        return self._data[key]
+        return cast(V, self._data[key])
 
     def __iter__(self) -> TypingIterator[KMap]:
         return iter(self._data)

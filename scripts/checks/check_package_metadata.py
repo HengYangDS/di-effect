@@ -13,12 +13,12 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.output import emit_line
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._pyproject_io import load_pyproject
-from scripts._shared._script_utils import CORE_PACKAGE
-from scripts._shared._script_utils import iter_package_pyprojects
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import CORE_PACKAGE
+from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -99,6 +99,8 @@ def _normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[st
 
 
 class _CanonicalMetadata(NamedTuple):
+    """Canonical metadata."""
+
     project: Dict[str, object]
     version: object
     requires: object

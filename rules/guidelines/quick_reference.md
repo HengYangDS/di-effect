@@ -19,6 +19,10 @@ Evidence-first optimization = Profile before optimize; do not add hot-path abstr
 - Keep the repo root clean; all generated output must live under the artifact root (Artifact Paths).
 - No import-time side effects in library modules.
 - Explicit exports (`__all__`), no top-level package-root re-exports.
+- Module layout headers are schema-bound; unknown headers are violations for library, script, test,
+  and example modules.
+- Public modules/dirs use names without `_`; private modules/dirs start with `_` and must not be
+  imported across package boundaries.
 - Compatibility boundary only; no direct backport imports or call-site version checks.
 - Rule of Three before abstraction; composition over inheritance.
 

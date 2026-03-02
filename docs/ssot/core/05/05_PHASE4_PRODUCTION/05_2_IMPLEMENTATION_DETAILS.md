@@ -1,7 +1,7 @@
 # 05 Implementation Details
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-02
 - **Reference map**: [Phase 4: Production Ready Implementation - 5 Days](../05_PHASE4_PRODUCTION.md)
 
 ## Day 1-2: OpenTelemetry Integration (ADR-015, extension-only)
@@ -153,20 +153,26 @@ python -m cProfile -o profile.stats -m pytest tests/unit/di_effect_core
 
 # Analyze results
 python -m pstats profile.stats
+```
+
+Example output:
+
+```text
 >>> sort cumtime
 >>> stats 20
-
-# Identify bottlenecks
-# - Look for hot paths in resolution
-# - Check for unnecessary allocations
-# - Verify cache hit rates
-
-# Optimize identified bottlenecks
-# - Add memoization where appropriate
-# - Reduce object creation in hot paths
-# - Optimize cache lookup algorithms
-
 ```
+
+Checklist for analysis:
+
+- Look for hot paths in resolution.
+- Check for unnecessary allocations.
+- Verify cache hit rates.
+
+Optimization targets:
+
+- Add memoization where appropriate.
+- Reduce object creation in hot paths.
+- Optimize cache lookup algorithms.
 
 #### Common Optimizations
 

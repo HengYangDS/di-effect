@@ -30,7 +30,7 @@ outputs.
 flowchart TB
   Q1{"Mutable state"}
   Q1 -->|"Yes"| OOP["OOP class"]
-  OOP --> Q2{"Complex invariants"}
+  OOP --> Q2{"Complex rules"}
   Q2 -->|"Yes"| Domain["Domain object"]
   Q2 -->|"No"| Attrs["Attrs wrapper"]
   Q1 -->|"No"| FP["Pure functions"]

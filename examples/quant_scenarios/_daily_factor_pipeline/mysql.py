@@ -181,6 +181,8 @@ def _maybe_normalize_mysql_rows(rows: List[Row]) -> List[Row]:
 
 
 class _MySQLExecutor:
+    """Private My S Q L Executor."""
+
     def __init__(self, conn) -> None:
         self._conn = conn
 

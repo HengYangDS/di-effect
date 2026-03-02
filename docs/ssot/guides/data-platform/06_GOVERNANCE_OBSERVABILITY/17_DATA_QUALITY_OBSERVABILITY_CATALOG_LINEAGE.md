@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+- **Reference map**: [Data Platform - Governance and
+  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Make quality/SLIs/metadata first-class without coupling core.
 
@@ -36,7 +37,7 @@ DataHub emit PoC (catalog payloads):
 - Script: `examples/governance_and_quality/datahub_emit_poc.py`
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
-- Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
+- Target: `DI_EFFECT_DATAHUB_URL=http://host:8086` (DataHub GMS)
 - Install adapter (ENV-07).
 
 Quality + SLI policy keys:

@@ -43,7 +43,7 @@ from di_effect_cli.agents.state.presence import write_agent_heartbeat
 from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
-from di_effect_cli.output import emit_line
+from di_effect_tooling.cli.output import emit_line
 
 # ============================================================================
 # Exports
@@ -338,6 +338,9 @@ def _pulse_agent(agent_id: str, *, silent: bool, quiet: bool = False) -> int:
 
     Returns:
         int: Exit code.
+
+    Notes:
+        Private helper.
     """
     with suppress(OSError):
         write_agent_heartbeat(agent_id)

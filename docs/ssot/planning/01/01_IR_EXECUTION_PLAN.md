@@ -21,11 +21,13 @@ This document is split into focused sections:
 
 - [Executive Summary and Goals](01_IR_EXECUTION_PLAN/01_1_EXECUTIVE_SUMMARY_AND_GOALS.md)
 - [Phase Plan (Month 1)](01_IR_EXECUTION_PLAN/02_2_PHASE_PLAN_MONTH_1.md)
-- [Phase 0-1 Implementation Tasks and Footprint](01_IR_EXECUTION_PLAN/03_3_PHASE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md)
+- [Phase 0-1 Implementation Tasks and
+  Footprint](01_IR_EXECUTION_PLAN/03_3_PHASE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md)
 - [Cross-Agent Coordination](01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION.md)
 - [Phase 2-6 Detailed Plan](01_IR_EXECUTION_PLAN/05_5_PHASE_2_6_DETAILED_PLAN.md)
 - [Phase 2-6 Execution Breakdown](01_IR_EXECUTION_PLAN/06_6_PHASE_2_6_EXECUTION_BREAKDOWN.md)
 - [Data Platform Scenario Mapping](01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING.md)
-- [Effort, Risk, Decisions, and References](01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md)
+- [Effort, Risk, Decisions, and
+  References](01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md)
 
 For cross-links and navigation, use the section index above.

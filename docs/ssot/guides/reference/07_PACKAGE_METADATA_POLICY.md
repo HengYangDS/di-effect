@@ -223,6 +223,7 @@ Auto-generated table. Run RUN-65 to refresh.
 | di-effect-system        | none            | filelock                                          |
 | di-effect-test          | none            | none                                              |
 | di-effect-text          | none            | humanize, inflection                              |
+| di-effect-tooling       | none            | none                                              |
 | di-effect-validators    | pydantic        | marshmallow                                       |
 | di-effect-web           | none            | none                                              |
 

@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+- **Reference map**: [Other Focus Areas - Governance and
+  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
 
 > **Goal**: Prevent silent breakage across producers and consumers.
 

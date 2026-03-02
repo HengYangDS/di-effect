@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [ADR: Audit Report - di-effect-core End State](../ADR_AUDIT_REPORT.md)
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
 This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent,
 and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of

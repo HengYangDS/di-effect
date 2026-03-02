@@ -320,15 +320,18 @@ def get_env_list(
     Returns:
         List value parsed from the environment.
     """
-    items = _get_env_collection(
-        key,
-        default=default,
-        factory=list,
-        caster=lambda value: cast(value, list, delim=delimiter),
-        delimiter=delimiter,
-        case_insensitive=case_insensitive,
-        target_type='list',
-        environ=environ,
+    items: List[Any] = typing.cast(
+        List[Any],
+        _get_env_collection(
+            key,
+            default=default,
+            factory=list,
+            caster=lambda value: cast(value, list, delim=delimiter),
+            delimiter=delimiter,
+            case_insensitive=case_insensitive,
+            target_type='list',
+            environ=environ,
+        ),
     )
     if element_type:
         return _cast_list_items(key, items, element_type)

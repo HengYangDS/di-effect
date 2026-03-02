@@ -6,9 +6,9 @@
 
 from pathlib import Path
 
-from di_effect_cli.output import emit_line
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 from scripts.checks import check_root_artifacts
 
 # ============================================================================
@@ -23,6 +23,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 def main() -> int:
+    """CLI entrypoint."""
     root = repo_root()
     offenders = check_root_artifacts.collect_root_artifacts(root)
     if offenders:

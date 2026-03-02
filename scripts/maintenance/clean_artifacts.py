@@ -9,23 +9,23 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-from di_effect_cli.output import emit_line
-from di_effect_cli.runtime import run_app
-from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
-from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS
-from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._config import CONFIG_OPTION
-from scripts._shared._config import CONFIG_SECTION_OPTION
-from scripts._shared._config import LOG_JSON_OPTION
-from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import DOCS_DIRNAME
-from scripts._shared._script_utils import EXAMPLES_DIRNAME
-from scripts._shared._script_utils import PACKAGES_DIRNAME
-from scripts._shared._script_utils import SCRIPTS_DIRNAME
-from scripts._shared._script_utils import TESTS_DIRNAME
-from scripts._shared._script_utils import repo_root
+from di_effect_tooling.artifacts.policy import TOOLS_CACHE_PATTERNS
+from di_effect_tooling.artifacts.policy import TOOLS_STATE_PATTERNS
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import DOCS_DIRNAME
+from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
+from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
+from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
+from di_effect_tooling.repo.layout import TESTS_DIRNAME
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
@@ -106,6 +106,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    """Run the command."""
     args = SimpleNamespace(apply=apply, include_var=include_var, include_tools=include_tools)
     apply_cli_options(
         ctx,
@@ -160,6 +161,7 @@ def _remove_path(path: Path) -> None:
 
 
 def main() -> int:
+    """CLI entrypoint."""
     return run_app(app)
 
 

@@ -31,9 +31,9 @@ _STRUCTLOG = optional('structlog')
 
 # Type definitions for structlog (runtime optional).
 try:
-    from structlog.typing import FilteringBoundLogger  # type: ignore[import]
+    from structlog.typing import FilteringBoundLogger
 except ImportError:
-    FilteringBoundLogger = Any  # type: ignore[misc,assignment]
+    FilteringBoundLogger = Any
 
 # ============================================================================
 # Exports
@@ -107,7 +107,7 @@ def configure(
         context_class=dict,
         logger_factory=structlog_mod.PrintLoggerFactory(file=stream),
         cache_logger_on_first_use=True,
-        **kwargs,  # type: ignore[arg-type]
+        **kwargs,
     )
 
     _state.configured = True

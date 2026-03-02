@@ -22,12 +22,60 @@ from di_effect_db.sql_builder import build_select_sql
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+class Logger:
+    """Logging service."""
+
+    def log(self, msg: str) -> None:
+        """Emit a log message via the shared output channel."""
+        _output().info('[LOG] {message}', message=msg)
+
+
+class Database:
+    """Database service."""
+
+    def __init__(self, logger: Inject[Logger]) -> None:
+        """Initialize the database service and log startup."""
+        self.logger = logger
+        self.logger.log('Database initialized')
+
+    def query(self, sql: str) -> str:
+        """Execute a SQL query.
+
+        Returns:
+            str: Query result payload.
+        """
+        self.logger.log(f'Executing: {sql}')
+        return f'Result: {sql}'
+
+
+def simple_computation(logger: Inject[Logger]) -> Result[str, int]:
+    """Simple computation with single dependency."""
+    logger.log('Running simple computation')
+    return Success(value=42)
+
+
+def complex_computation(
+    logger: Inject[Logger],
+    db: Inject[Database],
+) -> Result[str, str]:
+    """Complex computation with multiple dependencies."""
+    logger.log('Running complex computation')
+    result = db.query(build_select_sql('users', ['*']))
+    return Success(value=result)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
 
 @functools.lru_cache(maxsize=1)
 def _output() -> ConsoleOutput:
+    """Return shared output emitter."""
     return ConsoleOutput('di-effect.examples.computation_basics')
 
 
@@ -122,47 +170,3 @@ def main() -> None:
 
 if __name__ == '__main__':
     main()
-
-# ============================================================================
-# Services
-# ============================================================================
-
-
-class Logger:
-    """Logging service."""
-
-    def log(self, msg: str) -> None:
-        _output().info('[LOG] {message}', message=msg)
-
-
-class Database:
-    """Database service."""
-
-    def __init__(self, logger: Inject[Logger]) -> None:
-        self.logger = logger
-        self.logger.log('Database initialized')
-
-    def query(self, sql: str) -> str:
-        self.logger.log(f'Executing: {sql}')
-        return f'Result: {sql}'
-
-
-# ============================================================================
-# Computations
-# ============================================================================
-
-
-def simple_computation(logger: Inject[Logger]) -> Result[str, int]:
-    """Simple computation with single dependency."""
-    logger.log('Running simple computation')
-    return Success(value=42)
-
-
-def complex_computation(
-    logger: Inject[Logger],
-    db: Inject[Database],
-) -> Result[str, str]:
-    """Complex computation with multiple dependencies."""
-    logger.log('Running complex computation')
-    result = db.query(build_select_sql('users', ['*']))
-    return Success(value=result)

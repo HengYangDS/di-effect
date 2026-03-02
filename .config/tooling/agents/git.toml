@@ -1,4 +1,4 @@
-enabled = false
+enabled = true
 branch_strategy = "agent"
 branch_prefix = "agents"
 commit_message_template = "{type}{scope}: {task_id} | {title}"
@@ -15,7 +15,10 @@ allow_untracked = true
 max_files = 200
 max_lines = 2000
 sync_files_on_commit = true
-pre_commit_commands = []
+pre_commit_commands = [
+  "python -m scripts.checks.check_module_layout --changed-only",
+  "python -m scripts.checks.check_visibility_paths --changed-only",
+]
 push = false
 remote = "origin"
 auto_commit = false

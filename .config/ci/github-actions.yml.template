@@ -85,7 +85,7 @@ jobs:
         run: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
       - name: LikeC4 mermaid
         if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
-        run: python -m scripts.run.run_likec4 -- gen mermaid --cwd tools/likec4/models
+        run: python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
       - name: Policy gates
         run: |
           mode="${DI_EFFECT_POLICY_MODE:-}"

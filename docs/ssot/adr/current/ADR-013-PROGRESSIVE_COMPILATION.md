@@ -62,7 +62,8 @@ structures and only rebuild when registry or graph versions change.
 - Stable cache keys.
 - Low overhead for high-frequency execution.
 - Cached signature and dependency analysis to avoid repeated reflection.
-- Deterministic plan normalization for unordered inputs (ADR-001 ExecutionPlan Canonicalization Contract).
+- Deterministic plan normalization for unordered inputs (ADR-001 ExecutionPlan Canonicalization
+  Contract).
 - Retention-aware invalidation aligned with Scope version binding (ADR-001, ADR-005).
 - Stable topological ordering for dependency graphs (stdlib or backport graphlib).
 
@@ -94,7 +95,8 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
   path) per ADR-008/ADR-032.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 

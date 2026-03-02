@@ -1,7 +1,7 @@
 # Documentation Style Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-02
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -57,15 +57,95 @@
 
 ### Code Blocks
 
-- Prefer fenced code blocks with a language identifier.
-- Do not indent fenced code blocks.
-- Keep code examples minimal and runnable.
+- Use fenced code blocks with backticks; triple backticks by default, longer only for nesting.
+- Language identifiers are lowercase, single-token, and selected from the approved list below.
+- Use backticks only; tildes (\~~~) are not allowed.
+- Closing fence lines contain only backticks (no trailing text).
+- Do not indent fenced code blocks unless they appear inside list items.
+- For list items, indent the fence to align with the list item text column.
+- Keep code examples minimal, runnable, and focused on the point being made.
+
+Approved language identifiers:
+
+- `bash`, `diff`, `groovy`, `ini`, `json`, `markdown`, `mermaid`, `powershell`, `promql`,
+  `python`, `sql`, `text`, `toml`, `yaml`.
+- To add a new identifier, update this list plus
+  `scripts/checks/check_doc_format.py` and `scripts/checks/check_markdown_format.py`.
+
+Command and output separation:
+
+- Command blocks use `bash` or `powershell` and contain only commands plus optional comments.
+- Use `bash` for POSIX shells; do not use `sh` or `shell`.
+- Do not include shell prompts (`$`, `PS>`); keep blocks copy/paste friendly.
+- Output belongs in a separate `text` block, introduced by a short label like "Output:" or
+  "Example output:".
+
+Doctest and REPL:
+
+- Use `python` for doctest-style examples and include `>>>` prompts only inside those blocks.
+- Keep REPL transcripts short; avoid mixing REPL prompts inside shell blocks.
+
+Data and config snippets:
+
+- Use `json`, `yaml`, `toml`, or `ini` for configuration examples.
+- Snippets should be valid for the declared language.
+
+Fences inside fences:
+
+- If you need to show a fence in a code block, use a longer outer fence (four backticks) so the
+  inner fence renders correctly.
+- Format checks enforce language identifiers, prompt-free command blocks, and no leading or
+  trailing blank lines inside fences.
+
+#### Code Block Examples
+
+Command:
+
+```bash
+python -m scripts.checks.check_doc_format
+```
+
+Output:
+
+```text
+[OK] All format checks passed!
+```
+
+Python snippet:
+
+```python
+from di_effect_core.result import Result
+
+result = Result.success(1)
+```
+
+Config:
+
+```toml
+[tool.example]
+enabled = true
+timeout_s = 30
+```
+
+Nested fence:
+
+````markdown
+```python
+print("ok")
+```
+````
 
 ### Tables
 
 - Include a header row and separator row.
+- Columns 2-7; prefer 2-5. Split tables that exceed five columns or 120 characters.
 - Keep column counts consistent across rows.
-- Avoid tables wider than 120 characters.
+- Use noun-style headers and include units in headers when relevant.
+- Keep column types consistent (text vs numeric vs status).
+- Align numeric columns to the right (`---:`), text to the left (`---`), status to center (`:---:`).
+- Use `Yes`/`No` and `N/A` consistently; avoid empty cells except intentional section dividers.
+- Keep cells short (phrases, not sentences); move explanations to Notes or below the table.
+- Escape literal `|` as `\|` inside table cells.
 
 ### Thematic Breaks
 
@@ -120,15 +200,17 @@ These are already wired into the repo and are the default path:
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
 - Markdown lint: `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
-  config `.config/lint/markdown.markdownlint-cli2.yaml`).
+  config `.config/lint/markdown/.markdownlint-cli2.yaml`).
+- Structure lint: `python -m scripts.checks.check_markdown_structure` (thematic breaks + table
+  structure).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
-  `.config/lint/mermaid.json`).
+  `.config/lint/markdown/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.
 - External link check: `lychee` (config `.config/tooling/docs/lychee.toml`, required for full doc
   checks).
-- Spelling: `codespell` (config `.config/lint/prose-codespell.ini`).
+- Spelling: `codespell` (config `.config/lint/prose/codespell.ini`).
 - Prose lint: `python -m scripts.run.run_vale --include-ssot` (config
-  `.config/lint/prose-vale.ini`).
+  `.config/lint/prose/vale.ini`).
 - Size check: `python -m scripts.checks.check_doc_size`.
 - EOF cleanup: `pre-commit run end-of-file-fixer --all-files` (preferred).
 - Line endings: `pre-commit run mixed-line-ending --all-files` (preferred).
@@ -138,13 +220,15 @@ These are already wired into the repo and are the default path:
 - Governance policy: `.config/tooling/docs/governance.toml`.
 - Freshness gate: `python -m scripts.checks.check_doc_freshness`.
 - Auto blocks: `python -m scripts.maintenance.update_doc_auto_blocks`.
+- Table repair (SSOT): `python -m scripts.maintenance.fix_doc_format --fix-tables`.
 
 Notes:
 
 - mdformat includes `docs/ssot` by default; use `--exclude-ssot` to skip SSOT.
 - Pre-commit hooks are configured in `.pre-commit-config.yaml`.
 - markdownlint-cli2 requires config filenames to end with `.markdownlint-cli2.*`; we use
-  `markdown.markdownlint-cli2.yaml` as the fixed canonical name (no leading dot).
+  `.config/lint/markdown/.markdownlint-cli2.yaml` as the canonical dotfile name (stable; do not
+  rename or relocate).
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
   force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune
@@ -161,7 +245,8 @@ Notes:
 ## Recommended Modern Tools (Optional)
 
 - `cspell`: spelling checks across docs and code (alternative to codespell).
-- `textlint`: optional prose linting for multilingual docs (use only if Vale rules are insufficient).
+- `textlint`: optional prose linting for multilingual docs (use only if Vale rules are
+  insufficient).
 
 Use these if you want stricter editorial enforcement beyond the repo baseline.
 
