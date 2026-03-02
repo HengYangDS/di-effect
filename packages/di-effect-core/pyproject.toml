@@ -15,9 +15,7 @@ description = "Core runtime for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -60,23 +58,13 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-graph = [
-  "networkx>=2.5,<3.0; python_version < '3.8'",
-  "networkx>=3.0; python_version >= '3.8'",
-]
+graph = ["networkx>=2.5,<3.0; python_version < '3.8'", "networkx>=3.0; python_version >= '3.8'"]
 
-makefun = [
-  "makefun>=1.15.0",
-]
+makefun = ["makefun>=1.15.0"]
 
-orjson = [
-  "orjson>=3.7.0; python_version >= '3.7'",
-]
+orjson = ["orjson>=3.7.0; python_version >= '3.7'"]
 
-wrapt = [
-  "wrapt>=1.14,<2; python_version < '3.8'",
-  "wrapt>=1.15,<2; python_version >= '3.8'",
-]
+wrapt = ["wrapt>=1.14,<2; python_version < '3.8'", "wrapt>=1.15,<2; python_version >= '3.8'"]
 
 docs = [
   "sphinx>=7.2,<8; python_version >= '3.7'",

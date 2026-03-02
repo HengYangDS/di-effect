@@ -7,56 +7,56 @@ services:
       POSTGRES_PASSWORD: ${MARQUEZ_DB_PASSWORD}
       POSTGRES_DB: ${MARQUEZ_DB_NAME}
     ports:
-      - "5434:5432"
+    - 5434:5432
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: [CMD-SHELL, pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB]
       interval: 5s
       timeout: 5s
       retries: 20
     volumes:
-      - ../../var/tools/lineage/marquez-db:/var/lib/postgresql/data
+    - ../../var/tools/lineage/marquez-db:/var/lib/postgresql/data
     networks:
-      - tools_default
+    - tools_default
 
   marquez:
     image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez:0.50.0
     container_name: di-effect-marquez
     environment:
       MARQUEZ_CONFIG: /marquez/marquez.yml
-      MARQUEZ_PORT: "${MARQUEZ_PORT}"
+      MARQUEZ_PORT: ${MARQUEZ_PORT}
       DB_HOST: ${MARQUEZ_DB_HOST}
-      DB_PORT: "${MARQUEZ_DB_PORT}"
+      DB_PORT: ${MARQUEZ_DB_PORT}
       DB_USER: ${MARQUEZ_DB_USER}
       DB_PASSWORD: ${MARQUEZ_DB_PASSWORD}
       DB_NAME: ${MARQUEZ_DB_NAME}
       POSTGRES_HOST: ${MARQUEZ_DB_HOST}
-      POSTGRES_PORT: "${MARQUEZ_DB_PORT}"
+      POSTGRES_PORT: ${MARQUEZ_DB_PORT}
       POSTGRES_USER: ${MARQUEZ_DB_USER}
       POSTGRES_PASSWORD: ${MARQUEZ_DB_PASSWORD}
       MARQUEZ_SEARCH_USER: ${MARQUEZ_SEARCH_USER}
       MARQUEZ_SEARCH_PASSWORD: ${MARQUEZ_SEARCH_PASSWORD}
     ports:
-      - "5000:5000"
+    - 5000:5000
     volumes:
-      - ./marquez.yml:/marquez/marquez.yml
+    - ./marquez.yml:/marquez/marquez.yml
     depends_on:
-      - marquez-db
+    - marquez-db
     networks:
-      - tools_default
+    - tools_default
 
   marquez-web:
     image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez-web:0.50.0
     container_name: di-effect-marquez-web
     environment:
       MARQUEZ_HOST: ${MARQUEZ_HOST}
-      MARQUEZ_PORT: "${MARQUEZ_PORT}"
-      WEB_PORT: "${MARQUEZ_WEB_PORT}"
+      MARQUEZ_PORT: ${MARQUEZ_PORT}
+      WEB_PORT: ${MARQUEZ_WEB_PORT}
     ports:
-      - "3001:3000"
+    - 3001:3000
     depends_on:
-      - marquez
+    - marquez
     networks:
-      - tools_default
+    - tools_default
 
 networks:
   tools_default:

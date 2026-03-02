@@ -1,4 +1,4 @@
 load_from:
-  - python_file:
-      relative_path: flows/repo.py
-      location_name: di_effect_dagster_repo
+- python_file:
+    relative_path: flows/repo.py
+    location_name: di_effect_dagster_repo

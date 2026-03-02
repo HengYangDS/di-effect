@@ -15,9 +15,7 @@ description = "Compatibility shims for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -74,10 +72,7 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-immutables = [
-  "immutables==0.19; python_version < '3.8'",
-  "immutables>=0.20; python_version >= '3.8'",
-]
+immutables = ["immutables==0.19; python_version < '3.8'", "immutables>=0.20; python_version >= '3.8'"]
 
 pydantic = [
   "pydantic>=1.9,<2; python_full_version >= '3.6.1' and python_version < '3.8'",
@@ -87,10 +82,7 @@ pydantic = [
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-compat[immutables]",
-  "di-effect-compat[pydantic]",
-]
+all = ["di-effect-compat[immutables]", "di-effect-compat[pydantic]"]
 
 # ==============================================================================
 # Build Tool Configuration

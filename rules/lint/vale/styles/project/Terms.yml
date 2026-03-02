@@ -1,9 +1,9 @@
 extends: substitution
-message: "Use '%s' instead of '%s'."
+message: Use '%s' instead of '%s'.
 ignorecase: true
 level: warning
 swap:
-  "di effect": "di-effect"
-  "run book": "runbook"
-  "run-book": "runbook"
-  "data base": "database"
+  di effect: di-effect
+  run book: runbook
+  run-book: runbook
+  data base: database

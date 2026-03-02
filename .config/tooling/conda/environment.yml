@@ -7,17 +7,17 @@ name: di-effect
 # Channels
 # ==============================================================================
 channels:
-  - conda-forge
-  - defaults
+- conda-forge
+- defaults
 
 # ==============================================================================
 # Dependencies
 # ==============================================================================
 dependencies:
-  - python=3.12 # SSOT: tool.di_effect.python.default
-  - pip
-  - pip:
-      - -r ../../requirements/requirements-dev.txt
+- python=3.12   # SSOT: tool.di_effect.python.default
+- pip
+- pip:
+  - -r ../../requirements/requirements-dev.txt
 
 # ==============================================================================
 # Optional Extras

@@ -2,7 +2,12 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Format Config Template",
   "type": "object",
-  "required": ["schema_version", "name", "owner", "settings"],
+  "required": [
+    "schema_version",
+    "name",
+    "owner",
+    "settings"
+  ],
   "properties": {
     "schema_version": {
       "type": "integer",
@@ -14,19 +19,36 @@
     },
     "owner": {
       "type": "object",
-      "required": ["team", "contact"],
+      "required": [
+        "team",
+        "contact"
+      ],
       "properties": {
-        "team": {"type": "string", "minLength": 1},
-        "contact": {"type": "string", "minLength": 1}
+        "team": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "additionalProperties": true
     },
     "settings": {
       "type": "object",
-      "required": ["enabled", "retry_count"],
+      "required": [
+        "enabled",
+        "retry_count"
+      ],
       "properties": {
-        "enabled": {"type": "boolean"},
-        "retry_count": {"type": "integer", "minimum": 0}
+        "enabled": {
+          "type": "boolean"
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0
+        }
       },
       "additionalProperties": true
     }

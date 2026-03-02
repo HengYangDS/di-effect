@@ -3,31 +3,72 @@
   "$id": "https://di-effect.dev/schema/resource-pack.json",
   "title": "di-effect resource pack",
   "type": "object",
-  "required": ["schema_version", "name", "org", "version", "root", "types"],
+  "required": [
+    "schema_version",
+    "name",
+    "org",
+    "version",
+    "root",
+    "types"
+  ],
   "properties": {
-    "schema_version": {"type": "integer", "minimum": 1},
-    "name": {"type": "string", "minLength": 1},
-    "org": {"type": "string", "minLength": 1},
-    "version": {"type": "string", "minLength": 1},
-    "root": {"type": "string", "minLength": 1},
-    "description": {"type": "string"},
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "org": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
     "types": {
       "type": "array",
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
-    "scripts_root": {"type": "string"},
+    "scripts_root": {
+      "type": "string"
+    },
     "owners": {
       "type": "array",
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "tags": {
       "type": "array",
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
-    "registry": {"type": "string", "minLength": 1},
+    "registry": {
+      "type": "string",
+      "minLength": 1
+    },
     "dependencies": {
       "type": "array",
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }

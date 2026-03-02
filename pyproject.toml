@@ -43,12 +43,8 @@ base = [
   "hypothesis>=6.0",
   "docstr-coverage>=2.3.2",
 ]
-"python_version < '3.8'" = [
-  "tox<4",
-]
-"python_version >= '3.8'" = [
-  "tox>=4",
-]
+"python_version < '3.8'" = ["tox<4"]
+"python_version >= '3.8'" = ["tox>=4"]
 "python_version >= '3.9'" = [
   "mdformat==0.7.22",
   "mdformat-gfm==0.4.1",
@@ -67,29 +63,14 @@ base = [
   "pydeps==3.0.2",
   "pyan3==1.2.0",
 ]
-"python_version < '3.14'" = [
-  "docformatter==1.7.5",
-]
+"python_version < '3.14'" = ["docformatter==1.7.5"]
 
 # ------------------------------------------------------------------------------
 # Optional Requirements Groups (SSOT)
 # ------------------------------------------------------------------------------
 [tool.di_effect.optional_requirements_groups]
-pydantic2_extras = [
-  "langchain",
-  "llama-index",
-  "mcp",
-  "openai",
-]
-pydantic1_exclude_extras = [
-  "airflow",
-  "dagster",
-  "datahub",
-  "dolphindb",
-  "openlineage",
-  "prefect",
-  "soda",
-]
+pydantic2_extras = ["langchain", "llama-index", "mcp", "openai"]
+pydantic1_exclude_extras = ["airflow", "dagster", "datahub", "dolphindb", "openlineage", "prefect", "soda"]
 
 [tool.di_effect.optional_requirements_groups.pydantic2_profiles]
 orchestration = ["airflow", "dagster", "prefect"]
@@ -101,10 +82,7 @@ dataeng = ["soda"]
 # Optional Requirements Constraints (SSOT)
 # ------------------------------------------------------------------------------
 [tool.di_effect.optional_requirements_constraints]
-pydantic2 = [
-  "markdown-it-py<4",
-  "packaging>=26",
-]
+pydantic2 = ["markdown-it-py<4", "packaging>=26"]
 
 # ------------------------------------------------------------------------------
 # Pytest
@@ -224,16 +202,8 @@ source = [
   "di_effect_tooling",
 ]
 parallel = true
-disable_warnings = [
-  "module-not-imported",
-  "module-not-measured",
-  "no-data-collected",
-]
-omit = [
-  "*/tests/*",
-  "*/test_*.py",
-  "*/__main__.py",
-]
+disable_warnings = ["module-not-imported", "module-not-measured", "no-data-collected"]
+omit = ["*/tests/*", "*/test_*.py", "*/__main__.py"]
 
 [tool.coverage.report]
 exclude_lines = [
@@ -417,7 +387,8 @@ exclude = [
 [tool.ruff.lint]
 select = [
   "F",
-  "E", "W",
+  "E",
+  "W",
   "D",
   "I",
   "N",
@@ -462,15 +433,7 @@ ignore = [
   "RUF022",
   "PLC0415",
 ]
-extend-select = [
-  "DOC102",
-  "DOC201",
-  "DOC202",
-  "DOC402",
-  "DOC403",
-  "DOC501",
-  "DOC502",
-]
+extend-select = ["DOC102", "DOC201", "DOC202", "DOC402", "DOC403", "DOC501", "DOC502"]
 preview = true
 explicit-preview-rules = true
 
@@ -479,30 +442,70 @@ max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = [
-  "S101", "PLR2004", "ARG001", "ARG002", "PLR0913",
-  "B017", "PT011", "E402", "E701", "PT015", "B011",
-  "PT017", "PLW1641", "F811", "DTZ001", "DTZ005",
-  "DTZ011", "RUF043", "RUF012", "PT012", "N806",
-  "F841", "B904", "PLR0124", "N813", "ARG005",
-  "N801", "E741", "E731", "N818", "B018", "B023",
-  "A", "BLE", "FBT", "S", "T20", "C90", "PLR", "RUF100",
-  "D", "DOC",
+  "S101",
+  "PLR2004",
+  "ARG001",
+  "ARG002",
+  "PLR0913",
+  "B017",
+  "PT011",
+  "E402",
+  "E701",
+  "PT015",
+  "B011",
+  "PT017",
+  "PLW1641",
+  "F811",
+  "DTZ001",
+  "DTZ005",
+  "DTZ011",
+  "RUF043",
+  "RUF012",
+  "PT012",
+  "N806",
+  "F841",
+  "B904",
+  "PLR0124",
+  "N813",
+  "ARG005",
+  "N801",
+  "E741",
+  "E731",
+  "N818",
+  "B018",
+  "B023",
+  "A",
+  "BLE",
+  "FBT",
+  "S",
+  "T20",
+  "C90",
+  "PLR",
+  "RUF100",
+  "D",
+  "DOC",
 ]
-"scripts/**/*.py" = [
-  "T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100",
-]
+"scripts/**/*.py" = ["T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100"]
 "scripts/benchmarks/*.py" = ["DTZ005", "PLR2004"]
 "__init__.py" = ["F401", "F403", "F405"]
 "examples/**/*.py" = [
-  "T201", "INP001", "N999", "PLR2004", "F841", "ARG005",
-  "A", "BLE", "FBT", "S", "T20", "C90", "PLR", "RUF100",
+  "T201",
+  "INP001",
+  "N999",
+  "PLR2004",
+  "F841",
+  "ARG005",
+  "A",
+  "BLE",
+  "FBT",
+  "S",
+  "T20",
+  "C90",
+  "PLR",
+  "RUF100",
 ]
-"tools/**/*.py" = [
-  "T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100",
-]
-"packages/di-effect-cli/src/di_effect_cli/doctor/**/*.py" = [
-  "C90", "PLR", "S", "RUF100",
-]
+"tools/**/*.py" = ["T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100"]
+"packages/di-effect-cli/src/di_effect_cli/doctor/**/*.py" = ["C90", "PLR", "S", "RUF100"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

@@ -3,37 +3,80 @@
   "$id": "https://di-effect.dev/schema/resource-lock.json",
   "title": "di-effect resource lock",
   "type": "object",
-  "required": ["schema_version", "release", "resources"],
+  "required": [
+    "schema_version",
+    "release",
+    "resources"
+  ],
   "properties": {
-    "schema_version": {"type": "integer", "minimum": 1},
-    "release": {"type": "string", "minLength": 1},
-    "generated_at": {"type": "string"},
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "release": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string"
+    },
     "packs": {
       "type": "object",
-      "additionalProperties": {"type": "string"}
+      "additionalProperties": {
+        "type": "string"
+      }
     },
     "sources": {
       "type": "object",
       "properties": {
-        "packs_root": {"type": "string", "minLength": 1},
+        "packs_root": {
+          "type": "string",
+          "minLength": 1
+        },
         "packs": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["pack", "root", "manifest", "version"],
+            "required": [
+              "pack",
+              "root",
+              "manifest",
+              "version"
+            ],
             "properties": {
-              "pack": {"type": "string", "minLength": 1},
-              "root": {"type": "string", "minLength": 1},
-              "manifest": {"type": "string", "minLength": 1},
-              "version": {"type": "string", "minLength": 1},
-              "org": {"type": "string", "minLength": 1},
+              "pack": {
+                "type": "string",
+                "minLength": 1
+              },
+              "root": {
+                "type": "string",
+                "minLength": 1
+              },
+              "manifest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "org": {
+                "type": "string",
+                "minLength": 1
+              },
               "owners": {
                 "type": "array",
-                "items": {"type": "string", "minLength": 1}
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
               },
               "tags": {
                 "type": "array",
-                "items": {"type": "string", "minLength": 1}
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
               }
             }
           }
@@ -42,7 +85,9 @@
     },
     "resources": {
       "type": "object",
-      "additionalProperties": {"type": "string"}
+      "additionalProperties": {
+        "type": "string"
+      }
     }
   }
 }

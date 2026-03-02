@@ -44,6 +44,8 @@ LINT_ALLOWED_DIRS = {
     'markdown',
     'prose',
     'python',
+    'yaml',
+    'toml',
 }
 LINT_ALLOWED_SUBDIR_FILES = {
     'python': {
@@ -63,6 +65,14 @@ LINT_ALLOWED_SUBDIR_FILES = {
         'README.md',
         'codespell.ini',
         'vale.ini',
+    },
+    'yaml': {
+        'README.md',
+        'yamllint.yaml',
+    },
+    'toml': {
+        'README.md',
+        'taplo.toml',
     },
 }
 LINT_REQUIRED_FILES = [

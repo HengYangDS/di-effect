@@ -15,9 +15,7 @@ description = "Collection helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -37,16 +35,12 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-bidict = [
-  "bidict>=0.21.4",
-]
+bidict = ["bidict>=0.21.4"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-collections[bidict]",
-]
+all = ["di-effect-collections[bidict]"]
 
 # ==============================================================================
 # Build Tool Configuration

@@ -15,7 +15,7 @@ version: 2
 build:
   os: ubuntu-22.04
   tools:
-    python: "3.12" # SSOT: tool.di_effect.python.default
+    python: '3.12' # SSOT: tool.di_effect.python.default
 
 # ==============================================================================
 # Python Install (Docs Dependencies)
@@ -23,10 +23,10 @@ build:
 python:
   install:
     # Docs deps live in di-effect-core extras (SSOT).
-    - method: pip
-      path: packages/di-effect-core
-      extra_requirements:
-        - docs
+  - method: pip
+    path: packages/di-effect-core
+    extra_requirements:
+    - docs
 
 # ==============================================================================
 # Sphinx
@@ -40,5 +40,5 @@ sphinx:
 # Output Formats
 # ==============================================================================
 formats:
-  - pdf
-  - epub
+- pdf
+- epub

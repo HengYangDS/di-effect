@@ -15,9 +15,7 @@ description = "Optional utilities for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -52,24 +50,14 @@ config = [
   "pydantic>=1.10,<2; python_version >= '3.8'",
 ]
 
-datetime = [
-  "python-dateutil>=2.8.0",
-]
+datetime = ["python-dateutil>=2.8.0"]
 
-logging = [
-  "structlog>=20.1,<23; python_version < '3.8'",
-  "structlog>=21.1; python_version >= '3.8'",
-  "rich>=10.0.0",
-]
+logging = ["structlog>=20.1,<23; python_version < '3.8'", "structlog>=21.1; python_version >= '3.8'", "rich>=10.0.0"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-stdlib[config]",
-  "di-effect-stdlib[datetime]",
-  "di-effect-stdlib[logging]",
-]
+all = ["di-effect-stdlib[config]", "di-effect-stdlib[datetime]", "di-effect-stdlib[logging]"]
 
 # ==============================================================================
 # Build Tool Configuration

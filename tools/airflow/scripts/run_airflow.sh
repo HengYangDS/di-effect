@@ -9,7 +9,7 @@ AIRFLOW_ADMIN_FIRSTNAME="${AIRFLOW_ADMIN_FIRSTNAME:-admin}"
 AIRFLOW_ADMIN_LASTNAME="${AIRFLOW_ADMIN_LASTNAME:-admin}"
 AIRFLOW_BOOTSTRAP_PACKAGES="${AIRFLOW_BOOTSTRAP_PACKAGES:-apache-airflow-providers-fab psycopg2-binary pymysql pandas dolphindb faker tomli attrs pyrsistent pluggy lazy-object-proxy cachetools croniter graphlib-backport}"
 
-pip install --no-cache-dir ${AIRFLOW_BOOTSTRAP_PACKAGES}
+pip install --no-cache-dir "${AIRFLOW_BOOTSTRAP_PACKAGES}"
 
 airflow db migrate
 airflow users create \

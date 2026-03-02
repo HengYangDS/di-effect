@@ -1,14 +1,14 @@
 extends: existence
-message: "Avoid relative time term '%s'. Use absolute dates or defined SLAs."
+message: Avoid relative time term '%s'. Use absolute dates or defined SLAs.
 ignorecase: true
 level: error
 tokens:
-  - "\\btoday\\b"
-  - "\\btomorrow\\b"
-  - "\\byesterday\\b"
-  - "\\bcurrently\\b"
-  - "\\brecently\\b"
-  - "\\bsoon\\b"
-  - "\\blater\\b"
-  - "\\basap\\b"
-  - "\\bshortly\\b"
+- \btoday\b
+- \btomorrow\b
+- \byesterday\b
+- \bcurrently\b
+- \brecently\b
+- \bsoon\b
+- \blater\b
+- \basap\b
+- \bshortly\b

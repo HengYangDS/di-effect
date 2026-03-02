@@ -15,9 +15,7 @@ description = "Performance and resilience extensions for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -45,22 +43,14 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-parallel = [
-  "joblib>=1.0.0",
-]
+parallel = ["joblib>=1.0.0"]
 
-redis = [
-  "redis>=3.5.0; python_version < '3.7'",
-  "redis>=4.5.0; python_version >= '3.7'",
-]
+redis = ["redis>=3.5.0; python_version < '3.7'", "redis>=4.5.0; python_version >= '3.7'"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-perf[parallel]",
-  "di-effect-perf[redis]",
-]
+all = ["di-effect-perf[parallel]", "di-effect-perf[redis]"]
 
 # ==============================================================================
 # Build Tool Configuration

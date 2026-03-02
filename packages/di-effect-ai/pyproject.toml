@@ -15,9 +15,7 @@ description = "AI adapter helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -38,31 +36,18 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-langchain = [
-  "langchain>=1.0.0; python_version >= '3.10'",
-]
+langchain = ["langchain>=1.0.0; python_version >= '3.10'"]
 
-llama-index = [
-  "llama-index>=0.14.0; python_version >= '3.9'",
-]
+llama-index = ["llama-index>=0.14.0; python_version >= '3.9'"]
 
-mcp = [
-  "mcp>=1.0.0; python_version >= '3.10'",
-]
+mcp = ["mcp>=1.0.0; python_version >= '3.10'"]
 
-openai = [
-  "openai>=0.27.0; python_full_version >= '3.7.1'",
-]
+openai = ["openai>=0.27.0; python_full_version >= '3.7.1'"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-ai[langchain]",
-  "di-effect-ai[llama-index]",
-  "di-effect-ai[mcp]",
-  "di-effect-ai[openai]",
-]
+all = ["di-effect-ai[langchain]", "di-effect-ai[llama-index]", "di-effect-ai[mcp]", "di-effect-ai[openai]"]
 
 # ==============================================================================
 # Build Tool Configuration

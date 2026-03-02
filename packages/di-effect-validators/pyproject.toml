@@ -15,9 +15,7 @@ description = "Validation helpers and adapters for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -38,10 +36,7 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-marshmallow = [
-  "marshmallow==3.14.1; python_version < '3.7'",
-  "marshmallow>=3.18,<4; python_version >= '3.7'",
-]
+marshmallow = ["marshmallow==3.14.1; python_version < '3.7'", "marshmallow>=3.18,<4; python_version >= '3.7'"]
 
 pydantic = [
   "pydantic>=1.9,<2; python_full_version >= '3.6.1' and python_version < '3.8'",
@@ -51,10 +46,7 @@ pydantic = [
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-validators[marshmallow]",
-  "di-effect-validators[pydantic]",
-]
+all = ["di-effect-validators[marshmallow]", "di-effect-validators[pydantic]"]
 
 # ==============================================================================
 # Build Tool Configuration

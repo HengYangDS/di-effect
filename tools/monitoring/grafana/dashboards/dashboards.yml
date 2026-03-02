@@ -1,12 +1,12 @@
 apiVersion: 1
 
 providers:
-  - name: di-effect
-    orgId: 1
-    folder: "DI-Effect"
-    type: file
-    disableDeletion: false
-    editable: true
-    options:
-      path: /etc/grafana/provisioning/dashboards
-      foldersFromFilesStructure: false
+- name: di-effect
+  orgId: 1
+  folder: DI-Effect
+  type: file
+  disableDeletion: false
+  editable: true
+  options:
+    path: /etc/grafana/provisioning/dashboards
+    foldersFromFilesStructure: false

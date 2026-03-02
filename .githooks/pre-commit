@@ -39,7 +39,7 @@ def _run(
         kwargs['stderr'] = subprocess.PIPE
     if cwd is not None:
         kwargs['cwd'] = str(cwd)
-    return subprocess.run(command, check=check, **kwargs)
+    return subprocess.run(command, check=check, **kwargs)  # noqa: S603
 
 
 def _repo_root() -> Path:

@@ -1,10 +1,10 @@
 paths:
-  - packages
-exclude: '.*(?:^|[\\/])__init__\.py$|.*(?:^|[\\/])(tests|examples|scripts|tools|docs|var|build|dist|\.venv)(?:[\\/].*)?$'
+- packages
+exclude: .*(?:^|[\\/])__init__\.py$|.*(?:^|[\\/])(tests|examples|scripts|tools|docs|var|build|dist|\.venv)(?:[\\/].*)?$
 fail_under: 95
 skip_private: true
 skip_magic: true
 skip_init: true
 ignore_patterns:
-  '.*':
-    - '^[a-z_].*\.(decorator|wrapper|factory|predicate|async_handler|sync_handler|runner|run|composed|cached_factory|call|identity|config_command|graph|init|plan|plugins_command|get_async_semaphore)$'
+  .*:
+  - ^[a-z_].*\.(decorator|wrapper|factory|predicate|async_handler|sync_handler|runner|run|composed|cached_factory|call|identity|config_command|graph|init|plan|plugins_command|get_async_semaphore)$

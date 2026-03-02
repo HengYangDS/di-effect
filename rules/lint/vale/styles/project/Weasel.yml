@@ -1,13 +1,13 @@
 extends: existence
-message: "Avoid vague qualifier '%s'."
+message: Avoid vague qualifier '%s'.
 ignorecase: true
 level: warning
 tokens:
-  - obviously
-  - clearly
-  - simply
-  - just
-  - trivial
-  - triviality
-  - easy
-  - easily
+- obviously
+- clearly
+- simply
+- just
+- trivial
+- triviality
+- easy
+- easily

@@ -2,171 +2,213 @@ repos:
   # ============================================================================
   # Upstream Hygiene (fast, auto-fixable)
   # ============================================================================
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
-    hooks:
-      - id: check-added-large-files
-      - id: check-byte-order-marker
-      - id: check-merge-conflict
-      - id: check-toml
-      - id: check-yaml
-      - id: end-of-file-fixer
-      - id: mixed-line-ending
-        args: [--fix=lf]
-      - id: trailing-whitespace
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: v4.6.0
+  hooks:
+  - id: check-added-large-files
+  - id: check-byte-order-marker
+  - id: check-merge-conflict
+  - id: check-toml
+  - id: check-yaml
+  - id: check-json
+    exclude: ^rules/lint/baselines/pydoclint-baseline\.json$
+  - id: pretty-format-json
+    args: [--autofix, --indent, '2', --no-sort-keys]
+    exclude: ^rules/lint/baselines/pydoclint-baseline\.json$
+  - id: end-of-file-fixer
+  - id: mixed-line-ending
+    args: [--fix=lf]
+  - id: trailing-whitespace
+
+  # ============================================================================
+  # Shell (format + lint)
+  # ============================================================================
+- repo: https://github.com/scop/pre-commit-shfmt
+  rev: v3.12.0-2
+  hooks:
+  - id: shfmt
+    args: [-i, '2', -bn, -ci, -s]
+- repo: https://github.com/shellcheck-py/shellcheck-py
+  rev: v0.11.0.1
+  hooks:
+  - id: shellcheck
+    args: [--severity=style]
+    types: [shell]
+
+  # ============================================================================
+  # Config formats (YAML/JSON/TOML)
+  # ============================================================================
+- repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
+  rev: v2.16.0
+  hooks:
+  - id: pretty-format-yaml
+    args: [--autofix, --indent, '2']
+    exclude: ^\.config/lint/markdown/\.markdownlint-cli2\.yaml$
+- repo: https://github.com/adrienverge/yamllint
+  rev: v1.35.1
+  hooks:
+  - id: yamllint
+    args: [-c, .config/lint/yaml/yamllint.yaml]
+- repo: https://github.com/ComPWA/taplo-pre-commit
+  rev: v0.9.3
+  hooks:
+  - id: taplo-format
+    args: [--config, .config/lint/toml/taplo.toml]
+  - id: taplo-lint
+    args: [--config, .config/lint/toml/taplo.toml]
 
   # ============================================================================
   # Ruff (pinned, consistent tooling)
   # ============================================================================
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.1
-    hooks:
-      - id: ruff
-        name: Ruff lint (changed files)
-        types: [python]
-      - id: ruff-format
-        name: Ruff format (check-only)
-        args: [--check]
-        types: [python]
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.15.1
+  hooks:
+  - id: ruff
+    name: Ruff lint (changed files)
+    types: [python]
+  - id: ruff-format
+    name: Ruff format (check-only)
+    args: [--check]
+    types: [python]
 
   # ============================================================================
   # Local Repo Gates
   # ============================================================================
-  - repo: local
-    hooks:
+- repo: local
+  hooks:
       # ------------------------------------------------------------------------
       # Code Quality
       # ------------------------------------------------------------------------
-      - id: docformatter
-        name: Docstring format (docformatter)
-        entry: python -m scripts.run.run_docformatter
-        language: system
-        types: [python]
-      - id: pydoclint
-        name: Docstring signature lint (pydoclint)
-        entry: python -m scripts.run.run_pydoclint
-        language: system
-        types: [python]
-        files: ^packages/
-      - id: mypy
-        name: Mypy type check (SSOT)
-        entry: python -m scripts.run.run_mypy --no-daemon
-        language: system
-        pass_filenames: true
-        files: ^packages/
-        types: [python]
-      - id: check-module-layout
-        name: Check module layout (RUN-95)
-        entry: python -m scripts.checks.check_module_layout --changed-only
-        language: system
-        pass_filenames: false
-        types: [python]
-      - id: check-visibility-paths
-        name: Check visibility boundaries (SSOT)
-        entry: python -m scripts.checks.check_visibility_paths --changed-only
-        language: system
-        pass_filenames: false
-        types: [python]
-      - id: check-config-layout
-        name: Check config layout (SSOT)
-        entry: python -m scripts.checks.check_config_layout
-        language: system
-        pass_filenames: false
-        files: ^(\.pre-commit-config\.yaml|\.config/)
-      - id: check-spec-deltas
-        name: Require spec delta for code changes
-        entry: python -m scripts.checks.check_spec_deltas
-        language: system
-        pass_filenames: false
-        files: ^(packages/|examples/|scripts/|tools/|tests/)
-      - id: check-script-literals
-        name: Check script literals (SQL/DDB)
-        entry: python -m scripts.checks.check_script_literals
-        language: system
-        pass_filenames: false
-        files: \.(py|pyi|md|rst|toml|json|ya?ml)$
-      - id: check-format-selection
-        name: Check format selection (SSOT)
-        entry: python -m scripts.checks.check_format_selection
-        language: system
-        pass_filenames: false
-        files: \.(toml|json|ya?ml|xml|ini|cfg|json5|jsonc|hcl|cue|dhall|jsonnet|nickel|star|proto|avsc|avdl|fbs|capnp)$
-      - id: run-compliance-report
-        name: Compliance report (format selection)
-        entry: python -m scripts.run.run_compliance_report --check
-        language: system
-        pass_filenames: false
-        files: ^(scripts/checks/check_format_selection\.py|scripts/checks/check_script_literals\.py|scripts/run/run_compliance_report\.py|.*\.(toml|json|ya?ml|xml|ini|cfg|json5|jsonc|hcl|cue|dhall|jsonnet|nickel|star|proto|avsc|avdl|fbs|capnp))$
+  - id: docformatter
+    name: Docstring format (docformatter)
+    entry: python -m scripts.run.run_docformatter
+    language: system
+    types: [python]
+  - id: pydoclint
+    name: Docstring signature lint (pydoclint)
+    entry: python -m scripts.run.run_pydoclint
+    language: system
+    types: [python]
+    files: ^packages/
+  - id: mypy
+    name: Mypy type check (SSOT)
+    entry: python -m scripts.run.run_mypy --no-daemon
+    language: system
+    pass_filenames: true
+    files: ^packages/
+    types: [python]
+  - id: check-module-layout
+    name: Check module layout (RUN-95)
+    entry: python -m scripts.checks.check_module_layout --changed-only
+    language: system
+    pass_filenames: false
+    types: [python]
+  - id: check-visibility-paths
+    name: Check visibility boundaries (SSOT)
+    entry: python -m scripts.checks.check_visibility_paths --changed-only
+    language: system
+    pass_filenames: false
+    types: [python]
+  - id: check-config-layout
+    name: Check config layout (SSOT)
+    entry: python -m scripts.checks.check_config_layout
+    language: system
+    pass_filenames: false
+    files: ^(\.pre-commit-config\.yaml|\.config/)
+  - id: check-spec-deltas
+    name: Require spec delta for code changes
+    entry: python -m scripts.checks.check_spec_deltas
+    language: system
+    pass_filenames: false
+    files: ^(packages/|examples/|scripts/|tools/|tests/)
+  - id: check-script-literals
+    name: Check script literals (SQL/DDB)
+    entry: python -m scripts.checks.check_script_literals
+    language: system
+    pass_filenames: false
+    files: \.(py|pyi|md|rst|toml|json|ya?ml)$
+  - id: check-format-selection
+    name: Check format selection (SSOT)
+    entry: python -m scripts.checks.check_format_selection
+    language: system
+    pass_filenames: false
+    files: \.(toml|json|ya?ml|xml|ini|cfg|json5|jsonc|hcl|cue|dhall|jsonnet|nickel|star|proto|avsc|avdl|fbs|capnp)$
+  - id: run-compliance-report
+    name: Compliance report (format selection)
+    entry: python -m scripts.run.run_compliance_report --check
+    language: system
+    pass_filenames: false
+    files: ^(scripts/checks/check_format_selection\.py|scripts/checks/check_script_literals\.py|scripts/run/run_compliance_report\.py|.*\.(toml|json|ya?ml|xml|ini|cfg|json5|jsonc|hcl|cue|dhall|jsonnet|nickel|star|proto|avsc|avdl|fbs|capnp))$
 
       # ------------------------------------------------------------------------
       # Repository Policy and Metadata
       # ------------------------------------------------------------------------
-      - id: ide-settings-check
-        name: IDE settings sync check
-        entry: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
-        language: system
-        pass_filenames: false
-        files: ^\.config/ide/pycharm/
-      - id: run-package-metadata-policy
-        name: Run package metadata policy sync check
-        entry: python -m scripts.sync.sync_package_metadata_policy --check
-        language: system
-        pass_filenames: false
-        files: ^(packages/|docs/ssot/)
-      - id: check-typevar-imports
-        name: Check TypeVar imports (SSOT-13)
-        entry: python -m scripts.checks.check_typevar_imports
-        language: system
-        pass_filenames: false
-        args: [packages/di-effect-core/src/di_effect_core]
-        files: ^packages/di-effect-core/
-      - id: check-adr-code-links
-        name: Check ADR code links (SSOT)
-        entry: python -m scripts.checks.check_adr_code_links
-        language: system
-        pass_filenames: false
-        files: ^(docs/ssot/adr/|packages/|scripts/checks/check_adr_code_links\\.py)
+  - id: ide-settings-check
+    name: IDE settings sync check
+    entry: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+    language: system
+    pass_filenames: false
+    files: ^\.config/ide/pycharm/
+  - id: run-package-metadata-policy
+    name: Run package metadata policy sync check
+    entry: python -m scripts.sync.sync_package_metadata_policy --check
+    language: system
+    pass_filenames: false
+    files: ^(packages/|docs/ssot/)
+  - id: check-typevar-imports
+    name: Check TypeVar imports (SSOT-13)
+    entry: python -m scripts.checks.check_typevar_imports
+    language: system
+    pass_filenames: false
+    args: [packages/di-effect-core/src/di_effect_core]
+    files: ^packages/di-effect-core/
+  - id: check-adr-code-links
+    name: Check ADR code links (SSOT)
+    entry: python -m scripts.checks.check_adr_code_links
+    language: system
+    pass_filenames: false
+    files: ^(docs/ssot/adr/|packages/|scripts/checks/check_adr_code_links\.py)
 
       # ------------------------------------------------------------------------
       # Documentation Fixups (apply before lint/checks)
       # ------------------------------------------------------------------------
-      - id: normalize-markdown-eof
-        name: Normalize markdown EOF
-        entry: python -m scripts.maintenance.normalize_markdown_eof
-        language: system
-        files: \.md$
-      - id: normalize-markdown-thematic-breaks
-        name: Normalize markdown thematic breaks
-        entry: python -m scripts.maintenance.normalize_markdown_thematic_breaks
-        language: system
-        files: \.md$
+  - id: normalize-markdown-eof
+    name: Normalize markdown EOF
+    entry: python -m scripts.maintenance.normalize_markdown_eof
+    language: system
+    files: \.md$
+  - id: normalize-markdown-thematic-breaks
+    name: Normalize markdown thematic breaks
+    entry: python -m scripts.maintenance.normalize_markdown_thematic_breaks
+    language: system
+    files: \.md$
 
       # ------------------------------------------------------------------------
       # Documentation Formatting and Linting
       # ------------------------------------------------------------------------
-      - id: codespell
-        name: Spelling check (codespell)
-        entry: python -m codespell_lib --config .config/lint/prose/codespell.ini
-        language: system
-        files: \.(md|rst|txt|py|toml|yml|yaml|json|ini|cfg)$
-      - id: vale
-        name: Prose lint (vale)
-        entry: python -m scripts.run.run_vale --include-ssot
-        language: system
-        files: ^(docs/|rules/).*\.md$
-      - id: doc-checks-fast
-        name: Documentation checks (fast)
-        entry: python -m scripts.run.run_doc_checks_fast
-        language: system
-        pass_filenames: false
-        files: \.md$
+  - id: codespell
+    name: Spelling check (codespell)
+    entry: python -m codespell_lib --config .config/lint/prose/codespell.ini
+    language: system
+    files: \.(md|rst|txt|py|toml|yml|yaml|json|ini|cfg)$
+  - id: vale
+    name: Prose lint (vale)
+    entry: python -m scripts.run.run_vale --include-ssot
+    language: system
+    files: ^(docs/|rules/).*\.md$
+  - id: doc-checks-fast
+    name: Documentation checks (fast)
+    entry: python -m scripts.run.run_doc_checks_fast
+    language: system
+    pass_filenames: false
+    files: \.md$
 
       # ------------------------------------------------------------------------
       # Documentation Metrics
       # ------------------------------------------------------------------------
-      - id: check-doc-metrics
-        name: Generate documentation metrics
-        entry: python -m scripts.checks.check_doc_metrics
-        language: system
-        files: ^docs/.*\.md$
-        stages: [manual]
+  - id: check-doc-metrics
+    name: Generate documentation metrics
+    entry: python -m scripts.checks.check_doc_metrics
+    language: system
+    files: ^docs/.*\.md$
+    stages: [manual]

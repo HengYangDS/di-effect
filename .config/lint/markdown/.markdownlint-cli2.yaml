@@ -32,7 +32,7 @@ config:
     tables: false
     headings: false
   MD035:
-    style: "---"
+    style: '---'
   MD040: true
   MD041: false
   MD046:
@@ -52,11 +52,11 @@ config:
   MD026: false
   MD033:
     allowed_elements:
-      - details
-      - summary
-      - kbd
-      - sub
-      - sup
+    - details
+    - summary
+    - kbd
+    - sub
+    - sup
   MD043: false
   MD044: false
   MD051: false
@@ -64,7 +64,7 @@ config:
 # Section fragments start at H3 in split SSOT docs.
 overrides:
   - files:
-      - "docs/ssot/**/[0-9][0-9]_*.md"
+      - docs/ssot/**/[0-9][0-9]_*.md
     config:
       MD001: false
 
@@ -74,13 +74,13 @@ globs:
 
 # Exclusions
 ignores:
-  - ".git/**"
-  - ".venv/**"
-  - "venv/**"
-  - "var/**"
-  - "packages/**/var/**"
-  - "node_modules/**"
-  - "dist/**"
-  - "build/**"
-  - ".tox/**"
-  - "docs/_generated/**"
+- .git/**
+- .venv/**
+- venv/**
+- var/**
+- packages/**/var/**
+- node_modules/**
+- dist/**
+- build/**
+- .tox/**
+- docs/_generated/**

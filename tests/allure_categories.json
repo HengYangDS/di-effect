@@ -1,57 +1,79 @@
 [
   {
     "name": "Assertion failures",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*AssertionError.*"
   },
   {
     "name": "Dependency errors",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*DependencyError.*"
   },
   {
     "name": "Authentication errors",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*Access denied for user.*|.*authentication failed.*|.*invalid credentials.*|.*not authorized.*|.*permission denied for relation.*"
   },
   {
     "name": "Database errors",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*OperationalError.*|.*ProgrammingError.*|.*IntegrityError.*|.*DatabaseError.*"
   },
   {
     "name": "Import errors",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*ModuleNotFoundError.*|.*ImportError.*"
   },
   {
     "name": "Data quality errors",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*row_count.*|.*schema mismatch.*|.*psi drift.*|.*ks drift.*"
   },
   {
     "name": "Network errors",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*ConnectionError.*|.*ConnectionRefusedError.*|.*socket\\.gaierror.*|.*Name or service not known.*|.*Temporary failure in name resolution.*"
   },
   {
     "name": "Filesystem errors",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*FileNotFoundError.*|.*PermissionError.*|.*IsADirectoryError.*|.*NotADirectoryError.*"
   },
   {
     "name": "Value errors",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*ValueError.*"
   },
   {
     "name": "Key errors",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*KeyError.*"
   },
   {
     "name": "Timeouts",
-    "matchedStatuses": ["failed"],
+    "matchedStatuses": [
+      "failed"
+    ],
     "traceRegex": ".*Timeout.*"
   }
 ]

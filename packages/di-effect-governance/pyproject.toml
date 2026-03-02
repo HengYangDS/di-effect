@@ -15,9 +15,7 @@ description = "Governance helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
-authors = [
-  { name = "di-effect contributors" }
-]
+authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
 # Runtime Dependencies
@@ -38,21 +36,14 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-datahub = [
-  "acryl-datahub>=0.10.0; python_version >= '3.8'",
-]
+datahub = ["acryl-datahub>=0.10.0; python_version >= '3.8'"]
 
-openlineage = [
-  "openlineage-client>=1.0.0; python_version >= '3.8'",
-]
+openlineage = ["openlineage-client>=1.0.0; python_version >= '3.8'"]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = [
-  "di-effect-governance[datahub]",
-  "di-effect-governance[openlineage]",
-]
+all = ["di-effect-governance[datahub]", "di-effect-governance[openlineage]"]
 
 # ==============================================================================
 # Build Tool Configuration

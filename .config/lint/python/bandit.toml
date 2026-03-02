@@ -1,7 +1,5 @@
 [tool.bandit]
-targets = [
-  "packages",
-]
+targets = ["packages"]
 exclude_dirs = [
   ".git",
   ".idea",

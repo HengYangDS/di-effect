@@ -6,16 +6,16 @@ services:
       POSTGRES_PASSWORD: ${DI_EFFECT_IT_POSTGRES_PASSWORD}
       POSTGRES_DB: ${DI_EFFECT_IT_POSTGRES_DB}
     ports:
-      - "5432:5432"
+    - 5432:5432
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: [CMD-SHELL, pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB]
       interval: 5s
       timeout: 5s
       retries: 20
     volumes:
-      - ../../var/tools/integration/postgres:/var/lib/postgresql/data
+    - ../../var/tools/integration/postgres:/var/lib/postgresql/data
     networks:
-      - tools_default
+    - tools_default
 
   mysql:
     image: mysql:8
@@ -25,23 +25,23 @@ services:
       MYSQL_USER: ${DI_EFFECT_IT_MYSQL_USER}
       MYSQL_PASSWORD: ${DI_EFFECT_IT_MYSQL_PASSWORD}
     ports:
-      - "3306:3306"
+    - 3306:3306
     healthcheck:
       test:
-        - CMD-SHELL
-        - mysqladmin ping -h 127.0.0.1 -u "$$MYSQL_USER" -p"$$MYSQL_PASSWORD"
+      - CMD-SHELL
+      - mysqladmin ping -h 127.0.0.1 -u "$$MYSQL_USER" -p"$$MYSQL_PASSWORD"
       interval: 5s
       timeout: 10s
       retries: 30
     volumes:
-      - ../../var/tools/integration/mysql:/var/lib/mysql
+    - ../../var/tools/integration/mysql:/var/lib/mysql
     networks:
-      - tools_default
+    - tools_default
 
   mysql-bootstrap:
     image: mysql:8
     depends_on:
-      - mysql
+    - mysql
     environment:
       MYSQL_HOST: ${DI_EFFECT_IT_MYSQL_HOST}
       MYSQL_ROOT_PASSWORD: ${DI_EFFECT_IT_MYSQL_ROOT_PASSWORD}
@@ -50,52 +50,52 @@ services:
       MYSQL_PASSWORD: ${DI_EFFECT_IT_MYSQL_PASSWORD}
       MYSQL_BOOTSTRAP_USERS: ${DI_EFFECT_IT_MYSQL_BOOTSTRAP_USERS}
     entrypoint:
-      - /bin/bash
-      - /opt/di-effect/tools/integration/scripts/bootstrap_mysql.sh
+    - /bin/bash
+    - /opt/di-effect/tools/integration/scripts/bootstrap_mysql.sh
     networks:
-      - tools_default
+    - tools_default
 
   mssql:
     image: ${MSSQL_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
     profiles:
-      - heavy
+    - heavy
     environment:
-      ACCEPT_EULA: "Y"
+      ACCEPT_EULA: Y
       MSSQL_SA_PASSWORD: ${DI_EFFECT_IT_MSSQL_SA_PASSWORD}
       SA_PASSWORD: ${DI_EFFECT_IT_MSSQL_SA_PASSWORD}
-      MSSQL_PID: "Developer"
+      MSSQL_PID: Developer
       MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
     ports:
-      - "1433:1433"
+    - 1433:1433
     healthcheck:
       test:
-        - CMD-SHELL
-        - >-
-          if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $$MSSQL_SA_PASSWORD -C -Q 'SELECT 1';
-          elif [ -x /opt/mssql-tools/bin/sqlcmd ]; then /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $$MSSQL_SA_PASSWORD -C -Q 'SELECT 1';
-          else exit 1; fi
+      - CMD-SHELL
+      - >-
+        if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $$MSSQL_SA_PASSWORD -C -Q 'SELECT 1';
+        elif [ -x /opt/mssql-tools/bin/sqlcmd ]; then /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $$MSSQL_SA_PASSWORD -C -Q 'SELECT 1';
+        else exit 1; fi
       interval: 10s
       timeout: 10s
       retries: 30
       start_period: 30s
     volumes:
-      - ${MSSQL_DATA_DIR:-mssql_data}:/var/opt/mssql
+    - ${MSSQL_DATA_DIR:-mssql_data}:/var/opt/mssql
     networks:
-      - tools_default
+    - tools_default
 
   redis:
     image: redis:7
     ports:
-      - "6379:6379"
+    - 6379:6379
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [CMD, redis-cli, ping]
       interval: 5s
       timeout: 5s
       retries: 30
     volumes:
-      - ../../var/tools/integration/redis:/data
+    - ../../var/tools/integration/redis:/data
     networks:
-      - tools_default
+    - tools_default
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -103,65 +103,65 @@ services:
       RABBITMQ_DEFAULT_USER: ${DI_EFFECT_IT_RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${DI_EFFECT_IT_RABBITMQ_PASSWORD}
     ports:
-      - "5672:5672"
-      - "15672:15672"
+    - 5672:5672
+    - 15672:15672
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
       interval: 10s
       timeout: 10s
       retries: 30
     volumes:
-      - ../../var/tools/integration/rabbitmq:/var/lib/rabbitmq
+    - ../../var/tools/integration/rabbitmq:/var/lib/rabbitmq
     networks:
-      - tools_default
+    - tools_default
 
   kafka:
     image: redpandadata/redpanda:v23.3.12
     command:
-      - redpanda
-      - start
-      - --overprovisioned
-      - --smp
-      - "1"
-      - --memory
-      - "1G"
-      - --reserve-memory
-      - "0M"
-      - --node-id
-      - "1"
-      - --kafka-addr
-      - "${DI_EFFECT_IT_KAFKA_LISTEN_ADDR}"
-      - --advertise-kafka-addr
-      - "${DI_EFFECT_IT_KAFKA_ADVERTISE_ADDR}"
+    - redpanda
+    - start
+    - --overprovisioned
+    - --smp
+    - '1'
+    - --memory
+    - 1G
+    - --reserve-memory
+    - 0M
+    - --node-id
+    - '1'
+    - --kafka-addr
+    - ${DI_EFFECT_IT_KAFKA_LISTEN_ADDR}
+    - --advertise-kafka-addr
+    - ${DI_EFFECT_IT_KAFKA_ADVERTISE_ADDR}
     ports:
-      - "9092:9092"
+    - 9092:9092
     healthcheck:
-      test: ["CMD-SHELL", "rpk cluster health || exit 1"]
+      test: [CMD-SHELL, rpk cluster health || exit 1]
       interval: 10s
       timeout: 10s
       retries: 30
     volumes:
-      - ../../var/tools/integration/redpanda:/var/lib/redpanda/data
+    - ../../var/tools/integration/redpanda:/var/lib/redpanda/data
     networks:
-      - tools_default
+    - tools_default
 
   dolphindb:
     image: dolphindb/dolphindb:v3.00.4
     profiles:
-      - heavy
+    - heavy
     ports:
-      - "8848:8848"
+    - 8848:8848
     volumes:
-      - ../../var/tools/integration/dolphindb:/data/ddb/server/data
+    - ../../var/tools/integration/dolphindb:/data/ddb/server/data
     networks:
-      - tools_default
+    - tools_default
   dolphindb-bootstrap:
     image: python:3.12-slim
     container_name: di-effect-dolphindb-bootstrap
     profiles:
-      - heavy
+    - heavy
     depends_on:
-      - dolphindb
+    - dolphindb
     environment:
       DOLPHINDB_URL: ${DI_EFFECT_IT_DOLPHINDB_URL}
       DOLPHINDB_USER: ${DI_EFFECT_IT_DOLPHINDB_USER}
@@ -170,12 +170,12 @@ services:
       DOLPHINDB_BOOTSTRAP_PASSWORDS: ${DI_EFFECT_IT_DOLPHINDB_BOOTSTRAP_PASSWORDS}
       PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
     volumes:
-      - ../../:/opt/di-effect
+    - ../../:/opt/di-effect
     entrypoint:
-      - /bin/bash
-      - /opt/di-effect/tools/integration/scripts/bootstrap_dolphindb.sh
+    - /bin/bash
+    - /opt/di-effect/tools/integration/scripts/bootstrap_dolphindb.sh
     networks:
-      - tools_default
+    - tools_default
 
 networks:
   tools_default:
