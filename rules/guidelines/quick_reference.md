@@ -10,7 +10,8 @@
 
 ```text
 SSOT + MECE + DRY = Single source, no overlap, no redundancy
-SOLID = Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion
+SOLID = Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation,
+Dependency Inversion
 Evidence-first optimization = Profile before optimize; do not add hot-path abstractions without data
 ```
 
