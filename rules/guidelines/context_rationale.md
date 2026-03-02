@@ -59,12 +59,24 @@ version handling.
 
 #### Visibility: Packages, Modules, and Symbols
 
+- Non-negotiable branch/scope rules
+
+  - Branch name: `task/<task-id>` only; other branches are rejected by hooks.
+  - Scope: staged paths must be a strict subset of `task.files`; `task.files` must be
+    non-empty; untracked or renamed paths outside `task.files` are rejected.
+  - Auto-include: disabled (`auto_include_unrelated=false`, `auto_include_untracked=false`).
+  - Shared files: require a single merge owner; commits to shared paths by non-owner are rejected.
+  - CI: task branches run scoped checks; full CI gates merges to dev/MR.
+
 - Public packages/modules use names without a leading underscore. Private packages/modules use a
   leading underscore and are internal-only.
+
 - Private directories (prefix `_`) are package-internal; do not import them across package
   boundaries.
+
 - Cross-package imports must target public module paths only; importing any path segment that starts
   with `_` outside the owning package is forbidden.
+
 - `__all__` is the public export contract; only public symbols belong there, and private names must
   never be exported.
 
@@ -189,8 +201,8 @@ Header intent (what belongs where):
 - Config: configuration defaults, env var keys, and config dataclasses. No I/O.
 - CLI: CLI app instance, option/argument constants, and command/callback functions.
 - Public API: exported functions/classes meant for external use (or teaching API in examples).
-- Private Helpers / Helpers: private helpers, fixtures, factories, utilities. Must not contain public
-  defs.
+- Private Helpers / Helpers: private helpers, fixtures, factories, utilities. Must not contain
+  public defs.
 - Test Data: static datasets or parameters used by tests.
 - Fixtures: pytest fixtures and setup/teardown helpers.
 - Fakes: test doubles (`Fake*`, `Stub*`, `Mock*`, `Spy*`).
