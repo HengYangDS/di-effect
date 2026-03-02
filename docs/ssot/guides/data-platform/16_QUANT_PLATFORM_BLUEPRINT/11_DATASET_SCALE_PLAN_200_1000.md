@@ -9,8 +9,8 @@
 
 Phased growth plan:
 
-| Phase | Target      | Focus                                  | Automation                        | Guardrails                            |
-| ----- | ----------- | -------------------------------------- | --------------------------------- | ------------------------------------- |
+| Phase | Target | Focus | Automation | Guardrails |
+| --- | --- | --- | --- | --- |
 | 1     | 200 -> 400  | market + daily expansion               | schema auto-capture, catalog sync | required metadata + quality checks    |
 | 2     | 400 -> 700  | alternative data (news/analyst/supply) | lineage auto-emit, classification | governance profile for sensitive data |
 | 3     | 700 -> 1000 | derived features + internal data       | data product templates            | cost caps + tier gates                |
@@ -29,8 +29,8 @@ Onboarding template (minimum metadata):
 
 Storage sizing heuristics (relative, validate with real volumes):
 
-| Category             | Share of hot storage | Share of cold storage | Notes                      |
-| -------------------- | -------------------- | --------------------- | -------------------------- |
+| Category | Share of hot storage | Share of cold storage | Notes |
+| --- | --- | --- | --- |
 | tick/quote/snapshot  | 50-70%               | 60-80%                | dominates raw volume       |
 | minute bars          | 10-20%               | 10-15%                | core research base         |
 | daily + fundamentals | 5-10%                | 5-10%                 | low volume, long retention |

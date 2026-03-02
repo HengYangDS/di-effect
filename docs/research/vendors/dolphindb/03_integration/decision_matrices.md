@@ -6,8 +6,8 @@
 
 ### DDB-03.08.01 Engine selection
 
-| Data domain           | Characteristics                     | Recommended engine | Rationale                          |
-| --------------------- | ----------------------------------- | ------------------ | ---------------------------------- |
+| Data domain | Characteristics | Recommended engine | Rationale |
+| --- | --- | --- | --- |
 | Tick/trade/order flow | high throughput, strong time series | TSDB               | optimized time-series writes/reads |
 | Bars/aggregates       | medium frequency, wide tables       | TSDB/OLAP          | balanced query and aggregation     |
 | Reference data        | frequent updates                    | PKEY               | fast updates and key lookups       |
@@ -17,8 +17,8 @@
 
 ### DDB-03.08.02 Partitioning strategy
 
-| Table type                 | Partition keys | Recommendation                  |
-| -------------------------- | -------------- | ------------------------------- |
+| Table type | Partition keys | Recommendation |
+| --- | --- | --- |
 | High-frequency time series | date + sym     | VALUE/RANGE (date) + HASH (sym) |
 | Aggregate tables           | date + sym     | VALUE (date) + HASH (sym)       |
 | Dimension tables           | sym            | HASH (sym)                      |
@@ -26,8 +26,8 @@
 
 ### DDB-03.08.03 Streaming engine mapping
 
-| Goal                         | Engine                   | Trigger            |
-| ---------------------------- | ------------------------ | ------------------ |
+| Goal | Engine | Trigger |
+| --- | --- | --- |
 | Fixed-window aggregation     | Time-Series Engine       | fixed windows      |
 | Trading-session windows      | Daily Time-Series Engine | trading sessions   |
 | Dynamic session windows      | Session Window Engine    | inactivity gaps    |

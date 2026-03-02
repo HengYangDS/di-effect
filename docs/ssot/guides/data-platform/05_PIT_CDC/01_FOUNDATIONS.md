@@ -77,8 +77,8 @@ Key takeaways:
 - Use `(source_ts, source_seq)` as the total order for merges.
 - Queries use `as_of_ts` against `[valid_from_ts, valid_to_ts)`.
 
-| Field           | Meaning           | Source            | Used for         |
-| --------------- | ----------------- | ----------------- | ---------------- |
+| Field | Meaning | Source | Used for |
+| --- | --- | --- | --- |
 | `source_ts`     | event/commit time | CDC payload       | merge ordering   |
 | `source_seq`    | tie-breaker       | binlog/LSN/offset | stable ordering  |
 | `ingest_ts`     | arrival time      | ingestion service | audit + debug    |
@@ -99,8 +99,8 @@ Notes:
 
 ### CDC Op Mapping - Common
 
-| CDC op | Meaning       | Zipper action                    |
-| ------ | ------------- | -------------------------------- |
+| CDC op | Meaning | Zipper action |
+| --- | --- | --- |
 | `c`    | create/insert | insert new version               |
 | `u`    | update        | close current + insert new       |
 | `d`    | delete        | close current + insert tombstone |
@@ -163,8 +163,8 @@ Key takeaways:
 - Store `table_name` as STRING; cast from SYMBOL when writing from raw CDC.
 - Schema details are defined in the PIT/CDC chapters (linked below).
 
-| Table              | Purpose             | Partition key | Notes                                                                                                                   |
-| ------------------ | ------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Table | Purpose | Partition key | Notes |
+| --- | --- | --- | --- |
 | `cdc_checkpoint`   | resume CDC          | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-checkpoint---minimal)    |
 | `cdc_event_log`    | idempotency         | `event_id`    | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
 | `cdc_watermark`    | event-time boundary | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
@@ -209,8 +209,8 @@ Key takeaways:
 - Keep CDC raw and zipper tables in separate partitions to avoid hotspotting.
 - Retention is policy-driven; compact only after PIT gaps are resolved.
 
-| Table            | Partition key                     | Query pattern               | Notes                            |
-| ---------------- | --------------------------------- | --------------------------- | -------------------------------- |
+| Table | Partition key | Query pattern | Notes |
+| --- | --- | --- | --- |
 | `raw_cdc_events` | hash `pk` + range `source_ts`     | merge by pk, replay by time | compute `pk_bucket` for parallel |
 | `snapshot_store` | range `snapshot_ts`               | latest snapshot by time     | keep last N snapshots            |
 | `ods_zipper`     | hash `pk` + range `valid_from_ts` | PIT by pk + as-of           | keep `valid_to_ts` for joins     |
@@ -240,8 +240,8 @@ zipper_bytes ~= daily_bytes * avg_versions_per_pk
 retention_bytes ~= zipper_bytes * retention_days
 ```
 
-| Layer            | Primary driver    | Retention    | Backfill window         | Notes                       |
-| ---------------- | ----------------- | ------------ | ----------------------- | --------------------------- |
+| Layer | Primary driver | Retention | Backfill window | Notes |
+| --- | --- | --- | --- | --- |
 | `raw_cdc_events` | ingest volume     | short        | full gap window         | keep long enough for replay |
 | `snapshot_store` | snapshot size     | medium       | snapshot interval       | keep last N snapshots       |
 | `ods_zipper`     | versions per `pk` | long         | `backfill.event_window` | PIT source of truth         |
@@ -307,8 +307,8 @@ Notes:
 
 ### Capacity Heuristics - Rules of Thumb
 
-| Workload      | Signal                | Rule of thumb                       | Action              |
-| ------------- | --------------------- | ----------------------------------- | ------------------- |
+| Workload | Signal | Rule of thumb | Action |
+| --- | --- | --- | --- |
 | High churn    | versions per `pk` > 5 | increase `raw_cdc_events` retention | widen replay window |
 | Late arrivals | `late.max_age` rising | widen watermark lag by 2x           | increase backfill   |
 | PIT latency   | as-of query slow      | add time range partition            | tune index + cache  |
@@ -376,8 +376,8 @@ Key takeaways:
 - Keep a single source of truth for thresholds.
 - Use environment-specific overrides for dev/test.
 
-| Metric               | Threshold                 | Severity     | Action                       |
-| -------------------- | ------------------------- | ------------ | ---------------------------- |
+| Metric | Threshold | Severity | Action |
+| --- | --- | --- | --- |
 | `data.cdc.lag_s`     | > SLA                     | warn -> page | restart CDC, widen replay    |
 | `pit.gap.count`      | > 0                       | page         | pause compaction, run repair |
 | `zipper.merge.lag_s` | > SLA                     | warn         | add workers, tune batch      |
@@ -399,8 +399,8 @@ Key takeaways:
 - Every policy key maps to a concrete action and a measurable signal.
 - Actions remain adapter-owned, but keys are stable.
 
-| Policy key                 | Runtime action        | Primary metric            | Notes                    |
-| -------------------------- | --------------------- | ------------------------- | ------------------------ |
+| Policy key | Runtime action | Primary metric | Notes |
+| --- | --- | --- | --- |
 | `backfill.event_window`    | replay late buffer    | `late.max_age`            | widen only with approval |
 | `checkpoint.freeze`        | pause compaction      | `pit.gap.count`           | freeze on gap            |
 | `lifecycle.retention_days` | select hot partitions | `zipper.partition.count`  | retention gate           |

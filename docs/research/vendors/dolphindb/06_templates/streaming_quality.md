@@ -17,8 +17,8 @@ select sym from trade where sym not in (select sym from instrument)
 
 ### DDB-08.04.01 Quality checklist (template)
 
-| Check          | Description                         | Failure handling  |
-| -------------- | ----------------------------------- | ----------------- |
+| Check | Description | Failure handling |
+| --- | --- | --- |
 | schema/version | field consistency and version match | block publish     |
 | row_count      | row count drift in key tables       | quarantine        |
 | null_ratio     | null ratio in critical fields       | alert or block    |

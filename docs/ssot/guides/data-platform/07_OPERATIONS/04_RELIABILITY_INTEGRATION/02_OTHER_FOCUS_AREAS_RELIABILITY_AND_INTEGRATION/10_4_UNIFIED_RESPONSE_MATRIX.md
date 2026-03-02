@@ -7,8 +7,8 @@
 
 > **Goal**: Standardize signals, actions, owners, and acceptance criteria.
 
-| Signal                    | Action          | Owner    | Acceptance                 | Notes |
-| ------------------------- | --------------- | -------- | -------------------------- | ----- |
+| Signal | Action | Owner | Acceptance | Notes |
+| --- | --- | --- | --- | --- |
 | `pit.gap.count` > 0       | freeze + replay | platform | `quality.pass`             | P1    |
 | `quality.pass=false`      | block publish   | owner    | `quality.pass=true`        | P3    |
 | `data.cdc.lag_s` > SLA    | replay window   | ops      | `data.cdc.lag_s` \<= SLA   | P2    |

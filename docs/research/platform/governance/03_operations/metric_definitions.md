@@ -8,8 +8,8 @@ Goal: unify metric semantics across research/risk/trading.
 
 Metric template:
 
-| Field     | Meaning           | Example                        |
-| --------- | ----------------- | ------------------------------ |
+| Field | Meaning | Example |
+| --- | --- | --- |
 | metric_id | metric identifier | `mkt.vwap_1m`                  |
 | expr      | expression        | `sum(price*size)/sum(size)`    |
 | window    | window            | `policy.metric.window.default` |

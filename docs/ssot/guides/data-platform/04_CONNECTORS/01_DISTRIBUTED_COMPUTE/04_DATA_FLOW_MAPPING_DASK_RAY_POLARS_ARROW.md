@@ -13,8 +13,8 @@ Key takeaways:
 - Data carriers change by system, but `inputs/outputs` stay stable.
 - IO managers abstract serialization and storage.
 
-| Use Case      | Step Type     | Data Carrier | Metadata                       |
-| ------------- | ------------- | ------------ | ------------------------------ |
+| Use Case | Step Type | Data Carrier | Metadata |
+| --- | --- | --- | --- |
 | Dask batch    | step adapter  | futures      | `resource.*`, `inputs/outputs` |
 | Ray batch/ML  | remote runner | object refs  | `resource.*`, `inputs/outputs` |
 | Polars ETL    | step function | DataFrame    | `schema.*`, `obs.*`            |

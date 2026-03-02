@@ -26,8 +26,8 @@ Back: [Guides - Reference](README.md)
 
 ## Selection Rules (Primary)
 
-| Use Case                              | Format | Rationale                          |
-| ------------------------------------- | ------ | ---------------------------------- |
+| Use Case | Format | Rationale |
+| --- | --- | --- |
 | Human-authored config or manifest     | TOML   | Comments + stable diffs            |
 | Machine output, schemas, locks, tests | JSON   | Deterministic + tool-friendly      |
 | Tool-mandated config                  | YAML   | Ecosystem standard (tool-specific) |
@@ -182,8 +182,8 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 <!-- format-json-allowlist:start -->
 
-| Path                                                                             | Scope  | Classification | Rationale                                |
-| -------------------------------------------------------------------------------- | ------ | -------------- | ---------------------------------------- |
+| Path | Scope | Classification | Rationale |
+| --- | --- | --- | --- |
 | `.ai/mcp/mcp.json`                                                               | file   | Tool-bound     | Local MCP client configuration.          |
 | `.config/lint/markdown/mermaid.json`                                             | file   | Tool-bound     | Mermaid CLI config.                      |
 | `packages/di-effect-data/src/di_effect_data/policy/registry.json`                | file   | Generated      | Export from TOML registry.               |

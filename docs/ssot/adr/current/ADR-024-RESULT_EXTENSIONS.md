@@ -122,16 +122,16 @@ only.
 
 ### Key Properties Coverage
 
-| Invariant             | How the design guarantees it             |
-| --------------------- | ---------------------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Semantic preservation | Extensions defined via core combinators  |
 | No implicit boundary  | No exception capture or truthiness added |
 | Metadata consistency  | Extensions must preserve metadata rules  |
 
 ### Key Object Mapping - SSOT
 
-| Component         | Data Structure                                                          | Rationale                       |
-| ----------------- | ----------------------------------------------------------------------- | ------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | Result extensions | Pure functions                                                          | Optional ergonomics, no state   |
 | Extension modules | `di_effect_core.result.combinators`, `di_effect_core.result.inspectors` | Avoids core namespace pollution |
 
@@ -246,8 +246,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                  | Impact                          | Level  | Mitigation                                |
-| --------------------- | ------------------------------- | ------ | ----------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Surface fragmentation | Inconsistent usage across teams | Medium | Document and recommend core-only defaults |
 | Extension drift       | New semantics creep in          | Medium | Require ADR update for new helpers        |
 
@@ -255,8 +255,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option                   | Assessment                           | Conclusion  |
-| ------------------------ | ------------------------------------ | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | All conveniences in core | Higher cognitive load, less explicit | Not adopted |
 | returns-style aliases    | Adds synonyms, lowers readability    | Not adopted |
 
@@ -287,10 +287,8 @@ F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
 V = TypeVar("V")
 
-
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
-
 
 def _merge_meta(
     left: Result[E, T],
@@ -300,12 +298,10 @@ def _merge_meta(
     audit = _merge(left.audit_metadata, right.audit_metadata)
     return tracing, audit
 
-
 def map_or(result: Result[E, T], default: U, f: Callable[[T], U]) -> U:
     if isinstance(result, Success):
         return f(result.value)
     return default
-
 
 def map_or_else(
     result: Result[E, T],
@@ -315,7 +311,6 @@ def map_or_else(
     if isinstance(result, Success):
         return f(result.value)
     return default()
-
 
 def apply(
     func_result: Result[E, Callable[[T], U]],
@@ -353,10 +348,8 @@ F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
 V = TypeVar("V")
 
-
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
-
 
 def _merge_meta(
     left: Result[E, T],
@@ -365,7 +358,6 @@ def _merge_meta(
     tracing = _merge(left.tracing_context, right.tracing_context)
     audit = _merge(left.audit_metadata, right.audit_metadata)
     return tracing, audit
-
 
 def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:
     if isinstance(left, Failure):
@@ -378,7 +370,6 @@ def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:
     return Success(
         (left.value, right.value), tracing_context=tracing, audit_metadata=audit
     )
-
 
 def zip_with(
     left: Result[E, T],
@@ -394,7 +385,6 @@ def zip_with(
         audit_metadata=zipped.audit_metadata,
     )
 
-
 def swap(result: Result[E, F]) -> Result[F, E]:
     if isinstance(result, Success):
         return Failure(
@@ -407,7 +397,6 @@ def swap(result: Result[E, F]) -> Result[F, E]:
         tracing_context=result.tracing_context,
         audit_metadata=result.audit_metadata,
     )
-
 
 def ensure(
     result: Result[E, T],
@@ -424,13 +413,11 @@ def ensure(
         audit_metadata=result.audit_metadata,
     )
 
-
 def inspect_success(result: Result[E, T], f: Callable[[T], None]) -> Result[E, T]:
     if isinstance(result, Success):
         f(result.value)
         return result
     return result
-
 
 def inspect_failure(result: Result[E, T], f: Callable[[E], None]) -> Result[E, T]:
     if isinstance(result, Failure):
@@ -456,8 +443,8 @@ Extensions must not add new constructors or capture exceptions implicitly.
 
 ## Version History
 
-| Version | Date       | Change                                            |
-| ------- | ---------- | ------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 1.5     | 2026-02-28 | Doc maintenance: update Result import paths.      |
 | 1.4     | 2026-01-26 | Promote to Accepted                               |
 | 1.3     | 2026-01-26 | Tighten swap type constraints and prototype notes |

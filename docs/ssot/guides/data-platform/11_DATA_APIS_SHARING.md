@@ -40,8 +40,8 @@ Key takeaways:
 
 > **Goal**: Use existing metadata to govern data exposure.
 
-| Metadata key                | Purpose                           | Example         |
-| --------------------------- | --------------------------------- | --------------- |
+| Metadata key | Purpose | Example |
+| --- | --- | --- |
 | `catalog.name`              | data product identity             | `orders_api`    |
 | `schema.name`               | API schema (output step metadata) | `orders_api_v1` |
 | `governance.classification` | data classification               | `pii`           |
@@ -98,8 +98,8 @@ Key takeaways:
 
 > **Goal**: Keep APIs predictable and safe under mixed workloads.
 
-| Limit       | Default     | Enforcement  | Evidence         |
-| ----------- | ----------- | ------------ | ---------------- |
+| Limit | Default | Enforcement | Evidence |
+| --- | --- | --- | --- |
 | Timeout     | 2-5s        | gateway      | request logs     |
 | Max rows    | 100k        | gateway      | response headers |
 | Rate limit  | per tenant  | API gateway  | rate limit logs  |
@@ -115,8 +115,8 @@ Notes:
 
 ## Integration Patterns
 
-| Pattern          | Description                               | When to use           |
-| ---------------- | ----------------------------------------- | --------------------- |
+| Pattern | Description | When to use |
+| --- | --- | --- |
 | SQL views        | expose curated views via query engines    | BI and analytics      |
 | REST/GraphQL API | wrap datasets in application APIs         | product-facing use    |
 | Data sharing     | publish datasets to object storage or hub | cross-team sharing    |
@@ -149,8 +149,8 @@ pipeline:
 
 > **Goal**: Make data APIs and sharing operational with minimal artifacts.
 
-| Deliverable     | Description                     | Verification signal |
-| --------------- | ------------------------------- | ------------------- |
+| Deliverable | Description | Verification signal |
+| --- | --- | --- |
 | Access controls | authN/authZ integration         | access audit logs   |
 | API contract    | schema + version + SLA metadata | contract published  |
 | Audit events    | access + data export events     | audit sink receives |

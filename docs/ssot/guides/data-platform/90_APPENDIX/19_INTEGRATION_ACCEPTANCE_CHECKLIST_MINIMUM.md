@@ -6,8 +6,8 @@
 
 > **Goal**: Provide a single acceptance checklist across platform integrations.
 
-| Capability        | Minimum deliverables                               | Verification signal        |
-| ----------------- | -------------------------------------------------- | -------------------------- |
+| Capability | Minimum deliverables | Verification signal |
+| --- | --- | --- |
 | Lineage           | dataset ids + lineage emit + adapter export        | lineage graph renders      |
 | Catalog/data map  | catalog ingest + ownership + schema version        | dataset searchable         |
 | BI/semantic layer | curated datasets + `bi.*` metadata + access policy | dashboard connects         |

@@ -175,8 +175,8 @@ Evidence: ADR-037 and `packages/di-effect-data/src/di_effect_data/ir/query.py`.
 
 ## Gap Ledger (Phases)
 
-| Phase | Scope                                       | Status      | Evidence / Notes                                                  |
-| ----- | ------------------------------------------- | ----------- | ----------------------------------------------------------------- |
+| Phase | Scope | Status | Evidence / Notes |
+| --- | --- | --- | --- |
 | 0     | Pipeline IR + CAS + envelope                | Implemented | `di_effect_data.ir` + compile/export emission (see Sections 3-6). |
 | 1     | Substrait logical placeholder for SQL steps | Implemented | `format=substrait.logical.placeholder` in Query IR.               |
 | 2     | IR-first engine adapter (DuckDB or Polars)  | Planned     | Contract defined below; adapter implementation pending.           |
@@ -346,8 +346,8 @@ IR remains spec-first: authors work in `PipelineSpec` and metadata policy, while
 canonicalization, and CAS storage happen automatically in compile/export paths. Substrait is
 logical-only until the IR-first adapter path is stable; DolphinDB stays SQL-native.
 
-| Dimension       | Strengths                                                                 | Costs / Trade-offs                                                      |
-| --------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Dimension | Strengths | Costs / Trade-offs |
+| --- | --- | --- |
 | Developer UX    | No manual IR authoring; deterministic artifacts for debugging and replay. | Additional IR artifacts to inspect; stricter policy gates.              |
 | Coverage        | All pipelines emit Pipeline IR; SQL steps emit Query IR.                  | Non-SQL steps need engine-specific adapters for parity validation.      |
 | Flexibility     | Dual-path compatibility + adapter-level translation.                      | Adapter parity harness becomes a long-term maintenance requirement.     |

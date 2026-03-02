@@ -15,8 +15,8 @@
 
 ### Node Count
 
-| Diagram Type | Nodes | Reason                    |
-| ------------ | ----- | ------------------------- |
+| Diagram Type | Nodes | Reason |
+| --- | --- | --- |
 | Overview     | 3-5   | Highlight core concepts   |
 | Detail       | 6-12  | Show full flow            |
 | Interaction  | 2-4   | Focus on key interactions |

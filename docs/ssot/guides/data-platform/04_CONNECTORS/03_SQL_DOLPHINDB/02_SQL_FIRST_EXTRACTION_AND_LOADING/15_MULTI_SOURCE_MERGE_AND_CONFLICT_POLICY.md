@@ -8,8 +8,8 @@
 
 Reader guide: Use this for multi-source consolidation or late-arriving corrections.
 
-| Policy          | Rule                  | Encoding                        | Notes                   |
-| --------------- | --------------------- | ------------------------------- | ----------------------- |
+| Policy | Rule | Encoding | Notes |
+| --- | --- | --- | --- |
 | Source priority | prefer listed sources | `source.params.source_priority` | stable tie-breaker      |
 | Latest update   | max timestamp         | `source.params.merge_ts`        | requires timestamp      |
 | Dedup           | unique key            | `backfill.dedup_key`            | idempotent              |
@@ -86,8 +86,8 @@ merge_orders = pipeline("orders_merge").steps(
 
 Conflict handling policy:
 
-| Conflict type      | Action        | Signal            | Notes         |
-| ------------------ | ------------- | ----------------- | ------------- |
+| Conflict type | Action | Signal | Notes |
+| --- | --- | --- | --- |
 | Same key, later ts | accept latest | `merge_ts`        | default       |
 | Same key, equal ts | use priority  | `source_priority` | deterministic |
 | Missing key        | drop          | `quality.failed`  | log           |
@@ -95,8 +95,8 @@ Conflict handling policy:
 
 Merge observability (minimal):
 
-| Metric        | Signal               | Target  | Alert        |
-| ------------- | -------------------- | ------- | ------------ |
+| Metric | Signal | Target | Alert |
+| --- | --- | --- | --- |
 | Conflict rate | `merge.conflict_pct` | < 1%    | P2 if > 5%   |
 | Coverage      | `merge.coverage_pct` | >= 0.99 | P1 if < 0.95 |
 | Late updates  | `merge.late_count`   | 0       | P2 if > 0    |

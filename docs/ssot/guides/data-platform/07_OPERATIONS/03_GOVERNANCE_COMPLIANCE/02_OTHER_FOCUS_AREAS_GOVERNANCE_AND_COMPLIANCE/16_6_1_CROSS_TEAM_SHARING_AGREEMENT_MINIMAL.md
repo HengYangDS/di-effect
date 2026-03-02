@@ -9,8 +9,8 @@
 
 Agreement fields (minimal):
 
-| Field     | Description                   |
-| --------- | ----------------------------- |
+| Field | Description |
+| --- | --- |
 | `scope`   | shared datasets and use cases |
 | `sla`     | targets + exceptions          |
 | `cost`    | allocation and chargeback     |

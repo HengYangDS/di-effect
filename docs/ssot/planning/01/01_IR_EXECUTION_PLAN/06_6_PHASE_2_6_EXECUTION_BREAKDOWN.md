@@ -72,8 +72,8 @@ SSOT or ADR updates still land before refactors when contracts or public APIs ch
 phase execution cycle, the order of work is refactor -> tests -> docs -> packaging so that parity
 and governance gates remain the primary stop condition.
 
-| Phase | Refactor Focus                                                                                                                             | Tests                                                         | Docs                                                             | Packaging                                   |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
+| Phase | Refactor Focus | Tests | Docs | Packaging |
+| --- | --- | --- | --- | --- |
 | 2     | IR-first runner in `di_effect_data`; adapter contract in `di_effect_orchestration`; engine bindings in `di_effect_dataeng`/`di_effect_db`. | Parity harness + golden pipeline regression + hash stability. | Adapter contract + IR architecture phase status + runbook notes. | No new extras until parity gates are green. |
 | 3     | Policy gate enforcement + lineage mapping in `di_effect_data/policy`.                                                                      | Audit envelope gate + parity regression matrix.               | Governance/compliance guides + policy registry updates.          | Sync policy registry artifacts.             |
 | 4     | Optional Rust canonicalizer + FFI boundary + DataFusion adapter.                                                                           | Cross-language hash parity + DataFusion smoke.                | FFI boundary spec + engine capability notes.                     | Optional Rust extra if adopted.             |

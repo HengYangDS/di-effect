@@ -12,8 +12,8 @@ Key takeaways:
 - Checks are dataset-centric and do not require script access.
 - Gold tier gates are strict; lower tiers can warn.
 
-| Check             | Signal                  | Threshold      | Action        |
-| ----------------- | ----------------------- | -------------- | ------------- |
+| Check | Signal | Threshold | Action |
+| --- | --- | --- | --- |
 | Coverage          | `lineage.coverage_pct`  | >= 0.99 (gold) | block prod    |
 | Gap count         | `lineage.gap.count`     | == 0           | replay/resync |
 | Lineage freshness | `lineage.refresh.lag_s` | \<= SLA        | resync job    |

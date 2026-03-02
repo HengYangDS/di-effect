@@ -124,8 +124,8 @@ This ADR defines which budgets apply.
 
 ### Key Properties Coverage
 
-| Invariant    | How the design guarantees it                  |
-| ------------ | --------------------------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Explicitness | Dependencies appear in constructor parameters |
 | Testability  | Manual construction uses the same signature   |
 
@@ -197,8 +197,8 @@ inspects user objects outside registration.
 
 ### Risks and Mitigations
 
-| Risk                     | Impact            | Level  | Mitigation                                |
-| ------------------------ | ----------------- | ------ | ----------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Boilerplate growth       | Larger signatures | Medium | Provide registration helpers and examples |
 | Implicit injection creep | Reduced clarity   | Medium | Code review and documentation rules       |
 
@@ -206,8 +206,8 @@ inspects user objects outside registration.
 
 ## Alternatives
 
-| Option             | Assessment          | Conclusion  |
-| ------------------ | ------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Service locator    | Hidden dependencies | Not adopted |
 | Property injection | Breaks immutability | Not adopted |
 
@@ -231,7 +231,6 @@ from typing import Callable, Any
 import makefun
 
 from di_effect_core.types import T
-
 
 def provider(fn: Callable[..., T]) -> Callable[..., T]:
     """Mark a factory as a provider while preserving signature."""
@@ -258,7 +257,6 @@ from di_effect_core.injector.core import Injector
 
 from di_effect_core.types import T
 
-
 def register_ctor(injector: Injector, typ: Type[T], factory: Callable[..., T]) -> None:
     sig = inspect.signature(factory)
     injector.register(typ, factory=factory, signature=sig)
@@ -273,8 +271,8 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                                 |
-| ------- | ---------- | ------------------------------------------------------ |
+| Version | Date | Change |
+| --- | --- | --- |
 | 2.3     | 2026-01-29 | Reinforce app-layer minimization and dependency policy |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC        |
 | 1.0     | 2026-01-21 | Initial constructor injection decision                 |

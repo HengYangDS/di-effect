@@ -138,16 +138,16 @@ precedence, and parity tests.
 
 ### Key Properties Coverage
 
-| Invariant      | How the design guarantees it                          |
-| -------------- | ----------------------------------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Determinism    | Stable ordering and deterministic export identifiers  |
 | Parity         | Adapter parity tests against local Injector execution |
 | Extension-only | Adapters live in extensions; core remains unchanged   |
 
 ### Key Object Mapping - SSOT
 
-| Component            | Data Structure                | Rationale                                   |
-| -------------------- | ----------------------------- | ------------------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | OrchestrationAdapter | Protocol                      | Small, testable adapter surface             |
 | AdapterContext       | di_effect_compat.attrs.frozen | Immutable runtime context                   |
 | ExportArtifact       | Mapping[str, object]          | Orchestrator-neutral export summary         |
@@ -277,8 +277,8 @@ remains the only runtime engine.
 
 ### Risks and Mitigations
 
-| Risk             | Impact                                      | Level  | Mitigation                                 |
-| ---------------- | ------------------------------------------- | ------ | ------------------------------------------ |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Adapter drift    | Inconsistent semantics across orchestrators | Medium | Contract tests and parity suites           |
 | Policy mismatch  | Unexpected runtime behavior                 | Medium | Explicit precedence and conflict rules     |
 | Vendor API churn | Adapter breakage                            | Medium | Versioned adapters and compatibility tests |
@@ -305,8 +305,8 @@ canonical checklist.
 
 ## Alternatives
 
-| Option                            | Assessment               | Conclusion  |
-| --------------------------------- | ------------------------ | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Per-orchestrator ad hoc contracts | Fast but inconsistent    | Not adopted |
 | Core-owned orchestration runtime  | Violates core minimality | Not adopted |
 
@@ -333,12 +333,10 @@ from typing import Mapping, Optional, Tuple
 from typing_extensions import Protocol
 from di_effect_compat.attrs import frozen
 
-
 @frozen
 class PipelineSpec:
     name: str
     steps: Tuple[str, ...] = ()
-
 
 @frozen
 class AdapterContext:
@@ -347,7 +345,6 @@ class AdapterContext:
     schedule_time: Optional[str] = None
     attempt: int = 1
     upstream_tasks: Tuple[str, ...] = ()
-
 
 class OrchestrationAdapter(Protocol):
     def validate(self, spec: "PipelineSpec", strict: bool = True) -> list:
@@ -369,6 +366,6 @@ class OrchestrationAdapter(Protocol):
 
 ## Version History
 
-| Version | Date       | Change          |
-| ------- | ---------- | --------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 1.0     | 2026-01-26 | Initial version |

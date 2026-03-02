@@ -13,8 +13,8 @@ Key takeaways:
 - Governance failures are fail-fast in prod.
 - Observability failures should not block execution.
 
-| Scenario                 | Policy            | Rationale             |
-| ------------------------ | ----------------- | --------------------- |
+| Scenario | Policy | Rationale |
+| --- | --- | --- |
 | Audit sink down          | buffer + retry    | preserve traceability |
 | Governance hook fails    | fail fast in prod | compliance            |
 | Observability hook fails | warn + continue   | availability          |

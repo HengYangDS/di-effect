@@ -210,9 +210,9 @@ After release creation:
 
 1. **Verify Release Page**
 
-   - URL: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0>
-   - Check release notes rendered correctly
-   - Verify wheel files are downloadable
+  - URL: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0>
+  - Check release notes rendered correctly
+  - Verify wheel files are downloadable
 
 1. **Test Download**
 
@@ -227,7 +227,7 @@ After release creation:
 
 1. **Verify Release Link**
 
-   - Share with team: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0>
+  - Share with team: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0>
 
 ---
 

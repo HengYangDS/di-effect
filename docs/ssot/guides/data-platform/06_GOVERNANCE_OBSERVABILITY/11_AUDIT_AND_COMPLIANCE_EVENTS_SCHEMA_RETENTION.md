@@ -13,8 +13,8 @@ Key takeaways:
 - Retention is explicit and append-only by default.
 - Safe encoding and redaction are mandatory.
 
-| Event                 | Emitted By         | When         | Payload Keys                                          |
-| --------------------- | ------------------ | ------------ | ----------------------------------------------------- |
+| Event | Emitted By | When | Payload Keys |
+| --- | --- | --- | --- |
 | `pipeline.registered` | adapter            | build/export | `release.version`, `ownership.team`, `tags`           |
 | `script.resolved`     | registry/adapter   | pre-run      | `script.id`, `script.hash`                            |
 | `step.started`        | runtime            | run start    | `run_id`, `task_id`, `step.name`                      |
@@ -29,8 +29,8 @@ Notes:
   applicable.
 - `script.hash` is sourced from the script registry and included in audit payloads.
 
-| Field             | Type | Notes                             |
-| ----------------- | ---- | --------------------------------- |
+| Field | Type | Notes |
+| --- | --- | --- |
 | `time`            | str  | ISO-8601 UTC                      |
 | `event`           | str  | `step.started`, `script.resolved` |
 | `principal`       | str  | user or service account           |

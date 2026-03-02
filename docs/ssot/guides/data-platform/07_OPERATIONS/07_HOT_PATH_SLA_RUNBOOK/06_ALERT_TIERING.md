@@ -7,8 +7,8 @@
 
 > **Goal**: Keep paging aligned to business impact.
 
-| Severity | Trigger                                        | Action               | Owner          |
-| -------- | ---------------------------------------------- | -------------------- | -------------- |
+| Severity | Trigger | Action | Owner |
+| --- | --- | --- | --- |
 | P1       | `hot.e2e_latency_ms` p99 > 5000 for 3 windows  | page + degrade       | ops + platform |
 | P1       | `hot.publish_error_rate` > 1% for 2 windows    | page + failover      | ops            |
 | P2       | `stream.watermark_lag_ms` > 3000 for 5 windows | ticket + tune        | platform       |

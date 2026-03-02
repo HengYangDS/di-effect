@@ -39,8 +39,8 @@ signals and review obligations across docs, see [Documentation Audit](00_DOC_AUD
 
 <!-- DOC-AUTO: package_inventory -->
 
-| Package                   | Path                             |
-| ------------------------- | -------------------------------- |
+| Package | Path |
+| --- | --- |
 | `di-effect-ai`            | packages/di-effect-ai            |
 | `di-effect-api`           | packages/di-effect-api           |
 | `di-effect-async`         | packages/di-effect-async         |
@@ -162,8 +162,8 @@ flowchart LR
 
 ### Key technology stack
 
-| Area             | Technology        | Purpose                   | Notes               |
-| ---------------- | ----------------- | ------------------------- | ------------------- |
+| Area | Technology | Purpose | Notes |
+| --- | --- | --- | --- |
 | Core             | di-effect-compat  | Compatibility shims       | Internal dependency |
 | Core             | typing-extensions | Typing support            | Required            |
 | Core             | packaging         | Version/metadata handling | Required            |
@@ -219,8 +219,8 @@ See [Runbook Registry](../../guides/reference/05_RUNBOOK_REGISTRY.md) for detail
 
 ### Technical risks
 
-| Risk                                   | Probability | Impact | Mitigation                            |
-| -------------------------------------- | ----------- | ------ | ------------------------------------- |
+| Risk | Probability | Impact | Mitigation |
+| --- | --- | --- | --- |
 | Concurrency bugs are hard to reproduce | Medium      | High   | Extensive automated concurrency tests |
 | Performance targets not met            | Low         | Medium | Progressive optimization, profiling   |
 | Graph algorithm bottlenecks            | Low         | Low    | O(V+E) validated as acceptable        |
@@ -228,8 +228,8 @@ See [Runbook Registry](../../guides/reference/05_RUNBOOK_REGISTRY.md) for detail
 
 ### Delivery risks
 
-| Risk                    | Probability | Impact | Mitigation                        |
-| ----------------------- | ----------- | ------ | --------------------------------- |
+| Risk | Probability | Impact | Mitigation |
+| --- | --- | --- | --- |
 | Schedule estimate drift | Medium      | Medium | Buffer in milestones              |
 | Insufficient resources  | Low         | High   | Phased delivery, clear priorities |
 | Testing gaps            | Medium      | High   | Tests first, policy gates         |

@@ -74,12 +74,10 @@ MAX_RETRIES = 3
 # Domain Types (if applicable)
 # ============================================================================
 
-
 class Config:
     """Configuration for the example."""
 
     pass
-
 
 # ============================================================================
 # Core Implementation
@@ -88,7 +86,6 @@ class Config:
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 output = ConsoleOutput()
-
 
 def example_function() -> Result[str, int]:
     """Brief description.
@@ -108,11 +105,9 @@ def example_function() -> Result[str, int]:
     """
     pass
 
-
 # ============================================================================
 # Main
 # ============================================================================
-
 
 def main() -> None:
     """Demonstrate [concept being taught]."""
@@ -131,10 +126,8 @@ def main() -> None:
 
     output.section("[OK] [Concept] demonstrated")
 
-
 if __name__ == "__main__":
     main()
-
 
 # ============================================================================
 # Related Examples
@@ -377,7 +370,6 @@ At the end of your file:
 def process_data(input_data: list[dict], config: Config) -> Result[str, list[dict]]:
     pass
 
-
 # ❌ Bad - missing type hints
 def process_data(input_data, config):
     pass
@@ -391,7 +383,6 @@ def divide(a: float, b: float) -> Result[str, float]:
     if b == 0:
         return Failure(error="Division by zero")
     return Success(value=a / b)
-
 
 # ❌ Bad - hidden exception path
 def divide(a: float, b: float) -> float:
@@ -425,10 +416,8 @@ output.info(service.db)
 DEFAULT_TIMEOUT = 30
 MAX_RETRIES = 3
 
-
 def connect(timeout: int = DEFAULT_TIMEOUT):
     pass
-
 
 # ❌ Bad
 def connect(timeout: int = 30):  # Magic number
@@ -516,7 +505,6 @@ from di_effect_stdlib.logging.output import ConsoleOutput
 
 output = ConsoleOutput()
 
-
 def main() -> None:
     # Example 1: Simple case (foundation)
     output.info("Example 1: Basic usage")
@@ -545,7 +533,6 @@ def main() -> None:
 # ❌ Bad - teaches DI + Result + Effect + Pipeline in one file
 def mega_example():
     pass
-
 
 # ✅ Good - separate examples
 # - injector_basics.py (DI only)

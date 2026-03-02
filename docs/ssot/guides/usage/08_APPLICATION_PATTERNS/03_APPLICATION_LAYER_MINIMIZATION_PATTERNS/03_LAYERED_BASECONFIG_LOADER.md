@@ -11,12 +11,10 @@
 from di_effect_stdlib.config.base import BaseConfig
 from di_effect_stdlib.config.loaders.core import load_config
 
-
 class AppConfig(BaseConfig):
     PORT: int = 8000
     NAME: str = "app"
     DEBUG: bool = False
-
 
 config = load_config(
     AppConfig,

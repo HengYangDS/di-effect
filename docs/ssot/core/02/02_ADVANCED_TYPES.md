@@ -39,8 +39,8 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 **Type variable definitions**:
 
-| Type var | Constraint  | Usage                              |
-| -------- | ----------- | ---------------------------------- |
+| Type var | Constraint | Usage |
+| --- | --- | --- |
 | `R`      | invariant   | Effect/Computation dependency type |
 | `E`      | `Exception` | error type                         |
 | `T`      | none        | success value type                 |
@@ -73,7 +73,6 @@ from di_effect_core.types import R, E, T
 # Example (local type vars use U/V)
 U = TypeVar("U")
 
-
 class Effect(Generic[R, E, T]):
     def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         raise NotImplementedError(
@@ -97,8 +96,8 @@ R = TypeVar("R", covariant=True)  # incorrect variance
 
 **Core type variables** (implemented in `packages/di-effect-core/src/di_effect_core/types.py`):
 
-| Name       | Variance      | Constraint  | Usage                              | Doc reference     |
-| ---------- | ------------- | ----------- | ---------------------------------- | ----------------- |
+| Name | Variance | Constraint | Usage | Doc reference |
+| --- | --- | --- | --- | --- |
 | `R`        | invariant     | none        | Effect/Computation dependency type | 02.01 Section 1.2 |
 | `E`        | invariant     | `Exception` | Result error type                  | ADR-023           |
 | `T`        | invariant     | none        | Result/Effect success type         | 02.01 Section 1.2 |
@@ -195,8 +194,8 @@ Doc reference: 02.02 Section 5.2
 
 #### Naming rules summary
 
-| Suffix    | Meaning       | Example                | Use case                                     |
-| --------- | ------------- | ---------------------- | -------------------------------------------- |
+| Suffix | Meaning | Example | Use case |
+| --- | --- | --- | --- |
 | `_co`     | covariant     | `T_co`                 | only return types (not used by default here) |
 | `_contra` | contravariant | `E_contra`, `T_contra` | parameter-only types (callbacks)             |
 | none      | invariant     | `R`, `E`, `T`          | default for public type params               |
@@ -221,8 +220,8 @@ flowchart LR
 
 **Design principle**: The framework adopts a **conservative variance strategy**.
 
-| Scenario               | Recommended variance | Reason                             | Frequency |
-| ---------------------- | -------------------- | ---------------------------------- | --------- |
+| Scenario | Recommended variance | Reason | Frequency |
+| --- | --- | --- | --- |
 | Effect dependency type | invariant            | Core public type remains invariant | High      |
 | Callback parameter     | contravariant        | Input-only, no return              | Medium    |
 | **All other cases**    | **invariant**        | Avoid unexpected type errors       | Default   |
@@ -288,8 +287,8 @@ flowchart LR
 
 **Rule summary**:
 
-| Type                   | Variance  | Rule                                               |
-| ---------------------- | --------- | -------------------------------------------------- |
+| Type | Variance | Rule |
+| --- | --- | --- |
 | `Effect[R, E, T]`      | invariant | Effect[Cat] != Effect[Animal]                      |
 | `Computation[R, E, T]` | invariant | Computation[Cat] != Computation[Animal]            |
 | `Injector`             | invariant | Type[T] invariant, resolve(Cat) != resolve(Animal) |
@@ -323,8 +322,8 @@ flowchart LR
 
 **Core features**:
 
-| Feature                 | Implementation                                    | ADR                       |
-| ----------------------- | ------------------------------------------------- | ------------------------- |
+| Feature | Implementation | ADR |
+| --- | --- | --- |
 | Five-layer architecture | Result/Effect/Computation/Registry/Scope/Injector | ADR-002                   |
 | Immutability            | di_effect_compat.attrs.frozen + pyrsistent        | ADR-001                   |
 | Error handling          | run() returns Result, Error-based exceptions      | ADR-004, ADR-007          |

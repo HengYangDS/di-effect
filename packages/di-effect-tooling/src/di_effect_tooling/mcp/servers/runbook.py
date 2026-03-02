@@ -42,14 +42,13 @@ __all__ = [
 # ============================================================================
 
 APP_NAME = 'di-effect-runbook'
-REPO_PATHS = build_repo_paths()
 _MIN_RUNBOOK_COLUMNS = 3
 
-mcp = fastmcp(APP_NAME)
+# ============================================================================
+# CLI
+# ============================================================================
 
-# ============================================================================
-# Public API
-# ============================================================================
+mcp = fastmcp(APP_NAME)
 
 app = typer.Typer(help='di-effect runbook MCP server.', add_completion=False)
 
@@ -57,8 +56,8 @@ app = typer.Typer(help='di-effect runbook MCP server.', add_completion=False)
 @app.callback(invoke_without_command=True)
 def run(
     ctx: typer.Context,
-    root: str = typer.Option(
-        str(REPO_PATHS.root),
+    root: Optional[str] = typer.Option(
+        None,
         '--root',
         help='Repo root (default: auto-detected).',
     ),
@@ -70,21 +69,27 @@ def run(
 
     Args:
         ctx (typer.Context): Typer context.
-        root (str): Repo root override.
+        root (Optional[str]): Repo root override.
         config_path (Optional[str]): Config path override.
         config_section (Optional[str]): Config section override.
         log_json (bool): Whether to emit JSON logs.
     """
     global REPO_PATHS  # noqa: PLW0603
+    resolved_root = root or str(REPO_PATHS.root)
     REPO_PATHS = bootstrap_repo_paths(
         ctx,
-        root,
+        resolved_root,
         config_path,
         config_section,
         log_json,
         Path(__file__),
     )
     mcp.run()
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @mcp.tool(name='runbook_search')
@@ -133,21 +138,20 @@ def runbook_get(command: str) -> Dict[str, object]:
     return {'ok': False, 'error': f'Command not found: {command}'}
 
 
-def main() -> int:
-    """CLI entrypoint.
-
-    Returns:
-        int: Exit code.
-    """
-    return run_app(app)
-
-
 # ============================================================================
-# Private Helpers
+# Helpers
 # ============================================================================
 
 
 def _load_cli_inventory() -> List[Dict[str, str]]:
+    """Parse runbook registry table into rows.
+
+    Returns:
+        List[Dict[str, str]]: Parsed command entries.
+
+    Notes:
+        Private helper.
+    """
     path = REPO_PATHS.runbook_registry
     if not path.exists():
         return []
@@ -191,10 +195,32 @@ def _match_score(text: str, query: str) -> int:
 
 
 def _score_sort_key(item: Dict[str, object]) -> int:
+    """Return sort key for scored results.
+
+    Args:
+        item (Dict[str, object]): Scored item.
+
+    Returns:
+        int: Score value.
+
+    Notes:
+        Private helper.
+    """
     return _coerce_int(item.get('score'))
 
 
 def _coerce_int(value: object) -> int:
+    """Coerce a value to int for scoring.
+
+    Args:
+        value (object): Value to coerce.
+
+    Returns:
+        int: Coerced integer (0 on failure).
+
+    Notes:
+        Private helper.
+    """
     if isinstance(value, bool):
         return int(value)
     if isinstance(value, int):
@@ -209,6 +235,22 @@ def _coerce_int(value: object) -> int:
 # ============================================================================
 # Module State
 # ============================================================================
+
+REPO_PATHS = build_repo_paths()
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint.
+
+    Returns:
+        int: Exit code.
+    """
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

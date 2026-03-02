@@ -6,8 +6,8 @@
 
 ## Testing Tools
 
-| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes              |
-| ------------------ | ---------- | --------------- | ------------------ |
+| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
+| --- | --- | --- | --- |
 | mock               | mock       | fake, stub      | Test double        |
 | override           | override   | replace         | Temporary override |
 | reset              | reset      | clear           | Reset state        |
@@ -19,14 +19,12 @@
 # Correct
 from di_effect_core.injector.core import Injector
 
-
 class EmailService:
     def __init__(self) -> None:
         self.sent = []
 
     def send(self, to: str, msg: str) -> None:
         self.sent.append((to, msg))
-
 
 mock_email = EmailService()
 
@@ -39,8 +37,8 @@ test_injector = Injector()
 
 ### Validation and Parity
 
-| Standard term (EN)            | Gloss (EN)                    | Forbidden terms                              | Notes                                                                  |
-| ----------------------------- | ----------------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
+| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
+| --- | --- | --- | --- |
 | Deterministic export ordering | deterministic export ordering | export determinism, deterministic exports    | Stable adapter export identifiers and ordering with fixed tie-breakers |
 | Local parity                  | local parity                  | local equivalence, local/orchestrator parity | Local Injector behavior matches adapter export semantics               |
 | Adapter parity                | adapter parity                | cross-orchestrator parity                    | Exports across orchestrators preserve equivalent semantics             |

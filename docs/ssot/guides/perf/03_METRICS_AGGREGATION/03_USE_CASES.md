@@ -11,7 +11,6 @@ Monitor performance when resolving multiple dependencies at startup:
 ```python
 from di_effect_core.injector.metrics import MetricsAggregator
 
-
 def initialize_services(injector, service_types):
     """Initialize services with performance monitoring."""
     aggregator = MetricsAggregator()
@@ -70,7 +69,6 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-
 def monitor_resolution_health(aggregator, injector):
     """Alert on unhealthy resolution patterns."""
     summary = aggregator.summary()
@@ -114,20 +112,17 @@ _request_aggregator: ContextVar[MetricsAggregator] = ContextVar(
     "_request_aggregator", default=None
 )
 
-
 def start_request_metrics():
     """Initialize metrics aggregator for request."""
     aggregator = MetricsAggregator()
     _request_aggregator.set(aggregator)
     return aggregator
 
-
 def record_request_metric(metrics):
     """Record metrics in current request scope."""
     aggregator = _request_aggregator.get()
     if aggregator:
         aggregator.record(metrics)
-
 
 def end_request_metrics():
     """Finalize request metrics and log summary."""
@@ -144,7 +139,6 @@ def end_request_metrics():
 
     _request_aggregator.set(None)
     return summary
-
 
 # Usage in HTTP handler
 def handle_request(request):

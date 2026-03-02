@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
 
-| Type        | Role   | Required Keys                      | Optional Keys                | Notes               |
-| ----------- | ------ | ---------------------------------- | ---------------------------- | ------------------- |
+| Type | Role | Required Keys | Optional Keys | Notes |
+| --- | --- | --- | --- | --- |
 | `rdbms`     | source | `RESOURCE_URI` or `source.table`   | `SQL_PARAMS`                 | Uses `SQL_DIALECT`  |
 | `duckdb`    | source | `RESOURCE_URI` or `source.table`   | `source.params`              | DuckDB local DB     |
 | `file`      | source | `source.path`                      | `source.format`              | csv/parquet/feather |

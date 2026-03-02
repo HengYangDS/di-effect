@@ -9,8 +9,8 @@
 
 Routing defaults:
 
-| Status | Score | Example trigger            | Response target               |
-| ------ | ----- | -------------------------- | ----------------------------- |
+| Status | Score | Example trigger | Response target |
+| --- | --- | --- | --- |
 | green  | >= 90 | all SLAs met               | routine monitoring            |
 | yellow | 75-89 | P99 near threshold         | acknowledge within 30 minutes |
 | red    | < 75  | SLA breach or quality fail | mitigate within 5 minutes     |

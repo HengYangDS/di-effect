@@ -117,8 +117,8 @@ not add new runtime layers.
 
 **Environment**: Python 3.12, Windows **Benchmark Tool**: pytest-benchmark 4.0+
 
-| Operation                   | Time        | Throughput | Status       |
-| --------------------------- | ----------- | ---------- | ------------ |
+| Operation | Time | Throughput | Status |
+| --- | --- | --- | --- |
 | Singleton cache hit         | **5.7 μs**  | 174K ops/s | ⚡ Excellent |
 | Simple resolution (2-level) | **39.6 μs** | 25K ops/s  | ✅ Good      |
 | Deep resolution (5-level)   | **51.7 μs** | 19K ops/s  | ✅ Good      |
@@ -166,10 +166,8 @@ Explicit binding now required:
 # Before (implicit global)
 from di_effect import di
 
-
 @di.register
 class Service: ...
-
 
 # After (explicit binding)
 from di_effect_core.injector.core import Injector
@@ -177,7 +175,6 @@ from di_effect_core.runtime.di import di
 
 injector = Injector()
 di = di.use(injector)  # ← Required!
-
 
 @di.register
 class Service: ...

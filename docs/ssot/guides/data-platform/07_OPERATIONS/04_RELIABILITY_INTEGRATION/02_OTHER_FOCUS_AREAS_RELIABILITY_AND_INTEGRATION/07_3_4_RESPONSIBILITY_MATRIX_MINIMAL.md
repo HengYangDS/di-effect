@@ -7,8 +7,8 @@
 
 > **Goal**: Clarify ownership for L1/L2/L3 operations.
 
-| Role              | L1                  | L2                      | L3                | Notes                     |
-| ----------------- | ------------------- | ----------------------- | ----------------- | ------------------------- |
+| Role | L1 | L2 | L3 | Notes |
+| --- | --- | --- | --- | --- |
 | Platform          | SLA/compute         | orchestration stability | archive/replay    | unified runbook ownership |
 | Data engineering  | ingest/processing   | enrich/clean            | PIT/CDC           | data correctness          |
 | Research/analysis | validation/feedback | quality acceptance      | factor validation | business sign-off         |

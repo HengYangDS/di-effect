@@ -9,8 +9,8 @@
 
 SLO targets:
 
-| Dataset             | SLA target               | Notes                 |
-| ------------------- | ------------------------ | --------------------- |
+| Dataset | SLA target | Notes |
+| --- | --- | --- |
 | tick/quote/snapshot | \<= 5s end-to-end        | event_time -> publish |
 | minute_base v0      | \<= 5s after minute end  | strict publish window |
 | minute_patch        | \<= 60s after late event | patch is append-only  |

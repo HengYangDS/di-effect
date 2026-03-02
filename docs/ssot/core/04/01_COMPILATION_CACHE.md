@@ -60,10 +60,8 @@ features are ADR-driven.
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 
-
 def handler(user_id: int) -> Result[Exception, int]:
     return Result.success(user_id)
-
 
 injector = Injector()
 
@@ -136,7 +134,6 @@ from di_effect_core.registry.registration import Registration
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
-
 def _comp_key(
     computation: Computation,
     *,
@@ -152,7 +149,6 @@ def _comp_key(
         graph_token,
         graph_version,
     )
-
 
 @frozen(slots=True)
 class ExecutionPlan:
@@ -206,7 +202,6 @@ class ExecutionPlan:
             )
         return self.computation.effect.run(resolved)
 
-
 @frozen(slots=True)
 class PlanDependency:
     name: str
@@ -215,12 +210,10 @@ class PlanDependency:
     reg: Optional[Registration]
     is_lazy: bool = False
 
-
 @frozen(slots=True)
 class PlanCacheEntry:
     plan: ExecutionPlan
     compile_ms: float
-
 
 class Injector:
     """Default injector with built-in progressive compilation."""
@@ -288,8 +281,8 @@ class Injector:
 
 ### Progressive compilation performance comparison
 
-| Phase                    | Time per call              | Target                            |
-| ------------------------ | -------------------------- | --------------------------------- |
+| Phase | Time per call | Target |
+| --- | --- | --- |
 | Not compiled (1-2 calls) | Baseline                   | Baseline                          |
 | Compiled (3+ calls)      | Faster                     | See`guides/perf/01_BENCHMARKS.md` |
 | Overhead saved           | Depends on dependency size | -                                 |
@@ -315,16 +308,13 @@ class Injector:
 # Scenario: expensive external call
 import requests
 
-
 class Weather(dict):
     pass
-
 
 class WeatherService:
     def get_weather(self, city: str) -> Weather:
         # Slow and costly API call every time
         return requests.get(f"https://api.weather.com/{city}").json()
-
 
 # Solution: GlobalCache (shared across injectors)
 ```
@@ -380,7 +370,6 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
-
 @frozen(slots=True)
 class DIConfig:
     """DI configuration."""
@@ -388,7 +377,6 @@ class DIConfig:
     use_global_cache: bool = False
     cache_ttl: int = 3600
     cache_maxsize: int = 128
-
 
 class CachingInjector(Injector):
     """Injector with GlobalCache support."""
@@ -427,8 +415,8 @@ class CachingInjector(Injector):
 
 ### Global cache performance comparison
 
-| Scenario   | Time      | Savings             |
-| ---------- | --------- | ------------------- |
+| Scenario | Time | Savings |
+| --- | --- | --- |
 | No cache   | Baseline  | -                   |
 | Cache miss | Baseline  | 0%                  |
 | Cache hit  | Near O(1) | Depends on I/O cost |
@@ -444,16 +432,16 @@ descriptive only.
 
 ### Optimization checklist
 
-| Optimization            | ADR | Target                | Overhead |
-| ----------------------- | --- | --------------------- | -------- |
+| Optimization | ADR | Target | Overhead |
+| --- | --- | --- | --- |
 | Signature cache         | B-1 | BENCHMARK_SPEC target | Memory   |
 | Progressive compilation | 013 | BENCHMARK_SPEC target | Memory   |
 | GlobalCache             | 016 | Depends on I/O        | Memory   |
 
 ### Performance checks
 
-| Scenario                  | Time          | Target                |
-| ------------------------- | ------------- | --------------------- |
+| Scenario | Time | Target |
+| --- | --- | --- |
 | Base Injector             | Baseline      | Baseline              |
 | + Signature cache         | Faster        | BENCHMARK_SPEC target |
 | + Progressive compilation | Faster        | BENCHMARK_SPEC target |
@@ -462,8 +450,8 @@ descriptive only.
 
 ### Recommended configuration
 
-| Environment    | Config                        | Reason                   |
-| -------------- | ----------------------------- | ------------------------ |
+| Environment | Config | Reason |
+| --- | --- | --- |
 | Development    | `Injector()`                  | Simple and fast          |
 | Testing        | `Injector()`                  | Deterministic            |
 | Production     | `Injector(auto_compile=True)` | Best performance         |

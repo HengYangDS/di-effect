@@ -9,8 +9,8 @@
 
 Layered view:
 
-| Layer | SLA        | Scope                | Examples                      | Notes            |
-| ----- | ---------- | -------------------- | ----------------------------- | ---------------- |
+| Layer | SLA | Scope | Examples | Notes |
+| --- | --- | --- | --- | --- |
 | L0    | sub-second | colo proximity       | raw feed, order book          | separate system  |
 | L1    | \<= 5s     | centralized hot path | tick, quote, snapshot, minute | strict SLA       |
 | L2    | 1-5 min    | intraday enrich      | news, analyst, supply chain   | patch L1 if late |

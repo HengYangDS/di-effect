@@ -8,8 +8,8 @@ Goal: make research results reproducible, auditable, and rollback-safe.
 
 Experiment metadata:
 
-| Field           | Meaning         | Example            |
-| --------------- | --------------- | ------------------ |
+| Field | Meaning | Example |
+| --- | --- | --- |
 | experiment_id   | experiment id   | exp_YYYYMMDD_001   |
 | dataset_version | data version    | minute_rt_v1@1.0.0 |
 | feature_version | feature set     | feat_set_v3        |

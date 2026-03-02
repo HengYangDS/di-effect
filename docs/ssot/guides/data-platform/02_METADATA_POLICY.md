@@ -61,8 +61,8 @@ Key takeaways:
 - Unknown parameters are rejected in CI.
 - Runtime context is explicit and minimal.
 
-| Script Type | Contract Keys | Binding Source                   | Notes                       |
-| ----------- | ------------- | -------------------------------- | --------------------------- |
+| Script Type | Contract Keys | Binding Source | Notes |
+| --- | --- | --- | --- |
 | SQL         | `sql.params`  | runtime context + YAML overrides | Defaults from schedule time |
 | DolphinDB   | `ddb.params`  | runtime context + YAML overrides | Use named parameters        |
 
@@ -106,8 +106,8 @@ Key takeaways:
 - YAML overrides environment settings only.
 - Runtime overrides never change topology.
 
-| Order | Source          | Scope                                | Validation               |
-| ----- | --------------- | ------------------------------------ | ------------------------ |
+| Order | Source | Scope | Validation |
+| --- | --- | --- | --- |
 | 1     | Code defaults   | graph, step functions, base metadata | type check + policy lint |
 | 2     | YAML overrides  | `source.*`, `sink.*`, metadata       | schema + semantic lint   |
 | 3     | Runtime context | schedule, event payload, run params  | adapter validation       |
@@ -156,8 +156,8 @@ Key takeaways:
 
 Policy mapping:
 
-| Policy            | Keys                                                            | Notes                                                                                                                                                     |
-| ----------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Policy | Keys | Notes |
+| --- | --- | --- |
 | Cache             | `cache.*`                                                       | Keys include partition + schema version. Stores are injected via DI and live outside core.                                                                |
 | Resources         | `resource.*`                                                    | In `StepSpec.metadata`. Map to Airflow pools/priority; Dagster resources/run tags; Prefect work pools/concurrency; DolphinScheduler queues/worker groups. |
 | Workload          | `workload.class`                                                | Scheduling class; map to queue policies and throttles.                                                                                                    |
@@ -175,8 +175,8 @@ Notes:
 
 Minimal governance and workload keys (minimal):
 
-| Key                         | Purpose               | Notes                            |
-| --------------------------- | --------------------- | -------------------------------- |
+| Key | Purpose | Notes |
+| --- | --- | --- |
 | `workload.class`            | scheduling class      | `hot`, `interactive`, `batch`    |
 | `governance.classification` | data classification   | drives redaction + export rules  |
 | `governance.redact_keys`    | field-level redaction | applied by adapters              |
@@ -208,7 +208,6 @@ Typed config (example):
 ```python
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
-
 
 def unwrap_result(result: Result) -> object:
     if isinstance(result, Failure):
@@ -261,8 +260,8 @@ steps:
 
 Precedence:
 
-| Order | Source            | Purpose                                           |
-| ----- | ----------------- | ------------------------------------------------- |
+| Order | Source | Purpose |
+| --- | --- | --- |
 | 1     | Code defaults     | SSOT for graph and step functions                 |
 | 2     | YAML overrides    | Environment-specific `source.*`/`sink.*`/metadata |
 | 3     | Runtime overrides | Orchestrator context and per-run values           |

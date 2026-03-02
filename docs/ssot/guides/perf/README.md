@@ -244,8 +244,8 @@ flowchart TB
 
 ## Performance Targets
 
-| Aspect              | Target | Benchmark                                                         |
-| ------------------- | ------ | ----------------------------------------------------------------- |
+| Aspect | Target | Benchmark |
+| --- | --- | --- |
 | Compilation speedup | 3x     | `test_compilation_with_cache` vs `test_compilation_without_cache` |
 | Cache speedup       | 20x    | `test_singleton_cache_hits` vs `test_transient_no_cache`          |
 | Simple resolution   | < 5ms  | `test_simple_resolution` (2-level graph)                          |

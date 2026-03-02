@@ -12,15 +12,12 @@ from typing import Any
 import inspect
 from di_effect_compat.cache import cache, cached_property
 
-
 @cache  # target: see BENCHMARK_SPEC
 def expensive_analysis(fn: Any) -> Any:
     return inspect.signature(fn)
 
-
 def analyze(fn: Any) -> Any:
     return expensive_analysis(fn)
-
 
 class Computation:
     @cached_property  # lazy
@@ -37,10 +34,8 @@ from di_effect_core.injector.core import Injector
 # ADR-013: progressive compilation targets (see BENCHMARK_SPEC)
 injector = Injector(auto_compile=True)
 
-
 def handler() -> Any:
     return 1
-
 
 # Call 1-2: interpreted (cold)
 injector.run(handler).fold(lambda error: None, lambda value: None)
@@ -59,20 +54,16 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 
-
 class Databasee:
     pass
 
-
 class Cache:
     pass
-
 
 # ADR-010: asyncio.gather for concurrent resolution
 async_injector = AsyncInjector()
 async_injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
-
 
 @di.injectable
 async def handler(
@@ -80,7 +71,6 @@ async def handler(
 ) -> Result[Exception, str]:
     _ = cache
     return Result.success(f"ready:{db.__class__.__name__}")
-
 
 async def run_request() -> Any:
     # db and cache resolved concurrently

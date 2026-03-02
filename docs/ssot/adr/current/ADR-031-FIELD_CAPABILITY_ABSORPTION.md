@@ -120,16 +120,16 @@ core contracts (Registry, DependencyGraph, Injector, DepKey).
 
 ### Key Properties Coverage
 
-| Invariant              | How the design guarantees it                     |
-| ---------------------- | ------------------------------------------------ |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Single runtime surface | No facade layer; only core contracts             |
 | Explicit identity      | NameKey and TypeKey only, with explicit aliasing |
 | Determinism            | Graph operations remain pure and ordered         |
 
 ### Capability Mapping - SSOT
 
-| Prior capability      | Core contract             | Notes                            |
-| --------------------- | ------------------------- | -------------------------------- |
+| Prior capability | Core contract | Notes |
+| --- | --- | --- |
 | Named keys            | NameKey + Path            | Canonical dot-separated identity |
 | Particles             | Registry registrations    | No wrapper type in core          |
 | entangle              | DependencyGraph edge APIs | Explicit graph operations        |
@@ -213,8 +213,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk            | Impact                   | Level  | Mitigation                                      |
-| --------------- | ------------------------ | ------ | ----------------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Breaking change | Prior Field usage breaks | High   | Migration guide and optional extension adapters |
 | User confusion  | Transition period        | Medium | Clear docs and updated examples                 |
 
@@ -222,8 +222,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option             | Assessment                       | Conclusion  |
-| ------------------ | -------------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Keep facade        | Duplicate semantics and surfaces | Not adopted |
 | Full Field runtime | Parallel system and drift        | Not adopted |
 
@@ -245,8 +245,8 @@ flowchart LR
 
 ### Migration Mapping - Illustrative Only
 
-| Prior name  | Core replacement                      |
-| ----------- | ------------------------------------- |
+| Prior name | Core replacement |
+| --- | --- |
 | Field       | Registry + DependencyGraph + Injector |
 | Particle    | Registry.register(...) with DepKey    |
 | entangle    | DependencyGraph.add_edge(...)         |
@@ -262,7 +262,7 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                |
-| ------- | ---------- | ------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 2.0     | 2026-01-26 | Absorb capabilities and remove facade |
 | 1.0     | 2026-01-26 | Field facade integration (superseded) |

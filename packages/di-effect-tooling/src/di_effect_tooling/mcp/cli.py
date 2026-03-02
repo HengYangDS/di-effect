@@ -62,14 +62,10 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and Constants
+# CLI
 # ============================================================================
 
 app = typer.Typer(help='Manage di-effect MCP configs.', add_completion=False)
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 
 @app.command()
@@ -587,21 +583,20 @@ def list_clients(
     return 0
 
 
-def main() -> int:
-    """CLI entrypoint.
-
-    Returns:
-        int: Exit code.
-    """
-    return _run_cli()
-
-
 # ============================================================================
-# Private Helpers
+# Helpers
 # ============================================================================
 
 
 def _mcp_available() -> bool:
+    """Return whether MCP dependencies are available.
+
+    Returns:
+        bool: True when MCP deps import successfully.
+
+    Notes:
+        Private helper.
+    """
     try:
         import anyio  # noqa: F401
         from mcp.client.session import ClientSession  # noqa: F401
@@ -713,8 +708,18 @@ def _run_cli(argv: Optional[List[str]] = None, *, prog_name: Optional[str] = Non
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint.
+
+    Returns:
+        int: Exit code.
+    """
+    return _run_cli()
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

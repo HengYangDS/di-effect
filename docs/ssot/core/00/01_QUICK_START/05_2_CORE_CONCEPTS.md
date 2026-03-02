@@ -34,8 +34,8 @@ error/success boundary, Layer 1 provides pure composition semantics, Layer 2 is 
 over Effect carrying dependencies and extension metadata, Layer 3 handles dependency management, and
 Layer 4 orchestrates runtime resolution and execution.
 
-| Layer   | Component              | Responsibility                              | Notes                               |
-| ------- | ---------------------- | ------------------------------------------- | ----------------------------------- |
+| Layer | Component | Responsibility | Notes |
+| --- | --- | --- | --- |
 | Layer 0 | `Result[E, T]`         | Explicit error boundary                     | Variance rules in ADR-009           |
 | Layer 1 | `Effect[R, E, T]`      | Pure composition (ctx + Result)             | Compose only, no execution          |
 | Layer 2 | `Computation[R, E, T]` | Dependency declaration + extension metadata | Policy wrapper over Effect          |
@@ -49,7 +49,6 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
-
 class Database:
     def __init__(self) -> None:
         self.last_saved = None
@@ -57,11 +56,9 @@ class Database:
     def save(self, order: "Order") -> None:
         self.last_saved = order
 
-
 class Order:
     def __init__(self, order_id: int) -> None:
         self.id = order_id
-
 
 # Layer 1: pure Effect
 effect = Effect.pure(10).map(lambda x: x * 2)
@@ -74,13 +71,11 @@ effect_message = result.fold(
 # Layers 2-4: DI injection
 injector = Injector()
 
-
 @di.injectable
 def handler(db: Inject[Database]) -> Result[Exception, str]:
     order = Order(order_id=1)
     db.save(order)
     return Result.success(f"Saved order {order.id}")
-
 
 result = injector.run(handler)  # Resolve db automatically and execute
 handler_message = result.fold(

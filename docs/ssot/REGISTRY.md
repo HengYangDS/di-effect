@@ -19,8 +19,8 @@ registry. New documents must be registered here before they are linked elsewhere
 
 > **Section Goal**: Define stable identifiers that do not change on rename.
 
-| Code  | Domain        | Example         | Notes                       |
-| ----- | ------------- | --------------- | --------------------------- |
+| Code | Domain | Example | Notes |
+| --- | --- | --- | --- |
 | ROOT  | Root docs     | `DOC-ROOT-001`  | repo-level entries          |
 | CORE  | Core design   | `DOC-CORE-001`  | runtime + core design       |
 | ADR   | Decisions     | `DOC-ADR-001`   | ADRs keep their ADR numbers |
@@ -40,8 +40,8 @@ Rules:
 
 > **Section Goal**: Provide a single SSOT map from path prefixes to domains.
 
-| Code  | Path Prefix           | Example                                       |
-| ----- | --------------------- | --------------------------------------------- |
+| Code | Path Prefix | Example |
+| --- | --- | --- |
 | ROOT  | (root)                | README.md                                     |
 | CORE  | core/                 | core/00/01_QUICK_START.md                     |
 | ADR   | adr/                  | adr/current/ADR-001-IMMUTABILITY.md           |
@@ -76,8 +76,8 @@ Rules:
 
 ### Root
 
-| Doc ID       | Path                              | Role      | Status | Notes                                 |
-| ------------ | --------------------------------- | --------- | ------ | ------------------------------------- |
+| Doc ID | Path | Role | Status | Notes |
+| --- | --- | --- | --- | --- |
 | DOC-ROOT-001 | REGISTRY.md                       | Registry  | Active | Document registry and version history |
 | DOC-ROOT-002 | NOTICE.md                         | Notice    | Active | License and attribution notices       |
 | DOC-ROOT-003 | README.md                         | Index     | Active | Main entry point and navigation       |
@@ -89,8 +89,8 @@ Rules:
 
 ### Core
 
-| Doc ID       | Path                                                                                          | Role     | Status   | Notes                                 |
-| ------------ | --------------------------------------------------------------------------------------------- | -------- | -------- | ------------------------------------- |
+| Doc ID | Path | Role | Status | Notes |
+| --- | --- | --- | --- | --- |
 | DOC-CORE-001 | core/00/01_QUICK_START.md                                                                     | Spec     | Complete |                                       |
 | DOC-CORE-002 | core/00/02_EXAMPLES_FAQ.md                                                                    | Spec     | Complete |                                       |
 | DOC-CORE-003 | core/00/00_STATUS.md                                                                          | Spec     | Complete |                                       |
@@ -179,8 +179,8 @@ Rules:
 
 ### ADR
 
-| Doc ID      | Path                                                                                       | Role     | Status     | Notes                                |
-| ----------- | ------------------------------------------------------------------------------------------ | -------- | ---------- | ------------------------------------ |
+| Doc ID | Path | Role | Status | Notes |
+| --- | --- | --- | --- | --- |
 | DOC-ADR-001 | adr/current/ADR-001-IMMUTABILITY.md                                                        | ADR      | Accepted   |                                      |
 | DOC-ADR-002 | adr/current/ADR-002-EFFECT_FIVE_LAYER.md                                                   | ADR      | Accepted   |                                      |
 | DOC-ADR-003 | adr/current/ADR-003-EFFECT_STANDARDIZATION.md                                              | ADR      | Accepted   |                                      |
@@ -264,8 +264,8 @@ Rules:
 
 ### Guides
 
-| Doc ID        | Path                                                                                                                                  | Role   | Status | Notes                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | --------------------------------------------- |
+| Doc ID | Path | Role | Status | Notes |
+| --- | --- | --- | --- | --- |
 | DOC-GUIDE-001 | guides/fp/01_MONAD_DECISION.md                                                                                                        | Guide  | Active |                                               |
 | DOC-GUIDE-002 | guides/perf/01_BENCHMARKS.md                                                                                                          | Guide  | Active |                                               |
 | DOC-GUIDE-003 | guides/usage/01_CODE_EXAMPLES.md                                                                                                      | Index  | Active | Example registry (refactored, 44 Example IDs) |
@@ -437,8 +437,8 @@ Rules:
 
 ### Data Platform
 
-| Doc ID       | Path                                                                                                                                                                             | Role     | Status | Notes                         |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ | ----------------------------- |
+| Doc ID | Path | Role | Status | Notes |
+| --- | --- | --- | --- | --- |
 | DOC-DATA-001 | guides/data-platform/00_INTRO/01_FAST_READ.md                                                                                                                                    | Guide    | Active |                               |
 | DOC-DATA-002 | guides/data-platform/00_INTRO/02_OVERVIEW.md                                                                                                                                     | Guide    | Active |                               |
 | DOC-DATA-003 | guides/data-platform/01_DSL.md                                                                                                                                                   | Guide    | Active |                               |
@@ -730,8 +730,8 @@ Rules:
 
 ### Planning
 
-| Doc ID       | Path                                                                                  | Role     | Status | Notes                   |
-| ------------ | ------------------------------------------------------------------------------------- | -------- | ------ | ----------------------- |
+| Doc ID | Path | Role | Status | Notes |
+| --- | --- | --- | --- | --- |
 | DOC-PLAN-001 | planning/00/01_ECOSYSTEM_PLAN.md                                                      | Plan     | Active |                         |
 | DOC-PLAN-002 | planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md                                            | Plan     | Active |                         |
 | DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md                                               | Plan     | Active |                         |
@@ -773,8 +773,8 @@ Rules:
 
 ## Version History
 
-| Version | Date       | Notes                                                                                                                 |
-| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| Version | Date | Notes |
+| --- | --- | --- |
 | 4.1     | 2026-03-01 | Split IR execution plan into section files; register new planning section docs.                                       |
 | 4.0     | 2026-02-28 | Split long docs into section files; register new section docs; resolve DOC-GUIDE-039 duplication.                     |
 | 3.9     | 2026-02-28 | Register ADR code link registry and dashboard templates guide.                                                        |

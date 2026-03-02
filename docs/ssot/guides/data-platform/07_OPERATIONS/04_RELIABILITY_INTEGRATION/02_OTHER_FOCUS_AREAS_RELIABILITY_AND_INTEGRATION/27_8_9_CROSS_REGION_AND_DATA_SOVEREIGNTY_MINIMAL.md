@@ -7,8 +7,8 @@
 
 > **Goal**: Meet data sovereignty and HA needs without violating compliance.
 
-| Scenario        | Pattern                            | Evidence                                         |
-| --------------- | ---------------------------------- | ------------------------------------------------ |
+| Scenario | Pattern | Evidence |
+| --- | --- | --- |
 | Low-latency     | cross-region subscribe (read-only) | `replication.log`                                |
 | Historical sync | batch export/import                | `export_event`                                   |
 | Restricted data | masked views only                  | `governance.classification`, `governance.region` |

@@ -13,8 +13,8 @@ Key takeaways:
 - Platform owns approval and environment policy.
 - Runtime executes with service accounts.
 
-| Activity               | Analyst | Developer | Platform | Runtime |
-| ---------------------- | ------- | --------- | -------- | ------- |
+| Activity | Analyst | Developer | Platform | Runtime |
+| --- | --- | --- | --- | --- |
 | Script authoring       | R/A     | -         | -        | -       |
 | Script approval        | -       | -         | R/A      | -       |
 | Pipeline orchestration | -       | R/A       | C        | -       |

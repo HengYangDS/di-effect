@@ -6,8 +6,8 @@
 
 > **Goal**: Provide a single view from tier to signals and evidence.
 
-| Tier   | Signal focus                  | Threshold hint                  | Evidence artifact       | Acceptance reference           |
-| ------ | ----------------------------- | ------------------------------- | ----------------------- | ------------------------------ |
+| Tier | Signal focus | Threshold hint | Evidence artifact | Acceptance reference |
+| --- | --- | --- | --- | --- |
 | Gold   | freshness + quality + lineage | `obs.freshness_sla_s` \<= 3600  | lineage export snapshot | Q: Lineage + Catalog + Quality |
 | Silver | freshness + quality           | `obs.freshness_sla_s` \<= 14400 | quality report          | Q: Catalog + Quality           |
 | Bronze | freshness (best-effort)       | `obs.freshness_sla_s` \<= 86400 | audit log entry         | Q: Audit                       |

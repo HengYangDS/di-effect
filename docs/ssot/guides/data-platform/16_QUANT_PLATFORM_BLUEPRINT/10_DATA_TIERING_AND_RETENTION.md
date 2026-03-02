@@ -9,8 +9,8 @@
 
 Baseline tiering (adjust by volume and budget):
 
-| Dataset type        | Hot store (DolphinDB) | Warm store (DolphinDB compressed) | Cold store               | Baseline retention |
-| ------------------- | --------------------- | --------------------------------- | ------------------------ | ------------------ |
+| Dataset type | Hot store (DolphinDB) | Warm store (DolphinDB compressed) | Cold store | Baseline retention |
+| --- | --- | --- | --- | --- |
 | tick/quote/snapshot | 7-30 days             | 90-180 days                       | object storage (Parquet) | 3-5 years          |
 | minute bars         | 180-365 days          | 2-3 years                         | object storage           | 5+ years           |
 | daily bars + adj    | 3+ years              | 5+ years                          | object storage           | 7+ years           |

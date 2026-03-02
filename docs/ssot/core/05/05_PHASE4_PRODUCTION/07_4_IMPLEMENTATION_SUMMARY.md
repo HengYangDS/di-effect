@@ -34,8 +34,8 @@ flowchart LR
 
 ### Complete Implementation Timeline
 
-| Phase                        | Duration       | Key Deliverables              |
-| ---------------------------- | -------------- | ----------------------------- |
+| Phase | Duration | Key Deliverables |
+| --- | --- | --- |
 | Phase 1: MVP                 | 10 days        | Basic DI, Result monad, graph |
 | Phase 2: Core                | 15 days        | Five-layer, async, threading  |
 | Phase 3: Advanced            | 8 days         | Compilation, Lazy, lifecycle  |

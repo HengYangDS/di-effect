@@ -11,8 +11,8 @@
 
 ### DDB-10.06.01 Dataset tier and SLA matrix
 
-| Tier   | Use case        | L1 E2E P99                                                                | L2/L3 baselines                                                                                       | Notes           |
-| ------ | --------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------- |
+| Tier | Use case | L1 E2E P99 | L2/L3 baselines | Notes |
+| --- | --- | --- | --- | --- |
 | Gold   | trading/risk    | L1 baseline (per DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`) | L2 baseline and L3 baseline (per GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md`) | critical        |
 | Silver | research/mining | relaxed vs L1 baseline                                                    | relaxed vs GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md` for L2 and L3          | tolerable delay |
 | Bronze | experiments     | best-effort                                                               | best-effort for L2 and L3                                                                             | low priority    |

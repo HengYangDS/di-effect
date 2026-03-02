@@ -8,8 +8,8 @@
 
 > **Core**: R = Requirement, E = Error, T = Type (initial-letter convention)
 
-| Term  | Meaning                   | Notes                  |
-| ----- | ------------------------- | ---------------------- |
+| Term | Meaning | Notes |
+| --- | --- | --- |
 | **R** | dependency type (generic) | initial of Requirement |
 | **E** | error type (generic)      | initial of Error       |
 | **T** | value type (generic)      | initial of Type        |
@@ -35,25 +35,20 @@ R = TypeVar("R")
 E = TypeVar("E")
 T = TypeVar("T")
 
-
 class Database:
     def find_user(self, user_id: int) -> Any:
         return User(user_id)
 
-
 class UserNotFound(Exception):
     pass
-
 
 class User:
     def __init__(self, user_id: int) -> None:
         self.user_id = user_id
 
-
 # Type definition
 class Effect(Generic[R, E, T]):
     _run: Callable[[R], Result[E, T]]
-
 
 # Usage
 def get_user(id: int) -> Effect[Database, UserNotFound, User]:

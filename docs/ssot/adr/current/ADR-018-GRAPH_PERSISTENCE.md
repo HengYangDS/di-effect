@@ -119,8 +119,8 @@ This ADR defines which budgets apply.
 
 ### Key Object Mapping - SSOT
 
-| Component      | Data Structure         | Rationale                             |
-| -------------- | ---------------------- | ------------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | Mermaid export | Flowchart text         | Human review in Markdown              |
 | JSON export    | Structured dict        | CI analysis and tooling               |
 | Metadata       | node_count, edge_count | Stable diagnostics                    |
@@ -220,8 +220,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk           | Impact             | Level  | Mitigation                      |
-| -------------- | ------------------ | ------ | ------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Schema changes | Tool breakage      | Medium | Schema versioning in JSON       |
 | Large graphs   | Readability issues | Medium | Provide filters at caller layer |
 
@@ -246,8 +246,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option          | Assessment                       | Conclusion  |
-| --------------- | -------------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Graphviz or PNG | Heavy dependencies, binary diffs | Not adopted |
 | JSON only       | No human-readable output         | Not adopted |
 | Mermaid only    | No structured tooling input      | Not adopted |
@@ -302,7 +302,6 @@ payload = {
 from di_effect_compat.attrs import frozen
 from typing import Dict, Optional, Tuple
 
-
 @frozen(slots=True)
 class GraphStatistics:
     node_count: int
@@ -317,8 +316,8 @@ class GraphStatistics:
 
 ## Version History
 
-| Version | Date       | Change                                                                     |
-| ------- | ---------- | -------------------------------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 2.3     | 2026-01-26 | Add DepKey metadata to exports                                             |
 | 2.2     | 2026-01-26 | Rename to export format; add statistics SSOT and merge visualization scope |
 | 1.0     | 2026-01-21 | Initial export format                                                      |

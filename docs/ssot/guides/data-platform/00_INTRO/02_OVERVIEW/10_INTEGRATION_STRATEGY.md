@@ -15,8 +15,8 @@ Key takeaways:
 
 ## Integration Surface Matrix
 
-| Domain              | Examples                                                                                           | Integration Surface             | Notes                       |
-| ------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------- | --------------------------- |
+| Domain | Examples | Integration Surface | Notes |
+| --- | --- | --- | --- |
 | DataFrame/Arrow     | Pandas, Polars, PyArrow                                                                            | Step functions + IO managers    | Use datasets for lineage    |
 | Distributed compute | Dask, Ray                                                                                          | Step adapters or remote runners | Keep Result boundary        |
 | Orchestration       | Dagster, Airflow, Prefect, DolphinScheduler                                                        | OrchestrationAdapter            | Normalize runtime context   |

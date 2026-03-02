@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Examples and FAQ Appendix](../03_EXAMPLES_FAQ_APPENDIX.md)
 
-| Term             | Definition                                                            |
-| ---------------- | --------------------------------------------------------------------- |
+| Term | Definition |
+| --- | --- |
 | **DI**           | Dependency Injection (DI)                                             |
 | **Effect**       | Pure composition abstraction (ctx + Result)                           |
 | **Computation**  | Policy wrapper over Effect + dependency metadata + extension hooks    |

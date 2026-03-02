@@ -12,8 +12,8 @@ Key takeaways:
 - Lineage + data map services are optional and decoupled.
 - Monitoring is adapter-driven; these stacks are demo defaults.
 
-| Capability  | Service          | Compose                                                   | URL                | Default            |
-| ----------- | ---------------- | --------------------------------------------------------- | ------------------ | ------------------ |
+| Capability | Service | Compose | URL | Default |
+| --- | --- | --- | --- | --- |
 | Lineage API | Marquez          | `tools/lineage/docker-compose.marquez.yml` (RUN-33)       | `http://host:5000` | no auth (local)    |
 | Lineage UI  | Marquez Web      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)       | `http://host:3001` | no auth (local)    |
 | Catalog API | DataHub GMS      | `tools/datahub/docker-compose.datahub.yml` (RUN-33)       | `http://host:8086` | no auth (local)    |

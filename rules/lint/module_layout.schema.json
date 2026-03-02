@@ -6,6 +6,7 @@
         "Imports",
         "Type Checking",
         "Dependency Guard",
+        "Local Imports",
         "Exports",
         "Types and Constants",
         "Exceptions",
@@ -13,6 +14,22 @@
         "Public API",
         "Private Helpers",
         "Module State"
+      ],
+      "allow_unknown": false
+    },
+    "entrypoint": {
+      "order": [
+        "Imports",
+        "Type Checking",
+        "Local Imports",
+        "Exports",
+        "Types and Constants",
+        "Config",
+        "CLI",
+        "Public API",
+        "Helpers",
+        "Module State",
+        "Main"
       ],
       "allow_unknown": false
     },
@@ -27,10 +44,28 @@
         "CLI",
         "Public API",
         "Helpers",
-        "Tests",
-        "Main",
         "Definitions",
-        "Module State"
+        "Tests",
+        "Module State",
+        "Main"
+      ],
+      "allow_unknown": false
+    },
+    "tool": {
+      "order": [
+        "Imports",
+        "Type Checking",
+        "Local Imports",
+        "Exports",
+        "Types and Constants",
+        "Config",
+        "CLI",
+        "Public API",
+        "Helpers",
+        "Definitions",
+        "Tests",
+        "Module State",
+        "Main"
       ],
       "allow_unknown": false
     },
@@ -38,8 +73,12 @@
       "order": [
         "Imports",
         "Type Checking",
+        "Test Data",
+        "Fixtures",
+        "Fakes",
         "Helpers",
-        "Tests"
+        "Tests",
+        "Module State"
       ],
       "allow_unknown": false
     },
@@ -54,10 +93,10 @@
         "CLI",
         "Public API",
         "Helpers",
-        "Tests",
-        "Main",
         "Definitions",
-        "Module State"
+        "Tests",
+        "Module State",
+        "Main"
       ],
       "allow_unknown": false
     }

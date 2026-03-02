@@ -13,8 +13,8 @@ Key takeaways:
 - Rotate every 90 days or on incident response.
 - Record all changes in audit logs.
 
-| Field           | Description           |
-| --------------- | --------------------- |
+| Field | Description |
+| --- | --- |
 | `credential_id` | unique id             |
 | `subject`       | user/service identity |
 | `issued_at`     | issue time (UTC)      |

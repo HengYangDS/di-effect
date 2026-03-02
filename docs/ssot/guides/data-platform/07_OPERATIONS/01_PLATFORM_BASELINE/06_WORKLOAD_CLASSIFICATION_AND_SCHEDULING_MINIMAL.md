@@ -13,8 +13,8 @@ Key takeaways:
 - Hot path stays isolated from backfills and ad-hoc queries.
 - Queue policy maps to `resource.queue` and concurrency caps.
 
-| Workload       | Tag                          | Queue      | Default policy         |
-| -------------- | ---------------------------- | ---------- | ---------------------- |
+| Workload | Tag | Queue | Default policy |
+| --- | --- | --- | --- |
 | Hot path       | `workload.class=hot`         | `queue.l1` | preempt + strict SLA   |
 | Interactive    | `workload.class=interactive` | `queue.l2` | burstable + capped     |
 | Batch/backfill | `workload.class=batch`       | `queue.l3` | best-effort + throttle |

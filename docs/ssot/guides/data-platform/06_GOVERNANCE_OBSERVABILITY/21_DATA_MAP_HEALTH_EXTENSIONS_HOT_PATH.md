@@ -15,8 +15,8 @@ Key takeaways:
 
 Suggested extension fields:
 
-| Field                         | Meaning                                                       | Source                           |
-| ----------------------------- | ------------------------------------------------------------- | -------------------------------- |
+| Field | Meaning | Source |
+| --- | --- | --- |
 | `health_score`                | 0-100 composite score                                         | runbook calculation              |
 | `health_status`               | green/yellow/red                                              | tier thresholds                  |
 | `health_components`           | component scores (latency/freshness/quality/backlog/coverage) | runbook calculation              |

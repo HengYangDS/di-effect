@@ -134,16 +134,16 @@ local-only TypeVars governed by Rule of Three.
 
 ### Key Properties Coverage
 
-| Invariant                       | How the design guarantees it                                               |
-| ------------------------------- | -------------------------------------------------------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Parametricity across modules    | Single registry for core TypeVars                                          |
 | Variance soundness              | Invariance for mixed positions; explicit contravariance only for callbacks |
 | Composability without remapping | Naming and promotion rules prevent binding drift                           |
 
 ### Key Object Mapping - SSOT
 
-| Component           | Data Structure                                              | Rationale                                          |
-| ------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | TypeVar Registry    | Module `di_effect_core.types` (R, E, T, E_contra, T_contra) | Single binding for core semantics                  |
 | Local Mapping Names | Local names (U, V, F)                                       | Clear intent in combinators without polluting SSOT |
 | Read-only Views     | Local covariant Protocols                                   | Safe covariance without changing core invariance   |
@@ -254,8 +254,8 @@ TypeVars but cannot shadow core names.
 
 ### Risks and Mitigations
 
-| Risk                 | Impact                      | Level  | Mitigation                                   |
-| -------------------- | --------------------------- | ------ | -------------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Migration friction   | Inconsistent existing usage | Medium | Phase-in policy and review checklist         |
 | Over-centralization  | Slower local iteration      | Low    | Rule of Three for promotion                  |
 | Misuse of covariance | Unsound signatures          | Medium | Covariance only in local read-only Protocols |
@@ -264,8 +264,8 @@ TypeVars but cannot shadow core names.
 
 ## Alternatives
 
-| Option               | Assessment                            | Conclusion  |
-| -------------------- | ------------------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Distributed TypeVars | High drift and low composability      | Not adopted |
 | Default covariance   | Unsound for mixed positions           | Not adopted |
 | PEP 695 syntax       | Not supported in compatibility window | Not adopted |
@@ -319,15 +319,14 @@ from di_effect_core.types import E, T
 U = TypeVar("U")
 F = TypeVar("F", bound=Exception)
 
-
 def map_result(result: Result[E, T], f: Callable[[T], U]) -> Result[E, U]:
     return result.map(f)
 ```
 
 ### TypeVar Registry - SSOT
 
-| Name     | Variance      | Bound     | Meaning                        |
-| -------- | ------------- | --------- | ------------------------------ |
+| Name | Variance | Bound | Meaning |
+| --- | --- | --- | --- |
 | R        | Invariant     | None      | Environment or dependency type |
 | E        | Invariant     | Exception | Error type                     |
 | T        | Invariant     | None      | Success value type             |
@@ -352,8 +351,8 @@ not the registry definition.
 
 ### Naming Conventions - SSOT
 
-| Use Case                | Name(s)            | Notes                                               |
-| ----------------------- | ------------------ | --------------------------------------------------- |
+| Use Case | Name(s) | Notes |
+| --- | --- | --- |
 | Environment/dependency  | R                  | Dependency/context only                             |
 | Dependency key          | K, KType, KName    | DepKey and key wrappers (ADR-030)                   |
 | Success value (current) | T                  | Primary value type                                  |
@@ -368,8 +367,8 @@ not the registry definition.
 
 ## Version History
 
-| Version | Date       | Change                                                  |
-| ------- | ---------- | ------------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 3.6     | 2026-02-28 | Doc maintenance: update Result import paths.            |
 | 3.5     | 2026-01-26 | Clarify R as dependency/context (remove Reader wording) |
 | 1.0     | 2026-01-21 | Initial policy draft                                    |

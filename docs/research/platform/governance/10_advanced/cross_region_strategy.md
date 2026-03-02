@@ -13,8 +13,8 @@ Goal: meet sovereignty and multi-region availability needs.
 
 Sync modes (example):
 
-| Scenario             | Method                     | Notes              |
-| -------------------- | -------------------------- | ------------------ |
+| Scenario | Method | Notes |
+| --- | --- | --- |
 | Low latency          | cross-cluster subscription | stream consistency |
 | Historical sync      | batch export/import        | nightly window     |
 | Compliance isolation | masked sync                | view-layer output  |

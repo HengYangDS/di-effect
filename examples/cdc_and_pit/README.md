@@ -151,7 +151,6 @@ def normalize_cdc_event(event: Dict) -> CDCEvent:
         watermark=event.get("watermark", event["ts"]),
     )
 
-
 @step
 def build_zipper_table(events: List[CDCEvent]) -> List[ZipperRow]:
     """Convert CDC events to SCD Type 2 zipper table"""
@@ -180,7 +179,6 @@ def build_zipper_table(events: List[CDCEvent]) -> List[ZipperRow]:
             prev = find_current_row(zipper, event.before["id"])
             prev.valid_to = event.timestamp
     return zipper
-
 
 @step
 def query_pit(zipper: List[ZipperRow], as_of_date: datetime) -> Dict:
@@ -245,7 +243,6 @@ from pymysqlreplication.row_event import (
     DeleteRowsEvent,
 )
 
-
 @step
 def stream_binlog_events(
     connection_settings: Dict, start_position: BinlogPosition
@@ -270,7 +267,6 @@ def stream_binlog_events(
             save_checkpoint(
                 BinlogPosition(log_file=stream.log_file, log_pos=stream.log_pos)
             )
-
 
 @step
 def normalize_binlog_event(event, row) -> CDCEvent:
@@ -309,12 +305,10 @@ def normalize_binlog_event(event, row) -> CDCEvent:
 ```python
 from di_effect_compat.attrs import frozen
 
-
 @frozen
 class BinlogPosition:
     log_file: str  # e.g., 'mysql-bin.000042'
     log_pos: int  # e.g., 1847362
-
 
 def save_checkpoint(position: BinlogPosition):
     """Save checkpoint to Redis for crash recovery"""
@@ -328,7 +322,6 @@ def save_checkpoint(position: BinlogPosition):
             }
         ),
     )
-
 
 def load_checkpoint() -> BinlogPosition:
     """Load last checkpoint, or start from beginning"""
@@ -418,7 +411,6 @@ def wrong_pit_query(as_of_date: date) -> DataFrame:
     """)
     # This includes Q4 2023 data (report_date=2023-12-31) on 2024-01-01
     # But it wasn't published until 2024-03-15! → Look-ahead bias
-
 
 # ✅ CORRECT: Uses publish_date (no look-ahead bias)
 def correct_pit_query(as_of_date: date) -> DataFrame:
@@ -673,7 +665,6 @@ CREATE INDEX idx_pit_lookup ON fundamentals_pit (publish_date, valid_from, valid
 # Partition events by symbol hash
 def shard_key(event):
     return hash(event["symbol"]) % NUM_SHARDS
-
 
 # Process each shard in parallel
 with ThreadPoolExecutor(max_workers=NUM_SHARDS) as executor:

@@ -13,8 +13,8 @@ Key takeaways:
 - Store gate evidence in the audit sink.
 - Keep gate thresholds aligned with the hot path SLA runbook.
 
-| Gate           | Minimum requirement                | Audit fields                             |
-| -------------- | ---------------------------------- | ---------------------------------------- |
+| Gate | Minimum requirement | Audit fields |
+| --- | --- | --- |
 | Change request | impact assessment + replay window  | `release.version`, `ownership.team`      |
 | Canary         | 5-10% traffic or 1-2 trading days  | `canary.percent`, `canary.window`        |
 | Gate pass      | `quality.pass=true` + SLA met      | `obs.freshness_sla_s`, `quality.profile` |
@@ -31,8 +31,8 @@ Notes:
 
 Minimum fields:
 
-| Field           | Description                     |
-| --------------- | ------------------------------- |
+| Field | Description |
+| --- | --- |
 | `dataset_id`    | primary change target           |
 | `impact_radius` | downstream datasets + consumers |
 | `lineage.diff`  | before/after lineage snapshot   |
@@ -49,8 +49,8 @@ Notes:
 
 > **Goal**: Prevent high-risk releases during sensitive windows.
 
-| Window    | Rule                                | Evidence             |
-| --------- | ----------------------------------- | -------------------- |
+| Window | Rule | Evidence |
+| --- | --- | --- |
 | Standard  | release only inside approved window | `change_window_id`   |
 | Freeze    | market open/close + major events    | `freeze.calendar`    |
 | Emergency | P1-only + exec approval             | `freeze.override_id` |

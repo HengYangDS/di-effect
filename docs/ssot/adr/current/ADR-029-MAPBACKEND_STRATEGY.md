@@ -136,15 +136,15 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 ### Key Properties Coverage
 
-| Invariant            | How the design guarantees it                                   |
-| -------------------- | -------------------------------------------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Stable semantics     | Shared contract + parity tests (MapBackend semantics contract) |
 | Deterministic choice | Cached selection per process (Compatibility Strategy)          |
 
 #### Key Object Mapping - SSOT
 
-| Component      | Data Structure               | Rationale                                |
-| -------------- | ---------------------------- | ---------------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | MapBackend API | Protocol + Mapping interface | Consistent map semantics across backends |
 | Fast path      | `immutables.Map`             | High-performance HAMT map                |
 | Fallback       | `pyrsistent.pmap`            | Pure-Python deterministic fallback       |
@@ -226,8 +226,8 @@ hidden behind the compat boundary.
 
 #### Risks and Mitigations
 
-| Risk                       | Impact                                      | Level  | Mitigation                          |
-| -------------------------- | ------------------------------------------- | ------ | ----------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | C extension unavailable    | Fast path unavailable or slower performance | High   | Auto fallback + CI wheel validation |
 | Semantic drift             | Inconsistent behavior                       | Medium | Parity/property tests               |
 | Backend drift across nodes | Performance variance                        | Medium | Diagnostics payload + startup logs  |
@@ -259,8 +259,8 @@ hidden behind the compat boundary.
 
 ## Alternatives
 
-| Option             | Assessment                    | Conclusion  |
-| ------------------ | ----------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Always pyrsistent  | Slower hot-path performance   | Not adopted |
 | Always immutables  | C-extension availability risk | Not adopted |
 | Custom map backend | Higher maintenance cost       | Not adopted |
@@ -294,8 +294,8 @@ semantics contract, diagnostics payload, and performance notes.
 
 ## Version History
 
-| Version | Date       | Change                                                      |
-| ------- | ---------- | ----------------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 1.6     | 2026-03-01 | Move appendix content to appendix; add contract summary     |
 | 1.5     | 2026-03-01 | Add explicit backend selection and reset helpers            |
 | 1.4     | 2026-02-13 | Require pyrsistent typing surface; missing deps fail fast   |

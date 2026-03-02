@@ -6,8 +6,8 @@
 
 Score bands follow GOV-03.01 in `health_score.md`; this table focuses on routing actions.
 
-| Status | Example trigger         | Response                                                             |
-| ------ | ----------------------- | -------------------------------------------------------------------- |
+| Status | Example trigger | Response |
+| --- | --- | --- |
 | green  | all SLA met             | routine check                                                        |
 | yellow | P99 near threshold      | confirm within P1 window (per GOV-06.01 in `incident_escalation.md`) |
 | red    | SLA breach/quality fail | stabilize per runbook                                                |

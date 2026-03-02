@@ -7,8 +7,8 @@
 
 > **Goal**: Detect unexpected cost spikes before they impact budgets.
 
-| Signal                 | Trigger              | Action                   | Evidence      |
-| ---------------------- | -------------------- | ------------------------ | ------------- |
+| Signal | Trigger | Action | Evidence |
+| --- | --- | --- | --- |
 | `cost.daily`           | > 1.2x baseline      | alert owner              | cost report   |
 | `cost.variance_pct`    | > 30% week-over-week | investigate              | incident note |
 | `budget.remaining_pct` | < 20%                | freeze non-critical runs | change log    |

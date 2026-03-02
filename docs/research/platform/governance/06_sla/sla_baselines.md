@@ -6,8 +6,8 @@
 
 Default SLA baselines used across governance templates and examples:
 
-| Tier | Delivery target                                | Latency target (P99)                         | Coverage                                                       | Notes                 |
-| ---- | ---------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------- | --------------------- |
+| Tier | Delivery target | Latency target (P99) | Coverage | Notes |
+| --- | --- | --- | --- | --- |
 | L1   | freshness target `policy.sla.l1.baseline_s`    | end-to-end target `policy.sla.l1.baseline_s` | coverage target `policy.sla.availability_pct` of trading hours | gold hot path default |
 | L2   | availability target `policy.sla.l2.baseline_s` | end-to-end target `policy.sla.l2.baseline_s` | coverage target `policy.sla.availability_pct` of trading hours | warm path default     |
 | L3   | availability target `policy.sla.l3.baseline_s` | end-to-end target `policy.sla.l3.baseline_s` | coverage target `policy.sla.availability_pct` of batch windows | cold path default     |

@@ -58,7 +58,6 @@ cache_hit_rate = Histogram(
     "di_cache_hit_rate", "Cache hit rate", buckets=[0.0, 0.5, 0.8, 0.9, 0.95, 0.99, 1.0]
 )
 
-
 def export_to_prometheus(summary):
     """Export aggregated metrics to Prometheus."""
     resolution_time.observe(summary.avg_resolution_time_ms / 1000)

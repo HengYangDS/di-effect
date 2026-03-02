@@ -7,8 +7,8 @@
 
 > **Goal**: Map connector rules to orchestration behavior.
 
-| Orchestrator     | Required mapping                       | Minimum enforcement       | Notes                                  |
-| ---------------- | -------------------------------------- | ------------------------- | -------------------------------------- |
+| Orchestrator | Required mapping | Minimum enforcement | Notes |
+| --- | --- | --- | --- |
 | Airflow          | retries + SLA + dataset inlets/outlets | preserve `inputs/outputs` | map pools to `resource.queue`          |
 | Dagster          | op retry policy + assets               | preserve `inputs/outputs` | use asset checks for `quality.*`       |
 | Prefect          | task retries + concurrency             | preserve `inputs/outputs` | tag with `ownership.team`              |

@@ -12,8 +12,8 @@ Key takeaways:
 - Apply masking at view/API layers.
 - Audit field-level access and policy versions.
 
-| Role            | allow_fields          | mask_fields     | Notes             |
-| --------------- | --------------------- | --------------- | ----------------- |
+| Role | allow_fields | mask_fields | Notes |
+| --- | --- | --- | --- |
 | `role:research` | `*`                   | -               | internal research |
 | `role:trading`  | `ts,sym,price,volume` | -               | read-only         |
 | `role:external` | `ts,sym,close`        | `close:round_2` | external access   |

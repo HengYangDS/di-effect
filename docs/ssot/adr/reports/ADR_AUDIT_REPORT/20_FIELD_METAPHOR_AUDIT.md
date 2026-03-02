@@ -12,8 +12,8 @@ compatibility layer and is not required under the accepted breaking change.
 
 ## Field Capability Coverage Map
 
-| Field module        | Capability                                             | Core mapping                                | Decision                                                |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------- | ------------------------------------------------------- |
+| Field module | Capability | Core mapping | Decision |
+| --- | --- | --- | --- |
 | `field/core.py`     | Field/Particle identity, metadata, scope, entanglement | Registry + DepKey + Scope + DependencyGraph | Absorb in core (ADR-031/030/005/018)                    |
 | `field/entangle.py` | Dependency edge helpers                                | DependencyGraph edge APIs                   | Absorb in core (ADR-018)                                |
 | `field/observe.py`  | Resolution order, cycle detection, scoped cache        | Injector + Cycle Policy + ScopedCache       | Absorb in core (ADR-033/005)                            |

@@ -18,8 +18,8 @@ Key takeaways:
 
 Signal families (minimal):
 
-| Type    | Prefix       | Examples                                  | Owner      |
-| ------- | ------------ | ----------------------------------------- | ---------- |
+| Type | Prefix | Examples | Owner |
+| --- | --- | --- | --- |
 | Metrics | `pipeline.*` | `pipeline.run.count`, `step.duration_ms`  | platform   |
 | Metrics | `data.*`     | `data.volume.rows`, `data.freshness.s`    | owners     |
 | Metrics | `quality.*`  | `quality.pass`, `quality.fail.count`      | quality    |

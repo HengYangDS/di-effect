@@ -21,7 +21,6 @@ from typing_extensions import Protocol
 
 from di_effect_data.pipeline.spec.core import PipelineSpec
 
-
 @frozen(slots=True)
 class AdapterContext:
     run_id: Optional[str] = None
@@ -29,7 +28,6 @@ class AdapterContext:
     schedule_time: Optional[str] = None
     attempt: int = 1
     upstream_tasks: Tuple[str, ...] = ()
-
 
 class OrchestrationAdapter(Protocol):
     def validate(self, spec: PipelineSpec, strict: bool = True) -> List[str]:

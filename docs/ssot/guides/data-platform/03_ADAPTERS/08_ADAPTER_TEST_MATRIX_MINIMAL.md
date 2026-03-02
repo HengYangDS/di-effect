@@ -10,8 +10,8 @@ Key takeaways:
 - Policy mapping must be verifiable.
 - Data/quality/governance checks are first-class.
 
-| Area           | Goal                                                                  | Applies             | Notes                                                  |
-| -------------- | --------------------------------------------------------------------- | ------------------- | ------------------------------------------------------ |
+| Area | Goal | Applies | Notes |
+| --- | --- | --- | --- |
 | Graph/Parity   | determinism, local parity                                             | all                 | topological order, fixture outputs                     |
 | Context/Policy | context binding, policy semantics                                     | all + CI            | override keys, trigger/backfill rules                  |
 | Reliability    | retry mapping, failure mapping                                        | all                 | Failure raises                                         |
@@ -24,8 +24,8 @@ Key takeaways:
 
 > **Goal**: Offer concrete test examples for non-orchestrator integrations.
 
-| Capability        | Test name (example)             | Assertion focus              | Evidence artifact    | Tier gate   |
-| ----------------- | ------------------------------- | ---------------------------- | -------------------- | ----------- |
+| Capability | Test name (example) | Assertion focus | Evidence artifact | Tier gate |
+| --- | --- | --- | --- | --- |
 | Streaming         | `test_stream_checkpoint_resume` | checkpoint resume + lag emit | checkpoint snapshot  | Gold/Silver |
 | Feature store/ML  | `test_feature_pit_snapshot`     | PIT join correctness         | PIT dataset snapshot | Gold        |
 | BI/semantic layer | `test_bi_model_metadata`        | `bi.*` + catalog alignment   | BI model snapshot    | Gold/Silver |

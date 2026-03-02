@@ -9,8 +9,8 @@
 
 ## Core Terms - learn first
 
-| Term                | Gloss (EN)  | Section  | Notes                                          |
-| ------------------- | ----------- | -------- | ---------------------------------------------- |
+| Term | Gloss (EN) | Section | Notes |
+| --- | --- | --- | --- |
 | **Effect[R, E, T]** | effect      | 2.1, 8.1 | Core monad; R=dependencies / E=error / T=value |
 | **Result[E, T]**    | result      | 2.2      | Success/Failure enterprise standard            |
 | **dep**             | dependency  | 2.3      | DI metadata (3 chars, symmetric with ctx)      |
@@ -27,8 +27,8 @@
 
 ### Data Platform Terms
 
-| Term                              | Gloss (EN)                    | Section | Notes                                       |
-| --------------------------------- | ----------------------------- | ------- | ------------------------------------------- |
+| Term | Gloss (EN) | Section | Notes |
+| --- | --- | --- | --- |
 | **ds://**                         | dataset identifier            | 9.2     | Logical dataset id for metadata and lineage |
 | **dfs://**                        | DolphinDB database path       | 9.2     | Physical DolphinDB database path            |
 | **Deterministic export ordering** | deterministic export ordering | 9.2     | Adapter export stability gate               |
@@ -39,8 +39,8 @@
 
 ### Common Confusions
 
-| Comparison                       | Key difference                                                      | See                |
-| -------------------------------- | ------------------------------------------------------------------- | ------------------ |
+| Comparison | Key difference | See |
+| --- | --- | --- |
 | **R vs ctx**                     | Type-level (generic) vs value-level (runtime)                       | Section 2.4 FAQ Q2 |
 | **dep vs ctx**                   | DI metadata layer vs Effect runtime layer                           | Section 2.4 FAQ Q4 |
 | **dep vs resolved_dependencies** | Declared dep map (type-level) vs runtime resolved values            | Section 2.4        |

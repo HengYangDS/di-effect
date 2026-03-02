@@ -9,8 +9,8 @@
 
 Acceptance checks:
 
-| Check             | Signal                 | Default threshold | Action on fail  |
-| ----------------- | ---------------------- | ----------------- | --------------- |
+| Check | Signal | Default threshold | Action on fail |
+| --- | --- | --- | --- |
 | Volume parity     | `data.volume.rows`     | diff \<= 0.5%     | block publish   |
 | Quality           | `quality.pass`         | true              | block publish   |
 | PIT gaps          | `pit.gap.count`        | 0                 | freeze + replay |

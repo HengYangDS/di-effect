@@ -6,8 +6,8 @@
 
 Session templates:
 
-| Asset   | Session type | Session template           | trade_date mapping |
-| ------- | ------------ | -------------------------- | ------------------ |
+| Asset | Session type | Session template | trade_date mapping |
+| --- | --- | --- | --- |
 | Equity  | day          | `equity_day` (calendar)    | same day           |
 | Futures | day          | `futures_day` (calendar)   | same day           |
 | Futures | night        | `futures_night` (calendar) | next day           |

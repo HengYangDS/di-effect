@@ -27,8 +27,8 @@
 
 ## Template (Minimal)
 
-| Field              | Description                       |
-| ------------------ | --------------------------------- |
+| Field | Description |
+| --- | --- |
 | Incident ID        | unique id                         |
 | Start time         | incident start (UTC)              |
 | Affected datasets  | dataset ids                       |
@@ -51,8 +51,8 @@ Notes:
 
 ## Flow (Alert -> Ticket -> Postmortem)
 
-| Step | Action                       | Output                    |
-| ---- | ---------------------------- | ------------------------- |
+| Step | Action | Output |
+| --- | --- | --- |
 | 1    | alert triggers               | alert record              |
 | 2    | create ticket + assign owner | incident ticket           |
 | 3    | resolve + record evidence    | resolution + audit links  |
@@ -68,8 +68,8 @@ Notes:
 
 > **Goal**: Keep response ownership explicit and time-bound.
 
-| Severity | Trigger (example)          | Response target      | Owner          | Comms                           |
-| -------- | -------------------------- | -------------------- | -------------- | ------------------------------- |
+| Severity | Trigger (example) | Response target | Owner | Comms |
+| --- | --- | --- | --- | --- |
 | P1       | SLA breach, quality fail   | mitigate < 5 min     | platform + ops | incident channel + stakeholders |
 | P2       | backlog growth, lag breach | acknowledge < 30 min | platform       | ticket + update                 |
 | P3       | non-critical drift         | acknowledge < 1 day  | owner          | weekly report                   |

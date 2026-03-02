@@ -6,8 +6,8 @@
 
 Goal: define RPO/RTO and drill frequency by tier.
 
-| Tier   | RPO           | RTO           | Snapshot frequency | Restore drills |
-| ------ | ------------- | ------------- | ------------------ | -------------- |
+| Tier | RPO | RTO | Snapshot frequency | Restore drills |
+| --- | --- | --- | --- | --- |
 | Gold   | tier baseline | tier baseline | per runbook        | monthly        |
 | Silver | tier baseline | tier baseline | per runbook        | quarterly      |
 | Bronze | tier baseline | tier baseline | per runbook        | semi-annual    |

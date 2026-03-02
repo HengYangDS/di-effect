@@ -6,8 +6,8 @@
 
 Job types:
 
-| Type   | Trigger              | Goal                     | Pool  |
-| ------ | -------------------- | ------------------------ | ----- |
+| Type | Trigger | Goal | Pool |
+| --- | --- | --- | --- |
 | replay | historical recompute | batch replay consistency | batch |
 | patch  | late repair          | L1/L2 correction         | patch |
 | revise | semantic revision    | versioned outputs        | batch |

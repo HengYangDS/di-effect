@@ -13,8 +13,8 @@ Key takeaways:
 - Sensitive logic remains hidden by design.
 - Reports are role-scoped.
 
-| Report        | Scope    | Fields                                                  |
-| ------------- | -------- | ------------------------------------------------------- |
+| Report | Scope | Fields |
+| --- | --- | --- |
 | Access report | tenant   | `principal`, `resource`, `decision`, `time`             |
 | Change report | pipeline | `release.version`, `script.hash` (registry), `approver` |
 | SLA report    | tenant   | `sla.max_duration_s`, `breach_count`                    |

@@ -64,7 +64,6 @@ Benchmarks are pytest tests using the `benchmark` fixture:
 import pytest
 from di_effect_core.injector.core import Injector
 
-
 @pytest.mark.benchmark(group="resolution")
 def test_simple_resolution(benchmark, simple_services):
     """Benchmark simple dependency resolution."""
@@ -329,7 +328,6 @@ python -m scripts.benchmarks.baseline save ci_py311
 def test_singleton_cache_hits(benchmark):
     """Benchmark singleton caching performance."""
 
-
 # Bad
 def test_perf1(benchmark):
     """Test performance."""
@@ -345,11 +343,9 @@ def setup():
     injector = create_complex_injector()
     return (injector,), {}
 
-
 def run(injector):
     # Only this is benchmarked
     return injector.resolve(Service)
-
 
 benchmark.pedantic(run, setup=setup, rounds=100)
 ```
@@ -371,7 +367,6 @@ Group related benchmarks:
 ```python
 @pytest.mark.benchmark(group="cache")
 def test_singleton_cache(benchmark): ...
-
 
 @pytest.mark.benchmark(group="cache")
 def test_registry_cache(benchmark): ...

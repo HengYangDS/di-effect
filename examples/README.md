@@ -24,8 +24,8 @@ python -m examples.quant_scenarios.daily_factor_pipeline
 
 **For readers new to quantitative finance**, here are key terms used throughout the examples:
 
-| Term                | Full Name                              | Explanation                                                                                                       |
-| ------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Term | Full Name | Explanation |
+| --- | --- | --- |
 | **CDC**             | Change Data Capture                    | Technology to track and capture database changes (inserts/updates/deletes) as event streams                       |
 | **PIT**             | Point-in-Time                          | Historical data snapshot showing exactly what information was available at a specific moment in time              |
 | **A-share**         | Chinese A-shares                       | Stocks of mainland China-based companies traded on Shanghai or Shenzhen stock exchanges (denominated in RMB)      |
@@ -100,8 +100,8 @@ Layer focus notes:
 
 **Focus**: DI, Result, Effect, Computation core concepts
 
-| File                       | Concept              | Dependencies    | Scenario              | Lines |
-| -------------------------- | -------------------- | --------------- | --------------------- | ----- |
+| File | Concept | Dependencies | Scenario | Lines |
+| --- | --- | --- | --- | --- |
 | `injector_basics.py`       | DI fundamentals      | None            | Generic services      | ~100  |
 | `injector_dependencies.py` | Dependency graph     | injector_basics | Dependency chains     | ~120  |
 | `injector_scopes.py`       | Lifecycle management | injector_basics | SINGLETON/TRANSIENT   | ~130  |
@@ -121,8 +121,8 @@ Layer focus notes:
 
 **Focus**: Spec/Plan/Runner protocol, di-effect's core design
 
-| File          | Core Concept        | Dependencies                   | Importance | Lines |
-| ------------- | ------------------- | ------------------------------ | ---------- | ----- |
+| File | Core Concept | Dependencies | Importance | Lines |
+| --- | --- | --- | --- | --- |
 | `pipeline.py` | Pipeline DSL basics | foundations/computation_basics | ⭐⭐       | ~150  |
 
 **Critical Files** (deep learning required):
@@ -136,8 +136,8 @@ Layer focus notes:
 
 **Focus**: Various data source integration patterns
 
-| Data Source  | File                      | Scenario            | Key Technologies                | Lines |
-| ------------ | ------------------------- | ------------------- | ------------------------------- | ----- |
+| Data Source | File | Scenario | Key Technologies | Lines |
+| --- | --- | --- | --- | --- |
 | RDBMS        | `rdbms_connector.py`      | MySQL/PostgreSQL    | Connection pooling, SQL queries | ~180  |
 | Redis        | `redis_snapshot.py`       | Real-time snapshots | Pipeline batch reads            | ~160  |
 | DolphinDB    | `dolphindb_timeseries.py` | Time-series data    | Columnar storage, partitioning  | ~220  |
@@ -155,8 +155,8 @@ Layer focus notes:
 
 **Why Critical**: Quantitative backtesting must avoid look-ahead bias; PIT is the core technique
 
-| File                 | Core Concept      | Dependencies         | Scenario          | Lines |
-| -------------------- | ----------------- | -------------------- | ----------------- | ----- |
+| File | Core Concept | Dependencies | Scenario | Lines |
+| --- | --- | --- | --- | --- |
 | `cdc_to_pit.py`      | CDC to PIT basics | data_ingestion/rdbms | A-share daily PIT | ~300  |
 | `binlog_realtime.py` | Binlog CDC        | cdc_to_pit           | Real-time CDC     | ~530  |
 
@@ -175,8 +175,8 @@ Layer focus notes:
 
 **Core Value**: Complete production-grade pipelines for A-share market data processing
 
-| File                       | Scenario                 | Pipeline Flow                             | Key Features                    | Lines |
-| -------------------------- | ------------------------ | ----------------------------------------- | ------------------------------- | ----- |
+| File | Scenario | Pipeline Flow | Key Features | Lines |
+| --- | --- | --- | --- | --- |
 | `daily_factor_pipeline.py` | A-share daily E2E        | MySQL → CDC/PIT → Factors → DolphinDB/CSV | Complete factor calculation     | ~1940 |
 | `fundamental_pit.py`       | Financial statements PIT | RDBMS → PIT → Factor                      | Balance sheet, income statement | ~650  |
 | `minute_bars.py`           | Intraday minute bars     | DolphinDB → ResampleBars → Factors        | High-frequency data             | ~760  |
@@ -197,8 +197,8 @@ Layer focus notes:
 
 **Focus**: Multi-source data integration and alignment
 
-| File                     | Pattern                    | Use Case                        | Complexity | Lines |
-| ------------------------ | -------------------------- | ------------------------------- | ---------- | ----- |
+| File | Pattern | Use Case | Complexity | Lines |
+| --- | --- | --- | --- | --- |
 | `multi_source_fusion.py` | Multi-source join          | Integrate Wind/JuYuan/Bloomberg | Medium     | ~510  |
 | `multi_source_pit.py`    | Multi-source PIT alignment | Align PIT from multiple vendors | High       | ~480  |
 | `multi_sink.py`          | Multi-sink parallel writes | Write to DB + File + Cache      | Medium     | ~300  |
@@ -209,8 +209,8 @@ Layer focus notes:
 
 **Focus**: Enterprise data governance and quality assurance
 
-| File                     | Focus               | Integration                            | Lines |
-| ------------------------ | ------------------- | -------------------------------------- | ----- |
+| File | Focus | Integration | Lines |
+| --- | --- | --- | --- |
 | `quality_lineage.py`     | Quality + Lineage   | Data quality checks + lineage tracking | ~580  |
 | `hotpath_monitoring.py`  | Hot path monitoring | Critical path health monitoring        | ~470  |
 | `datahub_integration.py` | DataHub metadata    | Emit metadata to DataHub               | ~230  |
@@ -221,8 +221,8 @@ Layer focus notes:
 
 **Focus**: Integration with production orchestration systems
 
-| File                  | Orchestrator          | Pattern                  | Lines |
-| --------------------- | --------------------- | ------------------------ | ----- |
+| File | Orchestrator | Pattern | Lines |
+| --- | --- | --- | --- |
 | `factor_scheduler.py` | Quantitative Platform | Daily factor calculation | ~400  |
 | `web_flask.py`        | WSGI                  | Health and metadata API  | ~120  |
 
@@ -235,8 +235,8 @@ error handling. Airflow/Dagster exports are handled via `di-effect-orchestration
 
 **Focus**: Production-grade advanced capabilities
 
-| File               | Topic               | Key Technologies              | Lines |
-| ------------------ | ------------------- | ----------------------------- | ----- |
+| File | Topic | Key Technologies | Lines |
+| --- | --- | --- | --- |
 | `monitoring.py`    | Pipeline monitoring | Metrics, alerts, dashboards   | ~400  |
 | `governance.py`    | Data governance     | Metadata management, catalog  | ~450  |
 | `streaming.py`     | Real-time streaming | Kafka CDC, stream processing  | ~500  |
@@ -251,8 +251,8 @@ error handling. Airflow/Dagster exports are handled via `di-effect-orchestration
 
 ### API Coverage
 
-| API Component      | Examples    | Files                                |
-| ------------------ | ----------- | ------------------------------------ |
+| API Component | Examples | Files |
+| --- | --- | --- |
 | Injector           | ✅ Complete | foundations/injector\_\*.py          |
 | Result[E,T]        | ✅ Complete | foundations/result\_\*.py            |
 | Effect[R,E,T]      | ✅ Complete | foundations/effect\_\*.py            |
@@ -263,8 +263,8 @@ error handling. Airflow/Dagster exports are handled via `di-effect-orchestration
 
 ### Quantitative Scenarios
 
-| Market  | Frequency | Files                                        |
-| ------- | --------- | -------------------------------------------- |
+| Market | Frequency | Files |
+| --- | --- | --- |
 | A-share | Daily     | daily_factor_pipeline.py, fundamental_pit.py |
 | A-share | Minute    | minute_bars.py                               |
 | A-share | Tick      | tick_snapshot.py                             |
@@ -356,11 +356,9 @@ for parallel execution
 def fetch_prices() -> dict:  # Runs in parallel
     return {...}
 
-
 @step
 def fetch_fundamentals() -> dict:  # Runs in parallel
     return {...}
-
 
 @step
 def merge(prices: dict, fundamentals: dict) -> dict:  # Waits for both
@@ -381,7 +379,6 @@ breaking circular dependencies
 class Service:
     def __init__(self, logger: Inject[Lazy[Logger]]):
         self.logger = logger.get()  # Extra .get() call every time
-
 
 # ✅ Direct injection
 class Service:
@@ -439,8 +436,8 @@ stats.print_stats(20)  # Top 20 slowest functions
 
 ### Performance Benchmarks
 
-| Optimization     | Example Speedup | When to Use                   |
-| ---------------- | --------------- | ----------------------------- |
+| Optimization | Example Speedup | When to Use |
+| --- | --- | --- |
 | SINGLETON scope  | 2-5x            | Database connections, config  |
 | Parallel steps   | 2-3x            | I/O-bound pipeline steps      |
 | Batch processing | 10-50x          | CDC events, large datasets    |

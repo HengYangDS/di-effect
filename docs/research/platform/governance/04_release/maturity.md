@@ -20,8 +20,8 @@ Triggers:
 
 ## GOV-04.05 Multi-Asset Partition and Field Differences
 
-| Asset   | Field extensions                 | Partitioning  | PIT/semantics                                                                   |
-| ------- | -------------------------------- | ------------- | ------------------------------------------------------------------------------- |
+| Asset | Field extensions | Partitioning | PIT/semantics |
+| --- | --- | --- | --- |
 | Equity  | sym, adj_factor, suspend_flag    | date+sym      | adjustments replayable                                                          |
 | Futures | inst_id, expiry, roll_tag        | date+inst_id  | roll rules fixed                                                                |
 | Options | opt_id, strike, call_put, expiry | date+opt_id   | strike/expiry consistent                                                        |

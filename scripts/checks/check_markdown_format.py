@@ -64,6 +64,7 @@ ALLOWED_FENCE_LANGS = {
     'mermaid',
     'powershell',
     'promql',
+    'pycon',
     'python',
     'sql',
     'text',

@@ -23,8 +23,8 @@
 
 #### No prerequisites required - perfect for first-time users
 
-| Example                | Time  | What You'll Learn                       | Run Command                                      |
-| ---------------------- | ----- | --------------------------------------- | ------------------------------------------------ |
+| Example | Time | What You'll Learn | Run Command |
+| --- | --- | --- | --- |
 | **injector_basics.py** | 10min | Register services, resolve dependencies | `python -m examples.foundations.injector_basics` |
 | **result_basics.py**   | 10min | Handle errors with Result[E,T]          | `python -m examples.foundations.result_basics`   |
 | **effect_basics.py**   | 15min | Context-dependent computation           | `python -m examples.foundations.effect_basics`   |
@@ -36,8 +36,8 @@
 
 #### Prerequisites: Complete beginner examples
 
-| Example                      | Time  | What You'll Learn                   | Difficulty Boost                |
-| ---------------------------- | ----- | ----------------------------------- | ------------------------------- |
+| Example | Time | What You'll Learn | Difficulty Boost |
+| --- | --- | --- | --- |
 | **injector_dependencies.py** | 15min | Complex dependency graphs           | Beginner + dependency chains    |
 | **result_patterns.py**       | 15min | Railway-oriented programming        | Beginner + composition          |
 | **effect_patterns.py**       | 20min | Effect chains and workflows         | Beginner + context management   |
@@ -51,8 +51,8 @@
 
 #### Prerequisites: Complete beginner + intermediate
 
-| Example                       | Time  | What You'll Learn                  | Complexity Factors                  |
-| ----------------------------- | ----- | ---------------------------------- | ----------------------------------- |
+| Example | Time | What You'll Learn | Complexity Factors |
+| --- | --- | --- | --- |
 | **daily_factor_pipeline.py**  | 45min | Complete E2E quantitative workflow | CDC, PIT, DolphinDB, quality checks |
 | **quality_lineage.py**        | 30min | Data quality + lineage tracking    | DataHub integration, metadata       |
 | **lazy_dependencies.py**      | 20min | Breaking circular dependencies     | Advanced DI patterns                |
@@ -157,8 +157,8 @@ flowchart TB
 
 ### Dependency Injection
 
-| Example                  | Level | Time  | Key Feature                       |
-| ------------------------ | ----- | ----- | --------------------------------- |
+| Example | Level | Time | Key Feature |
+| --- | --- | --- | --- |
 | injector_basics.py       | 🟢    | 10min | Service registration & resolution |
 | injector_dependencies.py | 🟡    | 15min | Dependency graph construction     |
 | injector_scopes.py       | 🟡    | 15min | SINGLETON vs TRANSIENT lifecycle  |
@@ -169,8 +169,8 @@ flowchart TB
 
 ### Error Handling
 
-| Example                   | Level | Time  | Key Feature                 |
-| ------------------------- | ----- | ----- | --------------------------- |
+| Example | Level | Time | Key Feature |
+| --- | --- | --- | --- |
 | result_basics.py          | 🟢    | 10min | Success/Failure types       |
 | result_patterns.py        | 🟡    | 15min | map/flat_map composition    |
 | effect_basics.py          | 🟢    | 15min | Effect[R,E,T] basics        |
@@ -179,8 +179,8 @@ flowchart TB
 
 ### Data Pipelines
 
-| Example                 | Level | Time  | Key Feature                   |
-| ----------------------- | ----- | ----- | ----------------------------- |
+| Example | Level | Time | Key Feature |
+| --- | --- | --- | --- |
 | pipeline.py             | 🟡    | 20min | Pipeline DSL fundamentals     |
 | pipeline_hello_world.py | 🟢    | 10min | Simplest pipeline             |
 | pipeline_steps.py       | 🟡    | 25min | @step decorator patterns      |
@@ -189,8 +189,8 @@ flowchart TB
 
 ### Data Ingestion
 
-| Example                 | Level | Time  | Data Source             |
-| ----------------------- | ----- | ----- | ----------------------- |
+| Example | Level | Time | Data Source |
+| --- | --- | --- | --- |
 | database.py             | 🟡    | 15min | Generic SQL databases   |
 | rdbms_connector.py      | 🟡    | 20min | MySQL/PostgreSQL/Oracle |
 | redis_snapshot.py       | 🟡    | 15min | Redis cache snapshots   |
@@ -201,8 +201,8 @@ flowchart TB
 
 ### CDC & PIT (Quantitative Finance Core)
 
-| Example                  | Level | Time  | Key Feature                |
-| ------------------------ | ----- | ----- | -------------------------- |
+| Example | Level | Time | Key Feature |
+| --- | --- | --- | --- |
 | cdc_to_pit.py            | 🟡    | 25min | CDC → PIT conversion       |
 | binlog_realtime.py       | 🔴    | 30min | MySQL binlog CDC           |
 | fundamental_pit.py       | 🔴    | 30min | Financial fundamentals PIT |
@@ -210,8 +210,8 @@ flowchart TB
 
 ### Quantitative Finance
 
-| Example                  | Level | Time  | Scenario                         |
-| ------------------------ | ----- | ----- | -------------------------------- |
+| Example | Level | Time | Scenario |
+| --- | --- | --- | --- |
 | daily_factor_pipeline.py | 🔴    | 45min | Daily A-share factor calculation |
 | minute_bars.py           | 🔴    | 30min | Minute-level bar aggregation     |
 | tick_snapshot.py         | 🔴    | 30min | Tick-level data processing       |
@@ -221,16 +221,16 @@ See [quant_scenarios/README.md](quant_scenarios/README.md) for complete document
 
 ### Orchestration
 
-| Example             | Level | Time  | Key Feature                         |
-| ------------------- | ----- | ----- | ----------------------------------- |
+| Example | Level | Time | Key Feature |
+| --- | --- | --- | --- |
 | factor_scheduler.py | 🔴    | 30min | Multi-service orchestration with DI |
 
 See [orchestration/README.md](orchestration/README.md) for Airflow/Dagster integration patterns.
 
 ### Data Fusion
 
-| Example                | Level | Time  | Key Feature                      |
-| ---------------------- | ----- | ----- | -------------------------------- |
+| Example | Level | Time | Key Feature |
+| --- | --- | --- | --- |
 | multi_source_fusion.py | 🔴    | 30min | Multi-source conflict resolution |
 | multi_source_pit.py    | 🔴    | 40min | Fusion + CDC/PIT zipper          |
 | multi_sink.py          | 🟡    | 10min | Fan-out to multiple destinations |
@@ -239,8 +239,8 @@ See [data_fusion/README.md](data_fusion/README.md) for vendor consolidation patt
 
 ### Governance & Quality
 
-| Example                | Level | Time  | Key Feature                       |
-| ---------------------- | ----- | ----- | --------------------------------- |
+| Example | Level | Time | Key Feature |
+| --- | --- | --- | --- |
 | quality_lineage.py     | 🔴    | 40min | Quality checks + lineage tracking |
 | hotpath_monitoring.py  | 🟡    | 20min | Critical path SLA monitoring      |
 | datahub_integration.py | 🟡    | 10min | DataHub catalog emission          |
@@ -250,8 +250,8 @@ patterns.
 
 ### Advanced Production
 
-| Example          | Level | Time  | Key Feature                      |
-| ---------------- | ----- | ----- | -------------------------------- |
+| Example | Level | Time | Key Feature |
+| --- | --- | --- | --- |
 | monitoring.py    | 🟡    | 25min | Multi-layer monitoring with CDC  |
 | governance.py    | 🔴    | 40min | Complete governance workflow     |
 | streaming.py     | 🔴    | 35min | Kafka micro-batches + PIT parity |
@@ -263,8 +263,8 @@ architecture.
 
 ### Performance
 
-| Example                      | Level | Time  | Optimization                    |
-| ---------------------------- | ----- | ----- | ------------------------------- |
+| Example | Level | Time | Optimization |
+| --- | --- | --- | --- |
 | injector_scopes.py           | 🟡    | 15min | SINGLETON for expensive objects |
 | streaming.py                 | 🔴    | 40min | Real-time stream processing     |
 | memmap_storage.py            | 🔴    | 20min | Memory-mapped I/O               |

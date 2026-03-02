@@ -85,8 +85,8 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 
 ## Required Fields (PEP 621)
 
-| Field                     | Policy                   | Notes                                             |
-| ------------------------- | ------------------------ | ------------------------------------------------- |
+| Field | Policy | Notes |
+| --- | --- | --- |
 | `[build-system]`          | `hatchling`              | Single build backend across packages.             |
 | `project.name`            | `di-effect-*`            | Distribution name, kebab-case.                    |
 | `project.version`         | Monorepo release version | Keep versions aligned for a single release train. |
@@ -166,8 +166,8 @@ Auto-generated table. Run RUN-65 to refresh.
 
 <!-- extras-shared:start -->
 
-| Extra    | Packages                                           | Notes                                                         |
-| -------- | -------------------------------------------------- | ------------------------------------------------------------- |
+| Extra | Packages | Notes |
+| --- | --- | --- |
 | kafka    | di-effect-data, di-effect-events, di-effect-stream | Streaming clients and adapters.                               |
 | logging  | di-effect-observability, di-effect-stdlib          | Structured logging helpers.                                   |
 | mcp      | di-effect-ai, di-effect-api                        | MCP adapters.                                                 |
@@ -193,8 +193,8 @@ Auto-generated table. Run RUN-65 to refresh.
 
 <!-- extras-per-package:start -->
 
-| Package                 | Shared extras   | Unique extras                                     |
-| ----------------------- | --------------- | ------------------------------------------------- |
+| Package | Shared extras | Unique extras |
+| --- | --- | --- |
 | di-effect-ai            | mcp             | langchain, llama-index, openai                    |
 | di-effect-api           | mcp             | grpc                                              |
 | di-effect-async         | none            | none                                              |

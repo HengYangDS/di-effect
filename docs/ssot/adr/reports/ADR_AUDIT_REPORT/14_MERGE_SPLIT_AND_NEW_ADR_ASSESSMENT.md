@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
-| Candidate                                  | Issue                                      | Decision                 | Rationale                                                                                                                                                                                                                                                           |
-| ------------------------------------------ | ------------------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Candidate | Issue | Decision | Rationale |
+| --- | --- | --- | --- |
 | ADR-023 vs ADR-024                         | Core Result vs Result extensions           | Keep separate            | Keeps core minimal; extensions can evolve without core churn.                                                                                                                                                                                                       |
 | ADR-011 vs ADR-027                         | Strategy vs hook contract                  | Keep separate            | Different abstraction levels; prevent duplication by referencing ADR-027.                                                                                                                                                                                           |
 | ADR-018 vs ADR-019                         | Graph export vs visualization              | Keep ADR-019 superseded  | Visualization is history-only; export remains SSOT.                                                                                                                                                                                                                 |

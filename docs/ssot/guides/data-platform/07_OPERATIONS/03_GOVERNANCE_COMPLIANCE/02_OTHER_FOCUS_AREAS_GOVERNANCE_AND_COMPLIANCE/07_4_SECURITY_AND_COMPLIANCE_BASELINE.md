@@ -7,8 +7,8 @@
 
 > **Goal**: Provide minimum viable security posture.
 
-| Control   | Mechanism                               | Evidence          |
-| --------- | --------------------------------------- | ----------------- |
+| Control | Mechanism | Evidence |
+| --- | --- | --- |
 | Secrets   | vault + rotation                        | audit log entries |
 | PII       | `governance.classification` + redaction | redaction reports |
 | Access    | RBAC/ABAC                               | access reports    |
@@ -21,8 +21,8 @@ Notes:
 
 Security baseline (minimal):
 
-| Area    | Requirement          | Evidence           |
-| ------- | -------------------- | ------------------ |
+| Area | Requirement | Evidence |
+| --- | --- | --- |
 | Secrets | rotate every 90 days | rotation audit log |
 | PII     | classify + redact    | redaction report   |
 | Access  | least privilege      | access review      |

@@ -117,15 +117,15 @@ failures, with explicit conversion at defined boundaries only.
 
 ### Key Properties Coverage
 
-| Invariant           | How the design guarantees it                |
-| ------------------- | ------------------------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Boundary clarity    | Framework errors raise exceptions (ADR-007) |
 | Explicit conversion | Only Safe APIs capture exceptions (ADR-023) |
 
 ### Error Channel Matrix - SSOT
 
-| Scenario                                | Channel        | Notes                                     |
-| --------------------------------------- | -------------- | ----------------------------------------- |
+| Scenario | Channel | Notes |
+| --- | --- | --- |
 | DI misconfiguration (missing binding)   | Exception      | Raise `DependencyNotFoundError` (ADR-007) |
 | Scope mismatch / version conflict       | Exception      | Raise `ContractError` (ADR-007)           |
 | Optional dependency missing / mismatch  | Exception      | Raise `DependencyError` (ADR-025)         |
@@ -226,8 +226,8 @@ exceptions by default.
 
 ### Risks and Mitigations
 
-| Risk              | Impact                   | Level  | Mitigation                  |
-| ----------------- | ------------------------ | ------ | --------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Misclassification | Wrong channel usage      | Medium | Review checklist + examples |
 | Nested Results    | Confusing error handling | Medium | Explicit ban in ADR-004     |
 
@@ -241,8 +241,8 @@ exceptions by default.
 
 ## Alternatives
 
-| Option                    | Assessment              | Conclusion  |
-| ------------------------- | ----------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Exceptions for everything | Not composable          | Not adopted |
 | Result for everything     | Hides framework failure | Not adopted |
 
@@ -269,10 +269,8 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 
-
 class UserService:
     pass
-
 
 injector = Injector()
 
@@ -281,7 +279,6 @@ try:
     injector.resolve(UserService)
 except DependencyNotFoundError:
     raise
-
 
 # Business error -> Result
 def price_handler() -> Result[Exception, int]:
@@ -292,7 +289,7 @@ def price_handler() -> Result[Exception, int]:
 
 ## Version History
 
-| Version | Date       | Change                                       |
-| ------- | ---------- | -------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 1.1     | 2026-02-28 | Doc maintenance: update Result import paths. |
 | 1.0     | 2026-01-26 | Initial version                              |

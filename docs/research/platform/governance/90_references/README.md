@@ -16,8 +16,8 @@ lookups and clarification of governance concepts.
 
 ## Documents
 
-| Document                   | Description                            | Type      |
-| -------------------------- | -------------------------------------- | --------- |
+| Document | Description | Type |
+| --- | --- | --- |
 | [glossary.md](glossary.md) | Governance terminology and definitions | Reference |
 
 ---
@@ -60,8 +60,8 @@ lookups and clarification of governance concepts.
 
 ### By Governance Area
 
-| Area                | Key Documents                                  |
-| ------------------- | ---------------------------------------------- |
+| Area | Key Documents |
+| --- | --- |
 | **Data Products**   | [Products](../01_products/README.md)           |
 | **Quality**         | [Quality](../02_quality/README.md)             |
 | **Operations**      | [Operations](../03_operations/README.md)       |

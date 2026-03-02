@@ -34,8 +34,8 @@ Use when:
 
 ## Minimal Keys
 
-| Key                              | Meaning           | Example                      |
-| -------------------------------- | ----------------- | ---------------------------- |
+| Key | Meaning | Example |
+| --- | --- | --- |
 | `source.candidates`              | ordered fallbacks | `['s3://raw/orders_backup']` |
 | `source.failover.mode`           | failover behavior | `auto`                       |
 | `source.degrade.policy`          | degrade strategy  | `last_success`               |
@@ -52,8 +52,8 @@ Notes:
 
 ## Decision Rules (Minimal)
 
-| Condition             | Action                   | Evidence                  |
-| --------------------- | ------------------------ | ------------------------- |
+| Condition | Action | Evidence |
+| --- | --- | --- |
 | primary unhealthy     | switch to next candidate | audit event + source used |
 | no healthy candidates | degrade or fail fast     | `source.degraded` signal  |
 | staleness beyond max  | fail fast + page         | freshness breach          |

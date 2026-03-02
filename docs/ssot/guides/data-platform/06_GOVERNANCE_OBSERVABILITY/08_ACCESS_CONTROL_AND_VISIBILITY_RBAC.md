@@ -13,8 +13,8 @@ Key takeaways:
 - Secrets are platform-managed and never embedded in code.
 - Audit visibility is role-scoped and redacted.
 
-| Entity               | Analyst        | Developer       | Platform   | Runtime                  |
-| -------------------- | -------------- | --------------- | ---------- | ------------------------ |
+| Entity | Analyst | Developer | Platform | Runtime |
+| --- | --- | --- | --- | --- |
 | Script body          | read/write own | no              | read       | read via service         |
 | Script params schema | read           | read            | read/write | read                     |
 | Pipeline graph       | read           | read/write      | read/write | read                     |

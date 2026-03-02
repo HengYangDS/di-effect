@@ -105,16 +105,16 @@ execution path.
 
 ### Key Properties Coverage
 
-| Invariant             | How the design guarantees it                           |
-| --------------------- | ------------------------------------------------------ |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Semantic invariant    | Pipeline IR + Query IR are the sole semantic artifacts |
 | Determinism invariant | Canonical encoding + stable hashing                    |
 | Governance invariant  | Audit envelope required on every execution             |
 
 ### Key Object Mapping - SSOT
 
-| Component      | Data Structure                     | Rationale                         |
-| -------------- | ---------------------------------- | --------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | Pipeline IR    | Canonical JSON / schema            | Deterministic pipeline semantics  |
 | Query IR       | Substrait logical plan             | Cross-engine relational semantics |
 | Audit envelope | Structured payload + required keys | Governance and traceability       |
@@ -157,8 +157,8 @@ execution path.
 
 ### Risks and Mitigations
 
-| Risk                    | Impact            | Level  | Mitigation                         |
-| ----------------------- | ----------------- | ------ | ---------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Adapter complexity      | Increased effort  | Medium | Stage IR rollout, limit scope      |
 | Substrait coverage gaps | Partial execution | Medium | Use compute units for gaps         |
 | Governance overhead     | Slower onboarding | Medium | Tooling + defaults for base policy |
@@ -180,8 +180,8 @@ switch; failures in IR emission are treated as errors.
 
 ## Alternatives
 
-| Option                    | Assessment                                   | Conclusion  |
-| ------------------------- | -------------------------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Orchestrator-native specs | Fast per engine, high drift                  | Not adopted |
 | Custom query IR           | High control, low ecosystem interoperability | Not adopted |
 | Physical IR first         | High complexity, premature optimization      | Not adopted |
@@ -199,7 +199,7 @@ switch; failures in IR emission are treated as errors.
 
 ## Version History
 
-| Version | Date       | Change                                           |
-| ------- | ---------- | ------------------------------------------------ |
+| Version | Date | Change |
+| --- | --- | --- |
 | 1.1     | 2026-02-27 | Remove dual-path IR modes; IR emission mandatory |
 | 1.0     | 2026-02-26 | Initial IR foundation and audit envelope         |

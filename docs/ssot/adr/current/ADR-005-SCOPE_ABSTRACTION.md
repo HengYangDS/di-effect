@@ -123,8 +123,8 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: ScopeManager manages four scopes with explicit semantics.
 
-| Scope     | Lifetime           | Typical Usage          | Mechanism             |
-| --------- | ------------------ | ---------------------- | --------------------- |
+| Scope | Lifetime | Typical Usage | Mechanism |
+| --- | --- | --- | --- |
 | Singleton | Process-wide       | Shared config, clients | Process cache + lock  |
 | Transient | Per resolve        | Stateless services     | No caching            |
 | Request   | Per request/task   | Context-bound services | contextvars isolation |
@@ -209,8 +209,8 @@ manipulates scope storage directly.
 
 ### Risks and Mitigations
 
-| Risk                     | Impact                              | Level  | Mitigation                                |
-| ------------------------ | ----------------------------------- | ------ | ----------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | contextvars availability | 3.6 requires `contextvars` backport | Medium | Backport dependency and fallback strategy |
 | Misused scope            | Resource leaks                      | Medium | Documentation and cleanup hooks           |
 | Version mixing           | Inconsistent instances              | Medium | Scope version binding + reset rules       |
@@ -219,8 +219,8 @@ manipulates scope storage directly.
 
 ## Alternatives
 
-| Option                 | Assessment                 | Conclusion  |
-| ---------------------- | -------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Separate scope classes | More moving parts          | Not adopted |
 | Decorator-based scope  | Hard to switch dynamically | Not adopted |
 
@@ -253,7 +253,6 @@ from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.scope.context import ScopeContext
 
-
 @attrs.frozen
 class SessionToken:
     _state: "_SessionState" = attrs.field(alias="_state")
@@ -262,11 +261,9 @@ class SessionToken:
     def scope(self) -> ScopeContext:
         return self._state.scope
 
-
 @attrs.mutable
 class _SessionState:
     scope: ScopeContext
-
 
 _current_request_scope: ContextVar[Optional[ScopeContext]] = ContextVar(
     "request_scope",
@@ -276,7 +273,6 @@ _current_session_scope: ContextVar[Optional[_SessionState]] = ContextVar(
     "session_scope",
     default=None,
 )
-
 
 class ScopeManager:
     def __init__(self, version_id: int) -> None:
@@ -323,12 +319,10 @@ Notes:
 from contextlib import contextmanager
 from typing import Any
 
-
 @contextmanager
 def request_scope(scope_manager: Any, **bindings: Any) -> Any:
     with scope_manager.enter_scope(**bindings) as scope_context:
         yield scope_context
-
 
 @contextmanager
 def session_scope(scope_manager: Any, **bindings: Any) -> Any:
@@ -350,8 +344,8 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                           |
-| ------- | ---------- | ------------------------------------------------ |
+| Version | Date | Change |
+| --- | --- | --- |
 | 2.3     | 2026-02-19 | Document session tokens for explicit propagation |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC  |
 | 1.0     | 2026-01-21 | Initial scope model                              |

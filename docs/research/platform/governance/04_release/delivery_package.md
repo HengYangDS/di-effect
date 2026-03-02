@@ -14,8 +14,8 @@ Package contents:
 
 Checklist:
 
-| Item        | Required | Notes                                                               |
-| ----------- | -------- | ------------------------------------------------------------------- |
+| Item | Required | Notes |
+| --- | --- | --- |
 | contract    | yes      | aligned with `schema.version`                                       |
 | samples     | yes      | 3-5 typical queries                                                 |
 | sla/quality | yes      | recent trading window per GOV-06.07 in `../06_sla/sla_baselines.md` |

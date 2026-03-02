@@ -183,16 +183,16 @@ unchanged.
 
 ### Risks and Mitigations
 
-| Risk            | Impact             | Level  | Mitigation                              |
-| --------------- | ------------------ | ------ | --------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Lifecycle leaks | Resource retention | Medium | Provide explicit close and cleanup APIs |
 
 ---
 
 ## Alternatives
 
-| Option             | Assessment                    | Conclusion  |
-| ------------------ | ----------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Always global      | Breaks isolation              | Not adopted |
 | User-managed cache | Boilerplate and inconsistency | Not adopted |
 
@@ -216,7 +216,6 @@ unchanged.
 from typing import Any
 from threading import Lock
 from cachetools import TTLCache
-
 
 class GlobalCache:
     def __init__(self, maxsize: int, ttl_s: int) -> None:
@@ -262,7 +261,7 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                          |
-| ------- | ---------- | ----------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Global cache proposal                           |

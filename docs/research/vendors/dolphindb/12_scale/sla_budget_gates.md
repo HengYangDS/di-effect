@@ -4,8 +4,8 @@
 
 ## DDB-14.01 L1 SLA Budget Breakdown (Template)
 
-| Stage            | Budget (P99)                                                     | Primary signal   | Notes                                                                              |
-| ---------------- | ---------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| Stage | Budget (P99) | Primary signal | Notes |
+| --- | --- | --- | --- |
 | Ingest/Backhaul  | budget share `policy.sla.l1.budget.ingest_pct` of L1 baseline    | `ingest_lag_ms`  | includes centralized backhaul and decode                                           |
 | Normalize/Dedupe | budget share `policy.sla.l1.budget.normalize_pct` of L1 baseline | `normalize_ms`   | field mapping and dedup only                                                       |
 | Aggregate/Write  | budget share `policy.sla.l1.budget.aggregate_pct` of L1 baseline | `write_ms`       | minute_base writes                                                                 |

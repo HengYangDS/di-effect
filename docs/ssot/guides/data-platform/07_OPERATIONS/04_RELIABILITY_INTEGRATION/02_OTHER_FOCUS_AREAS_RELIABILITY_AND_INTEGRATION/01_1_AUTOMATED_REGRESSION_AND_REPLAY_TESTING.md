@@ -7,8 +7,8 @@
 
 > **Goal**: Catch regressions before production runs.
 
-| Test type      | Scope             | Trigger      | Output      |
-| -------------- | ----------------- | ------------ | ----------- |
+| Test type | Scope | Trigger | Output |
+| --- | --- | --- | --- |
 | Contract tests | schema + checks   | PR / release | pass/fail   |
 | Replay tests   | `backfill.window` | nightly      | diff report |
 | Lineage diff   | inputs/outputs    | release      | graph diff  |
@@ -20,8 +20,8 @@ Notes:
 
 Replay testing profile:
 
-| Profile | Window      | Scope | Output            |
-| ------- | ----------- | ----- | ----------------- |
+| Profile | Window | Scope | Output |
+| --- | --- | --- | --- |
 | Nightly | 24 hours    | full  | diff report       |
 | Release | full window | full  | acceptance report |
 

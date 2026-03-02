@@ -15,8 +15,8 @@ per-engine drift and guarantees consistent behavior.
 
 > **Section Goal**: Provide a stable, engine-neutral schema.
 
-| Field              | Default | Purpose              | Notes                       |
-| ------------------ | ------- | -------------------- | --------------------------- |
+| Field | Default | Purpose | Notes |
+| --- | --- | --- | --- |
 | `delimiter`        | `,`     | Column separator     | Single char                 |
 | `quotechar`        | `"`     | String quote         | Single char                 |
 | `escapechar`       | `\\`    | Escape char          | Single char                 |
@@ -41,8 +41,8 @@ Rules:
 
 > **Section Goal**: Preserve behavior across stdlib, pandas, and polars.
 
-| CSVOptions         | stdlib `csv`       | pandas             | polars            |
-| ------------------ | ------------------ | ------------------ | ----------------- |
+| CSVOptions | stdlib `csv` | pandas | polars |
+| --- | --- | --- | --- |
 | `delimiter`        | `delimiter`        | `sep`              | `separator`       |
 | `quotechar`        | `quotechar`        | `quotechar`        | `quote_char`      |
 | `escapechar`       | `escapechar`       | `escapechar`       | `escape_char`     |
@@ -103,6 +103,6 @@ extract_step(
 
 ## Version History
 
-| Version | Date       | Notes                            |
-| ------- | ---------- | -------------------------------- |
+| Version | Date | Notes |
+| --- | --- | --- |
 | 0.1     | 2026-02-05 | Initial CSVOptions SSOT baseline |

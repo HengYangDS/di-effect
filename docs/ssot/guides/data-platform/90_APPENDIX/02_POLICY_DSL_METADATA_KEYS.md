@@ -21,8 +21,8 @@ Key takeaways:
 
 > **Goal**: Keep names unambiguous across policies, signals, and logs.
 
-| Type          | Prefix          | Examples                                              | Rule        |
-| ------------- | --------------- | ----------------------------------------------------- | ----------- |
+| Type | Prefix | Examples | Rule |
+| --- | --- | --- | --- |
 | Metadata key  | `domain.*`      | `quality.profile`, `audit.sink`                       | config only |
 | Metric/signal | `domain.*`      | `data.cdc.lag_s`, `pit.coverage_pct`, `pit.gap.count` | runtime     |
 | Audit event   | `domain.action` | `access.granted`, `lineage.emitted`                   | append-only |
@@ -42,8 +42,8 @@ exports.
 
 <!-- REGISTRY:BEGIN -->
 
-| Scope    | Key                                         | Type      | Purpose                                                     | Example                                                                         |
-| -------- | ------------------------------------------- | --------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Scope | Key | Type | Purpose | Example |
+| --- | --- | --- | --- | --- |
 | Pipeline | `audit.sink`                                | str       | Audit sink identifier (adapter-specific).                   | `openlineage`                                                                   |
 | Pipeline | `ownership.team`                            | str       | Pipeline operational owner team.                            | `data-platform`                                                                 |
 | Pipeline | `ownership.contact`                         | str       | Operational contact (email, slack, pager, etc.).            | `#oncall-data`                                                                  |
@@ -238,8 +238,8 @@ Notes:
 
 Key enums and constraints:
 
-| Category          | Keys                                                                                                      | Allowed/Notes                                                                                                                                                                                                                                                                           |
-| ----------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Category | Keys | Allowed/Notes |
+| --- | --- | --- |
 | Partition         | `partition.strategy`, `partition.granularity`                                                             | `time`/`hash`; `hour`/`day`/`week`/`month`                                                                                                                                                                                                                                              |
 | Storage           | `checkpoint.store.type`, `schema.format`, `schema.compatibility`                                          | `redis`/`postgres`/`object`/`file`; `arrow`/`pandas`/`json`; `backward`/`forward`/`full`                                                                                                                                                                                                |
 | Runtime           | `trigger.type`, `trigger.source`, `cache.ttl_s`, `lifecycle.retention_days`                               | `schedule`/`event`/`manual`; `dataset`/`kafka`/`http`/`custom`; ttl positive int or omitted; retention positive int                                                                                                                                                                     |

@@ -7,8 +7,8 @@
 Historical ADR documents are non-SSOT and include pre-final assumptions. Only items that strengthen
 current boundaries or fill gaps are adopted.
 
-| Archive signal                                                                                                              | Current ADR coverage                                             | Decision / Action                                                                                                                                                               |
-| --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Archive signal | Current ADR coverage | Decision / Action |
+| --- | --- | --- |
 | Dependency capability reuse (attrs, pyrsistent, immutables, lazy-object-proxy, wrapt/makefun, pluggy, networkx, cachetools) | ADR-001, ADR-006, ADR-027, ADR-018, ADR-029, ADR-016 + core docs | Retain as implementation guidance; keep compat boundary and optional extras; no new ADR required.                                                                               |
 | Immutables hot-path optimization (Registry/Cache)                                                                           | ADR-029 + core docs (map backend)                                | Treat immutables as an optional MapBackend for hot paths; keep pyrsistent default for portability; gate by performance evidence.                                                |
 | makefun + hypothesis "mandatory"                                                                                            | ADR-006, ADR-020, ADR-025 + test docs                            | makefun remains core dependency when constructor injection requires signature preservation; hypothesis remains test-only but required in di-effect-test; no runtime dependency. |

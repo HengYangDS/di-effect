@@ -10,8 +10,8 @@ research archive, and provides role-based entry points.
 
 ## Start Here
 
-| Role                | Start Here                                                       | Time   | Next Steps                                                                                                                |
-| ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Role | Start Here | Time | Next Steps |
+| --- | --- | --- | --- |
 | New Developer       | [QUICKSTART.md](QUICKSTART.md)                                   | 15 min | [Quick Start Guide](ssot/core/00/01_QUICK_START.md) -> [Code Examples](ssot/guides/usage/01_CODE_EXAMPLES.md)             |
 | Technical Architect | [ARCHITECTURE.md](ARCHITECTURE.md)                               | 20 min | [Layers and DSL](ssot/core/01/01_LAYERS_DSL.md) -> [ADR Index](ssot/adr/ADR_INDEX.md)                                     |
 | Product Manager     | [Project Status](ssot/core/00/00_STATUS.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
@@ -66,8 +66,8 @@ flowchart LR
 
 ### Core Documentation (Normative)
 
-| Section          | Purpose                             | Entry Point                                                    |
-| ---------------- | ----------------------------------- | -------------------------------------------------------------- |
+| Section | Purpose | Entry Point |
+| --- | --- | --- |
 | Core Design      | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
 | ADRs             | Architecture decisions              | [ADR_INDEX.md](ssot/adr/ADR_INDEX.md)                          |
 | Reference Guides | Cheatsheets, glossary, runbooks     | [reference/README.md](ssot/guides/reference/README.md)         |
@@ -78,8 +78,8 @@ flowchart LR
 
 ### Research Documentation (Exploratory)
 
-| Section    | Purpose                             | Entry Point                                                    |
-| ---------- | ----------------------------------- | -------------------------------------------------------------- |
+| Section | Purpose | Entry Point |
+| --- | --- | --- |
 | DolphinDB  | Vendor evaluation (15 categories)   | [dolphindb/README.md](research/vendors/dolphindb/README.md)    |
 | Governance | Platform governance (14 categories) | [governance/README.md](research/platform/governance/README.md) |
 

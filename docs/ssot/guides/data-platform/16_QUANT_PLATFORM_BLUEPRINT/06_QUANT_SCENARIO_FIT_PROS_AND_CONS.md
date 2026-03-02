@@ -16,8 +16,8 @@ Pros:
 
 Cons and mitigations:
 
-| Risk                       | Impact                                | Mitigation                                    |
-| -------------------------- | ------------------------------------- | --------------------------------------------- |
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
 | 5s SLA on centralized path | burst delays on backhaul or compute   | strict budget + degrade policy + patch tables |
 | Governance overhead        | slower delivery if enforced too early | phase in strict policies, use profiles        |
 | Multi-tenant in shared DB  | row/column policy complexity          | tenant_id + dataset_id + view-level filters   |

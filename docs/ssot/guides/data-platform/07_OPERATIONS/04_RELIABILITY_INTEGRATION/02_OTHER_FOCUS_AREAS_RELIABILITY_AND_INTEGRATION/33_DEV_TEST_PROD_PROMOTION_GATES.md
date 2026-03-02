@@ -7,8 +7,8 @@
 
 > **Goal**: Provide a clear release path with rollback guards.
 
-| Stage | Entry criteria    | Required checks                    | Blockers          |
-| ----- | ----------------- | ---------------------------------- | ----------------- |
+| Stage | Entry criteria | Required checks | Blockers |
+| --- | --- | --- | --- |
 | Dev   | policy lint       | unit tests                         | schema errors     |
 | Test  | replay window     | checksum + quality + impact report | drift > threshold |
 | Prod  | approval + canary | SLA + lineage + impact report      | audit missing     |

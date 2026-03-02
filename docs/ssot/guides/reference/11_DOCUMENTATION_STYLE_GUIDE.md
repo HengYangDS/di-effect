@@ -68,7 +68,7 @@
 Approved language identifiers:
 
 - `bash`, `diff`, `groovy`, `ini`, `json`, `markdown`, `mermaid`, `powershell`, `promql`,
-  `python`, `sql`, `text`, `toml`, `yaml`.
+  `pycon`, `python`, `sql`, `text`, `toml`, `yaml`.
 - To add a new identifier, update this list plus
   `scripts/checks/check_doc_format.py` and `scripts/checks/check_markdown_format.py`.
 
@@ -82,7 +82,8 @@ Command and output separation:
 
 Doctest and REPL:
 
-- Use `python` for doctest-style examples and include `>>>` prompts only inside those blocks.
+- Use `pycon` for doctest/REPL prompts (`>>>`, `...`).
+- Use `python` for snippets without prompts.
 - Keep REPL transcripts short; avoid mixing REPL prompts inside shell blocks.
 
 Data and config snippets:
@@ -117,6 +118,14 @@ Python snippet:
 from di_effect_core.result import Result
 
 result = Result.success(1)
+```
+
+REPL (pycon):
+
+```pycon
+>>> from di_effect_core.result import Result
+>>> Result.success(1)
+Result.success(1)
 ```
 
 Config:

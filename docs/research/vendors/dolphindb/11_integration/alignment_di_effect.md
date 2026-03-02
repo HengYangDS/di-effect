@@ -4,8 +4,8 @@
 
 ## DDB-13.07 Alignment with di-effect (Recommended)
 
-| Focus             | DolphinDB implementation             | di-effect alignment                           |
-| ----------------- | ------------------------------------ | --------------------------------------------- |
+| Focus | DolphinDB implementation | di-effect alignment |
+| --- | --- | --- |
 | Dataset identity  | db/table/view                        | `dataset.id`, `schema.name`, `schema.version` |
 | L1 SLA            | stream tables + engines + watermarks | `obs.freshness_sla_s`, `resource.queue`       |
 | Late correction   | minute_patch                         | `backfill.late_policy=patch`                  |

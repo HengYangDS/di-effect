@@ -13,8 +13,8 @@ Signals:
 
 Self-healing actions (example):
 
-| Trigger           | Action                | Guard                                                                               |
-| ----------------- | --------------------- | ----------------------------------------------------------------------------------- |
+| Trigger | Action | Guard |
+| --- | --- | --- |
 | backlog spike     | pause publish + patch | audit event                                                                         |
 | subscription drop | auto reconnect        | max retries 3                                                                       |
 | write failures    | switch node           | alert within P0 window (per GOV-06.01 in `../03_operations/incident_escalation.md`) |

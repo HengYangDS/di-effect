@@ -6,8 +6,8 @@
 
 Dependency fields:
 
-| Field      | Meaning            |
-| ---------- | ------------------ |
+| Field | Meaning |
+| --- | --- |
 | dataset_id | critical dataset   |
 | upstream   | upstream deps      |
 | downstream | key consumers      |

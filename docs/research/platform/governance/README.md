@@ -18,37 +18,37 @@ products and services
 
 ### 🎯 Level 0: Executive Overview
 
-| Document                                     | Purpose                                | Audience | Time  |
-| -------------------------------------------- | -------------------------------------- | -------- | ----- |
+| Document | Purpose | Audience | Time |
+| --- | --- | --- | --- |
 | [Executive Summary](executive_summary.md) ⭐ | Framework overview, navigation by role | All      | 3 min |
 
 ### 📋 Level 1: Core Standards (46 files)
 
 #### Products & Quality
 
-| Category                          | Files | What It Covers                                                       | Who Uses It                       |
-| --------------------------------- | ----- | -------------------------------------------------------------------- | --------------------------------- |
+| Category | Files | What It Covers | Who Uses It |
+| --- | --- | --- | --- |
 | [Products](01_products/README.md) | 6     | Data product definitions, hot path standards, PIT semantics          | Product Managers, Architects      |
 | [Quality](02_quality/README.md)   | 6     | Quality gates, lineage tracking, naming conventions, drift detection | Quality Engineers, Data Engineers |
 
 #### Operations & Release
 
-| Category                              | Files | What It Covers                                                     | Who Uses It              |
-| ------------------------------------- | ----- | ------------------------------------------------------------------ | ------------------------ |
+| Category | Files | What It Covers | Who Uses It |
+| --- | --- | --- | --- |
 | [Operations](03_operations/README.md) | 8     | Health scores, runbooks, risk monitoring, drills                   | SRE, Operations Teams    |
 | [Release](04_release/README.md)       | 7     | Release acceptance criteria, performance replay, capacity planning | Release Managers, DevOps |
 
 #### Access & SLA
 
-| Category                      | Files | What It Covers                                         | Who Uses It                |
-| ----------------------------- | ----- | ------------------------------------------------------ | -------------------------- |
+| Category | Files | What It Covers | Who Uses It |
+| --- | --- | --- | --- |
 | [Access](05_access/README.md) | 5     | Audit trails, isolation policies, query/job governance | Security Teams, Compliance |
 | [SLA](06_sla/README.md)       | 6     | SLA baselines, contracts, change impact assessment     | SRE, Product Managers      |
 
 #### Compliance & Advanced
 
-| Category                              | Files | What It Covers                                                    | Who Uses It                 |
-| ------------------------------------- | ----- | ----------------------------------------------------------------- | --------------------------- |
+| Category | Files | What It Covers | Who Uses It |
+| --- | --- | --- | --- |
 | [Compliance](07_compliance/README.md) | 5     | Reconciliation pipelines, backup/restore, streaming HA            | Compliance, Data Engineers  |
 | [Advanced](08_advanced/README.md)     | 3     | Market structure, calendar alignment, feature service consistency | Advanced Users, Quant Teams |
 
@@ -56,23 +56,23 @@ products and services
 
 #### Observability & Advanced Governance
 
-| Category                                     | Files | What It Covers                                                     | Who Uses It              |
-| -------------------------------------------- | ----- | ------------------------------------------------------------------ | ------------------------ |
+| Category | Files | What It Covers | Who Uses It |
+| --- | --- | --- | --- |
 | [Observability](09_observability/README.md)  | 9     | Feature monitoring, tenant onboarding, chaos drills, data map sync | SRE, Platform Engineers  |
 | [Advanced Governance](10_advanced/README.md) | 11    | Cross-region strategies, incident response, lifecycle management   | Platform Architects, SRE |
 
 #### Cost, Audit & Delivery
 
-| Category                                 | Files | What It Covers                                                    | Who Uses It                      |
-| ---------------------------------------- | ----- | ----------------------------------------------------------------- | -------------------------------- |
+| Category | Files | What It Covers | Who Uses It |
+| --- | --- | --- | --- |
 | [Cost Management](11_cost/README.md)     | 6     | Cost anomaly alerts, tier rules, workload classification          | FinOps, Platform Teams           |
 | [Audit & Compliance](12_audit/README.md) | 5     | Accountability, API compatibility, data masking/sampling          | Compliance, Security             |
 | [Delivery](13_delivery/README.md)        | 5     | Project deliverables, operations handover, pilot launch, training | Project Managers, Delivery Teams |
 
 ### 📖 References
 
-| Category                              | Files | Purpose                                            |
-| ------------------------------------- | ----- | -------------------------------------------------- |
+| Category | Files | Purpose |
+| --- | --- | --- |
 | [References](90_references/README.md) | 1     | Glossary, governance mappings, reference materials |
 
 ---
@@ -81,8 +81,8 @@ products and services
 
 ### I need to...
 
-| Task                               | Documents to Read                                                                                                           |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Task | Documents to Read |
+| --- | --- |
 | **Define a new data product**      | [Products: Hot Path](01_products/hot_path.md) → [Products: Batch](01_products/batch.md)                                     |
 | **Set up quality gates**           | [Quality: Gates](02_quality/quality_gates.md) → [Quality: Drift Detection](02_quality/quality_drift.md)                     |
 | **Create an SLA**                  | [SLA: Baselines](06_sla/sla_baselines.md) → [SLA: Contracts](06_sla/sla_contracts.md)                                       |
@@ -202,8 +202,8 @@ graph LR
 
 These governance standards apply to DolphinDB integration. See corresponding DolphinDB docs:
 
-| Governance Topic             | Relevant DolphinDB Docs                                                                 |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
+| Governance Topic | Relevant DolphinDB Docs |
+| --- | --- |
 | **Product Standards**        | [DolphinDB: Fit Assessment](../../vendors/dolphindb/01_fit_assessment/README.md)        |
 | **Quality Gates**            | [DolphinDB: POC Validation](../../vendors/dolphindb/02_poc_planning/validation_plan.md) |
 | **Technical Infrastructure** | [DolphinDB: Technical](../../vendors/dolphindb/05_technical/README.md)                  |
@@ -262,8 +262,8 @@ governance gates documented in [Release Acceptance](04_release/release_acceptanc
 
 ## 📝 Recent Updates
 
-| Date       | Update                                                      |
-| ---------- | ----------------------------------------------------------- |
+| Date | Update |
+| --- | --- |
 | 2026-02-20 | Phase 2 complete: All categories organized, workflows added |
 | 2026-02-19 | Phase 1: Core standards migrated, executive summary created |
 | 2026-02-12 | Governance framework baseline established                   |

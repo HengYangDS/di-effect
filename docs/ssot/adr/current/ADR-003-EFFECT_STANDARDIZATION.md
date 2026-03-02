@@ -122,8 +122,8 @@ Result and Effect are the only FP abstractions in core; Computation is a policy 
 
 ### Key Object Mapping - SSOT
 
-| Type                 | Layer   | Role                                  |
-| -------------------- | ------- | ------------------------------------- |
+| Type | Layer | Role |
+| --- | --- | --- |
 | Result[E, T]         | Layer 0 | Error-as-data and explicit boundaries |
 | Effect[R, E, T]      | Layer 1 | Pure functional composition           |
 | Computation[R, E, T] | Layer 2 | Metadata, policies, and hooks         |
@@ -202,8 +202,8 @@ Computation remains a core policy wrapper rather than an FP abstraction.
 
 ### Risks and Mitigations
 
-| Risk                          | Impact                 | Level  | Mitigation                              |
-| ----------------------------- | ---------------------- | ------ | --------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Advanced abstractions missing | Reduced expressiveness | Medium | Provide extension guidance and patterns |
 | Duplicate combinators         | Some reuse loss        | Low    | Protocol-based combinators on demand    |
 
@@ -211,8 +211,8 @@ Computation remains a core policy wrapper rather than an FP abstraction.
 
 ## Alternatives
 
-| Option                   | Assessment                      | Conclusion  |
-| ------------------------ | ------------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Full effect type catalog | High complexity and maintenance | Not adopted |
 | User-only types          | No standard semantics for core  | Not adopted |
 
@@ -245,7 +245,6 @@ from di_effect_core.result.base import Result
 
 U = TypeVar("U")
 
-
 @frozen(slots=True)
 class Effect(Generic[R, E, T]):
     run: Callable[[R], Result[E, T]]
@@ -256,12 +255,10 @@ class Effect(Generic[R, E, T]):
 
         return Effect(_run)
 
-
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):
     effect: Effect[R, E, T]
     metadata: PMap[str, object] = field(factory=pmap)
-
 
 def run_computation(env: R, comp: "Computation[R, E, T]") -> Result[E, T]:
     return comp.effect.run(env)
@@ -278,7 +275,6 @@ Notes:
 from typing import Any
 from toolz import compose
 
-
 def pipe_effect(effect: Any, *fns: Any) -> Any:
     return effect.map(compose(*reversed(fns)))
 ```
@@ -291,8 +287,8 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                          |
-| ------- | ---------- | ----------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 2.3     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial core type set                           |

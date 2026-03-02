@@ -7,8 +7,8 @@
 
 > **Goal**: Provide a short, repeatable rollout path for new integrations.
 
-| Step | Action                                    | Evidence                     | Owner            |
-| ---- | ----------------------------------------- | ---------------------------- | ---------------- |
+| Step | Action | Evidence | Owner |
+| --- | --- | --- | --- |
 | 1    | register dataset + schema                 | catalog entry visible        | platform         |
 | 2    | enable lineage emit                       | lineage graph renders        | platform         |
 | 3    | enable quality checks + thresholds        | quality report pass          | data owner       |

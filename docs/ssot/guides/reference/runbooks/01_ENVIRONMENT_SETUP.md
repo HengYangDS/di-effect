@@ -10,8 +10,8 @@
 
 ## Environment Setup
 
-| ID      | Command                                                                                           | Purpose                                   | Outputs               | Notes                                                                                                                           |
-| ------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
 | ENV-00  | `python -m scripts.env.bootstrap_env --tool uv`                                                   | Print setup commands                      | stdout                | Use `--tool conda\|poetry\|pip\|all`; add `--apply` to execute. Optional: `--python`, `--venv-dir`, `--poetry-dir`.             |
 | ENV-01  | `conda env create -f .config/tooling/conda/environment.yml`                                       | Create base dev env                       | conda env `di-effect` | Activate with `conda activate di-effect`.                                                                                       |
 | ENV-02  | `uv venv var/venvs/dev`                                                                           | Create uv-managed venv                    | `var/venvs/dev/`      | Follow with `uv pip sync .config/requirements/requirements-dev.lock`.                                                           |

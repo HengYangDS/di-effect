@@ -6,8 +6,8 @@
 
 ## Architectural Decision Records
 
-| Standard term (EN) | Gloss (EN)                    | Forbidden terms       | Notes                 |
-| ------------------ | ----------------------------- | --------------------- | --------------------- |
+| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
+| --- | --- | --- | --- |
 | ADR                | architectural decision record | Architecture Decision | Abbreviation          |
 | decision           | decision                      | -                     | Noun                  |
 | rationale          | rationale                     | reason                | Decision rationale    |

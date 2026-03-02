@@ -14,8 +14,8 @@ Key takeaways:
 - Hooks emit metrics; adapters map to local systems.
 - Governance and observability stay anchored to the same reference substrate.
 
-| Metric               | Source          | Notes                       |
-| -------------------- | --------------- | --------------------------- |
+| Metric | Source | Notes |
+| --- | --- | --- |
 | `pipeline.run.count` | orchestrator    | tagged by `release.version` |
 | `step.duration_ms`   | runtime         | per step                    |
 | `data.volume.rows`   | IO manager      | per dataset                 |

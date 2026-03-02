@@ -7,8 +7,8 @@
 
 > **Goal**: Ensure downstream consumers acknowledge high-impact changes.
 
-| Stage     | Action                   | Evidence           |
-| --------- | ------------------------ | ------------------ |
+| Stage | Action | Evidence |
+| --- | --- | --- |
 | Announce  | publish change notice    | `change_notice_id` |
 | Confirm   | collect acknowledgements | `subscriber_ack`   |
 | Release   | promote after window     | `release.version`  |

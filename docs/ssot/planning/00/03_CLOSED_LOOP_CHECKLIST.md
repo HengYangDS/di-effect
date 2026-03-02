@@ -33,8 +33,8 @@ Key points:
 
 > **Section Goal**: Define the minimal loop elements required for "done".
 
-| Element        | Definition                                           | Evidence                            |
-| -------------- | ---------------------------------------------------- | ----------------------------------- |
+| Element | Definition | Evidence |
+| --- | --- | --- |
 | Contract       | Public API + boundaries + error policy               | Package README + SSOT docs          |
 | Implementation | Behavior matches contract                            | `packages/<pkg>/src`                |
 | Verification   | Unit tests + coverage + performance checks (if perf) | `tests/unit`                        |
@@ -49,8 +49,8 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 
 > **Section Goal**: Make completion status consistent.
 
-| Status   | Criteria                                         | Action                  |
-| -------- | ------------------------------------------------ | ----------------------- |
+| Status | Criteria | Action |
+| --- | --- | --- |
 | Complete | All loop elements present for the declared scope | Maintain + monitor      |
 | Partial  | At least one loop element missing                | Fill gap before release |
 | Planned  | Scope defined but not implemented                | Build from 00.01 plan   |
@@ -61,8 +61,8 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 
 > **Section Goal**: Record the current verification footprint.
 
-| Item                  | Value                                          | Evidence                                                            |
-| --------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
+| Item | Value | Evidence |
+| --- | --- | --- |
 | Packages              | 30                                             | `packages/`                                                         |
 | Unit test suites      | 30                                             | `tests/unit/di_effect_*`                                            |
 | Integration suites    | 5                                              | `tests/integration`                                                 |
@@ -85,21 +85,21 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Foundation (Compat + Stdlib)
 
-| Package          | Loop Scope         | Status   | Boundary                                             |
-| ---------------- | ------------------ | -------- | ---------------------------------------------------- |
+| Package | Loop Scope | Status | Boundary |
+| --- | --- | --- | --- |
 | di-effect-compat | Compatibility base | Complete | Backports only; no re-exports                        |
 | di-effect-stdlib | Utilities          | Complete | Utilities only; validators in `di-effect-validators` |
 
 ### Tier 1 - Core
 
-| Package        | Loop Scope   | Status   | Boundary                                                          |
-| -------------- | ------------ | -------- | ----------------------------------------------------------------- |
+| Package | Loop Scope | Status | Boundary |
+| --- | --- | --- | --- |
 | di-effect-core | Core runtime | Complete | No stdlib dependency; exporters live in `di-effect-observability` |
 
 ### Tier 2 - Domain Extensions
 
-| Package                 | Loop Scope          | Status   | Boundary |
-| ----------------------- | ------------------- | -------- | -------- |
+| Package | Loop Scope | Status | Boundary |
+| --- | --- | --- | --- |
 | di-effect-fp            | FP adapters         | Complete | -        |
 | di-effect-data          | Data pipeline DSL   | Complete | -        |
 | di-effect-validators    | Validation adapters | Complete | -        |
@@ -115,8 +115,8 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Tier 3 - Integrations
 
-| Package          | Loop Scope      | Status   | Boundary |
-| ---------------- | --------------- | -------- | -------- |
+| Package | Loop Scope | Status | Boundary |
+| --- | --- | --- | --- |
 | di-effect-web    | Web adapters    | Complete | -        |
 | di-effect-db     | DB adapters     | Complete | -        |
 | di-effect-cloud  | Cloud adapters  | Complete | -        |
@@ -124,8 +124,8 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Tier 4 - Advanced Extensions
 
-| Package                 | Loop Scope             | Status   | Boundary                                           |
-| ----------------------- | ---------------------- | -------- | -------------------------------------------------- |
+| Package | Loop Scope | Status | Boundary |
+| --- | --- | --- | --- |
 | di-effect-distributed   | Distributed compute    | Complete | -                                                  |
 | di-effect-dataframe     | Dataframe helpers      | Complete | -                                                  |
 | di-effect-reactive      | Reactive adapters      | Complete | -                                                  |
@@ -135,8 +135,8 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Tier 5 - Enterprise Scenarios
 
-| Package                 | Loop Scope             | Status   | Boundary                                                              |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------- |
+| Package | Loop Scope | Status | Boundary |
+| --- | --- | --- | --- |
 | di-effect-orchestration | Orchestration adapters | Complete | -                                                                     |
 | di-effect-dataeng       | Data engineering       | Complete | Predicate-based checks with built-in catalog (row_count/schema/drift) |
 | di-effect-governance    | Governance primitives  | Complete | Catalog/lineage connectors via optional DataHub/OpenLineage adapters  |

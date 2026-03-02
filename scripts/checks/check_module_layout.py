@@ -55,10 +55,12 @@ TARGET_DIRS = (
 HELPER_SECTION_BY_CONTEXT = {
     'library': 'Private Helpers',
     'script': 'Helpers',
+    'tool': 'Helpers',
+    'entrypoint': 'Helpers',
     'example': 'Helpers',
     'test': 'Helpers',
 }
-PUBLIC_IN_HELPERS_CONTEXTS = {'library', 'script', 'example'}
+PUBLIC_IN_HELPERS_CONTEXTS = {'library', 'script', 'tool', 'entrypoint', 'example'}
 SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
 MIN_CONTENT_SECTIONS = 2
 DIVIDER_BLANK_DEFAULT = 1
@@ -322,7 +324,7 @@ def _module_import_violations(tree: ast.Module) -> List[str]:
 
 def _import_block_violations(tree: ast.Module, context: str) -> List[str]:
     """Return import block violations."""
-    if context == 'script':
+    if context in ('script', 'tool', 'example', 'entrypoint'):
         return _script_import_violations(tree)
     return _module_import_violations(tree)
 
@@ -909,6 +911,42 @@ def _divider_spacing_message(required: int, position: str) -> str:
     return f'Divider block must be {position} by a single blank line'
 
 
+def _has_section(lines: List[str], name: str) -> bool:
+    """Return whether a section header exists."""
+    return any(section_name == name for section_name, _, _ in _extract_sections(lines))
+
+
+def _is_entrypoint_path(path: Path) -> bool:
+    """Return whether a path is a package entrypoint."""
+    return path.name in ('__main__.py', 'cli.py')
+
+
+def _is_main_guard(node: ast.AST) -> bool:
+    """Return whether node represents __name__ == '__main__'."""
+    if not isinstance(node, ast.If):
+        return False
+    test = node.test
+    if not isinstance(test, ast.Compare):
+        return False
+    if len(test.ops) != 1 or len(test.comparators) != 1:
+        return False
+    left = test.left
+    right = test.comparators[0]
+
+    def _is_name(expr: ast.AST) -> bool:
+        return isinstance(expr, ast.Name) and expr.id == '__name__'
+
+    def _is_main(expr: ast.AST) -> bool:
+        return isinstance(expr, ast.Constant) and expr.value == '__main__'
+
+    return (_is_name(left) and _is_main(right)) or (_is_name(right) and _is_main(left))
+
+
+def _has_main_guard(tree: ast.Module) -> bool:
+    """Return whether the module includes a __main__ guard."""
+    return any(_is_main_guard(node) for node in tree.body)
+
+
 def _divider_spacing_before(
     lines: List[str], nodes: List[Tuple[str, int, int]], idx: int
 ) -> List[str]:
@@ -1236,7 +1274,7 @@ def _typer_app_placement_violations(
     context: str,
 ) -> List[str]:
     """Return Typer app placement violations."""
-    if context != 'script':
+    if context not in ('script', 'tool', 'entrypoint'):
         return []
     assignments = _typer_cli_assignments(tree)
     if not assignments:
@@ -1276,13 +1314,25 @@ def _is_app_decorator(node: ast.AST) -> bool:
     return isinstance(value, ast.Name) and value.id == 'app'
 
 
+def _is_mcp_tool_decorator(node: ast.AST) -> bool:
+    """Return whether decorator targets mcp.tool."""
+    target = node
+    if isinstance(node, ast.Call):
+        target = node.func
+    if not isinstance(target, ast.Attribute):
+        return False
+    if target.attr != 'tool':
+        return False
+    return isinstance(target.value, ast.Name) and target.value.id == 'mcp'
+
+
 def _typer_command_placement_violations(  # noqa: C901 - explicit lint reporting
     tree: ast.Module,
     lines: List[str],
     context: str,
 ) -> List[str]:
     """Return Typer command placement violations."""
-    if context != 'script':
+    if context not in ('script', 'tool', 'entrypoint'):
         return []
     commands: List[Tuple[int, int, str]] = []
     for node in tree.body:
@@ -1319,7 +1369,7 @@ def _typer_command_placement_violations(  # noqa: C901 - explicit lint reporting
     return issues
 
 
-def _is_main_guard(test: ast.AST) -> bool:
+def _is_main_guard_test(test: ast.AST) -> bool:
     """Return whether test is __name__ == '__main__'."""
     if not isinstance(test, ast.Compare):
         return False
@@ -1337,7 +1387,7 @@ def _is_main_guard(test: ast.AST) -> bool:
 def _main_guard_start(tree: ast.Module) -> Optional[int]:
     """Return main guard start line."""
     for node in tree.body:
-        if isinstance(node, ast.If) and _is_main_guard(node.test):
+        if isinstance(node, ast.If) and _is_main_guard_test(node.test):
             return getattr(node, 'lineno', None)
     return None
 
@@ -1408,7 +1458,7 @@ def _main_section_violations(
     context: str,
 ) -> List[str]:
     """Return Main section violations."""
-    if context not in ('script', 'example'):
+    if context not in ('script', 'tool', 'example', 'entrypoint'):
         return []
     issues: List[str] = []
     main_start, main_end = _main_section_bounds(lines)
@@ -1439,7 +1489,7 @@ def _script_public_helper_violations(
     root: Path,
 ) -> List[str]:
     """Return script public helper violations."""
-    if context != 'script':
+    if context not in ('script', 'tool', 'entrypoint'):
         return []
     rel_parts = path.relative_to(root).parts
     if '_shared' in rel_parts:
@@ -1448,7 +1498,9 @@ def _script_public_helper_violations(
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
-        if any(_is_app_decorator(dec) for dec in node.decorator_list):
+        if any(
+            _is_app_decorator(dec) or _is_mcp_tool_decorator(dec) for dec in node.decorator_list
+        ):
             cli_names.add(node.name)
     issues: List[str] = []
     for node in tree.body:
@@ -1530,11 +1582,11 @@ def _helper_section_name_violations(lines: List[str], context: str) -> List[str]
     if context == 'library':
         message = (
             'Library modules must use "Private Helpers"; '
-            '"Helpers" is reserved for scripts/examples/tests'
+            '"Helpers" is reserved for entrypoints/scripts/tools/examples/tests'
         )
     else:
         message = (
-            'Scripts/examples/tests must use "Helpers"; '
+            'Entrypoints/scripts/tools/examples/tests must use "Helpers"; '
             '"Private Helpers" is reserved for library modules'
         )
     return [message]
@@ -1575,7 +1627,7 @@ def _side_effect_violations(tree: ast.Module, context: str) -> List[str]:
         if _is_docstring(node):
             continue
         if (
-            context == 'script'
+            context in ('script', 'tool', 'example', 'entrypoint')
             and isinstance(node, ast.Expr)
             and isinstance(node.value, ast.Call)
             and isinstance(node.value.func, ast.Name)
@@ -1595,9 +1647,13 @@ def _context_for_path(root: Path, path: Path) -> str:
         return 'other'
     head = rel.parts[0]
     if head == PACKAGES_DIRNAME:
+        if _is_entrypoint_path(path):
+            return 'entrypoint'
         return 'library'
-    if head in (SCRIPTS_DIRNAME, TOOLS_DIRNAME):
+    if head == SCRIPTS_DIRNAME:
         return 'script'
+    if head == TOOLS_DIRNAME:
+        return 'tool'
     if head == EXAMPLES_DIRNAME:
         return 'example'
     if head == TESTS_DIRNAME:
@@ -1620,6 +1676,9 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
     except SyntaxError as exc:
         issues.append(f'Parse error: {exc.msg} (line {exc.lineno})')
         return issues, warnings
+
+    if context == 'library' and _has_main_guard(tree):
+        context = 'entrypoint'
 
     if not _docstring_present(tree):
         issues.append('Missing module docstring')

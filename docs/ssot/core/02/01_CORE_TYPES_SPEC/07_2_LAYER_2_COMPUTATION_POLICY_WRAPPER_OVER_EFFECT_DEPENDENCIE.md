@@ -22,7 +22,6 @@ R = TypeVar("R")
 E = TypeVar("E")
 T = TypeVar("T")
 
-
 class Computation(Generic[R, E, T]):
     """Effect + dependency metadata + extensions."""
 
@@ -81,8 +80,8 @@ flowchart LR
 
 **Key properties**:
 
-| Property        | Implementation        | ADR     |
-| --------------- | --------------------- | ------- |
+| Property | Implementation | ADR |
+| --- | --- | --- |
 | Effect wrapper  | Composition pattern   | ADR-002 |
 | Lazy analysis   | cached_property       | ADR-008 |
 | Independence    | No Injector reference | ADR-002 |
@@ -93,8 +92,8 @@ flowchart LR
 
 **Core components**:
 
-| Component               | Type                                         | Responsibility                 |
-| ----------------------- | -------------------------------------------- | ------------------------------ |
+| Component | Type | Responsibility |
+| --- | --- | --- |
 | `effect`                | `Effect[R, E, T]`                            | Underlying computation         |
 | `dep`                   | `MapBackend`                                 | Dependency map (immutable)     |
 | `metadata`              | `MapBackend`                                 | Extension metadata (immutable) |
@@ -129,7 +128,6 @@ from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
-
 
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):

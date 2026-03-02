@@ -9,8 +9,8 @@
 
 Consumer lanes:
 
-| Consumer            | Primary surface             | Data class                | SLA              | Notes                      |
-| ------------------- | --------------------------- | ------------------------- | ---------------- | -------------------------- |
+| Consumer | Primary surface | Data class | SLA | Notes |
+| --- | --- | --- | --- | --- |
 | Research (analysis) | DolphinDB query + memmap    | minute/daily/fundamentals | T+0/T+1          | batch-first, PIT required  |
 | Mining              | DolphinDB + feature exports | minute/intraday           | 5 min to 1 hr    | model-ready data, patch OK |
 | Strategy research   | memmap + snapshots          | daily/minute              | minutes to hours | reproducible snapshots     |
@@ -21,8 +21,8 @@ Consumer lanes:
 
 Tiered SLO defaults (override per dataset):
 
-| Tier   | Hot path freshness | Minute v0 publish p99 | L2 enrich SLA | L3 finalize | Availability | Lineage coverage |
-| ------ | ------------------ | --------------------- | ------------- | ----------- | ------------ | ---------------- |
+| Tier | Hot path freshness | Minute v0 publish p99 | L2 enrich SLA | L3 finalize | Availability | Lineage coverage |
+| --- | --- | --- | --- | --- | --- | --- |
 | Gold   | \<= 5s             | \<= 5s                | \<= 5 min     | T+0 03:00   | 99.9%        | >= 0.95          |
 | Silver | \<= 15s            | \<= 15s               | \<= 30 min    | T+1 08:00   | 99.5%        | >= 0.90          |
 | Bronze | \<= 60s            | \<= 60s               | \<= 2 hrs     | T+2 12:00   | 99.0%        | >= 0.80          |

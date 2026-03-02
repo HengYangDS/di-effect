@@ -69,14 +69,12 @@ class DatabaseConnection:
         """Query historical data"""
         ...
 
-
 class CacheService:
     """Redis cache for intermediate results"""
 
     def get(self, key: str) -> Result[str, Any]: ...
 
     def set(self, key: str, value: Any, ttl_seconds: int) -> Result[str, None]: ...
-
 
 class StorageService:
     """S3/OSS for storing final factor files"""
@@ -86,7 +84,6 @@ class StorageService:
     ) -> Result[str, str]:
         """Upload factor to object storage"""
         ...
-
 
 # Business logic (multi-service DI)
 class FactorCalculator:
@@ -123,7 +120,6 @@ class FactorCalculator:
         self.cache.set(cache_key, factor_values, ttl_seconds=86400)
 
         return Success(factor_values)
-
 
 # Orchestrator (high-level workflow)
 class FactorScheduler:
@@ -242,7 +238,6 @@ from airflow.operators.python import PythonOperator
 from di_effect_core.injector.core import Injector
 from examples.orchestration.factor_scheduler import FactorScheduler, FactorConfig
 
-
 def run_factor_calculation(**context):
     """Airflow task that uses di-effect orchestration"""
     # Setup DI container
@@ -266,7 +261,6 @@ def run_factor_calculation(**context):
         raise AirflowException(f"Factor calculation failed: {result.error}")
 
     return result.value
-
 
 # Define DAG
 with DAG(
@@ -296,7 +290,6 @@ from dagster import job, op, In, Out
 from di_effect_core.injector.core import Injector
 from examples.orchestration.factor_scheduler import FactorScheduler, FactorConfig
 
-
 @op(ins={"config": In(dict)}, out=Out(dict))
 def calculate_factors_op(config: dict) -> dict:
     """Dagster op that uses di-effect orchestration"""
@@ -310,7 +303,6 @@ def calculate_factors_op(config: dict) -> dict:
         raise Exception(f"Factor calculation failed: {result.error}")
 
     return result.value
-
 
 @job
 def daily_factor_job():
@@ -329,8 +321,8 @@ def daily_factor_job():
 
 ## Comparison: di-effect vs Traditional Orchestrators
 
-| Feature               | Airflow/Dagster                        | di-effect Orchestration        |
-| --------------------- | -------------------------------------- | ------------------------------ |
+| Feature | Airflow/Dagster | di-effect Orchestration |
+| --- | --- | --- |
 | **Scheduling**        | ✅ Excellent (cron, sensors, triggers) | ❌ None (use Airflow for this) |
 | **Dependency Graph**  | ✅ Task DAG                            | ✅ Service dependency graph    |
 | **Service Lifecycle** | ❌ Manual (global state)               | ✅ Automatic (DI container)    |
@@ -448,7 +440,6 @@ class ConditionalOrchestrator:
 ```python
 from concurrent.futures import ThreadPoolExecutor
 
-
 class ParallelOrchestrator:
     def __init__(
         self,
@@ -486,7 +477,6 @@ class ParallelOrchestrator:
 import pytest
 from unittest.mock import Mock
 from examples.orchestration.factor_scheduler import FactorScheduler, FactorCalculator
-
 
 def test_scheduler_handles_calculator_failure():
     """Test scheduler error handling when calculator fails"""
@@ -543,11 +533,9 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 ```python
 from di_effect_core.markers.lazy import Lazy
 
-
 class ServiceA:
     def __init__(self, b: Inject[Lazy[ServiceB]]):
         self.b = b  # Lazy reference, resolved later
-
 
 class ServiceB:
     def __init__(self, a: Inject[ServiceA]):

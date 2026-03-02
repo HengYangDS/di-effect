@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
 
-| Need                | Document                                                                         |
-| ------------------- | -------------------------------------------------------------------------------- |
+| Need | Document |
+| --- | --- |
 | Quick start         | [Quick Start Guide](../../../core/00/01_QUICK_START.md)                          |
 | Architecture        | [Architecture Layers and DSL](../../../core/01/01_LAYERS_DSL.md)                 |
 | Type system         | [Core Type System Specification](../../../core/02/01_CORE_TYPES_SPEC.md)         |

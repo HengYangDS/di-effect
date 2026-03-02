@@ -27,8 +27,8 @@ Enforcement points:
 
 Access matrix (quant example):
 
-| Role       | Gold (hot)              | Silver (core) | Bronze (experimental) | PII                  |
-| ---------- | ----------------------- | ------------- | --------------------- | -------------------- |
+| Role | Gold (hot) | Silver (core) | Bronze (experimental) | PII |
+| --- | --- | --- | --- | --- |
 | Research   | read                    | read          | read                  | deny unless approved |
 | Mining     | read                    | read          | read/write            | deny unless approved |
 | Trading    | read (latency-critical) | read          | deny                  | deny                 |

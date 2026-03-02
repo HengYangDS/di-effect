@@ -9,8 +9,8 @@
 
 Plan (minimal):
 
-| Step | Action                              | Evidence                              |
-| ---- | ----------------------------------- | ------------------------------------- |
+| Step | Action | Evidence |
+| --- | --- | --- |
 | 1    | choose a representative pipeline    | drill ticket                          |
 | 2    | simulate primary outage             | source health check log               |
 | 3    | verify auto/manual failover         | audit event + `source.failover.count` |

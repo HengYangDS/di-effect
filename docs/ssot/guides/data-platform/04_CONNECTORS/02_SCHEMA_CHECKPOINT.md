@@ -31,8 +31,8 @@ Key takeaways:
 - Compatibility checks live in CI and metadata.
 - IO managers enforce schema at boundaries.
 
-| Contract               | Enforcement       | Notes              |
-| ---------------------- | ----------------- | ------------------ |
+| Contract | Enforcement | Notes |
+| --- | --- | --- |
 | `schema.*`             | validate on write | use Arrow schema   |
 | `schema.compatibility` | CI gate           | backward/forward   |
 | `schema.registry`      | adapter           | publish on release |
@@ -80,8 +80,8 @@ Key takeaways:
 - Isolation is a policy decision, not a runtime default.
 - Placement groups/queues prevent noisy-neighbor issues.
 
-| Resource    | Control                        | Mapping                                          |
-| ----------- | ------------------------------ | ------------------------------------------------ |
+| Resource | Control | Mapping |
+| --- | --- | --- |
 | CPU/GPU     | `resource.cpu`, `resource.gpu` | Dask worker resources, Ray `num_cpus`/`num_gpus` |
 | Memory      | `resource.memory_mb`           | Dask worker limits, Ray `memory`                 |
 | Concurrency | `resource.concurrency`         | Dask queues, Ray placement groups                |
@@ -105,8 +105,8 @@ Key takeaways:
 - Stores are external and pluggable.
 - Replay uses `backfill.*` and idempotent sinks.
 
-| Scope | Checkpoint               | Store                   |
-| ----- | ------------------------ | ----------------------- |
+| Scope | Checkpoint | Store |
+| --- | --- | --- |
 | Dask  | partition offset         | Redis/PostgreSQL        |
 | Ray   | object ref or dataset id | object store + registry |
 | IO    | sink watermark           | target database         |
@@ -133,8 +133,8 @@ Key takeaways:
 
 Minimal metadata:
 
-| Key                              | Purpose                           | Example                                      |
-| -------------------------------- | --------------------------------- | -------------------------------------------- |
+| Key | Purpose | Example |
+| --- | --- | --- |
 | `source.candidates`              | ordered fallback sources          | `['s3://raw/orders', 'ftp://backup/orders']` |
 | `source.failover.mode`           | failover behavior                 | `auto`                                       |
 | `source.degrade.policy`          | all-candidates-fail behavior      | `last_success`                               |
@@ -194,8 +194,8 @@ Fusion pattern (minimal):
 
 Checklist (minimal):
 
-| Check area           | Rule                                       | Evidence                 |
-| -------------------- | ------------------------------------------ | ------------------------ |
+| Check area | Rule | Evidence |
+| --- | --- | --- |
 | Schema compatibility | same `schema.name` + compatible version    | schema registry record   |
 | Key uniqueness       | `backfill.dedup_key` stable across sources | dedup sample report      |
 | Watermark alignment  | same `partition.key`/granularity           | partition stats          |
@@ -218,8 +218,8 @@ Notes:
 
 Template (minimal):
 
-| Check           | Method                     | Pass criteria               | Action if fail |
-| --------------- | -------------------------- | --------------------------- | -------------- |
+| Check | Method | Pass criteria | Action if fail |
+| --- | --- | --- | --- |
 | Schema drift    | compare schemas/compat     | compatible versions         | block merge    |
 | Row count delta | counts by partition        | within `obs.volume.min/max` | quarantine     |
 | Checksum delta  | hash by partition          | match or within tolerance   | replay window  |

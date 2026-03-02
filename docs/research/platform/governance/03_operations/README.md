@@ -16,8 +16,8 @@ operational excellence and rapid incident resolution.
 
 ## Documents
 
-| Document                                         | Description                            | Read Time |
-| ------------------------------------------------ | -------------------------------------- | --------- |
+| Document | Description | Read Time |
+| --- | --- | --- |
 | [health_score.md](health_score.md)               | Platform health scoring methodology    | 15 min    |
 | [health_alerts.md](health_alerts.md)             | Alerting thresholds and escalation     | 10 min    |
 | [runbook_template.md](runbook_template.md)       | Standard runbook template              | 10 min    |

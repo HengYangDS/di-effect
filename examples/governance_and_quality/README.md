@@ -14,8 +14,8 @@ pipelines, and integrate with enterprise data catalogs like DataHub.
 
 **Production Problem**: Quantitative platforms handle billions of rows across hundreds of datasets:
 
-| Challenge               | Without Governance                     | With di-effect Governance                     |
-| ----------------------- | -------------------------------------- | --------------------------------------------- |
+| Challenge | Without Governance | With di-effect Governance |
+| --- | --- | --- |
 | **Data Quality**        | Ad-hoc validation, silent failures     | Automated checks with Great Expectations/Soda |
 | **Lineage Tracking**    | Manual documentation (outdated)        | Auto-generated from pipeline specs            |
 | **Schema Changes**      | Breaking changes, production incidents | Version tracking + compatibility checks       |
@@ -174,21 +174,21 @@ python -m examples.governance_and_quality.quality_lineage
 
 1. **Data Map Snapshot** contains:
 
-   - All datasets in pipeline (15 total)
-   - Schema information (columns, types)
-   - Metadata (owners, tags, tiers)
-   - Snapshot timestamp for versioning
+  - All datasets in pipeline (15 total)
+  - Schema information (columns, types)
+  - Metadata (owners, tags, tiers)
+  - Snapshot timestamp for versioning
 
 1. **Lineage Graph** tracks:
 
-   - Upstream dependencies (which datasets feed into this one)
-   - Downstream consumers (which datasets depend on this one)
-   - Pipeline attribution (which pipeline created the relationship)
+  - Upstream dependencies (which datasets feed into this one)
+  - Downstream consumers (which datasets depend on this one)
+  - Pipeline attribution (which pipeline created the relationship)
 
 1. **Quality Frameworks Comparison**:
 
-| Framework              | Strengths                 | Weaknesses       | Use When              |
-| ---------------------- | ------------------------- | ---------------- | --------------------- |
+| Framework | Strengths | Weaknesses | Use When |
+| --- | --- | --- | --- |
 | **Builtin**            | Zero dependencies, fast   | Limited checks   | Basic validation      |
 | **Great Expectations** | Rich expectations library | Heavy dependency | Complex validation    |
 | **Soda**               | YAML DSL, readable        | Requires pandas  | Data analyst-friendly |
@@ -616,12 +616,10 @@ Run quality checks in parallel across datasets:
 ```python
 from concurrent.futures import ThreadPoolExecutor
 
-
 def validate_dataset(dataset_name):
     rows = load_dataset(dataset_name)
     checks = resolve_quality_checks(("row_count", "schema", "nulls"))
     return run_quality_checks(rows, checks)
-
 
 # Parallel execution
 with ThreadPoolExecutor(max_workers=8) as executor:
@@ -630,8 +628,8 @@ with ThreadPoolExecutor(max_workers=8) as executor:
 
 **Benchmark** (200 datasets, 3 checks/dataset):
 
-| Mode                 | Time       | Speedup  |
-| -------------------- | ---------- | -------- |
+| Mode | Time | Speedup |
+| --- | --- | --- |
 | Sequential           | 60 minutes | 1x       |
 | Parallel (8 workers) | 8 minutes  | **7.5x** |
 
@@ -770,7 +768,6 @@ echo $DI_EFFECT_DATAHUB_URL
 @step(outputs=("bars",))
 def extract_bars(): ...
 
-
 # ✅ CORRECT: Dataset URI for lineage tracking
 @step(outputs=("ds://raw/market/bars",))
 def extract_bars(): ...
@@ -813,18 +810,18 @@ After mastering governance and quality:
 
 1. **Apply to Production** → [`quant_scenarios/`](../quant_scenarios/README.md)
 
-   - Integrate quality checks into factor pipelines
-   - Track lineage for audit compliance
+  - Integrate quality checks into factor pipelines
+  - Track lineage for audit compliance
 
 1. **Orchestrate Validation** → [`orchestration/`](../orchestration/README.md)
 
-   - Schedule daily quality validation jobs
-   - Alert on failures via Slack/PagerDuty
+  - Schedule daily quality validation jobs
+  - Alert on failures via Slack/PagerDuty
 
 1. **Advanced Patterns** → [`advanced_production/`](../advanced_production/README.md)
 
-   - Real-time quality monitoring
-   - Streaming lineage updates
+  - Real-time quality monitoring
+  - Streaming lineage updates
 
 **Questions?** Open an issue with the `governance` label:
 [di-effect Issues](https://github.com/your-org/di-effect/issues)

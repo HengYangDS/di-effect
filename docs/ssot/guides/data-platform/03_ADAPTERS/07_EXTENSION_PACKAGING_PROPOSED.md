@@ -12,8 +12,8 @@ Key takeaways:
 
 Packaging map:
 
-| Area               | Packages                                                                                                                             | Notes        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| Area | Packages | Notes |
+| --- | --- | --- |
 | Core               | `di-effect-data`, `di-effect-orchestration`                                                                                          | core runtime |
 | Orchestrators      | `di-effect-orchestration` modules: airflow, dagster, prefect, dolphinscheduler                                                       | adapters     |
 | Compute/data       | `di-effect-dataframe` (Pandas/Polars/Arrow IO); `di-effect-distributed` (Dask/Ray); `di-effect-stream` (Kafka/RabbitMQ)              | compute      |

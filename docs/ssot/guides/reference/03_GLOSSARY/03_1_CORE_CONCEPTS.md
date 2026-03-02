@@ -10,8 +10,8 @@
 
 > **Core**: standardize Injector/Registry/injectable; avoid IoC/Container/bean
 
-| Standard term (EN)   | Gloss (EN)           | Forbidden terms                               | Notes                       |
-| -------------------- | -------------------- | --------------------------------------------- | --------------------------- |
+| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
+| --- | --- | --- | --- |
 | Dependency Injection | dependency injection | IoC, inversion of control                     | Design pattern name         |
 | Injector             | injector             | DI framework, Container, dependency container | Core class name             |
 | injectable           | injectable           | component, bean                               | Decorator name              |
@@ -28,8 +28,8 @@
 
 ### Dependency Identity - ADR-030
 
-| Standard term (EN) | Gloss (EN)     | Forbidden terms                    | Notes                 |
-| ------------------ | -------------- | ---------------------------------- | --------------------- |
+| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
+| --- | --- | --- | --- |
 | DepKey             | dependency key | raw string keys                    | SSOT identity wrapper |
 | TypeKey            | type key       | implicit type \<-> name conversion | Wraps Python type     |
 | NameKey            | name key       | ad-hoc string IDs                  | Wraps canonical name  |
@@ -50,11 +50,9 @@ from di_effect_core.injector.core import Injector
 injector = Injector()
 di = di.use(injector)
 
-
 @di.register
 class UserService:
     pass
-
 
 # Incorrect
 @di.component  # Do not use Spring terminology
@@ -64,8 +62,8 @@ class UserServicePrior:
 
 ### Scope
 
-| Standard term (EN) | Gloss (EN)      | Forbidden terms                      | Notes                      |
-| ------------------ | --------------- | ------------------------------------ | -------------------------- |
+| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
+| --- | --- | --- | --- |
 | Scope              | scope           | lifecycle                            | Lifecycle concept          |
 | `Scope.SINGLETON`  | singleton scope | global, shared                       | Global single instance     |
 | `Scope.REQUEST`    | request scope   | Scope.SCOPED, scoped, request-scoped | Unique per request         |
@@ -82,23 +80,19 @@ from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
 
-
 # Correct
 @di.register(scope=Scope.SINGLETON)
 class Database:
     pass
 
-
 @di.register(scope=Scope.REQUEST)
 class RequestContext:
     pass
-
 
 # Incorrect
 @di.register(scope="REQUEST")  # Do not use strings
 class BadRequestContext:
     pass
-
 
 @di.register(scope=Scope.PROTOTYPE)  # Do not use Spring terminology
 class BadPrototype:
@@ -114,8 +108,8 @@ class BadPrototype:
 
 ### Lazy Loading
 
-| Standard term (EN) | Gloss (EN)      | Forbidden terms                           | Notes               |
-| ------------------ | --------------- | ----------------------------------------- | ------------------- |
+| Standard term (EN) | Gloss (EN) | Forbidden terms | Notes |
+| --- | --- | --- | --- |
 | Lazy               | lazy proxy      | Provider, Deferred                        | Type name           |
 | lazy evaluation    | lazy evaluation | deferred computation, lazy initialization | Evaluation strategy |
 | `Lazy[T]`          | lazy type       | `Provider[T]`, `Deferred[T]`              | Generic type        |
@@ -129,21 +123,17 @@ from di_effect_core.markers.injection import Inject
 
 T = TypeVar("T")
 
-
 class Provider(Generic[T]):
     pass
-
 
 class ServiceB:
     def method(self) -> Any:
         return None
 
-
 # Correct
 class Consumer:
     def __init__(self, service: Lazy[Inject["ServiceB"]]) -> None:
         self.service = service  # deferred evaluation
-
 
 # Incorrect
 class ConsumerPrior:

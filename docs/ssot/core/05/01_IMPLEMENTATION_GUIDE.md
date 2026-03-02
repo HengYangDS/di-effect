@@ -46,8 +46,8 @@ flowchart LR
 
 ## Phase Roadmap
 
-| Phase       | Duration | Focus                     | Document                                                                      |
-| ----------- | -------- | ------------------------- | ----------------------------------------------------------------------------- |
+| Phase | Duration | Focus | Document |
+| --- | --- | --- | --- |
 | **Phase 1** | 10 days  | MVP - Basic DI            | [Phase 1: MVP Implementation - 10 Days](02_PHASE1_MVP.md)                     |
 | **Phase 2** | 15 days  | Core Features - DI+Effect | [Phase 2: Core Features Implementation - 15 Days](03_PHASE2_CORE_FEATURES.md) |
 | **Phase 3** | 8 days   | Advanced Features         | [Phase 3: Advanced Features Implementation - 8 Days](04_PHASE3_ADVANCED.md)   |
@@ -105,8 +105,8 @@ All phases must meet these quality gates
 ([Guidelines: Context + Rationale (Docs
 Mirror)](../../../rules/guidelines/context_rationale.md#quality)):
 
-| Metric                    | Target | Description                    |
-| ------------------------- | ------ | ------------------------------ |
+| Metric | Target | Description |
+| --- | --- | --- |
 | **Line Coverage**         | ≥95%   | Business logic must be covered |
 | **Branch Coverage**       | ≥90%   | All if/else paths tested       |
 | **Mutation Score**        | ≥80%   | Tests catch real bugs          |

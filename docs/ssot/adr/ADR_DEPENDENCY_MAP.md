@@ -32,8 +32,8 @@ for SSOT decisions inside each ADR.
 
 By ADR:
 
-| ADR                                    | References (ADR IDs)                                                                     |
-| -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ADR | References (ADR IDs) |
+| --- | --- |
 | ADR-001-IMMUTABILITY                   | ADR-008, ADR-009, ADR-012, ADR-013, ADR-016, ADR-023, ADR-029, ADR-032                   |
 | ADR-002-EFFECT_FIVE_LAYER              | ADR-001, ADR-003, ADR-004, ADR-005, ADR-009, ADR-011, ADR-013, ADR-022, ADR-023, ADR-027 |
 | ADR-003-EFFECT_STANDARDIZATION         | ADR-002, ADR-008, ADR-009, ADR-017, ADR-023, ADR-027                                     |

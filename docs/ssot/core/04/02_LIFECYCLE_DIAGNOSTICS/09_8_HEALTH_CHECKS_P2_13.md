@@ -57,7 +57,6 @@ flowchart LR
 
 from typing import Any, Dict
 
-
 class HealthCheck:
     """DI injector health check."""
 
@@ -83,7 +82,7 @@ class HealthCheck:
 
 ### K8s integration
 
-| Probe     | Path            | Purpose               | Failure action            |
-| --------- | --------------- | --------------------- | ------------------------- |
+| Probe | Path | Purpose | Failure action |
+| --- | --- | --- | --- |
 | Liveness  | `/health/live`  | process liveness      | restart pod               |
 | Readiness | `/health/ready` | readiness for traffic | remove from load balancer |

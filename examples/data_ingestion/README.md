@@ -55,7 +55,6 @@ injector.register(
     PostgresConnection, lambda: create_postgres_connection(dsn="postgresql://...")
 )
 
-
 # Use in business logic
 class FactorRepository:
     def __init__(self, db: Inject[PostgresConnection]):
@@ -269,14 +268,12 @@ Legend: root = s3://quant-factors/ · files end with .parquet
 ```python
 import numpy as np
 
-
 @step
 def create_factor_matrix(shape: Tuple[int, int]) -> np.memmap:
     """Create memory-mapped factor matrix (days × stocks)"""
     # 5000 days × 5000 stocks × 8 bytes = 200MB on disk
     # But uses only ~1MB RAM for metadata
     return np.memmap("factor_momentum.dat", dtype="float64", mode="w+", shape=shape)
-
 
 @step
 def load_factor_slice(dates: List[date]) -> np.array:
@@ -339,8 +336,8 @@ class HybridFactorStore:
 
 **Cost Comparison** (1TB factor data, 3 years):
 
-| Tier        | Storage Period | Monthly Cost | Latency  | Use Case             |
-| ----------- | -------------- | ------------ | -------- | -------------------- |
+| Tier | Storage Period | Monthly Cost | Latency | Use Case |
+| --- | --- | --- | --- | --- |
 | PostgreSQL  | 30 days        | $200         | \<10ms   | Real-time trading    |
 | S3 Standard | 30-365 days    | $23          | ~100ms   | Backtest development |
 | S3 Glacier  | >365 days      | $4           | ~4 hours | Compliance archive   |
@@ -366,8 +363,8 @@ class HybridFactorStore:
 
 **Format Comparison**:
 
-| Format  | Read Speed    | Write Speed   | Size (1M rows) | Use Case                  |
-| ------- | ------------- | ------------- | -------------- | ------------------------- |
+| Format | Read Speed | Write Speed | Size (1M rows) | Use Case |
+| --- | --- | --- | --- | --- |
 | CSV     | Slow (1x)     | Slow (1x)     | 100MB          | Human readable, debugging |
 | Parquet | Fast (10x)    | Fast (5x)     | 15MB           | Production storage        |
 | Feather | Fastest (15x) | Fastest (10x) | 40MB           | Temp files, inter-process |
@@ -475,10 +472,8 @@ def bad_query(sql: str):
     conn.close()
     return result
 
-
 # ✅ Good: Reuse pooled connections
 pool = ConnectionPool(min_size=5, max_size=20)
-
 
 def good_query(sql: str):
     with pool.get_connection() as conn:  # <1ms
@@ -607,7 +602,6 @@ async def fetch_data():
 
 ```python
 from tenacity import retry, stop_after_attempt, wait_exponential
-
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10))
 def upload_with_retry(bucket, key, data):

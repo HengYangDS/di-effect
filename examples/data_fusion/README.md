@@ -14,8 +14,8 @@ timestamp-based strategies, and integrate fusion with CDC/PIT workflows.
 
 **Production Problem**: Real-world quantitative platforms receive data from multiple vendors:
 
-| Challenge              | Without Fusion              | With di-effect Fusion            |
-| ---------------------- | --------------------------- | -------------------------------- |
+| Challenge | Without Fusion | With di-effect Fusion |
+| --- | --- | --- |
 | **Multiple Sources**   | Manual merging, error-prone | Automated conflict resolution    |
 | **Data Conflicts**     | Last-write-wins (lossy)     | Timestamp-based merge (accurate) |
 | **Schema Differences** | Custom glue code per source | Unified normalization pipeline   |
@@ -82,7 +82,6 @@ pip install faker
 ```python
 from di_effect_data.fusion import merge_latest_rows
 
-
 @step(name="merge_bars", inputs=("bars_rdbms", "bars_csv"), outputs=("bars_fused",))
 def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
     return list(
@@ -111,9 +110,9 @@ flowchart LR
 1. `extract_rdbms`: Query SQLite for vendor A data (updated_at=100, 120)
 1. `extract_csv`: Read CSV for vendor B data (updated_at=180, 140)
 1. `merge_bars`: For overlapping `bar_id='2026-01-02|000001.SZ'`:
-   - Vendor A has `updated_at=120` → `close=13.4`
-   - Vendor B has `updated_at=180` → `close=13.6`
-   - **Result**: Use vendor B (latest timestamp) → `close=13.6`
+  - Vendor A has `updated_at=120` → `close=13.4`
+  - Vendor B has `updated_at=180` → `close=13.6`
+  - **Result**: Use vendor B (latest timestamp) → `close=13.6`
 1. `load_ddb` + `load_csv`: Write 3 fused rows to both sinks
 
 **Run**:
@@ -152,7 +151,6 @@ from di_effect_data.fusion import build_multi_source_cdc_payload
 from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.cdc.checkpoint import build_checkpoint
 
-
 # Step 1: Normalize to CDC events
 @step(
     name="normalize_events", inputs=("bars_rdbms", "bars_csv"), outputs=("cdc_payload",)
@@ -174,7 +172,6 @@ def normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, ob
             "vendor",
         ),
     )
-
 
 # Step 2: Build PIT zipper table
 @step(name="merge_zipper", inputs=("bars_cdc",), outputs=("merge_output",))
@@ -413,7 +410,6 @@ extract_api = extract_step(
     outputs=("bars_api",),
 )
 
-
 # Modify normalize_events to handle 3 sources
 @step(inputs=("bars_rdbms", "bars_csv", "bars_api"), outputs=("cdc_payload",))
 def normalize_events_multi(rdbms, csv, api) -> Dict[str, object]:
@@ -494,8 +490,8 @@ def normalize_timestamp(row: Row, source: str) -> Row:
 
 **Scalability**:
 
-| Data Size    | Memory Usage | Processing Time | Recommendation              |
-| ------------ | ------------ | --------------- | --------------------------- |
+| Data Size | Memory Usage | Processing Time | Recommendation |
+| --- | --- | --- | --- |
 | < 100K rows  | < 100 MB     | < 1 second      | ✅ Use in-memory            |
 | 100K-1M rows | 100 MB-1 GB  | 1-10 seconds    | ⚠️ Monitor memory           |
 | > 1M rows    | > 1 GB       | > 10 seconds    | ❌ Use database-side fusion |
@@ -544,8 +540,8 @@ pipeline("fusion").steps(extract_rdbms, extract_csv, extract_api, merge_bars, lo
 
 **Performance Benchmark** (5,000 symbols):
 
-| Scenario            | Sequential | Parallel  | Speedup |
-| ------------------- | ---------- | --------- | ------- |
+| Scenario | Sequential | Parallel | Speedup |
+| --- | --- | --- | --- |
 | 3 sources @ 2s each | 6 seconds  | 2 seconds | **3x**  |
 | 5 sources @ 3s each | 15 seconds | 3 seconds | **5x**  |
 
@@ -563,8 +559,8 @@ load_ddb = load_step(name="load_ddb", inputs=("bars_fused",), sink=dolphindb_sin
 
 **Performance Benchmark** (10,000 rows):
 
-| Sinks            | Sequential  | Parallel | Speedup  |
-| ---------------- | ----------- | -------- | -------- |
+| Sinks | Sequential | Parallel | Speedup |
+| --- | --- | --- | --- |
 | CSV + JSON       | 800 ms      | 400 ms   | **2x**   |
 | CSV + JSON + DDB | 1.5 seconds | 600 ms   | **2.5x** |
 
@@ -770,17 +766,17 @@ After mastering data fusion:
 
 1. **Apply to Production Scenarios** → [`quant_scenarios/`](../quant_scenarios/README.md)
 
-   - See fusion in daily factor pipelines
-   - Real-world performance characteristics
+  - See fusion in daily factor pipelines
+  - Real-world performance characteristics
 
 1. **Orchestrate Daily Jobs** → [`orchestration/`](../orchestration/README.md)
 
-   - Schedule multi-source fusion with Airflow
-   - Incremental processing with checkpoints
+  - Schedule multi-source fusion with Airflow
+  - Incremental processing with checkpoints
 
 1. **Add Data Quality Checks** → [`governance_and_quality/`](../governance_and_quality/README.md)
 
-   - Validate fusion output
-   - Track data lineage across vendors
+  - Validate fusion output
+  - Track data lineage across vendors
 
 **Questions?** Open an issue with the `data-fusion` label in your tracker.

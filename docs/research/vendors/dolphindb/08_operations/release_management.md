@@ -10,8 +10,8 @@
 
 ### DDB-10.03.01 Production change gate template
 
-| Gate           | Minimum requirement                                | Audit fields                             |
-| -------------- | -------------------------------------------------- | ---------------------------------------- |
+| Gate | Minimum requirement | Audit fields |
+| --- | --- | --- |
 | Change request | impact analysis, replay window                     | `release.version`, `ownership.team`      |
 | Canary         | policy-defined traffic share or trading-day window | `canary.percent`, `canary.window`        |
 | Gate           | `quality.pass` and SLA compliance                  | `obs.freshness_sla_s`, `quality.profile` |

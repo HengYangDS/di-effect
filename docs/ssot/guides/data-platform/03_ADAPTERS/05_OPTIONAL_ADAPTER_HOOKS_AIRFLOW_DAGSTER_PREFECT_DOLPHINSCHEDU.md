@@ -21,8 +21,8 @@ Key takeaways:
 
 Examples:
 
-| Orchestrator     | Hook                                                                                                            | Notes         |
-| ---------------- | --------------------------------------------------------------------------------------------------------------- | ------------- |
+| Orchestrator | Hook | Notes |
+| --- | --- | --- |
 | Airflow          | set `task.inlets/outlets` from `inputs/outputs` using `Dataset(f'ds://{name}')`                                 | lineage       |
 | Dagster          | map `inputs/outputs` to `AssetIn/AssetOut`; wrap execution with `unwrap_result` and pass `dagster_ctx` override | assets        |
 | Prefect          | emit artifacts and raise on `Failure`; keep payloads small and secrets out                                      | observability |

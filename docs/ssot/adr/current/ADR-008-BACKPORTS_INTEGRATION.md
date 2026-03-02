@@ -149,8 +149,8 @@ imports; keep importlib metadata helpers in `di_effect_compat.metadata`.
 
 ### Key Properties Coverage
 
-| Invariant               | How the design guarantees it                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Zero overhead           | Import stdlib directly when available                                                                |
 | Stable import paths     | Use `di_effect_compat.<capability>` modules (and `di_effect_compat.metadata` for importlib metadata) |
 | Behavioral parity       | Fallback packages chosen for compatible semantics                                                    |
@@ -158,8 +158,8 @@ imports; keep importlib metadata helpers in `di_effect_compat.metadata`.
 
 ### Key Object Mapping - SSOT
 
-| Component           | Data Structure                                                               | Rationale                                |
-| ------------------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | Runtime backports   | `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` | Centralized backports by capability      |
 | Metadata helpers    | `di_effect_compat.metadata`                                                  | importlib.metadata/entry_points boundary |
 | Public import paths | `di_effect_compat.<capability>` + `di_effect_compat.metadata`                | Stable import paths for users            |
@@ -168,8 +168,8 @@ imports; keep importlib metadata helpers in `di_effect_compat.metadata`.
 
 ### Public API Mapping - SSOT
 
-| Capability                        | Stdlib Source                    | Fallback Package                            | Notes                                                                     |
-| --------------------------------- | -------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
+| Capability | Stdlib Source | Fallback Package | Notes |
+| --- | --- | --- | --- |
 | `cache`                           | `functools.cache`                | `functools.lru_cache(maxsize=None)`         | Semantic equivalent                                                       |
 | `cached_property`                 | `functools.cached_property`      | `backports.cached_property.cached_property` | Requires `__dict__`; slotted instances without `__dict__` are unsupported |
 | `singledispatchmethod`            | `functools.singledispatchmethod` | `singledispatchmethod`                      | Method dispatch                                                           |
@@ -271,8 +271,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                    | Impact                         | Level  | Mitigation                                             |
-| ----------------------- | ------------------------------ | ------ | ------------------------------------------------------ |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Backport behavior drift | Subtle runtime differences     | Medium | Lock ranges in `pyproject.toml` and test key behaviors |
 | Missing wheels          | Install failures on old Python | Medium | Environment markers and CI install checks              |
 | API surface creep       | Uncontrolled growth            | Low    | `__all__` as SSOT + ADR update requirement             |
@@ -306,8 +306,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option                   | Assessment                      | Conclusion  |
-| ------------------------ | ------------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Support Python 3.8+ only | Breaks compatibility window     | Not adopted |
 | Per-version branching    | High maintenance and drift risk | Not adopted |
 | Vendor custom shims      | High ongoing maintenance        | Not adopted |
@@ -393,7 +393,6 @@ import inspect
 
 from di_effect_compat.metadata import metadata
 
-
 def entry_points(group: Any = None) -> Any:
     eps = metadata.entry_points
     if "group" in inspect.signature(eps).parameters:
@@ -409,12 +408,10 @@ from di_effect_compat.cache import cached_property
 from di_effect_compat.metadata import entry_points
 from di_effect_compat.zoneinfo import available_timezones as zoneinfo_timezones
 
-
 class Plugins:
     @cached_property
     def hooks(self) -> Any:
         return list(entry_points(group="di_effect_core.runtime.effect.plugins"))
-
 
 def available_timezones() -> list:
     return sorted(zoneinfo_timezones())
@@ -429,8 +426,8 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                                                                                                                 |
-| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 3.10    | 2026-02-14 | Require direct public exports in compat capability modules (no private alias re-exports)                                               |
 | 3.9     | 2026-01-31 | Split runtime backports into per-capability di_effect_compat modules; update compat boundary wording                                   |
 | 3.8     | 2026-01-28 | Use backports.cached_property fallback; remove slots-safe guarantee                                                                    |

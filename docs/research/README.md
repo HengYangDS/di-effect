@@ -55,8 +55,8 @@ graph TB
 
 **Goal**: Fast Go/No-Go decisions with risk analysis
 
-| Document                                                                 | Time  | What You Get                                     |
-| ------------------------------------------------------------------------ | ----- | ------------------------------------------------ |
+| Document | Time | What You Get |
+| --- | --- | --- |
 | [DolphinDB Executive Summary](vendors/dolphindb/executive_summary.md)    | 5 min | Go/No-Go criteria, fit score (8/10), risk matrix |
 | [Governance Executive Summary](platform/governance/executive_summary.md) | 3 min | Platform standards framework, quick navigation   |
 
@@ -117,8 +117,8 @@ graph TB
 
 ### Common Questions → Direct Links
 
-| Question                           | Go To                                                                                                                                                         |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Question | Go To |
+| --- | --- |
 | **Should we use DolphinDB?**       | [Executive Summary](vendors/dolphindb/executive_summary.md) → [Fit Assessment](vendors/dolphindb/01_fit_assessment/README.md)                                 |
 | **How do I run a POC?**            | [POC Validation Plan](vendors/dolphindb/02_poc_planning/validation_plan.md) → [L1 Checklist](vendors/dolphindb/02_poc_planning/l1_checklist.md)               |
 | **What are the DDL templates?**    | [Templates](vendors/dolphindb/06_templates/README.md) → [DDL Examples](vendors/dolphindb/06_templates/ddl_cash_corp_actions.md)                               |
@@ -138,14 +138,14 @@ graph TB
 
 #### Level 0: Executive (Fast Decision)
 
-| Category                                                       | Files | Purpose                     | Read Time |
-| -------------------------------------------------------------- | ----- | --------------------------- | --------- |
+| Category | Files | Purpose | Read Time |
+| --- | --- | --- | --- |
 | [Executive Summary](vendors/dolphindb/executive_summary.md) ⭐ | 1     | Go/No-Go decision framework | 5 min     |
 
 #### Level 1: Assessment & POC (42 files)
 
-| Category                                                          | Files | Purpose                                | For              |
-| ----------------------------------------------------------------- | ----- | -------------------------------------- | ---------------- |
+| Category | Files | Purpose | For |
+| --- | --- | --- | --- |
 | [Fit Assessment](vendors/dolphindb/01_fit_assessment/README.md)   | 8     | Capability evaluation, risks, versions | Architects       |
 | [POC Planning](vendors/dolphindb/02_poc_planning/README.md)       | 17    | Validation plans, L1/L2/L3 checklists  | POC Leads        |
 | [Integration](vendors/dolphindb/03_integration/README.md)         | 8     | Architecture, ecosystems, data models  | Architects       |
@@ -153,8 +153,8 @@ graph TB
 
 #### Level 2: Implementation (47 files)
 
-| Category                                                             | Files | Purpose                                | For                   |
-| -------------------------------------------------------------------- | ----- | -------------------------------------- | --------------------- |
+| Category | Files | Purpose | For |
+| --- | --- | --- | --- |
 | [Technical Infrastructure](vendors/dolphindb/05_technical/README.md) | 17    | Capacity, quality, security baselines  | Engineers             |
 | [Templates & Examples](vendors/dolphindb/06_templates/README.md)     | 10    | DDL templates, streaming examples      | Developers            |
 | [Optimization](vendors/dolphindb/07_optimization/README.md)          | 5     | Performance tuning, query optimization | Performance Engineers |
@@ -163,8 +163,8 @@ graph TB
 
 #### Level 3: Production & Scale (33 files)
 
-| Category                                                  | Files | Purpose                               | For               |
-| --------------------------------------------------------- | ----- | ------------------------------------- | ----------------- |
+| Category | Files | Purpose | For |
+| --- | --- | --- | --- |
 | [Monitoring](vendors/dolphindb/10_monitoring/README.md)   | 10    | Dashboards, capacity planning         | SRE               |
 | [Integration](vendors/dolphindb/11_integration/README.md) | 5     | DI+Effect alignment, checklists       | Integration Teams |
 | [Scale](vendors/dolphindb/12_scale/README.md)             | 7     | Multi-asset, multi-market scaling     | Platform Teams    |
@@ -173,8 +173,8 @@ graph TB
 
 #### References
 
-| Category                                                | Files | Purpose                                   |
-| ------------------------------------------------------- | ----- | ----------------------------------------- |
+| Category | Files | Purpose |
+| --- | --- | --- |
 | [References](vendors/dolphindb/90_references/README.md) | 6     | Glossary, config baselines, SSOT mappings |
 
 **DolphinDB Cross-References**: See [Platform Governance](#-platform-governance-87-files) for
@@ -184,14 +184,14 @@ quality gates, SLA baselines, and compliance standards that apply to DolphinDB i
 
 #### Level 0: Executive (Fast Overview)
 
-| Category                                                         | Files | Purpose                              | Read Time |
-| ---------------------------------------------------------------- | ----- | ------------------------------------ | --------- |
+| Category | Files | Purpose | Read Time |
+| --- | --- | --- | --- |
 | [Executive Summary](platform/governance/executive_summary.md) ⭐ | 1     | Framework overview, quick navigation | 3 min     |
 
 #### Level 1: Core Standards (46 files)
 
-| Category                                                  | Files | Purpose                                | For               |
-| --------------------------------------------------------- | ----- | -------------------------------------- | ----------------- |
+| Category | Files | Purpose | For |
+| --- | --- | --- | --- |
 | [Products](platform/governance/01_products/README.md)     | 6     | Data product standards, hot path       | Product Managers  |
 | [Quality](platform/governance/02_quality/README.md)       | 6     | Quality gates, lineage, naming         | Quality Engineers |
 | [Operations](platform/governance/03_operations/README.md) | 8     | Health scores, runbooks, monitoring    | SRE               |
@@ -203,8 +203,8 @@ quality gates, SLA baselines, and compliance standards that apply to DolphinDB i
 
 #### Level 2: Advanced Topics (35 files)
 
-| Category                                                         | Files | Purpose                               | For                 |
-| ---------------------------------------------------------------- | ----- | ------------------------------------- | ------------------- |
+| Category | Files | Purpose | For |
+| --- | --- | --- | --- |
 | [Observability](platform/governance/09_observability/README.md)  | 9     | Monitoring, security, chaos drills    | SRE                 |
 | [Advanced Governance](platform/governance/10_advanced/README.md) | 11    | Cross-region, incident response       | Platform Architects |
 | [Cost Management](platform/governance/11_cost/README.md)         | 6     | Cost optimization, tier rules         | FinOps              |
@@ -213,8 +213,8 @@ quality gates, SLA baselines, and compliance standards that apply to DolphinDB i
 
 #### References (continued)
 
-| Category                                                  | Files | Purpose                          |
-| --------------------------------------------------------- | ----- | -------------------------------- |
+| Category | Files | Purpose |
+| --- | --- | --- |
 | [References](platform/governance/90_references/README.md) | 1     | Glossary and governance mappings |
 
 **Governance Cross-References**: See [DolphinDB Evaluation](#-dolphindb-evaluation-128-files) for
@@ -340,8 +340,8 @@ graph LR
 
 ## 📝 Recent Updates
 
-| Date       | Update                                                                      |
-| ---------- | --------------------------------------------------------------------------- |
+| Date | Update |
+| --- | --- |
 | 2026-02-20 | Phase 2 complete: All 215 files organized, added decision trees & nav index |
 | 2026-02-19 | Phase 1: 98 core files migrated, executive summaries created                |
 | 2026-02-12 | DolphinDB evaluation baseline established                                   |

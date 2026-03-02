@@ -51,8 +51,8 @@ Moved to [Examples and FAQ Appendix](03_EXAMPLES_FAQ_APPENDIX.md).
 
 ### Benchmark Results
 
-| Scenario                            | Performance        | Comparison                                 |
-| ----------------------------------- | ------------------ | ------------------------------------------ |
+| Scenario | Performance | Comparison |
+| --- | --- | --- |
 | DI resolution (not compiled)        | Baseline           | Baseline                                   |
 | DI resolution (compiled, ADR-013)   | Faster             | Targets in `guides/perf/01_BENCHMARKS.md`  |
 | Compilation overhead (one-time)     | Workload-dependent | Measure via `guides/perf/01_BENCHMARKS.md` |

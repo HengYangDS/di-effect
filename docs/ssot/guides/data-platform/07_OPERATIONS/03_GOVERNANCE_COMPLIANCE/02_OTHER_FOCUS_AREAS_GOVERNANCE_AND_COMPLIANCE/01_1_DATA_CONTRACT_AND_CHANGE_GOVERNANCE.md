@@ -12,8 +12,8 @@ Key takeaways:
 - Contract changes are versioned and audited.
 - Compatibility rules are enforced in CI and at run time.
 
-| Aspect     | Policy                  | Metadata keys                            | Notes                                             |
-| ---------- | ----------------------- | ---------------------------------------- | ------------------------------------------------- |
+| Aspect | Policy | Metadata keys | Notes |
+| --- | --- | --- | --- |
 | Schema     | version + compatibility | `schema.version`, `schema.compatibility` | backward/forward rules                            |
 | Validation | gate on release         | `quality.checks`, `quality.profile`      | fail fast in prod                                 |
 | Ownership  | accountable owner       | `catalog.owner`, `ownership.team`        | routed alerts                                     |
@@ -28,8 +28,8 @@ Change workflow:
 
 Compatibility rules (minimal):
 
-| Change type   | Allowed | Gate              | Notes                  |
-| ------------- | ------- | ----------------- | ---------------------- |
+| Change type | Allowed | Gate | Notes |
+| --- | --- | --- | --- |
 | Add column    | yes     | shadow validation | default value required |
 | Remove column | no      | block             | requires new version   |
 | Type widen    | yes     | canary            | backward compatible    |
@@ -44,8 +44,8 @@ Key takeaways:
 
 Rules (minimal):
 
-| Case            | Rule                                   | Evidence                       | Notes                       |
-| --------------- | -------------------------------------- | ------------------------------ | --------------------------- |
+| Case | Rule | Evidence | Notes |
+| --- | --- | --- | --- |
 | Rename          | keep stable dataset id; add alias      | impact report + lineage update | dual publish for TTL window |
 | Merge/split     | create new dataset ids                 | impact report + migration plan | old ids deprecated          |
 | Namespace clash | resolve by namespace, no global rename | catalog owner approval         | avoids hidden collisions    |

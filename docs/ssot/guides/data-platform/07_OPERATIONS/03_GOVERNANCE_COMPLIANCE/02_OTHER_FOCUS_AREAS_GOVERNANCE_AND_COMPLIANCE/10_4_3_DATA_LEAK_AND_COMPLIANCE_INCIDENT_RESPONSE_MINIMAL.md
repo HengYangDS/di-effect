@@ -7,8 +7,8 @@
 
 > **Goal**: Contain data leaks and preserve audit evidence.
 
-| Stage     | Action                             | Evidence              |
-| --------- | ---------------------------------- | --------------------- |
+| Stage | Action | Evidence |
+| --- | --- | --- |
 | Detect    | DLP/audit alert                    | incident ticket       |
 | Contain   | revoke tokens + quarantine exports | `access.revoke` event |
 | Notify    | compliance + stakeholders          | comms log             |

@@ -308,7 +308,7 @@ Choose baseline update strategy:
 1. **Automatic on main**: Auto-update when merging to main
 
    ```yaml
-   - name: Auto-save baseline
+  - name: Auto-save baseline
      if: github.ref == 'refs/heads/main'
      run: python -m scripts.benchmarks.baseline save main
    ```
@@ -318,7 +318,7 @@ Choose baseline update strategy:
    ```yaml
    on:
      schedule:
-       - cron: '0 0 * * 0'  # Sunday midnight
+      - cron: '0 0 * * 0'  # Sunday midnight
    ```
 
 ---

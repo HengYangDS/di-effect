@@ -124,8 +124,8 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: A five-tier ecosystem layout with dedicated compat and stdlib foundations.
 
-| Tier       | Role                                      | Examples                                        |
-| ---------- | ----------------------------------------- | ----------------------------------------------- |
+| Tier | Role | Examples |
+| --- | --- | --- |
 | Compat     | Runtime backports and backends            | di-effect-compat                                |
 | Core       | Core kernel                               | di-effect-core                                  |
 | Stdlib     | Optional utilities (no runtime semantics) | di-effect-stdlib                                |
@@ -228,8 +228,8 @@ stdlib and extensions may depend on core/compat and integrate via hooks and expl
 
 ### Risks and Mitigations
 
-| Risk                       | Impact           | Level  | Mitigation                                  |
-| -------------------------- | ---------------- | ------ | ------------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Fragmented docs            | Confusion        | Medium | Central extension index and version matrix  |
 | Extension quality variance | Maintenance risk | Medium | Reference implementations and certification |
 
@@ -237,8 +237,8 @@ stdlib and extensions may depend on core/compat and integrate via hooks and expl
 
 ## Alternatives
 
-| Option                 | Assessment           | Conclusion  |
-| ---------------------- | -------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | All-in-one package     | Heavy dependencies   | Not adopted |
 | Fully community-driven | Uncontrolled quality | Not adopted |
 
@@ -456,8 +456,8 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                                         |
-| ------- | ---------- | -------------------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 1.7     | 2026-02-01 | Refresh extension index dependencies (compat/stdlib alignment) |
 | 1.6     | 2026-01-29 | Reinforce curated dependency policy and app-layer minimization |
 | 1.5     | 2026-01-26 | Add compat tier and adapter contract constraints               |

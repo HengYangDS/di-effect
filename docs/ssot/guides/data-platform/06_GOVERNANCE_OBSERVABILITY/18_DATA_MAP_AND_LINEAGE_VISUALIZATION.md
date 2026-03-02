@@ -13,8 +13,8 @@ Key takeaways:
 - Visualization uses exported lineage graphs; no step code access required.
 - Ownership and policy tags drive search, filters, and access.
 
-| Surface          | Source                                | Adapter                       | Notes                               |
-| ---------------- | ------------------------------------- | ----------------------------- | ----------------------------------- |
+| Surface | Source | Adapter | Notes |
+| --- | --- | --- | --- |
 | Data map UI      | catalog + lineage events              | DataHub/OpenMetadata/Amundsen | dataset-centric, no script access   |
 | Lineage graph    | `inputs/outputs` + `spec.edges`       | OpenLineage + graph export    | render dataset + step DAG           |
 | Search/ownership | `catalog.*` + `ownership.*`           | catalog adapter               | team ownership + discoverability    |

@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
-| ADR                                              | Scope     | Decision focus                                                                                                                | Status   |
-| ------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------- | -------- |
+| ADR | Scope | Decision focus | Status |
+| --- | --- | --- | --- |
 | ADR-030: Dependency Key Policy                   | Core      | DepKey = TypeKey or NameKey, alias rules, Path normalization                                                                  | Accepted |
 | ADR-031: Field Capability Absorption (No Facade) | Core      | Absorb Field capabilities into core contracts; remove facade; breaking change                                                 | Accepted |
 | ADR-032: Compatibility Base Boundary             | Global    | `di-effect-compat` split; no core re-exports                                                                                  | Accepted |

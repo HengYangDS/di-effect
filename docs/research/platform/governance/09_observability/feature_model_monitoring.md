@@ -8,8 +8,8 @@ Goal: maintain online/offline feature consistency and model stability.
 
 Feature metadata:
 
-| Field      | Meaning          | Example                         |
-| ---------- | ---------------- | ------------------------------- |
+| Field | Meaning | Example |
+| --- | --- | --- |
 | feature_id | feature id       | feat_vwap_1m                    |
 | expr       | expression       | vwap(price, size)               |
 | window     | window           | `policy.feature.window_default` |

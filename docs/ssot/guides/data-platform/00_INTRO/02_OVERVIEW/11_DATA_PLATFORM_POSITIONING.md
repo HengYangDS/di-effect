@@ -21,8 +21,8 @@ Platform scope and boundary:
 
 ## Platform Service Map
 
-| Layer         | Service        | Responsibility                    | Extension                                          |
-| ------------- | -------------- | --------------------------------- | -------------------------------------------------- |
+| Layer | Service | Responsibility | Extension |
+| --- | --- | --- | --- |
 | Ingestion     | connectors     | RDBMS, file, ftp, s3/oss, api     | `di-effect-db`, `di-effect-cloud`, `di-effect-api` |
 | Transform     | SQL/DolphinDB  | `.sql`/`.dos` execution           | `di-effect-db`                                     |
 | Compute       | distributed    | Dask/Ray execution                | `di-effect-distributed`                            |
@@ -40,8 +40,8 @@ Notes:
 
 ### Platform Capabilities - North Star
 
-| Capability     | Outcome           | Contract                    |
-| -------------- | ----------------- | --------------------------- |
+| Capability | Outcome | Contract |
+| --- | --- | --- |
 | Code-as-config | minimal app code  | DSL + metadata              |
 | Determinism    | reproducible runs | `release.version` + hashes  |
 | Quality        | explicit checks   | `quality.*`                 |
@@ -58,8 +58,8 @@ Key takeaways:
 - Each concern has a single home and clear boundary.
 - Keep policy in metadata; keep execution in adapters and runtimes.
 
-| Domain                  | Core question                          | Boundary                               |
-| ----------------------- | -------------------------------------- | -------------------------------------- |
+| Domain | Core question | Boundary |
+| --- | --- | --- |
 | Ingestion and IO        | how data enters the platform           | connectors/adapters                    |
 | Storage and serving     | where data lands and is queried        | external engines/systems               |
 | BI and consumption      | how data is modeled and used           | semantic layer + BI adapters           |

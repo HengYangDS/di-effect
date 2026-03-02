@@ -12,8 +12,8 @@ Key takeaways:
 - Release events are signals, not metadata keys.
 - Events are emitted by adapters or CI gates.
 
-| Event                    | When          | Required fields                                    |
-| ------------------------ | ------------- | -------------------------------------------------- |
+| Event | When | Required fields |
+| --- | --- | --- |
 | `release.proposed`       | pre-gate      | `release.version`, `script.hash` (registry), `env` |
 | `release.canary.started` | canary start  | `release.version`, `run_id`, `env`                 |
 | `release.promoted`       | prod promote  | `release.version`, `env`, `actor`                  |
@@ -28,8 +28,8 @@ Rules:
 
 Release and rollback runbook (compact):
 
-| Step      | Action                 | Signal             | Fallback      |
-| --------- | ---------------------- | ------------------ | ------------- |
+| Step | Action | Signal | Fallback |
+| --- | --- | --- | --- |
 | Preflight | lock config + validate | policy lint pass   | stop          |
 | Canary    | run small window       | `quality.pass`     | rollback      |
 | Monitor   | check SLA + lineage    | `data.freshness.s` | freeze        |
@@ -38,8 +38,8 @@ Release and rollback runbook (compact):
 
 Release acceptance checklist (compact):
 
-| Check     | Signal                 | Pass          | Action           |
-| --------- | ---------------------- | ------------- | ---------------- |
+| Check | Signal | Pass | Action |
+| --- | --- | --- | --- |
 | Quality   | `quality.pass`         | true          | promote          |
 | Lineage   | `lineage.emitted`      | true          | promote          |
 | Freshness | `data.freshness.s`     | \<= SLA       | promote          |
@@ -49,8 +49,8 @@ Release acceptance checklist (compact):
 
 Acceptance signal map:
 
-| Domain    | Signal                 | Source          | Gate     |
-| --------- | ---------------------- | --------------- | -------- |
+| Domain | Signal | Source | Gate |
+| --- | --- | --- | --- |
 | Quality   | `quality.pass`         | quality adapter | block    |
 | Lineage   | `lineage.emitted`      | lineage adapter | block    |
 | Freshness | `data.freshness.s`     | obs             | warn     |
@@ -59,8 +59,8 @@ Acceptance signal map:
 
 Governance exception flow (minimal):
 
-| Step    | Action            | Approval | Audit              |
-| ------- | ----------------- | -------- | ------------------ |
+| Step | Action | Approval | Audit |
+| --- | --- | --- | --- |
 | Request | submit exception  | owner    | `access.requested` |
 | Review  | risk assessment   | security | `access.reviewed`  |
 | Grant   | time-bound access | admin    | `access.granted`   |

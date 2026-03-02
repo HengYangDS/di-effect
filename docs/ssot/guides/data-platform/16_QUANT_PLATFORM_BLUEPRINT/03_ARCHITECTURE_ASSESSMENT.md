@@ -16,8 +16,8 @@ Key points:
 
 Package grouping (condensed):
 
-| Group            | Packages (examples)                                                 | Role                              | Assessment                                   |
-| ---------------- | ------------------------------------------------------------------- | --------------------------------- | -------------------------------------------- |
+| Group | Packages (examples) | Role | Assessment |
+| --- | --- | --- | --- |
 | Kernel           | di-effect-core, di-effect-compat, di-effect-stdlib                  | deterministic runtime             | clear boundaries, good stability             |
 | Platform DSL     | di-effect-data, di-effect-dataeng                                   | spec + policy + data workflows    | reasonable split between DSL and engineering |
 | Orchestration    | di-effect-orchestration                                             | scheduler adapters                | correct isolation of schedulers              |

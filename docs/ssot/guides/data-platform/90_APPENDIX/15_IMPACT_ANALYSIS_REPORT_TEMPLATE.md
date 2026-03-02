@@ -14,8 +14,8 @@ Key takeaways:
 
 Impact report fields (minimal):
 
-| Field                 | Type              | Purpose                         |
-| --------------------- | ----------------- | ------------------------------- |
+| Field | Type | Purpose |
+| --- | --- | --- |
 | `change_id`           | str               | unique change reference         |
 | `pipeline`            | str               | pipeline name                   |
 | `release.version`     | str               | release being promoted          |
@@ -48,8 +48,8 @@ Example (JSON):
 
 Automation flow (minimal):
 
-| Input            | Source                   | Output                | Notes             |
-| ---------------- | ------------------------ | --------------------- | ----------------- |
+| Input | Source | Output | Notes |
+| --- | --- | --- | --- |
 | metadata diff    | registry + pipeline      | normalized diff       | key-level changes |
 | lineage snapshot | catalog + lineage export | downstream graph      | dataset-centric   |
 | SLA/tier profile | `catalog.tier` + policy  | risk thresholds       | per tier rules    |

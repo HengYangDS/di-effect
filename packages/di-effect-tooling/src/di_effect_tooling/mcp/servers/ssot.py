@@ -47,13 +47,12 @@ __all__ = [
 # ============================================================================
 
 APP_NAME = 'di-effect-ssot'
-REPO_PATHS = build_repo_paths()
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 mcp = fastmcp(APP_NAME)
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 app = typer.Typer(help='di-effect SSOT MCP server.', add_completion=False)
 
@@ -61,8 +60,8 @@ app = typer.Typer(help='di-effect SSOT MCP server.', add_completion=False)
 @app.callback(invoke_without_command=True)
 def run(
     ctx: typer.Context,
-    root: str = typer.Option(
-        str(REPO_PATHS.root),
+    root: Optional[str] = typer.Option(
+        None,
         '--root',
         help='Repo root (default: auto-detected).',
     ),
@@ -74,21 +73,27 @@ def run(
 
     Args:
         ctx (typer.Context): Typer context.
-        root (str): Repo root override.
+        root (Optional[str]): Repo root override.
         config_path (Optional[str]): Config path override.
         config_section (Optional[str]): Config section override.
         log_json (bool): Whether to emit JSON logs.
     """
     global REPO_PATHS  # noqa: PLW0603
+    resolved_root = root or str(REPO_PATHS.root)
     REPO_PATHS = bootstrap_repo_paths(
         ctx,
-        root,
+        resolved_root,
         config_path,
         config_section,
         log_json,
         Path(__file__),
     )
     mcp.run()
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @mcp.tool(name='ssot_search')
@@ -187,27 +192,40 @@ def ssot_paths() -> Dict[str, str]:
     }
 
 
-def main() -> int:
-    """CLI entrypoint.
-
-    Returns:
-        int: Exit code.
-    """
-    return run_app(app)
-
-
-# =============================================================================
-# Private Helpers
-# =============================================================================
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _score_sort_key(item: Dict[str, object]) -> tuple:
+    """Return sort key for search results.
+
+    Args:
+        item (Dict[str, object]): Search result item.
+
+    Returns:
+        tuple: Sort key (score, -line_start).
+
+    Notes:
+        Private helper.
+    """
     score = _coerce_int(item.get('score'))
     line_start = _coerce_int(item.get('line_start'))
     return (score, -line_start)
 
 
 def _coerce_int(value: object) -> int:
+    """Coerce a value to int.
+
+    Args:
+        value (object): Value to coerce.
+
+    Returns:
+        int: Coerced integer (0 on failure).
+
+    Notes:
+        Private helper.
+    """
     if isinstance(value, bool):
         return int(value)
     if isinstance(value, int):
@@ -217,11 +235,6 @@ def _coerce_int(value: object) -> int:
         if stripped.isdigit():
             return int(stripped)
     return 0
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _iter_targets(include_rules: bool) -> List[Path]:
@@ -234,7 +247,7 @@ def _iter_targets(include_rules: bool) -> List[Path]:
         List[Path]: Markdown file paths.
 
     Notes:
-        Private helper.
+        Helper.
     """
     roots = [REPO_PATHS.ssot_root]
     if include_rules:
@@ -248,6 +261,22 @@ def _iter_targets(include_rules: bool) -> List[Path]:
 # ============================================================================
 # Module State
 # ============================================================================
+
+REPO_PATHS = build_repo_paths()
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint.
+
+    Returns:
+        int: Exit code.
+    """
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

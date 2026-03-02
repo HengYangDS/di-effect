@@ -9,8 +9,8 @@
 
 ## Phase Plan (Month 1)
 
-| Phase | Scope                               | Exit Criteria                                |
-| ----- | ----------------------------------- | -------------------------------------------- |
+| Phase | Scope | Exit Criteria |
+| --- | --- | --- |
 | 0     | Pipeline IR + hash + CAS + envelope | Stable hashes and audit fields in all runs   |
 | 1     | Substrait logical IR                | Logical IR artifacts generated for SQL steps |
 

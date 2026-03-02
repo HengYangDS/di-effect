@@ -127,16 +127,16 @@ schema and graph separation, compiled to core Computation and Injector.
 
 ### Key Properties Coverage
 
-| Invariant        | How the design guarantees it                                  |
-| ---------------- | ------------------------------------------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Graph separation | Pipeline edges are explicit and distinct from DI dependencies |
 | Determinism      | Stable ordering and immutable spec objects                    |
 | Extension-only   | No core runtime changes; compile to core                      |
 
 ### Key Object Mapping - SSOT
 
-| Component    | Data Structure                | Rationale                                |
-| ------------ | ----------------------------- | ---------------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | StepSpec     | di_effect_compat.attrs.frozen | Immutable step definition                |
 | PipelineSpec | di_effect_compat.attrs.frozen | Immutable pipeline definition            |
 | Metadata     | PMap[str, object]             | Policy and integration hooks (immutable) |
@@ -221,8 +221,8 @@ schema and graph separation, compiled to core Computation and Injector.
 
 ### Risks and Mitigations
 
-| Risk            | Impact                | Level  | Mitigation                             |
-| --------------- | --------------------- | ------ | -------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Metadata sprawl | Inconsistent policies | Medium | Policy registry lint + key conventions |
 | Adapter drift   | Export mismatch       | Medium | Parity tests and stable contract       |
 
@@ -243,8 +243,8 @@ Gates - Executable Checklist) for the canonical checklist.
 
 ## Alternatives
 
-| Option                   | Assessment                  | Conclusion  |
-| ------------------------ | --------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Orchestrator-native DSLs | Fragmented and non-portable | Not adopted |
 | Config-only pipelines    | Less type safety            | Not adopted |
 
@@ -274,7 +274,6 @@ from pyrsistent.typing import PMap
 from di_effect_core.computation.core import Computation
 from di_effect_core.runtime.effect import Effect
 
-
 @frozen
 class StepSpec:
     name: str
@@ -282,7 +281,6 @@ class StepSpec:
     inputs: Tuple[str, ...] = ()
     outputs: Tuple[str, ...] = ()
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
-
 
 @frozen
 class PipelineSpec:
@@ -296,8 +294,8 @@ class PipelineSpec:
 
 ## Version History
 
-| Version | Date       | Change                                                                        |
-| ------- | ---------- | ----------------------------------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 1.2     | 2026-02-11 | Allow StepSpec fn to accept Computation/Effect wrappers                       |
 | 1.1     | 2026-02-03 | Allow edge inference from inputs/outputs and step references in builder edges |
 | 1.0     | 2026-01-26 | Initial version                                                               |

@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
 
-| ADR | Decision                    | Code Surface                         |
-| --- | --------------------------- | ------------------------------------ |
+| ADR | Decision | Code Surface |
+| --- | --- | --- |
 | 001 | Immutability                | `di_effect_compat.attrs.frozen`      |
 | 002 | Five-layer architecture     | effect/computation/injector layering |
 | 003 | Effect standardization      | Result + Effect + Computation        |

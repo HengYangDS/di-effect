@@ -18,8 +18,8 @@ finishing commits, integrating checks into CI/CD, and establishing ongoing maint
 
 ## Completed Work (Phases 1-9)
 
-| Phase | Focus Area                            | Result   |
-| ----- | ------------------------------------- | -------- |
+| Phase | Focus Area | Result |
+| --- | --- | --- |
 | 1-2   | Foundation and audit                  | Complete |
 | 3     | Document splitting (fidelity/clarity) | Complete |
 | 4     | Registry and polish                   | Complete |
@@ -246,8 +246,8 @@ Skills required:
 
 ## Decision Points
 
-| Decision              | Options                          | Recommendation                     | Deadline       |
-| --------------------- | -------------------------------- | ---------------------------------- | -------------- |
+| Decision | Options | Recommendation | Deadline |
+| --- | --- | --- | --- |
 | Commit strategy       | All at once vs. selective        | Selective commits by domain        | End of week    |
 | CI/CD integration     | Pre-commit only vs. full CI/CD   | Both (pre-commit + GitHub Actions) | End of month   |
 | Documentation portal  | Sphinx vs. MkDocs vs. Docusaurus | Continue with Sphinx               | End of quarter |
@@ -308,8 +308,8 @@ Status: ready to proceed with the next phase.
 
 ## Change Log
 
-| Version | Date       | Summary                               |
-| ------- | ---------- | ------------------------------------- |
+| Version | Date | Summary |
+| --- | --- | --- |
 | 1.1     | 2026-02-21 | Normalize structure and remove emojis |
 | 1.0     | 2026-02-20 | Initial roadmap creation              |
 

@@ -8,8 +8,8 @@
 
 Required sections:
 
-| Section               | Content (minimal)                             |
-| --------------------- | --------------------------------------------- |
+| Section | Content (minimal) |
+| --- | --- |
 | Window                | start/end dates                               |
 | Run summary           | run counts, success rate, top failures        |
 | Quality and freshness | `quality.pass` rate, `data.freshness.s` trend |
@@ -55,8 +55,8 @@ Notes:
 
 > **Goal**: Track platform health with a small, stable KPI set.
 
-| KPI                   | Meaning                   | Target           |
-| --------------------- | ------------------------- | ---------------- |
+| KPI | Meaning | Target |
+| --- | --- | --- |
 | `gold_sla_pass_rate`  | gold datasets meeting SLA | >= 99%           |
 | `quality_gate_pass`   | quality gate pass rate    | >= 98%           |
 | `replay_success_rate` | replay/patch success rate | >= 95%           |

@@ -5,8 +5,8 @@
 - **Reference map**: [Other Focus Areas - Reliability and
   Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
 
-| Orchestrator     | Limitation                | Impact            | Workaround               |
-| ---------------- | ------------------------- | ----------------- | ------------------------ |
+| Orchestrator | Limitation | Impact | Workaround |
+| --- | --- | --- | --- |
 | Airflow          | dataset lineage is coarse | fewer edges       | use `Dataset` ids        |
 | Dagster          | asset checks required     | extra config      | define check assets      |
 | Prefect          | retries per task          | no DAG-level      | keep retries low         |
@@ -14,8 +14,8 @@
 
 Behavior contract (minimal):
 
-| Aspect      | Rule                       | Policy keys                       | Failure mode  |
-| ----------- | -------------------------- | --------------------------------- | ------------- |
+| Aspect | Rule | Policy keys | Failure mode |
+| --- | --- | --- | --- |
 | Idempotency | sinks honor `sink.mode`    | `sink.mode`, `backfill.dedup_key` | fail fast     |
 | Checkpoint  | resume with `checkpoint.*` | `checkpoint.*`                    | safe replay   |
 | Schema      | validate on read/write     | `schema.*`                        | block         |
@@ -24,8 +24,8 @@ Behavior contract (minimal):
 
 Error taxonomy (connector-level):
 
-| Error class   | Examples               | Action             | Retry profile |
-| ------------- | ---------------------- | ------------------ | ------------- |
+| Error class | Examples | Action | Retry profile |
+| --- | --- | --- | --- |
 | Transient IO  | network reset, timeout | retry              | fast          |
 | Rate limit    | throttling, 429        | retry with backoff | slow          |
 | Auth          | expired token, denied  | fail fast          | none          |
@@ -35,8 +35,8 @@ Error taxonomy (connector-level):
 
 Retry/backoff profiles (adapter-owned):
 
-| Profile | Backoff              | Max attempts | Use case             |
-| ------- | -------------------- | ------------ | -------------------- |
+| Profile | Backoff | Max attempts | Use case |
+| --- | --- | --- | --- |
 | fast    | exponential + jitter | 3            | transient IO         |
 | slow    | exponential + jitter | 6            | rate limit           |
 | bounded | linear + jitter      | 2            | idempotent conflicts |
@@ -82,8 +82,8 @@ retry_profile_override = {
 
 Capability matrix (minimal):
 
-| Capability  | Source        | Sink          | Notes              |
-| ----------- | ------------- | ------------- | ------------------ |
+| Capability | Source | Sink | Notes |
+| --- | --- | --- | --- |
 | Incremental | watermark     | merge         | required for large |
 | Partitioned | `partition.*` | `partition.*` | required           |
 | Bulk load   | batch fetch   | bulk write    | optional           |
@@ -91,8 +91,8 @@ Capability matrix (minimal):
 
 Connector capability matrix (by source/sink):
 
-| System    | Incremental | Idempotent | Replay  | Notes                          |
-| --------- | ----------- | ---------- | ------- | ------------------------------ |
+| System | Incremental | Idempotent | Replay | Notes |
+| --- | --- | --- | --- | --- |
 | RDBMS     | yes         | yes        | window  | use `resource.uri` + watermark |
 | S3/File   | partial     | yes        | window  | rely on partitioning           |
 | API       | partial     | no         | bounded | rate limits                    |
@@ -102,8 +102,8 @@ Connector capability matrix (by source/sink):
 
 Acceptance checklist (end-to-end):
 
-| Check     | Signal                | Scope     | Pass          |
-| --------- | --------------------- | --------- | ------------- |
+| Check | Signal | Scope | Pass |
+| --- | --- | --- | --- |
 | Row count | `obs.volume.min/max`  | partition | within bounds |
 | Checksum  | hash diff             | window    | match         |
 | Latency   | `data.freshness.s`    | pipeline  | \<= SLA       |

@@ -68,7 +68,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and Constants
+# CLI
 # ============================================================================
 
 app = typer.Typer(
@@ -83,10 +83,6 @@ _task_app = typer.Typer(
 )
 
 _AGENT_OPT = typer.Option(None, '--agent', '-a', help='Agent id (or set AGENT_ID).')
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 
 @app.callback()
@@ -585,18 +581,8 @@ def autopilot(  # noqa: PLR0913
     )
 
 
-def main() -> int:
-    """Run the agent coordination CLI.
-
-    Returns:
-        int: Exit code.
-    """
-    _ensure_task_app_attached()
-    return run_app(app)
-
-
 # ============================================================================
-# Private Helpers
+# Helpers
 # ============================================================================
 
 
@@ -722,6 +708,20 @@ def _ctx_args(ctx: typer.Context, **kwargs) -> SimpleNamespace:
 # ============================================================================
 
 _TASK_APP_ATTACHED = False
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Run the agent coordination CLI.
+
+    Returns:
+        int: Exit code.
+    """
+    _ensure_task_app_attached()
+    return run_app(app)
 
 
 if __name__ == '__main__':

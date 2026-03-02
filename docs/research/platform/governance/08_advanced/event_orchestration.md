@@ -13,8 +13,8 @@ Event types:
 
 Rule examples:
 
-| Event         | Condition    | Action                    |
-| ------------- | ------------ | ------------------------- |
+| Event | Condition | Action |
+| --- | --- | --- |
 | quality_fail  | Gold dataset | block publish + notify    |
 | sla_breach    | P0           | degrade + replay          |
 | schema_change | major        | freeze publish + rollback |

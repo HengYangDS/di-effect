@@ -23,8 +23,8 @@ Model:
 
 ## Script Registry Fields - Out-of-Band
 
-| Field           | Type              | Purpose          | Notes                |
-| --------------- | ----------------- | ---------------- | -------------------- |
+| Field | Type | Purpose | Notes |
+| --- | --- | --- | --- |
 | `script.id`     | str               | Stable reference | Used by pipelines    |
 | `script.path`   | str               | Location         | Repo or object store |
 | `script.hash`   | str               | Integrity        | Validate at run time |
@@ -65,8 +65,8 @@ registry = ScriptRegistry([artifact])
 
 ### Promotion Stages - Submit -> Prod
 
-| Stage  | Owner       | Inputs                               | Gates                                                                         | Output        |
-| ------ | ----------- | ------------------------------------ | ----------------------------------------------------------------------------- | ------------- |
+| Stage | Owner | Inputs | Gates | Output |
+| --- | --- | --- | --- | --- |
 | Submit | Analyst     | `.sql`/`.dos` + params schema        | lint (SQL/DOS), param schema                                                  | script hash   |
 | Review | Platform    | script metadata                      | secret scan, allowed functions, resource limits, lineage map, quality profile | approved tag  |
 | Dev    | Developer   | branch or tagged script + dev config | dry-run on sampled data, unit tests                                           | dev results   |
@@ -125,8 +125,8 @@ Notes:
 
 ### Repo Split and CI Gates
 
-| Repo            | Contents                      | CI Gates                             | Output            |
-| --------------- | ----------------------------- | ------------------------------------ | ----------------- |
+| Repo | Contents | CI Gates | Output |
+| --- | --- | --- | --- |
 | `scripts-repo`  | `.sql`, `.dos`, params schema | lint, scan, unit SQL tests           | script tag + hash |
 | `pipeline-repo` | DSL code, adapters, policies  | type check, policy lint, integration | pipeline release  |
 

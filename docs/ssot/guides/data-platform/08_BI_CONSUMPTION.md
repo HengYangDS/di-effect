@@ -69,8 +69,8 @@ graph LR
 
 ## Capability Map
 
-| Capability       | Minimal definition                        | Boundary                         |
-| ---------------- | ----------------------------------------- | -------------------------------- |
+| Capability | Minimal definition | Boundary |
+| --- | --- | --- |
 | Semantic layer   | consistent metric + dimension definitions | external service + adapters      |
 | Metrics registry | canonical KPIs with versioned logic       | catalog/metadata adapters        |
 | Data marts       | curated, domain-facing datasets           | pipelines + storage systems      |
@@ -131,8 +131,8 @@ Key takeaways:
 - Use `release.version` to tag metric set promotions.
 - Breaking changes require a new `schema.version` and migration window.
 
-| Change type     | Action                      | Evidence       |
-| --------------- | --------------------------- | -------------- |
+| Change type | Action | Evidence |
+| --- | --- | --- |
 | Add metric      | update `bi.metrics` list    | catalog entry  |
 | Rename metric   | add alias + deprecate old   | change notice  |
 | Logic change    | bump `schema.version`       | diff report    |
@@ -149,8 +149,8 @@ Notes:
 
 > **Goal**: Keep BI exploration safe without starving production pipelines.
 
-| Limit       | Default        | Enforcement    | Notes                           |
-| ----------- | -------------- | -------------- | ------------------------------- |
+| Limit | Default | Enforcement | Notes |
+| --- | --- | --- | --- |
 | Timeout     | 3s interactive | gateway        | align with `sla.max_duration_s` |
 | Max rows    | 100k           | driver/gateway | prevent full scans              |
 | Concurrency | per team quota | engine         | tag by `ownership.team`         |
@@ -165,8 +165,8 @@ Notes:
 
 ## Integration Patterns
 
-| Pattern        | How it works                               | Notes                               |
-| -------------- | ------------------------------------------ | ----------------------------------- |
+| Pattern | How it works | Notes |
+| --- | --- | --- |
 | Semantic views | publish curated views/tables for BI        | simplest for SQL-based BI           |
 | Metric adapter | map metrics to catalog and BI metadata     | consistent KPI definitions          |
 | Data APIs      | expose datasets as APIs for apps/notebooks | reuse lineage + governance metadata |
@@ -183,8 +183,8 @@ Key takeaways:
 - These services are optional and run outside the core.
 - Compose files live under `tools/bi/` for quick local validation.
 
-| Service  | Compose                                         | URL                | Default                                  |
-| -------- | ----------------------------------------------- | ------------------ | ---------------------------------------- |
+| Service | Compose | URL | Default |
+| --- | --- | --- | --- |
 | Metabase | `tools/bi/docker-compose.metabase.yml` (RUN-33) | `http://host:3002` | first-run setup (use `admin/__SET_ME__`) |
 | Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://host:8088` | `admin/__SET_ME__`                       |
 

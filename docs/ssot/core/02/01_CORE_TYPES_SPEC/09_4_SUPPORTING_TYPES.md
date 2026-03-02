@@ -10,8 +10,8 @@
 
 **Configuration categories**:
 
-| Category        | Option                  | Default                     | ADR     |
-| --------------- | ----------------------- | --------------------------- | ------- |
+| Category | Option | Default | ADR |
+| --- | --- | --- | --- |
 | Compilation     | `auto_compile`          | `True`                      | ADR-013 |
 | Compilation     | `compile_threshold`     | `2`                         | ADR-013 |
 | Compilation     | `compile_cache_size`    | `1000`                      | ADR-013 |
@@ -33,7 +33,6 @@ from typing import Optional, Union
 
 from di_effect_compat.attrs import frozen
 
-
 @frozen(slots=True)
 class ResourceLimits:
     """Resource limit settings (ADR-036)."""
@@ -43,7 +42,6 @@ class ResourceLimits:
     max_singletons: Optional[int] = 10000
     resolution_timeout_ms: Optional[int] = 30000
     factory_timeout_ms: Optional[int] = 5000
-
 
 @frozen(slots=True)
 class DIConfig:
@@ -110,7 +108,6 @@ from di_effect_core.markers.injection import Inject
 
 T = TypeVar("T")
 
-
 class Lazy(Generic[T]):
     """Create a lazy proxy to break cycles.
 
@@ -164,7 +161,6 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.result.base import Result
 
-
 @frozen(slots=True)
 class ExecutionPlan:
     """Compiled execution plan (immutable)."""
@@ -217,7 +213,6 @@ class ExecutionPlan:
                 {name: resolve_dependency(dep_type) for name, dep_type in self.dynamic}
             )
         return self.computation.effect.run(resolved)
-
 
 @frozen(slots=True)
 class PlanDependency:

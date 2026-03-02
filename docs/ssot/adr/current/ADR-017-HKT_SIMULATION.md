@@ -122,8 +122,8 @@ the only FP abstractions in core.
 
 ### Key Properties Coverage
 
-| Invariant               | How the design guarantees it  |
-| ----------------------- | ----------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Toolchain compatibility | No HKT encodings or plugins   |
 | Readability             | Simple generics and Protocols |
 | Zero overhead           | No runtime abstraction layers |
@@ -199,16 +199,16 @@ in extensions.
 
 ### Risks and Mitigations
 
-| Risk                      | Impact                      | Level  | Mitigation                             |
-| ------------------------- | --------------------------- | ------ | -------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Reduced abstraction reuse | More combinator duplication | Medium | Rule of Three and Protocol-based reuse |
 
 ---
 
 ## Alternatives
 
-| Option                | Assessment                   | Conclusion  |
-| --------------------- | ---------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | HKT via Kind encoding | Complex and checker-specific | Not adopted |
 | Mypy plugins          | Tooling lock-in              | Not adopted |
 | Documentation only    | Insufficient for reuse       | Not adopted |
@@ -237,7 +237,6 @@ from typing_extensions import Protocol
 A = TypeVar("A")
 B = TypeVar("B")
 
-
 class SupportsMap(Protocol[A]):
     def map(self, f: Callable[[A], B]) -> "SupportsMap[B]":
         raise NotImplementedError("SupportsMap.map must be implemented")
@@ -258,7 +257,7 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                          |
-| ------- | ---------- | ----------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 1.3     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Rejected HKT simulation                         |

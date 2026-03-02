@@ -4,8 +4,8 @@
 
 ## GOV-03.03 Replay/Degrade/Rollback Drill Checklist
 
-| Drill              | Frequency   | Goal                   | Acceptance                                                           |
-| ------------------ | ----------- | ---------------------- | -------------------------------------------------------------------- |
+| Drill | Frequency | Goal | Acceptance |
+| --- | --- | --- | --- |
 | L1 hot path replay | monthly     | stable patch mechanism | PIT gap = 0 (per GOV-04.07 in `../04_release/release_acceptance.md`) |
 | Schema rollback    | quarterly   | rollback is executable | within P1 window (per GOV-06.01 in `incident_escalation.md`)         |
 | Access revoke      | monthly     | audit and revoke       | within P0 window (per GOV-06.01 in `incident_escalation.md`)         |

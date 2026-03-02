@@ -46,8 +46,17 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_LIKEC4_CLEAN_ENV = 'DI_EFFECT_LIKEC4_CLEAN'
 _MERMAID_COMMAND_MIN_LEN = 2
+
+# ============================================================================
+# Config
+# ============================================================================
+
+_LIKEC4_CLEAN_ENV = 'DI_EFFECT_LIKEC4_CLEAN'
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 app = typer.Typer(help='Run LikeC4 CLI with repo-standard paths.', add_completion=False)
 
@@ -70,10 +79,6 @@ _COMMAND_ARG = typer.Argument(
     None,
     help='Arguments passed to LikeC4 CLI.',
 )
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 
 @app.command()
@@ -148,16 +153,6 @@ def run(
         [str(tool_bin), *command_args],
         cwd=cwd_value,
     ).returncode
-
-
-def main() -> int:
-    """Run the CLI entry point."""
-    return run_app(app)
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _resolve_likec4_paths() -> SimpleNamespace:
@@ -298,8 +293,14 @@ def _ensure_installed(
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
+
+
+def main() -> int:
+    """Run the CLI entry point."""
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

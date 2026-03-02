@@ -91,8 +91,8 @@ as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 
 ### Risks and Mitigations
 
-| Risk             | Impact    | Level | Mitigation                              |
-| ---------------- | --------- | ----- | --------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Prior references | Confusion | Low   | Retain this ADR as a pointer to ADR-018 |
 
 ---
@@ -113,7 +113,7 @@ as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 
 ## Version History
 
-| Version | Date       | Change                                       |
-| ------- | ---------- | -------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 3.0     | 2026-01-26 | Restore ADR template sections and invariants |
 | 1.0     | 2026-01-21 | Initial visualization interface              |

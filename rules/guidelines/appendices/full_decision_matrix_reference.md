@@ -11,8 +11,8 @@
 Matrix entries are project-specific guardrails; follow section links and SSOT docs for authoritative
 detail.
 
-| Category                        | Condition                                       | Decision                                                           | Threshold                                                        | Code Ref                                                                                                |
-| ------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Category | Condition | Decision | Threshold | Code Ref |
+| --- | --- | --- | --- | --- |
 | **Abstraction**                 |                                                 |                                                                    |                                                                  |                                                                                                         |
 | When abstract?                  | 1st-2nd duplication                             | Concrete                                                           | 3rd use -> abstract                                              | [Section 2.1](../implementation_reference.md#structural-patterns-protocol-abc-composition)              |
 | Protocol or ABC?                | Default                                         | Protocol                                                           | 95% cases                                                        | [Section 2.1](../implementation_reference.md#structural-patterns-protocol-abc-composition)              |

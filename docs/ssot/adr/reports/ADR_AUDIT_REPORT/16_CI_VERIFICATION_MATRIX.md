@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../ADR_INDEX.md)
 
-| Gate                                       | Signal                                                                                                                                                                                | Tooling                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Gate | Signal | Tooling |
+| --- | --- | --- |
 | Laws                                       | Property tests for Result and Effect                                                                                                                                                  | pytest + hypothesis                                         |
 | Coverage                                   | Line >= 95%, branch >= 90%                                                                                                                                                            | pytest-cov                                                  |
 | Performance                                | Hot path and thread-safe budgets                                                                                                                                                      | performance checks                                          |

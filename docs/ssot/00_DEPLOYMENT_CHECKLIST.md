@@ -262,8 +262,8 @@ Project contacts:
 
 ### Estimated Timeline
 
-| Phase                  | Duration     | Notes                  |
-| ---------------------- | ------------ | ---------------------- |
+| Phase | Duration | Notes |
+| --- | --- | --- |
 | Account setup          | 15 minutes   | One-time setup         |
 | Project configuration  | 30 minutes   | First deployment       |
 | Initial build          | 5-10 minutes | ReadTheDocs build time |
@@ -343,8 +343,8 @@ Common issues and fixes:
 
 ## Version History
 
-| Version | Date       | Changes                                   |
-| ------- | ---------- | ----------------------------------------- |
+| Version | Date | Changes |
+| --- | --- | --- |
 | 1.1     | 2026-02-21 | Align RTD Python version and Mermaid note |
 | 1.0     | 2026-02-20 | Initial deployment checklist created      |
 

@@ -7,8 +7,8 @@
 
 ## Documents
 
-| Document                                   | Description                                  | Read Time |
-| ------------------------------------------ | -------------------------------------------- | --------- |
+| Document | Description | Read Time |
+| --- | --- | --- |
 | [hot_path.md](hot_path.md)                 | Hot path (real-time/near-real-time) products | 15 min    |
 | [batch.md](batch.md)                       | Batch processing products                    | 15 min    |
 | [consumer_mapping.md](consumer_mapping.md) | Consumer/producer mapping standards          | 10 min    |

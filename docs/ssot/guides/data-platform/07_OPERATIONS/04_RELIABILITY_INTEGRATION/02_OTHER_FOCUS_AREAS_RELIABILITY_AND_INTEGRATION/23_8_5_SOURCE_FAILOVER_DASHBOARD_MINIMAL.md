@@ -9,8 +9,8 @@
 
 Panels (minimal):
 
-| Panel                  | Signal(s)                                              | Target           | Notes                          |
-| ---------------------- | ------------------------------------------------------ | ---------------- | ------------------------------ |
+| Panel | Signal(s) | Target | Notes |
+| --- | --- | --- | --- |
 | Failover count         | `source.failover.count`                                | 0 in prod (gold) | group by dataset + tier        |
 | Active degradation     | `source.degraded`                                      | false            | show active degraded datasets  |
 | Freshness vs max stale | `data.freshness.s` vs `source.degrade.max_staleness_s` | \<= 100%         | for degraded outputs only      |

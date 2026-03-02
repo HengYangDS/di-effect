@@ -16,8 +16,8 @@ ingestion and continues through transformation, serving, and consumption.
 
 ## Documents
 
-| Document                                                     | Description                                 | Read Time |
-| ------------------------------------------------------------ | ------------------------------------------- | --------- |
+| Document | Description | Read Time |
+| --- | --- | --- |
 | [quality_gates.md](quality_gates.md)                         | Quality gate definitions and enforcement    | 15 min    |
 | [lineage_events.md](lineage_events.md)                       | Lineage event tracking and visualization    | 10 min    |
 | [ingest_matrix.md](ingest_matrix.md)                         | Ingestion validation matrix                 | 10 min    |

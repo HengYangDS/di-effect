@@ -55,13 +55,12 @@ __all__ = [
 # ============================================================================
 
 APP_NAME = 'di-effect-agents'
-REPO_PATHS = build_repo_paths()
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 mcp = fastmcp(APP_NAME)
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 app = typer.Typer(help='di-effect ACP-2 MCP server.', add_completion=False)
 
@@ -69,8 +68,8 @@ app = typer.Typer(help='di-effect ACP-2 MCP server.', add_completion=False)
 @app.callback(invoke_without_command=True)
 def run(
     ctx: typer.Context,
-    root: str = typer.Option(
-        str(REPO_PATHS.root),
+    root: Optional[str] = typer.Option(
+        None,
         '--root',
         help='Repo root (default: auto-detected).',
     ),
@@ -82,21 +81,27 @@ def run(
 
     Args:
         ctx (typer.Context): Typer context.
-        root (str): Repo root override.
+        root (Optional[str]): Repo root override.
         config_path (Optional[str]): Config path override.
         config_section (Optional[str]): Config section override.
         log_json (bool): Whether to emit JSON logs.
     """
     global REPO_PATHS  # noqa: PLW0603
+    resolved_root = root or str(REPO_PATHS.root)
     REPO_PATHS = bootstrap_repo_paths(
         ctx,
-        root,
+        resolved_root,
         config_path,
         config_section,
         log_json,
         Path(__file__),
     )
     mcp.run()
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @mcp.tool(name='agents_doctor')
@@ -296,17 +301,8 @@ def agents_autopilot(json_lines: bool = True, auto_commit: bool = False) -> Dict
     return _run_agents(args, json_lines=json_lines)
 
 
-def main() -> int:
-    """CLI entrypoint.
-
-    Returns:
-        int: Exit code.
-    """
-    return run_app(app)
-
-
 # ============================================================================
-# Private Helpers
+# Helpers
 # ============================================================================
 
 
@@ -360,6 +356,22 @@ def _run_agents(
 # ============================================================================
 # Module State
 # ============================================================================
+
+REPO_PATHS = build_repo_paths()
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint.
+
+    Returns:
+        int: Exit code.
+    """
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

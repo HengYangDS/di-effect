@@ -24,8 +24,8 @@
 - **Example ID**: `NAMING-001`
 - **Document references**: guides/reference/03_GLOSSARY.md
 
-| Concept         | Standard term     | Forbidden usage                    |
-| --------------- | ----------------- | ---------------------------------- |
+| Concept | Standard term | Forbidden usage |
+| --- | --- | --- |
 | Monad flat_map  | `flat_map`        | chain, flatMap, >>=                |
 | Scope level     | `Scope.REQUEST`   | Scope.SCOPED, scoped               |
 | Lazy evaluation | `lazy evaluation` | deferred computation               |
@@ -66,7 +66,6 @@ V = TypeVar("V")
 ErrorHandler = Callable[[E_contra], None]
 ValueConsumer = Callable[[T_contra], None]
 
-
 class Effect(Generic[R, E, T]):
     """Effect - explicit ctx + Result composition (core TypeVars are invariant by default)."""
 
@@ -76,11 +75,9 @@ class Effect(Generic[R, E, T]):
     def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         return Effect(lambda ctx: self._fn(ctx).map(f))
 
-
 def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
     """Function composition using local TypeVars U, V, T."""
     return lambda x: g(f(x))
-
 
 # Incorrect: local definitions of core TypeVars (violates central registry)
 # R = TypeVar('R') # Do not do this; use R from types.py
@@ -102,12 +99,10 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 from di_effect_core.types import T, E_contra
 from typing import Generic, Callable
 
-
 # Scenario 1: parameter + return -> invariant T (default, safest)
 class Processor(Generic[T]):
     def process(self, data: T) -> T:
         return data
-
 
 # Scenario 2: callback input only -> use *_contra
 ErrorHandler = Callable[[E_contra], None]
@@ -146,8 +141,8 @@ This module contains the following Example IDs:
 
 ## Version History
 
-| Version | Date       | Changes                                                              |
-| ------- | ---------- | -------------------------------------------------------------------- |
+| Version | Date | Changes |
+| --- | --- | --- |
 | 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
 | 1.5     | 2026-02-01 | Original content from unified CODE_EXAMPLES.md                       |
 

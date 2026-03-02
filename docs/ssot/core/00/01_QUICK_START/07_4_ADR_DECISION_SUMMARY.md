@@ -14,8 +14,8 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ## Core ADRs - first 11
 
-| ADR     | Decision                       | Key Impact                                                      |
-| ------- | ------------------------------ | --------------------------------------------------------------- |
+| ADR | Decision | Key Impact |
+| --- | --- | --- |
 | **001** | Pyrsistent immutability        | DependencyGraph uses pmap/pset                                  |
 | **002** | Five-layer Effect architecture | Result/Effect/Computation/Registry/Scope/Injector split         |
 | **003** | Effect standardization         | Keep it simple, no Effect expansion in 1.0                      |
@@ -32,8 +32,8 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ## Auto-Accepted Items - 6 non-controversial
 
-| Item    | Content                              | Effort  |
-| ------- | ------------------------------------ | ------- |
+| Item | Content | Effort |
+| --- | --- | --- |
 | **B-1** | signature cache (compat.cache.cache) | 0.5 day |
 | **B-2** | reflection safety limits             | 0.5 day |
 | **B-3** | Lazy[T] breaks cycles                | 3 days  |
@@ -45,8 +45,8 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ## Other Key Decisions - ADR-007 to ADR-033
 
-| ADR     | Decision                     | Notes                                                                    |
-| ------- | ---------------------------- | ------------------------------------------------------------------------ |
+| ADR | Decision | Notes |
+| --- | --- | --- |
 | **007** | Exception taxonomy           | Framework errors inherit Error base                                      |
 | **008** | Backports integration        | Python 3.6-3.13 compatibility                                            |
 | **009** | Type variable management     | Central TypeVar registry (R, E, T; A/B only theoretical)                 |
@@ -78,7 +78,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ## Extension Boundary ADRs - Accepted
 
-| ADR     | Decision                       | Notes                                                              |
-| ------- | ------------------------------ | ------------------------------------------------------------------ |
+| ADR | Decision | Notes |
+| --- | --- | --- |
 | **034** | Pipeline DSL specification     | Extension-only PipelineSpec/StepSpec + metadata schema             |
 | **035** | Orchestration adapter contract | Deterministic export ordering + parity tests; adapter policy rules |

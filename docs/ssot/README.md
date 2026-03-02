@@ -11,8 +11,8 @@
 
 ## Quick Start
 
-| Document                                                  | Purpose                  | Read Time |
-| --------------------------------------------------------- | ------------------------ | --------- |
+| Document | Purpose | Read Time |
+| --- | --- | --- |
 | [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) | 5-minute overview        | 5 min     |
 | [Project Status](core/00/00_STATUS.md)                    | Project status overview  | 15 min    |
 | [Quick Start Guide](core/00/01_QUICK_START.md)            | API reference + examples | 30 min    |
@@ -46,8 +46,8 @@
 
 **Purpose**: Runtime architecture, types, implementation
 
-| Category           | Documents | Description                                |
-| ------------------ | --------- | ------------------------------------------ |
+| Category | Documents | Description |
+| --- | --- | --- |
 | **Onboarding**     | 5         | Status, audit, quick start, examples/FAQ   |
 | **Architecture**   | 2         | Layers/DSL, concurrency/graph              |
 | **Type System**    | 2         | Core types, advanced types                 |
@@ -83,8 +83,8 @@ Key ADRs:
 
 **Purpose**: Developer guides and best practices
 
-| Category          | Documents | Description                                      |
-| ----------------- | --------- | ------------------------------------------------ |
+| Category | Documents | Description |
+| --- | --- | --- |
 | **Reference**     | 15        | Cheatsheets, glossary, runbooks, repo layout     |
 | **Design**        | 3         | Style guides, documentation organization         |
 | **Usage**         | 9         | Code examples, migration, enterprise positioning |
@@ -186,8 +186,8 @@ linking elsewhere. See
 
 ## Recent Updates
 
-| Date       | Update                                                                       |
-| ---------- | ---------------------------------------------------------------------------- |
+| Date | Update |
+| --- | --- |
 | 2026-02-25 | Add format selection guide with decision tree and migration checklist        |
 | 2026-02-20 | Restructure SSOT README for clarity; update structure and reading references |
 | 2026-02-19 | Update resource limits and metrics documentation                             |

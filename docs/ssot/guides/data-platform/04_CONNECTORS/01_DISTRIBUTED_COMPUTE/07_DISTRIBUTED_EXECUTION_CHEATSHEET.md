@@ -9,8 +9,8 @@
 
 Reader guide: Use this to align carrier, retries, and resource keys.
 
-| Runtime | Carrier                   | Retry default | Resource keys | Notes                  |
-| ------- | ------------------------- | ------------- | ------------- | ---------------------- |
+| Runtime | Carrier | Retry default | Resource keys | Notes |
+| --- | --- | --- | --- | --- |
 | Dask    | futures + dataset ids     | low           | `resource.*`  | prefer compute-to-data |
 | Ray     | object refs + dataset ids | low           | `resource.*`  | use actors for state   |
 | Polars  | DataFrame + dataset ids   | none          | `resource.*`  | local or single node   |
@@ -30,7 +30,6 @@ from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-
 @frozen(slots=True)
 class StepSpec:
     name: str
@@ -41,7 +40,6 @@ class StepSpec:
     timeout_s: Optional[int] = None
     tags: Tuple[str, ...] = ()
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
-
 
 @frozen(slots=True)
 class PipelineSpec:

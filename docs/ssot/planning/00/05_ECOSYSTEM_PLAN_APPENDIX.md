@@ -15,8 +15,8 @@
 This roadmap is the executable subset approved for immediate delivery. Status is tracked in
 `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
-| Stage   | Scope                       | Status   | Evidence                                             |
-| ------- | --------------------------- | -------- | ---------------------------------------------------- |
+| Stage | Scope | Status | Evidence |
+| --- | --- | --- | --- |
 | Stage 0 | SSOT + Alignment            | Complete | SSOT alignment + checklist                           |
 | Stage 1 | Quality gates               | Complete | tox + local policy checks (CI disabled)              |
 | Stage 2 | Core/design closure         | Complete | optional graph + HybridCache policy + config helpers |

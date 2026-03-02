@@ -4,8 +4,8 @@
 
 ## GOV-10.06 Change Freeze Windows
 
-| Window        | Description                    | Allowed changes       |
-| ------------- | ------------------------------ | --------------------- |
+| Window | Description | Allowed changes |
+| --- | --- | --- |
 | pre-market    | defined before open (calendar) | emergency fixes only  |
 | trading hours | during session                 | no production changes |
 | post-market   | defined after close (calendar) | standard releases     |

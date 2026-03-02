@@ -9,8 +9,8 @@
 
 Envelope by domain (baseline, adjust per tier):
 
-| Domain              | Hot retention | Warm retention | Cold retention | Cost driver     | Guardrail                 |
-| ------------------- | ------------- | -------------- | -------------- | --------------- | ------------------------- |
+| Domain | Hot retention | Warm retention | Cold retention | Cost driver | Guardrail |
+| --- | --- | --- | --- | --- | --- |
 | tick/quote/snapshot | 7-30 days     | 90-180 days    | 3-5 years      | raw volume      | compress + strict hot TTL |
 | minute bars         | 180-365 days  | 2-3 years      | 5+ years       | query volume    | downsample + cache        |
 | daily bars + adj    | 3+ years      | 5+ years       | 7+ years       | low volume      | keep full history         |

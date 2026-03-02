@@ -12,8 +12,8 @@ Audit scope:
 
 Report fields:
 
-| Field         | Meaning                 |
-| ------------- | ----------------------- |
+| Field | Meaning |
+| --- | --- |
 | report_period | reporting window        |
 | dataset_id    | dataset                 |
 | access_events | count of access changes |

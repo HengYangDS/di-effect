@@ -60,8 +60,8 @@ Immutable dataclass containing aggregated statistics.
 
 #### Attributes
 
-| Attribute                     | Type            | Description                                 |
-| ----------------------------- | --------------- | ------------------------------------------- |
+| Attribute | Type | Description |
+| --- | --- | --- |
 | `total_operations`            | `int`           | Total number of resolution operations       |
 | `total_resolution_time_ms`    | `float`         | Sum of all resolution times                 |
 | `total_cache_hits`            | `int`           | Sum of all cache hits                       |

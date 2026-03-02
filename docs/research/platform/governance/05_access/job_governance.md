@@ -12,8 +12,8 @@ Job types:
 
 Metadata template:
 
-| Field     | Meaning           | Example                        |
-| --------- | ----------------- | ------------------------------ |
+| Field | Meaning | Example |
+| --- | --- | --- |
 | job_id    | unique job id     | `job_minute_aggregate`         |
 | job_type  | job type          | `transform`                    |
 | schedule  | schedule          | `0 */1 * * *`                  |

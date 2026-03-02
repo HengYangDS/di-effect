@@ -108,8 +108,8 @@ Notes:
 
 ## Stage evidence (examples)
 
-| Stage | Example(s)                                                                                                                                                                                                                                                           | Notes                                                               |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Stage | Example(s) | Notes |
+| --- | --- | --- |
 | 0     | `examples/data_ingestion/rdbms_connector.py`, `examples/data_fusion/multi_sink.py`, `examples/data_ingestion/hybrid_storage.py`, `examples/data_ingestion/object_store.py`, `examples/data_ingestion/redis_snapshot.py`, `examples/data_ingestion/memmap_storage.py` | Batch ETL + multi-sink + object store + redis snapshot + memmap IO  |
 | 1     | `examples/cdc_and_pit/cdc_to_pit.py`, `examples/cdc_and_pit/binlog_realtime.py`, `examples/advanced_production/monitoring.py`                                                                                                                                        | CDC/PIT + monitoring + data map                                     |
 | 2     | `examples/advanced_production/governance.py`                                                                                                                                                                                                                         | Catalog + lineage + OpenLineage payload                             |

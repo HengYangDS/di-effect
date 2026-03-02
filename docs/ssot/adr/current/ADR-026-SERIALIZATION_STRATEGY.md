@@ -140,16 +140,16 @@ schema frameworks are not core dependencies.
 
 ### Key Properties Coverage
 
-| Invariant              | How the design guarantees it                  |
-| ---------------------- | --------------------------------------------- |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Safe encoding          | Hook-free core with fallback encoding paths   |
 | Deterministic output   | Stable encoding rules and explicit truncation |
 | Dependency-robust core | Base path requires no optional serializers    |
 
 ### Key Object Mapping - SSOT
 
-| Component                            | Data Structure | Rationale                                    |
-| ------------------------------------ | -------------- | -------------------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | `serde.safe_encode`                  | Function       | Safe best-effort encoder for logs            |
 | `serde.SafeJSONEncoder`              | Class          | JSON integration via stdlib                  |
 | `serde.hooks.safe_encode_with_hooks` | Function       | Hook-aware encoder wrapper                   |
@@ -266,8 +266,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                           | Impact                      | Level  | Mitigation                                 |
-| ------------------------------ | --------------------------- | ------ | ------------------------------------------ |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Users expect schema validation | Misuse of safe_encode       | Medium | Documentation and selection guidance       |
 | Optional adapters drift        | Inconsistent behavior       | Low    | Keep adapters thin; test hooks             |
 | Performance gaps vs C libs     | Slower dumps for large data | Low    | Optional fast path with performance checks |
@@ -291,8 +291,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option                                 | Assessment                                              | Conclusion  |
-| -------------------------------------- | ------------------------------------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Safe encoder + opt-in hooks            | Fits safe encoder contract and dependency policy        | Selected    |
 | Marshmallow as core                    | Schema-first; heavy and not for ad-hoc log encoding     | Not adopted |
 | Pydantic as core                       | Model-centric and heavy; coupling risk                  | Not adopted |
@@ -342,7 +342,6 @@ from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 
-
 @hookimpl
 def encode(obj: Any, obj_type: Any) -> Any:
     orjson = optional("orjson")
@@ -377,8 +376,8 @@ Notes:
 - Ratings are relative and intentionally coarse; verify version support against CI before adopting.
 - "Best-effort safety" means avoiding exceptions in log/telemetry paths.
 
-| Library         | Schema | Best-effort safety | Determinism | Fit          |
-| --------------- | ------ | ------------------ | ----------- | ------------ |
+| Library | Schema | Best-effort safety | Determinism | Fit |
+| --- | --- | --- | --- | --- |
 | safe_encode     | None   | High               | High        | Core         |
 | marshmallow     | High   | Low                | High        | App          |
 | pydantic        | High   | Low                | High        | App          |
@@ -388,8 +387,8 @@ Notes:
 | ujson/rapidjson | None   | Low                | Med         | Opt          |
 | jsonpickle      | None   | Med                | Low         | Not for core |
 
-| Library         | Perf | Dependency weight | Cycle safety | Fit          |
-| --------------- | ---- | ----------------- | ------------ | ------------ |
+| Library | Perf | Dependency weight | Cycle safety | Fit |
+| --- | --- | --- | --- | --- |
 | safe_encode     | Med  | Low               | High         | Core         |
 | marshmallow     | Med  | Med               | Low          | App          |
 | pydantic        | Med  | High              | Low          | App          |
@@ -403,8 +402,8 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                                         |
-| ------- | ---------- | -------------------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 1.5     | 2026-02-19 | Shorten Mermaid labels to meet SSOT lint limits                |
 | 1.4     | 2026-02-18 | Align hook and optional import paths with core layout          |
 | 1.3     | 2026-01-29 | Align optional availability checks with `optional_available()` |

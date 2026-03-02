@@ -6,8 +6,8 @@
 
 ### DDB-09.01.01 Evidence checklist
 
-| Artifact                  | Purpose                                     | Reference                                                                    |
-| ------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
+| Artifact | Purpose | Reference |
+| --- | --- | --- |
 | `sla_metrics.csv`         | L1/L2/L3 latency and throughput metrics     | GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md`          |
 | `health_snapshot.json`    | data map health snapshot                    | GOV-03.01 in `../../../platform/governance/03_operations/health_score.md`    |
 | `quality_report.json`     | quality gate results and drift metrics      | GOV-02.03 in `../../../platform/governance/02_quality/quality_gates.md`      |

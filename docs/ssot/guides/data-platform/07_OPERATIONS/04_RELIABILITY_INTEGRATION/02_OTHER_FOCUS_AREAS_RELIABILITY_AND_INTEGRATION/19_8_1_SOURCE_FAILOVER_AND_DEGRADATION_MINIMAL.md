@@ -20,8 +20,8 @@ Minimal policy keys (see Policy DSL - Metadata Keys):
 
 Operational rules (minimal):
 
-| Trigger                       | Action                        | Evidence                    |
-| ----------------------------- | ----------------------------- | --------------------------- |
+| Trigger | Action | Evidence |
+| --- | --- | --- |
 | primary unhealthy             | failover to next candidate    | audit event + source used   |
 | no healthy candidates         | degrade if allowed, else fail | audit event + degraded=true |
 | degraded output age too large | fail fast + page              | freshness breach            |

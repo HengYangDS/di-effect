@@ -24,8 +24,8 @@
 
 ### DDB-10.07.04 L1 hot path degradation (short list)
 
-| Trigger                                                                  | Signal               | Degrade action                    | Recovery            |
-| ------------------------------------------------------------------------ | -------------------- | --------------------------------- | ------------------- |
+| Trigger | Signal | Degrade action | Recovery |
+| --- | --- | --- | --- |
 | E2E P99 greater than SLO threshold (per DDB-10.06 in `sli_slo.md`)       | `e2e_latency_ms`     | drop heavy metrics, keep OHLCV    | 3 windows stable    |
 | publish_delay greater than SLO threshold (per DDB-10.06 in `sli_slo.md`) | `publish_delay_ms`   | raise watermark or shorten window | backlog cleared     |
 | patch backlog spike                                                      | `patch_backlog_rows` | bulk patch replay                 | backlog low         |

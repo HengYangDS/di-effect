@@ -54,7 +54,6 @@ from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.state import _current_request_scope
 from di_effect_core.scope.state import _current_session_scope
 
-
 @attrs.frozen
 class SessionToken:
     _state: "_SessionState" = attrs.field(alias="_state")
@@ -62,7 +61,6 @@ class SessionToken:
     @property
     def scope(self) -> ScopeContext:
         return self._state.scope
-
 
 class ScopeManager:
     """Scope manager with version tracking and caches."""
@@ -105,7 +103,6 @@ from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.types import T
 
-
 class Lazy(Generic[T]):
     """Deferred dependency proxy."""
 
@@ -135,7 +132,6 @@ from typing import Optional
 
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
-
 
 class Registry:
     """Dependency registry with version tracking."""

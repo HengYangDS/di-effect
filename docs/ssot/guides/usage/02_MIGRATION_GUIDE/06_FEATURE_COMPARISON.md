@@ -4,8 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
 
-| Feature                  | dependency-injector | injector    | pinject | **di-effect-core**                            |
-| ------------------------ | ------------------- | ----------- | ------- | --------------------------------------------- |
+| Feature | dependency-injector | injector | pinject | **di-effect-core** |
+| --- | --- | --- | --- | --- |
 | Type safety              | Partial             | Full        | None    | Full (RUN-90)                                 |
 | Declarative config       | Yes                 | No          | Yes     | Partial (imperative)                          |
 | Async support            | No                  | No          | No      | AsyncInjector                                 |

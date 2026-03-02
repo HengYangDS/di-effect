@@ -17,8 +17,8 @@ Quota template:
 Resolve via tier rules GOV-11.06 in `../11_cost/tier_rules.md` and SLO budgets GOV-06.07 in
 `../06_sla/sla_baselines.md`.
 
-| Role          | Concurrency                              | Max scan                             | Timeout                                | Notes       |
-| ------------- | ---------------------------------------- | ------------------------------------ | -------------------------------------- | ----------- |
+| Role | Concurrency | Max scan | Timeout | Notes |
+| --- | --- | --- | --- | --- |
 | role:trading  | `policy.tier.l1.query.concurrency`       | `policy.tier.l1.query.scan_gb`       | `policy.tier.l1.query.timeout_s`       | low latency |
 | role:research | `policy.tier.l2.query.concurrency`       | `policy.tier.l2.query.scan_gb`       | `policy.tier.l2.query.timeout_s`       | controlled  |
 | role:external | `policy.tier.external.query.concurrency` | `policy.tier.external.query.scan_gb` | `policy.tier.external.query.timeout_s` | hard limits |

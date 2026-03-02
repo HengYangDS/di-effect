@@ -192,8 +192,8 @@ the Injector.
 
 ### Risks and Mitigations
 
-| Risk              | Impact                | Level  | Mitigation                                              |
-| ----------------- | --------------------- | ------ | ------------------------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Config-code drift | Debugging complexity  | Medium | Mapping tools and documentation                         |
 | Type info loss    | Runtime errors        | Medium | Schema validation in config layer                       |
 | DIY DSL creep     | Maintenance and drift | Medium | Enforce library reuse and reject custom parsers in core |
@@ -202,8 +202,8 @@ the Injector.
 
 ## Alternatives
 
-| Option    | Assessment                         | Conclusion  |
-| --------- | ---------------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Full DSL  | Weak type safety                   | Not adopted |
 | Code-only | Insufficient configuration support | Not adopted |
 
@@ -238,12 +238,10 @@ from di_effect_compat.attrs import frozen
 
 from di_effect_core.exceptions.config import ConfigError
 
-
 @frozen(slots=True)
 class DatabaseConfig:
     dsn: str
     pool_size: int = 5
-
 
 def load_config(data: Dict[str, Any]) -> DatabaseConfig:
     if "dsn" not in data:
@@ -258,18 +256,15 @@ from typing import Any
 from dynaconf import Dynaconf
 from di_effect_core.exceptions.config import ConfigError
 
-
 class DatabaseConfig:
     def __init__(self, dsn: str, pool_size: int) -> None:
         self.dsn = dsn
         self.pool_size = pool_size
 
-
 def load_config(data: Any) -> DatabaseConfig:
     if not isinstance(data, dict) or "dsn" not in data:
         raise ConfigError("Missing dsn", code="CFG001")
     return DatabaseConfig(dsn=str(data["dsn"]), pool_size=int(data.get("pool_size", 5)))
-
 
 def load_settings() -> DatabaseConfig:
     settings = Dynaconf(settings_files=["settings.toml", ".secrets.toml"])
@@ -288,11 +283,9 @@ from typing import Dict, Any
 
 from di_effect_compat import tomllib
 
-
 def load_toml(path: str) -> Dict[str, Any]:
     with open(path, "rb") as handle:
         return tomllib.load(handle)
-
 
 def load_env(path: str) -> Dict[str, Any]:
     env: Dict[str, Any] = {}
@@ -305,13 +298,11 @@ def load_env(path: str) -> Dict[str, Any]:
             env[key.strip()] = value.strip()
     return env
 
-
 def merge(*configs: Dict[str, Any]) -> Dict[str, Any]:
     merged: Dict[str, Any] = {}
     for config in configs:
         merged.update(config)
     return merged
-
 
 def load_pipeline() -> Any:
     base = load_toml("settings.toml")
@@ -330,7 +321,6 @@ Notes:
 ```python
 from pydantic import BaseModel
 
-
 class ApiConfig(BaseModel):
     timeout_ms: int
     retries: int = 3
@@ -346,7 +336,7 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                          |
-| ------- | ---------- | ----------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-22 | Initial hybrid approach                         |

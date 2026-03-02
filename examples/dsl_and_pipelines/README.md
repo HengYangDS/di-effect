@@ -51,7 +51,6 @@ Learn**:
 def fetch_ohlcv(symbol: str) -> Dict[str, List[float]]:
     """Fetch historical price data"""
 
-
 @step
 def calculate_momentum(ohlcv: Dict) -> float:
     """Calculate momentum factor"""
@@ -253,10 +252,8 @@ pipeline("backtest_prep").steps(
 @step
 def fetch_prices() -> Dict: ...
 
-
 @step
 def fetch_fundamentals() -> Dict: ...
-
 
 @step
 def merge(prices: Dict, fundamentals: Dict) -> Dict:
@@ -276,7 +273,6 @@ def validate(data: Dict) -> Result[str, Dict]:
         return Failure(error="Empty data")
     return Success(value=data)
 
-
 @step
 def process(data: Dict) -> Dict:
     # Only runs if validate succeeded
@@ -293,7 +289,6 @@ section)
 def calculate_factor(data: Dict, lookback: int = 20) -> float:
     # Default parameter enables reusability
     return compute(data, lookback)
-
 
 # Usage:
 spec_20d = pipeline("momentum_20d").steps(
@@ -366,7 +361,6 @@ queries
 ```python
 # WRONG: Hidden global state
 CACHE = {}
-
 
 @step
 def uses_cache(key: str) -> str:

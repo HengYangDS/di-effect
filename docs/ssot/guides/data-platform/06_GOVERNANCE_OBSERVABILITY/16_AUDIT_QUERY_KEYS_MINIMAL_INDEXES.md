@@ -13,8 +13,8 @@ Key takeaways:
 - Indexing focuses on provenance and traceability.
 - Storage-specific indexes can extend these.
 
-| Key               | Purpose                                      |
-| ----------------- | -------------------------------------------- |
+| Key | Purpose |
+| --- | --- |
 | `run_id`          | trace a full execution                       |
 | `script.hash`     | script registry integrity and rollback audit |
 | `release.version` | deployment provenance                        |

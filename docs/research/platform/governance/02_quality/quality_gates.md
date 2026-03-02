@@ -4,8 +4,8 @@
 
 ## GOV-02.03 Quality Gate Thresholds (By Data Type)
 
-| Type          | Key check      | Threshold source                  | Failure action   |
-| ------------- | -------------- | --------------------------------- | ---------------- |
+| Type | Key check | Threshold source | Failure action |
+| --- | --- | --- | --- |
 | tick/snapshot | dedup ratio    | SSOT Default Thresholds (Minimal) | block publish    |
 | tick/snapshot | out-of-order   | SSOT Default Thresholds (Minimal) | trigger replay   |
 | minute        | gap ratio      | SSOT Default Thresholds (Minimal) | patch backfill   |

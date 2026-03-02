@@ -6,8 +6,8 @@
 
 > **Goal**: Provide a simple, consistent release pattern for integrations.
 
-| Field              | Description                         | Example                |
-| ------------------ | ----------------------------------- | ---------------------- |
+| Field | Description | Example |
+| --- | --- | --- |
 | `release.version`  | new release identifier              | `2.1.0`                |
 | `canary.percent`   | % of runs to route to canary        | `10`                   |
 | `canary.window`    | observation window (cycles or time) | `3 cycles`             |

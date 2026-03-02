@@ -18,19 +18,20 @@ from di_effect_cli.doctor.app import build_app
 __all__ = ['main']
 
 # ============================================================================
-# Public API
+# Main
 # ============================================================================
 
 
-def main() -> None:
-    """Run the doctor CLI entrypoint."""
+def main() -> int:
+    """Run the doctor CLI entrypoint.
+
+    Returns:
+        int: Exit code.
+    """
     app = build_app()
     app()
+    return 0
 
-
-# ============================================================================
-# Module State
-# ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

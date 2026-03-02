@@ -40,8 +40,8 @@ Key takeaways:
 
 Summary:
 
-| Area                  | Must-have                          |
-| --------------------- | ---------------------------------- |
+| Area | Must-have |
+| --- | --- |
 | Code-as-config        | metadata in code + typed overrides |
 | Versioning            | pinned releases and safe rollback  |
 | Observability/Lineage | lineage + audit signals            |
@@ -70,8 +70,8 @@ Detail checklist:
 
 > **Goal**: Gate production data products with consistent evidence.
 
-| Gate               | Threshold                             | Evidence                      |
-| ------------------ | ------------------------------------- | ----------------------------- |
+| Gate | Threshold | Evidence |
+| --- | --- | --- |
 | L1 SLA coverage    | P99 \<= 5s for >= 95% trading windows | hot path dashboard            |
 | Quality gates      | `quality.pass=true`, key checks pass  | quality report                |
 | PIT reconcile      | `pit.gap.count=0`, diff \<= 0.5%      | PIT report                    |
@@ -96,8 +96,8 @@ Notes:
 
 Upgrade criteria (minimal):
 
-| Requirement | Threshold          | Evidence         |
-| ----------- | ------------------ | ---------------- |
+| Requirement | Threshold | Evidence |
+| --- | --- | --- |
 | SLA         | >= 99% for 30 days | SLA dashboard    |
 | Quality     | pass rate >= 99%   | quality report   |
 | Lineage     | coverage >= 95%    | lineage snapshot |
@@ -105,8 +105,8 @@ Upgrade criteria (minimal):
 
 Downgrade triggers (minimal):
 
-| Trigger          | Window             | Action          |
-| ---------------- | ------------------ | --------------- |
+| Trigger | Window | Action |
+| --- | --- | --- |
 | SLA breach       | 7 days             | demote tier     |
 | Quality fail     | 3 consecutive runs | demote tier     |
 | Cost over budget | 2 cycles           | review + demote |
@@ -122,8 +122,8 @@ Notes:
 
 > **Goal**: Retire datasets without breaking downstream consumers.
 
-| Step       | Requirement                         | Evidence            |
-| ---------- | ----------------------------------- | ------------------- |
+| Step | Requirement | Evidence |
+| --- | --- | --- |
 | Deprecate  | set `deprecated=true` + replacement | change notice       |
 | Transition | dual-run window                     | diff report         |
 | Migrate    | downstream acknowledgements         | `subscriber_ack`    |
@@ -141,8 +141,8 @@ Notes:
 
 > **Goal**: Provide default notice windows by tier for deprecation and retirement.
 
-| Tier   | Default notice window | Notes                    |
-| ------ | --------------------- | ------------------------ |
+| Tier | Default notice window | Notes |
+| --- | --- | --- |
 | Gold   | >= 90 days            | external notice required |
 | Silver | >= 60 days            | negotiable               |
 | Bronze | >= 30 days            | minimal impact           |
@@ -161,8 +161,8 @@ Key takeaways:
 - Data map freshness is an SLO, not a best-effort task.
 - Ownership and lineage gaps block production for gold tier.
 
-| Area                | Requirements                                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| Area | Requirements |
+| --- | --- |
 | Refresh cadence     | catalog + lineage + index jobs scheduled; verify `catalog.refresh.lag_s` and `lineage.refresh.lag_s` |
 | Coverage            | `lineage.coverage_pct` >= 0.99 for gold; gap count = 0                                               |
 | Ownership integrity | `catalog.owner` and `ownership.team` present; drift resolved before prod                             |

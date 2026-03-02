@@ -6,8 +6,8 @@
 
 > **Goal**: Standardize canary and acceptance signals with minimal scope.
 
-| Signal                  | Meaning                | Source            | Typical use             |
-| ----------------------- | ---------------------- | ----------------- | ----------------------- |
+| Signal | Meaning | Source | Typical use |
+| --- | --- | --- | --- |
 | `quality.pass`          | quality gate success   | quality adapter   | promotion gate          |
 | `data.freshness.s`      | freshness lag seconds  | scheduler/adapter | canary/rollback guard   |
 | `data.cdc.lag_s`        | CDC lag seconds        | CDC adapter       | canary/rollback guard   |

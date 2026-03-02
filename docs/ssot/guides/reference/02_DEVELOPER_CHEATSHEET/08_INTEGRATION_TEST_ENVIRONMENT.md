@@ -7,8 +7,8 @@
 Integration tests and smoke scripts always run. By default they use deterministic stubs; set
 `DI_EFFECT_IT_REAL=1` and provide env vars to enable real connectors.
 
-| Env var                         | Purpose                                                 | Example                                                                         |
-| ------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Env var | Purpose | Example |
+| --- | --- | --- |
 | DI_EFFECT_IT_REAL               | Enable real integration connectors (default uses stubs) | 1                                                                               |
 | DI_EFFECT_IT_POSTGRES_DSN       | PostgreSQL DSN                                          | postgres://admin:SET_ME@host:5432/db                                            |
 | DI_EFFECT_IT_MYSQL_HOST         | MySQL host                                              | host                                                                            |

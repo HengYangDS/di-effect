@@ -16,17 +16,19 @@
 
 - Header order (canonical):
 
-| Context                   | Header order                                                                                                                                                          |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library (packages/)       | Imports -> Type Checking -> Dependency Guard -> Exports -> Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State            |
-| Script (scripts/, tools/) | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Tests -> Main -> Definitions -> Module State |
-| Test (tests/)             | Imports -> Type Checking -> Helpers -> Tests                                                                                                                          |
-| Example (examples/)       | same as Script                                                                                                                                                        |
+| Context | Header order |
+| --- | --- |
+| Library (packages/)              | Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports -> Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State |
+| Entrypoint (packages/ entrypoint) | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main                              |
+| Script (scripts/)                | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main      |
+| Tool (tools/)                    | same as Script                                                                                                                                                             |
+| Example (examples/)              | same as Script                                                                                                                                                             |
+| Test (tests/)                    | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Helpers -> Tests -> Module State                                                                            |
 
-- Section header names are strict: library modules use `Private Helpers`; scripts/examples/tests use
-  `Helpers` (do not mix).
+- Section header names are strict: library modules use `Private Helpers`;
+  entrypoints/scripts/tools/examples/tests use `Helpers` (do not mix).
 
-- Unknown headers are violations in library/script/test/example modules.
+- Unknown headers are violations in library/entrypoint/script/tool/test/example modules.
 
 - No composite or catch-all headers (no "Imports & Config", "Misc", or "Utilities").
 
@@ -39,7 +41,8 @@
 
 - Public API is behavior only (functions/classes), not constants or type aliases.
 
-- Scripts/examples: `Main` section contains only `main()` and the `if __name__ == '__main__':`
+- Entrypoints/scripts/tools/examples: `Main` section contains only `main()` and the
+  `if __name__ == '__main__':`
   guard.
 
 - `main()` returns `int` and is invoked with `raise SystemExit(main())`.
@@ -83,20 +86,16 @@ from pathlib import Path
 # Helpers
 # ============================================================================
 
-
 def _helper(path: Path) -> None:
     _ = path
-
 
 # ============================================================================
 # Main
 # ============================================================================
 
-
 def main() -> int:
     _helper(Path("."))
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

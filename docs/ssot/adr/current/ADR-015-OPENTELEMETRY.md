@@ -184,8 +184,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                   | Impact         | Level  | Mitigation                       |
-| ---------------------- | -------------- | ------ | -------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Integration complexity | Setup friction | Medium | Provide example plugins and docs |
 
 ---
@@ -200,8 +200,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option                | Assessment                 | Conclusion  |
-| --------------------- | -------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Always-on integration | Removes opt-in boundary    | Not adopted |
 | No integration        | Enterprise tracing blocked | Not adopted |
 
@@ -229,7 +229,6 @@ from pluggy import HookimplMarker
 hookimpl = HookimplMarker("di_effect_core")
 
 from opentelemetry import trace
-
 
 class OpenTelemetryPlugin:
     @hookimpl
@@ -266,8 +265,8 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                                |
-| ------- | ---------- | ----------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 2.3     | 2026-01-26 | Move OTel API/SDK to extensions; keep core hooks only |
 | 2.2     | 2026-01-26 | Clarify exporter boundary                             |
 | 1.0     | 2026-01-21 | Plugin-based integration proposed                     |

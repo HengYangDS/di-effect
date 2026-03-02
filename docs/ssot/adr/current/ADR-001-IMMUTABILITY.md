@@ -146,8 +146,8 @@ objects (ExecutionPlan, Computation, Registration).
 
 ### Key Properties Coverage
 
-| Invariant         | How the design guarantees it                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------ |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Version semantics | Persistent MapBackend + explicit version counters in mutable shells                        |
 | Retention policy  | Bounded retention (current + previous) + explicit release + Scope version binding          |
 | Deep immutability | attrs.frozen + tuples for value objects; pyrsistent for graph                              |
@@ -156,8 +156,8 @@ objects (ExecutionPlan, Computation, Registration).
 
 #### Key Object Mapping - SSOT
 
-| Component       | Data Structure                                   | Rationale                                 |
-| --------------- | ------------------------------------------------ | ----------------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | Registry        | Mutable shell + `MapBackend`                     | Version semantics + hot path performance  |
 | DependencyGraph | `attrs.frozen` + `pmap` + `pset`                 | Graph structure + structural sharing      |
 | ExecutionPlan   | `attrs.frozen` + tuple                           | Stable cache key + ordered access         |
@@ -301,8 +301,8 @@ unconstrained.
 
 #### Risks and Mitigations
 
-| Risk                     | Impact                              | Level  | Mitigation                                          |
-| ------------------------ | ----------------------------------- | ------ | --------------------------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Unbounded retention      | Memory growth or rollback ambiguity | High   | Retention window + explicit release + Scope binding |
 | Cache key nondeterminism | Cache misses or inconsistent plans  | Medium | Canonicalization rules + property tests             |
 | Scope version mixing     | Cross-version instance leakage      | Medium | Scope binding + reset rules + tests                 |
@@ -337,8 +337,8 @@ immutability semantics and version retention.
 
 ## Alternatives
 
-| Option          | Assessment                                                                      | Conclusion                               |
-| --------------- | ------------------------------------------------------------------------------- | ---------------------------------------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | dataclasses     | Python 3.6 requires backport; shallow immutability; weaker ecosystem than attrs | Not adopted                              |
 | Pure pyrsistent | Clear abstraction but slower on hot paths                                       | Use only off the hot path                |
 | Pure immutables | Fast but low-level API                                                          | Not suitable for complex object modeling |
@@ -381,8 +381,8 @@ material only.
 
 ## Version History
 
-| Version | Date       | Change                                                            |
-| ------- | ---------- | ----------------------------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 2.12    | 2026-03-01 | Move appendix content back to ADR-001 appendix file               |
 | 2.11    | 2026-03-01 | Inline ADR-001 appendix content into the main ADR                 |
 | 2.10    | 2026-02-20 | Add explicit MapBackend selection to computation examples         |

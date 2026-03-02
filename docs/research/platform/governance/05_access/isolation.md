@@ -13,8 +13,8 @@ Execution flow:
 
 Isolation levels:
 
-| Level       | Method               | Use case                  |
-| ----------- | -------------------- | ------------------------- |
+| Level | Method | Use case |
+| --- | --- | --- |
 | Physical    | dedicated cluster/db | highly sensitive data     |
 | Logical     | tenant_id + views    | shared multi-tenant       |
 | Row-level   | row filters          | multi-business lines      |

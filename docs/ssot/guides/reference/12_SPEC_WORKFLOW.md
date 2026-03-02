@@ -17,8 +17,8 @@
 
 ## Repo-Local SpecKit Phases
 
-| Phase                                                | Purpose                                                                  | Artifact anchor                  |
-| ---------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------- |
+| Phase | Purpose | Artifact anchor |
+| --- | --- | --- |
 | Intake (`speckit.intake`)                            | Problem statement, context, constraints.                                 | `specs/NNNN-topic.md`            |
 | (Context/Goals/Non-Goals)                            |                                                                          |                                  |
 | Shape (`speckit.shape`)                              | Scope, interfaces, data contracts, risks.                                | `specs/NNNN-topic.md`            |

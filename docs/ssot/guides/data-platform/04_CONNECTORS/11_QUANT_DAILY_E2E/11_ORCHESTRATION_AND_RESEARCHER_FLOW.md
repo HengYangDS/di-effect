@@ -39,13 +39,11 @@ from examples.quant_scenarios.daily_factor_pipeline import _run_quant_daily_airf
 
 spec = _build_quant_daily_airflow_pipeline()
 
-
 def task_factory(_spec, step, _payload):
     return {
         "python_callable": _run_quant_daily_airflow_step,
         "op_kwargs": {"step_name": step.name},
     }
-
 
 dag = AirflowAdapter(export_format="dag", task_factory=task_factory).export(spec)
 ```

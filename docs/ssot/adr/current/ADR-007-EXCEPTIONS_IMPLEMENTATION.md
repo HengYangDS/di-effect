@@ -126,16 +126,16 @@ flat hierarchy of framework-specific error subclasses.
 
 ### Key Properties Coverage
 
-| Invariant   | How the design guarantees it                           |
-| ----------- | ------------------------------------------------------ |
+| Invariant | How the design guarantees it |
+| --- | --- |
 | Consistency | Single base exception contract                         |
 | Separation  | Result errors and framework exceptions remain distinct |
 | Ownership   | Core controls exception semantics and evolution        |
 
 ### Key Object Mapping - SSOT
 
-| Component        | Data Structure                          | Rationale                                     |
-| ---------------- | --------------------------------------- | --------------------------------------------- |
+| Component | Data Structure | Rationale |
+| --- | --- | --- |
 | Base error       | `di_effect_core.exceptions.Error`       | Immutable context + structured logging        |
 | Framework errors | Flat subclasses                         | Predictable taxonomy without deep inheritance |
 | Hook emission    | `di_effect_core.hooks.core.HookManager` | Pluggable observability events                |
@@ -234,8 +234,8 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                | Impact                     | Level  | Mitigation                       |
-| ------------------- | -------------------------- | ------ | -------------------------------- |
+| Risk | Impact | Level | Mitigation |
+| --- | --- | --- | --- |
 | Maintenance burden  | More core code to support  | Medium | Contract tests and ADR updates   |
 | Behavior divergence | Cross-module inconsistency | Low    | Shared base class and guidelines |
 
@@ -243,8 +243,8 @@ flowchart LR
 
 ## Alternatives
 
-| Option                            | Assessment                          | Conclusion  |
-| --------------------------------- | ----------------------------------- | ----------- |
+| Option | Assessment | Conclusion |
+| --- | --- | --- |
 | Reuse external exception base     | Coupling and drift risk             | Not adopted |
 | Minimal exceptions (strings only) | Poor observability and auditability | Not adopted |
 
@@ -269,7 +269,6 @@ flowchart LR
 ```python
 from di_effect_core.exceptions.config import ConfigError
 
-
 def validate_config(config: dict) -> None:
     if "dsn" not in config:
         raise ConfigError("Missing dsn", code="CFG001").with_context(section="database")
@@ -285,7 +284,6 @@ Notes:
 ```python
 from typing import Mapping, Optional
 from pyrsistent import pmap
-
 
 class Error(Exception):
     __slots__ = ("code", "context", "_message")
@@ -312,7 +310,7 @@ Notes:
 
 ## Version History
 
-| Version | Date       | Change                                          |
-| ------- | ---------- | ----------------------------------------------- |
+| Version | Date | Change |
+| --- | --- | --- |
 | 3.1     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial reuse decision                          |

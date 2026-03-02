@@ -16,16 +16,16 @@ including capability analysis, compatibility risks, and version baselines.
 
 ### Core Assessment
 
-| Document                           | Description                   | Read Time |
-| ---------------------------------- | ----------------------------- | --------- |
+| Document | Description | Read Time |
+| --- | --- | --- |
 | [overview.md](overview.md)         | High-level capability summary | 5 min     |
 | [capabilities.md](capabilities.md) | Detailed capability landscape | 15 min    |
 | [assessment.md](assessment.md)     | Comprehensive fit assessment  | 20 min    |
 
 ### Technical Details
 
-| Document                                         | Description                                 | Read Time |
-| ------------------------------------------------ | ------------------------------------------- | --------- |
+| Document | Description | Read Time |
+| --- | --- | --- |
 | [compatibility_risks.md](compatibility_risks.md) | Known compatibility issues and risks        | 10 min    |
 | [version_facts.md](version_facts.md)             | Baseline versions, limits, configurations   | 10 min    |
 | [release_highlights.md](release_highlights.md)   | Recent release features                     | 10 min    |

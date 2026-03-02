@@ -12,7 +12,6 @@ from typing import List
 from di_effect_compat.attrs import frozen
 from di_effect_core.registry.scope import Scope
 
-
 @frozen
 class ProviderSpec:
     key: object
@@ -20,12 +19,10 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
-
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
     version: str = "v1"
-
 
 def data_access_spec(dsn: str) -> SystemSpec:
     class Database:

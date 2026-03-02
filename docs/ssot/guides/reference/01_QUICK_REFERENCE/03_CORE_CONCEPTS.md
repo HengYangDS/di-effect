@@ -17,16 +17,13 @@ from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 
-
 class Databasee:
     def get_user(self, user_id: int) -> "User":
         return User(user_id)
 
-
 class User:
     def __init__(self, user_id: int) -> None:
         self.id = user_id
-
 
 # Layer 0: Result[E, T]
 result = Result.success(42)
@@ -39,12 +36,10 @@ effect_message = effect_result.fold(
     lambda value: f"Value: {value}",
 )
 
-
 # Layer 2: Computation[R, E, T] - policy wrapper over Effect + metadata/hooks
 @di.injectable
 def handler(db: Inject[Databasee], user_id: Param[int]) -> Result[Exception, User]:
     return Result.success(db.get_user(user_id))
-
 
 # Layer 3: Dependency management (Registry/Scope) - inside Injector
 registry = Registry()
@@ -74,13 +69,11 @@ wrap into a Result.
 # Type-safe error handling
 from di_effect_core.result.base import Result
 
-
 def parse_int(s: str) -> Result[ValueError, int]:
     try:
         return Result.success(int(s))
     except ValueError as exc:
         return Result.failure(exc)
-
 
 result = Result.success("42").flat_map(parse_int)
 # Success(value=42)
@@ -96,8 +89,8 @@ result = Result.success("bad").flat_map(parse_int)
 
 ### Result vs Exception Boundaries
 
-| Boundary                 | Use Result                                                 | Use Exceptions                                                    | Notes                                 |
-| ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------- |
+| Boundary | Use Result | Use Exceptions | Notes |
+| --- | --- | --- | --- |
 | Business/domain failures | expected validation errors, missing data, policy decisions | -                                                                 | Result carries business failures      |
 | Platform/system failures | -                                                          | infra outages, adapter bugs, misconfiguration, programming errors | Exceptions bubble to failure boundary |
 | Boundary crossing        | Result -> exception only at adapter boundaries             | Exception -> Failure only when explicitly captured                | Keep classification stable            |
@@ -112,7 +105,6 @@ from di_effect_core.result.base import Result
 from di_effect_core.registry.scope import Scope
 from di_effect_core.runtime.di import di
 
-
 class Databasee:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
@@ -121,17 +113,14 @@ class Databasee:
         _ = order
         return None
 
-
 class Cache:
     def invalidate(self, key: str) -> None:
         _ = key
         return None
 
-
 class Order:
     def __init__(self, order_id: int) -> None:
         self.id = order_id
-
 
 injector = Injector()
 
@@ -141,7 +130,6 @@ injector.register(Cache, lambda: Cache(), Scope.TRANSIENT)
 
 # Resolve
 db = injector.resolve(Databasee)
-
 
 # Auto-inject
 @di.injectable
@@ -154,7 +142,6 @@ def create_order(
     db.save(order)
     cache.invalidate(f"order:{order.id}")
     return Result.success(order)
-
 
 result = injector.run(create_order, data={"order_id": 1})
 order_message = result.fold(

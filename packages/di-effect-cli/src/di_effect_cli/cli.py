@@ -20,13 +20,6 @@ from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 
 # ============================================================================
-# Dependency Guard
-# ============================================================================
-
-_RICH = optional('rich')
-_TQDM = optional('tqdm')
-
-# ============================================================================
 # Exports
 # ============================================================================
 
@@ -37,12 +30,27 @@ __all__ = [
 ]
 
 # ============================================================================
+# Config
+# ============================================================================
+
+_RICH = optional('rich')
+_TQDM = optional('tqdm')
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
-def rich_print(*args: Any, **kwargs: Any) -> None:
-    """Print using rich when available, falling back to typer echo."""
+def _rich_print(*args: Any, **kwargs: Any) -> None:
+    """Print using rich when available, falling back to typer echo.
+
+    Args:
+        *args (Any): Positional args to print.
+        **kwargs (Any): Keyword args forwarded to printer.
+
+    Notes:
+        Private helper.
+    """
     if optional_available(_RICH):
         rich = _RICH.require('rich_print')
         printer = getattr(rich, 'print', None)
@@ -52,31 +60,55 @@ def rich_print(*args: Any, **kwargs: Any) -> None:
     _echo(*args, **kwargs)
 
 
-def progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
-    """Wrap an iterable with tqdm when available."""
+def _progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
+    """Wrap an iterable with tqdm when available.
+
+    Args:
+        iterable (Iterable[Any]): Items to iterate.
+        **kwargs (Any): tqdm options.
+
+    Returns:
+        Iterable[Any]: Wrapped iterable (tqdm when available).
+
+    Notes:
+        Private helper.
+    """
     if optional_available(_TQDM):
         tqdm = _TQDM.require('progress')
         return cast(Iterable[Any], tqdm.tqdm(iterable, **kwargs))
     return iterable
 
 
-def require_typer(_feature: str = 'cli') -> Any:
-    """Return typer module."""
+def _require_typer(_feature: str = 'cli') -> Any:
+    """Return typer module.
+
+    Args:
+        _feature (str): Unused marker for parity.
+
+    Returns:
+        Any: Typer module.
+
+    Notes:
+        Private helper.
+    """
     return _typer
 
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
 def _echo(*args: Any, **kwargs: Any) -> None:
+    """Echo to stdout/stderr without importing rich.
+
+    Args:
+        *args (Any): Positional args to print.
+        **kwargs (Any): Keyword args including `sep`, `end`, `file`.
+
+    Notes:
+        Private helper.
+    """
     sep = kwargs.pop('sep', ' ')
     end = kwargs.pop('end', '\n')
     file = kwargs.pop('file', None)
     kwargs.pop('flush', None)
-    message = sep.join(str(arg) for arg in args)
-    message = message + end
+    message = sep.join(str(arg) for arg in args) + end
     if file is None:
         _typer.echo(message, nl=False, **kwargs)
         return
@@ -84,3 +116,9 @@ def _echo(*args: Any, **kwargs: Any) -> None:
         _typer.echo(message, nl=False, err=True, **kwargs)
         return
     file.write(message)
+
+
+# Public aliases
+rich_print = _rich_print
+progress = _progress
+require_typer = _require_typer

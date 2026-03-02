@@ -57,8 +57,8 @@ Notes:
 - Redis pool settings apply to Redis-protocol engines (for example, Dragonfly) when metadata/URIs
   still use `redis`.
 
-| Resource    | Provider Config                  | Notes                                 |
-| ----------- | -------------------------------- | ------------------------------------- |
+| Resource | Provider Config | Notes |
+| --- | --- | --- |
 | RDBMS       | `pool.size`, `pool.timeout_s`    | Reuse across steps via Injector scope |
 | DolphinDB   | `pool.size`, `pool.keepalive_s`  | Session reuse                         |
 | Redis/Kafka | `pool.size`, `pool.max_inflight` | Backpressure controls                 |
@@ -72,8 +72,8 @@ Rules:
 
 Parallelism levels:
 
-| Level            | Purpose                             | Notes             |
-| ---------------- | ----------------------------------- | ----------------- |
+| Level | Purpose | Notes |
+| --- | --- | --- |
 | Graph-level      | orchestrator runs independent steps | scheduler-managed |
 | Dependency-level | deterministic DI in sync            | ADR-014           |
 | I/O-level        | AsyncInjector overlaps I/O          | ADR-010           |
@@ -98,8 +98,8 @@ Defaults:
 - `step='1d'`
 - `mode='reprocess'`
 
-| Field                   | Meaning                         | Notes                            |
-| ----------------------- | ------------------------------- | -------------------------------- |
+| Field | Meaning | Notes |
+| --- | --- | --- |
 | `backfill.window`       | time range `start/end`          | store in `PipelineSpec.metadata` |
 | `backfill.event_window` | event-time window               | event-driven replay              |
 | `backfill.max_runs`     | cap                             | limits fan-out                   |
@@ -115,24 +115,24 @@ Guardrails:
 
 Batch/stream unification (minimal):
 
-| Mode        | Checkpoint          | Backfill                | Notes               |
-| ----------- | ------------------- | ----------------------- | ------------------- |
+| Mode | Checkpoint | Backfill | Notes |
+| --- | --- | --- | --- |
 | Batch       | partition watermark | `backfill.window`       | replay by partition |
 | Micro-batch | offset + partition  | `backfill.event_window` | short windows       |
 | Streaming   | offset only         | `backfill.event_window` | no full replay      |
 
 Cross-mode validation (minimal):
 
-| Check        | Batch           | Stream          | Pass  |
-| ------------ | --------------- | --------------- | ----- |
+| Check | Batch | Stream | Pass |
+| --- | --- | --- | --- |
 | Window count | snapshot        | offset range    | match |
 | Checksum     | window hash     | window hash     | match |
 | Gap          | `pit.gap.count` | `pit.gap.count` | 0     |
 
 Backfill adapter mapping:
 
-| Orchestrator     | Mapping                                                                                                                                                            | Notes                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| Orchestrator | Mapping | Notes |
+| --- | --- | --- |
 | Airflow          | `catchup=True` when `backfill.window`/`event_window`; `max_active_runs` from `backfill.max_runs`; `pool`/`pool_slots` from `resource.queue`/`resource.concurrency` | pools limit fan-out                            |
 | Dagster          | `DailyPartitionsDefinition(start_date, end_date)` from `backfill.window`                                                                                           | partitions                                     |
 | Prefect          | pass `backfill.*` as deployment parameters; create flow run with tag `backfill`                                                                                    | `get_client().create_flow_run_from_deployment` |
@@ -144,8 +144,8 @@ Backfill adapter mapping:
 
 Job types:
 
-| Type   | Trigger              | Goal               | Resource pool |
-| ------ | -------------------- | ------------------ | ------------- |
+| Type | Trigger | Goal | Resource pool |
+| --- | --- | --- | --- |
 | replay | historical recompute | window consistency | batch         |
 | patch  | late-event repair    | L1/L2 correction   | patch         |
 | revise | logic change         | versioned outputs  | batch         |
@@ -180,8 +180,8 @@ Notes:
 
 Partitioning + checkpoint:
 
-| Spec             | Fields                                           | Notes                                                                                                                                               |
-| ---------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec | Fields | Notes |
+| --- | --- | --- |
 | `PartitionSpec`  | `key`, `granularity`, `mode='batch'`, `timezone` | Airflow data intervals, Dagster partitions, Prefect schedules; streaming uses windowed partitions with watermarks; store in `PipelineSpec.metadata` |
 | `CheckpointSpec` | `key`, `store`, `interval`, `metadata`           | store in Redis/PostgreSQL/object storage; streaming uses watermarks/offsets; attach in `StepSpec.metadata`                                          |
 

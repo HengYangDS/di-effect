@@ -15,8 +15,8 @@ Key takeaways:
 
 Common params:
 
-| Key                    | Type | Default | Notes                                  |
-| ---------------------- | ---- | ------- | -------------------------------------- |
+| Key | Type | Default | Notes |
+| --- | --- | --- | --- |
 | `csv.quoting`          | enum | `none`  | `none`, `minimal`, `all`, `nonnumeric` |
 | `csv.escapechar`       | str  | `\\`    | Required when quoting is none          |
 | `csv.delimiter`        | str  | `,`     | Single-character delimiter             |

@@ -17,8 +17,8 @@ Assumptions:
 
 Estimated effort ranges (one iteration, excluding reruns from parity regressions):
 
-| Phase | Target Duration | Team Size | Notes                                              |
-| ----- | --------------- | --------- | -------------------------------------------------- |
+| Phase | Target Duration | Team Size | Notes |
+| --- | --- | --- | --- |
 | 2     | 2-4 weeks       | 1-2 eng   | Adapter contract, IR-first runner, parity harness. |
 | 3     | 2-3 weeks       | 1-2 eng   | Governance gates, parity matrix, lineage mapping.  |
 | 4     | 4-8 weeks       | 2-3 eng   | Rust canonicalizer, FFI, DataFusion adapter.       |
@@ -38,8 +38,8 @@ Primary cost drivers:
 
 ## Risk Register (Plan-Specific)
 
-| Risk                                          | Impact                               | Mitigation                                                  |
-| --------------------------------------------- | ------------------------------------ | ----------------------------------------------------------- |
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
 | Parity drift between prior and IR-first paths | Incorrect outputs and loss of trust  | Enforce parity harness before enabling IR-first by default. |
 | Engine-specific semantics leak into IR        | Hard-to-port IR and governance drift | Keep IR logical; translate at adapter boundary only.        |
 | Substrait subset expansion without tests      | Regression and audit gaps            | Gate subset changes behind parity and audit tests.          |

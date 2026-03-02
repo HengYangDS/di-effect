@@ -99,23 +99,29 @@ handling.
   section.
 - Optional `Type Checking` section (for `if TYPE_CHECKING`) comes immediately after Imports and
   before dependency guard/local imports.
-- Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; do not interleave
-  helpers between tests.
-- Scripts/examples (scripts/, examples/): imports -> type checking (optional) -> local imports (if
-  any) -> exports (if any) -> config -> CLI -> public API (examples only, when teaching) -> helpers
-  -> `main()` -> `if __name__ == '__main__':` -> definitions (optional) -> module state. If a
-  `__main__` block exists, a `main()` function is required, and both must live in the Main section.
-- In scripts that use Typer, define `app = typer.Typer(...)` and CLI option/argument constants in
-  the CLI section, never in Imports or Config.
-- In Typer scripts, place `@app.command`/`@app.callback` functions in the CLI section; keep helper
-  functions in Helpers, and keep Main limited to `main()` plus the `if __name__` block below.
-- Script helper visibility: scripts/tools allow public only for CLI command/callbacks and `main()`;
-  all other helpers must be private (prefix `_`). Examples may expose public helpers only when they
-  are the teaching API or referenced externally; otherwise keep helpers private. Shared helpers must
-  live under `scripts/_shared` with explicit exports, and public helpers belong in a Public API
-  section (not Helpers).
-- Scripts/examples may include a `Definitions` section (for exported DAGs/graphs) immediately before
-  Module State; keep it limited to assembling exported definitions.
+- Tests (tests/): imports -> test data -> fixtures -> fakes -> helpers -> tests grouped by behavior;
+  do not interleave helpers between tests.
+- Entrypoints (packages/ entrypoints): imports -> type checking (optional) -> local imports (if
+  any) -> exports (if any) -> types/constants -> config -> CLI -> public API -> helpers -> module
+  state -> Main. If a `__main__` block exists, a `main()` function is required, and both must live
+  in the Main section.
+- Scripts/tools/examples (scripts/, tools/, examples/): imports -> type checking (optional) -> local
+  imports (if any) -> exports (if any) -> types/constants -> config -> CLI -> public API (examples
+  only, when teaching) -> helpers -> definitions (optional) -> tests (optional) -> module state ->
+  Main. If a `__main__` block exists, a `main()` function is required, and both must live in the
+  Main section.
+- In scripts/tools/entrypoints that use Typer, define `app = typer.Typer(...)` and CLI
+  option/argument constants in the CLI section, never in Imports or Config.
+- In Typer scripts/tools/entrypoints, place `@app.command`/`@app.callback` functions in the CLI
+  section; keep helper functions in Helpers, and keep Main limited to `main()` plus the `if
+  __name__` block below.
+- Script/tool/entrypoint helper visibility: scripts/tools/entrypoints allow public only for CLI
+  command/callbacks and `main()`; all other helpers must be private (prefix `_`). Examples may
+  expose public helpers only when they are the teaching API or referenced externally; otherwise keep
+  helpers private. Shared helpers must live under `scripts/_shared` with explicit exports, and
+  public helpers belong in a Public API section (not Helpers).
+- Scripts/tools/examples may include a `Definitions` section (for exported DAGs/graphs) before
+  Tests/Module State; keep it limited to assembling exported definitions.
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public
   APIs.
 - Import-time side effects (I/O, network, filesystem, env mutation) are banned in library modules;
@@ -154,12 +160,16 @@ handling.
 
 Header order (canonical):
 
-- Library (packages/): Imports -> Type Checking -> Dependency Guard -> Exports -> Types and
-  Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State
-- Script (scripts/, tools/): Imports -> Type Checking -> Local Imports -> Exports -> Types and
-  Constants -> Config -> CLI -> Public API -> Helpers -> Tests -> Main -> Definitions -> Module State
-- Test (tests/): Imports -> Type Checking -> Helpers -> Tests
+- Library (packages/): Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports ->
+  Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State
+- Entrypoint (packages/ entrypoints): Imports -> Type Checking -> Local Imports -> Exports -> Types
+  and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main
+- Script (scripts/): Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants ->
+  Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main
+- Tool (tools/): same as Script
 - Example (examples/): same as Script
+- Test (tests/): Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Helpers -> Tests ->
+  Module State
 
 Header intent (what belongs where):
 
@@ -181,6 +191,9 @@ Header intent (what belongs where):
 - Public API: exported functions/classes meant for external use (or teaching API in examples).
 - Private Helpers / Helpers: private helpers, fixtures, factories, utilities. Must not contain public
   defs.
+- Test Data: static datasets or parameters used by tests.
+- Fixtures: pytest fixtures and setup/teardown helpers.
+- Fakes: test doubles (`Fake*`, `Stub*`, `Mock*`, `Spy*`).
 - Tests: test functions/classes only.
 - Main: `main()` and the `if __name__ == '__main__':` block only.
 - Definitions: exported DAGs/flows/graphs; must be deterministic and side-effect-light.
@@ -439,8 +452,8 @@ paths; select the `immutables` backend when installed, otherwise fall back per t
 
 #### Testing Strategy (Pyramid)
 
-| Type        | Ratio | Speed   | Purpose                                |
-| ----------- | ----- | ------- | -------------------------------------- |
+| Type | Ratio | Speed | Purpose |
+| --- | --- | --- | --- |
 | Unit        | 70%   | < 1ms   | Functions/classes isolated, no I/O     |
 | Integration | 20%   | < 100ms | Module interactions, real dependencies |
 | E2E         | 10%   | Seconds | Full system, business-critical paths   |
@@ -555,8 +568,8 @@ Examples are narrative; tests verify behavior. Never leave a behavior only in ex
 
 #### Documentation Hierarchy
 
-| Level          | Format                                                                | Required     |
-| -------------- | --------------------------------------------------------------------- | ------------ |
+| Level | Format | Required |
+| --- | --- | --- |
 | Module         | `"""What + How to use"""`                                             | Always       |
 | Class          | `"""Responsibility + Architecture"""`                                 | Always       |
 | Public method  | `"""Behavior + Args/Returns/Raises + Example"""`                      | Always       |

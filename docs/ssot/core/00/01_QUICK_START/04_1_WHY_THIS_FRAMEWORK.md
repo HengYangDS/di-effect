@@ -17,41 +17,33 @@
 import sys
 from typing import Any
 
-
 class Config:
     db_url = "postgres://"
     redis_url = "redis://"
 
-
 def load_config() -> Config:
     return Config()
-
 
 class PostgresDB:
     def __init__(self, url: str) -> None:
         self.url = url
 
-
 class RedisCache:
     def __init__(self, url: str) -> None:
         self.url = url
 
-
 class OrderRepository:
     def __init__(self, db: PostgresDB) -> None:
         self.db = db
-
 
 class OrderService:
     def __init__(self, repo: OrderRepository, cache: RedisCache) -> None:
         self.repo = repo
         self.cache = cache
 
-
 class OrderHandler:
     def __init__(self, service: OrderService) -> None:
         self.service = service
-
 
 def create_order_handler() -> Any:
     config = load_config()
@@ -60,7 +52,6 @@ def create_order_handler() -> Any:
     repo = OrderRepository(db)
     service = OrderService(repo, cache)
     return OrderHandler(service)
-
 
 # Problems:
 # - Explosion of code with 10+ dependencies (20-level nesting)
@@ -77,25 +68,20 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
-
 class Config:
     db_url = "postgres://"
     redis_url = "redis://"
 
-
 def load_config() -> Config:
     return Config()
-
 
 class Database:
     def save(self, order: "Order") -> None:
         raise NotImplementedError("Implement in a concrete database")
 
-
 class Cache:
     def invalidate(self, key: str) -> None:
         raise NotImplementedError("Implement in a concrete cache")
-
 
 class PostgresDB(Database):
     def __init__(self, url: str) -> None:
@@ -105,7 +91,6 @@ class PostgresDB(Database):
     def save(self, order: "Order") -> None:
         self.saved.append(order)
 
-
 class RedisCache(Cache):
     def __init__(self, url: str) -> None:
         self.url = url
@@ -114,11 +99,9 @@ class RedisCache(Cache):
     def invalidate(self, key: str) -> None:
         self.invalidated.append(key)
 
-
 class Order:
     def __init__(self, **data: object) -> None:
         self.id = data.get("id", 0)
-
 
 config = load_config()
 
@@ -128,7 +111,6 @@ injector = Injector()
 # Declare dependencies
 injector.register(Database, lambda: PostgresDB(config.db_url))
 injector.register(Cache, lambda: RedisCache(config.redis_url))
-
 
 @di.injectable
 def create_order(
@@ -141,7 +123,6 @@ def create_order(
     db.save(order)
     cache.invalidate(f"order:{order.id}")
     return Result.success(order)
-
 
 # Execute (db and cache are resolved automatically)
 result = injector.run(create_order, order_data={"item": "laptop"})
@@ -161,19 +142,15 @@ within core Redis commands.
 
 from typing import Any
 
-
 class NetworkError(Exception):
     pass
-
 
 class DatabaseError(Exception):
     pass
 
-
 class User:
     def __init__(self, user_id: Any) -> None:
         self.id = user_id
-
 
 class DB:
     def get_user(self, user_id: Any) -> Any:
@@ -181,21 +158,17 @@ class DB:
             return None
         return User(user_id)
 
-
 class API:
     def fetch_orders(self, user_id: Any) -> Any:
         return []
-
 
 class Logger:
     def error(self, message: str) -> Any:
         sys.stderr.write(message + "\n")
 
-
 db = DB()
 api = API()
 logger = Logger()
-
 
 def process_user(user_id: Any) -> Any:
     try:
@@ -214,7 +187,6 @@ def process_user(user_id: Any) -> Any:
         logger.error(f"DB failed: {e}")
         return None, "Database error"
 
-
 # Problems:
 # - Nested try/except is hard to maintain
 # - Error codes and exceptions are mixed
@@ -231,30 +203,24 @@ from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di
 
-
 class User:
     def __init__(self, user_id: int) -> None:
         self.id = user_id
         self.name = f"user-{user_id}"
 
-
 class Orders(list):
     pass
-
 
 class Database:
     def get_user(self, user_id: int) -> Result[Exception, User]:
         return Result.success(User(user_id))
 
-
 class API:
     def fetch_orders(self, user_id: int) -> Result[Exception, Orders]:
         return Result.success(Orders())
 
-
 # Functional error handling with Result composition
 injector = Injector()
-
 
 @di.injectable
 def process_user(
@@ -270,7 +236,6 @@ def process_user(
         )  # Result[Exception, Tuple]
     )
 
-
 # Use
 result = injector.run(process_user, user_id=1)
 
@@ -283,8 +248,8 @@ else:
 
 ### Core Advantages
 
-| Capability                | Traditional              | DI + Effect Framework                                               |
-| ------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| Capability | Traditional | DI + Effect Framework |
+| --- | --- | --- |
 | **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                          |
 | **Error handling**        | Nested try/except        | Result[E, T] monad                                                  |
 | **Testing**               | Hard (global state)      | Isolated (override injection)                                       |

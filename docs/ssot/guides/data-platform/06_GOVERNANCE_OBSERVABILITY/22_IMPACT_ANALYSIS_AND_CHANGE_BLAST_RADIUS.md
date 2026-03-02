@@ -13,8 +13,8 @@ Key takeaways:
 - Changes are classified as low/medium/high with explicit gates.
 - Blast radius is based on downstream count, tier, and SLA scope.
 
-| Change type                 | Detection                             | Impact | Gate                        | Notes                    |
-| --------------------------- | ------------------------------------- | ------ | --------------------------- | ------------------------ |
+| Change type | Detection | Impact | Gate | Notes |
+| --- | --- | --- | --- | --- |
 | Schema compatibility change | `schema.compatibility` != `backward`  | High   | approval + migration plan   | requires replay/backfill |
 | Schema version major bump   | `schema.version` major increment      | High   | approval + replay window    | update consumers         |
 | Lineage edge change         | `inputs/outputs` diff                 | High   | lineage diff + validation   | update data map          |

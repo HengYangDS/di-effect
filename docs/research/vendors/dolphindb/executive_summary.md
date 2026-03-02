@@ -32,8 +32,8 @@
 
 ### Go / No-Go Criteria
 
-| Criterion       | Status       | Notes                                                      |
-| --------------- | ------------ | ---------------------------------------------------------- |
+| Criterion | Status | Notes |
+| --- | --- | --- |
 | **Performance** | ✅ Pass      | Meets L1/L2/L3 targets in initial tests                    |
 | **Integration** | ✅ Pass      | Python/SQL APIs sufficient                                 |
 | **Cost**        | ⚠️ Review    | License costs TBD, capacity planning needed                |
@@ -73,8 +73,8 @@
 
 ### Core Capabilities
 
-| Feature               | Rating     | Notes                                 |
-| --------------------- | ---------- | ------------------------------------- |
+| Feature | Rating | Notes |
+| --- | --- | --- |
 | Time-series storage   | ⭐⭐⭐⭐⭐ | Native optimization, columnar storage |
 | SQL support           | ⭐⭐⭐⭐   | Full SQL, proprietary extensions      |
 | Streaming             | ⭐⭐⭐⭐   | Real-time CEP, sliding windows        |
@@ -86,8 +86,8 @@
 
 ### Use Case Fit
 
-| Use Case                 | Fit Score | Confidence              |
-| ------------------------ | --------- | ----------------------- |
+| Use Case | Fit Score | Confidence |
+| --- | --- | --- |
 | Historical OHLCV storage | 9/10      | High                    |
 | Real-time market data    | 8/10      | Medium                  |
 | Factor calculation       | 9/10      | High                    |
@@ -204,8 +204,8 @@
 
 ### Estimated Costs (Placeholder - TBD)
 
-| Item           | Cost (Annual) | Notes                     |
-| -------------- | ------------- | ------------------------- |
+| Item | Cost (Annual) | Notes |
+| --- | --- | --- |
 | Licenses       | $XXX,XXX      | TBD - vendor quote needed |
 | Infrastructure | $XX,XXX       | Cloud compute, storage    |
 | Training       | $XX,XXX       | External + internal time  |
@@ -214,8 +214,8 @@
 
 ### Expected Benefits
 
-| Benefit                   | Value (Annual) | Confidence             |
-| ------------------------- | -------------- | ---------------------- |
+| Benefit | Value (Annual) | Confidence |
+| --- | --- | --- |
 | Reduced query latency     | $XX,XXX        | High                   |
 | Faster backtest execution | $XXX,XXX       | High                   |
 | Reduced PostgreSQL costs  | $XX,XXX        | Medium                 |
@@ -249,8 +249,8 @@ planning.
 
 ### POC Success Criteria (Phase 1)
 
-| Metric                           | Target        | Measured By     |
-| -------------------------------- | ------------- | --------------- |
+| Metric | Target | Measured By |
+| --- | --- | --- |
 | L1 latency (single symbol OHLCV) | < 50ms (P99)  | Load test       |
 | L2 throughput (bulk query)       | > 100K rows/s | Load test       |
 | L3 correctness (asof join)       | 100% accuracy | Validation test |
@@ -259,8 +259,8 @@ planning.
 
 ### Production Success Criteria (Phase 3)
 
-| Metric            | Target     | Measured By       |
-| ----------------- | ---------- | ----------------- |
+| Metric | Target | Measured By |
+| --- | --- | --- |
 | Query P95 latency | < 200ms    | Monitoring        |
 | Availability      | > 99.9%    | Uptime monitoring |
 | Data freshness    | < 5min lag | CDC pipeline      |
@@ -289,8 +289,8 @@ planning.
 
 ## Change Log
 
-| Date       | Change                      | Author        |
-| ---------- | --------------------------- | ------------- |
+| Date | Change | Author |
+| --- | --- | --- |
 | 2026-02-19 | Create executive summary    | Migration     |
 | 2026-02-12 | Initial assessment complete | Research team |
 

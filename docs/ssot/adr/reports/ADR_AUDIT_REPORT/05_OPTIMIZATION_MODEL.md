@@ -17,8 +17,8 @@ drift.
 
 ## Balance Rules - Trade-off Ladder
 
-| Tension                             | Balance rule                                                                                       | Outcome                          |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Tension | Balance rule | Outcome |
+| --- | --- | --- |
 | Minimal core vs integration breadth | Keep contracts in core; integrations in extensions                                                 | Core stays small and stable      |
 | Completeness vs minimalism          | Keep core complete within its semantic boundary; breadth stays in extensions                       | No core gaps or dependency bloat |
 | Performance vs clarity              | Optimize only after profiling; keep hot paths lean                                                 | Zero-overhead fast path          |
