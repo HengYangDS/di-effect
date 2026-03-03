@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-03
 - **Reference map**: [Reference Guides Index](README.md)
 
 ---
@@ -26,6 +26,7 @@
 | `packages/`               | Monorepo packages  | src layout per package.                                                                                                                                                                                           |
 | `rules/`                  | Policy rules       | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                      |
 | `scripts/`                | Automation         | See RUN/ENV registry.                                                                                                                                                                                             |
+| `skills/`                 | Local AI skills    | Project-local Codex skills/agents (`SKILL.md` bundles) for reusable workflow execution.                                                                                                                           |
 | `tests/`                  | Test suites        | Outputs go to `var/reports/tests/`.                                                                                                                                                                               |
 | `tools/`                  | Tool configs       | Compose files, templates; no state.                                                                                                                                                                               |
 | `var/`                    | Runtime artifacts  | Canonical location below.                                                                                                                                                                                         |

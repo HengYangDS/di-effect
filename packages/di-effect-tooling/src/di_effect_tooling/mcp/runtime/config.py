@@ -191,6 +191,8 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     memory_db_path = os.environ.get('MEMORY_DB_PATH') or str(
         Path(repo_root) / 'var' / 'tools' / 'mcp' / 'memory' / 'memory.db'
     )
+    database_url = os.environ.get('DATABASE_URL') or 'postgresql://localhost:5432/ai_memory'
+    redis_url = os.environ.get('REDIS_URL') or 'redis://localhost:6379/0'
     return {
         'REPO_ROOT': root,
         'MCP_PYTHON': normalize_slash_path(mcp_python),
@@ -198,4 +200,6 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
         'REPO_PYTHONPATH': pythonpath,
         'SKILLS_DIR': normalize_slash_path(skills_dir),
         'MEMORY_DB_PATH': normalize_slash_path(memory_db_path),
+        'DATABASE_URL': database_url,
+        'REDIS_URL': redis_url,
     }

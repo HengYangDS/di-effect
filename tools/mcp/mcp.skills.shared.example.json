@@ -8,7 +8,7 @@
         "local-skills-mcp@0.2.1"
       ],
       "env": {
-        "SKILLS_DIR": "C:/Users/Administrator/projects/di-effect/.claude/skills"
+        "SKILLS_DIR": "C:/Users/Administrator/projects/di-effect/skills"
       },
       "_meta": {
         "description": "Load and hot-reload local SKILL.md assets with low context overhead.",

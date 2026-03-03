@@ -2,7 +2,7 @@
 
 Monorepo for the di-effect ecosystem packages.
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-03
 - **Reference map**: [Docs Index](docs/README.md)
 
 ---
@@ -144,6 +144,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - docs/ssot/: Final design SSOT (core, ADRs, guides).
 - tests/: Test suites (unit, integration, e2e, property).
 - scripts/: Repo tooling and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
+- skills/: Local Codex skills/agents (`SKILL.md`-based reusable workflows).
 - examples/: Minimal end-to-end examples (notebooks under examples/notebooks/).
 - rules/: Policy guardrails and guidelines.
 - tools/: Tool configs and docker-compose definitions (runtime state in `var/tools/`).

@@ -1,0 +1,4 @@
+interface:
+  display_name: "DI Effect Feature Delivery"
+  short_description: "Implement package changes with SSOT-safe workflow"
+  default_prompt: "Use $di-effect-feature-delivery to implement a package change in this repository with the required gates."

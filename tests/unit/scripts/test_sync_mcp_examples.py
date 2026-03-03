@@ -1,0 +1,169 @@
+"""Tests for scripts.sync.sync_mcp_examples."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from pathlib import Path
+
+from scripts.sync import sync_mcp_examples
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def _seed_docs_memory_sources(tmp_path: Path) -> None:
+    docs_path = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.DOCS_SHARED_FILE
+    memory_base_path = (
+        tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.MEMORY_BASE_SHARED_FILE
+    )
+    memory_path = (
+        tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.MEMORY_SHARED_FILE
+    )
+    docs_path.parent.mkdir(parents=True, exist_ok=True)
+    docs_path.write_text(
+        json.dumps({'mcpServers': {'context7': {'command': 'npx'}}}, indent=2),
+        encoding='utf-8',
+    )
+    memory_base_path.write_text(
+        json.dumps({'mcpServers': {'memory-lite': {'command': 'npx'}}}, indent=2),
+        encoding='utf-8',
+    )
+    memory_path.write_text(
+        json.dumps({'mcpServers': {'memory': {'command': 'npx'}}}, indent=2),
+        encoding='utf-8',
+    )
+
+
+def test_resolve_example_target_path():
+    target = sync_mcp_examples._resolve_example_target_path('mcp.docs.shared.json')  # noqa: SLF001
+    assert target.as_posix() == 'tools/mcp/mcp.docs.shared.example.json'
+
+
+def test_replace_placeholders_recursively():
+    payload = {
+        'env': {
+            'CONTEXT7_API_KEY': '${CONTEXT7_API_KEY}',
+            'UNKNOWN': '${UNMAPPED_PLACEHOLDER}',
+        },
+        'args': ['${MYSQL_CONNECTION_STRING}', 'raw'],
+    }
+    rendered = sync_mcp_examples._replace_placeholders(payload)  # noqa: SLF001
+    assert rendered['env']['CONTEXT7_API_KEY'] == 'replace_with_context7_api_key'
+    assert rendered['env']['UNKNOWN'] == '${UNMAPPED_PLACEHOLDER}'
+    assert rendered['args'][0] == 'localhost:3306/analytics'
+
+
+def test_sync_examples_writes_and_check_passes(tmp_path: Path):
+    _seed_docs_memory_sources(tmp_path)
+    source_name = 'mcp.docs.shared.json'
+    source_path = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / source_name
+    source_path.parent.mkdir(parents=True, exist_ok=True)
+    source_payload = {
+        '_comment': 'Docs overlay additions.',
+        'mcpServers': {
+            'context7': {'env': {'CONTEXT7_API_KEY': '${CONTEXT7_API_KEY}'}},
+            'docs-mcp-server': {'url': 'http://localhost:6280/sse'},
+        },
+    }
+    source_path.write_text(json.dumps(source_payload, indent=2), encoding='utf-8')
+
+    assert (
+        sync_mcp_examples._sync_examples(  # noqa: SLF001
+            tmp_path,
+            check=False,
+            source_files=(source_name,),
+        )
+        == 0
+    )
+
+    target_path = tmp_path / sync_mcp_examples._resolve_example_target_path(source_name)  # noqa: SLF001
+    target_payload = json.loads(target_path.read_text(encoding='utf-8'))
+    assert target_payload['mcpServers']['context7']['env']['CONTEXT7_API_KEY'] == (
+        'replace_with_context7_api_key'
+    )
+    assert target_payload['_comment'].startswith('Generated from ')
+
+    assert (
+        sync_mcp_examples._sync_examples(  # noqa: SLF001
+            tmp_path,
+            check=True,
+            source_files=(source_name,),
+        )
+        == 0
+    )
+
+
+def test_sync_examples_check_detects_drift(tmp_path: Path):
+    _seed_docs_memory_sources(tmp_path)
+    source_name = 'mcp.skills.shared.json'
+    source_path = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / source_name
+    target_path = tmp_path / sync_mcp_examples._resolve_example_target_path(source_name)  # noqa: SLF001
+    source_path.parent.mkdir(parents=True, exist_ok=True)
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+
+    source_path.write_text(
+        json.dumps(
+            {
+                '_comment': 'Skills overlay additions.',
+                'mcpServers': {'skills-search': {'url': 'https://skills-sh.run.mcp.com.ai/mcp'}},
+            },
+            indent=2,
+        ),
+        encoding='utf-8',
+    )
+    target_path.write_text('{}\n', encoding='utf-8')
+
+    assert (
+        sync_mcp_examples._sync_examples(  # noqa: SLF001
+            tmp_path,
+            check=True,
+            source_files=(source_name,),
+        )
+        == 1
+    )
+
+
+def test_sync_legacy_docs_memory_example_merges_segment_sources(tmp_path: Path):
+    docs_path = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.DOCS_SHARED_FILE
+    memory_base_path = (
+        tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.MEMORY_BASE_SHARED_FILE
+    )
+    memory_path = (
+        tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.MEMORY_SHARED_FILE
+    )
+    legacy_path = (
+        tmp_path / sync_mcp_examples.TOOLS_MCP_DIR / sync_mcp_examples.DOCS_MEMORY_LEGACY_EXAMPLE
+    )
+    docs_path.parent.mkdir(parents=True, exist_ok=True)
+    docs_path.write_text(
+        json.dumps({'mcpServers': {'context7': {'command': 'npx'}}}, indent=2),
+        encoding='utf-8',
+    )
+    memory_base_path.write_text(
+        json.dumps({'mcpServers': {'memory-lite': {'command': 'npx'}}}, indent=2),
+        encoding='utf-8',
+    )
+    memory_path.write_text(
+        json.dumps({'mcpServers': {'memory': {'command': 'npx'}}}, indent=2),
+        encoding='utf-8',
+    )
+
+    stale, updated = sync_mcp_examples._sync_legacy_docs_memory_example(  # noqa: SLF001
+        tmp_path,
+        check=False,
+    )
+    assert stale is None
+    assert updated == legacy_path.resolve()
+    payload = json.loads(legacy_path.read_text(encoding='utf-8'))
+    assert 'Generated from' in payload['_comment']
+    assert list(payload['mcpServers']) == ['context7', 'memory-lite', 'memory']
+
+    stale, updated = sync_mcp_examples._sync_legacy_docs_memory_example(  # noqa: SLF001
+        tmp_path,
+        check=True,
+    )
+    assert stale is None
+    assert updated is None

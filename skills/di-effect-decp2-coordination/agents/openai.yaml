@@ -1,0 +1,4 @@
+interface:
+  display_name: "DI Effect DECP-2 Coordination"
+  short_description: "Coordinate multi-agent tasks with DECP-2 safely"
+  default_prompt: "Use $di-effect-decp2-coordination to claim, track, and release tasks with DECP-2 commands."

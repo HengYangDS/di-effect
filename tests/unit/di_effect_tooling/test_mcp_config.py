@@ -55,3 +55,19 @@ def test_build_template_vars_honors_memory_db_path_env(monkeypatch):
     monkeypatch.setenv('MEMORY_DB_PATH', 'D:/custom/memory.db')
     mapping = _build_template_vars('C:/repo', 'python')
     assert mapping['MEMORY_DB_PATH'] == 'D:/custom/memory.db'
+
+
+def test_build_template_vars_sets_default_memory_backend_urls(monkeypatch):
+    monkeypatch.delenv('DATABASE_URL', raising=False)
+    monkeypatch.delenv('REDIS_URL', raising=False)
+    mapping = _build_template_vars('C:/repo', 'python')
+    assert mapping['DATABASE_URL'] == 'postgresql://localhost:5432/ai_memory'
+    assert mapping['REDIS_URL'] == 'redis://localhost:6379/0'
+
+
+def test_build_template_vars_honors_memory_backend_url_envs(monkeypatch):
+    monkeypatch.setenv('DATABASE_URL', 'postgresql://localhost:15432/custom')
+    monkeypatch.setenv('REDIS_URL', 'redis://localhost:16379/1')
+    mapping = _build_template_vars('C:/repo', 'python')
+    assert mapping['DATABASE_URL'] == 'postgresql://localhost:15432/custom'
+    assert mapping['REDIS_URL'] == 'redis://localhost:16379/1'

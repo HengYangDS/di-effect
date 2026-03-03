@@ -24,6 +24,12 @@ def test_is_extension_allowed_respects_root_allowed_files():
 
 def test_is_extension_allowed_prefixes():
     assert format_selection.is_extension_allowed('.config/tools/tool.yaml', '.yaml') is True
+    assert (
+        format_selection.is_extension_allowed(
+            'skills/di-effect-feature-delivery/agents/openai.yaml', '.yaml'
+        )
+        is True
+    )
     assert format_selection.is_extension_allowed('docs/tool.yaml', '.yaml') is False
 
 

@@ -1,0 +1,27 @@
+{
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json. Memory base overlay for fallback memory endpoints shared across profiles. Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
+  "mcpServers": {
+    "memory": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory@2026.1.26"
+      ],
+      "_meta": {
+        "description": "Default cross-session memory graph endpoint.",
+        "priority": "P1"
+      }
+    },
+    "memory-lite": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory@2026.1.26"
+      ],
+      "_meta": {
+        "description": "Named fallback memory endpoint for profiles that override `memory`.",
+        "priority": "P2"
+      }
+    }
+  }
+}
