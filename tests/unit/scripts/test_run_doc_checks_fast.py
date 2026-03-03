@@ -1,0 +1,98 @@
+"""Tests for scripts.run.run_doc_checks_fast helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from types import SimpleNamespace
+
+from scripts.run import run_doc_checks_fast
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_build_auto_optimize_command_includes_required_flags_and_paths():
+    command = run_doc_checks_fast._build_auto_optimize_command(  # noqa: SLF001
+        ['docs/a.md', 'examples/b.md'],
+    )
+    assert 'scripts.maintenance.auto_optimize_docs' in command
+    assert '--detect-only' in command
+    assert '--no-checks' in command
+    assert '--fail-on-unfixed' in command
+    assert command[-2:] == ['docs/a.md', 'examples/b.md']
+
+
+def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_path):
+    markdown_file = tmp_path / 'docs' / 'a.md'
+    markdown_file.parent.mkdir(parents=True, exist_ok=True)
+    markdown_file.write_text('# demo\n', encoding='utf-8')
+
+    calls = {
+        'scan': None,
+        'steps': None,
+    }
+
+    monkeypatch.setattr(run_doc_checks_fast, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_doc_checks_fast, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        run_doc_checks_fast,
+        '_resolve_markdown_paths',
+        lambda _args, _root: [markdown_file],
+    )
+    monkeypatch.setattr(run_doc_checks_fast, 'rel_paths', lambda _root, _paths: ['docs/a.md'])
+    monkeypatch.setattr(
+        run_doc_checks_fast,
+        'partition_docs',
+        lambda _root, paths: (paths, []),
+    )
+    monkeypatch.setattr(
+        run_doc_checks_fast,
+        '_build_doc_check_steps',
+        lambda **_kwargs: [{'label': 'fake-step', 'command': ['echo', 'ok']}],
+    )
+    monkeypatch.setattr(run_doc_checks_fast, 'apply_pythonpath', lambda **_kwargs: {})
+    monkeypatch.setattr(run_doc_checks_fast, 'emit_line', lambda _message: None)
+
+    def _fake_run_scan(label, command, cwd):  # noqa: ANN001
+        calls['scan'] = {'label': label, 'command': command, 'cwd': cwd}
+        return 0
+
+    def _fake_run_steps(steps, cwd, env, primary_count, max_workers):  # noqa: ANN001
+        calls['steps'] = {
+            'steps': steps,
+            'cwd': cwd,
+            'env': env,
+            'primary_count': primary_count,
+            'max_workers': max_workers,
+        }
+        return 0
+
+    monkeypatch.setattr(run_doc_checks_fast, 'run_labeled_command', _fake_run_scan)
+    monkeypatch.setattr(run_doc_checks_fast, 'run_labeled_steps_partitioned', _fake_run_steps)
+
+    code = run_doc_checks_fast.run(
+        ctx=SimpleNamespace(),
+        paths=[],
+        base=None,
+        head=None,
+        doc_jobs=None,
+        jobs=3,
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+        auto_optimize=True,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert code == 0
+    assert calls['scan'] is not None
+    assert calls['scan']['label'] == 'Docs opportunity scan'
+    assert '--detect-only' in calls['scan']['command']
+    assert calls['scan']['cwd'] == tmp_path
+    assert calls['steps'] is not None
+    assert len(calls['steps']['steps']) == 1
+    assert calls['steps']['max_workers'] == 3

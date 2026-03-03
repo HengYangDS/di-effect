@@ -47,15 +47,4 @@ default_type = "plan"
 default_owner = "architecture-committee"
 
 [doc_types]
-allowed = [
-  "index",
-  "spec",
-  "decision",
-  "guide",
-  "reference",
-  "plan",
-  "report",
-  "template",
-  "appendix",
-  "archive",
-]
+allowed = ["index", "spec", "decision", "guide", "reference", "plan", "report", "template", "appendix", "archive"]

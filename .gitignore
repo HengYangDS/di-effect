@@ -91,3 +91,9 @@ tools/datahub/.datahub/
 !/.env.example
 .config/env/integration/.env.integration.local
 .config/env/tools/.env.tools.local
+
+# ==============================================================================
+# Optional Hosted CI Outputs (generated from .config/ci/*.template)
+# ==============================================================================
+/.github/workflows/ci.yml
+/.gitlab-ci.yml

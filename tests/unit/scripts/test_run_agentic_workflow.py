@@ -25,6 +25,65 @@ def test_resolve_policy_profile_map():
     assert run_agentic_workflow._resolve_policy_profile('unknown') == 'supervised'  # noqa: SLF001
 
 
+def test_resolve_mcp_profile_map():
+    assert run_agentic_workflow._resolve_mcp_profile('quick', None) == 'agentic-core'  # noqa: SLF001
+    assert run_agentic_workflow._resolve_mcp_profile('standard', None) == 'agentic-memory'  # noqa: SLF001
+    assert run_agentic_workflow._resolve_mcp_profile('hardening', None) == 'agentic-memory'  # noqa: SLF001
+    assert run_agentic_workflow._resolve_mcp_profile('quick', 'docs-memory') == 'docs-memory'  # noqa: SLF001
+
+
+def test_build_steps_includes_mcp_gates_when_enforced():
+    args = SimpleNamespace(
+        autopilot_interval=5,
+        autopilot_cycles=1,
+        autopilot_sync_files=True,
+        git_config='',
+        commit_plan=True,
+        commit_execute=True,
+        commit_push=False,
+    )
+    steps = run_agentic_workflow._build_steps(  # noqa: SLF001
+        args,
+        policy_mode='fast',
+        test_mode='none',
+        docs_mode='none',
+        workflow_id='wf-1',
+        mcp_profile='agentic-memory',
+        enforce_mcp_gates=True,
+        mcp_gate_strict=True,
+    )
+    labels = [str(step['label']) for step in steps]
+    assert labels[0] == 'MCP gate (plan)'
+    assert 'MCP gate (edit)' in labels
+    assert 'MCP gate (validate)' in labels
+    assert 'MCP gate (release)' in labels
+    assert 'DECP-2 commit execute' in labels
+
+
+def test_build_steps_skips_mcp_gates_when_disabled():
+    args = SimpleNamespace(
+        autopilot_interval=5,
+        autopilot_cycles=1,
+        autopilot_sync_files=True,
+        git_config='',
+        commit_plan=False,
+        commit_execute=False,
+        commit_push=False,
+    )
+    steps = run_agentic_workflow._build_steps(  # noqa: SLF001
+        args,
+        policy_mode='none',
+        test_mode='none',
+        docs_mode='none',
+        workflow_id='wf-1',
+        mcp_profile='agentic-memory',
+        enforce_mcp_gates=False,
+        mcp_gate_strict=False,
+    )
+    labels = [str(step['label']) for step in steps]
+    assert all(not label.startswith('MCP gate') for label in labels)
+
+
 def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
     now = datetime.now(timezone.utc)
     week_start = (now - timedelta(days=now.weekday())).replace(
@@ -96,3 +155,18 @@ def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
     assert payload['gates']['required_steps'] == 2
     assert payload['gates']['required_failures'] == 1
     assert payload['feedback']['revisit_assumptions'] == 1
+
+
+def test_build_docs_auto_optimize_command_for_fast_mode():
+    command = run_agentic_workflow._build_docs_auto_optimize_command('fast')  # noqa: SLF001
+    assert command is not None
+    assert 'scripts.maintenance.auto_optimize_docs' in command
+    assert '--apply' in command
+    assert '--checks' in command
+    assert '--fallback-full-scope' not in command
+
+
+def test_build_docs_auto_optimize_command_for_full_mode():
+    command = run_agentic_workflow._build_docs_auto_optimize_command('full')  # noqa: SLF001
+    assert command is not None
+    assert '--fallback-full-scope' in command

@@ -78,7 +78,9 @@ flowchart TB
   The compare runner strips inline `flowchart.defaultRenderer` during A/B rendering by default, so
   repeated optimization runs do not oscillate between apply and rollback.
   With `--compare-cache`, it also preserves renderer output directories and skips unchanged blocks,
-  so repeated fast-gate runs stay near O(changed Mermaid blocks).
+  so repeated fast-gate runs stay near O(changed Mermaid blocks). Cache lifecycle is scope-aware:
+  stale artifacts for files in the current scope are pruned automatically, while other scope caches
+  are retained.
 
 - For architecture-grade diagram planning (design-first, open-source), prefer LikeC4 as the
   authoring source and generate Mermaid from it:
@@ -112,6 +114,16 @@ flowchart TB
 
   It scopes to changed markdown files under `docs/`, `examples/`, and root `README.md`, then fails
   when pending Mermaid override diffs remain or warning count exceeds the threshold.
+  Optional performance gate: add `--max-workflow-seconds <N>` to fail fast on workflow latency
+  regressions in CI.
+  In CI + `--compare-cache` mode, when no explicit threshold is set, fast gate defaults to
+  `6.0s` and can be overridden by env `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS`.
+  Fast gate also keeps rolling history at
+  `var/artifacts/docs/diagram-design/workflow_seconds_history.json` and can auto-raise threshold
+  from recent samples when baseline runtime is sustainably above default. Adaptive tuning knobs:
+  `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SAMPLES`, `DI_EFFECT_MERMAID_ADAPTIVE_WINDOW`,
+  `DI_EFFECT_MERMAID_ADAPTIVE_TRIM_RATIO`, `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SECONDS`,
+  `DI_EFFECT_MERMAID_ADAPTIVE_MAX_SECONDS`, `DI_EFFECT_MERMAID_HISTORY_LIMIT`.
 
 - For periodic full-scope Mermaid audit (schedule/manual), run:
 

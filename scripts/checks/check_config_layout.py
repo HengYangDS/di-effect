@@ -6,6 +6,8 @@
 
 import csv
 from pathlib import Path
+from typing import List
+from typing import Optional
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
@@ -277,10 +279,29 @@ def _check_format_style_consistency(root: Path) -> list:
         return issues
 
     style_global = _table(style_payload, 'global')
+    style_principles = _table(style_payload, 'principles')
     style_toml = _table(style_payload, 'toml')
     style_json = _table(style_payload, 'json')
     style_yaml = _table(style_payload, 'yaml')
+    style_markdown = _table(style_payload, 'markdown')
     taplo_formatting = _table(taplo_payload, 'formatting')
+
+    mdformat_path = root / MDFORMAT_CONFIG
+    mdformat_payload = _load_toml_payload(mdformat_path, issues, label='mdformat config')
+
+    markdownlint_path = root / MARKDOWNLINT_CONFIG
+    markdownlint_payload = _load_yaml_payload(
+        markdownlint_path,
+        issues,
+        label='markdownlint config',
+    )
+
+    yamllint_path = root / LINT_DIR / 'yaml' / 'yamllint.yaml'
+    yamllint_payload = _load_yaml_payload(
+        yamllint_path,
+        issues,
+        label='yamllint config',
+    )
 
     style_column = _int_value(style_global, 'column_width')
     taplo_column = _int_value(taplo_formatting, 'column_width')
@@ -320,6 +341,84 @@ def _check_format_style_consistency(root: Path) -> list:
         'trailing_comma',
         'taplo trailing_comma',
     )
+    _check_bool_match(
+        issues,
+        style_toml,
+        'array_trailing_comma',
+        taplo_formatting,
+        'array_trailing_comma',
+        'taplo array_trailing_comma',
+    )
+    _check_bool_match(
+        issues,
+        style_toml,
+        'array_auto_expand',
+        taplo_formatting,
+        'array_auto_expand',
+        'taplo array_auto_expand',
+    )
+    _check_bool_match(
+        issues,
+        style_toml,
+        'array_auto_collapse',
+        taplo_formatting,
+        'array_auto_collapse',
+        'taplo array_auto_collapse',
+    )
+    _check_bool_match(
+        issues,
+        style_toml,
+        'compact_arrays',
+        taplo_formatting,
+        'compact_arrays',
+        'taplo compact_arrays',
+    )
+    _check_bool_match(
+        issues,
+        style_toml,
+        'compact_inline_tables',
+        taplo_formatting,
+        'compact_inline_tables',
+        'taplo compact_inline_tables',
+    )
+    _check_bool_match(
+        issues,
+        style_toml,
+        'inline_table_expand',
+        taplo_formatting,
+        'inline_table_expand',
+        'taplo inline_table_expand',
+    )
+    _check_int_match(
+        issues,
+        style_toml,
+        'allowed_blank_lines',
+        taplo_formatting,
+        'allowed_blank_lines',
+        'taplo allowed_blank_lines',
+    )
+    _check_bool_match(
+        issues,
+        style_global,
+        'final_newline',
+        taplo_formatting,
+        'trailing_newline',
+        'taplo trailing_newline',
+    )
+    _check_taplo_newline_mode(issues, style_global, taplo_formatting)
+    _check_principle_consistency(
+        issues,
+        style_principles=style_principles,
+        style_global=style_global,
+        style_toml=style_toml,
+        style_json=style_json,
+        style_yaml=style_yaml,
+        style_markdown=style_markdown,
+    )
+    _check_lint_toml_inline_arrays(issues, root, style_toml)
+    _check_markdown_style_consistency(issues, style_global, style_markdown, mdformat_payload)
+    _check_markdownlint_style_consistency(issues, style_markdown, markdownlint_payload)
+    _check_yamllint_style_consistency(issues, style_yaml, yamllint_payload)
 
     if not pre_commit_path.exists():
         return issues
@@ -342,6 +441,26 @@ def _load_toml_payload(path: Path, issues: list, *, label: str):
     except Exception:  # noqa: BLE001 - validation path
         issues.append(f'Failed to parse {label}: {path.as_posix()}')
         return None
+
+
+def _load_yaml_payload(path: Path, issues: list, *, label: str):
+    """Load YAML payload and collect parse issues."""
+    if not path.exists():
+        issues.append(f'Missing {label}: {path.as_posix()}')
+        return None
+    try:
+        import yaml  # type: ignore[import-untyped]
+
+        payload = yaml.safe_load(read_text(path, encoding='utf-8'))
+    except Exception:  # noqa: BLE001 - validation path
+        issues.append(f'Failed to parse {label}: {path.as_posix()}')
+        return None
+    if payload is None:
+        return {}
+    if isinstance(payload, dict):
+        return payload
+    issues.append(f'Invalid {label}: {path.as_posix()}')
+    return None
 
 
 def _table(payload: object, key: str) -> dict:
@@ -401,6 +520,456 @@ def _check_bool_match(
         return
     if left_value != right_value:
         issues.append(f'{label} must match .config/lint/toml/format-style.toml [{left_key}]')
+
+
+def _check_int_match(
+    issues: list,
+    left: dict,
+    left_key: str,
+    right: dict,
+    right_key: str,
+    label: str,
+) -> None:
+    """Check integer value equality between style and target tables."""
+    left_value = _int_value(left, left_key)
+    right_value = _int_value(right, right_key)
+    if left_value is None or right_value is None:
+        return
+    if left_value != right_value:
+        issues.append(f'{label} must match .config/lint/toml/format-style.toml [{left_key}]')
+
+
+def _check_str_match(
+    issues: list,
+    left: dict,
+    left_key: str,
+    right: dict,
+    right_key: str,
+    label: str,
+    *,
+    section: str = 'toml',
+) -> None:
+    """Check string value equality between style and target tables."""
+    left_value = _str_value(left, left_key)
+    right_value = _str_value(right, right_key)
+    if left_value is None or right_value is None:
+        return
+    if left_value != right_value:
+        issues.append(
+            f'{label} must match .config/lint/toml/format-style.toml [{section}.{left_key}]'
+        )
+
+
+def _check_taplo_newline_mode(issues: list, style_global: dict, taplo_formatting: dict) -> None:
+    """Check taplo newline mode against format-style newline policy."""
+    newline = _str_value(style_global, 'newline')
+    taplo_crlf = _bool_value(taplo_formatting, 'crlf')
+    if newline is None or taplo_crlf is None:
+        return
+    expected_crlf = newline.lower() == 'crlf'
+    if taplo_crlf != expected_crlf:
+        issues.append('taplo crlf must match .config/lint/toml/format-style.toml [global.newline]')
+
+
+def _check_principle_consistency(
+    issues: list,
+    *,
+    style_principles: dict,
+    style_global: dict,
+    style_toml: dict,
+    style_json: dict,
+    style_yaml: dict,
+    style_markdown: dict,
+) -> None:
+    """Validate abstract style principles against concrete style settings."""
+    if _bool_value(style_principles, 'tiered_line_width'):
+        markdown_width = _int_value(style_markdown, 'line_length')
+        global_width = _int_value(style_global, 'column_width')
+        yaml_width = _int_value(style_yaml, 'line_length')
+        if (
+            markdown_width is not None
+            and global_width is not None
+            and yaml_width is not None
+            and not (markdown_width <= global_width <= yaml_width)
+        ):
+            issues.append(
+                'principles.tiered_line_width requires markdown.line_length <= global.column_width <= yaml.line_length'
+            )
+
+    if _bool_value(style_principles, 'stable_order'):
+        if _bool_value(style_toml, 'reorder_keys') is True:
+            issues.append('principles.stable_order requires toml.reorder_keys = false')
+        if _bool_value(style_json, 'sort_keys') is True:
+            issues.append('principles.stable_order requires json.sort_keys = false')
+
+    if _bool_value(style_principles, 'multiline_structures'):
+        if _bool_value(style_toml, 'array_auto_collapse') is not False:
+            issues.append(
+                'principles.multiline_structures requires toml.array_auto_collapse = false'
+            )
+        min_items = _int_value(style_toml, 'multiline_arrays_min_items')
+        if min_items is not None and min_items < 2:
+            issues.append(
+                'principles.multiline_structures requires toml.multiline_arrays_min_items >= 2'
+            )
+
+    if _bool_value(style_principles, 'deterministic_lists'):
+        if _str_value(style_markdown, 'ordered_list_style') != 'one':
+            issues.append(
+                'principles.deterministic_lists requires markdown.ordered_list_style = "one"'
+            )
+        if _str_value(style_markdown, 'unordered_list_style') != 'dash':
+            issues.append(
+                'principles.deterministic_lists requires markdown.unordered_list_style = "dash"'
+            )
+
+    if _bool_value(style_principles, 'low_noise_whitespace'):
+        blank_lines = _int_value(style_toml, 'allowed_blank_lines')
+        if blank_lines is not None and blank_lines > 1:
+            issues.append('principles.low_noise_whitespace requires toml.allowed_blank_lines <= 1')
+        if _bool_value(style_global, 'final_newline') is not True:
+            issues.append('principles.low_noise_whitespace requires global.final_newline = true')
+
+
+def _check_lint_toml_inline_arrays(issues: list, root: Path, style_toml: dict) -> None:
+    """Require multi-item inline arrays to use multiline form in lint TOML configs."""
+    min_items = _int_value(style_toml, 'multiline_arrays_min_items')
+    if min_items is None or min_items < 2:
+        return
+
+    lint_root = root / LINT_DIR
+    if not lint_root.exists():
+        return
+
+    for path in sorted(lint_root.rglob('*.toml')):
+        rel = path.relative_to(root)
+        text = read_text(path, encoding='utf-8-sig', errors='replace')
+        for line_no, line in enumerate(text.splitlines(), 1):
+            if _line_has_multi_item_inline_array(line, min_items):
+                issues.append(
+                    f'{rel.as_posix()}:{line_no} inline arrays with >= {min_items} items must be multiline'
+                )
+
+
+def _line_has_multi_item_inline_array(line: str, min_items: int) -> bool:
+    """Return whether a TOML assignment line has an inline array with >= min_items."""
+    content = _extract_inline_array_content(line)
+    if content is None:
+        return False
+    return len(_split_toml_array_items(content)) >= min_items
+
+
+def _extract_inline_array_content(line: str) -> Optional[str]:
+    """Return inline array content for assignment lines, otherwise None."""
+    source = _strip_toml_comment(line)
+    assign_index = _find_unquoted_char(source, '=')
+    if assign_index < 0:
+        return None
+    rhs = source[assign_index + 1 :].strip()
+    if not rhs.startswith('['):
+        return None
+
+    end_index = _find_matching_bracket(rhs, 0)
+    if end_index <= 0:
+        return None
+
+    trailing = rhs[end_index + 1 :].strip()
+    if trailing:
+        return None
+    return rhs[1:end_index]
+
+
+def _find_unquoted_char(text: str, token: str) -> int:
+    """Return first unquoted token index in text, or -1 when missing."""
+    quote: Optional[str] = None
+    escape = False
+    for idx, ch in enumerate(text):
+        if quote is None:
+            if ch in {'"', "'"}:
+                quote = ch
+                continue
+            if ch == token:
+                return idx
+            continue
+
+        if quote == '"' and ch == '\\' and not escape:
+            escape = True
+            continue
+        if ch == quote and (quote != '"' or not escape):
+            quote = None
+        escape = False
+    return -1
+
+
+def _find_matching_bracket(text: str, start: int) -> int:
+    """Return index of matching bracket for text[start] == '['; else -1."""
+    quote: Optional[str] = None
+    escape = False
+    depth = 0
+    for idx in range(start, len(text)):
+        ch = text[idx]
+        if quote is not None:
+            if quote == '"' and ch == '\\' and not escape:
+                escape = True
+                continue
+            if ch == quote and (quote != '"' or not escape):
+                quote = None
+            escape = False
+            continue
+
+        if ch in {'"', "'"}:
+            quote = ch
+            continue
+        if ch == '[':
+            depth += 1
+            continue
+        if ch == ']':
+            depth -= 1
+            if depth == 0:
+                return idx
+            continue
+    return -1
+
+
+def _strip_toml_comment(line: str) -> str:
+    """Strip TOML comment marker (#) unless inside a quoted string."""
+    quote: Optional[str] = None
+    escape = False
+    for idx, ch in enumerate(line):
+        if quote is not None:
+            if quote == '"' and ch == '\\' and not escape:
+                escape = True
+                continue
+            if ch == quote and (quote != '"' or not escape):
+                quote = None
+            escape = False
+            continue
+
+        if ch in {'"', "'"}:
+            quote = ch
+            continue
+        if ch == '#':
+            return line[:idx]
+    return line
+
+
+def _split_toml_array_items(content: str) -> List[str]:
+    """Split a TOML array content string into top-level items."""
+    items: List[str] = []
+    chunk: List[str] = []
+    quote: Optional[str] = None
+    escape = False
+    square_depth = 0
+    curly_depth = 0
+    paren_depth = 0
+
+    for ch in content:
+        if quote is not None:
+            chunk.append(ch)
+            if quote == '"' and ch == '\\' and not escape:
+                escape = True
+                continue
+            if ch == quote and (quote != '"' or not escape):
+                quote = None
+            escape = False
+            continue
+
+        if ch in {'"', "'"}:
+            quote = ch
+            chunk.append(ch)
+            continue
+        if ch == '[':
+            square_depth += 1
+            chunk.append(ch)
+            continue
+        if ch == ']':
+            square_depth = max(0, square_depth - 1)
+            chunk.append(ch)
+            continue
+        if ch == '{':
+            curly_depth += 1
+            chunk.append(ch)
+            continue
+        if ch == '}':
+            curly_depth = max(0, curly_depth - 1)
+            chunk.append(ch)
+            continue
+        if ch == '(':
+            paren_depth += 1
+            chunk.append(ch)
+            continue
+        if ch == ')':
+            paren_depth = max(0, paren_depth - 1)
+            chunk.append(ch)
+            continue
+        if ch == ',' and square_depth == 0 and curly_depth == 0 and paren_depth == 0:
+            value = ''.join(chunk).strip()
+            if value:
+                items.append(value)
+            chunk = []
+            continue
+        chunk.append(ch)
+
+    value = ''.join(chunk).strip()
+    if value:
+        items.append(value)
+    return items
+
+
+def _rule_table(payload: object, rule_key: str) -> dict:
+    """Return markdownlint rule table from config payload."""
+    config = _table(payload, 'config')
+    return _table(config, rule_key)
+
+
+def _check_markdown_style_consistency(
+    issues: list,
+    style_global: dict,
+    style_markdown: dict,
+    mdformat_payload: object,
+) -> None:
+    """Check mdformat config against markdown and global style profile."""
+    if not isinstance(mdformat_payload, dict):
+        return
+
+    style_line = _int_value(style_markdown, 'line_length')
+    md_wrap = _int_value(mdformat_payload, 'wrap')
+    if style_line is not None and md_wrap is not None and style_line != md_wrap:
+        issues.append(
+            'mdformat wrap must match .config/lint/toml/format-style.toml [markdown.line_length]'
+        )
+
+    style_newline = _str_value(style_global, 'newline')
+    md_newline = _str_value(mdformat_payload, 'end_of_line')
+    if style_newline is not None and md_newline is not None and style_newline != md_newline:
+        issues.append(
+            'mdformat end_of_line must match .config/lint/toml/format-style.toml [global.newline]'
+        )
+
+    ordered_style = _str_value(style_markdown, 'ordered_list_style')
+    md_number = _bool_value(mdformat_payload, 'number')
+    if ordered_style == 'one' and md_number is not None and not md_number:
+        issues.append('mdformat number must be true when markdown.ordered_list_style is "one"')
+
+
+def _check_markdownlint_style_consistency(
+    issues: list,
+    style_markdown: dict,
+    markdownlint_payload: object,
+) -> None:
+    """Check markdownlint rules against markdown style profile."""
+    if not isinstance(markdownlint_payload, dict):
+        return
+
+    line_rule = _rule_table(markdownlint_payload, 'MD013')
+    list_indent_rule = _rule_table(markdownlint_payload, 'MD007')
+    ordered_rule = _rule_table(markdownlint_payload, 'MD029')
+    unordered_rule = _rule_table(markdownlint_payload, 'MD004')
+    heading_rule = _rule_table(markdownlint_payload, 'MD003')
+    thematic_rule = _rule_table(markdownlint_payload, 'MD035')
+    em_open_rule = _rule_table(markdownlint_payload, 'MD049')
+    em_close_rule = _rule_table(markdownlint_payload, 'MD050')
+
+    style_line = _int_value(style_markdown, 'line_length')
+    rule_line = _int_value(line_rule, 'line_length')
+    if style_line is not None and rule_line is not None and style_line != rule_line:
+        issues.append(
+            'markdownlint MD013.line_length must match .config/lint/toml/format-style.toml [markdown.line_length]'
+        )
+
+    style_indent = _int_value(style_markdown, 'list_indent')
+    rule_indent = _int_value(list_indent_rule, 'indent')
+    if style_indent is not None and rule_indent is not None and style_indent != rule_indent:
+        issues.append(
+            'markdownlint MD007.indent must match .config/lint/toml/format-style.toml [markdown.list_indent]'
+        )
+
+    _check_str_match(
+        issues,
+        style_markdown,
+        'ordered_list_style',
+        ordered_rule,
+        'style',
+        'markdownlint MD029.style',
+        section='markdown',
+    )
+    _check_str_match(
+        issues,
+        style_markdown,
+        'unordered_list_style',
+        unordered_rule,
+        'style',
+        'markdownlint MD004.style',
+        section='markdown',
+    )
+    _check_str_match(
+        issues,
+        style_markdown,
+        'heading_style',
+        heading_rule,
+        'style',
+        'markdownlint MD003.style',
+        section='markdown',
+    )
+    _check_str_match(
+        issues,
+        style_markdown,
+        'thematic_break',
+        thematic_rule,
+        'style',
+        'markdownlint MD035.style',
+        section='markdown',
+    )
+    _check_str_match(
+        issues,
+        style_markdown,
+        'emphasis_marker',
+        em_open_rule,
+        'style',
+        'markdownlint MD049.style',
+        section='markdown',
+    )
+    _check_str_match(
+        issues,
+        style_markdown,
+        'emphasis_marker',
+        em_close_rule,
+        'style',
+        'markdownlint MD050.style',
+        section='markdown',
+    )
+
+
+def _check_yamllint_style_consistency(
+    issues: list,
+    style_yaml: dict,
+    yamllint_payload: object,
+) -> None:
+    """Check yamllint rules against yaml style profile."""
+    if not isinstance(yamllint_payload, dict):
+        return
+
+    rules = _table(yamllint_payload, 'rules')
+    line_length = _table(rules, 'line-length')
+    indentation = _table(rules, 'indentation')
+
+    _check_int_match(
+        issues,
+        style_yaml,
+        'line_length',
+        line_length,
+        'max',
+        'yamllint line-length.max',
+    )
+    _check_str_match(
+        issues,
+        style_yaml,
+        'indent_sequences',
+        indentation,
+        'indent-sequences',
+        'yamllint indentation.indent-sequences',
+        section='yaml',
+    )
 
 
 def _collect_pre_commit_hooks(content: str) -> dict:

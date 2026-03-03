@@ -35,6 +35,14 @@ uv pip sync .config/requirements/requirements-dev.lock
 Optional dependency profiles (pick only what you need, and at most one pydantic2 profile per env):
 
 ```bash
+uv pip install -r .config/requirements/requirements-optional-pydantic1.lock
+# or:
+uv pip install -r .config/requirements/requirements-optional-pydantic2.lock
+```
+
+Fallback when lockfiles are intentionally unavailable:
+
+```bash
 uv pip install -r .config/requirements/requirements-optional-pydantic1.txt
 # or:
 uv pip install -r .config/requirements/requirements-optional-pydantic2.txt
@@ -75,6 +83,13 @@ git config core.hooksPath .githooks
 python -m pre_commit install
 ```
 
+This also enables repo `pre-push` guardrails (collaboration hardening + fast local CI). Temporary
+escape hatch for emergencies only:
+
+```bash
+DI_EFFECT_SKIP_PRE_PUSH=1 git push
+```
+
 Run all hooks before opening MR:
 
 ```bash
@@ -99,7 +114,24 @@ Open MR to `dev`.
 
 ---
 
-## 8) Cross-Environment Reproducibility Notes
+## 8) Proactive Auto-Hardening (Recommended)
+
+Run this command periodically (or before merge) to auto-discover and auto-fix common collaboration
+drift:
+
+```bash
+python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata
+```
+
+For unattended daily maintenance cycles with evidence logging:
+
+```bash
+python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily
+```
+
+---
+
+## 9) Cross-Environment Reproducibility Notes
 
 - Prefer lockfiles (`*.lock`) over floating `*.txt` in team workflows.
 - Keep Node major aligned with [`.node-version`](../.node-version) for Mermaid/Spectral checks.

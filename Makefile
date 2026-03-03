@@ -18,7 +18,8 @@ RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomiz
 # ------------------------------------------------------------------------------
 .PHONY: help
 help:
-	@echo "Quality: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast gitleaks ci-prepare-github ci-prepare-gitlab ci-templates-check"
+	@echo "Quality: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast ci-strict ci-autofix gitleaks cross-platform-check cross-platform-fix ci-prepare-github ci-prepare-gitlab ci-templates-check"
+	@echo "Automation: collab-health collab-autofix autonomous-daily autonomous-weekly"
 	@echo "IDE: ide-check ide-sync ide-apply"
 	@echo "Tests: test test-fast test-changed test-changed-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix"
 	@echo "Benchmarks: benchmark-baseline benchmark-compare"
@@ -28,13 +29,13 @@ help:
 	@echo "Markdown: markdown-compact-metrics-check markdown-compact-metrics-fix"
 	@echo "Env: dev-install optional-install-pydantic1 optional-install-pydantic2 optional-install-pydantic2-orchestration optional-install-pydantic2-governance optional-install-pydantic2-db optional-install-pydantic2-dataeng env-help env-uv env-conda env-poetry"
 	@echo "Lockfiles: lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2 lock-optional-pydantic2-orchestration lock-optional-pydantic2-governance lock-optional-pydantic2-db lock-optional-pydantic2-dataeng"
-	@echo "Maintenance: clean-artifacts clean-artifacts-dry git-clean git-clean-dry git-setup git-setup-global"
+	@echo "Maintenance: clean-artifacts clean-artifacts-dry git-clean git-clean-dry git-setup git-setup-global style-opportunities style-opportunities-apply"
 	@echo "Airflow: airflow-pause airflow-unpause airflow-trigger airflow-clean"
 
 # ------------------------------------------------------------------------------
 # Quality Gates
 # ------------------------------------------------------------------------------
-.PHONY: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast gitleaks ci-prepare-github ci-prepare-gitlab ci-templates-check
+.PHONY: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast ci-strict ci-autofix gitleaks cross-platform-check cross-platform-fix ci-prepare-github ci-prepare-gitlab ci-templates-check collab-health collab-autofix autonomous-daily autonomous-weekly
 check: policy lint test
 
 policy:
@@ -64,8 +65,20 @@ ci:
 ci-fast:
 	python -m scripts.run.run_ci_pipeline --mode fast
 
+ci-strict:
+	python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present
+
+ci-autofix:
+	python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform
+
 gitleaks:
 	python -m scripts.run.run_gitleaks_local
+
+cross-platform-check:
+	python -m scripts.checks.check_cross_platform_compat
+
+cross-platform-fix:
+	python -m scripts.checks.check_cross_platform_compat --fix
 
 ci-prepare-github:
 	python -m scripts.sync.sync_ci_templates --target github --force
@@ -75,6 +88,18 @@ ci-prepare-gitlab:
 
 ci-templates-check:
 	python -m scripts.sync.sync_ci_templates --target github,gitlab --check
+
+collab-health:
+	python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open
+
+collab-autofix:
+	python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata
+
+autonomous-daily:
+	python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily
+
+autonomous-weekly:
+	python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly
 
 # ------------------------------------------------------------------------------
 # IDE
@@ -178,22 +203,22 @@ dev-install:
 	python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-dev.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-dev.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
 
 optional-install-pydantic1:
-	python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
+	python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic1.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic1.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
 
 optional-install-pydantic2:
-	python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
+	python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
 
 optional-install-pydantic2-orchestration:
-	python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+	python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-orchestration.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-orchestration.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
 
 optional-install-pydantic2-governance:
-	python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
+	python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-governance.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-governance.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
 
 optional-install-pydantic2-db:
-	python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
+	python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-db.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-db.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
 
 optional-install-pydantic2-dataeng:
-	python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
+	python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-dataeng.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-dataeng.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
 
 env-help:
 	python -m scripts.env.bootstrap_env
@@ -239,7 +264,7 @@ lock-optional-pydantic2-dataeng:
 # ------------------------------------------------------------------------------
 # Maintenance
 # ------------------------------------------------------------------------------
-.PHONY: clean-artifacts clean-artifacts-dry git-clean git-clean-dry git-setup git-setup-global
+.PHONY: clean-artifacts clean-artifacts-dry git-clean git-clean-dry git-setup git-setup-global style-opportunities style-opportunities-apply
 git-clean:
 	python -c "import os,subprocess,sys; env=dict(os.environ); env['QUIET']='0'; raise SystemExit(subprocess.call([sys.executable,'.githooks/_cleanup_branches.py'], env=env))"
 
@@ -257,6 +282,12 @@ clean-artifacts:
 
 clean-artifacts-dry:
 	python -m scripts.maintenance.clean_artifacts
+
+style-opportunities:
+	python -m scripts.maintenance.style_opportunity_autopilot --strict
+
+style-opportunities-apply:
+	python -m scripts.maintenance.style_opportunity_autopilot --apply --strict
 
 # ------------------------------------------------------------------------------
 # Airflow Ops

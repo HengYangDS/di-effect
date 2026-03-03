@@ -20,9 +20,19 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   canonical layout.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
   `var/tools/`.
+- `scripts/maintenance/discover_skill_opportunities.py`: mine DECP-2 events, assumptions, and
+  quality reports to produce a ranked skill evolution backlog under `var/artifacts/skills/`.
+- `scripts/maintenance/sync_skill_evolution_tasks.py`: convert top-ranked skill opportunities into
+  deduplicated DECP-2 tasks (create/reopen) and emit
+  `var/artifacts/skills/opportunity_tasks.json` for unattended loop tracing.
+- `scripts/maintenance/auto_optimize_docs.py`: discover Markdown/Mermaid optimization opportunities
+  on changed docs, auto-apply safe normalizations + Mermaid agentic optimization, then run
+  post-checks and emit a report at `var/artifacts/docs/auto-optimize/report.json`.
 - `scripts/maintenance/heal_mcp_memory_root_pollution.py`: auto-heal root-level MCP memory SQLite
   pollution (`*MEMORY_DB_PATH*`, `memory.db*`) into `var/tools/mcp/memory/` and append an event to
   `var/tools/mcp/events.jsonl`.
+- `scripts/maintenance/harden_collaboration.py`: discover reproducibility/collaboration hardening
+  opportunities and optionally apply safe fixes (`--apply --refresh-cli-metadata`).
 
 ---
 
@@ -50,7 +60,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_integration_stack.py` (RUN-40): docker-compose integration stack.
 - `scripts/run/run_integration_suite.py` (RUN-41): bring up stack + run integration suite.
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
-- `scripts/run/run_ci_pipeline.py`: cross-platform local CI orchestrator (`--mode full|fast`).
+- `scripts/run/run_ci_pipeline.py`: cross-platform local CI orchestrator
+  (`--mode full|fast`, optional hosted template checks, optional `--auto-fix-cross-platform`).
 - `scripts/run/run_gitleaks_local.py`: run pre-commit gitleaks and optional local `.bin/gitleaks`
   JSON report generation.
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.
@@ -94,6 +105,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   across packages.
 - `scripts/checks/check_lock_platform_markers.py`: ensure platform-specific lock entries (for example
   `pywin32`) keep explicit platform markers.
+- `scripts/checks/check_cross_platform_compat.py`: detect cross-platform regressions in core
+  workflows/docs and optionally apply safe drift fixes (`--fix`).
 - `scripts/checks/check_package_metadata.py` (RUN-03): enforce package metadata consistency
   (version/requires-python/license/readme/authors/build-system).
 - `scripts/checks/check_package_build_targets.py` (RUN-08): enforce Hatch wheel build target

@@ -168,13 +168,19 @@ def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
         if pip_spec != 'pip'
         else 'python -m pip install --upgrade pip'
     )
+    dev_install = (
+        'python -c "from pathlib import Path; import subprocess, sys; '
+        "lock=Path('.config/requirements/requirements-dev.lock'); "
+        "req=str(lock if lock.is_file() else Path('.config/requirements/requirements-dev.txt')); "
+        "subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])\""
+    )
     return (
         'pip + venv',
         [
             f'python -m venv {venv_path}',
             '# activate the venv before installing',
             pip_upgrade,
-            'python -m pip install -r .config/requirements/requirements-dev.txt',
+            dev_install,
         ],
     )
 
@@ -194,12 +200,12 @@ def _uv_section(
         [
             venv_cmd,
             'uv pip sync .config/requirements/requirements-dev.lock',
-            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2.txt',
-            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt',
-            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt',
-            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-db.txt',
-            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt',
-            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic1.txt',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2.lock',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-db.lock',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic1.lock',
             f'# optional: uv pip compile --python {target_python} --universal --no-strip-markers .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock',
         ],
     )
@@ -213,11 +219,11 @@ def _conda_section() -> Tuple[str, List[str]]:
             'conda env create -f .config/tooling/conda/environment.yml',
             '# activate the env before installing optional deps',
             '# conda activate di-effect',
-            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt',
-            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt',
-            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt',
-            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt',
-            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock',
         ],
     )
 

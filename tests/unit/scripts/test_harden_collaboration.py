@@ -1,0 +1,100 @@
+"""Tests for scripts.maintenance.harden_collaboration."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from scripts.maintenance import harden_collaboration
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_ensure_hosted_ci_ignores_reports_open_when_missing(tmp_path: Path):
+    gitignore = tmp_path / '.gitignore'
+    gitignore.write_text('*.pyc\n', encoding='utf-8')
+
+    finding = harden_collaboration._ensure_hosted_ci_ignores(root=tmp_path, apply=False)  # noqa: SLF001
+
+    assert finding['status'] == 'open'
+    assert finding['fixable'] is True
+
+
+def test_ensure_hosted_ci_ignores_applies_missing_entries(tmp_path: Path):
+    gitignore = tmp_path / '.gitignore'
+    gitignore.write_text('*.pyc\n', encoding='utf-8')
+
+    finding = harden_collaboration._ensure_hosted_ci_ignores(root=tmp_path, apply=True)  # noqa: SLF001
+
+    payload = gitignore.read_text(encoding='utf-8')
+    assert finding['status'] == 'fixed'
+    assert '/.github/workflows/ci.yml' in payload
+    assert '/.gitlab-ci.yml' in payload
+
+
+def test_check_command_drift_reports_open_without_apply(monkeypatch, tmp_path: Path):
+    def _fake_run_repo_command(*, root: Path, command):  # noqa: ANN001
+        return 1, '', 'out-of-date'
+
+    monkeypatch.setattr(harden_collaboration, '_run_repo_command', _fake_run_repo_command)
+
+    finding = harden_collaboration._check_command_drift(  # noqa: SLF001
+        root=tmp_path,
+        rule_id='cli_inventory_freshness',
+        title='CLI inventory is in sync',
+        check_command=['python', '-m', 'scripts.sync.sync_cli_inventory', '--check'],
+        fix_command=['python', '-m', 'scripts.sync.sync_cli_inventory'],
+        apply=False,
+    )
+
+    assert finding['status'] == 'open'
+    assert finding['fixable'] is True
+
+
+def test_check_command_drift_applies_fix(monkeypatch, tmp_path: Path):
+    responses = [
+        (1, '', 'out-of-date'),
+        (0, 'updated', ''),
+        (0, '', ''),
+    ]
+
+    def _fake_run_repo_command(*, root: Path, command):  # noqa: ANN001
+        return responses.pop(0)
+
+    monkeypatch.setattr(harden_collaboration, '_run_repo_command', _fake_run_repo_command)
+
+    finding = harden_collaboration._check_command_drift(  # noqa: SLF001
+        root=tmp_path,
+        rule_id='cli_completions_freshness',
+        title='CLI completion artifacts are up to date',
+        check_command=['python', '-m', 'scripts.generate.generate_completions', '--check'],
+        fix_command=['python', '-m', 'scripts.generate.generate_completions'],
+        apply=True,
+    )
+
+    assert finding['status'] == 'fixed'
+
+
+def test_ensure_pre_push_hook_reports_open_when_missing(tmp_path: Path):
+    hooks_dir = tmp_path / '.githooks'
+    hooks_dir.mkdir(parents=True, exist_ok=True)
+
+    finding = harden_collaboration._ensure_pre_push_hook(root=tmp_path, apply=False)  # noqa: SLF001
+
+    assert finding['status'] == 'open'
+    assert finding['fixable'] is True
+
+
+def test_ensure_pre_push_hook_applies_template(tmp_path: Path):
+    hooks_dir = tmp_path / '.githooks'
+    hooks_dir.mkdir(parents=True, exist_ok=True)
+
+    finding = harden_collaboration._ensure_pre_push_hook(root=tmp_path, apply=True)  # noqa: SLF001
+
+    payload = (hooks_dir / 'pre-push').read_text(encoding='utf-8')
+    assert finding['status'] == 'fixed'
+    assert 'scripts.maintenance.harden_collaboration' in payload
+    assert 'scripts.run.run_ci_pipeline' in payload

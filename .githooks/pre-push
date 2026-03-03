@@ -1,0 +1,74 @@
+#!/usr/bin/env python
+"""Git pre-push hook: collaboration hardening + fast local CI."""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import List
+
+
+def _run(command: List[str], *, cwd: Path) -> int:
+    result = subprocess.run(command, cwd=str(cwd), check=False)  # noqa: S603
+    return int(result.returncode)
+
+
+def _git_executable() -> str:
+    git_path = shutil.which('git')
+    return git_path if git_path else 'git'
+
+
+def _repo_root() -> Path:
+    result = subprocess.run(  # noqa: S603
+        [_git_executable(), 'rev-parse', '--show-toplevel'],
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        return Path.cwd()
+    return Path(result.stdout.strip())
+
+
+def main() -> int:
+    """Run pre-push local checks."""
+    if os.environ.get('DI_EFFECT_SKIP_PRE_PUSH') == '1':
+        sys.stdout.write('pre-push skipped via DI_EFFECT_SKIP_PRE_PUSH=1\n')
+        return 0
+
+    root = _repo_root()
+    steps = [
+        (
+            'collaboration hardening check',
+            [
+                sys.executable,
+                '-m',
+                'scripts.maintenance.harden_collaboration',
+                '--refresh-cli-metadata',
+                '--fail-on-open',
+            ],
+        ),
+        (
+            'fast local CI',
+            [
+                sys.executable,
+                '-m',
+                'scripts.run.run_ci_pipeline',
+                '--mode',
+                'fast',
+                '--skip-pre-commit',
+            ],
+        ),
+    ]
+    for label, command in steps:
+        sys.stdout.write(f'[pre-push] running {label}...\n')
+        code = _run(command, cwd=root)
+        if code != 0:
+            sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
+            return code
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -163,6 +163,12 @@ repos:
     language: system
     pass_filenames: false
     files: \.(py|pyi|md|rst|toml|json|ya?ml)$
+  - id: check-cross-platform-compat
+    name: Check cross-platform compatibility
+    entry: python -m scripts.checks.check_cross_platform_compat
+    language: system
+    pass_filenames: false
+    files: ^(\.githooks/|\.config/ci/|Makefile|README\.md|docs/|scripts/)
   - id: check-format-selection
     name: Check format selection (SSOT)
     entry: python -m scripts.checks.check_format_selection

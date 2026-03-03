@@ -1,0 +1,119 @@
+# CI Contract
+
+- **Status**: Active
+- **Last Updated**: 2026-03-03
+- **Reference map**: [Docs Index](README.md)
+
+---
+
+## Goal
+
+Keep one CI behavior contract that works in three modes:
+
+1. Local-only (no hosted CI files committed)
+1. GitHub enabled
+1. GitLab enabled
+
+The contract requires the same quality gates and outputs in all modes.
+
+Execution steps and pass criteria are captured in `CI_EXECUTION_CHECKLIST.md`.
+
+---
+
+## Canonical Entrypoints
+
+- Local full gate: `python -m scripts.run.run_ci_pipeline --mode full`
+- Local fast gate: `python -m scripts.run.run_ci_pipeline --mode fast`
+- Local strict gate (hosted files must exist and match templates):
+  `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+- Make aliases: `make ci`, `make ci-fast`, `make ci-strict`
+
+Hosted template sync:
+
+- Generate GitHub CI: `python -m scripts.sync.sync_ci_templates --target github --force`
+- Generate GitLab CI: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
+- Check template drift:
+  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`
+- Check drift + require generated files:
+  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
+
+---
+
+## Required Gates
+
+Every mode must preserve these gates:
+
+- Pre-commit checks
+- Policy checks
+- Test checks
+- Artifact/report paths stay under `var/`
+
+Default output paths:
+
+- Tests: `var/reports/tests/`
+- Compliance: `var/reports/compliance/`
+- Gitleaks: `var/reports/gitleaks/`
+
+---
+
+## Hosted CI Policy
+
+- Source of truth is always `.config/ci/*.template`.
+- Generated hosted files are derived artifacts.
+- Do not hand-edit generated hosted CI files.
+- Template changes must be followed by sync and drift check.
+
+Current local-only default:
+
+- `.github/workflows/ci.yml` and `.gitlab-ci.yml` are ignored in `.gitignore`.
+- They can be generated locally on demand.
+
+If you move to tracked hosted CI mode later:
+
+1. Remove ignore rules for hosted files.
+1. Generate files from templates.
+1. Enforce `--require-present` checks in CI/local strict mode.
+
+---
+
+## Activation Playbooks
+
+### GitHub Activation
+
+1. Generate workflow from template.
+1. Configure required repository secrets/variables.
+1. Run local strict gate.
+1. Open PR with generated workflow and template changes (if any).
+
+### GitLab Activation
+
+1. Generate `.gitlab-ci.yml` from template.
+1. Configure required project CI variables/tokens.
+1. Run local strict gate.
+1. Open MR with generated pipeline and template changes (if any).
+
+### Dual-Platform Activation
+
+1. Generate both hosted files.
+1. Run strict template checks.
+1. Verify both platforms use the same quality thresholds.
+1. Compare artifacts and failure semantics weekly until stable.
+
+---
+
+## Governance Rules
+
+- Prefer local gate as baseline before any hosted pipeline execution.
+- Keep naming and stage intent consistent across GitHub and GitLab templates.
+- Any new gate must land first in local pipeline, then templates.
+- Changes to CI behavior require updating this document and runbook references.
+
+---
+
+## Roadmap
+
+1. Phase 1 (now): local gate + template sync are baseline.
+1. Phase 2: strict mode required for release branches.
+1. Phase 3: enable one hosted platform as primary.
+1. Phase 4: optional dual-platform parallel run with parity checks.
+1. Phase 5: periodic drift audits and test hardening.

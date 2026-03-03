@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import json
+from pathlib import Path
+
 from scripts.checks import check_mermaid_render
 
 # ============================================================================
@@ -37,3 +40,59 @@ def test_strip_inline_default_renderer_removes_empty_init_line():
     block = '%%{init: {"flowchart": {"defaultRenderer": "elk"}}}%%\nflowchart LR\nA --> B'
     stripped = check_mermaid_render._strip_inline_default_renderer(block)  # noqa: SLF001
     assert stripped.startswith('flowchart LR')
+
+
+def test_read_artifact_index_returns_empty_for_invalid_payload(tmp_path):
+    index_path = tmp_path / '.artifact_index.json'
+    index_path.write_text('[]\n', encoding='utf-8')
+    payload = check_mermaid_render._read_artifact_index(index_path)  # noqa: SLF001
+    assert payload == {}
+
+
+def test_write_and_read_artifact_index_roundtrip(tmp_path):
+    index_path = tmp_path / '.artifact_index.json'
+    expected = {
+        'a_01_aaaaaaaaaaaa.svg': 'docs/a.md',
+        'b_01_bbbbbbbbbbbb.svg': 'examples/b.md',
+    }
+    check_mermaid_render._write_artifact_index(index_path, expected)  # noqa: SLF001
+    actual = check_mermaid_render._read_artifact_index(index_path)  # noqa: SLF001
+    assert actual == expected
+    on_disk = json.loads(index_path.read_text(encoding='utf-8'))
+    assert on_disk == expected
+
+
+def test_prune_stale_scope_artifacts_only_prunes_current_scope(tmp_path):
+    output_dir = tmp_path / 'artifacts'
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    keep_svg = 'a_01_111111111111.svg'
+    stale_svg = 'a_02_222222222222.svg'
+    other_scope_svg = 'b_01_333333333333.svg'
+    for name in (keep_svg, stale_svg, other_scope_svg):
+        stem = Path(name).stem
+        for ext in ('.svg', '.mmd', '.sha256'):
+            (output_dir / f'{stem}{ext}').write_text('x\n', encoding='utf-8')
+
+    artifact_index = {
+        keep_svg: 'docs/a.md',
+        stale_svg: 'docs/a.md',
+        other_scope_svg: 'docs/b.md',
+    }
+    pruned = check_mermaid_render._prune_stale_scope_artifacts(  # noqa: SLF001
+        output_dir=output_dir,
+        artifact_index=artifact_index,
+        scope_sources={'docs/a.md'},
+        expected_svg_names={keep_svg},
+    )
+
+    assert pruned == 1
+    assert keep_svg in artifact_index
+    assert stale_svg not in artifact_index
+    assert other_scope_svg in artifact_index
+    keep_stem = Path(keep_svg).stem
+    stale_stem = Path(stale_svg).stem
+    other_stem = Path(other_scope_svg).stem
+    assert (output_dir / f'{keep_stem}.svg').exists()
+    assert not (output_dir / f'{stale_stem}.svg').exists()
+    assert (output_dir / f'{other_stem}.svg').exists()

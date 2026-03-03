@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
@@ -38,11 +39,20 @@ _DEFAULTS = SimpleNamespace(
     compare_root='.',
     compare_cache=True,
     max_warnings=0,
+    max_workflow_seconds=None,
     run_workflow=True,
     workflow_skip_likec4=True,
 )
 
 _FAST_SCOPE = ('docs/', 'examples/', 'README.md')
+_DEFAULT_CI_WORKFLOW_SECONDS = 6.0
+_WORKFLOW_HISTORY_PATH = Path('var/artifacts/docs/diagram-design/workflow_seconds_history.json')
+_PIPELINE_REPORT_PATH = Path('var/artifacts/docs/diagram-design/agentic_pipeline_report.json')
+_MAX_HISTORY_SAMPLES = 60
+_MIN_ADAPTIVE_SAMPLES = 5
+_DEFAULT_ADAPTIVE_WINDOW = 40
+_DEFAULT_ADAPTIVE_TRIM_RATIO = 0.1
+_DEFAULT_ADAPTIVE_MAX_SECONDS = 30.0
 
 # ============================================================================
 # CLI
@@ -78,6 +88,12 @@ def run(
         min=0,
         help='Maximum apply warnings allowed before failure.',
     ),
+    max_workflow_seconds: Optional[float] = typer.Option(
+        _DEFAULTS.max_workflow_seconds,
+        '--max-workflow-seconds',
+        min=0.0,
+        help='Optional performance gate: fail when workflow stage exceeds this many seconds.',
+    ),
     run_workflow: bool = typer.Option(
         _DEFAULTS.run_workflow,
         '--run-workflow/--skip-workflow',
@@ -108,6 +124,7 @@ def run(
         compare_root=compare_root,
         compare_cache=compare_cache,
         max_warnings=max_warnings,
+        max_workflow_seconds=max_workflow_seconds,
         run_workflow=run_workflow,
         workflow_skip_likec4=workflow_skip_likec4,
         base=base,
@@ -134,6 +151,13 @@ def _run(args: SimpleNamespace) -> int:
     """Execute fast Mermaid gate."""
     root = repo_root()
     compare_root = normalize_path(Path(args.compare_root), root)
+    history_path = normalize_path(_WORKFLOW_HISTORY_PATH, root)
+    history_samples = _read_workflow_history(history_path)
+    max_workflow_seconds, threshold_source = _resolve_workflow_threshold(
+        max_workflow_seconds=args.max_workflow_seconds,
+        compare_cache=args.compare_cache,
+        history_samples=history_samples,
+    )
     scope = _resolve_scope_paths(
         root=root,
         explicit_paths=args.paths or [],
@@ -148,15 +172,31 @@ def _run(args: SimpleNamespace) -> int:
         return 0
 
     emit_line('Fast Mermaid gate scope: {0} file(s).'.format(len(scope)))
+    if args.run_workflow and max_workflow_seconds is not None:
+        emit_line(
+            'Fast gate workflow threshold: {0}s (source={1}, history samples={2}).'.format(
+                max_workflow_seconds,
+                threshold_source,
+                len(history_samples),
+            )
+        )
     command = _build_pipeline_command(
         compare_root=compare_root,
         compare_cache=args.compare_cache,
         max_warnings=args.max_warnings,
+        max_workflow_seconds=max_workflow_seconds,
         run_workflow=args.run_workflow,
         workflow_skip_likec4=args.workflow_skip_likec4,
         scope=scope,
     )
-    return run_labeled_command('Agentic Mermaid fast gate', command, cwd=root)
+    exit_code = run_labeled_command('Agentic Mermaid fast gate', command, cwd=root)
+    if args.run_workflow and args.compare_cache:
+        report_path = normalize_path(_PIPELINE_REPORT_PATH, root)
+        _record_workflow_history(
+            history_path=history_path,
+            pipeline_report_path=report_path,
+        )
+    return exit_code
 
 
 def _build_pipeline_command(
@@ -164,6 +204,7 @@ def _build_pipeline_command(
     compare_root: Path,
     compare_cache: bool,
     max_warnings: int,
+    max_workflow_seconds: Optional[float],
     run_workflow: bool,
     workflow_skip_likec4: bool,
     scope: List[str],
@@ -178,6 +219,8 @@ def _build_pipeline_command(
         '--max-warnings',
         str(max_warnings),
     )
+    if max_workflow_seconds is not None:
+        command.extend(['--max-workflow-seconds', str(max_workflow_seconds)])
     command.append('--run-workflow' if run_workflow else '--skip-workflow')
     command.append('--workflow-skip-likec4' if workflow_skip_likec4 else '--workflow-with-likec4')
     command.append('--compare-cache' if compare_cache else '--no-compare-cache')
@@ -224,6 +267,209 @@ def _resolve_diff_refs(
     if head is None:
         head = os.environ.get('CI_COMMIT_SHA') or None
     return base, head
+
+
+def _resolve_workflow_threshold(
+    *,
+    max_workflow_seconds: Optional[float],
+    compare_cache: bool,
+    history_samples: Optional[List[float]],
+) -> Tuple[Optional[float], str]:
+    """Resolve workflow performance threshold for CI fast-gate runs."""
+    if max_workflow_seconds is not None:
+        return max_workflow_seconds, 'cli'
+    if not compare_cache:
+        return None, 'disabled_no_cache'
+    if not os.environ.get('CI'):
+        return None, 'disabled_non_ci'
+    raw = os.environ.get('DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS')
+    if raw is None:
+        adaptive = _adaptive_threshold(history_samples or [])
+        if adaptive is not None:
+            return adaptive, 'adaptive_history'
+        return _DEFAULT_CI_WORKFLOW_SECONDS, 'default'
+    try:
+        parsed = float(raw)
+    except ValueError:
+        return _DEFAULT_CI_WORKFLOW_SECONDS, 'env_invalid_default'
+    return max(0.0, parsed), 'env'
+
+
+def _adaptive_threshold(samples: List[float]) -> Optional[float]:
+    """Compute adaptive workflow threshold from history samples."""
+    cleaned = [value for value in samples if value >= 0.0]
+    min_samples = _read_int_env(
+        'DI_EFFECT_MERMAID_ADAPTIVE_MIN_SAMPLES',
+        _MIN_ADAPTIVE_SAMPLES,
+        minimum=1,
+    )
+    if len(cleaned) < min_samples:
+        return None
+    window = _read_int_env(
+        'DI_EFFECT_MERMAID_ADAPTIVE_WINDOW',
+        _DEFAULT_ADAPTIVE_WINDOW,
+        minimum=1,
+    )
+    trimmed = _winsorize_samples(
+        cleaned[-window:],
+        trim_ratio=_read_float_env(
+            'DI_EFFECT_MERMAID_ADAPTIVE_TRIM_RATIO',
+            _DEFAULT_ADAPTIVE_TRIM_RATIO,
+            minimum=0.0,
+            maximum=0.45,
+        ),
+    )
+    p95 = _percentile(trimmed, 0.95)
+    p50 = _percentile(trimmed, 0.50)
+    adaptive = max(_DEFAULT_CI_WORKFLOW_SECONDS, p95 * 1.35, p50 * 2.0)
+    floor = _read_float_env(
+        'DI_EFFECT_MERMAID_ADAPTIVE_MIN_SECONDS',
+        _DEFAULT_CI_WORKFLOW_SECONDS,
+        minimum=0.0,
+    )
+    ceiling = _read_float_env(
+        'DI_EFFECT_MERMAID_ADAPTIVE_MAX_SECONDS',
+        _DEFAULT_ADAPTIVE_MAX_SECONDS,
+        minimum=floor,
+    )
+    return round(min(max(adaptive, floor), ceiling), 3)
+
+
+def _percentile(values: List[float], quantile: float) -> float:
+    """Return percentile value for quantile in [0, 1]."""
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    index = round((len(ordered) - 1) * quantile)
+    index = max(0, min(index, len(ordered) - 1))
+    return float(ordered[index])
+
+
+def _winsorize_samples(samples: List[float], *, trim_ratio: float) -> List[float]:
+    """Winsorize samples to reduce outlier impact."""
+    if not samples:
+        return []
+    if trim_ratio <= 0.0:
+        return list(samples)
+    low = _percentile(samples, trim_ratio)
+    high = _percentile(samples, 1.0 - trim_ratio)
+    if high < low:
+        low, high = high, low
+    return [min(max(value, low), high) for value in samples]
+
+
+def _read_int_env(name: str, default: int, *, minimum: int = 0) -> int:
+    """Read bounded integer env var with fallback."""
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    try:
+        parsed = int(raw)
+    except ValueError:
+        return default
+    return max(minimum, parsed)
+
+
+def _read_float_env(
+    name: str,
+    default: float,
+    *,
+    minimum: float = 0.0,
+    maximum: Optional[float] = None,
+) -> float:
+    """Read bounded float env var with fallback."""
+    raw = os.environ.get(name)
+    if raw is None:
+        value = default
+    else:
+        try:
+            value = float(raw)
+        except ValueError:
+            value = default
+    value = max(minimum, value)
+    if maximum is not None:
+        value = min(maximum, value)
+    return value
+
+
+def _read_workflow_history(path: Path) -> List[float]:
+    """Read workflow duration history samples."""
+    if not path.is_file():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return []
+    if isinstance(payload, list):
+        return _coerce_history_samples(payload)
+    if isinstance(payload, dict):
+        return _coerce_history_samples(payload.get('samples', []))
+    return []
+
+
+def _coerce_history_samples(raw: object) -> List[float]:
+    """Coerce history sample list into valid non-negative float list."""
+    if not isinstance(raw, list):
+        return []
+    result: List[float] = []
+    for item in raw:
+        if isinstance(item, bool):
+            continue
+        if isinstance(item, (int, float)):
+            value = float(item)
+            if value >= 0.0:
+                result.append(value)
+    return result
+
+
+def _write_workflow_history(path: Path, samples: List[float]) -> None:
+    """Write workflow duration history samples."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        'samples': samples,
+        'count': len(samples),
+    }
+    path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+    )
+
+
+def _read_workflow_seconds(report_path: Path) -> Optional[float]:
+    """Read workflow_seconds from agentic pipeline report."""
+    if not report_path.is_file():
+        return None
+    try:
+        payload = json.loads(report_path.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    summary = payload.get('summary')
+    if not isinstance(summary, dict):
+        return None
+    durations = summary.get('durations')
+    if not isinstance(durations, dict):
+        return None
+    value = durations.get('workflow_seconds')
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        parsed = float(value)
+        if parsed >= 0.0:
+            return parsed
+    return None
+
+
+def _record_workflow_history(*, history_path: Path, pipeline_report_path: Path) -> None:
+    """Append latest workflow duration sample to history file."""
+    sample = _read_workflow_seconds(pipeline_report_path)
+    if sample is None:
+        return
+    samples = _read_workflow_history(history_path)
+    samples.append(sample)
+    limit = _read_int_env('DI_EFFECT_MERMAID_HISTORY_LIMIT', _MAX_HISTORY_SAMPLES, minimum=5)
+    if len(samples) > limit:
+        samples = samples[-limit:]
+    _write_workflow_history(history_path, samples)
 
 
 def _select_scope_paths(*, root: Path, candidates: List[Path]) -> List[str]:

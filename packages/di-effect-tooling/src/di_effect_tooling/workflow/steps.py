@@ -172,7 +172,6 @@ def run_labeled_steps_partitioned(
 
     Returns:
         int: Zero when all steps pass, else first failing exit code.
-
     """
     normalized = [_normalize_step(step) for step in steps]
     primary_len = max(0, primary_count)
@@ -262,7 +261,6 @@ def _default_execute(
 
     Returns:
         int: Process exit code.
-
     """
     env_map = dict(env) if env is not None else None
     result = run_command(
@@ -279,7 +277,6 @@ def _os_cpu_count() -> int:
 
     Returns:
         int: CPU count, falling back to the default worker cap.
-
     """
     from os import cpu_count
 

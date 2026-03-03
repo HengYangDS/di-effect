@@ -1,0 +1,47 @@
+---
+name: di-effect-skill-evolution-ops
+description: Continuously discover, prioritize, and evolve skill opportunities in di-effect from telemetry signals (DECP-2 events, assumptions, and quality reports). Use when improving the skills portfolio, deciding whether to create/update/retire skills, or setting up autonomous skill evolution loops tied to daily unattended runs.
+---
+
+# di-effect Skill Evolution Ops
+
+## Overview
+
+Use this skill to run a closed-loop process: detect opportunity signals, rank them with explicit
+scoring, and convert top opportunities into concrete skill creation or update actions.
+
+---
+
+## Workflow
+
+1. Discover opportunities from telemetry.
+1. Run `python -m scripts.maintenance.discover_skill_opportunities`.
+1. Review `var/artifacts/skills/opportunities.json` and `opportunities.md`.
+1. Sync top opportunities into DECP-2 backlog.
+1. Run `python -m scripts.maintenance.sync_skill_evolution_tasks --apply`.
+1. Review `var/artifacts/skills/opportunity_tasks.json`.
+1. Classify top items.
+1. `action=update`: patch existing skill (`SKILL.md`, `agents/openai.yaml`, references).
+1. `action=create`: scaffold a new skill with `skill-creator` process and add references.
+1. Execute evolution changes.
+1. Run `quick_validate.py` for touched skills.
+1. Run targeted markdown checks for modified skill files.
+1. Close the loop.
+1. Re-run discovery and confirm score/trend changes (new/up/down/flat).
+1. If an opportunity remains persistent, split it into narrower domain skills.
+
+---
+
+## Decision Rules
+
+- Prioritize opportunities with high `revisit_hits`, `gate_failures`, and `coverage_gap`.
+- Treat repeated domain signals without mapped skill as `create` candidates.
+- Do not auto-retire skills in one pass; mark as deprecate candidate and observe one more cycle.
+- Keep skill edits small and testable; avoid broad multi-domain monolithic skills.
+
+---
+
+## References
+
+- Mechanism details and commands:
+  [references/skill_evolution_reference.md](references/skill_evolution_reference.md)

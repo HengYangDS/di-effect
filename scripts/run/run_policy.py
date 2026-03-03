@@ -1178,6 +1178,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_script_literals.py'],
         ),
         _make_step(
+            'Check cross-platform compatibility',
+            [sys.executable, 'scripts/checks/check_cross_platform_compat.py'],
+        ),
+        _make_step(
             'Check guidelines links',
             [sys.executable, 'scripts/checks/check_guidelines_links.py'],
             requires=['markdown'],

@@ -21,8 +21,10 @@ from di_effect_tooling.docs.paths import partition_docs
 from di_effect_tooling.docs.paths import rel_paths
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.steps import run_labeled_command
 from di_effect_tooling.workflow.steps import run_labeled_steps_partitioned
 from scripts._internal.doc_checks import _build_doc_check_steps
 
@@ -85,6 +87,12 @@ MERMAID_CONFIG_OPTION = typer.Option(
     help='Mermaid CLI config file path override.',
 )
 
+AUTO_OPTIMIZE_OPTION = typer.Option(
+    False,
+    '--auto-optimize/--no-auto-optimize',
+    help='Run docs opportunity scan (detect-only) before fast checks.',
+)
+
 
 @app.command()
 def run(  # noqa: PLR0913 - CLI options surface
@@ -97,6 +105,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     mermaid_jobs: Optional[int] = MERMAID_JOBS_OPTION,
     mermaid_cache: Optional[bool] = MERMAID_CACHE_OPTION,
     mermaid_config: Optional[str] = MERMAID_CONFIG_OPTION,
+    auto_optimize: bool = AUTO_OPTIMIZE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -113,6 +122,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         mermaid_jobs: Override Mermaid render parallelism.
         mermaid_cache: Toggle Mermaid render cache.
         mermaid_config: Mermaid CLI config file path override.
+        auto_optimize: Run docs opportunity scan (detect-only) before checks.
         config_path: Optional configuration file path.
         config_section: Optional configuration section name.
         log_json: When True, emit log output as JSON.
@@ -129,6 +139,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         mermaid_jobs=mermaid_jobs,
         mermaid_cache=mermaid_cache,
         mermaid_config=mermaid_config,
+        auto_optimize=auto_optimize,
     )
     apply_cli_options(
         ctx,
@@ -148,9 +159,19 @@ def run(  # noqa: PLR0913 - CLI options surface
         emit_line('No markdown files to check.')
         return 0
 
+    rel_md_paths = rel_paths(root, md_paths)
+    if args.auto_optimize:
+        optimize_exit = run_labeled_command(
+            'Docs opportunity scan',
+            _build_auto_optimize_command(rel_md_paths),
+            cwd=root,
+        )
+        if optimize_exit != 0:
+            return optimize_exit
+
     docs_paths, ssot_paths = partition_docs(root, md_paths)
     steps = _build_doc_check_steps(
-        rel_all=rel_paths(root, md_paths),
+        rel_all=rel_md_paths,
         rel_docs=rel_paths(root, docs_paths) if docs_paths else [],
         rel_ssot=rel_paths(root, ssot_paths) if ssot_paths else [],
         doc_jobs=args.doc_jobs,
@@ -220,6 +241,18 @@ def _resolve_markdown_paths(args: SimpleNamespace, root: Path) -> Optional[List[
     if raw_paths:
         return sorted(resolve_doc_paths(root, paths=raw_paths, repo_root=root))
     return _collect_changed_markdown(root, base=args.base, head=args.head)
+
+
+def _build_auto_optimize_command(rel_paths_input: List[str]) -> List[str]:
+    """Build docs opportunity scan command for a markdown scope."""
+    command = build_module_command(
+        'scripts.maintenance.auto_optimize_docs',
+        '--detect-only',
+        '--no-checks',
+        '--fail-on-unfixed',
+    )
+    command.extend(rel_paths_input)
+    return command
 
 
 # ============================================================================

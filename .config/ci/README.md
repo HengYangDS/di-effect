@@ -26,7 +26,13 @@ or `make ci` when make is available).
 - Generate GitHub workflow: `python -m scripts.sync.sync_ci_templates --target github --force`
 - Generate GitLab pipeline: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
 - Validate template drift: `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`
+- Enforce generated file presence while checking:
+  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 - Local full gate (platform-agnostic): `python -m scripts.run.run_ci_pipeline --mode full`
+- Local full gate with automatic cross-platform safe fixes:
+  `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
+- Local full gate with proactive docs opportunity scan:
+  `python -m scripts.run.run_ci_pipeline --mode full --auto-optimize-docs`
 - Make alias (optional): `make ci`
 
 ---
@@ -39,11 +45,21 @@ or `make ci` when make is available).
 - Policy runs generate `var/reports/compliance/format-compliance.json`; archive it as a CI artifact
   when available.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1` scopes markdown/doc checks to changed markdown files.
+- Fast Mermaid gate performance cap can be tuned with `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS`.
+  Threshold source priority is:
+  `--max-workflow-seconds` CLI > `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS` >
+  adaptive history > default `6.0`.
+  With cache enabled, if this variable is unset, the gate can auto-raise from recent
+  `workflow_seconds` history under `var/artifacts/docs/diagram-design/workflow_seconds_history.json`.
+  Adaptive tuning knobs: `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SAMPLES`,
+  `DI_EFFECT_MERMAID_ADAPTIVE_WINDOW`, `DI_EFFECT_MERMAID_ADAPTIVE_TRIM_RATIO`,
+  `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SECONDS`, `DI_EFFECT_MERMAID_ADAPTIVE_MAX_SECONDS`, and
+  history retention `DI_EFFECT_MERMAID_HISTORY_LIMIT`.
 - CLI smoke caches live under `var/cache/cli_smoke.json` plus related `var/cache/cli_*.json`; cache
   them in CI to speed repeated policy runs.
 - GitHub template includes a weekly schedule; remove or adjust as needed.
 - GitHub template includes a cross-platform smoke matrix (`ubuntu-latest`, `windows-latest`,
-  `macos-latest`) for lock-marker + fast-test verification.
+  `macos-latest`) for cross-platform compatibility + lock-marker + fast-test verification.
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - Additional jobs validate pydantic v1 vs v2 compatibility using optional lockfiles.
 - Pydantic2 profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in

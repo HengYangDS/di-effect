@@ -1,0 +1,793 @@
+"""Discover and rank skill evolution opportunities from repo telemetry."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import re
+from datetime import datetime
+from datetime import timedelta
+from datetime import timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Tuple
+from xml.etree import ElementTree as ET
+
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+TARGET_COVERAGE_DEFAULT = 0.95
+WINDOW_DAYS_DEFAULT = 14
+TOP_DEFAULT = 12
+COVERAGE_SIGNAL_FLOOR = 0.50
+
+DOMAIN_SKILL_MAP = {
+    'coordination': 'di-effect-decp2-coordination',
+    'docs-governance': 'di-effect-ssot-doc-governance',
+    'mcp-profile': 'di-effect-mcp-profile-ops',
+    'quality-gates': 'di-effect-quality-gate-triage',
+    'feature-delivery': 'di-effect-feature-delivery',
+    'skills-platform': 'di-effect-skill-evolution-ops',
+}
+
+PATH_DOMAIN_RULES = [
+    (('docs/ssot/', 'docs/', 'rules/'), 'docs-governance'),
+    (('tools/mcp/',), 'mcp-profile'),
+    (('var/tools/agents/', '.config/tooling/agents/'), 'coordination'),
+    (
+        (
+            'scripts/checks/',
+            'scripts/run/run_policy',
+            'scripts/run/run_tests',
+            'scripts/run/run_changed_tests',
+            'tests/',
+            'pyproject.toml',
+            'tox.ini',
+        ),
+        'quality-gates',
+    ),
+    (('skills/',), 'skills-platform'),
+    (('packages/', 'examples/', 'tools/'), 'feature-delivery'),
+]
+
+TEXT_DOMAIN_KEYWORDS = {
+    'coordination': ('decp', 'agent', 'claim', 'release', 'autopilot'),
+    'docs-governance': ('ssot', 'doc', 'registry', 'guideline', 'adr'),
+    'mcp-profile': ('mcp', 'profile', 'inspector', 'doctor', 'render'),
+    'quality-gates': ('coverage', 'test', 'policy', 'lint', 'mypy', 'gate'),
+    'skills-platform': ('skill', 'skills', 'agent instruction', 'opportunity'),
+    'feature-delivery': ('package', 'module', 'api', 'refactor', 'feature'),
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Discover and rank skill evolution opportunities.', add_completion=False)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    skills_root: str = typer.Option(
+        'skills',
+        '--skills-root',
+        help='Skills directory root.',
+    ),
+    evidence_root: str = typer.Option(
+        'var/evidence',
+        '--evidence-root',
+        help='Evidence directory root used for assumptions scan.',
+    ),
+    events_path: str = typer.Option(
+        'var/tools/agents/events.log',
+        '--events-path',
+        help='DECP-2 events log path (jsonl).',
+    ),
+    tests_summary_path: str = typer.Option(
+        'var/reports/tests/summary.json',
+        '--tests-summary-path',
+        help='Test summary json path.',
+    ),
+    coverage_xml_path: str = typer.Option(
+        'var/reports/tests/coverage.xml',
+        '--coverage-xml-path',
+        help='Coverage xml path.',
+    ),
+    output_json: str = typer.Option(
+        'var/artifacts/skills/opportunities.json',
+        '--output-json',
+        help='Latest opportunity report json path.',
+    ),
+    output_markdown: str = typer.Option(
+        'var/artifacts/skills/opportunities.md',
+        '--output-markdown',
+        help='Latest opportunity report markdown path.',
+    ),
+    window_days: int = typer.Option(
+        WINDOW_DAYS_DEFAULT,
+        '--window-days',
+        help='Telemetry window in days.',
+    ),
+    top: int = typer.Option(
+        TOP_DEFAULT,
+        '--top',
+        help='Maximum number of opportunities to keep.',
+    ),
+    target_coverage: float = typer.Option(
+        TARGET_COVERAGE_DEFAULT,
+        '--target-coverage',
+        help='Coverage target as ratio (0-1).',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run opportunity discovery and write reports."""
+    args = SimpleNamespace(
+        skills_root=skills_root,
+        evidence_root=evidence_root,
+        events_path=events_path,
+        tests_summary_path=tests_summary_path,
+        coverage_xml_path=coverage_xml_path,
+        output_json=output_json,
+        output_markdown=output_markdown,
+        window_days=window_days,
+        top=top,
+        target_coverage=target_coverage,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    if args.window_days < 1:
+        raise typer.BadParameter('window-days must be >= 1')
+    if args.top < 1:
+        raise typer.BadParameter('top must be >= 1')
+    if args.target_coverage <= 0.0 or args.target_coverage > 1.0:
+        raise typer.BadParameter('target-coverage must be between 0 and 1')
+
+    root = repo_root()
+    output_json_path = root / args.output_json
+    output_markdown_path = root / args.output_markdown
+    payload = _build_report(
+        root=root,
+        skills_root=root / args.skills_root,
+        evidence_root=root / args.evidence_root,
+        events_path=root / args.events_path,
+        tests_summary_path=root / args.tests_summary_path,
+        coverage_xml_path=root / args.coverage_xml_path,
+        previous_report_path=output_json_path,
+        window_days=args.window_days,
+        top=args.top,
+        target_coverage=args.target_coverage,
+    )
+    _write_report(payload, output_json_path, output_markdown_path)
+    emit_line(
+        'Skill opportunities: {0} item(s), output={1}'.format(
+            len(payload.get('opportunities', [])),
+            output_json_path,
+        )
+    )
+    return 0
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _build_report(
+    *,
+    root: Path,
+    skills_root: Path,
+    evidence_root: Path,
+    events_path: Path,
+    tests_summary_path: Path,
+    coverage_xml_path: Path,
+    previous_report_path: Path,
+    window_days: int,
+    top: int,
+    target_coverage: float,
+) -> Dict[str, object]:
+    """Build the opportunity report payload."""
+    skill_catalog = _load_skill_catalog(skills_root)
+    previous_payload = _load_json(output_path=previous_report_path)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
+    domain_signals = _init_domain_signals()
+
+    event_rows = _load_jsonl(events_path)
+    _apply_event_signals(domain_signals, event_rows, cutoff)
+
+    assumptions = _load_assumptions(evidence_root)
+    _apply_assumption_signals(domain_signals, assumptions)
+
+    quality = _collect_quality_signals(
+        tests_summary_path=tests_summary_path,
+        coverage_xml_path=coverage_xml_path,
+        target_coverage=target_coverage,
+    )
+    _apply_quality_signals(domain_signals, quality)
+
+    opportunities = _rank_opportunities(
+        domain_signals=domain_signals,
+        existing_skills=skill_catalog,
+        top=top,
+    )
+    _apply_trends(opportunities, previous_payload)
+    metrics = _build_metrics(opportunities, previous_payload)
+
+    return {
+        'generated_at': _utc_now(),
+        'window_days': window_days,
+        'inputs': {
+            'root': str(root),
+            'skills_root': str(skills_root),
+            'evidence_root': str(evidence_root),
+            'events_path': str(events_path),
+            'tests_summary_path': str(tests_summary_path),
+            'coverage_xml_path': str(coverage_xml_path),
+        },
+        'skills': sorted(skill_catalog.keys()),
+        'quality': quality,
+        'metrics': metrics,
+        'opportunities': opportunities,
+    }
+
+
+def _load_skill_catalog(skills_root: Path) -> Dict[str, Dict[str, str]]:
+    """Load available skills from SKILL.md frontmatter."""
+    catalog: Dict[str, Dict[str, str]] = {}
+    if not skills_root.exists():
+        return catalog
+    for entry in sorted(skills_root.iterdir()):
+        if not entry.is_dir():
+            continue
+        skill_md = entry / 'SKILL.md'
+        if not skill_md.exists():
+            continue
+        frontmatter = _parse_frontmatter(skill_md)
+        name = frontmatter.get('name') or entry.name
+        catalog[name] = {
+            'path': str(skill_md),
+            'description': frontmatter.get('description', ''),
+        }
+    return catalog
+
+
+def _parse_frontmatter(path: Path) -> Dict[str, str]:
+    """Parse simple YAML frontmatter fields from SKILL.md."""
+    text = path.read_text(encoding='utf-8')
+    lines = text.splitlines()
+    if len(lines) < 3 or lines[0].strip() != '---':
+        return {}
+    payload: Dict[str, str] = {}
+    for line in lines[1:]:
+        if line.strip() == '---':
+            break
+        if ':' not in line:
+            continue
+        key, value = line.split(':', 1)
+        payload[key.strip()] = value.strip().strip('"')
+    return payload
+
+
+def _load_jsonl(path: Path) -> List[Dict[str, object]]:
+    """Load JSONL rows from path."""
+    if not path.exists():
+        return []
+    rows: List[Dict[str, object]] = []
+    for raw_line in path.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            payload = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(payload, dict):
+            rows.append(payload)
+    return rows
+
+
+def _load_assumptions(evidence_root: Path) -> List[Dict[str, object]]:
+    """Load assumption records from evidence directories."""
+    rows: List[Dict[str, object]] = []
+    if not evidence_root.exists():
+        return rows
+    for path in evidence_root.rglob('assumptions.json'):
+        try:
+            payload = json.loads(path.read_text(encoding='utf-8'))
+        except ValueError:
+            continue
+        if not isinstance(payload, list):
+            continue
+        for item in payload:
+            if isinstance(item, dict):
+                rows.append(item)
+    return rows
+
+
+def _collect_quality_signals(
+    *,
+    tests_summary_path: Path,
+    coverage_xml_path: Path,
+    target_coverage: float,
+) -> Dict[str, object]:
+    """Collect gate and coverage signals from test reports."""
+    status = 'missing'
+    gate_failures = 0
+    failed_tests = 0
+    if tests_summary_path.exists():
+        summary = _load_json(output_path=tests_summary_path)
+        status = str(summary.get('status') or 'unknown')
+        exit_code = int(summary.get('exit_code') or 0)
+        outcomes = summary.get('outcomes')
+        if isinstance(outcomes, dict):
+            failed_tests = int(outcomes.get('failed') or 0) + int(outcomes.get('error') or 0)
+        if exit_code != 0 or failed_tests > 0:
+            gate_failures = 1
+    coverage_ratio = None
+    coverage_gap = 0.0
+    hotspots: List[Dict[str, object]] = []
+    if coverage_xml_path.exists():
+        coverage_ratio, hotspots = _extract_coverage_hotspots(coverage_xml_path)
+        if (
+            coverage_ratio is not None
+            and coverage_ratio >= COVERAGE_SIGNAL_FLOOR
+            and coverage_ratio < target_coverage
+        ):
+            coverage_gap = round(target_coverage - coverage_ratio, 6)
+        elif coverage_ratio is not None and coverage_ratio < COVERAGE_SIGNAL_FLOOR:
+            hotspots = []
+    return {
+        'status': status,
+        'gate_failures': gate_failures,
+        'failed_tests': failed_tests,
+        'coverage_ratio': coverage_ratio,
+        'target_coverage': target_coverage,
+        'coverage_signal_floor': COVERAGE_SIGNAL_FLOOR,
+        'coverage_gap': coverage_gap,
+        'hotspots': hotspots,
+    }
+
+
+def _extract_coverage_hotspots(path: Path) -> Tuple[Optional[float], List[Dict[str, object]]]:
+    """Extract total coverage and top missed-line hotspots from coverage XML."""
+    try:
+        root = ET.fromstring(path.read_text(encoding='utf-8'))
+    except ET.ParseError:
+        return None, []
+    ratio = _safe_float(root.attrib.get('line-rate'))
+    misses_by_file: Dict[str, int] = {}
+    for class_node in root.findall('.//class'):
+        filename = str(class_node.attrib.get('filename') or '').strip()
+        if not filename:
+            continue
+        missed = 0
+        for line_node in class_node.findall('./lines/line'):
+            hits = int(line_node.attrib.get('hits') or 0)
+            if hits == 0:
+                missed += 1
+        if missed > 0:
+            misses_by_file[filename] = misses_by_file.get(filename, 0) + missed
+    hotspots = [
+        {'file': file_path, 'missed_lines': missed}
+        for file_path, missed in sorted(
+            misses_by_file.items(),
+            key=lambda item: (-item[1], item[0]),
+        )[:8]
+    ]
+    return ratio, hotspots
+
+
+def _init_domain_signals() -> Dict[str, Dict[str, object]]:
+    """Initialize per-domain signal buckets."""
+    domains = set(DOMAIN_SKILL_MAP.keys()) | {'general'}
+    result: Dict[str, Dict[str, object]] = {}
+    for domain in sorted(domains):
+        result[domain] = {
+            'task_hits': 0,
+            'revisit_hits': 0,
+            'gate_failures': 0,
+            'coverage_gap': 0.0,
+            'samples': [],
+        }
+    return result
+
+
+def _apply_event_signals(
+    domain_signals: Dict[str, Dict[str, object]],
+    rows: Iterable[Dict[str, object]],
+    cutoff: datetime,
+) -> None:
+    """Apply task and file activity signals from events."""
+    for row in rows:
+        ts = _parse_ts(str(row.get('ts') or ''))
+        if ts is not None and ts < cutoff:
+            continue
+        files = _extract_event_files(row)
+        domains = set()
+        for file_path in files:
+            domain = _classify_path(file_path)
+            domains.add(domain)
+            _add_sample(domain_signals[domain], file_path)
+        for domain in domains:
+            domain_signals[domain]['task_hits'] = int(domain_signals[domain]['task_hits']) + 1
+
+
+def _apply_assumption_signals(
+    domain_signals: Dict[str, Dict[str, object]],
+    assumptions: Iterable[Dict[str, object]],
+) -> None:
+    """Apply revisit assumption signals."""
+    for item in assumptions:
+        if not bool(item.get('revisit')):
+            continue
+        text = ' '.join(
+            [
+                str(item.get('context') or ''),
+                str(item.get('decision') or ''),
+                str(item.get('reason') or ''),
+            ]
+        )
+        domain = _classify_text(text)
+        domain_signals[domain]['revisit_hits'] = int(domain_signals[domain]['revisit_hits']) + 1
+        _add_sample(domain_signals[domain], 'assumption: {0}'.format(text.strip()[:140]))
+
+
+def _apply_quality_signals(
+    domain_signals: Dict[str, Dict[str, object]],
+    quality: Dict[str, object],
+) -> None:
+    """Apply quality gate and coverage signals to quality domain."""
+    bucket = domain_signals['quality-gates']
+    bucket['gate_failures'] = int(quality.get('gate_failures') or 0)
+    bucket['coverage_gap'] = float(quality.get('coverage_gap') or 0.0)
+    for hotspot in quality.get('hotspots', []):
+        if not isinstance(hotspot, dict):
+            continue
+        file_path = str(hotspot.get('file') or '')
+        missed = int(hotspot.get('missed_lines') or 0)
+        _add_sample(bucket, 'coverage hotspot: {0} ({1} missed)'.format(file_path, missed))
+
+
+def _rank_opportunities(
+    *,
+    domain_signals: Dict[str, Dict[str, object]],
+    existing_skills: Dict[str, Dict[str, str]],
+    top: int,
+) -> List[Dict[str, object]]:
+    """Rank domain signals into create/update opportunities."""
+    opportunities: List[Dict[str, object]] = []
+    for domain, signals in domain_signals.items():
+        if domain == 'general':
+            continue
+        task_hits = int(signals['task_hits'])
+        revisit_hits = int(signals['revisit_hits'])
+        gate_failures = int(signals['gate_failures'])
+        coverage_gap = float(signals['coverage_gap'])
+        score = task_hits * 3 + revisit_hits * 6 + gate_failures * 10 + round(coverage_gap * 100)
+        if score <= 0:
+            continue
+        target_skill = DOMAIN_SKILL_MAP.get(domain, '')
+        has_skill = bool(target_skill and target_skill in existing_skills)
+        action = 'update' if has_skill else 'create'
+        suggested = target_skill or _suggest_skill_name(domain)
+        if action == 'create':
+            score += 8
+        opportunity_id = '{0}:{1}:{2}'.format(action, suggested, domain)
+        opportunities.append(
+            {
+                'id': opportunity_id,
+                'domain': domain,
+                'action': action,
+                'target_skill': target_skill if has_skill else None,
+                'suggested_skill_name': suggested if action == 'create' else None,
+                'score': score,
+                'signals': {
+                    'task_hits': task_hits,
+                    'revisit_hits': revisit_hits,
+                    'gate_failures': gate_failures,
+                    'coverage_gap': round(coverage_gap, 6),
+                },
+                'samples': list(signals['samples']),
+                'rationale': _build_rationale(
+                    domain=domain,
+                    action=action,
+                    task_hits=task_hits,
+                    revisit_hits=revisit_hits,
+                    gate_failures=gate_failures,
+                    coverage_gap=coverage_gap,
+                ),
+            }
+        )
+    opportunities.sort(key=lambda item: (-int(item['score']), str(item['id'])))
+    return opportunities[:top]
+
+
+def _apply_trends(
+    opportunities: List[Dict[str, object]],
+    previous_payload: Dict[str, object],
+) -> None:
+    """Attach trend labels based on previous report snapshot."""
+    prev_map: Dict[str, int] = {}
+    previous = previous_payload.get('opportunities')
+    if isinstance(previous, list):
+        for item in previous:
+            if not isinstance(item, dict):
+                continue
+            prev_id = str(item.get('id') or '')
+            if not prev_id:
+                continue
+            prev_map[prev_id] = int(item.get('score') or 0)
+    for item in opportunities:
+        item_id = str(item.get('id') or '')
+        score = int(item.get('score') or 0)
+        previous_score = prev_map.get(item_id)
+        if previous_score is None:
+            item['trend'] = 'new'
+            item['delta'] = None
+            continue
+        delta = score - previous_score
+        item['delta'] = delta
+        if delta > 0:
+            item['trend'] = 'up'
+        elif delta < 0:
+            item['trend'] = 'down'
+        else:
+            item['trend'] = 'flat'
+
+
+def _build_metrics(
+    opportunities: List[Dict[str, object]],
+    previous_payload: Dict[str, object],
+) -> Dict[str, int]:
+    """Build summary metrics for dashboarding."""
+    current_ids = {str(item.get('id') or '') for item in opportunities}
+    previous_ids = set()
+    previous = previous_payload.get('opportunities')
+    if isinstance(previous, list):
+        for item in previous:
+            if isinstance(item, dict):
+                previous_ids.add(str(item.get('id') or ''))
+    previous_ids.discard('')
+    current_ids.discard('')
+    return {
+        'current_count': len(current_ids),
+        'new_count': len(current_ids - previous_ids),
+        'resolved_count': len(previous_ids - current_ids),
+        'persistent_count': len(current_ids & previous_ids),
+    }
+
+
+def _write_report(
+    payload: Dict[str, object], output_json_path: Path, output_markdown_path: Path
+) -> None:
+    """Write latest report and history snapshots."""
+    output_json_path.parent.mkdir(parents=True, exist_ok=True)
+    output_markdown_path.parent.mkdir(parents=True, exist_ok=True)
+    output_json_path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+    )
+    output_markdown_path.write_text(_render_markdown(payload), encoding='utf-8')
+    history_dir = output_json_path.parent / 'history'
+    history_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
+    history_path = history_dir / 'opportunities_{0}.json'.format(stamp)
+    history_path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+    )
+
+
+def _render_markdown(payload: Dict[str, object]) -> str:
+    """Render markdown summary from report payload."""
+    lines = []
+    lines.append('# Skills Opportunity Report')
+    lines.append('')
+    lines.append('- Generated at: {0}'.format(payload.get('generated_at')))
+    lines.append('- Window days: {0}'.format(payload.get('window_days')))
+    metrics = payload.get('metrics', {})
+    if isinstance(metrics, dict):
+        lines.append('- Current opportunities: {0}'.format(metrics.get('current_count', 0)))
+        lines.append('- New opportunities: {0}'.format(metrics.get('new_count', 0)))
+        lines.append('- Resolved opportunities: {0}'.format(metrics.get('resolved_count', 0)))
+    lines.append('')
+    lines.append('## Ranked Opportunities')
+    lines.append('')
+    lines.append('| rank | score | trend | action | domain | target | key signals |')
+    lines.append('| ---: | ---: | --- | --- | --- | --- | --- |')
+    opportunities = payload.get('opportunities', [])
+    if isinstance(opportunities, list) and opportunities:
+        for idx, item in enumerate(opportunities, start=1):
+            if not isinstance(item, dict):
+                continue
+            signals = item.get('signals', {})
+            signal_text = '-'
+            if isinstance(signals, dict):
+                signal_text = 'tasks={0}, revisit={1}, gate={2}, cov_gap={3}'.format(
+                    signals.get('task_hits', 0),
+                    signals.get('revisit_hits', 0),
+                    signals.get('gate_failures', 0),
+                    signals.get('coverage_gap', 0),
+                )
+            target = item.get('target_skill') or item.get('suggested_skill_name') or '-'
+            lines.append(
+                '| {0} | {1} | {2} | {3} | {4} | `{5}` | {6} |'.format(
+                    idx,
+                    item.get('score', 0),
+                    item.get('trend', 'new'),
+                    item.get('action', '-'),
+                    item.get('domain', '-'),
+                    target,
+                    signal_text,
+                )
+            )
+    else:
+        lines.append('| 1 | 0 | flat | monitor | general | `-` | no actionable signals |')
+    lines.append('')
+    lines.append('## Automation Loop')
+    lines.append('')
+    lines.append('- Run daily: `python -m scripts.maintenance.discover_skill_opportunities`')
+    lines.append(
+        '- Sync backlog: `python -m scripts.maintenance.sync_skill_evolution_tasks --apply`'
+    )
+    lines.append('- Consume output: `var/artifacts/skills/opportunities.json`')
+    lines.append('- Task sync report: `var/artifacts/skills/opportunity_tasks.json`')
+    lines.append('- Track trends: `var/artifacts/skills/history/`')
+    return '\n'.join(lines) + '\n'
+
+
+def _extract_event_files(row: Dict[str, object]) -> List[str]:
+    """Extract file list from event row and payload."""
+    files = row.get('files')
+    if isinstance(files, list):
+        return [str(item) for item in files if str(item).strip()]
+    payload = row.get('payload')
+    if isinstance(payload, dict):
+        nested = payload.get('files')
+        if isinstance(nested, list):
+            return [str(item) for item in nested if str(item).strip()]
+    return []
+
+
+def _classify_path(path: str) -> str:
+    """Classify file path into a domain."""
+    normalized = path.replace('\\', '/').strip().lower().lstrip('./')
+    for prefixes, domain in PATH_DOMAIN_RULES:
+        for prefix in prefixes:
+            if normalized.startswith(prefix):
+                return domain
+    return 'general'
+
+
+def _classify_text(text: str) -> str:
+    """Classify free-form text into a domain by keyword."""
+    lower = text.lower()
+    for domain, keywords in TEXT_DOMAIN_KEYWORDS.items():
+        for keyword in keywords:
+            if keyword in lower:
+                return domain
+    return 'general'
+
+
+def _suggest_skill_name(domain: str) -> str:
+    """Suggest a normalized skill name for a domain."""
+    slug = re.sub(r'[^a-z0-9-]+', '-', domain.lower()).strip('-')
+    if not slug:
+        slug = 'general'
+    return 'di-effect-{0}'.format(slug)
+
+
+def _build_rationale(
+    *,
+    domain: str,
+    action: str,
+    task_hits: int,
+    revisit_hits: int,
+    gate_failures: int,
+    coverage_gap: float,
+) -> str:
+    """Build a concise rationale string."""
+    parts = [
+        'domain={0}'.format(domain),
+        'action={0}'.format(action),
+        'task_hits={0}'.format(task_hits),
+        'revisit_hits={0}'.format(revisit_hits),
+        'gate_failures={0}'.format(gate_failures),
+    ]
+    if coverage_gap > 0:
+        parts.append('coverage_gap={0:.3f}'.format(coverage_gap))
+    return ', '.join(parts)
+
+
+def _add_sample(bucket: Dict[str, object], sample: str) -> None:
+    """Append sample while keeping a small fixed-size list."""
+    samples = bucket.get('samples')
+    if not isinstance(samples, list):
+        samples = []
+        bucket['samples'] = samples
+    if sample in samples:
+        return
+    samples.append(sample)
+    if len(samples) > 6:
+        del samples[0]
+
+
+def _load_json(*, output_path: Path) -> Dict[str, object]:
+    """Load JSON object from path."""
+    if not output_path.exists():
+        return {}
+    try:
+        payload = json.loads(output_path.read_text(encoding='utf-8'))
+    except ValueError:
+        return {}
+    if isinstance(payload, dict):
+        return payload
+    return {}
+
+
+def _parse_ts(raw: str) -> Optional[datetime]:
+    """Parse an event timestamp."""
+    value = raw.strip()
+    if not value:
+        return None
+    try:
+        if value.endswith('Z'):
+            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+        parsed = datetime.fromisoformat(value)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _safe_float(raw: object) -> Optional[float]:
+    """Parse a float value safely."""
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def _utc_now() -> str:
+    """Return current UTC timestamp."""
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -5,6 +5,8 @@ All Docs
    :maxdepth: 1
 
    ../ARCHITECTURE
+   ../CI_CONTRACT
+   ../CI_EXECUTION_CHECKLIST
    ../CONTRIBUTING
    ../DECISIONS
    ../EXAMPLES

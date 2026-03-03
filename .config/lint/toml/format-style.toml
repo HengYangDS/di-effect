@@ -9,10 +9,25 @@ final_newline = true
 indent = 2
 column_width = 120
 
+[principles]
+tiered_line_width = true
+stable_order = true
+multiline_structures = true
+deterministic_lists = true
+low_noise_whitespace = true
+
 [toml]
 reorder_keys = false
 align_entries = false
 trailing_comma = false
+array_trailing_comma = true
+array_auto_expand = true
+array_auto_collapse = false
+compact_arrays = true
+compact_inline_tables = false
+inline_table_expand = true
+allowed_blank_lines = 1
+multiline_arrays_min_items = 2
 
 [json]
 indent = 2
@@ -21,3 +36,14 @@ sort_keys = false
 [yaml]
 indent = 2
 preserve_quotes = true
+line_length = 500
+indent_sequences = "consistent"
+
+[markdown]
+line_length = 100
+ordered_list_style = "one"
+unordered_list_style = "dash"
+heading_style = "atx"
+thematic_break = "---"
+emphasis_marker = "asterisk"
+list_indent = 2

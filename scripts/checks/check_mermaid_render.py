@@ -51,6 +51,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_ROOT = Path('docs')
 DEFAULT_CONFIG = MERMAID_CONFIG
 DEFAULT_OUTPUT = Path('var/artifacts/docs/mermaid')
+DEFAULT_ARTIFACT_INDEX = '.artifact_index.json'
 DEFAULT_MIN_JOBS = 4
 DEFAULT_MAX_JOBS = 16
 DEFAULT_CI_MAX_JOBS = 8
@@ -315,6 +316,61 @@ def _block_hash(block: str, config_hash: str) -> str:
     return digest.hexdigest()
 
 
+def _read_artifact_index(path: Path) -> Dict[str, str]:
+    """Read artifact index mapping SVG names to source markdown paths."""
+    if not path.is_file():
+        return {}
+    try:
+        payload = json.loads(read_text(path, encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(payload, dict):
+        return {}
+    result: Dict[str, str] = {}
+    for key, value in payload.items():
+        if isinstance(key, str) and isinstance(value, str):
+            result[key] = value
+    return result
+
+
+def _write_artifact_index(path: Path, payload: Dict[str, str]) -> None:
+    """Write artifact index JSON for cache lifecycle management."""
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+    )
+
+
+def _prune_stale_scope_artifacts(
+    *,
+    output_dir: Path,
+    artifact_index: Dict[str, str],
+    scope_sources: Set[str],
+    expected_svg_names: Set[str],
+) -> int:
+    """Prune stale artifact bundles for markdown files in current scope."""
+    stale_names = [
+        svg_name
+        for svg_name, source in artifact_index.items()
+        if source in scope_sources and svg_name not in expected_svg_names
+    ]
+    pruned = 0
+    for svg_name in stale_names:
+        stem = Path(svg_name).stem
+        for ext in ('.mmd', '.svg', '.sha256'):
+            try:
+                (output_dir / f'{stem}{ext}').unlink()
+            except FileNotFoundError:
+                pass
+            except OSError:
+                continue
+        artifact_index.pop(svg_name, None)
+        pruned += 1
+    return pruned
+
+
 def _read_int_env(name: str, default: int) -> int:
     """Read an integer from environment with fallback."""
     raw = get_env(name, default=None)
@@ -391,8 +447,13 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     total_blocks = 0
     skipped = 0
     deduped = 0
+    pruned = 0
     render_groups: Dict[str, List[Tuple[Path, int, Path, Path, Path]]] = {}
     ready_outputs: Dict[str, Path] = {}
+    artifact_index_path = output_dir_path / DEFAULT_ARTIFACT_INDEX
+    artifact_index = _read_artifact_index(artifact_index_path)
+    scope_sources: Set[str] = set()
+    expected_svg_names: Set[str] = set()
 
     try:
         config_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
@@ -402,6 +463,8 @@ def _run(  # noqa: C901, PLR0912, PLR0915
 
     for md_path in normalized_paths:
         rel = md_path.relative_to(repo)
+        rel_source = rel.as_posix()
+        scope_sources.add(rel_source)
         blocks = _extract_blocks(md_path)
         if not blocks:
             continue
@@ -417,6 +480,8 @@ def _run(  # noqa: C901, PLR0912, PLR0915
                     'prefer global config or inline theme "base".'.format(rel, start_line),
                 )
             input_path, output_path, hash_path = _artifact_paths(output_dir_path, rel, idx)
+            expected_svg_names.add(output_path.name)
+            artifact_index[output_path.name] = rel_source
             content_hash = _block_hash(render_block, config_hash)
             if args.cache and output_path.exists() and hash_path.exists():
                 try:
@@ -433,7 +498,17 @@ def _run(  # noqa: C901, PLR0912, PLR0915
             )
 
     if total_blocks == 0:
-        emit_line('No Mermaid blocks found.')
+        pruned = _prune_stale_scope_artifacts(
+            output_dir=output_dir_path,
+            artifact_index=artifact_index,
+            scope_sources=scope_sources,
+            expected_svg_names=expected_svg_names,
+        )
+        _write_artifact_index(artifact_index_path, artifact_index)
+        if pruned > 0:
+            emit_line('No Mermaid blocks found. Pruned {0} stale artifact(s).'.format(pruned))
+        else:
+            emit_line('No Mermaid blocks found.')
         return 0
 
     render_tasks: List[
@@ -513,16 +588,25 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     if failures or legacy_theme_violations:
         return 1
 
+    pruned = _prune_stale_scope_artifacts(
+        output_dir=output_dir_path,
+        artifact_index=artifact_index,
+        scope_sources=scope_sources,
+        expected_svg_names=expected_svg_names,
+    )
+    _write_artifact_index(artifact_index_path, artifact_index)
+
     rendered_blocks = total_blocks - skipped
     rendered_invocations = len(render_tasks)
-    if skipped or deduped:
+    if skipped or deduped or pruned:
         emit_line(
             'Rendered {0} Mermaid block(s) using {1} render(s); skipped {2} unchanged block(s), '
-            'reused {3} duplicate block(s).'.format(
+            'reused {3} duplicate block(s), pruned {4} stale artifact(s).'.format(
                 rendered_blocks,
                 rendered_invocations,
                 skipped,
                 deduped,
+                pruned,
             ),
         )
     else:

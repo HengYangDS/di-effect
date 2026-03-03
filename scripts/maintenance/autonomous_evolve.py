@@ -574,8 +574,13 @@ def _sync_steps() -> List[Dict[str, object]]:
     """Return sync steps."""
     return [
         {
-            'name': 'sync_cli_inventory',
-            'command': [sys.executable, 'scripts/sync/sync_cli_inventory.py'],
+            'name': 'harden_collaboration',
+            'command': [
+                sys.executable,
+                'scripts/maintenance/harden_collaboration.py',
+                '--apply',
+                '--refresh-cli-metadata',
+            ],
         },
         {
             'name': 'sync_tooling_lists',
@@ -629,6 +634,27 @@ def _sync_steps() -> List[Dict[str, object]]:
             ],
         },
         {
+            'name': 'style_opportunity_autopilot',
+            'command': [
+                sys.executable,
+                '-m',
+                'scripts.maintenance.style_opportunity_autopilot',
+                '--apply',
+            ],
+        },
+        {
+            'name': 'auto_optimize_docs',
+            'command': [
+                sys.executable,
+                '-m',
+                'scripts.maintenance.auto_optimize_docs',
+                '--apply',
+                '--checks',
+                '--workflow-skip-likec4',
+                '--compare-cache',
+            ],
+        },
+        {
             'name': 'fix_doc_format',
             'command': [
                 sys.executable,
@@ -643,6 +669,18 @@ def _sync_steps() -> List[Dict[str, object]]:
         {
             'name': 'update_design_doc_counts',
             'command': [sys.executable, 'scripts/sync/update_design_doc_counts.py'],
+        },
+        {
+            'name': 'discover_skill_opportunities',
+            'command': [sys.executable, 'scripts/maintenance/discover_skill_opportunities.py'],
+        },
+        {
+            'name': 'sync_skill_evolution_tasks',
+            'command': [
+                sys.executable,
+                'scripts/maintenance/sync_skill_evolution_tasks.py',
+                '--apply',
+            ],
         },
     ]
 

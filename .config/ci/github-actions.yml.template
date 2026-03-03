@@ -287,6 +287,8 @@ jobs:
       - *setup-python-312
       - *upgrade-pip
       - *install-dev-deps-lock
+      - name: Cross-platform compatibility check
+        run: python -m scripts.checks.check_cross_platform_compat
       - name: Lock marker check
         run: python -m scripts.checks.check_lock_platform_markers
       - name: Fast tests (no coverage)

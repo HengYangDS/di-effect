@@ -166,6 +166,8 @@ python -m scripts.run.run_policy
 
 ## Key References
 
+- CI contract: [CI_CONTRACT.md](CI_CONTRACT.md)
+- CI execution checklist: [CI_EXECUTION_CHECKLIST.md](CI_EXECUTION_CHECKLIST.md)
 - Document Registry: [REGISTRY.md](ssot/REGISTRY.md)
 - SSOT Notice: [NOTICE.md](ssot/NOTICE.md)
 - Runbook Registry: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)

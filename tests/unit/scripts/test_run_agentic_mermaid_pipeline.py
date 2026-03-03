@@ -185,6 +185,8 @@ def test_evaluate_quality_gate_fails_when_pending_in_dry_run():
         apply=False,
         fail_on_pending=True,
         max_warnings=0,
+        max_workflow_seconds=None,
+        workflow_seconds=0.1,
         apply_result={
             'blocks_changed': 2,
             'changed_files': ['docs/a.md'],
@@ -202,6 +204,8 @@ def test_evaluate_quality_gate_ignores_pending_after_apply():
         apply=True,
         fail_on_pending=True,
         max_warnings=0,
+        max_workflow_seconds=None,
+        workflow_seconds=0.1,
         apply_result={
             'blocks_changed': 3,
             'changed_files': ['docs/a.md'],
@@ -219,6 +223,8 @@ def test_evaluate_quality_gate_fails_when_warnings_exceed_cap():
         apply=False,
         fail_on_pending=False,
         max_warnings=1,
+        max_workflow_seconds=None,
+        workflow_seconds=0.1,
         apply_result={
             'blocks_changed': 0,
             'changed_files': [],
@@ -229,6 +235,26 @@ def test_evaluate_quality_gate_fails_when_warnings_exceed_cap():
     assert summary['passed'] is False
     assert summary['failed_rules'] == ['warnings']
     assert summary['warnings'] == 2
+
+
+def test_evaluate_quality_gate_fails_when_workflow_time_exceeds_cap():
+    exit_code, summary = run_agentic_mermaid_pipeline._evaluate_quality_gate(  # noqa: SLF001
+        apply=False,
+        fail_on_pending=False,
+        max_warnings=0,
+        max_workflow_seconds=1.0,
+        workflow_seconds=1.25,
+        apply_result={
+            'blocks_changed': 0,
+            'changed_files': [],
+            'warnings': [],
+        },
+    )
+    assert exit_code == 1
+    assert summary['passed'] is False
+    assert summary['failed_rules'] == ['workflow_seconds']
+    assert summary['workflow_seconds'] == 1.25
+    assert summary['max_workflow_seconds'] == 1.0
 
 
 def test_build_workflow_command_includes_skip_likec4_when_enabled():

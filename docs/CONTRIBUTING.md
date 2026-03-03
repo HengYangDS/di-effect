@@ -80,6 +80,12 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 - Full local CI-equivalent gate: `python -m scripts.run.run_ci_pipeline --mode full`
   (optional alias: `make ci`)
+- Strict gate for hosted CI parity:
+  `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+  (optional alias: `make ci-strict`)
+- Collaboration auto-hardening (safe autofix + drift discovery):
+  `python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata`
+  (optional alias: `make collab-autofix`)
 - Policy gate: RUN-01
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
@@ -90,6 +96,8 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 - Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged
   files).
+- Repo `pre-push` hook runs collaboration hardening + fast local CI before push. Emergency bypass:
+  `DI_EFFECT_SKIP_PRE_PUSH=1 git push`.
 - Bootstrap git hygiene defaults (hooks + local prune): `make git-setup`.
 - Optional global prune defaults: `make git-setup-global`.
 - Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
@@ -119,6 +127,9 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
   `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
 - Check generated hosted CI files against templates:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
+- Enforce generated hosted file presence:
+  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
+- Operational checklist: `docs/CI_EXECUTION_CHECKLIST.md`.
 
 ---
 

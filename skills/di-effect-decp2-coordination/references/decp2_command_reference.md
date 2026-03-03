@@ -4,7 +4,7 @@
 
 ```bash
 # Optional: keep identity stable
-set AGENT_ID=codex-local
+export AGENT_ID=codex-local
 
 # Initialize coordination state
 python -m di_effect_cli.agents.cli init
@@ -13,6 +13,9 @@ python -m di_effect_cli.agents.cli init
 python -m di_effect_cli.agents.cli doctor
 python -m di_effect_cli.agents.cli status
 ```
+
+PowerShell equivalent for the identity variable:
+`$env:AGENT_ID = "codex-local"`
 
 ---
 
@@ -29,7 +32,7 @@ python -m di_effect_cli.agents.cli claim task-123
 python -m di_effect_cli.agents.cli note "Started implementation" --task task-123
 
 # Keep claim alive (long runs)
-python -m di_effect_cli.agents.cli touch --task task-123
+python -m di_effect_cli.agents.cli touch task-123
 
 # Release task
 python -m di_effect_cli.agents.cli release task-123 --status done

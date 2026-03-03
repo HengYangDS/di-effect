@@ -47,6 +47,7 @@ _DEFAULTS = SimpleNamespace(
     checks=True,
     fail_on_pending=False,
     max_warnings=0,
+    max_workflow_seconds=None,
     compare_cache=None,
     scope=['docs', 'examples', 'README.md'],
 )
@@ -130,6 +131,12 @@ def run(
         min=0,
         help='Maximum apply warnings allowed before failure.',
     ),
+    max_workflow_seconds: Optional[float] = typer.Option(
+        _DEFAULTS.max_workflow_seconds,
+        '--max-workflow-seconds',
+        min=0.0,
+        help='Optional performance gate: fail when workflow stage exceeds this many seconds.',
+    ),
     compare_cache: Optional[bool] = typer.Option(
         _DEFAULTS.compare_cache,
         '--compare-cache/--no-compare-cache',
@@ -153,6 +160,7 @@ def run(
         checks=checks,
         fail_on_pending=fail_on_pending,
         max_warnings=max_warnings,
+        max_workflow_seconds=max_workflow_seconds,
         compare_cache=compare_cache,
         paths=paths,
     )
@@ -291,6 +299,8 @@ def _run(args: SimpleNamespace) -> int:
         apply=args.apply,
         fail_on_pending=args.fail_on_pending,
         max_warnings=args.max_warnings,
+        max_workflow_seconds=args.max_workflow_seconds,
+        workflow_seconds=workflow_seconds,
         apply_result=apply_result,
     )
     payload['summary']['quality_gate'] = quality_summary
@@ -306,11 +316,16 @@ def _run(args: SimpleNamespace) -> int:
     )
     emit_line('Pipeline report: {0}'.format(pipeline_report_path))
     if quality_exit != 0:
+        failed_rules = ','.join(quality_summary.get('failed_rules', []))
         emit_line(
-            'Quality gate failed: pending blocks={0}, warnings={1} (max_warnings={2}).'.format(
+            'Quality gate failed: rules={0}, pending blocks={1}, warnings={2} '
+            '(max_warnings={3}), workflow_seconds={4} (max={5}).'.format(
+                failed_rules,
                 quality_summary['pending_blocks'],
                 quality_summary['warnings'],
                 quality_summary['max_warnings'],
+                quality_summary.get('workflow_seconds'),
+                quality_summary.get('max_workflow_seconds'),
             )
         )
     if check_exit != 0:
@@ -397,6 +412,8 @@ def _evaluate_quality_gate(
     apply: bool,
     fail_on_pending: bool,
     max_warnings: int,
+    max_workflow_seconds: Optional[float],
+    workflow_seconds: float,
     apply_result: Dict[str, object],
 ) -> Tuple[int, Dict[str, object]]:
     """Evaluate quality gate rules for CI automation."""
@@ -409,6 +426,8 @@ def _evaluate_quality_gate(
         failed_rules.append('pending_blocks')
     if warnings_count > max_warnings:
         failed_rules.append('warnings')
+    if max_workflow_seconds is not None and workflow_seconds > max_workflow_seconds:
+        failed_rules.append('workflow_seconds')
 
     summary = {
         'enabled': bool(fail_on_pending or max_warnings >= 0),
@@ -418,6 +437,8 @@ def _evaluate_quality_gate(
         'pending_files': pending_files,
         'warnings': warnings_count,
         'max_warnings': max_warnings,
+        'workflow_seconds': _round_seconds(workflow_seconds),
+        'max_workflow_seconds': max_workflow_seconds,
         'fail_on_pending': fail_on_pending,
     }
     return (0 if summary['passed'] else 1, summary)

@@ -51,7 +51,12 @@ Lint configs are organized by domain-specific subdirectories.
 
 - `README.md`: Entry point for TOML lint configs.
 - `taplo.toml`: taplo format/lint config (2-space indent, 120-col width, no key reorder).
+  Readability-first profile keeps multi-element arrays multiline and normalizes
+  inline table readability while preserving stable key order.
 - `format-style.toml`: Global formatting profile SSOT (shared JSON/YAML/TOML/LF rules).
+  Includes markdown/yaml readability keys that are validated against mdformat,
+  markdownlint, and yamllint configs by `scripts.checks.check_config_layout`.
+  Contains a principle layer (`[principles]`) for cross-tool readability/maintainability goals.
 
 ### Secrets (`.gitleaksignore`)
 

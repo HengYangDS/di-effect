@@ -65,6 +65,20 @@ _POLICY_PROFILE_MAP = {
     'standard': 'supervised',
     'hardening': 'unattended',
 }
+_MCP_PROFILE_MAP = {
+    'quick': 'agentic-core',
+    'standard': 'agentic-memory',
+    'hardening': 'agentic-memory',
+}
+_MCP_ALLOWED_PROFILES = {
+    'default',
+    'agentic-core',
+    'gitlab-first',
+    'docs-memory',
+    'data-platform',
+    'agentic-verify',
+    'agentic-memory',
+}
 
 _DEFAULTS = SimpleNamespace(
     profile='standard',
@@ -86,6 +100,9 @@ _DEFAULTS = SimpleNamespace(
     commit_execute=False,
     commit_push=False,
     git_config='',
+    mcp_profile=None,
+    enforce_mcp_gates=True,
+    mcp_gate_strict=True,
     continue_on_failure=False,
     verbose_output=False,
     evidence_dir=None,
@@ -199,6 +216,24 @@ def run(  # noqa: PLR0913
         '--git-config',
         help='DECP-2 git config override path.',
     ),
+    mcp_profile: Optional[str] = typer.Option(
+        _DEFAULTS.mcp_profile,
+        '--mcp-profile',
+        help=(
+            'MCP gate profile override: default/agentic-core, gitlab-first, docs-memory, '
+            'data-platform/agentic-verify, or agentic-memory.'
+        ),
+    ),
+    enforce_mcp_gates: bool = typer.Option(
+        _DEFAULTS.enforce_mcp_gates,
+        '--enforce-mcp-gates/--no-enforce-mcp-gates',
+        help='Run MCP stage gates (plan/edit/validate/release) as required workflow steps.',
+    ),
+    mcp_gate_strict: bool = typer.Option(
+        _DEFAULTS.mcp_gate_strict,
+        '--mcp-gate-strict/--mcp-gate-basic',
+        help='Use strict endpoint checks for MCP stage gates.',
+    ),
     continue_on_failure: bool = typer.Option(
         _DEFAULTS.continue_on_failure,
         '--continue-on-failure/--stop-on-failure',
@@ -244,6 +279,9 @@ def run(  # noqa: PLR0913
         commit_execute=commit_execute,
         commit_push=commit_push,
         git_config=git_config,
+        mcp_profile=mcp_profile,
+        enforce_mcp_gates=enforce_mcp_gates,
+        mcp_gate_strict=mcp_gate_strict,
         continue_on_failure=continue_on_failure,
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
@@ -265,10 +303,12 @@ def run(  # noqa: PLR0913
     workflow_id = _safe_id(args.evidence_tag or _utc_stamp())
     trace_id = _safe_id('haos-{0}'.format(workflow_id))
     policy_profile = _resolve_policy_profile(args.profile)
+    mcp_profile_value = _resolve_mcp_profile(args.profile, args.mcp_profile)
     evidence_tag_value = _safe_id(args.evidence_tag or workflow_id)
     env['DECP_TRACE_ID'] = trace_id
     env['DECP_POLICY_PROFILE'] = policy_profile
     env['DECP_EVIDENCE_TAG'] = evidence_tag_value
+    env['DECP_MCP_PROFILE'] = mcp_profile_value
     evidence = EvidenceSession.from_args(
         root=root,
         args=args,
@@ -282,6 +322,9 @@ def run(  # noqa: PLR0913
             'agents_dir': args.agents_dir or '',
             'trace_id': trace_id,
             'policy_profile': policy_profile,
+            'mcp_profile': mcp_profile_value,
+            'enforce_mcp_gates': bool(args.enforce_mcp_gates),
+            'mcp_gate_strict': bool(args.mcp_gate_strict),
             'evidence_tag': evidence_tag_value,
             'workflow_id': workflow_id,
         },
@@ -304,6 +347,9 @@ def run(  # noqa: PLR0913
         evidence.emit(f'workflow_id={workflow_id}')
         evidence.emit(f'trace_id={trace_id}')
         evidence.emit(f'policy_profile={policy_profile}')
+        evidence.emit(f'mcp_profile={mcp_profile_value}')
+        evidence.emit(f'enforce_mcp_gates={args.enforce_mcp_gates}')
+        evidence.emit(f'mcp_gate_strict={args.mcp_gate_strict}')
         evidence.emit(f'evidence_tag={evidence_tag_value}')
 
     try:
@@ -332,6 +378,9 @@ def run(  # noqa: PLR0913
             test_mode=test_mode,
             docs_mode=docs_mode,
             workflow_id=workflow_id,
+            mcp_profile=mcp_profile_value,
+            enforce_mcp_gates=bool(args.enforce_mcp_gates),
+            mcp_gate_strict=bool(args.mcp_gate_strict),
         )
         run_code = _run_steps(
             steps,
@@ -369,6 +418,9 @@ def run(  # noqa: PLR0913
             workflow_id=workflow_id,
             trace_id=trace_id,
             policy_profile=policy_profile,
+            mcp_profile=mcp_profile_value,
+            enforce_mcp_gates=bool(args.enforce_mcp_gates),
+            mcp_gate_strict=bool(args.mcp_gate_strict),
             evidence_tag=evidence_tag_value,
             weekly_metrics_path=weekly_metrics_path,
             steps=step_results,
@@ -388,6 +440,9 @@ def run(  # noqa: PLR0913
                 'agent_id': agent,
                 'trace_id': trace_id,
                 'policy_profile': policy_profile,
+                'mcp_profile': mcp_profile_value,
+                'enforce_mcp_gates': bool(args.enforce_mcp_gates),
+                'mcp_gate_strict': bool(args.mcp_gate_strict),
                 'summary': str(summary_path) if summary_path else None,
                 'weekly_metrics': str(weekly_metrics_path) if weekly_metrics_path else None,
             },
@@ -427,6 +482,21 @@ def _resolve_modes(args: SimpleNamespace) -> Tuple[str, str, str]:
 def _resolve_policy_profile(profile: str) -> str:
     """Map workflow profile to DECP policy profile."""
     return _POLICY_PROFILE_MAP.get(profile, 'supervised')
+
+
+def _resolve_mcp_profile(profile: str, override: Optional[str]) -> str:
+    """Resolve MCP profile for stage gates."""
+    if override:
+        candidate = override.strip()
+        if candidate not in _MCP_ALLOWED_PROFILES:
+            raise typer.BadParameter(
+                (
+                    'mcp profile must be one of: default, agentic-core, gitlab-first, '
+                    'docs-memory, data-platform, agentic-verify, agentic-memory.'
+                )
+            )
+        return candidate
+    return _MCP_PROFILE_MAP.get(profile, 'agentic-memory')
 
 
 def _resolve_agent_id(args: SimpleNamespace, evidence: EvidenceSession) -> str:
@@ -518,20 +588,50 @@ def _build_steps(
     test_mode: str,
     docs_mode: str,
     workflow_id: str,
+    mcp_profile: str,
+    enforce_mcp_gates: bool,
+    mcp_gate_strict: bool,
 ) -> List[Dict[str, object]]:
     """Build the workflow step list."""
-    steps: List[Dict[str, object]] = [
-        {
-            'label': 'DECP-2 doctor',
-            'command': _build_agents_command('doctor', '--json-lines'),
-            'required': True,
-        },
-        {
-            'label': 'DECP-2 autopilot',
-            'command': _build_autopilot_command(args, workflow_id=workflow_id),
-            'required': True,
-        },
-    ]
+    steps: List[Dict[str, object]] = []
+    if enforce_mcp_gates:
+        steps.append(
+            {
+                'label': 'MCP gate (plan)',
+                'command': _build_mcp_gate_command(
+                    profile=mcp_profile,
+                    stage='plan',
+                    strict=mcp_gate_strict,
+                ),
+                'required': True,
+            }
+        )
+    steps.extend(
+        [
+            {
+                'label': 'DECP-2 doctor',
+                'command': _build_agents_command('doctor', '--json-lines'),
+                'required': True,
+            },
+            {
+                'label': 'DECP-2 autopilot',
+                'command': _build_autopilot_command(args, workflow_id=workflow_id),
+                'required': True,
+            },
+        ]
+    )
+    if enforce_mcp_gates:
+        steps.append(
+            {
+                'label': 'MCP gate (edit)',
+                'command': _build_mcp_gate_command(
+                    profile=mcp_profile,
+                    stage='edit',
+                    strict=mcp_gate_strict,
+                ),
+                'required': True,
+            }
+        )
 
     policy_command = _build_policy_command(policy_mode)
     if policy_command is not None:
@@ -554,11 +654,33 @@ def _build_steps(
         )
 
     docs_command = _build_docs_command(docs_mode)
+    docs_auto_optimize_command = _build_docs_auto_optimize_command(docs_mode)
+    if docs_auto_optimize_command is not None:
+        steps.append(
+            {
+                'label': 'Docs auto optimize ({0})'.format(docs_mode),
+                'command': docs_auto_optimize_command,
+                'required': False,
+            }
+        )
     if docs_command is not None:
         steps.append(
             {
                 'label': 'Docs checks ({0})'.format(docs_mode),
                 'command': docs_command,
+                'required': True,
+            }
+        )
+
+    if enforce_mcp_gates:
+        steps.append(
+            {
+                'label': 'MCP gate (validate)',
+                'command': _build_mcp_gate_command(
+                    profile=mcp_profile,
+                    stage='validate',
+                    strict=mcp_gate_strict,
+                ),
                 'required': True,
             }
         )
@@ -578,6 +700,18 @@ def _build_steps(
         )
 
     if args.commit_execute:
+        if enforce_mcp_gates:
+            steps.append(
+                {
+                    'label': 'MCP gate (release)',
+                    'command': _build_mcp_gate_command(
+                        profile=mcp_profile,
+                        stage='release',
+                        strict=mcp_gate_strict,
+                    ),
+                    'required': True,
+                }
+            )
         steps.append(
             {
                 'label': 'DECP-2 commit execute',
@@ -655,6 +789,24 @@ def _build_docs_command(mode: str) -> Optional[List[str]]:
     return [sys.executable, '-m', 'scripts.run.run_doc_checks']
 
 
+def _build_docs_auto_optimize_command(mode: str) -> Optional[List[str]]:
+    """Build docs auto-optimization command."""
+    if mode == 'none':
+        return None
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.auto_optimize_docs',
+        '--apply',
+        '--checks',
+        '--workflow-skip-likec4',
+        '--compare-cache',
+    ]
+    if mode == 'full':
+        command.append('--fallback-full-scope')
+    return command
+
+
 def _build_commit_command(
     *,
     plan: bool,
@@ -673,6 +825,24 @@ def _build_commit_command(
         command.append('--no-push')
     if git_config:
         command.extend(['--git-config', git_config])
+    return command
+
+
+def _build_mcp_gate_command(*, profile: str, stage: str, strict: bool) -> List[str]:
+    """Build MCP stage gate command."""
+    command = [
+        sys.executable,
+        '-m',
+        'di_effect_tooling.mcp',
+        'gate',
+        '--profile',
+        profile,
+        '--stage',
+        stage,
+        '--json',
+    ]
+    if strict:
+        command.append('--strict')
     return command
 
 
@@ -775,6 +945,9 @@ def _write_summary(
     workflow_id: str,
     trace_id: str,
     policy_profile: str,
+    mcp_profile: str,
+    enforce_mcp_gates: bool,
+    mcp_gate_strict: bool,
     evidence_tag: str,
     weekly_metrics_path: Optional[Path],
     steps: List[Dict[str, object]],
@@ -794,6 +967,9 @@ def _write_summary(
         'workflow_id': workflow_id,
         'trace_id': trace_id,
         'policy_profile': policy_profile,
+        'mcp_profile': mcp_profile,
+        'enforce_mcp_gates': enforce_mcp_gates,
+        'mcp_gate_strict': mcp_gate_strict,
         'evidence_tag': evidence_tag,
         'weekly_metrics': _to_rel_path(evidence, weekly_metrics_path),
         'steps': steps,

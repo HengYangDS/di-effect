@@ -44,6 +44,41 @@ def run(
         '--mode',
         help='Pipeline mode: full or fast.',
     ),
+    check_hosted_templates: bool = typer.Option(
+        False,
+        '--check-hosted-templates',
+        help='Check hosted CI files against templates before running gates.',
+    ),
+    auto_optimize_docs: bool = typer.Option(
+        False,
+        '--auto-optimize-docs',
+        help='Run docs opportunity scan (detect-only) before CI stages.',
+    ),
+    auto_fix_cross_platform: bool = typer.Option(
+        False,
+        '--auto-fix-cross-platform',
+        help='Apply cross-platform safe fixes before CI stages.',
+    ),
+    hosted_templates_require_present: bool = typer.Option(
+        False,
+        '--hosted-templates-require-present',
+        help='With --check-hosted-templates, fail when hosted CI files are missing.',
+    ),
+    skip_template_check: bool = typer.Option(
+        False,
+        '--skip-template-check',
+        help='Skip hosted CI template check stage.',
+    ),
+    skip_docs_opportunity_scan: bool = typer.Option(
+        False,
+        '--skip-docs-opportunity-scan',
+        help='Skip docs opportunity scan stage.',
+    ),
+    skip_cross_platform_autofix: bool = typer.Option(
+        False,
+        '--skip-cross-platform-autofix',
+        help='Skip cross-platform autofix stage.',
+    ),
     skip_pre_commit: bool = typer.Option(
         False,
         '--skip-pre-commit',
@@ -66,6 +101,13 @@ def run(
     """Run local CI stages."""
     args = SimpleNamespace(
         mode=mode,
+        check_hosted_templates=check_hosted_templates,
+        auto_optimize_docs=auto_optimize_docs,
+        auto_fix_cross_platform=auto_fix_cross_platform,
+        hosted_templates_require_present=hosted_templates_require_present,
+        skip_template_check=skip_template_check,
+        skip_docs_opportunity_scan=skip_docs_opportunity_scan,
+        skip_cross_platform_autofix=skip_cross_platform_autofix,
         skip_pre_commit=skip_pre_commit,
         skip_policy=skip_policy,
         skip_tests=skip_tests,
@@ -83,8 +125,20 @@ def run(
         valid = ', '.join(sorted(VALID_MODES))
         raise ValueError(f'Invalid --mode "{args.mode}". Expected one of: {valid}')
 
+    if args.hosted_templates_require_present and not args.check_hosted_templates:
+        raise ValueError('--hosted-templates-require-present requires --check-hosted-templates')
+
     steps = _select_steps(
-        _build_steps(normalized_mode),
+        _build_steps(
+            normalized_mode,
+            check_hosted_templates=args.check_hosted_templates,
+            auto_optimize_docs=args.auto_optimize_docs,
+            auto_fix_cross_platform=args.auto_fix_cross_platform,
+            hosted_templates_require_present=args.hosted_templates_require_present,
+        ),
+        skip_template_check=args.skip_template_check,
+        skip_docs_opportunity_scan=args.skip_docs_opportunity_scan,
+        skip_cross_platform_autofix=args.skip_cross_platform_autofix,
         skip_pre_commit=args.skip_pre_commit,
         skip_policy=args.skip_policy,
         skip_tests=args.skip_tests,
@@ -102,8 +156,68 @@ def run(
 # ============================================================================
 
 
-def _build_steps(mode: str) -> List[Dict[str, List[str]]]:
+def _build_steps(
+    mode: str,
+    *,
+    check_hosted_templates: bool = False,
+    auto_optimize_docs: bool = False,
+    auto_fix_cross_platform: bool = False,
+    hosted_templates_require_present: bool = False,
+) -> List[Dict[str, List[str]]]:
     """Build CI steps for a given mode."""
+    steps: List[Dict[str, List[str]]] = []
+    if check_hosted_templates:
+        template_check = [
+            sys.executable,
+            '-m',
+            'scripts.sync.sync_ci_templates',
+            '--target',
+            'github,gitlab',
+            '--check',
+        ]
+        if hosted_templates_require_present:
+            template_check.append('--require-present')
+        steps.append(
+            {
+                'name': 'template_check',
+                'label': 'Checking hosted CI template sync',
+                'command': template_check,
+            }
+        )
+
+    if auto_optimize_docs:
+        docs_scan = [
+            sys.executable,
+            '-m',
+            'scripts.maintenance.auto_optimize_docs',
+            '--detect-only',
+            '--no-checks',
+            '--fail-on-unfixed',
+        ]
+        if mode == 'full':
+            docs_scan.append('--fallback-full-scope')
+        steps.append(
+            {
+                'name': 'docs_opportunity_scan',
+                'label': 'Scanning docs opportunities',
+                'command': docs_scan,
+            }
+        )
+
+    if auto_fix_cross_platform:
+        steps.append(
+            {
+                'name': 'cross_platform_autofix',
+                'label': 'Applying cross-platform safe fixes',
+                'command': [
+                    sys.executable,
+                    '-m',
+                    'scripts.checks.check_cross_platform_compat',
+                    '--fix',
+                ],
+            }
+        )
+
     pre_commit = [sys.executable, '-m', 'pre_commit', 'run']
     if mode == 'full':
         pre_commit.extend(['--all-files', '--hook-stage', 'manual', '--color', 'always'])
@@ -113,22 +227,31 @@ def _build_steps(mode: str) -> List[Dict[str, List[str]]]:
     if mode == 'fast':
         tests.append('--fast')
 
-    return [
-        {'name': 'pre_commit', 'label': 'Running pre-commit', 'command': pre_commit},
-        {'name': 'policy', 'label': f'Running policy ({mode})', 'command': policy},
-        {'name': 'tests', 'label': f'Running tests ({mode})', 'command': tests},
-    ]
+    steps.extend(
+        [
+            {'name': 'pre_commit', 'label': 'Running pre-commit', 'command': pre_commit},
+            {'name': 'policy', 'label': f'Running policy ({mode})', 'command': policy},
+            {'name': 'tests', 'label': f'Running tests ({mode})', 'command': tests},
+        ]
+    )
+    return steps
 
 
 def _select_steps(
     steps: List[Dict[str, List[str]]],
     *,
+    skip_template_check: bool,
+    skip_docs_opportunity_scan: bool,
+    skip_cross_platform_autofix: bool = False,
     skip_pre_commit: bool,
     skip_policy: bool,
     skip_tests: bool,
 ) -> List[Dict[str, List[str]]]:
     """Filter CI steps according to skip options."""
     skip_flags = {
+        'template_check': skip_template_check,
+        'docs_opportunity_scan': skip_docs_opportunity_scan,
+        'cross_platform_autofix': skip_cross_platform_autofix,
         'pre_commit': skip_pre_commit,
         'policy': skip_policy,
         'tests': skip_tests,

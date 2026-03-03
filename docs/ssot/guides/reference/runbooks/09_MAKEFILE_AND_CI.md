@@ -10,6 +10,9 @@
 
 ## Makefile Shortcuts
 
+`make` targets are convenience aliases. For cross-platform execution (especially on Windows where
+`make` may be missing), use the Python command listed in the corresponding RUN/SSOT entry.
+
 | ID      | Command                  | Purpose                             | Outputs                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Notes                                                                                                                                                                                      |
 | ------- | ------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | RUN-70  | `make policy`            | Makefile policy gate                | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Wraps RUN-01.                                                                                                                                                                              |
@@ -22,6 +25,8 @@
 | RUN-74A | `make doc-checks-fast`   | Fast doc checks on changed Markdown | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Wraps `scripts.run.run_doc_checks_fast` with git diff defaults.                                                                                                                            |
 | RUN-74B | `make precommit-fast`    | Pre-commit on staged files          | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Runs pre-commit without `--all-files` (use RUN-96 before release).                                                                                                                         |
 | RUN-75  | `make check`             | Makefile policy + lint + tests      | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Wraps RUN-01 + RUN-90..92 + RUN-10.                                                                                                                                                        |
+| RUN-75A | `make ci`                | Local full CI gate                  | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Cross-platform equivalent: `python -m scripts.run.run_ci_pipeline --mode full`.                                                                                                            |
+| RUN-75B | `make ci-strict`         | Local strict CI gate                | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Runs full gate + hosted template presence/sync checks.                                                                                                                                     |
 | RUN-76  | `make lint`              | Makefile lint + format + type check | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Ruff format/check + mypy (RUN-90..92).                                                                                                                                                     |
 | RUN-77  | `make format`            | Auto-format via Ruff                | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Use before lint.                                                                                                                                                                           |
 | RUN-78  | `make format-check`      | Ruff format check                   | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Equivalent to RUN-92.                                                                                                                                                                      |
@@ -41,6 +46,7 @@
 | RUN-96A | `python -m pre_commit run gitleaks --all-files --hook-stage manual --color always` | Secrets scan                     | stdout                  | Mirrors CI `gitleaks` job (GitHub Actions + GitLab); CI uploads `var/reports/gitleaks/` (log + JSON). |
 | RUN-98  | `tox`                                                                              | Run tox matrix and quality gates | `var/cache/tox/`        | Uses `tox.ini`; can be slow.                                                                          |
 | RUN-98A | `make gitleaks`                                                                    | Local secrets scan               | `var/reports/gitleaks/` | Runs pre-commit gitleaks; if `.bin/gitleaks` exists, also writes JSON report.                         |
+| RUN-98B | `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`          | Template drift check             | stdout                  | Add `--require-present` when hosted CI files are tracked/enforced.                                    |
 
 ---
 
@@ -53,7 +59,10 @@
   `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
 - Check generated hosted CI files against templates:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
+- Enforce generated hosted file presence while checking:
+  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
 - Keep local gates as the baseline even when hosted CI is not enabled.
+- Execution checklist: `docs/CI_EXECUTION_CHECKLIST.md`.
 
 ---
 
@@ -62,16 +71,83 @@
 Hosted CI templates run validation gates in remote pipelines; use these local commands to reproduce
 the same baseline when running repo-local only.
 
-| CI Job             | Local Command                                                                                                                                                                                                                             | Notes                                                                            |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Full local gate    | `python -m scripts.run.run_ci_pipeline --mode full`                                                                                                                                                                                       | Pre-commit all-files + full policy + tests (`make ci` optional alias)            |
-| Quality trends     | `python -m scripts.maintenance.record_quality_trends`                                                                                                                                                                                     | RUN-99                                                                           |
-| Compliance report  | `python -m scripts.run.run_compliance_report`                                                                                                                                                                                             | RUN-01                                                                           |
-| Tests (fast)       | `python -m scripts.run.run_tests --fast`                                                                                                                                                                                                  | RUN-10                                                                           |
-| Policy gates       | `python -m scripts.run.run_policy`                                                                                                                                                                                                        | RUN-01                                                                           |
-| Docs checks        | `python -m scripts.run.run_doc_checks`                                                                                                                                                                                                    | RUN-16                                                                           |
-| Lint + format      | `python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py && python -m scripts.run.run_mypy && python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py` | RUN-76                                                                           |
-| Commit messages    | `python -m scripts.checks.check_commit_messages`                                                                                                                                                                                          | RUN-01 (local: `@{upstream}..HEAD`, use `--range`)                               |
-| Pre-commit all     | `python -m pre_commit run --all-files`                                                                                                                                                                                                    | RUN-96 (CI: pre-commit job installs node for Spectral)                           |
-| Secrets scan       | `python -m pre_commit run gitleaks --all-files --hook-stage manual --color always`                                                                                                                                                        | RUN-96A (CI: uploads `var/reports/gitleaks/`)                                    |
-| Local secrets scan | `python -m scripts.run.run_gitleaks_local`                                                                                                                                                                                                | RUN-98A (uses pre-commit + optional binary JSON; `make gitleaks` optional alias) |
+| CI Job                            | Local Command                                                                                                                                                                                                                             | Notes                                                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Full local gate                   | `python -m scripts.run.run_ci_pipeline --mode full`                                                                                                                                                                                       | Pre-commit all-files + full policy + tests (`make ci` optional alias)            |
+| Full gate + docs opportunity scan | `python -m scripts.run.run_ci_pipeline --mode full --auto-optimize-docs`                                                                                                                                                                  | Adds proactive docs/Mermaid opportunity detection before main CI stages.         |
+| Strict local gate                 | `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`                                                                                                                           | Use when hosted CI files are enabled/tracked (`make ci-strict` optional alias)   |
+| Collaboration check               | `python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open`                                                                                                                                                | Detects reproducibility drift and fails when open opportunities remain.          |
+| Collaboration fix                 | `python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata`                                                                                                                                                       | Applies safe fixes and refreshes CLI inventory/completions.                      |
+| Autonomous daily                  | `python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily`                                                                                                                                               | Unattended maintenance/sync cycle with evidence output.                          |
+| Quality trends                    | `python -m scripts.maintenance.record_quality_trends`                                                                                                                                                                                     | RUN-99                                                                           |
+| Compliance report                 | `python -m scripts.run.run_compliance_report`                                                                                                                                                                                             | RUN-01                                                                           |
+| Tests (fast)                      | `python -m scripts.run.run_tests --fast`                                                                                                                                                                                                  | RUN-10                                                                           |
+| Policy gates                      | `python -m scripts.run.run_policy`                                                                                                                                                                                                        | RUN-01                                                                           |
+| Docs checks                       | `python -m scripts.run.run_doc_checks`                                                                                                                                                                                                    | RUN-16                                                                           |
+| Lint + format                     | `python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py && python -m scripts.run.run_mypy && python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py` | RUN-76                                                                           |
+| Commit messages                   | `python -m scripts.checks.check_commit_messages`                                                                                                                                                                                          | RUN-01 (local: `@{upstream}..HEAD`, use `--range`)                               |
+| Pre-commit all                    | `python -m pre_commit run --all-files`                                                                                                                                                                                                    | RUN-96 (CI: pre-commit job installs node for Spectral)                           |
+| Secrets scan                      | `python -m pre_commit run gitleaks --all-files --hook-stage manual --color always`                                                                                                                                                        | RUN-96A (CI: uploads `var/reports/gitleaks/`)                                    |
+| Local secrets scan                | `python -m scripts.run.run_gitleaks_local`                                                                                                                                                                                                | RUN-98A (uses pre-commit + optional binary JSON; `make gitleaks` optional alias) |
+
+---
+
+## Mermaid Fast Gate (Agentic)
+
+Fast gate command:
+
+```bash
+python -m scripts.run.run_agentic_mermaid_ci_gate \
+  --run-workflow \
+  --workflow-skip-likec4 \
+  --compare-cache \
+  --max-warnings 0
+```
+
+Full-scope periodic audit (scheduled/manual):
+
+```bash
+python -m scripts.run.run_agentic_mermaid_pipeline \
+  --run-workflow \
+  --workflow-skip-likec4 \
+  --dry-run \
+  --fail-on-pending \
+  --max-warnings 0 \
+  --compare-root . \
+  --no-compare-cache docs examples README.md
+```
+
+- Fast gate scope defaults to changed markdown under `docs/`, `examples/`, and root `README.md`.
+
+- Performance threshold resolution in CI + `--compare-cache` mode:
+  `--max-workflow-seconds` CLI > `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS` >
+  adaptive history > default `6.0`.
+
+- Workflow duration history file:
+  `var/artifacts/docs/diagram-design/workflow_seconds_history.json`.
+
+- Latest workflow duration sample source:
+  `var/artifacts/docs/diagram-design/agentic_pipeline_report.json`.
+
+- Adaptive threshold tuning knobs:
+
+  - `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SAMPLES` (default `5`)
+  - `DI_EFFECT_MERMAID_ADAPTIVE_WINDOW` (default `40`)
+  - `DI_EFFECT_MERMAID_ADAPTIVE_TRIM_RATIO` (default `0.1`)
+  - `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SECONDS` (default `6.0`)
+  - `DI_EFFECT_MERMAID_ADAPTIVE_MAX_SECONDS` (default `30.0`)
+  - `DI_EFFECT_MERMAID_HISTORY_LIMIT` (default `60`)
+
+- `check_mermaid_render --compare-cache` uses scope-aware artifact lifecycle:
+  stale artifacts in current scope are pruned, other-scope cache entries are retained.
+
+- Fully autonomous discovery + apply command (changed markdown scope by default):
+
+  ```bash
+  python -m scripts.maintenance.auto_optimize_docs \
+    --apply --checks --workflow-skip-likec4 --compare-cache
+  ```
+
+  The command auto-detects Mermaid and Markdown opportunities, applies safe normalizations, runs the
+  agentic Mermaid pipeline when Mermaid blocks exist, then executes post-checks and writes
+  `var/artifacts/docs/auto-optimize/report.json`.
