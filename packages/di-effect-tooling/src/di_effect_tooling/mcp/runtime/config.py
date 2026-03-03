@@ -187,9 +187,15 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     root = normalize_slash_path(repo_root)
     pythonpath = build_repo_pythonpath(Path(repo_root))
     pythonpath = normalize_pythonpath(pythonpath)
+    skills_dir = os.environ.get('SKILLS_DIR') or str(Path(repo_root) / 'skills')
+    memory_db_path = os.environ.get('MEMORY_DB_PATH') or str(
+        Path(repo_root) / 'var' / 'tools' / 'mcp' / 'memory' / 'memory.db'
+    )
     return {
         'REPO_ROOT': root,
         'MCP_PYTHON': normalize_slash_path(mcp_python),
         'PATHSEP': os.pathsep,
         'REPO_PYTHONPATH': pythonpath,
+        'SKILLS_DIR': normalize_slash_path(skills_dir),
+        'MEMORY_DB_PATH': normalize_slash_path(memory_db_path),
     }

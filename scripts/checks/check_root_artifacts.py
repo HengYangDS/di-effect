@@ -1,4 +1,4 @@
-"""Fail if non-canonical artifact directories exist at repo root."""
+"""Fail if non-canonical artifacts exist at repo root."""
 
 # ============================================================================
 # Imports
@@ -40,6 +40,13 @@ ROOT_ARTIFACTS = (
     'allure-report',
 )
 ROOT_GLOBS = ('.coverage.*',)
+ROOT_SQLITE_GLOBS = (
+    '*.db',
+    '*.db-shm',
+    '*.db-wal',
+    '*.db-journal',
+)
+ROOT_MEMORY_PLACEHOLDER_GLOBS = ('*MEMORY_DB_PATH*',)
 
 # ============================================================================
 # Helpers
@@ -47,8 +54,13 @@ ROOT_GLOBS = ('.coverage.*',)
 
 
 def _collect_root_artifacts(root: Path) -> List[Path]:
-    """Collect root artifacts."""
-    patterns = list(ROOT_ARTIFACTS) + list(ROOT_GLOBS)
+    """Collect root artifacts and root-level state-file pollution."""
+    patterns = (
+        list(ROOT_ARTIFACTS)
+        + list(ROOT_GLOBS)
+        + list(ROOT_SQLITE_GLOBS)
+        + list(ROOT_MEMORY_PLACEHOLDER_GLOBS)
+    )
     return iter_paths_by_root_glob(root, patterns)
 
 

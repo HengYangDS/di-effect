@@ -11,6 +11,7 @@ Boundary: Orchestrates CLI flows; delegates to di_effect_tooling.mcp.runtime hel
 
 import json
 import os
+import re
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -48,6 +49,7 @@ from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
 from di_effect_tooling.mcp.runtime.templates import load_data_platform_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_docs_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_gitlab_shared_template_text
+from di_effect_tooling.mcp.runtime.templates import load_memory_base_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_memory_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_skills_shared_template_text
@@ -103,24 +105,31 @@ _PROFILE_HELP = (
 _PROFILE_SEGMENT_SHARED = 'shared'
 _PROFILE_SEGMENT_GITLAB = 'gitlab'
 _PROFILE_SEGMENT_DOCS = 'docs'
+_PROFILE_SEGMENT_MEMORY_BASE = 'memory-base'
 _PROFILE_SEGMENT_MEMORY = 'memory'
 _PROFILE_SEGMENT_SKILLS = 'skills'
 _PROFILE_SEGMENT_DATA_PLATFORM = 'data-platform'
 _PROFILE_SEGMENTS = {
-    _SHARED_PROFILE_DEFAULT: (_PROFILE_SEGMENT_SHARED,),
+    _SHARED_PROFILE_DEFAULT: (
+        _PROFILE_SEGMENT_SHARED,
+        _PROFILE_SEGMENT_MEMORY_BASE,
+    ),
     _SHARED_PROFILE_GITLAB: (_PROFILE_SEGMENT_GITLAB,),
     _SHARED_PROFILE_DOCS_MEMORY: (
         _PROFILE_SEGMENT_SHARED,
         _PROFILE_SEGMENT_DOCS,
+        _PROFILE_SEGMENT_MEMORY_BASE,
         _PROFILE_SEGMENT_MEMORY,
     ),
     _SHARED_PROFILE_DATA_PLATFORM: (
         _PROFILE_SEGMENT_SHARED,
+        _PROFILE_SEGMENT_MEMORY_BASE,
         _PROFILE_SEGMENT_DATA_PLATFORM,
     ),
     _SHARED_PROFILE_AGENTIC_MEMORY: (
         _PROFILE_SEGMENT_SHARED,
         _PROFILE_SEGMENT_DOCS,
+        _PROFILE_SEGMENT_MEMORY_BASE,
         _PROFILE_SEGMENT_MEMORY,
         _PROFILE_SEGMENT_SKILLS,
     ),
@@ -182,6 +191,7 @@ _GATE_PROFILE_STAGE_REQUIRED = {
         _GATE_STAGE_VALIDATE: ('memory-local',),
     },
 }
+_UNRESOLVED_TEMPLATE_VAR_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
 
 
 @app.command()
@@ -337,6 +347,7 @@ def install(  # noqa: PLR0913
         skip_shared=args.skip_shared,
         profile=args.profile,
     )
+    _validate_install_payloads(template, shared)
 
     overrides = {}
     if args.junie_config:
@@ -1241,6 +1252,8 @@ def _load_profile_segment_text(segment: str) -> Optional[str]:
         return load_gitlab_shared_template_text()
     if segment == _PROFILE_SEGMENT_DOCS:
         return load_docs_shared_template_text()
+    if segment == _PROFILE_SEGMENT_MEMORY_BASE:
+        return load_memory_base_shared_template_text()
     if segment == _PROFILE_SEGMENT_MEMORY:
         return load_memory_shared_template_text()
     if segment == _PROFILE_SEGMENT_SKILLS:
@@ -1309,6 +1322,72 @@ def _parse_csv(value: Optional[str]) -> List[str]:
     if not value:
         return []
     return [token.strip() for token in value.split(',') if token.strip()]
+
+
+def _assert_no_unresolved_template_vars(payload: Dict[str, object], *, source: str) -> None:
+    """Fail when rendered MCP payload still contains unresolved ``${NAME}`` placeholders.
+
+    Args:
+        payload (Dict[str, object]): Rendered MCP payload to validate.
+        source (str): Source label used in error messages.
+
+    Raises:
+        SystemExit: If unresolved placeholders are detected.
+    """
+    unresolved = _collect_unresolved_template_vars(payload)
+    if not unresolved:
+        return
+    preview_limit = 5
+    preview = '; '.join(unresolved[:preview_limit])
+    remaining = len(unresolved) - preview_limit
+    suffix = ''
+    if remaining > 0:
+        suffix = f'; ... ({remaining} more)'
+    raise SystemExit(
+        f'Unresolved MCP template placeholders detected in {source}: {preview}{suffix}'
+    )
+
+
+def _validate_install_payloads(
+    template: Dict[str, object],
+    shared: Optional[Dict[str, object]],
+) -> None:
+    """Validate install payloads before writing merged MCP configs.
+
+    Args:
+        template (Dict[str, object]): Rendered base template payload.
+        shared (Optional[Dict[str, object]]): Rendered shared overlay payload.
+    """
+    _assert_no_unresolved_template_vars(template, source='base template')
+    if shared:
+        _assert_no_unresolved_template_vars(shared, source='shared overlay')
+
+
+def _collect_unresolved_template_vars(payload: object, *, path: str = '$') -> List[str]:
+    """Collect unresolved ``${NAME}`` placeholders from nested payload values.
+
+    Args:
+        payload (object): Payload node.
+        path (str): Dot/index path for diagnostics.
+
+    Returns:
+        List[str]: Unresolved placeholder records.
+    """
+    if isinstance(payload, dict):
+        unresolved: List[str] = []
+        for key, value in payload.items():
+            key_path = f'{path}.{key}'
+            unresolved.extend(_collect_unresolved_template_vars(value, path=key_path))
+        return unresolved
+    if isinstance(payload, list):
+        unresolved = []
+        for index, value in enumerate(payload):
+            unresolved.extend(_collect_unresolved_template_vars(value, path=f'{path}[{index}]'))
+        return unresolved
+    if isinstance(payload, str):
+        names = sorted(set(_UNRESOLVED_TEMPLATE_VAR_PATTERN.findall(payload)))
+        return [f'{path} -> ${{{name}}}' for name in names]
+    return []
 
 
 def _normalize_gate_stage(stage: str) -> str:

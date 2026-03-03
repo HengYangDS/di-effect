@@ -25,7 +25,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 def main() -> int:
     """CLI entrypoint."""
     root = repo_root()
-    offenders = check_root_artifacts.collect_root_artifacts(root)
+    offenders = check_root_artifacts._collect_root_artifacts(root)  # noqa: SLF001
     if offenders:
         emit_line('Artifact hygiene smoke failed:')
         for path in offenders:

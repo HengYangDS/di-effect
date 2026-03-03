@@ -10,14 +10,14 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json`.
 - Docs segment overlay.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`.
+- Memory-base segment overlay.
+  Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json`.
 - Memory segment overlay.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json`.
 - Skills segment overlay.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`.
 - GitLab-first shared overlay profile.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`.
-- Docs+memory legacy overlay profile (compatibility).
-  Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs-memory.shared.json`.
 - Data-platform shared overlay profile.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json`.
 - Generated example overlays (derived from pkgdata SSOT via sync script).
@@ -33,6 +33,10 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
 ## Notes
 
 - Runtime state belongs under `var/tools/mcp/`.
+- `memory-local` defaults `MEMORY_DB_PATH` to
+  `var/tools/mcp/memory/memory.db` when no environment override is provided.
+- `python -m di_effect_tooling.mcp install` now fails fast if rendered MCP payloads still contain
+  unresolved `${...}` placeholders.
 - Create a local venv and register servers:
   `python -m di_effect_tooling.mcp install` (Junie + `~/.ai`).
 - Validate MCP servers; logs are written under `var/tools/mcp/smoke/`:
@@ -117,17 +121,17 @@ Profile stage additions:
 ## Profile Composition
 
 - `default`:
-  `shared`
+  `shared + memory-base`
 - `agentic-core` (alias):
   `default`
 - `gitlab-first`:
   `gitlab`
 - `docs-memory`:
-  `shared + docs + memory`
+  `shared + docs + memory-base + memory`
 - `agentic-memory`:
-  `shared + docs + memory + skills`
+  `shared + docs + memory-base + memory + skills`
 - `data-platform`:
-  `shared + data-platform`
+  `shared + memory-base + data-platform`
 - `agentic-verify` (alias):
   `data-platform`
 
@@ -157,7 +161,7 @@ Or use the example overlay file directly:
 
 For compatibility with existing combined overlays, you can still use docs+memory in one file.
 New setups should prefer segment-based composition via `agentic-memory`.
-The legacy combined overlay is generated from docs+memory segments by:
+The legacy combined example is generated from docs+memory segments by:
 `python scripts/sync/sync_mcp_examples.py`.
 
 - Example overlay file:
@@ -188,6 +192,7 @@ For agentic coding workflows that require semantic memory plus skills discovery/
   `python -m di_effect_tooling.mcp install --profile agentic-memory`
 - Segment examples:
   `tools/mcp/mcp.docs.shared.example.json`,
+  `tools/mcp/mcp.memory-base.shared.example.json`,
   `tools/mcp/mcp.memory.shared.example.json`,
   `tools/mcp/mcp.skills.shared.example.json`
 - Includes:
@@ -198,6 +203,8 @@ For agentic coding workflows that require semantic memory plus skills discovery/
   `memory-lite` fallback,
   `local-skills` (`local-skills-mcp`),
   `skills-search` (read-only registry discovery endpoint).
+- `local-skills` uses `SKILLS_DIR`; default render target is `<repo>/skills`.
+  Set environment variable `SKILLS_DIR` to override.
 
 ---
 

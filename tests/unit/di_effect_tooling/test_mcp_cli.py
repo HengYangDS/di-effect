@@ -75,6 +75,29 @@ def test_resolve_shared_overlay_gitlab_profile_uses_template(monkeypatch, tmp_pa
     assert payload['mcpServers']['gitlab']['command'] == 'python'
 
 
+def test_resolve_shared_overlay_default_profile_includes_memory_base(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        cli_module,
+        'load_shared_template_text',
+        lambda: '{"mcpServers":{"filesystem":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_memory_base_shared_template_text',
+        lambda: '{"mcpServers":{"memory":{"command":"npx"}}}',
+    )
+    payload = cli_module._resolve_shared_overlay(
+        str(tmp_path),
+        'python',
+        shared_config=None,
+        skip_shared=False,
+        profile='default',
+    )
+    servers = payload['mcpServers']
+    assert 'filesystem' in servers
+    assert 'memory' in servers
+
+
 def test_resolve_shared_overlay_docs_memory_profile_merges_over_default(monkeypatch, tmp_path):
     monkeypatch.setattr(
         cli_module,
@@ -82,8 +105,19 @@ def test_resolve_shared_overlay_docs_memory_profile_merges_over_default(monkeypa
         lambda: (
             '{'
             '"mcpServers":{'
-            '"filesystem":{"command":"npx","args":["@modelcontextprotocol/server-filesystem@2026.1.14"]},'
-            '"memory":{"command":"npx","args":["@modelcontextprotocol/server-memory@2026.1.26"]}'
+            '"filesystem":{"command":"npx","args":["@modelcontextprotocol/server-filesystem@2026.1.14"]}'
+            '}'
+            '}'
+        ),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_memory_base_shared_template_text',
+        lambda: (
+            '{'
+            '"mcpServers":{'
+            '"memory":{"command":"npx","args":["@modelcontextprotocol/server-memory@2026.1.26"]},'
+            '"memory-lite":{"command":"npx","args":["@modelcontextprotocol/server-memory@2026.1.26"]}'
             '}'
             '}'
         ),
@@ -118,6 +152,11 @@ def test_resolve_shared_overlay_agentic_memory_profile_adds_skills(monkeypatch, 
         cli_module,
         'load_shared_template_text',
         lambda: '{"mcpServers":{"filesystem":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_memory_base_shared_template_text',
+        lambda: '{"mcpServers":{"memory":{"command":"npx"},"memory-lite":{"command":"npx"}}}',
     )
     monkeypatch.setattr(
         cli_module,
@@ -162,6 +201,11 @@ def test_resolve_shared_overlay_data_platform_profile_merges_over_default(monkey
     )
     monkeypatch.setattr(
         cli_module,
+        'load_memory_base_shared_template_text',
+        lambda: '{"mcpServers":{"memory":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
         'load_data_platform_shared_template_text',
         lambda: (
             '{'
@@ -187,6 +231,11 @@ def test_resolve_shared_overlay_data_platform_profile_merges_over_default(monkey
 
 def test_resolve_shared_overlay_agentic_verify_alias(monkeypatch, tmp_path):
     monkeypatch.setattr(cli_module, 'load_shared_template_text', lambda: None)
+    monkeypatch.setattr(
+        cli_module,
+        'load_memory_base_shared_template_text',
+        lambda: '{"mcpServers":{"memory":{"command":"npx"}}}',
+    )
     monkeypatch.setattr(
         cli_module,
         'load_data_platform_shared_template_text',
@@ -276,6 +325,83 @@ def test_install_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_pat
             ai_config=None,
             pycharm_servers=None,
             pycharm_config_root=None,
+            profile='default',
+        )
+
+
+def test_install_fails_fast_when_base_template_has_unresolved_placeholder(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: (
+            '{'
+            '"mcpServers":{'
+            '"memory-local":{"command":"npx","env":{"MEMORY_DB_PATH":"${UNRESOLVED_PATH}"}}'
+            '}'
+            '}'
+        ),
+    )
+    monkeypatch.setattr(cli_module, '_resolve_shared_overlay', lambda *_args, **_kwargs: {})
+    with pytest.raises(
+        SystemExit,
+        match='Unresolved MCP template placeholders detected in base template',
+    ):
+        cli_module.install(
+            None,
+            clients=None,
+            skip_ai=False,
+            skip_venv=True,
+            skip_pycharm=True,
+            junie_config=None,
+            ai_config=None,
+            pycharm_servers=None,
+            pycharm_config_root=None,
+            shared_config=None,
+            profile='default',
+        )
+
+
+def test_install_fails_fast_when_shared_overlay_has_unresolved_placeholder(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: '{"mcpServers":{"di-effect-ssot":{"command":"python"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'memory-local': {
+                    'command': 'npx',
+                    'env': {'MEMORY_DB_PATH': '${UNRESOLVED_PATH}'},
+                }
+            }
+        },
+    )
+    with pytest.raises(
+        SystemExit,
+        match='Unresolved MCP template placeholders detected in shared overlay',
+    ):
+        cli_module.install(
+            None,
+            clients=None,
+            skip_ai=False,
+            skip_venv=True,
+            skip_pycharm=True,
+            junie_config=None,
+            ai_config=None,
+            pycharm_servers=None,
+            pycharm_config_root=None,
+            shared_config=None,
             profile='default',
         )
 

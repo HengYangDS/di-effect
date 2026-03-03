@@ -55,7 +55,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_diagram_design_workflow.py`: run a practical diagram-design workflow (LikeC4
   semantic modeling -> Mermaid generation -> candidate scoring -> best-candidate output, optional
   Mermaid layout A/B review). Also writes `var/artifacts/docs/diagram-design/SHOWCASE.md` and
-  best-renderer SVGs under `var/artifacts/docs/mermaid/layout-compare/best/`.
+  best-renderer SVGs under `var/artifacts/docs/mermaid/layout-compare/best/`, plus
+  `var/artifacts/docs/diagram-design/replacement_manifest.json` mapping each selected SVG back to
+  source markdown Mermaid block coordinates.
 
 ---
 
@@ -104,7 +106,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_markdown_lint.py`: markdownlint-cli2 rule lint for non-SSOT Markdown.
 - `scripts/checks/check_ssot_metadata.py` (SSOT-26): require metadata blocks with Status, Last
   Updated/Date, and Reference map in SSOT docs.
-- `scripts/checks/check_root_artifacts.py` (SSOT-23): guard against root artifact directories.
+- `scripts/checks/check_root_artifacts.py` (SSOT-23): guard against root artifact/state pollution
+  (including root-level SQLite `*.db`/`*.db-wal`/`*.db-shm` and `*MEMORY_DB_PATH*` files).
 - `scripts/checks/check_tools_state.py` (SSOT-24): guard against tool state under `tools/`.
 - `scripts/checks/check_var_layout.py` (SSOT-27): guard against non-canonical entries under `var/`.
 - `scripts/checks/check_noncanonical_artifact_paths.py` (SSOT-20): flag non-canonical artifact paths
@@ -137,8 +140,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   pyprojects.
 - `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.
 - `scripts/sync/sync_mcp_examples.py`: sync `tools/mcp/*.example.json` from
-  `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/*.json` (SSOT source), and
-  regenerate the legacy combined `mcp.docs-memory.shared.json` from docs+memory segments.
+  `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/*.json` (SSOT source), including
+  the generated legacy docs+memory example from docs+memory segment sources.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
 
 ---
