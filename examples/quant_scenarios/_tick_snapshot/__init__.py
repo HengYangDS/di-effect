@@ -1,1 +1,1 @@
-"""Private helpers for the tick snapshot example."""
+"""Internal modules for the tick snapshot example."""

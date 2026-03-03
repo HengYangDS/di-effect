@@ -1,1 +1,1 @@
-"""Private helpers for the quant daily factor pipeline example."""
+"""Internal modules for the quant daily factor pipeline example."""

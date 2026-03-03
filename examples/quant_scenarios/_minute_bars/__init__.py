@@ -1,1 +1,1 @@
-"""Private helpers for the minute bar example."""
+"""Internal modules for the minute bar example."""

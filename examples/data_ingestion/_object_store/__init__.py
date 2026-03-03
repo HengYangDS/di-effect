@@ -1,1 +1,1 @@
-"""Private helpers for the object store example."""
+"""Internal modules for the object store example."""

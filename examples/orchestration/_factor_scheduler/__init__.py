@@ -1,1 +1,1 @@
-"""Private helpers for the factor scheduler example."""
+"""Internal modules for the factor scheduler example."""

@@ -154,9 +154,6 @@ def _related_examples() -> None:
     Advanced: injector_scopes.py - Understand lifecycle management (SINGLETON/TRANSIENT)
     See also: examples/notebooks/quickstart/hello_di.ipynb - Interactive learning with exercises
     Pattern: Dependency Injection basics - foundation for all other examples
-
-    Notes:
-        Private helper.
     """
 
 

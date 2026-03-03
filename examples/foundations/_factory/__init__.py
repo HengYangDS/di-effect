@@ -1,1 +1,1 @@
-"""Private helpers for the factory pattern example."""
+"""Internal modules for the factory pattern example."""

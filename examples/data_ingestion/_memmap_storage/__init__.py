@@ -1,1 +1,1 @@
-"""Private helpers for the memmap storage example."""
+"""Internal modules for the memmap storage example."""

@@ -1,1 +1,1 @@
-"""Private helpers for the RDBMS connector example."""
+"""Internal modules for the RDBMS connector example."""

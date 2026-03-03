@@ -1,1 +1,1 @@
-"""Private helpers for the DataFrame I/O example."""
+"""Internal modules for the DataFrame I/O example."""

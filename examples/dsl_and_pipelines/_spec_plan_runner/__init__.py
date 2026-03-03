@@ -1,1 +1,1 @@
-"""Private helpers for the spec/plan/runner example."""
+"""Internal modules for the spec/plan/runner example."""

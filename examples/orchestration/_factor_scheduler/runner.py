@@ -109,9 +109,6 @@ def _related_examples() -> None:
     Alternative: examples/dsl_and_pipelines/pipeline.py - Compare with pipeline pattern
     See also: examples/advanced_production/monitoring.py - Add observability
     Pattern: Service orchestration with DI - real-world quantitative platform scenario
-
-    Notes:
-        Private helper.
     """
 
 

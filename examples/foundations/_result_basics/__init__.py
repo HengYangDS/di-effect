@@ -1,1 +1,1 @@
-"""Private helpers for the result basics example."""
+"""Internal modules for the result basics example."""

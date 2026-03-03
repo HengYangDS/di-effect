@@ -1,1 +1,1 @@
-"""Private helpers for the injector providers example."""
+"""Internal modules for the injector providers example."""

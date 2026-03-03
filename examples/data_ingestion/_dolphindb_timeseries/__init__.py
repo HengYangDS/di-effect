@@ -1,1 +1,1 @@
-"""Private helpers for the DolphinDB memmap example."""
+"""Internal modules for the DolphinDB memmap example."""

@@ -1,1 +1,1 @@
-"""Private helpers for the multi-source PIT example."""
+"""Internal modules for the multi-source PIT example."""

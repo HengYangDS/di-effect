@@ -1,1 +1,1 @@
-"""Private helpers for the effect patterns example."""
+"""Internal modules for the effect patterns example."""

@@ -1,1 +1,1 @@
-"""Private helpers for the DataHub integration example."""
+"""Internal modules for the DataHub integration example."""

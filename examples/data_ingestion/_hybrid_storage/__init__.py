@@ -1,1 +1,1 @@
-"""Private helpers for the hybrid storage example."""
+"""Internal modules for the hybrid storage example."""

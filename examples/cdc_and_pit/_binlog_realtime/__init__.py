@@ -1,1 +1,1 @@
-"""Private helpers for the binlog CDC PIT example."""
+"""Internal modules for the binlog CDC PIT example."""

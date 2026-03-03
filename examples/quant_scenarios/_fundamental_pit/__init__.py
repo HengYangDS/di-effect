@@ -1,1 +1,1 @@
-"""Private helpers for the fundamental PIT example."""
+"""Internal modules for the fundamental PIT example."""

@@ -1,1 +1,1 @@
-"""Private helpers for the quality lineage example."""
+"""Internal modules for the quality lineage example."""

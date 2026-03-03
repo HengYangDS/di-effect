@@ -1,1 +1,1 @@
-"""Private helpers for the hot path health example."""
+"""Internal modules for the hot path health example."""

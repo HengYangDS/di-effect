@@ -1,1 +1,1 @@
-"""Private helpers for the stage 1 monitoring example."""
+"""Internal modules for the stage 1 monitoring example."""

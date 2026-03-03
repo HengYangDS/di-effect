@@ -1,1 +1,1 @@
-"""Private helpers for the multi-source fusion example."""
+"""Internal modules for the multi-source fusion example."""

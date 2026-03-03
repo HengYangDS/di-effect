@@ -130,9 +130,6 @@ def _related_examples() -> None:
     Combine with: effect_basics.py - Result + Reader monad = Effect[R,E,T]
     See also: examples/notebooks/quickstart/result_patterns.ipynb - Interactive learning
     Pattern: Railway-oriented programming - explicit error channels without exceptions
-
-    Notes:
-        Private helper.
     """
 
 

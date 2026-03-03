@@ -1,1 +1,1 @@
-"""Private helpers for the multi-sink example."""
+"""Internal modules for the multi-sink example."""

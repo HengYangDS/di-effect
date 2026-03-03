@@ -31,9 +31,6 @@ def _emit_summary(payload: Dict[str, object]) -> None:
 
     Args:
         payload: Summary payload to render.
-
-    Notes:
-        Private helper for example output.
     """
     output = ConsoleOutput('di-effect.examples.minute_bars')
     output.items(tuple(payload.items()))

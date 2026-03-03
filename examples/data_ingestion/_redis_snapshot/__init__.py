@@ -1,1 +1,1 @@
-"""Private helpers for the Redis snapshot example."""
+"""Internal modules for the Redis snapshot example."""

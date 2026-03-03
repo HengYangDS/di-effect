@@ -43,9 +43,6 @@ def _create_database_injector(
 
     Returns:
         Injector: Injector configured with the requested database implementation.
-
-    Notes:
-        Private helper.
     """
     injector = (
         Injector()

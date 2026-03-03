@@ -19,9 +19,6 @@ def _emit_summary(payload: Dict[str, object]) -> None:
 
     Args:
         payload: Summary payload to render.
-
-    Notes:
-        Private helper for example output.
     """
     output = ConsoleOutput('di-effect.examples.daily_factor_pipeline')
     output.payload(

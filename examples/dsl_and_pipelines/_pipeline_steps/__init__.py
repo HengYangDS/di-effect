@@ -1,1 +1,1 @@
-"""Private helpers for the pipeline steps example."""
+"""Internal modules for the pipeline steps example."""
