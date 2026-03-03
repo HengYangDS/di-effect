@@ -45,3 +45,5 @@ authoritative; specs should link to relevant SSOT/ADR entries.
 - `specs/0004-architecture-checks-python.md` - Architecture checks (Import Linter + Pyreverse).
 - `specs/0005-quality-tooling-baseline.md` - Quality tooling baseline for coverage, subprocess
   PYTHONPATH wiring, and benchmarks.
+- `specs/0006-global-refactor-reuse-decoupling.md` - Global refactor design for reuse/decoupling
+  across packages, scripts, examples, tools, and tests.
