@@ -23,12 +23,16 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.integration.compose import build_compose_base_args
+from di_effect_tooling.integration.compose import parse_profiles
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import ensure_duckdb_path
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -156,13 +160,22 @@ def run(  # noqa: PLR0913
             revisit=True,
         )
 
-    profiles = _parse_profiles(args.profile)
+    profiles = parse_profiles(args.profile)
     compose_file = Path(args.compose_file).resolve()
+    execute = make_evidence_execute(evidence)
 
     if not args.no_docker:
         env['COMPOSE_PARALLEL_LIMIT'] = str(args.parallel_limit)
-        base_args = _compose_base_args(compose_file, profiles)
-        exit_code = evidence.run_command([*base_args, 'up', '-d'], env=env, cwd=root)
+        base_args = build_compose_base_args(compose_file, profiles)
+        exit_code = run_labeled_command(
+            'Starting integration stack',
+            [*base_args, 'up', '-d'],
+            cwd=root,
+            env=env,
+            emit=evidence.emit,
+            execute=execute,
+            emit_failure=False,
+        )
         if exit_code != 0:
             evidence.record_latest(
                 'integration_suite',
@@ -205,7 +218,15 @@ def run(  # noqa: PLR0913
     ]
     if evidence.evidence_dir:
         run_args.extend(['--evidence-dir', str(evidence.evidence_dir / 'tests')])
-    exit_code = evidence.run_command(run_args, env=env, cwd=root)
+    exit_code = run_labeled_command(
+        'Running integration tests',
+        run_args,
+        cwd=root,
+        env=env,
+        emit=evidence.emit,
+        execute=execute,
+        emit_failure=False,
+    )
     status = 'success' if exit_code == 0 else 'failed'
     evidence.record_latest(
         'integration_suite',
@@ -218,30 +239,6 @@ def run(  # noqa: PLR0913
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
-    """Return compose base args."""
-    args = ['docker', 'compose', '-f', str(compose_file)]
-    for profile in profiles:
-        args.extend(['--profile', profile])
-    return args
-
-
-def _run(command: List[str], env: dict, cwd: Path) -> int:
-    """Run."""
-    result = run_command(command, env=env, cwd=cwd)
-    return result.returncode
-
-
-def _parse_profiles(value: str) -> List[str]:
-    """Parse profiles."""
-    tokens = []
-    for raw in value.split(','):
-        item = raw.strip()
-        if item:
-            tokens.append(item)
-    return tokens
 
 
 def _service_names(profiles: List[str]) -> List[str]:

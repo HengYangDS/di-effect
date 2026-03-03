@@ -26,6 +26,8 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -265,10 +267,18 @@ def _run_step(
     steps: List[Dict[str, object]],
 ) -> int:
     """Run step."""
+    execute = make_evidence_execute(evidence)
     step_dir = base_evidence_dir / evidence_suffix if base_evidence_dir else None
-    evidence.emit(f'Running {name}...')
     step_start = _utc_now()
-    step_code = evidence.run_command(_build_command(command, step_dir), env=env, cwd=root)
+    step_code = run_labeled_command(
+        'Running {0}'.format(name),
+        _build_command(command, step_dir),
+        cwd=root,
+        env=env,
+        emit=evidence.emit,
+        execute=execute,
+        emit_failure=False,
+    )
     step_end = _utc_now()
     steps.append(
         {

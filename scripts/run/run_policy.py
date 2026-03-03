@@ -47,6 +47,8 @@ from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -332,11 +334,6 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
-    """Run a command through the evidence logger."""
-    return evidence.run_command(command, env=env, cwd=cwd)
 
 
 def _normalize_changed(paths: List[str]) -> List[str]:
@@ -1743,6 +1740,7 @@ def _run_steps(
     exit_code = 0
     ran_any = False
     timings: List[dict] = []
+    execute = make_evidence_execute(evidence)
     for step in steps:
         label = step['label']
         if not _should_run_step(
@@ -1755,10 +1753,17 @@ def _run_steps(
             evidence.emit(f'Skipping {label} (no relevant changes).')
             continue
         ran_any = True
-        evidence.emit(f'{label}...')
         step_env = _step_env(label, env, policy_mode=args.policy_mode)
         started = time.monotonic()
-        exit_code = _run_command(step['command'], step_env, root, evidence)
+        exit_code = run_labeled_command(
+            label,
+            step['command'],
+            cwd=root,
+            env=step_env,
+            emit=evidence.emit,
+            execute=execute,
+            emit_failure=False,
+        )
         elapsed = time.monotonic() - started
         timings.append({'label': label, 'seconds': elapsed, 'exit_code': exit_code})
         if exit_code != 0:

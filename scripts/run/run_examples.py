@@ -23,6 +23,8 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 
 # ============================================================================
 # Config
@@ -98,19 +100,29 @@ def run(
             reason='ensure a stable baseline example sweep',
         )
 
+    steps = []
     for command in examples:
         example_path = Path(command[1])
         if not example_path.exists():
             raise FileNotFoundError(f'Example not found: {example_path}')
-        evidence.emit(f'Running {example_path}')
-        exit_code = evidence.run_command(command, env=env, cwd=root)
-        if exit_code != 0:
-            evidence.record_latest(
-                'examples',
-                extra={'status': 'failed', 'exit_code': exit_code},
-            )
-            evidence.close(status='failed', exit_code=exit_code)
-            return exit_code
+        steps.append({'label': 'Running {0}'.format(example_path), 'command': command})
+
+    execute = make_evidence_execute(evidence)
+    exit_code = run_labeled_steps_serial(
+        steps,
+        cwd=root,
+        env=env,
+        emit=evidence.emit,
+        execute=execute,
+        emit_failure=False,
+    )
+    if exit_code != 0:
+        evidence.record_latest(
+            'examples',
+            extra={'status': 'failed', 'exit_code': exit_code},
+        )
+        evidence.close(status='failed', exit_code=exit_code)
+        return exit_code
 
     evidence.emit('Examples completed successfully.')
     evidence.record_latest(

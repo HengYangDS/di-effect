@@ -25,6 +25,8 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 from scripts._internal.doc_checks import _build_doc_check_steps
 
 # ============================================================================
@@ -166,12 +168,14 @@ def run(  # noqa: PLR0913
     exit_code = 0
     try:
         steps = _build_steps(args)
-        for step in steps:
-            evidence.emit(f'{step["label"]}...')
-            exit_code = _run_command(step['command'], env=env, cwd=root, evidence=evidence)
-            if exit_code != 0:
-                evidence.emit(f'Failed: {step["label"]}')
-                break
+        execute = make_evidence_execute(evidence)
+        exit_code = run_labeled_steps_serial(
+            steps,
+            cwd=root,
+            env=env,
+            emit=evidence.emit,
+            execute=execute,
+        )
         if exit_code == 0:
             evidence.emit('Doc checks completed successfully.')
         return exit_code
@@ -182,16 +186,6 @@ def run(  # noqa: PLR0913
             extra={'status': status, 'exit_code': exit_code},
         )
         evidence.close(status=status, exit_code=exit_code)
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
-    """Run command."""
-    return evidence.run_command(command, env=env, cwd=cwd)
 
 
 def _resolve_markdown_targets(args: SimpleNamespace, root: Path) -> tuple:

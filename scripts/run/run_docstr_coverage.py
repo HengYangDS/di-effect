@@ -24,6 +24,7 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_file
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -103,12 +104,21 @@ def run(
     output_path = ensure_output_file(args.output) if args.output else None
     if output_path:
         with output_path.open('w', encoding='utf-8') as handle:
-            result = run_command(args_list, stdout=handle, env=env)
+            result = _run_with_stdout(args_list, env=env, cwd=SCRIPT_ROOT, handle=handle)
         emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
-        return result.returncode
+        return result
 
-    result = run_command(args_list, env=env)
-    return result.returncode
+    return run_labeled_command('Running docstr-coverage', args_list, cwd=SCRIPT_ROOT, env=env)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run_with_stdout(command: List[str], *, env: dict, cwd: Path, handle) -> int:
+    """Run a command and direct stdout to an open file handle."""
+    return run_command(command, cwd=cwd, env=env, stdout=handle).returncode
 
 
 # ============================================================================

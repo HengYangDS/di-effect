@@ -1,0 +1,101 @@
+"""Tests for di_effect_tooling.workflow.steps."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import List
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_tooling.workflow.steps import resolve_parallel_workers
+from di_effect_tooling.workflow.steps import run_labeled_steps_partitioned
+from di_effect_tooling.workflow.steps import run_labeled_steps_serial
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_run_labeled_steps_serial_stops_on_failure():
+    calls: List[Tuple[str, ...]] = []
+
+    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+        del env, cwd
+        calls.append(tuple(command))
+        return 2 if command[0] == 'fail' else 0
+
+    steps = [
+        {'label': 'step-1', 'command': ['ok']},
+        {'label': 'step-2', 'command': ['fail']},
+        {'label': 'step-3', 'command': ['never']},
+    ]
+    exit_code = run_labeled_steps_serial(
+        steps,
+        cwd=Path('.'),
+        emit=lambda message: None,
+        execute=execute,
+    )
+    assert exit_code == 2
+    assert calls == [('ok',), ('fail',)]
+
+
+def test_run_labeled_steps_partitioned_short_circuits_after_primary_failure():
+    calls: List[Tuple[str, ...]] = []
+
+    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+        del env, cwd
+        calls.append(tuple(command))
+        return 3 if command[0] == 'primary-fail' else 0
+
+    steps = [
+        {'label': 'primary-1', 'command': ['primary-ok']},
+        {'label': 'primary-2', 'command': ['primary-fail']},
+        {'label': 'secondary-1', 'command': ['secondary-never']},
+    ]
+    exit_code = run_labeled_steps_partitioned(
+        steps,
+        cwd=Path('.'),
+        emit=lambda message: None,
+        execute=execute,
+        primary_count=2,
+        max_workers=2,
+    )
+    assert exit_code == 3
+    assert calls == [('primary-ok',), ('primary-fail',)]
+
+
+def test_run_labeled_steps_partitioned_returns_secondary_failure():
+    calls: List[Tuple[str, ...]] = []
+
+    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+        del env, cwd
+        calls.append(tuple(command))
+        return 5 if command[0] == 'secondary-fail' else 0
+
+    steps = [
+        {'label': 'primary', 'command': ['primary-ok']},
+        {'label': 'secondary-1', 'command': ['secondary-ok']},
+        {'label': 'secondary-2', 'command': ['secondary-fail']},
+    ]
+    exit_code = run_labeled_steps_partitioned(
+        steps,
+        cwd=Path('.'),
+        emit=lambda message: None,
+        execute=execute,
+        primary_count=1,
+        max_workers=2,
+    )
+    assert exit_code == 5
+    assert calls[0] == ('primary-ok',)
+    assert sorted(calls[1:]) == [('secondary-fail',), ('secondary-ok',)]
+
+
+def test_resolve_parallel_workers_obeys_override_and_cap():
+    assert resolve_parallel_workers(0) == 1
+    assert resolve_parallel_workers(10, override=0) == 1
+    assert resolve_parallel_workers(10, override=8) == 8
+    assert resolve_parallel_workers(10, cap=2) == 2

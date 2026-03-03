@@ -27,6 +27,8 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 
 # ============================================================================
 # Config
@@ -182,18 +184,18 @@ def run(  # noqa: PLR0913
             evidence.emit(f'doctree_dir={doctree_dir}')
             evidence.emit(f'copy_source={args.copy_source}')
 
+        steps = []
         if not args.no_ssot_counts:
-            evidence.emit('Updating SSOT counts...')
-            exit_code = _run_command(
-                [sys.executable, 'scripts/sync/update_design_doc_counts.py'],
-                env,
-                root,
-                evidence,
+            steps.append(
+                {
+                    'label': 'Updating SSOT counts',
+                    'command': [sys.executable, 'scripts/sync/update_design_doc_counts.py'],
+                }
             )
-        if exit_code == 0:
-            evidence.emit('Building docs...')
-            exit_code = _run_command(
-                _sphinx_command(
+        steps.append(
+            {
+                'label': 'Building docs',
+                'command': _sphinx_command(
                     sys.executable,
                     '-m',
                     'sphinx',
@@ -205,10 +207,16 @@ def run(  # noqa: PLR0913
                     str(output_dir),
                     copy_source=args.copy_source,
                 ),
-                env,
-                root,
-                evidence,
-            )
+            }
+        )
+        execute = make_evidence_execute(evidence)
+        exit_code = run_labeled_steps_serial(
+            steps,
+            cwd=root,
+            env=env,
+            emit=evidence.emit,
+            execute=execute,
+        )
     finally:
         status = 'success' if exit_code == 0 else 'failed'
         evidence.record_latest(
@@ -230,11 +238,6 @@ def run(  # noqa: PLR0913
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
-    """Run command."""
-    return evidence.run_command(command, env=env, cwd=cwd)
 
 
 def _param_is_default(ctx: typer.Context, param: str) -> bool:

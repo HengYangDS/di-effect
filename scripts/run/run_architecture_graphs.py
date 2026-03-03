@@ -22,12 +22,12 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.process.commands import build_module_command
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_dir
 from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -216,13 +216,6 @@ def _write_summary(summary: Dict[str, object], path: Path) -> None:
     emit_line(f'Summary: {format_path(output_path, SCRIPT_ROOT)}')
 
 
-def _run_command(name: str, command: List[str], *, env: dict) -> int:
-    """Run a command and return its exit code."""
-    emit_line(f'Running {name}...')
-    result = run_command(command, cwd=SCRIPT_ROOT, env=env)
-    return result.returncode
-
-
 def _is_under(path: Path, root: Path) -> bool:
     """Return True when a path is under the given root."""
     try:
@@ -349,7 +342,13 @@ def _run(args) -> int:
         if skip:
             _append_step(summary, name=name, status='skipped')
             continue
-        rc = _run_command(name, command, env=env)
+        rc = run_labeled_command(
+            'Running {0}'.format(name),
+            command,
+            cwd=SCRIPT_ROOT,
+            env=env,
+            emit_failure=False,
+        )
         status = 'ok' if rc == 0 else 'failed'
         _append_step(
             summary,

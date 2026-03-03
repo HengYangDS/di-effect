@@ -7,7 +7,6 @@
 import os
 from pathlib import Path
 from types import SimpleNamespace
-from typing import List
 from typing import Optional
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -19,8 +18,12 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.integration.compose import build_compose_base_args
+from di_effect_tooling.integration.compose import parse_profiles
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -116,7 +119,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
     root = repo_root()
     compose_file = Path(args.compose_file).resolve()
-    profiles = _parse_profiles(args.profile)
+    profiles = parse_profiles(args.profile)
 
     env = dict(os.environ)
     if args.parallel_limit:
@@ -146,21 +149,42 @@ def run(  # noqa: PLR0913 - CLI options surface
             reason='use compose defaults without blocking on profile selection',
         )
 
-    base_args = _compose_base_args(compose_file, profiles)
-
+    base_args = build_compose_base_args(compose_file, profiles)
+    execute = make_evidence_execute(evidence)
+    action_command = []
+    action_label = ''
     if args.action == 'up':
-        exit_code = _run([*base_args, 'up', '-d'], env, root, evidence)
+        action_label = 'Starting integration stack'
+        action_command = [*base_args, 'up', '-d']
     elif args.action == 'down':
-        exit_code = _run([*base_args, 'down', '--remove-orphans'], env, root, evidence)
+        action_label = 'Stopping integration stack'
+        action_command = [*base_args, 'down', '--remove-orphans']
     elif args.action == 'ps':
-        exit_code = _run([*base_args, 'ps'], env, root, evidence)
+        action_label = 'Listing integration stack status'
+        action_command = [*base_args, 'ps']
     elif args.action == 'logs':
-        exit_code = _run([*base_args, 'logs', '--tail', str(args.tail)], env, root, evidence)
-    else:
-        exit_code = 1
+        action_label = 'Reading integration stack logs'
+        action_command = [*base_args, 'logs', '--tail', str(args.tail)]
+    exit_code = run_labeled_command(
+        action_label,
+        action_command,
+        cwd=root,
+        env=env,
+        emit=evidence.emit,
+        execute=execute,
+        emit_failure=False,
+    )
     if args.auto_down and args.action != 'down':
         evidence.emit('Auto-down enabled; tearing down stack.')
-        down_code = _run([*base_args, 'down', '--remove-orphans'], env, root, evidence)
+        down_code = run_labeled_command(
+            'Auto-down integration stack',
+            [*base_args, 'down', '--remove-orphans'],
+            cwd=root,
+            env=env,
+            emit=evidence.emit,
+            execute=execute,
+            emit_failure=False,
+        )
         if exit_code == 0 and down_code != 0:
             exit_code = down_code
     status = 'success' if exit_code == 0 else 'failed'
@@ -175,29 +199,6 @@ def run(  # noqa: PLR0913 - CLI options surface
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _parse_profiles(value: str) -> List[str]:
-    """Parse profiles."""
-    tokens = []
-    for raw in value.split(','):
-        item = raw.strip()
-        if item:
-            tokens.append(item)
-    return tokens
-
-
-def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
-    """Return compose base args."""
-    args = ['docker', 'compose', '-f', str(compose_file)]
-    for profile in profiles:
-        args.extend(['--profile', profile])
-    return args
-
-
-def _run(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
-    """Run."""
-    return evidence.run_command(command, env=env, cwd=cwd)
 
 
 def _validate_action(action: str) -> None:

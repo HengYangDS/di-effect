@@ -38,6 +38,8 @@ from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 
 # ============================================================================
 # Config
@@ -284,7 +286,7 @@ def _normalize_remainder(raw_args: List[str]) -> List[str]:
 
 def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
     """Run a command through the evidence logger."""
-    return evidence.run_command(command, env=env, cwd=cwd)
+    return make_evidence_execute(evidence)(command, env, cwd)
 
 
 def _load_pytest_addopts(root: Path) -> Optional[str]:
@@ -445,25 +447,27 @@ def _prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> 
 def _run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
     """Run the registry sync steps before tests."""
     steps = [
-        (
-            'Validating policy registry...',
-            [sys.executable, 'scripts/checks/validate_policy_registry.py'],
-        ),
-        (
-            'Exporting policy registry JSON...',
-            [sys.executable, 'scripts/generate/export_policy_registry_json.py'],
-        ),
-        (
-            'Updating policy appendix...',
-            [sys.executable, 'scripts/generate/generate_policy_appendix.py'],
-        ),
+        {
+            'label': 'Validating policy registry',
+            'command': [sys.executable, 'scripts/checks/validate_policy_registry.py'],
+        },
+        {
+            'label': 'Exporting policy registry JSON',
+            'command': [sys.executable, 'scripts/generate/export_policy_registry_json.py'],
+        },
+        {
+            'label': 'Updating policy appendix',
+            'command': [sys.executable, 'scripts/generate/generate_policy_appendix.py'],
+        },
     ]
-    for message, command in steps:
-        evidence.emit(message)
-        exit_code = _run_command(command, env, root, evidence)
-        if exit_code != 0:
-            return exit_code
-    return 0
+    execute = make_evidence_execute(evidence)
+    return run_labeled_steps_serial(
+        steps,
+        cwd=root,
+        env=env,
+        emit=evidence.emit,
+        execute=execute,
+    )
 
 
 def _base_pytest_args(args: SimpleNamespace, remainder: List[str]) -> List[str]:

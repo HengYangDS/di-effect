@@ -4,15 +4,10 @@
 # Imports
 # ============================================================================
 
-import os
-from concurrent.futures import ThreadPoolExecutor
-from concurrent.futures import as_completed
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Dict
 from typing import List
 from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -26,9 +21,9 @@ from di_effect_tooling.docs.paths import partition_docs
 from di_effect_tooling.docs.paths import rel_paths
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.git.commands import git_changed_files
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.steps import run_labeled_steps_partitioned
 from scripts._internal.doc_checks import _build_doc_check_steps
 
 # ============================================================================
@@ -170,7 +165,13 @@ def run(  # noqa: PLR0913 - CLI options surface
         ssot_mode='fast',
     )
     env = apply_pythonpath(root=root)
-    exit_code = _run_commands(steps, root=root, env=env, max_workers=args.jobs)
+    exit_code = run_labeled_steps_partitioned(
+        steps,
+        cwd=root,
+        env=env,
+        primary_count=2,
+        max_workers=args.jobs,
+    )
     if exit_code != 0:
         return exit_code
 
@@ -213,71 +214,12 @@ def _collect_changed_markdown(
     return sorted(files)
 
 
-def _run_command(label: str, command: List[str], *, root: Path, env: dict) -> int:
-    """Run a command step and return its exit code."""
-    emit_line(f'{label}...')
-    result = run_command(command, cwd=root, env=env)
-    if result.returncode != 0:
-        emit_line(f'Failed: {label}')
-    return result.returncode
-
-
 def _resolve_markdown_paths(args: SimpleNamespace, root: Path) -> Optional[List[Path]]:
     """Resolve markdown paths from explicit input or git diff."""
     raw_paths = [Path(item) for item in (args.paths or [])]
     if raw_paths:
         return sorted(resolve_doc_paths(root, paths=raw_paths, repo_root=root))
     return _collect_changed_markdown(root, base=args.base, head=args.head)
-
-
-def _resolve_parallelism(task_count: int, override: Optional[int]) -> int:
-    """Resolve the worker count for parallel execution."""
-    if override is not None:
-        return max(1, override)
-    if task_count <= 1:
-        return 1
-    cpu_count = os.cpu_count() or 4
-    return min(4, cpu_count, task_count)
-
-
-def _run_commands(
-    steps: Sequence[Dict[str, List[str]]],
-    *,
-    root: Path,
-    env: dict,
-    max_workers: Optional[int],
-) -> int:
-    """Run command steps with limited parallelism."""
-    if not steps:
-        return 0
-    primary = list(steps[:2])
-    secondary = list(steps[2:])
-
-    for step in primary:
-        exit_code = _run_command(step['label'], step['command'], root=root, env=env)
-        if exit_code != 0:
-            return exit_code
-
-    if not secondary:
-        return 0
-
-    failures = False
-    max_workers = _resolve_parallelism(len(secondary), max_workers)
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        future_map = {
-            executor.submit(
-                _run_command,
-                step['label'],
-                step['command'],
-                root=root,
-                env=env,
-            ): step['label']
-            for step in secondary
-        }
-        for future in as_completed(future_map):
-            if future.result() != 0:
-                failures = True
-    return 1 if failures else 0
 
 
 # ============================================================================

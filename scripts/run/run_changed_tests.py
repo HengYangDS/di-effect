@@ -35,6 +35,8 @@ from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.tests.run_args import append_run_tests_args
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -451,7 +453,16 @@ def _run(args, remainder: List[str]) -> int:
     env = apply_pythonpath(root=root)
     if _requires_property_tests(selected):
         env['DI_EFFECT_PROPERTY_TESTS'] = '1'
-    exit_code = evidence.run_command(run_args, env=env, cwd=root)
+    execute = make_evidence_execute(evidence)
+    exit_code = run_labeled_command(
+        'Running changed tests',
+        run_args,
+        cwd=root,
+        env=env,
+        emit=evidence.emit,
+        execute=execute,
+        emit_failure=False,
+    )
     status = 'success' if exit_code == 0 else 'failed'
     evidence.record_latest(
         'changed_tests',

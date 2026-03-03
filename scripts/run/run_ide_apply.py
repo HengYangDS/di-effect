@@ -16,9 +16,9 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -127,8 +127,7 @@ def _run(args: SimpleNamespace) -> int:
         command.append('--run-on-save')
     if args.no_run_on_save:
         command.append('--no-run-on-save')
-    result = run_command(command, cwd=root)
-    return result.returncode
+    return run_labeled_command('Applying IDE settings template', command, cwd=root)
 
 
 # ============================================================================

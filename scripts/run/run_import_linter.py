@@ -18,9 +18,9 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.lint.paths import IMPORT_LINTER_CONFIG
 from di_effect_tooling.process.commands import require_executable
 from di_effect_tooling.process.commands import resolve_config_path
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -107,7 +107,7 @@ def run(
         for name in args.contract:
             args_list.extend(['--contract', name])
 
-    return run_command(args_list, env=env).returncode
+    return run_labeled_command('Running Import Linter', args_list, cwd=SCRIPT_ROOT, env=env)
 
 
 # ============================================================================

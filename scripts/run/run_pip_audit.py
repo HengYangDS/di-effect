@@ -19,12 +19,12 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.process.commands import require_executable
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_dir
 from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -159,10 +159,10 @@ def run(  # noqa: PLR0913 - CLI options surface
     output_path = _resolve_output_path(args.output)
     cache_dir = _resolve_cache_dir(args.cache_dir)
     args_list = _build_args(command, req_paths, args, output_path, cache_dir)
-    result = run_command(args_list)
+    exit_code = run_labeled_command('Running pip-audit', args_list, cwd=SCRIPT_ROOT)
     if output_path:
         emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
-    return result.returncode
+    return exit_code
 
 
 # ============================================================================

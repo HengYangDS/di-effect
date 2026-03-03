@@ -17,11 +17,11 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import require_executable
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -124,9 +124,9 @@ def run(  # noqa: PLR0913 - CLI options surface
         args_list.extend(['--max-module-depth', str(args.max_module_depth)])
 
     env = apply_pythonpath()
-    result = run_command(args_list, env=env)
+    exit_code = run_labeled_command('Running pydeps', args_list, cwd=SCRIPT_ROOT, env=env)
     emit_line(f'Dot: {format_path(output_path, SCRIPT_ROOT)}')
-    return result.returncode
+    return exit_code
 
 
 # ============================================================================

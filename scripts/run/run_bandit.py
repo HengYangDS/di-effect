@@ -19,11 +19,11 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.lint.paths import BANDIT_CONFIG
 from di_effect_tooling.process.commands import require_executable
 from di_effect_tooling.process.commands import resolve_config_path
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -111,12 +111,12 @@ def run(
         args_list.extend(['-o', str(output_path)])
 
     env = apply_pythonpath()
-    result = run_command(args_list, env=env)
+    exit_code = run_labeled_command('Running Bandit', args_list, cwd=SCRIPT_ROOT, env=env)
 
     if output_path:
         emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
 
-    return result.returncode
+    return exit_code
 
 
 # ============================================================================

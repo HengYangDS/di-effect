@@ -26,6 +26,8 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.layout import CORE_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -127,7 +129,16 @@ def run(
     cmd.extend(['--runner', runner])
     cmd.extend(remainder)
 
-    exit_code = evidence.run_command(cmd, env=env, cwd=root)
+    execute = make_evidence_execute(evidence)
+    exit_code = run_labeled_command(
+        'Running mutation tests',
+        cmd,
+        cwd=root,
+        env=env,
+        emit=evidence.emit,
+        execute=execute,
+        emit_failure=False,
+    )
     status = 'success' if exit_code == 0 else 'failed'
     evidence.record_latest(
         'mutation_tests',

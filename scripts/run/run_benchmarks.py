@@ -17,11 +17,11 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -98,9 +98,9 @@ def run(
         emit_line(' '.join(command))
         return 0
     env = apply_pythonpath()
-    result = run_command(command, cwd=SCRIPT_ROOT, env=env)
+    exit_code = run_labeled_command('Running pytest benchmarks', command, cwd=SCRIPT_ROOT, env=env)
     emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
-    return result.returncode
+    return exit_code
 
 
 # ============================================================================

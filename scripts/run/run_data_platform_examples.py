@@ -30,6 +30,8 @@ from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.pythonpath import apply_sys_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Config
@@ -300,12 +302,20 @@ def _run_examples(
     summary_entries: list,
 ) -> int:
     """Run examples."""
+    execute = make_evidence_execute(evidence)
     for path in examples:
         if not path.exists():
             raise FileNotFoundError(f'Example not found: {path}')
-        evidence.emit(f'Running {path}')
         started_at = _utc_now()
-        exit_code = evidence.run_command([sys.executable, str(path)], env=env, cwd=root)
+        exit_code = run_labeled_command(
+            'Running {0}'.format(path),
+            [sys.executable, str(path)],
+            cwd=root,
+            env=env,
+            emit=evidence.emit,
+            execute=execute,
+            emit_failure=False,
+        )
         finished_at = _utc_now()
         if evidence.log_handle:
             evidence.write(f'run={path} start={started_at} end={finished_at} code={exit_code}')
