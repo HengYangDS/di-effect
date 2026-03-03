@@ -10,7 +10,6 @@ import json
 import os
 import platform
 import sqlite3
-import subprocess
 import sys
 import time
 import types
@@ -25,6 +24,9 @@ import pytest
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
+from di_effect_tooling.git.commands import git_head_branch
+from di_effect_tooling.git.commands import git_head_sha
+from di_effect_tooling.git.commands import git_is_dirty
 from tests._allure import attach_json
 from tests._allure import attach_text
 from tests._allure import dynamic_epic
@@ -269,34 +271,16 @@ def _resolve_report_dir() -> Path:
     return ROOT / 'var' / 'reports' / 'tests'
 
 
-def _run_git(args: List[str]) -> Optional[str]:
-    """Run git."""
-    try:
-        result = subprocess.run(
-            ['git', *args],
-            cwd=str(ROOT),
-            check=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            universal_newlines=True,
-        )
-    except OSError:
-        return None
-    if result.returncode != 0:
-        return None
-    return result.stdout.strip()
-
-
 def _collect_git_info() -> Dict[str, str]:
     """Return collect git info."""
     info: Dict[str, str] = {}
-    branch = _run_git(['rev-parse', '--abbrev-ref', 'HEAD'])
+    branch = git_head_branch(ROOT)
     if branch:
         info['branch'] = branch
-    commit = _run_git(['rev-parse', '--short', 'HEAD'])
+    commit = git_head_sha(ROOT, short=True)
     if commit:
         info['commit'] = commit
-    dirty = _run_git(['status', '--porcelain'])
+    dirty = git_is_dirty(ROOT)
     if dirty is not None:
         info['dirty'] = 'true' if dirty else 'false'
     return info

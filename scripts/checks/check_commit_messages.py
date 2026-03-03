@@ -12,7 +12,6 @@ Boundary: Reads git history and env vars; does not modify repo state.
 import contextlib
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -30,6 +29,7 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
@@ -140,13 +140,7 @@ def run(
 
 def _repo_root() -> Path:
     """Resolve the repository root."""
-    result = subprocess.run(
-        ['git', 'rev-parse', '--show-toplevel'],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        check=False,
-    )
+    result = run_command(['git', 'rev-parse', '--show-toplevel'], capture_output=True)
     if result.returncode == 0:
         return Path(result.stdout.strip())
     return Path(__file__).resolve().parents[2]
@@ -210,13 +204,10 @@ def _resolve_range(range_value: str, env: Dict[str, str]) -> str:
 
 def _resolve_local_range(root: Path) -> str:
     """Resolve the local git range when running outside CI."""
-    result = subprocess.run(
+    result = run_command(
         ['git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'],
-        cwd=str(root),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        check=False,
+        cwd=root,
+        capture_output=True,
     )
     if result.returncode != 0:
         return ''
@@ -244,14 +235,7 @@ def _collect_subjects(root: Path, rev_range: str, *, max_count: int = 0) -> List
     if max_count:
         command.append('--max-count={0}'.format(max_count))
     command.append(rev_range)
-    result = subprocess.run(
-        command,
-        cwd=str(root),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        check=False,
-    )
+    result = run_command(command, cwd=root, capture_output=True)
     if result.returncode != 0:
         message = result.stderr.strip() or 'Failed to read git history.'
         raise RuntimeError(message)

@@ -8,7 +8,6 @@ import hashlib
 import json
 import os
 import shlex
-import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,7 +29,7 @@ from di_effect_tooling.cli.inventory import iter_cli_scripts
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.process.commands import run_timed_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
@@ -187,24 +186,12 @@ def _run_command(
     Notes:
         Internal helper.
     """
-    started = time.monotonic()
-    try:
-        result = run_command(
-            argv,
-            cwd=root,
-            env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            timeout=timeout,
-        )
-        output = (result.stdout or '') + (result.stderr or '')
-        elapsed = time.monotonic() - started
-        return result.returncode, output, elapsed
-    except subprocess.TimeoutExpired as exc:
-        output = ((exc.stdout or '') + (exc.stderr or '')).strip()
-        message = output or f'Timeout after {timeout:.1f}s'
-        elapsed = time.monotonic() - started
-        return 124, message, elapsed
+    result = run_timed_command(argv, cwd=root, env=env, timeout=timeout)
+    output = (result.stdout + result.stderr).strip()
+    if result.timed_out:
+        message = output or f'Timeout after {timeout:.1f}s' if timeout else 'Timeout'
+        return result.returncode, message, result.elapsed
+    return result.returncode, output, result.elapsed
 
 
 def _should_check_version(output: str) -> bool:

@@ -9,7 +9,6 @@ Boundary: No repo state beyond git config/maintenance commands.
 # Imports
 # ============================================================================
 
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
@@ -21,6 +20,7 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import run_command
 
 # ============================================================================
 # Exports
@@ -88,16 +88,15 @@ def run_cli(
 
 def _run_cmd(args: Sequence[str], check: bool = True) -> None:
     """Run cmd."""
-    subprocess.run(list(args), check=check)
+    run_command(args, check=check)
 
 
 def _get_repo_root() -> str:
     """Get repo root."""
-    result = subprocess.run(
+    result = run_command(
         ['git', 'rev-parse', '--show-toplevel'],
         check=True,
         capture_output=True,
-        text=True,
     )
     return result.stdout.strip()
 
@@ -117,7 +116,7 @@ def _configure_global() -> None:
 
 def _register_maintenance(root: str) -> None:
     """Register maintenance."""
-    subprocess.run(['git', '-C', root, 'maintenance', 'register'], check=False)
+    run_command(['git', '-C', root, 'maintenance', 'register'], check=False)
 
 
 # ============================================================================

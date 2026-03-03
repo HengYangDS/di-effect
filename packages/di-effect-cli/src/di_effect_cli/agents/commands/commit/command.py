@@ -10,7 +10,6 @@ Boundary: Delegates git operations to ACP-2 git helpers; no CLI registration.
 # ============================================================================
 
 import shlex
-import subprocess
 from typing import Any
 from typing import Dict
 from typing import List
@@ -39,6 +38,7 @@ from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.process.commands import run_command
 
 # ============================================================================
 # Exports
@@ -225,9 +225,9 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 command_args = resolve_pre_commit_command(command)
                 if not command_args:
                     continue
-                result = subprocess.run(  # noqa: S603 - commands are explicitly configured
+                result = run_command(
                     command_args,
-                    cwd=str(get_paths().root),
+                    cwd=get_paths().root,
                     check=False,
                 )
                 if result.returncode != 0:
