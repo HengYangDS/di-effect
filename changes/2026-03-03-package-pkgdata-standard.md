@@ -23,6 +23,8 @@
 - Ambiguous directory names (`resources`, `assets`, `data`, `templates`, `fixtures`)
   are rejected when used as static payload containers.
 - `pkgdata` must not carry Python modules (`.py`/`.pyi`) of any kind.
+- When `pkgdata` payload exists, package `pyproject.toml` wheel `include` must
+  explicitly cover `/src/di_effect_*` module path.
 
 ---
 

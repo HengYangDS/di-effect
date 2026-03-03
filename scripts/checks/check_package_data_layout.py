@@ -7,6 +7,8 @@
 from pathlib import Path
 from typing import List
 
+from di_effect_compat.toml import tomllib
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -49,6 +51,7 @@ def _collect_issues(root: Path) -> List[str]:
     for module_root in _iter_package_module_roots(root):
         issues.extend(_check_disallowed_storage_dirs(module_root, root))
         issues.extend(_check_pkgdata_logic_files(module_root, root))
+        issues.extend(_check_pkgdata_wheel_includes(module_root, root))
     return sorted(set(issues))
 
 
@@ -99,6 +102,68 @@ def _check_pkgdata_logic_files(module_root: Path, root: Path) -> List[str]:
             rel = path.relative_to(root).as_posix()
             issues.append('Package data directory must not contain Python modules: {0}'.format(rel))
     return issues
+
+
+def _check_pkgdata_wheel_includes(module_root: Path, root: Path) -> List[str]:
+    """Check wheel include coverage when pkgdata payload exists."""
+    pkgdata_dir = module_root / PKGDATA_DIR
+    if not _contains_static_payload(pkgdata_dir):
+        return []
+    package_dir = _resolve_package_dir(module_root)
+    if package_dir is None:
+        return ['Unable to resolve package root for module: {0}'.format(module_root.as_posix())]
+    pyproject_path = package_dir / 'pyproject.toml'
+    if not pyproject_path.is_file():
+        return ['Missing pyproject.toml for package: {0}'.format(package_dir.relative_to(root))]
+    include_entries = _wheel_include_entries(pyproject_path)
+    expected = '/src/{0}'.format(module_root.name)
+    if any(_include_covers_module(entry, expected) for entry in include_entries):
+        return []
+    return [
+        'Wheel include must cover pkgdata module path: {0} missing "{1}"'.format(
+            pyproject_path.relative_to(root).as_posix(),
+            expected,
+        )
+    ]
+
+
+def _resolve_package_dir(module_root: Path):
+    """Resolve package directory for module root."""
+    parent = module_root.parent
+    if parent.name != 'src':
+        return None
+    return parent.parent
+
+
+def _wheel_include_entries(pyproject_path: Path) -> List[str]:
+    """Return wheel include entries from a pyproject."""
+    try:
+        payload = tomllib.loads(read_text(pyproject_path, encoding='utf-8'))
+    except Exception:  # noqa: BLE001 - validation path
+        return []
+    table = payload
+    for key in ('tool', 'hatch', 'build', 'targets', 'wheel'):
+        if not isinstance(table, dict):
+            return []
+        table = table.get(key, {})
+    if not isinstance(table, dict):
+        return []
+    include = table.get('include', [])
+    if not isinstance(include, list):
+        return []
+    return [str(item) for item in include]
+
+
+def _include_covers_module(entry: str, expected: str) -> bool:
+    """Return whether a wheel include entry covers expected module path."""
+    text = entry.strip()
+    if not text:
+        return False
+    if text == expected:
+        return True
+    if text.startswith(expected + '/'):
+        return True
+    return bool(text.startswith(expected + '*'))
 
 
 # ============================================================================
