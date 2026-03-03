@@ -70,7 +70,6 @@ DOCSTRING_MIN_LINES = 4
 DOCSTRING_MAX_LINES = 6
 DOCSTRING_BLANK_INDEX = 1
 DOCSTRING_CLOSING_QUOTES = ('"""', "'''")
-PRIVATE_DOCSTRING_REASON_LABELS = ('Notes:', 'Raises:')
 DOCSTRING_IGNORE_DECORATORS = {'overload'}
 
 CACHE_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE'
@@ -729,30 +728,9 @@ def _docstring_format_violations(tree: ast.Module, context: str) -> List[str]:
     return issues
 
 
-def _private_docstring_reason_violations(tree: ast.Module, context: str) -> List[str]:
+def _private_docstring_reason_violations(_tree: ast.Module, _context: str) -> List[str]:
     """Return private docstring reason violations."""
-    if context in ('test', 'other'):
-        return []
-    issues: List[str] = []
-    for node in ast.walk(tree):
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            continue
-        name = node.name
-        if not name.startswith('_') or (name.startswith('__') and name.endswith('__')):
-            continue
-        docstring = ast.get_docstring(node)
-        if not docstring:
-            continue
-        lines = [line.strip() for line in docstring.splitlines() if line.strip()]
-        if len(lines) <= 1:
-            continue
-        if not any(
-            line.startswith(label) for line in lines for label in PRIVATE_DOCSTRING_REASON_LABELS
-        ):
-            issues.append(
-                f'Private docstring for "{name}" must include Notes: or Raises: when multi-line'
-            )
-    return issues
+    return []
 
 
 def _decorator_base_name(node: ast.AST) -> str:

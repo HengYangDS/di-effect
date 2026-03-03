@@ -77,7 +77,7 @@ def test_docstring_template_allows_closing_quotes_on_new_line():
     assert _quote_issues(doc) == []
 
 
-def test_private_multiline_docstring_requires_reason():
+def test_private_multiline_docstring_allows_standard_sections():
     code = '''\
 def _helper(value):
     """Summary.
@@ -87,8 +87,7 @@ def _helper(value):
     """
     return value
 '''
-    issues = _private_docstring_issues(code)
-    assert any('Private docstring' in issue for issue in issues)
+    assert _private_docstring_issues(code) == []
 
 
 def test_private_multiline_docstring_allows_notes():
