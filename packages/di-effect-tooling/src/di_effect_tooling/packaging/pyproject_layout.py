@@ -331,9 +331,6 @@ def _toml_str(value: str) -> str:
 
     Returns:
         str: JSON-encoded TOML string literal.
-
-    Notes:
-        Private helper.
     """
     return json.dumps(value, ensure_ascii=True)
 
@@ -346,9 +343,6 @@ def _major(title: str) -> List[str]:
 
     Returns:
         List[str]: Divider lines.
-
-    Notes:
-        Private helper.
     """
     return [MAJOR_DIVIDER, f'# {title}', MAJOR_DIVIDER]
 
@@ -362,9 +356,6 @@ def _minor(title: str, indent: int = 0) -> List[str]:
 
     Returns:
         List[str]: Divider lines.
-
-    Notes:
-        Private helper.
     """
     prefix = ' ' * indent
     return [f'{prefix}{MINOR_DIVIDER}', f'{prefix}# {title}', f'{prefix}{MINOR_DIVIDER}']
@@ -384,18 +375,28 @@ def _format_authors(authors: object) -> List[str]:
     """
     if not isinstance(authors, list):
         raise TypeError('project.authors must be a list of tables')
-    lines = ['authors = [']
+    fragments = []
     for author in authors:
         if isinstance(author, dict):
             name = _toml_str(str(author.get('name', '')))
             email = author.get('email')
             if email:
                 email_val = _toml_str(str(email))
-                lines.append(f'  {{ name = {name}, email = {email_val} }}')
+                fragments.append(f'{{ name = {name}, email = {email_val} }}')
             else:
-                lines.append(f'  {{ name = {name} }}')
+                fragments.append(f'{{ name = {name} }}')
         else:
-            lines.append(f'  {{ name = {_toml_str(str(author))} }}')
+            fragments.append(f'{{ name = {_toml_str(str(author))} }}')
+
+    if not fragments:
+        return ['authors = []']
+    if len(fragments) == 1:
+        return [f'authors = [{fragments[0]}]']
+
+    lines = ['authors = [']
+    for idx, fragment in enumerate(fragments):
+        sep = ',' if idx < len(fragments) - 1 else ''
+        lines.append(f'  {fragment}{sep}')
     lines.append(']')
     return lines
 
@@ -409,9 +410,6 @@ def _collect_group(deps: Sequence[str], names: Sequence[str]) -> Tuple[List[str]
 
     Returns:
         Tuple[List[str], List[str]]: Collected entries and remaining entries.
-
-    Notes:
-        Private helper.
     """
     buckets = {name: [] for name in names}
     remaining = []
@@ -435,9 +433,6 @@ def _group_other(deps: Sequence[str]) -> List[str]:
 
     Returns:
         List[str]: Ordered dependency strings.
-
-    Notes:
-        Private helper.
     """
     buckets: Dict[str, List[str]] = {}
     for dep in deps:
@@ -457,9 +452,6 @@ def _variant_bias(dep: str) -> str:
 
     Returns:
         str: Bias key.
-
-    Notes:
-        Private helper.
     """
     if ';' not in dep:
         return 'none'
@@ -481,9 +473,6 @@ def _order_variants(deps: Sequence[str]) -> List[str]:
 
     Returns:
         List[str]: Ordered dependency strings.
-
-    Notes:
-        Private helper.
     """
     if len(deps) < MIN_VARIANTS:
         return list(deps)
@@ -507,9 +496,6 @@ def _order_optional_items(items: Sequence[str]) -> List[str]:
 
     Returns:
         List[str]: Ordered optional dependency strings.
-
-    Notes:
-        Private helper.
     """
     buckets: Dict[str, List[str]] = {}
     order: List[str] = []
@@ -534,9 +520,6 @@ def _normalize_internal(deps: Sequence[str], order: Sequence[str]) -> List[str]:
 
     Returns:
         List[str]: Ordered internal dependency strings.
-
-    Notes:
-        Private helper.
     """
     index = {name: idx for idx, name in enumerate(order)}
 
@@ -561,9 +544,6 @@ def _format_dependencies(
 
     Returns:
         List[str]: TOML lines for dependencies.
-
-    Notes:
-        Private helper.
     """
     internal: List[str] = []
     third_party: List[str] = []
@@ -607,9 +587,6 @@ def _format_scripts(scripts: Mapping[str, object]) -> List[str]:
 
     Returns:
         List[str]: TOML lines for scripts.
-
-    Notes:
-        Private helper.
     """
     lines = []
     lines.extend(_major('Entry Points - CLI Scripts'))
@@ -675,9 +652,6 @@ def _project_core_fields(project: Mapping[str, object], path: Path) -> Tuple[str
 
     Returns:
         Tuple[str, str, str, str]: Name, version, description, and requires-python.
-
-    Notes:
-        Private helper.
     """
     name = _require_str(project, 'name', path)
     version = _require_str(project, 'version', path)
@@ -737,9 +711,6 @@ def _render_build_system(data: Mapping[str, object]) -> List[str]:
 
     Returns:
         List[str]: TOML lines for the build-system section.
-
-    Notes:
-        Private helper.
     """
     lines: List[str] = []
     lines.extend(_major('Build System Configuration'))
@@ -774,9 +745,6 @@ def _render_project_metadata(
 
     Returns:
         List[str]: TOML lines for project metadata.
-
-    Notes:
-        Private helper.
     """
     lines: List[str] = []
     lines.extend(_major('Project Metadata'))
@@ -879,9 +847,6 @@ def _render_build_tool_section(data: Mapping[str, object]) -> List[str]:
 
     Returns:
         List[str]: TOML lines for build tool configuration.
-
-    Notes:
-        Private helper.
     """
     lines: List[str] = []
     lines.extend(_major('Build Tool Configuration'))

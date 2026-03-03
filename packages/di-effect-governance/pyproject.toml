@@ -36,14 +36,21 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-datahub = ["acryl-datahub>=0.10.0; python_version >= '3.8'"]
+datahub = [
+  "acryl-datahub>=0.10.0; python_version >= '3.8'",
+]
 
-openlineage = ["openlineage-client>=1.0.0; python_version >= '3.8'"]
+openlineage = [
+  "openlineage-client>=1.0.0; python_version >= '3.8'",
+]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = ["di-effect-governance[datahub]", "di-effect-governance[openlineage]"]
+all = [
+  "di-effect-governance[datahub]",
+  "di-effect-governance[openlineage]",
+]
 
 # ==============================================================================
 # Build Tool Configuration

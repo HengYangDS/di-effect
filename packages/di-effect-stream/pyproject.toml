@@ -37,14 +37,21 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-kafka = ["kafka-python>=2.0.0"]
+kafka = [
+  "kafka-python>=2.0.0",
+]
 
-rabbitmq = ["pika>=1.3.0"]
+rabbitmq = [
+  "pika>=1.3.0",
+]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = ["di-effect-stream[kafka]", "di-effect-stream[rabbitmq]"]
+all = [
+  "di-effect-stream[kafka]",
+  "di-effect-stream[rabbitmq]",
+]
 
 # ==============================================================================
 # Build Tool Configuration

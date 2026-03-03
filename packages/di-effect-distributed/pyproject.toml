@@ -35,14 +35,21 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-dask = ["dask[distributed]>=2022.1.0; python_version >= '3.7'"]
+dask = [
+  "dask[distributed]>=2022.1.0; python_version >= '3.7'",
+]
 
-ray = ["ray>=2.0.0; python_version >= '3.7'"]
+ray = [
+  "ray>=2.0.0; python_version >= '3.7'",
+]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = ["di-effect-distributed[dask]", "di-effect-distributed[ray]"]
+all = [
+  "di-effect-distributed[dask]",
+  "di-effect-distributed[ray]",
+]
 
 # ==============================================================================
 # Build Tool Configuration

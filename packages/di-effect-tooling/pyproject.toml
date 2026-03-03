@@ -27,6 +27,7 @@ dependencies = [
   "di-effect-core>=0.3.0",
   "di-effect-compat>=0.3.0",
   "di-effect-stdlib>=0.3.0",
+
   # ---------------------------------------------------------------------------
   # CLI Runtime
   # ---------------------------------------------------------------------------
@@ -40,9 +41,5 @@ dependencies = [
 # Build Tool Configuration
 # ==============================================================================
 [tool.hatch.build.targets.wheel]
-include = [
-  "/src/di_effect_tooling",
-  "/src/di_effect_tooling/resources/mcp/*.json",
-  "/src/di_effect_tooling/resources/mcp/*.toml",
-]
+include = ["/src/di_effect_tooling"]
 sources = ["src"]

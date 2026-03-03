@@ -40,19 +40,27 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-great_expectations = ["great-expectations>=0.15.0,<1.0; python_version >= '3.8'"]
+great_expectations = [
+  "great-expectations>=0.15.0,<1.0; python_version >= '3.8'",
+]
 
 pandas = [
   "pandas>=1.1; python_full_version >= '3.6.1' and python_version < '3.8'",
   "pandas>=1.5; python_version >= '3.8'",
 ]
 
-soda = ["soda-core-pandas-dask>=3.5.0; python_version >= '3.9' and python_version < '3.12'"]
+soda = [
+  "soda-core-pandas-dask>=3.5.0; python_version >= '3.9' and python_version < '3.12'",
+]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = ["di-effect-dataeng[great_expectations]", "di-effect-dataeng[pandas]", "di-effect-dataeng[soda]"]
+all = [
+  "di-effect-dataeng[great_expectations]",
+  "di-effect-dataeng[pandas]",
+  "di-effect-dataeng[soda]",
+]
 
 # ==============================================================================
 # Build Tool Configuration

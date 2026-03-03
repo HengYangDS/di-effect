@@ -40,13 +40,21 @@ pandas = [
   "pandas>=1.5; python_version >= '3.8'",
 ]
 
-polars = ["polars>=0.18.0; python_version >= '3.8'"]
+polars = [
+  "polars>=0.18.0; python_version >= '3.8'",
+]
 
-pyarrow = ["pyarrow>=6.0.0; python_version >= '3.7'"]
+pyarrow = [
+  "pyarrow>=6.0.0; python_version >= '3.7'",
+]
 
-fsspec = ["fsspec>=2023.10.0; python_version >= '3.8'"]
+fsspec = [
+  "fsspec>=2023.10.0; python_version >= '3.8'",
+]
 
-delta = ["deltalake>=0.16.0; python_version >= '3.8'"]
+delta = [
+  "deltalake>=0.16.0; python_version >= '3.8'",
+]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles

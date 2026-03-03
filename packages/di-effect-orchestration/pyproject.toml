@@ -47,11 +47,17 @@ airflow = [
   "apache-airflow>=3.0.0; python_version >= '3.9'",
 ]
 
-dagster = ["dagster>=1.0.0; python_version >= '3.9'"]
+dagster = [
+  "dagster>=1.0.0; python_version >= '3.9'",
+]
 
-dolphinscheduler = ["apache-dolphinscheduler>=3.1.0; python_version >= '3.9'"]
+dolphinscheduler = [
+  "apache-dolphinscheduler>=3.1.0; python_version >= '3.9'",
+]
 
-prefect = ["prefect>=2.0.0; python_version >= '3.10'"]
+prefect = [
+  "prefect>=2.0.0; python_version >= '3.10'",
+]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles

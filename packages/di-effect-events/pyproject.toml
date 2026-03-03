@@ -37,14 +37,21 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-kafka = ["kafka-python>=2.0.0"]
+kafka = [
+  "kafka-python>=2.0.0",
+]
 
-postgres = ["psycopg2-binary>=2.9.0"]
+postgres = [
+  "psycopg2-binary>=2.9.0",
+]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = ["di-effect-events[kafka]", "di-effect-events[postgres]"]
+all = [
+  "di-effect-events[kafka]",
+  "di-effect-events[postgres]",
+]
 
 # ==============================================================================
 # Build Tool Configuration

@@ -35,14 +35,21 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-humanize = ["humanize>=3.0.0"]
+humanize = [
+  "humanize>=3.0.0",
+]
 
-inflection = ["inflection>=0.5.0"]
+inflection = [
+  "inflection>=0.5.0",
+]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = ["di-effect-text[humanize]", "di-effect-text[inflection]"]
+all = [
+  "di-effect-text[humanize]",
+  "di-effect-text[inflection]",
+]
 
 # ==============================================================================
 # Build Tool Configuration

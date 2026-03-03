@@ -43,16 +43,27 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-croniter = ["croniter>=1.0"]
+croniter = [
+  "croniter>=1.0",
+]
 
-kafka = ["kafka-python>=2.0.0"]
+kafka = [
+  "kafka-python>=2.0.0",
+]
 
-memmap = ["numpy>=1.19; python_version < '3.8'", "numpy>=1.21; python_version >= '3.8'"]
+memmap = [
+  "numpy>=1.19; python_version < '3.8'",
+  "numpy>=1.21; python_version >= '3.8'",
+]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-all = ["di-effect-data[croniter]", "di-effect-data[kafka]", "di-effect-data[memmap]"]
+all = [
+  "di-effect-data[croniter]",
+  "di-effect-data[kafka]",
+  "di-effect-data[memmap]",
+]
 
 # ==============================================================================
 # Build Tool Configuration
