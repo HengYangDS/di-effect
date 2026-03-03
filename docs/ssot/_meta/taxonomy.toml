@@ -1,0 +1,61 @@
+[meta]
+version = 1
+status = "active"
+owner = "architecture-committee"
+updated = "2026-03-03"
+
+[[domains]]
+code = "ROOT"
+name = "SSOT Root"
+prefixes = [""]
+default_type = "index"
+default_owner = "architecture-committee"
+
+[[domains]]
+code = "CORE"
+name = "Core Design"
+prefixes = ["core/"]
+default_type = "spec"
+default_owner = "core-maintainers"
+
+[[domains]]
+code = "ADR"
+name = "Architecture Decisions"
+prefixes = ["adr/"]
+default_type = "decision"
+default_owner = "architecture-committee"
+
+[[domains]]
+code = "GUIDE"
+name = "Guides"
+prefixes = ["guides/"]
+default_type = "guide"
+default_owner = "docs-maintainers"
+
+[[domains]]
+code = "DATA"
+name = "Data Platform"
+prefixes = ["guides/data-platform/"]
+default_type = "guide"
+default_owner = "data-platform-maintainers"
+
+[[domains]]
+code = "PLAN"
+name = "Planning"
+prefixes = ["planning/"]
+default_type = "plan"
+default_owner = "architecture-committee"
+
+[doc_types]
+allowed = [
+  "index",
+  "spec",
+  "decision",
+  "guide",
+  "reference",
+  "plan",
+  "report",
+  "template",
+  "appendix",
+  "archive",
+]

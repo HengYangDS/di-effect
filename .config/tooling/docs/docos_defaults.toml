@@ -1,0 +1,15 @@
+[rollout]
+mode = "apply"
+from = "batch-00"
+to = "batch-06"
+non_interactive = true
+with_cleanup = true
+fail_fast = true
+
+[checks]
+contracts_warn_only = true
+uniqueness_warn_only = true
+uniqueness_threshold = 0.95
+
+[reports]
+root = "var/reports/docos"

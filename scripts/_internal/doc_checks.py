@@ -53,6 +53,8 @@ DOC_REGISTRY = 'scripts.checks.check_doc_registry'
 DOC_SIZE = 'scripts.checks.check_doc_size'
 DOC_ANCHORS = 'scripts.checks.check_doc_anchors'
 NO_CJK = 'scripts.checks.check_no_cjk'
+DOC_CONTRACTS = 'scripts.checks.check_doc_contracts'
+DOC_UNIQUENESS = 'scripts.checks.check_doc_uniqueness'
 
 DOCS_LINKCHECK = 'scripts.run.run_docs'
 
@@ -396,6 +398,14 @@ def _build_ssot_steps(
         _make_step(
             'Check CJK in SSOT docs',
             build_module_command(NO_CJK, *suffix),
+        ),
+        _make_step(
+            'Check DocOS contracts (warn-only)',
+            build_module_command(DOC_CONTRACTS, '--root', DOCS_DIRNAME, '--warn-only', *suffix),
+        ),
+        _make_step(
+            'Check DocOS uniqueness (warn-only)',
+            build_module_command(DOC_UNIQUENESS, '--root', DOCS_DIRNAME, '--warn-only', *suffix),
         ),
     ]
 

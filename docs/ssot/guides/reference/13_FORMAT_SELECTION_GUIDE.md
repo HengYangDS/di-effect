@@ -187,6 +187,8 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | `.ai/mcp/mcp.json`                                                               | file   | Tool-bound     | Local MCP client configuration.          |
 | `.config/lint/markdown/mermaid.json`                                             | file   | Tool-bound     | Mermaid CLI config.                      |
 | `packages/di-effect-data/src/di_effect_data/policy/registry.json`                | file   | Generated      | Export from TOML registry.               |
+| `packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.json`        | file   | Tool-bound     | MCP client configuration template.       |
+| `packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.shared.json` | file   | Tool-bound     | Shared MCP client configuration overlay. |
 | `resources/locks/format-compliance.baseline.json`                                | file   | Baseline       | Tracked format compliance baseline.      |
 | `resources/locks/release.lock.json`                                              | file   | Lock           | Deterministic machine output.            |
 | `resources/packs/examples/manifest.json`                                         | file   | Dual-format    | JSON export of TOML manifest.            |
@@ -197,8 +199,6 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | `tests/allure_categories.json`                                                   | file   | Tool-bound     | Allure configuration.                    |
 | `tools/likec4/package-lock.json`                                                 | file   | Tool-bound     | Node lockfile.                           |
 | `tools/likec4/package.json`                                                      | file   | Tool-bound     | Node package metadata.                   |
-| `packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.json`        | file   | Tool-bound     | MCP client configuration template.       |
-| `packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.shared.json` | file   | Tool-bound     | Shared MCP client configuration overlay. |
 | `resources/schema/*.json`                                                        | prefix | Schema         | JSON schemas.                            |
 | `rules/lint/**/*.json`                                                           | prefix | Tool artifacts | Lint schemas/baselines.                  |
 | `tests/snapshots/**/*.json`                                                      | prefix | Snapshots      | Test artifacts.                          |

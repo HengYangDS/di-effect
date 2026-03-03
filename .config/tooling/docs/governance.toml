@@ -9,6 +9,10 @@ high_impact = [
   "docs/INSTALL.md",
   "docs/README.md",
   "docs/ssot/README.md",
+  "docs/ssot/_meta/registry.toml",
+  "docs/ssot/_meta/taxonomy.toml",
+  "docs/ssot/_meta/contracts.toml",
+  "docs/ssot/_meta/redirects.toml",
   "docs/ssot/adr/ADR_INDEX.md",
   "docs/ssot/core/00/00_STATUS.md",
   "docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md",
@@ -42,7 +46,7 @@ metadata_required = false
 paths = ["packages/", "pyproject.toml", "docs/ssot/", "scripts/", "tools/"]
 
 [signals.tooling]
-paths = [".pre-commit-config.yaml", ".config/lint/", "scripts/checks/", "scripts/run/"]
+paths = [".pre-commit-config.yaml", ".config/lint/", "scripts/checks/", "scripts/docs/", "scripts/run/"]
 
 [auto_blocks.status_metrics]
 doc_path = "docs/ssot/core/00/00_STATUS.md"
