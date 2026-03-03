@@ -112,9 +112,6 @@ def _default_client_specs() -> Dict[str, Dict[str, str]]:
 
     Returns:
         Dict[str, Dict[str, str]]: Client registry mapping.
-
-    Notes:
-        Private helper.
     """
     return {
         'junie': {
@@ -138,9 +135,6 @@ def _parse_clients(value: Optional[str]) -> List[str]:
 
     Returns:
         List[str]: Parsed client names.
-
-    Notes:
-        Private helper.
     """
     if not value:
         return []

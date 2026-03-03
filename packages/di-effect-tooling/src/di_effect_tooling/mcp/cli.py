@@ -859,9 +859,6 @@ def _mcp_available() -> bool:
 
     Returns:
         bool: True when MCP deps import successfully.
-
-    Notes:
-        Private helper.
     """
     try:
         import anyio  # noqa: F401
@@ -883,9 +880,6 @@ def _run_smoke_subprocess(args: SimpleNamespace, resolved_python: str, resolved_
 
     Returns:
         int: Subprocess return code.
-
-    Notes:
-        Private helper.
     """
     cmd = [resolved_python, '-m', 'di_effect_tooling.mcp', 'smoke', '--mcp-python', resolved_python]
     if args.repo_root_path:
@@ -912,8 +906,6 @@ def _parse_csv(value: Optional[str]) -> List[str]:
     Args:
         value (Optional[str]): Comma-separated value.
 
-    Notes:
-        Private helper.
 
     Returns:
         List[str]: Parsed tokens.
@@ -939,9 +931,6 @@ def _resolve_pycharm_servers(
 
     Returns:
         List[str]: Resolved server names.
-
-    Notes:
-        Private helper.
     """
     if value:
         if value.strip().lower() == 'all':
@@ -962,9 +951,6 @@ def _run_cli(argv: Optional[List[str]] = None, *, prog_name: Optional[str] = Non
 
     Returns:
         int: Exit code.
-
-    Notes:
-        Private helper.
     """
     apply_repo_pythonpath(Path(__file__))
     if argv is not None:

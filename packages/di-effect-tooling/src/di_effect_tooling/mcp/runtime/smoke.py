@@ -225,9 +225,6 @@ def _infer_repo_root_from_config(config: Dict[str, object]) -> Optional[str]:
 
     Returns:
         Optional[str]: Inferred repo root path.
-
-    Notes:
-        Private helper.
     """
     servers = config.get('mcpServers')
     if not isinstance(servers, dict):
@@ -257,9 +254,6 @@ def _resolve_layout(repo_root_path: str, layout: Optional[RepoLayout]) -> RepoLa
 
     Returns:
         RepoLayout: Resolved layout.
-
-    Notes:
-        Private helper.
     """
     if layout is not None:
         return layout

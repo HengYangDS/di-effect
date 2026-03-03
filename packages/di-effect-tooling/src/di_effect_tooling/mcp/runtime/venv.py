@@ -138,9 +138,6 @@ def _resolve_layout(layout: Optional[RepoLayout], repo_root_path: str) -> RepoLa
 
     Returns:
         RepoLayout: Resolved layout.
-
-    Notes:
-        Private helper.
     """
     if layout is not None:
         return layout
@@ -156,9 +153,6 @@ def _resolve_runtime_spec(spec: Optional[McpRuntimeSpec], repo_root_path: str) -
 
     Returns:
         McpRuntimeSpec: Resolved runtime spec.
-
-    Notes:
-        Private helper.
     """
     if spec is not None:
         return spec
@@ -173,9 +167,6 @@ def _venv_python_path(venv_path: str) -> str:
 
     Returns:
         str: Python executable path inside the virtualenv.
-
-    Notes:
-        Private helper.
     """
     platform = str(sys.platform)
     if platform.startswith('win'):
@@ -202,9 +193,6 @@ def _ensure_venv(
 
     Returns:
         str: Python executable path inside the virtualenv.
-
-    Notes:
-        Private helper.
     """
     python_path = _venv_python_path(venv_path)
     if os.path.exists(python_path):
@@ -237,9 +225,6 @@ def _ensure_repo_packages(python_path: str, repo_root_path: str, packages: Itera
         python_path (str): Python executable inside the venv.
         repo_root_path (str): Repository root path.
         packages (Iterable[str]): Package names to install.
-
-    Notes:
-        Private helper.
     """
     resolved = _resolve_repo_packages(repo_root_path, packages)
     if not resolved:
@@ -254,9 +239,6 @@ def _ensure_mcp(python_path: str, mcp_version: str) -> None:
     Args:
         python_path (str): Python executable inside the venv.
         mcp_version (str): MCP package version spec.
-
-    Notes:
-        Private helper.
     """
     if _check_import(python_path, 'mcp') and _check_install_spec(python_path, mcp_version):
         return
@@ -274,9 +256,6 @@ def _check_import(python_path: str, module: str) -> bool:
 
     Returns:
         bool: True when the import succeeds.
-
-    Notes:
-        Private helper.
     """
     command = [python_path, '-c', 'import %s' % module]
     result = run_command(command, capture_output=True)
@@ -290,9 +269,6 @@ def _ensure_module_import(python_path: str, module: str, install_spec: str) -> N
         python_path (str): Python executable inside the venv.
         module (str): Module name to import.
         install_spec (str): Pip install spec for the module.
-
-    Notes:
-        Private helper.
     """
     if _check_import(python_path, module) and _check_install_spec(python_path, install_spec):
         return
@@ -310,9 +286,6 @@ def _ensure_runtime_dependencies(
         python_path (str): Python executable inside the venv.
         import_checks (Iterable[Tuple[str, str]]): Import checks (module, spec).
         attr_checks (Iterable[Tuple[str, str, str]]): Attribute checks (module, attr, spec).
-
-    Notes:
-        Private helper.
     """
     for module, spec in import_checks:
         _ensure_module_import(python_path, module, spec)
@@ -328,9 +301,6 @@ def _ensure_module_attr(python_path: str, module: str, attr: str, install_spec: 
         module (str): Module name to import.
         attr (str): Expected attribute name.
         install_spec (str): Pip install spec for the module.
-
-    Notes:
-        Private helper.
     """
     command = [
         python_path,
@@ -352,9 +322,6 @@ def _resolve_repo_packages(root: str, packages: Iterable[str]) -> Tuple[Path, ..
 
     Returns:
         Tuple[Path, ...]: Resolved package paths.
-
-    Notes:
-        Private helper.
     """
     resolved = []
     for package in packages:

@@ -282,9 +282,6 @@ def _merge_spec(base: Mapping[str, object], overrides: Mapping[str, object]) -> 
 
     Returns:
         Dict[str, object]: Merged spec mapping.
-
-    Notes:
-        Private helper.
     """
     if not overrides:
         return dict(base)
