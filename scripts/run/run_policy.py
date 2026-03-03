@@ -1274,6 +1274,22 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['markdown', 'lint_config'],
         ),
         _make_step(
+            'Check compact metric lines',
+            [
+                sys.executable,
+                'scripts/maintenance/normalize_markdown_compact_metrics.py',
+                '--check',
+                *markdown_targets_for_checks,
+            ]
+            if markdown_targets_for_checks
+            else [
+                sys.executable,
+                'scripts/maintenance/normalize_markdown_compact_metrics.py',
+                '--check',
+            ],
+            requires=['markdown'],
+        ),
+        _make_step(
             'Check markdown format (mdformat)',
             [
                 sys.executable,
@@ -1381,6 +1397,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check ADR code links',
             'Check superseded ADR references',
             'Check markdown line breaks',
+            'Check compact metric lines',
             'Check markdown format (mdformat)',
             'Check markdown format',
             'Check markdown structure',

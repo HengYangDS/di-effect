@@ -27,6 +27,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.bootstrap import apply_repo_pythonpath
+from di_effect_tooling.mcp.runtime.clients import available_client_names
 from di_effect_tooling.mcp.runtime.clients import default_ai_path
 from di_effect_tooling.mcp.runtime.clients import default_junie_path
 from di_effect_tooling.mcp.runtime.clients import resolve_clients
@@ -42,9 +43,11 @@ from di_effect_tooling.mcp.runtime.pycharm import update_pycharm_servers
 from di_effect_tooling.mcp.runtime.smoke import resolve_config
 from di_effect_tooling.mcp.runtime.smoke import run_smoke_sync
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
+from di_effect_tooling.mcp.runtime.templates import load_gitlab_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_template_text
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
+from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 
 # ============================================================================
@@ -56,6 +59,7 @@ __all__ = [
     'install',
     'smoke',
     'render',
+    'doctor',
     'paths',
     'list_clients',
     'main',
@@ -66,10 +70,13 @@ __all__ = [
 # ============================================================================
 
 app = typer.Typer(help='Manage di-effect MCP configs.', add_completion=False)
+_SHARED_PROFILE_DEFAULT = 'default'
+_SHARED_PROFILE_GITLAB = 'gitlab-first'
+_SHARED_PROFILES = (_SHARED_PROFILE_DEFAULT, _SHARED_PROFILE_GITLAB)
 
 
 @app.command()
-def install(  # noqa: C901, PLR0913
+def install(  # noqa: PLR0913
     ctx: typer.Context,
     repo_root_path: Optional[str] = typer.Option(
         None,
@@ -116,6 +123,11 @@ def install(  # noqa: C901, PLR0913
         '--shared-config',
         help='Shared MCP config overlay path.',
     ),
+    profile: str = typer.Option(
+        _SHARED_PROFILE_DEFAULT,
+        '--profile',
+        help='Shared overlay profile: default or gitlab-first.',
+    ),
     skip_shared: bool = typer.Option(
         False,
         '--skip-shared',
@@ -153,6 +165,7 @@ def install(  # noqa: C901, PLR0913
         junie_config (Optional[str]): Junie MCP config path override.
         ai_config (Optional[str]): AI Assistant MCP config path override.
         shared_config (Optional[str]): Shared MCP config overlay path.
+        profile (str): Shared overlay profile.
         skip_shared (bool): Skip merging shared MCP config overlay.
         skip_venv (bool): Skip creating the MCP venv.
         skip_pycharm (bool): Skip updating PyCharm MCP settings.
@@ -177,6 +190,7 @@ def install(  # noqa: C901, PLR0913
         junie_config=junie_config,
         ai_config=ai_config,
         shared_config=shared_config,
+        profile=profile,
         skip_shared=skip_shared,
         skip_venv=skip_venv,
         skip_pycharm=skip_pycharm,
@@ -207,25 +221,31 @@ def install(  # noqa: C901, PLR0913
         raise SystemExit(str(exc)) from exc
     template = render_template_text(template_text, root_str, resolved_python)
 
-    shared = None
-    if not args.skip_shared:
-        if args.shared_config:
-            overlay_path = Path(args.shared_config).expanduser()
-            if overlay_path.exists():
-                shared = render_template(overlay_path, root_str, resolved_python)
-        else:
-            shared_text = load_shared_template_text()
-            if shared_text:
-                shared = render_template_text(shared_text, root_str, resolved_python)
+    shared = _resolve_shared_overlay(
+        root_str,
+        resolved_python,
+        shared_config=args.shared_config,
+        skip_shared=args.skip_shared,
+        profile=args.profile,
+    )
 
     overrides = {}
     if args.junie_config:
         overrides['junie'] = args.junie_config
     if args.ai_config:
         overrides['ai'] = args.ai_config
-    client_configs = resolve_clients(args.clients, skip_ai=args.skip_ai, overrides=overrides)
+    try:
+        client_configs = resolve_clients(
+            args.clients,
+            skip_ai=args.skip_ai,
+            overrides=overrides,
+            strict=True,
+        )
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     if not client_configs:
-        raise SystemExit('No MCP clients selected.')
+        names = ', '.join(available_client_names())
+        raise SystemExit(f'No MCP clients selected. Available clients: {names}.')
 
     for client in client_configs:
         if shared:
@@ -376,7 +396,13 @@ def smoke(  # noqa: PLR0913
             raise SystemExit('Missing dependency: install "mcp" to run MCP smoke tests.')
         return _run_smoke_subprocess(args, resolved_python, resolved_root)
     server_names = _parse_csv(args.servers)
-    results = run_smoke_sync(config, resolved_root, args.timeout, server_names)
+    results = run_smoke_sync(
+        config,
+        resolved_root,
+        args.timeout,
+        server_names,
+        spec=runtime_spec,
+    )
     emit_line(json.dumps(results, indent=2), flush=True)
     return 0
 
@@ -409,6 +435,11 @@ def render(  # noqa: PLR0913
         '--shared-config',
         help='Shared MCP config overlay path.',
     ),
+    profile: str = typer.Option(
+        _SHARED_PROFILE_DEFAULT,
+        '--profile',
+        help='Shared overlay profile: default or gitlab-first.',
+    ),
     skip_shared: bool = typer.Option(
         False,
         '--skip-shared',
@@ -432,6 +463,7 @@ def render(  # noqa: PLR0913
         mcp_python (Optional[str]): Explicit MCP python interpreter.
         ensure_venv_flag (bool): Create MCP venv when missing.
         shared_config (Optional[str]): Shared MCP config overlay path.
+        profile (str): Shared overlay profile.
         skip_shared (bool): Skip merging shared MCP config overlay.
         output_path (Optional[str]): Output file path.
         config_path (Optional[str]): CLI config file path.
@@ -450,6 +482,7 @@ def render(  # noqa: PLR0913
         mcp_python=mcp_python,
         ensure_venv_flag=ensure_venv_flag,
         shared_config=shared_config,
+        profile=profile,
         skip_shared=skip_shared,
         output_path=output_path,
     )
@@ -477,17 +510,15 @@ def render(  # noqa: PLR0913
     template = render_template_text(template_text, root_str, resolved_python)
 
     merged = {}
-    if not args.skip_shared:
-        if args.shared_config:
-            overlay_path = Path(args.shared_config).expanduser()
-            if overlay_path.exists():
-                shared = render_template(overlay_path, root_str, resolved_python)
-                merged = merge_mcp_config(merged, shared, overwrite=False)
-        else:
-            shared_text = load_shared_template_text()
-            if shared_text:
-                shared = render_template_text(shared_text, root_str, resolved_python)
-                merged = merge_mcp_config(merged, shared, overwrite=False)
+    shared = _resolve_shared_overlay(
+        root_str,
+        resolved_python,
+        shared_config=args.shared_config,
+        skip_shared=args.skip_shared,
+        profile=args.profile,
+    )
+    if shared:
+        merged = merge_mcp_config(merged, shared, overwrite=False)
     merged = merge_mcp_config(merged, template, overwrite=True)
 
     if args.output_path:
@@ -497,6 +528,198 @@ def render(  # noqa: PLR0913
 
     emit_line(json.dumps(merged, indent=2), flush=True)
     return 0
+
+
+@app.command()
+def doctor(  # noqa: PLR0913, C901
+    ctx: typer.Context,
+    repo_root_path: Optional[str] = typer.Option(
+        None,
+        '--repo-root',
+        help='Repository root (defaults to auto-detected).',
+    ),
+    python_cmd: str = typer.Option(
+        sys.executable,
+        '--python',
+        help='Python interpreter to resolve MCP python when needed.',
+    ),
+    mcp_python: Optional[str] = typer.Option(
+        None,
+        '--mcp-python',
+        help='Explicit MCP python interpreter.',
+    ),
+    ensure_venv_flag: bool = typer.Option(
+        False,
+        '--ensure-venv',
+        help='Create MCP venv when missing.',
+    ),
+    clients: Optional[str] = typer.Option(
+        None,
+        '--clients',
+        help='Comma-separated client list (ai,junie). Defaults to all.',
+    ),
+    skip_ai: bool = typer.Option(
+        False,
+        '--skip-ai',
+        help='Skip validating the AI Assistant MCP config path.',
+    ),
+    shared_config: Optional[str] = typer.Option(
+        None,
+        '--shared-config',
+        help='Shared MCP config overlay path.',
+    ),
+    profile: str = typer.Option(
+        _SHARED_PROFILE_DEFAULT,
+        '--profile',
+        help='Shared overlay profile: default or gitlab-first.',
+    ),
+    skip_shared: bool = typer.Option(
+        False,
+        '--skip-shared',
+        help='Skip validating shared MCP config overlay.',
+    ),
+    json_output: bool = typer.Option(
+        False,
+        '--json',
+        help='Emit diagnostics as JSON.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run MCP environment preflight checks.
+
+    Args:
+        ctx (typer.Context): Typer command context.
+        repo_root_path (Optional[str]): Repository root path override.
+        python_cmd (str): Python command used for MCP interpreter resolution.
+        mcp_python (Optional[str]): Explicit MCP Python executable.
+        ensure_venv_flag (bool): Whether to create MCP venv when missing.
+        clients (Optional[str]): Comma-separated MCP client keys to validate.
+        skip_ai (bool): Whether to skip AI client validation.
+        shared_config (Optional[str]): Shared overlay config path override.
+        profile (str): Shared overlay profile name.
+        skip_shared (bool): Whether to skip shared overlay validation.
+        json_output (bool): Emit JSON output when true.
+        config_path (Optional[str]): CLI config file path.
+        config_section (Optional[str]): CLI config section name.
+        log_json (bool): Enable JSON logging mode.
+
+    Returns:
+        int: Exit code.
+    """
+    args = SimpleNamespace(
+        repo_root_path=repo_root_path,
+        python_cmd=python_cmd,
+        mcp_python=mcp_python,
+        ensure_venv_flag=ensure_venv_flag,
+        clients=clients,
+        skip_ai=skip_ai,
+        shared_config=shared_config,
+        profile=profile,
+        skip_shared=skip_shared,
+        json_output=json_output,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+
+    checks: List[Dict[str, object]] = []
+
+    def _record(name: str, ok: bool, detail: str, *, required: bool = True) -> None:
+        checks.append({'name': name, 'ok': ok, 'required': required, 'detail': detail})
+
+    root = resolve_repo_root(args.repo_root_path)
+    _record('repo_root', root.exists(), str(root))
+
+    runtime_spec = load_mcp_runtime_spec(root=root)
+    _record('runtime_spec', True, 'Loaded runtime spec.')
+
+    try:
+        resolved_python = resolve_mcp_python(
+            str(root),
+            args.mcp_python,
+            args.python_cmd,
+            args.ensure_venv_flag,
+            spec=runtime_spec,
+        )
+        result = run_command([resolved_python, '--version'], capture_output=True)
+        _record(
+            'mcp_python',
+            result.returncode == 0,
+            (result.stdout or result.stderr or resolved_python).strip(),
+        )
+    except (OSError, RuntimeError, SystemExit, ValueError) as exc:
+        _record('mcp_python', False, str(exc))
+        resolved_python = args.mcp_python or args.python_cmd
+
+    for tool_name, required in (('npx', True), ('uvx', True), ('docker', False)):
+        path_value = find_executable(tool_name)
+        _record(
+            f'exe_{tool_name}',
+            path_value is not None,
+            path_value or f'{tool_name} not found',
+            required=required,
+        )
+
+    try:
+        load_template_text()
+        _record('base_template', True, 'Base MCP template is available.')
+    except FileNotFoundError as exc:
+        _record('base_template', False, str(exc))
+
+    try:
+        _resolve_shared_overlay(
+            str(root),
+            resolved_python,
+            shared_config=args.shared_config,
+            skip_shared=args.skip_shared,
+            profile=args.profile,
+        )
+        _record('shared_overlay', True, 'Shared overlay resolved.')
+    except SystemExit as exc:
+        _record('shared_overlay', False, str(exc))
+
+    try:
+        client_configs = resolve_clients(
+            args.clients,
+            skip_ai=args.skip_ai,
+            strict=True,
+        )
+    except ValueError as exc:
+        _record('clients', False, str(exc))
+        client_configs = []
+    if not client_configs:
+        names = ', '.join(available_client_names())
+        _record('clients', False, f'No MCP clients selected. Available clients: {names}.')
+    for client in client_configs:
+        config_parent = Path(client['config_path']).expanduser().parent
+        _record(
+            f'client_{client["key"]}',
+            config_parent.exists(),
+            f'{client["config_path"]} (parent: {config_parent})',
+        )
+
+    ok = all(bool(entry['ok']) or not bool(entry['required']) for entry in checks)
+    payload = {
+        'ok': ok,
+        'repo_root': str(root),
+        'checks': checks,
+    }
+    if args.json_output:
+        emit_line(json.dumps(payload, indent=2), flush=True)
+    else:
+        emit_line('MCP doctor status:', 'ok' if ok else 'failed')
+        for entry in checks:
+            status = 'ok' if entry['ok'] else 'fail'
+            suffix = '' if entry['required'] else ' (optional)'
+            emit_line(f'- {entry["name"]}: {status}{suffix} - {entry["detail"]}')
+    return 0 if ok else 1
 
 
 @app.command()
@@ -586,6 +809,49 @@ def list_clients(
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _resolve_shared_overlay(
+    repo_root: str,
+    mcp_python: str,
+    *,
+    shared_config: Optional[str],
+    skip_shared: bool,
+    profile: str,
+) -> Optional[Dict[str, object]]:
+    """Resolve and render a shared MCP overlay from file or profile.
+
+    Args:
+        repo_root (str): Repository root path.
+        mcp_python (str): MCP python interpreter path.
+        shared_config (Optional[str]): Shared config file override.
+        skip_shared (bool): Whether to skip shared overlays.
+        profile (str): Shared overlay profile.
+
+    Returns:
+        Optional[Dict[str, object]]: Rendered shared overlay payload.
+
+    Raises:
+        SystemExit: If profile is unknown or shared_config does not exist.
+    """
+    if skip_shared:
+        return None
+    normalized_profile = (profile or _SHARED_PROFILE_DEFAULT).strip().lower()
+    if normalized_profile not in _SHARED_PROFILES:
+        allowed = ', '.join(_SHARED_PROFILES)
+        raise SystemExit(f'Unknown MCP profile: {profile}. Allowed: {allowed}.')
+    if shared_config:
+        overlay_path = Path(shared_config).expanduser().resolve()
+        if not overlay_path.exists():
+            raise SystemExit(f'Shared MCP config not found: {overlay_path}')
+        return render_template(overlay_path, repo_root, mcp_python)
+    if normalized_profile == _SHARED_PROFILE_GITLAB:
+        shared_text = load_gitlab_shared_template_text()
+    else:
+        shared_text = load_shared_template_text()
+    if not shared_text:
+        return None
+    return render_template_text(shared_text, repo_root, mcp_python)
 
 
 def _mcp_available() -> bool:

@@ -5,7 +5,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "mcp-remote",
+        "mcp-remote@0.1.38",
         "https://<your-gitlab-host>/api/v4/mcp"
       ],
       "_meta": {

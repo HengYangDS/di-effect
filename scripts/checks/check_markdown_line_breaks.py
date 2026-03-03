@@ -35,15 +35,18 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 CACHE_ENV = 'DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE_PATH'
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 DEFAULT_CACHE_PATH = Path('var/cache/markdown_line_breaks.json')
 
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 BOLD_LABEL_RE = re.compile(r'^\*\*[^*]+\*\*:\s+\S')
+COMPACT_BOLD_LABEL_RE = re.compile(r'\*\*[^*]+\*\*:\s+\S')
 PLAIN_LABEL_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9 /._-]{0,60}:\s+\S')
+LIST_ITEM_RE = re.compile(r'^(?:[-*+]\s+|\d+\.\s+)')
 MIN_BREAK_LEN = 3
 SSOT_PARTS_MIN = 2
+MIN_COMPACT_BOLD_LABELS = 3
 _WINDOWS_LONG_PATH_THRESHOLD = 248
 
 # ============================================================================
@@ -121,7 +124,9 @@ def run(
         emit_line('Markdown line-break or metadata issues detected:')
         for item in offenders:
             emit_line(f'- {item}')
-        emit_line('Use bullet lists for metadata and avoid trailing backslashes.')
+        emit_line(
+            'Use bullet lists for metadata, avoid trailing backslashes, and split compact multi-metric lines.'
+        )
         return 1
 
     if cache_enabled and cache_entries is not None and fingerprint:
@@ -398,6 +403,30 @@ def _check_inline_breaks(stripped_line: str, rel_path: str, line_no: int) -> lis
     offenders = []
     if stripped_line.rstrip().endswith('\\'):
         offenders.append(f'{rel_path}:{line_no} ends with a backslash')
+    offenders.extend(_check_compact_metric_line(stripped_line, rel_path, line_no))
+    return offenders
+
+
+def _check_compact_metric_line(stripped_line: str, rel_path: str, line_no: int) -> list:
+    """Return errors for compact metric lines that pack too many labels."""
+    offenders = []
+    cleaned = stripped_line.strip()
+    if not cleaned:
+        return offenders
+    if cleaned.startswith(('#', '>')):
+        return offenders
+    if '|' in cleaned:
+        return offenders
+    if LIST_ITEM_RE.match(cleaned):
+        return offenders
+    labels = list(COMPACT_BOLD_LABEL_RE.finditer(cleaned))
+    if len(labels) < MIN_COMPACT_BOLD_LABELS:
+        return offenders
+    offenders.append(
+        '{0}:{1} packs {2} bold metric labels on one line; split into bullet lines'.format(
+            rel_path, line_no, len(labels)
+        )
+    )
     return offenders
 
 

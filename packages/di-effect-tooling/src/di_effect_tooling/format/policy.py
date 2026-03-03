@@ -76,6 +76,7 @@ JSON_ALLOWED_FILES = {
     'tools/mcp/mcp.gitlab.shared.example.json',
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json',
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json',
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json',
 }
 
 JSON_ALLOWED_PREFIXES = {

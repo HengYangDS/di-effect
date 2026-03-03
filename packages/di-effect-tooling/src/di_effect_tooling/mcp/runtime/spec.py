@@ -52,6 +52,7 @@ _EXPECTED_KEYS = (
     'runtime_attr_checks',
     'default_server_names',
     'default_timeout',
+    'smoke_tool_calls',
 )
 _CHECK_TUPLE_LEN_ATTR = 3
 _CHECK_TUPLE_LEN_IMPORT = 2
@@ -71,6 +72,7 @@ class McpRuntimeSpec(object):
         'repo_packages',
         'runtime_attr_checks',
         'runtime_import_checks',
+        'smoke_tool_calls',
     )
 
     def __init__(
@@ -82,6 +84,7 @@ class McpRuntimeSpec(object):
         runtime_attr_checks: Tuple[Tuple[str, str, str], ...],
         default_server_names: Tuple[str, ...],
         default_timeout: int,
+        smoke_tool_calls: Tuple[Tuple[str, str, Optional[Dict[str, object]]], ...],
     ) -> None:
         """Initialize the MCP runtime spec.
 
@@ -92,6 +95,8 @@ class McpRuntimeSpec(object):
             runtime_attr_checks (Tuple[Tuple[str, str, str], ...]): Attribute checks.
             default_server_names (Tuple[str, ...]): Default server names.
             default_timeout (int): Default timeout (seconds).
+            smoke_tool_calls (Tuple[Tuple[str, str, Optional[Dict[str, object]]], ...]): Tool
+                probes for smoke checks (server, tool, args).
         """
         self.mcp_version = mcp_version
         self.repo_packages = repo_packages
@@ -99,6 +104,7 @@ class McpRuntimeSpec(object):
         self.runtime_attr_checks = runtime_attr_checks
         self.default_server_names = default_server_names
         self.default_timeout = default_timeout
+        self.smoke_tool_calls = smoke_tool_calls
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, object]) -> 'McpRuntimeSpec':
@@ -119,6 +125,7 @@ class McpRuntimeSpec(object):
         )
         runtime_import_checks = _normalize_import_checks(mapping.get('runtime_import_checks'))
         runtime_attr_checks = _normalize_attr_checks(mapping.get('runtime_attr_checks'))
+        smoke_tool_calls = _normalize_smoke_tool_calls(mapping.get('smoke_tool_calls'))
         return cls(
             mcp_version=mcp_version,
             repo_packages=repo_packages,
@@ -126,6 +133,7 @@ class McpRuntimeSpec(object):
             runtime_attr_checks=runtime_attr_checks,
             default_server_names=default_server_names,
             default_timeout=default_timeout,
+            smoke_tool_calls=smoke_tool_calls,
         )
 
     def to_mapping(self) -> Dict[str, object]:
@@ -141,6 +149,10 @@ class McpRuntimeSpec(object):
             'runtime_attr_checks': list(self.runtime_attr_checks),
             'default_server_names': list(self.default_server_names),
             'default_timeout': self.default_timeout,
+            'smoke_tool_calls': [
+                {'server': server, 'tool': tool, 'args': args}
+                for server, tool, args in self.smoke_tool_calls
+            ],
         }
 
 
@@ -447,3 +459,38 @@ def _normalize_check_mapping(
     if expect_attr:
         return module, spec, attr
     return module, spec
+
+
+def _normalize_smoke_tool_calls(
+    value: object,
+) -> Tuple[Tuple[str, str, Optional[Dict[str, object]]], ...]:
+    """Normalize smoke tool-call configuration.
+
+    Args:
+        value (object): Raw smoke_tool_calls value.
+
+    Returns:
+        Tuple[Tuple[str, str, Optional[Dict[str, object]]], ...]: Normalized calls.
+
+    Raises:
+        ConfigError: If entries are invalid.
+    """
+    if value is None:
+        return ()
+    if not isinstance(value, list):
+        raise ConfigError('Expected smoke_tool_calls list', key='smoke_tool_calls')
+    calls = []
+    for entry in value:
+        if not isinstance(entry, Mapping):
+            raise ConfigError('Expected smoke_tool_calls mapping entries')
+        server = _require_str(entry.get('server'), 'smoke_tool_calls.server')
+        tool = _require_str(entry.get('tool'), 'smoke_tool_calls.tool')
+        raw_args = entry.get('args')
+        if raw_args is None:
+            args = None
+        elif isinstance(raw_args, Mapping):
+            args = dict(raw_args)
+        else:
+            raise ConfigError('Expected mapping args in smoke_tool_calls', key='smoke_tool_calls')
+        calls.append((server, tool, args))
+    return tuple(calls)

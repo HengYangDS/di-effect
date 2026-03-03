@@ -19,6 +19,7 @@ from typing import Optional
 # ============================================================================
 
 __all__ = [
+    'available_client_names',
     'default_ai_path',
     'default_junie_path',
     'resolve_clients',
@@ -52,6 +53,7 @@ def resolve_clients(
     *,
     skip_ai: bool = False,
     overrides: Optional[Dict[str, str]] = None,
+    strict: bool = False,
 ) -> List[Dict[str, str]]:
     """Resolve selected client specs with optional overrides.
 
@@ -59,16 +61,26 @@ def resolve_clients(
         value (Optional[str]): Comma-separated client list.
         skip_ai (bool): Whether to drop the AI client.
         overrides (Optional[Dict[str, str]]): Client config path overrides.
+        strict (bool): Raise for unknown client names when True.
 
     Returns:
         List[Dict[str, str]]: Resolved client specs.
+
+    Raises:
+        ValueError: If strict mode is enabled and unknown client names are provided.
     """
     registry = _default_client_specs()
-    selected = _parse_clients(value)
+    selected = _dedupe_clients(_parse_clients(value))
     if not selected:
         selected = list(registry.keys())
     if skip_ai and 'ai' in selected:
         selected = [name for name in selected if name != 'ai']
+    unknown = [name for name in selected if name not in registry]
+    if strict and unknown:
+        allowed = ', '.join(sorted(registry.keys()))
+        unknown_names = ', '.join(sorted(unknown))
+        message = f'Unknown MCP clients: {unknown_names}. Allowed: {allowed}.'
+        raise ValueError(message)
     resolved = []
     overrides = overrides or {}
     for name in selected:
@@ -79,6 +91,15 @@ def resolve_clients(
             spec['config_path'] = overrides[name]
         resolved.append(spec)
     return resolved
+
+
+def available_client_names() -> List[str]:
+    """Return supported client names.
+
+    Returns:
+        List[str]: Sorted client names.
+    """
+    return sorted(_default_client_specs().keys())
 
 
 # ============================================================================
@@ -124,3 +145,22 @@ def _parse_clients(value: Optional[str]) -> List[str]:
     if not value:
         return []
     return [token.strip() for token in value.split(',') if token.strip()]
+
+
+def _dedupe_clients(names: List[str]) -> List[str]:
+    """Return de-duplicated client names preserving order.
+
+    Args:
+        names (List[str]): Client name list.
+
+    Returns:
+        List[str]: De-duplicated names.
+    """
+    deduped: List[str] = []
+    seen = set()
+    for name in names:
+        if name in seen:
+            continue
+        seen.add(name)
+        deduped.append(name)
+    return deduped

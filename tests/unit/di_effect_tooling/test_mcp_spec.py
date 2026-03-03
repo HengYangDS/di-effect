@@ -1,0 +1,42 @@
+"""Tests for di_effect_tooling.mcp.runtime.spec."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_runtime_spec_parses_smoke_tool_calls_from_mapping():
+    spec = McpRuntimeSpec.from_mapping(
+        {
+            'mcp_version': 'mcp>=1.0.0',
+            'default_timeout': 20,
+            'repo_packages': ['di-effect-tooling'],
+            'runtime_import_checks': [],
+            'runtime_attr_checks': [],
+            'default_server_names': ['di-effect-ssot'],
+            'smoke_tool_calls': [
+                {'server': 'x', 'tool': 'health_ping'},
+                {'server': 'y', 'tool': 'health_ping', 'args': {'verbose': True}},
+            ],
+        }
+    )
+    assert spec.smoke_tool_calls == (
+        ('x', 'health_ping', None),
+        ('y', 'health_ping', {'verbose': True}),
+    )
+
+
+def test_runtime_spec_rejects_unknown_key():
+    try:
+        McpRuntimeSpec.from_mapping({'mcp_version': 'mcp>=1.0.0', 'unexpected': 1})
+    except ConfigError as exc:
+        assert 'Unknown MCP runtime config key' in str(exc)
+    else:
+        raise AssertionError('expected ConfigError')

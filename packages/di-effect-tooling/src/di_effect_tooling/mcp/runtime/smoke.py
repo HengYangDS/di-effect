@@ -10,6 +10,7 @@ Boundary: Executes local processes only; no external network access.
 # ============================================================================
 
 import os
+import re
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -44,11 +45,14 @@ except ModuleNotFoundError:  # pragma: no cover
     StdioServerParameters = None
     stdio_client = None
 
-TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
+DEFAULT_TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
     'di-effect-ssot': ('ssot_paths', None),
     'di-effect-runbook': ('runbook_get', {'command': '`python -m di_effect_tooling.mcp`'}),
     'di-effect-agents': ('agents_doctor', {'json_lines': True}),
 }
+_ENV_VAR_PATTERN = re.compile(
+    r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|%([A-Za-z_][A-Za-z0-9_]*)%'
+)
 
 # ============================================================================
 # Exports
@@ -124,6 +128,7 @@ def run_smoke_sync(
     server_names: Optional[List[str]] = None,
     *,
     layout: Optional[RepoLayout] = None,
+    spec: Optional[McpRuntimeSpec] = None,
 ) -> List[Dict[str, object]]:
     """Run the smoke test synchronously using anyio.
 
@@ -133,12 +138,13 @@ def run_smoke_sync(
         timeout (int): Timeout per server (seconds).
         server_names (Optional[List[str]]): Optional server name filter.
         layout (Optional[RepoLayout]): Repo layout override.
+        spec (Optional[McpRuntimeSpec]): Runtime spec override for smoke probe calls.
 
     Returns:
         List[Dict[str, object]]: Smoke test results per server.
     """
     _require_mcp()
-    result = anyio.run(_run_smoke, config, repo_root_path, timeout, server_names, layout)
+    result = anyio.run(_run_smoke, config, repo_root_path, timeout, server_names, layout, spec)
     return cast(List[Dict[str, object]], result)
 
 
@@ -284,8 +290,11 @@ def _agents_dir(root: str, layout: RepoLayout) -> Path:
     )
 
 
-def _tool_call_for(name: str) -> Optional[Tuple[str, Optional[Dict[str, object]]]]:
-    return TOOL_CALLS.get(name)
+def _tool_call_for(
+    name: str,
+    tool_calls: Dict[str, Tuple[str, Optional[Dict[str, object]]]],
+) -> Optional[Tuple[str, Optional[Dict[str, object]]]]:
+    return tool_calls.get(name)
 
 
 def _build_env(
@@ -314,8 +323,35 @@ def _normalize_env(value: object) -> Dict[str, str]:
     for key, raw in value.items():
         if raw is None:
             continue
-        normalized[str(key)] = str(raw)
+        normalized[str(key)] = _expand_env_value(str(raw))
     return normalized
+
+
+def _expand_env_value(value: str) -> str:
+    """Expand env placeholders in a value.
+
+    Supports ``${NAME}``, ``$NAME``, and ``%NAME%`` forms. Unresolved placeholders are preserved.
+
+    Args:
+        value (str): Raw env string.
+
+    Returns:
+        str: Expanded env string.
+    """
+    if not value:
+        return value
+
+    def _replace(match: re.Match[str]) -> str:
+        groups = match.groups()
+        name = groups[0] or groups[1] or groups[2]
+        if not name:
+            return match.group(0)
+        expanded = os.environ.get(name)
+        if expanded is None:
+            return match.group(0)
+        return expanded
+
+    return _ENV_VAR_PATTERN.sub(_replace, value)
 
 
 def _require_str_field(mapping: Dict[str, object], key: str) -> str:
@@ -358,6 +394,7 @@ async def _check_server(
     repo_root_path: str,
     agents_dir: str,
     timeout: int,
+    tool_calls: Dict[str, Tuple[str, Optional[Dict[str, object]]]],
     *,
     layout: Optional[RepoLayout] = None,
 ) -> Dict[str, object]:
@@ -394,7 +431,7 @@ async def _check_server(
                 with anyio.fail_after(timeout):
                     tools = await session.list_tools()
                 tool_names = [tool.name for tool in tools.tools]
-                call = _tool_call_for(name)
+                call = _tool_call_for(name, tool_calls)
                 result = None
                 tool_error = False
                 if call:
@@ -418,6 +455,7 @@ async def _run_smoke(
     timeout: int,
     server_names: Optional[List[str]] = None,
     layout: Optional[RepoLayout] = None,
+    spec: Optional[McpRuntimeSpec] = None,
 ) -> List[Dict[str, object]]:
     raw_servers = config.get('mcpServers', {})
     if not isinstance(raw_servers, dict):
@@ -433,22 +471,50 @@ async def _run_smoke(
         raise SystemExit('No MCP servers configured; run di_effect_tooling.mcp install first.')
 
     layout_value = _resolve_layout(repo_root_path, layout)
+    tool_calls = _resolve_tool_calls(spec)
     ensure_output_dir(_smoke_dir(repo_root_path, layout_value))
     agents_root = ensure_output_dir(_agents_dir(repo_root_path, layout_value))
-    results = []
-    for name in sorted(mcp_servers):
+    ordered_names = sorted(mcp_servers)
+    results_by_name: Dict[str, Dict[str, object]] = {}
+
+    async def _run_one(server_name: str) -> None:
         try:
             with anyio.fail_after(timeout * 2):
                 payload = await _check_server(
-                    name,
-                    mcp_servers[name],
+                    server_name,
+                    mcp_servers[server_name],
                     repo_root_path,
                     str(agents_root),
                     timeout,
+                    tool_calls,
                     layout=layout_value,
                 )
             payload['ok'] = not payload.get('tool_error', False)
-            results.append(payload)
+            results_by_name[server_name] = payload
         except Exception as exc:  # noqa: BLE001
-            results.append({'name': name, 'ok': False, 'error': str(exc)})
-    return results
+            results_by_name[server_name] = {'name': server_name, 'ok': False, 'error': str(exc)}
+
+    async with anyio.create_task_group() as task_group:
+        for name in ordered_names:
+            task_group.start_soon(_run_one, name)
+
+    return [results_by_name[name] for name in ordered_names]
+
+
+def _resolve_tool_calls(
+    spec: Optional[McpRuntimeSpec],
+) -> Dict[str, Tuple[str, Optional[Dict[str, object]]]]:
+    """Resolve smoke tool calls from defaults and optional runtime spec overrides.
+
+    Args:
+        spec (Optional[McpRuntimeSpec]): Runtime spec override.
+
+    Returns:
+        Dict[str, Tuple[str, Optional[Dict[str, object]]]]: Server probe mapping.
+    """
+    resolved = dict(DEFAULT_TOOL_CALLS)
+    if spec is None or not spec.smoke_tool_calls:
+        return resolved
+    for server_name, tool_name, tool_args in spec.smoke_tool_calls:
+        resolved[server_name] = (tool_name, tool_args)
+    return resolved

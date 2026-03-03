@@ -258,11 +258,11 @@ def _ensure_mcp(python_path: str, mcp_version: str) -> None:
     Notes:
         Private helper.
     """
-    if _check_import(python_path, 'mcp'):
+    if _check_import(python_path, 'mcp') and _check_install_spec(python_path, mcp_version):
         return
-    run_command([python_path, '-m', 'pip', 'install', mcp_version], check=True)
+    _install_spec(python_path, mcp_version)
     if not _check_import(python_path, 'mcp'):
-        run_command([python_path, '-m', 'pip', 'install', 'anyio>=3.6'], check=True)
+        _install_spec(python_path, 'anyio>=3.6')
 
 
 def _check_import(python_path: str, module: str) -> bool:
@@ -294,20 +294,9 @@ def _ensure_module_import(python_path: str, module: str, install_spec: str) -> N
     Notes:
         Private helper.
     """
-    if _check_import(python_path, module):
+    if _check_import(python_path, module) and _check_install_spec(python_path, install_spec):
         return
-    run_command(
-        [
-            python_path,
-            '-m',
-            'pip',
-            'install',
-            '--force-reinstall',
-            '--ignore-installed',
-            install_spec,
-        ],
-        check=True,
-    )
+    _install_spec(python_path, install_spec)
 
 
 def _ensure_runtime_dependencies(
@@ -349,20 +338,9 @@ def _ensure_module_attr(python_path: str, module: str, attr: str, install_spec: 
         "import sys, {0} as mod; sys.exit(0 if hasattr(mod, '{1}') else 1)".format(module, attr),
     ]
     result = run_command(command, capture_output=True)
-    if result.returncode == 0:
+    if result.returncode == 0 and _check_install_spec(python_path, install_spec):
         return
-    run_command(
-        [
-            python_path,
-            '-m',
-            'pip',
-            'install',
-            '--force-reinstall',
-            '--ignore-installed',
-            install_spec,
-        ],
-        check=True,
-    )
+    _install_spec(python_path, install_spec)
 
 
 def _resolve_repo_packages(root: str, packages: Iterable[str]) -> Tuple[Path, ...]:
@@ -384,3 +362,110 @@ def _resolve_repo_packages(root: str, packages: Iterable[str]) -> Tuple[Path, ..
         if path.is_dir():
             resolved.append(path)
     return tuple(resolved)
+
+
+def _check_install_spec(python_path: str, install_spec: str) -> bool:
+    """Return whether an install spec is already satisfied.
+
+    Args:
+        python_path (str): Python executable inside the venv.
+        install_spec (str): Pip install spec (for example ``mcp>=1.0.0``).
+
+    Returns:
+        bool: True when the distribution exists and satisfies the specifier.
+    """
+    parsed = _parse_install_spec(install_spec)
+    if parsed is None:
+        return False
+    dist_name, specifier = parsed
+    installed_version = _installed_distribution_version(python_path, dist_name)
+    if installed_version is None:
+        return False
+    return _version_satisfies(installed_version, specifier)
+
+
+def _parse_install_spec(install_spec: str) -> Optional[Tuple[str, str]]:
+    """Parse an install spec into distribution name and specifier.
+
+    Args:
+        install_spec (str): Pip install spec.
+
+    Returns:
+        Optional[Tuple[str, str]]: Parsed ``(name, specifier)`` tuple.
+    """
+    try:
+        from packaging.requirements import InvalidRequirement
+        from packaging.requirements import Requirement
+    except ImportError:
+        return None
+    try:
+        requirement = Requirement(install_spec)
+    except InvalidRequirement:
+        return None
+    return requirement.name, str(requirement.specifier)
+
+
+def _installed_distribution_version(python_path: str, dist_name: str) -> Optional[str]:
+    """Return installed distribution version from a target Python runtime.
+
+    Args:
+        python_path (str): Python executable inside the venv.
+        dist_name (str): Distribution name.
+
+    Returns:
+        Optional[str]: Installed version string when available.
+    """
+    script = '\n'.join(
+        [
+            'import importlib.metadata as metadata',
+            'import sys',
+            'name = sys.argv[1]',
+            'try:',
+            '    value = metadata.version(name)',
+            'except metadata.PackageNotFoundError:',
+            '    value = ""',
+            'print(value, end="")',
+        ]
+    )
+    result = run_command([python_path, '-c', script, dist_name], capture_output=True)
+    if result.returncode != 0:
+        return None
+    value = (result.stdout or '').strip()
+    if not value:
+        return None
+    return value
+
+
+def _version_satisfies(version: str, specifier: str) -> bool:
+    """Return whether a version satisfies a specifier string.
+
+    Args:
+        version (str): Installed version.
+        specifier (str): Requirement specifier string.
+
+    Returns:
+        bool: True when the version satisfies the specifier.
+    """
+    if not specifier:
+        return True
+    try:
+        from packaging.specifiers import InvalidSpecifier
+        from packaging.specifiers import SpecifierSet
+        from packaging.version import InvalidVersion
+        from packaging.version import Version
+    except ImportError:
+        return False
+    try:
+        return Version(version) in SpecifierSet(specifier)
+    except (InvalidSpecifier, InvalidVersion):
+        return False
+
+
+def _install_spec(python_path: str, install_spec: str) -> None:
+    """Install an explicit pip spec into the target runtime.
+
+    Args:
+        python_path (str): Python executable inside the venv.
+        install_spec (str): Pip install spec.
+    """
+    run_command([python_path, '-m', 'pip', 'install', install_spec], check=True)
