@@ -18,12 +18,11 @@ from typing import Tuple
 from typing import Union
 from typing import cast
 
-from di_effect_compat.resources import files
 from di_effect_compat.toml import tomllib
-from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.config.files import load_config_mapping
 from di_effect_tooling.config.files import resolve_config_path
+from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -56,7 +55,6 @@ _EXPECTED_KEYS = (
 )
 _CHECK_TUPLE_LEN_ATTR = 3
 _CHECK_TUPLE_LEN_IMPORT = 2
-_PKGDATA_MCP_PATH = ('pkgdata', 'mcp')
 
 # ============================================================================
 # Public API
@@ -249,12 +247,14 @@ def _load_resource_mapping(name: str) -> Mapping[str, object]:
         ConfigError: If the resource payload is not a mapping.
         FileNotFoundError: If the resource file cannot be found.
     """
-    resource = files('di_effect_tooling').joinpath(*_PKGDATA_MCP_PATH, name)
-    try:
-        text = resource.read_text(encoding=DEFAULT_ENCODING)
-    except FileNotFoundError as exc:
-        message = f'Missing MCP runtime resource: {name}'
-        raise FileNotFoundError(message) from exc
+    text = read_mcp_pkgdata_text(
+        name,
+        required=True,
+        missing_prefix='Missing MCP runtime resource',
+    )
+    if text is None:
+        message = 'Missing MCP runtime resource: {0}'.format(name)
+        raise FileNotFoundError(message)
     data = tomllib.loads(text)
     if not isinstance(data, dict):
         raise ConfigError('MCP runtime resource must be a mapping', key=name)

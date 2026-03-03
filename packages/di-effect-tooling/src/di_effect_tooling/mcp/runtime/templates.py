@@ -11,8 +11,7 @@ Boundary: Reads package resources only.
 
 from typing import Optional
 
-from di_effect_compat.resources import files
-from di_effect_core.constants import DEFAULT_ENCODING
+from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
 
 # ============================================================================
 # Exports
@@ -29,7 +28,6 @@ __all__ = [
 
 _TEMPLATE_FILE = 'mcp.json'
 _SHARED_TEMPLATE_FILE = 'mcp.shared.json'
-_PKGDATA_MCP_PATH = ('pkgdata', 'mcp')
 
 # ============================================================================
 # Public API
@@ -68,15 +66,9 @@ def _load_resource_text(name: str, *, required: bool) -> Optional[str]:
 
     Returns:
         Optional[str]: Resource text when available.
-
-    Raises:
-        FileNotFoundError: If a required resource is missing.
     """
-    resource = files('di_effect_tooling').joinpath(*_PKGDATA_MCP_PATH, name)
-    try:
-        return str(resource.read_text(encoding=DEFAULT_ENCODING))
-    except FileNotFoundError as exc:
-        if required:
-            message = f'Missing MCP template resource: {name}'
-            raise FileNotFoundError(message) from exc
-        return None
+    return read_mcp_pkgdata_text(
+        name,
+        required=required,
+        missing_prefix='Missing MCP template resource',
+    )
