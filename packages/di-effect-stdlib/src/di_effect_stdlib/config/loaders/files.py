@@ -139,7 +139,15 @@ def load_env_file_fallback(path: str) -> Dict[str, str]:
 
 
 def _open_file(*args: Any, **kwargs: Any) -> Any:
-    """Delegate file opening to builtins for monkeypatch compatibility."""
+    """Delegate file opening to builtins for monkeypatch compatibility.
+
+    Args:
+        *args (Any): Positional arguments forwarded to ``builtins.open``.
+        **kwargs (Any): Keyword arguments forwarded to ``builtins.open``.
+
+    Returns:
+        Any: File handle returned by ``builtins.open``.
+    """
     return builtins.open(*args, **kwargs)
 
 

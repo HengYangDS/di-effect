@@ -50,7 +50,12 @@ require_typer = cast(Any, None)
 
 
 def _rich_print(*args: Any, **kwargs: Any) -> None:
-    """Print using rich when available, falling back to typer echo."""
+    """Print using rich when available, falling back to typer echo.
+
+    Args:
+        *args (Any): Positional values to print.
+        **kwargs (Any): Keyword options forwarded to printer/echo.
+    """
     if optional_available(_RICH):
         rich = _RICH.require('rich_print')
         printer = getattr(rich, 'print', None)
@@ -61,7 +66,15 @@ def _rich_print(*args: Any, **kwargs: Any) -> None:
 
 
 def _progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
-    """Wrap an iterable with tqdm when available."""
+    """Wrap an iterable with tqdm when available.
+
+    Args:
+        iterable (Iterable[Any]): Source iterable.
+        **kwargs (Any): tqdm keyword options.
+
+    Returns:
+        Iterable[Any]: Wrapped iterable when tqdm is available, otherwise input iterable.
+    """
     if optional_available(_TQDM):
         tqdm = _TQDM.require('progress')
         return cast(Iterable[Any], tqdm.tqdm(iterable, **kwargs))
@@ -69,12 +82,24 @@ def _progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
 
 
 def _require_typer(_feature: str = 'cli') -> Any:
-    """Return the typer module for compatibility."""
+    """Return the typer module for compatibility.
+
+    Args:
+        _feature (str): Compatibility parameter retained for legacy callers.
+
+    Returns:
+        Any: Imported typer module.
+    """
     return _typer
 
 
 def _echo(*args: Any, **kwargs: Any) -> None:
-    """Echo to stdout/stderr without importing rich."""
+    """Echo to stdout/stderr without importing rich.
+
+    Args:
+        *args (Any): Positional values to print.
+        **kwargs (Any): Echo options such as ``sep``, ``end``, and ``file``.
+    """
     sep = kwargs.pop('sep', ' ')
     end = kwargs.pop('end', '\n')
     file = kwargs.pop('file', None)
