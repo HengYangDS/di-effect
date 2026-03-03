@@ -29,7 +29,6 @@
 - `scripts/maintenance/heal_mcp_memory_root_pollution.py`
 - `scripts/ops/cleanup_mcp_memory_processes.py`
 - `scripts/run/run_policy.py`
-- `scripts/README.md`
 - `tools/mcp/README.md`
 - `tests/unit/di_effect_tooling/test_mcp_config.py`
 - `tests/unit/scripts/test_check_mcp_render_contract.py`
