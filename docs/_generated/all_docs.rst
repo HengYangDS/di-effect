@@ -21,6 +21,7 @@ All Docs
    ../release/README
    ../release/RELEASE_NOTES_v0.3.0
    ../research/README
+   ../research/haos_operating_model_v1
    ../research/platform/governance/01_products/README
    ../research/platform/governance/01_products/batch
    ../research/platform/governance/01_products/consumer_mapping
@@ -839,6 +840,7 @@ All Docs
    ../ssot/guides/reference/12_SPEC_WORKFLOW
    ../ssot/guides/reference/13_FORMAT_SELECTION_GUIDE
    ../ssot/guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE
+   ../ssot/guides/reference/15_HAOS_DECP_UNIFIED
    ../ssot/guides/reference/README
    ../ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP
    ../ssot/guides/reference/runbooks/02_POLICY_GATES

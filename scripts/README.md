@@ -20,6 +20,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   canonical layout.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
   `var/tools/`.
+- `scripts/maintenance/heal_mcp_memory_root_pollution.py`: auto-heal root-level MCP memory SQLite
+  pollution (`*MEMORY_DB_PATH*`, `memory.db*`) into `var/tools/mcp/memory/` and append an event to
+  `var/tools/mcp/events.jsonl`.
 
 ---
 
@@ -58,6 +61,11 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   best-renderer SVGs under `var/artifacts/docs/mermaid/layout-compare/best/`, plus
   `var/artifacts/docs/diagram-design/replacement_manifest.json` mapping each selected SVG back to
   source markdown Mermaid block coordinates.
+- `scripts/run/run_agentic_mermaid_pipeline.py`: fully automated Mermaid optimization pipeline for
+  real docs usage. It can run workflow generation, map source blocks from manifest, auto-apply
+  per-block renderer overrides (`--apply`), run render/markdown checks, enforce CI quality gates
+  (`--fail-on-pending --max-warnings 0`), and emit
+  `var/artifacts/docs/diagram-design/agentic_pipeline_report.json`.
 
 ---
 
@@ -65,6 +73,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 - `scripts/ops/airflow_ops.py` (RUN-26): pause/unpause/trigger/clean Airflow DAG runs via docker
   compose.
+- `scripts/ops/cleanup_mcp_memory_processes.py`: terminate `memory-mcp`/`mcp-server-memory`
+  processes that may keep stale SQLite handles (supports `--dry-run`).
 
 ---
 
@@ -108,6 +118,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   Updated/Date, and Reference map in SSOT docs.
 - `scripts/checks/check_root_artifacts.py` (SSOT-23): guard against root artifact/state pollution
   (including root-level SQLite `*.db`/`*.db-wal`/`*.db-shm` and `*MEMORY_DB_PATH*` files).
+- `scripts/checks/check_mcp_render_contract.py`: render canonical MCP profiles and fail on
+  unresolved `${...}` placeholders or non-canonical repo-local `MEMORY_DB_PATH`.
 - `scripts/checks/check_tools_state.py` (SSOT-24): guard against tool state under `tools/`.
 - `scripts/checks/check_var_layout.py` (SSOT-27): guard against non-canonical entries under `var/`.
 - `scripts/checks/check_noncanonical_artifact_paths.py` (SSOT-20): flag non-canonical artifact paths

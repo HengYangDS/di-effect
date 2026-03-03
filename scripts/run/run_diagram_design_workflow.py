@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import hashlib
 import json
 import os
 import re
@@ -17,6 +18,8 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -24,6 +27,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -43,6 +47,7 @@ _DEFAULTS = SimpleNamespace(
     selected_outdir='var/artifacts/docs/mermaid/likec4_best',
     report_path='var/artifacts/docs/diagram-design/report.json',
     showcase_path='var/artifacts/docs/diagram-design/SHOWCASE.md',
+    manifest_path='var/artifacts/docs/diagram-design/replacement_manifest.json',
     compare_root='examples',
     compare_scope=['examples/README.md'],
     compare_jobs=None,
@@ -73,6 +78,8 @@ _RENDERER_TIE_PREFERENCE = {
 
 _TRANSLATE_RE = re.compile(r'translate\(\s*([-\d.]+)(?:[,\s]+([-\d.]+))?\s*\)')
 _NUMBER_RE = re.compile(r'-?\d+(?:\.\d+)?')
+_FENCE_START_RE = re.compile(r'^\s*([`~]{3,})\s*mermaid(?:\s+.*)?$')
+_FENCE_END_RE = re.compile(r'^\s*([`~]{3,})\s*$')
 
 # ============================================================================
 # CLI
@@ -116,6 +123,11 @@ def run(
         '--showcase-path',
         help='Markdown showcase path for generated comparison/result links.',
     ),
+    manifest_path: str = typer.Option(
+        _DEFAULTS.manifest_path,
+        '--manifest-path',
+        help='JSON manifest path mapping best SVG artifacts back to Mermaid source blocks.',
+    ),
     compare_root: str = typer.Option(
         _DEFAULTS.compare_root,
         '--compare-root',
@@ -158,6 +170,7 @@ def run(
         selected_outdir=selected_outdir,
         report_path=report_path,
         showcase_path=showcase_path,
+        manifest_path=manifest_path,
         compare_root=compare_root,
         compare_jobs=compare_jobs,
         compare_cache=compare_cache,
@@ -190,10 +203,14 @@ def _run(args: SimpleNamespace) -> int:
     selected_outdir = normalize_path(Path(args.selected_outdir), root)
     report_path = normalize_path(Path(args.report_path), root)
     showcase_path = normalize_path(Path(args.showcase_path), root)
+    manifest_path_value = getattr(args, 'manifest_path', _DEFAULTS.manifest_path)
+    manifest_path = normalize_path(Path(manifest_path_value), root)
     compare_root = normalize_path(Path(args.compare_root), root)
     scope = args.compare_scope or [Path(item) for item in _DEFAULTS.compare_scope]
     report_payload: Optional[Dict[str, object]] = None
     renderer_quality: Optional[Dict[str, object]] = None
+    manifest_payload: Optional[Dict[str, object]] = None
+    compare_output_root = root / 'var/artifacts/docs/mermaid/layout-compare'
 
     if not models_dir.is_dir() and not args.skip_likec4:
         emit_line(f'LikeC4 model directory not found: {models_dir}')
@@ -266,7 +283,6 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('Design report: {0}'.format(report_path))
 
     if not args.skip_compare:
-        compare_output_root = root / 'var/artifacts/docs/mermaid/layout-compare'
         code = run_labeled_command(
             'Diagram review stage: Mermaid dagre vs elk',
             _build_compare_command(
@@ -280,11 +296,25 @@ def _run(args: SimpleNamespace) -> int:
         if code != 0:
             return code
         renderer_quality = _evaluate_renderer_quality(compare_output_root)
+        manifest_payload = _build_replacement_manifest(
+            compare_output_root=compare_output_root,
+            compare_root=compare_root,
+            compare_scope=scope,
+            repo=root,
+            renderer_quality=renderer_quality,
+        )
+        _write_report(report_path=manifest_path, payload=manifest_payload)
         preferred = renderer_quality.get('summary', {}).get('preferred_renderer', '')
         if preferred:
             emit_line('Renderer quality preferred: {0}'.format(preferred))
+        emit_line('Replacement manifest: {0}'.format(manifest_path))
     if report_payload is not None and renderer_quality is not None:
         report_payload['renderer_quality'] = renderer_quality
+        if manifest_payload is not None:
+            report_payload['replacement_manifest'] = {
+                'path': str(manifest_path),
+                'summary': manifest_payload.get('summary', {}),
+            }
         _write_report(report_path=report_path, payload=report_payload)
 
     emit_line('Diagram design workflow completed.')
@@ -299,6 +329,7 @@ def _run(args: SimpleNamespace) -> int:
             compare_output_root=root / 'var/artifacts/docs/mermaid/layout-compare',
             selected_outdir=selected_outdir,
             renderer_quality=renderer_quality,
+            manifest_payload=manifest_payload,
         )
         emit_line('Design showcase: {0}'.format(showcase_path))
     return 0
@@ -506,6 +537,144 @@ def _evaluate_renderer_quality(compare_output_root: Path) -> Dict[str, object]:
         },
         'files': per_file,
     }
+
+
+def _build_replacement_manifest(
+    *,
+    compare_output_root: Path,
+    compare_root: Path,
+    compare_scope: List[Path],
+    repo: Path,
+    renderer_quality: Dict[str, object],
+) -> Dict[str, object]:
+    """Build a manifest mapping selected SVG artifacts to source Mermaid blocks."""
+    source_index = _build_artifact_source_index(
+        compare_root=compare_root,
+        compare_scope=compare_scope,
+        repo=repo,
+    )
+    per_file_quality = renderer_quality.get('files', {})
+    entries: Dict[str, Dict[str, object]] = {}
+    mapped = 0
+    unmapped = 0
+    for svg_name in sorted(per_file_quality):
+        metrics = per_file_quality.get(svg_name, {})
+        source = source_index.get(svg_name)
+        if source is None:
+            mapped_source = {'source_file': '', 'block_index': 0, 'start_line': 0}
+            unmapped += 1
+        else:
+            mapped_source = source
+            mapped += 1
+        entries[svg_name] = {
+            **mapped_source,
+            'selected_renderer': metrics.get('selected_renderer', ''),
+            'tie_break_applied': metrics.get('tie_break_applied', False),
+            'best_svg': (compare_output_root / 'best' / svg_name).as_posix(),
+            'dagre_svg': (compare_output_root / 'dagre' / svg_name).as_posix(),
+            'elk_svg': (compare_output_root / 'elk' / svg_name).as_posix(),
+            'dagre': metrics.get('dagre', {}),
+            'elk': metrics.get('elk', {}),
+        }
+    return {
+        'summary': {
+            'total_files': len(entries),
+            'mapped_files': mapped,
+            'unmapped_files': unmapped,
+            'compare_root': str(compare_root),
+            'compare_scope': [path.as_posix() for path in compare_scope],
+        },
+        'entries': entries,
+    }
+
+
+def _build_artifact_source_index(
+    *,
+    compare_root: Path,
+    compare_scope: List[Path],
+    repo: Path,
+) -> Dict[str, Dict[str, object]]:
+    """Build index: rendered SVG filename -> source markdown Mermaid block metadata."""
+    markdown_files = _resolve_compare_markdown_files(
+        compare_root=compare_root,
+        compare_scope=compare_scope,
+        repo=repo,
+    )
+    source_index: Dict[str, Dict[str, object]] = {}
+    for markdown_path in markdown_files:
+        rel_path = markdown_path.relative_to(repo)
+        start_lines = _extract_mermaid_block_start_lines(markdown_path)
+        for block_index, start_line in enumerate(start_lines, 1):
+            svg_name = _artifact_svg_name(rel_path=rel_path, index=block_index)
+            source_index[svg_name] = {
+                'source_file': rel_path.as_posix(),
+                'block_index': block_index,
+                'start_line': start_line,
+            }
+    return source_index
+
+
+def _resolve_compare_markdown_files(
+    *,
+    compare_root: Path,
+    compare_scope: List[Path],
+    repo: Path,
+) -> List[Path]:
+    """Resolve markdown files in the same way as Mermaid compare rendering input."""
+    normalized_scope = [normalize_path(path, repo) for path in compare_scope]
+    if not normalized_scope:
+        normalized_scope = [compare_root]
+    return resolve_doc_paths(
+        repo,
+        paths=normalized_scope,
+        repo_root=repo,
+        skip_roots=DEFAULT_SKIP_ROOTS,
+        skip_parts=DEFAULT_SKIP_PARTS,
+    )
+
+
+def _extract_mermaid_block_start_lines(path: Path) -> List[int]:
+    """Extract Mermaid block start line numbers from markdown file."""
+    try:
+        lines = path.read_text(encoding='utf-8-sig', errors='replace').splitlines()
+    except OSError:
+        return []
+    start_lines: List[int] = []
+    current_start_line = 0
+    in_mermaid = False
+    fence_char = ''
+    fence_len = 0
+
+    for line_no, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if not in_mermaid:
+            match = _FENCE_START_RE.match(stripped)
+            if match:
+                fence_char = match.group(1)[0]
+                fence_len = len(match.group(1))
+                current_start_line = line_no + 1
+                in_mermaid = True
+            continue
+
+        end_match = _FENCE_END_RE.match(stripped)
+        if (
+            end_match
+            and end_match.group(1)[0] == fence_char
+            and len(end_match.group(1)) >= fence_len
+        ):
+            start_lines.append(current_start_line)
+            current_start_line = 0
+            in_mermaid = False
+            fence_char = ''
+            fence_len = 0
+    return start_lines
+
+
+def _artifact_svg_name(*, rel_path: Path, index: int) -> str:
+    """Build rendered SVG artifact filename from source relative path and block index."""
+    digest = hashlib.sha256(f'{rel_path.as_posix()}:{index}'.encode('utf-8')).hexdigest()[:12]
+    stem = rel_path.stem.replace(' ', '_')
+    return f'{stem}_{index:02d}_{digest}.svg'
 
 
 def _score_svg_layout(path: Path) -> Dict[str, object]:
@@ -751,10 +920,12 @@ def _write_showcase(
     compare_output_root: Path,
     selected_outdir: Path,
     renderer_quality: Optional[Dict[str, object]],
+    manifest_payload: Optional[Dict[str, object]],
 ) -> None:
     """Write a Markdown showcase with key scores and artifact links."""
     candidates = report_payload.get('candidates', {})
     selection = report_payload.get('selection', {})
+    manifest_info = report_payload.get('replacement_manifest', {})
     dagre_dir = compare_output_root / 'dagre'
     elk_dir = compare_output_root / 'elk'
     dagre_svgs = sorted(dagre_dir.glob('*.svg')) if dagre_dir.is_dir() else []
@@ -816,6 +987,17 @@ def _write_showcase(
                 '- Best SVG output: `{0}`'.format(summary.get('best_output_dir', '')),
             ]
         )
+    if manifest_payload is not None:
+        summary = manifest_payload.get('summary', {})
+        lines.extend(
+            [
+                '- Replacement manifest: `{0}`'.format(manifest_info.get('path', '')),
+                '- Source mappings: `{0}` mapped, `{1}` unmapped'.format(
+                    summary.get('mapped_files', 0),
+                    summary.get('unmapped_files', 0),
+                ),
+            ]
+        )
 
     lines.extend(
         [
@@ -835,6 +1017,32 @@ def _write_showcase(
                 (elk_dir / name).as_posix(),
             )
         )
+
+    if manifest_payload is not None:
+        entries = manifest_payload.get('entries', {})
+        lines.extend(
+            [
+                '',
+                '## Replacement Manifest Samples',
+                '',
+                '| Diagram | Source | Selected | Best |',
+                '|---|---|---|---|',
+            ]
+        )
+        for name in sorted(entries)[:20]:
+            item = entries[name]
+            source_ref = '{0}:{1}'.format(
+                item.get('source_file', ''),
+                item.get('block_index', 0),
+            )
+            lines.append(
+                '| `{0}` | `{1}` | `{2}` | [best]({3}) |'.format(
+                    name,
+                    source_ref,
+                    item.get('selected_renderer', ''),
+                    item.get('best_svg', ''),
+                )
+            )
 
     lines.extend(
         [

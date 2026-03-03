@@ -64,3 +64,13 @@ def test_run_rejects_same_renderer():
     with pytest.raises(BadParameter) as excinfo:
         run_mermaid_layout_compare._run(args)  # noqa: SLF001
     assert 'must be different' in str(excinfo.value)
+
+
+def test_prepare_renderer_output_cleans_stale_artifacts(tmp_path):
+    output_dir = tmp_path / 'layout-compare' / 'elk'
+    output_dir.mkdir(parents=True, exist_ok=True)
+    stale = output_dir / 'old.svg'
+    stale.write_text('<svg />\n', encoding='utf-8')
+    run_mermaid_layout_compare._prepare_renderer_output(output_dir)  # noqa: SLF001
+    assert output_dir.exists()
+    assert not stale.exists()

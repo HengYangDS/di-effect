@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-03
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -118,6 +118,7 @@ and assumption schema.
 | `python -m scripts.maintenance.summarize_assumptions`               | Summarize assumption logs from evidence directories.                             | `scripts/maintenance/summarize_assumptions.py`                            |
 | `python -m scripts.maintenance.update_doc_auto_blocks`              | Update auto-generated documentation blocks.                                      | `scripts/maintenance/update_doc_auto_blocks.py`                           |
 | `python -m scripts.ops.airflow_ops`                                 | Airflow docker-compose helper for pause/trigger/clean operations.                | `scripts/ops/airflow_ops.py`                                              |
+| `python -m scripts.run.run_agentic_mermaid_pipeline`                | Run an agentic Mermaid optimization pipeline end-to-end.                         | `scripts/run/run_agentic_mermaid_pipeline.py`                             |
 | `python -m scripts.run.run_agentic_workflow`                        | Run a DECP-2 agentic workflow with guardrailed automation defaults.              | `scripts/run/run_agentic_workflow.py`                                     |
 | `python -m scripts.run.run_architecture_graphs`                     | Generate architecture graphs and summary reports.                                | `scripts/run/run_architecture_graphs.py`                                  |
 | `python -m scripts.run.run_bandit`                                  | Run Bandit security checks with repo defaults.                                   | `scripts/run/run_bandit.py`                                               |

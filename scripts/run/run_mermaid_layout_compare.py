@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -156,10 +157,14 @@ def _run(args: SimpleNamespace) -> int:
     config_b = config_dir / f'mermaid.{args.renderer_b}.json'
     _write_renderer_config(base_payload, args.renderer_a, config_a)
     _write_renderer_config(base_payload, args.renderer_b, config_b)
+    output_a_dir = output_root_path / args.renderer_a
+    output_b_dir = output_root_path / args.renderer_b
+    _prepare_renderer_output(output_a_dir)
+    _prepare_renderer_output(output_b_dir)
 
     command_a = _build_render_command(
         root_path=root_path,
-        output_dir=output_root_path / args.renderer_a,
+        output_dir=output_a_dir,
         config_path=config_a,
         jobs=args.jobs,
         cache=args.cache,
@@ -176,7 +181,7 @@ def _run(args: SimpleNamespace) -> int:
 
     command_b = _build_render_command(
         root_path=root_path,
-        output_dir=output_root_path / args.renderer_b,
+        output_dir=output_b_dir,
         config_path=config_b,
         jobs=args.jobs,
         cache=args.cache,
@@ -251,6 +256,12 @@ def _write_renderer_config(base_payload: Dict[str, Any], renderer: str, path: Pa
     flowchart['defaultRenderer'] = renderer
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+
+
+def _prepare_renderer_output(path: Path) -> None:
+    """Clean renderer output directory before rendering to avoid stale artifacts."""
+    shutil.rmtree(path, ignore_errors=True)
+    path.mkdir(parents=True, exist_ok=True)
 
 
 # ============================================================================

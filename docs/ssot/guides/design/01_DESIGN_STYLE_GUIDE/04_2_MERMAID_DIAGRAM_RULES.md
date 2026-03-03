@@ -1,7 +1,7 @@
 # Mermaid Diagram Rules
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-03
 - **Reference map**: [Design Document Style Guide](../01_DESIGN_STYLE_GUIDE.md)
 
 Baseline compatibility: Mermaid 9.1.7. Prefer minimal syntax and avoid renderer-specific features.
@@ -87,6 +87,21 @@ flowchart TB
   After Mermaid A/B render comparison, it also runs SVG geometry scoring (overlap/crossing/coverage/
   aspect) and writes selected best-renderer artifacts to
   `var/artifacts/docs/mermaid/layout-compare/best/`.
+  It also writes
+  `var/artifacts/docs/diagram-design/replacement_manifest.json` to map each best SVG artifact
+  back to source markdown file and Mermaid block index/start line for bulk replacement automation.
+
+- For agentic end-to-end automation (generate -> decide -> apply -> verify), run:
+  `python -m scripts.run.run_agentic_mermaid_pipeline --run-workflow --apply --checks docs examples`
+  `README.md`
+  It applies manifest-driven per-block renderer overrides automatically and writes
+  `var/artifacts/docs/diagram-design/agentic_pipeline_report.json`.
+
+- For CI gate adoption (no manual review step), run:
+  `python -m scripts.run.run_agentic_mermaid_pipeline --run-workflow --dry-run --fail-on-pending`
+  `--max-warnings 0 --compare-root . --no-compare-cache docs examples README.md`
+  This fails the pipeline when pending Mermaid override diffs remain or warning count exceeds the
+  threshold, so Mermaid optimization is continuously enforced in real workflows.
 
 - Architecture boundary diagrams use **swimlane layout**: `flowchart LR` + subgraph `direction TB`.
 

@@ -61,6 +61,30 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
         'Tool-bound',
         'Optional GitLab-first MCP shared overlay example.',
     ),
+    'tools/mcp/mcp.docs-memory.shared.example.json': (
+        'Generated',
+        'Legacy docs+memory MCP example generated from segment sources.',
+    ),
+    'tools/mcp/mcp.docs.shared.example.json': (
+        'Generated',
+        'Docs MCP segment example generated from packaged overlay.',
+    ),
+    'tools/mcp/mcp.memory-base.shared.example.json': (
+        'Generated',
+        'Memory-base MCP segment example generated from packaged overlay.',
+    ),
+    'tools/mcp/mcp.memory.shared.example.json': (
+        'Generated',
+        'Memory MCP segment example generated from packaged overlay.',
+    ),
+    'tools/mcp/mcp.skills.shared.example.json': (
+        'Generated',
+        'Skills MCP segment example generated from packaged overlay.',
+    ),
+    'tools/mcp/mcp.data-platform.shared.example.json': (
+        'Generated',
+        'Data-platform MCP segment example generated from packaged overlay.',
+    ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json': (
         'Tool-bound',
         'MCP client configuration template.',
@@ -68,6 +92,30 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json': (
         'Tool-bound',
         'Shared MCP client configuration overlay.',
+    ),
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json': (
+        'Tool-bound',
+        'Docs MCP segment overlay.',
+    ),
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json': (
+        'Tool-bound',
+        'Memory-base MCP segment overlay.',
+    ),
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json': (
+        'Tool-bound',
+        'Memory MCP segment overlay.',
+    ),
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json': (
+        'Tool-bound',
+        'Skills MCP segment overlay.',
+    ),
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json': (
+        'Tool-bound',
+        'GitLab-first MCP shared overlay.',
+    ),
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json': (
+        'Tool-bound',
+        'Data-platform MCP segment overlay.',
     ),
 }
 

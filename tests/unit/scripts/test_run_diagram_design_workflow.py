@@ -46,7 +46,7 @@ def test_build_compare_command_contains_expected_parts():
     assert any(item.replace('\\', '/').endswith('examples/README.md') for item in command)
 
 
-def test_run_builds_default_scope_when_empty(monkeypatch):
+def test_run_builds_default_scope_when_empty(monkeypatch, tmp_path):
     seen_commands = []
 
     def _fake_run_labeled_command(_label, command, cwd, env=None):  # noqa: ARG001
@@ -54,7 +54,7 @@ def test_run_builds_default_scope_when_empty(monkeypatch):
         return 0
 
     def _fake_repo_root():
-        return Path.cwd()
+        return tmp_path
 
     monkeypatch.setattr(
         run_diagram_design_workflow, 'run_labeled_command', _fake_run_labeled_command
@@ -162,6 +162,92 @@ def test_score_svg_layout_penalizes_overlaps_and_crossings(tmp_path):
     assert good['score'] > bad['score']
     assert bad['overlaps'] >= 1
     assert bad['crossings'] >= 1
+
+
+def test_build_replacement_manifest_maps_svg_back_to_source(tmp_path):
+    repo = tmp_path
+    markdown_path = repo / 'examples/README.md'
+    markdown_path.parent.mkdir(parents=True, exist_ok=True)
+    markdown_path.write_text(
+        '\n'.join(
+            [
+                '# Example',
+                '',
+                '```mermaid',
+                'flowchart LR',
+                'A --> B',
+                '```',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    compare_output_root = repo / 'var/artifacts/docs/mermaid/layout-compare'
+    for name in ('dagre', 'elk', 'best'):
+        (compare_output_root / name).mkdir(parents=True, exist_ok=True)
+
+    svg_name = run_diagram_design_workflow._artifact_svg_name(  # noqa: SLF001
+        rel_path=Path('examples/README.md'),
+        index=1,
+    )
+    renderer_quality = {
+        'files': {
+            svg_name: {
+                'selected_renderer': 'elk',
+                'tie_break_applied': False,
+                'dagre': {'score': 60.0},
+                'elk': {'score': 70.0},
+            },
+        },
+    }
+    manifest = run_diagram_design_workflow._build_replacement_manifest(  # noqa: SLF001
+        compare_output_root=compare_output_root,
+        compare_root=repo / 'examples',
+        compare_scope=[Path('examples/README.md')],
+        repo=repo,
+        renderer_quality=renderer_quality,
+    )
+    entry = manifest['entries'][svg_name]
+    assert entry['source_file'] == 'examples/README.md'
+    assert entry['block_index'] == 1
+    assert entry['start_line'] == 4
+    assert entry['selected_renderer'] == 'elk'
+    assert entry['best_svg'].endswith('/best/{0}'.format(svg_name))
+    assert manifest['summary']['mapped_files'] == 1
+    assert manifest['summary']['unmapped_files'] == 0
+
+
+def test_build_replacement_manifest_marks_unmapped_files(tmp_path):
+    repo = tmp_path
+    (repo / 'examples').mkdir(parents=True, exist_ok=True)
+    compare_output_root = repo / 'var/artifacts/docs/mermaid/layout-compare'
+    for name in ('dagre', 'elk', 'best'):
+        (compare_output_root / name).mkdir(parents=True, exist_ok=True)
+
+    svg_name = 'unknown_01_0123456789ab.svg'
+    renderer_quality = {
+        'files': {
+            svg_name: {
+                'selected_renderer': 'dagre',
+                'tie_break_applied': False,
+                'dagre': {'score': 61.0},
+                'elk': {'score': 60.0},
+            },
+        },
+    }
+    manifest = run_diagram_design_workflow._build_replacement_manifest(  # noqa: SLF001
+        compare_output_root=compare_output_root,
+        compare_root=repo / 'examples',
+        compare_scope=[Path('examples')],
+        repo=repo,
+        renderer_quality=renderer_quality,
+    )
+    entry = manifest['entries'][svg_name]
+    assert entry['source_file'] == ''
+    assert entry['block_index'] == 0
+    assert entry['start_line'] == 0
+    assert manifest['summary']['mapped_files'] == 0
+    assert manifest['summary']['unmapped_files'] == 1
 
 
 def test_run_selects_best_candidate_and_writes_report(monkeypatch, tmp_path):

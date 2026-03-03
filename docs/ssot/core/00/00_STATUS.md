@@ -149,7 +149,7 @@ di_effect_core/
 ### High-level dependency sketch (non-exhaustive)
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 22, "padding": 4, "rankSpacing": 26}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   exceptions["exceptions"] --> result["result"]
   result --> runtime["runtime"]
