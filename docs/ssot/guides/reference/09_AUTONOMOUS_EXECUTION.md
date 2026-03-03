@@ -70,6 +70,12 @@ Canonical scheduler command:
 python -m scripts.maintenance.run_local_scheduler --profile daily --cycle-phase full --verify-mode fast
 ```
 
+Canonical startup installer command:
+
+```bash
+python -m scripts.maintenance.install_local_scheduler_startup --apply
+```
+
 Windows (Task Scheduler at logon):
 
 1. Create wrapper script under `var/tools/autonomy/startup/run_local_scheduler.cmd`:

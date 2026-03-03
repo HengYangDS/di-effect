@@ -132,7 +132,7 @@ def main() -> int:
                 sys.executable,
                 '-m',
                 'scripts.maintenance.harden_collaboration',
-                '--refresh-cli-metadata',
+                '--no-refresh-cli-metadata',
                 '--fail-on-open',
             ],
         ),

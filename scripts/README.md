@@ -54,6 +54,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/run_local_scheduler.py`: run cross-platform local APScheduler loop with
   SQLite jobstore, file lock, heartbeat, and periodic jobs (single-agent cycle, dirty poll,
   learning tune).
+- `scripts/maintenance/install_local_scheduler_startup.py`: install/check/remove platform startup
+  registration for `run_local_scheduler` (Windows Task Scheduler / Linux systemd user / macOS
+  launchd).
 - `scripts/maintenance/ingest_external_knowledge.py`: ingest allowlisted online references into
   local learning snapshots (`var/artifacts/learning/`) and SQLite memory
   (`var/tools/autonomy/memory/learning_memory.sqlite`), driven by
