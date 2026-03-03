@@ -24,6 +24,7 @@ import di_effect_cli.agents.state.board as board_mod
 import di_effect_cli.agents.state.claims as claims_mod
 import di_effect_cli.agents.state.events as events_mod
 import di_effect_cli.agents.state.presence as presence_mod
+import di_effect_cli.agents.state.projection as projection_mod
 import di_effect_cli.agents.state.score as score_mod
 import di_effect_cli.agents.state.tasks as state_mod
 from di_effect_core.exceptions.config import ConfigError
@@ -155,6 +156,10 @@ def test_presence_and_events(monkeypatch, tmp_path):
     events = events_mod.load_events()
     assert events
     assert events[0]['type'] == 'note'
+    assert events[0]['event_id']
+    assert events[0]['trace_id']
+    assert events[0]['actor']['id'] == 'agent-1'
+    assert events[0]['payload']['message'] == 'hi'
 
 
 def test_state_build_and_counts(monkeypatch):
@@ -162,6 +167,7 @@ def test_state_build_and_counts(monkeypatch):
         {'type': 'task.add', 'task_id': 'task-1', 'title': 'T1', 'status': 'next'},
         {'type': 'task.update', 'task_id': 'task-1', 'scope': 'core'},
         {'type': 'task.move', 'task_id': 'task-1', 'status': 'now'},
+        {'payload': {'type': 'task.update', 'task_id': 'task-1', 'owner': 'agent-1'}},
         {'type': 'claim', 'task_id': 'task-1', 'agent': 'agent-1'},
         {'type': 'release', 'task_id': 'task-1', 'status': 'done'},
         {'type': 'note', 'task_id': 'task-1', 'message': 'note'},
@@ -174,6 +180,144 @@ def test_state_build_and_counts(monkeypatch):
 
     monkeypatch.setattr(state_mod, 'load_events', lambda: events)
     assert state_mod.task_exists('task-1') is True
+
+
+def test_haos_projection_states():
+    tasks = {
+        't-intake': {
+            'id': 't-intake',
+            'title': 'Intake',
+            'status': 'next',
+            'scope': '',
+            'goal': '',
+            'acceptance': [],
+            'risk_budget': '',
+            'owner': '',
+            'files': [],
+        },
+        't-ready': {
+            'id': 't-ready',
+            'title': 'Ready',
+            'status': 'next',
+            'scope': 'core',
+            'goal': 'Ship safely',
+            'acceptance': ['tests pass'],
+            'risk_budget': 'medium',
+            'owner': 'agent-1',
+            'files': ['a.py'],
+        },
+        't-claimed': {
+            'id': 't-claimed',
+            'title': 'Claimed',
+            'status': 'next',
+            'scope': 'core',
+            'goal': 'Claimed task',
+            'acceptance': ['tests pass'],
+            'risk_budget': 'low',
+            'owner': 'agent-1',
+            'files': ['b.py'],
+        },
+        't-impl': {
+            'id': 't-impl',
+            'title': 'Implementing',
+            'status': 'now',
+            'scope': 'core',
+            'goal': 'Implement',
+            'acceptance': ['tests pass'],
+            'risk_budget': 'low',
+            'owner': 'agent-1',
+            'files': ['c.py'],
+        },
+        't-validating': {
+            'id': 't-validating',
+            'title': 'Validating',
+            'status': 'now',
+            'scope': 'core',
+            'goal': 'Validate',
+            'acceptance': ['tests pass'],
+            'risk_budget': 'low',
+            'owner': 'agent-1',
+            'files': ['d.py'],
+        },
+        't-committable': {
+            'id': 't-committable',
+            'title': 'Committable',
+            'status': 'now',
+            'scope': 'core',
+            'goal': 'Commit',
+            'acceptance': ['tests pass'],
+            'risk_budget': 'low',
+            'owner': 'agent-1',
+            'files': ['e.py'],
+        },
+        't-merged': {
+            'id': 't-merged',
+            'title': 'Merged',
+            'status': 'done',
+            'scope': 'core',
+            'goal': 'Merge',
+            'acceptance': ['tests pass'],
+            'risk_budget': 'low',
+            'owner': 'agent-1',
+            'files': ['f.py'],
+        },
+        't-blocked': {
+            'id': 't-blocked',
+            'title': 'Blocked',
+            'status': 'blocked',
+            'scope': 'core',
+            'goal': 'Blocked',
+            'acceptance': ['tests pass'],
+            'risk_budget': 'low',
+            'owner': 'agent-1',
+            'files': ['g.py'],
+        },
+        't-learned': {
+            'id': 't-learned',
+            'title': 'Learned',
+            'status': 'done',
+            'scope': 'core',
+            'goal': 'Learn',
+            'acceptance': ['tests pass'],
+            'risk_budget': 'low',
+            'owner': 'agent-1',
+            'files': ['h.py'],
+        },
+    }
+    claims = {
+        't-claimed': {'task_id': 't-claimed', 'agent': 'agent-1', 'stale': False},
+        't-impl': {'task_id': 't-impl', 'agent': 'agent-1', 'stale': False},
+        't-validating': {'task_id': 't-validating', 'agent': 'agent-1', 'stale': False},
+        't-committable': {'task_id': 't-committable', 'agent': 'agent-1', 'stale': False},
+    }
+    events = [
+        {'type': 'note', 'task_id': 't-validating', 'message': 'validate fast passed'},
+        {'type': 'note', 'task_id': 't-committable', 'message': 'commit deadbeef'},
+        {'type': 'note', 'task_id': 't-learned', 'message': 'learned: captured postmortem'},
+    ]
+    projection = projection_mod.build_haos_projection(tasks, claims, events)
+    assert projection['t-intake']['state'] == 'intake'
+    assert projection['t-ready']['state'] == 'ready'
+    assert projection['t-claimed']['state'] == 'claimed'
+    assert projection['t-impl']['state'] == 'implementing'
+    assert projection['t-validating']['state'] == 'validating'
+    assert projection['t-committable']['state'] == 'committable'
+    assert projection['t-merged']['state'] == 'merged'
+    assert projection['t-blocked']['state'] == 'blocked'
+    assert projection['t-learned']['state'] == 'learned'
+
+    warnings = projection_mod.haos_projection_warnings(tasks, projection)
+    assert any('t-intake' in warning for warning in warnings)
+    counts = projection_mod.haos_state_counts(projection)
+    assert counts['intake'] == 1
+    assert counts['ready'] == 1
+    assert counts['claimed'] == 1
+    assert counts['implementing'] == 1
+    assert counts['validating'] == 1
+    assert counts['committable'] == 1
+    assert counts['merged'] == 1
+    assert counts['blocked'] == 1
+    assert counts['learned'] == 1
 
 
 def test_score_analyze_and_select():
@@ -310,6 +454,8 @@ def test_board_sync(monkeypatch, tmp_path):
     assert 'Agent Board' in content
     assert 'Task 1' in content
     assert 'Task 2' in content
+    assert 'HAOS projection:' in content
+    assert 'haos:' in content
 
 
 def test_config_load(monkeypatch, tmp_path):

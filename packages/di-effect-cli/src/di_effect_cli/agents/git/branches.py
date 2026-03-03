@@ -1,6 +1,6 @@
-"""ACP-2 git branch helpers.
+"""DECP-2 git branch helpers.
 
-Responsibility: Resolve and manage git branches for ACP-2 automation.
+Responsibility: Resolve and manage git branches for DECP-2 automation.
 Usage: Use normalize_branch_name()/git_current_branch()/git_checkout_branch().
 Boundary: Uses git_run() to shell out to git only when called.
 """

@@ -1,6 +1,6 @@
-"""ACP-2 console output helpers.
+"""DECP-2 console output helpers.
 
-Responsibility: Emit errors or JSON output for ACP-2 CLI commands.
+Responsibility: Emit errors or JSON output for DECP-2 CLI commands.
 Usage: Use fail() for stderr output and emit_json() for JSON/JSONL output.
 Boundary: No CLI parsing or process exit handling.
 """

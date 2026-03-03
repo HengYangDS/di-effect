@@ -1,8 +1,8 @@
-"""ACP-2 claim commands.
+"""DECP-2 claim commands.
 
 Responsibility: Handle claim lifecycle commands and record claim events.
 Usage: Called by CLI entrypoints with parsed arguments.
-Boundary: Assumes ACP-2 layout exists and only touches claim state.
+Boundary: Assumes DECP-2 layout exists and only touches claim state.
 """
 
 # ============================================================================

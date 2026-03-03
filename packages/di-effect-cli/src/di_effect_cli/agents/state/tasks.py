@@ -1,6 +1,6 @@
-"""ACP-2 task state helpers.
+"""DECP-2 task state helpers.
 
-Responsibility: Build ACP-2 task state from event history and compute summaries.
+Responsibility: Build DECP-2 task state from event history and compute summaries.
 Usage: Call build_state() for task/notes, task_exists() for lookup, status_counts() for totals.
 Boundary: Pure transformations over event data; no I/O beyond caller-provided events.
 """
@@ -35,7 +35,7 @@ __all__ = [
 def build_state(
     events: List[Dict],
 ) -> Tuple[Dict[str, Dict], List[Dict]]:
-    """Build task state and notes from ACP-2 events.
+    """Build task state and notes from DECP-2 events.
 
     Args:
         events (List[Dict]): Event records to process.
@@ -46,8 +46,10 @@ def build_state(
     tasks: Dict[str, Dict] = {}
     notes: List[Dict] = []
     for event in events:
-        event_type = event.get('type')
-        task_id = event.get('task_id')
+        payload = event.get('payload')
+        payload_dict = payload if isinstance(payload, dict) else {}
+        event_type = event.get('type') or payload_dict.get('type')
+        task_id = event.get('task_id') or payload_dict.get('task_id')
         if event_type in ('task.add', 'task.update', 'task.move'):
             if not task_id:
                 continue
@@ -70,7 +72,7 @@ def build_state(
 
 
 def task_exists(task_id: str) -> bool:
-    """Return True when the task exists in current ACP-2 state.
+    """Return True when the task exists in current DECP-2 state.
 
     Args:
         task_id (str): Task identifier to check.
@@ -83,7 +85,7 @@ def task_exists(task_id: str) -> bool:
 
 
 def status_counts(tasks: Dict[str, Dict]) -> Dict[str, int]:
-    """Return counts of tasks per ACP-2 status.
+    """Return counts of tasks per DECP-2 status.
 
     Args:
         tasks (Dict[str, Dict]): Task mapping from build_state.
@@ -112,6 +114,10 @@ def _task_entry(task_id: str) -> Dict:
         'commit_type': '',
         'status': 'next',
         'scope': '',
+        'goal': '',
+        'acceptance': [],
+        'risk_budget': '',
+        'owner': '',
         'files': [],
         'reason': '',
         'priority': 0,
@@ -120,13 +126,27 @@ def _task_entry(task_id: str) -> Dict:
     }
 
 
-def _apply_task_fields(task: Dict, event: Dict) -> None:
+def _apply_task_fields(task: Dict, event: Dict) -> None:  # noqa: C901
     if 'title' in event and event.get('title'):
         task['title'] = str(event['title'])
     if 'commit_type' in event:
         task['commit_type'] = str(event.get('commit_type') or '')
     if 'scope' in event:
         task['scope'] = str(event.get('scope') or '')
+    if 'goal' in event:
+        task['goal'] = str(event.get('goal') or '')
+    if 'acceptance' in event:
+        acceptance = event.get('acceptance')
+        if isinstance(acceptance, list):
+            task['acceptance'] = [str(item) for item in acceptance if str(item).strip()]
+        elif isinstance(acceptance, str):
+            task['acceptance'] = [acceptance] if acceptance.strip() else []
+        else:
+            task['acceptance'] = []
+    if 'risk_budget' in event:
+        task['risk_budget'] = str(event.get('risk_budget') or '')
+    if 'owner' in event:
+        task['owner'] = str(event.get('owner') or '')
     if 'files' in event:
         task['files'] = normalize_files(event.get('files'))
     if 'status' in event and event.get('status') in STATUS_ORDER:

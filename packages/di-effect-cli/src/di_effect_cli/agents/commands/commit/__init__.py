@@ -1,6 +1,6 @@
-"""ACP-2 commit command package.
+"""DECP-2 commit command package.
 
-Responsibility: Group ACP-2 commit command components for git automation.
+Responsibility: Group DECP-2 commit command components for git automation.
 Usage: Import commit submodules from CLI wiring or tests.
 Boundary: Does not execute commit operations on import.
 """

@@ -1,6 +1,6 @@
-"""ACP-2 file list helpers.
+"""DECP-2 file list helpers.
 
-Responsibility: Normalize and merge ACP-2 task file lists.
+Responsibility: Normalize and merge DECP-2 task file lists.
 Usage: Use normalize_files/normalize_file_entry to canonicalize file inputs.
 Boundary: String-only normalization; no filesystem access.
 """
@@ -47,7 +47,7 @@ def normalize_files(value: object) -> List[str]:
 
 
 def normalize_file_entry(value: object) -> str:
-    """Normalize a single file entry for ACP-2 tracking.
+    """Normalize a single file entry for DECP-2 tracking.
 
     Args:
         value (object): Raw file entry value.

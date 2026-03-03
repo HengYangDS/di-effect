@@ -1,4 +1,4 @@
-"""Commit planning for ACP-2 git commits.
+"""Commit planning for DECP-2 git commits.
 
 Responsibility: Build commit candidate plans from git status and config.
 Usage: Call build_commit_plan(...) during commit workflows.

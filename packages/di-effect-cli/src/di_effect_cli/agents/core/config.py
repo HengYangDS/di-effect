@@ -1,6 +1,6 @@
-"""ACP-2 config loading.
+"""DECP-2 config loading.
 
-Responsibility: Load ACP-2 score and git configs from repo or overrides.
+Responsibility: Load DECP-2 score and git configs from repo or overrides.
 Usage: Call load_score_config() or load_git_config() with an optional path.
 Boundary: Reads TOML files only; no CLI wiring or persistence.
 """
@@ -36,7 +36,7 @@ __all__ = [
 
 
 def load_score_config(config_path: Optional[str]) -> Dict[str, Any]:
-    """Load ACP-2 score configuration.
+    """Load DECP-2 score configuration.
 
     Args:
         config_path (Optional[str]): Optional override TOML path.
@@ -48,12 +48,12 @@ def load_score_config(config_path: Optional[str]) -> Dict[str, Any]:
         config_path=config_path,
         fallback_path=get_paths().root / '.config' / 'tooling' / 'agents' / 'score.toml',
         defaults=DEFAULT_SCORE_CONFIG,
-        invalid_extension_error='ACP-2 score config must be a .toml file.',
+        invalid_extension_error='DECP-2 score config must be a .toml file.',
     )
 
 
 def load_git_config(config_path: Optional[str]) -> Dict[str, Any]:
-    """Load ACP-2 git configuration.
+    """Load DECP-2 git configuration.
 
     Args:
         config_path (Optional[str]): Optional override TOML path.
@@ -65,7 +65,7 @@ def load_git_config(config_path: Optional[str]) -> Dict[str, Any]:
         config_path=config_path,
         fallback_path=get_paths().root / '.config' / 'tooling' / 'agents' / 'git.toml',
         defaults=DEFAULT_GIT_CONFIG,
-        invalid_extension_error='ACP-2 git config must be a .toml file.',
+        invalid_extension_error='DECP-2 git config must be a .toml file.',
     )
 
 

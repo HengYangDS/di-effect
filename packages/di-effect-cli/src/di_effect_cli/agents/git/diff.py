@@ -1,6 +1,6 @@
-"""ACP-2 git diff helpers.
+"""DECP-2 git diff helpers.
 
-Responsibility: Provide diff stats and file line counts for ACP-2 automation.
+Responsibility: Provide diff stats and file line counts for DECP-2 automation.
 Usage: Call git_diff_numstat()/git_count_file_lines() when evaluating commit scope.
 Boundary: Uses git_run(); no policy logic.
 """

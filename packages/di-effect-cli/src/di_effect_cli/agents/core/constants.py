@@ -1,6 +1,6 @@
-"""ACP-2 constants and defaults.
+"""DECP-2 constants and defaults.
 
-Responsibility: Define ACP-2 status, scoring, and git defaults used by coordination tooling.
+Responsibility: Define DECP-2 status, scoring, and git defaults used by coordination tooling.
 Usage: Import constants to validate input and configure scoring/commit behavior.
 Boundary: No runtime state or I/O; values are static defaults.
 """

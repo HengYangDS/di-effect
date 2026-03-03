@@ -1,6 +1,6 @@
-"""ACP-2 git status helpers.
+"""DECP-2 git status helpers.
 
-Responsibility: Parse git status output for ACP-2 automation.
+Responsibility: Parse git status output for DECP-2 automation.
 Usage: Call git_status_entries()/git_status_files() for change lists.
 Boundary: Uses git_run(); no higher-level policy enforcement.
 """

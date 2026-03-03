@@ -44,6 +44,7 @@ def _make_paths(root: Path) -> SimpleNamespace:
 def test_validators():
     assert validators.status_option('now') == 'now'
     assert validators.priority_option(constants.PRIORITY_MIN) == constants.PRIORITY_MIN
+    assert validators.risk_budget_option('medium') == 'medium'
     assert validators.release_status_option('keep') == 'keep'
     assert validators.branch_strategy_option('') == ''
 
@@ -55,6 +56,12 @@ def test_validators():
 
     try:
         validators.priority_option(constants.PRIORITY_MAX + 1)
+        assert False, 'Expected BadParameter'
+    except Exception as exc:
+        assert exc.__class__.__name__ == 'BadParameter'
+
+    try:
+        validators.risk_budget_option('extreme')
         assert False, 'Expected BadParameter'
     except Exception as exc:
         assert exc.__class__.__name__ == 'BadParameter'
@@ -78,6 +85,10 @@ def test_task_commands(monkeypatch):
         title='Title',
         status='next',
         scope='scope',
+        goal='Deliver a safe change',
+        acceptance=['Tests pass', 'Policy passes'],
+        risk_budget='medium',
+        owner='agent-1',
         priority=1,
         files='a.py',
         files_from_git=False,
@@ -85,6 +96,11 @@ def test_task_commands(monkeypatch):
     )
     assert tasks_cmd.run_task_add(args) == 0
     assert recorded['events']
+    add_event = recorded['events'][0]
+    assert add_event['goal'] == 'Deliver a safe change'
+    assert add_event['risk_budget'] == 'medium'
+    assert add_event['owner'] == 'agent-1'
+    assert add_event['acceptance'] == ['Tests pass', 'Policy passes']
 
     monkeypatch.setattr(tasks_cmd, 'task_exists', lambda _task: True)
     args = SimpleNamespace(
@@ -121,6 +137,30 @@ def test_task_commands(monkeypatch):
         quiet=True,
     )
     assert tasks_cmd.run_files(args) == 0
+
+
+def test_task_add_requires_contract_fields(monkeypatch):
+    monkeypatch.setattr(tasks_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(tasks_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(tasks_cmd, 'build_state', lambda events: ({}, []))
+    monkeypatch.setattr(tasks_cmd, 'load_events', list)
+    monkeypatch.setattr(tasks_cmd, 'get_agent_id', lambda args: args.agent)
+
+    args = SimpleNamespace(
+        task_id='task-1',
+        title='Title',
+        status='next',
+        scope='scope',
+        priority=1,
+        files='a.py',
+        files_from_git=False,
+        goal='',
+        acceptance=[],
+        risk_budget='',
+        owner='',
+        agent='agent-1',
+    )
+    assert tasks_cmd.run_task_add(args) != 0
 
 
 def test_claim_commands(monkeypatch, tmp_path):
@@ -172,7 +212,9 @@ def test_diagnostics_commands(monkeypatch, capsys):
     args = SimpleNamespace(json=True, json_lines=False)
     assert diagnostics_cmd.run_doctor(args) == 0
     output = capsys.readouterr().out
-    assert 'warnings' in output
+    payload = json.loads(output)
+    assert 'warnings' in payload
+    assert 'haos' in payload['summary']
 
     monkeypatch.setattr(diagnostics_cmd, 'load_score_config', lambda path: {})
     monkeypatch.setattr(
@@ -254,7 +296,7 @@ def test_commit_command_plan(monkeypatch, tmp_path):
                     'status': 'now',
                     'scope': '',
                     'priority': 1,
-                    'files': ['a.py'],
+                    'files': ['a.py', 'b.py'],
                 }
             },
             [],
@@ -452,7 +494,7 @@ def test_commit_command_execute(monkeypatch, tmp_path):
                     'status': 'now',
                     'scope': '',
                     'priority': 1,
-                    'files': ['a.py'],
+                    'files': ['a.py', 'b.py'],
                 }
             },
             [],

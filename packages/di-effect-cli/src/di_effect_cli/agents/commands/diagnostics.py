@@ -1,8 +1,8 @@
-"""ACP-2 diagnostics commands.
+"""DECP-2 diagnostics commands.
 
-Responsibility: Produce diagnostic summaries and focus recommendations for ACP-2.
+Responsibility: Produce diagnostic summaries and focus recommendations for DECP-2.
 Usage: Call run_doctor() or run_focus() from CLI wiring.
-Boundary: Reads ACP-2 state and emits summaries without mutating tasks.
+Boundary: Reads DECP-2 state and emits summaries without mutating tasks.
 """
 
 # ============================================================================
@@ -11,6 +11,7 @@ Boundary: Reads ACP-2 state and emits summaries without mutating tasks.
 
 import sys
 from types import SimpleNamespace
+from typing import List
 
 from di_effect_cli.agents.commands.claims import claim_task
 from di_effect_cli.agents.core.config import load_score_config
@@ -22,6 +23,9 @@ from di_effect_cli.agents.io.output import fail
 from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import load_events
+from di_effect_cli.agents.state.projection import build_haos_projection
+from di_effect_cli.agents.state.projection import haos_projection_warnings
+from di_effect_cli.agents.state.projection import haos_state_counts
 from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
@@ -43,7 +47,7 @@ __all__ = [
 
 
 def run_doctor(args: SimpleNamespace) -> int:
-    """Emit ACP-2 diagnostic summary output.
+    """Emit DECP-2 diagnostic summary output.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -52,10 +56,14 @@ def run_doctor(args: SimpleNamespace) -> int:
         int: Status code (0 on success).
     """
     sync_board()
-    tasks, _ = build_state(load_events())
+    events = load_events()
+    tasks, _ = build_state(events)
     claims = load_claims()
     counts = status_counts(tasks)
+    projection = build_haos_projection(tasks, claims, events)
+    projection_counts = haos_state_counts(projection)
     analysis = analyze_state(tasks, claims)
+    warnings = _dedupe_lines(analysis['warnings'] + haos_projection_warnings(tasks, projection))
     json_lines = getattr(args, 'json_lines', False)
     if json_lines:
         args.json = True
@@ -69,8 +77,9 @@ def run_doctor(args: SimpleNamespace) -> int:
                 'done': counts['done'],
                 'claims': len(claims),
                 'stale_claims': len([c for c in claims.values() if c.get('stale')]),
+                'haos': projection_counts,
             },
-            'warnings': analysis['warnings'],
+            'warnings': warnings,
             'suggestions': analysis['suggestions'],
         }
         emit_json(payload, json_lines=json_lines)
@@ -88,9 +97,16 @@ def run_doctor(args: SimpleNamespace) -> int:
             len([c for c in claims.values() if c.get('stale')]),
         )
     )
+    emit_line(
+        '- haos: {0}'.format(
+            ', '.join(
+                ['{0}={1}'.format(name, projection_counts[name]) for name in projection_counts]
+            )
+        )
+    )
     emit_line('Warnings')
-    if analysis['warnings']:
-        for line in analysis['warnings'][:10]:
+    if warnings:
+        for line in warnings[:10]:
             emit_line('- {0}'.format(line))
     else:
         emit_line('- (none)')
@@ -104,7 +120,7 @@ def run_doctor(args: SimpleNamespace) -> int:
 
 
 def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
-    """Recommend the next ACP-2 task and optionally claim it.
+    """Recommend the next DECP-2 task and optionally claim it.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -112,7 +128,8 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
     Returns:
         int: Status code (0 on success).
     """
-    tasks, _ = build_state(load_events())
+    events = load_events()
+    tasks, _ = build_state(events)
     if not tasks:
         emit_line('No tasks available.', stream=sys.stdout)
         return 1
@@ -134,8 +151,14 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
     overlap = candidate.get('overlap') or []
 
     if args.json:
+        projection = build_haos_projection(tasks, claims, events)
+        task_projection = projection.get(candidate['task_id']) or {}
         payload = dict(candidate)
         payload['claimed'] = False
+        payload['haos'] = {
+            'task': task_projection,
+            'summary': haos_state_counts(projection),
+        }
     else:
         summary = 'score {0}'.format(candidate['score'])
         if overlap:
@@ -164,3 +187,20 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         payload['claimed'] = result == 0
         emit_json(payload, json_lines=json_lines)
     return result
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _dedupe_lines(lines: List[str]) -> List[str]:
+    unique: List[str] = []
+    seen = set()
+    for line in lines:
+        text = str(line)
+        if text in seen:
+            continue
+        unique.append(text)
+        seen.add(text)
+    return unique

@@ -1,6 +1,6 @@
-"""ACP-2 command handlers.
+"""DECP-2 command handlers.
 
-Responsibility: Group ACP-2 CLI command handlers for task and runtime actions.
+Responsibility: Group DECP-2 CLI command handlers for task and runtime actions.
 Usage: Import the command modules from CLI wiring.
 Boundary: Does not execute commands on import.
 """

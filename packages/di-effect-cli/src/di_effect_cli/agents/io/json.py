@@ -1,7 +1,7 @@
-"""ACP-2 JSON helpers.
+"""DECP-2 JSON helpers.
 
-Responsibility: Serialize and persist ACP-2 JSON payloads.
-Usage: Use dump_json/json_line/read_json/write_json for ACP-2 log files.
+Responsibility: Serialize and persist DECP-2 JSON payloads.
+Usage: Use dump_json/json_line/read_json/write_json for DECP-2 log files.
 Boundary: No validation of payload semantics.
 """
 

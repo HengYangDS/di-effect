@@ -1,6 +1,6 @@
-"""ACP-2 path layout helpers.
+"""DECP-2 path layout helpers.
 
-Responsibility: Resolve ACP-2 storage paths and ensure the on-disk layout exists.
+Responsibility: Resolve DECP-2 storage paths and ensure the on-disk layout exists.
 Usage: Call get_paths() for path references and ensure_layout() before writes.
 Boundary: Only creates layout artifacts when explicitly invoked.
 """
@@ -33,10 +33,10 @@ __all__ = [
 
 @lru_cache(maxsize=1)
 def get_paths() -> SimpleNamespace:
-    """Return cached ACP-2 path locations.
+    """Return cached DECP-2 path locations.
 
     Returns:
-        SimpleNamespace: Namespace with repo root and ACP-2 storage paths.
+        SimpleNamespace: Namespace with repo root and DECP-2 storage paths.
     """
     root = repo_root()
     base_dir = Path(os.environ.get('AGENTS_DIR') or resolve_tools_state_subdir(root, 'agents'))
@@ -52,7 +52,7 @@ def get_paths() -> SimpleNamespace:
 
 
 def ensure_layout() -> None:
-    """Ensure the ACP-2 on-disk layout exists.
+    """Ensure the DECP-2 on-disk layout exists.
 
     Notes:
         Creates the base directory, claims directory, and empty event log when missing.

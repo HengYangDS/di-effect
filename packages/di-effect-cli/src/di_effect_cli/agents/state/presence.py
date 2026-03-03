@@ -1,6 +1,6 @@
-"""ACP-2 agent presence helpers.
+"""DECP-2 agent presence helpers.
 
-Responsibility: Read and write ACP-2 agent heartbeat metadata.
+Responsibility: Read and write DECP-2 agent heartbeat metadata.
 Usage: Call write_agent_heartbeat() during pulse and load_agent_heartbeats() for board rendering.
 Boundary: Only touches heartbeat files; no scheduling or task logic.
 """
@@ -38,7 +38,7 @@ __all__ = [
 
 
 def write_agent_heartbeat(agent_id: str) -> None:
-    """Write an ACP-2 heartbeat file for the agent.
+    """Write a DECP-2 heartbeat file for the agent.
 
     Args:
         agent_id (str): Agent identifier to record.

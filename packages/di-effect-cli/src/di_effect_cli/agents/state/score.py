@@ -1,6 +1,6 @@
-"""ACP-2 scoring and analysis.
+"""DECP-2 scoring and analysis.
 
-Responsibility: Analyze ACP-2 task state and score candidates for focus selection.
+Responsibility: Analyze DECP-2 task state and score candidates for focus selection.
 Usage: Call analyze_state() for warnings/suggestions and select_candidate() for next tasks.
 Boundary: Pure scoring logic; no persistence or I/O.
 """
@@ -36,7 +36,7 @@ def analyze_state(  # noqa: C901
     tasks: Dict[str, Dict],
     claims: Dict[str, Dict],
 ) -> Dict[str, List[str]]:
-    """Analyze ACP-2 state and return warnings/suggestions.
+    """Analyze DECP-2 state and return warnings/suggestions.
 
     Args:
         tasks (Dict[str, Dict]): Task mapping from build_state.

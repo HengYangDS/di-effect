@@ -1,8 +1,8 @@
-"""ACP-2 git commit command handler.
+"""DECP-2 git commit command handler.
 
-Responsibility: Apply ACP-2 git commit policy and emit commit plans or commits.
+Responsibility: Apply DECP-2 git commit policy and emit commit plans or commits.
 Usage: Call run_commit() from CLI wiring to enforce commit guardrails.
-Boundary: Delegates git operations to ACP-2 git helpers; no CLI registration.
+Boundary: Delegates git operations to DECP-2 git helpers; no CLI registration.
 """
 
 # ============================================================================
@@ -54,7 +54,7 @@ __all__ = [
 
 
 def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
-    """Execute the ACP-2 commit workflow.
+    """Execute the DECP-2 commit workflow.
 
     Args:
         args (Any): CLI argument namespace for commit options.

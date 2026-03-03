@@ -1,4 +1,4 @@
-"""Commit message assembly for ACP-2 git commits.
+"""Commit message assembly for DECP-2 git commits.
 
 Responsibility: Build commit subject/body from task metadata and templates.
 Usage: Call build_commit_message(...) to format subject/body for commit.

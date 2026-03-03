@@ -1,4 +1,4 @@
-"""Stage files for ACP-2 commits.
+"""Stage files for DECP-2 commits.
 
 Responsibility: Stage commit candidates via git add with chunking.
 Usage: Call stage_files(...) to add files to the git index.

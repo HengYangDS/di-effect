@@ -1,6 +1,6 @@
-"""Agent coordination CLI (ACP-2).
+"""Agent coordination CLI (DECP-2).
 
-Responsibility: Provide the ACP-2 agent CLI surface for task coordination.
+Responsibility: Provide the DECP-2 agent CLI surface for task coordination.
 Usage: Invoke via the di-effect agents entrypoints.
 Boundary: Delegates to command implementations; no business logic here.
 """
@@ -11,6 +11,7 @@ Boundary: Delegates to command implementations; no business logic here.
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 from typing import Optional
 
 from di_effect_cli.agents.commands.claims import run_claim
@@ -33,6 +34,7 @@ from di_effect_cli.agents.commands.tasks import run_task_update
 from di_effect_cli.agents.commands.validators import branch_strategy_option
 from di_effect_cli.agents.commands.validators import priority_option
 from di_effect_cli.agents.commands.validators import release_status_option
+from di_effect_cli.agents.commands.validators import risk_budget_option
 from di_effect_cli.agents.commands.validators import status_option
 from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -72,7 +74,7 @@ __all__ = [
 # ============================================================================
 
 app = typer.Typer(
-    help='Agent coordination CLI (ACP-2).',
+    help='Agent coordination CLI (DECP-2).',
     add_completion=False,
     no_args_is_help=True,
 )
@@ -596,12 +598,20 @@ def _ensure_task_app_attached() -> None:
 
 
 @_task_app.command('add')
-def _task_add(
+def _task_add(  # noqa: PLR0913
     ctx: typer.Context,
     task_id: str,
     title: str,
     status: str = typer.Option('next', '--status', callback=status_option),
     scope: str = typer.Option('', '--scope'),
+    goal: str = typer.Option('', '--goal'),
+    acceptance: Optional[List[str]] = typer.Option(  # noqa: B008
+        None,
+        '--acceptance',
+        help='Acceptance criteria (repeatable).',
+    ),
+    risk_budget: Optional[str] = typer.Option(None, '--risk-budget', callback=risk_budget_option),
+    owner: str = typer.Option('', '--owner'),
     commit_type: str = typer.Option('', '--type'),
     files: str = typer.Option('', '--files'),
     files_from_git: bool = typer.Option(False, '--files-from-git'),
@@ -615,6 +625,10 @@ def _task_add(
         title (str): Task title.
         status (str): Task status value.
         scope (str): Optional task scope.
+        goal (str): Task goal description.
+        acceptance (Optional[List[str]]): Acceptance criteria list.
+        risk_budget (Optional[str]): Risk budget (low/medium/high).
+        owner (str): Task owner identifier.
         commit_type (str): Optional commit type (feat/fix/etc).
         files (str): File list string.
         files_from_git (bool): Whether to infer files from git.
@@ -630,6 +644,10 @@ def _task_add(
             title=title,
             status=status,
             scope=scope,
+            goal=goal,
+            acceptance=acceptance,
+            risk_budget=risk_budget,
+            owner=owner,
             commit_type=commit_type,
             files=files,
             files_from_git=files_from_git,
@@ -639,11 +657,19 @@ def _task_add(
 
 
 @_task_app.command('update')
-def _task_update(
+def _task_update(  # noqa: PLR0913
     ctx: typer.Context,
     task_id: str,
     title: str = typer.Option('', '--title'),
     scope: Optional[str] = typer.Option(None, '--scope'),
+    goal: Optional[str] = typer.Option(None, '--goal'),
+    acceptance: Optional[List[str]] = typer.Option(  # noqa: B008
+        None,
+        '--acceptance',
+        help='Acceptance criteria (repeatable).',
+    ),
+    risk_budget: Optional[str] = typer.Option(None, '--risk-budget', callback=risk_budget_option),
+    owner: Optional[str] = typer.Option(None, '--owner'),
     commit_type: Optional[str] = typer.Option(None, '--type'),
     files: str = typer.Option('', '--files'),
     files_from_git: bool = typer.Option(False, '--files-from-git'),
@@ -656,6 +682,10 @@ def _task_update(
         task_id (str): Task identifier.
         title (str): Updated task title.
         scope (Optional[str]): Updated task scope.
+        goal (Optional[str]): Updated task goal.
+        acceptance (Optional[List[str]]): Updated acceptance criteria list.
+        risk_budget (Optional[str]): Updated risk budget.
+        owner (Optional[str]): Updated task owner.
         commit_type (Optional[str]): Updated commit type.
         files (str): File list string.
         files_from_git (bool): Whether to infer files from git.
@@ -670,6 +700,10 @@ def _task_update(
             task_id=task_id,
             title=title,
             scope=scope,
+            goal=goal,
+            acceptance=acceptance,
+            risk_budget=risk_budget,
+            owner=owner,
             commit_type=commit_type,
             files=files,
             files_from_git=files_from_git,

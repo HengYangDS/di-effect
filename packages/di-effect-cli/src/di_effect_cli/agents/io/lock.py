@@ -1,6 +1,6 @@
-"""ACP-2 lock utilities.
+"""DECP-2 lock utilities.
 
-Responsibility: Provide file-based locks for ACP-2 coordination state.
+Responsibility: Provide file-based locks for DECP-2 coordination state.
 Usage: Use FileLock to guard event or git writes.
 Boundary: Manages lock files only; no higher-level coordination.
 """

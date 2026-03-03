@@ -1,6 +1,6 @@
-"""ACP-2 board rendering.
+"""DECP-2 board rendering.
 
-Responsibility: Render the ACP-2 board view from tasks, claims, and heartbeats.
+Responsibility: Render the DECP-2 board view from tasks, claims, and heartbeats.
 Usage: Call sync_board() to regenerate board.md.
 Boundary: Writes only the board file; no other state mutation.
 """
@@ -20,6 +20,9 @@ from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.presence import load_agent_heartbeats
+from di_effect_cli.agents.state.projection import HAOS_STATE_ORDER
+from di_effect_cli.agents.state.projection import build_haos_projection
+from di_effect_cli.agents.state.projection import haos_state_counts
 from di_effect_cli.agents.state.tasks import build_state
 
 # ============================================================================
@@ -31,23 +34,38 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+MISSING_FIELD_PREVIEW_LIMIT = 3
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
 def sync_board() -> None:
-    """Regenerate the ACP-2 board view on disk.
+    """Regenerate the DECP-2 board view on disk.
 
     Notes:
-        Writes the board snapshot to the ACP-2 board file.
+        Writes the board snapshot to the DECP-2 board file.
     """
     events = load_events()
     tasks, notes = build_state(events)
     claims = load_claims()
+    projection = build_haos_projection(tasks, claims, events)
+    projection_counts = haos_state_counts(projection)
     paths = get_paths()
     lines: List[str] = []
-    lines.append('# Agent Board (ACP-2)')
+    lines.append('# Agent Board (DECP-2)')
     lines.append('Last updated: {0} UTC'.format(now_ts().replace('Z', '')))
+    lines.append(
+        'HAOS projection: {0}'.format(
+            ', '.join(
+                ['{0}={1}'.format(state, projection_counts[state]) for state in HAOS_STATE_ORDER]
+            )
+        )
+    )
     for status in STATUS_ORDER:
         lines.append('')
         lines.append('## {0}'.format(STATUS_LABELS[status]))
@@ -58,7 +76,7 @@ def sync_board() -> None:
             continue
         for task in bucket:
             claim = claims.get(task['id'])
-            lines.append(_render_task_line(task, claim))
+            lines.append(_render_task_line(task, claim, projection.get(task['id'])))
     untracked = [claim for task_id, claim in claims.items() if task_id not in tasks]
     lines.append('')
     lines.append('## Agents')
@@ -80,7 +98,7 @@ def sync_board() -> None:
 # ============================================================================
 
 
-def _render_task_line(task: Dict, claim: Optional[Dict]) -> str:
+def _render_task_line(task: Dict, claim: Optional[Dict], projected: Optional[Dict]) -> str:  # noqa: C901
     meta: List[str] = []
     if claim:
         meta.append('agent: {0}'.format(claim['agent']))
@@ -95,6 +113,14 @@ def _render_task_line(task: Dict, claim: Optional[Dict]) -> str:
         meta.append('priority: {0}'.format(task['priority']))
     if task.get('status') == 'blocked' and task.get('reason'):
         meta.append('reason: {0}'.format(task['reason']))
+    if projected and projected.get('state'):
+        meta.append('haos: {0}'.format(projected['state']))
+        missing_fields = projected.get('missing_fields') or []
+        if projected.get('state') == 'intake' and missing_fields:
+            preview = '/'.join([str(item) for item in missing_fields[:MISSING_FIELD_PREVIEW_LIMIT]])
+            if len(missing_fields) > MISSING_FIELD_PREVIEW_LIMIT:
+                preview = '{0}/...'.format(preview)
+            meta.append('missing: {0}'.format(preview))
     files = task.get('files') or []
     if files:
         meta.append('files: {0}'.format(', '.join(files)))

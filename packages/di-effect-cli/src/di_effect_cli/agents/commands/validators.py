@@ -1,13 +1,15 @@
-"""ACP-2 CLI option validators.
+"""DECP-2 CLI option validators.
 
-Responsibility: Validate ACP-2 CLI option values for command handlers.
-Usage: Use as Typer callbacks when defining ACP-2 CLI options.
+Responsibility: Validate DECP-2 CLI option values for command handlers.
+Usage: Use as Typer callbacks when defining DECP-2 CLI options.
 Boundary: Pure validation; no I/O or state.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
+
+from typing import Optional
 
 from di_effect_cli.agents.core.constants import PRIORITY_MAX
 from di_effect_cli.agents.core.constants import PRIORITY_MIN
@@ -21,9 +23,16 @@ from di_effect_tooling.cli.runtime import typer
 __all__ = [
     'branch_strategy_option',
     'priority_option',
+    'risk_budget_option',
     'release_status_option',
     'status_option',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+RISK_BUDGET_ALLOWED = ('low', 'medium', 'high')
 
 # ============================================================================
 # Public API
@@ -31,7 +40,7 @@ __all__ = [
 
 
 def status_option(value: str) -> str:
-    """Validate the ACP-2 status option.
+    """Validate the DECP-2 status option.
 
     Args:
         value (str): Status value to validate.
@@ -49,7 +58,7 @@ def status_option(value: str) -> str:
 
 
 def priority_option(value: int) -> int:
-    """Validate the ACP-2 priority option.
+    """Validate the DECP-2 priority option.
 
     Args:
         value (int): Priority value to validate.
@@ -99,3 +108,26 @@ def branch_strategy_option(value: str) -> str:
         message = 'Branch strategy must be one of: {0}.'.format(', '.join(allowed))
         raise typer.BadParameter(message)
     return value
+
+
+def risk_budget_option(value: Optional[str]) -> Optional[str]:
+    """Validate risk budget option.
+
+    Args:
+        value (Optional[str]): Risk budget value to validate.
+
+    Returns:
+        Optional[str]: Validated risk budget value.
+
+    Raises:
+        typer.BadParameter: When the risk budget is invalid.
+    """
+    if value is None:
+        return None
+    normalized = str(value).strip().lower()
+    if not normalized:
+        return ''
+    if normalized not in RISK_BUDGET_ALLOWED:
+        message = 'Risk budget must be one of: {0}.'.format(', '.join(RISK_BUDGET_ALLOWED))
+        raise typer.BadParameter(message)
+    return normalized

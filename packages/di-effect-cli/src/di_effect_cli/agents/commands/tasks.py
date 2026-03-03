@@ -1,6 +1,6 @@
-"""ACP-2 task command handlers.
+"""DECP-2 task command handlers.
 
-Responsibility: Implement ACP-2 task CRUD and file sync command behavior.
+Responsibility: Implement DECP-2 task CRUD and file sync command behavior.
 Usage: Call run_task_add/run_task_update/run_files from CLI wiring.
 Boundary: Delegates persistence to state/io helpers; no CLI registration.
 """
@@ -10,14 +10,18 @@ Boundary: Delegates persistence to state/io helpers; no CLI registration.
 # ============================================================================
 
 from types import SimpleNamespace
+from typing import Dict
 from typing import List
+from typing import Optional
 
+from di_effect_cli.agents.commands.validators import risk_budget_option
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.identity import get_agent_id
 from di_effect_cli.agents.core.identity import validate_task_id
 from di_effect_cli.agents.git.status import git_status_files
 from di_effect_cli.agents.io.files import merge_files
 from di_effect_cli.agents.io.files import normalize_files
+from di_effect_cli.agents.io.output import emit_json
 from di_effect_cli.agents.io.output import fail
 from di_effect_cli.agents.io.paths import ensure_layout
 from di_effect_cli.agents.io.paths import get_paths
@@ -26,9 +30,13 @@ from di_effect_cli.agents.state.claims import claims_for_agent
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
+from di_effect_cli.agents.state.projection import build_haos_projection
+from di_effect_cli.agents.state.projection import haos_state_counts
 from di_effect_cli.agents.state.tasks import build_state
+from di_effect_cli.agents.state.tasks import status_counts
 from di_effect_cli.agents.state.tasks import task_exists
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
 # Exports
@@ -50,7 +58,7 @@ __all__ = [
 
 
 def run_init(_args: SimpleNamespace) -> int:
-    """Initialize the ACP-2 layout and board.
+    """Initialize the DECP-2 layout and board.
 
     Args:
         _args (SimpleNamespace): Parsed CLI arguments (unused).
@@ -64,7 +72,7 @@ def run_init(_args: SimpleNamespace) -> int:
 
 
 def run_task_add(args: SimpleNamespace) -> int:
-    """Add a new ACP-2 task.
+    """Add a new DECP-2 task.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -83,6 +91,21 @@ def run_task_add(args: SimpleNamespace) -> int:
         return fail('Task already exists. Use task update instead.')
     files = normalize_files(args.files)
     commit_type = str(getattr(args, 'commit_type', '') or '')
+    goal = str(getattr(args, 'goal', '') or '').strip()
+    acceptance = _normalize_acceptance(getattr(args, 'acceptance', None))
+    owner = str(getattr(args, 'owner', '') or '').strip()
+    try:
+        risk_budget = risk_budget_option(getattr(args, 'risk_budget', None))
+    except typer.BadParameter as exc:
+        return fail(str(exc))
+    contract_error = _task_contract_error(
+        goal=goal,
+        acceptance=acceptance,
+        risk_budget=risk_budget,
+        owner=owner,
+    )
+    if contract_error:
+        return fail(contract_error)
     if args.files_from_git:
         files = merge_files(files, git_status_files())
     event = {
@@ -94,6 +117,10 @@ def run_task_add(args: SimpleNamespace) -> int:
         'scope': args.scope,
         'priority': args.priority,
         'files': files,
+        'goal': goal,
+        'acceptance': acceptance,
+        'risk_budget': risk_budget,
+        'owner': owner,
     }
     if commit_type:
         event['commit_type'] = commit_type
@@ -102,8 +129,8 @@ def run_task_add(args: SimpleNamespace) -> int:
     return 0
 
 
-def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901
-    """Update an existing ACP-2 task.
+def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR0912
+    """Update an existing DECP-2 task.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -121,6 +148,19 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901
         return fail('Task not found. Use task add first.')
     files: List[str] = []
     commit_type_provided = getattr(args, 'commit_type', None) is not None
+    goal_provided = getattr(args, 'goal', None) is not None
+    acceptance_provided = getattr(args, 'acceptance', None) is not None
+    risk_budget_provided = getattr(args, 'risk_budget', None) is not None
+    owner_provided = getattr(args, 'owner', None) is not None
+    goal = str(getattr(args, 'goal', '') or '').strip() if goal_provided else ''
+    acceptance = (
+        _normalize_acceptance(getattr(args, 'acceptance', None)) if acceptance_provided else []
+    )
+    owner = str(getattr(args, 'owner', '') or '').strip() if owner_provided else ''
+    try:
+        risk_budget = risk_budget_option(getattr(args, 'risk_budget', None))
+    except typer.BadParameter as exc:
+        return fail(str(exc))
     files_changed = False
     if args.files_from_git:
         files = merge_files(files, git_status_files())
@@ -131,11 +171,26 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901
     if not (
         args.title
         or args.scope
+        or goal_provided
+        or acceptance_provided
+        or risk_budget_provided
+        or owner_provided
         or files_changed
         or args.priority is not None
         or commit_type_provided
     ):
-        return fail('No updates provided. Use --title, --scope, --type, or --files.')
+        return fail(
+            'No updates provided. Use --title, --scope, --goal, --acceptance, '
+            '--risk-budget, --owner, --type, or --files.'
+        )
+    if goal_provided and not goal:
+        return fail('Goal cannot be empty when --goal is provided.')
+    if acceptance_provided and not acceptance:
+        return fail('Acceptance cannot be empty when --acceptance is provided.')
+    if risk_budget_provided and not risk_budget:
+        return fail('Risk budget cannot be empty when --risk-budget is provided.')
+    if owner_provided and not owner:
+        return fail('Owner cannot be empty when --owner is provided.')
     event = {
         'type': 'task.update',
         'agent': agent_id,
@@ -145,6 +200,14 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901
         event['title'] = args.title
     if args.scope is not None:
         event['scope'] = args.scope
+    if goal_provided:
+        event['goal'] = goal
+    if acceptance_provided:
+        event['acceptance'] = acceptance
+    if risk_budget_provided:
+        event['risk_budget'] = risk_budget
+    if owner_provided:
+        event['owner'] = owner
     if args.priority is not None:
         event['priority'] = args.priority
     if commit_type_provided:
@@ -157,7 +220,7 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901
 
 
 def run_move(args: SimpleNamespace) -> int:
-    """Move a task to a new ACP-2 status.
+    """Move a task to a new DECP-2 status.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -252,7 +315,7 @@ def run_files(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911
 
 
 def run_sync(_args: SimpleNamespace) -> int:
-    """Regenerate the ACP-2 board view.
+    """Regenerate the DECP-2 board view.
 
     Args:
         _args (SimpleNamespace): Parsed CLI arguments (unused).
@@ -264,17 +327,110 @@ def run_sync(_args: SimpleNamespace) -> int:
     return 0
 
 
-def run_status(_args: SimpleNamespace) -> int:
-    """Print the current ACP-2 board view.
+def run_status(args: SimpleNamespace) -> int:
+    """Print the current DECP-2 board view.
 
     Args:
-        _args (SimpleNamespace): Parsed CLI arguments (unused).
+        args (SimpleNamespace): Parsed CLI arguments.
 
     Returns:
         int: Exit code.
     """
     sync_board()
+    json_lines = bool(getattr(args, 'json_lines', False))
+    json_output = bool(getattr(args, 'json', False) or json_lines)
+    if json_output:
+        events = load_events()
+        tasks, _ = build_state(events)
+        claims = load_claims()
+        projection = build_haos_projection(tasks, claims, events)
+        counts = status_counts(tasks)
+        payload = {
+            'summary': {
+                'total': sum(counts.values()),
+                'now': counts['now'],
+                'next': counts['next'],
+                'blocked': counts['blocked'],
+                'done': counts['done'],
+                'claims': len(claims),
+                'stale_claims': len([claim for claim in claims.values() if claim.get('stale')]),
+                'haos': haos_state_counts(projection),
+            },
+            'tasks': [
+                _status_task_payload(tasks[task_id], claims.get(task_id), projection.get(task_id))
+                for task_id in sorted(tasks)
+            ],
+        }
+        emit_json(payload, json_lines=json_lines)
+        return 0
     board_file = get_paths().board_file
     if board_file.exists():
         emit_line(board_file.read_text(encoding='utf-8'))
     return 0
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_acceptance(value: object) -> List[str]:
+    if value is None:
+        return []
+    candidates: List[str] = []
+    if isinstance(value, str):
+        candidates = [value]
+    elif isinstance(value, (list, tuple)):
+        candidates = [str(item) for item in value]
+    else:
+        candidates = [str(value)]
+    normalized: List[str] = []
+    seen = set()
+    for item in candidates:
+        for line in item.replace('\r', '\n').split('\n'):
+            for token in line.split(','):
+                criterion = token.strip()
+                if not criterion or criterion in seen:
+                    continue
+                normalized.append(criterion)
+                seen.add(criterion)
+    return normalized
+
+
+def _status_task_payload(task: Dict, claim: Optional[Dict], projected: Optional[Dict]) -> Dict:
+    payload = {
+        'task_id': task.get('id') or '',
+        'title': task.get('title') or '',
+        'status': task.get('status') or 'next',
+        'scope': task.get('scope') or '',
+        'priority': int(task.get('priority') or 0),
+        'files': list(task.get('files') or []),
+    }
+    if claim:
+        payload['claim'] = {
+            'agent': claim.get('agent') or 'unknown',
+            'stale': bool(claim.get('stale')),
+            'ttl_minutes': int(claim.get('ttl_minutes') or 0),
+        }
+    else:
+        payload['claim'] = None
+    payload['haos'] = projected or {}
+    return payload
+
+
+def _task_contract_error(
+    *,
+    goal: str,
+    acceptance: List[str],
+    risk_budget: object,
+    owner: str,
+) -> str:
+    if not goal:
+        return 'Missing required field: --goal'
+    if not acceptance:
+        return 'Missing required field: --acceptance'
+    if not risk_budget:
+        return 'Missing required field: --risk-budget'
+    if not owner:
+        return 'Missing required field: --owner'
+    return ''

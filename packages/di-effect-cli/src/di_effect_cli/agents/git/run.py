@@ -1,6 +1,6 @@
-"""ACP-2 git command runner.
+"""DECP-2 git command runner.
 
-Responsibility: Execute git commands with ACP-2 repo context.
+Responsibility: Execute git commands with DECP-2 repo context.
 Usage: Use git_run() as the base for other git helpers.
 Boundary: No interpretation of git output.
 """
