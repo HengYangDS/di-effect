@@ -250,6 +250,79 @@ def test_build_replacement_manifest_marks_unmapped_files(tmp_path):
     assert manifest['summary']['unmapped_files'] == 1
 
 
+def test_evaluate_renderer_quality_filters_out_of_scope_artifacts(tmp_path):
+    compare_output_root = tmp_path / 'var/artifacts/docs/mermaid/layout-compare'
+    dagre_dir = compare_output_root / 'dagre'
+    elk_dir = compare_output_root / 'elk'
+    dagre_dir.mkdir(parents=True, exist_ok=True)
+    elk_dir.mkdir(parents=True, exist_ok=True)
+
+    shared_keep = 'keep_01_111111111111.svg'
+    shared_drop = 'drop_01_222222222222.svg'
+    svg_text = (
+        '<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg">'
+        '<g class="node default" transform="translate(70,60)"><rect x="-30" y="-15" width="60" height="30"/></g>'
+        '<g class="node default" transform="translate(230,60)"><rect x="-30" y="-15" width="60" height="30"/></g>'
+        '<path d="M 70 60 L 230 60"/>'
+        '</svg>\n'
+    )
+    for name in (shared_keep, shared_drop):
+        (dagre_dir / name).write_text(svg_text, encoding='utf-8')
+        (elk_dir / name).write_text(svg_text, encoding='utf-8')
+
+    quality = run_diagram_design_workflow._evaluate_renderer_quality(  # noqa: SLF001
+        compare_output_root,
+        include_names={shared_keep},
+    )
+
+    assert quality['summary']['files_compared'] == 1
+    assert list(quality['files']) == [shared_keep]
+    best_file = compare_output_root / 'best' / shared_keep
+    dropped_file = compare_output_root / 'best' / shared_drop
+    assert best_file.exists()
+    assert not dropped_file.exists()
+
+
+def test_build_replacement_manifest_uses_provided_source_index(tmp_path):
+    compare_output_root = tmp_path / 'var/artifacts/docs/mermaid/layout-compare'
+    for name in ('dagre', 'elk', 'best'):
+        (compare_output_root / name).mkdir(parents=True, exist_ok=True)
+
+    svg_name = 'preindexed_01_abcdef123456.svg'
+    renderer_quality = {
+        'files': {
+            svg_name: {
+                'selected_renderer': 'elk',
+                'tie_break_applied': False,
+                'dagre': {'score': 10.0},
+                'elk': {'score': 20.0},
+            },
+        },
+    }
+    source_index = {
+        svg_name: {
+            'source_file': 'docs/demo.md',
+            'block_index': 3,
+            'start_line': 42,
+        },
+    }
+    manifest = run_diagram_design_workflow._build_replacement_manifest(  # noqa: SLF001
+        compare_output_root=compare_output_root,
+        compare_root=tmp_path / 'docs',
+        compare_scope=[Path('docs/demo.md')],
+        repo=tmp_path,
+        renderer_quality=renderer_quality,
+        source_index=source_index,
+    )
+
+    entry = manifest['entries'][svg_name]
+    assert entry['source_file'] == 'docs/demo.md'
+    assert entry['block_index'] == 3
+    assert entry['start_line'] == 42
+    assert manifest['summary']['mapped_files'] == 1
+    assert manifest['summary']['unmapped_files'] == 0
+
+
 def test_run_selects_best_candidate_and_writes_report(monkeypatch, tmp_path):
     repo = tmp_path
     (repo / 'tools/likec4/models').mkdir(parents=True, exist_ok=True)

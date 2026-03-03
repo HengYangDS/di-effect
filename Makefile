@@ -59,14 +59,10 @@ precommit-all:
 	python -m pre_commit run --all-files --hook-stage manual --color always
 
 ci:
-	python -m pre_commit run --all-files --hook-stage manual --color always
-	python -m scripts.run.run_policy --mode full
-	python -m scripts.run.run_tests
+	python -m scripts.run.run_ci_pipeline --mode full
 
 ci-fast:
-	python -m pre_commit run
-	python -m scripts.run.run_policy --mode fast
-	python -m scripts.run.run_tests --fast
+	python -m scripts.run.run_ci_pipeline --mode fast
 
 gitleaks:
 	python -m scripts.run.run_gitleaks_local

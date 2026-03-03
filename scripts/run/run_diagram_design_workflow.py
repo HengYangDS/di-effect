@@ -16,6 +16,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
@@ -210,6 +211,7 @@ def _run(args: SimpleNamespace) -> int:
     report_payload: Optional[Dict[str, object]] = None
     renderer_quality: Optional[Dict[str, object]] = None
     manifest_payload: Optional[Dict[str, object]] = None
+    source_index: Optional[Dict[str, Dict[str, object]]] = None
     compare_output_root = root / 'var/artifacts/docs/mermaid/layout-compare'
 
     if not models_dir.is_dir() and not args.skip_likec4:
@@ -283,6 +285,11 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('Design report: {0}'.format(report_path))
 
     if not args.skip_compare:
+        source_index = _build_artifact_source_index(
+            compare_root=compare_root,
+            compare_scope=scope,
+            repo=root,
+        )
         code = run_labeled_command(
             'Diagram review stage: Mermaid dagre vs elk',
             _build_compare_command(
@@ -295,13 +302,17 @@ def _run(args: SimpleNamespace) -> int:
         )
         if code != 0:
             return code
-        renderer_quality = _evaluate_renderer_quality(compare_output_root)
+        renderer_quality = _evaluate_renderer_quality(
+            compare_output_root,
+            include_names=set(source_index),
+        )
         manifest_payload = _build_replacement_manifest(
             compare_output_root=compare_output_root,
             compare_root=compare_root,
             compare_scope=scope,
             repo=root,
             renderer_quality=renderer_quality,
+            source_index=source_index,
         )
         _write_report(report_path=manifest_path, payload=manifest_payload)
         preferred = renderer_quality.get('summary', {}).get('preferred_renderer', '')
@@ -484,7 +495,11 @@ def _select_candidate(scored: Dict[str, Dict[str, object]]) -> Tuple[str, bool]:
     return selected, tie_break_applied
 
 
-def _evaluate_renderer_quality(compare_output_root: Path) -> Dict[str, object]:
+def _evaluate_renderer_quality(
+    compare_output_root: Path,
+    *,
+    include_names: Optional[Set[str]] = None,
+) -> Dict[str, object]:
     """Evaluate dagre/elk SVG quality and copy best artifacts."""
     dagre_dir = compare_output_root / 'dagre'
     elk_dir = compare_output_root / 'elk'
@@ -497,6 +512,8 @@ def _evaluate_renderer_quality(compare_output_root: Path) -> Dict[str, object]:
     )
     elk_files = {path.name: path for path in elk_dir.glob('*.svg')} if elk_dir.is_dir() else {}
     shared_names = sorted(set(dagre_files) & set(elk_files))
+    if include_names is not None:
+        shared_names = [name for name in shared_names if name in include_names]
     per_file: Dict[str, Dict[str, object]] = {}
     renderer_counts = {'dagre': 0, 'elk': 0}
     dagre_scores: List[float] = []
@@ -546,13 +563,15 @@ def _build_replacement_manifest(
     compare_scope: List[Path],
     repo: Path,
     renderer_quality: Dict[str, object],
+    source_index: Optional[Dict[str, Dict[str, object]]] = None,
 ) -> Dict[str, object]:
     """Build a manifest mapping selected SVG artifacts to source Mermaid blocks."""
-    source_index = _build_artifact_source_index(
-        compare_root=compare_root,
-        compare_scope=compare_scope,
-        repo=repo,
-    )
+    if source_index is None:
+        source_index = _build_artifact_source_index(
+            compare_root=compare_root,
+            compare_scope=compare_scope,
+            repo=repo,
+        )
     per_file_quality = renderer_quality.get('files', {})
     entries: Dict[str, Dict[str, object]] = {}
     mapped = 0

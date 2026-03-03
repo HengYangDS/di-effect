@@ -209,8 +209,8 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 
 ### Tooling and IDE
 
-- Local full gate: `make ci` (pre-commit all-files + full policy + tests).
-- CI templates: `.config/ci/` (GitLab/GitHub/Makefile).
+- Local full gate: `python -m scripts.run.run_ci_pipeline --mode full` (optional alias: `make ci`).
+- CI templates: `.config/ci/` (GitLab/GitHub + local CI template).
 - Generate hosted CI files on demand:
   `python -m scripts.sync.sync_ci_templates --target github --force` or
   `python -m scripts.sync.sync_ci_templates --target gitlab --force`.

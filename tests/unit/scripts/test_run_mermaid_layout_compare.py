@@ -77,3 +77,22 @@ def test_prepare_renderer_output_cleans_stale_artifacts(tmp_path):
     run_mermaid_layout_compare._prepare_renderer_output(output_dir)  # noqa: SLF001
     assert output_dir.exists()
     assert not stale.exists()
+
+
+def test_prepare_renderer_output_keeps_artifacts_when_clean_false(tmp_path):
+    output_dir = tmp_path / 'layout-compare' / 'elk'
+    output_dir.mkdir(parents=True, exist_ok=True)
+    cached = output_dir / 'cached.svg'
+    cached.write_text('<svg />\n', encoding='utf-8')
+    run_mermaid_layout_compare._prepare_renderer_output(  # noqa: SLF001
+        output_dir,
+        clean=False,
+    )
+    assert output_dir.exists()
+    assert cached.exists()
+
+
+def test_should_clean_output_matches_cache_policy():
+    assert run_mermaid_layout_compare._should_clean_output(False) is True  # noqa: SLF001
+    assert run_mermaid_layout_compare._should_clean_output(True) is False  # noqa: SLF001
+    assert run_mermaid_layout_compare._should_clean_output(None) is False  # noqa: SLF001

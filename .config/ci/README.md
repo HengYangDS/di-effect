@@ -1,7 +1,8 @@
 # CI/CD Templates
 
 CI templates for policy, tests, and compatibility gates. The repository keeps these as source
-artifacts and defaults to local CI execution (`make ci`).
+artifacts and defaults to local CI execution (`python -m scripts.run.run_ci_pipeline --mode full`,
+or `make ci` when make is available).
 
 ## Role
 
@@ -15,7 +16,7 @@ artifacts and defaults to local CI execution (`make ci`).
 
 - github-actions.yml.template
 - gitlab-ci.yml.template
-- makefile-ci.sh.template
+- makefile-ci.py.template
 - renovate.json.template
 
 ---
@@ -25,7 +26,8 @@ artifacts and defaults to local CI execution (`make ci`).
 - Generate GitHub workflow: `python -m scripts.sync.sync_ci_templates --target github --force`
 - Generate GitLab pipeline: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
 - Validate template drift: `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`
-- Local full gate (platform-agnostic): `make ci`
+- Local full gate (platform-agnostic): `python -m scripts.run.run_ci_pipeline --mode full`
+- Make alias (optional): `make ci`
 
 ---
 

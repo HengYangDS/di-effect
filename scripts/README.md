@@ -50,6 +50,7 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_integration_stack.py` (RUN-40): docker-compose integration stack.
 - `scripts/run/run_integration_suite.py` (RUN-41): bring up stack + run integration suite.
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
+- `scripts/run/run_ci_pipeline.py`: cross-platform local CI orchestrator (`--mode full|fast`).
 - `scripts/run/run_gitleaks_local.py`: run pre-commit gitleaks and optional local `.bin/gitleaks`
   JSON report generation.
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.
@@ -161,6 +162,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/sync/sync_mcp_examples.py`: sync `tools/mcp/*.example.json` from
   `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/*.json` (SSOT source), including
   the generated legacy docs+memory example from docs+memory segment sources.
+- `scripts/sync/sync_ci_templates.py`: sync hosted CI files (`.github/workflows/ci.yml`,
+  `.gitlab-ci.yml`) from `.config/ci/*.template` sources on demand.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
 
 ---

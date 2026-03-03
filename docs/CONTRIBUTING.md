@@ -78,7 +78,8 @@ Run these before opening a merge request:
 
 See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
-- Full local CI-equivalent gate: `make ci`
+- Full local CI-equivalent gate: `python -m scripts.run.run_ci_pipeline --mode full`
+  (optional alias: `make ci`)
 - Policy gate: RUN-01
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92

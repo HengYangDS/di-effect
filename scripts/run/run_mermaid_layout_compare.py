@@ -166,8 +166,9 @@ def _run(args: SimpleNamespace) -> int:
     _write_renderer_config(base_payload, args.renderer_b, config_b)
     output_a_dir = output_root_path / args.renderer_a
     output_b_dir = output_root_path / args.renderer_b
-    _prepare_renderer_output(output_a_dir)
-    _prepare_renderer_output(output_b_dir)
+    clean_outputs = _should_clean_output(args.cache)
+    _prepare_renderer_output(output_a_dir, clean=clean_outputs)
+    _prepare_renderer_output(output_b_dir, clean=clean_outputs)
 
     command_a = _build_render_command(
         root_path=root_path,
@@ -270,9 +271,15 @@ def _write_renderer_config(base_payload: Dict[str, Any], renderer: str, path: Pa
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
 
 
-def _prepare_renderer_output(path: Path) -> None:
-    """Clean renderer output directory before rendering to avoid stale artifacts."""
-    shutil.rmtree(path, ignore_errors=True)
+def _should_clean_output(cache: Optional[bool]) -> bool:
+    """Return whether renderer output directories should be cleaned."""
+    return cache is False
+
+
+def _prepare_renderer_output(path: Path, *, clean: bool = True) -> None:
+    """Prepare renderer output directory, preserving cache when requested."""
+    if clean:
+        shutil.rmtree(path, ignore_errors=True)
     path.mkdir(parents=True, exist_ok=True)
 
 

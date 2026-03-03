@@ -82,12 +82,7 @@ def run(
     binary = _resolve_local_binary()
     if binary is None:
         emit_line('gitleaks binary not found at .bin/gitleaks; skipped binary JSON report.')
-        emit_line('Fetch like CI:')
-        emit_line(
-            '  GITLEAKS_VERSION=8.18.4 && mkdir -p .bin && '
-            'curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/'
-            'gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz -C .bin gitleaks'
-        )
+        _emit_binary_install_hints()
         return 0
 
     report_path = SCRIPT_ROOT / 'var' / 'reports' / 'gitleaks' / 'report.json'
@@ -127,6 +122,24 @@ def _resolve_local_binary() -> Optional[Path]:
         if candidate.exists() and candidate.is_file():
             return candidate
     return None
+
+
+def _emit_binary_install_hints() -> None:
+    """Emit cross-platform install hints for local gitleaks binary."""
+    emit_line('Install hints:')
+    emit_line('  Linux/macOS (bash):')
+    emit_line(
+        '    GITLEAKS_VERSION=8.18.4 && mkdir -p .bin && '
+        'curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/'
+        'gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz -C .bin gitleaks'
+    )
+    emit_line('  Windows (PowerShell):')
+    emit_line(
+        "    $v='8.18.4'; New-Item -ItemType Directory -Force .bin | Out-Null; "
+        '$zip=".bin/gitleaks.zip"; '
+        'Invoke-WebRequest -Uri "https://github.com/gitleaks/gitleaks/releases/download/v$v/gitleaks_${v}_windows_x64.zip" -OutFile $zip; '
+        'Expand-Archive -Path $zip -DestinationPath .bin -Force'
+    )
 
 
 # ============================================================================

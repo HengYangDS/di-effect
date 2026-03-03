@@ -77,6 +77,8 @@ flowchart TB
   `var/artifacts/docs/mermaid/layout-compare/elk`.
   The compare runner strips inline `flowchart.defaultRenderer` during A/B rendering by default, so
   repeated optimization runs do not oscillate between apply and rollback.
+  With `--compare-cache`, it also preserves renderer output directories and skips unchanged blocks,
+  so repeated fast-gate runs stay near O(changed Mermaid blocks).
 
 - For architecture-grade diagram planning (design-first, open-source), prefer LikeC4 as the
   authoring source and generate Mermaid from it:
