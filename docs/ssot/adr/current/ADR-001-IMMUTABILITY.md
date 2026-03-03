@@ -6,7 +6,7 @@
 - **Status**: Accepted
 - **Decision Date**: 2026-01-23
 - **Updated**: 2026-03-01
-- **Latest Version**: 2.11
+- **Latest Version**: 2.12
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../ADR_INDEX.md)
@@ -217,7 +217,7 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 ### Decision Tree
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 24, "padding": 4, "rankSpacing": 28}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  Start([Component review]) --> Runtime{Runtime store?}
  Runtime -->|No| HotPath{Hot path? profiled}

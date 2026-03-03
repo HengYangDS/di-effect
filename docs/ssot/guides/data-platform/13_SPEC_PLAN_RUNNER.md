@@ -30,6 +30,7 @@ Reference map:
   [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md).
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
 flowchart LR
   DSL["DSL sugar"] --> Spec["PipelineSpec"]
   Spec -->|compile_spec| Plan["PipelinePlan"]

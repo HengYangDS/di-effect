@@ -9,6 +9,7 @@ Monorepo for the di-effect ecosystem packages.
 
 ## Docs and Entry Points
 
+- [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) - One-page onboarding for new contributors
 - [docs/INSTALL.md](docs/INSTALL.md) - Installation guide
 - [docs/QUICKSTART.md](docs/QUICKSTART.md) - Quick start guide
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Architecture overview
@@ -174,6 +175,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Conda environment: `.config/tooling/conda/environment.yml`.
 - Env bootstrap helper: `ENV-00` (see runbook for options).
 - Dev deps bundle: `ENV-04` (SSOT: pyproject.toml `tool.di_effect.dev_requirements`).
+- Recommended dev sync: `uv pip sync .config/requirements/requirements-dev.lock` (pinned, reproducible).
 - Optional deps: `.config/requirements/requirements-optional-pydantic1.txt` (pydantic\<2).
 - Optional deps (pydantic>=2 base): `.config/requirements/requirements-optional-pydantic2.txt`.
 - Optional deps (pydantic>=2 profiles, install in separate envs):
@@ -207,8 +209,13 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 
 ### Tooling and IDE
 
+- Local full gate: `make ci` (pre-commit all-files + full policy + tests).
 - CI templates: `.config/ci/` (GitLab/GitHub/Makefile).
-- CI workflows are disabled in this repo; run policy/tests locally.
+- Generate hosted CI files on demand:
+  `python -m scripts.sync.sync_ci_templates --target github --force` or
+  `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
+- Check hosted CI drift vs templates:
+  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
 - Optional tooling configs: `.config/` (lint/CI/env/tooling) and `.pre-commit-config.yaml`.
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs +
   canonical CLI).

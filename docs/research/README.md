@@ -20,6 +20,7 @@ evaluations, and platform exploration **Scope**: Exploratory analysis - not norm
 ## 📊 Documentation Structure
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
 graph TB
     Research["Research Docs"]
 
@@ -227,6 +228,7 @@ vendor-specific applications of these governance standards.
 ## 🌲 Decision Tree: DolphinDB Adoption
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
 graph TD
     Start["Adopt DDB?"]
 

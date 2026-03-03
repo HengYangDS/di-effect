@@ -1,6 +1,6 @@
 # HAOS + DECP Unified Operating Model
 
-- **Doc ID**: DOC-GUIDE-036
+- **Doc ID**: DOC-GUIDE-170
 - **Status**: Active
 - **Last Updated**: 2026-03-03
 - **Owner**: Architecture Committee

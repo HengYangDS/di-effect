@@ -97,7 +97,7 @@ pipeline_override = {
 Retry budget decision (SLA vs cost):
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 30, "padding": 4, "rankSpacing": 36}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 graph LR
  subgraph Risk["Risk + Cost"]
  direction LR
@@ -132,7 +132,7 @@ class A,D,H decision
 Retry and checkpoint recovery flow:
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 30, "padding": 4, "rankSpacing": 36}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 graph LR
  subgraph Execution["Execution"]
  direction LR

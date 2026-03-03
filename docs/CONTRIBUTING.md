@@ -16,6 +16,8 @@ Close dev -> master MRs once master is fast-forwarded to avoid stale open reques
 
 ## Development Setup
 
+For direct copy/paste setup commands, start with `docs/GETTING_STARTED.md`.
+
 Use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print uv/conda/poetry setup
 commands.
 
@@ -24,7 +26,8 @@ commands.
 - Create the venv: ENV-14.
 - Activate the venv using your shell's standard activation command.
 - Upgrade pip: ENV-15.
-- Install dev deps: ENV-04.
+- Install dev deps (pinned): `python -m pip install -r .config/requirements/requirements-dev.lock`.
+- Fallback when lockfile is intentionally unavailable: ENV-04.
 
 ### uv
 
@@ -75,6 +78,7 @@ Run these before opening a merge request:
 
 See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
+- Full local CI-equivalent gate: `make ci`
 - Policy gate: RUN-01
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
@@ -92,7 +96,8 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
   `.pre-commit-config.yaml`). The set includes:
   - Secrets: gitleaks (`.gitleaksignore` supports fingerprints for false positives).
-  - Schemas: check-jsonschema (JSON draft-07) + Spectral (JSON/YAML schemas, manual stage).
+  - Schemas: check-jsonschema (JSON draft-07) + Spectral (JSON/YAML schemas, manual stage, pinned
+    CLI version).
   - Notebooks: nbstripout to drop outputs.
   - Shell/formatting: shfmt, shellcheck, YAML/JSON/TOML formatters, yamllint, taplo.
   - Python: Ruff format/lint, mypy, docformatter, pydoclint, SSOT policy hooks.
@@ -101,6 +106,18 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
     secret instead of ignoring when possible.
   - Approval for gitleaks ignores: open a ticket/ADR with fingerprint, file path, justification,
     and remediation plan; get reviewer sign-off before adding to `.gitleaksignore`.
+
+---
+
+## Hosted CI Templates (Optional)
+
+- This repo keeps hosted CI definitions as templates under `.config/ci/`.
+- Generate GitHub workflow on demand:
+  `python -m scripts.sync.sync_ci_templates --target github --force`.
+- Generate GitLab pipeline on demand:
+  `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
+- Check generated hosted CI files against templates:
+  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
 
 ---
 

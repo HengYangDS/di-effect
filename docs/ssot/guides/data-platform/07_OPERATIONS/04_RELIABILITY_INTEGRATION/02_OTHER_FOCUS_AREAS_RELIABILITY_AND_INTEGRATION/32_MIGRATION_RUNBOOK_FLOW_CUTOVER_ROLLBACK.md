@@ -8,7 +8,7 @@
 > **Goal**: Make cutover reversible with explicit gates.
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 30, "padding": 4, "rankSpacing": 36}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 graph LR
  subgraph Plan["Plan/Prep"]
  direction LR

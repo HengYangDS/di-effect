@@ -44,32 +44,27 @@
 
 ---
 
-## GitLab CI Branch Sync
+## Hosted CI Templates (Optional)
 
-- Pipeline file: `.gitlab-ci.yml`.
-- Runs on pushes to `dev`.
-- Gates: quality trends (lint/doc/layout), compliance report, fast tests.
-- Sync job uses `python -m scripts.git.fast_forward_master` to fast-forward `master` from `dev`.
-- Push auth requires `CI_REPOSITORY_URL` or `CI_PUSH_TOKEN` (preferred) or `CI_JOB_TOKEN` with write
-  access.
-- If `master` diverges, sync fails and requires manual resolution.
-
----
-
-## Merge Request Hygiene
-
-- If a dev -> master MR remains open after sync, close it as merged to avoid stale status.
-- Use fast-forward only; avoid merge commits for `dev -> master` alignment.
+- Source templates live under `.config/ci/`.
+- Generate GitHub workflow:
+  `python -m scripts.sync.sync_ci_templates --target github --force`.
+- Generate GitLab pipeline:
+  `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
+- Check generated hosted CI files against templates:
+  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
+- Keep local gates as the baseline even when hosted CI is not enabled.
 
 ---
 
 ## CI Local Equivalents
 
-GitLab CI runs validation gates on branch and merge request pipelines; use these local commands to
-reproduce the gates.
+Hosted CI templates run validation gates in remote pipelines; use these local commands to reproduce
+the same baseline when running repo-local only.
 
 | CI Job             | Local Command                                                                      | Notes                                                  |
 | ------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Full local gate    | `make ci`                                                                          | Pre-commit all-files + full policy + tests             |
 | Quality trends     | `python -m scripts.maintenance.record_quality_trends`                              | RUN-99                                                 |
 | Compliance report  | `python -m scripts.run.run_compliance_report`                                      | RUN-01                                                 |
 | Tests (fast)       | `python -m scripts.run.run_tests --fast`                                           | RUN-10                                                 |

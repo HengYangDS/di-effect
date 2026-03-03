@@ -12,7 +12,7 @@
 across five layers.
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 22, "padding": 4, "rankSpacing": 26}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   L0["Layer 0 Result"]
   L1["Layer 1 Effect"]

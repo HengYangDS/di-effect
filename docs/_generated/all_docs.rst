@@ -8,6 +8,7 @@ All Docs
    ../CONTRIBUTING
    ../DECISIONS
    ../EXAMPLES
+   ../GETTING_STARTED
    ../INSTALL
    ../MIGRATION
    ../QUICKSTART

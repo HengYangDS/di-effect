@@ -36,9 +36,9 @@ Back: [Guides - Reference](README.md)
 
 ## Root Exceptions
 
-These tool-bound files are allowed at repo root:
+These tool-bound files are allowed at repo root (generated files are optional):
 
-- `.gitlab-ci.yml`
+- `.gitlab-ci.yml` (from `.config/ci/gitlab-ci.yml.template` when GitLab CI is enabled)
 - `.pre-commit-config.yaml`
 - `.readthedocs.yml`
 - `tox.ini`

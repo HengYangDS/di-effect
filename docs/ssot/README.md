@@ -77,7 +77,7 @@ Key ADRs:
 - [Dependency Map](adr/ADR_DEPENDENCY_MAP.md) - ADR dependencies
 - [Audit Report](adr/reports/ADR_AUDIT_REPORT.md) - Consistency audit
 
-**Template**: [ADR-XXX: [English Title]](adr/templates/ADR_TEMPLATE.md)
+**Template**: [ADR Template: [English Title]](adr/templates/ADR_TEMPLATE.md)
 
 ### Guides
 

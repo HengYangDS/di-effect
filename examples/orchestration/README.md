@@ -180,7 +180,7 @@ def main():
 **Dependency Resolution**:
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 24, "padding": 4, "rankSpacing": 28}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   resolve["Resolve Scheduler"] --> need_calc["Need Calculator"]
   need_calc --> need_db["Need DB (single)"]
@@ -351,7 +351,7 @@ def daily_factor_job():
 ### Daily Factor Calculation with Airflow
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 24, "padding": 4, "rankSpacing": 28}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   scheduler["Airflow Sched"] --> dag["DAG daily_factor"]
   dag --> task["Task calc_factors"]

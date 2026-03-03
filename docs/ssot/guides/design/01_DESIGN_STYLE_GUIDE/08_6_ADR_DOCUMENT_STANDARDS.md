@@ -47,7 +47,7 @@ Examples:
 
 ### Full Template
 
-Use the complete ADR template: [ADR-XXX: [English Title]](../../../adr/templates/ADR_TEMPLATE.md)
+Use the complete ADR template: [ADR Template: [English Title]](../../../adr/templates/ADR_TEMPLATE.md)
 
 The template includes:
 

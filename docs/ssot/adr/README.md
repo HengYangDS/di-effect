@@ -94,7 +94,7 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
 
 ## ADR Format
 
-ADRs must follow the unified structure (see [ADR-XXX: [English Title]](templates/ADR_TEMPLATE.md)):
+ADRs must follow the unified structure (see [ADR Template: [English Title]](templates/ADR_TEMPLATE.md)):
 
 ```markdown
 # ADR-XXX: Title

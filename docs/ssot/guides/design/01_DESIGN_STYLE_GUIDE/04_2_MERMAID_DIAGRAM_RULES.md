@@ -75,6 +75,8 @@ flowchart TB
   `python -m scripts.run.run_mermaid_layout_compare --root examples examples/README.md`
   then compare SVG artifacts under `var/artifacts/docs/mermaid/layout-compare/dagre` and
   `var/artifacts/docs/mermaid/layout-compare/elk`.
+  The compare runner strips inline `flowchart.defaultRenderer` during A/B rendering by default, so
+  repeated optimization runs do not oscillate between apply and rollback.
 
 - For architecture-grade diagram planning (design-first, open-source), prefer LikeC4 as the
   authoring source and generate Mermaid from it:
@@ -92,16 +94,31 @@ flowchart TB
   back to source markdown file and Mermaid block index/start line for bulk replacement automation.
 
 - For agentic end-to-end automation (generate -> decide -> apply -> verify), run:
-  `python -m scripts.run.run_agentic_mermaid_pipeline --run-workflow --apply --checks docs examples`
-  `README.md`
+
+  ```bash
+  python -m scripts.run.run_agentic_mermaid_pipeline --run-workflow --apply --checks docs examples README.md
+  ```
+
   It applies manifest-driven per-block renderer overrides automatically and writes
   `var/artifacts/docs/diagram-design/agentic_pipeline_report.json`.
 
-- For CI gate adoption (no manual review step), run:
-  `python -m scripts.run.run_agentic_mermaid_pipeline --run-workflow --dry-run --fail-on-pending`
-  `--max-warnings 0 --compare-root . --no-compare-cache docs examples README.md`
-  This fails the pipeline when pending Mermaid override diffs remain or warning count exceeds the
-  threshold, so Mermaid optimization is continuously enforced in real workflows.
+- For merge-request fast gate (no manual review step), run:
+
+  ```bash
+  python -m scripts.run.run_agentic_mermaid_ci_gate --run-workflow --workflow-skip-likec4 --compare-cache --max-warnings 0
+  ```
+
+  It scopes to changed markdown files under `docs/`, `examples/`, and root `README.md`, then fails
+  when pending Mermaid override diffs remain or warning count exceeds the threshold.
+
+- For periodic full-scope Mermaid audit (schedule/manual), run:
+
+  ```bash
+  python -m scripts.run.run_agentic_mermaid_pipeline --run-workflow --workflow-skip-likec4 --dry-run --fail-on-pending --max-warnings 0 --compare-root . --no-compare-cache docs examples README.md
+  ```
+
+  It performs a repo-scope dry-run quality gate to catch drift that may be missed by changed-file
+  gating.
 
 - Architecture boundary diagrams use **swimlane layout**: `flowchart LR` + subgraph `direction TB`.
 

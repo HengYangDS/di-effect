@@ -204,7 +204,7 @@ Doc reference: 02.02 Section 5.2
 #### Variance selection decision tree
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 24, "padding": 4, "rankSpacing": 28}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  Start["Need generic?"] --> Q1{"Return only?"}
  Q1 -->|Yes| Covariant["Covariant T_co"]
@@ -274,7 +274,7 @@ RUN-90
 **Variance rules**:
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 24, "padding": 4, "rankSpacing": 28}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  A1["Effect[R,E,Cat]"] -->|invariant| A2["Effect[R,E,An]"]
  B1["Comp[R,E,Cat]"] -->|invariant| B2["Comp[R,E,An]"]

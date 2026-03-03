@@ -6,7 +6,7 @@
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-03-01
-- **Latest Version**: 1.5
+- **Latest Version**: 1.6
 - **Scope**: di-effect-core / Core / map_backend
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../ADR_INDEX.md)
@@ -192,7 +192,7 @@ path, pyrsistent fallback) and a strict semantics contract.
 ## Architecture Boundary
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 24, "padding": 4, "rankSpacing": 28}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  subgraph Compat["Compat"]
  direction TB

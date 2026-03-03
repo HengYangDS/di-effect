@@ -137,6 +137,7 @@ graph LR
 ### Workflow 2: Compliance & Audit
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
 graph TD
     Access["Access Setup"]
     Audit["Audit Trail"]
