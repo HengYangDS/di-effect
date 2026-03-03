@@ -6,10 +6,13 @@
 
 from pathlib import Path
 from typing import List
+from typing import Optional
+from typing import Set
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -22,6 +25,7 @@ PACKAGES_ROOT = Path('packages')
 PKGDATA_DIR = 'pkgdata'
 DISALLOWED_STORAGE_DIRS = ('resources', 'assets', 'data', 'templates', 'fixtures')
 PY_MODULE_SUFFIXES = ('.py', '.pyi')
+PACKAGE_TYPED_MARKER = 'py.typed'
 IGNORED_DIR_NAMES = ('__pycache__',)
 
 # ============================================================================
@@ -48,21 +52,62 @@ def _iter_package_module_roots(root: Path) -> List[Path]:
 def _collect_issues(root: Path) -> List[str]:
     """Collect package data naming issues."""
     issues: List[str] = []
+    tracked = _tracked_repo_relpaths(root)
     for module_root in _iter_package_module_roots(root):
-        issues.extend(_check_disallowed_storage_dirs(module_root, root))
-        issues.extend(_check_pkgdata_logic_files(module_root, root))
-        issues.extend(_check_pkgdata_wheel_includes(module_root, root))
+        issues.extend(_check_disallowed_storage_dirs(module_root, root, tracked))
+        issues.extend(_check_non_pkgdata_static_files(module_root, root, tracked))
+        issues.extend(_check_pkgdata_logic_files(module_root, root, tracked))
+        issues.extend(_check_pkgdata_wheel_includes(module_root, root, tracked))
     return sorted(set(issues))
 
 
-def _check_disallowed_storage_dirs(module_root: Path, root: Path) -> List[str]:
+def _check_non_pkgdata_static_files(
+    module_root: Path,
+    root: Path,
+    tracked: Optional[Set[str]],
+) -> List[str]:
+    """Check non-code files outside pkgdata under a module root."""
+    issues: List[str] = []
+    for path in module_root.rglob('*'):
+        if not path.is_file():
+            continue
+        if not _is_tracked(path, root, tracked):
+            continue
+        if any(part in IGNORED_DIR_NAMES for part in path.parts):
+            continue
+        if PKGDATA_DIR in path.parts:
+            continue
+        if path.suffix.lower() in PY_MODULE_SUFFIXES:
+            continue
+        if _is_allowed_noncode_module_file(path, module_root):
+            continue
+        rel = path.relative_to(root).as_posix()
+        issues.append(
+            'Static package payload must live under "{0}": {1}'.format(
+                PKGDATA_DIR,
+                rel,
+            )
+        )
+    return issues
+
+
+def _is_allowed_noncode_module_file(path: Path, module_root: Path) -> bool:
+    """Return whether a non-code file is allowed outside pkgdata."""
+    return path.name == PACKAGE_TYPED_MARKER and path.parent == module_root
+
+
+def _check_disallowed_storage_dirs(
+    module_root: Path,
+    root: Path,
+    tracked: Optional[Set[str]],
+) -> List[str]:
     """Check for non-canonical storage directory names carrying payload files."""
     issues: List[str] = []
     for name in DISALLOWED_STORAGE_DIRS:
         for directory in module_root.rglob(name):
             if not directory.is_dir():
                 continue
-            if _contains_static_payload(directory):
+            if _contains_static_payload(directory, root, tracked):
                 rel = directory.relative_to(root).as_posix()
                 issues.append(
                     'Static package payload directory must be named "{0}": {1}'.format(
@@ -73,10 +118,16 @@ def _check_disallowed_storage_dirs(module_root: Path, root: Path) -> List[str]:
     return issues
 
 
-def _contains_static_payload(directory: Path) -> bool:
+def _contains_static_payload(
+    directory: Path,
+    root: Path,
+    tracked: Optional[Set[str]],
+) -> bool:
     """Return whether directory contains non-Python payload files."""
     for path in directory.rglob('*'):
         if not path.is_file():
+            continue
+        if not _is_tracked(path, root, tracked):
             continue
         if any(part in IGNORED_DIR_NAMES for part in path.parts):
             continue
@@ -86,7 +137,11 @@ def _contains_static_payload(directory: Path) -> bool:
     return False
 
 
-def _check_pkgdata_logic_files(module_root: Path, root: Path) -> List[str]:
+def _check_pkgdata_logic_files(
+    module_root: Path,
+    root: Path,
+    tracked: Optional[Set[str]],
+) -> List[str]:
     """Check pkgdata directories for Python modules."""
     issues: List[str] = []
     for directory in module_root.rglob(PKGDATA_DIR):
@@ -94,6 +149,8 @@ def _check_pkgdata_logic_files(module_root: Path, root: Path) -> List[str]:
             continue
         for path in directory.rglob('*'):
             if not path.is_file():
+                continue
+            if not _is_tracked(path, root, tracked):
                 continue
             if any(part in IGNORED_DIR_NAMES for part in path.parts):
                 continue
@@ -104,10 +161,14 @@ def _check_pkgdata_logic_files(module_root: Path, root: Path) -> List[str]:
     return issues
 
 
-def _check_pkgdata_wheel_includes(module_root: Path, root: Path) -> List[str]:
+def _check_pkgdata_wheel_includes(
+    module_root: Path,
+    root: Path,
+    tracked: Optional[Set[str]],
+) -> List[str]:
     """Check wheel include coverage when pkgdata payload exists."""
     pkgdata_dir = module_root / PKGDATA_DIR
-    if not _contains_static_payload(pkgdata_dir):
+    if not _contains_static_payload(pkgdata_dir, root, tracked):
         return []
     package_dir = _resolve_package_dir(module_root)
     if package_dir is None:
@@ -164,6 +225,23 @@ def _include_covers_module(entry: str, expected: str) -> bool:
     if text.startswith(expected + '/'):
         return True
     return bool(text.startswith(expected + '*'))
+
+
+def _tracked_repo_relpaths(root: Path) -> Optional[Set[str]]:
+    """Return tracked repo-relative paths under packages, or None on git failure."""
+    if not (root / '.git').exists():
+        return None
+    tracked_paths = git_ls_files(root, ['packages'], suffixes=None)
+    if tracked_paths is None:
+        return None
+    return {path.relative_to(root).as_posix() for path in tracked_paths}
+
+
+def _is_tracked(path: Path, root: Path, tracked: Optional[Set[str]]) -> bool:
+    """Return whether path is tracked by git when tracked set is available."""
+    if tracked is None:
+        return True
+    return path.relative_to(root).as_posix() in tracked
 
 
 # ============================================================================

@@ -50,6 +50,39 @@ def test_collect_issues_flags_noncanonical_storage_dir(tmp_path: Path):
     assert any('must be named "pkgdata"' in issue for issue in issues)
 
 
+def test_collect_issues_flags_non_pkgdata_static_file(tmp_path: Path):
+    _write_pyproject(tmp_path, 'pkg-a', 'di-effect-pkg-a', '/src/di_effect_pkg_a')
+    _write(
+        tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'agents' / 'README.md',
+        '# docs\n',
+    )
+    issues = check._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('Static package payload must live under "pkgdata"' in issue for issue in issues)
+
+
+def test_collect_issues_allows_root_py_typed_marker(tmp_path: Path):
+    _write_pyproject(tmp_path, 'pkg-a', 'di-effect-pkg-a', '/src/di_effect_pkg_a')
+    _write(tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'py.typed', '')
+    issues = check._collect_issues(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_collect_issues_ignores_untracked_static_file_noise(tmp_path: Path, monkeypatch):
+    _write_pyproject(tmp_path, 'pkg-a', 'di-effect-pkg-a', '/src/di_effect_pkg_a')
+    _write(
+        tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'agents' / 'README.md',
+        '# docs\n',
+    )
+    _write(tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'py.typed', '')
+    monkeypatch.setattr(
+        check,
+        '_tracked_repo_relpaths',
+        lambda _root: {'packages/pkg-a/src/di_effect_pkg_a/py.typed'},
+    )
+    issues = check._collect_issues(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
 def test_collect_issues_allows_code_only_resources_module(tmp_path: Path):
     _write_pyproject(tmp_path, 'pkg-a', 'di-effect-pkg-a', '/src/di_effect_pkg_a')
     _write(
