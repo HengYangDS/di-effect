@@ -23,6 +23,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import resolve_repo_path
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -80,8 +81,8 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Execute contract checks for resolved documents."""
     root = repo_root()
-    scan_root = _resolve_path(root, args.root)
-    contracts_path = _resolve_path(root, args.contracts)
+    scan_root = resolve_repo_path(root, args.root)
+    contracts_path = resolve_repo_path(root, args.contracts)
     if not contracts_path.exists():
         emit_line('contracts file not found: {0}'.format(contracts_path), file=sys.stderr)
         return 2
@@ -101,14 +102,6 @@ def _run(args: SimpleNamespace) -> int:
 
     emit_line('Doc contract checks passed.')
     return 0
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve a potentially relative path from repository root."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _collect_findings(root: Path, docs: Sequence[Path], contracts: Sequence[dict]) -> List[str]:

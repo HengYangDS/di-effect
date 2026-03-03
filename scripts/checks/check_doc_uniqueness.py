@@ -23,6 +23,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import resolve_repo_path
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -89,7 +90,7 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Execute duplicate and near-duplicate scanning."""
     root = repo_root()
-    scan_root = _resolve_path(root, args.root)
+    scan_root = resolve_repo_path(root, args.root)
     docs = resolve_doc_paths(scan_root, paths=args.paths or None, repo_root=root)
     candidates = [_build_candidate(root, path) for path in docs if _is_candidate(path)]
     exact, near = _scan(candidates, threshold=args.threshold, max_pairs=args.max_pairs)
@@ -104,14 +105,6 @@ def _run(args: SimpleNamespace) -> int:
         return 1
     emit_line('Doc uniqueness checks passed.')
     return 0
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve a potentially relative path from repository root."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _is_candidate(path: Path) -> bool:

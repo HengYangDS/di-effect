@@ -7,8 +7,6 @@
 
 import re
 import sys
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
@@ -23,6 +21,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import resolve_repo_path
+from di_effect_tooling.docs.control_plane import utc_today_iso
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -100,8 +100,8 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Create a new SSOT document and trigger registry synchronization."""
     root = repo_root()
-    ssot_root = _resolve_path(root, args.ssot_root)
-    taxonomy_path = _resolve_path(root, args.taxonomy)
+    ssot_root = resolve_repo_path(root, args.ssot_root)
+    taxonomy_path = resolve_repo_path(root, args.taxonomy)
 
     if not taxonomy_path.exists():
         emit_line('taxonomy not found: {0}'.format(taxonomy_path), file=sys.stderr)
@@ -129,7 +129,7 @@ def _run(args: SimpleNamespace) -> int:
         status=args.status,
         owner=owner,
         doc_type=doc_type,
-        updated=datetime.now(timezone.utc).date().isoformat(),
+        updated=utc_today_iso(),
     )
     if args.dry_run:
         emit_line('DRY RUN: {0}'.format(target))
@@ -157,14 +157,6 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('Registry sync failed after creating document.', file=sys.stderr)
         return result.returncode
     return 0
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve a potentially relative path from repository root."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _resolve_domain_spec(taxonomy: dict, code: str) -> Optional[dict]:

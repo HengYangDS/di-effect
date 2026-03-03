@@ -6,8 +6,6 @@
 # ============================================================================
 
 import json
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -23,6 +21,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import resolve_repo_path
+from di_effect_tooling.docs.control_plane import utc_now_timestamp
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.output import ensure_output_file
@@ -95,7 +95,7 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Execute rebalance analysis and write reports."""
     root = repo_root()
-    scan_root = _resolve_path(root, args.root)
+    scan_root = resolve_repo_path(root, args.root)
     docs = resolve_doc_paths(scan_root, paths=args.paths or None, repo_root=root)
 
     findings = _collect_findings(
@@ -106,7 +106,7 @@ def _run(args: SimpleNamespace) -> int:
         max_depth=args.max_depth,
     )
     payload = {
-        'generated_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'generated_at': utc_now_timestamp(),
         'scan_root': scan_root.as_posix(),
         'summary': {
             'total_docs': len(docs),
@@ -118,21 +118,13 @@ def _run(args: SimpleNamespace) -> int:
         'findings': findings,
     }
 
-    _write_json(_resolve_path(root, args.output_json), payload)
-    _write_markdown(_resolve_path(root, args.output_md), payload)
+    _write_json(resolve_repo_path(root, args.output_json), payload)
+    _write_markdown(resolve_repo_path(root, args.output_md), payload)
     emit_line('Rebalance report written with {0} findings.'.format(len(findings)))
 
     if findings and args.fail_on_findings:
         return 1
     return 0
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve path relative to repo root."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _collect_findings(

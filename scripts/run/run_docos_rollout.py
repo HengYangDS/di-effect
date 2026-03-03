@@ -8,8 +8,6 @@
 import json
 import shutil
 import sys
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Callable
@@ -27,6 +25,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import resolve_repo_path
+from di_effect_tooling.docs.control_plane import utc_now_timestamp
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -133,7 +133,7 @@ def _run(args: SimpleNamespace) -> int:
     """Execute selected DocOS rollout batches with shared context."""
     root = repo_root()
     _merge_defaults(args, root)
-    report_root = _resolve_path(root, args.report_root)
+    report_root = resolve_repo_path(root, args.report_root)
     report_root.mkdir(parents=True, exist_ok=True)
 
     if args.mode == 'list':
@@ -179,7 +179,7 @@ def _run(args: SimpleNamespace) -> int:
 
 def _merge_defaults(args: SimpleNamespace, root: Path) -> None:
     """Apply default values from the rollout defaults TOML."""
-    defaults_path = _resolve_path(root, args.defaults)
+    defaults_path = resolve_repo_path(root, args.defaults)
     if not defaults_path.exists():
         return
     payload = tomllib.loads(read_text(defaults_path, encoding='utf-8'))
@@ -211,14 +211,6 @@ def _merge_defaults(args: SimpleNamespace, root: Path) -> None:
         )
     if args.report_root == DEFAULT_REPORT_ROOT:
         args.report_root = str(reports.get('root', args.report_root))
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve a potentially relative path from repository root."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _select_batches(start: str, end: str) -> List[str]:
@@ -403,7 +395,7 @@ def _write_batch_status(report_root: Path, batch: str, status: int) -> None:
     payload = {
         'batch': batch,
         'status': status,
-        'timestamp': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'timestamp': utc_now_timestamp(),
     }
     path = ensure_output_file(report_root / '{0}.json'.format(batch))
     write_text(path, json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')

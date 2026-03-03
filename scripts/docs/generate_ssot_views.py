@@ -7,9 +7,6 @@
 
 import re
 import sys
-from datetime import date
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -28,6 +25,9 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import resolve_repo_path
+from di_effect_tooling.docs.control_plane import utc_today
+from di_effect_tooling.docs.control_plane import utc_today_iso
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.output import ensure_output_file
@@ -102,10 +102,10 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Run registry synchronization from the selected source."""
     root = repo_root()
-    ssot_root = _resolve_path(root, args.ssot_root)
-    taxonomy_path = _resolve_path(root, args.taxonomy)
-    registry_path = _resolve_path(root, args.registry)
-    registry_md_path = _resolve_path(root, args.registry_md)
+    ssot_root = resolve_repo_path(root, args.ssot_root)
+    taxonomy_path = resolve_repo_path(root, args.taxonomy)
+    registry_path = resolve_repo_path(root, args.registry)
+    registry_md_path = resolve_repo_path(root, args.registry_md)
 
     if args.source not in {'registry-md', 'filesystem'}:
         emit_line('source must be registry-md or filesystem', file=sys.stderr)
@@ -128,14 +128,6 @@ def _run(args: SimpleNamespace) -> int:
         return 1
     emit_line('DocOS registry sync complete: {0} entries'.format(len(documents)))
     return 0
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve a potentially relative path from repository root."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _load_domains(payload: dict) -> List[dict]:
@@ -231,7 +223,7 @@ def _sync_documents(
     prune: bool,
 ) -> List[dict]:
     """Build synchronized document records from current filesystem state."""
-    root = _resolve_path(repo_root(), DEFAULT_SSOT_ROOT)
+    root = resolve_repo_path(repo_root(), DEFAULT_SSOT_ROOT)
     max_ids = _max_ids(existing.values())
     docs: Dict[str, dict] = {}
 
@@ -334,12 +326,7 @@ def _infer_owner(domain: str) -> str:
 
 def _default_review_date() -> str:
     """Return default review date at year end."""
-    return '{0}-12-31'.format(_utc_today().year)
-
-
-def _utc_today() -> date:
-    """Return current UTC calendar date."""
-    return datetime.now(timezone.utc).date()
+    return '{0}-12-31'.format(utc_today().year)
 
 
 def _render_registry_toml(documents: Sequence[dict], domains: Sequence[dict]) -> str:
@@ -349,7 +336,7 @@ def _render_registry_toml(documents: Sequence[dict], domains: Sequence[dict]) ->
         'version = 1',
         'status = "active"',
         'owner = "architecture-committee"',
-        'updated = "{0}"'.format(_utc_today().isoformat()),
+        'updated = "{0}"'.format(utc_today_iso()),
         'source = "docos-v2"',
         '',
     ]
