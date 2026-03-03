@@ -76,6 +76,18 @@ flowchart TB
   then compare SVG artifacts under `var/artifacts/docs/mermaid/layout-compare/dagre` and
   `var/artifacts/docs/mermaid/layout-compare/elk`.
 
+- For architecture-grade diagram planning (design-first, open-source), prefer LikeC4 as the
+  authoring source and generate Mermaid from it:
+  `python -m scripts.run.run_diagram_design_workflow --models-dir tools/likec4/models`
+  The workflow is autonomous: it generates available candidates (wasm, optional dot), scores each
+  candidate with readability heuristics (density, back-edges, long labels, hubs), auto-selects the
+  best one, and writes the result to `var/artifacts/docs/mermaid/likec4_best/` with a report at
+  `var/artifacts/docs/diagram-design/report.json` and a showcase page at
+  `var/artifacts/docs/diagram-design/SHOWCASE.md`.
+  After Mermaid A/B render comparison, it also runs SVG geometry scoring (overlap/crossing/coverage/
+  aspect) and writes selected best-renderer artifacts to
+  `var/artifacts/docs/mermaid/layout-compare/best/`.
+
 - Architecture boundary diagrams use **swimlane layout**: `flowchart LR` + subgraph `direction TB`.
 
 - Subgraph labels \<= 12 characters; if longer, shorten to one word.

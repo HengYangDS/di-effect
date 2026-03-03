@@ -1,4 +1,4 @@
-# ACP-2 JSONL Output and TOML-Only Configs
+# DECP-2 JSONL Output and TOML-Only Configs
 
 ## Date
 
@@ -8,12 +8,12 @@
 
 ## Summary
 
-- Added JSONL output mode for ACP-2 commit/autopilot automation.
-- Added JSONL output mode for ACP-2 doctor/focus output.
-- Removed ACP-2 JSON migration helper; TOML-only is enforced.
-- Removed JSON config loading; ACP-2 config files are TOML-only.
-- Refactored ACP-2 CLI internals into helper/command modules for maintainability.
-- Split ACP-2 commit automation into a dedicated command module.
+- Added JSONL output mode for DECP-2 commit/autopilot automation.
+- Added JSONL output mode for DECP-2 doctor/focus output.
+- Removed DECP-2 JSON migration helper; TOML-only is enforced.
+- Removed JSON config loading; DECP-2 config files are TOML-only.
+- Refactored DECP-2 CLI internals into helper/command modules for maintainability.
+- Split DECP-2 commit automation into a dedicated command module.
 - Documented commit plan JSON output and TOML-only config policy.
 
 ---
@@ -37,8 +37,8 @@
 
 ## Spec Delta
 
-- ACP-2 commit/autopilot/doctor/focus now support `--json-lines` for JSONL output.
-- ACP-2 config files are TOML-only; JSON configs are no longer supported.
+- DECP-2 commit/autopilot/doctor/focus now support `--json-lines` for JSONL output.
+- DECP-2 config files are TOML-only; JSON configs are no longer supported.
 
 ---
 

@@ -1,0 +1,26 @@
+{
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json. Skills overlay additions for local skill loading and curated skill discovery. Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
+  "mcpServers": {
+    "local-skills": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "local-skills-mcp@0.2.1"
+      ],
+      "env": {
+        "SKILLS_DIR": "C:/Users/Administrator/projects/di-effect/.claude/skills"
+      },
+      "_meta": {
+        "description": "Load and hot-reload local SKILL.md assets with low context overhead.",
+        "priority": "P1"
+      }
+    },
+    "skills-search": {
+      "url": "https://skills-sh.run.mcp.com.ai/mcp",
+      "_meta": {
+        "description": "Read-only skill discovery endpoint for curated skill candidate lookup.",
+        "priority": "P2"
+      }
+    }
+  }
+}

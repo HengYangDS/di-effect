@@ -136,7 +136,7 @@ soda_report = run_soda_checks(rows, soda_checks_yaml)
 **Workflow**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   spec["Pipeline Spec"] --> snapshot["build_data_map"]
   snapshot --> data_map["Data Map (15)"]
@@ -381,7 +381,7 @@ python -m examples.governance_and_quality.datahub_integration
 **Typical Workflow**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   cicd["CI/CD Pipeline"] --> deploy["Deploy spec"] --> extract["Extract entries"]
   extract --> payloads["Gen DataHub"] --> emit["Emit DataHub"] --> ui["UI updated"]
@@ -535,7 +535,7 @@ def daily_quality_validation():
 **Architecture**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   tick["Tick Events"] --> ingest["Ingest <100ms"]
   ingest --> aggregate["Aggregate <500ms"]

@@ -35,7 +35,7 @@ Key outcomes:
 > **Section Goal**: Map philosophy to implementable layers and package boundaries.
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
  Dao["Dao Principles"]
  Fa["Fa Contracts"]

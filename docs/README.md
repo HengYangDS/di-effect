@@ -52,7 +52,7 @@ Purpose: exploratory, evaluative, and evolving research notes.
 ### Promotion Path
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   Research["Research"] --> POC["POC validation"] --> Evidence["Evidence pack"] --> SSOT["SSOT proposal"] --> ADR["ADR (binding)"]
   ADR -->|"Feedback loop"| Research

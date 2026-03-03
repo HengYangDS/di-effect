@@ -49,6 +49,13 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.
 - `scripts/run/run_mutation_tests.py` (RUN-14): optional mutation testing (mutmut).
+- `scripts/run/run_mermaid_layout_compare.py`: render the same Mermaid scope with two layout
+  renderers (default `dagre` vs `elk`) for visual A/B comparison under
+  `var/artifacts/docs/mermaid/layout-compare/`.
+- `scripts/run/run_diagram_design_workflow.py`: run a practical diagram-design workflow (LikeC4
+  semantic modeling -> Mermaid generation -> candidate scoring -> best-candidate output, optional
+  Mermaid layout A/B review). Also writes `var/artifacts/docs/diagram-design/SHOWCASE.md` and
+  best-renderer SVGs under `var/artifacts/docs/mermaid/layout-compare/best/`.
 
 ---
 
@@ -129,6 +136,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/sync/sync_package_build_targets.py` (RUN-67): sync Hatch wheel build targets in package
   pyprojects.
 - `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.
+- `scripts/sync/sync_mcp_examples.py`: sync `tools/mcp/*.example.json` from
+  `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/*.json` (SSOT source), and
+  regenerate the legacy combined `mcp.docs-memory.shared.json` from docs+memory segments.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
 
 ---

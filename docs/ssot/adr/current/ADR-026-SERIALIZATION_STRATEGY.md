@@ -212,7 +212,7 @@ schema frameworks are not core dependencies.
 ### Decision Tree
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  Start([Need serialize]) --> Q1{Need schema?}
  Q1 -->|Yes| A1[Use marsh/pyd]
@@ -238,7 +238,7 @@ flowchart LR
 ## Architecture Boundary
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  U["User code"] --> S["serde.safe_encode"]
  U["User code"] --> SH["safe_encode_hooks"]

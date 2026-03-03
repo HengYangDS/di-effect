@@ -31,7 +31,7 @@ Key takeaways:
 ### Pipeline Layout - Dual Channel
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 graph LR
  subgraph Src["Source"]
  direction LR
@@ -264,7 +264,7 @@ Key takeaways:
 - Archive only stable partitions to keep PIT correct.
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 graph LR
  subgraph Ingest["Ingest"]
  direction LR

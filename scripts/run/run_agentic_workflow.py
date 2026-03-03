@@ -8,6 +8,7 @@ import json
 import os
 import sys
 from datetime import datetime
+from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -59,6 +60,11 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, object]] = {
 _POLICY_MODES = {'none', 'fast', 'changed', 'full'}
 _TEST_MODES = {'none', 'changed-fast', 'changed', 'fast', 'full'}
 _DOCS_MODES = {'none', 'fast', 'full'}
+_POLICY_PROFILE_MAP = {
+    'quick': 'interactive',
+    'standard': 'supervised',
+    'hardening': 'unattended',
+}
 
 _DEFAULTS = SimpleNamespace(
     profile='standard',
@@ -256,6 +262,13 @@ def run(  # noqa: PLR0913
     policy_mode, test_mode, docs_mode = _resolve_modes(args)
     root = repo_root()
     env = dict(apply_pythonpath(root=root))
+    workflow_id = _safe_id(args.evidence_tag or _utc_stamp())
+    trace_id = _safe_id('haos-{0}'.format(workflow_id))
+    policy_profile = _resolve_policy_profile(args.profile)
+    evidence_tag_value = _safe_id(args.evidence_tag or workflow_id)
+    env['DECP_TRACE_ID'] = trace_id
+    env['DECP_POLICY_PROFILE'] = policy_profile
+    env['DECP_EVIDENCE_TAG'] = evidence_tag_value
     evidence = EvidenceSession.from_args(
         root=root,
         args=args,
@@ -267,6 +280,10 @@ def run(  # noqa: PLR0913
             'test_mode': test_mode,
             'docs_mode': docs_mode,
             'agents_dir': args.agents_dir or '',
+            'trace_id': trace_id,
+            'policy_profile': policy_profile,
+            'evidence_tag': evidence_tag_value,
+            'workflow_id': workflow_id,
         },
     )
     agent = _resolve_agent_id(args, evidence)
@@ -274,17 +291,20 @@ def run(  # noqa: PLR0913
     if args.agents_dir:
         env['AGENTS_DIR'] = args.agents_dir
 
-    workflow_id = _safe_id(args.evidence_tag or _utc_stamp())
     execute = make_evidence_execute(evidence)
     step_results: List[Dict[str, object]] = []
     exit_code = 0
     summary_path: Optional[Path] = None
+    weekly_metrics_path: Optional[Path] = None
     started_at = _utc_now()
 
     if args.verbose_output:
         evidence.emit(f'profile={args.profile}')
         evidence.emit(f'agent_id={agent}')
         evidence.emit(f'workflow_id={workflow_id}')
+        evidence.emit(f'trace_id={trace_id}')
+        evidence.emit(f'policy_profile={policy_profile}')
+        evidence.emit(f'evidence_tag={evidence_tag_value}')
 
     try:
         init_step = {
@@ -326,6 +346,17 @@ def run(  # noqa: PLR0913
             exit_code = run_code
 
         finished_at = _utc_now()
+        weekly_metrics_path = _write_weekly_metrics(
+            evidence=evidence,
+            root=root,
+            env=env,
+            started_at=started_at,
+            finished_at=finished_at,
+            step_results=step_results,
+            trace_id=trace_id,
+            workflow_id=workflow_id,
+            policy_profile=policy_profile,
+        )
         summary_path = _write_summary(
             evidence=evidence,
             started_at=started_at,
@@ -336,6 +367,10 @@ def run(  # noqa: PLR0913
             test_mode=test_mode,
             docs_mode=docs_mode,
             workflow_id=workflow_id,
+            trace_id=trace_id,
+            policy_profile=policy_profile,
+            evidence_tag=evidence_tag_value,
+            weekly_metrics_path=weekly_metrics_path,
             steps=step_results,
         )
         if exit_code == 0:
@@ -351,7 +386,10 @@ def run(  # noqa: PLR0913
                 'exit_code': exit_code,
                 'profile': args.profile,
                 'agent_id': agent,
+                'trace_id': trace_id,
+                'policy_profile': policy_profile,
                 'summary': str(summary_path) if summary_path else None,
+                'weekly_metrics': str(weekly_metrics_path) if weekly_metrics_path else None,
             },
         )
         evidence.close(status=status, exit_code=exit_code)
@@ -384,6 +422,11 @@ def _resolve_modes(args: SimpleNamespace) -> Tuple[str, str, str]:
     if args.autopilot_interval < 1:
         raise typer.BadParameter('autopilot interval must be >= 1.')
     return policy_mode, test_mode, docs_mode
+
+
+def _resolve_policy_profile(profile: str) -> str:
+    """Map workflow profile to DECP policy profile."""
+    return _POLICY_PROFILE_MAP.get(profile, 'supervised')
 
 
 def _resolve_agent_id(args: SimpleNamespace, evidence: EvidenceSession) -> str:
@@ -432,6 +475,16 @@ def _maybe_bootstrap_task(
         'now',
         '--scope',
         args.bootstrap_scope,
+        '--goal',
+        'Complete {0} work safely and verifiably.'.format(args.bootstrap_scope),
+        '--acceptance',
+        'Autopilot loop completes without required-step failures.',
+        '--acceptance',
+        'Policy and tests and docs checks pass for scoped changes.',
+        '--risk-budget',
+        'medium',
+        '--owner',
+        str(env.get('AGENT_ID') or 'codex-local'),
         '--type',
         args.bootstrap_type,
         '--priority',
@@ -720,6 +773,10 @@ def _write_summary(
     test_mode: str,
     docs_mode: str,
     workflow_id: str,
+    trace_id: str,
+    policy_profile: str,
+    evidence_tag: str,
+    weekly_metrics_path: Optional[Path],
     steps: List[Dict[str, object]],
 ) -> Optional[Path]:
     """Write workflow summary json to evidence directory."""
@@ -735,11 +792,202 @@ def _write_summary(
         'test_mode': test_mode,
         'docs_mode': docs_mode,
         'workflow_id': workflow_id,
+        'trace_id': trace_id,
+        'policy_profile': policy_profile,
+        'evidence_tag': evidence_tag,
+        'weekly_metrics': _to_rel_path(evidence, weekly_metrics_path),
         'steps': steps,
     }
     with path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
     return path
+
+
+def _write_weekly_metrics(
+    *,
+    evidence: EvidenceSession,
+    root: Path,
+    env: Dict[str, str],
+    started_at: str,
+    finished_at: str,
+    step_results: List[Dict[str, object]],
+    trace_id: str,
+    workflow_id: str,
+    policy_profile: str,
+) -> Optional[Path]:
+    """Write lightweight weekly workflow metrics."""
+    if not evidence.evidence_dir:
+        return None
+    events_file = _resolve_events_file(root=root, env=env)
+    events = _load_events_jsonl(events_file)
+    now = datetime.now(timezone.utc)
+    week_start = (now - timedelta(days=now.weekday())).replace(
+        hour=0,
+        minute=0,
+        second=0,
+        microsecond=0,
+    )
+    added_at: Dict[str, datetime] = {}
+    lead_times: List[float] = []
+    tasks_added = 0
+    tasks_done = 0
+    for event in events:
+        event_type = str(event.get('type') or _payload_field(event, 'type') or '')
+        task_id = str(event.get('task_id') or _payload_field(event, 'task_id') or '')
+        status = str(event.get('status') or _payload_field(event, 'status') or '')
+        when = _parse_ts(str(event.get('ts') or ''))
+        if when and when < week_start:
+            continue
+        if event_type == 'task.add':
+            tasks_added += 1
+            if task_id and when and task_id not in added_at:
+                added_at[task_id] = when
+            continue
+        if event_type in ('task.move', 'release') and status == 'done':
+            tasks_done += 1
+            if task_id and when and task_id in added_at:
+                duration_seconds = (when - added_at[task_id]).total_seconds()
+                if duration_seconds >= 0:
+                    lead_times.append(duration_seconds)
+
+    required_steps = [step for step in step_results if bool(step.get('required', True))]
+    required_failures = [step for step in required_steps if int(step.get('exit_code') or 0) != 0]
+    all_failures = [step for step in step_results if int(step.get('exit_code') or 0) != 0]
+    revisit_count = _count_revisit_assumptions(evidence.evidence_dir / 'assumptions.json')
+    lead_time_avg = None
+    if lead_times:
+        lead_time_avg = sum(lead_times) / float(len(lead_times))
+    payload = {
+        'generated_at': _utc_now(),
+        'trace_id': trace_id,
+        'workflow_id': workflow_id,
+        'policy_profile': policy_profile,
+        'window': {
+            'week_start_utc': week_start.strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'started_at': started_at,
+            'finished_at': finished_at,
+        },
+        'throughput': {
+            'tasks_added': tasks_added,
+            'tasks_done': tasks_done,
+        },
+        'lead_time_seconds': {
+            'count': len(lead_times),
+            'avg': round(lead_time_avg, 3) if lead_time_avg is not None else None,
+            'min': round(min(lead_times), 3) if lead_times else None,
+            'max': round(max(lead_times), 3) if lead_times else None,
+        },
+        'gates': {
+            'required_steps': len(required_steps),
+            'required_failures': len(required_failures),
+            'required_failure_rate': round(
+                float(len(required_failures)) / float(len(required_steps)),
+                3,
+            )
+            if required_steps
+            else 0.0,
+            'all_failures': len(all_failures),
+        },
+        'feedback': {
+            'revisit_assumptions': revisit_count,
+        },
+        'sources': {
+            'events_log': _to_rel_path(root, events_file),
+        },
+    }
+    path = evidence.evidence_dir / 'weekly-metrics.json'
+    with path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
+    return path
+
+
+def _resolve_events_file(*, root: Path, env: Dict[str, str]) -> Path:
+    """Resolve DECP events file path."""
+    configured = str(env.get('AGENTS_DIR') or os.environ.get('AGENTS_DIR') or '').strip()
+    if configured:
+        path = Path(configured)
+        if not path.is_absolute():
+            path = root / path
+        return path / 'events.log'
+    return root / 'var' / 'tools' / 'agents' / 'events.log'
+
+
+def _load_events_jsonl(path: Path) -> List[Dict[str, object]]:
+    """Load JSONL events from disk."""
+    if not path.exists():
+        return []
+    rows: List[Dict[str, object]] = []
+    for raw_line in path.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            payload = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(payload, dict):
+            rows.append(payload)
+    return rows
+
+
+def _payload_field(event: Dict[str, object], key: str) -> object:
+    """Return a payload field from an event, defaulting to an empty string."""
+    payload = event.get('payload')
+    if not isinstance(payload, dict):
+        return ''
+    return payload.get(key, '')
+
+
+def _count_revisit_assumptions(path: Path) -> int:
+    """Count assumption records marked for revisit."""
+    if not path.exists():
+        return 0
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        return 0
+    if not isinstance(payload, list):
+        return 0
+    count = 0
+    for entry in payload:
+        if isinstance(entry, dict) and bool(entry.get('revisit')):
+            count += 1
+    return count
+
+
+def _parse_ts(raw: str) -> Optional[datetime]:
+    """Parse a UTC timestamp from event logs."""
+    value = raw.strip()
+    if not value:
+        return None
+    try:
+        if value.endswith('Z'):
+            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+        parsed = datetime.fromisoformat(value)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _to_rel_path(base: object, path: Optional[Path]) -> Optional[str]:
+    """Return path relative to a base path when possible."""
+    if path is None:
+        return None
+    base_path: Optional[Path] = None
+    if isinstance(base, Path):
+        base_path = base
+    elif isinstance(base, EvidenceSession):
+        base_path = base.evidence_dir
+        if base_path is None:
+            return str(path)
+    if base_path is None:
+        return str(path)
+    try:
+        return str(path.relative_to(base_path))
+    except ValueError:
+        return str(path)
 
 
 def _utc_now() -> str:

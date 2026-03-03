@@ -1,0 +1,864 @@
+"""Run an autonomous diagram-design workflow with LikeC4 and Mermaid checks."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import os
+import re
+import shutil
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Tuple
+
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import build_module_command
+from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import normalize_path
+from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.steps import run_labeled_command
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+_DEFAULTS = SimpleNamespace(
+    models_dir='tools/likec4/models',
+    candidates_root='var/artifacts/docs/diagram-design/candidates',
+    selected_outdir='var/artifacts/docs/mermaid/likec4_best',
+    report_path='var/artifacts/docs/diagram-design/report.json',
+    showcase_path='var/artifacts/docs/diagram-design/SHOWCASE.md',
+    compare_root='examples',
+    compare_scope=['examples/README.md'],
+    compare_jobs=None,
+    compare_cache=None,
+    use_dot=True,
+    skip_likec4=False,
+    skip_compare=True,
+)
+
+_NODE_RE = re.compile(r'^\s*([A-Za-z0-9_]+)@\{')
+_EDGE_RE = re.compile(r'^\s*([A-Za-z0-9_]+)\s*-[.\-]*>\s*([A-Za-z0-9_]+)')
+_LABEL_RE = re.compile(r'label:\s*"([^"]+)"')
+
+_GRAPHVIZ_BIN_CANDIDATES = (
+    Path('C:/Program Files/Graphviz/bin'),
+    Path('C:/Program Files (x86)/Graphviz/bin'),
+)
+
+_CANDIDATE_TIE_PREFERENCE = {
+    'likec4-dot': 2,
+    'likec4-wasm': 1,
+}
+
+_RENDERER_TIE_PREFERENCE = {
+    'elk': 2,
+    'dagre': 1,
+}
+
+_TRANSLATE_RE = re.compile(r'translate\(\s*([-\d.]+)(?:[,\s]+([-\d.]+))?\s*\)')
+_NUMBER_RE = re.compile(r'-?\d+(?:\.\d+)?')
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+COMPARE_SCOPE_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files/directories for Mermaid A/B comparison.',
+)
+
+app = typer.Typer(
+    help='Run diagram design workflow (LikeC4 + Mermaid review).', add_completion=False
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    models_dir: str = typer.Option(
+        _DEFAULTS.models_dir,
+        '--models-dir',
+        help='LikeC4 model directory.',
+    ),
+    candidates_root: str = typer.Option(
+        _DEFAULTS.candidates_root,
+        '--candidates-root',
+        help='Root directory for generated layout candidates.',
+    ),
+    selected_outdir: str = typer.Option(
+        _DEFAULTS.selected_outdir,
+        '--selected-outdir',
+        help='Final output directory for the selected best candidate.',
+    ),
+    report_path: str = typer.Option(
+        _DEFAULTS.report_path,
+        '--report-path',
+        help='JSON report path for candidate scores and selected result.',
+    ),
+    showcase_path: str = typer.Option(
+        _DEFAULTS.showcase_path,
+        '--showcase-path',
+        help='Markdown showcase path for generated comparison/result links.',
+    ),
+    compare_root: str = typer.Option(
+        _DEFAULTS.compare_root,
+        '--compare-root',
+        help='Root directory for Mermaid layout A/B comparison.',
+    ),
+    compare_jobs: Optional[int] = typer.Option(
+        _DEFAULTS.compare_jobs,
+        '--compare-jobs',
+        help='Parallel jobs for Mermaid layout comparison render.',
+    ),
+    compare_cache: Optional[bool] = typer.Option(
+        _DEFAULTS.compare_cache,
+        '--compare-cache/--no-compare-cache',
+        help='Enable/disable cache in Mermaid layout comparison.',
+    ),
+    use_dot: bool = typer.Option(
+        _DEFAULTS.use_dot,
+        '--use-dot/--no-use-dot',
+        help='Try Graphviz-backed LikeC4 layout candidate when dot/unflatten are available.',
+    ),
+    skip_likec4: bool = typer.Option(
+        _DEFAULTS.skip_likec4,
+        '--skip-likec4',
+        help='Skip LikeC4 Mermaid generation stage.',
+    ),
+    skip_compare: bool = typer.Option(
+        _DEFAULTS.skip_compare,
+        '--skip-compare/--no-skip-compare',
+        help='Skip Mermaid layout A/B comparison stage.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+    compare_scope: List[Path] = COMPARE_SCOPE_ARGUMENT,
+) -> int:
+    """Run a practical diagram design workflow."""
+    args = SimpleNamespace(
+        models_dir=models_dir,
+        candidates_root=candidates_root,
+        selected_outdir=selected_outdir,
+        report_path=report_path,
+        showcase_path=showcase_path,
+        compare_root=compare_root,
+        compare_jobs=compare_jobs,
+        compare_cache=compare_cache,
+        use_dot=use_dot,
+        skip_likec4=skip_likec4,
+        skip_compare=skip_compare,
+        compare_scope=compare_scope,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute autonomous workflow stages."""
+    root = repo_root()
+    models_dir = normalize_path(Path(args.models_dir), root)
+    candidates_root = normalize_path(Path(args.candidates_root), root)
+    selected_outdir = normalize_path(Path(args.selected_outdir), root)
+    report_path = normalize_path(Path(args.report_path), root)
+    showcase_path = normalize_path(Path(args.showcase_path), root)
+    compare_root = normalize_path(Path(args.compare_root), root)
+    scope = args.compare_scope or [Path(item) for item in _DEFAULTS.compare_scope]
+    report_payload: Optional[Dict[str, object]] = None
+    renderer_quality: Optional[Dict[str, object]] = None
+
+    if not models_dir.is_dir() and not args.skip_likec4:
+        emit_line(f'LikeC4 model directory not found: {models_dir}')
+        return 1
+
+    candidate_dirs: Dict[str, Path] = {}
+    if not args.skip_likec4:
+        wasm_dir = candidates_root / 'likec4-wasm'
+        _prepare_dir(wasm_dir)
+        code = run_labeled_command(
+            'Diagram design stage: LikeC4 (wasm layout)',
+            _build_likec4_command(models_dir=models_dir, outdir=wasm_dir, use_dot=False),
+            cwd=root,
+        )
+        if code != 0:
+            return code
+        if _count_mmd_files(wasm_dir) > 0:
+            candidate_dirs['likec4-wasm'] = wasm_dir
+        graphviz_bin = _resolve_graphviz_bin_dir() if args.use_dot else None
+        if args.use_dot and graphviz_bin is not None:
+            dot_dir = candidates_root / 'likec4-dot'
+            _prepare_dir(dot_dir)
+            dot_code = run_labeled_command(
+                'Diagram design stage: LikeC4 (graphviz dot layout)',
+                _build_likec4_command(models_dir=models_dir, outdir=dot_dir, use_dot=True),
+                cwd=root,
+                env=_build_env_with_graphviz_bin(graphviz_bin),
+            )
+            if dot_code == 0 and _count_mmd_files(dot_dir) > 0:
+                candidate_dirs['likec4-dot'] = dot_dir
+        elif args.use_dot:
+            emit_line('Graphviz dot/unflatten not found; skipping dot layout candidate.')
+
+        if not candidate_dirs:
+            emit_line('No LikeC4 Mermaid candidates were generated.')
+            return 1
+
+        scored = {name: _score_candidate(path) for name, path in candidate_dirs.items()}
+        selected_name, tie_break_applied = _select_candidate(scored)
+        _sync_selected_candidate(candidate_dirs[selected_name], selected_outdir)
+        report_payload = {
+            'selected': selected_name,
+            'selected_outdir': str(selected_outdir),
+            'selection': {
+                'strategy': 'score_then_preference',
+                'tie_break_applied': tie_break_applied,
+                'preference_order': [
+                    name
+                    for name, _rank in sorted(
+                        _CANDIDATE_TIE_PREFERENCE.items(),
+                        key=lambda item: item[1],
+                        reverse=True,
+                    )
+                ],
+            },
+            'candidates': {
+                name: {
+                    'path': str(candidate_dirs[name]),
+                    **scored[name],
+                }
+                for name in scored
+            },
+        }
+        _write_report(
+            report_path=report_path,
+            payload=report_payload,
+        )
+        emit_line('Selected best candidate: {0}'.format(selected_name))
+        emit_line('Best Mermaid output: {0}'.format(selected_outdir))
+        emit_line('Design report: {0}'.format(report_path))
+
+    if not args.skip_compare:
+        compare_output_root = root / 'var/artifacts/docs/mermaid/layout-compare'
+        code = run_labeled_command(
+            'Diagram review stage: Mermaid dagre vs elk',
+            _build_compare_command(
+                compare_root=compare_root,
+                compare_jobs=args.compare_jobs,
+                compare_cache=args.compare_cache,
+                compare_scope=scope,
+            ),
+            cwd=root,
+        )
+        if code != 0:
+            return code
+        renderer_quality = _evaluate_renderer_quality(compare_output_root)
+        preferred = renderer_quality.get('summary', {}).get('preferred_renderer', '')
+        if preferred:
+            emit_line('Renderer quality preferred: {0}'.format(preferred))
+    if report_payload is not None and renderer_quality is not None:
+        report_payload['renderer_quality'] = renderer_quality
+        _write_report(report_path=report_path, payload=report_payload)
+
+    emit_line('Diagram design workflow completed.')
+    if not args.skip_compare:
+        emit_line(
+            'Mermaid layout comparison output: var/artifacts/docs/mermaid/layout-compare',
+        )
+    if report_payload is not None:
+        _write_showcase(
+            showcase_path=showcase_path,
+            report_payload=report_payload,
+            compare_output_root=root / 'var/artifacts/docs/mermaid/layout-compare',
+            selected_outdir=selected_outdir,
+            renderer_quality=renderer_quality,
+        )
+        emit_line('Design showcase: {0}'.format(showcase_path))
+    return 0
+
+
+def _build_likec4_command(*, models_dir: Path, outdir: Path, use_dot: bool) -> List[str]:
+    """Build command for LikeC4 Mermaid generation."""
+    command = [
+        sys.executable,
+        '-m',
+        'di_effect_tooling.tools.likec4',
+        '--',
+        'gen',
+        'mermaid',
+        str(models_dir),
+        '--outdir',
+        str(outdir),
+    ]
+    if use_dot:
+        command.append('--use-dot')
+    return command
+
+
+def _build_compare_command(
+    *,
+    compare_root: Path,
+    compare_jobs: Optional[int],
+    compare_cache: Optional[bool],
+    compare_scope: List[Path],
+) -> List[str]:
+    """Build command for Mermaid layout comparison."""
+    command = build_module_command(
+        'scripts.run.run_mermaid_layout_compare',
+        '--root',
+        str(compare_root),
+    )
+    if compare_jobs is not None:
+        command.extend(['--jobs', str(compare_jobs)])
+    if compare_cache is not None:
+        command.append('--cache' if compare_cache else '--no-cache')
+    command.extend([str(path) for path in compare_scope])
+    return command
+
+
+def _prepare_dir(path: Path) -> None:
+    """Prepare a clean directory."""
+    shutil.rmtree(path, ignore_errors=True)
+    path.mkdir(parents=True, exist_ok=True)
+
+
+def _sync_selected_candidate(source: Path, destination: Path) -> None:
+    """Sync selected candidate directory to destination."""
+    shutil.rmtree(destination, ignore_errors=True)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source, destination)
+
+
+def _count_mmd_files(path: Path) -> int:
+    """Count generated Mermaid .mmd files."""
+    return len(list(path.glob('*.mmd')))
+
+
+def _graphviz_ready() -> bool:
+    """Return whether required Graphviz executables are available."""
+    return _resolve_graphviz_bin_dir() is not None
+
+
+def _resolve_graphviz_bin_dir() -> Optional[Path]:
+    """Resolve Graphviz bin directory from PATH or common install locations."""
+    dot_from_path = find_executable('dot')
+    unflatten_from_path = find_executable('unflatten')
+    if dot_from_path and unflatten_from_path:
+        return Path(dot_from_path).resolve().parent
+    for candidate in _GRAPHVIZ_BIN_CANDIDATES:
+        if (candidate / 'dot.exe').exists() and (candidate / 'unflatten.exe').exists():
+            return candidate
+    return None
+
+
+def _build_env_with_graphviz_bin(graphviz_bin: Path) -> Dict[str, str]:
+    """Build environment with Graphviz bin prepended to PATH."""
+    env = dict(os.environ)
+    current_path = env.get('PATH', '')
+    path_parts = current_path.split(os.pathsep) if current_path else []
+    graphviz_text = str(graphviz_bin)
+    if graphviz_text not in path_parts:
+        env['PATH'] = graphviz_text + os.pathsep + current_path
+    return env
+
+
+def _score_candidate(path: Path) -> Dict[str, object]:
+    """Score a candidate Mermaid directory for readability."""
+    files = list(path.glob('*.mmd'))
+    if not files:
+        return {
+            'score': 0.0,
+            'files': 0,
+            'nodes': 0,
+            'edges': 0,
+            'back_edges': 0,
+            'long_labels': 0,
+            'hubs': 0,
+            'avg_density': 0.0,
+        }
+    total_nodes = 0
+    total_edges = 0
+    total_back_edges = 0
+    total_long_labels = 0
+    total_hubs = 0
+    for file_path in files:
+        text = file_path.read_text(encoding='utf-8-sig', errors='replace')
+        metrics = _score_mermaid_text(text)
+        total_nodes += metrics['nodes']
+        total_edges += metrics['edges']
+        total_back_edges += metrics['back_edges']
+        total_long_labels += metrics['long_labels']
+        total_hubs += metrics['hubs']
+    avg_density = float(total_edges) / float(max(total_nodes, 1))
+    back_edge_ratio = float(total_back_edges) / float(max(total_edges, 1))
+    score = 100.0
+    score -= back_edge_ratio * 40.0
+    score -= max(0.0, avg_density - 1.5) * 12.0
+    score -= float(total_long_labels) * 0.8
+    score -= float(total_hubs) * 2.5
+    score = max(0.0, min(100.0, score))
+    return {
+        'score': round(score, 2),
+        'files': len(files),
+        'nodes': total_nodes,
+        'edges': total_edges,
+        'back_edges': total_back_edges,
+        'long_labels': total_long_labels,
+        'hubs': total_hubs,
+        'avg_density': round(avg_density, 4),
+    }
+
+
+def _select_candidate(scored: Dict[str, Dict[str, object]]) -> Tuple[str, bool]:
+    """Select candidate by score, then deterministic preference for ties."""
+    selected = max(
+        scored,
+        key=lambda name: (
+            float(scored[name]['score']),
+            _CANDIDATE_TIE_PREFERENCE.get(name, 0),
+            name,
+        ),
+    )
+    selected_score = float(scored[selected]['score'])
+    tie_break_applied = (
+        sum(1 for metrics in scored.values() if float(metrics['score']) == selected_score) > 1
+    )
+    return selected, tie_break_applied
+
+
+def _evaluate_renderer_quality(compare_output_root: Path) -> Dict[str, object]:
+    """Evaluate dagre/elk SVG quality and copy best artifacts."""
+    dagre_dir = compare_output_root / 'dagre'
+    elk_dir = compare_output_root / 'elk'
+    best_dir = compare_output_root / 'best'
+    shutil.rmtree(best_dir, ignore_errors=True)
+    best_dir.mkdir(parents=True, exist_ok=True)
+
+    dagre_files = (
+        {path.name: path for path in dagre_dir.glob('*.svg')} if dagre_dir.is_dir() else {}
+    )
+    elk_files = {path.name: path for path in elk_dir.glob('*.svg')} if elk_dir.is_dir() else {}
+    shared_names = sorted(set(dagre_files) & set(elk_files))
+    per_file: Dict[str, Dict[str, object]] = {}
+    renderer_counts = {'dagre': 0, 'elk': 0}
+    dagre_scores: List[float] = []
+    elk_scores: List[float] = []
+
+    for name in shared_names:
+        dagre_metrics = _score_svg_layout(dagre_files[name])
+        elk_metrics = _score_svg_layout(elk_files[name])
+        dagre_scores.append(float(dagre_metrics['score']))
+        elk_scores.append(float(elk_metrics['score']))
+        selected_renderer, tie_break = _select_renderer(
+            dagre_score=float(dagre_metrics['score']),
+            elk_score=float(elk_metrics['score']),
+        )
+        renderer_counts[selected_renderer] += 1
+        selected_source = dagre_files[name] if selected_renderer == 'dagre' else elk_files[name]
+        shutil.copy2(selected_source, best_dir / name)
+        per_file[name] = {
+            'selected_renderer': selected_renderer,
+            'tie_break_applied': tie_break,
+            'dagre': dagre_metrics,
+            'elk': elk_metrics,
+        }
+
+    avg_dagre = (sum(dagre_scores) / len(dagre_scores)) if dagre_scores else 0.0
+    avg_elk = (sum(elk_scores) / len(elk_scores)) if elk_scores else 0.0
+    preferred_renderer, _tie = _select_renderer(dagre_score=avg_dagre, elk_score=avg_elk)
+    return {
+        'summary': {
+            'files_compared': len(shared_names),
+            'selected_counts': renderer_counts,
+            'average_score': {
+                'dagre': round(avg_dagre, 3),
+                'elk': round(avg_elk, 3),
+            },
+            'preferred_renderer': preferred_renderer,
+            'best_output_dir': str(best_dir),
+        },
+        'files': per_file,
+    }
+
+
+def _score_svg_layout(path: Path) -> Dict[str, object]:
+    """Score a rendered Mermaid SVG by layout geometry heuristics."""
+    try:
+        root = ET.fromstring(path.read_text(encoding='utf-8', errors='replace'))
+    except (ET.ParseError, OSError):
+        return {
+            'score': 0.0,
+            'nodes': 0,
+            'overlaps': 0,
+            'crossings': 0,
+            'coverage': 0.0,
+            'aspect_ratio': 0.0,
+        }
+    canvas_w, canvas_h = _parse_canvas_size(root)
+    rects = _extract_node_rects(root)
+    segments = _extract_edge_segments(root)
+    overlaps = _count_rect_overlaps(rects)
+    crossings = _count_segment_crossings(segments)
+
+    if canvas_w <= 0.0 or canvas_h <= 0.0:
+        canvas_w = 1.0
+        canvas_h = 1.0
+    if rects:
+        min_x = min(item[0] for item in rects)
+        min_y = min(item[1] for item in rects)
+        max_x = max(item[0] + item[2] for item in rects)
+        max_y = max(item[1] + item[3] for item in rects)
+        bbox_area = max(0.0, max_x - min_x) * max(0.0, max_y - min_y)
+    else:
+        bbox_area = 0.0
+    canvas_area = max(1.0, canvas_w * canvas_h)
+    coverage = bbox_area / canvas_area
+    aspect_ratio = canvas_w / max(canvas_h, 1.0)
+    # Aim for moderate coverage and wide readability ratio.
+    coverage_penalty = abs(coverage - 0.45) * 42.0
+    aspect_penalty = abs(aspect_ratio - 1.60) * 8.0
+    score = 100.0
+    score -= float(overlaps) * 7.0
+    score -= float(crossings) * 0.55
+    score -= coverage_penalty
+    score -= aspect_penalty
+    score = max(0.0, min(100.0, score))
+    return {
+        'score': round(score, 3),
+        'nodes': len(rects),
+        'overlaps': overlaps,
+        'crossings': crossings,
+        'coverage': round(coverage, 4),
+        'aspect_ratio': round(aspect_ratio, 4),
+    }
+
+
+def _parse_canvas_size(root: ET.Element) -> Tuple[float, float]:
+    """Parse canvas width/height from SVG root."""
+    view_box = root.attrib.get('viewBox', '')
+    view_box_values = [_to_float(item) for item in view_box.split()]
+    if len(view_box_values) == 4 and view_box_values[2] and view_box_values[3]:
+        return max(1.0, view_box_values[2]), max(1.0, view_box_values[3])
+    width = _to_float(root.attrib.get('width', '0'))
+    height = _to_float(root.attrib.get('height', '0'))
+    return max(1.0, width), max(1.0, height)
+
+
+def _extract_node_rects(root: ET.Element) -> List[Tuple[float, float, float, float]]:
+    """Extract node rectangles from Mermaid SVG."""
+    rects: List[Tuple[float, float, float, float]] = []
+    for group in root.iter():
+        if not str(group.tag).endswith('g'):
+            continue
+        group_class = group.attrib.get('class', '')
+        if 'node' not in group_class.split():
+            continue
+        tx, ty = _parse_translate(group.attrib.get('transform', ''))
+        rect = next((item for item in group if str(item.tag).endswith('rect')), None)
+        if rect is None:
+            continue
+        x = tx + _to_float(rect.attrib.get('x', '0'))
+        y = ty + _to_float(rect.attrib.get('y', '0'))
+        w = _to_float(rect.attrib.get('width', '0'))
+        h = _to_float(rect.attrib.get('height', '0'))
+        if w > 0 and h > 0:
+            rects.append((x, y, w, h))
+    return rects
+
+
+def _extract_edge_segments(
+    root: ET.Element,
+) -> List[Tuple[Tuple[float, float], Tuple[float, float]]]:
+    """Extract coarse line segments from Mermaid edge paths."""
+    segments: List[Tuple[Tuple[float, float], Tuple[float, float]]] = []
+    for path in root.iter():
+        if not str(path.tag).endswith('path'):
+            continue
+        d_attr = path.attrib.get('d', '')
+        segment = _path_to_segment(d_attr)
+        if segment is not None:
+            segments.append(segment)
+    return segments
+
+
+def _path_to_segment(d_attr: str) -> Optional[Tuple[Tuple[float, float], Tuple[float, float]]]:
+    """Convert SVG path d-string to a start/end segment."""
+    values = [_to_float(item) for item in _NUMBER_RE.findall(d_attr)]
+    if len(values) < 4:
+        return None
+    return (values[0], values[1]), (values[-2], values[-1])
+
+
+def _parse_translate(transform: str) -> Tuple[float, float]:
+    """Parse translate(x,y) from SVG transform."""
+    match = _TRANSLATE_RE.search(transform)
+    if not match:
+        return 0.0, 0.0
+    x = _to_float(match.group(1))
+    y = _to_float(match.group(2) or '0')
+    return x, y
+
+
+def _to_float(raw: str) -> float:
+    """Convert numeric text (optionally suffixed) into float."""
+    numbers = _NUMBER_RE.findall(raw or '')
+    if not numbers:
+        return 0.0
+    try:
+        return float(numbers[0])
+    except ValueError:
+        return 0.0
+
+
+def _count_rect_overlaps(rects: List[Tuple[float, float, float, float]]) -> int:
+    """Count overlapping rectangle pairs."""
+    overlaps = 0
+    for idx, rect_a in enumerate(rects):
+        ax0, ay0, aw, ah = rect_a
+        ax1 = ax0 + aw
+        ay1 = ay0 + ah
+        for rect_b in rects[idx + 1 :]:
+            bx0, by0, bw, bh = rect_b
+            bx1 = bx0 + bw
+            by1 = by0 + bh
+            if min(ax1, bx1) > max(ax0, bx0) and min(ay1, by1) > max(ay0, by0):
+                overlaps += 1
+    return overlaps
+
+
+def _count_segment_crossings(
+    segments: List[Tuple[Tuple[float, float], Tuple[float, float]]],
+) -> int:
+    """Count proper intersections between segments."""
+    crossings = 0
+    for idx, seg_a in enumerate(segments):
+        for seg_b in segments[idx + 1 :]:
+            if _segments_intersect(seg_a, seg_b):
+                crossings += 1
+    return crossings
+
+
+def _segments_intersect(
+    seg_a: Tuple[Tuple[float, float], Tuple[float, float]],
+    seg_b: Tuple[Tuple[float, float], Tuple[float, float]],
+) -> bool:
+    """Return True when two segments properly intersect."""
+    p1, p2 = seg_a
+    q1, q2 = seg_b
+    if p1 in (q1, q2) or p2 in (q1, q2):
+        return False
+    o1 = _orientation(p1, p2, q1)
+    o2 = _orientation(p1, p2, q2)
+    o3 = _orientation(q1, q2, p1)
+    o4 = _orientation(q1, q2, p2)
+    return o1 != o2 and o3 != o4
+
+
+def _orientation(a: Tuple[float, float], b: Tuple[float, float], c: Tuple[float, float]) -> int:
+    """Return orientation sign for three points."""
+    value = (b[1] - a[1]) * (c[0] - b[0]) - (b[0] - a[0]) * (c[1] - b[1])
+    if abs(value) < 1e-9:
+        return 0
+    return 1 if value > 0 else -1
+
+
+def _select_renderer(*, dagre_score: float, elk_score: float) -> Tuple[str, bool]:
+    """Select renderer by score with deterministic tie preference."""
+    if dagre_score > elk_score:
+        return 'dagre', False
+    if elk_score > dagre_score:
+        return 'elk', False
+    tie_renderer = max(_RENDERER_TIE_PREFERENCE, key=lambda name: _RENDERER_TIE_PREFERENCE[name])
+    return tie_renderer, True
+
+
+def _score_mermaid_text(text: str) -> Dict[str, int]:
+    """Extract graph quality metrics from Mermaid text."""
+    order: Dict[str, int] = {}
+    degree: Dict[str, int] = {}
+    edges: List[tuple] = []
+    long_labels = 0
+    for line in text.splitlines():
+        node_match = _NODE_RE.match(line)
+        if node_match:
+            node_id = node_match.group(1)
+            if node_id not in order:
+                order[node_id] = len(order)
+            degree.setdefault(node_id, 0)
+        edge_match = _EDGE_RE.match(line)
+        if edge_match:
+            src, dst = edge_match.group(1), edge_match.group(2)
+            edges.append((src, dst))
+            degree[src] = degree.get(src, 0) + 1
+            degree[dst] = degree.get(dst, 0) + 1
+        for label in _LABEL_RE.findall(line):
+            if len(label.strip()) > 24:
+                long_labels += 1
+    back_edges = 0
+    for src, dst in edges:
+        if src in order and dst in order and order[dst] < order[src]:
+            back_edges += 1
+    hubs = sum(1 for value in degree.values() if value > 6)
+    return {
+        'nodes': len(order),
+        'edges': len(edges),
+        'back_edges': back_edges,
+        'long_labels': long_labels,
+        'hubs': hubs,
+    }
+
+
+def _write_report(*, report_path: Path, payload: Dict[str, object]) -> None:
+    """Write workflow selection report."""
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+    )
+
+
+def _write_showcase(
+    *,
+    showcase_path: Path,
+    report_payload: Dict[str, object],
+    compare_output_root: Path,
+    selected_outdir: Path,
+    renderer_quality: Optional[Dict[str, object]],
+) -> None:
+    """Write a Markdown showcase with key scores and artifact links."""
+    candidates = report_payload.get('candidates', {})
+    selection = report_payload.get('selection', {})
+    dagre_dir = compare_output_root / 'dagre'
+    elk_dir = compare_output_root / 'elk'
+    dagre_svgs = sorted(dagre_dir.glob('*.svg')) if dagre_dir.is_dir() else []
+    elk_svgs = sorted(elk_dir.glob('*.svg')) if elk_dir.is_dir() else []
+    best_mmd = sorted(selected_outdir.glob('*.mmd')) if selected_outdir.is_dir() else []
+
+    lines = [
+        '# Mermaid Layout Showcase',
+        '',
+        '- Scope: `docs`, `examples`, `README.md`',
+        '- Selected candidate: `{0}`'.format(report_payload.get('selected', '')),
+        '- Selection strategy: `{0}`'.format(selection.get('strategy', '')),
+        '- Tie-break applied: `{0}`'.format(selection.get('tie_break_applied', False)),
+        '- Tie preference: `{0}`'.format(' > '.join(selection.get('preference_order', []))),
+        '- LikeC4 best output files: `{0}` `.mmd` files'.format(len(best_mmd)),
+        '- Layout artifacts: dagre=`{0}`, elk=`{1}` SVG files'.format(
+            len(dagre_svgs),
+            len(elk_svgs),
+        ),
+        '',
+        '## Candidate Scores',
+        '',
+        '| Candidate | Score | Nodes | Edges | BackEdges | LongLabels | Hubs | AvgDensity |',
+        '|---|---:|---:|---:|---:|---:|---:|---:|',
+    ]
+    for name in sorted(candidates):
+        metrics = candidates[name]
+        lines.append(
+            '| `{0}` | {1} | {2} | {3} | {4} | {5} | {6} | {7} |'.format(
+                name,
+                metrics.get('score', ''),
+                metrics.get('nodes', ''),
+                metrics.get('edges', ''),
+                metrics.get('back_edges', ''),
+                metrics.get('long_labels', ''),
+                metrics.get('hubs', ''),
+                metrics.get('avg_density', ''),
+            )
+        )
+    if renderer_quality is not None:
+        summary = renderer_quality.get('summary', {})
+        avg = summary.get('average_score', {})
+        selected_counts = summary.get('selected_counts', {})
+        lines.extend(
+            [
+                '',
+                '## Renderer Quality',
+                '',
+                '- Preferred renderer: `{0}`'.format(summary.get('preferred_renderer', '')),
+                '- Files compared: `{0}`'.format(summary.get('files_compared', 0)),
+                '- Selected counts: dagre=`{0}`, elk=`{1}`'.format(
+                    selected_counts.get('dagre', 0),
+                    selected_counts.get('elk', 0),
+                ),
+                '- Average score: dagre=`{0}`, elk=`{1}`'.format(
+                    avg.get('dagre', 0),
+                    avg.get('elk', 0),
+                ),
+                '- Best SVG output: `{0}`'.format(summary.get('best_output_dir', '')),
+            ]
+        )
+
+    lines.extend(
+        [
+            '',
+            '## Side-by-side Samples',
+            '',
+            '| Diagram | Dagre | ELK |',
+            '|---|---|---|',
+        ]
+    )
+    sample_names = [path.name for path in dagre_svgs[:20] if (elk_dir / path.name).exists()]
+    for name in sample_names:
+        lines.append(
+            '| `{0}` | [dagre]({1}) | [elk]({2}) |'.format(
+                name,
+                (dagre_dir / name).as_posix(),
+                (elk_dir / name).as_posix(),
+            )
+        )
+
+    lines.extend(
+        [
+            '',
+            '## Selected LikeC4 Mermaid Output',
+            '',
+        ]
+    )
+    for path in best_mmd[:12]:
+        lines.append('- [{0}]({1})'.format(path.name, path.as_posix()))
+
+    showcase_path.parent.mkdir(parents=True, exist_ok=True)
+    showcase_path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

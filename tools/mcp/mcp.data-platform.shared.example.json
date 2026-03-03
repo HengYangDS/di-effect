@@ -1,0 +1,54 @@
+{
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json. Data-platform overlay additions (merged on top of default shared profile). Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
+  "mcpServers": {
+    "mysql": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@marcelo-ochoa/server-mysql@1.0.5",
+        "localhost:3306/analytics"
+      ],
+      "env": {
+        "MYSQL_USER": "readonly_user",
+        "MYSQL_PASSWORD": "readonly_password"
+      },
+      "_meta": {
+        "description": "Read-only MySQL schema/query access for connector verification.",
+        "priority": "P1"
+      }
+    },
+    "mssql-reader": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@connorbritain/mssql-mcp-reader@0.3.1"
+      ],
+      "env": {
+        "SERVER_NAME": "localhost",
+        "DATABASE_NAME": "analytics",
+        "SQL_AUTH_MODE": "sql",
+        "SQL_USERNAME": "readonly_user",
+        "SQL_PASSWORD": "readonly_password"
+      },
+      "_meta": {
+        "description": "Read-only SQL Server schema/query access for regression validation.",
+        "priority": "P1"
+      }
+    },
+    "duckdb": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-motherduck==1.0.2",
+        "--db-path",
+        "C:/data/analytics.duckdb"
+      ],
+      "env": {
+        "MOTHERDUCK_TOKEN": "replace_with_motherduck_token"
+      },
+      "_meta": {
+        "description": "DuckDB/MotherDuck local analytics validation for data workflows.",
+        "priority": "P1"
+      }
+    }
+  }
+}

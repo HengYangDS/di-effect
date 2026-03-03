@@ -1,6 +1,6 @@
-"""MCP server for ACP-2 agent automation commands.
+"""MCP server for DECP-2 agent automation commands.
 
-Responsibility: Expose ACP-2 CLI commands via MCP tools.
+Responsibility: Expose DECP-2 CLI commands via MCP tools.
 Usage: Run as an MCP server process for agent orchestration.
 Boundary: Executes local CLI subprocesses only.
 """
@@ -62,7 +62,7 @@ APP_NAME = 'di-effect-agents'
 
 mcp = fastmcp(APP_NAME)
 
-app = typer.Typer(help='di-effect ACP-2 MCP server.', add_completion=False)
+app = typer.Typer(help='di-effect DECP-2 MCP server.', add_completion=False)
 
 
 @app.callback(invoke_without_command=True)
@@ -106,7 +106,7 @@ def run(
 
 @mcp.tool(name='agents_doctor')
 def agents_doctor(json_lines: bool = True) -> Dict[str, object]:
-    """Run ACP-2 doctor diagnostics.
+    """Run DECP-2 doctor diagnostics.
 
     Args:
         json_lines (bool): Whether to emit JSON lines output.
@@ -162,7 +162,7 @@ def agents_status() -> Dict[str, object]:
 
 @mcp.tool(name='agents_task_add')
 def agents_task_add(task_id: str, title: str, priority: int = 2) -> Dict[str, object]:
-    """Add a task to the ACP-2 board.
+    """Add a task to the DECP-2 board.
 
     Args:
         task_id (str): Task identifier.
@@ -265,7 +265,7 @@ def agents_commit_plan(json_lines: bool = False, json_tag: str = '') -> Dict[str
 
 @mcp.tool(name='agents_commit_execute')
 def agents_commit_execute(json_lines: bool = False, json_tag: str = '') -> Dict[str, object]:
-    """Execute a commit with ACP-2 guardrails.
+    """Execute a commit with DECP-2 guardrails.
 
     Args:
         json_lines (bool): Whether to emit JSON lines output.
@@ -312,10 +312,10 @@ def _run_agents(
     json_output: bool = False,
     extra_env: Optional[dict] = None,
 ) -> Dict[str, object]:
-    """Run the ACP-2 CLI and capture JSON output.
+    """Run the DECP-2 CLI and capture JSON output.
 
     Args:
-        args (List[str]): ACP-2 CLI arguments.
+        args (List[str]): DECP-2 CLI arguments.
         json_lines (bool): Whether output is JSON lines.
         json_output (bool): Whether output is JSON object.
         extra_env (Optional[dict]): Environment overrides.

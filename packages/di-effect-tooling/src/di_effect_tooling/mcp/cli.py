@@ -12,6 +12,8 @@ Boundary: Orchestrates CLI flows; delegates to di_effect_tooling.mcp.runtime hel
 import json
 import os
 import sys
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -43,9 +45,12 @@ from di_effect_tooling.mcp.runtime.pycharm import update_pycharm_servers
 from di_effect_tooling.mcp.runtime.smoke import resolve_config
 from di_effect_tooling.mcp.runtime.smoke import run_smoke_sync
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
-from di_effect_tooling.mcp.runtime.templates import load_docs_memory_shared_template_text
+from di_effect_tooling.mcp.runtime.templates import load_data_platform_shared_template_text
+from di_effect_tooling.mcp.runtime.templates import load_docs_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_gitlab_shared_template_text
+from di_effect_tooling.mcp.runtime.templates import load_memory_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_shared_template_text
+from di_effect_tooling.mcp.runtime.templates import load_skills_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_template_text
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.process.commands import find_executable
@@ -61,6 +66,7 @@ __all__ = [
     'smoke',
     'render',
     'doctor',
+    'gate',
     'paths',
     'list_clients',
     'main',
@@ -74,11 +80,108 @@ app = typer.Typer(help='Manage di-effect MCP configs.', add_completion=False)
 _SHARED_PROFILE_DEFAULT = 'default'
 _SHARED_PROFILE_GITLAB = 'gitlab-first'
 _SHARED_PROFILE_DOCS_MEMORY = 'docs-memory'
-_SHARED_PROFILES = (
+_SHARED_PROFILE_DATA_PLATFORM = 'data-platform'
+_SHARED_PROFILE_AGENTIC_MEMORY = 'agentic-memory'
+_SHARED_PROFILE_AGENTIC_CORE = 'agentic-core'
+_SHARED_PROFILE_AGENTIC_VERIFY = 'agentic-verify'
+_SHARED_PROFILE_ALIASES = {
+    _SHARED_PROFILE_AGENTIC_CORE: _SHARED_PROFILE_DEFAULT,
+    _SHARED_PROFILE_AGENTIC_VERIFY: _SHARED_PROFILE_DATA_PLATFORM,
+}
+_SHARED_CANONICAL_PROFILES = (
     _SHARED_PROFILE_DEFAULT,
     _SHARED_PROFILE_GITLAB,
     _SHARED_PROFILE_DOCS_MEMORY,
+    _SHARED_PROFILE_DATA_PLATFORM,
+    _SHARED_PROFILE_AGENTIC_MEMORY,
 )
+_SHARED_PROFILES = _SHARED_CANONICAL_PROFILES + tuple(_SHARED_PROFILE_ALIASES.keys())
+_PROFILE_HELP = (
+    'Shared overlay profile: default/agentic-core, gitlab-first, '
+    'docs-memory, data-platform/agentic-verify, or agentic-memory.'
+)
+_PROFILE_SEGMENT_SHARED = 'shared'
+_PROFILE_SEGMENT_GITLAB = 'gitlab'
+_PROFILE_SEGMENT_DOCS = 'docs'
+_PROFILE_SEGMENT_MEMORY = 'memory'
+_PROFILE_SEGMENT_SKILLS = 'skills'
+_PROFILE_SEGMENT_DATA_PLATFORM = 'data-platform'
+_PROFILE_SEGMENTS = {
+    _SHARED_PROFILE_DEFAULT: (_PROFILE_SEGMENT_SHARED,),
+    _SHARED_PROFILE_GITLAB: (_PROFILE_SEGMENT_GITLAB,),
+    _SHARED_PROFILE_DOCS_MEMORY: (
+        _PROFILE_SEGMENT_SHARED,
+        _PROFILE_SEGMENT_DOCS,
+        _PROFILE_SEGMENT_MEMORY,
+    ),
+    _SHARED_PROFILE_DATA_PLATFORM: (
+        _PROFILE_SEGMENT_SHARED,
+        _PROFILE_SEGMENT_DATA_PLATFORM,
+    ),
+    _SHARED_PROFILE_AGENTIC_MEMORY: (
+        _PROFILE_SEGMENT_SHARED,
+        _PROFILE_SEGMENT_DOCS,
+        _PROFILE_SEGMENT_MEMORY,
+        _PROFILE_SEGMENT_SKILLS,
+    ),
+}
+_GATE_STAGE_PLAN = 'plan'
+_GATE_STAGE_EDIT = 'edit'
+_GATE_STAGE_VALIDATE = 'validate'
+_GATE_STAGE_RELEASE = 'release'
+_GATE_STAGES = (
+    _GATE_STAGE_PLAN,
+    _GATE_STAGE_EDIT,
+    _GATE_STAGE_VALIDATE,
+    _GATE_STAGE_RELEASE,
+)
+_GATE_STAGE_REQUIRED = {
+    _GATE_STAGE_PLAN: (
+        'di-effect-ssot',
+        'di-effect-runbook',
+    ),
+    _GATE_STAGE_EDIT: (
+        'di-effect-ssot',
+        'filesystem',
+    ),
+    _GATE_STAGE_VALIDATE: (
+        'di-effect-ssot',
+        'di-effect-agents',
+    ),
+    _GATE_STAGE_RELEASE: (
+        'di-effect-agents',
+        'di-effect-runbook',
+    ),
+}
+_GATE_PROFILE_STAGE_REQUIRED = {
+    _SHARED_PROFILE_DEFAULT: {},
+    _SHARED_PROFILE_GITLAB: {
+        _GATE_STAGE_PLAN: ('gitlab',),
+        _GATE_STAGE_RELEASE: ('gitlab',),
+    },
+    _SHARED_PROFILE_DOCS_MEMORY: {
+        _GATE_STAGE_PLAN: ('context7', 'docs-mcp-server', 'memory'),
+        _GATE_STAGE_EDIT: ('context7', 'docs-mcp-server', 'memory'),
+    },
+    _SHARED_PROFILE_DATA_PLATFORM: {
+        _GATE_STAGE_VALIDATE: ('mysql', 'mssql-reader', 'duckdb'),
+    },
+    _SHARED_PROFILE_AGENTIC_MEMORY: {
+        _GATE_STAGE_PLAN: (
+            'context7',
+            'docs-mcp-server',
+            'memory',
+            'local-skills',
+            'skills-search',
+        ),
+        _GATE_STAGE_EDIT: (
+            'context7',
+            'memory',
+            'local-skills',
+        ),
+        _GATE_STAGE_VALIDATE: ('memory-local',),
+    },
+}
 
 
 @app.command()
@@ -132,7 +235,7 @@ def install(  # noqa: PLR0913
     profile: str = typer.Option(
         _SHARED_PROFILE_DEFAULT,
         '--profile',
-        help='Shared overlay profile: default, gitlab-first, or docs-memory.',
+        help=_PROFILE_HELP,
     ),
     skip_shared: bool = typer.Option(
         False,
@@ -260,8 +363,16 @@ def install(  # noqa: PLR0913
         emit_line('Updated MCP config:', client['config_path'])
 
     if not args.skip_pycharm:
+        pycharm_servers_value = args.pycharm_servers
+        if _should_enable_all_pycharm_servers(
+            value=pycharm_servers_value,
+            shared=shared,
+            shared_config=args.shared_config,
+            profile=args.profile,
+        ):
+            pycharm_servers_value = 'all'
         server_names = _resolve_pycharm_servers(
-            args.pycharm_servers,
+            pycharm_servers_value,
             template,
             shared,
             runtime_spec.default_server_names,
@@ -444,7 +555,7 @@ def render(  # noqa: PLR0913
     profile: str = typer.Option(
         _SHARED_PROFILE_DEFAULT,
         '--profile',
-        help='Shared overlay profile: default, gitlab-first, or docs-memory.',
+        help=_PROFILE_HELP,
     ),
     skip_shared: bool = typer.Option(
         False,
@@ -577,7 +688,7 @@ def doctor(  # noqa: PLR0913, C901
     profile: str = typer.Option(
         _SHARED_PROFILE_DEFAULT,
         '--profile',
-        help='Shared overlay profile: default, gitlab-first, or docs-memory.',
+        help=_PROFILE_HELP,
     ),
     skip_shared: bool = typer.Option(
         False,
@@ -742,6 +853,199 @@ def doctor(  # noqa: PLR0913, C901
 
 
 @app.command()
+def gate(  # noqa: PLR0913
+    ctx: typer.Context,
+    repo_root_path: Optional[str] = typer.Option(
+        None,
+        '--repo-root',
+        help='Repository root (defaults to auto-detected).',
+    ),
+    python_cmd: str = typer.Option(
+        sys.executable,
+        '--python',
+        help='Python interpreter to resolve MCP python when needed.',
+    ),
+    mcp_python: Optional[str] = typer.Option(
+        None,
+        '--mcp-python',
+        help='Explicit MCP python interpreter.',
+    ),
+    ensure_venv_flag: bool = typer.Option(
+        False,
+        '--ensure-venv',
+        help='Create MCP venv when missing.',
+    ),
+    shared_config: Optional[str] = typer.Option(
+        None,
+        '--shared-config',
+        help='Shared MCP config overlay path.',
+    ),
+    profile: str = typer.Option(
+        _SHARED_PROFILE_DEFAULT,
+        '--profile',
+        help=_PROFILE_HELP,
+    ),
+    skip_shared: bool = typer.Option(
+        False,
+        '--skip-shared',
+        help='Skip merging shared MCP config overlay.',
+    ),
+    stage: str = typer.Option(
+        _GATE_STAGE_VALIDATE,
+        '--stage',
+        help='Agent stage gate: plan, edit, validate, or release.',
+    ),
+    require_servers: Optional[str] = typer.Option(
+        None,
+        '--require-servers',
+        help='Extra comma-separated server names required by this gate.',
+    ),
+    strict: bool = typer.Option(
+        False,
+        '--strict',
+        help='Require each required server to define a valid command or URL.',
+    ),
+    write_event: bool = typer.Option(
+        True,
+        '--event-log/--no-event-log',
+        help='Append gate check events to var/tools/mcp/events.jsonl.',
+    ),
+    event_log_path: Optional[str] = typer.Option(
+        None,
+        '--event-log-path',
+        help='Gate event log path override.',
+    ),
+    json_output: bool = typer.Option(
+        False,
+        '--json',
+        help='Emit gate diagnostics as JSON.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Validate MCP stage requirements and optionally persist gate events.
+
+    Args:
+        ctx (typer.Context): Typer command context.
+        repo_root_path (Optional[str]): Repository root path override.
+        python_cmd (str): Python command used for MCP interpreter resolution.
+        mcp_python (Optional[str]): Explicit MCP Python executable.
+        ensure_venv_flag (bool): Whether to create MCP venv when missing.
+        shared_config (Optional[str]): Shared overlay config path override.
+        profile (str): Shared overlay profile.
+        skip_shared (bool): Whether to skip shared overlay merge.
+        stage (str): Agent stage gate value.
+        require_servers (Optional[str]): Extra required server names.
+        strict (bool): Whether to require command/url endpoints for required servers.
+        write_event (bool): Whether to append gate events to JSONL.
+        event_log_path (Optional[str]): Optional event log path override.
+        json_output (bool): Emit JSON output when true.
+        config_path (Optional[str]): CLI config file path.
+        config_section (Optional[str]): CLI config section name.
+        log_json (bool): Enable JSON logging mode.
+
+    Returns:
+        int: Exit code.
+
+    Raises:
+        SystemExit: If stage/profile/template inputs are invalid.
+    """
+    args = SimpleNamespace(
+        repo_root_path=repo_root_path,
+        python_cmd=python_cmd,
+        mcp_python=mcp_python,
+        ensure_venv_flag=ensure_venv_flag,
+        shared_config=shared_config,
+        profile=profile,
+        skip_shared=skip_shared,
+        stage=stage,
+        require_servers=require_servers,
+        strict=strict,
+        write_event=write_event,
+        event_log_path=event_log_path,
+        json_output=json_output,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+
+    stage_name = _normalize_gate_stage(args.stage)
+    root = resolve_repo_root(args.repo_root_path)
+    root_str = str(root)
+    resolved_python = resolve_mcp_python(
+        root_str,
+        args.mcp_python,
+        args.python_cmd,
+        args.ensure_venv_flag,
+    )
+    try:
+        template_text = load_template_text()
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc
+    template = render_template_text(template_text, root_str, resolved_python)
+    shared = _resolve_shared_overlay(
+        root_str,
+        resolved_python,
+        shared_config=args.shared_config,
+        skip_shared=args.skip_shared,
+        profile=args.profile,
+    )
+    merged: Dict[str, object] = {}
+    if shared:
+        merged = merge_mcp_config(merged, shared, overwrite=False)
+    merged = merge_mcp_config(merged, template, overwrite=True)
+
+    canonical_profile = _canonical_shared_profile(args.profile)
+    required_servers = _resolve_gate_required_servers(
+        canonical_profile,
+        stage_name,
+        args.require_servers,
+    )
+    mcp_servers = merged.get('mcpServers', {})
+    if not isinstance(mcp_servers, dict):
+        mcp_servers = {}
+    available_servers = sorted(mcp_servers.keys())
+    missing_servers = [name for name in required_servers if name not in mcp_servers]
+    invalid_servers = (
+        _resolve_gate_invalid_servers(required_servers, mcp_servers) if args.strict else []
+    )
+    ok = not missing_servers and not invalid_servers
+    payload = {
+        'ok': ok,
+        'profile': canonical_profile,
+        'stage': stage_name,
+        'strict': bool(args.strict),
+        'required_servers': required_servers,
+        'available_servers': available_servers,
+        'missing_servers': missing_servers,
+        'invalid_servers': invalid_servers,
+    }
+    if args.write_event:
+        resolved_event_path = _resolve_gate_event_path(root, args.event_log_path)
+        _append_gate_event(resolved_event_path, payload)
+        payload['event_path'] = str(resolved_event_path)
+
+    if args.json_output:
+        emit_line(json.dumps(payload, indent=2), flush=True)
+    else:
+        emit_line('MCP gate status:', 'ok' if ok else 'failed')
+        emit_line('MCP gate profile:', canonical_profile)
+        emit_line('MCP gate stage:', stage_name)
+        emit_line('MCP gate required servers:', ', '.join(required_servers))
+        if missing_servers:
+            emit_line('MCP gate missing servers:', ', '.join(missing_servers))
+        if invalid_servers:
+            emit_line('MCP gate invalid servers:', ', '.join(invalid_servers))
+    return 0 if ok else 1
+
+
+@app.command()
 def paths(
     ctx: typer.Context,
     repo_root_path: Optional[str] = typer.Option(
@@ -855,7 +1159,7 @@ def _resolve_shared_overlay(
     """
     if skip_shared:
         return None
-    normalized_profile = (profile or _SHARED_PROFILE_DEFAULT).strip().lower()
+    normalized_profile = _normalize_shared_profile(profile)
     if normalized_profile not in _SHARED_PROFILES:
         allowed = ', '.join(_SHARED_PROFILES)
         raise SystemExit(f'Unknown MCP profile: {profile}. Allowed: {allowed}.')
@@ -864,33 +1168,86 @@ def _resolve_shared_overlay(
         if not overlay_path.exists():
             raise SystemExit(f'Shared MCP config not found: {overlay_path}')
         return render_template(overlay_path, repo_root, mcp_python)
-    if normalized_profile == _SHARED_PROFILE_GITLAB:
-        shared_text = load_gitlab_shared_template_text()
-        if not shared_text:
-            return None
-        return render_template_text(shared_text, repo_root, mcp_python)
-    if normalized_profile == _SHARED_PROFILE_DOCS_MEMORY:
-        base_text = load_shared_template_text()
-        docs_text = load_docs_memory_shared_template_text()
-        base_overlay = (
-            render_template_text(base_text, repo_root, mcp_python)
-            if base_text
-            else {'mcpServers': {}}
-        )
-        docs_overlay = (
-            render_template_text(docs_text, repo_root, mcp_python)
-            if docs_text
-            else {'mcpServers': {}}
-        )
-        merged = merge_mcp_config(base_overlay, docs_overlay, overwrite=True)
-        servers = merged.get('mcpServers')
-        if not isinstance(servers, dict) or not servers:
-            return None
-        return merged
-    shared_text = load_shared_template_text()
-    if not shared_text:
+    canonical_profile = _canonical_shared_profile(normalized_profile)
+    return _render_profile_overlay(canonical_profile, repo_root, mcp_python)
+
+
+def _normalize_shared_profile(profile: str) -> str:
+    """Normalize a shared profile value.
+
+    Args:
+        profile (str): Raw profile value.
+
+    Returns:
+        str: Lower-cased profile name, defaulting when missing.
+    """
+    return (profile or _SHARED_PROFILE_DEFAULT).strip().lower()
+
+
+def _canonical_shared_profile(profile: str) -> str:
+    """Resolve profile aliases to canonical profile names.
+
+    Args:
+        profile (str): Raw or aliased shared profile value.
+
+    Returns:
+        str: Canonical shared profile name.
+    """
+    normalized_profile = _normalize_shared_profile(profile)
+    return _SHARED_PROFILE_ALIASES.get(normalized_profile, normalized_profile)
+
+
+def _render_profile_overlay(
+    profile: str,
+    repo_root: str,
+    mcp_python: str,
+) -> Optional[Dict[str, object]]:
+    """Render a canonical shared profile overlay.
+
+    Args:
+        profile (str): Canonical shared profile.
+        repo_root (str): Repository root path.
+        mcp_python (str): MCP python interpreter.
+
+    Returns:
+        Optional[Dict[str, object]]: Rendered overlay payload.
+    """
+    segments = _PROFILE_SEGMENTS.get(profile, (_PROFILE_SEGMENT_SHARED,))
+    merged: Dict[str, object] = {'mcpServers': {}}
+    for segment in segments:
+        segment_text = _load_profile_segment_text(segment)
+        if not segment_text:
+            continue
+        segment_overlay = render_template_text(segment_text, repo_root, mcp_python)
+        merged = merge_mcp_config(merged, segment_overlay, overwrite=True)
+    servers = merged.get('mcpServers')
+    if not isinstance(servers, dict) or not servers:
         return None
-    return render_template_text(shared_text, repo_root, mcp_python)
+    return merged
+
+
+def _load_profile_segment_text(segment: str) -> Optional[str]:
+    """Load profile segment template text.
+
+    Args:
+        segment (str): Profile segment identifier.
+
+    Returns:
+        Optional[str]: Segment template text when available.
+    """
+    if segment == _PROFILE_SEGMENT_SHARED:
+        return load_shared_template_text()
+    if segment == _PROFILE_SEGMENT_GITLAB:
+        return load_gitlab_shared_template_text()
+    if segment == _PROFILE_SEGMENT_DOCS:
+        return load_docs_shared_template_text()
+    if segment == _PROFILE_SEGMENT_MEMORY:
+        return load_memory_shared_template_text()
+    if segment == _PROFILE_SEGMENT_SKILLS:
+        return load_skills_shared_template_text()
+    if segment == _PROFILE_SEGMENT_DATA_PLATFORM:
+        return load_data_platform_shared_template_text()
+    return None
 
 
 def _mcp_available() -> bool:
@@ -954,6 +1311,128 @@ def _parse_csv(value: Optional[str]) -> List[str]:
     return [token.strip() for token in value.split(',') if token.strip()]
 
 
+def _normalize_gate_stage(stage: str) -> str:
+    """Normalize and validate MCP gate stage values.
+
+    Args:
+        stage (str): Raw gate stage value.
+
+    Returns:
+        str: Normalized gate stage.
+
+    Raises:
+        SystemExit: If stage is not recognized.
+    """
+    normalized_stage = (stage or _GATE_STAGE_VALIDATE).strip().lower()
+    if normalized_stage not in _GATE_STAGES:
+        allowed = ', '.join(_GATE_STAGES)
+        raise SystemExit(f'Unknown MCP gate stage: {stage}. Allowed: {allowed}.')
+    return normalized_stage
+
+
+def _resolve_gate_required_servers(
+    profile: str,
+    stage: str,
+    extra_required: Optional[str],
+) -> List[str]:
+    """Resolve required server names for a gate run.
+
+    Args:
+        profile (str): Shared profile.
+        stage (str): Normalized gate stage.
+        extra_required (Optional[str]): Extra comma-separated required servers.
+
+    Returns:
+        List[str]: Ordered unique required servers.
+    """
+    canonical_profile = _canonical_shared_profile(profile)
+    required: List[str] = []
+    required.extend(list(_GATE_STAGE_REQUIRED.get(stage, ())))
+    profile_required = _GATE_PROFILE_STAGE_REQUIRED.get(canonical_profile, {})
+    required.extend(list(profile_required.get(stage, ())))
+    required.extend(_parse_csv(extra_required))
+    deduped: List[str] = []
+    seen = set()
+    for server_name in required:
+        if server_name in seen:
+            continue
+        seen.add(server_name)
+        deduped.append(server_name)
+    return deduped
+
+
+def _resolve_gate_invalid_servers(
+    required_servers: Iterable[str],
+    server_map: Dict[str, object],
+) -> List[str]:
+    """Return required servers that lack a valid command/url endpoint.
+
+    Args:
+        required_servers (Iterable[str]): Server names required by the gate.
+        server_map (Dict[str, object]): Mapping of server names to server payloads.
+
+    Returns:
+        List[str]: Required server names with no valid `command` or `url`.
+    """
+    invalid: List[str] = []
+    for server_name in required_servers:
+        raw_server = server_map.get(server_name)
+        if not _has_gate_endpoint(raw_server):
+            invalid.append(server_name)
+    return invalid
+
+
+def _has_gate_endpoint(raw_server: object) -> bool:
+    """Return whether an MCP server payload has a non-empty command or URL.
+
+    Args:
+        raw_server (object): MCP server payload object.
+
+    Returns:
+        bool: True when `command` or `url` is present and non-empty.
+    """
+    if not isinstance(raw_server, dict):
+        return False
+    command = raw_server.get('command')
+    if isinstance(command, str) and command.strip():
+        return True
+    url = raw_server.get('url')
+    return bool(isinstance(url, str) and url.strip())
+
+
+def _resolve_gate_event_path(root: Path, event_log_path: Optional[str]) -> Path:
+    """Resolve the gate event log path.
+
+    Args:
+        root (Path): Repository root path.
+        event_log_path (Optional[str]): Optional explicit event log path.
+
+    Returns:
+        Path: Absolute event log path.
+    """
+    if event_log_path:
+        return Path(event_log_path).expanduser().resolve()
+    return (root / 'var' / 'tools' / 'mcp' / 'events.jsonl').resolve()
+
+
+def _append_gate_event(path: Path, payload: Dict[str, object]) -> None:
+    """Append a gate event payload as a JSONL line.
+
+    Args:
+        path (Path): JSONL event file path.
+        payload (Dict[str, object]): Event fields to append.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    event: Dict[str, object] = {
+        'event': 'mcp_gate',
+        'timestamp_utc': datetime.now(timezone.utc).isoformat(),
+    }
+    event.update(payload)
+    with path.open('a', encoding='utf-8') as handle:
+        handle.write(json.dumps(event, ensure_ascii=True))
+        handle.write('\n')
+
+
 def _resolve_pycharm_servers(
     value: Optional[str],
     template: Dict[str, object],
@@ -979,6 +1458,34 @@ def _resolve_pycharm_servers(
             return sorted(names)
         return _parse_csv(value)
     return list(default_names)
+
+
+def _should_enable_all_pycharm_servers(
+    *,
+    value: Optional[str],
+    shared: Optional[Dict[str, object]],
+    shared_config: Optional[str],
+    profile: str,
+) -> bool:
+    """Return whether install should auto-enable all PyCharm MCP servers.
+
+    Args:
+        value (Optional[str]): Explicit --pycharm-servers value.
+        shared (Optional[Dict[str, object]]): Resolved shared overlay payload.
+        shared_config (Optional[str]): Explicit shared config override path.
+        profile (str): Selected shared profile.
+
+    Returns:
+        bool: True when all merged servers should be enabled in PyCharm by default.
+    """
+    if value is not None:
+        return False
+    if not shared:
+        return False
+    if shared_config:
+        return True
+    canonical_profile = _canonical_shared_profile(profile)
+    return canonical_profile != _SHARED_PROFILE_DEFAULT
 
 
 def _run_cli(argv: Optional[List[str]] = None, *, prog_name: Optional[str] = None) -> int:

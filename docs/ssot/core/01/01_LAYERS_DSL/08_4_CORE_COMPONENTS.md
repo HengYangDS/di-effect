@@ -96,7 +96,7 @@ def _mermaid_id(dep) -> str:
 def to_mermaid(self) -> str:
     """Export Mermaid definition."""
     lines = [
-        '%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "padding": 25}}}%%',
+        '%%{init: {"theme": "base", "flowchart": {"curve": "basis", "padding": 25}}}%%',
         "flowchart TD",
     ]
     for node in sorted(self._nodes, key=_key_id):

@@ -115,7 +115,7 @@ and data services.
 ### Hot Path Flow (\<=5s)
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   Ingest["Ingest"] --> Normalize["Normalize"] --> Dedupe["Dedupe"] --> Window["Stream window"] --> Base["Minute base v0"] --> Publish["Publish"] --> Patch["Patch v1+"]
   classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
@@ -284,7 +284,7 @@ Minimum inputs:
 Suggested sync flow:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   Monitoring["Monitoring"] --> Score["Health score"] --> Snapshot["Data map snapshot"]
   classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a

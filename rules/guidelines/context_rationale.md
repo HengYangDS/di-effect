@@ -58,22 +58,19 @@ version handling.
 - TypeVars are SSOT in the TypeVar registry (SSOT Reference Map); never redeclare or re-export them.
 
 #### Visibility: Packages, Modules, and Symbols
+
 #### Non-negotiable branch/scope rules
 
 - Branch name: `task/<task-id>` only; other branches are rejected by hooks.
-- Scope: staged paths must be a strict subset of `task.files`; `task.files` must be non-empty; untracked or renamed paths outside `task.files` are rejected.
+
+- Scope: staged paths must be a strict subset of `task.files`; `task.files` must be non-empty;
+  untracked or renamed paths outside `task.files` are rejected.
+
 - Auto-include: disabled (`auto_include_unrelated=false`, `auto_include_untracked=false`).
+
 - Shared files: require a single merge owner; commits to shared paths by non-owner are rejected.
+
 - CI: task branches run scoped checks; full CI gates merges to dev/MR.
-
-- Non-negotiable branch/scope rules
-
-  - Branch name: `task/<task-id>` only; other branches are rejected by hooks.
-  - Scope: staged paths must be a strict subset of `task.files`; `task.files` must be
-    non-empty; untracked or renamed paths outside `task.files` are rejected.
-  - Auto-include: disabled (`auto_include_unrelated=false`, `auto_include_untracked=false`).
-  - Shared files: require a single merge owner; commits to shared paths by non-owner are rejected.
-  - CI: task branches run scoped checks; full CI gates merges to dev/MR.
 
 - Public packages/modules use names without a leading underscore. Private packages/modules use a
   leading underscore and are internal-only.

@@ -1,0 +1,26 @@
+{
+  "_comment": "Skills overlay additions for local skill loading and curated skill discovery.",
+  "mcpServers": {
+    "local-skills": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "local-skills-mcp@0.2.1"
+      ],
+      "env": {
+        "SKILLS_DIR": "${SKILLS_DIR}"
+      },
+      "_meta": {
+        "description": "Load and hot-reload local SKILL.md assets with low context overhead.",
+        "priority": "P1"
+      }
+    },
+    "skills-search": {
+      "url": "https://skills-sh.run.mcp.com.ai/mcp",
+      "_meta": {
+        "description": "Read-only skill discovery endpoint for curated skill candidate lookup.",
+        "priority": "P2"
+      }
+    }
+  }
+}

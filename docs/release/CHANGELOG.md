@@ -21,7 +21,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Removed test matrix gating in the test harness.
 - Renamed non-canonical artifact path lint to `check_noncanonical_artifact_paths.py`; cache envs are
   now `DI_EFFECT_ARTIFACT_PATHS_CACHE` / `DI_EFFECT_ARTIFACT_PATHS_CACHE_PATH`.
-- ACP-2 agent configs are TOML-only; JSON config loading removed (convert JSON configs to TOML
+- DECP-2 agent configs are TOML-only; JSON config loading removed (convert JSON configs to TOML
   manually).
 - Removed `DI_EFFECT_SCRIPTS_ROOTS` alias for resource roots; use `DI_EFFECT_RESOURCE_ROOTS`.
 - Integration bootstrap envs renamed to `MYSQL_BOOTSTRAP_USERS` and `DOLPHINDB_BOOTSTRAP_PASSWORDS`.

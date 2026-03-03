@@ -1,0 +1,26 @@
+{
+  "_comment": "Docs overlay additions for version-aware and local grounded documentation.",
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp@2.1.2"
+      ],
+      "env": {
+        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
+      },
+      "_meta": {
+        "description": "Version-aware library docs retrieval to reduce hallucinations.",
+        "priority": "P1"
+      }
+    },
+    "docs-mcp-server": {
+      "url": "http://localhost:6280/sse",
+      "_meta": {
+        "description": "Grounded local docs index over SSE (run @arabold/docs-mcp-server@2.0.4 separately).",
+        "priority": "P1"
+      }
+    }
+  }
+}

@@ -29,3 +29,5 @@ the parent file as the entry point.
 - [Format Selection Guide](13_FORMAT_SELECTION_GUIDE.md): file format selection guide.
 - [Resource URI Migration Notice](14_RESOURCE_URI_MIGRATION_NOTICE.md): resource URI migration
   notice.
+- [HAOS + DECP Unified Operating Model](15_HAOS_DECP_UNIFIED.md): unified human + agents operating
+  model and rollout path.

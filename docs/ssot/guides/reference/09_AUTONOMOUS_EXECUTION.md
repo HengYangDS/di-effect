@@ -18,6 +18,8 @@
 Autonomous execution is the default operating mode for agents in this repo. It means continuing
 without repeated confirmations while recording assumptions and keeping SSOT, evidence, and safety
 gates consistent.
+For system-level governance and rollout sequencing, see
+`docs/ssot/guides/reference/15_HAOS_DECP_UNIFIED.md`.
 
 ---
 

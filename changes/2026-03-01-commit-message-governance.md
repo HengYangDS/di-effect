@@ -8,8 +8,8 @@
 
 ## Summary
 
-- Standardize commit subjects on Conventional Commits with optional ACP-2 task prefix.
-- Add commit type metadata to ACP-2 tasks and commit templates.
+- Standardize commit subjects on Conventional Commits with optional DECP-2 task prefix.
+- Add commit type metadata to DECP-2 tasks and commit templates.
 - Enforce commit subject and MR title validation in CI.
 
 ---

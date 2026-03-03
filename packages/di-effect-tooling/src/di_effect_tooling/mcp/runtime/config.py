@@ -87,6 +87,7 @@ def render_template_text(template: str, repo_root: str, mcp_python: str) -> Dict
     Raises:
         TypeError: If the rendered payload is not a JSON object.
     """
+    template = template.lstrip('\ufeff')
     mapping = _build_template_vars(repo_root, mcp_python)
     for key, value in mapping.items():
         template = template.replace('${%s}' % key, value)
@@ -108,7 +109,7 @@ def render_template(path: Union[str, Path], repo_root: str, mcp_python: str) -> 
         Dict[str, object]: Rendered MCP config payload.
     """
     template_path = Path(path)
-    template = read_text_optional(template_path, encoding='utf-8', default='')
+    template = read_text_optional(template_path, encoding='utf-8-sig', default='')
     return render_template_text(template, repo_root, mcp_python)
 
 

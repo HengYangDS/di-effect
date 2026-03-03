@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 import subprocess
 
 import pytest
@@ -89,15 +90,15 @@ def test_resolve_shared_overlay_docs_memory_profile_merges_over_default(monkeypa
     )
     monkeypatch.setattr(
         cli_module,
-        'load_docs_memory_shared_template_text',
+        'load_docs_shared_template_text',
         lambda: (
-            '{'
-            '"mcpServers":{'
-            '"context7":{"command":"npx","args":["@upstash/context7-mcp@2.1.2"]},'
-            '"memory":{"command":"npx","args":["mcp-ai-memory@2.0.1"]}'
-            '}'
-            '}'
+            '{"mcpServers":{"context7":{"command":"npx","args":["@upstash/context7-mcp@2.1.2"]}}}'
         ),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_memory_shared_template_text',
+        lambda: '{"mcpServers":{"memory":{"command":"npx","args":["mcp-ai-memory@2.0.1"]}}}',
     )
     payload = cli_module._resolve_shared_overlay(
         str(tmp_path),
@@ -110,6 +111,150 @@ def test_resolve_shared_overlay_docs_memory_profile_merges_over_default(monkeypa
     assert 'filesystem' in servers
     assert 'context7' in servers
     assert servers['memory']['args'] == ['mcp-ai-memory@2.0.1']
+
+
+def test_resolve_shared_overlay_agentic_memory_profile_adds_skills(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        cli_module,
+        'load_shared_template_text',
+        lambda: '{"mcpServers":{"filesystem":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_docs_shared_template_text',
+        lambda: '{"mcpServers":{"context7":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_memory_shared_template_text',
+        lambda: '{"mcpServers":{"memory-local":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_skills_shared_template_text',
+        lambda: '{"mcpServers":{"local-skills":{"command":"npx"}}}',
+    )
+    payload = cli_module._resolve_shared_overlay(
+        str(tmp_path),
+        'python',
+        shared_config=None,
+        skip_shared=False,
+        profile='agentic-memory',
+    )
+    servers = payload['mcpServers']
+    assert 'filesystem' in servers
+    assert 'context7' in servers
+    assert 'memory-local' in servers
+    assert 'local-skills' in servers
+
+
+def test_resolve_shared_overlay_data_platform_profile_merges_over_default(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        cli_module,
+        'load_shared_template_text',
+        lambda: (
+            '{'
+            '"mcpServers":{'
+            '"filesystem":{"command":"npx","args":["@modelcontextprotocol/server-filesystem@2026.1.14"]}'
+            '}'
+            '}'
+        ),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_data_platform_shared_template_text',
+        lambda: (
+            '{'
+            '"mcpServers":{'
+            '"mysql":{"command":"npx","args":["@marcelo-ochoa/server-mysql@1.0.5"]},'
+            '"duckdb":{"command":"uvx","args":["mcp-server-motherduck==1.0.2"]}'
+            '}'
+            '}'
+        ),
+    )
+    payload = cli_module._resolve_shared_overlay(
+        str(tmp_path),
+        'python',
+        shared_config=None,
+        skip_shared=False,
+        profile='data-platform',
+    )
+    servers = payload['mcpServers']
+    assert 'filesystem' in servers
+    assert 'mysql' in servers
+    assert 'duckdb' in servers
+
+
+def test_resolve_shared_overlay_agentic_verify_alias(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli_module, 'load_shared_template_text', lambda: None)
+    monkeypatch.setattr(
+        cli_module,
+        'load_data_platform_shared_template_text',
+        lambda: '{"mcpServers":{"mysql":{"command":"npx"}}}',
+    )
+    payload = cli_module._resolve_shared_overlay(
+        str(tmp_path),
+        'python',
+        shared_config=None,
+        skip_shared=False,
+        profile='agentic-verify',
+    )
+    assert 'mysql' in payload['mcpServers']
+
+
+def test_install_auto_resolves_all_pycharm_servers_for_non_default_profile(monkeypatch, tmp_path):
+    captured = {}
+
+    def _capture_pycharm_servers(value, *_args, **_kwargs):
+        captured['pycharm_servers'] = value
+        return ['di-effect-ssot']
+
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module, 'load_template_text', lambda: '{"mcpServers":{"di-effect-ssot":{}}}'
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {'mcpServers': {'mysql': {}, 'duckdb': {}}},
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [{'key': 'junie', 'config_path': str(tmp_path / 'mcp.json')}],
+    )
+    monkeypatch.setattr(cli_module, 'merge_mcp_config_file', lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_pycharm_servers',
+        _capture_pycharm_servers,
+    )
+    monkeypatch.setattr(cli_module, 'resolve_pycharm_root', lambda *_args: str(tmp_path))
+    monkeypatch.setattr(
+        cli_module,
+        'update_pycharm_servers',
+        lambda *_args, **_kwargs: str(tmp_path / 'options' / 'llm.mcpServers.xml'),
+    )
+    assert (
+        cli_module.install(
+            None,
+            clients=None,
+            skip_ai=False,
+            skip_venv=True,
+            skip_pycharm=False,
+            junie_config=None,
+            ai_config=None,
+            pycharm_servers=None,
+            pycharm_config_root=None,
+            shared_config=None,
+            profile='agentic-verify',
+        )
+        == 0
+    )
+    assert captured['pycharm_servers'] == 'all'
 
 
 def test_install_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_path):
@@ -202,3 +347,117 @@ def test_doctor_strict_fails_when_optional_check_is_missing(monkeypatch, tmp_pat
         ],
     )
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True, strict=True) == 1
+
+
+def test_resolve_gate_required_servers_agentic_memory_plan():
+    required = cli_module._resolve_gate_required_servers(  # noqa: SLF001
+        'agentic-memory',
+        'plan',
+        None,
+    )
+    assert required == [
+        'di-effect-ssot',
+        'di-effect-runbook',
+        'context7',
+        'docs-mcp-server',
+        'memory',
+        'local-skills',
+        'skills-search',
+    ]
+
+
+def test_resolve_gate_required_servers_data_platform_validate():
+    required = cli_module._resolve_gate_required_servers(  # noqa: SLF001
+        'agentic-verify',
+        'validate',
+        None,
+    )
+    assert required == [
+        'di-effect-ssot',
+        'di-effect-agents',
+        'mysql',
+        'mssql-reader',
+        'duckdb',
+    ]
+
+
+def test_gate_fails_when_required_servers_missing(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: (
+            '{'
+            '"mcpServers":{'
+            '"di-effect-ssot":{"command":"python"},'
+            '"di-effect-agents":{"command":"python"}'
+            '}'
+            '}'
+        ),
+    )
+    monkeypatch.setattr(cli_module, '_resolve_shared_overlay', lambda *_args, **_kwargs: {})
+    assert (
+        cli_module.gate(
+            None,
+            profile='data-platform',
+            stage='validate',
+            require_servers=None,
+            strict=True,
+            write_event=False,
+            json_output=True,
+        )
+        == 1
+    )
+
+
+def test_gate_succeeds_and_writes_event(monkeypatch, tmp_path):
+    event_path = tmp_path / 'events.jsonl'
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: (
+            '{'
+            '"mcpServers":{'
+            '"di-effect-ssot":{"command":"python"},'
+            '"di-effect-runbook":{"command":"python"}'
+            '}'
+            '}'
+        ),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'context7': {'command': 'npx'},
+                'docs-mcp-server': {'url': 'http://localhost:6280/sse'},
+                'memory': {'command': 'npx'},
+                'local-skills': {'command': 'npx'},
+                'skills-search': {'url': 'https://skills-sh.run.mcp.com.ai/mcp'},
+            }
+        },
+    )
+    assert (
+        cli_module.gate(
+            None,
+            profile='agentic-memory',
+            stage='plan',
+            require_servers=None,
+            strict=True,
+            event_log_path=str(event_path),
+            json_output=True,
+        )
+        == 0
+    )
+    events = event_path.read_text(encoding='utf-8').strip().splitlines()
+    assert events
+    payload = json.loads(events[-1])
+    assert payload['event'] == 'mcp_gate'
+    assert payload['ok'] is True
+    assert payload['stage'] == 'plan'
+    assert payload['profile'] == 'agentic-memory'

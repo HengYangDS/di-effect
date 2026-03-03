@@ -1,0 +1,54 @@
+{
+  "_comment": "Data-platform overlay additions (merged on top of default shared profile).",
+  "mcpServers": {
+    "mysql": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@marcelo-ochoa/server-mysql@1.0.5",
+        "${MYSQL_CONNECTION_STRING}"
+      ],
+      "env": {
+        "MYSQL_USER": "${MYSQL_USER}",
+        "MYSQL_PASSWORD": "${MYSQL_PASSWORD}"
+      },
+      "_meta": {
+        "description": "Read-only MySQL schema/query access for connector verification.",
+        "priority": "P1"
+      }
+    },
+    "mssql-reader": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@connorbritain/mssql-mcp-reader@0.3.1"
+      ],
+      "env": {
+        "SERVER_NAME": "${MSSQL_SERVER_NAME}",
+        "DATABASE_NAME": "${MSSQL_DATABASE_NAME}",
+        "SQL_AUTH_MODE": "${MSSQL_AUTH_MODE}",
+        "SQL_USERNAME": "${MSSQL_USERNAME}",
+        "SQL_PASSWORD": "${MSSQL_PASSWORD}"
+      },
+      "_meta": {
+        "description": "Read-only SQL Server schema/query access for regression validation.",
+        "priority": "P1"
+      }
+    },
+    "duckdb": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-motherduck==1.0.2",
+        "--db-path",
+        "${DUCKDB_PATH}"
+      ],
+      "env": {
+        "MOTHERDUCK_TOKEN": "${MOTHERDUCK_TOKEN}"
+      },
+      "_meta": {
+        "description": "DuckDB/MotherDuck local analytics validation for data workflows.",
+        "priority": "P1"
+      }
+    }
+  }
+}

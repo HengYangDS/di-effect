@@ -950,6 +950,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['docs_ssot'],
         ),
         _make_step(
+            'Check MCP example overlay sync',
+            [sys.executable, 'scripts/sync/sync_mcp_examples.py', '--check'],
+            requires=['packages', 'cli'],
+        ),
+        _make_step(
             'Check dev requirements',
             [sys.executable, 'scripts/generate/generate_dev_requirements.py', '--check'],
             requires=['packages', 'requirements'],

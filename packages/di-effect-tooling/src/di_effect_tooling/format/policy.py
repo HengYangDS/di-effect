@@ -75,10 +75,18 @@ JSON_ALLOWED_FILES = {
     'tools/likec4/package-lock.json',
     'tools/mcp/mcp.gitlab.shared.example.json',
     'tools/mcp/mcp.docs-memory.shared.example.json',
+    'tools/mcp/mcp.docs.shared.example.json',
+    'tools/mcp/mcp.memory.shared.example.json',
+    'tools/mcp/mcp.skills.shared.example.json',
+    'tools/mcp/mcp.data-platform.shared.example.json',
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json',
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json',
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json',
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json',
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json',
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json',
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs-memory.shared.json',
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json',
 }
 
 JSON_ALLOWED_PREFIXES = {

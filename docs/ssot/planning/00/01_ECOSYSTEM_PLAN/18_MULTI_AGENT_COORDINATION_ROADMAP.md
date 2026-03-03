@@ -14,7 +14,7 @@ Phase 1 (Shared State + Identity):
 
 Phase 2 (Task Intake + Scoring):
 
-- Route work through ACP-2 tasks with explicit scope/priority/files.
+- Route work through DECP-2 tasks with explicit scope/priority/files.
 - Enforce scoring via `.config/tooling/agents/score.toml`.
 - Capture file overlap via `--files-from-git` by default.
 

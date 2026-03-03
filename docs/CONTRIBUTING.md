@@ -128,7 +128,7 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 ## Commit Messages
 
 - Use Conventional Commit headers: `type(scope): summary`.
-- When using ACP-2 tasks, use: `type(scope): task_id | summary`.
+- When using DECP-2 tasks, use: `type(scope): task_id | summary`.
 - For pure human contributions, `task_id |` is optional, but `type` is required.
 - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`,
   `revert`.

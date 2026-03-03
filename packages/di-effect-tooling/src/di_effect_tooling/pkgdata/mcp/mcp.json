@@ -48,7 +48,7 @@
         "PYTHONPATH": "${REPO_PYTHONPATH}"
       },
       "_meta": {
-        "description": "ACP-2 agent coordination bridge.",
+        "description": "DECP-2 agent coordination bridge.",
         "priority": "P0"
       }
     }

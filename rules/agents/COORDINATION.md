@@ -1,4 +1,4 @@
-# Agent Coordination (ACP-2)
+# Agent Coordination (DECP-2)
 
 Purpose: Provide a single, durable coordination protocol for multi-agent work.
 
@@ -31,6 +31,8 @@ Purpose: Provide a single, durable coordination protocol for multi-agent work.
 - Scoring config lives at `.config/tooling/agents/score.toml` (override with `--score-config`).
 - Git config lives at `.config/tooling/agents/git.toml` (override with `--git-config`); keep
   long-lived unattended overrides in `.config/tooling/agents/git.unattended.toml`.
+- Profile templates live under `.config/tooling/agents/profiles/` (`interactive`, `supervised`,
+  `unattended`) and are recommended for mode-specific `--git-config` selection.
 - Priority contributes via `priority_weight` in the score config.
 - Override the coordination root with `AGENTS_DIR` (environment variable) for shared storage.
 
@@ -80,7 +82,9 @@ Use `priority 0..5` consistently to signal urgency and importance:
 
 1. Set `AGENT_ID` (env) or pass `--agent`.
 1. `python -m di_effect_cli.agents.cli init`
-1. `python -m di_effect_cli.agents.cli task add task-1 "Describe the task"`
+1. `python -m di_effect_cli.agents.cli task add task-1 "Describe the task" --scope core`
+   `--goal "Deliver scoped change safely" --acceptance "Policy gates pass"`
+   `--acceptance "Changed tests pass" --risk-budget medium --owner $AGENT_ID`
 1. `python -m di_effect_cli.agents.cli claim task-1`
 1. `python -m di_effect_cli.agents.cli note "Started work" --task task-1`
 1. `python -m di_effect_cli.agents.cli release task-1 --status done`
@@ -90,7 +94,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 ## Core commands
 
 - `init`
-- `task add|update`
+- `task add|update` (`task add` requires `--goal`, `--acceptance`, `--risk-budget`, `--owner`)
 - `task add|update --files-from-git` (capture changed files from `git status`)
 - `task add|update --priority 0..5` (manual priority signal used by scoring)
 - `claim`
@@ -114,6 +118,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 ## Automation
 
 - `doctor`: health checks and suggestions (supports `--json`/`--json-lines`).
+  - JSON summary includes HAOS projection counts in `summary.haos`.
 - `focus`: recommend a next task; add `--claim` to auto-claim; `--json`/`--json-lines` for machine
   output.
 - `doctor --json-lines`: emit JSONL (single-line JSON) summary output.
@@ -128,6 +133,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `autopilot`: hands-free mode that keeps claims alive, auto-claims the best next task, and syncs
   files from `git status` (set `--no-sync-files` to disable). Use `--auto-release-idle` with
   `--release-after-min` and `--release-status` to auto-release idle tasks when git is clean.
+  - Board output includes per-task `haos:` projection and top-line HAOS aggregate counts.
 - `commit`: policy-aware git commit (and optional push) with task/claim guardrails, file limits, and
   branch strategy.
 - `commit --plan --json`: output a machine-readable commit plan without writing to git.
@@ -142,6 +148,28 @@ Use `priority 0..5` consistently to signal urgency and importance:
   non-JSON output for machine consumption.
 - `autopilot --json-lines`: emit only JSONL output and suppress human-readable logs.
 - `autopilot --json-tag <tag>`: pass `tag` into commit JSON output.
+
+### Automated Flow Best Practices
+
+- Keep `AGENT_ID` stable per session and unique across providers.
+- Prefer `max_claims=1` to avoid accidental overlap and commit contention.
+- Use machine-readable output (`--json-lines`) for orchestration and telemetry ingestion.
+- Run a fast quality gate loop continuously (`policy fast + changed tests + fast docs`).
+- Run hardening gates (`policy full + full tests + full docs`) before release cutovers.
+- Default to commit planning first; execute commits only when quality gates pass.
+- Enable bootstrap-from-git when no task is available to keep single-agent automation productive.
+- Use `AGENTS_DIR` (or `--agents-dir`) to isolate state in CI/smoke runs.
+
+### One-Command Workflow
+
+- Quick feedback loop:
+  `python -m scripts.run.run_agentic_workflow --profile quick`
+- Standard engineering loop:
+  `python -m scripts.run.run_agentic_workflow --profile standard`
+- Release hardening loop:
+  `python -m scripts.run.run_agentic_workflow --profile hardening`
+- Execute commit after gates (no push):
+  `python -m scripts.run.run_agentic_workflow --profile standard --commit-execute --no-commit-push`
 
 Example output (`commit --plan --json`):
 

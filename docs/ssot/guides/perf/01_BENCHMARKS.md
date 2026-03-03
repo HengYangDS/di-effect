@@ -25,7 +25,7 @@ benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
 ## Directory Structure
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   Root["di-effect/"]
   Root --> Tests["tests/benchmarks"]

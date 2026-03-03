@@ -18,9 +18,13 @@ from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
 # ============================================================================
 
 __all__ = [
+    'load_data_platform_shared_template_text',
+    'load_docs_shared_template_text',
     'load_docs_memory_shared_template_text',
     'load_gitlab_shared_template_text',
+    'load_memory_shared_template_text',
     'load_shared_template_text',
+    'load_skills_shared_template_text',
     'load_template_text',
 ]
 
@@ -30,7 +34,11 @@ __all__ = [
 
 _TEMPLATE_FILE = 'mcp.json'
 _SHARED_TEMPLATE_FILE = 'mcp.shared.json'
+_DOCS_SHARED_TEMPLATE_FILE = 'mcp.docs.shared.json'
+_MEMORY_SHARED_TEMPLATE_FILE = 'mcp.memory.shared.json'
+_SKILLS_SHARED_TEMPLATE_FILE = 'mcp.skills.shared.json'
 _DOCS_MEMORY_SHARED_TEMPLATE_FILE = 'mcp.docs-memory.shared.json'
+_DATA_PLATFORM_SHARED_TEMPLATE_FILE = 'mcp.data-platform.shared.json'
 _GITLAB_SHARED_TEMPLATE_FILE = 'mcp.gitlab.shared.json'
 
 # ============================================================================
@@ -65,6 +73,33 @@ def load_gitlab_shared_template_text() -> Optional[str]:
     return _load_resource_text(_GITLAB_SHARED_TEMPLATE_FILE, required=False)
 
 
+def load_docs_shared_template_text() -> Optional[str]:
+    """Return the docs shared template overlay text when available.
+
+    Returns:
+        Optional[str]: Docs shared MCP overlay text.
+    """
+    return _load_resource_text(_DOCS_SHARED_TEMPLATE_FILE, required=False)
+
+
+def load_memory_shared_template_text() -> Optional[str]:
+    """Return the memory shared template overlay text when available.
+
+    Returns:
+        Optional[str]: Memory shared MCP overlay text.
+    """
+    return _load_resource_text(_MEMORY_SHARED_TEMPLATE_FILE, required=False)
+
+
+def load_skills_shared_template_text() -> Optional[str]:
+    """Return the skills shared template overlay text when available.
+
+    Returns:
+        Optional[str]: Skills shared MCP overlay text.
+    """
+    return _load_resource_text(_SKILLS_SHARED_TEMPLATE_FILE, required=False)
+
+
 def load_docs_memory_shared_template_text() -> Optional[str]:
     """Return the docs+memory shared template overlay text when available.
 
@@ -72,6 +107,15 @@ def load_docs_memory_shared_template_text() -> Optional[str]:
         Optional[str]: Docs+memory shared MCP overlay text.
     """
     return _load_resource_text(_DOCS_MEMORY_SHARED_TEMPLATE_FILE, required=False)
+
+
+def load_data_platform_shared_template_text() -> Optional[str]:
+    """Return the data-platform shared template overlay text when available.
+
+    Returns:
+        Optional[str]: Data-platform shared MCP overlay text.
+    """
+    return _load_resource_text(_DATA_PLATFORM_SHARED_TEMPLATE_FILE, required=False)
 
 
 # ============================================================================

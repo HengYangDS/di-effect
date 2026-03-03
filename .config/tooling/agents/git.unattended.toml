@@ -9,8 +9,8 @@ footers = ["Task: {task_id}", "Agent: {agent_id}"]
 require_claim = true
 require_clean = true
 require_index_clean = true
-auto_include_unrelated = false
-auto_include_untracked = false
+auto_include_unrelated = true
+auto_include_untracked = true
 allow_untracked = true
 max_files = 200
 max_lines = 2000
@@ -19,9 +19,9 @@ pre_commit_commands = [
   "python -m scripts.checks.check_module_layout --changed-only",
   "python -m scripts.checks.check_visibility_paths --changed-only",
 ]
-push = true
+push = false
 remote = "origin"
 auto_commit = true
-auto_push = true
-auto_commit_plan = false
+auto_push = false
+auto_commit_plan = true
 commit_on_status = ["now", "next", "done"]

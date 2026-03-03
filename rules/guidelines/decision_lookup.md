@@ -42,9 +42,9 @@ Conditional gates (run when relevant; IDs in SSOT Reference Map):
 - Mutation tests (opt-in)
 - Repo hygiene scripts (when artifacts drift)
 
-#### Commit Cadence (ACP-2)
+#### Commit Cadence (DECP-2)
 
-Use the ACP-2 git automation to keep commits small, isolated, and traceable:
+Use the DECP-2 git automation to keep commits small, isolated, and traceable:
 
 - One task per commit; do not mix multiple task scopes.
 - Keep commits small; respect `.config/tooling/agents/git.toml` limits and split if exceeded.

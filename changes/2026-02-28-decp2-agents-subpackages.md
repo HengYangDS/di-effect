@@ -1,4 +1,4 @@
-# ACP-2 Agents Subpackage Refactor
+# DECP-2 Agents Subpackage Refactor
 
 ## Date
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "Docs+memory overlay additions (merged on top of default shared profile).",
+  "_comment": "Legacy docs+memory combined overlay (generated from mcp.docs.shared.json + mcp.memory.shared.json for compatibility; prefer segment overlays).",
   "mcpServers": {
     "context7": {
       "command": "npx",
@@ -46,6 +46,20 @@
       ],
       "_meta": {
         "description": "Fallback graph memory when semantic memory backend is unavailable.",
+        "priority": "P2"
+      }
+    },
+    "memory-local": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@j0hanz/memory-mcp@1.7.0"
+      ],
+      "env": {
+        "MEMORY_DB_PATH": "${MEMORY_DB_PATH}"
+      },
+      "_meta": {
+        "description": "Local SQLite persistent memory for offline and low-latency workflows.",
         "priority": "P2"
       }
     }
