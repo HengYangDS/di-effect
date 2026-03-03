@@ -10,6 +10,7 @@ import re
 import sys
 from datetime import datetime
 from datetime import timezone
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -50,6 +51,28 @@ HOSTED_CI_IGNORE_HEADER = [
 
 DEFAULT_OUTPUT_JSON = 'var/artifacts/compliance/collaboration-hardening.json'
 DEFAULT_OUTPUT_MARKDOWN = 'var/artifacts/compliance/collaboration-hardening.md'
+OPPORTUNITY_ENGINE_TARGETS = (
+    'scripts/_internal/opportunity_engine.py',
+    'scripts/maintenance/auto_optimize_docs.py',
+)
+OPPORTUNITY_ENGINE_REWRITE_PROBES = (
+    (
+        'sync_cli_inventory_check',
+        [sys.executable, '-m', 'scripts.sync.sync_cli_inventory', '--check', '--no-cache'],
+    ),
+    (
+        'generate_completions_check',
+        [sys.executable, '-m', 'scripts.generate.generate_completions', '--check'],
+    ),
+    (
+        'discover_refactor_opportunities',
+        [sys.executable, '-m', 'scripts.maintenance.discover_refactor_opportunities'],
+    ),
+    (
+        'sync_refactor_opportunity_tasks_dry',
+        [sys.executable, '-m', 'scripts.maintenance.sync_refactor_opportunity_tasks'],
+    ),
+)
 
 PRE_PUSH_HOOK_TEMPLATE = """#!/usr/bin/env python
 \"\"\"Git pre-push hook: collaboration hardening + fast local CI.\"\"\"
@@ -267,6 +290,7 @@ def _run_checks(*, root: Path, apply: bool, refresh_cli_metadata: bool) -> List[
     findings.append(_ensure_hosted_ci_ignores(root=root, apply=apply))
     findings.append(_ensure_pre_push_hook(root=root, apply=apply))
     findings.append(_ensure_opportunity_engine_contract(root=root, apply=apply))
+    findings.append(_probe_opportunity_engine_rewrites(root=root, apply=apply))
     if refresh_cli_metadata:
         findings.append(
             _check_command_drift(
@@ -626,6 +650,130 @@ def _opportunity_engine_contract_issues(*, engine_text: str, docs_text: str) -> 
     if re.search(r'(?<!_)execute_opportunity_cycle\(', docs_text):
         issues.append('auto_optimize_docs calls public execute_opportunity_cycle()')
     return issues
+
+
+def _probe_opportunity_engine_rewrites(*, root: Path, apply: bool) -> Dict[str, object]:
+    """Probe suspected commands and report if they rewrite opportunity engine targets."""
+    before_hashes, missing = _collect_target_hashes(root=root, targets=OPPORTUNITY_ENGINE_TARGETS)
+    if missing:
+        return _finding(
+            rule_id='opportunity_engine_rewrite_probe',
+            title='Opportunity engine rewrite probes show no drift',
+            status='open',
+            fixable=False,
+            details='missing target path(s): {0}'.format(', '.join(missing)),
+        )
+    probe_records = []
+    drift_records = []
+    for label, command in OPPORTUNITY_ENGINE_REWRITE_PROBES:
+        code, _, _ = _run_repo_command(root=root, command=command)
+        after_hashes, _ = _collect_target_hashes(root=root, targets=OPPORTUNITY_ENGINE_TARGETS)
+        changed = _changed_target_paths(before=before_hashes, after=after_hashes)
+        record = {
+            'label': label,
+            'exit_code': code,
+            'changed': changed,
+        }
+        probe_records.append(record)
+        if changed:
+            drift_records.append(record)
+        before_hashes = after_hashes
+
+    if not drift_records:
+        return _finding(
+            rule_id='opportunity_engine_rewrite_probe',
+            title='Opportunity engine rewrite probes show no drift',
+            status='pass',
+            details='; '.join(_render_probe_records(probe_records)),
+        )
+
+    drift_details = _format_drift_records(drift_records)
+    engine_path = root / OPPORTUNITY_ENGINE_TARGETS[0]
+    docs_path = root / OPPORTUNITY_ENGINE_TARGETS[1]
+    engine_text = read_text(engine_path, encoding='utf-8-sig')
+    docs_text = read_text(docs_path, encoding='utf-8-sig')
+    issues = _opportunity_engine_contract_issues(engine_text=engine_text, docs_text=docs_text)
+    if not apply:
+        return _finding(
+            rule_id='opportunity_engine_rewrite_probe',
+            title='Opportunity engine rewrite probes show no drift',
+            status='open',
+            fixable=bool(issues),
+            details=drift_details
+            if not issues
+            else '{0}; {1}'.format(drift_details, '; '.join(issues)),
+        )
+    if not issues:
+        return _finding(
+            rule_id='opportunity_engine_rewrite_probe',
+            title='Opportunity engine rewrite probes show no drift',
+            status='open',
+            fixable=False,
+            details='{0}; drift does not match known contract issues'.format(drift_details),
+        )
+    repaired = _ensure_opportunity_engine_contract(root=root, apply=True)
+    final_engine = read_text(engine_path, encoding='utf-8-sig')
+    final_docs = read_text(docs_path, encoding='utf-8-sig')
+    final_issues = _opportunity_engine_contract_issues(
+        engine_text=final_engine,
+        docs_text=final_docs,
+    )
+    if final_issues:
+        return _finding(
+            rule_id='opportunity_engine_rewrite_probe',
+            title='Opportunity engine rewrite probes show no drift',
+            status='error',
+            fixable=True,
+            details='{0}; {1}'.format(drift_details, '; '.join(final_issues)),
+        )
+    repair_status = str(repaired.get('status', 'fixed'))
+    return _finding(
+        rule_id='opportunity_engine_rewrite_probe',
+        title='Opportunity engine rewrite probes show no drift',
+        status='fixed' if repair_status in {'fixed', 'pass'} else 'error',
+        fixable=True,
+        details='{0}; auto-repaired via opportunity_engine_contract'.format(drift_details),
+    )
+
+
+def _collect_target_hashes(
+    *, root: Path, targets: Sequence[str]
+) -> Tuple[Dict[str, str], List[str]]:
+    """Collect sha256 hashes for target files."""
+    hashes: Dict[str, str] = {}
+    missing: List[str] = []
+    for relative in targets:
+        path = root / relative
+        if not path.exists():
+            missing.append(relative)
+            continue
+        hashes[relative] = sha256(path.read_bytes()).hexdigest()
+    return hashes, missing
+
+
+def _changed_target_paths(*, before: Dict[str, str], after: Dict[str, str]) -> List[str]:
+    """Return changed paths between two hash snapshots."""
+    keys = sorted(set(before).intersection(after))
+    return [path for path in keys if before.get(path) != after.get(path)]
+
+
+def _render_probe_records(records: Sequence[Dict[str, object]]) -> List[str]:
+    """Render compact probe records."""
+    rendered: List[str] = []
+    for record in records:
+        label = str(record.get('label', 'probe'))
+        exit_code = int(record.get('exit_code', 0))
+        changed = record.get('changed')
+        changed_paths = changed if isinstance(changed, list) else []
+        marker = ','.join(str(path) for path in changed_paths) if changed_paths else '-'
+        rendered.append('{0}(exit={1},changed={2})'.format(label, exit_code, marker))
+    return rendered
+
+
+def _format_drift_records(records: Sequence[Dict[str, object]]) -> str:
+    """Render drift probe records for finding details."""
+    parts = _render_probe_records(records)
+    return 'drift detected: {0}'.format('; '.join(parts))
 
 
 def _append_gitignore_entries(*, path: Path, missing_entries: Sequence[str]) -> None:

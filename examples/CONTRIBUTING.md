@@ -276,7 +276,7 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 ### Where to Place Your Example
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   examples["examples/"]
   foundations["foundations/"]

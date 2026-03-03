@@ -60,6 +60,16 @@ def run(
         '--auto-fix-cross-platform',
         help='Apply cross-platform safe fixes before CI stages.',
     ),
+    auto_discover_refactor_opportunities: bool = typer.Option(
+        False,
+        '--auto-discover-refactor-opportunities',
+        help='Run refactor opportunity discovery before CI stages.',
+    ),
+    auto_sync_refactor_tasks: bool = typer.Option(
+        False,
+        '--auto-sync-refactor-tasks',
+        help='Sync refactor opportunity tasks after discovery.',
+    ),
     hosted_templates_require_present: bool = typer.Option(
         False,
         '--hosted-templates-require-present',
@@ -79,6 +89,16 @@ def run(
         False,
         '--skip-cross-platform-autofix',
         help='Skip cross-platform autofix stage.',
+    ),
+    skip_refactor_opportunity_scan: bool = typer.Option(
+        False,
+        '--skip-refactor-opportunity-scan',
+        help='Skip refactor opportunity scan stage.',
+    ),
+    skip_refactor_task_sync: bool = typer.Option(
+        False,
+        '--skip-refactor-task-sync',
+        help='Skip refactor opportunity task sync stage.',
     ),
     skip_pre_commit: bool = typer.Option(
         False,
@@ -105,10 +125,14 @@ def run(
         check_hosted_templates=check_hosted_templates,
         auto_optimize_docs=auto_optimize_docs,
         auto_fix_cross_platform=auto_fix_cross_platform,
+        auto_discover_refactor_opportunities=auto_discover_refactor_opportunities,
+        auto_sync_refactor_tasks=auto_sync_refactor_tasks,
         hosted_templates_require_present=hosted_templates_require_present,
         skip_template_check=skip_template_check,
         skip_docs_opportunity_scan=skip_docs_opportunity_scan,
         skip_cross_platform_autofix=skip_cross_platform_autofix,
+        skip_refactor_opportunity_scan=skip_refactor_opportunity_scan,
+        skip_refactor_task_sync=skip_refactor_task_sync,
         skip_pre_commit=skip_pre_commit,
         skip_policy=skip_policy,
         skip_tests=skip_tests,
@@ -125,9 +149,7 @@ def run(
     if normalized_mode not in VALID_MODES:
         valid = ', '.join(sorted(VALID_MODES))
         raise ValueError(f'Invalid --mode "{args.mode}". Expected one of: {valid}')
-
-    if args.hosted_templates_require_present and not args.check_hosted_templates:
-        raise ValueError('--hosted-templates-require-present requires --check-hosted-templates')
+    _validate_options(args)
 
     steps = _select_steps(
         _build_steps(
@@ -135,11 +157,15 @@ def run(
             check_hosted_templates=args.check_hosted_templates,
             auto_optimize_docs=args.auto_optimize_docs,
             auto_fix_cross_platform=args.auto_fix_cross_platform,
+            auto_discover_refactor_opportunities=args.auto_discover_refactor_opportunities,
+            auto_sync_refactor_tasks=args.auto_sync_refactor_tasks,
             hosted_templates_require_present=args.hosted_templates_require_present,
         ),
         skip_template_check=args.skip_template_check,
         skip_docs_opportunity_scan=args.skip_docs_opportunity_scan,
         skip_cross_platform_autofix=args.skip_cross_platform_autofix,
+        skip_refactor_opportunity_scan=args.skip_refactor_opportunity_scan,
+        skip_refactor_task_sync=args.skip_refactor_task_sync,
         skip_pre_commit=args.skip_pre_commit,
         skip_policy=args.skip_policy,
         skip_tests=args.skip_tests,
@@ -163,6 +189,8 @@ def _build_steps(
     check_hosted_templates: bool = False,
     auto_optimize_docs: bool = False,
     auto_fix_cross_platform: bool = False,
+    auto_discover_refactor_opportunities: bool = False,
+    auto_sync_refactor_tasks: bool = False,
     hosted_templates_require_present: bool = False,
 ) -> List[Dict[str, List[str]]]:
     """Build CI steps for a given mode."""
@@ -183,6 +211,17 @@ def _build_steps(
                 'name': 'template_check',
                 'label': 'Checking hosted CI template sync',
                 'command': template_check,
+            }
+        )
+        steps.append(
+            {
+                'name': 'template_check',
+                'label': 'Checking CI template logic consistency',
+                'command': [
+                    sys.executable,
+                    '-m',
+                    'scripts.checks.check_ci_template_consistency',
+                ],
             }
         )
 
@@ -221,6 +260,33 @@ def _build_steps(
             }
         )
 
+    if auto_discover_refactor_opportunities:
+        steps.append(
+            {
+                'name': 'refactor_opportunity_scan',
+                'label': 'Discovering refactor opportunities',
+                'command': [
+                    sys.executable,
+                    '-m',
+                    'scripts.maintenance.discover_refactor_opportunities',
+                ],
+            }
+        )
+
+    if auto_sync_refactor_tasks:
+        steps.append(
+            {
+                'name': 'refactor_task_sync',
+                'label': 'Syncing refactor opportunity tasks',
+                'command': [
+                    sys.executable,
+                    '-m',
+                    'scripts.maintenance.sync_refactor_opportunity_tasks',
+                    '--apply',
+                ],
+            }
+        )
+
     pre_commit = [sys.executable, '-m', 'pre_commit', 'run']
     if mode == 'full':
         pre_commit.extend(['--all-files', '--hook-stage', 'manual', '--color', 'always'])
@@ -246,6 +312,8 @@ def _select_steps(
     skip_template_check: bool,
     skip_docs_opportunity_scan: bool,
     skip_cross_platform_autofix: bool = False,
+    skip_refactor_opportunity_scan: bool = False,
+    skip_refactor_task_sync: bool = False,
     skip_pre_commit: bool,
     skip_policy: bool,
     skip_tests: bool,
@@ -255,11 +323,23 @@ def _select_steps(
         'template_check': skip_template_check,
         'docs_opportunity_scan': skip_docs_opportunity_scan,
         'cross_platform_autofix': skip_cross_platform_autofix,
+        'refactor_opportunity_scan': skip_refactor_opportunity_scan,
+        'refactor_task_sync': skip_refactor_task_sync,
         'pre_commit': skip_pre_commit,
         'policy': skip_policy,
         'tests': skip_tests,
     }
     return [step for step in steps if not skip_flags.get(str(step.get('name')), False)]
+
+
+def _validate_options(args: SimpleNamespace) -> None:
+    """Validate inter-dependent CLI options."""
+    if args.hosted_templates_require_present and not args.check_hosted_templates:
+        raise ValueError('--hosted-templates-require-present requires --check-hosted-templates')
+    if args.auto_sync_refactor_tasks and not args.auto_discover_refactor_opportunities:
+        raise ValueError(
+            '--auto-sync-refactor-tasks requires --auto-discover-refactor-opportunities'
+        )
 
 
 # ============================================================================

@@ -18,8 +18,8 @@ RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomiz
 # ------------------------------------------------------------------------------
 .PHONY: help
 help:
-	@echo "Quality: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast ci-strict ci-autofix gitleaks cross-platform-check cross-platform-fix ci-prepare-github ci-prepare-gitlab ci-templates-check"
-	@echo "Automation: collab-health collab-autofix autonomous-daily autonomous-weekly refactor-opportunities refactor-opportunities-sync destructive-refactor-lane"
+	@echo "Quality: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast ci-strict ci-autofix ci-autopilot-detect ci-autopilot-sync gitleaks cross-platform-check cross-platform-fix ci-prepare-github ci-prepare-gitlab ci-templates-check ci-templates-consistency"
+	@echo "Automation: collab-health collab-autofix autonomous-daily autonomous-weekly autonomous-schedule-plan autonomous-schedule-check autonomous-schedule-apply autonomous-schedule-remove refactor-opportunities refactor-opportunities-sync destructive-refactor-lane"
 	@echo "IDE: ide-check ide-sync ide-apply"
 	@echo "Tests: test test-fast test-changed test-changed-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix"
 	@echo "Benchmarks: benchmark-baseline benchmark-compare"
@@ -35,7 +35,7 @@ help:
 # ------------------------------------------------------------------------------
 # Quality Gates
 # ------------------------------------------------------------------------------
-.PHONY: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast ci-strict ci-autofix gitleaks cross-platform-check cross-platform-fix ci-prepare-github ci-prepare-gitlab ci-templates-check collab-health collab-autofix autonomous-daily autonomous-weekly refactor-opportunities refactor-opportunities-sync destructive-refactor-lane
+.PHONY: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast ci-strict ci-autofix ci-autopilot-detect ci-autopilot-sync gitleaks cross-platform-check cross-platform-fix ci-prepare-github ci-prepare-gitlab ci-templates-check ci-templates-consistency collab-health collab-autofix autonomous-daily autonomous-weekly autonomous-schedule-plan autonomous-schedule-check autonomous-schedule-apply autonomous-schedule-remove refactor-opportunities refactor-opportunities-sync destructive-refactor-lane
 check: policy lint test
 
 policy:
@@ -71,6 +71,12 @@ ci-strict:
 ci-autofix:
 	python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform
 
+ci-autopilot-detect:
+	python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities
+
+ci-autopilot-sync:
+	python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks
+
 gitleaks:
 	python -m scripts.run.run_gitleaks_local
 
@@ -89,6 +95,9 @@ ci-prepare-gitlab:
 ci-templates-check:
 	python -m scripts.sync.sync_ci_templates --target github,gitlab --check
 
+ci-templates-consistency:
+	python -m scripts.checks.check_ci_template_consistency
+
 collab-health:
 	python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open
 
@@ -96,10 +105,22 @@ collab-autofix:
 	python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata
 
 autonomous-daily:
-	python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit
+	python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit --max-changed-files 30
 
 autonomous-weekly:
 	python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly --fail-on-revisit
+
+autonomous-schedule-plan:
+	python -m scripts.maintenance.schedule_autonomous_evolve
+
+autonomous-schedule-check:
+	python -m scripts.maintenance.schedule_autonomous_evolve --check
+
+autonomous-schedule-apply:
+	python -m scripts.maintenance.schedule_autonomous_evolve --apply
+
+autonomous-schedule-remove:
+	python -m scripts.maintenance.schedule_autonomous_evolve --remove
 
 refactor-opportunities:
 	python -m scripts.maintenance.discover_refactor_opportunities

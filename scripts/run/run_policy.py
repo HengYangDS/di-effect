@@ -1142,6 +1142,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
         ),
         _make_step(
+            'Check CI template consistency',
+            [sys.executable, 'scripts/checks/check_ci_template_consistency.py'],
+        ),
+        _make_step(
             'Check format selection',
             [sys.executable, 'scripts/checks/check_format_selection.py'],
             requires=['text'],

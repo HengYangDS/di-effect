@@ -13,12 +13,12 @@ signals and review obligations across docs, see [Documentation Audit](00_DOC_AUD
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 10 total, 0 failed, 0 skipped
-- Coverage (line-rate): 5.62% (source: var/reports/tests/coverage.xml)
+- Tests (latest junit): 2667 total, 0 failed, 0 skipped
+- Coverage (line-rate): 86.67% (source: var/reports/tests/coverage.xml)
 - ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test run: 2026-03-03T20:10:33Z
+- Test run: 2026-03-03T21:01:17Z
 
 <!-- /DOC-AUTO -->
 
@@ -149,7 +149,7 @@ di_effect_core/
 ### High-level dependency sketch (non-exhaustive)
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 22, "padding": 4, "rankSpacing": 26}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   exceptions["exceptions"] --> result["result"]
   result --> runtime["runtime"]

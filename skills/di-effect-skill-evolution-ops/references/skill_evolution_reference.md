@@ -5,6 +5,10 @@
 `discover_skill_opportunities.py` combines these signal sources:
 
 - `var/tools/agents/events.log`: task/file activity density by domain.
+- `var/tools/agents/events.log` event text (`title/goal/reason/...`): semantic domain inference for
+  no-file events and `domain=...` hints.
+- `var/tools/agents/events.log` blocked statuses: explicit friction escalation (`blocked_hits`).
+- Unmapped event paths: dynamic-domain inference with minimum-hit guard to avoid one-off noise.
 - `var/evidence/**/assumptions.json`: `revisit=true` decisions (friction signal).
 - `var/reports/tests/summary.json`: gate failure signal.
 - `var/reports/tests/coverage.xml`: coverage gap and hotspot signal.
@@ -29,6 +33,18 @@ Weights are learned weekly by `tune_skill_opportunity_weights.py` from DECP-2 ta
 - Reopen rate
 - Regression rate
 
+Tuner policy presets:
+
+- `interactive`: higher target + faster step updates for manual short feedback loops.
+- `supervised`: balanced target and sample threshold for human-reviewed weekly cadence.
+- `unattended`: conservative drift for autonomous daily loops (default).
+
+Drift guard:
+
+- Global integer weights are capped per run (`max_global_delta`).
+- Domain multipliers are capped per run (`max_domain_delta`).
+- Missing domain multipliers decay back to `1.0` gradually instead of dropping abruptly.
+
 Output action:
 
 - `update`: mapped skill exists.
@@ -41,6 +57,16 @@ Output action:
 ```bash
 # Learn adaptive scoring weights from recent execution outcomes
 python -m scripts.maintenance.tune_skill_opportunity_weights
+
+# Learn with explicit policy profile (recommended for unattended automation)
+python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended
+
+# Force more aggressive supervised tuning overrides
+python -m scripts.maintenance.tune_skill_opportunity_weights \
+  --profile supervised \
+  --target-completion 0.76 \
+  --max-global-delta 2 \
+  --max-domain-delta 0.10
 
 # Run discovery with defaults
 python -m scripts.maintenance.discover_skill_opportunities
@@ -63,7 +89,8 @@ python -m scripts.maintenance.discover_skill_opportunities \
 ## Continuous Evolution Loop
 
 1. Schedule discovery in unattended workflow:
-1. `scripts/maintenance/autonomous_evolve.py` sync phase runs weekly weight tuning first.
+1. `scripts/maintenance/autonomous_evolve.py` sync phase runs weight tuning first with
+   profile-aware mapping (`daily->unattended`, `weekly->supervised`, `full->interactive`).
 1. `scripts/maintenance/autonomous_evolve.py` sync phase already runs discovery.
 1. Schedule opportunity->task sync:
 1. `scripts/maintenance/autonomous_evolve.py` sync phase runs task sync with `--apply`.

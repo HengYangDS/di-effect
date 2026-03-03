@@ -302,6 +302,32 @@ jobs:
           if-no-files-found: warn
 
   # ---------------------------------------------------------------------------
+  # Scheduled Opportunity Discovery
+  # ---------------------------------------------------------------------------
+  refactor-opportunity-discovery:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'schedule' }}
+    needs: policy
+    steps:
+      - *checkout
+      - *setup-python-312
+      - *upgrade-pip
+      - *install-dev-deps-lock
+      - name: Cross-platform compatibility report
+        run: python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json
+      - name: Discover refactor opportunities
+        run: python -m scripts.maintenance.discover_refactor_opportunities
+      - name: Upload refactor opportunity artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: refactor-opportunities
+          path: |
+            var/artifacts/refactor
+            var/reports/compliance/cross-platform-compat.json
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
   # Scheduled Benchmarks
   # ---------------------------------------------------------------------------
   benchmarks:

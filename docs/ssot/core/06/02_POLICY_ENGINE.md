@@ -59,7 +59,7 @@ This document defines the **policy engine** used to unify semantic validation un
 > **Section Goal**: Show the execution path from context to issues.
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  Ctx([Context]) --> Engine["Policy Engine"]
  Engine --> RuleA["Rule A"]

@@ -58,7 +58,7 @@ These tool-bound files are allowed at repo root (generated files are optional):
 ## Decision Tree
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   S[Need format] --> A{Human edit?}
   A -->|Yes| T[TOML]

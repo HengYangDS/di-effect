@@ -38,6 +38,7 @@ WINDOW_DAYS_DEFAULT = 14
 TOP_DEFAULT = 12
 COVERAGE_SIGNAL_FLOOR = 0.50
 SCORING_WEIGHTS_PATH_DEFAULT = 'var/artifacts/skills/opportunity_weights.json'
+DYNAMIC_DOMAIN_MIN_HITS = 2
 
 DEFAULT_SCORING_WEIGHTS = {
     'task_hit_weight': 3,
@@ -84,6 +85,49 @@ TEXT_DOMAIN_KEYWORDS = {
     'quality-gates': ('coverage', 'test', 'policy', 'lint', 'mypy', 'gate'),
     'skills-platform': ('skill', 'skills', 'agent instruction', 'opportunity'),
     'feature-delivery': ('package', 'module', 'api', 'refactor', 'feature'),
+}
+
+DOMAIN_HINT_RE = re.compile(r'domain=([a-z0-9-]{3,48})')
+
+EVENT_TEXT_FIELDS = (
+    'title',
+    'goal',
+    'reason',
+    'summary',
+    'message',
+    'decision',
+    'context',
+)
+
+DYNAMIC_ROOT_BLACKLIST = {
+    '',
+    '.config',
+    '.github',
+    '.idea',
+    'artifacts',
+    'cache',
+    'changes',
+    'config',
+    'configs',
+    'data',
+    'docs',
+    'examples',
+    'reports',
+    'rules',
+    'scripts',
+    'skills',
+    'src',
+    'test',
+    'tests',
+    'tmp',
+    'tools',
+    'var',
+}
+
+SECOND_SEGMENT_DYNAMIC_ROOTS = {
+    'domains',
+    'pipelines',
+    'services',
 }
 
 # ============================================================================
@@ -430,14 +474,31 @@ def _init_domain_signals() -> Dict[str, Dict[str, object]]:
     domains = set(DOMAIN_SKILL_MAP.keys()) | {'general'}
     result: Dict[str, Dict[str, object]] = {}
     for domain in sorted(domains):
-        result[domain] = {
-            'task_hits': 0,
-            'revisit_hits': 0,
-            'gate_failures': 0,
-            'coverage_gap': 0.0,
-            'samples': [],
-        }
+        _ensure_domain_bucket(result, domain)
     return result
+
+
+def _ensure_domain_bucket(
+    domain_signals: Dict[str, Dict[str, object]],
+    domain: str,
+) -> Dict[str, object]:
+    """Ensure a domain bucket exists and return it."""
+    bucket = domain_signals.get(domain)
+    if isinstance(bucket, dict):
+        return bucket
+    bucket = {
+        'task_hits': 0,
+        'text_hits': 0,
+        'blocked_hits': 0,
+        'dynamic_hits': 0,
+        'revisit_hits': 0,
+        'gate_failures': 0,
+        'coverage_gap': 0.0,
+        'dynamic_domain': domain not in DOMAIN_SKILL_MAP and domain != 'general',
+        'samples': [],
+    }
+    domain_signals[domain] = bucket
+    return bucket
 
 
 def _apply_event_signals(
@@ -450,14 +511,44 @@ def _apply_event_signals(
         ts = _parse_ts(str(row.get('ts') or ''))
         if ts is not None and ts < cutoff:
             continue
+        event_domains = set()
         files = _extract_event_files(row)
-        domains = set()
         for file_path in files:
             domain = _classify_path(file_path)
-            domains.add(domain)
-            _add_sample(domain_signals[domain], file_path)
-        for domain in domains:
-            domain_signals[domain]['task_hits'] = int(domain_signals[domain]['task_hits']) + 1
+            if domain == 'general':
+                inferred = _infer_emerging_domain_from_path(file_path)
+                if inferred:
+                    domain = inferred
+            bucket = _ensure_domain_bucket(domain_signals, domain)
+            event_domains.add(domain)
+            if domain not in DOMAIN_SKILL_MAP and domain != 'general':
+                bucket['dynamic_hits'] = int(bucket.get('dynamic_hits') or 0) + 1
+            _add_sample(bucket, file_path)
+
+        event_text = _extract_event_text(row)
+        text_domain = _classify_text(event_text)
+        if text_domain == 'general':
+            inferred_text_domain = _infer_emerging_domain_from_text(event_text)
+            if inferred_text_domain:
+                text_domain = inferred_text_domain
+        if text_domain != 'general':
+            text_bucket = _ensure_domain_bucket(domain_signals, text_domain)
+            text_bucket['text_hits'] = int(text_bucket.get('text_hits') or 0) + 1
+            event_domains.add(text_domain)
+            if text_domain not in DOMAIN_SKILL_MAP:
+                text_bucket['dynamic_hits'] = int(text_bucket.get('dynamic_hits') or 0) + 1
+            _add_sample(text_bucket, 'event-text: {0}'.format(event_text[:140]))
+
+        if _event_is_blocked(row):
+            blocked_domains = event_domains or {text_domain}
+            for domain in blocked_domains:
+                bucket = _ensure_domain_bucket(domain_signals, domain)
+                bucket['blocked_hits'] = int(bucket.get('blocked_hits') or 0) + 1
+                _add_sample(bucket, 'blocked event')
+
+        for domain in event_domains:
+            bucket = _ensure_domain_bucket(domain_signals, domain)
+            bucket['task_hits'] = int(bucket.get('task_hits') or 0) + 1
 
 
 def _apply_assumption_signals(
@@ -476,8 +567,9 @@ def _apply_assumption_signals(
             ]
         )
         domain = _classify_text(text)
-        domain_signals[domain]['revisit_hits'] = int(domain_signals[domain]['revisit_hits']) + 1
-        _add_sample(domain_signals[domain], 'assumption: {0}'.format(text.strip()[:140]))
+        bucket = _ensure_domain_bucket(domain_signals, domain)
+        bucket['revisit_hits'] = int(bucket.get('revisit_hits') or 0) + 1
+        _add_sample(bucket, 'assumption: {0}'.format(text.strip()[:140]))
 
 
 def _apply_quality_signals(
@@ -485,7 +577,7 @@ def _apply_quality_signals(
     quality: Dict[str, object],
 ) -> None:
     """Apply quality gate and coverage signals to quality domain."""
-    bucket = domain_signals['quality-gates']
+    bucket = _ensure_domain_bucket(domain_signals, 'quality-gates')
     bucket['gate_failures'] = int(quality.get('gate_failures') or 0)
     bucket['coverage_gap'] = float(quality.get('coverage_gap') or 0.0)
     for hotspot in quality.get('hotspots', []):
@@ -509,16 +601,26 @@ def _rank_opportunities(
         if domain == 'general':
             continue
         task_hits = int(signals['task_hits'])
+        text_hits = int(signals.get('text_hits') or 0)
+        blocked_hits = int(signals.get('blocked_hits') or 0)
+        dynamic_hits = int(signals.get('dynamic_hits') or 0)
+        dynamic_domain = bool(signals.get('dynamic_domain'))
         revisit_hits = int(signals['revisit_hits'])
         gate_failures = int(signals['gate_failures'])
         coverage_gap = float(signals['coverage_gap'])
+        blocked_weight = max(2, int(scoring.get('revisit_weight') or 0) // 2)
+        blocked_score = blocked_hits * blocked_weight
         base_score = (
             task_hits * int(scoring.get('task_hit_weight') or 0)
+            + text_hits
             + revisit_hits * int(scoring.get('revisit_weight') or 0)
+            + blocked_score
             + gate_failures * int(scoring.get('gate_failure_weight') or 0)
             + round(coverage_gap * float(scoring.get('coverage_gap_weight') or 0.0))
         )
         score = int(base_score)
+        if dynamic_domain and dynamic_hits < DYNAMIC_DOMAIN_MIN_HITS:
+            continue
         if score <= 0:
             continue
         target_skill = DOMAIN_SKILL_MAP.get(domain, '')
@@ -541,18 +643,24 @@ def _rank_opportunities(
                 'score_multiplier': multiplier,
                 'signals': {
                     'task_hits': task_hits,
+                    'text_hits': text_hits,
+                    'blocked_hits': blocked_hits,
                     'revisit_hits': revisit_hits,
                     'gate_failures': gate_failures,
                     'coverage_gap': round(coverage_gap, 6),
+                    'dynamic_hits': dynamic_hits,
                 },
                 'samples': list(signals['samples']),
                 'rationale': _build_rationale(
                     domain=domain,
                     action=action,
                     task_hits=task_hits,
+                    text_hits=text_hits,
+                    blocked_hits=blocked_hits,
                     revisit_hits=revisit_hits,
                     gate_failures=gate_failures,
                     coverage_gap=coverage_gap,
+                    dynamic_hits=dynamic_hits,
                     score_multiplier=multiplier,
                 ),
             }
@@ -673,11 +781,15 @@ def _render_markdown(payload: Dict[str, object]) -> str:
             signals = item.get('signals', {})
             signal_text = '-'
             if isinstance(signals, dict):
-                signal_text = 'tasks={0}, revisit={1}, gate={2}, cov_gap={3}'.format(
-                    signals.get('task_hits', 0),
-                    signals.get('revisit_hits', 0),
-                    signals.get('gate_failures', 0),
-                    signals.get('coverage_gap', 0),
+                signal_text = (
+                    'tasks={0}, text={1}, blocked={2}, revisit={3}, gate={4}, cov_gap={5}'.format(
+                        signals.get('task_hits', 0),
+                        signals.get('text_hits', 0),
+                        signals.get('blocked_hits', 0),
+                        signals.get('revisit_hits', 0),
+                        signals.get('gate_failures', 0),
+                        signals.get('coverage_gap', 0),
+                    )
                 )
             target = item.get('target_skill') or item.get('suggested_skill_name') or '-'
             lines.append(
@@ -696,7 +808,9 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     lines.append('')
     lines.append('## Automation Loop')
     lines.append('')
-    lines.append('- Tune weekly: `python -m scripts.maintenance.tune_skill_opportunity_weights`')
+    lines.append(
+        '- Tune weekly: `python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended`'
+    )
     lines.append('- Run daily: `python -m scripts.maintenance.discover_skill_opportunities`')
     lines.append(
         '- Sync backlog: `python -m scripts.maintenance.sync_skill_evolution_tasks --apply`'
@@ -720,6 +834,75 @@ def _extract_event_files(row: Dict[str, object]) -> List[str]:
     return []
 
 
+def _extract_event_text(row: Dict[str, object]) -> str:
+    """Extract free-form event text fields for domain inference."""
+    parts: List[str] = []
+    for field in EVENT_TEXT_FIELDS:
+        value = row.get(field)
+        if isinstance(value, str) and value.strip():
+            parts.append(value.strip())
+    payload = row.get('payload')
+    if isinstance(payload, dict):
+        for field in EVENT_TEXT_FIELDS:
+            value = payload.get(field)
+            if isinstance(value, str) and value.strip():
+                parts.append(value.strip())
+        acceptance = payload.get('acceptance')
+        if isinstance(acceptance, list):
+            for item in acceptance:
+                if isinstance(item, str) and item.strip():
+                    parts.append(item.strip())
+    text = ' '.join(parts)
+    return re.sub(r'\s+', ' ', text).strip().lower()
+
+
+def _event_is_blocked(row: Dict[str, object]) -> bool:
+    """Return True when event indicates blocked state."""
+    status = str(row.get('status') or '').strip().lower()
+    if status == 'blocked':
+        return True
+    payload = row.get('payload')
+    if isinstance(payload, dict):
+        nested = str(payload.get('status') or '').strip().lower()
+        if nested == 'blocked':
+            return True
+    return False
+
+
+def _infer_emerging_domain_from_path(path: str) -> str:
+    """Infer a candidate dynamic domain from an unmapped path."""
+    normalized = path.replace('\\', '/').strip().lower().lstrip('./')
+    if not normalized:
+        return ''
+    segments = [item for item in normalized.split('/') if item]
+    if not segments:
+        return ''
+    if len(segments) == 1:
+        # Ignore root-level filenames (Makefile, README, dotfiles) to reduce noise.
+        return ''
+    root = segments[0]
+    token = root
+    if root in SECOND_SEGMENT_DYNAMIC_ROOTS and len(segments) > 1:
+        token = segments[1]
+    token = _slug(token)
+    if token in DYNAMIC_ROOT_BLACKLIST or len(token) < 4:
+        return ''
+    return token
+
+
+def _infer_emerging_domain_from_text(text: str) -> str:
+    """Infer dynamic domain hint from free-form text."""
+    if not text:
+        return ''
+    match = DOMAIN_HINT_RE.search(text)
+    if not match:
+        return ''
+    token = _slug(match.group(1))
+    if token in DYNAMIC_ROOT_BLACKLIST or token in DOMAIN_SKILL_MAP:
+        return ''
+    return token
+
+
 def _classify_path(path: str) -> str:
     """Classify file path into a domain."""
     normalized = path.replace('\\', '/').strip().lower().lstrip('./')
@@ -733,6 +916,9 @@ def _classify_path(path: str) -> str:
 def _classify_text(text: str) -> str:
     """Classify free-form text into a domain by keyword."""
     lower = text.lower()
+    match = DOMAIN_HINT_RE.search(lower)
+    if match:
+        return _slug(match.group(1))
     for domain, keywords in TEXT_DOMAIN_KEYWORDS.items():
         for keyword in keywords:
             if keyword in lower:
@@ -746,6 +932,11 @@ def _suggest_skill_name(domain: str) -> str:
     if not slug:
         slug = 'general'
     return 'di-effect-{0}'.format(slug)
+
+
+def _slug(value: str) -> str:
+    """Normalize slug-like values."""
+    return re.sub(r'[^a-z0-9-]+', '-', value.lower()).strip('-')
 
 
 def _domain_multiplier(scoring: Dict[str, object], domain: str) -> float:
@@ -799,9 +990,12 @@ def _build_rationale(
     domain: str,
     action: str,
     task_hits: int,
+    text_hits: int,
+    blocked_hits: int,
     revisit_hits: int,
     gate_failures: int,
     coverage_gap: float,
+    dynamic_hits: int,
     score_multiplier: float,
 ) -> str:
     """Build a concise rationale string."""
@@ -809,9 +1003,13 @@ def _build_rationale(
         'domain={0}'.format(domain),
         'action={0}'.format(action),
         'task_hits={0}'.format(task_hits),
+        'text_hits={0}'.format(text_hits),
+        'blocked_hits={0}'.format(blocked_hits),
         'revisit_hits={0}'.format(revisit_hits),
         'gate_failures={0}'.format(gate_failures),
     ]
+    if dynamic_hits > 0:
+        parts.append('dynamic_hits={0}'.format(dynamic_hits))
     if coverage_gap > 0:
         parts.append('coverage_gap={0:.3f}'.format(coverage_gap))
     if abs(score_multiplier - 1.0) > 0.001:

@@ -169,6 +169,12 @@ repos:
     language: system
     pass_filenames: false
     files: ^(\.githooks/|\.config/ci/|Makefile|README\.md|docs/|scripts/)
+  - id: check-ci-template-consistency
+    name: Check CI template consistency
+    entry: python -m scripts.checks.check_ci_template_consistency
+    language: system
+    pass_filenames: false
+    files: ^(\.config/ci/.*\.template|scripts/checks/check_ci_template_consistency\.py)
   - id: check-format-selection
     name: Check format selection (SSOT)
     entry: python -m scripts.checks.check_format_selection

@@ -54,7 +54,7 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 > responsibilities, estimated LOC, and dependencies.
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   Root["di_effect_core"]
   Root --> Init["__init__.py API"]
@@ -99,7 +99,7 @@ subsystems.
 **Dependency chain**:
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   ExBase["exceptions/base.py"] --> ResBase["result/base.py"] --> RtEffect["runtime/effect.py"] --> CompCore["computation/core"] --> InjCore["injector/core.py"]
 ```
@@ -287,7 +287,7 @@ Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ## Test Coverage Requirements
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   Tests["tests/"]
   Tests --> Unit["unit/"]

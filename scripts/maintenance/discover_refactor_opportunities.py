@@ -4,8 +4,11 @@
 # Imports
 # ============================================================================
 
+import ast
 import hashlib
 import json
+import re
+from collections import defaultdict
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -15,6 +18,9 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Sequence
+from typing import Set
+from typing import Tuple
 from xml.etree import ElementTree as ET
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -70,6 +76,85 @@ DOMAIN_RULES = [
     (('skills/',), 'skills-platform'),
     (('examples/',), 'feature-delivery'),
 ]
+
+PYTHON_PROFILE_PREFIXES: Tuple[str, ...] = ('packages/', 'scripts/', 'tools/', 'skills/')
+NON_SNAKE_RE = re.compile(r'^[a-z][a-z0-9_]*$')
+DEPRECATED_MARKER_RE = re.compile(
+    r'\b(deprecated|legacy|compatibility\s+shim|compat\s+shim|shim\s+layer|re-?export)\b',
+    flags=re.IGNORECASE,
+)
+GENERIC_FRAGMENTATION_STEMS = {
+    '__init__',
+    'adapters',
+    'api',
+    'app',
+    'base',
+    'cli',
+    'common',
+    'config',
+    'constants',
+    'core',
+    'helpers',
+    'index',
+    'main',
+    'models',
+    'providers',
+    'registry',
+    'runtime',
+    'types',
+    'utils',
+}
+SSOT_SHADOW_DOC_EXCLUDE = {'README.md', 'INDEX.md'}
+DRY_MIN_BODY_LINES = 5
+DRY_MIN_BODY_CHARS = 120
+
+ACTION_PRINCIPLE_LABELS = {
+    'consolidate-ssot-authority': 'SSOT',
+    'extract-shared-kernel': 'DRY',
+    'split-by-responsibility': 'SOLID',
+    'split-by-responsibility-destructive': 'SOLID',
+    'unify-shared-substrate': 'MECE',
+    'remove-reexport-shims': 'No-Shim',
+    'remove-deprecated-surface': 'No-Deprecated',
+}
+
+SIGNAL_PRINCIPLES = {
+    'module_size': ['SOLID'],
+    'event_churn': ['Reliability'],
+    'coverage_gap': ['Quality'],
+    'quality_gate_failures': ['Quality'],
+    'cross_platform_regression': ['Portability'],
+    'dry_duplicate_logic': ['DRY', 'MECE'],
+    'solid_srp_breach': ['SOLID'],
+    'reexport_shim_surface': ['No-Shim', 'SSOT'],
+    'deprecated_surface': ['No-Deprecated'],
+    'mece_fragmentation': ['MECE', 'DRY'],
+    'interface_fragmentation': ['MECE', 'DRY'],
+    'style_drift': ['Consistency'],
+    'ssot_shadow_surface': ['SSOT'],
+    'layer_boundary_violation': ['SOLID', 'MECE'],
+}
+
+CORE_PRINCIPLES: Tuple[str, ...] = (
+    'SSOT',
+    'MECE',
+    'DRY',
+    'SOLID',
+    'No-Shim',
+    'No-Deprecated',
+)
+GENERIC_SYMBOL_NAMES = {
+    'build',
+    'check',
+    'cli',
+    'execute',
+    'main',
+    'parse',
+    'register',
+    'run',
+    'sync',
+    'validate',
+}
 
 # ============================================================================
 # CLI
@@ -210,12 +295,22 @@ def _build_report(  # noqa: PLR0913
     """Build report payload."""
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     catalog: Dict[str, Dict[str, object]] = {}
+    python_profiles = _collect_python_profiles(root)
 
     size_signals = _collect_module_size_signals(root)
     churn_signals = _collect_churn_signals(events_path, cutoff=cutoff)
     coverage_signals = _collect_coverage_signals(coverage_xml_path, target=target_coverage)
     quality_signal = _collect_quality_signal(quality_trends_path, cutoff=cutoff)
     cross_platform_signals = _collect_cross_platform_signals(cross_platform_report_path)
+    ssot_shadow_signals = _collect_ssot_shadow_signals(root)
+    ssot_churn_overlap_signals = _collect_ssot_churn_overlap_signals(events_path, cutoff=cutoff)
+    dry_signals = _collect_dry_duplicate_signals(python_profiles)
+    solid_signals = _collect_solid_signals(python_profiles)
+    shim_signals = _collect_shim_reexport_signals(python_profiles)
+    mece_signals = _collect_mece_fragmentation_signals(python_profiles)
+    interface_signals = _collect_interface_fragmentation_signals(python_profiles)
+    layering_signals = _collect_layer_boundary_signals(python_profiles)
+    style_signals = _collect_style_drift_signals(python_profiles)
 
     _merge_signals(catalog, size_signals)
     _merge_signals(catalog, churn_signals)
@@ -223,11 +318,20 @@ def _build_report(  # noqa: PLR0913
     if quality_signal is not None:
         _merge_signals(catalog, [quality_signal])
     _merge_signals(catalog, cross_platform_signals)
+    _merge_signals(catalog, ssot_shadow_signals)
+    _merge_signals(catalog, ssot_churn_overlap_signals)
+    _merge_signals(catalog, dry_signals)
+    _merge_signals(catalog, solid_signals)
+    _merge_signals(catalog, shim_signals)
+    _merge_signals(catalog, mece_signals)
+    _merge_signals(catalog, interface_signals)
+    _merge_signals(catalog, layering_signals)
+    _merge_signals(catalog, style_signals)
 
     opportunities = _finalize_opportunities(catalog)
     previous = _load_json(previous_report_path)
     _apply_trends(opportunities, previous)
-    opportunities = opportunities[:top]
+    opportunities = _select_top_with_principle_coverage(opportunities, top=top)
     metrics = _build_metrics(opportunities, catalog)
     return {
         'generated_at': _utc_now(),
@@ -248,14 +352,16 @@ def _collect_module_size_signals(root: Path) -> List[Dict[str, object]]:
     """Collect module size based refactor signals."""
     signals: List[Dict[str, object]] = []
     for path in iter_repo_paths_by_suffix(root, suffixes=('.py',)):
-        rel = path.as_posix()
+        rel = _to_repo_relative(root, path)
+        if not rel:
+            continue
         if rel.startswith('var/'):
             continue
         soft = _threshold_for_path(rel, SOFT_LOC_BY_PREFIX)
         hard = _threshold_for_path(rel, HARD_LOC_BY_PREFIX)
         if soft is None or hard is None:
             continue
-        loc = _count_lines(root / rel)
+        loc = _count_lines(path)
         if loc <= soft:
             continue
         score = min(45, 8 + int((loc - soft) / 20))
@@ -441,6 +547,723 @@ def _collect_cross_platform_signals(report_path: Path) -> List[Dict[str, object]
     return signals
 
 
+def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
+    """Collect structural profiles for Python modules."""
+    profiles: List[Dict[str, object]] = []
+    for path in iter_repo_paths_by_suffix(root, suffixes=('.py',)):
+        rel = _to_repo_relative(root, path)
+        if not rel:
+            continue
+        if rel.startswith('var/'):
+            continue
+        if not rel.startswith(PYTHON_PROFILE_PREFIXES):
+            continue
+        try:
+            text = read_text(path, encoding='utf-8', errors='replace')
+        except OSError:
+            continue
+        lines = text.splitlines()
+        loc = len(lines)
+        deprecated_hits = len(DEPRECATED_MARKER_RE.findall(text))
+        profile = {
+            'path': rel,
+            'domain': _classify_domain(rel),
+            'loc': loc,
+            'deprecated_hits': deprecated_hits,
+            'functions': 0,
+            'classes': 0,
+            'public_defs': 0,
+            'imports': 0,
+            'has_all': False,
+            'import_only': False,
+            'function_bodies': [],
+            'public_names': [],
+            'import_modules': [],
+            'branch_count': 0,
+            'max_function_branches': 0,
+        }
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            profiles.append(profile)
+            continue
+
+        import_only = True
+        body_payloads: List[Dict[str, object]] = []
+        import_modules: Set[str] = set()
+        public_names: List[str] = []
+        profile['branch_count'] = _count_branch_nodes(tree)
+        for node in tree.body:
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                profile['imports'] = int(profile['imports']) + 1
+                import_modules.update(_extract_import_modules(node))
+                continue
+            if _is_docstring_expr(node):
+                continue
+            if _is_all_assignment(node):
+                profile['has_all'] = True
+                continue
+            import_only = False
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                profile['functions'] = int(profile['functions']) + 1
+                if not str(node.name).startswith('_'):
+                    profile['public_defs'] = int(profile['public_defs']) + 1
+                    public_names.append(str(node.name))
+                payload = _function_body_payload(node=node, lines=lines)
+                if payload is not None:
+                    body_payloads.append(payload)
+                    profile['max_function_branches'] = max(
+                        int(profile['max_function_branches'] or 0),
+                        int(payload.get('branch_count') or 0),
+                    )
+                continue
+            if isinstance(node, ast.ClassDef):
+                profile['classes'] = int(profile['classes']) + 1
+                if not str(node.name).startswith('_'):
+                    profile['public_defs'] = int(profile['public_defs']) + 1
+                    public_names.append(str(node.name))
+        profile['import_only'] = import_only and int(profile['imports']) > 0
+        profile['function_bodies'] = body_payloads
+        profile['import_modules'] = sorted(import_modules)
+        profile['public_names'] = sorted(set(public_names))
+        profiles.append(profile)
+    return profiles
+
+
+def _is_docstring_expr(node: ast.AST) -> bool:
+    """Return true when node is a module docstring expression."""
+    if not isinstance(node, ast.Expr):
+        return False
+    value = node.value
+    constant_type = getattr(ast, 'Constant', None)
+    if constant_type is not None and isinstance(value, constant_type):
+        return isinstance(getattr(value, 'value', None), str)
+    str_type = getattr(ast, 'Str', None)
+    return str_type is not None and isinstance(value, str_type)
+
+
+def _is_all_assignment(node: ast.AST) -> bool:
+    """Return true when node assigns to __all__ only."""
+    targets: List[ast.AST] = []
+    if isinstance(node, ast.Assign):
+        targets = list(node.targets)
+    elif isinstance(node, ast.AnnAssign):
+        targets = [node.target]
+    if not targets:
+        return False
+    normalized: List[str] = []
+    for target in targets:
+        if isinstance(target, ast.Name):
+            normalized.append(str(target.id))
+    return bool(normalized) and all(name == '__all__' for name in normalized)
+
+
+def _function_body_payload(*, node: ast.AST, lines: Sequence[str]) -> Optional[Dict[str, object]]:
+    """Build duplicate-detection payload for a top-level function body."""
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return None
+    if not node.body:
+        return None
+    body_start = getattr(node.body[0], 'lineno', getattr(node, 'lineno', 1))
+    body_end = _node_end_lineno(node, fallback=len(lines))
+    if body_end < body_start:
+        return None
+    body_lines = list(lines[body_start - 1 : body_end])
+    normalized_parts: List[str] = []
+    for line in body_lines:
+        segment = line.split('#', 1)[0]
+        token = ''.join(ch for ch in segment if not ch.isspace())
+        if token:
+            normalized_parts.append(token)
+    if not normalized_parts:
+        return None
+    normalized_body = '\n'.join(normalized_parts)
+    body_line_count = max(0, body_end - body_start + 1)
+    if body_line_count < DRY_MIN_BODY_LINES:
+        return None
+    if len(normalized_body) < DRY_MIN_BODY_CHARS:
+        return None
+    digest = hashlib.sha1(normalized_body.encode('utf-8')).hexdigest()
+    return {
+        'digest': digest,
+        'body_lines': body_line_count,
+        'name': str(node.name),
+        'branch_count': _count_branch_nodes(node),
+    }
+
+
+def _extract_import_modules(node: ast.AST) -> List[str]:
+    """Extract canonical module tokens from import nodes."""
+    modules: Set[str] = set()
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            name = str(getattr(alias, 'name', '') or '').strip()
+            if name:
+                modules.add(name)
+    elif isinstance(node, ast.ImportFrom):
+        module = str(getattr(node, 'module', '') or '').strip()
+        if module:
+            modules.add(module)
+        for alias in node.names:
+            alias_name = str(getattr(alias, 'name', '') or '').strip()
+            if module and alias_name:
+                modules.add('{0}.{1}'.format(module, alias_name))
+    return sorted(modules)
+
+
+def _count_branch_nodes(node: ast.AST) -> int:
+    """Count branch/control-flow nodes as a lightweight complexity signal."""
+    branch_nodes = (
+        ast.If,
+        ast.For,
+        ast.AsyncFor,
+        ast.While,
+        ast.Try,
+        ast.With,
+        ast.AsyncWith,
+        ast.BoolOp,
+    )
+    match_type = getattr(ast, 'Match', None)
+    if match_type is not None:
+        branch_nodes = (*branch_nodes, match_type)
+    return sum(1 for child in ast.walk(node) if isinstance(child, branch_nodes))
+
+
+def _node_end_lineno(node: ast.AST, *, fallback: int) -> int:
+    """Return safe end line for an AST node."""
+    end = getattr(node, 'end_lineno', None)
+    if isinstance(end, int) and end >= 1:
+        return end
+    lineno = getattr(node, 'lineno', 1)
+    if not isinstance(lineno, int) or lineno < 1:
+        lineno = 1
+    return min(max(lineno, 1), max(fallback, 1))
+
+
+def _collect_dry_duplicate_signals(
+    profiles: Sequence[Dict[str, object]],
+) -> List[Dict[str, object]]:
+    """Collect DRY duplicate-function-body signals."""
+    groups: Dict[str, List[Dict[str, object]]] = defaultdict(list)
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        domain = str(profile.get('domain') or _classify_domain(path))
+        payloads = profile.get('function_bodies')
+        if not isinstance(payloads, list):
+            continue
+        for payload in payloads:
+            if not isinstance(payload, dict):
+                continue
+            digest = str(payload.get('digest') or '')
+            if not digest:
+                continue
+            groups[digest].append(
+                {
+                    'path': path,
+                    'domain': domain,
+                    'body_lines': int(payload.get('body_lines') or 0),
+                    'name': str(payload.get('name') or ''),
+                }
+            )
+
+    path_buckets: Dict[str, Dict[str, object]] = {}
+    for rows in groups.values():
+        files = sorted({str(item.get('path') or '') for item in rows if item.get('path')})
+        if len(files) < 2:
+            continue
+        domains = sorted(
+            {str(item.get('domain') or '') for item in rows if str(item.get('domain') or '')}
+        )
+        max_body_lines = max(int(item.get('body_lines') or 0) for item in rows)
+        if len(files) == 2 and max_body_lines < 12:
+            continue
+        function_names = sorted({str(item.get('name') or '') for item in rows if item.get('name')})
+        for path in files:
+            bucket = path_buckets.get(path)
+            if bucket is None:
+                bucket = {
+                    'path': path,
+                    'domain': _classify_domain(path),
+                    'group_count': 0,
+                    'max_group_size': 0,
+                    'max_body_lines': 0,
+                    'domain_span': 0,
+                    'sample_paths': [],
+                    'sample_functions': [],
+                }
+                path_buckets[path] = bucket
+            bucket['group_count'] = int(bucket.get('group_count') or 0) + 1
+            bucket['max_group_size'] = max(int(bucket.get('max_group_size') or 0), len(files))
+            bucket['max_body_lines'] = max(int(bucket.get('max_body_lines') or 0), max_body_lines)
+            bucket['domain_span'] = max(int(bucket.get('domain_span') or 0), len(domains))
+            sample_paths = {str(value) for value in bucket.get('sample_paths', [])}
+            sample_paths.update(files[:6])
+            bucket['sample_paths'] = sorted(sample_paths)[:6]
+            sample_functions = {str(value) for value in bucket.get('sample_functions', [])}
+            sample_functions.update(function_names[:6])
+            bucket['sample_functions'] = sorted(sample_functions)[:6]
+
+    signals: List[Dict[str, object]] = []
+    for path, bucket in sorted(path_buckets.items(), key=lambda item: item[0]):
+        group_count = int(bucket.get('group_count') or 0)
+        max_group_size = int(bucket.get('max_group_size') or 0)
+        max_body_lines = int(bucket.get('max_body_lines') or 0)
+        domain_span = int(bucket.get('domain_span') or 0)
+        score = min(
+            34,
+            8 + group_count * 3 + max_group_size + max(0, (max_body_lines - 8) // 8),
+        )
+        action = (
+            'unify-shared-substrate'
+            if max_group_size >= 4 and domain_span >= 2
+            else 'extract-shared-kernel'
+        )
+        destructive = max_group_size >= 5 or (
+            action == 'unify-shared-substrate' and group_count >= 2
+        )
+        signals.append(
+            {
+                'key': path,
+                'path': path,
+                'domain': str(bucket.get('domain') or _classify_domain(path)),
+                'signal': 'dry_duplicate_logic',
+                'score': score,
+                'destructive_candidate': destructive,
+                'details': {
+                    'group_count': group_count,
+                    'duplicate_group_size': max_group_size,
+                    'max_body_lines': max_body_lines,
+                    'domain_span': domain_span,
+                    'sample_paths': list(bucket.get('sample_paths') or []),
+                    'sample_functions': list(bucket.get('sample_functions') or []),
+                },
+                'action': action,
+            }
+        )
+    return signals
+
+
+def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+    """Collect SOLID/SRP structural signals for oversized responsibility surfaces."""
+    signals: List[Dict[str, object]] = []
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        if not path:
+            continue
+        loc = int(profile.get('loc') or 0)
+        public_defs = int(profile.get('public_defs') or 0)
+        functions = int(profile.get('functions') or 0)
+        classes = int(profile.get('classes') or 0)
+        branch_count = int(profile.get('branch_count') or 0)
+        max_function_branches = int(profile.get('max_function_branches') or 0)
+        if loc < 320 and public_defs < 12 and max_function_branches < 16:
+            continue
+        score = min(
+            40,
+            10
+            + max(0, public_defs - 12) * 2
+            + max(0, (loc - 320) // 120)
+            + max(0, (max_function_branches - 12) // 3)
+            + max(0, (branch_count - 50) // 15),
+        )
+        destructive = (
+            public_defs >= 24
+            or loc >= 900
+            or max_function_branches >= 24
+            or branch_count >= 150
+        )
+        signals.append(
+            {
+                'key': path,
+                'path': path,
+                'domain': str(profile.get('domain') or _classify_domain(path)),
+                'signal': 'solid_srp_breach',
+                'score': score,
+                'destructive_candidate': destructive,
+                'details': {
+                    'loc': loc,
+                    'public_defs': public_defs,
+                    'functions': functions,
+                    'classes': classes,
+                    'branch_count': branch_count,
+                    'max_function_branches': max_function_branches,
+                },
+                'action': (
+                    'split-by-responsibility-destructive'
+                    if destructive
+                    else 'split-by-responsibility'
+                ),
+            }
+        )
+    return signals
+
+
+def _collect_shim_reexport_signals(
+    profiles: Sequence[Dict[str, object]],
+) -> List[Dict[str, object]]:
+    """Collect no-deprecated/no-shim signals."""
+    signals: List[Dict[str, object]] = []
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        if not path or not path.startswith(('packages/', 'scripts/')):
+            continue
+        loc = int(profile.get('loc') or 0)
+        imports = int(profile.get('imports') or 0)
+        has_all = bool(profile.get('has_all', False))
+        import_only = bool(profile.get('import_only', False))
+        deprecated_hits = int(profile.get('deprecated_hits') or 0)
+        domain = str(profile.get('domain') or _classify_domain(path))
+
+        if import_only and has_all and imports >= 2 and loc <= 160:
+            score = min(28, 8 + imports * 3)
+            signals.append(
+                {
+                    'key': path,
+                    'path': path,
+                    'domain': domain,
+                    'signal': 'reexport_shim_surface',
+                    'score': score,
+                    'destructive_candidate': True,
+                    'details': {'imports': imports, 'has_all': has_all, 'loc': loc},
+                    'action': 'remove-reexport-shims',
+                }
+            )
+        if deprecated_hits >= 2:
+            score = min(24, 8 + deprecated_hits * 3)
+            signals.append(
+                {
+                    'key': path,
+                    'path': path,
+                    'domain': domain,
+                    'signal': 'deprecated_surface',
+                    'score': score,
+                    'destructive_candidate': deprecated_hits >= 4,
+                    'details': {'deprecated_hits': deprecated_hits, 'loc': loc},
+                    'action': 'remove-deprecated-surface',
+                }
+            )
+    return signals
+
+
+def _collect_mece_fragmentation_signals(
+    profiles: Sequence[Dict[str, object]],
+) -> List[Dict[str, object]]:
+    """Collect MECE fragmentation signals for convergent substrate candidates."""
+    by_stem: Dict[str, List[Dict[str, object]]] = defaultdict(list)
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        if not path:
+            continue
+        stem = Path(path).stem
+        token = stem.lower()
+        if len(token) < 4 or token in GENERIC_FRAGMENTATION_STEMS:
+            continue
+        by_stem[token].append(profile)
+
+    signals: List[Dict[str, object]] = []
+    for stem, rows in sorted(by_stem.items(), key=lambda item: item[0]):
+        files = sorted({str(item.get('path') or '') for item in rows if item.get('path')})
+        domains = sorted(
+            {str(item.get('domain') or '') for item in rows if str(item.get('domain') or '')}
+        )
+        if len(files) < 4 or len(domains) < 2:
+            continue
+        score = min(30, 8 + len(files) + max(0, len(domains) - 1) * 3)
+        signals.append(
+            {
+                'key': '__domain__/core-architecture/mece-fragmentation/{0}'.format(stem),
+                'path': None,
+                'domain': 'core-architecture',
+                'signal': 'mece_fragmentation',
+                'score': score,
+                'destructive_candidate': len(files) >= 8,
+                'details': {
+                    'stem': stem,
+                    'file_count': len(files),
+                    'domain_count': len(domains),
+                    'sample_files': files[:8],
+                    'domains': domains,
+                },
+                'action': 'unify-shared-substrate',
+            }
+        )
+    return signals
+
+
+def _collect_interface_fragmentation_signals(
+    profiles: Sequence[Dict[str, object]],
+) -> List[Dict[str, object]]:
+    """Collect repeated public API symbol fragmentation (abstraction candidates)."""
+    by_symbol: Dict[str, List[Dict[str, str]]] = defaultdict(list)
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        if not path:
+            continue
+        names = profile.get('public_names')
+        if not isinstance(names, list):
+            continue
+        domain = str(profile.get('domain') or _classify_domain(path))
+        for raw in names:
+            name = str(raw or '').strip()
+            token = name.lower()
+            if len(token) < 6:
+                continue
+            if token in GENERIC_SYMBOL_NAMES:
+                continue
+            by_symbol[token].append({'path': path, 'domain': domain})
+
+    path_buckets: Dict[str, Dict[str, object]] = {}
+    for symbol, rows in sorted(by_symbol.items(), key=lambda item: item[0]):
+        files = sorted({str(item.get('path') or '') for item in rows if item.get('path')})
+        domains = sorted(
+            {str(item.get('domain') or '') for item in rows if str(item.get('domain') or '')}
+        )
+        if len(files) < 3 or len(domains) < 2:
+            continue
+        for path in files:
+            bucket = path_buckets.get(path)
+            if bucket is None:
+                bucket = {
+                    'path': path,
+                    'domain': _classify_domain(path),
+                    'symbol_count': 0,
+                    'max_file_count': 0,
+                    'max_domain_count': 0,
+                    'sample_symbols': [],
+                    'sample_paths': [],
+                }
+                path_buckets[path] = bucket
+            bucket['symbol_count'] = int(bucket.get('symbol_count') or 0) + 1
+            bucket['max_file_count'] = max(int(bucket.get('max_file_count') or 0), len(files))
+            bucket['max_domain_count'] = max(int(bucket.get('max_domain_count') or 0), len(domains))
+            sample_symbols = {str(item) for item in bucket.get('sample_symbols', [])}
+            sample_symbols.add(symbol)
+            bucket['sample_symbols'] = sorted(sample_symbols)[:8]
+            sample_paths = {str(item) for item in bucket.get('sample_paths', [])}
+            sample_paths.update(files[:8])
+            bucket['sample_paths'] = sorted(sample_paths)[:8]
+
+    signals: List[Dict[str, object]] = []
+    for path, bucket in sorted(path_buckets.items(), key=lambda item: item[0]):
+        symbol_count = int(bucket.get('symbol_count') or 0)
+        max_file_count = int(bucket.get('max_file_count') or 0)
+        max_domain_count = int(bucket.get('max_domain_count') or 0)
+        score = min(
+            26,
+            8 + symbol_count * 2 + max_file_count + max(0, max_domain_count - 1) * 2,
+        )
+        signals.append(
+            {
+                'key': path,
+                'path': path,
+                'domain': str(bucket.get('domain') or _classify_domain(path)),
+                'signal': 'interface_fragmentation',
+                'score': score,
+                'destructive_candidate': (
+                    max_file_count >= 8 and max_domain_count >= 3 and symbol_count >= 2
+                ),
+                'details': {
+                    'symbol_count': symbol_count,
+                    'max_file_count': max_file_count,
+                    'max_domain_count': max_domain_count,
+                    'sample_symbols': list(bucket.get('sample_symbols') or []),
+                    'sample_paths': list(bucket.get('sample_paths') or []),
+                },
+                'action': 'unify-shared-substrate',
+            }
+        )
+    return signals
+
+
+def _collect_layer_boundary_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+    """Collect cross-layer dependency violations (boundary hardening opportunities)."""
+    signals: List[Dict[str, object]] = []
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        if not path:
+            continue
+        modules = profile.get('import_modules')
+        if not isinstance(modules, list):
+            continue
+        violations: Set[str] = set()
+        for module in modules:
+            token = str(module or '')
+            if not token:
+                continue
+            if path.startswith('packages/') and _module_matches_prefix(token, 'scripts'):
+                violations.add('packages-imports-scripts')
+            if path.startswith('packages/') and _module_matches_prefix(token, 'tests'):
+                violations.add('packages-imports-tests')
+            if path.startswith(('scripts/', 'tools/', 'skills/')) and _module_matches_prefix(
+                token, 'tests'
+            ):
+                violations.add('runtime-imports-tests')
+        if not violations:
+            continue
+        score = min(24, 8 + len(violations) * 4 + len(modules) // 6)
+        signals.append(
+            {
+                'key': path,
+                'path': path,
+                'domain': str(profile.get('domain') or _classify_domain(path)),
+                'signal': 'layer_boundary_violation',
+                'score': score,
+                'destructive_candidate': len(violations) >= 2 and score >= 18,
+                'details': {
+                    'violations': sorted(violations),
+                    'sample_imports': sorted(str(item) for item in modules[:8]),
+                },
+                'action': 'stabilize-boundary',
+            }
+        )
+    return signals
+
+
+def _module_matches_prefix(module: str, prefix: str) -> bool:
+    """Return true when module token maps to a layer prefix."""
+    normalized = module.strip('.')
+    return (
+        normalized == prefix
+        or normalized.startswith(prefix + '.')
+        or ('.' + prefix + '.') in normalized
+    )
+
+
+def _collect_style_drift_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+    """Collect naming-style drift signals by directory."""
+    stems_by_dir: Dict[str, List[str]] = defaultdict(list)
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        if '/' not in path:
+            continue
+        directory = path.rsplit('/', 1)[0]
+        stem = Path(path).stem
+        stems_by_dir[directory].append(stem)
+
+    signals: List[Dict[str, object]] = []
+    for directory, stems in sorted(stems_by_dir.items(), key=lambda item: item[0]):
+        total = len(stems)
+        if total < 8:
+            continue
+        non_snake = [stem for stem in stems if NON_SNAKE_RE.match(stem) is None]
+        if len(non_snake) < 2:
+            continue
+        ratio = len(non_snake) / float(total)
+        if ratio < 0.20:
+            continue
+        score = min(20, 6 + len(non_snake) * 2 + int(ratio * 10))
+        target = '{0}/**/*.py'.format(directory)
+        signals.append(
+            {
+                'key': '__dir__/{0}'.format(directory),
+                'path': target,
+                'domain': _classify_domain(directory),
+                'signal': 'style_drift',
+                'score': score,
+                'destructive_candidate': False,
+                'details': {
+                    'directory': directory,
+                    'total_files': total,
+                    'non_snake_files': len(non_snake),
+                    'non_snake_ratio': round(ratio, 3),
+                    'sample_stems': sorted(non_snake)[:8],
+                },
+                'action': 'normalize-module-layout',
+            }
+        )
+    return signals
+
+
+def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
+    """Collect SSOT shadow-surface signals for docs naming overlaps."""
+    ssot: Dict[str, List[str]] = defaultdict(list)
+    other_docs: Dict[str, List[str]] = defaultdict(list)
+    for path in iter_repo_paths_by_suffix(root, suffixes=('.md',)):
+        rel = _to_repo_relative(root, path)
+        if not rel:
+            continue
+        if rel.startswith('var/'):
+            continue
+        name = Path(rel).name
+        if name in SSOT_SHADOW_DOC_EXCLUDE:
+            continue
+        if rel.startswith('docs/ssot/'):
+            ssot[name].append(rel)
+        elif rel.startswith('docs/'):
+            other_docs[name].append(rel)
+
+    signals: List[Dict[str, object]] = []
+    overlap_names = sorted(set(ssot.keys()).intersection(other_docs.keys()))
+    for name in overlap_names:
+        ssot_paths = sorted(ssot.get(name, []))
+        doc_paths = sorted(other_docs.get(name, []))
+        overlap = len(ssot_paths) + len(doc_paths)
+        if overlap < 3:
+            continue
+        score = min(22, 8 + overlap * 2)
+        signals.append(
+            {
+                'key': '__domain__/docs-governance/ssot-shadow/{0}'.format(name.lower()),
+                'path': None,
+                'domain': 'docs-governance',
+                'signal': 'ssot_shadow_surface',
+                'score': score,
+                'destructive_candidate': overlap >= 6,
+                'details': {
+                    'name': name,
+                    'ssot_count': len(ssot_paths),
+                    'docs_count': len(doc_paths),
+                    'ssot_sample': ssot_paths[:4],
+                    'docs_sample': doc_paths[:4],
+                },
+                'action': 'consolidate-ssot-authority',
+            }
+        )
+    return signals
+
+
+def _collect_ssot_churn_overlap_signals(
+    events_path: Path, *, cutoff: datetime
+) -> List[Dict[str, object]]:
+    """Collect SSOT shadow signals when SSOT and non-SSOT docs churn together."""
+    rows = _load_jsonl(events_path)
+    overlap_hits: Dict[str, int] = {}
+    for row in rows:
+        when = _parse_ts(str(row.get('ts') or ''))
+        if when is None or when < cutoff:
+            continue
+        files = list(_iter_event_files(row))
+        if not files:
+            continue
+        touched_ssot = any(path.startswith('docs/ssot/') for path in files)
+        if not touched_ssot:
+            continue
+        non_ssot_docs = [
+            path for path in files if path.startswith('docs/') and not path.startswith('docs/ssot/')
+        ]
+        for path in non_ssot_docs:
+            overlap_hits[path] = overlap_hits.get(path, 0) + 1
+
+    signals: List[Dict[str, object]] = []
+    for path, hits in sorted(overlap_hits.items(), key=lambda item: item[0]):
+        if hits < 2:
+            continue
+        score = min(24, 8 + hits * 3)
+        signals.append(
+            {
+                'key': path,
+                'path': path,
+                'domain': 'docs-governance',
+                'signal': 'ssot_shadow_surface',
+                'score': score,
+                'destructive_candidate': hits >= 5,
+                'details': {'cochurn_hits': hits},
+                'action': 'consolidate-ssot-authority',
+            }
+        )
+    return signals
+
+
 def _merge_signals(
     catalog: Dict[str, Dict[str, object]], signals: Iterable[Dict[str, object]]
 ) -> None:
@@ -458,11 +1281,13 @@ def _merge_signals(
                 'score': 0,
                 'signals': [],
                 'details': {},
+                'signal_rows': [],
                 'destructive_candidate': False,
                 'actions': [],
             }
             catalog[key] = bucket
-        bucket['score'] = int(bucket.get('score') or 0) + int(signal.get('score') or 0)
+        contribution = int(signal.get('score') or 0)
+        bucket['score'] = int(bucket.get('score') or 0) + contribution
         signal_name = str(signal.get('signal') or 'unknown')
         signals_list = bucket['signals']
         if isinstance(signals_list, list) and signal_name not in signals_list:
@@ -470,6 +1295,17 @@ def _merge_signals(
         details = bucket['details']
         if isinstance(details, dict):
             details[signal_name] = signal.get('details', {})
+        signal_rows = bucket.get('signal_rows')
+        if isinstance(signal_rows, list):
+            signal_rows.append(
+                {
+                    'type': signal_name,
+                    'score': contribution,
+                    'action': str(signal.get('action') or ''),
+                    'destructive_candidate': bool(signal.get('destructive_candidate', False)),
+                    'details': signal.get('details', {}),
+                }
+            )
         if bool(signal.get('destructive_candidate', False)):
             bucket['destructive_candidate'] = True
         action = str(signal.get('action') or '')
@@ -492,6 +1328,13 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
         primary_action = str(actions[0]) if actions else 'refactor'
         risk_budget = 'high' if destructive else ('medium' if score >= 25 else 'low')
         priority = _priority_from_score(score=score, destructive=destructive)
+        signal_rows = _normalize_signal_rows(bucket.get('signal_rows'))
+        principles = _derive_principles(
+            signals=list(bucket.get('signals') or []),
+            signal_rows=signal_rows,
+            primary_action=primary_action,
+        )
+        confidence = _confidence_from_evidence(score=score, signal_rows=signal_rows)
         summary = _build_summary(
             path=path, domain=domain, score=score, primary_action=primary_action
         )
@@ -507,6 +1350,9 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
                 'priority': priority,
                 'signals': list(bucket.get('signals') or []),
                 'details': bucket.get('details') or {},
+                'signal_rows': signal_rows,
+                'principles': principles,
+                'confidence': confidence,
                 'destructive_candidate': destructive,
                 'risk_budget': risk_budget,
                 'recommended_lane': (
@@ -516,12 +1362,108 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
                 'summary': summary,
                 'files': files,
                 'goal': _goal_for_opportunity(path=path, domain=domain, action=primary_action),
-                'acceptance': _acceptance_for_opportunity(destructive=destructive, path=path),
+                'acceptance': _acceptance_for_opportunity(
+                    destructive=destructive,
+                    path=path,
+                    action=primary_action,
+                ),
                 'trend': 'new',
             }
         )
     rows.sort(key=lambda item: (-int(item.get('score') or 0), str(item.get('key') or '')))
     return rows
+
+
+def _normalize_signal_rows(value: object) -> List[Dict[str, object]]:
+    """Normalize signal evidence rows into stable sorted records."""
+    if not isinstance(value, list):
+        return []
+    rows: List[Dict[str, object]] = []
+    for item in value:
+        if not isinstance(item, dict):
+            continue
+        rows.append(
+            {
+                'type': str(item.get('type') or 'unknown'),
+                'score': int(item.get('score') or 0),
+                'action': str(item.get('action') or ''),
+                'destructive_candidate': bool(item.get('destructive_candidate', False)),
+                'details': item.get('details') if isinstance(item.get('details'), dict) else {},
+            }
+        )
+    rows.sort(key=lambda row: (-int(row.get('score') or 0), str(row.get('type') or '')))
+    return rows
+
+
+def _derive_principles(
+    *, signals: Sequence[str], signal_rows: Sequence[Dict[str, object]], primary_action: str
+) -> List[str]:
+    """Derive principle labels from signals and action intent."""
+    labels: Set[str] = set()
+    action_label = ACTION_PRINCIPLE_LABELS.get(primary_action)
+    if isinstance(action_label, str) and action_label:
+        labels.add(action_label)
+    for name in signals:
+        for label in SIGNAL_PRINCIPLES.get(str(name), []):
+            labels.add(label)
+    for row in signal_rows:
+        row_type = str(row.get('type') or '')
+        for label in SIGNAL_PRINCIPLES.get(row_type, []):
+            labels.add(label)
+    return sorted(labels)
+
+
+def _confidence_from_evidence(*, score: int, signal_rows: Sequence[Dict[str, object]]) -> str:
+    """Estimate confidence level from composite signal evidence."""
+    if score >= 45 and len(signal_rows) >= 3:
+        return 'high'
+    if score >= 24 and len(signal_rows) >= 2:
+        return 'medium'
+    return 'low'
+
+
+def _select_top_with_principle_coverage(
+    opportunities: List[Dict[str, object]], *, top: int
+) -> List[Dict[str, object]]:
+    """Select top opportunities while preserving core-principle coverage when available."""
+    if top <= 0 or not opportunities:
+        return []
+    selected: List[Dict[str, object]] = []
+    selected_keys: Set[str] = set()
+    best = opportunities[0]
+    if isinstance(best, dict):
+        key = str(best.get('key') or '')
+        if key:
+            selected.append(best)
+            selected_keys.add(key)
+    for principle in CORE_PRINCIPLES:
+        for item in opportunities:
+            if not isinstance(item, dict):
+                continue
+            key = str(item.get('key') or '')
+            if not key or key in selected_keys:
+                continue
+            principles = item.get('principles')
+            if not isinstance(principles, list):
+                continue
+            if principle in principles:
+                selected.append(item)
+                selected_keys.add(key)
+                break
+        if len(selected) >= top:
+            return selected[:top]
+    for item in opportunities:
+        if not isinstance(item, dict):
+            continue
+        key = str(item.get('key') or '')
+        if not key or key in selected_keys:
+            continue
+        selected.append(item)
+        selected_keys.add(key)
+        if len(selected) >= top:
+            break
+    selected.sort(key=lambda row: (-int(row.get('score') or 0), str(row.get('key') or '')))
+    return selected[:top]
 
 
 def _apply_trends(
@@ -561,6 +1503,22 @@ def _build_metrics(
 ) -> Dict[str, object]:
     """Build report metrics."""
     destructive = [item for item in opportunities if bool(item.get('destructive_candidate'))]
+    signal_counts: Dict[str, int] = {}
+    principle_counts: Dict[str, int] = {}
+    for bucket in catalog.values():
+        names = bucket.get('signals')
+        if not isinstance(names, list):
+            continue
+        for name in names:
+            signal = str(name)
+            signal_counts[signal] = signal_counts.get(signal, 0) + 1
+    for item in opportunities:
+        labels = item.get('principles')
+        if not isinstance(labels, list):
+            continue
+        for label in labels:
+            principle = str(label)
+            principle_counts[principle] = principle_counts.get(principle, 0) + 1
     avg_score = None
     if opportunities:
         avg_score = round(
@@ -573,6 +1531,8 @@ def _build_metrics(
         'opportunities_total': len(opportunities),
         'destructive_candidates': len(destructive),
         'avg_score': avg_score,
+        'signal_counts': dict(sorted(signal_counts.items(), key=lambda item: item[0])),
+        'principle_counts': dict(sorted(principle_counts.items(), key=lambda item: item[0])),
     }
 
 
@@ -620,9 +1580,29 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         f'- Destructive candidates: {metrics.get("destructive_candidates", 0)}',
         f'- Average score: {metrics.get("avg_score", "n/a")}',
         '',
-        '## Top Opportunities',
+        '### Signal Coverage',
         '',
     ]
+    signal_counts = metrics.get('signal_counts')
+    if isinstance(signal_counts, dict) and signal_counts:
+        for key in sorted(signal_counts):
+            lines.append('- `{0}`: {1}'.format(key, signal_counts.get(key, 0)))
+    else:
+        lines.append('- No signal coverage available.')
+    lines.extend(['', '### Principle Coverage', ''])
+    principle_counts = metrics.get('principle_counts')
+    if isinstance(principle_counts, dict) and principle_counts:
+        for key in sorted(principle_counts):
+            lines.append('- `{0}`: {1}'.format(key, principle_counts.get(key, 0)))
+    else:
+        lines.append('- No principle coverage available.')
+    lines.extend(
+        [
+            '',
+            '## Top Opportunities',
+            '',
+        ]
+    )
     if not opportunities:
         lines.append('- No opportunities detected.')
         return '\n'.join(lines) + '\n'
@@ -640,6 +1620,9 @@ def _render_markdown(payload: Dict[str, object]) -> str:
                     bool(item.get('destructive_candidate', False)),
                 ),
                 '  - summary: {0}'.format(item.get('summary', '')),
+                '  - principles: {0}'.format(', '.join(item.get('principles', []))),
+                '  - confidence: {0}'.format(item.get('confidence', 'low')),
+                '  - signals: {0}'.format(', '.join(item.get('signals', []))),
             ]
         )
     return '\n'.join(lines) + '\n'
@@ -695,6 +1678,15 @@ def _count_lines(path: Path) -> int:
     return len(text.splitlines())
 
 
+def _to_repo_relative(root: Path, path: Path) -> str:
+    """Convert filesystem path to normalized repo-relative path when possible."""
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
+        rel = path
+    return _normalize_path(rel.as_posix())
+
+
 def _normalize_path(value: str) -> str:
     """Normalize path separators and trim."""
     return value.replace('\\', '/').lstrip('./').strip()
@@ -728,6 +1720,14 @@ def _priority_from_score(*, score: int, destructive: bool) -> int:
 def _build_summary(*, path: object, domain: str, score: int, primary_action: str) -> str:
     """Build human-readable summary."""
     target = str(path) if isinstance(path, str) and path else domain
+    principle = ACTION_PRINCIPLE_LABELS.get(primary_action)
+    if principle:
+        return 'Opportunity detected on {0}: action={1} [{2}], score={3}.'.format(
+            target,
+            primary_action,
+            principle,
+            score,
+        )
     return 'Opportunity detected on {0}: action={1}, score={2}.'.format(
         target,
         primary_action,
@@ -738,16 +1738,54 @@ def _build_summary(*, path: object, domain: str, score: int, primary_action: str
 def _goal_for_opportunity(*, path: object, domain: str, action: str) -> str:
     """Build task goal text."""
     target = str(path) if isinstance(path, str) and path else domain
+    if action == 'consolidate-ssot-authority':
+        return (
+            'Consolidate duplicate documentation authority for {0} so SSOT stays unique '
+            'and downstream docs become derived views only.'
+        ).format(target)
+    if action == 'extract-shared-kernel':
+        return 'Extract reusable shared kernel for {0} and remove duplicate logic copies.'.format(
+            target
+        )
+    if action in {'split-by-responsibility', 'split-by-responsibility-destructive'}:
+        return (
+            'Split {0} by cohesive responsibilities (SOLID/SRP) and enforce explicit boundaries.'
+        ).format(target)
+    if action == 'unify-shared-substrate':
+        return (
+            'Unify overlapping implementations for {0} into a single substrate with clear extension points.'
+        ).format(target)
+    if action in {'remove-reexport-shims', 'remove-deprecated-surface'}:
+        return (
+            'Remove compatibility layers around {0}; no deprecated aliases, re-exports, or shims remain.'
+        ).format(target)
     return 'Reduce structural risk and improve reuse for {0} via {1}.'.format(target, action)
 
 
-def _acceptance_for_opportunity(*, destructive: bool, path: object) -> List[str]:
+def _acceptance_for_opportunity(
+    *, destructive: bool, path: object, action: str = 'refactor'
+) -> List[str]:
     """Build task acceptance criteria."""
     target = str(path) if isinstance(path, str) and path else 'target scope'
     acceptance = [
         '{0} change passes policy + tests + docs checks.'.format(target),
         'Evidence and assumptions are captured under var/evidence/<tag>.',
     ]
+    if action in {
+        'consolidate-ssot-authority',
+        'extract-shared-kernel',
+        'unify-shared-substrate',
+        'remove-reexport-shims',
+        'remove-deprecated-surface',
+        'split-by-responsibility-destructive',
+    }:
+        acceptance.append(
+            'No deprecated aliases, compatibility shims, or re-export-only layers remain in touched scope.'
+        )
+    if action == 'consolidate-ssot-authority':
+        acceptance.append(
+            'SSOT path remains authoritative; duplicate shadow docs are removed or linked.'
+        )
     if destructive:
         acceptance.append('Creative charter is present and convergence gates pass.')
     return acceptance

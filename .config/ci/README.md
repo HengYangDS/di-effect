@@ -26,11 +26,18 @@ or `make ci` when make is available).
 - Generate GitHub workflow: `python -m scripts.sync.sync_ci_templates --target github --force`
 - Generate GitLab pipeline: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
 - Validate template drift: `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`
+- Check GitHub/GitLab template logic consistency:
+  `python -m scripts.checks.check_ci_template_consistency`
 - Enforce generated file presence while checking:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 - Local full gate (platform-agnostic): `python -m scripts.run.run_ci_pipeline --mode full`
 - Local full gate with automatic cross-platform safe fixes:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
+- Local full gate with automatic cross-platform safe fixes + refactor opportunity discovery:
+  `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities`
+- Local full gate with automatic cross-platform safe fixes + discovery + task sync:
+  `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
+  `--auto-discover-refactor-opportunities --auto-sync-refactor-tasks`
 - Cross-platform check report:
   `python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json`
 - Local full gate with proactive docs opportunity scan:
@@ -48,6 +55,11 @@ or `make ci` when make is available).
   when available.
 - Policy runs also generate `var/reports/compliance/cross-platform-compat.json` via
   `check_cross_platform_compat --report-path ...`.
+- `run_ci_pipeline --auto-discover-refactor-opportunities` emits ranked opportunity artifacts under
+  `var/artifacts/refactor/` and can optionally sync DECP-2 tasks via
+  `--auto-sync-refactor-tasks`.
+- Policy includes `check_ci_template_consistency`, so GitHub/GitLab templates must keep shared
+  policy/pre-commit/docs/test/benchmark command tokens aligned.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1` scopes markdown/doc checks to changed markdown files.
 - Fast Mermaid gate performance cap can be tuned with `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS`.
   Threshold source priority is:
@@ -66,6 +78,9 @@ or `make ci` when make is available).
   `macos-latest`) for cross-platform compatibility + lock-marker + fast-test verification.
 - Cross-platform smoke jobs emit OS-specific compatibility reports under
   `var/reports/compliance/cross-platform-compat-<runner.os>.json` and upload them as artifacts.
+- GitHub scheduled runs include `refactor-opportunity-discovery` to auto-generate
+  `var/artifacts/refactor/opportunities.{json,md}` plus a fresh
+  `var/reports/compliance/cross-platform-compat.json` artifact.
 - Cross-platform compatibility guardrails are configured in
   `.config/ci/cross-platform-compat.toml`.
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.

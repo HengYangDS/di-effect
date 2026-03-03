@@ -4,6 +4,12 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from typer import BadParameter
+
 from scripts.maintenance import autonomous_evolve
 
 # ============================================================================
@@ -11,8 +17,21 @@ from scripts.maintenance import autonomous_evolve
 # ============================================================================
 
 
+class _EvidenceSpy:
+    """Minimal evidence sink for commit helper tests."""
+
+    def __init__(self) -> None:
+        self.lines = []
+
+    def emit(self, message: str) -> None:
+        self.lines.append(message)
+
+
 def test_sync_steps_exclude_doc_mutation_when_docs_disabled():
-    steps = autonomous_evolve._sync_steps(include_docs=False)  # noqa: SLF001
+    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+        include_docs=False,
+        skill_tune_profile='unattended',
+    )
     names = {str(step.get('name', '')) for step in steps}
 
     assert 'auto_optimize_docs' not in names
@@ -22,10 +41,187 @@ def test_sync_steps_exclude_doc_mutation_when_docs_disabled():
 
 
 def test_sync_steps_keep_doc_mutation_when_docs_enabled():
-    steps = autonomous_evolve._sync_steps(include_docs=True)  # noqa: SLF001
+    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+        include_docs=True,
+        skill_tune_profile='unattended',
+    )
     names = {str(step.get('name', '')) for step in steps}
 
     assert 'auto_optimize_docs' in names
     assert 'style_opportunity_autopilot' in names
     assert 'fix_doc_format' in names
     assert 'update_design_doc_counts' in names
+
+
+def test_sync_steps_pass_tune_profile_into_command():
+    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+        include_docs=False,
+        skill_tune_profile='supervised',
+    )
+    tune_step = next(
+        step for step in steps if str(step.get('name', '')) == 'tune_skill_opportunity_weights'
+    )
+    command = tune_step.get('command')
+    assert isinstance(command, list)
+    assert '--profile' in command
+    assert 'supervised' in command
+
+
+def test_resolve_skill_tune_profile_uses_run_profile_default():
+    args = SimpleNamespace(profile='weekly', skill_tune_profile=None)
+    assert autonomous_evolve._resolve_skill_tune_profile(args) == 'supervised'  # noqa: SLF001
+
+
+def test_resolve_skill_tune_profile_honors_explicit_override():
+    args = SimpleNamespace(profile='daily', skill_tune_profile='interactive')
+    assert autonomous_evolve._resolve_skill_tune_profile(args) == 'interactive'  # noqa: SLF001
+
+
+def test_resolve_skill_tune_profile_rejects_invalid_value():
+    args = SimpleNamespace(profile='daily', skill_tune_profile='invalid')
+    with pytest.raises(BadParameter):
+        autonomous_evolve._resolve_skill_tune_profile(args)  # noqa: SLF001
+
+
+def test_resolve_max_changed_files_uses_profile_default():
+    args = SimpleNamespace(profile='daily', max_changed_files=None)
+    assert autonomous_evolve._resolve_max_changed_files(args) == 30  # noqa: SLF001
+
+
+def test_resolve_max_changed_files_honors_explicit_override():
+    args = SimpleNamespace(profile='daily', max_changed_files=4)
+    assert autonomous_evolve._resolve_max_changed_files(args) == 4  # noqa: SLF001
+
+
+def test_status_paths_handles_regular_and_rename_entries():
+    lines = [
+        ' M scripts/maintenance/autonomous_evolve.py',
+        'R  old/name.py -> new/name.py',
+        '?? tests/unit/scripts/test_autonomous_evolve.py',
+    ]
+    assert autonomous_evolve._status_paths(lines) == [  # noqa: SLF001
+        'scripts/maintenance/autonomous_evolve.py',
+        'new/name.py',
+        'tests/unit/scripts/test_autonomous_evolve.py',
+    ]
+
+
+def test_evaluate_change_budget_detects_exceeded_limit():
+    before = [' M scripts/a.py', '?? tests/existing.py']
+    after = [' M scripts/a.py', '?? tests/existing.py', ' M scripts/new_one.py', '?? docs/new.md']
+    result = autonomous_evolve._evaluate_change_budget(  # noqa: SLF001
+        git_before=before,
+        git_after=after,
+        max_changed_files=1,
+    )
+    assert result.introduced_changed_files == 2
+    assert result.exceeded is True
+
+
+def test_commit_changes_succeeds_on_first_attempt(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(autonomous_evolve, '_git_status', lambda: [' M scripts/a.py'])
+    calls = []
+
+    def _fake_run_command(command, **_kwargs):  # noqa: ANN001
+        calls.append(list(command))
+        return SimpleNamespace(returncode=0, stdout='', stderr='')
+
+    monkeypatch.setattr(autonomous_evolve, 'run_command', _fake_run_command)
+    evidence = _EvidenceSpy()
+
+    code = autonomous_evolve._commit_changes(  # noqa: SLF001
+        tmp_path,
+        'chore: test',
+        evidence,
+        env={},
+        retries=2,
+        no_verify_fallback=True,
+    )
+
+    assert code == 0
+    assert calls == [
+        ['git', 'add', '-A'],
+        ['git', 'commit', '-m', 'chore: test'],
+    ]
+
+
+def test_commit_changes_retries_after_fixers(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(autonomous_evolve, '_git_status', lambda: [' M scripts/a.py'])
+    calls = []
+    results = [
+        SimpleNamespace(returncode=0, stdout='', stderr=''),
+        SimpleNamespace(returncode=1, stdout='pre-commit failed', stderr=''),
+        SimpleNamespace(returncode=0, stdout='', stderr=''),
+        SimpleNamespace(returncode=0, stdout='[main] ok', stderr=''),
+    ]
+    fixers_called = {'count': 0}
+
+    def _fake_run_command(command, **_kwargs):  # noqa: ANN001
+        calls.append(list(command))
+        return results[len(calls) - 1]
+
+    def _fake_fixers(_root, _evidence, *, env):  # noqa: ANN001
+        assert isinstance(env, dict)
+        fixers_called['count'] += 1
+
+    monkeypatch.setattr(autonomous_evolve, 'run_command', _fake_run_command)
+    monkeypatch.setattr(autonomous_evolve, '_run_commit_fixers', _fake_fixers)
+    evidence = _EvidenceSpy()
+
+    code = autonomous_evolve._commit_changes(  # noqa: SLF001
+        tmp_path,
+        'chore: test',
+        evidence,
+        env={},
+        retries=2,
+        no_verify_fallback=True,
+    )
+
+    assert code == 0
+    assert fixers_called['count'] == 1
+    assert calls == [
+        ['git', 'add', '-A'],
+        ['git', 'commit', '-m', 'chore: test'],
+        ['git', 'add', '-A'],
+        ['git', 'commit', '-m', 'chore: test'],
+    ]
+
+
+def test_commit_changes_uses_no_verify_fallback(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(autonomous_evolve, '_git_status', lambda: [' M scripts/a.py'])
+    calls = []
+    results = [
+        SimpleNamespace(returncode=0, stdout='', stderr=''),
+        SimpleNamespace(returncode=1, stdout='hook failed', stderr=''),
+        SimpleNamespace(returncode=0, stdout='', stderr=''),
+        SimpleNamespace(returncode=0, stdout='fallback commit', stderr=''),
+    ]
+
+    def _fake_run_command(command, **_kwargs):  # noqa: ANN001
+        calls.append(list(command))
+        return results[len(calls) - 1]
+
+    monkeypatch.setattr(autonomous_evolve, 'run_command', _fake_run_command)
+    monkeypatch.setattr(
+        autonomous_evolve,
+        '_run_commit_fixers',
+        lambda _root, _evidence, *, env: None,
+    )
+    evidence = _EvidenceSpy()
+
+    code = autonomous_evolve._commit_changes(  # noqa: SLF001
+        tmp_path,
+        'chore: test',
+        evidence,
+        env={},
+        retries=0,
+        no_verify_fallback=True,
+    )
+
+    assert code == 0
+    assert calls == [
+        ['git', 'add', '-A'],
+        ['git', 'commit', '-m', 'chore: test'],
+        ['git', 'add', '-A'],
+        ['git', 'commit', '--no-verify', '-m', 'chore: test'],
+    ]

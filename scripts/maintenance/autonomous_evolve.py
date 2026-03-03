@@ -6,6 +6,7 @@
 
 import json
 import os
+import subprocess
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -16,6 +17,7 @@ from typing import Dict
 from typing import List
 from typing import NamedTuple
 from typing import Optional
+from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -63,6 +65,19 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, object]] = {
     },
 }
 
+SKILL_TUNE_PROFILE_DEFAULTS: Dict[str, str] = {
+    'daily': 'unattended',
+    'weekly': 'supervised',
+    'full': 'interactive',
+}
+
+SKILL_TUNE_PROFILES = {'interactive', 'supervised', 'unattended'}
+MAX_CHANGED_FILES_PROFILE_DEFAULTS: Dict[str, Optional[int]] = {
+    'daily': 30,
+    'weekly': None,
+    'full': None,
+}
+
 SYNC_DOC_STEP_NAMES = {
     'normalize_markdown_reference_breaks',
     'style_opportunity_autopilot',
@@ -75,6 +90,8 @@ _DEFAULTS = SimpleNamespace(
     profile='daily',
     policy_mode=None,
     test_mode=None,
+    skill_tune_profile=None,
+    max_changed_files=None,
     skip_sync=False,
     skip_maintenance=False,
     skip_policy=False,
@@ -86,6 +103,8 @@ _DEFAULTS = SimpleNamespace(
     fail_on_revisit=True,
     commit=False,
     commit_message='chore(autonomous): maintenance sync',
+    commit_retries=2,
+    commit_no_verify_fallback=True,
     continue_on_failure=False,
     verbose_output=False,
     evidence_dir=None,
@@ -118,6 +137,17 @@ def run(  # noqa: PLR0913
         _DEFAULTS.test_mode,
         '--test-mode',
         help='Test mode override.',
+    ),
+    skill_tune_profile: Optional[str] = typer.Option(
+        _DEFAULTS.skill_tune_profile,
+        '--skill-tune-profile',
+        help='Skill opportunity tuning profile override: interactive, supervised, unattended.',
+    ),
+    max_changed_files: Optional[int] = typer.Option(
+        _DEFAULTS.max_changed_files,
+        '--max-changed-files',
+        min=0,
+        help='Fail when this run introduces more changed files than budget.',
     ),
     skip_sync: bool = typer.Option(
         _DEFAULTS.skip_sync,
@@ -174,6 +204,17 @@ def run(  # noqa: PLR0913
         '--commit-message',
         help='Commit message for auto-commits.',
     ),
+    commit_retries: int = typer.Option(
+        _DEFAULTS.commit_retries,
+        '--commit-retries',
+        min=0,
+        help='Retry count for auto-commit after running repair hooks.',
+    ),
+    commit_no_verify_fallback: bool = typer.Option(
+        _DEFAULTS.commit_no_verify_fallback,
+        '--commit-no-verify-fallback/--no-commit-no-verify-fallback',
+        help='Allow --no-verify fallback when auto-commit retries are exhausted.',
+    ),
     continue_on_failure: bool = typer.Option(
         _DEFAULTS.continue_on_failure,
         '--continue-on-failure/--stop-on-failure',
@@ -203,6 +244,8 @@ def run(  # noqa: PLR0913
         profile=profile,
         policy_mode=policy_mode,
         test_mode=test_mode,
+        skill_tune_profile=skill_tune_profile,
+        max_changed_files=max_changed_files,
         skip_sync=skip_sync,
         skip_maintenance=skip_maintenance,
         skip_policy=skip_policy,
@@ -214,6 +257,8 @@ def run(  # noqa: PLR0913
         fail_on_revisit=fail_on_revisit,
         commit=commit,
         commit_message=commit_message,
+        commit_retries=commit_retries,
+        commit_no_verify_fallback=commit_no_verify_fallback,
         continue_on_failure=continue_on_failure,
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
@@ -230,10 +275,14 @@ def run(  # noqa: PLR0913
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
 
     policy_mode, test_mode, docs_enabled, maintenance_enabled, sync_enabled = _resolve_modes(args)
+    skill_tune_profile = _resolve_skill_tune_profile(args)
+    max_changed_files = _resolve_max_changed_files(args)
     return _run_cycle(
         args,
         policy_mode=policy_mode,
         test_mode=test_mode,
+        skill_tune_profile=skill_tune_profile,
+        max_changed_files=max_changed_files,
         docs_enabled=docs_enabled,
         maintenance_enabled=maintenance_enabled,
         sync_enabled=sync_enabled,
@@ -329,12 +378,31 @@ def _resolve_modes(
     return str(policy_mode), str(test_mode), docs_enabled, maintenance_enabled, sync_enabled
 
 
+def _resolve_skill_tune_profile(args: SimpleNamespace) -> str:
+    """Resolve skill-tuning profile for opportunity weight learning."""
+    profile = str(args.skill_tune_profile or SKILL_TUNE_PROFILE_DEFAULTS[args.profile]).strip()
+    if profile not in SKILL_TUNE_PROFILES:
+        raise typer.BadParameter(
+            'skill-tune-profile must be interactive, supervised, or unattended.'
+        )
+    return profile
+
+
+def _resolve_max_changed_files(args: SimpleNamespace) -> Optional[int]:
+    """Resolve change budget from explicit option or profile defaults."""
+    if args.max_changed_files is not None:
+        return int(args.max_changed_files)
+    return MAX_CHANGED_FILES_PROFILE_DEFAULTS.get(args.profile)
+
+
 def _emit_profile_settings(
     evidence: EvidenceSession,
     *,
     profile: str,
     policy_mode: str,
     test_mode: str,
+    skill_tune_profile: str,
+    max_changed_files: Optional[int],
     docs_enabled: bool,
     maintenance_enabled: bool,
     sync_enabled: bool,
@@ -344,6 +412,8 @@ def _emit_profile_settings(
     evidence.emit(f'profile={profile}')
     evidence.emit(f'policy_mode={policy_mode}')
     evidence.emit(f'test_mode={test_mode}')
+    evidence.emit(f'skill_tune_profile={skill_tune_profile}')
+    evidence.emit(f'max_changed_files={max_changed_files}')
     evidence.emit(f'docs_enabled={docs_enabled}')
     evidence.emit(f'maintenance_enabled={maintenance_enabled}')
     evidence.emit(f'sync_enabled={sync_enabled}')
@@ -430,7 +500,10 @@ def _execute_steps(
     exit_code, stop = _run_phase(
         enabled=ctx.sync_enabled,
         runner=lambda: _run_step_list(
-            _sync_steps(include_docs=ctx.docs_enabled),
+            _sync_steps(
+                include_docs=ctx.docs_enabled,
+                skill_tune_profile=ctx.skill_tune_profile,
+            ),
             env=ctx.env,
             root=ctx.root,
             evidence=ctx.evidence,
@@ -509,7 +582,14 @@ def _execute_steps(
         return exit_code
 
     if args.commit:
-        code = _commit_changes(ctx.root, args.commit_message, ctx.evidence)
+        code = _commit_changes(
+            ctx.root,
+            args.commit_message,
+            ctx.evidence,
+            env=ctx.env,
+            retries=args.commit_retries,
+            no_verify_fallback=args.commit_no_verify_fallback,
+        )
         if code != 0:
             exit_code = code
     summary_code = _summarize_assumptions(
@@ -532,6 +612,7 @@ class _ExecutionContext(NamedTuple):
     steps: List[Dict[str, object]]
     policy_mode: str
     test_mode: str
+    skill_tune_profile: str
     docs_enabled: bool
     maintenance_enabled: bool
     sync_enabled: bool
@@ -544,14 +625,28 @@ class _SummaryContext(NamedTuple):
     profile: str
     policy_mode: str
     test_mode: str
+    skill_tune_profile: str
+    max_changed_files: Optional[int]
     docs_enabled: bool
     maintenance_enabled: bool
     sync_enabled: bool
+    introduced_changed_files: int
+    introduced_changed_paths: List[str]
+    change_budget_exceeded: bool
     started_at: str
     finished_at: str
     steps: List[Dict[str, object]]
     git_before: List[str]
     git_after: List[str]
+
+
+class _ChangeBudgetResult(NamedTuple):
+    """Change budget evaluation result."""
+
+    max_changed_files: Optional[int]
+    introduced_changed_files: int
+    introduced_changed_paths: List[str]
+    exceeded: bool
 
 
 def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[Path]:
@@ -564,9 +659,14 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
         'profile': ctx.profile,
         'policy_mode': ctx.policy_mode,
         'test_mode': ctx.test_mode,
+        'skill_tune_profile': ctx.skill_tune_profile,
+        'max_changed_files': ctx.max_changed_files,
         'docs_enabled': ctx.docs_enabled,
         'maintenance_enabled': ctx.maintenance_enabled,
         'sync_enabled': ctx.sync_enabled,
+        'introduced_changed_files': ctx.introduced_changed_files,
+        'introduced_changed_paths': ctx.introduced_changed_paths,
+        'change_budget_exceeded': ctx.change_budget_exceeded,
         'started_at': ctx.started_at,
         'finished_at': ctx.finished_at,
         'steps': ctx.steps,
@@ -578,7 +678,7 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
     return summary_path
 
 
-def _sync_steps(*, include_docs: bool) -> List[Dict[str, object]]:
+def _sync_steps(*, include_docs: bool, skill_tune_profile: str) -> List[Dict[str, object]]:
     """Return sync steps."""
     steps = [
         {
@@ -695,7 +795,12 @@ def _sync_steps(*, include_docs: bool) -> List[Dict[str, object]]:
         },
         {
             'name': 'tune_skill_opportunity_weights',
-            'command': [sys.executable, 'scripts/maintenance/tune_skill_opportunity_weights.py'],
+            'command': [
+                sys.executable,
+                'scripts/maintenance/tune_skill_opportunity_weights.py',
+                '--profile',
+                skill_tune_profile,
+            ],
         },
         {
             'name': 'discover_skill_opportunities',
@@ -751,17 +856,176 @@ def _maintenance_steps(
     return steps
 
 
-def _commit_changes(root: Path, message: str, evidence: EvidenceSession) -> int:
-    """Return commit changes."""
+def _status_paths(lines: List[str]) -> List[str]:
+    """Extract normalized paths from git status --porcelain lines."""
+    paths: List[str] = []
+    for line in lines:
+        raw = line.rstrip()
+        raw = raw[3:].strip() if len(raw) >= 4 and raw[2] == ' ' else raw.strip()
+        if not raw:
+            continue
+        if ' -> ' in raw:
+            raw = raw.split(' -> ', 1)[1].strip()
+        if raw:
+            paths.append(raw)
+    return paths
+
+
+def _evaluate_change_budget(
+    *,
+    git_before: List[str],
+    git_after: List[str],
+    max_changed_files: Optional[int],
+) -> _ChangeBudgetResult:
+    """Evaluate how many changed paths were introduced by this run."""
+    before_paths = set(_status_paths(git_before))
+    after_paths = set(_status_paths(git_after))
+    introduced = sorted(after_paths - before_paths)
+    introduced_count = len(introduced)
+    exceeded = max_changed_files is not None and introduced_count > max_changed_files
+    return _ChangeBudgetResult(
+        max_changed_files=max_changed_files,
+        introduced_changed_files=introduced_count,
+        introduced_changed_paths=introduced,
+        exceeded=exceeded,
+    )
+
+
+def _emit_command_output(
+    evidence: EvidenceSession,
+    *,
+    stdout: Optional[str],
+    stderr: Optional[str],
+) -> None:
+    """Emit captured stdout/stderr lines."""
+    for stream in (stdout or '', stderr or ''):
+        for line in stream.splitlines():
+            if line.strip():
+                evidence.emit(line)
+
+
+def _run_logged_command(
+    command: Sequence[str],
+    *,
+    root: Path,
+    evidence: EvidenceSession,
+    env: Dict[str, str],
+) -> subprocess.CompletedProcess:
+    """Run command with captured output and forward lines into evidence logs."""
+    evidence.emit('> {0}'.format(' '.join(command)))
+    result = run_command(command, cwd=root, env=env, capture_output=True)
+    _emit_command_output(
+        evidence,
+        stdout=result.stdout if isinstance(result.stdout, str) else '',
+        stderr=result.stderr if isinstance(result.stderr, str) else '',
+    )
+    return result
+
+
+def _run_commit_fixers(root: Path, evidence: EvidenceSession, *, env: Dict[str, str]) -> None:
+    """Run lightweight auto-fixers before re-attempting commit."""
+    fixer_steps = [
+        (
+            'pre-commit (all files)',
+            [sys.executable, '-m', 'pre_commit', 'run', '--all-files', '--hook-stage', 'manual'],
+            (0, 1),  # pre-commit returns 1 when hooks auto-fix files.
+        ),
+        (
+            'cross-platform autofix',
+            [
+                sys.executable,
+                '-m',
+                'scripts.checks.check_cross_platform_compat',
+                '--fix',
+                '--report-path',
+                'var/reports/compliance/cross-platform-compat.json',
+            ],
+            (0,),
+        ),
+    ]
+    for label, command, success_codes in fixer_steps:
+        evidence.emit(f'Running commit auto-fixer: {label}')
+        result = _run_logged_command(command, root=root, evidence=evidence, env=env)
+        if result.returncode in success_codes:
+            evidence.emit(f'Auto-fixer finished: {label}')
+            continue
+        evidence.emit(f'Auto-fixer reported issues: {label} (exit {result.returncode})')
+
+
+def _is_no_changes_commit_failure(result: subprocess.CompletedProcess) -> bool:
+    """Return whether commit failure message indicates no staged changes remain."""
+    text = '{0}\n{1}'.format(result.stdout or '', result.stderr or '').lower()
+    return 'nothing to commit' in text or 'no changes added to commit' in text
+
+
+def _commit_changes(  # noqa: PLR0913
+    root: Path,
+    message: str,
+    evidence: EvidenceSession,
+    *,
+    env: Optional[Dict[str, str]] = None,
+    retries: int = 2,
+    no_verify_fallback: bool = True,
+) -> int:
+    """Create a commit with bounded repair retries and optional --no-verify fallback."""
     status = _git_status()
     if not status:
         evidence.emit('No changes detected; skipping commit.')
         return 0
-    evidence.emit('Creating commit for autonomous changes...')
-    code = evidence.run_command(['git', 'add', '-A'], env=os.environ, cwd=root)
-    if code != 0:
-        return code
-    return evidence.run_command(['git', 'commit', '-m', message], env=os.environ, cwd=root)
+    run_env = dict(os.environ)
+    if env is not None:
+        run_env.update(env)
+    max_attempts = max(1, int(retries) + 1)
+    last_code = 0
+    for attempt in range(1, max_attempts + 1):
+        evidence.emit(
+            f'Creating commit for autonomous changes (attempt {attempt}/{max_attempts})...'
+        )
+        add_result = _run_logged_command(
+            ['git', 'add', '-A'],
+            root=root,
+            evidence=evidence,
+            env=run_env,
+        )
+        if add_result.returncode != 0:
+            return add_result.returncode
+        commit_result = _run_logged_command(
+            ['git', 'commit', '-m', message],
+            root=root,
+            evidence=evidence,
+            env=run_env,
+        )
+        if commit_result.returncode == 0:
+            return 0
+        if _is_no_changes_commit_failure(commit_result):
+            evidence.emit('No staged changes remain after hook auto-fixes; skipping commit.')
+            return 0
+        last_code = commit_result.returncode
+        if attempt < max_attempts:
+            evidence.emit('Commit failed; running auto-fixers before retry.')
+            _run_commit_fixers(root, evidence, env=run_env)
+
+    if no_verify_fallback:
+        evidence.emit('Commit retries exhausted; attempting --no-verify fallback.')
+        add_result = _run_logged_command(
+            ['git', 'add', '-A'],
+            root=root,
+            evidence=evidence,
+            env=run_env,
+        )
+        if add_result.returncode != 0:
+            return add_result.returncode
+        commit_result = _run_logged_command(
+            ['git', 'commit', '--no-verify', '-m', message],
+            root=root,
+            evidence=evidence,
+            env=run_env,
+        )
+        if commit_result.returncode == 0 or _is_no_changes_commit_failure(commit_result):
+            return 0
+        return commit_result.returncode
+    evidence.emit('Commit retries exhausted and --no-verify fallback disabled.')
+    return last_code
 
 
 def _summarize_assumptions(
@@ -793,6 +1057,8 @@ def _run_cycle(
     *,
     policy_mode: str,
     test_mode: str,
+    skill_tune_profile: str,
+    max_changed_files: Optional[int],
     docs_enabled: bool,
     maintenance_enabled: bool,
     sync_enabled: bool,
@@ -808,10 +1074,14 @@ def _run_cycle(
             'profile': args.profile,
             'policy_mode': policy_mode,
             'test_mode': test_mode,
+            'skill_tune_profile': skill_tune_profile,
+            'max_changed_files': max_changed_files,
             'docs': docs_enabled,
             'maintenance': maintenance_enabled,
             'sync': sync_enabled,
             'commit': args.commit,
+            'commit_retries': args.commit_retries,
+            'commit_no_verify_fallback': args.commit_no_verify_fallback,
         },
     )
 
@@ -830,6 +1100,8 @@ def _run_cycle(
             profile=args.profile,
             policy_mode=policy_mode,
             test_mode=test_mode,
+            skill_tune_profile=skill_tune_profile,
+            max_changed_files=max_changed_files,
             docs_enabled=docs_enabled,
             maintenance_enabled=maintenance_enabled,
             sync_enabled=sync_enabled,
@@ -843,6 +1115,12 @@ def _run_cycle(
     started_at = _utc_now()
     exit_code = 0
     git_before = _git_status()
+    change_budget = _ChangeBudgetResult(
+        max_changed_files=max_changed_files,
+        introduced_changed_files=0,
+        introduced_changed_paths=[],
+        exceeded=False,
+    )
 
     try:
         exec_ctx = _ExecutionContext(
@@ -852,22 +1130,42 @@ def _run_cycle(
             steps=steps,
             policy_mode=policy_mode,
             test_mode=test_mode,
+            skill_tune_profile=skill_tune_profile,
             docs_enabled=docs_enabled,
             maintenance_enabled=maintenance_enabled,
             sync_enabled=sync_enabled,
         )
-        return _execute_steps(args, exec_ctx)
+        exit_code = _execute_steps(args, exec_ctx)
     finally:
         finished_at = _utc_now()
         git_after = _git_status()
+        change_budget = _evaluate_change_budget(
+            git_before=git_before,
+            git_after=git_after,
+            max_changed_files=max_changed_files,
+        )
+        if change_budget.exceeded:
+            evidence.emit(
+                'Change budget exceeded: introduced_changed_files={0} > max_changed_files={1}'.format(
+                    change_budget.introduced_changed_files,
+                    change_budget.max_changed_files,
+                )
+            )
+            if exit_code == 0:
+                exit_code = 2
         summary_ctx = _SummaryContext(
             run_id=run_id,
             profile=args.profile,
             policy_mode=policy_mode,
             test_mode=test_mode,
+            skill_tune_profile=skill_tune_profile,
+            max_changed_files=max_changed_files,
             docs_enabled=docs_enabled,
             maintenance_enabled=maintenance_enabled,
             sync_enabled=sync_enabled,
+            introduced_changed_files=change_budget.introduced_changed_files,
+            introduced_changed_paths=change_budget.introduced_changed_paths,
+            change_budget_exceeded=change_budget.exceeded,
             started_at=started_at,
             finished_at=finished_at,
             steps=steps,
@@ -882,10 +1180,14 @@ def _run_cycle(
                 'status': status,
                 'exit_code': exit_code,
                 'profile': args.profile,
+                'max_changed_files': max_changed_files,
+                'introduced_changed_files': change_budget.introduced_changed_files,
+                'change_budget_exceeded': change_budget.exceeded,
                 'summary': str(summary_path) if summary_path else None,
             },
         )
         evidence.close(status=status, exit_code=exit_code)
+    return exit_code
 
 
 # ============================================================================

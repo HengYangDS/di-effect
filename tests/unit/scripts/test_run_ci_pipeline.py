@@ -4,6 +4,10 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
+import pytest
+
 from scripts.run import run_ci_pipeline
 
 # ============================================================================
@@ -37,6 +41,8 @@ def test_build_steps_includes_template_check_when_enabled():
     assert 'scripts.sync.sync_ci_templates' in steps[0]['command']
     assert '--check' in steps[0]['command']
     assert '--require-present' in steps[0]['command']
+    assert steps[1]['name'] == 'template_check'
+    assert 'scripts.checks.check_ci_template_consistency' in steps[1]['command']
 
 
 def test_select_steps_filters_requested_stages():
@@ -46,6 +52,8 @@ def test_select_steps_filters_requested_stages():
         skip_template_check=False,
         skip_docs_opportunity_scan=False,
         skip_cross_platform_autofix=False,
+        skip_refactor_opportunity_scan=False,
+        skip_refactor_task_sync=False,
         skip_pre_commit=True,
         skip_policy=False,
         skip_tests=True,
@@ -60,6 +68,8 @@ def test_select_steps_can_skip_template_check_stage():
         skip_template_check=True,
         skip_docs_opportunity_scan=False,
         skip_cross_platform_autofix=False,
+        skip_refactor_opportunity_scan=False,
+        skip_refactor_task_sync=False,
         skip_pre_commit=False,
         skip_policy=False,
         skip_tests=False,
@@ -82,3 +92,47 @@ def test_build_steps_can_include_cross_platform_autofix():
     assert '--fix' in steps[0]['command']
     assert '--report-path' in steps[0]['command']
     assert 'var/reports/compliance/cross-platform-compat.json' in steps[0]['command']
+
+
+def test_build_steps_can_include_refactor_scan_and_task_sync():
+    steps = run_ci_pipeline._build_steps(  # noqa: SLF001
+        'fast',
+        auto_discover_refactor_opportunities=True,
+        auto_sync_refactor_tasks=True,
+    )
+    assert steps[0]['name'] == 'refactor_opportunity_scan'
+    assert 'scripts.maintenance.discover_refactor_opportunities' in steps[0]['command']
+    assert steps[1]['name'] == 'refactor_task_sync'
+    assert 'scripts.maintenance.sync_refactor_opportunity_tasks' in steps[1]['command']
+    assert '--apply' in steps[1]['command']
+
+
+def test_select_steps_can_skip_refactor_stages():
+    steps = run_ci_pipeline._build_steps(  # noqa: SLF001
+        'full',
+        auto_discover_refactor_opportunities=True,
+        auto_sync_refactor_tasks=True,
+    )
+    selected = run_ci_pipeline._select_steps(  # noqa: SLF001
+        steps,
+        skip_template_check=False,
+        skip_docs_opportunity_scan=False,
+        skip_cross_platform_autofix=False,
+        skip_refactor_opportunity_scan=True,
+        skip_refactor_task_sync=True,
+        skip_pre_commit=False,
+        skip_policy=False,
+        skip_tests=False,
+    )
+    assert [step['name'] for step in selected] == ['pre_commit', 'policy', 'tests']
+
+
+def test_validate_options_rejects_refactor_sync_without_discovery():
+    args = SimpleNamespace(
+        hosted_templates_require_present=False,
+        check_hosted_templates=False,
+        auto_sync_refactor_tasks=True,
+        auto_discover_refactor_opportunities=False,
+    )
+    with pytest.raises(ValueError, match='--auto-sync-refactor-tasks requires'):
+        run_ci_pipeline._validate_options(args)  # noqa: SLF001

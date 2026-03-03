@@ -34,8 +34,34 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 WINDOW_DAYS_DEFAULT = 56
-TARGET_COMPLETION_DEFAULT = 0.70
-MIN_SAMPLES_DEFAULT = 3
+PROFILE_DEFAULT = 'unattended'
+
+PROFILE_PRESETS: Dict[str, Dict[str, object]] = {
+    'interactive': {
+        'target_completion': 0.78,
+        'min_samples': 2,
+        'global_step': 2,
+        'domain_step': 0.10,
+        'max_global_delta': 2,
+        'max_domain_delta': 0.10,
+    },
+    'supervised': {
+        'target_completion': 0.74,
+        'min_samples': 3,
+        'global_step': 1,
+        'domain_step': 0.10,
+        'max_global_delta': 1,
+        'max_domain_delta': 0.07,
+    },
+    'unattended': {
+        'target_completion': 0.70,
+        'min_samples': 4,
+        'global_step': 1,
+        'domain_step': 0.05,
+        'max_global_delta': 1,
+        'max_domain_delta': 0.05,
+    },
+}
 
 EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
 OUTPUT_JSON_DEFAULT = 'var/artifacts/skills/opportunity_weights.json'
@@ -83,15 +109,40 @@ def run(  # noqa: PLR0913
         '--window-days',
         help='Lookback window for outcome learning.',
     ),
-    target_completion: float = typer.Option(
-        TARGET_COMPLETION_DEFAULT,
-        '--target-completion',
-        help='Target completion rate used for adaptive adjustments.',
+    profile: str = typer.Option(
+        PROFILE_DEFAULT,
+        '--profile',
+        help='Tuning profile: interactive, supervised, or unattended.',
     ),
-    min_samples: int = typer.Option(
-        MIN_SAMPLES_DEFAULT,
+    target_completion: Optional[float] = typer.Option(
+        None,
+        '--target-completion',
+        help='Target completion rate override (0-1).',
+    ),
+    min_samples: Optional[int] = typer.Option(
+        None,
         '--min-samples',
-        help='Minimum sample count required to apply non-baseline tuning.',
+        help='Minimum sample count override.',
+    ),
+    global_step: Optional[int] = typer.Option(
+        None,
+        '--global-step',
+        help='Global scoring adjustment step override.',
+    ),
+    domain_step: Optional[float] = typer.Option(
+        None,
+        '--domain-step',
+        help='Domain multiplier adjustment step override.',
+    ),
+    max_global_delta: Optional[int] = typer.Option(
+        None,
+        '--max-global-delta',
+        help='Maximum per-run change for integer global scoring fields.',
+    ),
+    max_domain_delta: Optional[float] = typer.Option(
+        None,
+        '--max-domain-delta',
+        help='Maximum per-run change for per-domain multipliers.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -102,8 +153,13 @@ def run(  # noqa: PLR0913
         events_path=events_path,
         output_json=output_json,
         window_days=window_days,
+        profile=profile,
         target_completion=target_completion,
         min_samples=min_samples,
+        global_step=global_step,
+        domain_step=domain_step,
+        max_global_delta=max_global_delta,
+        max_domain_delta=max_domain_delta,
     )
     apply_cli_options(
         ctx,
@@ -115,11 +171,8 @@ def run(  # noqa: PLR0913
     )
     if args.window_days < 7:
         raise typer.BadParameter('window-days must be >= 7')
-    if args.min_samples < 1:
-        raise typer.BadParameter('min-samples must be >= 1')
-    if args.target_completion <= 0.0 or args.target_completion > 1.0:
-        raise typer.BadParameter('target-completion must be between 0 and 1')
-    return _run(args)
+    resolved = _resolve_tuning_profile(args)
+    return _run(resolved)
 
 
 # ============================================================================
@@ -134,32 +187,116 @@ def _run(args: SimpleNamespace) -> int:
     output_path = root / args.output_json
     rows = _load_jsonl(events_path)
     metrics = _collect_metrics(rows=rows, window_days=args.window_days)
-    scoring, adjustments = _tune_scoring(
+    candidate_scoring, adjustments = _tune_scoring(
         metrics=metrics,
         target_completion=args.target_completion,
         min_samples=args.min_samples,
+        global_step=args.global_step,
+        domain_step=args.domain_step,
     )
+    previous_scoring, has_previous = _load_previous_scoring(output_path)
+    drift_guard_adjustments: List[Dict[str, object]] = []
+    scoring = candidate_scoring
+    if has_previous:
+        scoring, drift_guard_adjustments = _apply_drift_guard(
+            scoring=candidate_scoring,
+            previous_scoring=previous_scoring,
+            max_global_delta=args.max_global_delta,
+            max_domain_delta=args.max_domain_delta,
+        )
     payload = {
         'generated_at': _utc_now(),
         'window_days': args.window_days,
+        'profile': args.profile,
         'target_completion': args.target_completion,
         'min_samples': args.min_samples,
+        'global_step': args.global_step,
+        'domain_step': args.domain_step,
+        'max_global_delta': args.max_global_delta,
+        'max_domain_delta': args.max_domain_delta,
         'inputs': {'events_path': str(events_path)},
         'metrics': metrics,
         'baseline_scoring': dict(DEFAULT_SCORING),
+        'previous_scoring': previous_scoring if has_previous else None,
+        'scoring_candidate': candidate_scoring,
         'scoring': scoring,
         'adjustments': adjustments,
+        'drift_guard_adjustments': drift_guard_adjustments,
     }
     _write_json(output_path, payload)
     _write_history(output_path, payload)
     emit_line(
-        'Skill opportunity weights tuned: samples={0}, adjustments={1}, output={2}'.format(
+        'Skill opportunity weights tuned: profile={0}, samples={1}, adjustments={2}, drift={3}, output={4}'.format(
+            args.profile,
             metrics.get('overall', {}).get('samples', 0),
             len(adjustments),
+            len(drift_guard_adjustments),
             output_path,
         )
     )
     return 0
+
+
+def _resolve_tuning_profile(args: SimpleNamespace) -> SimpleNamespace:
+    """Resolve profile presets with explicit CLI overrides."""
+    defaults = _profile_defaults(str(args.profile))
+    target_completion = (
+        float(args.target_completion)
+        if args.target_completion is not None
+        else float(defaults['target_completion'])
+    )
+    min_samples = (
+        int(args.min_samples) if args.min_samples is not None else int(defaults['min_samples'])
+    )
+    global_step = (
+        int(args.global_step) if args.global_step is not None else int(defaults['global_step'])
+    )
+    domain_step = (
+        float(args.domain_step) if args.domain_step is not None else float(defaults['domain_step'])
+    )
+    max_global_delta = (
+        int(args.max_global_delta)
+        if args.max_global_delta is not None
+        else int(defaults['max_global_delta'])
+    )
+    max_domain_delta = (
+        float(args.max_domain_delta)
+        if args.max_domain_delta is not None
+        else float(defaults['max_domain_delta'])
+    )
+
+    if min_samples < 1:
+        raise typer.BadParameter('min-samples must be >= 1')
+    if target_completion <= 0.0 or target_completion > 1.0:
+        raise typer.BadParameter('target-completion must be between 0 and 1')
+    if global_step < 1 or global_step > 3:
+        raise typer.BadParameter('global-step must be between 1 and 3')
+    if domain_step <= 0.0 or domain_step > 0.20:
+        raise typer.BadParameter('domain-step must be between 0 and 0.20')
+    if max_global_delta < 0 or max_global_delta > 5:
+        raise typer.BadParameter('max-global-delta must be between 0 and 5')
+    if max_domain_delta < 0.0 or max_domain_delta > 0.30:
+        raise typer.BadParameter('max-domain-delta must be between 0 and 0.30')
+
+    return SimpleNamespace(
+        events_path=args.events_path,
+        output_json=args.output_json,
+        window_days=int(args.window_days),
+        profile=str(args.profile),
+        target_completion=target_completion,
+        min_samples=min_samples,
+        global_step=global_step,
+        domain_step=domain_step,
+        max_global_delta=max_global_delta,
+        max_domain_delta=max_domain_delta,
+    )
+
+
+def _profile_defaults(profile: str) -> Dict[str, object]:
+    """Return profile preset values."""
+    if profile not in PROFILE_PRESETS:
+        raise typer.BadParameter('profile must be interactive, supervised, or unattended')
+    return PROFILE_PRESETS[profile]
 
 
 def _collect_metrics(*, rows: Iterable[Dict[str, object]], window_days: int) -> Dict[str, object]:
@@ -299,6 +436,8 @@ def _tune_scoring(
     metrics: Dict[str, object],
     target_completion: float,
     min_samples: int,
+    global_step: int = 1,
+    domain_step: float = 0.10,
 ) -> Tuple[Dict[str, object], List[Dict[str, object]]]:
     """Tune scoring weights from outcome metrics."""
     overall = metrics.get('overall')
@@ -315,39 +454,42 @@ def _tune_scoring(
     reopen_rate = float(overall.get('reopen_rate') or 0.0)
 
     if completion_rate < target_completion:
-        _inc(scoring, 'revisit_weight', 1, min_value=4, max_value=14)
-        _inc(scoring, 'gate_failure_weight', 1, min_value=6, max_value=18)
-        _inc(scoring, 'create_bonus', -1, min_value=4, max_value=12)
+        _inc(scoring, 'revisit_weight', global_step, min_value=4, max_value=14)
+        _inc(scoring, 'gate_failure_weight', global_step, min_value=6, max_value=18)
+        _inc(scoring, 'create_bonus', -global_step, min_value=4, max_value=12)
         adjustments.append(
             {
                 'type': 'global',
                 'reason': 'completion_below_target',
                 'completion_rate': completion_rate,
                 'target_completion': target_completion,
+                'global_step': global_step,
             }
         )
 
     if reopen_rate >= 0.25:
-        _inc(scoring, 'revisit_weight', 1, min_value=4, max_value=14)
-        _inc(scoring, 'gate_failure_weight', 1, min_value=6, max_value=18)
-        _inc(scoring, 'task_hit_weight', -1, min_value=2, max_value=8)
+        _inc(scoring, 'revisit_weight', global_step, min_value=4, max_value=14)
+        _inc(scoring, 'gate_failure_weight', global_step, min_value=6, max_value=18)
+        _inc(scoring, 'task_hit_weight', -global_step, min_value=2, max_value=8)
         adjustments.append(
             {
                 'type': 'global',
                 'reason': 'high_reopen_rate',
                 'reopen_rate': reopen_rate,
+                'global_step': global_step,
             }
         )
 
     if completion_rate >= target_completion + 0.15 and reopen_rate <= 0.10:
-        _inc(scoring, 'task_hit_weight', 1, min_value=2, max_value=8)
-        _inc(scoring, 'create_bonus', 1, min_value=4, max_value=12)
+        _inc(scoring, 'task_hit_weight', global_step, min_value=2, max_value=8)
+        _inc(scoring, 'create_bonus', global_step, min_value=4, max_value=12)
         adjustments.append(
             {
                 'type': 'global',
                 'reason': 'stable_high_completion',
                 'completion_rate': completion_rate,
                 'reopen_rate': reopen_rate,
+                'global_step': global_step,
             }
         )
 
@@ -365,16 +507,16 @@ def _tune_scoring(
             multiplier = 1.0
             reason = ''
             if domain_completion < 0.50 and domain_reopen >= 0.20:
-                multiplier = 1.20
+                multiplier = 1.0 + (2 * domain_step)
                 reason = 'fragile_domain'
             elif domain_completion < 0.70 and domain_reopen >= 0.20:
-                multiplier = 1.10
+                multiplier = 1.0 + domain_step
                 reason = 'needs_attention'
             elif domain_completion > 0.85 and domain_reopen == 0.0:
-                multiplier = 0.90
+                multiplier = 1.0 - domain_step
                 reason = 'stable_domain'
             if multiplier != 1.0:
-                normalized = round(multiplier, 2)
+                normalized = round(max(0.7, min(1.3, multiplier)), 2)
                 multipliers[str(domain)] = normalized
                 adjustments.append(
                     {
@@ -388,6 +530,122 @@ def _tune_scoring(
                 )
         scoring['domain_multipliers'] = dict(sorted(multipliers.items(), key=lambda item: item[0]))
     return scoring, adjustments
+
+
+def _load_previous_scoring(path: Path) -> Tuple[Dict[str, object], bool]:
+    """Load previous scoring profile from output path."""
+    payload = _load_json(path)
+    if not payload:
+        return _normalize_scoring(DEFAULT_SCORING), False
+    candidate = payload.get('scoring')
+    if not isinstance(candidate, dict):
+        candidate = payload
+    if not isinstance(candidate, dict):
+        return _normalize_scoring(DEFAULT_SCORING), False
+    return _normalize_scoring(candidate), True
+
+
+def _normalize_scoring(candidate: Dict[str, object]) -> Dict[str, object]:
+    """Normalize scoring payload into canonical bounds."""
+    scoring: Dict[str, object] = dict(DEFAULT_SCORING)
+    bounds = {
+        'task_hit_weight': (2, 8),
+        'revisit_weight': (4, 14),
+        'gate_failure_weight': (6, 18),
+        'coverage_gap_weight': (20, 200),
+        'create_bonus': (4, 12),
+    }
+    for key, (minimum, maximum) in bounds.items():
+        raw = candidate.get(key)
+        try:
+            value = int(raw)
+        except (TypeError, ValueError):
+            value = int(scoring[key])
+        scoring[key] = max(minimum, min(maximum, value))
+    normalized_domains: Dict[str, float] = {}
+    multipliers = candidate.get('domain_multipliers')
+    if isinstance(multipliers, dict):
+        for domain, raw in multipliers.items():
+            try:
+                value = float(raw)
+            except (TypeError, ValueError):
+                continue
+            clamped = round(max(0.7, min(1.3, value)), 2)
+            if abs(clamped - 1.0) <= 0.001:
+                continue
+            normalized_domains[str(domain)] = clamped
+    scoring['domain_multipliers'] = dict(
+        sorted(normalized_domains.items(), key=lambda item: item[0])
+    )
+    return scoring
+
+
+def _apply_drift_guard(
+    *,
+    scoring: Dict[str, object],
+    previous_scoring: Dict[str, object],
+    max_global_delta: int,
+    max_domain_delta: float,
+) -> Tuple[Dict[str, object], List[Dict[str, object]]]:
+    """Clamp scoring drift compared with previous output."""
+    candidate = _normalize_scoring(scoring)
+    baseline = _normalize_scoring(previous_scoring)
+    guarded = dict(candidate)
+    drift_adjustments: List[Dict[str, object]] = []
+    fields = (
+        'task_hit_weight',
+        'revisit_weight',
+        'gate_failure_weight',
+        'coverage_gap_weight',
+        'create_bonus',
+    )
+    for key in fields:
+        previous_value = int(baseline.get(key) or 0)
+        candidate_value = int(candidate.get(key) or 0)
+        applied = max(
+            previous_value - max_global_delta,
+            min(previous_value + max_global_delta, candidate_value),
+        )
+        guarded[key] = int(applied)
+        if applied != candidate_value:
+            drift_adjustments.append(
+                {
+                    'type': 'global',
+                    'field': key,
+                    'previous': previous_value,
+                    'candidate': candidate_value,
+                    'applied': int(applied),
+                }
+            )
+
+    previous_domains = baseline.get('domain_multipliers')
+    candidate_domains = candidate.get('domain_multipliers')
+    previous_map = previous_domains if isinstance(previous_domains, dict) else {}
+    candidate_map = candidate_domains if isinstance(candidate_domains, dict) else {}
+    merged_domains = sorted(set(previous_map.keys()) | set(candidate_map.keys()))
+    guarded_domains: Dict[str, float] = {}
+    for domain in merged_domains:
+        previous_value = float(previous_map.get(domain, 1.0))
+        candidate_value = float(candidate_map.get(domain, 1.0))
+        applied = max(
+            previous_value - max_domain_delta,
+            min(previous_value + max_domain_delta, candidate_value),
+        )
+        applied = round(max(0.7, min(1.3, applied)), 2)
+        if abs(applied - candidate_value) > 0.0001:
+            drift_adjustments.append(
+                {
+                    'type': 'domain',
+                    'domain': domain,
+                    'previous': round(previous_value, 2),
+                    'candidate': round(candidate_value, 2),
+                    'applied': applied,
+                }
+            )
+        if abs(applied - 1.0) > 0.001:
+            guarded_domains[domain] = applied
+    guarded['domain_multipliers'] = guarded_domains
+    return guarded, drift_adjustments
 
 
 # Utility helpers
@@ -428,6 +686,19 @@ def _load_jsonl(path: Path) -> List[Dict[str, object]]:
         if isinstance(payload, dict):
             rows.append(payload)
     return rows
+
+
+def _load_json(path: Path) -> Dict[str, object]:
+    """Load JSON object from path."""
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        return {}
+    if isinstance(payload, dict):
+        return payload
+    return {}
 
 
 def _parse_ts(raw: str) -> Optional[datetime]:

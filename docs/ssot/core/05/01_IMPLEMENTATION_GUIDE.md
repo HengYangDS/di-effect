@@ -25,7 +25,7 @@ This guide provides a **phased implementation roadmap** for the DI+Effect framew
 ### Progressive Delivery
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 24, "padding": 4, "rankSpacing": 28}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   P1["Phase 1<br/>MVP"] --> P2["Phase 2<br/>Core"]
   P2 --> P3["Phase 3<br/>Adv"]

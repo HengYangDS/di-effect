@@ -15,7 +15,7 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 ## Workflow
 
 1. Discover opportunities from telemetry.
-1. Run `python -m scripts.maintenance.tune_skill_opportunity_weights`.
+1. Run `python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended`.
 1. Run `python -m scripts.maintenance.discover_skill_opportunities`.
 1. Review `var/artifacts/skills/opportunities.json` and `opportunities.md`.
 1. Sync top opportunities into DECP-2 backlog.
@@ -36,9 +36,13 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 ## Decision Rules
 
 - Prioritize opportunities with high `revisit_hits`, `gate_failures`, and `coverage_gap`.
+- Include event semantic signals (`text_hits`, `blocked_hits`) when files are missing from telemetry.
 - Treat repeated domain signals without mapped skill as `create` candidates.
+- For dynamic domains, require repeated evidence across runs before creating a new skill.
 - Do not auto-retire skills in one pass; mark as deprecate candidate and observe one more cycle.
 - Keep skill edits small and testable; avoid broad multi-domain monolithic skills.
+- Keep weight drift gradual: rely on tuner drift guard (`max_global_delta`, `max_domain_delta`) and
+  avoid one-shot large scoring swings.
 
 ---
 

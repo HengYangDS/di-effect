@@ -198,3 +198,54 @@ def test_rank_opportunities_applies_learned_scoring_and_domain_multiplier():
     # base = (2*4 + 1*8 + round(0.1*100)=10) + create_bonus 6 = 32, then *1.2 => 38
     assert item['score'] == 38
     assert float(item['score_multiplier']) == 1.2
+
+
+def test_apply_event_signals_uses_text_and_blocked_state_without_files():
+    domain_signals = discover_skill_opportunities._init_domain_signals()  # noqa: SLF001
+    rows = [
+        {
+            'type': 'task.move',
+            'ts': '2099-01-01T00:00:00Z',
+            'status': 'blocked',
+            'title': 'MCP profile render blocked',
+            'goal': 'fix mcp profile mismatch',
+        }
+    ]
+    discover_skill_opportunities._apply_event_signals(  # noqa: SLF001
+        domain_signals,
+        rows,
+        discover_skill_opportunities._parse_ts('2090-01-01T00:00:00Z'),  # noqa: SLF001
+    )
+    bucket = domain_signals['mcp-profile']
+    assert int(bucket['task_hits']) == 1
+    assert int(bucket['text_hits']) == 1
+    assert int(bucket['blocked_hits']) == 1
+
+
+def test_rank_opportunities_includes_dynamic_domain_with_enough_hits():
+    domain_signals = discover_skill_opportunities._init_domain_signals()  # noqa: SLF001
+    rows = [
+        {
+            'type': 'task.add',
+            'ts': '2099-01-01T00:00:00Z',
+            'files': ['pipelines/risk_engine/build.py'],
+        },
+        {
+            'type': 'task.add',
+            'ts': '2099-01-02T00:00:00Z',
+            'files': ['pipelines/risk_engine/runner.py'],
+        },
+    ]
+    discover_skill_opportunities._apply_event_signals(  # noqa: SLF001
+        domain_signals,
+        rows,
+        discover_skill_opportunities._parse_ts('2090-01-01T00:00:00Z'),  # noqa: SLF001
+    )
+    opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
+        domain_signals=domain_signals,
+        existing_skills={},
+        scoring=discover_skill_opportunities.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
+        top=10,
+    )
+    ids = [str(item.get('id') or '') for item in opportunities]
+    assert 'create:di-effect-risk-engine:risk-engine' in ids

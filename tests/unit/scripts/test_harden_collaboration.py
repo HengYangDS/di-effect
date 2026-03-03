@@ -164,3 +164,124 @@ def test_ensure_opportunity_engine_contract_applies_fix(tmp_path: Path):
     assert 'import _execute_opportunity_cycle' in docs_text
     assert 'import execute_opportunity_cycle' not in docs_text
     assert 'return _execute_opportunity_cycle()' in docs_text
+
+
+def test_probe_opportunity_engine_rewrites_passes_when_stable(monkeypatch, tmp_path: Path):
+    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
+    docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
+    engine.parent.mkdir(parents=True, exist_ok=True)
+    docs.parent.mkdir(parents=True, exist_ok=True)
+    engine.write_text(
+        'def _run_command_specs():\n'
+        '    return []\n'
+        '\n'
+        'def _execute_opportunity_cycle():\n'
+        '    return {}\n',
+        encoding='utf-8',
+    )
+    docs.write_text(
+        'from scripts._internal.opportunity_engine import _execute_opportunity_cycle\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(
+        harden_collaboration,
+        'OPPORTUNITY_ENGINE_REWRITE_PROBES',
+        (('probe_stable', ['python', '-m', 'noop']),),
+    )
+    monkeypatch.setattr(
+        harden_collaboration,
+        '_run_repo_command',
+        lambda *, root, command: (0, '', ''),
+    )
+
+    finding = harden_collaboration._probe_opportunity_engine_rewrites(  # noqa: SLF001
+        root=tmp_path, apply=False
+    )
+
+    assert finding['status'] == 'pass'
+    assert 'probe_stable' in str(finding['details'])
+
+
+def test_probe_opportunity_engine_rewrites_reports_open_without_apply(monkeypatch, tmp_path: Path):
+    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
+    docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
+    engine.parent.mkdir(parents=True, exist_ok=True)
+    docs.parent.mkdir(parents=True, exist_ok=True)
+    engine.write_text(
+        'def _run_command_specs():\n'
+        '    return []\n'
+        '\n'
+        'def _execute_opportunity_cycle():\n'
+        '    return {}\n',
+        encoding='utf-8',
+    )
+    docs.write_text(
+        'from scripts._internal.opportunity_engine import _execute_opportunity_cycle\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(
+        harden_collaboration,
+        'OPPORTUNITY_ENGINE_REWRITE_PROBES',
+        (('probe_drift', ['python', '-m', 'noop']),),
+    )
+
+    def _fake_run_repo_command(*, root: Path, command):  # noqa: ANN001
+        _ = root, command
+        engine.write_text(
+            engine.read_text(encoding='utf-8')
+            + '\n\ndef execute_opportunity_cycle():\n    return {}\n',
+            encoding='utf-8',
+        )
+        return 0, '', ''
+
+    monkeypatch.setattr(harden_collaboration, '_run_repo_command', _fake_run_repo_command)
+
+    finding = harden_collaboration._probe_opportunity_engine_rewrites(  # noqa: SLF001
+        root=tmp_path, apply=False
+    )
+
+    assert finding['status'] == 'open'
+    assert finding['fixable'] is True
+    assert 'drift detected:' in str(finding['details'])
+
+
+def test_probe_opportunity_engine_rewrites_applies_contract_fix(monkeypatch, tmp_path: Path):
+    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
+    docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
+    engine.parent.mkdir(parents=True, exist_ok=True)
+    docs.parent.mkdir(parents=True, exist_ok=True)
+    engine.write_text(
+        'def _run_command_specs():\n'
+        '    return []\n'
+        '\n'
+        'def _execute_opportunity_cycle():\n'
+        '    return {}\n',
+        encoding='utf-8',
+    )
+    docs.write_text(
+        'from scripts._internal.opportunity_engine import _execute_opportunity_cycle\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(
+        harden_collaboration,
+        'OPPORTUNITY_ENGINE_REWRITE_PROBES',
+        (('probe_repair', ['python', '-m', 'noop']),),
+    )
+
+    def _fake_run_repo_command(*, root: Path, command):  # noqa: ANN001
+        _ = root, command
+        engine.write_text(
+            engine.read_text(encoding='utf-8')
+            + '\n\ndef execute_opportunity_cycle():\n    return {}\n',
+            encoding='utf-8',
+        )
+        return 0, '', ''
+
+    monkeypatch.setattr(harden_collaboration, '_run_repo_command', _fake_run_repo_command)
+
+    finding = harden_collaboration._probe_opportunity_engine_rewrites(  # noqa: SLF001
+        root=tmp_path, apply=True
+    )
+
+    assert finding['status'] == 'fixed'
+    assert 'def execute_opportunity_cycle(' not in engine.read_text(encoding='utf-8')

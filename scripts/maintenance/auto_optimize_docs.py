@@ -74,6 +74,11 @@ _DEFAULT_LONG_LABEL_LIMIT = 18
 _DEFAULT_MERMAID_CONFIG_PATH = '.config/lint/markdown/mermaid.json'
 _VALID_MERMAID_RENDERERS = {'dagre', 'elk'}
 _MAX_SCOPE_ITEMS_PER_COMMAND = 120
+_DEFAULT_SPACING_BASELINE = {
+    'nodeSpacing': 36.0,
+    'rankSpacing': 44.0,
+    'padding': 8.0,
+}
 
 # ============================================================================
 # CLI
@@ -429,6 +434,28 @@ def _read_global_mermaid_renderer(*, root: Path) -> Optional[str]:
     return None
 
 
+def _read_mermaid_spacing_baseline(*, root: Path) -> Dict[str, float]:
+    """Read Mermaid flowchart spacing baseline from repository config."""
+    baseline = dict(_DEFAULT_SPACING_BASELINE)
+    config_path = normalize_path(Path(_DEFAULT_MERMAID_CONFIG_PATH), root)
+    if not config_path.is_file():
+        return baseline
+    try:
+        payload = json.loads(config_path.read_text(encoding='utf-8'))
+    except (json.JSONDecodeError, OSError):
+        return baseline
+    if not isinstance(payload, dict):
+        return baseline
+    flowchart = payload.get('flowchart')
+    if not isinstance(flowchart, dict):
+        return baseline
+    for key in baseline:
+        value = flowchart.get(key)
+        if isinstance(value, (int, float)):
+            baseline[key] = float(value)
+    return baseline
+
+
 def _count_inline_renderer_signals(
     block: str,
     *,
@@ -448,16 +475,48 @@ def _count_inline_renderer_signals(
     return total, redundant, override
 
 
+def _count_compact_spacing_overrides(
+    block: str,
+    *,
+    spacing_baseline: Dict[str, float],
+) -> int:
+    """Count Mermaid blocks with compact spacing below baseline."""
+    for line in block.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        init_match = re.match(r'^\s*%%\{init:\s*(\{.*\})\s*}%%\s*$', stripped)
+        if not init_match:
+            continue
+        try:
+            payload = json.loads(init_match.group(1))
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(payload, dict):
+            continue
+        flowchart = payload.get('flowchart')
+        if not isinstance(flowchart, dict):
+            continue
+        for key, threshold in spacing_baseline.items():
+            value = flowchart.get(key)
+            if isinstance(value, (int, float)) and float(value) < float(threshold):
+                return 1
+        return 0
+    return 0
+
+
 def _analyze_scope(*, scope: List[Path], root: Path) -> Dict[str, object]:
     """Analyze selected markdown files and return opportunity signals."""
     files: List[Dict[str, object]] = []
     global_renderer = _read_global_mermaid_renderer(root=root)
+    spacing_baseline = _read_mermaid_spacing_baseline(root=root)
     totals = {
         'mermaid_blocks': 0,
         'mermaid_inline_default_renderer': 0,
         'mermaid_inline_default_renderer_redundant': 0,
         'mermaid_inline_default_renderer_override': 0,
         'mermaid_legacy_neutral_theme': 0,
+        'mermaid_compact_spacing_overrides': 0,
         'mermaid_long_labels': 0,
         'markdown_compact_metric_lines': 0,
     }
@@ -478,6 +537,10 @@ def _analyze_scope(*, scope: List[Path], root: Path) -> Dict[str, object]:
             inline_renderer_redundant += redundant
             inline_renderer_override += override
         legacy_neutral = sum(1 for block in blocks if _LEGACY_NEUTRAL_RE.search(block))
+        compact_spacing = sum(
+            _count_compact_spacing_overrides(block, spacing_baseline=spacing_baseline)
+            for block in blocks
+        )
         long_labels = sum(_count_long_mermaid_labels(block) for block in blocks)
         record = {
             'path': path.relative_to(root).as_posix(),
@@ -486,6 +549,7 @@ def _analyze_scope(*, scope: List[Path], root: Path) -> Dict[str, object]:
             'mermaid_inline_default_renderer_redundant': inline_renderer_redundant,
             'mermaid_inline_default_renderer_override': inline_renderer_override,
             'mermaid_legacy_neutral_theme': legacy_neutral,
+            'mermaid_compact_spacing_overrides': compact_spacing,
             'mermaid_long_labels': long_labels,
             'markdown_compact_metric_lines': compact_metric_lines,
         }
@@ -587,6 +651,24 @@ def _build_mermaid_inline_renderer_normalization_commands(
     return commands
 
 
+def _build_mermaid_spacing_normalization_commands(
+    *,
+    rel_scope: List[str],
+) -> List[CommandSpec]:
+    """Build Mermaid spacing normalization commands."""
+    commands: List[CommandSpec] = []
+    for scope_chunk in _iter_scope_chunks(rel_scope):
+        command = build_module_command('scripts.maintenance.normalize_mermaid_spacing')
+        command.extend(scope_chunk)
+        commands.append(
+            CommandSpec(
+                label='Normalize Mermaid compact spacing overrides',
+                command=command,
+            )
+        )
+    return commands
+
+
 def _iter_scope_chunks(rel_scope: List[str]) -> List[List[str]]:
     """Split scope paths into deterministic chunks for command-line safety."""
     if not rel_scope:
@@ -670,12 +752,14 @@ def _build_action_specs(
     totals = detected.get('totals') if isinstance(detected, dict) else {}
     mermaid_renderer_actionable = 0
     mermaid_pipeline_actionable = 0
+    mermaid_spacing_actionable = 0
     mermaid_label_actionable = 0
     if isinstance(totals, dict):
         mermaid_renderer_actionable = int(
             totals.get('mermaid_inline_default_renderer_redundant', 0)
         )
         mermaid_pipeline_actionable = int(totals.get('mermaid_legacy_neutral_theme', 0))
+        mermaid_spacing_actionable = int(totals.get('mermaid_compact_spacing_overrides', 0))
         mermaid_label_actionable = int(totals.get('mermaid_long_labels', 0))
     if args.optimize_markdown:
         specs.extend(_build_markdown_normalization_commands(rel_scope=rel_scope))
@@ -685,6 +769,8 @@ def _build_action_specs(
                 rel_scope=rel_scope,
             )
         )
+    if args.optimize_mermaid and mermaid_spacing_actionable > 0:
+        specs.extend(_build_mermaid_spacing_normalization_commands(rel_scope=rel_scope))
     if args.optimize_mermaid and mermaid_label_actionable > 0:
         specs.extend(
             _build_mermaid_label_normalization_commands(
@@ -712,16 +798,21 @@ def _build_check_specs(
     """Build post-check specs from detected opportunities and options."""
     totals = detected.get('totals') if isinstance(detected, dict) else {}
     mermaid_renderer_actionable = 0
+    mermaid_spacing_actionable = 0
     mermaid_label_actionable = 0
     if isinstance(totals, dict):
         mermaid_renderer_actionable = int(
             totals.get('mermaid_inline_default_renderer_redundant', 0)
         ) + int(totals.get('mermaid_legacy_neutral_theme', 0))
+        mermaid_spacing_actionable = int(totals.get('mermaid_compact_spacing_overrides', 0))
         mermaid_label_actionable = int(totals.get('mermaid_long_labels', 0))
     return _build_post_check_commands(
         rel_scope=rel_scope,
         include_lint=bool(args.lint_checks),
-        include_mermaid=bool(args.optimize_mermaid and mermaid_renderer_actionable > 0),
+        include_mermaid=bool(
+            args.optimize_mermaid
+            and (mermaid_renderer_actionable > 0 or mermaid_spacing_actionable > 0)
+        ),
         include_mermaid_label_len=bool(args.optimize_mermaid and mermaid_label_actionable > 0),
         max_label_len=_DEFAULT_LONG_LABEL_LIMIT,
     )
@@ -735,6 +826,7 @@ def _remaining_opportunities(payload: Dict[str, object]) -> int:
     return int(
         int(totals.get('mermaid_inline_default_renderer_redundant', 0))
         + int(totals.get('mermaid_legacy_neutral_theme', 0))
+        + int(totals.get('mermaid_compact_spacing_overrides', 0))
         + int(totals.get('mermaid_long_labels', 0))
         + int(totals.get('markdown_compact_metric_lines', 0))
     )

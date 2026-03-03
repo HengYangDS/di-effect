@@ -7,6 +7,7 @@
 import json
 from pathlib import Path
 
+from di_effect_stdlib.io.text import write_text
 from scripts.sync import sync_mcp_examples
 
 # ============================================================================
@@ -23,17 +24,23 @@ def _seed_docs_memory_sources(tmp_path: Path) -> None:
         tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.MEMORY_SHARED_FILE
     )
     docs_path.parent.mkdir(parents=True, exist_ok=True)
-    docs_path.write_text(
+    write_text(
+        docs_path,
         json.dumps({'mcpServers': {'context7': {'command': 'npx'}}}, indent=2),
         encoding='utf-8',
+        ensure_parent=True,
     )
-    memory_base_path.write_text(
+    write_text(
+        memory_base_path,
         json.dumps({'mcpServers': {'memory-lite': {'command': 'npx'}}}, indent=2),
         encoding='utf-8',
+        ensure_parent=True,
     )
-    memory_path.write_text(
+    write_text(
+        memory_path,
         json.dumps({'mcpServers': {'memory': {'command': 'npx'}}}, indent=2),
         encoding='utf-8',
+        ensure_parent=True,
     )
 
 
@@ -68,7 +75,9 @@ def test_sync_examples_writes_and_check_passes(tmp_path: Path):
             'docs-mcp-server': {'url': 'http://localhost:6280/sse'},
         },
     }
-    source_path.write_text(json.dumps(source_payload, indent=2), encoding='utf-8')
+    write_text(
+        source_path, json.dumps(source_payload, indent=2), encoding='utf-8', ensure_parent=True
+    )
 
     assert (
         sync_mcp_examples._sync_examples(  # noqa: SLF001
@@ -114,7 +123,7 @@ def test_sync_examples_check_detects_drift(tmp_path: Path):
         ),
         encoding='utf-8',
     )
-    target_path.write_text('{}\n', encoding='utf-8')
+    write_text(target_path, '{}\n', encoding='utf-8', ensure_parent=True)
 
     assert (
         sync_mcp_examples._sync_examples(  # noqa: SLF001
@@ -138,17 +147,23 @@ def test_sync_legacy_docs_memory_example_merges_segment_sources(tmp_path: Path):
         tmp_path / sync_mcp_examples.TOOLS_MCP_DIR / sync_mcp_examples.DOCS_MEMORY_LEGACY_EXAMPLE
     )
     docs_path.parent.mkdir(parents=True, exist_ok=True)
-    docs_path.write_text(
+    write_text(
+        docs_path,
         json.dumps({'mcpServers': {'context7': {'command': 'npx'}}}, indent=2),
         encoding='utf-8',
+        ensure_parent=True,
     )
-    memory_base_path.write_text(
+    write_text(
+        memory_base_path,
         json.dumps({'mcpServers': {'memory-lite': {'command': 'npx'}}}, indent=2),
         encoding='utf-8',
+        ensure_parent=True,
     )
-    memory_path.write_text(
+    write_text(
+        memory_path,
         json.dumps({'mcpServers': {'memory': {'command': 'npx'}}}, indent=2),
         encoding='utf-8',
+        ensure_parent=True,
     )
 
     stale, updated = sync_mcp_examples._sync_legacy_docs_memory_example(  # noqa: SLF001

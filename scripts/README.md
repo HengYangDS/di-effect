@@ -21,10 +21,14 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
   `var/tools/`.
 - `scripts/maintenance/discover_skill_opportunities.py`: mine DECP-2 events, assumptions, and
-  quality reports to produce a ranked skill evolution backlog under `var/artifacts/skills/`.
+  quality reports to produce a ranked skill evolution backlog under `var/artifacts/skills/`,
+  including event text/domain hints, blocked-state friction, and dynamic-domain discovery from
+  emerging path patterns.
 - `scripts/maintenance/tune_skill_opportunity_weights.py`: learn scoring weights weekly from
   DECP-2 skill-opportunity task outcomes (completion/reopen/regression) and write
-  `var/artifacts/skills/opportunity_weights.json`.
+  `var/artifacts/skills/opportunity_weights.json`; supports
+  `--profile interactive|supervised|unattended` and applies drift guard caps for gradual
+  self-evolution.
 - `scripts/maintenance/sync_skill_evolution_tasks.py`: convert top-ranked skill opportunities into
   deduplicated DECP-2 tasks (create/reopen) and emit
   `var/artifacts/skills/opportunity_tasks.json` for unattended loop tracing.
@@ -36,6 +40,12 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   `var/tools/mcp/events.jsonl`.
 - `scripts/maintenance/harden_collaboration.py`: discover reproducibility/collaboration hardening
   opportunities and optionally apply safe fixes (`--apply --refresh-cli-metadata`).
+- `scripts/maintenance/run_autonomous_if_dirty.py`: poll git status and trigger
+  `autonomous_evolve --commit` only when changes are detected (supports commit retries and optional
+  `--no-verify` fallback forwarding).
+- `scripts/maintenance/schedule_autonomous_evolve.py`: manage Windows Task Scheduler entries for
+  autonomous runs; supports optional `--include-poll` minute-based trigger that calls
+  `run_autonomous_if_dirty --once`.
 
 ---
 
@@ -65,7 +75,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
 - `scripts/run/run_ci_pipeline.py`: cross-platform local CI orchestrator
   (`--mode full|fast`, optional hosted template checks, optional `--auto-fix-cross-platform` which
-  also emits `var/reports/compliance/cross-platform-compat.json`).
+  also emits `var/reports/compliance/cross-platform-compat.json`, optional
+  `--auto-discover-refactor-opportunities`, and optional `--auto-sync-refactor-tasks`).
 - `scripts/run/run_gitleaks_local.py`: run pre-commit gitleaks and optional local `.bin/gitleaks`
   JSON report generation.
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.
@@ -112,6 +123,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_cross_platform_compat.py`: detect cross-platform regressions in core
   workflows/docs and optionally apply safe drift fixes (`--fix`). Rules are configured in
   `.config/ci/cross-platform-compat.toml`; optional JSON report via `--report-path`.
+- `scripts/checks/check_ci_template_consistency.py`: enforce shared CI logic tokens across
+  `.config/ci/github-actions.yml.template` and `.config/ci/gitlab-ci.yml.template`.
 - `scripts/checks/check_package_metadata.py` (RUN-03): enforce package metadata consistency
   (version/requires-python/license/readme/authors/build-system).
 - `scripts/checks/check_package_build_targets.py` (RUN-08): enforce Hatch wheel build target

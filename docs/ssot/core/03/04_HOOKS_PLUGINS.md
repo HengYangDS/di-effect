@@ -322,7 +322,7 @@ Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ## Test Coverage Requirements
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   Tests["tests/"] --> Unit["unit/"]
   Unit --> Core["di_effect_core"]

@@ -48,7 +48,7 @@ def test_analyze_scope_collects_markdown_and_mermaid_signals(tmp_path):
             '# Demo\n\n'
             '**Total**: 39 **Coverage**: 100% **Quality**: Production\n\n'
             '```mermaid\n'
-            '%%{init: {"theme":"neutral","flowchart":{"defaultRenderer":"dagre"}}}%%\n'
+            '%%{init: {"theme":"neutral","flowchart":{"defaultRenderer":"dagre","nodeSpacing":24,"rankSpacing":28,"padding":4}}}%%\n'
             'flowchart LR\n'
             'A["A very very long mermaid label"] --> B["ok"]\n'
             '```\n'
@@ -63,6 +63,7 @@ def test_analyze_scope_collects_markdown_and_mermaid_signals(tmp_path):
     assert totals['mermaid_inline_default_renderer_redundant'] == 0
     assert totals['mermaid_inline_default_renderer_override'] == 1
     assert totals['mermaid_legacy_neutral_theme'] == 1
+    assert totals['mermaid_compact_spacing_overrides'] == 1
     assert totals['mermaid_long_labels'] >= 1
 
 
@@ -100,18 +101,32 @@ def test_count_long_mermaid_labels_ignores_br_wrapped_segments():
     assert count == 0
 
 
+def test_count_compact_spacing_overrides_detects_old_spacing():
+    block = (
+        '%%{init: {"flowchart":{"nodeSpacing":24,"rankSpacing":28,"padding":4}}}%%\n'
+        'flowchart LR\n'
+        'A --> B\n'
+    )
+    count = auto_optimize_docs._count_compact_spacing_overrides(  # noqa: SLF001
+        block,
+        spacing_baseline={'nodeSpacing': 36.0, 'rankSpacing': 44.0, 'padding': 8.0},
+    )
+    assert count == 1
+
+
 def test_remaining_opportunities_sums_actionable_totals():
     payload = {
         'totals': {
             'mermaid_inline_default_renderer_redundant': 2,
             'mermaid_inline_default_renderer_override': 5,
             'mermaid_legacy_neutral_theme': 1,
+            'mermaid_compact_spacing_overrides': 3,
             'mermaid_long_labels': 4,
             'markdown_compact_metric_lines': 3,
         }
     }
     remaining = auto_optimize_docs._remaining_opportunities(payload)  # noqa: SLF001
-    assert remaining == 10
+    assert remaining == 13
 
 
 def test_build_action_specs_skips_mermaid_pipeline_without_actionable_renderer_signals():
@@ -170,6 +185,36 @@ def test_build_action_specs_adds_inline_renderer_normalizer_without_pipeline_for
     assert 'Mermaid auto optimization' not in labels
 
 
+def test_build_action_specs_adds_spacing_normalizer_when_compact_spacing_exists():
+    args = SimpleNamespace(
+        optimize_markdown=False,
+        optimize_mermaid=True,
+        run_workflow=True,
+        workflow_skip_likec4=True,
+        compare_cache=True,
+        max_warnings=0,
+        max_workflow_seconds=None,
+    )
+    detected = {
+        'totals': {
+            'mermaid_blocks': 1,
+            'mermaid_inline_default_renderer': 0,
+            'mermaid_inline_default_renderer_redundant': 0,
+            'mermaid_legacy_neutral_theme': 0,
+            'mermaid_compact_spacing_overrides': 1,
+            'mermaid_long_labels': 0,
+        }
+    }
+    specs = auto_optimize_docs._build_action_specs(  # noqa: SLF001
+        detected=detected,
+        args=args,
+        rel_scope=['examples/README.md'],
+    )
+    labels = [spec.label for spec in specs]
+    assert 'Normalize Mermaid compact spacing overrides' in labels
+    assert 'Mermaid auto optimization' not in labels
+
+
 def test_build_check_specs_skips_mermaid_render_without_actionable_renderer_signals():
     args = SimpleNamespace(
         lint_checks=True,
@@ -181,6 +226,7 @@ def test_build_check_specs_skips_mermaid_render_without_actionable_renderer_sign
             'mermaid_inline_default_renderer': 0,
             'mermaid_inline_default_renderer_redundant': 0,
             'mermaid_legacy_neutral_theme': 0,
+            'mermaid_compact_spacing_overrides': 0,
             'mermaid_long_labels': 0,
         }
     }
@@ -209,6 +255,7 @@ def test_build_action_specs_adds_mermaid_label_normalization_when_long_labels_ex
             'mermaid_inline_default_renderer': 0,
             'mermaid_inline_default_renderer_redundant': 0,
             'mermaid_legacy_neutral_theme': 0,
+            'mermaid_compact_spacing_overrides': 0,
             'mermaid_long_labels': 2,
         }
     }
@@ -233,6 +280,7 @@ def test_build_check_specs_adds_mermaid_label_len_check_when_long_labels_exist()
             'mermaid_inline_default_renderer': 0,
             'mermaid_inline_default_renderer_redundant': 0,
             'mermaid_legacy_neutral_theme': 0,
+            'mermaid_compact_spacing_overrides': 0,
             'mermaid_long_labels': 1,
         }
     }

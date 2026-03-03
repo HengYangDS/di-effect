@@ -4,6 +4,11 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
+import pytest
+from typer import BadParameter
+
 from scripts.maintenance import tune_skill_opportunity_weights as tune
 
 # ============================================================================
@@ -111,3 +116,109 @@ def test_tune_scoring_adjusts_global_and_domain_weights():
     assert float(multipliers['docs-governance']) == 1.1
     assert float(multipliers['feature-delivery']) == 0.9
     assert len(adjustments) >= 2
+
+
+def test_resolve_tuning_profile_uses_profile_defaults():
+    args = SimpleNamespace(
+        events_path='var/tools/agents/events.log',
+        output_json='var/artifacts/skills/opportunity_weights.json',
+        window_days=56,
+        profile='supervised',
+        target_completion=None,
+        min_samples=None,
+        global_step=None,
+        domain_step=None,
+        max_global_delta=None,
+        max_domain_delta=None,
+    )
+    resolved = tune._resolve_tuning_profile(args)  # noqa: SLF001
+    assert resolved.target_completion == 0.74
+    assert resolved.min_samples == 3
+    assert resolved.global_step == 1
+    assert resolved.max_domain_delta == 0.07
+
+
+def test_resolve_tuning_profile_rejects_invalid_profile():
+    args = SimpleNamespace(
+        events_path='var/tools/agents/events.log',
+        output_json='var/artifacts/skills/opportunity_weights.json',
+        window_days=56,
+        profile='weekly',
+        target_completion=None,
+        min_samples=None,
+        global_step=None,
+        domain_step=None,
+        max_global_delta=None,
+        max_domain_delta=None,
+    )
+    with pytest.raises(BadParameter):
+        tune._resolve_tuning_profile(args)  # noqa: SLF001
+
+
+def test_resolve_tuning_profile_honors_overrides():
+    args = SimpleNamespace(
+        events_path='var/tools/agents/events.log',
+        output_json='var/artifacts/skills/opportunity_weights.json',
+        window_days=56,
+        profile='unattended',
+        target_completion=0.81,
+        min_samples=5,
+        global_step=2,
+        domain_step=0.11,
+        max_global_delta=2,
+        max_domain_delta=0.12,
+    )
+    resolved = tune._resolve_tuning_profile(args)  # noqa: SLF001
+    assert resolved.target_completion == 0.81
+    assert resolved.min_samples == 5
+    assert resolved.global_step == 2
+    assert resolved.domain_step == 0.11
+    assert resolved.max_global_delta == 2
+    assert resolved.max_domain_delta == 0.12
+
+
+def test_apply_drift_guard_clamps_large_global_and_domain_changes():
+    previous = {
+        'task_hit_weight': 3,
+        'revisit_weight': 6,
+        'gate_failure_weight': 10,
+        'coverage_gap_weight': 100,
+        'create_bonus': 8,
+        'domain_multipliers': {'docs-governance': 1.05},
+    }
+    candidate = {
+        'task_hit_weight': 7,
+        'revisit_weight': 12,
+        'gate_failure_weight': 16,
+        'coverage_gap_weight': 180,
+        'create_bonus': 4,
+        'domain_multipliers': {'docs-governance': 1.25, 'feature-delivery': 0.75},
+    }
+    guarded, drift = tune._apply_drift_guard(  # noqa: SLF001
+        scoring=candidate,
+        previous_scoring=previous,
+        max_global_delta=1,
+        max_domain_delta=0.05,
+    )
+    assert guarded['task_hit_weight'] == 4
+    assert guarded['revisit_weight'] == 7
+    assert guarded['gate_failure_weight'] == 11
+    assert guarded['coverage_gap_weight'] == 101
+    assert guarded['create_bonus'] == 7
+    domains = guarded['domain_multipliers']
+    assert domains['docs-governance'] == 1.1
+    assert domains['feature-delivery'] == 0.95
+    assert len(drift) >= 3
+
+
+def test_apply_drift_guard_moves_removed_domain_gradually_to_one():
+    previous = {'domain_multipliers': {'quality-gates': 1.12}}
+    candidate = {'domain_multipliers': {}}
+    guarded, _ = tune._apply_drift_guard(  # noqa: SLF001
+        scoring=candidate,
+        previous_scoring=previous,
+        max_global_delta=1,
+        max_domain_delta=0.05,
+    )
+    domains = guarded['domain_multipliers']
+    assert domains['quality-gates'] == 1.07

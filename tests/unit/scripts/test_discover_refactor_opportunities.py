@@ -52,6 +52,11 @@ def test_merge_and_finalize_flags_destructive_candidate():
     assert item['priority'] == 4
     assert 'module_size' in item['signals']
     assert 'event_churn' in item['signals']
+    assert isinstance(item.get('signal_rows'), list)
+    assert any(str(row.get('type')) == 'module_size' for row in item['signal_rows'])
+    principles = item.get('principles')
+    assert isinstance(principles, list)
+    assert 'SOLID' in principles
 
 
 def test_apply_trends_marks_up_down_flat_and_new():
@@ -137,3 +142,258 @@ def test_collect_cross_platform_signals_returns_empty_for_ok_report(tmp_path: Pa
         json.dumps({'ok': True, 'issues': []}, ensure_ascii=True) + '\n', encoding='utf-8'
     )
     assert discover._collect_cross_platform_signals(report) == []  # noqa: SLF001
+
+
+def test_collect_shim_reexport_signals_flags_compat_layer(tmp_path: Path):
+    module = tmp_path / 'packages' / 'compat_surface.py'
+    module.parent.mkdir(parents=True, exist_ok=True)
+    module.write_text(
+        '\n'.join(
+            [
+                '"""Compatibility shim."""',
+                'from package.internal import ServiceA',
+                'from package.internal import ServiceB',
+                '__all__ = ["ServiceA", "ServiceB"]',
+                '',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    keyed = {(str(item['path']), str(item['signal'])): item for item in signals}
+    assert ('packages/compat_surface.py', 'reexport_shim_surface') in keyed
+    assert keyed[('packages/compat_surface.py', 'reexport_shim_surface')]['action'] == (
+        'remove-reexport-shims'
+    )
+
+
+def test_collect_dry_duplicate_signals_detects_shared_kernel(tmp_path: Path):
+    file_a = tmp_path / 'packages' / 'alpha.py'
+    file_b = tmp_path / 'scripts' / 'beta.py'
+    file_a.parent.mkdir(parents=True, exist_ok=True)
+    file_b.parent.mkdir(parents=True, exist_ok=True)
+    body = [
+        'values = []',
+        'for item in payload:',
+        '    normalized = str(item).strip().lower()',
+        '    normalized = normalized.replace("-", "_").replace(" ", "_")',
+        '    normalized = normalized.replace("__", "_")',
+        '    if not normalized:',
+        '        continue',
+        '    if normalized in seen:',
+        '        continue',
+        '    seen.add(normalized)',
+        '    values.append(normalized)',
+        'if len(values) > 128:',
+        '    return values[:128]',
+        'return values',
+    ]
+    file_a.write_text(
+        '\n'.join(
+            ['def build_values(payload, seen):', *['    {0}'.format(line) for line in body], '']
+        ),
+        encoding='utf-8',
+    )
+    file_b.write_text(
+        '\n'.join(
+            ['def rebuild_values(payload, seen):', *['    {0}'.format(line) for line in body], '']
+        ),
+        encoding='utf-8',
+    )
+
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_dry_duplicate_signals(profiles)  # noqa: SLF001
+    rows = [item for item in signals if str(item.get('signal')) == 'dry_duplicate_logic']
+    assert any(str(item.get('path')) == 'packages/alpha.py' for item in rows)
+    assert any(str(item.get('path')) == 'scripts/beta.py' for item in rows)
+    assert all(str(item.get('action')) == 'extract-shared-kernel' for item in rows)
+
+
+def test_collect_solid_signals_flags_large_responsibility_surface(tmp_path: Path):
+    module = tmp_path / 'packages' / 'mega_module.py'
+    module.parent.mkdir(parents=True, exist_ok=True)
+    chunks = []
+    for index in range(24):
+        chunks.extend(
+            [
+                'def handler_{0}(payload):'.format(index),
+                '    if payload is None:',
+                '        return None',
+                '    return payload',
+                '',
+            ]
+        )
+    chunks.extend('# filler line {0}'.format(i) for i in range(900))
+    module.write_text('\n'.join(chunks) + '\n', encoding='utf-8')
+
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_solid_signals(profiles)  # noqa: SLF001
+    assert len(signals) == 1
+    item = signals[0]
+    assert item['signal'] == 'solid_srp_breach'
+    assert item['action'] == 'split-by-responsibility-destructive'
+    assert item['destructive_candidate'] is True
+
+
+def test_collect_mece_fragmentation_signals_detects_shared_stem(tmp_path: Path):
+    roots = [
+        tmp_path / 'packages' / 'billing_rules.py',
+        tmp_path / 'scripts' / 'billing_rules.py',
+        tmp_path / 'tools' / 'billing_rules.py',
+        tmp_path / 'skills' / 'billing_rules.py',
+    ]
+    for path in roots:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('def run():\n    return 1\n', encoding='utf-8')
+
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_mece_fragmentation_signals(profiles)  # noqa: SLF001
+    assert len(signals) == 1
+    item = signals[0]
+    assert item['signal'] == 'mece_fragmentation'
+    assert item['action'] == 'unify-shared-substrate'
+    assert item['details']['stem'] == 'billing_rules'
+
+
+def test_collect_interface_fragmentation_signals_detects_cross_domain_symbols(tmp_path: Path):
+    roots = [
+        tmp_path / 'packages' / 'alpha.py',
+        tmp_path / 'scripts' / 'beta.py',
+        tmp_path / 'tools' / 'gamma.py',
+    ]
+    for index, path in enumerate(roots):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            '\n'.join(
+                [
+                    'def normalize_payload(payload):',
+                    '    return payload',
+                    '',
+                    'def reconcile_registry(payload):',
+                    '    return payload',
+                    '',
+                    'def helper_{0}(payload):'.format(index),
+                    '    return payload',
+                    '',
+                ]
+            ),
+            encoding='utf-8',
+        )
+
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_interface_fragmentation_signals(profiles)  # noqa: SLF001
+    keyed = {str(item.get('path')): item for item in signals}
+    assert 'packages/alpha.py' in keyed
+    item = keyed['packages/alpha.py']
+    assert item['signal'] == 'interface_fragmentation'
+    assert item['action'] == 'unify-shared-substrate'
+    assert int(item['details']['symbol_count']) >= 2
+
+
+def test_collect_layer_boundary_signals_flags_cross_layer_import(tmp_path: Path):
+    module = tmp_path / 'packages' / 'core.py'
+    module.parent.mkdir(parents=True, exist_ok=True)
+    module.write_text(
+        '\n'.join(
+            [
+                'import scripts.maintenance.autonomous_evolve',
+                'from tests.unit.scripts import test_helper',
+                '',
+                'def run(payload):',
+                '    return payload',
+                '',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_layer_boundary_signals(profiles)  # noqa: SLF001
+    assert len(signals) == 1
+    item = signals[0]
+    assert item['signal'] == 'layer_boundary_violation'
+    assert item['action'] == 'stabilize-boundary'
+    violations = item['details']['violations']
+    assert 'packages-imports-scripts' in violations
+    assert 'packages-imports-tests' in violations
+
+
+def test_select_top_with_principle_coverage_keeps_core_principles():
+    rows = [
+        {
+            'key': 'k-solid',
+            'score': 100,
+            'principles': ['SOLID'],
+        },
+        {
+            'key': 'k-other',
+            'score': 95,
+            'principles': ['Reliability'],
+        },
+        {
+            'key': 'k-ssot',
+            'score': 20,
+            'principles': ['SSOT'],
+        },
+        {
+            'key': 'k-mece',
+            'score': 19,
+            'principles': ['MECE'],
+        },
+    ]
+    selected = discover._select_top_with_principle_coverage(rows, top=2)  # noqa: SLF001
+    keys = {str(item.get('key')) for item in selected}
+    assert 'k-solid' in keys
+    assert 'k-ssot' in keys or 'k-mece' in keys
+
+
+def test_collect_ssot_shadow_signals_flags_duplicate_authority(tmp_path: Path):
+    ssot = tmp_path / 'docs' / 'ssot' / 'core' / 'ARCH_DECISION_LEDGER.md'
+    other_a = tmp_path / 'docs' / 'guides' / 'ARCH_DECISION_LEDGER.md'
+    other_b = tmp_path / 'docs' / 'research' / 'ARCH_DECISION_LEDGER.md'
+    for path in [ssot, other_a, other_b]:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('# heading\n', encoding='utf-8')
+
+    signals = discover._collect_ssot_shadow_signals(tmp_path)  # noqa: SLF001
+    assert len(signals) == 1
+    item = signals[0]
+    assert item['signal'] == 'ssot_shadow_surface'
+    assert item['action'] == 'consolidate-ssot-authority'
+
+
+def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
+    now = datetime.now(timezone.utc)
+    rows = [
+        {
+            'ts': (now - timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'payload': {
+                'files': [
+                    'docs/ssot/core/00/00_STATUS.md',
+                    'docs/guides/reference/overview.md',
+                ]
+            },
+        },
+        {
+            'ts': (now - timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'payload': {
+                'files': [
+                    'docs/ssot/core/00/00_STATUS.md',
+                    'docs/guides/reference/overview.md',
+                ]
+            },
+        },
+    ]
+    path = tmp_path / 'events.log'
+    path.write_text(
+        '\n'.join(json.dumps(row, ensure_ascii=True) for row in rows) + '\n', encoding='utf-8'
+    )
+    signals = discover._collect_ssot_churn_overlap_signals(  # noqa: SLF001
+        path,
+        cutoff=now - timedelta(days=1),
+    )
+    assert len(signals) == 1
+    item = signals[0]
+    assert item['path'] == 'docs/guides/reference/overview.md'
+    assert item['signal'] == 'ssot_shadow_surface'
+    assert item['action'] == 'consolidate-ssot-authority'
