@@ -90,7 +90,17 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
   `origin/agents/*` branches. Use `make git-clean` or `make git-clean-dry` to run manually.
 - Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
-  `.pre-commit-config.yaml`).
+  `.pre-commit-config.yaml`). The set includes:
+  - Secrets: gitleaks (`.gitleaksignore` supports fingerprints for false positives).
+  - Schemas: check-jsonschema (JSON draft-07) + Spectral (JSON/YAML schemas, manual stage).
+  - Notebooks: nbstripout to drop outputs.
+  - Shell/formatting: shfmt, shellcheck, YAML/JSON/TOML formatters, yamllint, taplo.
+  - Python: Ruff format/lint, mypy, docformatter, pydoclint, SSOT policy hooks.
+    To ignore a gitleaks false positive, capture the finding fingerprint from the hook output and add
+    it to `.gitleaksignore` (one per line; comments with `#` allowed). Prefer rotating or deleting the
+    secret instead of ignoring when possible.
+  - Approval for gitleaks ignores: open a ticket/ADR with fingerprint, file path, justification,
+    and remediation plan; get reviewer sign-off before adding to `.gitleaksignore`.
 
 ---
 

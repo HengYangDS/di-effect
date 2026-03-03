@@ -1,7 +1,7 @@
 # Runbook: Makefile + CI
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-03
 - **Reference map**: [Runbooks Index](../README.md)
 - **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
 - **Up**: [Runbooks Index](README.md)
@@ -34,12 +34,13 @@
 
 ## Packaging + CI
 
-| ID     | Command                                | Purpose                          | Outputs          | Notes                                  |
-| ------ | -------------------------------------- | -------------------------------- | ---------------- | -------------------------------------- |
-| RUN-93 | `python -m pre_commit install`         | Install pre-commit hooks         | `.git/hooks/`    | Requires ENV-19.                       |
-| RUN-96 | `python -m pre_commit run --all-files` | Run pre-commit hooks             | stdout           | Use after updating tooling or configs. |
-| RUN-97 | `hatch build`                          | Build a package artifact         | `dist/`          | Run inside a package directory.        |
-| RUN-98 | `tox`                                  | Run tox matrix and quality gates | `var/cache/tox/` | Uses `tox.ini`; can be slow.           |
+| ID      | Command                                                                            | Purpose                          | Outputs                 | Notes                                                                                                 |
+| ------- | ---------------------------------------------------------------------------------- | -------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| RUN-93  | `python -m pre_commit install`                                                     | Install pre-commit hooks         | `.git/hooks/`           | Requires ENV-19.                                                                                      |
+| RUN-96  | `python -m pre_commit run --all-files`                                             | Run pre-commit hooks             | stdout                  | Matches CI pre-commit job (includes gitleaks, schema checks, nbstripout).                             |
+| RUN-96A | `python -m pre_commit run gitleaks --all-files --hook-stage manual --color always` | Secrets scan                     | stdout                  | Mirrors CI `gitleaks` job (GitHub Actions + GitLab); CI uploads `var/reports/gitleaks/` (log + JSON). |
+| RUN-98  | `tox`                                                                              | Run tox matrix and quality gates | `var/cache/tox/`        | Uses `tox.ini`; can be slow.                                                                          |
+| RUN-98A | `make gitleaks`                                                                    | Local secrets scan               | `var/reports/gitleaks/` | Runs pre-commit gitleaks; if `.bin/gitleaks` exists, also writes JSON report.                         |
 
 ---
 
@@ -67,13 +68,15 @@
 GitLab CI runs validation gates on branch and merge request pipelines; use these local commands to
 reproduce the gates.
 
-| CI Job            | Local Command                                         | Notes                                              |
-| ----------------- | ----------------------------------------------------- | -------------------------------------------------- |
-| Quality trends    | `python -m scripts.maintenance.record_quality_trends` | RUN-99                                             |
-| Compliance report | `python -m scripts.run.run_compliance_report`         | RUN-01                                             |
-| Tests (fast)      | `python -m scripts.run.run_tests --fast`              | RUN-10                                             |
-| Policy gates      | `python -m scripts.run.run_policy`                    | RUN-01                                             |
-| Docs checks       | `python -m scripts.run.run_doc_checks`                | RUN-16                                             |
-| Lint + format     | `make lint`                                           | RUN-76                                             |
-| Commit messages   | `python -m scripts.checks.check_commit_messages`      | RUN-01 (local: `@{upstream}..HEAD`, use `--range`) |
-| Pre-commit all    | `python -m pre_commit run --all-files`                | RUN-96                                             |
+| CI Job             | Local Command                                                                      | Notes                                                  |
+| ------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Quality trends     | `python -m scripts.maintenance.record_quality_trends`                              | RUN-99                                                 |
+| Compliance report  | `python -m scripts.run.run_compliance_report`                                      | RUN-01                                                 |
+| Tests (fast)       | `python -m scripts.run.run_tests --fast`                                           | RUN-10                                                 |
+| Policy gates       | `python -m scripts.run.run_policy`                                                 | RUN-01                                                 |
+| Docs checks        | `python -m scripts.run.run_doc_checks`                                             | RUN-16                                                 |
+| Lint + format      | `make lint`                                                                        | RUN-76                                                 |
+| Commit messages    | `python -m scripts.checks.check_commit_messages`                                   | RUN-01 (local: `@{upstream}..HEAD`, use `--range`)     |
+| Pre-commit all     | `python -m pre_commit run --all-files`                                             | RUN-96 (CI: pre-commit job installs node for Spectral) |
+| Secrets scan       | `python -m pre_commit run gitleaks --all-files --hook-stage manual --color always` | RUN-96A (CI: uploads `var/reports/gitleaks/`)          |
+| Local secrets scan | `make gitleaks`                                                                    | RUN-98A (uses pre-commit + optional binary JSON)       |

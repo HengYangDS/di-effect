@@ -7,6 +7,7 @@ rules:
     description: Ensure file is a valid JSON Schema (draft-07 meta-schema)
     given: "$"
     severity: error
+    message: Schema must conform to draft-07 meta-schema
     then:
       function: schema
       functionOptions:

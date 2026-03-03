@@ -41,12 +41,22 @@ Lint configs are organized by domain-specific subdirectories.
 - `README.md`: Entry point for YAML lint configs.
 - `yamllint.yaml`: yamllint rules (document-start disabled, 500-col warning, consistent seq
   indentation, relaxed truthy).
-- `spectral.yaml`: minimal Spectral ruleset to validate JSON/YAML files as draft-07 JSON Schema.
+- `spectral.yaml`: minimal Spectral ruleset to validate JSON/YAML files as draft-07 JSON Schema
+  (used by the `spectral` pre-commit hook on `resources/schema/*.{json,yaml}`).
+- JSON schema validation also runs via `check-jsonschema` (pre-commit) against
+  `resources/schema/*.json` with the draft-07 metaschema.
 
 ### TOML (`.config/lint/toml/`)
 
 - `README.md`: Entry point for TOML lint configs.
 - `taplo.toml`: taplo format/lint config (2-space indent, 120-col width, no key reorder).
+
+### Secrets (`.gitleaksignore`)
+
+- Secrets scanning uses gitleaks via pre-commit (default rules). False positives can be ignored by
+  adding the finding fingerprint to `.gitleaksignore` at repo root (one per line, `#` comments
+  allowed). Prefer removing or rotating secrets instead of ignoring. CI gitleaks jobs upload
+  `var/reports/gitleaks/` logs as artifacts for audit.
 
 ---
 

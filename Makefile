@@ -18,7 +18,7 @@ RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomiz
 # ------------------------------------------------------------------------------
 .PHONY: help
 help:
-	@echo "Quality: check policy lint type-check format format-check precommit-fast"
+	@echo "Quality: check policy lint type-check format format-check precommit-fast gitleaks"
 	@echo "IDE: ide-check ide-sync ide-apply"
 	@echo "Tests: test test-fast test-changed test-changed-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix"
 	@echo "Benchmarks: benchmark-baseline benchmark-compare"
@@ -32,7 +32,7 @@ help:
 # ------------------------------------------------------------------------------
 # Quality Gates
 # ------------------------------------------------------------------------------
-.PHONY: check policy lint type-check format format-check precommit-fast
+.PHONY: check policy lint type-check format format-check precommit-fast gitleaks
 check: policy lint test
 
 policy:
@@ -52,6 +52,17 @@ format-check:
 
 precommit-fast:
 	python -m pre_commit run
+
+gitleaks:
+	python -m pre_commit run gitleaks --all-files --hook-stage manual --color always
+	@if [ -x .bin/gitleaks ]; then \
+		mkdir -p var/reports/gitleaks; \
+		.bin/gitleaks detect --no-git --report-format json --report-path var/reports/gitleaks/report.json --redact; \
+	else \
+		echo "gitleaks binary not found at .bin/gitleaks; skip binary scan"; \
+		echo "Fetch like CI: GITLEAKS_VERSION=8.18.4; mkdir -p .bin; \\"; \
+		echo "  curl -sL https://github.com/gitleaks/gitleaks/releases/download/v$$GITLEAKS_VERSION/gitleaks_$${GITLEAKS_VERSION}_linux_x64.tar.gz | tar -xz -C .bin gitleaks"; \
+	fi
 
 # ------------------------------------------------------------------------------
 # IDE

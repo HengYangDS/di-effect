@@ -1,0 +1,6 @@
+# Gitleaks ignore list
+# Add approved false-positive fingerprints here, one per line.
+# Obtain the fingerprint from gitleaks output (field: "Fingerprint" or "Fingerprint" in JSON).
+# Prefer rotating/removing the secret; only ignore when risk-assessed and documented.
+# Example:
+# d4f1e2b3c4d5e6f7g8h9i0examplefingerprint

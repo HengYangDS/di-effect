@@ -143,6 +143,25 @@ precommit:
       fi
     - python -m pre_commit run --all-files --hook-stage manual --color always
 
+gitleaks:
+  stage: policy
+  script:
+    - |
+      set -euo pipefail
+      GITLEAKS_VERSION="8.18.4"
+      mkdir -p .bin
+      curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+        | tar -xz -C .bin gitleaks
+      export PATH="$(pwd)/.bin:${PATH}"
+    - mkdir -p var/reports/gitleaks
+    - set -o pipefail
+    - python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
+    - .bin/gitleaks detect --no-git --report-format json --report-path var/reports/gitleaks/report.json --redact
+  artifacts:
+    when: always
+    paths:
+      - var/reports/gitleaks/
+
 docs:
   stage: docs
   script:
