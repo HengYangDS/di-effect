@@ -9,7 +9,7 @@ Boundary: Does not implement scaffold generation logic.
 # Imports
 # ============================================================================
 
-# Internal CLI invokes known scripts.
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -25,7 +25,6 @@ from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.config.env import env_prefix_from_path
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.paths.artifacts import resolve_artifacts_subdir
 from di_effect_tooling.repo.paths.directories import resolve_config_dir
 from di_effect_tooling.repo.paths.directories import resolve_plugins_dir
@@ -256,7 +255,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
                 messages.append(f'Would run: {" ".join(command)}')
             else:
                 # Command built from repo paths and CLI options.
-                result = run_command(command, cwd=completions_root, check=False)  # nosec
+                result = subprocess.run(command, cwd=completions_root, check=False)  # nosec
                 if result.returncode != 0:
                     raise typer.Exit(code=result.returncode)
 

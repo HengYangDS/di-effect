@@ -334,7 +334,7 @@ def _resolve_evidence_dir() -> Optional[Path]:
         return Path(env_dir).expanduser()
     cwd = Path.cwd()
     evidence_dir = resolve_repo_evidence_dir(cwd)
-    if evidence_dir.exists():
+    if evidence_dir.parent.exists():
         return evidence_dir
     return None
 

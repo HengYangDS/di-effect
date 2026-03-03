@@ -9,6 +9,7 @@ Boundary: No merge policy or precedence rules.
 # Imports
 # ============================================================================
 
+import builtins
 import json
 from typing import Any
 from typing import Callable
@@ -137,6 +138,11 @@ def load_env_file_fallback(path: str) -> Dict[str, str]:
 # ============================================================================
 
 
+def _open_file(*args: Any, **kwargs: Any) -> Any:
+    """Delegate file opening to builtins for monkeypatch compatibility."""
+    return builtins.open(*args, **kwargs)
+
+
 def _load_mapping_file(
     path: str,
     loader: Callable[[Any], Any],
@@ -188,3 +194,10 @@ def _parse_env_fallback(path: str) -> Dict[str, str]:
             value = value[1:-1]
         values[key] = value
     return values
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['open'] = _open_file

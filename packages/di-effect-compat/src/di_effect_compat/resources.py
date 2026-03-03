@@ -10,7 +10,7 @@ Boundary: No external storage or IO policy.
 # ============================================================================
 
 try:
-    import importlib.resources as stdlib_resources
+    from importlib import resources as stdlib_resources
     from importlib.resources import files
 
     resources = stdlib_resources

@@ -200,7 +200,7 @@ def _uv_section(
             '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-db.txt',
             '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt',
             '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic1.txt',
-            f'# optional: uv pip compile --python {target_python} .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock',
+            f'# optional: uv pip compile --python {target_python} --universal --no-strip-markers .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock',
         ],
     )
 
