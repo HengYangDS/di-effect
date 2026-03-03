@@ -477,6 +477,48 @@ def test_doctor_strict_fails_when_optional_check_is_missing(monkeypatch, tmp_pat
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True, strict=True) == 1
 
 
+def test_smoke_fails_fast_when_memory_db_path_is_not_canonical(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_config',
+        lambda **_kwargs: (
+            {
+                'mcpServers': {
+                    'memory-local': {
+                        'command': 'npx',
+                        'args': ['-y', 'mcp-ai-memory@2.0.1'],
+                        'env': {'MEMORY_DB_PATH': str(tmp_path / 'memory.db')},
+                    }
+                }
+            },
+            str(tmp_path),
+            'python',
+        ),
+    )
+    monkeypatch.setattr(cli_module, '_mcp_available', lambda: True)
+    monkeypatch.setattr(
+        cli_module,
+        'run_smoke_sync',
+        lambda *_args, **_kwargs: pytest.fail('run_smoke_sync should not execute'),
+    )
+    with pytest.raises(SystemExit, match='Unsafe MCP MEMORY_DB_PATH detected in smoke config'):
+        cli_module.smoke(
+            None,
+            repo_root_path=str(tmp_path),
+            mcp_python=None,
+            python_cmd='python',
+            ensure_venv_flag=False,
+            timeout=5,
+            servers=None,
+            mcp_config=None,
+            use_ai_config=False,
+            use_junie_config=False,
+        )
+
+
 def test_resolve_gate_required_servers_agentic_memory_plan():
     required = cli_module._resolve_gate_required_servers(  # noqa: SLF001
         'agentic-memory',
@@ -589,3 +631,37 @@ def test_gate_succeeds_and_writes_event(monkeypatch, tmp_path):
     assert payload['ok'] is True
     assert payload['stage'] == 'plan'
     assert payload['profile'] == 'agentic-memory'
+
+
+def test_gate_fails_when_memory_db_path_is_not_canonical(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    bad_payload = {
+        'mcpServers': {
+            'di-effect-ssot': {'command': 'python'},
+            'di-effect-agents': {'command': 'python'},
+            'memory-local': {
+                'command': 'npx',
+                'env': {'MEMORY_DB_PATH': str(tmp_path / 'memory.db')},
+            },
+        }
+    }
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: json.dumps(bad_payload),
+    )
+    monkeypatch.setattr(cli_module, '_resolve_shared_overlay', lambda *_args, **_kwargs: {})
+    assert (
+        cli_module.gate(
+            None,
+            profile='default',
+            stage='validate',
+            require_servers=None,
+            strict=True,
+            write_event=False,
+            json_output=True,
+        )
+        == 1
+    )

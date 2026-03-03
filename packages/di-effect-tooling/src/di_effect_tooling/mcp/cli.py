@@ -41,6 +41,7 @@ from di_effect_tooling.mcp.runtime.config import render_template
 from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.config import write_json
 from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
+from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
 from di_effect_tooling.mcp.runtime.paths import resolve_repo_root
 from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
 from di_effect_tooling.mcp.runtime.pycharm import update_pycharm_servers
@@ -360,7 +361,7 @@ def install(  # noqa: PLR0913
         skip_shared=args.skip_shared,
         profile=args.profile,
     )
-    _validate_install_payloads(template, shared)
+    _validate_install_payloads(template, shared, root=root)
 
     overrides = {}
     if args.junie_config:
@@ -524,6 +525,11 @@ def smoke(  # noqa: PLR0913
         ensure_venv_flag=args.ensure_venv_flag,
         config_path=config_path,
         spec=runtime_spec,
+    )
+    _assert_memory_db_path_hygiene(
+        config,
+        root=Path(resolved_root),
+        source='smoke config',
     )
     if not _mcp_available():
         if resolved_python == sys.executable and args.ensure_venv_flag:
@@ -1024,6 +1030,7 @@ def gate(  # noqa: PLR0913
     if shared:
         merged = merge_mcp_config(merged, shared, overwrite=False)
     merged = merge_mcp_config(merged, template, overwrite=True)
+    memory_db_issues = _collect_memory_db_path_hygiene_issues(merged, root=root)
 
     canonical_profile = _canonical_shared_profile(args.profile)
     required_servers = _resolve_gate_required_servers(
@@ -1039,7 +1046,7 @@ def gate(  # noqa: PLR0913
     invalid_servers = (
         _resolve_gate_invalid_servers(required_servers, mcp_servers) if args.strict else []
     )
-    ok = not missing_servers and not invalid_servers
+    ok = not missing_servers and not invalid_servers and not memory_db_issues
     payload = {
         'ok': ok,
         'profile': canonical_profile,
@@ -1049,6 +1056,7 @@ def gate(  # noqa: PLR0913
         'available_servers': available_servers,
         'missing_servers': missing_servers,
         'invalid_servers': invalid_servers,
+        'memory_db_issues': memory_db_issues,
     }
     if args.write_event:
         resolved_event_path = _resolve_gate_event_path(root, args.event_log_path)
@@ -1066,6 +1074,8 @@ def gate(  # noqa: PLR0913
             emit_line('MCP gate missing servers:', ', '.join(missing_servers))
         if invalid_servers:
             emit_line('MCP gate invalid servers:', ', '.join(invalid_servers))
+        if memory_db_issues:
+            emit_line('MCP gate memory db issues:', '; '.join(memory_db_issues))
     return 0 if ok else 1
 
 
@@ -1371,16 +1381,21 @@ def _assert_no_unresolved_template_vars(payload: Dict[str, object], *, source: s
 def _validate_install_payloads(
     template: Dict[str, object],
     shared: Optional[Dict[str, object]],
+    *,
+    root: Path,
 ) -> None:
     """Validate install payloads before writing merged MCP configs.
 
     Args:
         template (Dict[str, object]): Rendered base template payload.
         shared (Optional[Dict[str, object]]): Rendered shared overlay payload.
+        root (Path): Resolved repository root.
     """
     _assert_no_unresolved_template_vars(template, source='base template')
+    _assert_memory_db_path_hygiene(template, root=root, source='base template')
     if shared:
         _assert_no_unresolved_template_vars(shared, source='shared overlay')
+        _assert_memory_db_path_hygiene(shared, root=root, source='shared overlay')
 
 
 def _collect_unresolved_template_vars(
@@ -1413,6 +1428,75 @@ def _collect_unresolved_template_vars(
     if isinstance(payload, str):
         names = sorted(set(_UNRESOLVED_TEMPLATE_VAR_PATTERN.findall(payload)))
         return [(path, name) for name in names]
+    return []
+
+
+def _assert_memory_db_path_hygiene(
+    payload: Dict[str, object],
+    *,
+    root: Path,
+    source: str,
+) -> None:
+    """Fail when ``memory-local`` points to a non-canonical repo-local DB path.
+
+    Args:
+        payload (Dict[str, object]): Rendered MCP payload to validate.
+        root (Path): Resolved repository root.
+        source (str): Source label for error reporting.
+
+    Raises:
+        SystemExit: If one or more memory DB path issues are detected.
+    """
+    issues = _collect_memory_db_path_hygiene_issues(payload, root=root)
+    if not issues:
+        return
+    joined = '; '.join(issues)
+    raise SystemExit(f'Unsafe MCP MEMORY_DB_PATH detected in {source}: {joined}')
+
+
+def _collect_memory_db_path_hygiene_issues(
+    payload: Dict[str, object],
+    *,
+    root: Path,
+) -> List[str]:
+    """Collect memory-local DB path hygiene issues for repo-local paths.
+
+    Args:
+        payload (Dict[str, object]): Rendered MCP payload to validate.
+        root (Path): Resolved repository root.
+
+    Returns:
+        List[str]: Validation issues; empty when compliant or memory-local is absent.
+    """
+    servers = payload.get('mcpServers')
+    if not isinstance(servers, dict):
+        return ['Rendered MCP config must define object field "mcpServers".']
+
+    memory_local = servers.get('memory-local')
+    if memory_local is None:
+        return []
+    if not isinstance(memory_local, dict):
+        return ['mcpServers.memory-local must be an object.']
+
+    env = memory_local.get('env')
+    if not isinstance(env, dict):
+        return ['mcpServers.memory-local.env must be an object.']
+
+    raw_path = env.get('MEMORY_DB_PATH')
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must be a non-empty string.']
+    if _UNRESOLVED_TEMPLATE_VAR_PATTERN.search(raw_path):
+        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must not contain unresolved ${...}.']
+
+    normalized_path = normalize_slash_path(raw_path)
+    root_path = normalize_slash_path(str(root))
+    repo_prefix = root_path + '/'
+    safe_prefix = root_path + '/var/tools/mcp/memory/'
+    if normalized_path.startswith(repo_prefix) and not normalized_path.startswith(safe_prefix):
+        return [
+            'mcpServers.memory-local.env.MEMORY_DB_PATH must live under '
+            'var/tools/mcp/memory/ when pointing inside repo root.'
+        ]
     return []
 
 
