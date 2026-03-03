@@ -50,6 +50,7 @@ Lint configs are organized by domain-specific subdirectories.
 
 - `README.md`: Entry point for TOML lint configs.
 - `taplo.toml`: taplo format/lint config (2-space indent, 120-col width, no key reorder).
+- `format-style.toml`: Global formatting profile SSOT (shared JSON/YAML/TOML/LF rules).
 
 ### Secrets (`.gitleaksignore`)
 

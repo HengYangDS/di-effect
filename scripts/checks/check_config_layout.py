@@ -6,7 +6,9 @@
 
 from pathlib import Path
 
+from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.lint.paths import BANDIT_CONFIG
 from di_effect_tooling.lint.paths import CODESPELL_CONFIG
@@ -74,6 +76,7 @@ LINT_ALLOWED_SUBDIR_FILES = {
     'toml': {
         'README.md',
         'taplo.toml',
+        'format-style.toml',
     },
 }
 LINT_REQUIRED_FILES = [
@@ -86,6 +89,7 @@ LINT_REQUIRED_FILES = [
     MARKDOWNLINT_CONFIG,
     MERMAID_CONFIG,
     MDFORMAT_CONFIG,
+    LINT_DIR / 'toml' / 'format-style.toml',
 ]
 LINT_FORBIDDEN_PATHS = [
     LINT_DIR / 'markdown.markdownlint-cli2.yaml',
@@ -203,6 +207,7 @@ def _check_lint_layout(root: Path) -> list:
     issues.extend(_check_lint_root_entries(root, lint_root))
     issues.extend(_check_lint_required_files(root))
     issues.extend(_check_lint_forbidden_paths(root))
+    issues.extend(_check_format_style_consistency(root))
     return issues
 
 
@@ -256,6 +261,252 @@ def _check_lint_forbidden_paths(root: Path) -> list:
         if (root / rel_path).exists():
             issues.append(f'Deprecated lint path still exists: {rel_path.as_posix()}')
     return issues
+
+
+def _check_format_style_consistency(root: Path) -> list:
+    """Check style profile consistency across formatter configs.
+
+    Args:
+        root (Path): Repository root path.
+
+    Returns:
+        list: Validation issues.
+    """
+    issues = []
+    style_path = root / LINT_DIR / 'toml' / 'format-style.toml'
+    taplo_path = root / LINT_DIR / 'toml' / 'taplo.toml'
+    pre_commit_path = root / ROOT_PRE_COMMIT
+
+    style_payload = _load_toml_payload(style_path, issues, label='format style profile')
+    taplo_payload = _load_toml_payload(taplo_path, issues, label='taplo config')
+    if style_payload is None or taplo_payload is None:
+        return issues
+
+    style_global = _table(style_payload, 'global')
+    style_toml = _table(style_payload, 'toml')
+    style_json = _table(style_payload, 'json')
+    style_yaml = _table(style_payload, 'yaml')
+    taplo_formatting = _table(taplo_payload, 'formatting')
+
+    style_column = _int_value(style_global, 'column_width')
+    taplo_column = _int_value(taplo_formatting, 'column_width')
+    if style_column is not None and taplo_column is not None and style_column != taplo_column:
+        issues.append(
+            'taplo column_width must match .config/lint/toml/format-style.toml [global.column_width]'
+        )
+
+    style_indent = _int_value(style_global, 'indent')
+    taplo_indent = _indent_size(_str_value(taplo_formatting, 'indent_string'))
+    if style_indent is not None and taplo_indent is not None and style_indent != taplo_indent:
+        issues.append(
+            'taplo indent_string width must match .config/lint/toml/format-style.toml [global.indent]'
+        )
+
+    _check_bool_match(
+        issues,
+        style_toml,
+        'reorder_keys',
+        taplo_formatting,
+        'reorder_keys',
+        'taplo reorder_keys',
+    )
+    _check_bool_match(
+        issues,
+        style_toml,
+        'align_entries',
+        taplo_formatting,
+        'align_entries',
+        'taplo align_entries',
+    )
+    _check_bool_match(
+        issues,
+        style_toml,
+        'trailing_comma',
+        taplo_formatting,
+        'trailing_comma',
+        'taplo trailing_comma',
+    )
+
+    if not pre_commit_path.exists():
+        return issues
+    pre_commit_text = read_text(pre_commit_path, encoding='utf-8')
+    _check_pre_commit_json_style(issues, style_json, pre_commit_text)
+    _check_pre_commit_yaml_style(issues, style_yaml, pre_commit_text)
+    _check_pre_commit_line_endings(issues, style_global, pre_commit_text)
+    return issues
+
+
+def _load_toml_payload(path: Path, issues: list, *, label: str):
+    """Load TOML payload and collect parse issues.
+
+    Args:
+        path (Path): TOML file path.
+        issues (list): Collector for validation messages.
+        label (str): Logical payload label.
+
+    Returns:
+        object: Parsed payload or None on error.
+    """
+    if not path.exists():
+        issues.append(f'Missing {label}: {path.as_posix()}')
+        return None
+    try:
+        return tomllib.loads(read_text(path, encoding='utf-8'))
+    except Exception:  # noqa: BLE001 - validation path
+        issues.append(f'Failed to parse {label}: {path.as_posix()}')
+        return None
+
+
+def _table(payload: object, key: str) -> dict:
+    """Return table payload when present.
+
+    Args:
+        payload (object): Parsed TOML object.
+        key (str): Table key.
+
+    Returns:
+        dict: Table mapping or empty mapping.
+    """
+    if isinstance(payload, dict):
+        table = payload.get(key)
+        if isinstance(table, dict):
+            return table
+    return {}
+
+
+def _int_value(payload: dict, key: str):
+    """Return integer value when present and valid.
+
+    Args:
+        payload (dict): Table payload.
+        key (str): Value key.
+
+    Returns:
+        object: Integer value or None.
+    """
+    value = payload.get(key)
+    if isinstance(value, int):
+        return value
+    return None
+
+
+def _str_value(payload: dict, key: str):
+    """Return string value when present and valid.
+
+    Args:
+        payload (dict): Table payload.
+        key (str): Value key.
+
+    Returns:
+        object: String value or None.
+    """
+    value = payload.get(key)
+    if isinstance(value, str):
+        return value
+    return None
+
+
+def _bool_value(payload: dict, key: str):
+    """Return boolean value when present and valid.
+
+    Args:
+        payload (dict): Table payload.
+        key (str): Value key.
+
+    Returns:
+        object: Boolean value or None.
+    """
+    value = payload.get(key)
+    if isinstance(value, bool):
+        return value
+    return None
+
+
+def _indent_size(value: object):
+    """Return indent width from indent string.
+
+    Args:
+        value (object): Indent string value.
+
+    Returns:
+        object: Indent width or None.
+    """
+    if not isinstance(value, str):
+        return None
+    if value and all(ch == ' ' for ch in value):
+        return len(value)
+    return None
+
+
+def _check_bool_match(
+    issues: list,
+    left: dict,
+    left_key: str,
+    right: dict,
+    right_key: str,
+    label: str,
+) -> None:
+    """Check boolean value equality between style and target tables.
+
+    Args:
+        issues (list): Issue collector.
+        left (dict): Style table.
+        left_key (str): Style key.
+        right (dict): Target table.
+        right_key (str): Target key.
+        label (str): Human-readable label.
+    """
+    left_value = _bool_value(left, left_key)
+    right_value = _bool_value(right, right_key)
+    if left_value is None or right_value is None:
+        return
+    if left_value != right_value:
+        issues.append(f'{label} must match .config/lint/toml/format-style.toml [{left_key}]')
+
+
+def _check_pre_commit_json_style(issues: list, style_json: dict, content: str) -> None:
+    """Check JSON formatter args in pre-commit config.
+
+    Args:
+        issues (list): Issue collector.
+        style_json (dict): Style JSON section.
+        content (str): pre-commit config content.
+    """
+    indent = _int_value(style_json, 'indent')
+    if indent is not None and f'--indent, "{indent}"' not in content:
+        issues.append('pretty-format-json indent must match .config/lint/toml/format-style.toml')
+    sort_keys = _bool_value(style_json, 'sort_keys')
+    if sort_keys is False and '--no-sort-keys' not in content:
+        issues.append('pretty-format-json must disable key sorting per format-style.toml')
+
+
+def _check_pre_commit_yaml_style(issues: list, style_yaml: dict, content: str) -> None:
+    """Check YAML formatter args in pre-commit config.
+
+    Args:
+        issues (list): Issue collector.
+        style_yaml (dict): Style YAML section.
+        content (str): pre-commit config content.
+    """
+    indent = _int_value(style_yaml, 'indent')
+    if indent is not None and f'--indent, "{indent}"' not in content:
+        issues.append('pretty-format-yaml indent must match .config/lint/toml/format-style.toml')
+    preserve_quotes = _bool_value(style_yaml, 'preserve_quotes')
+    if preserve_quotes and '--preserve-quotes' not in content:
+        issues.append('pretty-format-yaml must preserve quotes per format-style.toml')
+
+
+def _check_pre_commit_line_endings(issues: list, style_global: dict, content: str) -> None:
+    """Check line-ending fixer args in pre-commit config.
+
+    Args:
+        issues (list): Issue collector.
+        style_global (dict): Style global section.
+        content (str): pre-commit config content.
+    """
+    newline = _str_value(style_global, 'newline')
+    if newline == 'lf' and '--fix=lf' not in content:
+        issues.append('mixed-line-ending hook must enforce LF per format-style.toml')
 
 
 # ============================================================================

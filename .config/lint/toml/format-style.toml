@@ -1,0 +1,23 @@
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-03"
+
+[global]
+newline = "lf"
+final_newline = true
+indent = 2
+column_width = 120
+
+[toml]
+reorder_keys = false
+align_entries = false
+trailing_comma = false
+
+[json]
+indent = 2
+sort_keys = false
+
+[yaml]
+indent = 2
+preserve_quotes = true
