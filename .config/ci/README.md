@@ -1,12 +1,13 @@
 # CI/CD Templates
 
-Platform-agnostic CI templates for policy, tests, and compatibility gates. Copy and customize the
-file that matches your hosting platform.
+CI templates for policy, tests, and compatibility gates. The repository keeps these as source
+artifacts and defaults to local CI execution (`make ci`).
 
 ## Role
 
 - **Role**: Source templates (curated).
-- **Consumers**: `.github/workflows/`, `.gitlab-ci.yml`, or external CI configs.
+- **Consumers**: Optional generated `.github/workflows/ci.yml`, optional generated
+  `.gitlab-ci.yml`, or external CI configs.
 
 ---
 
@@ -16,6 +17,15 @@ file that matches your hosting platform.
 - gitlab-ci.yml.template
 - makefile-ci.sh.template
 - renovate.json.template
+
+---
+
+## Activation
+
+- Generate GitHub workflow: `python -m scripts.sync.sync_ci_templates --target github --force`
+- Generate GitLab pipeline: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
+- Validate template drift: `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`
+- Local full gate (platform-agnostic): `make ci`
 
 ---
 
@@ -30,6 +40,8 @@ file that matches your hosting platform.
 - CLI smoke caches live under `var/cache/cli_smoke.json` plus related `var/cache/cli_*.json`; cache
   them in CI to speed repeated policy runs.
 - GitHub template includes a weekly schedule; remove or adjust as needed.
+- GitHub template includes a cross-platform smoke matrix (`ubuntu-latest`, `windows-latest`,
+  `macos-latest`) for lock-marker + fast-test verification.
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - Additional jobs validate pydantic v1 vs v2 compatibility using optional lockfiles.
 - Pydantic2 profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in
@@ -44,12 +56,8 @@ file that matches your hosting platform.
   targets; update mappings to match local coverage expectations.
 - LikeC4 Mermaid generation is opt-in via `DI_EFFECT_LIKEC4=1`; outputs land in
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
-  `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. On GitLab, ensure the image
-  provides Node/npm (or extend it) before enabling.
-- Docs jobs run `scripts.run.run_doc_checks` (linkcheck only on schedules) and
-  `scripts.checks.check_doc_metrics`; they require Node/npm for Mermaid rendering.
-- Architecture jobs run `scripts.run.run_architecture_graphs` (changed-only by default, full on
-  schedules) and emit artifacts under `var/artifacts/diagrams` and `var/reports/architecture`.
+  `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates install Node
+  from `.node-version` (NodeSource) to avoid distro-package drift.
 - Docs jobs run `scripts.run.run_doc_checks` (linkcheck only on schedules) and
   `scripts.checks.check_doc_metrics`; they require Node/npm for Mermaid rendering.
 - Architecture jobs run `scripts.run.run_architecture_graphs` (changed-only by default, full on
@@ -68,12 +76,11 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 - RUN-13 (matrix tests)
 - RUN-16/17 (docs + linkcheck)
 - RUN-50 (architecture graphs)
-- RUN-16/17 (docs + linkcheck)
-- RUN-50 (architecture graphs)
 
 ---
 
 ## Notes
 
 - Matrix jobs (py36-py313) run a fast test pass to enforce compatibility.
+- GitLab template assumes Linux container runners; use custom runners when adding Windows/macOS jobs.
 - Policy jobs include the IDE sync check (SSOT-29) against `.config/ide/pycharm`.

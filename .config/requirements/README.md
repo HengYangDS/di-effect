@@ -32,6 +32,8 @@ Generated dependency snapshots derived from `pyproject.toml`.
 
 - `.txt` manifests are generated from `pyproject.toml` (RUN-61/RUN-63).
 - `.lock` files are pinned with the repo lock tooling (RUN-72/RUN-73).
+- Lock compilation uses `uv pip compile --universal --no-strip-markers` to keep a single lock
+  portable across Windows/Linux/macOS while preserving platform markers.
 
 ---
 

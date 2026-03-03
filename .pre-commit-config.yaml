@@ -103,7 +103,7 @@ repos:
       # ------------------------------------------------------------------------
   - id: spectral
     name: Spectral lint (JSON/YAML schemas)
-    entry: npx spectral lint
+    entry: npx --yes @stoplight/spectral-cli@6.15.0 lint
     language: system
     types_or: [json, yaml]
     files: ^resources/schema/.*\.(json|ya?ml)$

@@ -18,7 +18,7 @@ RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomiz
 # ------------------------------------------------------------------------------
 .PHONY: help
 help:
-	@echo "Quality: check policy lint type-check format format-check precommit-fast gitleaks"
+	@echo "Quality: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast gitleaks ci-prepare-github ci-prepare-gitlab ci-templates-check"
 	@echo "IDE: ide-check ide-sync ide-apply"
 	@echo "Tests: test test-fast test-changed test-changed-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix"
 	@echo "Benchmarks: benchmark-baseline benchmark-compare"
@@ -34,7 +34,7 @@ help:
 # ------------------------------------------------------------------------------
 # Quality Gates
 # ------------------------------------------------------------------------------
-.PHONY: check policy lint type-check format format-check precommit-fast gitleaks
+.PHONY: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast gitleaks ci-prepare-github ci-prepare-gitlab ci-templates-check
 check: policy lint test
 
 policy:
@@ -55,16 +55,30 @@ format-check:
 precommit-fast:
 	python -m pre_commit run
 
+precommit-all:
+	python -m pre_commit run --all-files --hook-stage manual --color always
+
+ci:
+	python -m pre_commit run --all-files --hook-stage manual --color always
+	python -m scripts.run.run_policy --mode full
+	python -m scripts.run.run_tests
+
+ci-fast:
+	python -m pre_commit run
+	python -m scripts.run.run_policy --mode fast
+	python -m scripts.run.run_tests --fast
+
 gitleaks:
-	python -m pre_commit run gitleaks --all-files --hook-stage manual --color always
-	@if [ -x .bin/gitleaks ]; then \
-		mkdir -p var/reports/gitleaks; \
-		.bin/gitleaks detect --no-git --report-format json --report-path var/reports/gitleaks/report.json --redact; \
-	else \
-		echo "gitleaks binary not found at .bin/gitleaks; skip binary scan"; \
-		echo "Fetch like CI: GITLEAKS_VERSION=8.18.4; mkdir -p .bin; \\"; \
-		echo "  curl -sL https://github.com/gitleaks/gitleaks/releases/download/v$$GITLEAKS_VERSION/gitleaks_$${GITLEAKS_VERSION}_linux_x64.tar.gz | tar -xz -C .bin gitleaks"; \
-	fi
+	python -m scripts.run.run_gitleaks_local
+
+ci-prepare-github:
+	python -m scripts.sync.sync_ci_templates --target github --force
+
+ci-prepare-gitlab:
+	python -m scripts.sync.sync_ci_templates --target gitlab --force
+
+ci-templates-check:
+	python -m scripts.sync.sync_ci_templates --target github,gitlab --check
 
 # ------------------------------------------------------------------------------
 # IDE
@@ -105,7 +119,7 @@ test-e2e:
 	python -m scripts.run.run_tests --pytest-args tests/e2e
 
 test-property:
-	DI_EFFECT_PROPERTY_TESTS=1 python -m scripts.run.run_tests --pytest-args tests/property
+	python -c "import os,subprocess,sys; env=dict(os.environ); env['DI_EFFECT_PROPERTY_TESTS']='1'; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.run.run_tests', '--pytest-args', 'tests/property'], env=env))"
 
 test-benchmark:
 	python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
@@ -122,10 +136,7 @@ matrix:
 .PHONY: benchmark-baseline benchmark-compare
 benchmark-baseline:
 	@echo "Usage: make benchmark-baseline NAME=<baseline_name>"
-	@if [ -z "$(NAME)" ]; then \
-		echo "Error: NAME is required. Example: make benchmark-baseline NAME=initial"; \
-		exit 1; \
-	fi
+	@python -c "import sys; name='$(NAME)'.strip(); sys.exit('Error: NAME is required. Example: make benchmark-baseline NAME=initial' if not name else 0)"
 	python -m scripts.benchmarks.baseline save $(NAME)
 
 benchmark-compare:
@@ -168,7 +179,7 @@ markdown-compact-metrics-fix:
 .PHONY: dev-install optional-install-pydantic1 optional-install-pydantic2 optional-install-pydantic2-orchestration optional-install-pydantic2-governance optional-install-pydantic2-db optional-install-pydantic2-dataeng env-help env-uv env-conda env-poetry
 dev-install:
 	python -c "import subprocess, sys; spec = 'pip<24' if sys.version_info < (3, 8) else 'pip'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', '--disable-pip-version-check', spec])"
-	python -m pip install -r .config/requirements/requirements-dev.txt
+	python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-dev.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-dev.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
 
 optional-install-pydantic1:
 	python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
@@ -207,37 +218,37 @@ env-poetry:
 lock: lock-dev lock-optional
 
 lock-dev:
-	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock
+	uv pip compile --python $(PYTHON_DEFAULT) --universal --no-strip-markers .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock
 
 lock-optional: lock-optional-pydantic1 lock-optional-pydantic2 lock-optional-pydantic2-orchestration lock-optional-pydantic2-governance lock-optional-pydantic2-db lock-optional-pydantic2-dataeng
 
 lock-optional-pydantic1:
-	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic1.txt -o .config/requirements/requirements-optional-pydantic1.lock
+	uv pip compile --python $(PYTHON_DEFAULT) --universal --no-strip-markers .config/requirements/requirements-optional-pydantic1.txt -o .config/requirements/requirements-optional-pydantic1.lock
 
 lock-optional-pydantic2:
-	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2.txt -o .config/requirements/requirements-optional-pydantic2.lock
+	uv pip compile --python $(PYTHON_DEFAULT) --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2.txt -o .config/requirements/requirements-optional-pydantic2.lock
 
 lock-optional-pydantic2-orchestration:
-	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2-orchestration.txt -o .config/requirements/requirements-optional-pydantic2-orchestration.lock
+	uv pip compile --python $(PYTHON_DEFAULT) --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-orchestration.txt -o .config/requirements/requirements-optional-pydantic2-orchestration.lock
 
 lock-optional-pydantic2-governance:
-	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2-governance.txt -o .config/requirements/requirements-optional-pydantic2-governance.lock
+	uv pip compile --python $(PYTHON_DEFAULT) --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-governance.txt -o .config/requirements/requirements-optional-pydantic2-governance.lock
 
 lock-optional-pydantic2-db:
-	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2-db.txt -o .config/requirements/requirements-optional-pydantic2-db.lock
+	uv pip compile --python $(PYTHON_DEFAULT) --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-db.txt -o .config/requirements/requirements-optional-pydantic2-db.lock
 
 lock-optional-pydantic2-dataeng:
-	uv pip compile --python $(PYTHON_DATAENG_LOCK) .config/requirements/requirements-optional-pydantic2-dataeng.txt -o .config/requirements/requirements-optional-pydantic2-dataeng.lock
+	uv pip compile --python $(PYTHON_DATAENG_LOCK) --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-dataeng.txt -o .config/requirements/requirements-optional-pydantic2-dataeng.lock
 
 # ------------------------------------------------------------------------------
 # Maintenance
 # ------------------------------------------------------------------------------
 .PHONY: clean-artifacts clean-artifacts-dry git-clean git-clean-dry git-setup git-setup-global
 git-clean:
-	QUIET=0 sh ./.githooks/_cleanup-branches.sh
+	python -c "import os,subprocess,sys; env=dict(os.environ); env['QUIET']='0'; raise SystemExit(subprocess.call([sys.executable,'.githooks/_cleanup_branches.py'], env=env))"
 
 git-clean-dry:
-	DRY_RUN=1 QUIET=0 sh ./.githooks/_cleanup-branches.sh
+	python -c "import os,subprocess,sys; env=dict(os.environ); env['DRY_RUN']='1'; env['QUIET']='0'; raise SystemExit(subprocess.call([sys.executable,'.githooks/_cleanup_branches.py'], env=env))"
 
 git-setup:
 	python -m scripts.git.setup

@@ -1,4 +1,20 @@
-#!/bin/sh
-set -e
+#!/usr/bin/env python
+"""Post-merge hook: cleanup merged branches."""
 
-QUIET=1 "$(dirname "$0")/_cleanup-branches.sh"
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main() -> int:
+    """Run cleanup hook with quiet logging."""
+    script_path = Path(__file__).with_name('_cleanup_branches.py')
+    env = dict(os.environ)
+    env.setdefault('QUIET', '1')
+    result = subprocess.run([sys.executable, str(script_path)], check=False, env=env)  # noqa: S603
+    return result.returncode
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

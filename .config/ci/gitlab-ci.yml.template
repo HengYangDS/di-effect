@@ -2,6 +2,8 @@
 # GitLab CI Template
 # ==============================================================================
 image: python:3.12
+# NOTE: This template targets Linux container runners.
+# Use custom runners for Windows/macOS, or mirror cross-platform smoke in another CI system.
 
 # ==============================================================================
 # Pipeline Stages
@@ -75,6 +77,21 @@ before_script:
       # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
     fi
 
+.install_node_24: &install_node_24 |
+  set -e
+  NODE_MAJOR="$(cat .node-version)"
+  apt-get update
+  apt-get install -y ca-certificates curl gnupg
+  install -d -m 0755 /etc/apt/keyrings
+  curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
+    | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
+  echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODE_MAJOR}.x nodistro main" \
+    > /etc/apt/sources.list.d/nodesource.list
+  apt-get update
+  apt-get install -y nodejs
+  node --version
+  npm --version
+
 # ==============================================================================
 # Jobs
 # ==============================================================================
@@ -132,8 +149,7 @@ policy:
 precommit:
   stage: policy
   script:
-    - apt-get update
-    - apt-get install -y nodejs npm
+    - *install_node_24
     - python -m pip install --upgrade pip
     - |
       if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
@@ -165,8 +181,7 @@ gitleaks:
 docs:
   stage: docs
   script:
-    - apt-get update
-    - apt-get install -y nodejs npm
+    - *install_node_24
     - |
       if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
         python -m scripts.run.run_doc_checks
@@ -282,11 +297,11 @@ benchmarks:
     - |
       if [ -f var/benchmarks/.baseline/current.json ]; then
         python -m scripts.benchmarks.compare --fail
-        cp var/benchmarks/latest.json var/benchmarks/.baseline/current.json
+        python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
       else
         echo "No baseline found; seeding baseline from latest."
         mkdir -p var/benchmarks/.baseline
-        cp var/benchmarks/latest.json var/benchmarks/.baseline/current.json
+        python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
       fi
   artifacts:
     when: always

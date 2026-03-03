@@ -273,6 +273,26 @@ jobs:
         run: python -m scripts.run.run_tests
 
   # ---------------------------------------------------------------------------
+  # Cross-Platform Smoke
+  # ---------------------------------------------------------------------------
+  cross-platform-smoke:
+    runs-on: ${{ matrix.os }}
+    needs: policy
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - *checkout
+      - *setup-python-312
+      - *upgrade-pip
+      - *install-dev-deps-lock
+      - name: Lock marker check
+        run: python -m scripts.checks.check_lock_platform_markers
+      - name: Fast tests (no coverage)
+        run: python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
+
+  # ---------------------------------------------------------------------------
   # Scheduled Benchmarks
   # ---------------------------------------------------------------------------
   benchmarks:
@@ -296,11 +316,11 @@ jobs:
         run: |
           if [ -f var/benchmarks/.baseline/current.json ]; then
             python -m scripts.benchmarks.compare --fail
-            cp var/benchmarks/latest.json var/benchmarks/.baseline/current.json
+            python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
           else
             echo "No baseline found; seeding baseline from latest."
             mkdir -p var/benchmarks/.baseline
-            cp var/benchmarks/latest.json var/benchmarks/.baseline/current.json
+            python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
           fi
       - name: Upload benchmark artifacts
         if: ${{ always() }}

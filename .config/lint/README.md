@@ -42,7 +42,8 @@ Lint configs are organized by domain-specific subdirectories.
 - `yamllint.yaml`: yamllint rules (document-start disabled, 500-col warning, consistent seq
   indentation, relaxed truthy).
 - `spectral.yaml`: minimal Spectral ruleset to validate JSON/YAML files as draft-07 JSON Schema
-  (used by the `spectral` pre-commit hook on `resources/schema/*.{json,yaml}`).
+  (used by the `spectral` pre-commit hook on `resources/schema/*.{json,yaml}` with pinned
+  `@stoplight/spectral-cli` version).
 - JSON schema validation also runs via `check-jsonschema` (pre-commit) against
   `resources/schema/*.json` with the draft-07 metaschema.
 
