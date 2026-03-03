@@ -334,16 +334,18 @@ def test_install_fails_fast_when_base_template_has_unresolved_placeholder(monkey
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(cli_module, 'load_template_text', lambda: '{"mcpServers":{}}')
     monkeypatch.setattr(
         cli_module,
-        'load_template_text',
-        lambda: (
-            '{'
-            '"mcpServers":{'
-            '"memory-local":{"command":"npx","env":{"MEMORY_DB_PATH":"${UNRESOLVED_PATH}"}}'
-            '}'
-            '}'
-        ),
+        'render_template_text',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'memory-local': {
+                    'command': 'npx',
+                    'env': {'MEMORY_DB_PATH': '${MEMORY_DB_PATH}'},
+                }
+            }
+        },
     )
     monkeypatch.setattr(cli_module, '_resolve_shared_overlay', lambda *_args, **_kwargs: {})
     with pytest.raises(
@@ -382,7 +384,7 @@ def test_install_fails_fast_when_shared_overlay_has_unresolved_placeholder(monke
             'mcpServers': {
                 'memory-local': {
                     'command': 'npx',
-                    'env': {'MEMORY_DB_PATH': '${UNRESOLVED_PATH}'},
+                    'env': {'MEMORY_DB_PATH': '${MEMORY_DB_PATH}'},
                 }
             }
         },

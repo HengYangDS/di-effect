@@ -108,7 +108,14 @@ def _run_pre_commit(repo_root: Path) -> int:
 
 
 def _run_root_artifact_check(repo_root: Path) -> int:
-    """Run the root artifact policy check."""
+    """Run MCP memory heal then root artifact policy check."""
+    heal_result = _run(
+        [sys.executable, '-m', 'scripts.maintenance.heal_mcp_memory_root_pollution'],
+        cwd=repo_root,
+        capture=False,
+    )
+    if heal_result.returncode != 0:
+        return heal_result.returncode
     result = _run(
         [sys.executable, '-m', 'scripts.checks.check_root_artifacts'],
         cwd=repo_root,

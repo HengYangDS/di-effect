@@ -1123,7 +1123,15 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['docs_ssot_md'],
         ),
         _make_step(
+            'Heal MCP memory root pollution',
+            [sys.executable, 'scripts/maintenance/heal_mcp_memory_root_pollution.py'],
+        ),
+        _make_step(
             'Check root artifacts', [sys.executable, 'scripts/checks/check_root_artifacts.py']
+        ),
+        _make_step(
+            'Check MCP render contract',
+            [sys.executable, 'scripts/checks/check_mcp_render_contract.py'],
         ),
         _make_step(
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']

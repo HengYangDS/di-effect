@@ -37,6 +37,14 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   `var/tools/mcp/memory/memory.db` when no environment override is provided.
 - `python -m di_effect_tooling.mcp install` now fails fast if rendered MCP payloads still contain
   unresolved `${...}` placeholders.
+- Root-memory self-heal:
+  `python -m scripts.maintenance.heal_mcp_memory_root_pollution`
+  (moves root pollution files into `var/tools/mcp/memory/` and logs event JSONL).
+- Memory process cleanup:
+  `python -m scripts.ops.cleanup_mcp_memory_processes --dry-run`
+  (drop `--dry-run` to terminate `memory-mcp`/`mcp-server-memory` processes).
+- Rendered-contract check (CI-friendly):
+  `python -m scripts.checks.check_mcp_render_contract`
 - Create a local venv and register servers:
   `python -m di_effect_tooling.mcp install` (Junie + `~/.ai`).
 - Validate MCP servers; logs are written under `var/tools/mcp/smoke/`:

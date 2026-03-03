@@ -1,0 +1,77 @@
+"""Tests for scripts.checks.check_mcp_render_contract."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from scripts.checks import check_mcp_render_contract as check
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_collect_unresolved_vars_finds_nested_placeholders():
+    payload = {
+        'mcpServers': {
+            'memory-local': {
+                'env': {'MEMORY_DB_PATH': '${MEMORY_DB_PATH}'},
+                'args': ['${REPO_ROOT}'],
+            }
+        }
+    }
+    issues = check._collect_unresolved_vars(payload)  # noqa: SLF001
+    assert ('$.mcpServers.memory-local.env.MEMORY_DB_PATH', 'MEMORY_DB_PATH') in issues
+    assert ('$.mcpServers.memory-local.args[0]', 'REPO_ROOT') in issues
+
+
+def test_validate_memory_db_path_rejects_repo_root_path(tmp_path: Path):
+    payload = {
+        'mcpServers': {
+            'memory-local': {
+                'command': 'npx',
+                'env': {'MEMORY_DB_PATH': str(tmp_path / 'memory.db')},
+            }
+        }
+    }
+    issues = check._validate_memory_db_path(payload, tmp_path)  # noqa: SLF001
+    assert issues
+    assert 'must live under var/tools/mcp/memory/' in issues[0]
+
+
+def test_validate_memory_db_path_accepts_canonical_repo_path(tmp_path: Path):
+    payload = {
+        'mcpServers': {
+            'memory-local': {
+                'command': 'npx',
+                'env': {
+                    'MEMORY_DB_PATH': str(
+                        tmp_path / 'var' / 'tools' / 'mcp' / 'memory' / 'memory.db'
+                    )
+                },
+            }
+        }
+    }
+    issues = check._validate_memory_db_path(payload, tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_validate_payload_requires_command_or_url():
+    payload = {'mcpServers': {'broken': {'args': ['--help']}}}
+    issues = check._validate_payload(payload, Path('/repo'))  # noqa: SLF001
+    assert any('must define a non-empty "command" or "url"' in item for item in issues)
+
+
+def test_validate_payload_ignores_runtime_secret_placeholders():
+    payload = {
+        'mcpServers': {
+            'github': {
+                'command': 'npx',
+                'env': {'GITHUB_PERSONAL_ACCESS_TOKEN': '${GITHUB_PERSONAL_ACCESS_TOKEN}'},
+            }
+        }
+    }
+    issues = check._validate_payload(payload, Path('/repo'))  # noqa: SLF001
+    assert issues == []

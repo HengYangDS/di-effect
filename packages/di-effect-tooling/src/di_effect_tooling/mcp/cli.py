@@ -21,6 +21,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -192,6 +193,18 @@ _GATE_PROFILE_STAGE_REQUIRED = {
     },
 }
 _UNRESOLVED_TEMPLATE_VAR_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
+_REQUIRED_RESOLVED_TEMPLATE_VARS = frozenset(
+    (
+        'REPO_ROOT',
+        'MCP_PYTHON',
+        'PATHSEP',
+        'REPO_PYTHONPATH',
+        'SKILLS_DIR',
+        'MEMORY_DB_PATH',
+        'DATABASE_URL',
+        'REDIS_URL',
+    )
+)
 
 
 @app.command()
@@ -1335,11 +1348,18 @@ def _assert_no_unresolved_template_vars(payload: Dict[str, object], *, source: s
         SystemExit: If unresolved placeholders are detected.
     """
     unresolved = _collect_unresolved_template_vars(payload)
-    if not unresolved:
+    unresolved_required = [
+        (value_path, name)
+        for value_path, name in unresolved
+        if name in _REQUIRED_RESOLVED_TEMPLATE_VARS
+    ]
+    if not unresolved_required:
         return
     preview_limit = 5
-    preview = '; '.join(unresolved[:preview_limit])
-    remaining = len(unresolved) - preview_limit
+    preview = '; '.join(
+        [f'{value_path} -> ${{{name}}}' for value_path, name in unresolved_required[:preview_limit]]
+    )
+    remaining = len(unresolved_required) - preview_limit
     suffix = ''
     if remaining > 0:
         suffix = f'; ... ({remaining} more)'
@@ -1363,7 +1383,11 @@ def _validate_install_payloads(
         _assert_no_unresolved_template_vars(shared, source='shared overlay')
 
 
-def _collect_unresolved_template_vars(payload: object, *, path: str = '$') -> List[str]:
+def _collect_unresolved_template_vars(
+    payload: object,
+    *,
+    path: str = '$',
+) -> List[Tuple[str, str]]:
     """Collect unresolved ``${NAME}`` placeholders from nested payload values.
 
     Args:
@@ -1371,22 +1395,24 @@ def _collect_unresolved_template_vars(payload: object, *, path: str = '$') -> Li
         path (str): Dot/index path for diagnostics.
 
     Returns:
-        List[str]: Unresolved placeholder records.
+        List[Tuple[str, str]]: Unresolved placeholder records as ``(path, name)`` tuples.
     """
     if isinstance(payload, dict):
-        unresolved: List[str] = []
+        unresolved: List[Tuple[str, str]] = []
         for key, value in payload.items():
             key_path = f'{path}.{key}'
             unresolved.extend(_collect_unresolved_template_vars(value, path=key_path))
         return unresolved
     if isinstance(payload, list):
-        unresolved = []
+        unresolved_items: List[Tuple[str, str]] = []
         for index, value in enumerate(payload):
-            unresolved.extend(_collect_unresolved_template_vars(value, path=f'{path}[{index}]'))
-        return unresolved
+            unresolved_items.extend(
+                _collect_unresolved_template_vars(value, path=f'{path}[{index}]')
+            )
+        return unresolved_items
     if isinstance(payload, str):
         names = sorted(set(_UNRESOLVED_TEMPLATE_VAR_PATTERN.findall(payload)))
-        return [f'{path} -> ${{{name}}}' for name in names]
+        return [(path, name) for name in names]
     return []
 
 

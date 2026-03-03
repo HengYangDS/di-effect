@@ -1,5 +1,5 @@
 {
-  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs-memory.shared.json. Legacy docs+memory combined overlay (generated from mcp.docs.shared.json + mcp.memory.shared.json for compatibility; prefer segment overlays). Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json + packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json + packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json. Legacy docs+memory combined overlay example (generated from docs+memory segment sources). Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
   "mcpServers": {
     "context7": {
       "command": "npx",
@@ -45,7 +45,7 @@
         "@modelcontextprotocol/server-memory@2026.1.26"
       ],
       "_meta": {
-        "description": "Fallback graph memory when semantic memory backend is unavailable.",
+        "description": "Named fallback memory endpoint for profiles that override `memory`.",
         "priority": "P2"
       }
     },

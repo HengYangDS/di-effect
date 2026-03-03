@@ -1,0 +1,178 @@
+"""Validate rendered MCP config contracts for core profiles."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+import sys
+from pathlib import Path
+from typing import Dict
+from typing import List
+from typing import Tuple
+
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.mcp import cli as mcp_cli
+from di_effect_tooling.mcp.runtime.config import merge_mcp_config
+from di_effect_tooling.mcp.runtime.config import render_template_text
+from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
+from di_effect_tooling.mcp.runtime.templates import load_template_text
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+_DEFAULT_PROFILES = (
+    'default',
+    'docs-memory',
+    'agentic-memory',
+    'data-platform',
+)
+_UNRESOLVED_VAR_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
+_STRICT_RENDER_VARS = frozenset(
+    (
+        'REPO_ROOT',
+        'MCP_PYTHON',
+        'PATHSEP',
+        'REPO_PYTHONPATH',
+        'SKILLS_DIR',
+        'MEMORY_DB_PATH',
+        'DATABASE_URL',
+        'REDIS_URL',
+    )
+)
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _render_profile_payload(root: Path, profile: str) -> Dict[str, object]:
+    """Return merged rendered MCP payload for a shared profile."""
+    root_str = str(root)
+    template = render_template_text(load_template_text(), root_str, sys.executable)
+    shared = mcp_cli._resolve_shared_overlay(  # noqa: SLF001
+        root_str,
+        sys.executable,
+        shared_config=None,
+        skip_shared=False,
+        profile=profile,
+    )
+    merged: Dict[str, object] = {}
+    if shared:
+        merged = merge_mcp_config(merged, shared, overwrite=False)
+    return merge_mcp_config(merged, template, overwrite=True)
+
+
+def _collect_unresolved_vars(payload: object, *, path: str = '$') -> List[Tuple[str, str]]:
+    """Collect unresolved ``${...}`` placeholders from nested payload values."""
+    if isinstance(payload, dict):
+        unresolved: List[Tuple[str, str]] = []
+        for key, value in payload.items():
+            unresolved.extend(_collect_unresolved_vars(value, path=f'{path}.{key}'))
+        return unresolved
+    if isinstance(payload, list):
+        unresolved_list: List[Tuple[str, str]] = []
+        for index, value in enumerate(payload):
+            unresolved_list.extend(_collect_unresolved_vars(value, path=f'{path}[{index}]'))
+        return unresolved_list
+    if isinstance(payload, str):
+        names = sorted(set(_UNRESOLVED_VAR_PATTERN.findall(payload)))
+        return [(path, name) for name in names]
+    return []
+
+
+def _validate_memory_db_path(payload: Dict[str, object], root: Path) -> List[str]:
+    """Validate memory-local DB location when path points inside the repository."""
+    issues: List[str] = []
+    servers = payload.get('mcpServers')
+    if not isinstance(servers, dict):
+        return ['Rendered MCP config must define object field "mcpServers".']
+    memory_local = servers.get('memory-local')
+    if not isinstance(memory_local, dict):
+        return issues
+    env = memory_local.get('env')
+    if not isinstance(env, dict):
+        return ['mcpServers.memory-local.env must be an object.']
+    raw_path = env.get('MEMORY_DB_PATH')
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must be a non-empty string.']
+    if _UNRESOLVED_VAR_PATTERN.search(raw_path):
+        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must not contain unresolved ${...}.']
+    normalized_path = normalize_slash_path(raw_path)
+    root_path = normalize_slash_path(str(root))
+    safe_prefix = root_path + '/var/tools/mcp/memory/'
+    repo_prefix = root_path + '/'
+    if normalized_path.startswith(repo_prefix) and not normalized_path.startswith(safe_prefix):
+        issues.append(
+            'mcpServers.memory-local.env.MEMORY_DB_PATH must live under '
+            'var/tools/mcp/memory/ when pointing inside repo root.'
+        )
+    return issues
+
+
+def _validate_payload(payload: Dict[str, object], root: Path) -> List[str]:
+    """Validate rendered payload structure and unresolved placeholders."""
+    issues: List[str] = []
+    unresolved = _collect_unresolved_vars(payload)
+    for value_path, name in unresolved:
+        if name not in _STRICT_RENDER_VARS:
+            continue
+        issues.append(f'Unresolved placeholder: {value_path} -> ${{{name}}}')
+    issues.extend(_validate_memory_db_path(payload, root))
+    servers = payload.get('mcpServers')
+    if not isinstance(servers, dict):
+        return issues
+    if not servers:
+        issues.append('Rendered MCP config contains no MCP servers.')
+        return issues
+    for name, raw_server in sorted(servers.items()):
+        if not isinstance(raw_server, dict):
+            issues.append(f'mcpServers.{name} must be an object.')
+            continue
+        has_command = isinstance(raw_server.get('command'), str) and bool(
+            str(raw_server.get('command')).strip()
+        )
+        has_url = isinstance(raw_server.get('url'), str) and bool(
+            str(raw_server.get('url')).strip()
+        )
+        if not has_command and not has_url:
+            issues.append(f'mcpServers.{name} must define a non-empty "command" or "url".')
+    return issues
+
+
+def _check_profiles(root: Path, profiles: List[str]) -> List[str]:
+    """Check rendered contracts for all selected profiles."""
+    issues: List[str] = []
+    for profile in profiles:
+        payload = _render_profile_payload(root, profile)
+        profile_issues = _validate_payload(payload, root)
+        for issue in profile_issues:
+            issues.append(f'[{profile}] {issue}')
+    return issues
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    root = repo_root()
+    issues = _check_profiles(root, list(_DEFAULT_PROFILES))
+    if issues:
+        emit_line('MCP render contract check failed:')
+        for issue in issues:
+            emit_line(f'- {issue}')
+        return 1
+    emit_line('MCP render contract check passed.')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

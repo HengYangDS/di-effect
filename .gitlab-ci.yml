@@ -64,12 +64,22 @@ tests_fast:
     - var/reports/tests/
   rules:
   - if: $CI_COMMIT_BRANCH == "dev"
+mcp_hygiene:
+  stage: validate
+  script:
+  - python -m scripts.maintenance.heal_mcp_memory_root_pollution
+  - python -m scripts.checks.check_root_artifacts
+  - python -m scripts.checks.check_mcp_render_contract
+  rules:
+  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  - if: $CI_COMMIT_BRANCH
 sync_master:
   stage: sync
   needs:
   - quality_trends
   - compliance_report
   - tests_fast
+  - mcp_hygiene
   variables:
     GIT_STRATEGY: fetch
     GIT_DEPTH: '0'
