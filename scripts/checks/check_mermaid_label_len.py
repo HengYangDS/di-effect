@@ -49,6 +49,7 @@ LABEL_PATTERNS = [
     re.compile(r'\{"([^"]+)"\}'),
     re.compile(r'\{([^}]+)\}'),
 ]
+BR_TAG_RE = re.compile(r'<br\s*/?>', re.IGNORECASE)
 
 # ============================================================================
 # CLI
@@ -106,6 +107,14 @@ def _iter_labels(line: str) -> Iterable[str]:
             yield match.group(1).strip()
 
 
+def _max_visible_segment_len(label: str) -> int:
+    """Return max segment length after splitting by explicit Mermaid break tags."""
+    segments = [segment.strip() for segment in BR_TAG_RE.split(label)]
+    if not segments:
+        return 0
+    return max((len(segment) for segment in segments if segment), default=0)
+
+
 def _scan_file(path: Path, max_len: int):
     """Scan file."""
     hits = []
@@ -126,7 +135,7 @@ def _scan_file(path: Path, max_len: int):
         for label in _iter_labels(line):
             if not label or label.startswith('http'):
                 continue
-            if len(label) > max_len:
+            if _max_visible_segment_len(label) > max_len:
                 hits.append((idx, label))
     return hits
 

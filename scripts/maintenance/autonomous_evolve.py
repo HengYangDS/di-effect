@@ -63,6 +63,14 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, object]] = {
     },
 }
 
+SYNC_DOC_STEP_NAMES = {
+    'normalize_markdown_reference_breaks',
+    'style_opportunity_autopilot',
+    'auto_optimize_docs',
+    'fix_doc_format',
+    'update_design_doc_counts',
+}
+
 _DEFAULTS = SimpleNamespace(
     profile='daily',
     policy_mode=None,
@@ -422,7 +430,7 @@ def _execute_steps(
     exit_code, stop = _run_phase(
         enabled=ctx.sync_enabled,
         runner=lambda: _run_step_list(
-            _sync_steps(),
+            _sync_steps(include_docs=ctx.docs_enabled),
             env=ctx.env,
             root=ctx.root,
             evidence=ctx.evidence,
@@ -570,9 +578,9 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
     return summary_path
 
 
-def _sync_steps() -> List[Dict[str, object]]:
+def _sync_steps(*, include_docs: bool) -> List[Dict[str, object]]:
     """Return sync steps."""
-    return [
+    steps = [
         {
             'name': 'mcp_gate_validate',
             'command': [
@@ -714,6 +722,9 @@ def _sync_steps() -> List[Dict[str, object]]:
             ],
         },
     ]
+    if include_docs:
+        return steps
+    return [step for step in steps if str(step.get('name', '')) not in SYNC_DOC_STEP_NAMES]
 
 
 def _maintenance_steps(

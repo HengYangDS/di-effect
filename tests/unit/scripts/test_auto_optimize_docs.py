@@ -60,14 +60,51 @@ def test_analyze_scope_collects_markdown_and_mermaid_signals(tmp_path):
     assert totals['markdown_compact_metric_lines'] == 1
     assert totals['mermaid_blocks'] == 1
     assert totals['mermaid_inline_default_renderer'] == 1
+    assert totals['mermaid_inline_default_renderer_redundant'] == 0
+    assert totals['mermaid_inline_default_renderer_override'] == 1
     assert totals['mermaid_legacy_neutral_theme'] == 1
     assert totals['mermaid_long_labels'] >= 1
+
+
+def test_analyze_scope_classifies_redundant_inline_renderer_by_global_config(tmp_path):
+    config_path = tmp_path / '.config' / 'lint' / 'markdown' / 'mermaid.json'
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text(
+        '{"flowchart": {"defaultRenderer": "elk"}}\n',
+        encoding='utf-8',
+    )
+    path = tmp_path / 'README.md'
+    path.write_text(
+        '\n'.join(
+            [
+                '```mermaid',
+                '%%{init: {"flowchart":{"defaultRenderer":"elk"}}}%%',
+                'flowchart LR',
+                'A --> B',
+                '```',
+                '',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    payload = auto_optimize_docs._analyze_scope(scope=[path], root=tmp_path)  # noqa: SLF001
+    totals = payload['totals']
+    assert totals['mermaid_inline_default_renderer'] == 1
+    assert totals['mermaid_inline_default_renderer_redundant'] == 1
+    assert totals['mermaid_inline_default_renderer_override'] == 0
+
+
+def test_count_long_mermaid_labels_ignores_br_wrapped_segments():
+    block = 'flowchart LR\nA["Stage 1 ·<br/>Foundations"] --> B["ok"]\n'
+    count = auto_optimize_docs._count_long_mermaid_labels(block, limit=18)  # noqa: SLF001
+    assert count == 0
 
 
 def test_remaining_opportunities_sums_actionable_totals():
     payload = {
         'totals': {
-            'mermaid_inline_default_renderer': 2,
+            'mermaid_inline_default_renderer_redundant': 2,
+            'mermaid_inline_default_renderer_override': 5,
             'mermaid_legacy_neutral_theme': 1,
             'mermaid_long_labels': 4,
             'markdown_compact_metric_lines': 3,
@@ -91,6 +128,7 @@ def test_build_action_specs_skips_mermaid_pipeline_without_actionable_renderer_s
         'totals': {
             'mermaid_blocks': 2,
             'mermaid_inline_default_renderer': 0,
+            'mermaid_inline_default_renderer_redundant': 0,
             'mermaid_legacy_neutral_theme': 0,
             'mermaid_long_labels': 0,
         }
@@ -103,6 +141,35 @@ def test_build_action_specs_skips_mermaid_pipeline_without_actionable_renderer_s
     assert specs == []
 
 
+def test_build_action_specs_adds_inline_renderer_normalizer_without_pipeline_for_redundant_inline():
+    args = SimpleNamespace(
+        optimize_markdown=False,
+        optimize_mermaid=True,
+        run_workflow=True,
+        workflow_skip_likec4=True,
+        compare_cache=True,
+        max_warnings=0,
+        max_workflow_seconds=None,
+    )
+    detected = {
+        'totals': {
+            'mermaid_blocks': 1,
+            'mermaid_inline_default_renderer': 1,
+            'mermaid_inline_default_renderer_redundant': 1,
+            'mermaid_legacy_neutral_theme': 0,
+            'mermaid_long_labels': 0,
+        }
+    }
+    specs = auto_optimize_docs._build_action_specs(  # noqa: SLF001
+        detected=detected,
+        args=args,
+        rel_scope=['examples/README.md'],
+    )
+    labels = [spec.label for spec in specs]
+    assert 'Normalize Mermaid redundant inline renderer' in labels
+    assert 'Mermaid auto optimization' not in labels
+
+
 def test_build_check_specs_skips_mermaid_render_without_actionable_renderer_signals():
     args = SimpleNamespace(
         lint_checks=True,
@@ -112,6 +179,7 @@ def test_build_check_specs_skips_mermaid_render_without_actionable_renderer_sign
         'totals': {
             'mermaid_blocks': 1,
             'mermaid_inline_default_renderer': 0,
+            'mermaid_inline_default_renderer_redundant': 0,
             'mermaid_legacy_neutral_theme': 0,
             'mermaid_long_labels': 0,
         }
@@ -139,6 +207,7 @@ def test_build_action_specs_adds_mermaid_label_normalization_when_long_labels_ex
         'totals': {
             'mermaid_blocks': 1,
             'mermaid_inline_default_renderer': 0,
+            'mermaid_inline_default_renderer_redundant': 0,
             'mermaid_legacy_neutral_theme': 0,
             'mermaid_long_labels': 2,
         }
@@ -162,6 +231,7 @@ def test_build_check_specs_adds_mermaid_label_len_check_when_long_labels_exist()
         'totals': {
             'mermaid_blocks': 1,
             'mermaid_inline_default_renderer': 0,
+            'mermaid_inline_default_renderer_redundant': 0,
             'mermaid_legacy_neutral_theme': 0,
             'mermaid_long_labels': 1,
         }

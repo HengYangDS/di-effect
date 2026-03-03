@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
@@ -62,6 +63,7 @@ _FENCE_END_RE = re.compile(r'^\s*([`~]{3,})\s*$')
 _COMPACT_BOLD_LABEL_RE = re.compile(r'\*\*[^*]+\*\*:\s+\S')
 _LIST_ITEM_RE = re.compile(r'^(?:[-*+]\s+|\d+\.\s+)')
 _LONG_LABEL_RE = re.compile(r'"([^"\n]{1,})"')
+_BR_TAG_RE = re.compile(r'<br\s*/?>', re.IGNORECASE)
 _INLINE_RENDERER_RE = re.compile(r'"defaultRenderer"\s*:\s*"(dagre|elk)"')
 _LEGACY_NEUTRAL_RE = re.compile(
     r'%%\{init:\s*\{.*?"theme"\s*:\s*"neutral".*?}%%',
@@ -69,6 +71,9 @@ _LEGACY_NEUTRAL_RE = re.compile(
 )
 _MIN_COMPACT_BOLD_LABELS = 3
 _DEFAULT_LONG_LABEL_LIMIT = 18
+_DEFAULT_MERMAID_CONFIG_PATH = '.config/lint/markdown/mermaid.json'
+_VALID_MERMAID_RENDERERS = {'dagre', 'elk'}
+_MAX_SCOPE_ITEMS_PER_COMMAND = 120
 
 # ============================================================================
 # CLI
@@ -396,17 +401,62 @@ def _count_long_mermaid_labels(block: str, *, limit: int = _DEFAULT_LONG_LABEL_L
         if not stripped or stripped.startswith('%%'):
             continue
         for match in _LONG_LABEL_RE.finditer(line):
-            if len(match.group(1).strip()) > limit:
+            label = match.group(1).strip()
+            segments = [part.strip() for part in _BR_TAG_RE.split(label)]
+            visible_len = max((len(part) for part in segments if part), default=0)
+            if visible_len > limit:
                 count += 1
     return count
+
+
+def _read_global_mermaid_renderer(*, root: Path) -> Optional[str]:
+    """Read global Mermaid flowchart renderer from repository config."""
+    config_path = normalize_path(Path(_DEFAULT_MERMAID_CONFIG_PATH), root)
+    if not config_path.is_file():
+        return None
+    try:
+        payload = json.loads(config_path.read_text(encoding='utf-8'))
+    except (json.JSONDecodeError, OSError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    flowchart = payload.get('flowchart')
+    if not isinstance(flowchart, dict):
+        return None
+    renderer = flowchart.get('defaultRenderer')
+    if isinstance(renderer, str) and renderer in _VALID_MERMAID_RENDERERS:
+        return renderer
+    return None
+
+
+def _count_inline_renderer_signals(
+    block: str,
+    *,
+    global_renderer: Optional[str],
+) -> Tuple[int, int, int]:
+    """Count Mermaid inline renderer signals as total/redundant/override."""
+    total = 0
+    redundant = 0
+    override = 0
+    for match in _INLINE_RENDERER_RE.finditer(block):
+        total += 1
+        renderer = match.group(1)
+        if global_renderer is not None and renderer == global_renderer:
+            redundant += 1
+        else:
+            override += 1
+    return total, redundant, override
 
 
 def _analyze_scope(*, scope: List[Path], root: Path) -> Dict[str, object]:
     """Analyze selected markdown files and return opportunity signals."""
     files: List[Dict[str, object]] = []
+    global_renderer = _read_global_mermaid_renderer(root=root)
     totals = {
         'mermaid_blocks': 0,
         'mermaid_inline_default_renderer': 0,
+        'mermaid_inline_default_renderer_redundant': 0,
+        'mermaid_inline_default_renderer_override': 0,
         'mermaid_legacy_neutral_theme': 0,
         'mermaid_long_labels': 0,
         'markdown_compact_metric_lines': 0,
@@ -416,13 +466,25 @@ def _analyze_scope(*, scope: List[Path], root: Path) -> Dict[str, object]:
         lines = text.splitlines()
         blocks = _extract_mermaid_blocks(text)
         compact_metric_lines = _count_compact_metric_lines(lines)
-        inline_renderer = sum(1 for block in blocks if _INLINE_RENDERER_RE.search(block))
+        inline_renderer_total = 0
+        inline_renderer_redundant = 0
+        inline_renderer_override = 0
+        for block in blocks:
+            total, redundant, override = _count_inline_renderer_signals(
+                block,
+                global_renderer=global_renderer,
+            )
+            inline_renderer_total += total
+            inline_renderer_redundant += redundant
+            inline_renderer_override += override
         legacy_neutral = sum(1 for block in blocks if _LEGACY_NEUTRAL_RE.search(block))
         long_labels = sum(_count_long_mermaid_labels(block) for block in blocks)
         record = {
             'path': path.relative_to(root).as_posix(),
             'mermaid_blocks': len(blocks),
-            'mermaid_inline_default_renderer': inline_renderer,
+            'mermaid_inline_default_renderer': inline_renderer_total,
+            'mermaid_inline_default_renderer_redundant': inline_renderer_redundant,
+            'mermaid_inline_default_renderer_override': inline_renderer_override,
             'mermaid_legacy_neutral_theme': legacy_neutral,
             'mermaid_long_labels': long_labels,
             'markdown_compact_metric_lines': compact_metric_lines,
@@ -455,9 +517,10 @@ def _build_markdown_normalization_commands(*, rel_scope: List[str]) -> List[Comm
         ),
     ]
     for label, module in normalizers:
-        command = build_module_command(module)
-        command.extend(rel_scope)
-        commands.append(CommandSpec(label=label, command=command))
+        for scope_chunk in _iter_scope_chunks(rel_scope):
+            command = build_module_command(module)
+            command.extend(scope_chunk)
+            commands.append(CommandSpec(label=label, command=command))
     return commands
 
 
@@ -489,18 +552,49 @@ def _build_mermaid_label_normalization_commands(
     max_segment_len: int,
 ) -> List[CommandSpec]:
     """Build Mermaid label normalization commands."""
-    command = build_module_command(
-        'scripts.maintenance.normalize_mermaid_long_labels',
-        '--max-segment-len',
-        str(max_segment_len),
-    )
-    command.extend(rel_scope)
-    return [
-        CommandSpec(
-            label='Normalize Mermaid long labels',
-            command=command,
+    commands: List[CommandSpec] = []
+    for scope_chunk in _iter_scope_chunks(rel_scope):
+        command = build_module_command(
+            'scripts.maintenance.normalize_mermaid_long_labels',
+            '--max-segment-len',
+            str(max_segment_len),
         )
-    ]
+        command.extend(scope_chunk)
+        commands.append(
+            CommandSpec(
+                label='Normalize Mermaid long labels',
+                command=command,
+            )
+        )
+    return commands
+
+
+def _build_mermaid_inline_renderer_normalization_commands(
+    *,
+    rel_scope: List[str],
+) -> List[CommandSpec]:
+    """Build Mermaid inline renderer normalization commands."""
+    commands: List[CommandSpec] = []
+    for scope_chunk in _iter_scope_chunks(rel_scope):
+        command = build_module_command('scripts.maintenance.normalize_mermaid_inline_renderer')
+        command.extend(scope_chunk)
+        commands.append(
+            CommandSpec(
+                label='Normalize Mermaid redundant inline renderer',
+                command=command,
+            )
+        )
+    return commands
+
+
+def _iter_scope_chunks(rel_scope: List[str]) -> List[List[str]]:
+    """Split scope paths into deterministic chunks for command-line safety."""
+    if not rel_scope:
+        return [[]]
+    chunks: List[List[str]] = []
+    for start in range(0, len(rel_scope), _MAX_SCOPE_ITEMS_PER_COMMAND):
+        chunks.append(rel_scope[start : start + _MAX_SCOPE_ITEMS_PER_COMMAND])
+    return chunks
 
 
 def _build_post_check_commands(
@@ -512,45 +606,56 @@ def _build_post_check_commands(
     max_label_len: int,
 ) -> List[CommandSpec]:
     """Build post-action check commands."""
-    checks = [
-        CommandSpec(
-            label='Check markdown line breaks',
-            command=build_module_command('scripts.checks.check_markdown_line_breaks', *rel_scope),
+    checks: List[CommandSpec] = []
+    for scope_chunk in _iter_scope_chunks(rel_scope):
+        checks.append(
+            CommandSpec(
+                label='Check markdown line breaks',
+                command=build_module_command(
+                    'scripts.checks.check_markdown_line_breaks',
+                    *scope_chunk,
+                ),
+            )
         )
-    ]
     if include_lint:
-        checks.append(
-            CommandSpec(
-                label='Check markdown lint',
-                command=build_module_command('scripts.checks.check_markdown_lint', *rel_scope),
+        for scope_chunk in _iter_scope_chunks(rel_scope):
+            checks.append(
+                CommandSpec(
+                    label='Check markdown lint',
+                    command=build_module_command(
+                        'scripts.checks.check_markdown_lint',
+                        *scope_chunk,
+                    ),
+                )
             )
-        )
     if include_mermaid:
-        checks.append(
-            CommandSpec(
-                label='Check Mermaid render',
-                command=build_module_command(
-                    'scripts.checks.check_mermaid_render',
-                    '--root',
-                    '.',
-                    *rel_scope,
-                ),
+        for scope_chunk in _iter_scope_chunks(rel_scope):
+            checks.append(
+                CommandSpec(
+                    label='Check Mermaid render',
+                    command=build_module_command(
+                        'scripts.checks.check_mermaid_render',
+                        '--root',
+                        '.',
+                        *scope_chunk,
+                    ),
+                )
             )
-        )
     if include_mermaid_label_len:
-        checks.append(
-            CommandSpec(
-                label='Check Mermaid label length',
-                command=build_module_command(
-                    'scripts.checks.check_mermaid_label_len',
-                    '--root',
-                    '.',
-                    '--max-len',
-                    str(max_label_len),
-                    *rel_scope,
-                ),
+        for scope_chunk in _iter_scope_chunks(rel_scope):
+            checks.append(
+                CommandSpec(
+                    label='Check Mermaid label length',
+                    command=build_module_command(
+                        'scripts.checks.check_mermaid_label_len',
+                        '--root',
+                        '.',
+                        '--max-len',
+                        str(max_label_len),
+                        *scope_chunk,
+                    ),
+                )
             )
-        )
     return checks
 
 
@@ -564,14 +669,22 @@ def _build_action_specs(
     specs: List[CommandSpec] = []
     totals = detected.get('totals') if isinstance(detected, dict) else {}
     mermaid_renderer_actionable = 0
+    mermaid_pipeline_actionable = 0
     mermaid_label_actionable = 0
     if isinstance(totals, dict):
-        mermaid_renderer_actionable = int(totals.get('mermaid_inline_default_renderer', 0)) + int(
-            totals.get('mermaid_legacy_neutral_theme', 0)
+        mermaid_renderer_actionable = int(
+            totals.get('mermaid_inline_default_renderer_redundant', 0)
         )
+        mermaid_pipeline_actionable = int(totals.get('mermaid_legacy_neutral_theme', 0))
         mermaid_label_actionable = int(totals.get('mermaid_long_labels', 0))
     if args.optimize_markdown:
         specs.extend(_build_markdown_normalization_commands(rel_scope=rel_scope))
+    if args.optimize_mermaid and mermaid_renderer_actionable > 0:
+        specs.extend(
+            _build_mermaid_inline_renderer_normalization_commands(
+                rel_scope=rel_scope,
+            )
+        )
     if args.optimize_mermaid and mermaid_label_actionable > 0:
         specs.extend(
             _build_mermaid_label_normalization_commands(
@@ -579,13 +692,14 @@ def _build_action_specs(
                 max_segment_len=_DEFAULT_LONG_LABEL_LIMIT,
             )
         )
-    if args.optimize_mermaid and mermaid_renderer_actionable > 0:
-        specs.append(
-            CommandSpec(
-                label='Mermaid auto optimization',
-                command=_build_mermaid_pipeline_command(args=args, rel_scope=rel_scope),
+    if args.optimize_mermaid and mermaid_pipeline_actionable > 0:
+        for scope_chunk in _iter_scope_chunks(rel_scope):
+            specs.append(
+                CommandSpec(
+                    label='Mermaid auto optimization',
+                    command=_build_mermaid_pipeline_command(args=args, rel_scope=scope_chunk),
+                )
             )
-        )
     return specs
 
 
@@ -600,9 +714,9 @@ def _build_check_specs(
     mermaid_renderer_actionable = 0
     mermaid_label_actionable = 0
     if isinstance(totals, dict):
-        mermaid_renderer_actionable = int(totals.get('mermaid_inline_default_renderer', 0)) + int(
-            totals.get('mermaid_legacy_neutral_theme', 0)
-        )
+        mermaid_renderer_actionable = int(
+            totals.get('mermaid_inline_default_renderer_redundant', 0)
+        ) + int(totals.get('mermaid_legacy_neutral_theme', 0))
         mermaid_label_actionable = int(totals.get('mermaid_long_labels', 0))
     return _build_post_check_commands(
         rel_scope=rel_scope,
@@ -619,7 +733,7 @@ def _remaining_opportunities(payload: Dict[str, object]) -> int:
     if not isinstance(totals, dict):
         return 0
     return int(
-        int(totals.get('mermaid_inline_default_renderer', 0))
+        int(totals.get('mermaid_inline_default_renderer_redundant', 0))
         + int(totals.get('mermaid_legacy_neutral_theme', 0))
         + int(totals.get('mermaid_long_labels', 0))
         + int(totals.get('markdown_compact_metric_lines', 0))

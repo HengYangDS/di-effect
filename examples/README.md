@@ -62,22 +62,22 @@ annualized.
 
 ```mermaid
 flowchart LR
-  subgraph g1["Stage 1 · Foundations"]
+  subgraph g1["Stage 1 ·<br/>Foundations"]
     l1["L1 Core"]
     l2["L2 Pipeline"]
   end
 
-  subgraph g2["Stage 2 · Data Engineering"]
+  subgraph g2["Stage 2 · Data<br/>Engineering"]
     l3["L3 Ingest"]
     l4["L4 CDC/PIT"]
   end
 
-  subgraph g3["Stage 3 · Quant Workflows"]
+  subgraph g3["Stage 3 · Quant<br/>Workflows"]
     l5["L5 Quant"]
     l6["L6 Fusion"]
   end
 
-  subgraph g4["Stage 4 · Production Readiness"]
+  subgraph g4["Stage 4 ·<br/>Production<br/>Readiness"]
     l7["L7 Gov+Q"]
     l8["L8 Orchestr"]
     l9["L9 Advanced"]
