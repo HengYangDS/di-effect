@@ -6,6 +6,7 @@
 
 import json
 import re
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -41,6 +42,7 @@ _DEFAULTS = SimpleNamespace(
     pipeline_report_path='var/artifacts/docs/diagram-design/agentic_pipeline_report.json',
     mermaid_config='.config/lint/markdown/mermaid.json',
     run_workflow=True,
+    workflow_skip_likec4=True,
     apply=False,
     checks=True,
     fail_on_pending=False,
@@ -102,6 +104,11 @@ def run(
         '--run-workflow/--skip-workflow',
         help='Run diagram workflow before auto-apply stage.',
     ),
+    workflow_skip_likec4: bool = typer.Option(
+        _DEFAULTS.workflow_skip_likec4,
+        '--workflow-skip-likec4/--workflow-with-likec4',
+        help='Skip LikeC4 candidate generation in workflow stage for faster Mermaid gate runs.',
+    ),
     apply: bool = typer.Option(
         _DEFAULTS.apply,
         '--apply/--dry-run',
@@ -141,6 +148,7 @@ def run(
         pipeline_report_path=pipeline_report_path,
         mermaid_config=mermaid_config,
         run_workflow=run_workflow,
+        workflow_skip_likec4=workflow_skip_likec4,
         apply=apply,
         checks=checks,
         fail_on_pending=fail_on_pending,
@@ -166,6 +174,7 @@ def run(
 
 def _run(args: SimpleNamespace) -> int:
     """Execute the pipeline."""
+    started_at = time.perf_counter()
     root = repo_root()
     compare_root = normalize_path(Path(args.compare_root), root)
     manifest_path = normalize_path(Path(args.manifest_path), root)
@@ -176,7 +185,9 @@ def _run(args: SimpleNamespace) -> int:
     normalized_scope = _normalize_scope(scope=scope, repo=root)
 
     workflow_exit = 0
+    workflow_seconds = 0.0
     if args.run_workflow:
+        workflow_started_at = time.perf_counter()
         workflow_exit = run_labeled_command(
             'Agent stage: build Mermaid layout evidence',
             _build_workflow_command(
@@ -184,10 +195,12 @@ def _run(args: SimpleNamespace) -> int:
                 manifest_path=manifest_path,
                 workflow_report_path=workflow_report_path,
                 compare_cache=args.compare_cache,
+                workflow_skip_likec4=args.workflow_skip_likec4,
                 scope=scope,
             ),
             cwd=root,
         )
+        workflow_seconds = _round_seconds(time.perf_counter() - workflow_started_at)
         if workflow_exit != 0:
             return workflow_exit
 
@@ -203,6 +216,7 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('Unsupported global renderer in config: {0}'.format(global_renderer))
         return 1
 
+    plan_started_at = time.perf_counter()
     manifest = _read_json(manifest_path)
     plan, plan_summary = _build_override_plan(
         manifest=manifest,
@@ -210,16 +224,21 @@ def _run(args: SimpleNamespace) -> int:
         repo=root,
         scope=normalized_scope,
     )
+    plan_seconds = _round_seconds(time.perf_counter() - plan_started_at)
+    apply_started_at = time.perf_counter()
     apply_result = _apply_plan(
         repo=root,
         plan=plan,
         apply=args.apply,
         global_renderer=global_renderer,
     )
+    apply_seconds = _round_seconds(time.perf_counter() - apply_started_at)
 
     checks_result = {'render_exit_code': None, 'line_breaks_exit_code': None}
     check_exit = 0
+    checks_seconds = 0.0
     changed_files = apply_result['changed_files']
+    checks_started_at = time.perf_counter()
     if args.apply and args.checks and changed_files:
         rel_changed = [Path(item).as_posix() for item in changed_files]
         render_exit = run_labeled_command(
@@ -238,6 +257,8 @@ def _run(args: SimpleNamespace) -> int:
         checks_result['line_breaks_exit_code'] = line_exit
         if line_exit != 0 and check_exit == 0:
             check_exit = line_exit
+    if args.apply and args.checks:
+        checks_seconds = _round_seconds(time.perf_counter() - checks_started_at)
 
     payload = {
         'summary': {
@@ -254,6 +275,13 @@ def _run(args: SimpleNamespace) -> int:
                 'warnings': len(apply_result['warnings']),
             },
             'checks': checks_result,
+            'durations': {
+                'workflow_seconds': workflow_seconds,
+                'plan_seconds': plan_seconds,
+                'apply_seconds': apply_seconds,
+                'checks_seconds': checks_seconds,
+                'total_seconds': _round_seconds(time.perf_counter() - started_at),
+            },
         },
         'changed_files': changed_files,
         'warnings': apply_result['warnings'],
@@ -298,6 +326,7 @@ def _build_workflow_command(
     manifest_path: Path,
     workflow_report_path: Path,
     compare_cache: Optional[bool],
+    workflow_skip_likec4: bool,
     scope: List[Path],
 ) -> List[str]:
     """Build command for diagram workflow."""
@@ -311,6 +340,8 @@ def _build_workflow_command(
         '--report-path',
         str(workflow_report_path),
     )
+    if workflow_skip_likec4:
+        command.append('--skip-likec4')
     if compare_cache is not None:
         command.append('--compare-cache' if compare_cache else '--no-compare-cache')
     command.extend([str(item) for item in scope])
@@ -354,6 +385,11 @@ def _write_json(*, path: Path, payload: Dict[str, object]) -> None:
         json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
         encoding='utf-8',
     )
+
+
+def _round_seconds(value: float) -> float:
+    """Round duration seconds for report readability."""
+    return round(max(0.0, value), 3)
 
 
 def _evaluate_quality_gate(

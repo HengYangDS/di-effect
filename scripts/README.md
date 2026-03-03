@@ -50,11 +50,14 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_integration_stack.py` (RUN-40): docker-compose integration stack.
 - `scripts/run/run_integration_suite.py` (RUN-41): bring up stack + run integration suite.
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
+- `scripts/run/run_gitleaks_local.py`: run pre-commit gitleaks and optional local `.bin/gitleaks`
+  JSON report generation.
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.
 - `scripts/run/run_mutation_tests.py` (RUN-14): optional mutation testing (mutmut).
 - `scripts/run/run_mermaid_layout_compare.py`: render the same Mermaid scope with two layout
   renderers (default `dagre` vs `elk`) for visual A/B comparison under
-  `var/artifacts/docs/mermaid/layout-compare/`.
+  `var/artifacts/docs/mermaid/layout-compare/`. During A/B rendering it strips inline
+  `flowchart.defaultRenderer` by default, so renderer selection stays stable across repeated runs.
 - `scripts/run/run_diagram_design_workflow.py`: run a practical diagram-design workflow (LikeC4
   semantic modeling -> Mermaid generation -> candidate scoring -> best-candidate output, optional
   Mermaid layout A/B review). Also writes `var/artifacts/docs/diagram-design/SHOWCASE.md` and
@@ -66,6 +69,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   per-block renderer overrides (`--apply`), run render/markdown checks, enforce CI quality gates
   (`--fail-on-pending --max-warnings 0`), and emit
   `var/artifacts/docs/diagram-design/agentic_pipeline_report.json`.
+- `scripts/run/run_agentic_mermaid_ci_gate.py`: CI-focused fast gate that scopes Mermaid validation
+  to changed markdown files and runs the agentic pipeline in dry-run quality-gate mode.
 
 ---
 
@@ -86,6 +91,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   groups.
 - `scripts/checks/check_dependency_consistency.py` (RUN-02): enforce dependency version consistency
   across packages.
+- `scripts/checks/check_lock_platform_markers.py`: ensure platform-specific lock entries (for example
+  `pywin32`) keep explicit platform markers.
 - `scripts/checks/check_package_metadata.py` (RUN-03): enforce package metadata consistency
   (version/requires-python/license/readme/authors/build-system).
 - `scripts/checks/check_package_build_targets.py` (RUN-08): enforce Hatch wheel build target

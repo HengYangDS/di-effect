@@ -5,6 +5,7 @@
 # ============================================================================
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -60,6 +61,7 @@ LEGACY_THEME_NEUTRAL_RE = re.compile(
     r'%%\{init:\s*\{.*?"theme"\s*:\s*"neutral".*?}%%',
     re.IGNORECASE | re.DOTALL,
 )
+INIT_LINE_RE = re.compile(r'^\s*%%\{init:\s*(\{.*\})\s*}%%\s*$')
 
 EXCLUDE_ROOTS = DEFAULT_SKIP_ROOTS
 EXCLUDE_PARTS = DEFAULT_SKIP_PARTS
@@ -110,6 +112,11 @@ def run(
         '--forbid-legacy-neutral-theme/--allow-legacy-neutral-theme',
         help='Fail when Mermaid blocks use legacy inline theme "neutral".',
     ),
+    strip_default_renderer: bool = typer.Option(
+        False,
+        '--strip-default-renderer/--keep-default-renderer',
+        help='Strip inline flowchart.defaultRenderer before rendering blocks.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -123,6 +130,7 @@ def run(
         jobs=jobs,
         cache=cache,
         forbid_legacy_neutral_theme=forbid_legacy_neutral_theme,
+        strip_default_renderer=strip_default_renderer,
         paths=paths,
     )
     apply_cli_options(
@@ -259,6 +267,37 @@ def _has_legacy_neutral_theme(block: str) -> bool:
     return LEGACY_THEME_NEUTRAL_RE.search(block) is not None
 
 
+def _strip_inline_default_renderer(block: str) -> str:
+    """Strip inline flowchart.defaultRenderer from a Mermaid block init line."""
+    lines = block.splitlines()
+    for idx, line in enumerate(lines):
+        if not line.strip():
+            continue
+        match = INIT_LINE_RE.match(line)
+        if not match:
+            return block
+        try:
+            payload = json.loads(match.group(1))
+        except json.JSONDecodeError:
+            return block
+        if not isinstance(payload, dict):
+            return block
+        flowchart = payload.get('flowchart')
+        if not isinstance(flowchart, dict) or 'defaultRenderer' not in flowchart:
+            return block
+        flowchart.pop('defaultRenderer', None)
+        if not flowchart:
+            payload.pop('flowchart', None)
+        if not payload:
+            del lines[idx]
+        else:
+            lines[idx] = (
+                '%%{init: ' + json.dumps(payload, sort_keys=True, ensure_ascii=True) + '}%%'
+            )
+        return '\n'.join(lines)
+    return block
+
+
 def _artifact_paths(output_dir: Path, rel_path: Path, index: int) -> Tuple[Path, Path, Path]:
     """Return artifact paths for a Mermaid block."""
     digest = hashlib.sha256(f'{rel_path.as_posix()}:{index}'.encode('utf-8')).hexdigest()[:12]
@@ -368,14 +407,17 @@ def _run(  # noqa: C901, PLR0912, PLR0915
             continue
         for idx, (start_line, block) in enumerate(blocks, 1):
             total_blocks += 1
-            if args.forbid_legacy_neutral_theme and _has_legacy_neutral_theme(block):
+            render_block = block
+            if args.strip_default_renderer:
+                render_block = _strip_inline_default_renderer(render_block)
+            if args.forbid_legacy_neutral_theme and _has_legacy_neutral_theme(render_block):
                 legacy_theme_violations += 1
                 emit_line(
                     '{0}:{1} Mermaid uses legacy inline theme "neutral"; '
                     'prefer global config or inline theme "base".'.format(rel, start_line),
                 )
             input_path, output_path, hash_path = _artifact_paths(output_dir_path, rel, idx)
-            content_hash = _block_hash(block, config_hash)
+            content_hash = _block_hash(render_block, config_hash)
             if args.cache and output_path.exists() and hash_path.exists():
                 try:
                     cached_hash = read_text(hash_path, encoding='utf-8').strip()
@@ -385,7 +427,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
                     skipped += 1
                     ready_outputs.setdefault(content_hash, output_path)
                     continue
-            write_text(input_path, block + '\n', encoding='utf-8', newline='\n')
+            write_text(input_path, render_block + '\n', encoding='utf-8', newline='\n')
             render_groups.setdefault(content_hash, []).append(
                 (rel, idx, input_path, output_path, hash_path),
             )

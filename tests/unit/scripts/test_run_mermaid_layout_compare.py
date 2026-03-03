@@ -37,6 +37,7 @@ def test_build_render_command_includes_expected_flags():
         jobs=4,
         cache=False,
         forbid_legacy_neutral_theme=True,
+        strip_default_renderer=True,
         paths=[Path('examples/README.md')],
     )
     assert '--root' in command
@@ -46,6 +47,7 @@ def test_build_render_command_includes_expected_flags():
     assert '--jobs' in command
     assert '--no-cache' in command
     assert '--forbid-legacy-neutral-theme' in command
+    assert '--strip-default-renderer' in command
     assert any(item.replace('\\', '/').endswith('examples/README.md') for item in command)
 
 
@@ -59,6 +61,7 @@ def test_run_rejects_same_renderer():
         jobs=None,
         cache=None,
         forbid_legacy_neutral_theme=True,
+        strip_default_renderer=True,
         paths=[],
     )
     with pytest.raises(BadParameter) as excinfo:

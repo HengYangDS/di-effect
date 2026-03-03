@@ -41,6 +41,7 @@ _DEFAULTS = SimpleNamespace(
     jobs=None,
     cache=None,
     forbid_legacy_neutral_theme=True,
+    strip_default_renderer=True,
 )
 
 _VALID_RENDERERS = {'dagre', 'elk'}
@@ -101,6 +102,11 @@ def run(
         '--forbid-legacy-neutral-theme/--allow-legacy-neutral-theme',
         help='Fail when Mermaid blocks use inline legacy theme "neutral".',
     ),
+    strip_default_renderer: bool = typer.Option(
+        _DEFAULTS.strip_default_renderer,
+        '--strip-default-renderer/--keep-default-renderer',
+        help='Strip inline flowchart.defaultRenderer during A/B rendering.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -116,6 +122,7 @@ def run(
         jobs=jobs,
         cache=cache,
         forbid_legacy_neutral_theme=forbid_legacy_neutral_theme,
+        strip_default_renderer=strip_default_renderer,
         paths=paths,
     )
     apply_cli_options(
@@ -169,6 +176,7 @@ def _run(args: SimpleNamespace) -> int:
         jobs=args.jobs,
         cache=args.cache,
         forbid_legacy_neutral_theme=args.forbid_legacy_neutral_theme,
+        strip_default_renderer=args.strip_default_renderer,
         paths=args.paths,
     )
     code_a = run_labeled_command(
@@ -186,6 +194,7 @@ def _run(args: SimpleNamespace) -> int:
         jobs=args.jobs,
         cache=args.cache,
         forbid_legacy_neutral_theme=args.forbid_legacy_neutral_theme,
+        strip_default_renderer=args.strip_default_renderer,
         paths=args.paths,
     )
     code_b = run_labeled_command(
@@ -210,6 +219,7 @@ def _build_render_command(
     jobs: Optional[int],
     cache: Optional[bool],
     forbid_legacy_neutral_theme: bool,
+    strip_default_renderer: bool,
     paths: List[Path],
 ) -> List[str]:
     """Build Mermaid render command for one renderer."""
@@ -228,6 +238,8 @@ def _build_render_command(
         command.append('--cache' if cache else '--no-cache')
     if forbid_legacy_neutral_theme:
         command.append('--forbid-legacy-neutral-theme')
+    if strip_default_renderer:
+        command.append('--strip-default-renderer')
     if paths:
         command.extend([str(path) for path in paths])
     return command

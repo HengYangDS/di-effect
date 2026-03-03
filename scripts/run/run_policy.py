@@ -990,6 +990,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['requirements'],
         ),
         _make_step(
+            'Check lock platform markers',
+            [sys.executable, 'scripts/checks/check_lock_platform_markers.py'],
+            requires=['requirements'],
+        ),
+        _make_step(
             'Check package metadata',
             [sys.executable, 'scripts/checks/check_package_metadata.py'],
             requires=['packages', 'pyproject'],

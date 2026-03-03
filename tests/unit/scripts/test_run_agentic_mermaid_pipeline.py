@@ -229,3 +229,21 @@ def test_evaluate_quality_gate_fails_when_warnings_exceed_cap():
     assert summary['passed'] is False
     assert summary['failed_rules'] == ['warnings']
     assert summary['warnings'] == 2
+
+
+def test_build_workflow_command_includes_skip_likec4_when_enabled():
+    command = run_agentic_mermaid_pipeline._build_workflow_command(  # noqa: SLF001
+        compare_root=Path('.'),
+        manifest_path=Path('var/artifacts/docs/diagram-design/replacement_manifest.json'),
+        workflow_report_path=Path('var/artifacts/docs/diagram-design/report.json'),
+        compare_cache=False,
+        workflow_skip_likec4=True,
+        scope=[Path('docs/README.md')],
+    )
+    assert '--skip-likec4' in command
+    assert '--no-compare-cache' in command
+
+
+def test_round_seconds_bounds_and_rounds():
+    assert run_agentic_mermaid_pipeline._round_seconds(-2.0) == 0.0  # noqa: SLF001
+    assert run_agentic_mermaid_pipeline._round_seconds(1.23456) == 1.235  # noqa: SLF001
