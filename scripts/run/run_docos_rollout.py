@@ -265,6 +265,10 @@ def _batch_01_plan(context: dict) -> int:
     """Write rollout plan/change note artifact."""
     root = context['root']
     note_path = root / 'changes' / '2026-03-03-docos-v2-rollout.md'
+    if context.get('mode') == 'check':
+        return 0
+    if note_path.exists():
+        return 0
     note_text = '\n'.join(
         [
             '# 2026-03-03 DocOS v2 Rollout',

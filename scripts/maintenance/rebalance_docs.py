@@ -179,6 +179,7 @@ def _collect_findings(
             and heading_count <= max_merge_headings
             and path.name != 'README.md'
             and not _is_sharded_directory(directory, profiles)
+            and not _has_parent_aggregate(path, root)
         ):
             findings.append(
                 {
@@ -240,6 +241,16 @@ def _is_sharded_directory(directory: str, profiles: Dict[str, Dict[str, int]]) -
     numeric = int(profile.get('numeric', 0))
     has_index = bool(profile.get('has_index', 0))
     return numeric >= 8 or (numeric >= 5 and has_index)
+
+
+def _has_parent_aggregate(path: Path, root: Path) -> bool:
+    """Return whether path belongs to an extracted section with a parent aggregate doc."""
+    rel = path.relative_to(root)
+    if len(rel.parts) < 2:
+        return False
+    directory = rel.parent
+    aggregate = directory.parent / '{0}.md'.format(directory.name)
+    return (root / aggregate).exists()
 
 
 def _write_json(path: Path, payload: dict) -> None:

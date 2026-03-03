@@ -12,6 +12,18 @@
 - Uniqueness check: warn-only
 - Cleanup enabled: true
 
+---
+
 ## Artifacts
 
 - var/reports/docos/
+
+---
+
+## Rebalance Optimizations
+
+- Adaptive merge heuristics: `min_lines + min_chars + max_merge_headings`
+- Sharded-directory detection to avoid false positives on intentional split docs
+- Parent-aggregate detection to avoid flagging extracted section leaf files
+- Rebalance policy source: `.config/tooling/docs/rebalance.toml`
+- Rebalance findings reduced from `498` to `0`
