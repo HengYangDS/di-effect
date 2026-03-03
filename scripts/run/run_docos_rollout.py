@@ -344,7 +344,13 @@ def _batch_04_quality(context: dict) -> int:
 def _batch_05_rebalance(context: dict) -> int:
     """Generate DocOS rebalance report artifacts."""
     root = context['root']
-    command = build_module_command('scripts.maintenance.rebalance_docs', '--root', 'docs/ssot')
+    command = build_module_command(
+        'scripts.maintenance.rebalance_docs',
+        '--config',
+        '.config/tooling/docs/rebalance.toml',
+        '--config-section',
+        'rebalance',
+    )
     return run_command(command, cwd=root).returncode
 
 

@@ -1,0 +1,14 @@
+[rebalance]
+root = "docs/ssot"
+min_lines = 20
+min_chars = 1200
+max_merge_headings = 2
+max_lines = 500
+max_depth = 6
+exclude_glob = [
+  "archive/**",
+  "**/translation-backup-*/**",
+]
+output_json = "var/reports/docos/rebalance.json"
+output_md = "var/reports/docos/rebalance.md"
+fail_on_findings = false

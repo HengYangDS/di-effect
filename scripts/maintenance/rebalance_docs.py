@@ -5,7 +5,9 @@
 # Imports
 # ============================================================================
 
+import fnmatch
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -36,6 +38,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_ROOT = 'docs/ssot'
 DEFAULT_OUTPUT_JSON = 'var/reports/docos/rebalance.json'
 DEFAULT_OUTPUT_MD = 'var/reports/docos/rebalance.md'
+NUMERIC_STEM_RE = re.compile(r'^\d{2}[_-]')
 
 # ============================================================================
 # CLI
@@ -44,6 +47,11 @@ DEFAULT_OUTPUT_MD = 'var/reports/docos/rebalance.md'
 app = typer.Typer(help='Generate DocOS rebalance suggestions.', add_completion=False)
 
 PATHS_ARGUMENT = typer.Argument(None, help='Files or directories to scan.')
+EXCLUDE_GLOB_OPTION = typer.Option(
+    None,
+    '--exclude-glob',
+    help='Glob patterns to exclude from analysis.',
+)
 
 
 @app.command()
@@ -51,10 +59,17 @@ def run(  # noqa: PLR0913
     ctx: typer.Context,
     root: str = typer.Option(DEFAULT_ROOT, '--root', help='Scan root.'),
     min_lines: int = typer.Option(40, '--min-lines', help='Merge candidate threshold.'),
+    min_chars: int = typer.Option(1200, '--min-chars', help='Merge candidate char threshold.'),
+    max_merge_headings: int = typer.Option(
+        2,
+        '--max-merge-headings',
+        help='Merge candidate max heading count.',
+    ),
     max_lines: int = typer.Option(500, '--max-lines', help='Split candidate threshold.'),
-    max_depth: int = typer.Option(4, '--max-depth', help='Max allowed depth.'),
+    max_depth: int = typer.Option(6, '--max-depth', help='Max allowed depth.'),
     output_json: str = typer.Option(DEFAULT_OUTPUT_JSON, '--output-json', help='JSON report path.'),
     output_md: str = typer.Option(DEFAULT_OUTPUT_MD, '--output-md', help='Markdown report path.'),
+    exclude_glob: Optional[List[str]] = EXCLUDE_GLOB_OPTION,
     fail_on_findings: bool = typer.Option(
         False,
         '--fail-on-findings',
@@ -69,10 +84,13 @@ def run(  # noqa: PLR0913
     args = SimpleNamespace(
         root=root,
         min_lines=min_lines,
+        min_chars=min_chars,
+        max_merge_headings=max_merge_headings,
         max_lines=max_lines,
         max_depth=max_depth,
         output_json=output_json,
         output_md=output_md,
+        exclude_glob=exclude_glob or [],
         fail_on_findings=fail_on_findings,
         paths=paths,
     )
@@ -102,8 +120,11 @@ def _run(args: SimpleNamespace) -> int:
         docs,
         root=scan_root,
         min_lines=args.min_lines,
+        min_chars=args.min_chars,
+        max_merge_headings=args.max_merge_headings,
         max_lines=args.max_lines,
         max_depth=args.max_depth,
+        exclude_glob=args.exclude_glob,
     )
     payload = {
         'generated_at': utc_now_timestamp(),
@@ -132,21 +153,40 @@ def _collect_findings(
     *,
     root: Path,
     min_lines: int,
+    min_chars: int,
+    max_merge_headings: int,
     max_lines: int,
     max_depth: int,
+    exclude_glob: List[str],
 ) -> List[Dict[str, object]]:
     """Collect structural findings."""
     findings: List[Dict[str, object]] = []
+    profiles = _build_directory_profiles(docs, root=root)
     for path in docs:
         rel = path.relative_to(root).as_posix()
-        line_count = len(read_text(path, encoding='utf-8-sig').splitlines())
+        if _is_excluded(rel, exclude_glob):
+            continue
+        directory = path.parent.relative_to(root).as_posix()
+        content = read_text(path, encoding='utf-8-sig')
+        lines = content.splitlines()
+        line_count = len(lines)
+        char_count = len(content)
+        heading_count = sum(1 for line in lines if line.lstrip().startswith('#'))
         depth = len(Path(rel).parts)
-        if line_count < min_lines and path.name != 'README.md':
+        if (
+            line_count < min_lines
+            and char_count < min_chars
+            and heading_count <= max_merge_headings
+            and path.name != 'README.md'
+            and not _is_sharded_directory(directory, profiles)
+        ):
             findings.append(
                 {
                     'kind': 'merge_candidate',
                     'path': rel,
                     'lines': line_count,
+                    'chars': char_count,
+                    'headings': heading_count,
                     'reason': 'below min_lines threshold',
                 }
             )
@@ -156,6 +196,7 @@ def _collect_findings(
                     'kind': 'split_candidate',
                     'path': rel,
                     'lines': line_count,
+                    'chars': char_count,
                     'reason': 'above max_lines threshold',
                 }
             )
@@ -169,6 +210,36 @@ def _collect_findings(
                 }
             )
     return findings
+
+
+def _is_excluded(rel_path: str, patterns: List[str]) -> bool:
+    """Return whether relative path matches any exclusion pattern."""
+    return any(fnmatch.fnmatch(rel_path, pattern) for pattern in patterns)
+
+
+def _build_directory_profiles(docs: List[Path], *, root: Path) -> Dict[str, Dict[str, int]]:
+    """Build per-directory shape profile for shard-aware heuristics."""
+    profiles: Dict[str, Dict[str, int]] = {}
+    for path in docs:
+        directory = path.parent.relative_to(root).as_posix()
+        profile = profiles.setdefault(directory, {'total': 0, 'numeric': 0, 'has_index': 0})
+        profile['total'] += 1
+        name = path.name
+        if name == 'README.md' or name.endswith('_INDEX.md'):
+            profile['has_index'] = 1
+        if NUMERIC_STEM_RE.match(path.stem):
+            profile['numeric'] += 1
+    return profiles
+
+
+def _is_sharded_directory(directory: str, profiles: Dict[str, Dict[str, int]]) -> bool:
+    """Return whether directory looks intentionally sharded into numbered chunks."""
+    profile = profiles.get(directory)
+    if not profile:
+        return False
+    numeric = int(profile.get('numeric', 0))
+    has_index = bool(profile.get('has_index', 0))
+    return numeric >= 8 or (numeric >= 5 and has_index)
 
 
 def _write_json(path: Path, payload: dict) -> None:

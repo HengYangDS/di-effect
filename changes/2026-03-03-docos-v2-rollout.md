@@ -5,16 +5,12 @@
 - Mode: Non-interactive batch rollout
 - Notes: Control plane + scaffold + quality gates + cleanup reports
 
----
-
 ## Applied Defaults
 
 - Batch range: batch-00 -> batch-06
 - Contracts check: warn-only
 - Uniqueness check: warn-only
 - Cleanup enabled: true
-
----
 
 ## Artifacts
 
