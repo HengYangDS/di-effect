@@ -24,8 +24,8 @@ from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.config.files import load_config_mapping
 from di_effect_tooling.config.files import resolve_config_path
+from di_effect_tooling.pkgdata import mcp as mcp_resources
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.resources import mcp as mcp_resources
 
 # ============================================================================
 # Exports

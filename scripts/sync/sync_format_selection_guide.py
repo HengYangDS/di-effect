@@ -57,11 +57,15 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'tests/allure_categories.json': ('Tool-bound', 'Allure configuration.'),
     'tools/likec4/package.json': ('Tool-bound', 'Node package metadata.'),
     'tools/likec4/package-lock.json': ('Tool-bound', 'Node lockfile.'),
-    'packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.json': (
+    'tools/mcp/mcp.gitlab.shared.example.json': (
+        'Tool-bound',
+        'Optional GitLab-first MCP shared overlay example.',
+    ),
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json': (
         'Tool-bound',
         'MCP client configuration template.',
     ),
-    'packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.shared.json': (
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json': (
         'Tool-bound',
         'Shared MCP client configuration overlay.',
     ),

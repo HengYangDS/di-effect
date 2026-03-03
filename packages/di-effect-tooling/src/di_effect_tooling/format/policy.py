@@ -73,8 +73,9 @@ JSON_ALLOWED_FILES = {
     'tests/allure_categories.json',
     'tools/likec4/package.json',
     'tools/likec4/package-lock.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/resources/mcp/mcp.shared.json',
+    'tools/mcp/mcp.gitlab.shared.example.json',
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json',
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json',
 }
 
 JSON_ALLOWED_PREFIXES = {

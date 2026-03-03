@@ -133,6 +133,12 @@ repos:
     language: system
     pass_filenames: false
     types: [python]
+  - id: check-package-data-layout
+    name: Check package data layout (SSOT)
+    entry: python -m scripts.checks.check_package_data_layout
+    language: system
+    pass_filenames: false
+    files: ^packages/
   - id: check-visibility-paths
     name: Check visibility boundaries (SSOT)
     entry: python -m scripts.checks.check_visibility_paths --changed-only

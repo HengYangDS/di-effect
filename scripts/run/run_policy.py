@@ -1142,6 +1142,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['python'],
         ),
         _make_step(
+            'Check package data layout',
+            [sys.executable, 'scripts/checks/check_package_data_layout.py'],
+            requires=['packages'],
+        ),
+        _make_step(
             'Check private import boundaries',
             visibility_command,
             requires=['packages'],

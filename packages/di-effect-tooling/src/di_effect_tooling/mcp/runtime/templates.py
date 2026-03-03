@@ -13,7 +13,7 @@ from typing import Optional
 
 from di_effect_compat.resources import files
 from di_effect_core.constants import DEFAULT_ENCODING
-from di_effect_tooling.resources import mcp as mcp_resources
+from di_effect_tooling.pkgdata import mcp as mcp_resources
 
 # ============================================================================
 # Exports
