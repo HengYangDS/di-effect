@@ -96,9 +96,6 @@ def _echo(*args: Any, **kwargs: Any) -> None:
     Args:
         *args (Any): Positional args to print.
         **kwargs (Any): Keyword args including `sep`, `end`, `file`.
-
-    Notes:
-        Private helper.
     """
     sep = kwargs.pop('sep', ' ')
     end = kwargs.pop('end', '\n')

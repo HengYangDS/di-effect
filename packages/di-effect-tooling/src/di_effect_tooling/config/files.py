@@ -174,9 +174,6 @@ def _normalize_loaders(
 
     Returns:
         Dict[str, Callable[[str], Mapping[str, object]]]: Normalized loader mapping.
-
-    Notes:
-        Private helper.
     """
     normalized: Dict[str, Callable[[str], Mapping[str, object]]] = {}
     for ext, loader in loaders.items():

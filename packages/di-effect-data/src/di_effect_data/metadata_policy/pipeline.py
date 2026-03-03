@@ -64,9 +64,6 @@ def _validate_trigger_semantics(metadata: Mapping[str, object]) -> list:
 
     Returns:
         list: Validation issues for trigger semantics.
-
-    Notes:
-        Private helper.
     """
     issues = []
     trigger_type = metadata.get('trigger.type')
@@ -105,9 +102,6 @@ def _validate_backfill_semantics(metadata: Mapping[str, object], strict: bool) -
 
     Returns:
         list: Validation issues for backfill semantics.
-
-    Notes:
-        Private helper.
     """
     issues = []
     trigger_type = metadata.get('trigger.type')
@@ -171,9 +165,6 @@ def _validate_lifecycle_semantics(metadata: Mapping[str, object]) -> list:
 
     Returns:
         list: Validation issues for lifecycle semantics.
-
-    Notes:
-        Private helper.
     """
     issues = []
     _require_positive_int(

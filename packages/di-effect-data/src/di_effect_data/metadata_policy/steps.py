@@ -85,9 +85,6 @@ def _infer_resource_type(value: object) -> object:
 
     Returns:
         object: Parsed resource type or None when unavailable.
-
-    Notes:
-        Private helper.
     """
     if isinstance(value, str) and is_resource_uri(value):
         try:

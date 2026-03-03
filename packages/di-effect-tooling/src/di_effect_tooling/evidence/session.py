@@ -402,9 +402,6 @@ class EvidenceSession:
             status (str): Manifest status.
             finished_at (Optional[str]): Finished timestamp.
             exit_code (Optional[int]): Exit code.
-
-        Notes:
-            Private helper.
         """
         if not self._manifest_path:
             return
@@ -463,9 +460,6 @@ def _utc_now() -> str:
 
     Returns:
         str: UTC timestamp string.
-
-    Notes:
-        Private helper.
     """
     return utc_now()
 
@@ -478,9 +472,6 @@ def _safe_json(value: object) -> object:
 
     Returns:
         object: JSON-serializable value.
-
-    Notes:
-        Private helper.
     """
     if value is None:
         return None
@@ -502,9 +493,6 @@ def _relative_to_root(root: Path, path: Path) -> str:
 
     Returns:
         str: Relative path when possible.
-
-    Notes:
-        Private helper.
     """
     try:
         return str(path.relative_to(root))

@@ -27,7 +27,7 @@ from di_effect_stdlib.logging._shared import _get_thread_info
 # ============================================================================
 
 try:
-    from structlog.typing import Processor  # type: ignore[import]
+    from structlog.typing import Processor
 except ImportError:
     Processor = Callable[..., Any]
 
@@ -152,9 +152,6 @@ def _build_default_processors(
 
     Returns:
         Ordered list of structlog processors.
-
-    Notes:
-        Private helper.
     """
     processors: List[Processor] = [
         structlog_mod.contextvars.merge_contextvars,

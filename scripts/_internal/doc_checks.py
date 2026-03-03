@@ -37,6 +37,7 @@ MARKDOWN_LINT = 'scripts.checks.check_markdown_lint'
 DOC_FRESHNESS = 'scripts.checks.check_doc_freshness'
 DOC_AUTO_BLOCKS = 'scripts.maintenance.update_doc_auto_blocks'
 DOC_REFERENCE_BREAKS = 'scripts.maintenance.normalize_markdown_reference_breaks'
+DOC_COMPACT_METRICS = 'scripts.maintenance.normalize_markdown_compact_metrics'
 VALE_RUN = 'scripts.run.run_vale'
 
 CODESPELL_MODULE = 'codespell_lib'
@@ -101,9 +102,6 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
 
     Returns:
         List[Dict[str, List[str]]]: Ordered list of step descriptors.
-
-    Notes:
-        Private helper.
     """
     if _should_expand_scope(rel_all):
         rel_all = []
@@ -209,6 +207,10 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
         _make_step(
             'Check reference breaks',
             build_module_command(DOC_REFERENCE_BREAKS, '--check'),
+        ),
+        _make_step(
+            'Check compact metric lines',
+            build_module_command(DOC_COMPACT_METRICS, '--check', *suffix),
         ),
         _make_step(
             'Check doc freshness',

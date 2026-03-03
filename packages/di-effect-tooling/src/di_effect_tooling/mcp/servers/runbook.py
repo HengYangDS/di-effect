@@ -148,9 +148,6 @@ def _load_cli_inventory() -> List[Dict[str, str]]:
 
     Returns:
         List[Dict[str, str]]: Parsed command entries.
-
-    Notes:
-        Private helper.
     """
     path = REPO_PATHS.runbook_registry
     if not path.exists():
@@ -180,9 +177,6 @@ def _match_score(text: str, query: str) -> int:
 
     Returns:
         int: Match score.
-
-    Notes:
-        Private helper.
     """
     if not query:
         return 0
@@ -202,9 +196,6 @@ def _score_sort_key(item: Dict[str, object]) -> int:
 
     Returns:
         int: Score value.
-
-    Notes:
-        Private helper.
     """
     return _coerce_int(item.get('score'))
 
@@ -217,9 +208,6 @@ def _coerce_int(value: object) -> int:
 
     Returns:
         int: Coerced integer (0 on failure).
-
-    Notes:
-        Private helper.
     """
     if isinstance(value, bool):
         return int(value)

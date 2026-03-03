@@ -322,9 +322,6 @@ def _run_agents(
 
     Returns:
         Dict[str, object]: Result payload.
-
-    Notes:
-        Private helper.
     """
     command = [sys.executable, '-m', 'di_effect_cli.agents.cli', *args]
     result = run_command(

@@ -63,9 +63,6 @@ def _chunk_git_add(candidates: List[str]) -> List[List[str]]:
 
     Returns:
         List[List[str]]: Batches of git add arguments.
-
-    Notes:
-        Private helper.
     """
     batches: List[List[str]] = []
     batch: List[str] = []

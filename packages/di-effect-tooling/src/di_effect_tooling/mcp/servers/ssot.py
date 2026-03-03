@@ -205,9 +205,6 @@ def _score_sort_key(item: Dict[str, object]) -> tuple:
 
     Returns:
         tuple: Sort key (score, -line_start).
-
-    Notes:
-        Private helper.
     """
     score = _coerce_int(item.get('score'))
     line_start = _coerce_int(item.get('line_start'))
@@ -222,9 +219,6 @@ def _coerce_int(value: object) -> int:
 
     Returns:
         int: Coerced integer (0 on failure).
-
-    Notes:
-        Private helper.
     """
     if isinstance(value, bool):
         return int(value)

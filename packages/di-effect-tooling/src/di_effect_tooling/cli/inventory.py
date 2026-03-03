@@ -224,9 +224,6 @@ def _iter_cli_scripts_uncached(root: Path, candidates: Iterable[Path]) -> Iterab
 
     Yields:
         Path: CLI script path.
-
-    Notes:
-        Private helper.
     """
     for path in candidates:
         rel = path.relative_to(root)
@@ -245,9 +242,6 @@ def _iter_cli_scripts_cached(root: Path, candidates: Iterable[Path]) -> Iterable
 
     Yields:
         Path: CLI script path.
-
-    Notes:
-        Private helper.
     """
     cache_path = _resolve_cli_script_cache_path(root)
     cache_entries = _load_cli_script_cache(cache_path)
@@ -288,9 +282,6 @@ def _resolve_docstring_cache(root: Path) -> Optional[dict]:
 
     Returns:
         Optional[dict]: Cache context or None when disabled.
-
-    Notes:
-        Private helper.
     """
     if not _resolve_cli_docstring_cache_enabled():
         return None
@@ -319,9 +310,6 @@ def _collect_cli_entries(
 
     Returns:
         List[CliEntry]: Collected CLI entries.
-
-    Notes:
-        Private helper.
     """
     entries: List[CliEntry] = []
     jobs = _resolve_jobs(len(cli_paths))
@@ -360,9 +348,6 @@ def _append_doctor_entries(entries: List[CliEntry], root: Path, cache_ctx: Optio
         entries (List[CliEntry]): Inventory list to mutate.
         root (Path): Repo root.
         cache_ctx (Optional[dict]): Docstring cache context.
-
-    Notes:
-        Private helper.
     """
     doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
     if not doctor_path.exists():
@@ -387,9 +372,6 @@ def _append_extra_entries(entries: List[CliEntry], root: Path, cache_ctx: Option
         entries (List[CliEntry]): Inventory entries to append to.
         root (Path): Repo root path.
         cache_ctx (Optional[dict]): Optional docstring cache context.
-
-    Notes:
-        Private helper.
     """
     existing = {entry.command for entry in entries}
     for spec in EXTRA_CLI_MODULES:
@@ -405,9 +387,6 @@ def _finalize_docstring_cache(cache_ctx: Optional[dict]) -> None:
 
     Args:
         cache_ctx (Optional[dict]): Docstring cache context.
-
-    Notes:
-        Private helper.
     """
     if not cache_ctx:
         return
@@ -424,9 +403,6 @@ def _resolve_cli_docstring_cache_enabled() -> bool:
 
     Returns:
         bool: True when caching is enabled.
-
-    Notes:
-        Private helper.
     """
     raw = os.environ.get(CLI_DOCSTRING_CACHE_ENV)
     if raw is None:
@@ -442,9 +418,6 @@ def _resolve_cli_docstring_cache_path(root: Path) -> Path:
 
     Returns:
         Path: Cache file path.
-
-    Notes:
-        Private helper.
     """
     raw = os.environ.get(CLI_DOCSTRING_CACHE_PATH_ENV)
     if raw:
@@ -460,9 +433,6 @@ def _load_cli_docstring_cache(path: Optional[Path]) -> Dict[str, dict]:
 
     Returns:
         Dict[str, dict]: Cache entries.
-
-    Notes:
-        Private helper.
     """
     if path is None:
         return {}
@@ -486,9 +456,6 @@ def _save_cli_docstring_cache(path: Optional[Path], entries: Dict[str, dict]) ->
     Args:
         path (Optional[Path]): Cache file path.
         entries (Dict[str, dict]): Cache entries to write.
-
-    Notes:
-        Private helper.
     """
     if path is None:
         return
@@ -511,9 +478,6 @@ def _docstring_cache_key(path: Path, root: Path) -> str:
 
     Returns:
         str: Cache key string.
-
-    Notes:
-        Private helper.
     """
     try:
         return path.relative_to(root).as_posix()
@@ -530,9 +494,6 @@ def _docstring_cache_get(path: Path, cache_ctx: Optional[dict]) -> Optional[str]
 
     Returns:
         Optional[str]: Cached docstring or None when unavailable.
-
-    Notes:
-        Private helper.
     """
     if not cache_ctx:
         return None
@@ -559,9 +520,6 @@ def _docstring_cache_set(path: Path, docstring: str, cache_ctx: Optional[dict]) 
         path (Path): Script path.
         docstring (str): Docstring to store.
         cache_ctx (Optional[dict]): Cache context.
-
-    Notes:
-        Private helper.
     """
     if not cache_ctx:
         return
@@ -587,9 +545,6 @@ def _read_module_docstring(path: Path) -> str:
 
     Returns:
         str: First sentence of the module docstring.
-
-    Notes:
-        Private helper.
     """
     try:
         text = read_text(path, encoding='utf-8-sig')
@@ -612,9 +567,6 @@ def _prune_cli_docstring_cache(entries: Dict[str, dict], keep_keys: set) -> bool
 
     Returns:
         bool: True when entries were removed.
-
-    Notes:
-        Private helper.
     """
     removed = False
     for key in list(entries):
@@ -629,9 +581,6 @@ def _resolve_cli_script_cache_enabled() -> bool:
 
     Returns:
         bool: True when caching is enabled.
-
-    Notes:
-        Private helper.
     """
     raw = os.environ.get(CLI_SCRIPT_CACHE_ENV)
     if raw is None:
@@ -647,9 +596,6 @@ def _resolve_cli_script_cache_path(root: Path) -> Path:
 
     Returns:
         Path: Cache file path.
-
-    Notes:
-        Private helper.
     """
     raw = os.environ.get(CLI_SCRIPT_CACHE_PATH_ENV)
     if raw:
@@ -665,9 +611,6 @@ def _load_cli_script_cache(path: Optional[Path]) -> Dict[str, dict]:
 
     Returns:
         Dict[str, dict]: Cache entries.
-
-    Notes:
-        Private helper.
     """
     if path is None:
         return {}
@@ -691,9 +634,6 @@ def _save_cli_script_cache(path: Optional[Path], entries: Dict[str, dict]) -> No
     Args:
         path (Optional[Path]): Cache file path.
         entries (Dict[str, dict]): Cache entries to write.
-
-    Notes:
-        Private helper.
     """
     if path is None:
         return
@@ -715,9 +655,6 @@ def _stat_token(path: Path) -> Optional[str]:
 
     Returns:
         Optional[str]: Stat token or None on error.
-
-    Notes:
-        Private helper.
     """
     try:
         stat = path.stat()
@@ -735,9 +672,6 @@ def _prune_cli_script_cache(entries: Dict[str, dict], keep_keys: set) -> bool:
 
     Returns:
         bool: True when entries were removed.
-
-    Notes:
-        Private helper.
     """
     removed = False
     for key in list(entries):
@@ -755,9 +689,6 @@ def _is_cli_script(path: Path) -> bool:
 
     Returns:
         bool: True when a CLI app definition is detected.
-
-    Notes:
-        Private helper.
     """
     try:
         text = read_text(path, encoding='utf-8-sig')
@@ -774,9 +705,6 @@ def _first_sentence(text: str) -> str:
 
     Returns:
         str: First sentence or full text when not found.
-
-    Notes:
-        Private helper.
     """
     text = text.strip()
     if not text:
@@ -809,9 +737,6 @@ def _module_docstring(
 
     Returns:
         str: First sentence of the module docstring.
-
-    Notes:
-        Private helper.
     """
     cached = _docstring_cache_get(path, cache_ctx)
     if cached is not None:
@@ -835,9 +760,6 @@ def _entry_from_path(
 
     Returns:
         Optional[CliEntry]: CLI entry or None on error.
-
-    Notes:
-        Private helper.
     """
     rel = path.relative_to(root).as_posix()
     purpose = _module_docstring(path, cache_ctx=cache_ctx)
@@ -860,9 +782,6 @@ def _entry_from_module(
 
     Returns:
         Optional[CliEntry]: CLI entry for the module when available.
-
-    Notes:
-        Private helper.
     """
     module = spec.get('module')
     if not module:
@@ -885,9 +804,6 @@ def _resolve_module_path(root: Path, module: str) -> Optional[Path]:
 
     Returns:
         Optional[Path]: Resolved module path when present.
-
-    Notes:
-        Private helper.
     """
     rel = Path(*module.split('.')).with_suffix('.py')
     for src in package_src_paths(root):
@@ -906,9 +822,6 @@ def _format_source_path(path: Path, root: Path) -> str:
 
     Returns:
         str: Repo-relative path when possible.
-
-    Notes:
-        Private helper.
     """
     try:
         return path.relative_to(root).as_posix()
@@ -924,9 +837,6 @@ def _resolve_jobs(entry_count: int) -> int:
 
     Returns:
         int: Worker count.
-
-    Notes:
-        Private helper.
     """
     if entry_count <= 1:
         return 1

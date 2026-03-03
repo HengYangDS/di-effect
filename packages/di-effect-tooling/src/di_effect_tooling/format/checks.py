@@ -118,9 +118,6 @@ def _iter_candidates(root: Path) -> Iterable[Path]:
 
     Returns:
         Iterable[Path]: Candidate file paths.
-
-    Notes:
-        Private helper.
     """
     suffixes = tuple(EXT_ALLOWLIST)
     pathspecs = [f'*{suffix}' for suffix in suffixes]

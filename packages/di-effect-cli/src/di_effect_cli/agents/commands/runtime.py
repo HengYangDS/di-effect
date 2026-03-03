@@ -338,9 +338,6 @@ def _pulse_agent(agent_id: str, *, silent: bool, quiet: bool = False) -> int:
 
     Returns:
         int: Exit code.
-
-    Notes:
-        Private helper.
     """
     with suppress(OSError):
         write_agent_heartbeat(agent_id)

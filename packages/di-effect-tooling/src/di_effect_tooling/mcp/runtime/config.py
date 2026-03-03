@@ -182,9 +182,6 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
 
     Returns:
         Dict[str, str]: Template substitution mapping.
-
-    Notes:
-        Private helper.
     """
     root = normalize_slash_path(repo_root)
     pythonpath = build_repo_pythonpath(Path(repo_root))

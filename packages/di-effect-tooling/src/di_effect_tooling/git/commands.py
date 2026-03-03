@@ -296,9 +296,6 @@ def _run_git(root: Path, args: List[str]) -> Optional[str]:
 
     Returns:
         Optional[str]: Stdout when the command succeeds.
-
-    Notes:
-        Private helper.
     """
     result = run_command(
         ['git', *args],

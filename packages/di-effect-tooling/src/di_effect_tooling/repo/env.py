@@ -120,9 +120,6 @@ def _load_env_file_stdlib(path: Path) -> Optional[Dict[str, str]]:
 
     Returns:
         Optional[Dict[str, str]]: Environment mapping when available.
-
-    Notes:
-        Private helper.
     """
     try:
         from di_effect_stdlib.config.loaders.files import load_env_file_fallback

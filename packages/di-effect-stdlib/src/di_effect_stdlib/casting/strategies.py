@@ -214,9 +214,6 @@ def _try_identity_cast(value: Any, target: Type[Any]) -> Tuple[bool, Any]:
 
     Returns:
         Tuple[bool, Any]: (success, value).
-
-    Notes:
-        Private helper.
     """
     if target is datetime.date and isinstance(value, datetime.datetime):
         return False, value

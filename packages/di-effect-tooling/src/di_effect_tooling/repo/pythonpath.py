@@ -133,9 +133,6 @@ def _add_warning_filter(target_env: Dict[str, str]) -> None:
 
     Args:
         target_env (Dict[str, str]): Environment mapping to update.
-
-    Notes:
-        Private helper.
     """
     if not is_python_at_least(3, 14):
         return
@@ -157,9 +154,6 @@ def _needs_hypothesis_override(value: str) -> bool:
 
     Returns:
         bool: Whether override is needed.
-
-    Notes:
-        Private helper.
     """
     normalized = value.replace('\\', '/')
     return '/.hypothesis' in normalized or normalized.endswith('.hypothesis')

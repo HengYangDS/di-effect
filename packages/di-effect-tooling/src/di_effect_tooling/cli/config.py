@@ -184,9 +184,6 @@ def _explicit_params(ctx: typer.Context, keys: Iterable[str]) -> Set[str]:
 
     Returns:
         Set[str]: Parameter names with an explicit source.
-
-    Notes:
-        Private helper.
     """
     explicit = set()
     if ctx is None or ParameterSource is None:

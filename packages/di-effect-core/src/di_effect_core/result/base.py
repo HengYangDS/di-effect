@@ -380,9 +380,6 @@ def _resolve_outcomes() -> Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any
 
     Returns:
         Tuple[Type[Result[Any, Any]], Type[Result[Any, Any]]]: Success and failure types.
-
-    Notes:
-        Private helper.
     """
     global _cached_outcomes  # noqa: PLW0603 - deliberate hot-path cache
     cached = _cached_outcomes

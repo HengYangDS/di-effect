@@ -378,9 +378,6 @@ def _format_scope_token(scope: str) -> str:
 
     Returns:
         str: Formatted scope token or empty string.
-
-    Notes:
-        Private helper.
     """
     scope = scope.strip()
     if not scope:

@@ -186,9 +186,6 @@ def _apply_default_outdir(command: List[str], *, output_root: Path) -> Tuple[Lis
 
     Returns:
         Tuple of updated arguments and a flag indicating default output usage.
-
-    Notes:
-        Private helper.
     """
     if not _is_mermaid_codegen(command):
         return command, False
@@ -219,9 +216,6 @@ def _prepare_output_root(output_root: Path) -> None:
 
     Args:
         output_root: Output directory path.
-
-    Notes:
-        Private helper.
     """
     if get_env_bool(_LIKEC4_CLEAN_ENV, default=True):
         shutil.rmtree(output_root, ignore_errors=True)
@@ -265,9 +259,6 @@ def _ensure_installed(
 
     Returns:
         Error code when installation fails, otherwise None.
-
-    Notes:
-        Private helper.
     """
     tool_bin = _likec4_bin_path(state_root)
     if tool_bin.exists() and not force:

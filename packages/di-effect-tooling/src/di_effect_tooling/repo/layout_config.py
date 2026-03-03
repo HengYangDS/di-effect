@@ -109,9 +109,6 @@ def _resolve_override_path(
 
     Returns:
         Optional[Path]: Resolved override path when present.
-
-    Notes:
-        Private helper.
     """
     if path is None:
         return resolve_layout_config_path(root)

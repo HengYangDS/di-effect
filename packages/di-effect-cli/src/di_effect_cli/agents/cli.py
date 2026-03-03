@@ -622,9 +622,6 @@ def _task_add(
 
     Returns:
         int: Exit code.
-
-    Notes:
-        Private helper.
     """
     return run_task_add(
         _ctx_args(
@@ -666,9 +663,6 @@ def _task_update(
 
     Returns:
         int: Exit code.
-
-    Notes:
-        Private helper.
     """
     return run_task_update(
         _ctx_args(
@@ -693,9 +687,6 @@ def _ctx_args(ctx: typer.Context, **kwargs) -> SimpleNamespace:
 
     Returns:
         SimpleNamespace: Context arguments.
-
-    Notes:
-        Private helper.
     """
     agent = None
     if ctx.obj and hasattr(ctx.obj, 'agent'):

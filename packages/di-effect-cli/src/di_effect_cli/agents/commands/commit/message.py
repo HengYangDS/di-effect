@@ -105,9 +105,6 @@ def _safe_format_value(value: object) -> str:
 
     Returns:
         str: Escaped string value.
-
-    Notes:
-        Private helper.
     """
     text = str(value)
     return text.replace('{', '{{').replace('}', '}}')

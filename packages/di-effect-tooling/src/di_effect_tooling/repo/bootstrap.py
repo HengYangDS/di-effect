@@ -129,9 +129,6 @@ def _add_package_paths(repo_root: Path) -> None:
 
     Args:
         repo_root (Path): Repo root path.
-
-    Notes:
-        Private helper.
     """
     packages_dir = repo_root / PACKAGES_DIRNAME
     if not packages_dir.is_dir():
