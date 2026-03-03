@@ -9,15 +9,15 @@ Boundary: only lint Python sources; skip when pydoclint is unavailable.
 # Imports
 # ============================================================================
 
-import importlib.util
 import sys
 from pathlib import Path
 from typing import List
 from typing import Set
 
 from di_effect_tooling.cli.output import emit_line
-from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.process.modules import require_module
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
 # Helpers
@@ -57,9 +57,12 @@ def _resolve_targets(raw_args: List[str]) -> List[str]:
 
 def main() -> int:
     """CLI entrypoint."""
-    if importlib.util.find_spec('pydoclint') is None:
-        emit_line('pydoclint not installed; install dev requirements to enable')
+    if not require_module(
+        'pydoclint',
+        install_hint='pydoclint not installed; install dev requirements to enable',
+    ):
         return 1
+    root = repo_root()
     targets = _resolve_targets(sys.argv[1:])
     if not targets:
         emit_line('No Python files to lint.')
@@ -72,8 +75,7 @@ def main() -> int:
         'pyproject.toml',
         *targets,
     ]
-    result = run_command(command)
-    return result.returncode
+    return run_labeled_command('Running pydoclint', command, cwd=root)
 
 
 if __name__ == '__main__':

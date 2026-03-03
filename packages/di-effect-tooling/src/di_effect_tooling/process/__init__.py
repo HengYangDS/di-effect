@@ -1,8 +1,8 @@
-"""Process execution helpers.
+"""Process execution namespace.
 
-Responsibility: Provide command execution helpers for scripts and CLIs.
-Usage: Import submodules under di_effect_tooling.process.*.
-Boundary: No process execution on import.
+Responsibility: Group process-related helper modules.
+Usage: Import concrete helpers from di_effect_tooling.process submodules.
+Boundary: Provides package structure only.
 """
 
 __all__ = []
