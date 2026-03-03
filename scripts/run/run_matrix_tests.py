@@ -20,6 +20,7 @@ from typing import Iterable
 from typing import List
 from typing import NamedTuple
 from typing import Optional
+from typing import TextIO
 from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env_bool
@@ -33,8 +34,9 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.process.commands import TimedCommandResult
 from di_effect_tooling.process.commands import find_executable
-from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.process.commands import run_timed_command
 from di_effect_tooling.python.policy import load_python_config
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import load_env_file
@@ -402,11 +404,7 @@ def _conda_roots_from_cmd() -> List[Path]:
         if not find_executable(exe):
             continue
         try:
-            result = run_command(
-                [exe, 'info', '--base'],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-            )
+            result = run_timed_command([exe, 'info', '--base'])
         except OSError:
             continue
         if result.returncode != 0:
@@ -706,20 +704,57 @@ def _run_with_tee(
             )
         except OSError as exc:
             message = f'Failed to start {command[0]}: {exc}\n'
-            sys.stdout.write(message)
-            handle.write(message)
-            if evidence and evidence.log_handle:
-                evidence.log_handle.write(message)
-                evidence.log_handle.flush()
+            _write_logs(message, log_handle=handle, evidence=evidence)
             return 1
         assert process.stdout is not None
         for line in process.stdout:
-            sys.stdout.write(line)
-            handle.write(line)
-            if evidence and evidence.log_handle:
-                evidence.log_handle.write(line)
-                evidence.log_handle.flush()
+            _write_logs(line, log_handle=handle, evidence=evidence)
     return process.wait()
+
+
+def _write_logs(
+    message: str,
+    *,
+    log_handle: Optional[TextIO] = None,
+    evidence: Optional[EvidenceSession] = None,
+) -> None:
+    """Mirror a message to stdout, log file, and evidence log."""
+    sys.stdout.write(message)
+    if log_handle is not None:
+        log_handle.write(message)
+    if evidence and evidence.log_handle:
+        evidence.log_handle.write(message)
+        evidence.log_handle.flush()
+
+
+def _append_log_message(
+    log_path: Path,
+    message: str,
+    *,
+    mode: str = 'a',
+    evidence: Optional[EvidenceSession] = None,
+) -> None:
+    """Write a message to a log path and mirror it to output channels."""
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open(mode, encoding='utf-8') as handle:
+        _write_logs(message, log_handle=handle, evidence=evidence)
+
+
+def _run_timed_probe(
+    command: List[str],
+    *,
+    env: Dict[str, str],
+    cwd: Path,
+    log_path: Path,
+    error_prefix: str,
+    evidence: Optional[EvidenceSession] = None,
+) -> Optional[TimedCommandResult]:
+    """Run a timed probe command and log startup failures consistently."""
+    try:
+        return run_timed_command(command, env=env, cwd=cwd)
+    except OSError as exc:
+        _append_log_message(log_path, f'{error_prefix}: {exc}\n', evidence=evidence)
+        return None
 
 
 def _check_ssl_module(
@@ -729,25 +764,17 @@ def _check_ssl_module(
     log_path: Path,
     evidence: Optional[EvidenceSession] = None,
 ) -> bool:
-    """Return check ssl module."""
+    """Check whether the target interpreter can import ``ssl``."""
     command = [python_exe, '-c', 'import ssl, sys; sys.stdout.write(ssl.OPENSSL_VERSION)']
-    try:
-        result = run_command(
-            command,
-            env=env,
-            cwd=cwd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-    except OSError as exc:
-        message = f'Failed to check ssl for {python_exe}: {exc}\n'
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        with log_path.open('a', encoding='utf-8') as handle:
-            sys.stdout.write(message)
-            handle.write(message)
-            if evidence and evidence.log_handle:
-                evidence.log_handle.write(message)
-                evidence.log_handle.flush()
+    result = _run_timed_probe(
+        command,
+        env=env,
+        cwd=cwd,
+        log_path=log_path,
+        error_prefix=f'Failed to check ssl for {python_exe}',
+        evidence=evidence,
+    )
+    if result is None:
         return False
     output = result.stdout or ''
     if result.returncode == 0:
@@ -757,13 +784,7 @@ def _check_ssl_module(
         f'Interpreter: {python_exe}\n'
         f'Output: {output}\n'
     )
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    with log_path.open('a', encoding='utf-8') as handle:
-        sys.stdout.write(message)
-        handle.write(message)
-        if evidence and evidence.log_handle:
-            evidence.log_handle.write(message)
-            evidence.log_handle.flush()
+    _append_log_message(log_path, message, evidence=evidence)
     return False
 
 
@@ -780,23 +801,15 @@ def _get_python_version(
         '-c',
         'import sys; sys.stdout.write(f"{sys.version_info[0]}.{sys.version_info[1]}")',
     ]
-    try:
-        result = run_command(
-            command,
-            env=env,
-            cwd=cwd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-    except OSError as exc:
-        message = f'Failed to detect python version for {python_exe}: {exc}\n'
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        with log_path.open('a', encoding='utf-8') as handle:
-            sys.stdout.write(message)
-            handle.write(message)
-            if evidence and evidence.log_handle:
-                evidence.log_handle.write(message)
-                evidence.log_handle.flush()
+    result = _run_timed_probe(
+        command,
+        env=env,
+        cwd=cwd,
+        log_path=log_path,
+        error_prefix=f'Failed to detect python version for {python_exe}',
+        evidence=evidence,
+    )
+    if result is None:
         return None
     output = (result.stdout or '').strip()
     if result.returncode != 0:
@@ -804,26 +817,14 @@ def _get_python_version(
             f'Failed to detect python version for {python_exe} (exit {result.returncode}).\n'
             f'Output: {output}\n'
         )
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        with log_path.open('a', encoding='utf-8') as handle:
-            sys.stdout.write(message)
-            handle.write(message)
-            if evidence and evidence.log_handle:
-                evidence.log_handle.write(message)
-                evidence.log_handle.flush()
+        _append_log_message(log_path, message, evidence=evidence)
         return None
     if output:
         parsed = _parse_version_tuple(output.splitlines()[-1].strip())
         if parsed:
             return parsed
     message = f'Unable to parse python version for {python_exe}: {output}\n'
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    with log_path.open('a', encoding='utf-8') as handle:
-        sys.stdout.write(message)
-        handle.write(message)
-        if evidence and evidence.log_handle:
-            evidence.log_handle.write(message)
-            evidence.log_handle.flush()
+    _append_log_message(log_path, message, evidence=evidence)
     return None
 
 
@@ -862,13 +863,7 @@ def _bootstrap_requirements(
     """Install bootstrap requirements for a Python executable."""
     if not requirements.exists():
         message = f'Requirements file not found: {requirements}\n'
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        with log_path.open('w', encoding='utf-8') as handle:
-            sys.stdout.write(message)
-            handle.write(message)
-        if evidence and evidence.log_handle:
-            evidence.log_handle.write(message)
-            evidence.log_handle.flush()
+        _append_log_message(log_path, message, mode='w', evidence=evidence)
         return 1
     if not _check_ssl_module(python_exe, env, cwd, log_path, evidence):
         return 1
