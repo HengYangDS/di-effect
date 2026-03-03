@@ -31,7 +31,7 @@
 ## Decision Tree
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  Start([Need compose?]) --> Q1{Error channel?}
  Q1 -->|Yes| R0[Result]

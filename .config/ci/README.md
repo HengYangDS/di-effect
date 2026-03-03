@@ -34,10 +34,18 @@ or `make ci` when make is available).
 - Local full gate with automatic cross-platform safe fixes:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
 - Local full gate with automatic cross-platform safe fixes + refactor opportunity discovery:
-  `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities`
+  `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
+  `--auto-discover-refactor-opportunities`
 - Local full gate with automatic cross-platform safe fixes + discovery + task sync:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
   `--auto-discover-refactor-opportunities --auto-sync-refactor-tasks`
+- Local full gate with cross-platform autofix + refactor+skill discovery:
+  `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
+  `--auto-discover-refactor-opportunities --auto-discover-skill-opportunities`
+- Local full gate with cross-platform autofix + refactor+skill discovery + task sync:
+  `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
+  `--auto-discover-refactor-opportunities --auto-sync-refactor-tasks`
+  `--auto-discover-skill-opportunities --auto-sync-skill-tasks`
 - Cross-platform check report:
   `python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json`
 - Local full gate with proactive docs opportunity scan:
@@ -58,6 +66,9 @@ or `make ci` when make is available).
 - `run_ci_pipeline --auto-discover-refactor-opportunities` emits ranked opportunity artifacts under
   `var/artifacts/refactor/` and can optionally sync DECP-2 tasks via
   `--auto-sync-refactor-tasks`.
+- `run_ci_pipeline --auto-discover-skill-opportunities` emits ranked opportunity artifacts under
+  `var/artifacts/skills/` and can optionally sync DECP-2 tasks via
+  `--auto-sync-skill-tasks`.
 - Policy includes `check_ci_template_consistency`, so GitHub/GitLab templates must keep shared
   policy/pre-commit/docs/test/benchmark command tokens aligned.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1` scopes markdown/doc checks to changed markdown files.
@@ -79,8 +90,12 @@ or `make ci` when make is available).
 - Cross-platform smoke jobs emit OS-specific compatibility reports under
   `var/reports/compliance/cross-platform-compat-<runner.os>.json` and upload them as artifacts.
 - GitHub scheduled runs include `refactor-opportunity-discovery` to auto-generate
-  `var/artifacts/refactor/opportunities.{json,md}` plus a fresh
+  `var/artifacts/refactor/opportunities.{json,md}` and
+  `var/artifacts/skills/opportunities.{json,md}` plus a fresh
   `var/reports/compliance/cross-platform-compat.json` artifact.
+- GitLab scheduled runs include the same `refactor-opportunity-discovery` job and artifact contract
+  (`var/artifacts/refactor/` + `var/artifacts/skills/` +
+  `var/reports/compliance/cross-platform-compat.json`).
 - Cross-platform compatibility guardrails are configured in
   `.config/ci/cross-platform-compat.toml`.
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.

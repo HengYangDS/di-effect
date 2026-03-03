@@ -99,6 +99,21 @@ def _append_heal_event(
         handle.write('\n')
 
 
+def _is_lock_failure_reason(reason: str) -> bool:
+    """Return True when failure reason indicates file lock contention."""
+    text = reason.lower()
+    lock_markers = (
+        'winerror 32',
+        'another process is using this file',
+        'used by another process',
+        'being used by another process',
+        'resource busy',
+        'file is locked',
+        '另一个程序正在使用此文件',
+    )
+    return any(marker in text for marker in lock_markers)
+
+
 def _heal_pollution(root: Path, offenders: List[Path]) -> int:
     """Move offending root files into canonical memory directory and log event."""
     memory_dir = (root / 'var' / 'tools' / 'mcp' / 'memory').resolve()
@@ -130,11 +145,17 @@ def _heal_pollution(root: Path, offenders: List[Path]) -> int:
             continue
         moved.append({'source': str(source_path), 'target': str(target_path)})
     _append_heal_event(root, moved, skipped, failures)
-    if failures:
+    blocking_failures = [item for item in failures if not _is_lock_failure_reason(item['reason'])]
+    locked_failures = [item for item in failures if _is_lock_failure_reason(item['reason'])]
+    if blocking_failures:
         emit_line('MCP memory root heal failed for some files:')
-        for item in failures:
+        for item in blocking_failures:
             emit_line(f'- {item["source"]} -> {item["target"]} ({item["reason"]})')
         return 1
+    if locked_failures:
+        emit_line('MCP memory root heal deferred locked files:')
+        for item in locked_failures:
+            emit_line(f'- {item["source"]} -> {item["target"]} ({item["reason"]})')
     if moved:
         emit_line('MCP memory root heal moved files:')
         for item in moved:

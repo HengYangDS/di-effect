@@ -30,6 +30,9 @@ def test_build_plan_creates_and_reopens_with_dedupe_and_limit():
             'action': 'update',
             'target_skill': 'di-effect-quality-gate-triage',
             'score': 60,
+            'priority_score': 70,
+            'confidence': 0.72,
+            'expected_roi': 0.55,
             'trend': 'up',
             'rationale': 'gate failures recurring',
         },
@@ -39,6 +42,9 @@ def test_build_plan_creates_and_reopens_with_dedupe_and_limit():
             'action': 'create',
             'suggested_skill_name': 'di-effect-foo',
             'score': 48,
+            'priority_score': 52,
+            'confidence': 0.66,
+            'expected_roi': 0.41,
             'trend': 'new',
             'rationale': 'revisit signals',
         },
@@ -48,6 +54,9 @@ def test_build_plan_creates_and_reopens_with_dedupe_and_limit():
             'action': 'create',
             'suggested_skill_name': 'di-effect-bar',
             'score': 22,
+            'priority_score': 24,
+            'confidence': 0.40,
+            'expected_roi': 0.15,
             'trend': 'flat',
             'rationale': 'low signal',
         },
@@ -65,6 +74,9 @@ def test_build_plan_creates_and_reopens_with_dedupe_and_limit():
         score_threshold=20,
         reactivate_threshold=35,
         max_actions=2,
+        min_priority_score=20,
+        min_confidence=0.45,
+        min_expected_roi=0.25,
     )
 
     assert len(plan) == 2
@@ -81,6 +93,9 @@ def test_build_task_spec_sets_priority_and_candidate_files():
         'action': 'create',
         'suggested_skill_name': 'di-effect-skill-evolution-ops',
         'score': 82,
+        'priority_score': 88,
+        'confidence': 0.84,
+        'expected_roi': 0.63,
         'trend': 'new',
         'rationale': 'persistent skill platform friction',
     }
@@ -88,6 +103,9 @@ def test_build_task_spec_sets_priority_and_candidate_files():
     spec = sync._build_task_spec(opportunity, task_id)  # noqa: SLF001
 
     assert spec['priority'] == 5
+    assert int(spec['priority_score']) == 88
+    assert float(spec['confidence']) == 0.84
+    assert float(spec['expected_roi']) == 0.63
     assert 'skills/di-effect-skill-evolution-ops/SKILL.md' in spec['files']
     assert spec['task_id'] == task_id
 
@@ -100,6 +118,9 @@ def test_preview_actions_marks_plan_as_planned():
             'opportunity_id': 'create:demo:docs-governance',
             'domain': 'docs-governance',
             'score': 42,
+            'priority_score': 44,
+            'confidence': 0.61,
+            'expected_roi': 0.42,
             'priority': 3,
             'title': 'skill opportunity: create `demo` (docs-governance)',
         }
@@ -108,3 +129,86 @@ def test_preview_actions_marks_plan_as_planned():
     assert len(actions) == 1
     assert actions[0]['status'] == 'planned'
     assert actions[0]['task_id'] == 'skill-opp-demo-12345678'
+
+
+def test_build_plan_applies_confidence_and_roi_thresholds():
+    opportunities = [
+        {
+            'id': 'create:di-effect-low-1:docs-governance',
+            'domain': 'docs-governance',
+            'action': 'create',
+            'suggested_skill_name': 'di-effect-low-1',
+            'score': 60,
+            'priority_score': 66,
+            'confidence': 0.30,
+            'expected_roi': 0.60,
+            'trend': 'new',
+            'rationale': 'insufficient confidence',
+        },
+        {
+            'id': 'create:di-effect-low-2:mcp-profile',
+            'domain': 'mcp-profile',
+            'action': 'create',
+            'suggested_skill_name': 'di-effect-low-2',
+            'score': 60,
+            'priority_score': 66,
+            'confidence': 0.70,
+            'expected_roi': 0.10,
+            'trend': 'new',
+            'rationale': 'insufficient roi',
+        },
+        {
+            'id': 'create:di-effect-ok:skills-platform',
+            'domain': 'skills-platform',
+            'action': 'create',
+            'suggested_skill_name': 'di-effect-ok',
+            'score': 60,
+            'priority_score': 66,
+            'confidence': 0.70,
+            'expected_roi': 0.55,
+            'trend': 'new',
+            'rationale': 'valid',
+        },
+    ]
+    plan = sync._build_plan(  # noqa: SLF001
+        opportunities=opportunities,
+        tasks={},
+        score_threshold=20,
+        reactivate_threshold=35,
+        max_actions=3,
+        min_priority_score=20,
+        min_confidence=0.45,
+        min_expected_roi=0.25,
+    )
+    assert len(plan) == 1
+    assert plan[0]['opportunity_id'] == 'create:di-effect-ok:skills-platform'
+
+
+def test_build_plan_skips_create_when_promotion_not_ready():
+    opportunities = [
+        {
+            'id': 'create:di-effect-emerging:emerging',
+            'domain': 'emerging',
+            'action': 'create',
+            'suggested_skill_name': 'di-effect-emerging',
+            'score': 70,
+            'priority_score': 72,
+            'confidence': 0.70,
+            'expected_roi': 0.50,
+            'promotion_ready': False,
+            'stability_runs': 1,
+            'trend': 'new',
+            'rationale': 'first run dynamic signal',
+        }
+    ]
+    plan = sync._build_plan(  # noqa: SLF001
+        opportunities=opportunities,
+        tasks={},
+        score_threshold=20,
+        reactivate_threshold=35,
+        max_actions=3,
+        min_priority_score=20,
+        min_confidence=0.45,
+        min_expected_roi=0.25,
+    )
+    assert plan == []

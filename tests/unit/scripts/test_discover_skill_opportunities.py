@@ -191,6 +191,7 @@ def test_rank_opportunities_applies_learned_scoring_and_domain_multiplier():
         domain_signals=domain_signals,
         existing_skills={},
         scoring=scoring,
+        outcome_stats={'overall': {'completion_rate': 0.7, 'reopen_rate': 0.1}, 'domains': {}},
         top=5,
     )
     assert len(opportunities) == 1
@@ -245,7 +246,70 @@ def test_rank_opportunities_includes_dynamic_domain_with_enough_hits():
         domain_signals=domain_signals,
         existing_skills={},
         scoring=discover_skill_opportunities.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
+        outcome_stats={'overall': {'completion_rate': 0.7, 'reopen_rate': 0.1}, 'domains': {}},
         top=10,
     )
     ids = [str(item.get('id') or '') for item in opportunities]
     assert 'create:di-effect-risk-engine:risk-engine' in ids
+
+
+def test_rank_opportunities_adds_confidence_roi_and_priority_score():
+    domain_signals = discover_skill_opportunities._init_domain_signals()  # noqa: SLF001
+    bucket = domain_signals['quality-gates']
+    bucket['task_hits'] = 3
+    bucket['text_hits'] = 1
+    bucket['blocked_hits'] = 1
+    bucket['revisit_hits'] = 2
+    bucket['gate_failures'] = 1
+    bucket['coverage_gap'] = 0.05
+    bucket['samples'] = ['a', 'b', 'c']
+    outcome_stats = {
+        'overall': {'completion_rate': 0.7, 'reopen_rate': 0.1},
+        'domains': {'quality-gates': {'completion_rate': 0.8, 'reopen_rate': 0.1}},
+    }
+    opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
+        domain_signals=domain_signals,
+        existing_skills={},
+        scoring=discover_skill_opportunities.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
+        outcome_stats=outcome_stats,
+        top=5,
+    )
+    assert len(opportunities) == 1
+    item = opportunities[0]
+    assert float(item['confidence']) > 0.0
+    assert float(item['expected_roi']) > 0.0
+    assert int(item['priority_score']) > 0
+
+
+def test_apply_stability_marks_create_as_ready_after_persistence():
+    opportunities = [
+        {
+            'id': 'create:di-effect-risk-engine:risk-engine',
+            'action': 'create',
+            'domain': 'risk-engine',
+            'confidence': 0.60,
+            'signals': {'dynamic_hits': 2},
+        }
+    ]
+    discover_skill_opportunities._apply_stability(  # noqa: SLF001
+        opportunities,
+        previous_payload={},
+    )
+    assert opportunities[0]['stability_runs'] == 1
+    assert opportunities[0]['promotion_ready'] is False
+
+    second = [
+        {
+            'id': 'create:di-effect-risk-engine:risk-engine',
+            'action': 'create',
+            'domain': 'risk-engine',
+            'confidence': 0.60,
+            'signals': {'dynamic_hits': 2},
+        }
+    ]
+    discover_skill_opportunities._apply_stability(  # noqa: SLF001
+        second,
+        previous_payload={'opportunities': opportunities},
+    )
+    assert second[0]['stability_runs'] == 2
+    assert second[0]['promotion_ready'] is True

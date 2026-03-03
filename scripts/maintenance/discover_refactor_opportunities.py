@@ -107,6 +107,7 @@ GENERIC_FRAGMENTATION_STEMS = {
 SSOT_SHADOW_DOC_EXCLUDE = {'README.md', 'INDEX.md'}
 DRY_MIN_BODY_LINES = 5
 DRY_MIN_BODY_CHARS = 120
+SEMANTIC_MIN_FUNCTION_LINES = 6
 
 ACTION_PRINCIPLE_LABELS = {
     'consolidate-ssot-authority': 'SSOT',
@@ -116,6 +117,8 @@ ACTION_PRINCIPLE_LABELS = {
     'unify-shared-substrate': 'MECE',
     'remove-reexport-shims': 'No-Shim',
     'remove-deprecated-surface': 'No-Deprecated',
+    'introduce-ir-substrate': 'MECE',
+    'pilot-rust-offload': 'Performance',
 }
 
 SIGNAL_PRINCIPLES = {
@@ -125,11 +128,14 @@ SIGNAL_PRINCIPLES = {
     'quality_gate_failures': ['Quality'],
     'cross_platform_regression': ['Portability'],
     'dry_duplicate_logic': ['DRY', 'MECE'],
+    'semantic_clone_cluster': ['DRY', 'MECE', 'SOLID'],
     'solid_srp_breach': ['SOLID'],
     'reexport_shim_surface': ['No-Shim', 'SSOT'],
     'deprecated_surface': ['No-Deprecated'],
     'mece_fragmentation': ['MECE', 'DRY'],
     'interface_fragmentation': ['MECE', 'DRY'],
+    'ir_substrate_candidate': ['MECE', 'DRY', 'SOLID'],
+    'rust_offload_candidate': ['Performance', 'Reliability'],
     'style_drift': ['Consistency'],
     'ssot_shadow_surface': ['SSOT'],
     'layer_boundary_violation': ['SOLID', 'MECE'],
@@ -155,6 +161,7 @@ GENERIC_SYMBOL_NAMES = {
     'sync',
     'validate',
 }
+IR_STEM_HINTS = {'pipeline', 'schema', 'spec', 'normalize', 'planner', 'plan', 'graph', 'ir'}
 
 # ============================================================================
 # CLI
@@ -305,10 +312,13 @@ def _build_report(  # noqa: PLR0913
     ssot_shadow_signals = _collect_ssot_shadow_signals(root)
     ssot_churn_overlap_signals = _collect_ssot_churn_overlap_signals(events_path, cutoff=cutoff)
     dry_signals = _collect_dry_duplicate_signals(python_profiles)
+    semantic_clone_signals = _collect_semantic_clone_signals(python_profiles)
     solid_signals = _collect_solid_signals(python_profiles)
     shim_signals = _collect_shim_reexport_signals(python_profiles)
     mece_signals = _collect_mece_fragmentation_signals(python_profiles)
     interface_signals = _collect_interface_fragmentation_signals(python_profiles)
+    ir_signals = _collect_ir_substrate_signals(python_profiles)
+    rust_signals = _collect_rust_offload_signals(python_profiles)
     layering_signals = _collect_layer_boundary_signals(python_profiles)
     style_signals = _collect_style_drift_signals(python_profiles)
 
@@ -321,10 +331,13 @@ def _build_report(  # noqa: PLR0913
     _merge_signals(catalog, ssot_shadow_signals)
     _merge_signals(catalog, ssot_churn_overlap_signals)
     _merge_signals(catalog, dry_signals)
+    _merge_signals(catalog, semantic_clone_signals)
     _merge_signals(catalog, solid_signals)
     _merge_signals(catalog, shim_signals)
     _merge_signals(catalog, mece_signals)
     _merge_signals(catalog, interface_signals)
+    _merge_signals(catalog, ir_signals)
+    _merge_signals(catalog, rust_signals)
     _merge_signals(catalog, layering_signals)
     _merge_signals(catalog, style_signals)
 
@@ -577,6 +590,7 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
             'has_all': False,
             'import_only': False,
             'function_bodies': [],
+            'semantic_signatures': [],
             'public_names': [],
             'import_modules': [],
             'branch_count': 0,
@@ -590,6 +604,7 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
 
         import_only = True
         body_payloads: List[Dict[str, object]] = []
+        semantic_payloads: List[Dict[str, object]] = []
         import_modules: Set[str] = set()
         public_names: List[str] = []
         profile['branch_count'] = _count_branch_nodes(tree)
@@ -616,6 +631,9 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
                         int(profile['max_function_branches'] or 0),
                         int(payload.get('branch_count') or 0),
                     )
+                semantic_payload = _function_semantic_payload(node=node, lines=lines)
+                if semantic_payload is not None:
+                    semantic_payloads.append(semantic_payload)
                 continue
             if isinstance(node, ast.ClassDef):
                 profile['classes'] = int(profile['classes']) + 1
@@ -624,6 +642,7 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
                     public_names.append(str(node.name))
         profile['import_only'] = import_only and int(profile['imports']) > 0
         profile['function_bodies'] = body_payloads
+        profile['semantic_signatures'] = semantic_payloads
         profile['import_modules'] = sorted(import_modules)
         profile['public_names'] = sorted(set(public_names))
         profiles.append(profile)
@@ -690,6 +709,97 @@ def _function_body_payload(*, node: ast.AST, lines: Sequence[str]) -> Optional[D
         'name': str(node.name),
         'branch_count': _count_branch_nodes(node),
     }
+
+
+def _function_semantic_payload(
+    *, node: ast.AST, lines: Sequence[str]
+) -> Optional[Dict[str, object]]:
+    """Build semantic-signature payload for cross-file structural clone detection."""
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return None
+    if not node.body:
+        return None
+    start = getattr(node, 'lineno', 1)
+    end = _node_end_lineno(node, fallback=len(lines))
+    line_count = max(0, end - start + 1)
+    if line_count < SEMANTIC_MIN_FUNCTION_LINES:
+        return None
+    semantic_tokens: List[str] = []
+    for child in ast.walk(node):
+        token = _semantic_ast_token(child)
+        if token:
+            semantic_tokens.append(token)
+    if len(semantic_tokens) < 24:
+        return None
+    digest_input = '|'.join(semantic_tokens)
+    digest = hashlib.sha1(digest_input.encode('utf-8')).hexdigest()
+    return {
+        'digest': digest,
+        'line_count': line_count,
+        'branch_count': _count_branch_nodes(node),
+        'name': str(getattr(node, 'name', '') or ''),
+    }
+
+
+def _semantic_ast_token(node: ast.AST) -> Optional[str]:
+    """Return canonical semantic token for one AST node."""
+    if isinstance(node, ast.Name):
+        return 'Name'
+    if isinstance(node, ast.Constant):
+        value = getattr(node, 'value', None)
+        return 'Constant:{0}'.format(type(value).__name__)
+    if isinstance(node, ast.Attribute):
+        return 'Attribute:{0}'.format(str(getattr(node, 'attr', '') or ''))
+    if isinstance(node, ast.Call):
+        target = getattr(node, 'func', None)
+        if isinstance(target, ast.Name):
+            return 'Call:{0}'.format(str(target.id))
+        if isinstance(target, ast.Attribute):
+            return 'CallAttr:{0}'.format(str(getattr(target, 'attr', '') or ''))
+        return 'Call'
+    if isinstance(node, ast.BinOp):
+        return 'BinOp:{0}'.format(type(node.op).__name__)
+    if isinstance(node, ast.BoolOp):
+        return 'BoolOp:{0}'.format(type(node.op).__name__)
+    if isinstance(node, ast.Compare):
+        names = [type(op).__name__ for op in getattr(node, 'ops', [])]
+        if names:
+            return 'Compare:{0}'.format(','.join(names))
+    if isinstance(node, ast.UnaryOp):
+        return 'UnaryOp:{0}'.format(type(node.op).__name__)
+    if isinstance(node, ast.Assign):
+        return 'Assign'
+    if isinstance(node, ast.AnnAssign):
+        return 'AnnAssign'
+    if isinstance(node, ast.AugAssign):
+        return 'AugAssign:{0}'.format(type(node.op).__name__)
+    if isinstance(node, ast.Return):
+        return 'Return'
+    if isinstance(node, ast.For):
+        return 'For'
+    if isinstance(node, ast.While):
+        return 'While'
+    if isinstance(node, ast.If):
+        return 'If'
+    if isinstance(node, ast.Try):
+        return 'Try'
+    if isinstance(node, ast.With):
+        return 'With'
+    if isinstance(node, ast.AsyncWith):
+        return 'AsyncWith'
+    if isinstance(node, ast.ListComp):
+        return 'ListComp'
+    if isinstance(node, ast.DictComp):
+        return 'DictComp'
+    if isinstance(node, ast.SetComp):
+        return 'SetComp'
+    if isinstance(node, ast.GeneratorExp):
+        return 'GeneratorExp'
+    if isinstance(node, ast.Subscript):
+        return 'Subscript'
+    if isinstance(node, ast.keyword):
+        return 'Keyword'
+    return type(node).__name__
 
 
 def _extract_import_modules(node: ast.AST) -> List[str]:
@@ -843,6 +953,130 @@ def _collect_dry_duplicate_signals(
     return signals
 
 
+def _collect_semantic_clone_signals(
+    profiles: Sequence[Dict[str, object]],
+) -> List[Dict[str, object]]:
+    """Collect cross-file semantic-clone clusters for abstraction/unification opportunities."""
+    groups: Dict[str, List[Dict[str, object]]] = defaultdict(list)
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        if not path:
+            continue
+        domain = str(profile.get('domain') or _classify_domain(path))
+        payloads = profile.get('semantic_signatures')
+        if not isinstance(payloads, list):
+            continue
+        for payload in payloads:
+            if not isinstance(payload, dict):
+                continue
+            digest = str(payload.get('digest') or '')
+            if not digest:
+                continue
+            groups[digest].append(
+                {
+                    'path': path,
+                    'domain': domain,
+                    'line_count': int(payload.get('line_count') or 0),
+                    'branch_count': int(payload.get('branch_count') or 0),
+                    'name': str(payload.get('name') or ''),
+                }
+            )
+
+    path_buckets: Dict[str, Dict[str, object]] = {}
+    for rows in groups.values():
+        files = sorted({str(item.get('path') or '') for item in rows if item.get('path')})
+        domains = sorted(
+            {str(item.get('domain') or '') for item in rows if str(item.get('domain') or '')}
+        )
+        if len(files) < 3 or len(domains) < 2:
+            continue
+        max_lines = max(int(item.get('line_count') or 0) for item in rows)
+        max_branches = max(int(item.get('branch_count') or 0) for item in rows)
+        if max_lines < 10 and max_branches < 3:
+            continue
+        function_names = sorted({str(item.get('name') or '') for item in rows if item.get('name')})
+        for path in files:
+            bucket = path_buckets.get(path)
+            if bucket is None:
+                bucket = {
+                    'path': path,
+                    'domain': _classify_domain(path),
+                    'cluster_count': 0,
+                    'max_cluster_size': 0,
+                    'max_domain_count': 0,
+                    'max_lines': 0,
+                    'max_branches': 0,
+                    'sample_paths': [],
+                    'sample_functions': [],
+                }
+                path_buckets[path] = bucket
+            bucket['cluster_count'] = int(bucket.get('cluster_count') or 0) + 1
+            bucket['max_cluster_size'] = max(int(bucket.get('max_cluster_size') or 0), len(files))
+            bucket['max_domain_count'] = max(
+                int(bucket.get('max_domain_count') or 0),
+                len(domains),
+            )
+            bucket['max_lines'] = max(int(bucket.get('max_lines') or 0), max_lines)
+            bucket['max_branches'] = max(int(bucket.get('max_branches') or 0), max_branches)
+            sample_paths = {str(value) for value in bucket.get('sample_paths', [])}
+            sample_paths.update(files[:8])
+            bucket['sample_paths'] = sorted(sample_paths)[:8]
+            sample_functions = {str(value) for value in bucket.get('sample_functions', [])}
+            sample_functions.update(function_names[:8])
+            bucket['sample_functions'] = sorted(sample_functions)[:8]
+
+    signals: List[Dict[str, object]] = []
+    for path, bucket in sorted(path_buckets.items(), key=lambda item: item[0]):
+        cluster_count = int(bucket.get('cluster_count') or 0)
+        max_cluster_size = int(bucket.get('max_cluster_size') or 0)
+        max_domain_count = int(bucket.get('max_domain_count') or 0)
+        max_lines = int(bucket.get('max_lines') or 0)
+        max_branches = int(bucket.get('max_branches') or 0)
+        score = min(
+            36,
+            10
+            + cluster_count * 3
+            + max_cluster_size
+            + max(0, max_domain_count - 1) * 2
+            + max(0, (max_lines - 12) // 8)
+            + max(0, max_branches - 3),
+        )
+        action = (
+            'unify-shared-substrate'
+            if (
+                (max_cluster_size >= 4 and max_domain_count >= 2)
+                or (max_cluster_size >= 3 and max_domain_count >= 3)
+            )
+            else 'extract-shared-kernel'
+        )
+        destructive = (
+            max_cluster_size >= 6
+            or (max_cluster_size >= 5 and max_domain_count >= 3)
+            or (cluster_count >= 3 and action == 'unify-shared-substrate')
+        )
+        signals.append(
+            {
+                'key': path,
+                'path': path,
+                'domain': str(bucket.get('domain') or _classify_domain(path)),
+                'signal': 'semantic_clone_cluster',
+                'score': score,
+                'destructive_candidate': destructive,
+                'details': {
+                    'cluster_count': cluster_count,
+                    'max_cluster_size': max_cluster_size,
+                    'max_domain_count': max_domain_count,
+                    'max_lines': max_lines,
+                    'max_branches': max_branches,
+                    'sample_paths': list(bucket.get('sample_paths') or []),
+                    'sample_functions': list(bucket.get('sample_functions') or []),
+                },
+                'action': action,
+            }
+        )
+    return signals
+
+
 def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
     """Collect SOLID/SRP structural signals for oversized responsibility surfaces."""
     signals: List[Dict[str, object]] = []
@@ -857,9 +1091,7 @@ def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[s
         branch_count = int(profile.get('branch_count') or 0)
         max_function_branches = int(profile.get('max_function_branches') or 0)
         srp_surface = loc >= 380 and public_defs >= 14
-        complex_surface = max_function_branches >= 20 or (
-            branch_count >= 120 and public_defs >= 10
-        )
+        complex_surface = max_function_branches >= 20 or (branch_count >= 120 and public_defs >= 10)
         if not (srp_surface or complex_surface):
             continue
         score = min(
@@ -871,10 +1103,7 @@ def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[s
             + max(0, (branch_count - 50) // 15),
         )
         destructive = (
-            public_defs >= 24
-            or loc >= 900
-            or max_function_branches >= 24
-            or branch_count >= 150
+            public_defs >= 24 or loc >= 900 or max_function_branches >= 24 or branch_count >= 150
         )
         signals.append(
             {
@@ -1079,7 +1308,105 @@ def _collect_interface_fragmentation_signals(
     return signals
 
 
-def _collect_layer_boundary_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+def _collect_ir_substrate_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+    """Collect IR substrate opportunities from cross-domain pipeline/schema surfaces."""
+    by_hint: Dict[str, List[Dict[str, object]]] = defaultdict(list)
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        if not path:
+            continue
+        stem = Path(path).stem.lower()
+        matched = [hint for hint in IR_STEM_HINTS if hint in stem]
+        if not matched:
+            continue
+        entry = {
+            'path': path,
+            'domain': str(profile.get('domain') or _classify_domain(path)),
+            'loc': int(profile.get('loc') or 0),
+        }
+        for hint in matched:
+            by_hint[hint].append(entry)
+
+    signals: List[Dict[str, object]] = []
+    for hint, rows in sorted(by_hint.items(), key=lambda item: item[0]):
+        files = sorted({str(item.get('path') or '') for item in rows if item.get('path')})
+        domains = sorted(
+            {str(item.get('domain') or '') for item in rows if str(item.get('domain') or '')}
+        )
+        max_loc = max(int(item.get('loc') or 0) for item in rows)
+        if len(files) < 3 or len(domains) < 2:
+            continue
+        score = min(28, 8 + len(files) + len(domains) * 2 + max(0, (max_loc - 180) // 120))
+        signals.append(
+            {
+                'key': '__domain__/core-architecture/ir-substrate/{0}'.format(hint),
+                'path': None,
+                'domain': 'core-architecture',
+                'signal': 'ir_substrate_candidate',
+                'score': score,
+                'destructive_candidate': len(files) >= 6 and len(domains) >= 3,
+                'details': {
+                    'hint': hint,
+                    'file_count': len(files),
+                    'domain_count': len(domains),
+                    'max_loc': max_loc,
+                    'sample_files': files[:8],
+                    'domains': domains,
+                },
+                'action': 'introduce-ir-substrate',
+            }
+        )
+    return signals
+
+
+def _collect_rust_offload_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+    """Collect Python hotspots suitable for Rust offload pilot."""
+    signals: List[Dict[str, object]] = []
+    for profile in profiles:
+        path = str(profile.get('path') or '')
+        if not path or not path.startswith('packages/'):
+            continue
+        loc = int(profile.get('loc') or 0)
+        branch_count = int(profile.get('branch_count') or 0)
+        max_function_branches = int(profile.get('max_function_branches') or 0)
+        functions = int(profile.get('functions') or 0)
+        deprecated_hits = int(profile.get('deprecated_hits') or 0)
+        if deprecated_hits > 0:
+            continue
+        if loc < 260 or functions < 6:
+            continue
+        if max_function_branches < 16 and (branch_count < 45 or functions < 10):
+            continue
+        score = min(
+            26,
+            8
+            + max(0, (loc - 220) // 80)
+            + max(0, (max_function_branches - 12) // 2)
+            + branch_count // 40,
+        )
+        signals.append(
+            {
+                'key': path,
+                'path': path,
+                'domain': str(profile.get('domain') or _classify_domain(path)),
+                'signal': 'rust_offload_candidate',
+                'score': score,
+                'destructive_candidate': loc >= 420 and max_function_branches >= 24,
+                'details': {
+                    'loc': loc,
+                    'branch_count': branch_count,
+                    'max_function_branches': max_function_branches,
+                    'functions': functions,
+                },
+                'action': 'pilot-rust-offload',
+            }
+        )
+    return signals
+
+
+def _collect_layer_boundary_signals(
+    profiles: Sequence[Dict[str, object]],
+) -> List[Dict[str, object]]:
     """Collect cross-layer dependency violations (boundary hardening opportunities)."""
     signals: List[Dict[str, object]] = []
     for profile in profiles:
@@ -1763,6 +2090,15 @@ def _goal_for_opportunity(*, path: object, domain: str, action: str) -> str:
         return (
             'Unify overlapping implementations for {0} into a single substrate with clear extension points.'
         ).format(target)
+    if action == 'introduce-ir-substrate':
+        return (
+            'Introduce a canonical IR substrate for {0} to unify parse/normalize/plan semantics '
+            'across domains with one contract.'
+        ).format(target)
+    if action == 'pilot-rust-offload':
+        return (
+            'Pilot Rust offload for hotspot logic in {0} with strict parity checks and rollback hooks.'
+        ).format(target)
     if action in {'remove-reexport-shims', 'remove-deprecated-surface'}:
         return (
             'Remove compatibility layers around {0}; no deprecated aliases, re-exports, or shims remain.'
@@ -1786,6 +2122,8 @@ def _acceptance_for_opportunity(
         'remove-reexport-shims',
         'remove-deprecated-surface',
         'split-by-responsibility-destructive',
+        'introduce-ir-substrate',
+        'pilot-rust-offload',
     }:
         acceptance.append(
             'No deprecated aliases, compatibility shims, or re-export-only layers remain in touched scope.'
@@ -1793,6 +2131,14 @@ def _acceptance_for_opportunity(
     if action == 'consolidate-ssot-authority':
         acceptance.append(
             'SSOT path remains authoritative; duplicate shadow docs are removed or linked.'
+        )
+    if action == 'introduce-ir-substrate':
+        acceptance.append(
+            'IR schema and adapters are centralized; call sites consume IR instead of bespoke intermediates.'
+        )
+    if action == 'pilot-rust-offload':
+        acceptance.append(
+            'Rust path demonstrates measured speedup and behavior parity with Python baseline tests.'
         )
     if destructive:
         acceptance.append('Creative charter is present and convergence gates pass.')

@@ -7,7 +7,7 @@
 ## Timeline Overview
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  P1["P1 MVP 10d"] --> P2["P2 Core 15d"]
  P2 --> P3["P3 Adv 8d"]

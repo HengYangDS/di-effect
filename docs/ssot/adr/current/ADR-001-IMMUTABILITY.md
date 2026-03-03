@@ -217,7 +217,7 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 ### Decision Tree
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  Start([Component review]) --> Runtime{Runtime store?}
  Runtime -->|No| HotPath{Hot path? profiled}

@@ -127,6 +127,25 @@ def test_select_renderer_prefers_elk_on_equal_score():
     assert tie_break_applied is True
 
 
+def test_select_renderer_by_quality_prefers_fewer_edge_node_hits():
+    selected, tie_break_applied = run_diagram_design_workflow._select_renderer_by_quality(  # noqa: SLF001
+        dagre_metrics={
+            'score': 80.0,
+            'overlaps': 0,
+            'crossings': 0,
+            'edge_node_hits': 1,
+        },
+        elk_metrics={
+            'score': 79.0,
+            'overlaps': 0,
+            'crossings': 3,
+            'edge_node_hits': 0,
+        },
+    )
+    assert selected == 'elk'
+    assert tie_break_applied is False
+
+
 def test_score_svg_layout_penalizes_overlaps_and_crossings(tmp_path):
     good_svg = tmp_path / 'good.svg'
     bad_svg = tmp_path / 'bad.svg'
@@ -162,6 +181,70 @@ def test_score_svg_layout_penalizes_overlaps_and_crossings(tmp_path):
     assert good['score'] > bad['score']
     assert bad['overlaps'] >= 1
     assert bad['crossings'] >= 1
+
+
+def test_score_svg_layout_penalizes_edge_node_intersections(tmp_path):
+    clean_svg = tmp_path / 'clean.svg'
+    blocked_svg = tmp_path / 'blocked.svg'
+    clean_svg.write_text(
+        '\n'.join(
+            [
+                '<svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">',
+                '  <g class="node default" transform="translate(80,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
+                '  <g class="node default" transform="translate(260,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
+                '  <g class="node default" transform="translate(440,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
+                '  <path class="flowchart-link" d="M 80 60 L 440 60"/>',
+                '</svg>',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    blocked_svg.write_text(
+        '\n'.join(
+            [
+                '<svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">',
+                '  <g class="node default" transform="translate(80,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
+                '  <g class="node default" transform="translate(260,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
+                '  <g class="node default" transform="translate(440,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
+                '  <path class="flowchart-link" d="M 80 110 L 440 110"/>',
+                '</svg>',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    clean = run_diagram_design_workflow._score_svg_layout(clean_svg)  # noqa: SLF001
+    blocked = run_diagram_design_workflow._score_svg_layout(blocked_svg)  # noqa: SLF001
+    assert clean['edge_node_hits'] == 0
+    assert blocked['edge_node_hits'] >= 1
+    assert clean['score'] > blocked['score']
+
+
+def test_score_svg_layout_uses_polyline_for_edge_node_hits(tmp_path):
+    curved_svg = tmp_path / 'curved.svg'
+    curved_svg.write_text(
+        '\n'.join(
+            [
+                '<svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">',
+                '  <g class="node default" transform="translate(80,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
+                '  <g class="node default" transform="translate(210,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
+                '  <g class="node default" transform="translate(340,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
+                '  <path class="flowchart-link" d="M 80 110 C 210 20 210 20 340 110"/>',
+                '</svg>',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    metrics = run_diagram_design_workflow._score_svg_layout(curved_svg)  # noqa: SLF001
+    assert metrics['edge_node_hits'] == 0
+
+
+def test_aspect_ratio_penalty_only_applies_to_extremes():
+    assert run_diagram_design_workflow._aspect_ratio_penalty(1.4) == 0.0  # noqa: SLF001
+    assert run_diagram_design_workflow._aspect_ratio_penalty(0.6) > 0.0  # noqa: SLF001
+    assert run_diagram_design_workflow._aspect_ratio_penalty(7.2) > 0.0  # noqa: SLF001
 
 
 def test_build_replacement_manifest_maps_svg_back_to_source(tmp_path):

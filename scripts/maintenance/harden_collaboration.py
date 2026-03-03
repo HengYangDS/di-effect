@@ -80,8 +80,12 @@ PRE_PUSH_HOOK_TEMPLATE = """#!/usr/bin/env python
 import os
 import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Iterator
 from typing import List
+
+PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 
 
 def _run(command: List[str], *, cwd: Path) -> int:
@@ -99,6 +103,20 @@ def _repo_root() -> Path:
     if result.returncode != 0:
         return Path.cwd()
     return Path(result.stdout.strip())
+
+
+@contextmanager
+def _pre_push_guard(root: Path) -> Iterator[None]:
+    lock_path = root / PRE_PUSH_GUARD_RELATIVE
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text(f'pid={os.getpid()}\\n', encoding='utf-8')
+    try:
+        yield
+    finally:
+        try:
+            lock_path.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def main() -> int:
@@ -130,12 +148,13 @@ def main() -> int:
             ],
         ),
     ]
-    for label, command in steps:
-        print(f'[pre-push] running {label}...')
-        code = _run(command, cwd=root)
-        if code != 0:
-            print(f'[pre-push] failed at {label} (exit={code})')
-            return code
+    with _pre_push_guard(root):
+        for label, command in steps:
+            print(f'[pre-push] running {label}...')
+            code = _run(command, cwd=root)
+            if code != 0:
+                print(f'[pre-push] failed at {label} (exit={code})')
+                return code
     return 0
 
 
@@ -505,6 +524,7 @@ def _ensure_pre_push_hook(*, root: Path, apply: bool) -> Dict[str, object]:
         'scripts.run.run_ci_pipeline',
         '--mode',
         'fast',
+        'pre-push.lock',
     ]
     if hook_path.exists():
         text = read_text(hook_path, encoding='utf-8-sig')

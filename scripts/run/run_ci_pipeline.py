@@ -70,6 +70,16 @@ def run(
         '--auto-sync-refactor-tasks',
         help='Sync refactor opportunity tasks after discovery.',
     ),
+    auto_discover_skill_opportunities: bool = typer.Option(
+        False,
+        '--auto-discover-skill-opportunities',
+        help='Run skill opportunity discovery before CI stages.',
+    ),
+    auto_sync_skill_tasks: bool = typer.Option(
+        False,
+        '--auto-sync-skill-tasks',
+        help='Sync skill opportunity tasks after discovery.',
+    ),
     hosted_templates_require_present: bool = typer.Option(
         False,
         '--hosted-templates-require-present',
@@ -100,6 +110,16 @@ def run(
         '--skip-refactor-task-sync',
         help='Skip refactor opportunity task sync stage.',
     ),
+    skip_skill_opportunity_scan: bool = typer.Option(
+        False,
+        '--skip-skill-opportunity-scan',
+        help='Skip skill opportunity scan stage.',
+    ),
+    skip_skill_task_sync: bool = typer.Option(
+        False,
+        '--skip-skill-task-sync',
+        help='Skip skill opportunity task sync stage.',
+    ),
     skip_pre_commit: bool = typer.Option(
         False,
         '--skip-pre-commit',
@@ -127,12 +147,16 @@ def run(
         auto_fix_cross_platform=auto_fix_cross_platform,
         auto_discover_refactor_opportunities=auto_discover_refactor_opportunities,
         auto_sync_refactor_tasks=auto_sync_refactor_tasks,
+        auto_discover_skill_opportunities=auto_discover_skill_opportunities,
+        auto_sync_skill_tasks=auto_sync_skill_tasks,
         hosted_templates_require_present=hosted_templates_require_present,
         skip_template_check=skip_template_check,
         skip_docs_opportunity_scan=skip_docs_opportunity_scan,
         skip_cross_platform_autofix=skip_cross_platform_autofix,
         skip_refactor_opportunity_scan=skip_refactor_opportunity_scan,
         skip_refactor_task_sync=skip_refactor_task_sync,
+        skip_skill_opportunity_scan=skip_skill_opportunity_scan,
+        skip_skill_task_sync=skip_skill_task_sync,
         skip_pre_commit=skip_pre_commit,
         skip_policy=skip_policy,
         skip_tests=skip_tests,
@@ -159,6 +183,8 @@ def run(
             auto_fix_cross_platform=args.auto_fix_cross_platform,
             auto_discover_refactor_opportunities=args.auto_discover_refactor_opportunities,
             auto_sync_refactor_tasks=args.auto_sync_refactor_tasks,
+            auto_discover_skill_opportunities=args.auto_discover_skill_opportunities,
+            auto_sync_skill_tasks=args.auto_sync_skill_tasks,
             hosted_templates_require_present=args.hosted_templates_require_present,
         ),
         skip_template_check=args.skip_template_check,
@@ -166,6 +192,8 @@ def run(
         skip_cross_platform_autofix=args.skip_cross_platform_autofix,
         skip_refactor_opportunity_scan=args.skip_refactor_opportunity_scan,
         skip_refactor_task_sync=args.skip_refactor_task_sync,
+        skip_skill_opportunity_scan=args.skip_skill_opportunity_scan,
+        skip_skill_task_sync=args.skip_skill_task_sync,
         skip_pre_commit=args.skip_pre_commit,
         skip_policy=args.skip_policy,
         skip_tests=args.skip_tests,
@@ -191,6 +219,8 @@ def _build_steps(
     auto_fix_cross_platform: bool = False,
     auto_discover_refactor_opportunities: bool = False,
     auto_sync_refactor_tasks: bool = False,
+    auto_discover_skill_opportunities: bool = False,
+    auto_sync_skill_tasks: bool = False,
     hosted_templates_require_present: bool = False,
 ) -> List[Dict[str, List[str]]]:
     """Build CI steps for a given mode."""
@@ -287,6 +317,33 @@ def _build_steps(
             }
         )
 
+    if auto_discover_skill_opportunities:
+        steps.append(
+            {
+                'name': 'skill_opportunity_scan',
+                'label': 'Discovering skill opportunities',
+                'command': [
+                    sys.executable,
+                    '-m',
+                    'scripts.maintenance.discover_skill_opportunities',
+                ],
+            }
+        )
+
+    if auto_sync_skill_tasks:
+        steps.append(
+            {
+                'name': 'skill_task_sync',
+                'label': 'Syncing skill opportunity tasks',
+                'command': [
+                    sys.executable,
+                    '-m',
+                    'scripts.maintenance.sync_skill_evolution_tasks',
+                    '--apply',
+                ],
+            }
+        )
+
     pre_commit = [sys.executable, '-m', 'pre_commit', 'run']
     if mode == 'full':
         pre_commit.extend(['--all-files', '--hook-stage', 'manual', '--color', 'always'])
@@ -314,6 +371,8 @@ def _select_steps(
     skip_cross_platform_autofix: bool = False,
     skip_refactor_opportunity_scan: bool = False,
     skip_refactor_task_sync: bool = False,
+    skip_skill_opportunity_scan: bool = False,
+    skip_skill_task_sync: bool = False,
     skip_pre_commit: bool,
     skip_policy: bool,
     skip_tests: bool,
@@ -325,6 +384,8 @@ def _select_steps(
         'cross_platform_autofix': skip_cross_platform_autofix,
         'refactor_opportunity_scan': skip_refactor_opportunity_scan,
         'refactor_task_sync': skip_refactor_task_sync,
+        'skill_opportunity_scan': skip_skill_opportunity_scan,
+        'skill_task_sync': skip_skill_task_sync,
         'pre_commit': skip_pre_commit,
         'policy': skip_policy,
         'tests': skip_tests,
@@ -340,6 +401,8 @@ def _validate_options(args: SimpleNamespace) -> None:
         raise ValueError(
             '--auto-sync-refactor-tasks requires --auto-discover-refactor-opportunities'
         )
+    if args.auto_sync_skill_tasks and not args.auto_discover_skill_opportunities:
+        raise ValueError('--auto-sync-skill-tasks requires --auto-discover-skill-opportunities')
 
 
 # ============================================================================

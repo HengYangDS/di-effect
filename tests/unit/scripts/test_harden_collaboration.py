@@ -98,6 +98,7 @@ def test_ensure_pre_push_hook_applies_template(tmp_path: Path):
     assert finding['status'] == 'fixed'
     assert 'scripts.maintenance.harden_collaboration' in payload
     assert 'scripts.run.run_ci_pipeline' in payload
+    assert 'pre-push.lock' in payload
 
 
 def test_ensure_opportunity_engine_contract_reports_open_without_apply(tmp_path: Path):

@@ -46,6 +46,9 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 SCORE_THRESHOLD_DEFAULT = 20
 REACTIVATE_THRESHOLD_DEFAULT = 35
 MAX_ACTIONS_DEFAULT = 3
+MIN_PRIORITY_SCORE_DEFAULT = 20
+MIN_CONFIDENCE_DEFAULT = 0.45
+MIN_EXPECTED_ROI_DEFAULT = 0.25
 OPEN_STATUSES = {'now', 'next', 'blocked'}
 
 REPORT_JSON_DEFAULT = 'var/artifacts/skills/opportunity_tasks.json'
@@ -88,6 +91,21 @@ def run(  # noqa: PLR0913
         MAX_ACTIONS_DEFAULT,
         '--max-actions',
         help='Maximum task create/reopen actions per run.',
+    ),
+    min_priority_score: int = typer.Option(
+        MIN_PRIORITY_SCORE_DEFAULT,
+        '--min-priority-score',
+        help='Minimum blended priority score required to create/reopen task.',
+    ),
+    min_confidence: float = typer.Option(
+        MIN_CONFIDENCE_DEFAULT,
+        '--min-confidence',
+        help='Minimum opportunity confidence (0-1).',
+    ),
+    min_expected_roi: float = typer.Option(
+        MIN_EXPECTED_ROI_DEFAULT,
+        '--min-expected-roi',
+        help='Minimum expected ROI (0-1).',
     ),
     status: str = typer.Option(
         'next',
@@ -135,6 +153,9 @@ def run(  # noqa: PLR0913
         score_threshold=score_threshold,
         reactivate_threshold=reactivate_threshold,
         max_actions=max_actions,
+        min_priority_score=min_priority_score,
+        min_confidence=min_confidence,
+        min_expected_roi=min_expected_roi,
         status=status,
         scope=scope,
         risk_budget=risk_budget,
@@ -157,6 +178,12 @@ def run(  # noqa: PLR0913
         raise typer.BadParameter('reactivate-threshold must be >= 1')
     if args.max_actions < 1:
         raise typer.BadParameter('max-actions must be >= 1')
+    if args.min_priority_score < 1:
+        raise typer.BadParameter('min-priority-score must be >= 1')
+    if args.min_confidence < 0.0 or args.min_confidence > 1.0:
+        raise typer.BadParameter('min-confidence must be between 0 and 1')
+    if args.min_expected_roi < 0.0 or args.min_expected_roi > 1.0:
+        raise typer.BadParameter('min-expected-roi must be between 0 and 1')
     return _run(args)
 
 
@@ -179,6 +206,9 @@ def _run(args: SimpleNamespace) -> int:
         score_threshold=args.score_threshold,
         reactivate_threshold=args.reactivate_threshold,
         max_actions=args.max_actions,
+        min_priority_score=args.min_priority_score,
+        min_confidence=args.min_confidence,
+        min_expected_roi=args.min_expected_roi,
     )
     actions = _apply_plan(plan, args) if args.apply else _preview_actions(plan)
     failed = [item for item in actions if item.get('status') == 'failed']
@@ -190,6 +220,9 @@ def _run(args: SimpleNamespace) -> int:
             'score_threshold': args.score_threshold,
             'reactivate_threshold': args.reactivate_threshold,
             'max_actions': args.max_actions,
+            'min_priority_score': args.min_priority_score,
+            'min_confidence': args.min_confidence,
+            'min_expected_roi': args.min_expected_roi,
             'status': args.status,
             'scope': args.scope,
             'risk_budget': args.risk_budget,
@@ -225,6 +258,9 @@ def _build_plan(  # noqa: PLR0913
     score_threshold: int,
     reactivate_threshold: int,
     max_actions: int,
+    min_priority_score: int,
+    min_confidence: float,
+    min_expected_roi: float,
 ) -> List[Dict[str, object]]:
     """Plan create/reopen actions from ranked opportunities."""
     planned: List[Dict[str, object]] = []
@@ -234,6 +270,19 @@ def _build_plan(  # noqa: PLR0913
         score = int(item.get('score') or 0)
         if score < score_threshold:
             continue
+        priority_score = int(item.get('priority_score') or score)
+        confidence = _safe_float(item.get('confidence'))
+        expected_roi = _safe_float(item.get('expected_roi'))
+        if confidence is None:
+            confidence = _fallback_confidence_from_score(score)
+        if expected_roi is None:
+            expected_roi = _fallback_expected_roi_from_score(score)
+        if priority_score < min_priority_score:
+            continue
+        if confidence < min_confidence:
+            continue
+        if expected_roi < min_expected_roi:
+            continue
         task_id = _task_id_for_opportunity(item)
         current = tasks.get(task_id)
         operation = 'create'
@@ -242,9 +291,16 @@ def _build_plan(  # noqa: PLR0913
             if status in OPEN_STATUSES:
                 continue
             trend = str(item.get('trend') or '')
-            if status == 'done' and (score >= reactivate_threshold or trend in {'new', 'up'}):
+            if status == 'done' and (
+                priority_score >= reactivate_threshold or trend in {'new', 'up'}
+            ):
                 operation = 'reopen'
             else:
+                continue
+        else:
+            if str(item.get('action') or 'create') == 'create' and not bool(
+                item.get('promotion_ready', True)
+            ):
                 continue
         task_spec = _build_task_spec(item, task_id)
         planned.append({'operation': operation, **task_spec})
@@ -340,16 +396,31 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         or 'di-effect-skill-evolution-ops'
     )
     score = int(opportunity.get('score') or 0)
+    priority_score = int(opportunity.get('priority_score') or score)
+    confidence = _safe_float(opportunity.get('confidence'))
+    expected_roi = _safe_float(opportunity.get('expected_roi'))
+    if confidence is None:
+        confidence = _fallback_confidence_from_score(score)
+    if expected_roi is None:
+        expected_roi = _fallback_expected_roi_from_score(score)
     trend = str(opportunity.get('trend') or 'new')
+    promotion_ready = bool(opportunity.get('promotion_ready', True))
+    stability_runs = int(opportunity.get('stability_runs') or 1)
     title = 'skill opportunity: {0} `{1}` ({2})'.format(action, skill_name, domain)
     goal = (
-        'Resolve opportunity {0}: domain={1}, action={2}, score={3}, trend={4}. Rationale: {5}'
+        'Resolve opportunity {0}: domain={1}, action={2}, score={3}, priority={4}, '
+        'confidence={5:.2f}, roi={6:.2f}, trend={7}, runs={8}, ready={9}. Rationale: {10}'
     ).format(
         opportunity.get('id', ''),
         domain,
         action,
         score,
+        priority_score,
+        confidence,
+        expected_roi,
         trend,
+        stability_runs,
+        promotion_ready,
         str(opportunity.get('rationale') or '').strip(),
     )
     acceptance = [
@@ -362,11 +433,16 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         'opportunity_id': str(opportunity.get('id') or ''),
         'domain': domain,
         'score': score,
+        'priority_score': priority_score,
+        'confidence': round(confidence, 2),
+        'expected_roi': round(expected_roi, 2),
         'trend': trend,
+        'stability_runs': stability_runs,
+        'promotion_ready': promotion_ready,
         'title': title,
         'goal': goal,
         'acceptance': acceptance,
-        'priority': _priority_from_score(score),
+        'priority': _priority_from_score(priority_score),
         'files': _candidate_files(skill_name),
     }
 
@@ -417,6 +493,24 @@ def _slug(value: str) -> str:
     """Normalize a slug to lowercase letters/digits/hyphens."""
     slug = re.sub(r'[^a-z0-9]+', '-', value.lower()).strip('-')
     return slug or 'skill'
+
+
+def _safe_float(raw: object) -> Optional[float]:
+    """Parse float safely."""
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def _fallback_confidence_from_score(score: int) -> float:
+    """Fallback confidence when opportunity payload is missing confidence."""
+    return max(0.30, min(0.95, score / 100.0))
+
+
+def _fallback_expected_roi_from_score(score: int) -> float:
+    """Fallback expected ROI when opportunity payload is missing ROI."""
+    return max(0.20, min(0.90, score / 120.0))
 
 
 def _load_opportunities(path: Path) -> List[Dict[str, object]]:
@@ -472,6 +566,11 @@ def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str,
         'opportunity_id': item.get('opportunity_id', ''),
         'domain': item.get('domain', ''),
         'score': item.get('score', 0),
+        'priority_score': item.get('priority_score', item.get('score', 0)),
+        'confidence': item.get('confidence', 0.0),
+        'expected_roi': item.get('expected_roi', 0.0),
+        'stability_runs': item.get('stability_runs', 1),
+        'promotion_ready': item.get('promotion_ready', True),
         'priority': item.get('priority', 0),
         'title': item.get('title', ''),
     }

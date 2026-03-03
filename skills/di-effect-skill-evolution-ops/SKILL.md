@@ -39,6 +39,8 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 - Include event semantic signals (`text_hits`, `blocked_hits`) when files are missing from telemetry.
 - Treat repeated domain signals without mapped skill as `create` candidates.
 - For dynamic domains, require repeated evidence across runs before creating a new skill.
+- Prioritize by `priority_score` with `confidence` and `expected_roi`, not raw score only.
+- Require `promotion_ready=true` for unattended `action=create` dispatch.
 - Do not auto-retire skills in one pass; mark as deprecate candidate and observe one more cycle.
 - Keep skill edits small and testable; avoid broad multi-domain monolithic skills.
 - Keep weight drift gradual: rely on tuner drift guard (`max_global_delta`, `max_domain_delta`) and

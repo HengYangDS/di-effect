@@ -204,7 +204,7 @@ Doc reference: 02.02 Section 5.2
 #### Variance selection decision tree
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  Start["Need generic?"] --> Q1{"Return only?"}
  Q1 -->|Yes| Covariant["Covariant T_co"]

@@ -19,7 +19,7 @@ Layered view:
 High-level flow:
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "basis", "defaultRenderer": "dagre", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   Sources["Sources"] --> Landing["Landing"] --> ODS["ODS (PIT)"] --> Curated["Curated"] --> Serving["Serving"] --> Exports["Exports"]
   classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a

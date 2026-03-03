@@ -30,6 +30,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_PROFILES = {'daily', 'weekly', 'full'}
+PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 
 _DEFAULTS = SimpleNamespace(
     interval=60,
@@ -180,6 +181,11 @@ def _git_status_lines(root: Path) -> List[str]:
     return [line for line in (result.stdout or '').splitlines() if line.strip()]
 
 
+def _pre_push_guard_active(root: Path) -> bool:
+    """Return True when pre-push guard is active."""
+    return (root / PRE_PUSH_GUARD_RELATIVE).exists()
+
+
 def _build_autonomous_command(*, args: SimpleNamespace, evidence_tag: str) -> List[str]:
     """Build autonomous evolve command for one triggered run."""
     command = [
@@ -225,31 +231,38 @@ def _run(args: SimpleNamespace) -> int:
             cycle += 1
             status_lines = _git_status_lines(root)
             if status_lines:
-                triggered += 1
-                evidence_tag = '{0}_{1}_{2:03d}'.format(
-                    str(args.evidence_tag_prefix).strip() or 'auto_poll',
-                    _utc_stamp(),
-                    triggered,
-                )
-                command = _build_autonomous_command(args=args, evidence_tag=evidence_tag)
-                emit_line(
-                    'Poll cycle {0}: detected {1} changed paths; triggering autonomous evolve.'.format(
-                        cycle, len(status_lines)
-                    )
-                )
-                if bool(args.dry_run):
-                    emit_line('Dry run command: {0}'.format(' '.join(command)))
-                else:
-                    result = run_command(command, cwd=root, capture_output=True)
-                    _emit_stream(result.stdout or '')
-                    _emit_stream(result.stderr or '')
-                    if result.returncode != 0:
-                        exit_code = int(result.returncode)
-                        emit_line(
-                            'Autonomous run failed in cycle {0} with exit code {1}.'.format(
-                                cycle, result.returncode
-                            )
+                if _pre_push_guard_active(root):
+                    emit_line(
+                        'Poll cycle {0}: pre-push guard active; skipping autonomous trigger.'.format(
+                            cycle
                         )
+                    )
+                else:
+                    triggered += 1
+                    evidence_tag = '{0}_{1}_{2:03d}'.format(
+                        str(args.evidence_tag_prefix).strip() or 'auto_poll',
+                        _utc_stamp(),
+                        triggered,
+                    )
+                    command = _build_autonomous_command(args=args, evidence_tag=evidence_tag)
+                    emit_line(
+                        'Poll cycle {0}: detected {1} changed paths; triggering autonomous evolve.'.format(
+                            cycle, len(status_lines)
+                        )
+                    )
+                    if bool(args.dry_run):
+                        emit_line('Dry run command: {0}'.format(' '.join(command)))
+                    else:
+                        result = run_command(command, cwd=root, capture_output=True)
+                        _emit_stream(result.stdout or '')
+                        _emit_stream(result.stderr or '')
+                        if result.returncode != 0:
+                            exit_code = int(result.returncode)
+                            emit_line(
+                                'Autonomous run failed in cycle {0} with exit code {1}.'.format(
+                                    cycle, result.returncode
+                                )
+                            )
             else:
                 emit_line('Poll cycle {0}: no changes detected.'.format(cycle))
 

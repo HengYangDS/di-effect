@@ -5,9 +5,11 @@
 # ============================================================================
 
 import csv
+import re
 from pathlib import Path
 from typing import List
 from typing import Optional
+from urllib.parse import urlparse
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
@@ -125,6 +127,12 @@ CONFIG_ALLOWED_DIRS = {
     'tooling',
 }
 CONFIG_ALLOWED_FILES = {'README.md'}
+TOOLING_AUTOMATION_DIR = Path('.config/tooling/automation')
+LEARNING_SOURCES_PATH = TOOLING_AUTOMATION_DIR / 'learning_sources.txt'
+LEARNING_ALLOWLIST_PATH = TOOLING_AUTOMATION_DIR / 'learning_allowlist.txt'
+_ALLOWLIST_DOMAIN_RE = re.compile(
+    r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$'
+)
 
 # ============================================================================
 # Helpers
@@ -177,6 +185,91 @@ def _check_runtime_env(root: Path) -> list:
                 f'Runtime env templates must not include {RUNTIME_ENV_FILENAME}: {rel_path}'
             )
     return issues
+
+
+def _check_learning_automation_config(root: Path) -> list:
+    """Validate unattended learning source/allowlist config under .config/tooling/automation."""
+    issues = []
+    allowlist_path = root / LEARNING_ALLOWLIST_PATH
+    sources_path = root / LEARNING_SOURCES_PATH
+
+    allowlist: List[str] = []
+    if not allowlist_path.is_file():
+        issues.append(f'Missing learning allowlist: {LEARNING_ALLOWLIST_PATH.as_posix()}')
+    else:
+        seen_allowlist = set()
+        for line in read_text(allowlist_path, encoding='utf-8', errors='replace').splitlines():
+            token = line.strip().lstrip('\ufeff').lower()
+            if not token or token.startswith('#'):
+                continue
+            if token in seen_allowlist:
+                issues.append(
+                    f'Duplicate learning allowlist entry in {LEARNING_ALLOWLIST_PATH.as_posix()}: {token}'
+                )
+                continue
+            seen_allowlist.add(token)
+            if '://' in token or '/' in token:
+                issues.append(f'Invalid learning allowlist entry (must be bare domain): {token}')
+                continue
+            if _ALLOWLIST_DOMAIN_RE.match(token) is None:
+                issues.append(f'Invalid learning allowlist domain token: {token}')
+                continue
+            allowlist.append(token)
+        if not allowlist:
+            issues.append(
+                f'Learning allowlist must contain at least one domain: {LEARNING_ALLOWLIST_PATH.as_posix()}'
+            )
+
+    if not sources_path.is_file():
+        issues.append(f'Missing learning sources config: {LEARNING_SOURCES_PATH.as_posix()}')
+        return issues
+
+    sources: List[str] = []
+    seen_sources = set()
+    for line in read_text(sources_path, encoding='utf-8', errors='replace').splitlines():
+        url = line.strip().lstrip('\ufeff')
+        if not url or url.startswith('#'):
+            continue
+        if url in seen_sources:
+            issues.append(f'Duplicate learning source URL: {url}')
+            continue
+        seen_sources.add(url)
+        sources.append(url)
+
+    if not sources:
+        issues.append(
+            f'Learning sources config must include at least one URL: {LEARNING_SOURCES_PATH.as_posix()}'
+        )
+        return issues
+
+    for url in sources:
+        parsed = urlparse(url)
+        if parsed.scheme not in {'http', 'https'}:
+            issues.append(f'Learning source URL must use http/https: {url}')
+            continue
+        host = (parsed.netloc or '').lower().split(':', 1)[0]
+        if not host:
+            issues.append(f'Learning source URL missing host: {url}')
+            continue
+        if host in {'localhost', '127.0.0.1', '::1'}:
+            issues.append(f'Learning source URL host must not be local-only: {url}')
+            continue
+        if _ALLOWLIST_DOMAIN_RE.match(host) is None:
+            issues.append(f'Learning source host is not a valid domain: {url}')
+            continue
+        if allowlist and not _host_allowlisted(host, allowlist):
+            issues.append(
+                'Learning source host is not allowlisted in {0}: {1}'.format(
+                    LEARNING_ALLOWLIST_PATH.as_posix(),
+                    url,
+                )
+            )
+    return issues
+
+
+def _host_allowlisted(host: str, allowlist: List[str]) -> bool:
+    """Return True when host matches one allowlist domain or subdomain."""
+    return any(host == entry or host.endswith('.' + entry) for entry in allowlist)
 
 
 def _check_deprecated_ide_module(root: Path) -> list:
@@ -1118,6 +1211,7 @@ def main() -> int:
     issues.extend(_check_root_files(root))
     issues.extend(_check_config_root_entries(root))
     issues.extend(_check_runtime_env(root))
+    issues.extend(_check_learning_automation_config(root))
     issues.extend(_check_deprecated_ide_module(root))
     issues.extend(_check_lint_baselines(root))
     issues.extend(_check_lint_layout(root))
@@ -1128,7 +1222,8 @@ def main() -> int:
             emit_line(f'- {issue}')
         emit_line(
             'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs under'
-            ' .config/lint/{python,markdown,prose} with the approved filenames.'
+            ' .config/lint/{python,markdown,prose} with the approved filenames; learning automation config'
+            ' must stay in .config/tooling/automation.'
         )
         return 1
 

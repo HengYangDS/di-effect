@@ -21,4 +21,6 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Conda base dev env: `.config/tooling/conda/environment.yml` (ENV-01).
 - MCP runtime overrides: `.config/tooling/mcp/runtime.toml`.
 - Repo layout overrides: `.config/tooling/repo/layout.toml`.
+- Autonomous learning allowlist: `.config/tooling/automation/learning_allowlist.txt`.
+- Autonomous learning source set: `.config/tooling/automation/learning_sources.txt`.
 - Optional deps (pydantic split and pydantic2 profiles) are installed after env creation.

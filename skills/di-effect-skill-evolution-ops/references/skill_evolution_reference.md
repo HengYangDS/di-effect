@@ -27,6 +27,15 @@ Per-domain score:
 - Optional per-domain multiplier from
   `var/artifacts/skills/opportunity_weights.json` (`domain_multipliers`).
 
+Opportunity metadata (for unattended scheduling):
+
+- `confidence`: evidence reliability from multi-source signal density.
+- `novelty`: exploration value for new/dynamic domains.
+- `expected_roi`: estimated payoff from completion/reopen history + friction penalties.
+- `priority_score`: blended scheduling score used for automation ordering.
+- `stability_runs`: consecutive appearances of the same opportunity id.
+- `promotion_ready`: gating flag for unattended `create` actions (prevents one-shot noise).
+
 Weights are learned weekly by `tune_skill_opportunity_weights.py` from DECP-2 task outcomes:
 
 - Completion rate
@@ -73,6 +82,12 @@ python -m scripts.maintenance.discover_skill_opportunities
 
 # Sync ranked opportunities into DECP-2 tasks (create/reopen)
 python -m scripts.maintenance.sync_skill_evolution_tasks --apply
+
+# Sync with unattended risk filters
+python -m scripts.maintenance.sync_skill_evolution_tasks --apply \
+  --min-priority-score 20 \
+  --min-confidence 0.45 \
+  --min-expected-roi 0.25
 
 # Wider telemetry window
 python -m scripts.maintenance.discover_skill_opportunities --window-days 30 --top 20

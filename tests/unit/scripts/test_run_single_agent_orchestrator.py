@@ -1,0 +1,166 @@
+"""Tests for scripts.maintenance.run_single_agent_orchestrator."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from typer import BadParameter
+
+from scripts.maintenance import run_single_agent_orchestrator as orchestrator
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_validate_args_rejects_invalid_phase():
+    args = SimpleNamespace(profile='daily', phase='invalid', verify_mode='fast')
+    with pytest.raises(BadParameter):
+        orchestrator._validate_args(args)  # noqa: SLF001
+
+
+def test_build_decision_specs_merges_sources(tmp_path: Path):
+    refactor_path = tmp_path / 'var' / 'artifacts' / 'refactor' / 'opportunities.json'
+    skills_path = tmp_path / 'var' / 'artifacts' / 'skills' / 'opportunities.json'
+    refactor_path.parent.mkdir(parents=True, exist_ok=True)
+    skills_path.parent.mkdir(parents=True, exist_ok=True)
+    refactor_path.write_text(
+        json.dumps(
+            {
+                'opportunities': [
+                    {
+                        'id': 'ref-1',
+                        'score': 42,
+                        'domain': 'quality-gates',
+                        'goal': 'Split module',
+                        'action': 'split-module',
+                        'risk_budget': 'medium',
+                        'confidence': 'high',
+                        'files': ['scripts/run/run_policy.py'],
+                        'acceptance': ['a'],
+                    }
+                ]
+            },
+            ensure_ascii=True,
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    skills_path.write_text(
+        json.dumps(
+            {
+                'opportunities': [
+                    {
+                        'id': 'skill-1',
+                        'score': 30,
+                        'domain': 'skills-platform',
+                        'goal': 'Tune skill',
+                        'action': 'update-skill',
+                        'risk_budget': 'low',
+                        'confidence': 'medium',
+                        'files': ['skills/x/SKILL.md'],
+                        'acceptance': ['b'],
+                    }
+                ]
+            },
+            ensure_ascii=True,
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    specs, counts = orchestrator._build_decision_specs(  # noqa: SLF001
+        root=tmp_path,
+        max_decisions=10,
+    )
+    assert counts == {'refactor': 1, 'skills': 1}
+    assert len(specs) == 2
+    assert specs[0]['id'] == 'ref-1'
+    assert specs[1]['id'] == 'skill-1'
+
+
+def test_role_architect_writes_decision_specs(tmp_path: Path):
+    refactor_path = tmp_path / 'var' / 'artifacts' / 'refactor' / 'opportunities.json'
+    refactor_path.parent.mkdir(parents=True, exist_ok=True)
+    refactor_path.write_text(
+        json.dumps({'opportunities': [{'id': 'ref-1', 'score': 11}]}, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+    )
+    context = {
+        'root': tmp_path,
+        'max_decisions': 5,
+        'decision_specs_path': tmp_path / 'var' / 'artifacts' / 'autonomy' / 'decision_specs.json',
+    }
+    result = orchestrator._role_architect(context)  # noqa: SLF001
+    assert result['exit_code'] == 0
+    payload = json.loads(context['decision_specs_path'].read_text(encoding='utf-8'))
+    assert payload['items'][0]['id'] == 'ref-1'
+
+
+def test_role_governor_fails_when_budget_exceeded(monkeypatch, tmp_path: Path):
+    baseline = ['a.py']
+    monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: ['a.py', 'b.py', 'c.py'])
+    monkeypatch.setattr(
+        orchestrator,
+        'run_command',
+        lambda *_args, **_kwargs: SimpleNamespace(returncode=0, stdout='diff', stderr=''),
+    )
+    context = {
+        'root': tmp_path,
+        'artifact_root': tmp_path / 'var' / 'artifacts' / 'autonomy',
+        'baseline_changed': baseline,
+        'max_changed_files': 2,
+        'verifier_exit_code': 0,
+    }
+    result = orchestrator._role_governor(context)  # noqa: SLF001
+    assert result['status'] == 'failed'
+    assert result['exit_code'] == 3
+    assert 'changed_file_budget_exceeded' in result['reasons']
+    assert Path(result['rollback_patch']).exists()
+
+
+def test_run_cycle_emits_reports(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(orchestrator, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: [])
+    monkeypatch.setattr(
+        orchestrator,
+        '_ROLE_HANDLERS',
+        {
+            'scout': lambda _ctx: {'role': 'scout', 'status': 'ok', 'exit_code': 0},
+            'architect': lambda _ctx: {'role': 'architect', 'status': 'ok', 'exit_code': 0},
+            'executor': lambda _ctx: {'role': 'executor', 'status': 'ok', 'exit_code': 0},
+            'verifier': lambda _ctx: {'role': 'verifier', 'status': 'ok', 'exit_code': 0},
+            'governor': lambda _ctx: {'role': 'governor', 'status': 'ok', 'exit_code': 0},
+            'curator': lambda _ctx: {'role': 'curator', 'status': 'ok', 'exit_code': 0},
+        },
+    )
+    args = SimpleNamespace(
+        profile='daily',
+        phase='full',
+        verify_mode='fast',
+        artifact_root='var/artifacts/autonomy',
+        decision_specs_path='var/artifacts/autonomy/decision_specs.json',
+        verify_report_path='var/artifacts/autonomy/verify_report.json',
+        cycle_report_path='var/artifacts/autonomy/latest_cycle.json',
+        events_log_path='var/artifacts/autonomy/events.jsonl',
+        memory_db_path='var/tools/autonomy/memory/autonomy_memory.sqlite',
+        memory_log_path='var/artifacts/autonomy/memory_log.jsonl',
+        max_decisions=10,
+        max_changed_files=20,
+        continue_on_failure=True,
+        commit=False,
+        commit_message='x',
+        commit_retries=0,
+        commit_no_verify_fallback=True,
+        dry_run=True,
+    )
+    code = orchestrator._run_cycle(args)  # noqa: SLF001
+    assert code == 0
+    assert (tmp_path / 'var' / 'artifacts' / 'autonomy' / 'latest_cycle.json').exists()
+    assert (tmp_path / 'var' / 'artifacts' / 'autonomy' / 'events.jsonl').exists()
+    assert (tmp_path / 'var' / 'tools' / 'autonomy' / 'memory' / 'autonomy_memory.sqlite').exists()

@@ -56,3 +56,10 @@ def test_collect_issues_detects_missing_template_file(tmp_path: Path):
 
     issues = checker._collect_issues(tmp_path)  # noqa: SLF001
     assert any('Missing CI template' in issue for issue in issues)
+
+
+def test_shared_required_tokens_include_refactor_and_cross_platform_contract():
+    tokens = checker.SHARED_REQUIRED_TOKENS  # noqa: SLF001
+    assert any('discover_refactor_opportunities' in token for token in tokens)
+    assert any('discover_skill_opportunities' in token for token in tokens)
+    assert any('check_cross_platform_compat --report-path' in token for token in tokens)

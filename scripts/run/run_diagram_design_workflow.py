@@ -524,9 +524,9 @@ def _evaluate_renderer_quality(
         elk_metrics = _score_svg_layout(elk_files[name])
         dagre_scores.append(float(dagre_metrics['score']))
         elk_scores.append(float(elk_metrics['score']))
-        selected_renderer, tie_break = _select_renderer(
-            dagre_score=float(dagre_metrics['score']),
-            elk_score=float(elk_metrics['score']),
+        selected_renderer, tie_break = _select_renderer_by_quality(
+            dagre_metrics=dagre_metrics,
+            elk_metrics=elk_metrics,
         )
         renderer_counts[selected_renderer] += 1
         selected_source = dagre_files[name] if selected_renderer == 'dagre' else elk_files[name]
@@ -712,8 +712,10 @@ def _score_svg_layout(path: Path) -> Dict[str, object]:
     canvas_w, canvas_h = _parse_canvas_size(root)
     rects = _extract_node_rects(root)
     segments = _extract_edge_segments(root)
+    polylines = _extract_edge_polylines(root)
     overlaps = _count_rect_overlaps(rects)
     crossings = _count_segment_crossings(segments)
+    edge_node_hits = _count_edge_node_intersections(polylines, rects)
 
     if canvas_w <= 0.0 or canvas_h <= 0.0:
         canvas_w = 1.0
@@ -729,12 +731,14 @@ def _score_svg_layout(path: Path) -> Dict[str, object]:
     canvas_area = max(1.0, canvas_w * canvas_h)
     coverage = bbox_area / canvas_area
     aspect_ratio = canvas_w / max(canvas_h, 1.0)
-    # Aim for moderate coverage and wide readability ratio.
-    coverage_penalty = abs(coverage - 0.45) * 42.0
-    aspect_penalty = abs(aspect_ratio - 1.60) * 8.0
+    # Aim for moderate coverage and avoid extremely compressed aspect ratios.
+    coverage_penalty = min(18.0, abs(coverage - 0.45) * 30.0)
+    aspect_penalty = _aspect_ratio_penalty(aspect_ratio)
+    crossing_penalty = float(crossings) / float(max(len(segments), 1)) * 35.0 if segments else 0.0
     score = 100.0
-    score -= float(overlaps) * 7.0
-    score -= float(crossings) * 0.55
+    score -= float(overlaps) * 12.0
+    score -= float(edge_node_hits) * 9.0
+    score -= crossing_penalty
     score -= coverage_penalty
     score -= aspect_penalty
     score = max(0.0, min(100.0, score))
@@ -743,6 +747,7 @@ def _score_svg_layout(path: Path) -> Dict[str, object]:
         'nodes': len(rects),
         'overlaps': overlaps,
         'crossings': crossings,
+        'edge_node_hits': edge_node_hits,
         'coverage': round(coverage, 4),
         'aspect_ratio': round(aspect_ratio, 4),
     }
@@ -786,22 +791,54 @@ def _extract_edge_segments(
 ) -> List[Tuple[Tuple[float, float], Tuple[float, float]]]:
     """Extract coarse line segments from Mermaid edge paths."""
     segments: List[Tuple[Tuple[float, float], Tuple[float, float]]] = []
-    for path in root.iter():
-        if not str(path.tag).endswith('path'):
+    for points in _extract_edge_polylines(root):
+        if len(points) < 2:
             continue
-        d_attr = path.attrib.get('d', '')
-        segment = _path_to_segment(d_attr)
-        if segment is not None:
-            segments.append(segment)
+        segments.append((points[0], points[-1]))
     return segments
 
 
-def _path_to_segment(d_attr: str) -> Optional[Tuple[Tuple[float, float], Tuple[float, float]]]:
-    """Convert SVG path d-string to a start/end segment."""
+def _extract_edge_polylines(root: ET.Element) -> List[List[Tuple[float, float]]]:
+    """Extract coarse polylines from Mermaid edge paths."""
+    polylines: List[List[Tuple[float, float]]] = []
+    for path in _iter_edge_path_elements(root):
+        points = _path_to_points(path.attrib.get('d', ''))
+        if len(points) >= 2:
+            polylines.append(points)
+    return polylines
+
+
+def _iter_edge_path_elements(root: ET.Element) -> List[ET.Element]:
+    """Return Mermaid SVG path elements that represent graph edges."""
+    elements: List[ET.Element] = []
+    for path in root.iter():
+        if not str(path.tag).endswith('path'):
+            continue
+        classes = path.attrib.get('class', '')
+        if classes:
+            is_edge_path = (
+                'flowchart-link' in classes.split()
+                or path.attrib.get('data-edge') == 'true'
+                or path.attrib.get('data-et') == 'edge'
+            )
+            if not is_edge_path:
+                continue
+        elements.append(path)
+    return elements
+
+
+def _path_to_points(d_attr: str) -> List[Tuple[float, float]]:
+    """Convert SVG path d-string to a coarse polyline."""
     values = [_to_float(item) for item in _NUMBER_RE.findall(d_attr)]
     if len(values) < 4:
-        return None
-    return (values[0], values[1]), (values[-2], values[-1])
+        return []
+    points: List[Tuple[float, float]] = []
+    for index in range(0, len(values) - 1, 2):
+        point = (values[index], values[index + 1])
+        if points and points[-1] == point:
+            continue
+        points.append(point)
+    return points
 
 
 def _parse_translate(transform: str) -> Tuple[float, float]:
@@ -853,6 +890,97 @@ def _count_segment_crossings(
     return crossings
 
 
+def _count_edge_node_intersections(
+    polylines: List[List[Tuple[float, float]]],
+    rects: List[Tuple[float, float, float, float]],
+) -> int:
+    """Count edge polylines crossing node rectangles (excluding path endpoints)."""
+    hits = 0
+    for points in polylines:
+        if len(points) < 2:
+            continue
+        start = points[0]
+        end = points[-1]
+        source_idx = _nearest_rect_index(start, rects)
+        target_idx = _nearest_rect_index(end, rects)
+        for rect_index, rect in enumerate(rects):
+            if rect_index in (source_idx, target_idx):
+                continue
+            if _point_in_rect(start, rect) or _point_in_rect(end, rect):
+                continue
+            if _polyline_intersects_rect(points, rect):
+                hits += 1
+    return hits
+
+
+def _point_in_rect(point: Tuple[float, float], rect: Tuple[float, float, float, float]) -> bool:
+    """Return True when a point lies inside a rectangle."""
+    x, y = point
+    rx, ry, rw, rh = rect
+    return rx <= x <= (rx + rw) and ry <= y <= (ry + rh)
+
+
+def _nearest_rect_index(
+    point: Tuple[float, float],
+    rects: List[Tuple[float, float, float, float]],
+) -> Optional[int]:
+    """Return index of the rectangle whose center is closest to the given point."""
+    best_index: Optional[int] = None
+    best_distance = 0.0
+    for index, rect in enumerate(rects):
+        rx, ry, rw, rh = rect
+        cx = rx + (rw / 2.0)
+        cy = ry + (rh / 2.0)
+        distance = ((point[0] - cx) ** 2) + ((point[1] - cy) ** 2)
+        if best_index is None or distance < best_distance:
+            best_index = index
+            best_distance = distance
+    return best_index
+
+
+def _segment_intersects_rect(
+    segment: Tuple[Tuple[float, float], Tuple[float, float]],
+    rect: Tuple[float, float, float, float],
+) -> bool:
+    """Return True when a segment intersects a rectangle boundary."""
+    rx, ry, rw, rh = rect
+    corners = [
+        (rx, ry),
+        (rx + rw, ry),
+        (rx + rw, ry + rh),
+        (rx, ry + rh),
+    ]
+    edges = [
+        (corners[0], corners[1]),
+        (corners[1], corners[2]),
+        (corners[2], corners[3]),
+        (corners[3], corners[0]),
+    ]
+    return any(_segments_intersect(segment, edge) for edge in edges)
+
+
+def _polyline_intersects_rect(
+    points: List[Tuple[float, float]],
+    rect: Tuple[float, float, float, float],
+) -> bool:
+    """Return True when any polyline segment intersects a rectangle boundary."""
+    for start, end in zip(points, points[1:]):
+        if _point_in_rect(start, rect) and _point_in_rect(end, rect):
+            continue
+        if _segment_intersects_rect((start, end), rect):
+            return True
+    return False
+
+
+def _aspect_ratio_penalty(aspect_ratio: float) -> float:
+    """Return aspect-ratio penalty that tolerates standard wide flowcharts."""
+    if aspect_ratio < 0.8:
+        return (0.8 - aspect_ratio) * 20.0
+    if aspect_ratio > 6.0:
+        return (aspect_ratio - 6.0) * 6.0
+    return 0.0
+
+
 def _segments_intersect(
     seg_a: Tuple[Tuple[float, float], Tuple[float, float]],
     seg_b: Tuple[Tuple[float, float], Tuple[float, float]],
@@ -885,6 +1013,41 @@ def _select_renderer(*, dagre_score: float, elk_score: float) -> Tuple[str, bool
         return 'elk', False
     tie_renderer = max(_RENDERER_TIE_PREFERENCE, key=lambda name: _RENDERER_TIE_PREFERENCE[name])
     return tie_renderer, True
+
+
+def _select_renderer_by_quality(
+    *,
+    dagre_metrics: Dict[str, object],
+    elk_metrics: Dict[str, object],
+) -> Tuple[str, bool]:
+    """Select renderer with geometry-first preference before score tie-breaks."""
+    dagre_key = _renderer_quality_key('dagre', dagre_metrics)
+    elk_key = _renderer_quality_key('elk', elk_metrics)
+    if dagre_key > elk_key:
+        return 'dagre', False
+    if elk_key > dagre_key:
+        return 'elk', False
+    tie_renderer, _tie = _select_renderer(
+        dagre_score=float(dagre_metrics.get('score', 0.0)),
+        elk_score=float(elk_metrics.get('score', 0.0)),
+    )
+    return tie_renderer, True
+
+
+def _renderer_quality_key(renderer: str, metrics: Dict[str, object]) -> Tuple[float, ...]:
+    """Build selection key favoring low-overlap, low-obstruction, low-crossing layouts."""
+    overlaps = int(metrics.get('overlaps', 0))
+    edge_node_hits = int(metrics.get('edge_node_hits', 0))
+    crossings = int(metrics.get('crossings', 0))
+    score = float(metrics.get('score', 0.0))
+    tie_rank = float(_RENDERER_TIE_PREFERENCE.get(renderer, 0))
+    return (
+        -float(overlaps),
+        -float(edge_node_hits),
+        -float(crossings),
+        score,
+        tie_rank,
+    )
 
 
 def _score_mermaid_text(text: str) -> Dict[str, int]:

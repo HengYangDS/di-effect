@@ -5,8 +5,13 @@ import os
 import shutil
 import subprocess
 import sys
+from contextlib import contextmanager
+from contextlib import suppress
 from pathlib import Path
+from typing import Iterator
 from typing import List
+
+PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 
 
 def _run(command: List[str], *, cwd: Path) -> int:
@@ -29,6 +34,18 @@ def _repo_root() -> Path:
     if result.returncode != 0:
         return Path.cwd()
     return Path(result.stdout.strip())
+
+
+@contextmanager
+def _pre_push_guard(root: Path) -> Iterator[None]:
+    lock_path = root / PRE_PUSH_GUARD_RELATIVE
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text(f'pid={os.getpid()}\n', encoding='utf-8')
+    try:
+        yield
+    finally:
+        with suppress(FileNotFoundError):
+            lock_path.unlink()
 
 
 def main() -> int:
@@ -61,12 +78,13 @@ def main() -> int:
             ],
         ),
     ]
-    for label, command in steps:
-        sys.stdout.write(f'[pre-push] running {label}...\n')
-        code = _run(command, cwd=root)
-        if code != 0:
-            sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
-            return code
+    with _pre_push_guard(root):
+        for label, command in steps:
+            sys.stdout.write(f'[pre-push] running {label}...\n')
+            code = _run(command, cwd=root)
+            if code != 0:
+                sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
+                return code
     return 0
 
 

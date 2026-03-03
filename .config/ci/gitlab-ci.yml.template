@@ -288,6 +288,21 @@ tests:
         coverage_format: cobertura
         path: var/reports/tests/coverage.xml
 
+refactor-opportunity-discovery:
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  script:
+    - python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json
+    - python -m scripts.maintenance.discover_refactor_opportunities
+    - python -m scripts.maintenance.discover_skill_opportunities
+  artifacts:
+    when: always
+    paths:
+      - var/artifacts/refactor/
+      - var/artifacts/skills/
+      - var/reports/compliance/cross-platform-compat.json
+
 benchmarks:
   stage: test
   rules:

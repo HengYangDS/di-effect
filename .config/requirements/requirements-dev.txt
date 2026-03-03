@@ -4,6 +4,7 @@
 # Internal di-effect packages are excluded by default.
 
 # Package dependencies (from packages/*/pyproject.toml)
+apscheduler>=3.10.4,<4; python_version >= '3.8'
 async-generator>=1.10; python_version < '3.7'
 attrs==22.2.0; python_version < '3.7'
 attrs>=22.2.0; python_version >= '3.7'
@@ -23,6 +24,8 @@ pyrsistent==0.18.0; python_version < '3.7'
 pyrsistent>=0.18.0,<1.0; python_version >= '3.7'
 pytest>=6.0
 singledispatchmethod>=1.0; python_version < '3.8'
+sqlalchemy>=1.4,<2.0; python_version < '3.8'
+sqlalchemy>=1.4; python_version >= '3.8'
 tenacity>=8.0.0
 tomli>=1.0.0; python_version < '3.11'
 typer>=0.9.0,<0.11.0; python_version < '3.7'

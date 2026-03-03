@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import shutil
 from pathlib import Path
 
 from scripts.maintenance import heal_mcp_memory_root_pollution as heal
@@ -42,3 +43,22 @@ def test_heal_pollution_moves_files_and_writes_event(tmp_path: Path):
     payload = json.loads(lines[-1])
     assert payload['event'] == 'mcp_memory_root_heal'
     assert payload['moved']
+
+
+def test_lock_failure_reason_detection():
+    assert heal._is_lock_failure_reason('WinError 32') is True  # noqa: SLF001
+    assert heal._is_lock_failure_reason('another process is using this file') is True  # noqa: SLF001
+    assert heal._is_lock_failure_reason('permission denied') is False  # noqa: SLF001
+
+
+def test_heal_pollution_tolerates_locked_files(monkeypatch, tmp_path: Path):
+    source = tmp_path / '${MEMORY_DB_PATH}'
+    source.write_text('db', encoding='utf-8')
+
+    def _fake_move(src: str, dst: str):  # noqa: ANN001
+        _ = src, dst
+        raise PermissionError('[WinError 32] another process is using this file')
+
+    monkeypatch.setattr(shutil, 'move', _fake_move)
+    exit_code = heal._heal_pollution(tmp_path, [source])  # noqa: SLF001
+    assert exit_code == 0

@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
@@ -56,6 +57,12 @@ _FENCE_START_RE = re.compile(r'^\s*([`~]{3,})\s*mermaid(?:\s+.*)?$')
 _FENCE_END_RE = re.compile(r'^\s*([`~]{3,})\s*$')
 _INIT_RE = re.compile(r'^\s*%%\{init:\s*(\{.*\})\s*}%%\s*$')
 _VALID_RENDERERS = {'dagre', 'elk'}
+_LAYOUT_HOTSPOT_METRICS = ('overlaps', 'edge_node_hits')
+_LAYOUT_HOTSPOT_SPACING = {
+    'nodeSpacing': 72.0,
+    'rankSpacing': 88.0,
+    'padding': 14.0,
+}
 
 # ============================================================================
 # CLI
@@ -232,11 +239,20 @@ def _run(args: SimpleNamespace) -> int:
         repo=root,
         scope=normalized_scope,
     )
+    layout_boost_plan, layout_boost_summary = _build_layout_boost_plan(
+        manifest=manifest,
+        repo=root,
+        scope=normalized_scope,
+    )
+    plan_summary['layout_hotspot_entries'] = layout_boost_summary['entries_hotspots']
+    plan_summary['layout_hotspot_blocks'] = layout_boost_summary['blocks_targeted']
+    plan_summary['layout_hotspot_files'] = layout_boost_summary['files_targeted']
     plan_seconds = _round_seconds(time.perf_counter() - plan_started_at)
     apply_started_at = time.perf_counter()
     apply_result = _apply_plan(
         repo=root,
         plan=plan,
+        layout_boost_plan=layout_boost_plan,
         apply=args.apply,
         global_renderer=global_renderer,
     )
@@ -503,6 +519,65 @@ def _build_override_plan(
     )
 
 
+def _build_layout_boost_plan(
+    *,
+    manifest: Dict[str, object],
+    repo: Path,
+    scope: List[Path],
+) -> Tuple[Dict[str, Set[int]], Dict[str, int]]:
+    """Build per-file hotspot plan for extra Mermaid spacing hints."""
+    entries = manifest.get('entries', {})
+    plan: Dict[str, Set[int]] = {}
+    hotspot_entries = 0
+    skipped_entries = 0
+    out_of_scope_entries = 0
+
+    for item in entries.values() if isinstance(entries, dict) else []:
+        if not isinstance(item, dict):
+            skipped_entries += 1
+            continue
+        source_file = item.get('source_file', '')
+        block_index = item.get('block_index', 0)
+        selected_renderer = item.get('selected_renderer', '')
+        if not isinstance(source_file, str) or not source_file:
+            skipped_entries += 1
+            continue
+        if not isinstance(block_index, int) or block_index <= 0:
+            skipped_entries += 1
+            continue
+        if not isinstance(selected_renderer, str) or selected_renderer not in _VALID_RENDERERS:
+            skipped_entries += 1
+            continue
+        source_abs = normalize_path(Path(source_file), repo)
+        if not _path_in_scope(source_abs, scope):
+            out_of_scope_entries += 1
+            continue
+        selected_metrics = item.get(selected_renderer, {})
+        if not isinstance(selected_metrics, dict):
+            continue
+        is_hotspot = any(
+            isinstance(selected_metrics.get(metric), int) and selected_metrics.get(metric, 0) > 0
+            for metric in _LAYOUT_HOTSPOT_METRICS
+        )
+        if not is_hotspot:
+            continue
+        hotspot_entries += 1
+        file_plan = plan.setdefault(source_file, set())
+        file_plan.add(block_index)
+
+    blocks_targeted = sum(len(items) for items in plan.values())
+    return (
+        plan,
+        {
+            'entries_hotspots': hotspot_entries,
+            'entries_skipped': skipped_entries,
+            'entries_out_of_scope': out_of_scope_entries,
+            'files_targeted': len(plan),
+            'blocks_targeted': blocks_targeted,
+        },
+    )
+
+
 def _normalize_scope(*, scope: List[Path], repo: Path) -> List[Path]:
     """Normalize scope paths to absolute paths."""
     return [normalize_path(item, repo) for item in scope]
@@ -525,6 +600,7 @@ def _apply_plan(
     *,
     repo: Path,
     plan: Dict[str, Dict[int, str]],
+    layout_boost_plan: Dict[str, Set[int]],
     apply: bool,
     global_renderer: str,
 ) -> Dict[str, object]:
@@ -536,7 +612,9 @@ def _apply_plan(
 
     for rel_path in sorted(plan):
         block_plan = plan[rel_path]
-        blocks_targeted += len(block_plan)
+        layout_boost_blocks = layout_boost_plan.get(rel_path, set())
+        target_indexes = set(block_plan) | set(layout_boost_blocks)
+        blocks_targeted += len(target_indexes)
         abs_path = normalize_path(Path(rel_path), repo)
         if not abs_path.is_file():
             warnings.append('Source file not found: {0}'.format(rel_path))
@@ -545,6 +623,7 @@ def _apply_plan(
             path=abs_path,
             rel_path=rel_path,
             block_plan=block_plan,
+            layout_boost_blocks=layout_boost_blocks,
             apply=apply,
             global_renderer=global_renderer,
         )
@@ -566,6 +645,7 @@ def _apply_file_overrides(
     path: Path,
     rel_path: str,
     block_plan: Dict[int, str],
+    layout_boost_blocks: Optional[Set[int]] = None,
     apply: bool,
     global_renderer: str,
 ) -> Dict[str, object]:
@@ -581,16 +661,21 @@ def _apply_file_overrides(
     if not blocks:
         return {'changed': False, 'blocks_changed': 0, 'warnings': warnings}
 
+    if layout_boost_blocks is None:
+        layout_boost_blocks = set()
+
     blocks_by_index = {item['index']: item for item in blocks}
-    missing = sorted(set(block_plan) - set(blocks_by_index))
+    target_indexes = set(block_plan) | set(layout_boost_blocks)
+    missing = sorted(target_indexes - set(blocks_by_index))
     for idx in missing:
         warnings.append('{0}: missing Mermaid block index {1}'.format(rel_path, idx))
 
-    for idx in sorted(block_plan, reverse=True):
+    for idx in sorted(target_indexes, reverse=True):
         block = blocks_by_index.get(idx)
         if block is None:
             continue
-        desired = block_plan[idx]
+        desired = block_plan.get(idx, '')
+        apply_layout_boost = idx in layout_boost_blocks
         start = block['content_start']
         end = block['content_end']
         content_lines = updated[start : end + 1]
@@ -598,6 +683,7 @@ def _apply_file_overrides(
             content_lines=content_lines,
             desired_override=desired,
             global_renderer=global_renderer,
+            apply_layout_boost=apply_layout_boost,
         )
         if warn:
             warnings.append('{0}:{1} {2}'.format(rel_path, block['start_line'], warn))
@@ -668,8 +754,9 @@ def _update_block_renderer(
     content_lines: List[str],
     desired_override: str,
     global_renderer: str,
+    apply_layout_boost: bool = False,
 ) -> Tuple[List[str], bool, str]:
-    """Update or clear block-level renderer override."""
+    """Update block init payload for renderer override and optional spacing boost."""
     desired_renderer = desired_override if desired_override else global_renderer
     if desired_renderer not in _VALID_RENDERERS:
         return content_lines, False, 'invalid desired renderer'
@@ -677,12 +764,13 @@ def _update_block_renderer(
     working = list(content_lines)
     first_idx = _first_nonempty_index(working)
     if first_idx is None:
-        if desired_override:
-            return (
-                [_format_init_line({'flowchart': {'defaultRenderer': desired_override}})],
-                True,
-                '',
-            )
+        if desired_override or apply_layout_boost:
+            payload: Dict[str, object] = {}
+            if desired_override:
+                payload = {'flowchart': {'defaultRenderer': desired_override}}
+            if apply_layout_boost:
+                _set_payload_spacing_boost(payload=payload)
+            return ([_format_init_line(payload)], True, '')
         return working, False, ''
 
     init_match = _INIT_RE.match(working[first_idx])
@@ -699,6 +787,8 @@ def _update_block_renderer(
             payload=payload,
             desired_override=desired_override,
         )
+        if apply_layout_boost:
+            changed = _set_payload_spacing_boost(payload=payload) or changed
         if not changed:
             return working, False, ''
         if payload:
@@ -707,11 +797,14 @@ def _update_block_renderer(
             del working[first_idx]
         return working, True, ''
 
-    if not desired_override:
+    if not desired_override and not apply_layout_boost:
         return working, False, ''
-    working.insert(
-        first_idx, _format_init_line({'flowchart': {'defaultRenderer': desired_override}})
-    )
+    payload: Dict[str, object] = {}
+    if desired_override:
+        payload = {'flowchart': {'defaultRenderer': desired_override}}
+    if apply_layout_boost:
+        _set_payload_spacing_boost(payload=payload)
+    working.insert(first_idx, _format_init_line(payload))
     return working, True, ''
 
 
@@ -743,6 +836,23 @@ def _set_payload_renderer(*, payload: Dict[str, object], desired_override: str) 
     if isinstance(flowchart_after, dict) and not flowchart_after:
         payload.pop('flowchart', None)
         changed = True
+    return changed
+
+
+def _set_payload_spacing_boost(*, payload: Dict[str, object]) -> bool:
+    """Ensure hotspot spacing keys are present and at least baseline boost values."""
+    changed = False
+    flowchart = payload.get('flowchart')
+    if flowchart is None or not isinstance(flowchart, dict):
+        flowchart = {}
+        payload['flowchart'] = flowchart
+        changed = True
+    for key, minimum in _LAYOUT_HOTSPOT_SPACING.items():
+        current = flowchart.get(key)
+        target = max(float(current), minimum) if isinstance(current, (int, float)) else minimum
+        if current != target:
+            flowchart[key] = target
+            changed = True
     return changed
 
 

@@ -277,7 +277,9 @@ def _build_report(
     skill_catalog = _load_skill_catalog(skills_root)
     previous_payload = _load_json(output_path=previous_report_path)
     effective_scoring_path = scoring_weights_path or (root / SCORING_WEIGHTS_PATH_DEFAULT)
+    scoring_payload = _load_json(output_path=effective_scoring_path)
     scoring = _load_scoring_weights(effective_scoring_path)
+    outcome_stats = _extract_outcome_stats(scoring_payload)
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     domain_signals = _init_domain_signals()
 
@@ -298,9 +300,11 @@ def _build_report(
         domain_signals=domain_signals,
         existing_skills=skill_catalog,
         scoring=scoring,
+        outcome_stats=outcome_stats,
         top=top,
     )
     _apply_trends(opportunities, previous_payload)
+    _apply_stability(opportunities, previous_payload)
     metrics = _build_metrics(opportunities, previous_payload)
 
     return {
@@ -317,6 +321,7 @@ def _build_report(
         },
         'skills': sorted(skill_catalog.keys()),
         'scoring': scoring,
+        'outcome_stats': outcome_stats,
         'quality': quality,
         'metrics': metrics,
         'opportunities': opportunities,
@@ -593,6 +598,7 @@ def _rank_opportunities(
     domain_signals: Dict[str, Dict[str, object]],
     existing_skills: Dict[str, Dict[str, str]],
     scoring: Dict[str, object],
+    outcome_stats: Dict[str, object],
     top: int,
 ) -> List[Dict[str, object]]:
     """Rank domain signals into create/update opportunities."""
@@ -631,6 +637,39 @@ def _rank_opportunities(
             score += int(scoring.get('create_bonus') or 0)
         multiplier = _domain_multiplier(scoring, domain)
         score = round(score * multiplier)
+        confidence = _estimate_confidence(
+            task_hits=task_hits,
+            text_hits=text_hits,
+            blocked_hits=blocked_hits,
+            revisit_hits=revisit_hits,
+            gate_failures=gate_failures,
+            coverage_gap=coverage_gap,
+            dynamic_domain=dynamic_domain,
+            sample_count=len(signals['samples']) if isinstance(signals.get('samples'), list) else 0,
+        )
+        novelty = _estimate_novelty(
+            action=action,
+            dynamic_domain=dynamic_domain,
+            task_hits=task_hits,
+            text_hits=text_hits,
+            blocked_hits=blocked_hits,
+            revisit_hits=revisit_hits,
+        )
+        expected_roi = _estimate_expected_roi(
+            domain=domain,
+            action=action,
+            dynamic_domain=dynamic_domain,
+            revisit_hits=revisit_hits,
+            blocked_hits=blocked_hits,
+            gate_failures=gate_failures,
+            outcome_stats=outcome_stats,
+        )
+        priority_score = _priority_score(
+            score=score,
+            confidence=confidence,
+            novelty=novelty,
+            expected_roi=expected_roi,
+        )
         opportunity_id = '{0}:{1}:{2}'.format(action, suggested, domain)
         opportunities.append(
             {
@@ -640,7 +679,11 @@ def _rank_opportunities(
                 'target_skill': target_skill if has_skill else None,
                 'suggested_skill_name': suggested if action == 'create' else None,
                 'score': score,
+                'priority_score': priority_score,
                 'score_multiplier': multiplier,
+                'confidence': confidence,
+                'novelty': novelty,
+                'expected_roi': expected_roi,
                 'signals': {
                     'task_hits': task_hits,
                     'text_hits': text_hits,
@@ -662,10 +705,19 @@ def _rank_opportunities(
                     coverage_gap=coverage_gap,
                     dynamic_hits=dynamic_hits,
                     score_multiplier=multiplier,
+                    confidence=confidence,
+                    novelty=novelty,
+                    expected_roi=expected_roi,
                 ),
             }
         )
-    opportunities.sort(key=lambda item: (-int(item['score']), str(item['id'])))
+    opportunities.sort(
+        key=lambda item: (
+            -int(item.get('priority_score') or 0),
+            -int(item['score']),
+            str(item['id']),
+        )
+    )
     return opportunities[:top]
 
 
@@ -700,6 +752,42 @@ def _apply_trends(
             item['trend'] = 'down'
         else:
             item['trend'] = 'flat'
+
+
+def _apply_stability(
+    opportunities: List[Dict[str, object]],
+    previous_payload: Dict[str, object],
+) -> None:
+    """Attach stability and promotion readiness for unattended create actions."""
+    previous = previous_payload.get('opportunities')
+    previous_runs: Dict[str, int] = {}
+    if isinstance(previous, list):
+        for item in previous:
+            if not isinstance(item, dict):
+                continue
+            item_id = str(item.get('id') or '')
+            if not item_id:
+                continue
+            previous_runs[item_id] = int(item.get('stability_runs') or 1)
+
+    for item in opportunities:
+        item_id = str(item.get('id') or '')
+        action = str(item.get('action') or 'update')
+        domain = str(item.get('domain') or '')
+        confidence = float(item.get('confidence', 0.0) or 0.0)
+        dynamic_hits = 0
+        signals = item.get('signals')
+        if isinstance(signals, dict):
+            dynamic_hits = int(signals.get('dynamic_hits') or 0)
+        previous_run_count = previous_runs.get(item_id, 0)
+        stability_runs = previous_run_count + 1 if previous_run_count > 0 else 1
+        promotion_ready = True
+        if action == 'create':
+            promotion_ready = stability_runs >= 2 or confidence >= 0.80
+            if dynamic_hits > 0 and domain not in DOMAIN_SKILL_MAP:
+                promotion_ready = promotion_ready and stability_runs >= 2
+        item['stability_runs'] = stability_runs
+        item['promotion_ready'] = promotion_ready
 
 
 def _build_metrics(
@@ -771,8 +859,10 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     lines.append('')
     lines.append('## Ranked Opportunities')
     lines.append('')
-    lines.append('| rank | score | trend | action | domain | target | key signals |')
-    lines.append('| ---: | ---: | --- | --- | --- | --- | --- |')
+    lines.append(
+        '| rank | priority | score | confidence | roi | runs | ready | trend | action | domain | target | key signals |'
+    )
+    lines.append('| ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- |')
     opportunities = payload.get('opportunities', [])
     if isinstance(opportunities, list) and opportunities:
         for idx, item in enumerate(opportunities, start=1):
@@ -793,9 +883,14 @@ def _render_markdown(payload: Dict[str, object]) -> str:
                 )
             target = item.get('target_skill') or item.get('suggested_skill_name') or '-'
             lines.append(
-                '| {0} | {1} | {2} | {3} | {4} | `{5}` | {6} |'.format(
+                '| {0} | {1} | {2} | {3:.2f} | {4:.2f} | {5} | {6} | {7} | {8} | {9} | `{10}` | {11} |'.format(
                     idx,
+                    item.get('priority_score', 0),
                     item.get('score', 0),
+                    float(item.get('confidence', 0.0) or 0.0),
+                    float(item.get('expected_roi', 0.0) or 0.0),
+                    item.get('stability_runs', 1),
+                    'yes' if bool(item.get('promotion_ready', True)) else 'no',
                     item.get('trend', 'new'),
                     item.get('action', '-'),
                     item.get('domain', '-'),
@@ -804,7 +899,9 @@ def _render_markdown(payload: Dict[str, object]) -> str:
                 )
             )
     else:
-        lines.append('| 1 | 0 | flat | monitor | general | `-` | no actionable signals |')
+        lines.append(
+            '| 1 | 0 | 0 | 0.00 | 0.00 | 1 | yes | flat | monitor | general | `-` | no actionable signals |'
+        )
     lines.append('')
     lines.append('## Automation Loop')
     lines.append('')
@@ -953,6 +1050,134 @@ def _domain_multiplier(scoring: Dict[str, object], domain: str) -> float:
     return max(0.7, min(1.3, value))
 
 
+def _estimate_confidence(  # noqa: PLR0913
+    *,
+    task_hits: int,
+    text_hits: int,
+    blocked_hits: int,
+    revisit_hits: int,
+    gate_failures: int,
+    coverage_gap: float,
+    dynamic_domain: bool,
+    sample_count: int,
+) -> float:
+    """Estimate confidence of an opportunity from evidence breadth and depth."""
+    evidence_points = task_hits + text_hits + revisit_hits + blocked_hits + (2 * gate_failures)
+    source_kinds = 0
+    if task_hits > 0:
+        source_kinds += 1
+    if text_hits > 0:
+        source_kinds += 1
+    if revisit_hits > 0:
+        source_kinds += 1
+    if blocked_hits > 0:
+        source_kinds += 1
+    if gate_failures > 0 or coverage_gap > 0:
+        source_kinds += 1
+    raw = 0.20
+    raw += min(0.50, evidence_points / 20.0)
+    raw += min(0.20, source_kinds * 0.04)
+    raw += min(0.10, sample_count * 0.02)
+    if dynamic_domain:
+        raw -= 0.08
+    return round(_clamp(raw, 0.10, 0.99), 2)
+
+
+def _estimate_novelty(
+    *,
+    action: str,
+    dynamic_domain: bool,
+    task_hits: int,
+    text_hits: int,
+    blocked_hits: int,
+    revisit_hits: int,
+) -> float:
+    """Estimate opportunity novelty for exploration-vs-exploitation balance."""
+    novelty = 0.30
+    if action == 'create':
+        novelty += 0.20
+    if dynamic_domain:
+        novelty += 0.20
+    if task_hits == 0 and text_hits > 0:
+        novelty += 0.10
+    if blocked_hits > 0:
+        novelty += 0.10
+    if revisit_hits >= 3:
+        novelty -= 0.10
+    return round(_clamp(novelty, 0.05, 0.95), 2)
+
+
+def _estimate_expected_roi(  # noqa: PLR0913
+    *,
+    domain: str,
+    action: str,
+    dynamic_domain: bool,
+    revisit_hits: int,
+    blocked_hits: int,
+    gate_failures: int,
+    outcome_stats: Dict[str, object],
+) -> float:
+    """Estimate expected ROI from historical completion/reopen outcomes."""
+    completion, reopen, reliability = _domain_outcome_rates(
+        domain=domain,
+        outcome_stats=outcome_stats,
+    )
+    success = _clamp(completion * (1.0 - reopen), 0.0, 1.0)
+    effort_penalty = 0.85 if action == 'create' else 1.0
+    friction_penalty = _clamp(1.0 - (revisit_hits * 0.04 + blocked_hits * 0.03), 0.60, 1.0)
+    quality_penalty = _clamp(1.0 - gate_failures * 0.10, 0.70, 1.0)
+    dynamic_penalty = 0.90 if dynamic_domain else 1.0
+    reliability_factor = 0.80 + 0.20 * reliability
+    roi = success * effort_penalty * friction_penalty * quality_penalty * dynamic_penalty
+    roi *= reliability_factor
+    return round(_clamp(roi, 0.05, 0.99), 2)
+
+
+def _domain_outcome_rates(
+    *,
+    domain: str,
+    outcome_stats: Dict[str, object],
+) -> Tuple[float, float, float]:
+    """Return domain completion/reopen rates with reliability-aware fallback."""
+    prior_completion = 0.65
+    prior_reopen = 0.15
+    overall = outcome_stats.get('overall')
+    domains = outcome_stats.get('domains')
+    overall_completion = prior_completion
+    overall_reopen = prior_reopen
+    overall_samples = 0.0
+    if isinstance(overall, dict):
+        overall_completion = _safe_float(overall.get('completion_rate')) or overall_completion
+        overall_reopen = _safe_float(overall.get('reopen_rate')) or overall_reopen
+        overall_samples = _safe_float(overall.get('samples')) or 0.0
+    completion = overall_completion
+    reopen = overall_reopen
+    samples = overall_samples
+    if isinstance(domains, dict):
+        bucket = domains.get(domain)
+        if isinstance(bucket, dict):
+            completion = _safe_float(bucket.get('completion_rate')) or completion
+            reopen = _safe_float(bucket.get('reopen_rate')) or reopen
+            samples = _safe_float(bucket.get('samples')) or samples
+    reliability = _clamp(samples / 8.0, 0.0, 1.0)
+    blended_completion = completion * reliability + prior_completion * (1.0 - reliability)
+    blended_reopen = reopen * reliability + prior_reopen * (1.0 - reliability)
+    return (
+        _clamp(blended_completion, 0.0, 1.0),
+        _clamp(blended_reopen, 0.0, 1.0),
+        reliability,
+    )
+
+
+def _priority_score(*, score: int, confidence: float, novelty: float, expected_roi: float) -> int:
+    """Blend base score with quality/confidence metadata for scheduling."""
+    blended = float(score)
+    blended *= 0.65 + 0.35 * confidence
+    blended *= 0.75 + 0.25 * expected_roi
+    blended += novelty * 8.0
+    return round(max(0.0, blended))
+
+
 def _load_scoring_weights(path: Path) -> Dict[str, object]:
     """Load learned scoring profile from tuning output with safe fallbacks."""
     payload = _load_json(output_path=path)
@@ -985,6 +1210,45 @@ def _load_scoring_weights(path: Path) -> Dict[str, object]:
     return scoring
 
 
+def _extract_outcome_stats(payload: Dict[str, object]) -> Dict[str, object]:
+    """Extract domain/overall completion stats from tuning payload if available."""
+    default_overall = {'completion_rate': 0.65, 'reopen_rate': 0.15, 'samples': 0}
+    if not payload:
+        return {'overall': default_overall, 'domains': {}}
+    metrics = payload.get('metrics')
+    if not isinstance(metrics, dict):
+        return {'overall': default_overall, 'domains': {}}
+    overall_raw = metrics.get('overall')
+    overall = _normalize_outcome_bucket(overall_raw, default_overall)
+    domains_raw = metrics.get('domains')
+    domains: Dict[str, Dict[str, float]] = {}
+    if isinstance(domains_raw, dict):
+        for domain, value in domains_raw.items():
+            if not isinstance(value, dict):
+                continue
+            domains[str(domain)] = _normalize_outcome_bucket(value, overall)
+    return {'overall': overall, 'domains': domains}
+
+
+def _normalize_outcome_bucket(
+    bucket: object,
+    fallback: Dict[str, float],
+) -> Dict[str, float]:
+    """Normalize completion/reopen rate bucket."""
+    if not isinstance(bucket, dict):
+        return dict(fallback)
+    completion = _safe_float(bucket.get('completion_rate'))
+    reopen = _safe_float(bucket.get('reopen_rate'))
+    samples = _safe_float(bucket.get('samples'))
+    return {
+        'completion_rate': _clamp(
+            completion if completion is not None else fallback['completion_rate'], 0.0, 1.0
+        ),
+        'reopen_rate': _clamp(reopen if reopen is not None else fallback['reopen_rate'], 0.0, 1.0),
+        'samples': max(0.0, samples if samples is not None else fallback.get('samples', 0.0)),
+    }
+
+
 def _build_rationale(
     *,
     domain: str,
@@ -997,6 +1261,9 @@ def _build_rationale(
     coverage_gap: float,
     dynamic_hits: int,
     score_multiplier: float,
+    confidence: float,
+    novelty: float,
+    expected_roi: float,
 ) -> str:
     """Build a concise rationale string."""
     parts = [
@@ -1014,6 +1281,9 @@ def _build_rationale(
         parts.append('coverage_gap={0:.3f}'.format(coverage_gap))
     if abs(score_multiplier - 1.0) > 0.001:
         parts.append('score_multiplier={0:.2f}'.format(score_multiplier))
+    parts.append('confidence={0:.2f}'.format(confidence))
+    parts.append('novelty={0:.2f}'.format(novelty))
+    parts.append('expected_roi={0:.2f}'.format(expected_roi))
     return ', '.join(parts)
 
 
@@ -1065,6 +1335,15 @@ def _safe_float(raw: object) -> Optional[float]:
         return float(raw)
     except (TypeError, ValueError):
         return None
+
+
+def _clamp(value: float, minimum: float, maximum: float) -> float:
+    """Clamp a numeric value to [minimum, maximum]."""
+    if value < minimum:
+        return minimum
+    if value > maximum:
+        return maximum
+    return value
 
 
 def _utc_now() -> str:

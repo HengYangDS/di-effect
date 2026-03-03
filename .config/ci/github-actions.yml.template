@@ -317,6 +317,8 @@ jobs:
         run: python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json
       - name: Discover refactor opportunities
         run: python -m scripts.maintenance.discover_refactor_opportunities
+      - name: Discover skill opportunities
+        run: python -m scripts.maintenance.discover_skill_opportunities
       - name: Upload refactor opportunity artifacts
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -324,6 +326,7 @@ jobs:
           name: refactor-opportunities
           path: |
             var/artifacts/refactor
+            var/artifacts/skills
             var/reports/compliance/cross-platform-compat.json
           if-no-files-found: warn
 

@@ -54,6 +54,8 @@ def test_select_steps_filters_requested_stages():
         skip_cross_platform_autofix=False,
         skip_refactor_opportunity_scan=False,
         skip_refactor_task_sync=False,
+        skip_skill_opportunity_scan=False,
+        skip_skill_task_sync=False,
         skip_pre_commit=True,
         skip_policy=False,
         skip_tests=True,
@@ -70,6 +72,8 @@ def test_select_steps_can_skip_template_check_stage():
         skip_cross_platform_autofix=False,
         skip_refactor_opportunity_scan=False,
         skip_refactor_task_sync=False,
+        skip_skill_opportunity_scan=False,
+        skip_skill_task_sync=False,
         skip_pre_commit=False,
         skip_policy=False,
         skip_tests=False,
@@ -120,6 +124,8 @@ def test_select_steps_can_skip_refactor_stages():
         skip_cross_platform_autofix=False,
         skip_refactor_opportunity_scan=True,
         skip_refactor_task_sync=True,
+        skip_skill_opportunity_scan=False,
+        skip_skill_task_sync=False,
         skip_pre_commit=False,
         skip_policy=False,
         skip_tests=False,
@@ -133,6 +139,56 @@ def test_validate_options_rejects_refactor_sync_without_discovery():
         check_hosted_templates=False,
         auto_sync_refactor_tasks=True,
         auto_discover_refactor_opportunities=False,
+        auto_sync_skill_tasks=False,
+        auto_discover_skill_opportunities=False,
     )
     with pytest.raises(ValueError, match='--auto-sync-refactor-tasks requires'):
+        run_ci_pipeline._validate_options(args)  # noqa: SLF001
+
+
+def test_build_steps_can_include_skill_scan_and_task_sync():
+    steps = run_ci_pipeline._build_steps(  # noqa: SLF001
+        'fast',
+        auto_discover_skill_opportunities=True,
+        auto_sync_skill_tasks=True,
+    )
+    assert steps[0]['name'] == 'skill_opportunity_scan'
+    assert 'scripts.maintenance.discover_skill_opportunities' in steps[0]['command']
+    assert steps[1]['name'] == 'skill_task_sync'
+    assert 'scripts.maintenance.sync_skill_evolution_tasks' in steps[1]['command']
+    assert '--apply' in steps[1]['command']
+
+
+def test_select_steps_can_skip_skill_stages():
+    steps = run_ci_pipeline._build_steps(  # noqa: SLF001
+        'full',
+        auto_discover_skill_opportunities=True,
+        auto_sync_skill_tasks=True,
+    )
+    selected = run_ci_pipeline._select_steps(  # noqa: SLF001
+        steps,
+        skip_template_check=False,
+        skip_docs_opportunity_scan=False,
+        skip_cross_platform_autofix=False,
+        skip_refactor_opportunity_scan=False,
+        skip_refactor_task_sync=False,
+        skip_skill_opportunity_scan=True,
+        skip_skill_task_sync=True,
+        skip_pre_commit=False,
+        skip_policy=False,
+        skip_tests=False,
+    )
+    assert [step['name'] for step in selected] == ['pre_commit', 'policy', 'tests']
+
+
+def test_validate_options_rejects_skill_sync_without_discovery():
+    args = SimpleNamespace(
+        hosted_templates_require_present=False,
+        check_hosted_templates=False,
+        auto_sync_refactor_tasks=False,
+        auto_discover_refactor_opportunities=False,
+        auto_sync_skill_tasks=True,
+        auto_discover_skill_opportunities=False,
+    )
+    with pytest.raises(ValueError, match='--auto-sync-skill-tasks requires'):
         run_ci_pipeline._validate_options(args)  # noqa: SLF001

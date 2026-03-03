@@ -210,6 +210,81 @@ def test_collect_dry_duplicate_signals_detects_shared_kernel(tmp_path: Path):
     assert all(str(item.get('action')) == 'extract-shared-kernel' for item in rows)
 
 
+def test_collect_semantic_clone_signals_detects_cross_domain_cluster(tmp_path: Path):
+    files = [
+        tmp_path / 'packages' / 'alpha.py',
+        tmp_path / 'scripts' / 'beta.py',
+        tmp_path / 'tools' / 'gamma.py',
+        tmp_path / 'skills' / 'delta.py',
+    ]
+    snippets = [
+        [
+            'def evaluate_alpha(records):',
+            '    score = 0',
+            '    for record in records:',
+            '        if record > 10:',
+            '            score += record * 2',
+            '        else:',
+            '            score += record - 1',
+            '    if score > 120:',
+            '        return score // 3',
+            '    return score',
+            '',
+        ],
+        [
+            'def evaluate_beta(items):',
+            '    total = 0',
+            '    for item in items:',
+            '        if item >= 11:',
+            '            total += item * 2',
+            '        else:',
+            '            total += item - 1',
+            '    if total > 125:',
+            '        return total // 3',
+            '    return total',
+            '',
+        ],
+        [
+            'def evaluate_gamma(payload):',
+            '    amount = 0',
+            '    for value in payload:',
+            '        if value > 9:',
+            '            amount += value * 2',
+            '        else:',
+            '            amount += value - 1',
+            '    if amount > 140:',
+            '        return amount // 3',
+            '    return amount',
+            '',
+        ],
+        [
+            'def evaluate_delta(batch):',
+            '    output = 0',
+            '    for entry in batch:',
+            '        if entry > 8:',
+            '            output += entry * 2',
+            '        else:',
+            '            output += entry - 1',
+            '    if output > 160:',
+            '        return output // 3',
+            '    return output',
+            '',
+        ],
+    ]
+    for path, lines in zip(files, snippets):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('\n'.join(lines), encoding='utf-8')
+
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_semantic_clone_signals(profiles)  # noqa: SLF001
+    rows = [item for item in signals if str(item.get('signal')) == 'semantic_clone_cluster']
+    assert any(str(item.get('path')) == 'packages/alpha.py' for item in rows)
+    item = next(row for row in rows if str(row.get('path')) == 'packages/alpha.py')
+    assert item['action'] == 'unify-shared-substrate'
+    assert int(item['details']['max_cluster_size']) >= 3
+    assert int(item['details']['max_domain_count']) >= 3
+
+
 def test_collect_solid_signals_flags_large_responsibility_surface(tmp_path: Path):
     module = tmp_path / 'packages' / 'mega_module.py'
     module.parent.mkdir(parents=True, exist_ok=True)
@@ -316,6 +391,54 @@ def test_collect_layer_boundary_signals_flags_cross_layer_import(tmp_path: Path)
     violations = item['details']['violations']
     assert 'packages-imports-scripts' in violations
     assert 'packages-imports-tests' in violations
+
+
+def test_collect_ir_substrate_signals_detects_cross_domain_ir_hint(tmp_path: Path):
+    files = [
+        tmp_path / 'packages' / 'trade_schema.py',
+        tmp_path / 'scripts' / 'trade_schema.py',
+        tmp_path / 'tools' / 'trade_schema.py',
+    ]
+    for path in files:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('def normalize(payload):\n    return payload\n', encoding='utf-8')
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_ir_substrate_signals(profiles)  # noqa: SLF001
+    assert len(signals) == 1
+    item = signals[0]
+    assert item['signal'] == 'ir_substrate_candidate'
+    assert item['action'] == 'introduce-ir-substrate'
+    assert item['details']['file_count'] == 3
+
+
+def test_collect_rust_offload_signals_flags_hotspot_candidate(tmp_path: Path):
+    module = tmp_path / 'packages' / 'hotspot_kernel.py'
+    module.parent.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for index in range(18):
+        lines.extend(
+            [
+                'def stage_{0}(payload):'.format(index),
+                '    total = 0',
+                '    for item in payload:',
+                '        if item % 2 == 0:',
+                '            total += item',
+                '        else:',
+                '            total -= item',
+                '    if total > 100:',
+                '        return total // 2',
+                '    return total',
+                '',
+            ]
+        )
+    lines.extend('x = {0}'.format(i) for i in range(300))
+    module.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_rust_offload_signals(profiles)  # noqa: SLF001
+    assert len(signals) == 1
+    item = signals[0]
+    assert item['signal'] == 'rust_offload_candidate'
+    assert item['action'] == 'pilot-rust-offload'
 
 
 def test_select_top_with_principle_coverage_keeps_core_principles():

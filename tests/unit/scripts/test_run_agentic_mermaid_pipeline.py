@@ -74,6 +74,41 @@ def test_build_override_plan_filters_scope(tmp_path):
     assert summary['entries_out_of_scope'] == 1
 
 
+def test_build_layout_boost_plan_collects_hotspots():
+    manifest = {
+        'entries': {
+            'a.svg': {
+                'source_file': 'docs/a.md',
+                'block_index': 1,
+                'selected_renderer': 'elk',
+                'elk': {'overlaps': 0, 'crossings': 1, 'edge_node_hits': 1},
+            },
+            'b.svg': {
+                'source_file': 'docs/a.md',
+                'block_index': 2,
+                'selected_renderer': 'dagre',
+                'dagre': {'overlaps': 0, 'crossings': 0, 'edge_node_hits': 0},
+            },
+            'c.svg': {
+                'source_file': '',
+                'block_index': 1,
+                'selected_renderer': 'elk',
+                'elk': {'overlaps': 1, 'crossings': 0, 'edge_node_hits': 0},
+            },
+        }
+    }
+    plan, summary = run_agentic_mermaid_pipeline._build_layout_boost_plan(  # noqa: SLF001
+        manifest=manifest,
+        repo=Path.cwd(),
+        scope=[Path.cwd()],
+    )
+    assert plan == {'docs/a.md': {1}}
+    assert summary['entries_hotspots'] == 1
+    assert summary['entries_skipped'] == 1
+    assert summary['blocks_targeted'] == 1
+    assert summary['files_targeted'] == 1
+
+
 def test_extract_mermaid_blocks_returns_block_indexes():
     lines = [
         '# Title',
@@ -139,6 +174,22 @@ def test_update_block_renderer_warns_on_invalid_init_json():
     assert new_lines == content
 
 
+def test_update_block_renderer_adds_spacing_boost_without_renderer_override():
+    new_lines, changed, warning = run_agentic_mermaid_pipeline._update_block_renderer(  # noqa: SLF001
+        content_lines=['flowchart LR', 'A --> B'],
+        desired_override='',
+        global_renderer='elk',
+        apply_layout_boost=True,
+    )
+    assert changed is True
+    assert warning == ''
+    assert new_lines[0].startswith('%%{init:')
+    assert 'nodeSpacing' in new_lines[0]
+    assert 'rankSpacing' in new_lines[0]
+    assert 'padding' in new_lines[0]
+    assert 'defaultRenderer' not in new_lines[0]
+
+
 def test_apply_file_overrides_writes_changes_when_apply_true(tmp_path):
     md_path = tmp_path / 'docs/a.md'
     md_path.parent.mkdir(parents=True, exist_ok=True)
@@ -168,6 +219,39 @@ def test_apply_file_overrides_writes_changes_when_apply_true(tmp_path):
     content = md_path.read_text(encoding='utf-8')
     assert 'defaultRenderer' in content
     assert 'dagre' in content
+
+
+def test_apply_file_overrides_applies_layout_boost(tmp_path):
+    md_path = tmp_path / 'docs/a.md'
+    md_path.parent.mkdir(parents=True, exist_ok=True)
+    md_path.write_text(
+        '\n'.join(
+            [
+                '# A',
+                '',
+                '```mermaid',
+                'flowchart LR',
+                'A --> B',
+                '```',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    result = run_agentic_mermaid_pipeline._apply_file_overrides(  # noqa: SLF001
+        path=md_path,
+        rel_path='docs/a.md',
+        block_plan={1: ''},
+        layout_boost_blocks={1},
+        apply=True,
+        global_renderer='elk',
+    )
+    assert result['changed'] is True
+    assert result['blocks_changed'] == 1
+    content = md_path.read_text(encoding='utf-8')
+    assert 'nodeSpacing' in content
+    assert 'rankSpacing' in content
+    assert 'padding' in content
 
 
 def test_read_global_renderer_reads_mermaid_config(tmp_path):

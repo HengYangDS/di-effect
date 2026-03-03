@@ -72,10 +72,10 @@ ci-autofix:
 	python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform
 
 ci-autopilot-detect:
-	python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities
+	python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-discover-skill-opportunities
 
 ci-autopilot-sync:
-	python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks
+	python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks
 
 gitleaks:
 	python -m scripts.run.run_gitleaks_local
@@ -94,6 +94,7 @@ ci-prepare-gitlab:
 
 ci-templates-check:
 	python -m scripts.sync.sync_ci_templates --target github,gitlab --check
+	python -m scripts.checks.check_ci_template_consistency
 
 ci-templates-consistency:
 	python -m scripts.checks.check_ci_template_consistency

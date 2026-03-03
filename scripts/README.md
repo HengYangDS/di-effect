@@ -23,7 +23,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/discover_skill_opportunities.py`: mine DECP-2 events, assumptions, and
   quality reports to produce a ranked skill evolution backlog under `var/artifacts/skills/`,
   including event text/domain hints, blocked-state friction, and dynamic-domain discovery from
-  emerging path patterns.
+  emerging path patterns. Emits `confidence`, `novelty`, `expected_roi`, and `priority_score`
+  for unattended scheduling, plus `stability_runs`/`promotion_ready` for create-action gating.
 - `scripts/maintenance/tune_skill_opportunity_weights.py`: learn scoring weights weekly from
   DECP-2 skill-opportunity task outcomes (completion/reopen/regression) and write
   `var/artifacts/skills/opportunity_weights.json`; supports
@@ -31,7 +32,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   self-evolution.
 - `scripts/maintenance/sync_skill_evolution_tasks.py`: convert top-ranked skill opportunities into
   deduplicated DECP-2 tasks (create/reopen) and emit
-  `var/artifacts/skills/opportunity_tasks.json` for unattended loop tracing.
+  `var/artifacts/skills/opportunity_tasks.json` for unattended loop tracing. Supports risk filters
+  (`--min-priority-score`, `--min-confidence`, `--min-expected-roi`) to suppress noisy automation.
 - `scripts/maintenance/auto_optimize_docs.py`: discover Markdown/Mermaid optimization opportunities
   on changed docs, auto-apply safe normalizations + Mermaid agentic optimization, then run
   post-checks and emit a report at `var/artifacts/docs/auto-optimize/report.json`.
@@ -46,6 +48,17 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/schedule_autonomous_evolve.py`: manage Windows Task Scheduler entries for
   autonomous runs; supports optional `--include-poll` minute-based trigger that calls
   `run_autonomous_if_dirty --once`.
+- `scripts/maintenance/run_single_agent_orchestrator.py`: execute a role-based single-agent cycle
+  (`scout -> architect -> executor -> verifier -> governor -> curator`) and emit structured
+  artifacts (`decision_specs.json`, `verify_report.json`, cycle report, SQLite/JSONL memory log).
+- `scripts/maintenance/run_local_scheduler.py`: run cross-platform local APScheduler loop with
+  SQLite jobstore, file lock, heartbeat, and periodic jobs (single-agent cycle, dirty poll,
+  learning tune).
+- `scripts/maintenance/ingest_external_knowledge.py`: ingest allowlisted online references into
+  local learning snapshots (`var/artifacts/learning/`) and SQLite memory
+  (`var/tools/autonomy/memory/learning_memory.sqlite`), driven by
+  `.config/tooling/automation/learning_sources.txt` and
+  `.config/tooling/automation/learning_allowlist.txt`.
 
 ---
 
@@ -76,7 +89,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_ci_pipeline.py`: cross-platform local CI orchestrator
   (`--mode full|fast`, optional hosted template checks, optional `--auto-fix-cross-platform` which
   also emits `var/reports/compliance/cross-platform-compat.json`, optional
-  `--auto-discover-refactor-opportunities`, and optional `--auto-sync-refactor-tasks`).
+  `--auto-discover-refactor-opportunities`, optional `--auto-sync-refactor-tasks`, optional
+  `--auto-discover-skill-opportunities`, and optional `--auto-sync-skill-tasks`).
 - `scripts/run/run_gitleaks_local.py`: run pre-commit gitleaks and optional local `.bin/gitleaks`
   JSON report generation.
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.

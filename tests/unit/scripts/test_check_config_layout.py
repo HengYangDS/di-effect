@@ -166,3 +166,46 @@ def test_check_principle_consistency_reports_deterministic_list_violation():
     assert (
         'principles.deterministic_lists requires markdown.unordered_list_style = "dash"' in issues
     )
+
+
+def test_check_learning_automation_config_passes(tmp_path):
+    automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
+    automation_dir.mkdir(parents=True, exist_ok=True)
+    (automation_dir / 'learning_allowlist.txt').write_text(
+        'docs.python.org\nplatform.openai.com\n',
+        encoding='utf-8',
+    )
+    (automation_dir / 'learning_sources.txt').write_text(
+        'https://docs.python.org/3/library/pathlib.html\n'
+        'https://platform.openai.com/docs/guides/agents\n',
+        encoding='utf-8',
+    )
+    issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_learning_automation_config_reports_non_allowlisted_host(tmp_path):
+    automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
+    automation_dir.mkdir(parents=True, exist_ok=True)
+    (automation_dir / 'learning_allowlist.txt').write_text('docs.python.org\n', encoding='utf-8')
+    (automation_dir / 'learning_sources.txt').write_text(
+        'https://docs.python.org/3/\nhttps://example.com/docs\n',
+        encoding='utf-8',
+    )
+    issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
+    assert any('not allowlisted' in issue for issue in issues)
+
+
+def test_check_learning_automation_config_reports_invalid_allowlist_entry(tmp_path):
+    automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
+    automation_dir.mkdir(parents=True, exist_ok=True)
+    (automation_dir / 'learning_allowlist.txt').write_text(
+        'https://docs.python.org/3/\n',
+        encoding='utf-8',
+    )
+    (automation_dir / 'learning_sources.txt').write_text(
+        'https://docs.python.org/3/\n',
+        encoding='utf-8',
+    )
+    issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
+    assert any('bare domain' in issue for issue in issues)

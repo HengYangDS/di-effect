@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-03
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
@@ -35,9 +35,14 @@ In scope:
 
 Out of scope:
 
-- Scheduled automation or timers (use external schedulers for scheduling).
 - Changes to public APIs without ADR updates.
 - Security or destructive operations without explicit approval.
+
+Scheduling note:
+
+- Unattended scheduling is supported by `python -m scripts.maintenance.run_local_scheduler`.
+- Platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is an
+  operational layer on top of the same scheduler command.
 
 ---
 
@@ -52,6 +57,79 @@ Out of scope:
 - Revisit flag: `revisit=true` marks items that require explicit follow-up.
 - Creative-Destructive Mode: explicit opt-in path for high-impact refactors with enforced
   convergence to DRY/SOLID/MECE/SSOT.
+
+---
+
+## Unattended Startup (Cross-Platform)
+
+> **Section Goal**: Provide an executable baseline so the autonomy scheduler survives restarts.
+
+Canonical scheduler command:
+
+```bash
+python -m scripts.maintenance.run_local_scheduler --profile daily --cycle-phase full --verify-mode fast
+```
+
+Windows (Task Scheduler at logon):
+
+1. Create wrapper script under `var/tools/autonomy/startup/run_local_scheduler.cmd`:
+
+```text
+@echo off
+cd /d C:\path\to\repo
+python -m scripts.maintenance.run_local_scheduler --profile daily --cycle-phase full --verify-mode fast >> var\tools\autonomy\logs\scheduler.stdout.log 2>> var\tools\autonomy\logs\scheduler.stderr.log
+```
+
+1. Register startup task:
+
+```powershell
+schtasks /Create /TN "di-effect-local-scheduler" /SC ONLOGON /TR "C:\path\to\repo\var\tools\autonomy\startup\run_local_scheduler.cmd" /F
+```
+
+Linux (systemd user service):
+
+1. Create `~/.config/systemd/user/di-effect-local-scheduler.service`:
+
+```ini
+[Unit]
+Description=di-effect local autonomy scheduler
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/repo
+ExecStart=/path/to/python -m scripts.maintenance.run_local_scheduler --profile daily --cycle-phase full --verify-mode fast
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target
+```
+
+1. Enable and start:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now di-effect-local-scheduler.service
+```
+
+macOS (launchd LaunchAgent):
+
+1. Create `~/Library/LaunchAgents/com.di_effect.local_scheduler.plist` with `ProgramArguments`
+   set to the canonical scheduler command and `RunAtLoad=true`, `KeepAlive=true`.
+
+1. Load and persist:
+
+```bash
+launchctl unload ~/Library/LaunchAgents/com.di_effect.local_scheduler.plist >/dev/null 2>&1 || true
+launchctl load -w ~/Library/LaunchAgents/com.di_effect.local_scheduler.plist
+```
+
+Operational checks:
+
+- Heartbeat file updates: `var/artifacts/autonomy/heartbeat.json`
+- Scheduler state: `var/artifacts/autonomy/scheduler_state.json`
+- Job run journal: `var/artifacts/autonomy/scheduler_runs.jsonl`
 
 ---
 

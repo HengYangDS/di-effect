@@ -101,6 +101,7 @@ products and services
 ### Workflow 1: New Data Product Launch
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
 graph LR
     Define["Define Standards"]
     Quality["Quality Gates"]
@@ -137,7 +138,7 @@ graph LR
 ### Workflow 2: Compliance & Audit
 
 ```mermaid
-%%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 56.0, "padding": 12.0, "rankSpacing": 68.0}}}%%
 graph TD
     Access["Access Setup"]
     Audit["Audit Trail"]
@@ -169,6 +170,7 @@ graph TD
 ### Workflow 3: Incident Response
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
 graph LR
     Detect["Detect Anom"]
     Assess["Assess Impact"]
