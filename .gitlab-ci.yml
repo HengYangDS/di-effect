@@ -73,6 +73,20 @@ mcp_hygiene:
   rules:
   - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   - if: $CI_COMMIT_BRANCH
+agentic_mermaid:
+  stage: validate
+  script:
+  - apt-get update
+  - apt-get install -y nodejs npm
+  - python -m scripts.run.run_agentic_mermaid_pipeline --run-workflow --dry-run --fail-on-pending --max-warnings 0 --compare-root . --no-compare-cache docs examples README.md
+  artifacts:
+    when: always
+    paths:
+    - var/artifacts/docs/diagram-design/
+    - var/artifacts/docs/mermaid/layout-compare/
+  rules:
+  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  - if: $CI_COMMIT_BRANCH == "dev"
 sync_master:
   stage: sync
   needs:
@@ -80,6 +94,7 @@ sync_master:
   - compliance_report
   - tests_fast
   - mcp_hygiene
+  - agentic_mermaid
   variables:
     GIT_STRATEGY: fetch
     GIT_DEPTH: '0'
