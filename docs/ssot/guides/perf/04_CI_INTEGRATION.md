@@ -321,7 +321,7 @@ python -m scripts.benchmarks.baseline save v1.2.0
 ```yaml
 on:
   schedule:
-   - cron: '0 0 * * 0'  # Sunday midnight
+  - cron: '0 0 * * 0'  # Sunday midnight
 ```
 
 ---

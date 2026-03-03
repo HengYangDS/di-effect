@@ -483,11 +483,33 @@ def _build_mermaid_pipeline_command(*, args: SimpleNamespace, rel_scope: List[st
     return command
 
 
+def _build_mermaid_label_normalization_commands(
+    *,
+    rel_scope: List[str],
+    max_segment_len: int,
+) -> List[CommandSpec]:
+    """Build Mermaid label normalization commands."""
+    command = build_module_command(
+        'scripts.maintenance.normalize_mermaid_long_labels',
+        '--max-segment-len',
+        str(max_segment_len),
+    )
+    command.extend(rel_scope)
+    return [
+        CommandSpec(
+            label='Normalize Mermaid long labels',
+            command=command,
+        )
+    ]
+
+
 def _build_post_check_commands(
     *,
     rel_scope: List[str],
     include_lint: bool,
     include_mermaid: bool,
+    include_mermaid_label_len: bool,
+    max_label_len: int,
 ) -> List[CommandSpec]:
     """Build post-action check commands."""
     checks = [
@@ -515,6 +537,20 @@ def _build_post_check_commands(
                 ),
             )
         )
+    if include_mermaid_label_len:
+        checks.append(
+            CommandSpec(
+                label='Check Mermaid label length',
+                command=build_module_command(
+                    'scripts.checks.check_mermaid_label_len',
+                    '--root',
+                    '.',
+                    '--max-len',
+                    str(max_label_len),
+                    *rel_scope,
+                ),
+            )
+        )
     return checks
 
 
@@ -527,12 +563,23 @@ def _build_action_specs(
     """Build action specs from detected opportunities and options."""
     specs: List[CommandSpec] = []
     totals = detected.get('totals') if isinstance(detected, dict) else {}
-    mermaid_blocks = 0
+    mermaid_renderer_actionable = 0
+    mermaid_label_actionable = 0
     if isinstance(totals, dict):
-        mermaid_blocks = int(totals.get('mermaid_blocks', 0))
+        mermaid_renderer_actionable = int(totals.get('mermaid_inline_default_renderer', 0)) + int(
+            totals.get('mermaid_legacy_neutral_theme', 0)
+        )
+        mermaid_label_actionable = int(totals.get('mermaid_long_labels', 0))
     if args.optimize_markdown:
         specs.extend(_build_markdown_normalization_commands(rel_scope=rel_scope))
-    if args.optimize_mermaid and mermaid_blocks > 0:
+    if args.optimize_mermaid and mermaid_label_actionable > 0:
+        specs.extend(
+            _build_mermaid_label_normalization_commands(
+                rel_scope=rel_scope,
+                max_segment_len=_DEFAULT_LONG_LABEL_LIMIT,
+            )
+        )
+    if args.optimize_mermaid and mermaid_renderer_actionable > 0:
         specs.append(
             CommandSpec(
                 label='Mermaid auto optimization',
@@ -550,13 +597,19 @@ def _build_check_specs(
 ) -> List[CommandSpec]:
     """Build post-check specs from detected opportunities and options."""
     totals = detected.get('totals') if isinstance(detected, dict) else {}
-    mermaid_blocks = 0
+    mermaid_renderer_actionable = 0
+    mermaid_label_actionable = 0
     if isinstance(totals, dict):
-        mermaid_blocks = int(totals.get('mermaid_blocks', 0))
+        mermaid_renderer_actionable = int(totals.get('mermaid_inline_default_renderer', 0)) + int(
+            totals.get('mermaid_legacy_neutral_theme', 0)
+        )
+        mermaid_label_actionable = int(totals.get('mermaid_long_labels', 0))
     return _build_post_check_commands(
         rel_scope=rel_scope,
         include_lint=bool(args.lint_checks),
-        include_mermaid=bool(args.optimize_mermaid and mermaid_blocks > 0),
+        include_mermaid=bool(args.optimize_mermaid and mermaid_renderer_actionable > 0),
+        include_mermaid_label_len=bool(args.optimize_mermaid and mermaid_label_actionable > 0),
+        max_label_len=_DEFAULT_LONG_LABEL_LIMIT,
     )
 
 
@@ -568,6 +621,7 @@ def _remaining_opportunities(payload: Dict[str, object]) -> int:
     return int(
         int(totals.get('mermaid_inline_default_renderer', 0))
         + int(totals.get('mermaid_legacy_neutral_theme', 0))
+        + int(totals.get('mermaid_long_labels', 0))
         + int(totals.get('markdown_compact_metric_lines', 0))
     )
 

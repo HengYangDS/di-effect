@@ -31,6 +31,8 @@ or `make ci` when make is available).
 - Local full gate (platform-agnostic): `python -m scripts.run.run_ci_pipeline --mode full`
 - Local full gate with automatic cross-platform safe fixes:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
+- Cross-platform check report:
+  `python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json`
 - Local full gate with proactive docs opportunity scan:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-optimize-docs`
 - Make alias (optional): `make ci`
@@ -44,6 +46,8 @@ or `make ci` when make is available).
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to force full mode.
 - Policy runs generate `var/reports/compliance/format-compliance.json`; archive it as a CI artifact
   when available.
+- Policy runs also generate `var/reports/compliance/cross-platform-compat.json` via
+  `check_cross_platform_compat --report-path ...`.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1` scopes markdown/doc checks to changed markdown files.
 - Fast Mermaid gate performance cap can be tuned with `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS`.
   Threshold source priority is:
@@ -60,6 +64,10 @@ or `make ci` when make is available).
 - GitHub template includes a weekly schedule; remove or adjust as needed.
 - GitHub template includes a cross-platform smoke matrix (`ubuntu-latest`, `windows-latest`,
   `macos-latest`) for cross-platform compatibility + lock-marker + fast-test verification.
+- Cross-platform smoke jobs emit OS-specific compatibility reports under
+  `var/reports/compliance/cross-platform-compat-<runner.os>.json` and upload them as artifacts.
+- Cross-platform compatibility guardrails are configured in
+  `.config/ci/cross-platform-compat.toml`.
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - Additional jobs validate pydantic v1 vs v2 compatibility using optional lockfiles.
 - Pydantic2 profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in

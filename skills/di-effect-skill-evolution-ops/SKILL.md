@@ -15,6 +15,7 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 ## Workflow
 
 1. Discover opportunities from telemetry.
+1. Run `python -m scripts.maintenance.tune_skill_opportunity_weights`.
 1. Run `python -m scripts.maintenance.discover_skill_opportunities`.
 1. Review `var/artifacts/skills/opportunities.json` and `opportunities.md`.
 1. Sync top opportunities into DECP-2 backlog.

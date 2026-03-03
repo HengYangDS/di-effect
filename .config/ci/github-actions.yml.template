@@ -288,11 +288,18 @@ jobs:
       - *upgrade-pip
       - *install-dev-deps-lock
       - name: Cross-platform compatibility check
-        run: python -m scripts.checks.check_cross_platform_compat
+        run: python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat-${{ runner.os }}.json
       - name: Lock marker check
         run: python -m scripts.checks.check_lock_platform_markers
       - name: Fast tests (no coverage)
         run: python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
+      - name: Upload cross-platform smoke reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-platform-smoke-${{ runner.os }}-reports
+          path: var/reports/compliance
+          if-no-files-found: warn
 
   # ---------------------------------------------------------------------------
   # Scheduled Benchmarks

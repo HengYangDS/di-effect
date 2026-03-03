@@ -37,6 +37,16 @@ TARGET_COVERAGE_DEFAULT = 0.95
 WINDOW_DAYS_DEFAULT = 14
 TOP_DEFAULT = 12
 COVERAGE_SIGNAL_FLOOR = 0.50
+SCORING_WEIGHTS_PATH_DEFAULT = 'var/artifacts/skills/opportunity_weights.json'
+
+DEFAULT_SCORING_WEIGHTS = {
+    'task_hit_weight': 3,
+    'revisit_weight': 6,
+    'gate_failure_weight': 10,
+    'coverage_gap_weight': 100,
+    'create_bonus': 8,
+    'domain_multipliers': {},
+}
 
 DOMAIN_SKILL_MAP = {
     'coordination': 'di-effect-decp2-coordination',
@@ -121,6 +131,11 @@ def run(  # noqa: PLR0913
         '--output-markdown',
         help='Latest opportunity report markdown path.',
     ),
+    scoring_weights_path: str = typer.Option(
+        SCORING_WEIGHTS_PATH_DEFAULT,
+        '--scoring-weights-path',
+        help='Scoring weights JSON path from tune_skill_opportunity_weights.',
+    ),
     window_days: int = typer.Option(
         WINDOW_DAYS_DEFAULT,
         '--window-days',
@@ -149,6 +164,7 @@ def run(  # noqa: PLR0913
         coverage_xml_path=coverage_xml_path,
         output_json=output_json,
         output_markdown=output_markdown,
+        scoring_weights_path=scoring_weights_path,
         window_days=window_days,
         top=top,
         target_coverage=target_coverage,
@@ -179,6 +195,7 @@ def run(  # noqa: PLR0913
         tests_summary_path=root / args.tests_summary_path,
         coverage_xml_path=root / args.coverage_xml_path,
         previous_report_path=output_json_path,
+        scoring_weights_path=root / args.scoring_weights_path,
         window_days=args.window_days,
         top=args.top,
         target_coverage=args.target_coverage,
@@ -210,10 +227,13 @@ def _build_report(
     window_days: int,
     top: int,
     target_coverage: float,
+    scoring_weights_path: Optional[Path] = None,
 ) -> Dict[str, object]:
     """Build the opportunity report payload."""
     skill_catalog = _load_skill_catalog(skills_root)
     previous_payload = _load_json(output_path=previous_report_path)
+    effective_scoring_path = scoring_weights_path or (root / SCORING_WEIGHTS_PATH_DEFAULT)
+    scoring = _load_scoring_weights(effective_scoring_path)
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     domain_signals = _init_domain_signals()
 
@@ -233,6 +253,7 @@ def _build_report(
     opportunities = _rank_opportunities(
         domain_signals=domain_signals,
         existing_skills=skill_catalog,
+        scoring=scoring,
         top=top,
     )
     _apply_trends(opportunities, previous_payload)
@@ -248,8 +269,10 @@ def _build_report(
             'events_path': str(events_path),
             'tests_summary_path': str(tests_summary_path),
             'coverage_xml_path': str(coverage_xml_path),
+            'scoring_weights_path': str(effective_scoring_path),
         },
         'skills': sorted(skill_catalog.keys()),
+        'scoring': scoring,
         'quality': quality,
         'metrics': metrics,
         'opportunities': opportunities,
@@ -477,6 +500,7 @@ def _rank_opportunities(
     *,
     domain_signals: Dict[str, Dict[str, object]],
     existing_skills: Dict[str, Dict[str, str]],
+    scoring: Dict[str, object],
     top: int,
 ) -> List[Dict[str, object]]:
     """Rank domain signals into create/update opportunities."""
@@ -488,7 +512,13 @@ def _rank_opportunities(
         revisit_hits = int(signals['revisit_hits'])
         gate_failures = int(signals['gate_failures'])
         coverage_gap = float(signals['coverage_gap'])
-        score = task_hits * 3 + revisit_hits * 6 + gate_failures * 10 + round(coverage_gap * 100)
+        base_score = (
+            task_hits * int(scoring.get('task_hit_weight') or 0)
+            + revisit_hits * int(scoring.get('revisit_weight') or 0)
+            + gate_failures * int(scoring.get('gate_failure_weight') or 0)
+            + round(coverage_gap * float(scoring.get('coverage_gap_weight') or 0.0))
+        )
+        score = int(base_score)
         if score <= 0:
             continue
         target_skill = DOMAIN_SKILL_MAP.get(domain, '')
@@ -496,7 +526,9 @@ def _rank_opportunities(
         action = 'update' if has_skill else 'create'
         suggested = target_skill or _suggest_skill_name(domain)
         if action == 'create':
-            score += 8
+            score += int(scoring.get('create_bonus') or 0)
+        multiplier = _domain_multiplier(scoring, domain)
+        score = round(score * multiplier)
         opportunity_id = '{0}:{1}:{2}'.format(action, suggested, domain)
         opportunities.append(
             {
@@ -506,6 +538,7 @@ def _rank_opportunities(
                 'target_skill': target_skill if has_skill else None,
                 'suggested_skill_name': suggested if action == 'create' else None,
                 'score': score,
+                'score_multiplier': multiplier,
                 'signals': {
                     'task_hits': task_hits,
                     'revisit_hits': revisit_hits,
@@ -520,6 +553,7 @@ def _rank_opportunities(
                     revisit_hits=revisit_hits,
                     gate_failures=gate_failures,
                     coverage_gap=coverage_gap,
+                    score_multiplier=multiplier,
                 ),
             }
         )
@@ -615,6 +649,17 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         lines.append('- Current opportunities: {0}'.format(metrics.get('current_count', 0)))
         lines.append('- New opportunities: {0}'.format(metrics.get('new_count', 0)))
         lines.append('- Resolved opportunities: {0}'.format(metrics.get('resolved_count', 0)))
+    scoring = payload.get('scoring')
+    if isinstance(scoring, dict):
+        lines.append(
+            '- Scoring weights: task={0}, revisit={1}, gate={2}, cov={3}, create={4}'.format(
+                scoring.get('task_hit_weight', 0),
+                scoring.get('revisit_weight', 0),
+                scoring.get('gate_failure_weight', 0),
+                scoring.get('coverage_gap_weight', 0),
+                scoring.get('create_bonus', 0),
+            )
+        )
     lines.append('')
     lines.append('## Ranked Opportunities')
     lines.append('')
@@ -651,6 +696,7 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     lines.append('')
     lines.append('## Automation Loop')
     lines.append('')
+    lines.append('- Tune weekly: `python -m scripts.maintenance.tune_skill_opportunity_weights`')
     lines.append('- Run daily: `python -m scripts.maintenance.discover_skill_opportunities`')
     lines.append(
         '- Sync backlog: `python -m scripts.maintenance.sync_skill_evolution_tasks --apply`'
@@ -702,6 +748,52 @@ def _suggest_skill_name(domain: str) -> str:
     return 'di-effect-{0}'.format(slug)
 
 
+def _domain_multiplier(scoring: Dict[str, object], domain: str) -> float:
+    """Return optional per-domain score multiplier from scoring profile."""
+    multipliers = scoring.get('domain_multipliers')
+    if not isinstance(multipliers, dict):
+        return 1.0
+    raw = multipliers.get(domain)
+    if raw is None:
+        return 1.0
+    value = _safe_float(raw)
+    if value is None:
+        return 1.0
+    return max(0.7, min(1.3, value))
+
+
+def _load_scoring_weights(path: Path) -> Dict[str, object]:
+    """Load learned scoring profile from tuning output with safe fallbacks."""
+    payload = _load_json(output_path=path)
+    candidate = payload.get('scoring') if isinstance(payload.get('scoring'), dict) else payload
+    if not isinstance(candidate, dict):
+        return dict(DEFAULT_SCORING_WEIGHTS)
+    scoring: Dict[str, object] = dict(DEFAULT_SCORING_WEIGHTS)
+    int_fields = (
+        'task_hit_weight',
+        'revisit_weight',
+        'gate_failure_weight',
+        'coverage_gap_weight',
+        'create_bonus',
+    )
+    for key in int_fields:
+        raw = candidate.get(key)
+        try:
+            scoring[key] = int(raw)
+        except (TypeError, ValueError):
+            continue
+    multipliers = candidate.get('domain_multipliers')
+    if isinstance(multipliers, dict):
+        normalized: Dict[str, float] = {}
+        for domain, raw_value in multipliers.items():
+            value = _safe_float(raw_value)
+            if value is None:
+                continue
+            normalized[str(domain)] = round(max(0.7, min(1.3, value)), 2)
+        scoring['domain_multipliers'] = normalized
+    return scoring
+
+
 def _build_rationale(
     *,
     domain: str,
@@ -710,6 +802,7 @@ def _build_rationale(
     revisit_hits: int,
     gate_failures: int,
     coverage_gap: float,
+    score_multiplier: float,
 ) -> str:
     """Build a concise rationale string."""
     parts = [
@@ -721,6 +814,8 @@ def _build_rationale(
     ]
     if coverage_gap > 0:
         parts.append('coverage_gap={0:.3f}'.format(coverage_gap))
+    if abs(score_multiplier - 1.0) > 0.001:
+        parts.append('score_multiplier={0:.2f}'.format(score_multiplier))
     return ', '.join(parts)
 
 

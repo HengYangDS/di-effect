@@ -22,6 +22,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   `var/tools/`.
 - `scripts/maintenance/discover_skill_opportunities.py`: mine DECP-2 events, assumptions, and
   quality reports to produce a ranked skill evolution backlog under `var/artifacts/skills/`.
+- `scripts/maintenance/tune_skill_opportunity_weights.py`: learn scoring weights weekly from
+  DECP-2 skill-opportunity task outcomes (completion/reopen/regression) and write
+  `var/artifacts/skills/opportunity_weights.json`.
 - `scripts/maintenance/sync_skill_evolution_tasks.py`: convert top-ranked skill opportunities into
   deduplicated DECP-2 tasks (create/reopen) and emit
   `var/artifacts/skills/opportunity_tasks.json` for unattended loop tracing.
@@ -61,7 +64,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_integration_suite.py` (RUN-41): bring up stack + run integration suite.
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
 - `scripts/run/run_ci_pipeline.py`: cross-platform local CI orchestrator
-  (`--mode full|fast`, optional hosted template checks, optional `--auto-fix-cross-platform`).
+  (`--mode full|fast`, optional hosted template checks, optional `--auto-fix-cross-platform` which
+  also emits `var/reports/compliance/cross-platform-compat.json`).
 - `scripts/run/run_gitleaks_local.py`: run pre-commit gitleaks and optional local `.bin/gitleaks`
   JSON report generation.
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.
@@ -106,7 +110,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_lock_platform_markers.py`: ensure platform-specific lock entries (for example
   `pywin32`) keep explicit platform markers.
 - `scripts/checks/check_cross_platform_compat.py`: detect cross-platform regressions in core
-  workflows/docs and optionally apply safe drift fixes (`--fix`).
+  workflows/docs and optionally apply safe drift fixes (`--fix`). Rules are configured in
+  `.config/ci/cross-platform-compat.toml`; optional JSON report via `--report-path`.
 - `scripts/checks/check_package_metadata.py` (RUN-03): enforce package metadata consistency
   (version/requires-python/license/readme/authors/build-system).
 - `scripts/checks/check_package_build_targets.py` (RUN-08): enforce Hatch wheel build target

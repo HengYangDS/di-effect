@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
 from scripts.maintenance import auto_optimize_docs
 
 # ============================================================================
@@ -67,8 +69,108 @@ def test_remaining_opportunities_sums_actionable_totals():
         'totals': {
             'mermaid_inline_default_renderer': 2,
             'mermaid_legacy_neutral_theme': 1,
+            'mermaid_long_labels': 4,
             'markdown_compact_metric_lines': 3,
         }
     }
     remaining = auto_optimize_docs._remaining_opportunities(payload)  # noqa: SLF001
-    assert remaining == 6
+    assert remaining == 10
+
+
+def test_build_action_specs_skips_mermaid_pipeline_without_actionable_renderer_signals():
+    args = SimpleNamespace(
+        optimize_markdown=False,
+        optimize_mermaid=True,
+        run_workflow=True,
+        workflow_skip_likec4=True,
+        compare_cache=True,
+        max_warnings=0,
+        max_workflow_seconds=None,
+    )
+    detected = {
+        'totals': {
+            'mermaid_blocks': 2,
+            'mermaid_inline_default_renderer': 0,
+            'mermaid_legacy_neutral_theme': 0,
+            'mermaid_long_labels': 0,
+        }
+    }
+    specs = auto_optimize_docs._build_action_specs(  # noqa: SLF001
+        detected=detected,
+        args=args,
+        rel_scope=['examples/README.md'],
+    )
+    assert specs == []
+
+
+def test_build_check_specs_skips_mermaid_render_without_actionable_renderer_signals():
+    args = SimpleNamespace(
+        lint_checks=True,
+        optimize_mermaid=True,
+    )
+    detected = {
+        'totals': {
+            'mermaid_blocks': 1,
+            'mermaid_inline_default_renderer': 0,
+            'mermaid_legacy_neutral_theme': 0,
+            'mermaid_long_labels': 0,
+        }
+    }
+    specs = auto_optimize_docs._build_check_specs(  # noqa: SLF001
+        detected=detected,
+        args=args,
+        rel_scope=['examples/README.md'],
+    )
+    labels = [spec.label for spec in specs]
+    assert 'Check Mermaid render' not in labels
+
+
+def test_build_action_specs_adds_mermaid_label_normalization_when_long_labels_exist():
+    args = SimpleNamespace(
+        optimize_markdown=False,
+        optimize_mermaid=True,
+        run_workflow=True,
+        workflow_skip_likec4=True,
+        compare_cache=True,
+        max_warnings=0,
+        max_workflow_seconds=None,
+    )
+    detected = {
+        'totals': {
+            'mermaid_blocks': 1,
+            'mermaid_inline_default_renderer': 0,
+            'mermaid_legacy_neutral_theme': 0,
+            'mermaid_long_labels': 2,
+        }
+    }
+    specs = auto_optimize_docs._build_action_specs(  # noqa: SLF001
+        detected=detected,
+        args=args,
+        rel_scope=['examples/README.md'],
+    )
+    labels = [spec.label for spec in specs]
+    assert 'Normalize Mermaid long labels' in labels
+    assert 'Mermaid auto optimization' not in labels
+
+
+def test_build_check_specs_adds_mermaid_label_len_check_when_long_labels_exist():
+    args = SimpleNamespace(
+        lint_checks=True,
+        optimize_mermaid=True,
+    )
+    detected = {
+        'totals': {
+            'mermaid_blocks': 1,
+            'mermaid_inline_default_renderer': 0,
+            'mermaid_legacy_neutral_theme': 0,
+            'mermaid_long_labels': 1,
+        }
+    }
+    specs = auto_optimize_docs._build_check_specs(  # noqa: SLF001
+        detected=detected,
+        args=args,
+        rel_scope=['examples/README.md'],
+    )
+    labels = [spec.label for spec in specs]
+    assert 'Check Mermaid label length' in labels
+    assert 'Check Mermaid render' not in labels

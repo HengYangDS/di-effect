@@ -11,7 +11,7 @@
 
 ---
 
-## Scoring Model (Current)
+## Scoring Model (Adaptive)
 
 Per-domain score:
 
@@ -20,6 +20,14 @@ Per-domain score:
 - `gate_failures * 10`
 - `int(coverage_gap * 100)`
 - `+8` when domain has no mapped existing skill (`action=create`)
+- Optional per-domain multiplier from
+  `var/artifacts/skills/opportunity_weights.json` (`domain_multipliers`).
+
+Weights are learned weekly by `tune_skill_opportunity_weights.py` from DECP-2 task outcomes:
+
+- Completion rate
+- Reopen rate
+- Regression rate
 
 Output action:
 
@@ -31,6 +39,9 @@ Output action:
 ## Commands
 
 ```bash
+# Learn adaptive scoring weights from recent execution outcomes
+python -m scripts.maintenance.tune_skill_opportunity_weights
+
 # Run discovery with defaults
 python -m scripts.maintenance.discover_skill_opportunities
 
@@ -52,6 +63,7 @@ python -m scripts.maintenance.discover_skill_opportunities \
 ## Continuous Evolution Loop
 
 1. Schedule discovery in unattended workflow:
+1. `scripts/maintenance/autonomous_evolve.py` sync phase runs weekly weight tuning first.
 1. `scripts/maintenance/autonomous_evolve.py` sync phase already runs discovery.
 1. Schedule opportunity->task sync:
 1. `scripts/maintenance/autonomous_evolve.py` sync phase runs task sync with `--apply`.

@@ -98,3 +98,69 @@ def test_ensure_pre_push_hook_applies_template(tmp_path: Path):
     assert finding['status'] == 'fixed'
     assert 'scripts.maintenance.harden_collaboration' in payload
     assert 'scripts.run.run_ci_pipeline' in payload
+
+
+def test_ensure_opportunity_engine_contract_reports_open_without_apply(tmp_path: Path):
+    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
+    docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
+    engine.parent.mkdir(parents=True, exist_ok=True)
+    docs.parent.mkdir(parents=True, exist_ok=True)
+    engine.write_text(
+        'def run_command_specs():\n'
+        '    return []\n'
+        '\n'
+        'def execute_opportunity_cycle():\n'
+        '    return {}\n',
+        encoding='utf-8',
+    )
+    docs.write_text(
+        'from scripts._internal.opportunity_engine import execute_opportunity_cycle\n'
+        '\n'
+        'def run():\n'
+        '    return execute_opportunity_cycle()\n',
+        encoding='utf-8',
+    )
+
+    finding = harden_collaboration._ensure_opportunity_engine_contract(  # noqa: SLF001
+        root=tmp_path, apply=False
+    )
+
+    assert finding['status'] == 'open'
+    assert finding['fixable'] is True
+    assert 'public def execute_opportunity_cycle() detected' in str(finding['details'])
+
+
+def test_ensure_opportunity_engine_contract_applies_fix(tmp_path: Path):
+    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
+    docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
+    engine.parent.mkdir(parents=True, exist_ok=True)
+    docs.parent.mkdir(parents=True, exist_ok=True)
+    engine.write_text(
+        'def run_command_specs():\n'
+        '    return []\n'
+        '\n'
+        'def execute_opportunity_cycle():\n'
+        '    return {}\n',
+        encoding='utf-8',
+    )
+    docs.write_text(
+        'from scripts._internal.opportunity_engine import execute_opportunity_cycle\n'
+        '\n'
+        'def run():\n'
+        '    return execute_opportunity_cycle()\n',
+        encoding='utf-8',
+    )
+
+    finding = harden_collaboration._ensure_opportunity_engine_contract(  # noqa: SLF001
+        root=tmp_path, apply=True
+    )
+
+    engine_text = engine.read_text(encoding='utf-8')
+    docs_text = docs.read_text(encoding='utf-8')
+    assert finding['status'] == 'fixed'
+    assert 'def _run_command_specs(' in engine_text
+    assert 'def _execute_opportunity_cycle(' in engine_text
+    assert 'def execute_opportunity_cycle(' not in engine_text
+    assert 'import _execute_opportunity_cycle' in docs_text
+    assert 'import execute_opportunity_cycle' not in docs_text
+    assert 'return _execute_opportunity_cycle()' in docs_text

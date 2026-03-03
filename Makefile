@@ -19,7 +19,7 @@ RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomiz
 .PHONY: help
 help:
 	@echo "Quality: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast ci-strict ci-autofix gitleaks cross-platform-check cross-platform-fix ci-prepare-github ci-prepare-gitlab ci-templates-check"
-	@echo "Automation: collab-health collab-autofix autonomous-daily autonomous-weekly"
+	@echo "Automation: collab-health collab-autofix autonomous-daily autonomous-weekly refactor-opportunities refactor-opportunities-sync destructive-refactor-lane"
 	@echo "IDE: ide-check ide-sync ide-apply"
 	@echo "Tests: test test-fast test-changed test-changed-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix"
 	@echo "Benchmarks: benchmark-baseline benchmark-compare"
@@ -35,7 +35,7 @@ help:
 # ------------------------------------------------------------------------------
 # Quality Gates
 # ------------------------------------------------------------------------------
-.PHONY: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast ci-strict ci-autofix gitleaks cross-platform-check cross-platform-fix ci-prepare-github ci-prepare-gitlab ci-templates-check collab-health collab-autofix autonomous-daily autonomous-weekly
+.PHONY: check policy lint type-check format format-check precommit-fast precommit-all ci ci-fast ci-strict ci-autofix gitleaks cross-platform-check cross-platform-fix ci-prepare-github ci-prepare-gitlab ci-templates-check collab-health collab-autofix autonomous-daily autonomous-weekly refactor-opportunities refactor-opportunities-sync destructive-refactor-lane
 check: policy lint test
 
 policy:
@@ -96,10 +96,21 @@ collab-autofix:
 	python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata
 
 autonomous-daily:
-	python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily
+	python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit
 
 autonomous-weekly:
-	python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly
+	python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly --fail-on-revisit
+
+refactor-opportunities:
+	python -m scripts.maintenance.discover_refactor_opportunities
+
+refactor-opportunities-sync:
+	python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply
+
+destructive-refactor-lane:
+	@echo "Usage: make destructive-refactor-lane EVIDENCE_TAG=<tag> [EXECUTE_COMMIT=1]"
+	@python -c "import os,sys; tag=os.environ.get('EVIDENCE_TAG','').strip(); sys.exit('Error: EVIDENCE_TAG is required. Example: make destructive-refactor-lane EVIDENCE_TAG=refactor_20260304' if not tag else 0)"
+	python -m scripts.maintenance.run_destructive_refactor_lane --evidence-tag $(EVIDENCE_TAG) $(if $(EXECUTE_COMMIT),--execute-commit,)
 
 # ------------------------------------------------------------------------------
 # IDE

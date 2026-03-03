@@ -1178,8 +1178,17 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_script_literals.py'],
         ),
         _make_step(
+            'Check spec deltas',
+            [sys.executable, 'scripts/checks/check_spec_deltas.py'],
+        ),
+        _make_step(
             'Check cross-platform compatibility',
-            [sys.executable, 'scripts/checks/check_cross_platform_compat.py'],
+            [
+                sys.executable,
+                'scripts/checks/check_cross_platform_compat.py',
+                '--report-path',
+                'var/reports/compliance/cross-platform-compat.json',
+            ],
         ),
         _make_step(
             'Check guidelines links',
@@ -1748,7 +1757,7 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
             'DI_EFFECT_MARKDOWN_STRUCTURE_CACHE': '1',
         },
         'Check module layout': {
-            'DI_EFFECT_MODULE_LAYOUT_CACHE': '1',
+            'DI_EFFECT_MODULE_LAYOUT_CACHE': '0',
         },
         'Check BOM markers and line endings': {
             'DI_EFFECT_BOM_CACHE': '1',

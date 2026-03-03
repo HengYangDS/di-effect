@@ -28,6 +28,7 @@ from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_MODES = {'full', 'fast'}
+CROSS_PLATFORM_REPORT_PATH = 'var/reports/compliance/cross-platform-compat.json'
 
 # ============================================================================
 # CLI
@@ -214,6 +215,8 @@ def _build_steps(
                     '-m',
                     'scripts.checks.check_cross_platform_compat',
                     '--fix',
+                    '--report-path',
+                    CROSS_PLATFORM_REPORT_PATH,
                 ],
             }
         )

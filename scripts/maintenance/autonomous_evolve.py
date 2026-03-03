@@ -75,10 +75,10 @@ _DEFAULTS = SimpleNamespace(
     clean_artifacts=False,
     clean_var=False,
     clean_tools=False,
-    fail_on_revisit=False,
+    fail_on_revisit=True,
     commit=False,
     commit_message='chore(autonomous): maintenance sync',
-    continue_on_failure=True,
+    continue_on_failure=False,
     verbose_output=False,
     evidence_dir=None,
     evidence_tag=None,
@@ -574,6 +574,21 @@ def _sync_steps() -> List[Dict[str, object]]:
     """Return sync steps."""
     return [
         {
+            'name': 'mcp_gate_validate',
+            'command': [
+                sys.executable,
+                '-m',
+                'di_effect_tooling.mcp',
+                'gate',
+                '--profile',
+                'agentic-memory',
+                '--stage',
+                'validate',
+                '--strict',
+                '--json',
+            ],
+        },
+        {
             'name': 'harden_collaboration',
             'command': [
                 sys.executable,
@@ -671,14 +686,30 @@ def _sync_steps() -> List[Dict[str, object]]:
             'command': [sys.executable, 'scripts/sync/update_design_doc_counts.py'],
         },
         {
+            'name': 'tune_skill_opportunity_weights',
+            'command': [sys.executable, 'scripts/maintenance/tune_skill_opportunity_weights.py'],
+        },
+        {
             'name': 'discover_skill_opportunities',
             'command': [sys.executable, 'scripts/maintenance/discover_skill_opportunities.py'],
+        },
+        {
+            'name': 'discover_refactor_opportunities',
+            'command': [sys.executable, 'scripts/maintenance/discover_refactor_opportunities.py'],
         },
         {
             'name': 'sync_skill_evolution_tasks',
             'command': [
                 sys.executable,
                 'scripts/maintenance/sync_skill_evolution_tasks.py',
+                '--apply',
+            ],
+        },
+        {
+            'name': 'sync_refactor_opportunity_tasks',
+            'command': [
+                sys.executable,
+                'scripts/maintenance/sync_refactor_opportunity_tasks.py',
                 '--apply',
             ],
         },

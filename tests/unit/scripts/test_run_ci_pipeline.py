@@ -80,3 +80,5 @@ def test_build_steps_can_include_cross_platform_autofix():
     assert steps[0]['name'] == 'cross_platform_autofix'
     assert 'scripts.checks.check_cross_platform_compat' in steps[0]['command']
     assert '--fix' in steps[0]['command']
+    assert '--report-path' in steps[0]['command']
+    assert 'var/reports/compliance/cross-platform-compat.json' in steps[0]['command']

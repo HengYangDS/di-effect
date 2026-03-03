@@ -170,3 +170,31 @@ def test_build_report_emits_create_and_update_with_trends(tmp_path):
     )
     assert skill_item['trend'] == 'up'
     assert int(skill_item['delta']) >= 0
+
+
+def test_rank_opportunities_applies_learned_scoring_and_domain_multiplier():
+    domain_signals = discover_skill_opportunities._init_domain_signals()  # noqa: SLF001
+    bucket = domain_signals['docs-governance']
+    bucket['task_hits'] = 2
+    bucket['revisit_hits'] = 1
+    bucket['gate_failures'] = 0
+    bucket['coverage_gap'] = 0.10
+    scoring = {
+        'task_hit_weight': 4,
+        'revisit_weight': 8,
+        'gate_failure_weight': 10,
+        'coverage_gap_weight': 100,
+        'create_bonus': 6,
+        'domain_multipliers': {'docs-governance': 1.2},
+    }
+    opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
+        domain_signals=domain_signals,
+        existing_skills={},
+        scoring=scoring,
+        top=5,
+    )
+    assert len(opportunities) == 1
+    item = opportunities[0]
+    # base = (2*4 + 1*8 + round(0.1*100)=10) + create_bonus 6 = 32, then *1.2 => 38
+    assert item['score'] == 38
+    assert float(item['score_multiplier']) == 1.2
