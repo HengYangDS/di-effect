@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import csv
 from pathlib import Path
 
 from di_effect_compat.toml import tomllib
@@ -264,14 +265,7 @@ def _check_lint_forbidden_paths(root: Path) -> list:
 
 
 def _check_format_style_consistency(root: Path) -> list:
-    """Check style profile consistency across formatter configs.
-
-    Args:
-        root (Path): Repository root path.
-
-    Returns:
-        list: Validation issues.
-    """
+    """Check style profile consistency across formatter configs."""
     issues = []
     style_path = root / LINT_DIR / 'toml' / 'format-style.toml'
     taplo_path = root / LINT_DIR / 'toml' / 'taplo.toml'
@@ -330,23 +324,16 @@ def _check_format_style_consistency(root: Path) -> list:
     if not pre_commit_path.exists():
         return issues
     pre_commit_text = read_text(pre_commit_path, encoding='utf-8')
-    _check_pre_commit_json_style(issues, style_json, pre_commit_text)
-    _check_pre_commit_yaml_style(issues, style_yaml, pre_commit_text)
-    _check_pre_commit_line_endings(issues, style_global, pre_commit_text)
+    pre_commit_hooks = _collect_pre_commit_hooks(pre_commit_text)
+    _check_pre_commit_json_style(issues, style_json, pre_commit_hooks)
+    _check_pre_commit_yaml_style(issues, style_yaml, pre_commit_hooks)
+    _check_pre_commit_line_endings(issues, style_global, pre_commit_hooks)
+    _check_pre_commit_final_newline(issues, style_global, pre_commit_hooks)
     return issues
 
 
 def _load_toml_payload(path: Path, issues: list, *, label: str):
-    """Load TOML payload and collect parse issues.
-
-    Args:
-        path (Path): TOML file path.
-        issues (list): Collector for validation messages.
-        label (str): Logical payload label.
-
-    Returns:
-        object: Parsed payload or None on error.
-    """
+    """Load TOML payload and collect parse issues."""
     if not path.exists():
         issues.append(f'Missing {label}: {path.as_posix()}')
         return None
@@ -358,15 +345,7 @@ def _load_toml_payload(path: Path, issues: list, *, label: str):
 
 
 def _table(payload: object, key: str) -> dict:
-    """Return table payload when present.
-
-    Args:
-        payload (object): Parsed TOML object.
-        key (str): Table key.
-
-    Returns:
-        dict: Table mapping or empty mapping.
-    """
+    """Return table payload when present."""
     if isinstance(payload, dict):
         table = payload.get(key)
         if isinstance(table, dict):
@@ -375,15 +354,7 @@ def _table(payload: object, key: str) -> dict:
 
 
 def _int_value(payload: dict, key: str):
-    """Return integer value when present and valid.
-
-    Args:
-        payload (dict): Table payload.
-        key (str): Value key.
-
-    Returns:
-        object: Integer value or None.
-    """
+    """Return integer value when present and valid."""
     value = payload.get(key)
     if isinstance(value, int):
         return value
@@ -391,15 +362,7 @@ def _int_value(payload: dict, key: str):
 
 
 def _str_value(payload: dict, key: str):
-    """Return string value when present and valid.
-
-    Args:
-        payload (dict): Table payload.
-        key (str): Value key.
-
-    Returns:
-        object: String value or None.
-    """
+    """Return string value when present and valid."""
     value = payload.get(key)
     if isinstance(value, str):
         return value
@@ -407,15 +370,7 @@ def _str_value(payload: dict, key: str):
 
 
 def _bool_value(payload: dict, key: str):
-    """Return boolean value when present and valid.
-
-    Args:
-        payload (dict): Table payload.
-        key (str): Value key.
-
-    Returns:
-        object: Boolean value or None.
-    """
+    """Return boolean value when present and valid."""
     value = payload.get(key)
     if isinstance(value, bool):
         return value
@@ -423,14 +378,7 @@ def _bool_value(payload: dict, key: str):
 
 
 def _indent_size(value: object):
-    """Return indent width from indent string.
-
-    Args:
-        value (object): Indent string value.
-
-    Returns:
-        object: Indent width or None.
-    """
+    """Return indent width from indent string."""
     if not isinstance(value, str):
         return None
     if value and all(ch == ' ' for ch in value):
@@ -446,16 +394,7 @@ def _check_bool_match(
     right_key: str,
     label: str,
 ) -> None:
-    """Check boolean value equality between style and target tables.
-
-    Args:
-        issues (list): Issue collector.
-        left (dict): Style table.
-        left_key (str): Style key.
-        right (dict): Target table.
-        right_key (str): Target key.
-        label (str): Human-readable label.
-    """
+    """Check boolean value equality between style and target tables."""
     left_value = _bool_value(left, left_key)
     right_value = _bool_value(right, right_key)
     if left_value is None or right_value is None:
@@ -464,49 +403,134 @@ def _check_bool_match(
         issues.append(f'{label} must match .config/lint/toml/format-style.toml [{left_key}]')
 
 
-def _check_pre_commit_json_style(issues: list, style_json: dict, content: str) -> None:
-    """Check JSON formatter args in pre-commit config.
+def _collect_pre_commit_hooks(content: str) -> dict:
+    """Return pre-commit hook payloads keyed by hook id."""
+    hooks = {}
+    lines = content.splitlines()
+    current_hook = None
+    line_count = len(lines)
+    index = 0
+    while index < line_count:
+        line = lines[index]
+        stripped = line.strip()
+        if stripped.startswith('- id: '):
+            current_hook = stripped[6:].strip()
+            hooks.setdefault(current_hook, {})
+            index += 1
+            continue
+        if current_hook is None or not stripped.startswith('args:'):
+            index += 1
+            continue
 
-    Args:
-        issues (list): Issue collector.
-        style_json (dict): Style JSON section.
-        content (str): pre-commit config content.
-    """
+        payload = hooks.setdefault(current_hook, {})
+        args_text = stripped[5:].strip()
+        if args_text:
+            payload['args'] = _parse_inline_list(args_text)
+            index += 1
+            continue
+
+        args = []
+        args_indent = len(line) - len(line.lstrip(' '))
+        index += 1
+        while index < line_count:
+            next_line = lines[index]
+            next_stripped = next_line.strip()
+            if not next_stripped:
+                index += 1
+                continue
+            next_indent = len(next_line) - len(next_line.lstrip(' '))
+            if next_indent <= args_indent:
+                break
+            if next_stripped.startswith('- '):
+                token = next_stripped[2:].strip().strip('"').strip("'")
+                args.append(token)
+                index += 1
+                continue
+            break
+        payload['args'] = args
+    return hooks
+
+
+def _parse_inline_list(value: str) -> list:
+    """Parse an inline YAML list value into items."""
+    text = value.strip()
+    if not text.startswith('[') or not text.endswith(']'):
+        return []
+    inner = text[1:-1].strip()
+    if not inner:
+        return []
+    try:
+        row = next(csv.reader([inner], skipinitialspace=True))
+    except Exception:  # noqa: BLE001 - validation helper
+        return []
+    return [item.strip() for item in row if item.strip()]
+
+
+def _hook_args(hooks: dict, hook_id: str):
+    """Return args list for hook id."""
+    payload = hooks.get(hook_id)
+    if not isinstance(payload, dict):
+        return None
+    args = payload.get('args')
+    if not isinstance(args, list):
+        return None
+    return [str(item) for item in args]
+
+
+def _arg_has_value(args: list, flag: str, expected: str) -> bool:
+    """Return whether args contain flag with expected value."""
+    pair = '{0}={1}'.format(flag, expected)
+    for idx, arg in enumerate(args):
+        if arg == pair:
+            return True
+        if arg == flag and idx + 1 < len(args) and args[idx + 1] == expected:
+            return True
+    return False
+
+
+def _check_pre_commit_json_style(issues: list, style_json: dict, hooks: dict) -> None:
+    """Check JSON formatter args in pre-commit config."""
+    args = _hook_args(hooks, 'pretty-format-json')
+    if args is None:
+        issues.append('Missing pre-commit hook: pretty-format-json')
+        return
     indent = _int_value(style_json, 'indent')
-    if indent is not None and f'--indent, "{indent}"' not in content:
+    if indent is not None and not _arg_has_value(args, '--indent', str(indent)):
         issues.append('pretty-format-json indent must match .config/lint/toml/format-style.toml')
     sort_keys = _bool_value(style_json, 'sort_keys')
-    if sort_keys is False and '--no-sort-keys' not in content:
+    if sort_keys is False and '--no-sort-keys' not in args:
         issues.append('pretty-format-json must disable key sorting per format-style.toml')
 
 
-def _check_pre_commit_yaml_style(issues: list, style_yaml: dict, content: str) -> None:
-    """Check YAML formatter args in pre-commit config.
-
-    Args:
-        issues (list): Issue collector.
-        style_yaml (dict): Style YAML section.
-        content (str): pre-commit config content.
-    """
+def _check_pre_commit_yaml_style(issues: list, style_yaml: dict, hooks: dict) -> None:
+    """Check YAML formatter args in pre-commit config."""
+    args = _hook_args(hooks, 'pretty-format-yaml')
+    if args is None:
+        issues.append('Missing pre-commit hook: pretty-format-yaml')
+        return
     indent = _int_value(style_yaml, 'indent')
-    if indent is not None and f'--indent, "{indent}"' not in content:
+    if indent is not None and not _arg_has_value(args, '--indent', str(indent)):
         issues.append('pretty-format-yaml indent must match .config/lint/toml/format-style.toml')
     preserve_quotes = _bool_value(style_yaml, 'preserve_quotes')
-    if preserve_quotes and '--preserve-quotes' not in content:
+    if preserve_quotes and '--preserve-quotes' not in args:
         issues.append('pretty-format-yaml must preserve quotes per format-style.toml')
 
 
-def _check_pre_commit_line_endings(issues: list, style_global: dict, content: str) -> None:
-    """Check line-ending fixer args in pre-commit config.
-
-    Args:
-        issues (list): Issue collector.
-        style_global (dict): Style global section.
-        content (str): pre-commit config content.
-    """
+def _check_pre_commit_line_endings(issues: list, style_global: dict, hooks: dict) -> None:
+    """Check line-ending fixer args in pre-commit config."""
+    args = _hook_args(hooks, 'mixed-line-ending')
+    if args is None:
+        issues.append('Missing pre-commit hook: mixed-line-ending')
+        return
     newline = _str_value(style_global, 'newline')
-    if newline == 'lf' and '--fix=lf' not in content:
+    if newline == 'lf' and not _arg_has_value(args, '--fix', 'lf'):
         issues.append('mixed-line-ending hook must enforce LF per format-style.toml')
+
+
+def _check_pre_commit_final_newline(issues: list, style_global: dict, hooks: dict) -> None:
+    """Check final newline policy in pre-commit config."""
+    if _bool_value(style_global, 'final_newline') and 'end-of-file-fixer' not in hooks:
+        issues.append('end-of-file-fixer hook must enforce final_newline per format-style.toml')
 
 
 # ============================================================================
