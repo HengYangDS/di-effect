@@ -1,8 +1,8 @@
 """Process execution helpers for tooling.
 
-Responsibility: Provide subprocess and executable resolution helpers.
-Usage: Call run_command/require_executable in CLI tooling scripts.
-Boundary: Executes local commands only; no network access.
+Responsibility: Run subprocess commands and resolve external executables.
+Usage: Import in script runners and CLI tooling modules.
+Boundary: Executes local commands only.
 """
 
 # ============================================================================
@@ -12,11 +12,13 @@ Boundary: Executes local commands only; no network access.
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.paths.formatting import format_path
@@ -32,6 +34,8 @@ __all__ = [
     'resolve_config_path',
     'resolve_npx_command',
     'run_command',
+    'run_timed_command',
+    'TimedCommandResult',
 ]
 
 # ============================================================================
@@ -180,18 +184,119 @@ def run_command(  # noqa: PLR0913
     if not text and (encoding is not None or errors is not None):
         raise ValueError('encoding/errors require text=True')
     cwd_value = str(cwd) if cwd is not None else None
+    stdout_value = stdout
+    stderr_value = stderr
+    if capture_output:
+        stdout_value = subprocess.PIPE
+        stderr_value = subprocess.PIPE
     return subprocess.run(  # noqa: S603
         list(command),
         cwd=cwd_value,
         env=env,
         check=check,
-        capture_output=capture_output,
-        text=text,
         timeout=timeout,
+        universal_newlines=text,
         encoding=encoding,
         errors=errors,
         stdin=stdin,
         input=input_text,
-        stdout=stdout,
-        stderr=stderr,
+        stdout=stdout_value,
+        stderr=stderr_value,
     )
+
+
+class TimedCommandResult(object):
+    """Timed command execution result."""
+
+    __slots__ = ('argv', 'elapsed', 'returncode', 'stderr', 'stdout', 'timed_out')
+
+    def __init__(
+        self,
+        *,
+        argv: Tuple[str, ...],
+        returncode: int,
+        stdout: str,
+        stderr: str,
+        elapsed: float,
+        timed_out: bool,
+    ) -> None:
+        """Initialize the timed command result.
+
+        Args:
+            argv (Tuple[str, ...]): Executed argv.
+            returncode (int): Command return code.
+            stdout (str): Captured stdout.
+            stderr (str): Captured stderr.
+            elapsed (float): Elapsed seconds.
+            timed_out (bool): Whether the command timed out.
+        """
+        self.argv = argv
+        self.returncode = returncode
+        self.stdout = stdout
+        self.stderr = stderr
+        self.elapsed = elapsed
+        self.timed_out = timed_out
+
+
+def run_timed_command(
+    command: Sequence[str],
+    *,
+    cwd: Optional[Path] = None,
+    env: Optional[Dict[str, str]] = None,
+    timeout: Optional[float] = None,
+    encoding: Optional[str] = None,
+    errors: str = 'replace',
+) -> TimedCommandResult:
+    """Run a command and capture output with elapsed time.
+
+    Args:
+        command (Sequence[str]): Command argv to execute.
+        cwd (Optional[Path]): Working directory.
+        env (Optional[Dict[str, str]]): Environment override.
+        timeout (Optional[float]): Timeout in seconds.
+        encoding (Optional[str]): Encoding override for text capture.
+        errors (str): Error handler for text decoding.
+
+    Returns:
+        TimedCommandResult: Captured output and elapsed time.
+    """
+    started = time.monotonic()
+    try:
+        result = run_command(
+            command,
+            cwd=cwd,
+            env=env,
+            capture_output=True,
+            timeout=timeout,
+            encoding=encoding,
+            errors=errors,
+        )
+        elapsed = time.monotonic() - started
+        return TimedCommandResult(
+            argv=tuple(command),
+            returncode=result.returncode,
+            stdout=result.stdout or '',
+            stderr=result.stderr or '',
+            elapsed=elapsed,
+            timed_out=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        elapsed = time.monotonic() - started
+        return TimedCommandResult(
+            argv=tuple(command),
+            returncode=124,
+            stdout=_coerce_text(exc.stdout),
+            stderr=_coerce_text(exc.stderr),
+            elapsed=elapsed,
+            timed_out=True,
+        )
+
+
+def _coerce_text(value: object) -> str:
+    if value is None:
+        return ''
+    if isinstance(value, bytes):
+        return value.decode('utf-8', errors='replace')
+    if isinstance(value, str):
+        return value
+    return str(value)

@@ -24,6 +24,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.process.commands import run_timed_command
 from di_effect_tooling.python.policy import load_python_config
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import normalize_path
@@ -168,9 +169,8 @@ def _requires_typed_ast(target: Tuple[int, int]) -> bool:
 
 def _has_typed_ast(python_exe: Path) -> bool:
     """Return whether typed ast."""
-    result = run_command(
+    result = run_timed_command(
         [str(python_exe), '-c', 'import typed_ast'],
-        capture_output=True,
     )
     return result.returncode == 0
 
@@ -208,9 +208,8 @@ def _select_python_exe() -> Path:
 
 def _probe_mypy(python_exe: Path) -> None:
     """Return probe mypy."""
-    result = run_command(
+    result = run_timed_command(
         [str(python_exe), '-m', 'mypy', '--version'],
-        capture_output=True,
     )
     if result.returncode != 0:
         combined = (result.stdout or '') + (result.stderr or '')
@@ -334,9 +333,8 @@ def _resolve_dmypy_min_targets() -> int:
 
 def _probe_dmypy(python_exe: Path) -> bool:
     """Probe dmypy."""
-    result = run_command(
+    result = run_timed_command(
         [str(python_exe), '-m', 'mypy.dmypy', '--version'],
-        capture_output=True,
     )
     return result.returncode == 0
 
@@ -356,7 +354,7 @@ def _run_dmypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> T
         '--',
         *targets,
     ]
-    result = run_command(command, cwd=root, env=env, capture_output=True)
+    result = run_timed_command(command, cwd=root, env=env)
     combined = (result.stdout or '') + (result.stderr or '')
     if result.returncode == 0:
         if combined:
