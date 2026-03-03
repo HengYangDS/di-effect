@@ -43,7 +43,7 @@ Approved diagram types are limited to the table below; newer types
 **Example code**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 36, "rankSpacing": 44, "padding": 8, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "12px", "lineColor": "#475569"}}}%%
 flowchart TB
  L1["Layer 1"]
  L2["Layer 2"]
@@ -59,11 +59,22 @@ flowchart TB
 
 ### Flowchart Rules
 
-- Use the standard init line for consistent spacing:
+- Prefer repo-level Mermaid config (`.config/lint/markdown/mermaid.json`) for consistent spacing and
+  typography across docs. The repo default uses `flowchart.defaultRenderer = elk`.
+
+- Use the standard init line only when a diagram requires a local override:
 
   ```text
-  %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+  %%{init: {"theme": "base", "flowchart": {"nodeSpacing": 36, "rankSpacing": 44, "padding": 8, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "12px", "lineColor": "#475569"}}}%%
   ```
+
+- Fast doc checks on changed files reject inline `theme: "neutral"` to prevent regressions; migrate
+  to `theme: "base"` when local init is still needed.
+
+- For visual A/B layout review before large edits, run:
+  `python -m scripts.run.run_mermaid_layout_compare --root examples examples/README.md`
+  then compare SVG artifacts under `var/artifacts/docs/mermaid/layout-compare/dagre` and
+  `var/artifacts/docs/mermaid/layout-compare/elk`.
 
 - Architecture boundary diagrams use **swimlane layout**: `flowchart LR` + subgraph `direction TB`.
 
@@ -89,7 +100,7 @@ legend if needed.
 ### Mermaid Example
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 36, "rankSpacing": 44, "padding": 8, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "12px", "lineColor": "#475569"}}}%%
 flowchart LR
  Start([Input]) --> Normalize["Normalize names"]
  Normalize --> Validate{Valid?}

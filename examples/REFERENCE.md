@@ -398,4 +398,6 @@ result = effect.run(context)
 1. Study `daily_factor_pipeline.py` for complete E2E example
 1. Read full documentation at `examples/README.md`
 
-**Last Updated**: 2026-02-21 **Version**: 1.0 **Coverage**: 39 examples, 4 notebooks, ~9400+ lines
+- **Last Updated**: 2026-02-21
+- **Version**: 1.0
+- **Coverage**: 39 examples, 4 notebooks, ~9400+ lines

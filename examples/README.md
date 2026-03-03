@@ -47,7 +47,6 @@ python -m examples.quant_scenarios.daily_factor_pipeline
 **Solution**: PIT tables ensure you only see what was actually available at decision time.
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   cdc["CDC Events"] --> normalize["Normalize"] --> zipper["Zipper (SCD2)"] --> pit["PIT Table"] --> factors["Factor Calculation"]
 ```
@@ -62,18 +61,39 @@ annualized.
 ### Recommended Learning Order (by Dependencies)
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
-flowchart TB
-  l1["L1 Core"]
-  l2["L2 Pipeline"]
-  l3["L3 Ingest"]
-  l4["L4 CDC/PIT"]
-  l5["L5 Quant"]
-  l6["L6 Fusion"]
-  l7["L7 Gov+Q"]
-  l8["L8 Orchestr"]
-  l9["L9 Advanced"]
+flowchart LR
+  subgraph g1["Stage 1 · Foundations"]
+    l1["L1 Core"]
+    l2["L2 Pipeline"]
+  end
+
+  subgraph g2["Stage 2 · Data Engineering"]
+    l3["L3 Ingest"]
+    l4["L4 CDC/PIT"]
+  end
+
+  subgraph g3["Stage 3 · Quant Workflows"]
+    l5["L5 Quant"]
+    l6["L6 Fusion"]
+  end
+
+  subgraph g4["Stage 4 · Production Readiness"]
+    l7["L7 Gov+Q"]
+    l8["L8 Orchestr"]
+    l9["L9 Advanced"]
+  end
+
   l1 --> l2 --> l3 --> l4 --> l5 --> l6 --> l7 --> l8 --> l9
+
+  classDef foundation fill:#eaf2ff,stroke:#3b82f6,color:#0f172a,stroke-width:1.2px;
+  classDef engineering fill:#e9fbef,stroke:#16a34a,color:#0f172a,stroke-width:1.2px;
+  classDef quant fill:#fff5e6,stroke:#f59e0b,color:#0f172a,stroke-width:1.2px;
+  classDef production fill:#ffeef0,stroke:#e11d48,color:#0f172a,stroke-width:1.2px;
+
+  class l1,l2 foundation;
+  class l3,l4 engineering;
+  class l5,l6 quant;
+  class l7,l8,l9 production;
 ```
 
 Legend: L1 foundations/ · L2 dsl_and_pipelines/ · L3 data_ingestion/ · L4 cdc_and_pit/ · L5
@@ -527,5 +547,6 @@ When adding new examples:
 1. Update this README with new examples
 1. Add tests to `tests/integration/examples/`
 
-**Total Examples**: 39 Python files (~9400 lines) **Test Coverage**: 8/8 integration tests passing
-(100%) **Quality**: Production-grade quantitative data platform reference implementations
+- **Total Examples**: 39 Python files (~9400 lines)
+- **Test Coverage**: 8/8 integration tests passing (100%)
+- **Quality**: Production-grade quantitative data platform reference implementations

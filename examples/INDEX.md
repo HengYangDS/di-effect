@@ -70,7 +70,7 @@
 #### For developers new to DI or coming from other frameworks
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   s1["inj_basics 10m"]
   s2["hello_di 20m"]
@@ -90,7 +90,7 @@ flowchart TB
 #### For developers interested in FP patterns in Python
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   s1["result_basics 10m"]
   s2["result_ptrn 15m"]
@@ -109,7 +109,7 @@ flowchart TB
 #### For data engineers building ETL/ELT pipelines
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   s1["pipeline 20m"]
   s2["first_pipeline 30m"]
@@ -136,7 +136,7 @@ flowchart TB
 #### For quants and financial engineers
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   s1["Glossary 10m"]
   s2["cdc_to_pit 25m"]
@@ -384,7 +384,7 @@ governance_and_quality/\* examples
 ### By Concept Complexity
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   root["Complexity"]
 
@@ -448,8 +448,10 @@ production_patterns.ipynb)
 
 ### One Month to Expert (4 weeks, 3-4 hours/week)
 
-**Week 1**: Foundations + Notebooks **Week 2**: Pipelines + Data Ingestion **Week 3**: CDC/PIT +
-Quant Scenarios **Week 4**: Governance + Production Patterns
+- **Week 1**: Foundations + Notebooks
+- **Week 2**: Pipelines + Data Ingestion
+- **Week 3**: CDC/PIT + Quant Scenarios
+- **Week 4**: Governance + Production Patterns
 
 **Outcome**: Expert-level proficiency
 
@@ -496,5 +498,6 @@ Use the "Related Examples" footer in each file to navigate to connected topics.
 1. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)
 1. **Still stuck**: Open GitHub issue with `examples` label
 
-**Last Updated**: 2026-02-21 **Examples Count**: 39+ files across 9 categories **Total Learning
-Time**: 12-15 hours for complete mastery
+- **Last Updated**: 2026-02-21
+- **Examples Count**: 39+ files across 9 categories
+- **Total Learning Time**: 12-15 hours for complete mastery

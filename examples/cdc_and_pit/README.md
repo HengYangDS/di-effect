@@ -37,7 +37,7 @@ streams.
 **How It Works**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
   db["DB Change"] --> binlog["Binlog Entry"] --> parser["CDC Parser"] --> stream["Event Stream"]
 ```
@@ -115,7 +115,7 @@ def backtest_2023():
 **Algorithm Overview**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   stream["CDC Stream"] --> normalize["Normalize"] --> zipper["Build Zipper"] --> pit["PIT Snapshots"]
 ```
@@ -227,7 +227,7 @@ calculation
 **Architecture**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   mysql["MySQL Source"] -->|"binlog replication"| reader["Binlog Reader"]
   reader --> parser["CDC Parser"] --> buffer["Event Buffer"]
@@ -509,7 +509,7 @@ returns_correct = backtest_with_pit()  # 22% annualized return
 ### Recommended Sequence (1.5 hours):
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   s1["cdc_to_pit 25m"] --> s2["binlog_rt 30m"] --> s3["fund_pit 30m"]
 ```
@@ -542,7 +542,7 @@ Learning focus:
 ### Typical CDC/PIT Pipeline:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   source["MySQL Source"] -->|"binlog replication"| capture["CDC Capture"]
   capture --> kafka["Kafka Buffer"]
@@ -769,9 +769,15 @@ except Exception as e:
 ### External Resources:
 
 - CDC Debezium: <https://debezium.io/documentation/>
+
 - SCD Type 2: <https://en.wikipedia.org/wiki/Slowly_changing_dimension>
+
 - MySQL Binlog: <https://dev.mysql.com/doc/internals/en/binary-log.html>
 
-**Total Examples**: 3 files (~800 lines) **Time Investment**: 1.5 hours for complete mastery
-**Critical Skill**: Preventing look-ahead bias is mandatory for institutional quant funds **Next
-Steps**: Apply PIT semantics to `quant_scenarios/` production pipelines
+- **Total Examples**: 3 files (~800 lines)
+
+- **Time Investment**: 1.5 hours for complete mastery
+
+- **Critical Skill**: Preventing look-ahead bias is mandatory for institutional quant funds
+
+- **Next Steps**: Apply PIT semantics to `quant_scenarios/` production pipelines

@@ -1,7 +1,9 @@
 # DolphinDB Evaluation - Complete Research Documentation
 
-**Status**: Active Research **Updated**: 2026-02-20 **Scope**: Complete evaluation of DolphinDB for
-quant platform integration **Note**: Independent research; not part of the SSOT corpus
+- **Status**: Active Research
+- **Updated**: 2026-02-20
+- **Scope**: Complete evaluation of DolphinDB for quant platform integration
+- **Note**: Independent research; not part of the SSOT corpus
 
 ## Quick Start
 

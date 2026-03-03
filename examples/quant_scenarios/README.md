@@ -58,7 +58,7 @@ quantitative finance problems.
 **Architecture**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   start["Daily Factor"]
   s1["Collect data"]
@@ -200,7 +200,7 @@ def neutralize_factors(
 **Algorithm**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   tick["Tick Stream"] --> parser["Tick Parser"]
   parser --> aggregator["Window 1m"] --> output["Bar Output"]
@@ -482,7 +482,7 @@ logger.info(
 ### Recommended Sequence (3.5 hours):
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   s1["fund_pit 30m"]
   s2["minute_bars 30m"]
@@ -522,7 +522,7 @@ Learning focus:
 ### Daily Factor Calculation System:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   t0["09:00 Close"]
   t1["09:01 Collect"]
@@ -539,16 +539,25 @@ Timing detail notes:
 
 - 09:01 Data collection: DolphinDB OHLCV, PostgreSQL PIT fundamentals, Redis market structure
   (parallel, ~10s).
+
 - 09:01:10 Validation: completeness (99.9% threshold), sanity (price > 0, volume > 0), PIT checks
   (~2s).
+
 - 09:01:12 Factor calculation: momentum, value, quality, size, volatility workers (parallel, ~30s).
+
 - 09:01:42 Post-processing: neutralization, standardization (z-score), winsorization (3σ) (~5s).
+
 - 09:01:47 Quality checks: distribution stats, IC calculation, anomaly detection (~3s).
+
 - 09:01:50 Storage: PostgreSQL insert, S3 Parquet upload, Redis latest factors (parallel, ~10s).
+
 - 09:02:00 Complete: log completion, Slack notification, dashboard update.
 
-**Total Time**: ~1 minute (09:00 → 09:02) **Success Rate**: 99.8% **Key Metrics**: Completeness
-99.9%, IC stability 0.7+, latency \<90s
+- **Total Time**: ~1 minute (09:00 to 09:02)
+
+- **Success Rate**: 99.8%
+
+- **Key Metrics**: Completeness 99.9%, IC stability 0.7+, latency \<90s
 
 ---
 
@@ -791,9 +800,15 @@ backtest = BacktestEngine(
 ### Research Papers:
 
 - "Cross-sectional Factors in Chinese A-share Market" (2021)
+
 - "Point-in-Time Data and Look-ahead Bias" (Quantitative Finance, 2019)
+
 - "Market Microstructure in Chinese Equity Markets" (2020)
 
-**Total Examples**: 4 files (~2,500 lines) **Time Investment**: 3-4 hours for complete mastery
-**Critical Skills**: Production patterns used by institutional quant funds **Next Steps**: Deploy to
-production with `orchestration/` and `advanced_production/` patterns
+- **Total Examples**: 4 files (~2,500 lines)
+
+- **Time Investment**: 3-4 hours for complete mastery
+
+- **Critical Skills**: Production patterns used by institutional quant funds
+
+- **Next Steps**: Deploy to production with `orchestration/` and `advanced_production/` patterns

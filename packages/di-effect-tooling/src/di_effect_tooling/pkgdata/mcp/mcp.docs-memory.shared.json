@@ -1,0 +1,53 @@
+{
+  "_comment": "Docs+memory overlay additions (merged on top of default shared profile).",
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp@2.1.2"
+      ],
+      "env": {
+        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
+      },
+      "_meta": {
+        "description": "Version-aware library docs retrieval to reduce hallucinations.",
+        "priority": "P1"
+      }
+    },
+    "docs-mcp-server": {
+      "url": "http://localhost:6280/sse",
+      "_meta": {
+        "description": "Grounded local docs index over SSE (run @arabold/docs-mcp-server@2.0.4 separately).",
+        "priority": "P1"
+      }
+    },
+    "memory": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-ai-memory@2.0.1"
+      ],
+      "env": {
+        "DATABASE_URL": "${DATABASE_URL}",
+        "REDIS_URL": "${REDIS_URL}",
+        "DEFAULT_SEARCH_LIMIT": "10"
+      },
+      "_meta": {
+        "description": "Semantic memory for token-efficient retrieval across sessions.",
+        "priority": "P1"
+      }
+    },
+    "memory-lite": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory@2026.1.26"
+      ],
+      "_meta": {
+        "description": "Fallback graph memory when semantic memory backend is unavailable.",
+        "priority": "P2"
+      }
+    }
+  }
+}

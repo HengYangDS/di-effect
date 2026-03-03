@@ -46,7 +46,7 @@ clean, testable workflows.
 **Architecture**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   scheduler["FactorScheduler"] --> calculator["FactorCalculator"]
   calculator --> db["DB (single)"]
@@ -180,7 +180,7 @@ def main():
 **Dependency Resolution**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   resolve["Resolve Scheduler"] --> need_calc["Need Calculator"]
   need_calc --> need_db["Need DB (single)"]
@@ -228,7 +228,7 @@ Speedup: 247.3ms → 2.1ms (100x faster with cache!)
 - Business logic services are TRANSIENT (new instance per resolve)
 - Cache TTL prevents stale data (24 hours for factors)
 - Result monad for explicit error handling (no exceptions)
-- Easy testing: swap real services with mocks via DI
+- Testability: swap real services with mocks via DI
 
 ---
 
@@ -287,7 +287,7 @@ with DAG(
 - ✅ Airflow handles scheduling and retry logic
 - ✅ di-effect handles service lifecycle and dependency management
 - ✅ Clean separation: orchestration (Airflow) vs business logic (di-effect)
-- ✅ Easy testing: test business logic without Airflow
+- ✅ Testability: run business-logic tests without Airflow
 
 ### Dagster Job Integration
 
@@ -329,15 +329,15 @@ def daily_factor_job():
 
 ## Comparison: di-effect vs Traditional Orchestrators
 
-| Feature               | Airflow/Dagster                        | di-effect Orchestration        |
-| --------------------- | -------------------------------------- | ------------------------------ |
-| **Scheduling**        | ✅ Excellent (cron, sensors, triggers) | ❌ None (use Airflow for this) |
-| **Dependency Graph**  | ✅ Task DAG                            | ✅ Service dependency graph    |
-| **Service Lifecycle** | ❌ Manual (global state)               | ✅ Automatic (DI container)    |
-| **Testing**           | ⚠️ Complex (mock Airflow context)      | ✅ Easy (mock services)        |
-| **Code Reuse**        | ⚠️ Tied to orchestrator                | ✅ Pure business logic         |
-| **Error Handling**    | ✅ Retry, alerting                     | ✅ Result monad + retry        |
-| **Monitoring**        | ✅ UI, logs, metrics                   | ⚠️ Manual (add logging)        |
+| Feature               | Airflow/Dagster                        | di-effect Orchestration            |
+| --------------------- | -------------------------------------- | ---------------------------------- |
+| **Scheduling**        | ✅ Excellent (cron, sensors, triggers) | ❌ None (use Airflow for this)     |
+| **Dependency Graph**  | ✅ Task DAG                            | ✅ Service dependency graph        |
+| **Service Lifecycle** | ❌ Manual (global state)               | ✅ Automatic (DI container)        |
+| **Testing**           | ⚠️ Complex (mock Airflow context)      | ✅ Mock-friendly (service doubles) |
+| **Code Reuse**        | ⚠️ Tied to orchestrator                | ✅ Pure business logic             |
+| **Error Handling**    | ✅ Retry, alerting                     | ✅ Result monad + retry            |
+| **Monitoring**        | ✅ UI, logs, metrics                   | ⚠️ Manual (add logging)            |
 
 ### Recommendation\*\*: \*\*Use Both Together
 
@@ -351,7 +351,7 @@ def daily_factor_job():
 ### Daily Factor Calculation with Airflow
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   scheduler["Airflow Sched"] --> dag["DAG daily_factor"]
   dag --> task["Task calc_factors"]
@@ -515,7 +515,7 @@ def test_scheduler_handles_calculator_failure():
 **Benefits**:
 
 - ✅ No DI container needed in tests
-- ✅ Easy to mock any service
+- ✅ Mock any service via constructor injection
 - ✅ Fast test execution (no real services)
 
 ---
@@ -605,9 +605,15 @@ class FactorScheduler:
 ### External Resources:
 
 - Airflow: <https://airflow.apache.org/docs/>
+
 - Dagster: <https://docs.dagster.io/>
+
 - di-effect-orchestration package: Airflow/Dagster adapters
 
-**Total Examples**: 1 file (485 lines) **Time Investment**: 30 minutes **Key Takeaway**: Use
-di-effect for service lifecycle, Airflow/Dagster for scheduling **Next Steps**: Add monitoring with
-`advanced_production/monitoring.py`
+- **Total Examples**: 1 file (485 lines)
+
+- **Time Investment**: 30 minutes
+
+- **Key Takeaway**: Use di-effect for service lifecycle, Airflow/Dagster for scheduling
+
+- **Next Steps**: Add monitoring with `advanced_production/monitoring.py`

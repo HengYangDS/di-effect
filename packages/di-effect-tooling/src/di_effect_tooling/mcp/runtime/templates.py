@@ -18,6 +18,7 @@ from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
 # ============================================================================
 
 __all__ = [
+    'load_docs_memory_shared_template_text',
     'load_gitlab_shared_template_text',
     'load_shared_template_text',
     'load_template_text',
@@ -29,6 +30,7 @@ __all__ = [
 
 _TEMPLATE_FILE = 'mcp.json'
 _SHARED_TEMPLATE_FILE = 'mcp.shared.json'
+_DOCS_MEMORY_SHARED_TEMPLATE_FILE = 'mcp.docs-memory.shared.json'
 _GITLAB_SHARED_TEMPLATE_FILE = 'mcp.gitlab.shared.json'
 
 # ============================================================================
@@ -61,6 +63,15 @@ def load_gitlab_shared_template_text() -> Optional[str]:
         Optional[str]: GitLab-first shared MCP overlay text.
     """
     return _load_resource_text(_GITLAB_SHARED_TEMPLATE_FILE, required=False)
+
+
+def load_docs_memory_shared_template_text() -> Optional[str]:
+    """Return the docs+memory shared template overlay text when available.
+
+    Returns:
+        Optional[str]: Docs+memory shared MCP overlay text.
+    """
+    return _load_resource_text(_DOCS_MEMORY_SHARED_TEMPLATE_FILE, required=False)
 
 
 # ============================================================================

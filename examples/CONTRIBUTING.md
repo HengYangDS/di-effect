@@ -276,7 +276,7 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 ### Where to Place Your Example
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   examples["examples/"]
   foundations["foundations/"]
@@ -827,5 +827,6 @@ Before submitting:
 **Thank you for contributing to di-effect examples! Your work helps developers worldwide learn
 better practices.**
 
-**Last Updated**: 2026-02-21 **Maintainer**: di-effect team **Questions**: Open GitHub discussion
-with `examples` tag
+- **Last Updated**: 2026-02-21
+- **Maintainer**: di-effect team
+- **Questions**: Open GitHub discussion with `examples` tag

@@ -43,6 +43,7 @@ from di_effect_tooling.mcp.runtime.pycharm import update_pycharm_servers
 from di_effect_tooling.mcp.runtime.smoke import resolve_config
 from di_effect_tooling.mcp.runtime.smoke import run_smoke_sync
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
+from di_effect_tooling.mcp.runtime.templates import load_docs_memory_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_gitlab_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_template_text
@@ -72,7 +73,12 @@ __all__ = [
 app = typer.Typer(help='Manage di-effect MCP configs.', add_completion=False)
 _SHARED_PROFILE_DEFAULT = 'default'
 _SHARED_PROFILE_GITLAB = 'gitlab-first'
-_SHARED_PROFILES = (_SHARED_PROFILE_DEFAULT, _SHARED_PROFILE_GITLAB)
+_SHARED_PROFILE_DOCS_MEMORY = 'docs-memory'
+_SHARED_PROFILES = (
+    _SHARED_PROFILE_DEFAULT,
+    _SHARED_PROFILE_GITLAB,
+    _SHARED_PROFILE_DOCS_MEMORY,
+)
 
 
 @app.command()
@@ -126,7 +132,7 @@ def install(  # noqa: PLR0913
     profile: str = typer.Option(
         _SHARED_PROFILE_DEFAULT,
         '--profile',
-        help='Shared overlay profile: default or gitlab-first.',
+        help='Shared overlay profile: default, gitlab-first, or docs-memory.',
     ),
     skip_shared: bool = typer.Option(
         False,
@@ -438,7 +444,7 @@ def render(  # noqa: PLR0913
     profile: str = typer.Option(
         _SHARED_PROFILE_DEFAULT,
         '--profile',
-        help='Shared overlay profile: default or gitlab-first.',
+        help='Shared overlay profile: default, gitlab-first, or docs-memory.',
     ),
     skip_shared: bool = typer.Option(
         False,
@@ -571,12 +577,17 @@ def doctor(  # noqa: PLR0913, C901
     profile: str = typer.Option(
         _SHARED_PROFILE_DEFAULT,
         '--profile',
-        help='Shared overlay profile: default or gitlab-first.',
+        help='Shared overlay profile: default, gitlab-first, or docs-memory.',
     ),
     skip_shared: bool = typer.Option(
         False,
         '--skip-shared',
         help='Skip validating shared MCP config overlay.',
+    ),
+    strict: bool = typer.Option(
+        False,
+        '--strict',
+        help='Treat optional checks as required.',
     ),
     json_output: bool = typer.Option(
         False,
@@ -600,6 +611,7 @@ def doctor(  # noqa: PLR0913, C901
         shared_config (Optional[str]): Shared overlay config path override.
         profile (str): Shared overlay profile name.
         skip_shared (bool): Whether to skip shared overlay validation.
+        strict (bool): Whether optional checks should fail doctor status.
         json_output (bool): Emit JSON output when true.
         config_path (Optional[str]): CLI config file path.
         config_section (Optional[str]): CLI config section name.
@@ -618,6 +630,7 @@ def doctor(  # noqa: PLR0913, C901
         shared_config=shared_config,
         profile=profile,
         skip_shared=skip_shared,
+        strict=strict,
         json_output=json_output,
     )
     apply_cli_options(
@@ -705,16 +718,22 @@ def doctor(  # noqa: PLR0913, C901
             f'{client["config_path"]} (parent: {config_parent})',
         )
 
-    ok = all(bool(entry['ok']) or not bool(entry['required']) for entry in checks)
+    if args.strict:
+        ok = all(bool(entry['ok']) for entry in checks)
+    else:
+        ok = all(bool(entry['ok']) or not bool(entry['required']) for entry in checks)
     payload = {
         'ok': ok,
+        'strict': bool(args.strict),
         'repo_root': str(root),
         'checks': checks,
     }
     if args.json_output:
         emit_line(json.dumps(payload, indent=2), flush=True)
     else:
+        mode_label = 'strict' if args.strict else 'default'
         emit_line('MCP doctor status:', 'ok' if ok else 'failed')
+        emit_line('MCP doctor mode:', mode_label)
         for entry in checks:
             status = 'ok' if entry['ok'] else 'fail'
             suffix = '' if entry['required'] else ' (optional)'
@@ -847,8 +866,28 @@ def _resolve_shared_overlay(
         return render_template(overlay_path, repo_root, mcp_python)
     if normalized_profile == _SHARED_PROFILE_GITLAB:
         shared_text = load_gitlab_shared_template_text()
-    else:
-        shared_text = load_shared_template_text()
+        if not shared_text:
+            return None
+        return render_template_text(shared_text, repo_root, mcp_python)
+    if normalized_profile == _SHARED_PROFILE_DOCS_MEMORY:
+        base_text = load_shared_template_text()
+        docs_text = load_docs_memory_shared_template_text()
+        base_overlay = (
+            render_template_text(base_text, repo_root, mcp_python)
+            if base_text
+            else {'mcpServers': {}}
+        )
+        docs_overlay = (
+            render_template_text(docs_text, repo_root, mcp_python)
+            if docs_text
+            else {'mcpServers': {}}
+        )
+        merged = merge_mcp_config(base_overlay, docs_overlay, overwrite=True)
+        servers = merged.get('mcpServers')
+        if not isinstance(servers, dict) or not servers:
+            return None
+        return merged
+    shared_text = load_shared_template_text()
     if not shared_text:
         return None
     return render_template_text(shared_text, repo_root, mcp_python)

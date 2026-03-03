@@ -223,7 +223,7 @@ def save_factor_results(
 **Storage Layout**:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   root["s3://quant"]
   momentum["momentum_20d"]
@@ -381,7 +381,7 @@ class HybridFactorStore:
 ### Recommended Sequence (2 hours total):
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   s1["database 15m"]
   s2["rdbms_conn 20m"]
@@ -432,7 +432,7 @@ Learning focus:
 ### Typical Data Flow:
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   subgraph external["External"]
     direction TB
@@ -632,8 +632,13 @@ def upload_with_retry(bucket, key, data):
 ### External Docs:
 
 - DolphinDB: <https://www.dolphindb.com/help/>
+
 - psycopg2: <https://www.psycopg.org/docs/>
+
 - boto3 (S3): <https://boto3.amazonaws.com/v1/documentation/api/latest/index.html>
 
-**Total Examples**: 8 files (~1,500 lines) **Time Investment**: 2 hours for complete mastery **Next
-Steps**: Apply to `cdc_and_pit/` for CDC event ingestion patterns
+- **Total Examples**: 8 files (~1,500 lines)
+
+- **Time Investment**: 2 hours for complete mastery
+
+- **Next Steps**: Apply to `cdc_and_pit/` for CDC event ingestion patterns

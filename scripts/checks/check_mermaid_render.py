@@ -56,6 +56,10 @@ DEFAULT_CI_MAX_JOBS = 8
 
 FENCE_START_RE = re.compile(r'^\s*([`~]{3,})\s*mermaid(?:\s+.*)?$')
 FENCE_END_RE = re.compile(r'^\s*([`~]{3,})\s*$')
+LEGACY_THEME_NEUTRAL_RE = re.compile(
+    r'%%\{init:\s*\{.*?"theme"\s*:\s*"neutral".*?}%%',
+    re.IGNORECASE | re.DOTALL,
+)
 
 EXCLUDE_ROOTS = DEFAULT_SKIP_ROOTS
 EXCLUDE_PARTS = DEFAULT_SKIP_PARTS
@@ -101,6 +105,11 @@ def run(
         '--cache/--no-cache',
         help='Reuse renders when Mermaid blocks are unchanged.',
     ),
+    forbid_legacy_neutral_theme: bool = typer.Option(
+        False,
+        '--forbid-legacy-neutral-theme/--allow-legacy-neutral-theme',
+        help='Fail when Mermaid blocks use legacy inline theme "neutral".',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -113,6 +122,7 @@ def run(
         output_dir=output_dir,
         jobs=jobs,
         cache=cache,
+        forbid_legacy_neutral_theme=forbid_legacy_neutral_theme,
         paths=paths,
     )
     apply_cli_options(
@@ -200,25 +210,27 @@ def _expand_paths(paths: List[Path], repo: Path) -> List[Path]:
     return expanded
 
 
-def _extract_blocks(path: Path) -> List[str]:
+def _extract_blocks(path: Path) -> List[Tuple[int, str]]:
     """Extract Mermaid code blocks from a markdown file."""
     try:
         lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
     except OSError:
         return []
-    blocks: List[str] = []
+    blocks: List[Tuple[int, str]] = []
     current: List[str] = []
     fence_char = None
     fence_len = 0
+    start_line = 0
     in_mermaid = False
 
-    for line in lines:
+    for line_no, line in enumerate(lines, 1):
         stripped = line.strip()
         if not in_mermaid:
             match = FENCE_START_RE.match(stripped)
             if match:
                 fence_char = match.group(1)[0]
                 fence_len = len(match.group(1))
+                start_line = line_no + 1
                 in_mermaid = True
                 current = []
             continue
@@ -229,16 +241,22 @@ def _extract_blocks(path: Path) -> List[str]:
             and end_match.group(1)[0] == fence_char
             and len(end_match.group(1)) >= fence_len
         ):
-            blocks.append('\n'.join(current))
+            blocks.append((start_line, '\n'.join(current)))
             in_mermaid = False
             fence_char = None
             fence_len = 0
+            start_line = 0
             current = []
             continue
 
         current.append(line)
 
     return blocks
+
+
+def _has_legacy_neutral_theme(block: str) -> bool:
+    """Return True when a Mermaid block uses legacy inline neutral theme."""
+    return LEGACY_THEME_NEUTRAL_RE.search(block) is not None
 
 
 def _artifact_paths(output_dir: Path, rel_path: Path, index: int) -> Tuple[Path, Path, Path]:
@@ -330,6 +348,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
 
     cmd = _select_command(repo)
     failures = 0
+    legacy_theme_violations = 0
     total_blocks = 0
     skipped = 0
     deduped = 0
@@ -347,8 +366,14 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         blocks = _extract_blocks(md_path)
         if not blocks:
             continue
-        for idx, block in enumerate(blocks, 1):
+        for idx, (start_line, block) in enumerate(blocks, 1):
             total_blocks += 1
+            if args.forbid_legacy_neutral_theme and _has_legacy_neutral_theme(block):
+                legacy_theme_violations += 1
+                emit_line(
+                    '{0}:{1} Mermaid uses legacy inline theme "neutral"; '
+                    'prefer global config or inline theme "base".'.format(rel, start_line),
+                )
             input_path, output_path, hash_path = _artifact_paths(output_dir_path, rel, idx)
             content_hash = _block_hash(block, config_hash)
             if args.cache and output_path.exists() and hash_path.exists():
@@ -437,6 +462,13 @@ def _run(  # noqa: C901, PLR0912, PLR0915
 
     if failures:
         emit_line(f'Failed to render {failures} Mermaid block(s).')
+    if legacy_theme_violations:
+        emit_line(
+            'Found {0} Mermaid block(s) using legacy inline theme "neutral".'.format(
+                legacy_theme_violations,
+            ),
+        )
+    if failures or legacy_theme_violations:
         return 1
 
     rendered_blocks = total_blocks - skipped

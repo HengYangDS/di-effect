@@ -110,18 +110,21 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         path_limited = False
     steps = _build_markdown_steps(rel_all)
 
-    if not path_limited or rel_docs:
+    if not path_limited or rel_docs or rel_all:
         steps.append(
             _make_step(
                 'Check Mermaid render',
                 _build_mermaid_command(
                     rel_docs,
+                    rel_all=rel_all,
                     mermaid_jobs=mermaid_jobs,
                     mermaid_cache=mermaid_cache,
                     mermaid_config=mermaid_config,
+                    path_limited=path_limited,
                 ),
             )
         )
+    if not path_limited or rel_docs:
         steps.append(
             _make_step(
                 'Check markdown links',
@@ -347,20 +350,29 @@ def _build_lychee_command(
 def _build_mermaid_command(
     rel_docs: Sequence[str],
     *,
+    rel_all: Sequence[str],
     mermaid_jobs: Optional[int],
     mermaid_cache: Optional[bool],
     mermaid_config: Optional[str],
+    path_limited: bool,
 ) -> List[str]:
     """Build the mermaid render command."""
-    command = build_module_command(MERMAID_RENDER, '--root', DOCS_DIRNAME)
+    targets = list(rel_docs)
+    root = DOCS_DIRNAME
+    if path_limited and rel_all:
+        targets = list(rel_all)
+        root = '.'
+    command = build_module_command(MERMAID_RENDER, '--root', root)
     if mermaid_jobs is not None:
         command.extend(['--jobs', str(mermaid_jobs)])
     if mermaid_cache is not None:
         command.append('--cache' if mermaid_cache else '--no-cache')
     if mermaid_config is not None:
         command.extend(['--mermaid-config', mermaid_config])
-    if rel_docs:
-        command.extend(rel_docs)
+    if path_limited and targets:
+        command.append('--forbid-legacy-neutral-theme')
+    if targets:
+        command.extend(targets)
     return command
 
 

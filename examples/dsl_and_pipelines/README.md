@@ -419,5 +419,6 @@ type signatures match exactly.
 **A**: Overhead of pipeline framework (5-10ms per step). Only worth it for steps >50ms or when
 parallelization provides speedup. Profile with `spec_plan_runner.py` techniques.
 
-**Total Examples**: 4 files (~800 lines) **Time Investment**: 80 minutes for complete mastery **Next
-Steps**: Apply to `quant_scenarios/` for real-world quantitative pipelines
+- **Total Examples**: 4 files (~800 lines)
+- **Time Investment**: 80 minutes for complete mastery
+- **Next Steps**: Apply to `quant_scenarios/` for real-world quantitative pipelines

@@ -24,6 +24,8 @@ help:
 	@echo "Benchmarks: benchmark-baseline benchmark-compare"
 	@echo "Docs: docs doc-checks-fast"
 	@echo "Examples: examples data-platform"
+	@echo "Agentic: agentic-quick agentic-standard agentic-hardening"
+	@echo "Markdown: markdown-compact-metrics-check markdown-compact-metrics-fix"
 	@echo "Env: dev-install optional-install-pydantic1 optional-install-pydantic2 optional-install-pydantic2-orchestration optional-install-pydantic2-governance optional-install-pydantic2-db optional-install-pydantic2-dataeng env-help env-uv env-conda env-poetry"
 	@echo "Lockfiles: lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2 lock-optional-pydantic2-orchestration lock-optional-pydantic2-governance lock-optional-pydantic2-db lock-optional-pydantic2-dataeng"
 	@echo "Maintenance: clean-artifacts clean-artifacts-dry git-clean git-clean-dry git-setup git-setup-global"
@@ -132,7 +134,7 @@ benchmark-compare:
 # ------------------------------------------------------------------------------
 # Docs and Examples
 # ------------------------------------------------------------------------------
-.PHONY: docs doc-checks-fast examples data-platform
+.PHONY: docs doc-checks-fast examples data-platform agentic-quick agentic-standard agentic-hardening markdown-compact-metrics-check markdown-compact-metrics-fix
 docs:
 	python -m scripts.run.run_docs
 
@@ -144,6 +146,21 @@ examples:
 
 data-platform:
 	python -m scripts.run.run_data_platform_examples
+
+agentic-quick:
+	python -m scripts.run.run_agentic_workflow --profile quick
+
+agentic-standard:
+	python -m scripts.run.run_agentic_workflow --profile standard
+
+agentic-hardening:
+	python -m scripts.run.run_agentic_workflow --profile hardening
+
+markdown-compact-metrics-check:
+	python -m scripts.maintenance.normalize_markdown_compact_metrics --check docs examples README.md
+
+markdown-compact-metrics-fix:
+	python -m scripts.maintenance.normalize_markdown_compact_metrics docs examples README.md
 
 # ------------------------------------------------------------------------------
 # Environment and Installs
