@@ -24,7 +24,6 @@ from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.config.files import load_config_mapping
 from di_effect_tooling.config.files import resolve_config_path
-from di_effect_tooling.pkgdata import mcp as mcp_resources
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -57,6 +56,7 @@ _EXPECTED_KEYS = (
 )
 _CHECK_TUPLE_LEN_ATTR = 3
 _CHECK_TUPLE_LEN_IMPORT = 2
+_PKGDATA_MCP_PATH = ('pkgdata', 'mcp')
 
 # ============================================================================
 # Public API
@@ -249,7 +249,7 @@ def _load_resource_mapping(name: str) -> Mapping[str, object]:
         ConfigError: If the resource payload is not a mapping.
         FileNotFoundError: If the resource file cannot be found.
     """
-    resource = files(mcp_resources).joinpath(name)
+    resource = files('di_effect_tooling').joinpath(*_PKGDATA_MCP_PATH, name)
     try:
         text = resource.read_text(encoding=DEFAULT_ENCODING)
     except FileNotFoundError as exc:

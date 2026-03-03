@@ -45,23 +45,28 @@ def test_collect_issues_allows_code_only_resources_module(tmp_path: Path):
     assert issues == []
 
 
-def test_collect_issues_flags_logic_inside_pkgdata(tmp_path: Path):
+def test_collect_issues_flags_python_module_inside_pkgdata(tmp_path: Path):
     _write(
         tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'pkgdata' / 'logic.py',
         'VALUE = 1\n',
     )
     issues = check._collect_issues(tmp_path)  # noqa: SLF001
-    assert any('must not contain logic module' in issue for issue in issues)
+    assert any('must not contain Python modules' in issue for issue in issues)
 
 
 def test_collect_issues_allows_static_payload_inside_pkgdata(tmp_path: Path):
-    _write(
-        tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'pkgdata' / '__init__.py',
-        '',
-    )
     _write(
         tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'pkgdata' / 'mcp.json',
         '{}\n',
     )
     issues = check._collect_issues(tmp_path)  # noqa: SLF001
     assert issues == []
+
+
+def test_collect_issues_flags_init_module_inside_pkgdata(tmp_path: Path):
+    _write(
+        tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'pkgdata' / '__init__.py',
+        '',
+    )
+    issues = check._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('must not contain Python modules' in issue for issue in issues)

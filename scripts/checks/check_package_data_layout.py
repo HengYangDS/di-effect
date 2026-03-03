@@ -84,7 +84,7 @@ def _contains_static_payload(directory: Path) -> bool:
 
 
 def _check_pkgdata_logic_files(module_root: Path, root: Path) -> List[str]:
-    """Check pkgdata directories for Python logic files."""
+    """Check pkgdata directories for Python modules."""
     issues: List[str] = []
     for directory in module_root.rglob(PKGDATA_DIR):
         if not directory.is_dir():
@@ -96,10 +96,8 @@ def _check_pkgdata_logic_files(module_root: Path, root: Path) -> List[str]:
                 continue
             if path.suffix.lower() not in PY_MODULE_SUFFIXES:
                 continue
-            if path.name == '__init__.py':
-                continue
             rel = path.relative_to(root).as_posix()
-            issues.append('Package data directory must not contain logic module: {0}'.format(rel))
+            issues.append('Package data directory must not contain Python modules: {0}'.format(rel))
     return issues
 
 

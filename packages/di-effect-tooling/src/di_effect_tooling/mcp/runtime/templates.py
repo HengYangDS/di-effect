@@ -13,7 +13,6 @@ from typing import Optional
 
 from di_effect_compat.resources import files
 from di_effect_core.constants import DEFAULT_ENCODING
-from di_effect_tooling.pkgdata import mcp as mcp_resources
 
 # ============================================================================
 # Exports
@@ -30,6 +29,7 @@ __all__ = [
 
 _TEMPLATE_FILE = 'mcp.json'
 _SHARED_TEMPLATE_FILE = 'mcp.shared.json'
+_PKGDATA_MCP_PATH = ('pkgdata', 'mcp')
 
 # ============================================================================
 # Public API
@@ -72,7 +72,7 @@ def _load_resource_text(name: str, *, required: bool) -> Optional[str]:
     Raises:
         FileNotFoundError: If a required resource is missing.
     """
-    resource = files(mcp_resources).joinpath(name)
+    resource = files('di_effect_tooling').joinpath(*_PKGDATA_MCP_PATH, name)
     try:
         return str(resource.read_text(encoding=DEFAULT_ENCODING))
     except FileNotFoundError as exc:

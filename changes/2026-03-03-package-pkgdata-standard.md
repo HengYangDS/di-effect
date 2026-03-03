@@ -8,6 +8,7 @@
 - Standardized package-scoped static payload directory naming to `pkgdata`.
 - Migrated tooling MCP packaged files:
   - `di_effect_tooling.resources.mcp/*` -> `di_effect_tooling.pkgdata.mcp/*`
+- Kept `pkgdata` as a pure data directory (no `__init__.py` package markers).
 - Updated runtime/template imports to use `di_effect_tooling.pkgdata`.
 - Added policy gate `scripts/checks/check_package_data_layout.py` and wired it into:
   - `scripts/run/run_policy.py` (`Check package data layout`)
@@ -21,8 +22,7 @@
   must use the name `pkgdata`.
 - Ambiguous directory names (`resources`, `assets`, `data`, `templates`, `fixtures`)
   are rejected when used as static payload containers.
-- `pkgdata` must not carry Python business logic modules
-  (only package markers like `__init__.py` are allowed).
+- `pkgdata` must not carry Python modules (`.py`/`.pyi`) of any kind.
 
 ---
 
