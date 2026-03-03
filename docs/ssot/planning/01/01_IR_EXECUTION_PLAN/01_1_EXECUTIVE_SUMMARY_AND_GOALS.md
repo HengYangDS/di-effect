@@ -48,4 +48,4 @@ replay.
 - ADR-037 (IR foundation and audit envelope).
 - ADR-034 (Pipeline DSL contract).
 - ADR-035 (Adapter parity rules).
-- Policy registry SSOT (`di_effect_data/policy/registry.toml`).
+- Policy registry SSOT (`di_effect_data/pkgdata/policy/registry.toml`).

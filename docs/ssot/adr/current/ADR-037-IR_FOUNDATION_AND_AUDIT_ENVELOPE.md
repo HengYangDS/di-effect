@@ -91,7 +91,7 @@ duplicate target values here.
 - **Compatibility**: Python 3.6-3.13; CI matrix is SSOT in `tox.ini`.
 - **Core boundary**: No changes to Result/Effect/Computation/Injector semantics.
 - **Optional deps**: Heavy dependencies must remain in extensions or extras.
-- **SSOT**: Policy keys are owned by `di_effect_data/policy/registry.toml` and Policy DSL -
+- **SSOT**: Policy keys are owned by `di_effect_data/pkgdata/policy/registry.toml` and Policy DSL -
   Metadata Keys.
 - **Documentation**: New SSOT docs must be registered in `docs/ssot/REGISTRY.md`.
 

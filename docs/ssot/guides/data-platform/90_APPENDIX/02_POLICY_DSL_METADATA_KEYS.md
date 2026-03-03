@@ -6,7 +6,7 @@
 
 > **Goal**: Standardize metadata keys across adapters and extensions.
 >
-> **SSOT**: The policy registry (`di_effect_data/policy/registry.toml`) defines the approved
+> **SSOT**: The policy registry (`di_effect_data/pkgdata/policy/registry.toml`) defines the approved
 > metadata keys; Policy DSL - Metadata Keys is the documentation mirror. **Derived export**:
 > Machine-readable JSON exports are optional and extension-owned; when present they are derived from
 > the policy registry.
@@ -37,7 +37,7 @@ Notes:
 ### Pipeline and Step Keys - Compact
 
 Do not edit derived exports by hand. Update the policy registry
-(`di_effect_data/policy/registry.toml`) and regenerate Policy DSL - Metadata Keys and optional
+(`di_effect_data/pkgdata/policy/registry.toml`) and regenerate Policy DSL - Metadata Keys and optional
 exports.
 
 <!-- REGISTRY:BEGIN -->

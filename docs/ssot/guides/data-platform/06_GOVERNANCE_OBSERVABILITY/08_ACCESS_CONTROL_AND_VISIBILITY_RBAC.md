@@ -37,5 +37,5 @@ Notes:
 - Logs are redacted by governance policy.
 - Lineage and observability export do not require script content access.
 - `script.hash` is emitted from the script registry/audit payloads, not the policy registry
-  (`di_effect_data/policy/registry.toml`).
+  (`di_effect_data/pkgdata/policy/registry.toml`).
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.

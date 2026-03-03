@@ -36,9 +36,9 @@
   are extension-owned and adapter-mapped.
 
 - Metadata keys are dot-separated and lower-case; the policy registry
-  (`di_effect_data/policy/registry.toml`) is the key-level SSOT (ADR-034/ADR-035); Policy DSL -
-  Metadata Keys in `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict in CI;
-  runtime warns and preserves unknown keys.
+  (`di_effect_data/pkgdata/policy/registry.toml`) is the key-level SSOT (ADR-034/ADR-035); Policy
+  DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict
+  in CI; runtime warns and preserves unknown keys.
 
 - Machine-readable exports (JSON) are optional and extension-owned; when present they are derived
   from the policy registry.

@@ -27,7 +27,7 @@ Replay testing profile:
 
 Notes:
 
-- Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Policy
+- Replay configs use policy registry (`di_effect_data/pkgdata/policy/registry.toml`) keys (SSOT); Policy
   DSL - Metadata Keys is the documentation mirror (see
   [Policy DSL - Metadata Keys](../../../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)).
 

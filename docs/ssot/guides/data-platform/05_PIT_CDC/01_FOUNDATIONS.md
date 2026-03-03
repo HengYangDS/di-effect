@@ -412,7 +412,7 @@ Key takeaways:
 
 Notes:
 
-- Policy keys live in the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Policy
+- Policy keys live in the policy registry (`di_effect_data/pkgdata/policy/registry.toml`) (SSOT); Policy
   DSL - Metadata Keys is the documentation mirror (see
   [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)); metrics are
   emitted by adapters and hooks.

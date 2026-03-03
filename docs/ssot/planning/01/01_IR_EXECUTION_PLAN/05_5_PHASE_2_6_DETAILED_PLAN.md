@@ -33,7 +33,7 @@ Evidence targets:
 Contracts and artifacts:
 
 - Adapter contract entry in `docs/ssot/guides/data-platform/03_ADAPTERS.md`.
-- Engine selection metadata keys in `di_effect_data/policy/registry.toml`.
+- Engine selection metadata keys in `di_effect_data/pkgdata/policy/registry.toml`.
 - IR execution trace fields wired into audit envelope payloads.
 
 Test gates:
@@ -170,7 +170,7 @@ Evidence targets:
 
 Contracts and artifacts:
 
-- Capability registry keys in `di_effect_data/policy/registry.toml`.
+- Capability registry keys in `di_effect_data/pkgdata/policy/registry.toml`.
 - Substrait physical subset spec and engine capability matrix.
 - Optimizer policy documentation and rollback guardrails.
 

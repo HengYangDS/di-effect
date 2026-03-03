@@ -54,7 +54,7 @@ def main() -> int:
         return 1
 
     root = repo_root()
-    output_path = package_module_path(DATA_PACKAGE, root) / 'policy' / 'registry.json'
+    output_path = package_module_path(DATA_PACKAGE, root) / 'pkgdata' / 'policy' / 'registry.json'
 
     try:
         registry = load_policy_registry()

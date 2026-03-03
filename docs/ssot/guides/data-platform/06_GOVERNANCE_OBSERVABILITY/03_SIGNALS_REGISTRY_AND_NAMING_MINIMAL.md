@@ -9,7 +9,7 @@
 
 Key takeaways:
 
-- Metadata keys are validated by the policy registry (`di_effect_data/policy/registry.toml`);
+- Metadata keys are validated by the policy registry (`di_effect_data/pkgdata/policy/registry.toml`);
   signals are emitted by hooks/adapters. Policy DSL - Metadata Keys in
   [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md) is the documentation
   mirror.
@@ -29,6 +29,6 @@ Signal families (minimal):
 Rules:
 
 - Signals are not metadata keys; do not add them to the policy registry
-  (`di_effect_data/policy/registry.toml`).
+  (`di_effect_data/pkgdata/policy/registry.toml`).
 - Always include `release.version` and `run_id` when available.
 - Keep signal names short and scoped to a clear owner.

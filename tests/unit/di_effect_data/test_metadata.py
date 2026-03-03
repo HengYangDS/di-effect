@@ -192,6 +192,7 @@ def test_load_policy_registry_from_path():
         / 'di-effect-data'
         / 'src'
         / 'di_effect_data'
+        / 'pkgdata'
         / 'policy'
         / 'registry.toml'
     )

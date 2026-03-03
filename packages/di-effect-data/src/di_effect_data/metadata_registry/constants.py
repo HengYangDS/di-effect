@@ -38,5 +38,5 @@ _ALLOWED_TYPES: Final[tuple] = (
     'enum',
 )
 
-_REGISTRY_PACKAGE: Final[str] = 'di_effect_data.policy'
-_REGISTRY_FILE: Final[str] = 'registry.toml'
+_REGISTRY_PACKAGE: Final[str] = 'di_effect_data'
+_REGISTRY_PATH: Final[tuple] = ('pkgdata', 'policy', 'registry.toml')

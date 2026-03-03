@@ -14,7 +14,7 @@
 
 ### Phase 1: Policy registry sustainment
 
-- Maintain `di_effect_data/policy/registry.toml` as the key-level SSOT for metadata.
+- Maintain `di_effect_data/pkgdata/policy/registry.toml` as the key-level SSOT for metadata.
 - Regenerate Policy DSL - Metadata Keys from the registry and keep optional JSON export generation.
 - Keep policy registry lint and export validation wired into extension CI.
 

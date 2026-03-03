@@ -157,10 +157,11 @@ precedence, and parity tests.
 
 - Adapters must not mutate PipelineSpec or StepSpec.
 - Policy precedence is enforced in adapter logic, not in core.
-- Metadata key validation follows the policy registry (`di_effect_data/policy/registry.toml`) as the
-  SSOT; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys;
-  Policy DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md` is the documentation mirror;
-  optional JSON exports are derived from the registry when present.
+- Metadata key validation follows the policy registry
+  (`di_effect_data/pkgdata/policy/registry.toml`) as the SSOT; CI enforces policy registry lint
+  (strict), runtime warns and preserves unknown keys; Policy DSL - Metadata Keys in
+  `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional JSON exports are
+  derived from the registry when present.
 - Audit and ownership metadata are passed through unchanged to support governance and SLO auditing.
 - Validation profile enforcement: governance profile requires `audit.sink` and `ownership.team` in
   CI.

@@ -62,7 +62,7 @@ DISALLOWED_JSON = {
 JSON_ALLOWED_FILES = {
     '.ai/mcp/mcp.json',
     '.config/lint/markdown/mermaid.json',
-    'packages/di-effect-data/src/di_effect_data/policy/registry.json',
+    'packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json',
     'resources/locks/format-compliance.baseline.json',
     'resources/locks/release.lock.json',
     'resources/packs/examples/manifest.json',

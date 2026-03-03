@@ -22,7 +22,7 @@
 
 Notes:
 
-- Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT);
+- Policy keys are defined by the policy registry (`di_effect_data/pkgdata/policy/registry.toml`) (SSOT);
   Policy DSL - Metadata Keys in [Policy DSL - Metadata
   Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
   is the documentation mirror; CI lints strictly and runtime preserves unknown keys.

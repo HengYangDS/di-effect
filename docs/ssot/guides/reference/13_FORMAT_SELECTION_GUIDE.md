@@ -74,7 +74,7 @@ flowchart TB
 ## Repo Examples
 
 - TOML: `pyproject.toml`, `resources/packs/examples/manifest.toml`,
-  `packages/di-effect-data/src/di_effect_data/policy/registry.toml`
+  `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`
 - JSON: `resources/schema/*.json`, `resources/locks/release.lock.json`, `tests/snapshots/**`
 - YAML: `tools/**/docker-compose.*.yml`, `tools/dbt/dbt_project.yml`, `tools/dagster/dagster.yaml`
 
@@ -91,9 +91,9 @@ flowchart TB
 
 - When human-friendly TOML is the source of truth and JSON is required by tooling, keep TOML
   canonical and export JSON.
-- Example: `packages/di-effect-data/src/di_effect_data/policy/registry.toml` is authoritative; JSON
-  export via `scripts/generate/export_policy_registry_json.py` writes
-  `packages/di-effect-data/src/di_effect_data/policy/registry.json`.
+- Example: `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml` is
+  authoritative; JSON export via `scripts/generate/export_policy_registry_json.py` writes
+  `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`.
 
 ---
 
@@ -186,7 +186,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | ------------------------------------------------------------------------------ | ------ | -------------- | ------------------------------------------------- |
 | `.ai/mcp/mcp.json`                                                             | file   | Tool-bound     | Local MCP client configuration.                   |
 | `.config/lint/markdown/mermaid.json`                                           | file   | Tool-bound     | Mermaid CLI config.                               |
-| `packages/di-effect-data/src/di_effect_data/policy/registry.json`              | file   | Generated      | Export from TOML registry.                        |
+| `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`      | file   | Generated      | Export from TOML registry.                        |
 | `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`        | file   | Tool-bound     | MCP client configuration template.                |
 | `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json` | file   | Tool-bound     | Shared MCP client configuration overlay.          |
 | `resources/locks/format-compliance.baseline.json`                              | file   | Baseline       | Tracked format compliance baseline.               |

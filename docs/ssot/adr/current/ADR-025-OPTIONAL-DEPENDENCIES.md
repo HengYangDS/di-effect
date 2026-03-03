@@ -193,7 +193,7 @@ validation; provide `optional_with_hooks` as an opt-in observability adapter tha
   (ADR-011).
 - Proxy `__repr__` includes name, spec, status, and version for debugging.
 - Orchestration adapters follow the extension adapter contract; pipeline policy registry
-  (`di_effect_data/policy/registry.toml`) rules follow the pipeline spec.
+  (`di_effect_data/pkgdata/policy/registry.toml`) rules follow the pipeline spec.
 
 ---
 

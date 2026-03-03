@@ -13,8 +13,8 @@ from typing import Optional
 
 from di_effect_compat.resources import files
 from di_effect_compat.toml import tomllib
-from di_effect_data.metadata_registry.constants import _REGISTRY_FILE
 from di_effect_data.metadata_registry.constants import _REGISTRY_PACKAGE
+from di_effect_data.metadata_registry.constants import _REGISTRY_PATH
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 
 # ============================================================================
@@ -36,6 +36,6 @@ def load_policy_registry(path: Optional[str] = None) -> MetadataRegistry:
         with open(path, 'rb') as handle:
             data = tomllib.load(handle)
     else:
-        with files(_REGISTRY_PACKAGE).joinpath(_REGISTRY_FILE).open('rb') as handle:
+        with files(_REGISTRY_PACKAGE).joinpath(*_REGISTRY_PATH).open('rb') as handle:
             data = tomllib.load(handle)
     return MetadataRegistry.from_mapping(data)

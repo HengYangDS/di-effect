@@ -38,7 +38,7 @@ separation**: pipeline edges are not DI dependencies; adapters preserve both gra
 **Continued**: 22. **Deterministic adapter exports**: orchestration adapters export stable
 identifiers and ordering with parity tests against local Injector runs. 23. **Policy clarity**:
 metadata schema and validation are extension-owned (ADR-034/ADR-035); the policy registry
-(`di_effect_data/policy/registry.toml`) is the key-level SSOT; Policy DSL - Metadata Keys in
+(`di_effect_data/pkgdata/policy/registry.toml`) is the key-level SSOT; Policy DSL - Metadata Keys in
 `guides/data-platform/90_APPENDIX.md` is the documentation mirror. Registry format is TOML SSOT;
 JSON exports are derived; YAML is config-only. Optional machine-readable exports are derived from
 the policy registry. Precedence and conflict rules are explicit; CI validates strictly; runtime

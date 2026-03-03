@@ -133,7 +133,7 @@ Notes:
 - Policy DSL - Metadata Keys in [Policy DSL - Metadata
   Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
   is the documentation mirror; optional exports are derived from the policy registry
-  (`di_effect_data/policy/registry.toml`).
+  (`di_effect_data/pkgdata/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
 
 ---

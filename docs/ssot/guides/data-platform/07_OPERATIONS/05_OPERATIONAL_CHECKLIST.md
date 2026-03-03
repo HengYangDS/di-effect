@@ -32,9 +32,10 @@ Key takeaways:
 
 - Versioning and observability are non-optional.
 - Compatibility must be preserved across adapters.
-- Policy keys follow the policy registry (`di_effect_data/policy/registry.toml`); Policy DSL -
-  Metadata Keys in [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
-  is the documentation mirror; signals are emitted by adapters and hooks.
+- Policy keys follow the policy registry
+  (`di_effect_data/pkgdata/policy/registry.toml`); Policy DSL - Metadata Keys in
+  [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md) is the documentation
+  mirror; signals are emitted by adapters and hooks.
 - Hot path SLA handling is centralized in [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](07_HOT_PATH_SLA_RUNBOOK.md).
 
