@@ -23,6 +23,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.changed import collect_changed_markdown_targets
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
@@ -232,15 +233,6 @@ def _should_include(path: Path, root: Path, include_ssot: bool) -> bool:
     return not any(rel.startswith(prefix) for prefix in EXCLUDE_PREFIXES)
 
 
-def _is_under(path: Path, root: Path) -> bool:
-    """Return True when path is under root."""
-    try:
-        path.relative_to(root)
-    except ValueError:
-        return False
-    return True
-
-
 def _collect_changed_targets(
     changed_files: Iterable[str],
     root: Path,
@@ -249,19 +241,18 @@ def _collect_changed_targets(
     roots: Iterable[Path],
 ) -> List[Path]:
     """Collect changed markdown targets under requested roots."""
-    targets: List[Path] = []
     root_paths = [_normalize_path(path, root) for path in roots]
-    for rel in changed_files:
-        if not rel.endswith('.md'):
-            continue
-        path = (root / rel).resolve()
-        if not path.exists():
-            continue
-        if not _should_include(path, root, include_ssot):
-            continue
-        if any(_is_under(path, root_path) for root_path in root_paths):
-            targets.append(path)
-    return sorted({path.resolve() for path in targets})
+
+    def _include(path: Path, _rel: str) -> bool:
+        return _should_include(path, root, include_ssot)
+
+    return collect_changed_markdown_targets(
+        changed_files,
+        root=root,
+        include_ssot=include_ssot,
+        roots=root_paths,
+        include_path=_include,
+    )
 
 
 def _collect_targets(paths: Iterable[Path], root: Path, include_ssot: bool) -> List[Path]:
