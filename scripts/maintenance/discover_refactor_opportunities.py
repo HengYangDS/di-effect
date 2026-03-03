@@ -856,7 +856,11 @@ def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[s
         classes = int(profile.get('classes') or 0)
         branch_count = int(profile.get('branch_count') or 0)
         max_function_branches = int(profile.get('max_function_branches') or 0)
-        if loc < 320 and public_defs < 12 and max_function_branches < 16:
+        srp_surface = loc >= 380 and public_defs >= 14
+        complex_surface = max_function_branches >= 20 or (
+            branch_count >= 120 and public_defs >= 10
+        )
+        if not (srp_surface or complex_surface):
             continue
         score = min(
             40,
@@ -1512,6 +1516,8 @@ def _build_metrics(
         for name in names:
             signal = str(name)
             signal_counts[signal] = signal_counts.get(signal, 0) + 1
+    for signal_name in SIGNAL_PRINCIPLES:
+        signal_counts.setdefault(signal_name, 0)
     for item in opportunities:
         labels = item.get('principles')
         if not isinstance(labels, list):
@@ -1519,6 +1525,8 @@ def _build_metrics(
         for label in labels:
             principle = str(label)
             principle_counts[principle] = principle_counts.get(principle, 0) + 1
+    for principle in CORE_PRINCIPLES:
+        principle_counts.setdefault(principle, 0)
     avg_score = None
     if opportunities:
         avg_score = round(
