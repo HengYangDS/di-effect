@@ -332,3 +332,28 @@ def test_config_load(monkeypatch, tmp_path):
         assert False, 'Expected ConfigError'
     except ConfigError:
         pass
+
+
+def test_score_config_uses_repo_default_file(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    monkeypatch.setattr(config_mod, 'get_paths', lambda: paths)
+    config_dir = tmp_path / '.config' / 'tooling' / 'agents'
+    config_dir.mkdir(parents=True, exist_ok=True)
+    (config_dir / 'score.toml').write_text('[status_weight]\nnow = 7\n', encoding='utf-8')
+
+    score_config = config_mod.load_score_config(None)
+    assert score_config['status_weight']['now'] == 7
+
+
+def test_score_config_falls_back_when_override_parse_fails(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    monkeypatch.setattr(config_mod, 'get_paths', lambda: paths)
+    config_dir = tmp_path / '.config' / 'tooling' / 'agents'
+    config_dir.mkdir(parents=True, exist_ok=True)
+    (config_dir / 'score.toml').write_text('[status_weight]\nnow = 9\n', encoding='utf-8')
+
+    broken_override = tmp_path / 'score-broken.toml'
+    broken_override.write_text('not = [', encoding='utf-8')
+
+    score_config = config_mod.load_score_config(str(broken_override))
+    assert score_config['status_weight']['now'] == 9
