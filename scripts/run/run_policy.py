@@ -1196,6 +1196,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_script_literals.py'],
         ),
         _make_step(
+            'Audit process lifecycle governance',
+            [sys.executable, 'scripts/maintenance/audit_process_lifecycle.py', '--strict'],
+            requires=['text'],
+        ),
+        _make_step(
             'Check spec deltas',
             [sys.executable, 'scripts/checks/check_spec_deltas.py'],
         ),

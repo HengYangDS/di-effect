@@ -91,6 +91,13 @@ python -m scripts.maintenance.manage_local_scheduler stop
 python -m scripts.maintenance.manage_local_scheduler status --require-running --require-healthy
 ```
 
+Unified control-plane command (recommended):
+
+```bash
+# one command for lifecycle/startup/doctor/recover
+python -m scripts.maintenance.manage_autonomy_service doctor --require-running --require-healthy --strict-audit
+```
+
 Windows (Task Scheduler at logon):
 
 1. Create wrapper script under `var/tools/autonomy/startup/run_local_scheduler.cmd`:
@@ -167,6 +174,10 @@ Crash handling policy:
   times out.
 - Status health uses heartbeat freshness; stale heartbeat is treated as unhealthy and should be
   restarted.
+- `manage_autonomy_service recover` provides a deterministic recovery sequence:
+  `stop -> optional MCP cleanup -> start -> doctor`.
+- `audit_process_lifecycle --strict` is the governance gate for unmanaged detached-background
+  spawns.
 
 Role pipeline details:
 

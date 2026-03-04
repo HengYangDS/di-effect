@@ -1,0 +1,476 @@
+"""Unified autonomy service control-plane for lifecycle/startup/doctor actions."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import os
+from datetime import datetime
+from datetime import timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import Optional
+
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+from scripts.maintenance import audit_process_lifecycle
+from scripts.maintenance import install_local_scheduler_startup
+from scripts.maintenance import manage_local_scheduler
+from scripts.ops import cleanup_mcp_memory_processes
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+VALID_ACTIONS = {
+    'start',
+    'stop',
+    'restart',
+    'status',
+    'enable-startup',
+    'disable-startup',
+    'startup-status',
+    'doctor',
+    'recover',
+}
+_DEFAULTS = SimpleNamespace(
+    action='status',
+    scheduler_args='--profile daily --cycle-phase full --verify-mode fast',
+    python_executable='',
+    platform='auto',
+    report_path='var/artifacts/autonomy/autonomy_service_report.json',
+    max_heartbeat_age_seconds=300,
+    require_running=False,
+    require_healthy=False,
+    require_startup=False,
+    strict_audit=False,
+    cleanup_mcp=False,
+    force=True,
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Manage autonomy service control-plane.', add_completion=False)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    action: str = typer.Argument(
+        _DEFAULTS.action,
+        help='Action: start|stop|restart|status|enable-startup|disable-startup|startup-status|doctor|recover.',
+    ),
+    scheduler_args: str = typer.Option(
+        _DEFAULTS.scheduler_args,
+        '--scheduler-args',
+        help='Arguments forwarded to local scheduler when starting/restarting/recovering.',
+    ),
+    python_executable: str = typer.Option(
+        _DEFAULTS.python_executable,
+        '--python-executable',
+        help='Python executable for scheduler startup (defaults to manager default).',
+    ),
+    platform: str = typer.Option(
+        _DEFAULTS.platform,
+        '--platform',
+        help='Startup platform target: auto|windows|linux|macos.',
+    ),
+    report_path: str = typer.Option(
+        _DEFAULTS.report_path,
+        '--report-path',
+        help='Unified control-plane report JSON path.',
+    ),
+    max_heartbeat_age_seconds: int = typer.Option(
+        _DEFAULTS.max_heartbeat_age_seconds,
+        '--max-heartbeat-age-seconds',
+        min=1,
+        help='Heartbeat staleness threshold used by status/doctor.',
+    ),
+    require_running: bool = typer.Option(
+        _DEFAULTS.require_running,
+        '--require-running',
+        help='Status/doctor fails when scheduler is not running.',
+    ),
+    require_healthy: bool = typer.Option(
+        _DEFAULTS.require_healthy,
+        '--require-healthy',
+        help='Status/doctor fails when scheduler heartbeat is stale.',
+    ),
+    require_startup: bool = typer.Option(
+        _DEFAULTS.require_startup,
+        '--require-startup',
+        help='Doctor fails when startup registration check fails.',
+    ),
+    strict_audit: bool = typer.Option(
+        _DEFAULTS.strict_audit,
+        '--strict-audit',
+        help='Doctor fails on unmanaged high-severity lifecycle findings.',
+    ),
+    cleanup_mcp: bool = typer.Option(
+        _DEFAULTS.cleanup_mcp,
+        '--cleanup-mcp',
+        help='Doctor/recover will terminate detected MCP memory processes.',
+    ),
+    force: bool = typer.Option(
+        _DEFAULTS.force,
+        '--force/--no-force',
+        help='Force-kill scheduler when graceful stop times out.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run unified autonomy service action."""
+    args = SimpleNamespace(
+        action=action,
+        scheduler_args=scheduler_args,
+        python_executable=python_executable,
+        platform=platform,
+        report_path=report_path,
+        max_heartbeat_age_seconds=max_heartbeat_age_seconds,
+        require_running=require_running,
+        require_healthy=require_healthy,
+        require_startup=require_startup,
+        strict_audit=strict_audit,
+        cleanup_mcp=cleanup_mcp,
+        force=force,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Dispatch control-plane action."""
+    action = str(args.action).strip().lower()
+    if action not in VALID_ACTIONS:
+        message = 'Unsupported action: {0}'.format(action)
+        raise typer.BadParameter(message)
+    root = repo_root()
+    report_path = _resolve_path(root, str(args.report_path))
+
+    if action in {'start', 'stop', 'restart', 'status'}:
+        code = _run_scheduler_action(
+            action=action,
+            scheduler_args=str(args.scheduler_args),
+            python_executable=str(args.python_executable),
+            max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds),
+            require_running=bool(args.require_running),
+            require_healthy=bool(args.require_healthy),
+            force=bool(args.force),
+        )
+        status = _scheduler_status(max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds))
+        _write_report(
+            report_path,
+            {
+                'generated_at': _utc_now(),
+                'action': action,
+                'exit_code': code,
+                'status': status,
+            },
+        )
+        return code
+
+    if action in {'enable-startup', 'disable-startup', 'startup-status'}:
+        mode = {'enable-startup': 'apply', 'disable-startup': 'remove', 'startup-status': 'check'}[
+            action
+        ]
+        code = _run_startup_action(
+            mode=mode,
+            platform=str(args.platform),
+            scheduler_args=str(args.scheduler_args),
+            python_executable=str(args.python_executable),
+        )
+        _write_report(
+            report_path,
+            {
+                'generated_at': _utc_now(),
+                'action': action,
+                'mode': mode,
+                'exit_code': code,
+            },
+        )
+        return code
+
+    if action == 'doctor':
+        doctor = _run_doctor(
+            platform=str(args.platform),
+            scheduler_args=str(args.scheduler_args),
+            python_executable=str(args.python_executable),
+            max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds),
+            require_running=bool(args.require_running),
+            require_healthy=bool(args.require_healthy),
+            require_startup=bool(args.require_startup),
+            strict_audit=bool(args.strict_audit),
+            cleanup_mcp=bool(args.cleanup_mcp),
+        )
+        _write_report(report_path, {'generated_at': _utc_now(), 'action': action, **doctor})
+        return int(doctor.get('exit_code', 1))
+
+    recover = _run_recover(
+        platform=str(args.platform),
+        scheduler_args=str(args.scheduler_args),
+        python_executable=str(args.python_executable),
+        max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds),
+        require_running=bool(args.require_running),
+        require_healthy=bool(args.require_healthy),
+        require_startup=bool(args.require_startup),
+        cleanup_mcp=bool(args.cleanup_mcp),
+        force=bool(args.force),
+    )
+    _write_report(report_path, {'generated_at': _utc_now(), 'action': action, **recover})
+    return int(recover.get('exit_code', 1))
+
+
+def _run_scheduler_action(  # noqa: PLR0913
+    *,
+    action: str,
+    scheduler_args: str,
+    python_executable: str,
+    max_heartbeat_age_seconds: int,
+    require_running: bool,
+    require_healthy: bool,
+    force: bool,
+) -> int:
+    """Run a scheduler lifecycle action through the canonical manager."""
+    defaults = dict(vars(manage_local_scheduler._DEFAULTS))
+    args = SimpleNamespace(**defaults)
+    args.action = action
+    args.scheduler_args = scheduler_args or str(args.scheduler_args)
+    if str(python_executable).strip():
+        args.python_executable = str(python_executable).strip()
+    args.max_heartbeat_age_seconds = int(max_heartbeat_age_seconds)
+    args.require_running = bool(require_running)
+    args.require_healthy = bool(require_healthy)
+    args.force = bool(force)
+    return int(manage_local_scheduler._run(args))  # noqa: SLF001
+
+
+def _scheduler_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
+    """Collect scheduler status snapshot."""
+    root = repo_root()
+    defaults = manage_local_scheduler._DEFAULTS
+    return manage_local_scheduler._collect_status(  # noqa: SLF001
+        lock_path=manage_local_scheduler._resolve_path(root, str(defaults.lock_path)),  # noqa: SLF001
+        stop_signal_path=manage_local_scheduler._resolve_path(root, str(defaults.stop_signal_path)),  # noqa: SLF001
+        heartbeat_path=manage_local_scheduler._resolve_path(root, str(defaults.heartbeat_path)),  # noqa: SLF001
+        state_path=manage_local_scheduler._resolve_path(root, str(defaults.state_path)),  # noqa: SLF001
+        max_heartbeat_age_seconds=int(max_heartbeat_age_seconds),
+    )
+
+
+def _run_startup_action(
+    *,
+    mode: str,
+    platform: str,
+    scheduler_args: str,
+    python_executable: str,
+) -> int:
+    """Run startup installer action."""
+    defaults = dict(vars(install_local_scheduler_startup._DEFAULTS))
+    args = SimpleNamespace(**defaults)
+    args.apply = mode == 'apply'
+    args.check = mode == 'check'
+    args.remove = mode == 'remove'
+    args.platform = platform
+    args.scheduler_args = scheduler_args or str(args.scheduler_args)
+    if str(python_executable).strip():
+        args.python_executable = str(python_executable).strip()
+    return int(install_local_scheduler_startup._run(args))  # noqa: SLF001
+
+
+def _run_doctor(  # noqa: PLR0913
+    *,
+    platform: str,
+    scheduler_args: str,
+    python_executable: str,
+    max_heartbeat_age_seconds: int,
+    require_running: bool,
+    require_healthy: bool,
+    require_startup: bool,
+    strict_audit: bool,
+    cleanup_mcp: bool,
+) -> Dict[str, object]:
+    """Run consolidated doctor checks for autonomy service."""
+    scheduler_status = _scheduler_status(max_heartbeat_age_seconds=max_heartbeat_age_seconds)
+    startup_code = _run_startup_action(
+        mode='check',
+        platform=platform,
+        scheduler_args=scheduler_args,
+        python_executable=python_executable,
+    )
+    audit_defaults = dict(vars(audit_process_lifecycle._DEFAULTS))
+    audit_args = SimpleNamespace(**audit_defaults)
+    audit_args.strict = bool(strict_audit)
+    audit_code = int(audit_process_lifecycle._run(audit_args))  # noqa: SLF001
+
+    cleanup = _mcp_cleanup(clean=cleanup_mcp)
+    issues = []
+    if bool(require_running) and not bool(scheduler_status.get('running')):
+        issues.append('scheduler_not_running')
+    if bool(require_healthy) and not bool(scheduler_status.get('healthy')):
+        issues.append('scheduler_unhealthy')
+    if bool(require_startup) and startup_code != 0:
+        issues.append('startup_check_failed')
+    if audit_code != 0:
+        issues.append('process_lifecycle_audit_failed')
+    if int(cleanup.get('exit_code', 0)) != 0:
+        issues.append('mcp_cleanup_failed')
+    exit_code = 0 if not issues else 1
+    emit_line(
+        'Autonomy doctor: scheduler_running={0} healthy={1} startup_ok={2} audit_ok={3} mcp_targets={4}'.format(
+            scheduler_status.get('running'),
+            scheduler_status.get('healthy'),
+            startup_code == 0,
+            audit_code == 0,
+            cleanup.get('targets', 0),
+        )
+    )
+    return {
+        'exit_code': exit_code,
+        'issues': issues,
+        'scheduler_status': scheduler_status,
+        'startup_check_exit_code': startup_code,
+        'audit_exit_code': audit_code,
+        'mcp_cleanup': cleanup,
+    }
+
+
+def _run_recover(  # noqa: PLR0913
+    *,
+    platform: str,
+    scheduler_args: str,
+    python_executable: str,
+    max_heartbeat_age_seconds: int,
+    require_running: bool,
+    require_healthy: bool,
+    require_startup: bool,
+    cleanup_mcp: bool,
+    force: bool,
+) -> Dict[str, object]:
+    """Run recover sequence: stop -> optional cleanup -> start -> doctor."""
+    steps: Dict[str, object] = {}
+    stop_code = _run_scheduler_action(
+        action='stop',
+        scheduler_args=scheduler_args,
+        python_executable=python_executable,
+        max_heartbeat_age_seconds=max_heartbeat_age_seconds,
+        require_running=False,
+        require_healthy=False,
+        force=force,
+    )
+    steps['stop_exit_code'] = stop_code
+    if stop_code != 0:
+        return {'exit_code': 1, 'steps': steps, 'issues': ['stop_failed']}
+
+    steps['mcp_cleanup'] = _mcp_cleanup(clean=cleanup_mcp)
+    if int(steps['mcp_cleanup'].get('exit_code', 0)) != 0:
+        return {'exit_code': 1, 'steps': steps, 'issues': ['mcp_cleanup_failed']}
+
+    start_code = _run_scheduler_action(
+        action='start',
+        scheduler_args=scheduler_args,
+        python_executable=python_executable,
+        max_heartbeat_age_seconds=max_heartbeat_age_seconds,
+        require_running=False,
+        require_healthy=False,
+        force=force,
+    )
+    steps['start_exit_code'] = start_code
+    if start_code != 0:
+        return {'exit_code': 1, 'steps': steps, 'issues': ['start_failed']}
+
+    doctor = _run_doctor(
+        platform=platform,
+        scheduler_args=scheduler_args,
+        python_executable=python_executable,
+        max_heartbeat_age_seconds=max_heartbeat_age_seconds,
+        require_running=require_running,
+        require_healthy=require_healthy,
+        require_startup=require_startup,
+        strict_audit=False,
+        cleanup_mcp=False,
+    )
+    steps['doctor'] = doctor
+    return {
+        'exit_code': int(doctor.get('exit_code', 1)),
+        'steps': steps,
+        'issues': list(doctor.get('issues') or []),
+    }
+
+
+def _mcp_cleanup(*, clean: bool) -> Dict[str, object]:
+    """List or terminate memory-MCP processes."""
+    targets = cleanup_mcp_memory_processes._collect_target_pids(  # noqa: SLF001
+        cleanup_mcp_memory_processes._list_processes(),  # noqa: SLF001
+        os.getpid(),
+    )
+    if not clean:
+        return {'exit_code': 0, 'cleaned': False, 'targets': len(targets), 'pids': targets}
+    failures = []
+    for pid in targets:
+        if not cleanup_mcp_memory_processes._kill_pid(pid):  # noqa: SLF001
+            failures.append(pid)
+    return {
+        'exit_code': 0 if not failures else 1,
+        'cleaned': True,
+        'targets': len(targets),
+        'killed': [pid for pid in targets if pid not in failures],
+        'failed': failures,
+    }
+
+
+def _resolve_path(root: Path, value: str) -> Path:
+    """Resolve absolute or repo-relative path."""
+    path = Path(value)
+    if path.is_absolute():
+        return path
+    return (root / path).resolve()
+
+
+def _write_report(path: Path, payload: Dict[str, object]) -> None:
+    """Write report JSON."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+
+
+def _utc_now() -> str:
+    """Return UTC timestamp."""
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

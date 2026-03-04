@@ -17,6 +17,7 @@ Key outcomes:
 - Graceful stop signaling via stop-file contract with force-kill fallback.
 - Stale lock reaping in scheduler startup when lock owner PID is no longer alive.
 - Stronger heartbeat/status guidance for operational health checks.
+- Added process lifecycle audit command to detect unmanaged detached/background runtime patterns.
 
 ---
 
@@ -24,8 +25,10 @@ Key outcomes:
 
 - `scripts/maintenance/run_local_scheduler.py`
 - `scripts/maintenance/manage_local_scheduler.py`
+- `scripts/maintenance/audit_process_lifecycle.py`
 - `tests/unit/scripts/test_run_local_scheduler.py`
 - `tests/unit/scripts/test_manage_local_scheduler.py`
+- `tests/unit/scripts/test_audit_process_lifecycle.py`
 - `scripts/README.md`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
 - `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`

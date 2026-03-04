@@ -1,0 +1,64 @@
+"""Tests for scripts.maintenance.audit_process_lifecycle."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from types import SimpleNamespace
+
+from scripts.maintenance import audit_process_lifecycle as audit
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_scan_line_marks_unmanaged_detached_spawn_high():
+    rows = audit._scan_line(  # noqa: SLF001
+        rel_path='scripts/demo_background.py',
+        line_no=12,
+        line='flags = DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP',
+        managed=False,
+    )
+    assert rows
+    assert rows[0]['signal'] == 'detached_spawn'
+    assert rows[0]['severity'] == 'high'
+
+
+def test_scan_line_marks_managed_detached_spawn_info():
+    rows = audit._scan_line(  # noqa: SLF001
+        rel_path='scripts/maintenance/manage_local_scheduler.py',
+        line_no=88,
+        line='kwargs["creationflags"] = DETACHED_PROCESS',
+        managed=True,
+    )
+    assert rows
+    assert rows[0]['signal'] == 'detached_spawn'
+    assert rows[0]['severity'] == 'info'
+
+
+def test_run_strict_fails_when_unmanaged_high(monkeypatch, tmp_path):
+    monkeypatch.setattr(audit, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        audit,
+        '_scan_repo',
+        lambda **_kwargs: [
+            {
+                'path': 'scripts/demo_background.py',
+                'line': 5,
+                'signal': 'detached_spawn',
+                'severity': 'high',
+                'managed': False,
+                'description': 'Detached/background spawn primitive detected.',
+                'recommendation': 'Introduce explicit lifecycle manager (start/stop/status) with lock + heartbeat.',
+            }
+        ],
+    )
+    args = SimpleNamespace(
+        output_json_path='var/artifacts/autonomy/process_lifecycle_audit.json',
+        output_markdown_path='var/artifacts/autonomy/process_lifecycle_audit.md',
+        include_tests=False,
+        strict=True,
+    )
+    code = audit._run(args)  # noqa: SLF001
+    assert code == 1

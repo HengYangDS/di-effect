@@ -81,6 +81,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   learning tune/ingest/memory maintenance).
 - `scripts/maintenance/manage_local_scheduler.py`: explicit local scheduler lifecycle controls
   (`start|stop|status|restart`) with graceful stop signal and force-kill fallback.
+- `scripts/maintenance/manage_autonomy_service.py`: unified autonomy service control-plane for
+  scheduler lifecycle + startup enable/disable/check + doctor/recover flows with consolidated
+  runtime status report.
 - `scripts/maintenance/install_local_scheduler_startup.py`: install/check/remove platform startup
   registration for `run_local_scheduler` (Windows Task Scheduler / Linux systemd user / macOS
   launchd).
@@ -88,6 +91,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   and emit `var/artifacts/autonomy/diff_validation_report.json`.
 - `scripts/maintenance/maintain_autonomy_memory.py`: apply retention/vacuum maintenance for
   autonomy + learning memory SQLite stores and emit maintenance report.
+- `scripts/maintenance/audit_process_lifecycle.py`: audit repository process lifecycle governance
+  (detached spawn/daemon/persistent loop signals), emit JSON+Markdown findings, and support
+  strict failure mode for unmanaged high-severity risks.
 - `scripts/maintenance/ingest_external_knowledge.py`: ingest allowlisted online references into
   local learning snapshots (`var/artifacts/learning/`) and SQLite memory
   (`var/tools/autonomy/memory/learning_memory.sqlite`), driven by
