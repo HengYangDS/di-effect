@@ -1,9 +1,10 @@
-"""Sync tooling package lists in the root pyproject.toml (SSOT)."""
+"""Sync tooling package lists and Python targets in root pyproject.toml (SSOT)."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import re
 import shlex
 from pathlib import Path
 from types import SimpleNamespace
@@ -40,6 +41,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 SECTION_PYTEST = 'tool.pytest.ini_options'
 SECTION_COVERAGE = 'tool.coverage.run'
 SECTION_MYPY = 'tool.mypy'
+SECTION_TY_ENV = 'tool.ty.environment'
+SECTION_RUFF = 'tool.ruff'
 SECTION_RUFF_ISORT = 'tool.ruff.lint.isort'
 
 # ============================================================================
@@ -281,6 +284,22 @@ def _replace_scalar(
     raise ValueError(f'Key {key!r} not found in section [{section}]')
 
 
+def _parse_python_major_minor(value: str) -> Tuple[int, int]:
+    """Parse major.minor components from a Python version string."""
+    parts = [int(item) for item in re.findall(r'\d+', value)[:2]]
+    if not parts:
+        raise ValueError(f'Invalid Python version: {value!r}')
+    if len(parts) == 1:
+        parts.append(0)
+    return parts[0], parts[1]
+
+
+def _to_ruff_target(value: str) -> str:
+    """Render Ruff target-version from a Python version string."""
+    major, minor = _parse_python_major_minor(value)
+    return f'py{major}{minor}'
+
+
 def _run(args: SimpleNamespace) -> int:
     """Execute the tooling list sync.
 
@@ -320,14 +339,30 @@ def _run(args: SimpleNamespace) -> int:
     )
     if not isinstance(pytest_addopts, str):
         raise TypeError('tool.pytest.ini_options.addopts must be a string')
+    python_policy = tool.get('di_effect', {}).get('python') if isinstance(tool, dict) else None
+    if not isinstance(python_policy, dict):
+        raise TypeError('tool.di_effect.python section is missing or invalid')
+    mypy_python = python_policy.get('mypy')
+    ty_python = python_policy.get('ty')
+    ruff_python = python_policy.get('ruff')
+    if not isinstance(mypy_python, str) or not mypy_python:
+        raise TypeError('tool.di_effect.python.mypy must be a non-empty string')
+    if not isinstance(ty_python, str) or not ty_python:
+        raise TypeError('tool.di_effect.python.ty must be a non-empty string')
+    if not isinstance(ruff_python, str) or not ruff_python:
+        raise TypeError('tool.di_effect.python.ruff must be a non-empty string')
 
     new_addopts = _build_addopts(pytest_addopts, ordered_modules)
     content = read_text(pyproject_path, encoding='utf-8')
     lines = content.splitlines()
 
     _replace_scalar(lines, SECTION_PYTEST, 'addopts', new_addopts)
+    _replace_scalar(lines, SECTION_MYPY, 'python_version', mypy_python)
+    _replace_scalar(lines, SECTION_TY_ENV, 'python-version', ty_python)
+    _replace_scalar(lines, SECTION_RUFF, 'target-version', _to_ruff_target(ruff_python))
     _replace_list(lines, SECTION_COVERAGE, 'source', ordered_modules)
     _replace_list(lines, SECTION_MYPY, 'files', ordered_paths)
+    _replace_list(lines, SECTION_TY_ENV, 'extra-paths', [f'./{path}' for path in ordered_paths])
     _replace_list(lines, SECTION_RUFF_ISORT, 'known-first-party', ordered_modules)
 
     updated = '\n'.join(lines)
