@@ -39,6 +39,9 @@ TOP_DEFAULT = 12
 COVERAGE_SIGNAL_FLOOR = 0.50
 SCORING_WEIGHTS_PATH_DEFAULT = 'var/artifacts/skills/opportunity_weights.json'
 DYNAMIC_DOMAIN_MIN_HITS = 2
+SYNC_TASK_REPORT_PATH_DEFAULT = 'var/artifacts/skills/opportunity_tasks.json'
+SYNC_TASK_HISTORY_GLOB_DEFAULT = 'var/artifacts/skills/history/opportunity_tasks_*.json'
+SYNC_FEEDBACK_MIN_SAMPLES = 3
 
 DEFAULT_SCORING_WEIGHTS = {
     'task_hit_weight': 3,
@@ -128,6 +131,17 @@ SECOND_SEGMENT_DYNAMIC_ROOTS = {
     'domains',
     'pipelines',
     'services',
+}
+
+SYNC_POSITIVE_STATUSES = {'created', 'reopened', 'planned'}
+SYNC_NEGATIVE_STATUSES = {'failed'}
+SYNC_LOW_SIGNAL_SKIP_REASONS = {
+    'below_score_threshold',
+    'below_priority_threshold',
+    'below_confidence',
+    'below_roi',
+    'not_promotion_ready',
+    'not_reopen_eligible',
 }
 
 # ============================================================================
@@ -280,6 +294,12 @@ def _build_report(
     scoring_payload = _load_json(output_path=effective_scoring_path)
     scoring = _load_scoring_weights(effective_scoring_path)
     outcome_stats = _extract_outcome_stats(scoring_payload)
+    sync_feedback = _load_sync_feedback_weights(
+        root=root,
+        window_days=window_days,
+        latest_report_path=root / SYNC_TASK_REPORT_PATH_DEFAULT,
+        history_glob=SYNC_TASK_HISTORY_GLOB_DEFAULT,
+    )
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     domain_signals = _init_domain_signals()
 
@@ -302,6 +322,10 @@ def _build_report(
         scoring=scoring,
         outcome_stats=outcome_stats,
         top=top,
+        previous_payload=previous_payload,
+        adaptive_domain_weights=sync_feedback.get('weights')
+        if isinstance(sync_feedback.get('weights'), dict)
+        else {},
     )
     _apply_trends(opportunities, previous_payload)
     _apply_stability(opportunities, previous_payload)
@@ -318,10 +342,13 @@ def _build_report(
             'tests_summary_path': str(tests_summary_path),
             'coverage_xml_path': str(coverage_xml_path),
             'scoring_weights_path': str(effective_scoring_path),
+            'sync_task_report_path': str(root / SYNC_TASK_REPORT_PATH_DEFAULT),
+            'sync_task_history_glob': SYNC_TASK_HISTORY_GLOB_DEFAULT,
         },
         'skills': sorted(skill_catalog.keys()),
         'scoring': scoring,
         'outcome_stats': outcome_stats,
+        'sync_feedback': sync_feedback,
         'quality': quality,
         'metrics': metrics,
         'opportunities': opportunities,
@@ -495,6 +522,7 @@ def _ensure_domain_bucket(
         'task_hits': 0,
         'text_hits': 0,
         'blocked_hits': 0,
+        'conflict_hits': 0,
         'dynamic_hits': 0,
         'revisit_hits': 0,
         'gate_failures': 0,
@@ -543,6 +571,13 @@ def _apply_event_signals(
             if text_domain not in DOMAIN_SKILL_MAP:
                 text_bucket['dynamic_hits'] = int(text_bucket.get('dynamic_hits') or 0) + 1
             _add_sample(text_bucket, 'event-text: {0}'.format(event_text[:140]))
+
+        if len(event_domains) > 1:
+            conflict_size = len(event_domains) - 1
+            for domain in event_domains:
+                bucket = _ensure_domain_bucket(domain_signals, domain)
+                bucket['conflict_hits'] = int(bucket.get('conflict_hits') or 0) + conflict_size
+                _add_sample(bucket, 'domain-conflict: {0}'.format(','.join(sorted(event_domains))))
 
         if _event_is_blocked(row):
             blocked_domains = event_domains or {text_domain}
@@ -600,15 +635,20 @@ def _rank_opportunities(
     scoring: Dict[str, object],
     outcome_stats: Dict[str, object],
     top: int,
+    previous_payload: Optional[Dict[str, object]] = None,
+    adaptive_domain_weights: Optional[Dict[str, float]] = None,
 ) -> List[Dict[str, object]]:
     """Rank domain signals into create/update opportunities."""
     opportunities: List[Dict[str, object]] = []
+    previous_map = _previous_opportunity_map(previous_payload or {})
+    adaptive_weights = adaptive_domain_weights if isinstance(adaptive_domain_weights, dict) else {}
     for domain, signals in domain_signals.items():
         if domain == 'general':
             continue
         task_hits = int(signals['task_hits'])
         text_hits = int(signals.get('text_hits') or 0)
         blocked_hits = int(signals.get('blocked_hits') or 0)
+        conflict_hits = int(signals.get('conflict_hits') or 0)
         dynamic_hits = int(signals.get('dynamic_hits') or 0)
         dynamic_domain = bool(signals.get('dynamic_domain'))
         revisit_hits = int(signals['revisit_hits'])
@@ -616,6 +656,8 @@ def _rank_opportunities(
         coverage_gap = float(signals['coverage_gap'])
         blocked_weight = max(2, int(scoring.get('revisit_weight') or 0) // 2)
         blocked_score = blocked_hits * blocked_weight
+        conflict_penalty_weight = max(1, int(scoring.get('task_hit_weight') or 0) // 2)
+        conflict_penalty = round(conflict_hits * conflict_penalty_weight * 0.25)
         base_score = (
             task_hits * int(scoring.get('task_hit_weight') or 0)
             + text_hits
@@ -623,6 +665,7 @@ def _rank_opportunities(
             + blocked_score
             + gate_failures * int(scoring.get('gate_failure_weight') or 0)
             + round(coverage_gap * float(scoring.get('coverage_gap_weight') or 0.0))
+            - conflict_penalty
         )
         score = int(base_score)
         if dynamic_domain and dynamic_hits < DYNAMIC_DOMAIN_MIN_HITS:
@@ -635,12 +678,17 @@ def _rank_opportunities(
         suggested = target_skill or _suggest_skill_name(domain)
         if action == 'create':
             score += int(scoring.get('create_bonus') or 0)
-        multiplier = _domain_multiplier(scoring, domain)
+        score_multiplier = _domain_multiplier(scoring, domain)
+        adaptive_multiplier = _domain_adaptive_multiplier(adaptive_weights, domain)
+        multiplier = _clamp(score_multiplier * adaptive_multiplier, 0.60, 1.50)
         score = round(score * multiplier)
+        opportunity_id = '{0}:{1}:{2}'.format(action, suggested, domain)
+        previous_item = previous_map.get(opportunity_id)
         confidence = _estimate_confidence(
             task_hits=task_hits,
             text_hits=text_hits,
             blocked_hits=blocked_hits,
+            conflict_hits=conflict_hits,
             revisit_hits=revisit_hits,
             gate_failures=gate_failures,
             coverage_gap=coverage_gap,
@@ -655,6 +703,11 @@ def _rank_opportunities(
             blocked_hits=blocked_hits,
             revisit_hits=revisit_hits,
         )
+        novelty_decay = _novelty_decay_factor(
+            action=action,
+            previous_item=previous_item,
+        )
+        novelty = round(_clamp(novelty * novelty_decay, 0.05, 0.95), 2)
         expected_roi = _estimate_expected_roi(
             domain=domain,
             action=action,
@@ -670,7 +723,6 @@ def _rank_opportunities(
             novelty=novelty,
             expected_roi=expected_roi,
         )
-        opportunity_id = '{0}:{1}:{2}'.format(action, suggested, domain)
         opportunities.append(
             {
                 'id': opportunity_id,
@@ -681,13 +733,17 @@ def _rank_opportunities(
                 'score': score,
                 'priority_score': priority_score,
                 'score_multiplier': multiplier,
+                'score_multiplier_base': score_multiplier,
+                'adaptive_multiplier': adaptive_multiplier,
                 'confidence': confidence,
                 'novelty': novelty,
+                'novelty_decay': novelty_decay,
                 'expected_roi': expected_roi,
                 'signals': {
                     'task_hits': task_hits,
                     'text_hits': text_hits,
                     'blocked_hits': blocked_hits,
+                    'conflict_hits': conflict_hits,
                     'revisit_hits': revisit_hits,
                     'gate_failures': gate_failures,
                     'coverage_gap': round(coverage_gap, 6),
@@ -700,13 +756,18 @@ def _rank_opportunities(
                     task_hits=task_hits,
                     text_hits=text_hits,
                     blocked_hits=blocked_hits,
+                    conflict_hits=conflict_hits,
                     revisit_hits=revisit_hits,
                     gate_failures=gate_failures,
                     coverage_gap=coverage_gap,
                     dynamic_hits=dynamic_hits,
+                    conflict_penalty=conflict_penalty,
                     score_multiplier=multiplier,
+                    score_multiplier_base=score_multiplier,
+                    adaptive_multiplier=adaptive_multiplier,
                     confidence=confidence,
                     novelty=novelty,
+                    novelty_decay=novelty_decay,
                     expected_roi=expected_roi,
                 ),
             }
@@ -872,10 +933,11 @@ def _render_markdown(payload: Dict[str, object]) -> str:
             signal_text = '-'
             if isinstance(signals, dict):
                 signal_text = (
-                    'tasks={0}, text={1}, blocked={2}, revisit={3}, gate={4}, cov_gap={5}'.format(
+                    'tasks={0}, text={1}, blocked={2}, conflict={3}, revisit={4}, gate={5}, cov_gap={6}'.format(
                         signals.get('task_hits', 0),
                         signals.get('text_hits', 0),
                         signals.get('blocked_hits', 0),
+                        signals.get('conflict_hits', 0),
                         signals.get('revisit_hits', 0),
                         signals.get('gate_failures', 0),
                         signals.get('coverage_gap', 0),
@@ -1055,6 +1117,7 @@ def _estimate_confidence(  # noqa: PLR0913
     task_hits: int,
     text_hits: int,
     blocked_hits: int,
+    conflict_hits: int,
     revisit_hits: int,
     gate_failures: int,
     coverage_gap: float,
@@ -1078,6 +1141,7 @@ def _estimate_confidence(  # noqa: PLR0913
     raw += min(0.50, evidence_points / 20.0)
     raw += min(0.20, source_kinds * 0.04)
     raw += min(0.10, sample_count * 0.02)
+    raw -= min(0.16, conflict_hits * 0.03)
     if dynamic_domain:
         raw -= 0.08
     return round(_clamp(raw, 0.10, 0.99), 2)
@@ -1249,6 +1313,152 @@ def _normalize_outcome_bucket(
     }
 
 
+def _load_sync_feedback_weights(
+    *,
+    root: Path,
+    window_days: int,
+    latest_report_path: Path,
+    history_glob: str,
+) -> Dict[str, object]:
+    """Load per-domain adaptive weights from sync-task outcomes and skips."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
+    stats: Dict[str, Dict[str, int]] = {}
+    paths: List[Path] = []
+    if latest_report_path.exists():
+        paths.append(latest_report_path)
+    paths.extend(sorted(root.glob(history_glob)))
+    for path in paths:
+        payload = _load_json(output_path=path)
+        generated_at = _parse_ts(str(payload.get('generated_at') or ''))
+        if generated_at is not None and generated_at < cutoff:
+            continue
+        _collect_sync_feedback_stats(payload, stats)
+    weights: Dict[str, float] = {}
+    diagnostics: Dict[str, Dict[str, object]] = {}
+    for domain, bucket in sorted(stats.items(), key=lambda item: item[0]):
+        positives = int(bucket.get('positives') or 0)
+        negatives = int(bucket.get('negatives') or 0)
+        low_signal_skips = int(bucket.get('low_signal_skips') or 0)
+        neutral_skips = int(bucket.get('neutral_skips') or 0)
+        samples = positives + negatives + low_signal_skips + neutral_skips
+        if samples < SYNC_FEEDBACK_MIN_SAMPLES:
+            continue
+        quality = (positives - negatives) / max(1.0, float(positives + negatives))
+        stability = 1.0 - (low_signal_skips / max(1.0, float(samples)))
+        reliability = _clamp(samples / 10.0, 0.0, 1.0)
+        delta = (0.60 * quality + 0.40 * (stability - 0.5)) * 0.35 * reliability
+        weight = round(_clamp(1.0 + delta, 0.80, 1.20), 2)
+        weights[domain] = weight
+        diagnostics[domain] = {
+            'samples': samples,
+            'positives': positives,
+            'negatives': negatives,
+            'low_signal_skips': low_signal_skips,
+            'neutral_skips': neutral_skips,
+            'quality': round(quality, 3),
+            'stability': round(stability, 3),
+            'weight': weight,
+        }
+    return {
+        'window_days': window_days,
+        'weights': weights,
+        'diagnostics': diagnostics,
+        'domains': len(weights),
+    }
+
+
+def _collect_sync_feedback_stats(
+    payload: Dict[str, object],
+    stats: Dict[str, Dict[str, int]],
+) -> None:
+    """Collect per-domain stats from sync-task report payload."""
+    actions = payload.get('actions')
+    if isinstance(actions, list):
+        for row in actions:
+            if not isinstance(row, dict):
+                continue
+            domain = str(row.get('domain') or '').strip()
+            if not domain:
+                continue
+            bucket = _ensure_feedback_bucket(stats, domain)
+            status = str(row.get('status') or '').strip().lower()
+            if status in SYNC_POSITIVE_STATUSES:
+                bucket['positives'] = int(bucket.get('positives') or 0) + 1
+            elif status in SYNC_NEGATIVE_STATUSES:
+                bucket['negatives'] = int(bucket.get('negatives') or 0) + 1
+    planning = payload.get('planning')
+    if isinstance(planning, dict):
+        skipped = planning.get('skipped')
+        if isinstance(skipped, list):
+            for row in skipped:
+                if not isinstance(row, dict):
+                    continue
+                domain = str(row.get('domain') or '').strip()
+                if not domain:
+                    continue
+                bucket = _ensure_feedback_bucket(stats, domain)
+                reason = str(row.get('reason') or '').strip()
+                if reason in SYNC_LOW_SIGNAL_SKIP_REASONS:
+                    bucket['low_signal_skips'] = int(bucket.get('low_signal_skips') or 0) + 1
+                else:
+                    bucket['neutral_skips'] = int(bucket.get('neutral_skips') or 0) + 1
+
+
+def _ensure_feedback_bucket(
+    stats: Dict[str, Dict[str, int]],
+    domain: str,
+) -> Dict[str, int]:
+    """Ensure sync-feedback stats bucket."""
+    bucket = stats.get(domain)
+    if isinstance(bucket, dict):
+        return bucket
+    bucket = {'positives': 0, 'negatives': 0, 'low_signal_skips': 0, 'neutral_skips': 0}
+    stats[domain] = bucket
+    return bucket
+
+
+def _domain_adaptive_multiplier(adaptive_weights: Dict[str, float], domain: str) -> float:
+    """Return adaptive multiplier learned from sync-task outcomes."""
+    raw = adaptive_weights.get(domain)
+    if raw is None:
+        return 1.0
+    value = _safe_float(raw)
+    if value is None:
+        return 1.0
+    return _clamp(value, 0.80, 1.20)
+
+
+def _previous_opportunity_map(previous_payload: Dict[str, object]) -> Dict[str, Dict[str, object]]:
+    """Build previous opportunity id -> payload map."""
+    previous_rows = previous_payload.get('opportunities')
+    if not isinstance(previous_rows, list):
+        return {}
+    mapping: Dict[str, Dict[str, object]] = {}
+    for row in previous_rows:
+        if not isinstance(row, dict):
+            continue
+        row_id = str(row.get('id') or '')
+        if row_id:
+            mapping[row_id] = row
+    return mapping
+
+
+def _novelty_decay_factor(*, action: str, previous_item: Optional[Dict[str, object]]) -> float:
+    """Compute novelty decay factor from persistence and previous trend."""
+    if not isinstance(previous_item, dict):
+        return 1.0
+    previous_runs = int(previous_item.get('stability_runs') or 1)
+    previous_trend = str(previous_item.get('trend') or '').lower()
+    decay = 1.0
+    if previous_runs > 1:
+        decay -= min(0.30, (previous_runs - 1) * 0.06)
+    if action == 'update' and previous_trend in {'flat', 'down'}:
+        decay -= 0.10
+    if previous_trend == 'up':
+        decay += 0.05
+    return round(_clamp(decay, 0.55, 1.10), 2)
+
+
 def _build_rationale(
     *,
     domain: str,
@@ -1256,13 +1466,18 @@ def _build_rationale(
     task_hits: int,
     text_hits: int,
     blocked_hits: int,
+    conflict_hits: int,
     revisit_hits: int,
     gate_failures: int,
     coverage_gap: float,
     dynamic_hits: int,
+    conflict_penalty: int,
     score_multiplier: float,
+    score_multiplier_base: float,
+    adaptive_multiplier: float,
     confidence: float,
     novelty: float,
+    novelty_decay: float,
     expected_roi: float,
 ) -> str:
     """Build a concise rationale string."""
@@ -1272,17 +1487,26 @@ def _build_rationale(
         'task_hits={0}'.format(task_hits),
         'text_hits={0}'.format(text_hits),
         'blocked_hits={0}'.format(blocked_hits),
+        'conflict_hits={0}'.format(conflict_hits),
         'revisit_hits={0}'.format(revisit_hits),
         'gate_failures={0}'.format(gate_failures),
     ]
     if dynamic_hits > 0:
         parts.append('dynamic_hits={0}'.format(dynamic_hits))
+    if conflict_penalty > 0:
+        parts.append('conflict_penalty={0}'.format(conflict_penalty))
     if coverage_gap > 0:
         parts.append('coverage_gap={0:.3f}'.format(coverage_gap))
-    if abs(score_multiplier - 1.0) > 0.001:
+    if abs(score_multiplier_base - 1.0) > 0.001:
+        parts.append('score_multiplier_base={0:.2f}'.format(score_multiplier_base))
+    if abs(adaptive_multiplier - 1.0) > 0.001:
+        parts.append('adaptive_multiplier={0:.2f}'.format(adaptive_multiplier))
+    if abs(score_multiplier - 1.0) > 0.001 and abs(score_multiplier - score_multiplier_base) > 0.001:
         parts.append('score_multiplier={0:.2f}'.format(score_multiplier))
     parts.append('confidence={0:.2f}'.format(confidence))
     parts.append('novelty={0:.2f}'.format(novelty))
+    if abs(novelty_decay - 1.0) > 0.001:
+        parts.append('novelty_decay={0:.2f}'.format(novelty_decay))
     parts.append('expected_roi={0:.2f}'.format(expected_roi))
     return ', '.join(parts)
 

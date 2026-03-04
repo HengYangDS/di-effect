@@ -8,6 +8,8 @@
 - `var/tools/agents/events.log` event text (`title/goal/reason/...`): semantic domain inference for
   no-file events and `domain=...` hints.
 - `var/tools/agents/events.log` blocked statuses: explicit friction escalation (`blocked_hits`).
+- Cross-domain ambiguity events: conflict tracking (`conflict_hits`) and score penalties to suppress
+  noisy multi-domain over-attribution.
 - Unmapped event paths: dynamic-domain inference with minimum-hit guard to avoid one-off noise.
 - `var/evidence/**/assumptions.json`: `revisit=true` decisions (friction signal).
 - `var/reports/tests/summary.json`: gate failure signal.
@@ -35,6 +37,14 @@ Opportunity metadata (for unattended scheduling):
 - `priority_score`: blended scheduling score used for automation ordering.
 - `stability_runs`: consecutive appearances of the same opportunity id.
 - `promotion_ready`: gating flag for unattended `create` actions (prevents one-shot noise).
+- `novelty_decay`: cross-run novelty attenuation for persistent flat/down opportunities.
+
+Adaptive discovery weighting:
+
+- Discovery consumes historical skill-task sync reports (`opportunity_tasks.json` and history) to
+  learn per-domain adaptive multipliers (bounded drift, evidence minimum sample guard).
+- Domains with repeated successful create/reopen outcomes are moderately boosted.
+- Domains with repeated low-signal skips/failed outcomes are moderately damped.
 
 Weights are learned weekly by `tune_skill_opportunity_weights.py` from DECP-2 task outcomes:
 

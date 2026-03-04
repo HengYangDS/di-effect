@@ -38,9 +38,13 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 
 - Prioritize opportunities with high `revisit_hits`, `gate_failures`, and `coverage_gap`.
 - Include event semantic signals (`text_hits`, `blocked_hits`) when files are missing from telemetry.
+- Penalize cross-domain conflict signals (`conflict_hits`) to reduce ambiguous/noisy opportunity
+  inflation.
 - Treat repeated domain signals without mapped skill as `create` candidates.
 - For dynamic domains, require repeated evidence across runs before creating a new skill.
 - Prioritize by `priority_score` with `confidence` and `expected_roi`, not raw score only.
+- Use novelty decay (`novelty_decay`) to avoid persistent flat opportunities crowding new ones.
+- Use adaptive domain multipliers learned from sync outcomes to rebalance exploration/exploitation.
 - Use learned sync policy thresholds from `opportunity_sync_policy.json` before default static
   thresholds.
 - In unattended mode, default to `apply-mode=canary` and cap create actions per run.

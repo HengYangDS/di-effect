@@ -223,6 +223,27 @@ def test_apply_event_signals_uses_text_and_blocked_state_without_files():
     assert int(bucket['blocked_hits']) == 1
 
 
+def test_apply_event_signals_tracks_cross_domain_conflicts():
+    domain_signals = discover_skill_opportunities._init_domain_signals()  # noqa: SLF001
+    rows = [
+        {
+            'type': 'task.add',
+            'ts': '2099-01-01T00:00:00Z',
+            'files': ['docs/ssot/guides/README.md'],
+            'title': 'MCP profile mismatch',
+        }
+    ]
+    discover_skill_opportunities._apply_event_signals(  # noqa: SLF001
+        domain_signals,
+        rows,
+        discover_skill_opportunities._parse_ts('2090-01-01T00:00:00Z'),  # noqa: SLF001
+    )
+    docs_bucket = domain_signals['docs-governance']
+    mcp_bucket = domain_signals['mcp-profile']
+    assert int(docs_bucket['conflict_hits']) >= 1
+    assert int(mcp_bucket['conflict_hits']) >= 1
+
+
 def test_rank_opportunities_includes_dynamic_domain_with_enough_hits():
     domain_signals = discover_skill_opportunities._init_domain_signals()  # noqa: SLF001
     rows = [
@@ -279,6 +300,76 @@ def test_rank_opportunities_adds_confidence_roi_and_priority_score():
     assert float(item['confidence']) > 0.0
     assert float(item['expected_roi']) > 0.0
     assert int(item['priority_score']) > 0
+    assert 'conflict_hits' in item['signals']
+
+
+def test_rank_opportunities_applies_novelty_decay_for_persistent_flat_items():
+    domain_signals = discover_skill_opportunities._init_domain_signals()  # noqa: SLF001
+    bucket = domain_signals['docs-governance']
+    bucket['task_hits'] = 2
+    bucket['text_hits'] = 1
+    bucket['blocked_hits'] = 0
+    bucket['revisit_hits'] = 1
+    bucket['gate_failures'] = 0
+    bucket['coverage_gap'] = 0.0
+    bucket['samples'] = ['a']
+    previous_payload = {
+        'opportunities': [
+            {
+                'id': 'create:di-effect-ssot-doc-governance:docs-governance',
+                'stability_runs': 4,
+                'trend': 'flat',
+            }
+        ]
+    }
+    opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
+        domain_signals=domain_signals,
+        existing_skills={},
+        scoring=discover_skill_opportunities.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
+        outcome_stats={'overall': {'completion_rate': 0.7, 'reopen_rate': 0.1}, 'domains': {}},
+        top=5,
+        previous_payload=previous_payload,
+    )
+    assert len(opportunities) == 1
+    item = opportunities[0]
+    assert float(item['novelty_decay']) < 1.0
+    assert float(item['novelty']) < 0.8
+
+
+def test_load_sync_feedback_weights_builds_adaptive_domain_multipliers(tmp_path):
+    root = tmp_path
+    latest = root / 'var' / 'artifacts' / 'skills' / 'opportunity_tasks.json'
+    latest.parent.mkdir(parents=True, exist_ok=True)
+    latest.write_text(
+        json.dumps(
+            {
+                'generated_at': '2099-01-02T00:00:00Z',
+                'actions': [
+                    {'domain': 'docs-governance', 'status': 'created'},
+                    {'domain': 'docs-governance', 'status': 'reopened'},
+                    {'domain': 'quality-gates', 'status': 'failed'},
+                ],
+                'planning': {
+                    'skipped': [
+                        {'domain': 'quality-gates', 'reason': 'below_confidence'},
+                        {'domain': 'quality-gates', 'reason': 'below_roi'},
+                        {'domain': 'docs-governance', 'reason': 'already_open'},
+                    ]
+                },
+            },
+            ensure_ascii=True,
+        ),
+        encoding='utf-8',
+    )
+    feedback = discover_skill_opportunities._load_sync_feedback_weights(  # noqa: SLF001
+        root=root,
+        window_days=36500,
+        latest_report_path=latest,
+        history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
+    )
+    weights = feedback['weights']
+    assert float(weights['docs-governance']) >= 1.0
+    assert float(weights['quality-gates']) <= 1.0
 
 
 def test_apply_stability_marks_create_as_ready_after_persistence():
