@@ -220,9 +220,7 @@ def _build_rules(payload: Dict[str, Any], *, config_path: Optional[Path]) -> Dic
         fallback=DEFAULT_GITLEAKS_HINT_TOKENS,
     )
 
-    justfile_rel_path = str(
-        content.get('justfile_rel_path') or DEFAULT_JUSTFILE_REL_PATH
-    ).strip()
+    justfile_rel_path = str(content.get('justfile_rel_path') or DEFAULT_JUSTFILE_REL_PATH).strip()
     if not justfile_rel_path:
         justfile_rel_path = DEFAULT_JUSTFILE_REL_PATH
 

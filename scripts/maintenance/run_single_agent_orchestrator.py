@@ -820,7 +820,9 @@ def _decision_spec_coverage(
             token = str(file_item or '').replace('\\', '/').strip()
             if token:
                 covered.add(token)
-    uncovered = sorted({str(path).replace('\\', '/') for path in changed_files if path not in covered})
+    uncovered = sorted(
+        {str(path).replace('\\', '/') for path in changed_files if path not in covered}
+    )
     return {
         'ok': len(uncovered) == 0,
         'reason': 'ok' if len(uncovered) == 0 else 'uncovered_changed_files',
@@ -829,7 +831,9 @@ def _decision_spec_coverage(
     }
 
 
-def _apply_rollback_patch(*, root: Path, rollback_patch: Path, timeout_seconds: int) -> Dict[str, object]:
+def _apply_rollback_patch(
+    *, root: Path, rollback_patch: Path, timeout_seconds: int
+) -> Dict[str, object]:
     """Apply reverse rollback patch and return command result."""
     result = run_command(
         ['git', 'apply', '-R', str(rollback_patch)],

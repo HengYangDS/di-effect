@@ -870,7 +870,11 @@ def _weight_deltas(
         after_value = _safe_float(after_domains.get(domain))
         if before_value is None and after_value is None:
             continue
-        if before_value is not None and after_value is not None and abs(after_value - before_value) < 1e-9:
+        if (
+            before_value is not None
+            and after_value is not None
+            and abs(after_value - before_value) < 1e-9
+        ):
             continue
         domain_changes.append(
             {
@@ -1023,7 +1027,11 @@ def _build_causality_divergence_alerts(
         shifted_streak = _leading_membership_streak(domain_sequences, domain, key='shifted')
         if diverged_streak < min_streak and shifted_streak < min_streak:
             continue
-        severity = 'high' if diverged_streak >= min_streak + 1 or shifted_streak >= min_streak + 2 else 'medium'
+        severity = (
+            'high'
+            if diverged_streak >= min_streak + 1 or shifted_streak >= min_streak + 2
+            else 'medium'
+        )
         alerts.append(
             {
                 'domain': domain,
@@ -1075,7 +1083,9 @@ def _build_auto_denoise_recommendations(
     return recommendations
 
 
-def _load_recent_causality_reports(*, root: Optional[Path], max_reports: int) -> List[Dict[str, object]]:
+def _load_recent_causality_reports(
+    *, root: Optional[Path], max_reports: int
+) -> List[Dict[str, object]]:
     """Load recent causality reports from evidence history."""
     if root is None or max_reports < 1:
         return []

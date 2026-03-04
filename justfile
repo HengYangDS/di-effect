@@ -10,6 +10,8 @@ python_dataeng_lock := env_var_or_default('PYTHON_DATAENG_LOCK', python_default)
 dag_id := env_var_or_default('DAG_ID', '')
 run_id := env_var_or_default('RUN_ID', '')
 states := env_var_or_default('STATES', 'failed,queued')
+docker_gate_compose_file := 'tools/autonomy/docker-compose.autonomy-dev.yml'
+docker_gate_service := 'dev-gate'
 
 _default:
     @just --list --unsorted
@@ -26,57 +28,77 @@ help:
 # ==============================================================================
 check: policy lint test
 
+docker-gate-up:
+    docker compose -f {{ docker_gate_compose_file }} up -d {{ docker_gate_service }}
+
+docker-gate-exec args='':
+    @python -c "import shlex, subprocess, sys; raw='{{ args }}'.strip(); sys.exit('Error: args is required. Example: just docker-gate-exec args=\"python -m scripts.run.run_ci_pipeline --mode fast\"' if not raw else 0); cmd=['docker','compose','-f','{{ docker_gate_compose_file }}','exec','-T','{{ docker_gate_service }}',*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"
+
 policy:
-    python -m scripts.run.run_policy
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_policy"
 
 lint:
-    just --unstable --fmt --check
-    python -m scripts.checks.check_ini_syntax
-    python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py
-    python -m scripts.run.run_mypy
-    python -m scripts.run.run_ty
-    python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py
+    just docker-gate-up
+    just docker-gate-exec args="just --unstable --fmt --check"
+    just docker-gate-exec args="python -m scripts.checks.check_ini_syntax"
+    just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
+    just docker-gate-exec args="python -m scripts.run.run_mypy"
+    just docker-gate-exec args="python -m scripts.run.run_ty"
+    just docker-gate-exec args="python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py"
 
 type-check:
-    python -m scripts.run.run_mypy
-    python -m scripts.run.run_ty
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_mypy"
+    just docker-gate-exec args="python -m scripts.run.run_ty"
 
 ty-check:
-    python -m scripts.run.run_ty
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ty"
 
 format:
-    just --unstable --fmt
-    python -m pre_commit run pretty-format-ini --all-files
-    python -m ruff format packages scripts tests examples tools docs conftest.py sitecustomize.py
+    just docker-gate-up
+    just docker-gate-exec args="just --unstable --fmt"
+    just docker-gate-exec args="python -m pre_commit run pretty-format-ini --all-files"
+    just docker-gate-exec args="python -m ruff format packages scripts tests examples tools docs conftest.py sitecustomize.py"
 
 format-check:
-    just --unstable --fmt --check
-    python -m pre_commit run pretty-format-ini-check --all-files
-    python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py
+    just docker-gate-up
+    just docker-gate-exec args="just --unstable --fmt --check"
+    just docker-gate-exec args="python -m pre_commit run pretty-format-ini-check --all-files"
+    just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
 
 precommit-fast:
-    python -m pre_commit run
+    just docker-gate-up
+    just docker-gate-exec args="python -m pre_commit run"
 
 precommit-all:
-    python -m pre_commit run --all-files --hook-stage manual --color always
+    just docker-gate-up
+    just docker-gate-exec args="python -m pre_commit run --all-files --hook-stage manual --color always"
 
 ci:
-    python -m scripts.run.run_ci_pipeline --mode full
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode full"
 
 ci-fast:
-    python -m scripts.run.run_ci_pipeline --mode fast
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode fast"
 
 ci-strict:
-    python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"
 
 ci-autofix:
-    python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform"
 
 ci-autopilot-detect:
-    python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-discover-skill-opportunities
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-discover-skill-opportunities"
 
 ci-autopilot-sync:
-    python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks"
 
 gitleaks:
     python -m scripts.run.run_gitleaks_local
@@ -149,34 +171,43 @@ ide-apply:
 
 # ==============================================================================
 test:
-    python -m scripts.run.run_tests
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_tests"
 
 test-fast:
-    python -m scripts.run.run_tests --fast
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_tests --fast"
 
 test-changed:
-    python -m scripts.run.run_changed_tests
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_changed_tests"
 
 test-changed-fast:
-    python -m scripts.run.run_changed_tests --fast
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_changed_tests --fast"
 
 test-unit:
-    python -m scripts.run.run_tests --pytest-args tests/unit
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_tests --pytest-args tests/unit"
 
 test-integration:
-    python -m scripts.run.run_tests --pytest-args tests/integration
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_tests --pytest-args tests/integration"
 
 test-e2e:
-    python -m scripts.run.run_tests --pytest-args tests/e2e
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_tests --pytest-args tests/e2e"
 
 test-property:
-    python -c "import os, subprocess, sys; env=dict(os.environ); env['DI_EFFECT_PROPERTY_TESTS']='1'; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.run.run_tests', '--pytest-args', 'tests/property'], env=env))"
+    just docker-gate-up
+    just docker-gate-exec args="python -c \"import os, subprocess, sys; env=dict(os.environ); env['DI_EFFECT_PROPERTY_TESTS']='1'; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.run.run_tests', '--pytest-args', 'tests/property'], env=env))\""
 
 test-benchmark:
     python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
 
 test-allure:
-    python -m scripts.run.run_tests --allure --allure-single-file
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_tests --allure --allure-single-file"
 
 matrix:
     python -m scripts.run.run_matrix_tests
@@ -417,6 +448,7 @@ docker-ci-emulators-github-matrix:
 docker-ci-emulators-gitlab-matrix:
     docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
 
+# ==============================================================================
 # ==============================================================================
 # P0-P6 Rollout Lanes
 

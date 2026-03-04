@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
+import os
 import subprocess
 import sys
 import time
-import os
 
 from scripts.maintenance import process_lifecycle
 

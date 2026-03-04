@@ -42,7 +42,14 @@ _DEFAULTS = SimpleNamespace(
 )
 
 _SCAN_SUFFIXES: Sequence[str] = ('.py', '.pyi', '.md', '.toml', '.json', '.yaml', '.yml')
-_INCLUDE_PREFIXES: Sequence[str] = ('packages/', 'scripts/', 'tools/', 'examples/', 'tests/', 'skills/')
+_INCLUDE_PREFIXES: Sequence[str] = (
+    'packages/',
+    'scripts/',
+    'tools/',
+    'examples/',
+    'tests/',
+    'skills/',
+)
 _ALLOWLISTED_PATHS = frozenset(
     {
         'scripts/checks/check_no_shims_or_deprecated.py',
@@ -190,11 +197,15 @@ def _collect_changed_only_lines(
     else:
         _merge_line_map(
             line_map,
-            _parse_unified_diff_added_lines(_git_diff_patch(root=root, base=None, head=None, cached=False)),
+            _parse_unified_diff_added_lines(
+                _git_diff_patch(root=root, base=None, head=None, cached=False)
+            ),
         )
         _merge_line_map(
             line_map,
-            _parse_unified_diff_added_lines(_git_diff_patch(root=root, base=None, head=None, cached=True)),
+            _parse_unified_diff_added_lines(
+                _git_diff_patch(root=root, base=None, head=None, cached=True)
+            ),
         )
 
     filtered: Dict[str, List[Tuple[int, str]]] = {}
@@ -213,7 +224,9 @@ def _collect_changed_only_lines(
     return filtered
 
 
-def _collect_full_scope_lines(*, root: Path, include_tests: bool) -> Dict[str, List[Tuple[int, str]]]:
+def _collect_full_scope_lines(
+    *, root: Path, include_tests: bool
+) -> Dict[str, List[Tuple[int, str]]]:
     """Collect full-file lines for configured scan suffixes."""
     line_map: Dict[str, List[Tuple[int, str]]] = {}
     for path in iter_repo_paths_by_suffix(root, suffixes=tuple(_SCAN_SUFFIXES)):

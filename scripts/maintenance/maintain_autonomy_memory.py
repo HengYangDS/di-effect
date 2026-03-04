@@ -135,7 +135,9 @@ def _run(args: SimpleNamespace) -> int:
         'learning': learning_result,
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    report_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    )
     emit_line(
         'Memory maintenance complete: autonomy_deleted={0} learning_deleted={1} report={2}'.format(
             int(autonomy_result.get('deleted_rows', 0)),

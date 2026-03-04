@@ -118,7 +118,9 @@ def test_collect_status_marks_heartbeat_stale(monkeypatch, tmp_path: Path):
         json.dumps({'updated_at': '2000-01-01T00:00:00Z'}, ensure_ascii=True) + '\n',
         encoding='utf-8',
     )
-    state_path.write_text(json.dumps({'status': 'running'}, ensure_ascii=True) + '\n', encoding='utf-8')
+    state_path.write_text(
+        json.dumps({'status': 'running'}, ensure_ascii=True) + '\n', encoding='utf-8'
+    )
     monkeypatch.setattr(manager, '_pid_is_alive', lambda _pid: True)
     monkeypatch.setattr(manager, '_discover_scheduler_pids', lambda **_kwargs: [os.getpid()])
     status = manager._collect_status(  # noqa: SLF001

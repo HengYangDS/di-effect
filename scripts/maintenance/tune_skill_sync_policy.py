@@ -612,9 +612,10 @@ def _evaluate_candidate(  # noqa: PLR0913
     else:
         selected_success = sum(float(row.get('outcome_score') or 0.0) for row in selected_outcomes)
         selected_success /= selected_count
-        selected_reopen_rate = sum(
-            1.0 for row in selected_outcomes if int(row.get('reopened') or 0) > 0
-        ) / selected_count
+        selected_reopen_rate = (
+            sum(1.0 for row in selected_outcomes if int(row.get('reopened') or 0) > 0)
+            / selected_count
+        )
     positive_total = sum(
         1 for row in outcome_samples if float(row.get('outcome_score') or 0.0) >= 0.8
     )
@@ -680,7 +681,9 @@ def _apply_drift_guard(  # noqa: PLR0913
         candidate=int(
             thresholds.get('min_priority_score') or DEFAULT_THRESHOLDS['min_priority_score']
         ),
-        previous=int(previous.get('min_priority_score') or DEFAULT_THRESHOLDS['min_priority_score']),
+        previous=int(
+            previous.get('min_priority_score') or DEFAULT_THRESHOLDS['min_priority_score']
+        ),
         max_delta=max_priority_delta,
     )
     if priority_adj:
@@ -705,9 +708,7 @@ def _apply_drift_guard(  # noqa: PLR0913
         adjustments.append(roi_adj)
     adjusted['min_priority_score'] = max(1, int(adjusted['min_priority_score']))
     adjusted['min_confidence'] = round(_clamp(float(adjusted['min_confidence']), 0.0, 1.0), 2)
-    adjusted['min_expected_roi'] = round(
-        _clamp(float(adjusted['min_expected_roi']), 0.0, 1.0), 2
-    )
+    adjusted['min_expected_roi'] = round(_clamp(float(adjusted['min_expected_roi']), 0.0, 1.0), 2)
     return adjusted, adjustments
 
 

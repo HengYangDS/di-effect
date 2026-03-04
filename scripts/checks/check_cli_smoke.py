@@ -7,6 +7,7 @@
 import hashlib
 import json
 import os
+import re
 import shlex
 import sys
 import time
@@ -56,6 +57,8 @@ ENV_FINGERPRINT_SOURCES = (
     'pyproject.toml',
 )
 _ENV_FINGERPRINT: Optional[str] = None
+_VERSION_FLAG_RE = re.compile(r'(?<![\w-])--version(?![\w-])')
+_NO_VERSION_FLAG_RE = re.compile(r'(?<![\w-])--no-version(?![\w-])')
 
 # ============================================================================
 # CLI
@@ -206,9 +209,9 @@ def _should_check_version(output: str) -> bool:
     Notes:
         Internal helper.
     """
-    if '--version' not in output:
+    if _VERSION_FLAG_RE.search(output) is None:
         return False
-    return '--no-version' not in output
+    return _NO_VERSION_FLAG_RE.search(output) is None
 
 
 def _check_entry(

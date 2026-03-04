@@ -245,3 +245,19 @@ def test_check_learning_automation_config_reports_legacy_txt_paths(tmp_path):
     (automation_dir / 'learning_allowlist.txt').write_text('docs.python.org\n', encoding='utf-8')
     issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
     assert any('Deprecated learning config path still exists' in issue for issue in issues)
+
+
+def test_check_agent_automation_config_flags_txt(tmp_path):
+    automation_dir = tmp_path / '.config' / 'tooling' / 'agents' / 'automation'
+    automation_dir.mkdir(parents=True, exist_ok=True)
+    (automation_dir / 'rules.txt').write_text('legacy=true\n', encoding='utf-8')
+    issues = check_config_layout._check_agent_automation_config(tmp_path)  # noqa: SLF001
+    assert any('Deprecated text automation config path still exists' in issue for issue in issues)
+
+
+def test_check_agent_automation_config_accepts_toml(tmp_path):
+    automation_dir = tmp_path / '.config' / 'tooling' / 'agents' / 'automation'
+    automation_dir.mkdir(parents=True, exist_ok=True)
+    (automation_dir / 'rules.toml').write_text('[rules]\nenabled = true\n', encoding='utf-8')
+    issues = check_config_layout._check_agent_automation_config(tmp_path)  # noqa: SLF001
+    assert issues == []

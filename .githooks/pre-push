@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Git pre-push hook: collaboration hardening + fast local CI."""
+"""Git pre-push hook: collaboration hardening + fast CI via Docker gate."""
 
 import os
 import shutil
@@ -11,6 +11,9 @@ from pathlib import Path
 from typing import Iterator
 from typing import List
 
+ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
+DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
+DOCKER_GATE_SERVICE = 'dev-gate'
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 
 
@@ -36,6 +39,59 @@ def _repo_root() -> Path:
     return Path(result.stdout.strip())
 
 
+def _allow_host_gates() -> bool:
+    return os.environ.get(ALLOW_HOST_GATES_ENV) == '1'
+
+
+def _compose_path(root: Path) -> Path:
+    return root / DOCKER_GATE_COMPOSE_RELATIVE
+
+
+def _compose_base_command(root: Path) -> List[str]:
+    return ['docker', 'compose', '-f', str(_compose_path(root))]
+
+
+def _docker_gate_setup_hint(root: Path) -> str:
+    return (
+        f'docker compose -f "{_compose_path(root)}" '
+        f'up -d {DOCKER_GATE_SERVICE}'
+    )
+
+
+def _ensure_docker_gate(root: Path) -> int:
+    if shutil.which('docker') is None:
+        sys.stderr.write('ERROR: docker CLI is required for pre-push gates.\n')
+        sys.stderr.write(f'Run: {_docker_gate_setup_hint(root)}\n')
+        sys.stderr.write(
+            f'Break-glass (host mode): set {ALLOW_HOST_GATES_ENV}=1 for this invocation.\n'
+        )
+        return 2
+
+    compose_path = _compose_path(root)
+    if not compose_path.exists():
+        sys.stderr.write(f'ERROR: Missing compose file: {compose_path}\n')
+        return 2
+
+    up_code = _run([*_compose_base_command(root), 'up', '-d', DOCKER_GATE_SERVICE], cwd=root)
+    if up_code != 0:
+        sys.stderr.write('ERROR: Failed to start docker dev gate service.\n')
+        sys.stderr.write(f'Run manually: {_docker_gate_setup_hint(root)}\n')
+    return up_code
+
+
+def _run_in_docker_gate(root: Path, command: List[str]) -> int:
+    return _run(
+        [
+            *_compose_base_command(root),
+            'exec',
+            '-T',
+            DOCKER_GATE_SERVICE,
+            *command,
+        ],
+        cwd=root,
+    )
+
+
 @contextmanager
 def _pre_push_guard(root: Path) -> Iterator[None]:
     lock_path = root / PRE_PUSH_GUARD_RELATIVE
@@ -49,13 +105,19 @@ def _pre_push_guard(root: Path) -> Iterator[None]:
 
 
 def main() -> int:
-    """Run pre-push local checks."""
+    """Run pre-push gates."""
     if os.environ.get('DI_EFFECT_SKIP_PRE_PUSH') == '1':
         sys.stdout.write('pre-push skipped via DI_EFFECT_SKIP_PRE_PUSH=1\n')
         return 0
 
     root = _repo_root()
-    steps = [
+    host_mode = _allow_host_gates()
+    if not host_mode:
+        gate_code = _ensure_docker_gate(root)
+        if gate_code != 0:
+            return gate_code
+
+    host_steps = [
         (
             'collaboration hardening check',
             [
@@ -78,10 +140,38 @@ def main() -> int:
             ],
         ),
     ]
+    docker_steps = [
+        (
+            'collaboration hardening check',
+            [
+                'python',
+                '-m',
+                'scripts.maintenance.harden_collaboration',
+                '--no-refresh-cli-metadata',
+                '--fail-on-open',
+            ],
+        ),
+        (
+            'fast local CI',
+            [
+                'python',
+                '-m',
+                'scripts.run.run_ci_pipeline',
+                '--mode',
+                'fast',
+                '--skip-pre-commit',
+            ],
+        ),
+    ]
+    steps = host_steps if host_mode else docker_steps
+
     with _pre_push_guard(root):
         for label, command in steps:
             sys.stdout.write(f'[pre-push] running {label}...\n')
-            code = _run(command, cwd=root)
+            if host_mode:
+                code = _run(command, cwd=root)
+            else:
+                code = _run_in_docker_gate(root, command)
             if code != 0:
                 sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
                 return code

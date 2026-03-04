@@ -128,9 +128,11 @@ CONFIG_ALLOWED_DIRS = {
 }
 CONFIG_ALLOWED_FILES = {'README.md'}
 TOOLING_AUTOMATION_DIR = Path('.config/tooling/automation')
+AGENT_AUTOMATION_DIR = Path('.config/tooling/agents/automation')
 LEARNING_CONFIG_PATH = TOOLING_AUTOMATION_DIR / 'learning.toml'
 LEGACY_LEARNING_SOURCES_PATH = TOOLING_AUTOMATION_DIR / 'learning_sources.txt'
 LEGACY_LEARNING_ALLOWLIST_PATH = TOOLING_AUTOMATION_DIR / 'learning_allowlist.txt'
+AGENT_AUTOMATION_ALLOWED_SUFFIXES = {'.toml', '.yaml', '.yml', '.json', '.md'}
 _ALLOWLIST_DOMAIN_RE = re.compile(
     r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$'
 )
@@ -305,6 +307,31 @@ def _check_learning_automation_config(root: Path) -> list:
                     url,
                 )
             )
+    return issues
+
+
+def _check_agent_automation_config(root: Path) -> list:
+    """Validate .config/tooling/agents/automation file formats."""
+    issues = []
+    config_dir = root / AGENT_AUTOMATION_DIR
+    if not config_dir.exists():
+        return issues
+
+    for path in sorted(config_dir.rglob('*')):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        suffix = path.suffix.lower()
+        if suffix == '.txt':
+            issues.append(f'Deprecated text automation config path still exists: {rel}')
+            continue
+        if suffix and suffix in AGENT_AUTOMATION_ALLOWED_SUFFIXES:
+            continue
+        issues.append(
+            'Unsupported automation config format under .config/tooling/agents/automation: {0}'.format(
+                rel
+            )
+        )
     return issues
 
 
@@ -1253,6 +1280,7 @@ def main() -> int:
     issues.extend(_check_config_root_entries(root))
     issues.extend(_check_runtime_env(root))
     issues.extend(_check_learning_automation_config(root))
+    issues.extend(_check_agent_automation_config(root))
     issues.extend(_check_deprecated_ide_module(root))
     issues.extend(_check_lint_baselines(root))
     issues.extend(_check_lint_layout(root))
@@ -1264,7 +1292,7 @@ def main() -> int:
         emit_line(
             'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs under'
             ' .config/lint/{python,markdown,prose} with the approved filenames; learning automation config'
-            ' must stay in .config/tooling/automation.'
+            ' must stay in .config/tooling/automation, and agent automation config must avoid .txt.'
         )
         return 1
 

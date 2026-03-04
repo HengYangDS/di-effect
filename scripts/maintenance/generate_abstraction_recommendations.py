@@ -107,7 +107,9 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Execute recommendation generation."""
     root = repo_root()
-    opportunities = _load_json(_resolve_path(root, str(args.opportunities_path))).get('opportunities')
+    opportunities = _load_json(_resolve_path(root, str(args.opportunities_path))).get(
+        'opportunities'
+    )
     graph = _load_json(_resolve_path(root, str(args.graph_index_path)))
     rows = _build_recommendations(
         opportunities=opportunities if isinstance(opportunities, list) else [],
@@ -127,7 +129,9 @@ def _run(args: SimpleNamespace) -> int:
     output_markdown = _resolve_path(root, str(args.output_markdown_path))
     output_json.parent.mkdir(parents=True, exist_ok=True)
     output_markdown.parent.mkdir(parents=True, exist_ok=True)
-    output_json.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    output_json.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    )
     output_markdown.write_text(_render_markdown(payload), encoding='utf-8')
     emit_line('Abstraction recommendations: total={0} output={1}'.format(len(rows), output_json))
     return 0
@@ -154,7 +158,9 @@ def _build_recommendations(
             continue
         substrate = _suggest_substrate(candidate_files, action=action)
         score = int(item.get('score') or 0)
-        graph_bonus = max(out_degree.get(candidate_files[0], 0), in_degree.get(candidate_files[0], 0))
+        graph_bonus = max(
+            out_degree.get(candidate_files[0], 0), in_degree.get(candidate_files[0], 0)
+        )
         rec_score = score + min(10, graph_bonus)
         rows.append(
             {
@@ -167,7 +173,9 @@ def _build_recommendations(
                 'candidate_files': candidate_files[:12],
                 'principles': list(item.get('principles') or []),
                 'summary': str(item.get('summary') or ''),
-                'execution_plan': _plan_steps(action=action, substrate=substrate, files=candidate_files),
+                'execution_plan': _plan_steps(
+                    action=action, substrate=substrate, files=candidate_files
+                ),
             }
         )
     rows.sort(

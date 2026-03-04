@@ -142,13 +142,27 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
     """Return rollout command sequence."""
     python = sys.executable
     p4_matrix_command = (
-        [python, '-m', 'scripts.run.run_ci_emulators', '--mode', 'check']
+        [
+            'docker',
+            'compose',
+            '-f',
+            'tools/autonomy/docker-compose.autonomy-dev.yml',
+            'exec',
+            '-T',
+            'autonomy-runtime',
+            'autonomy-ci-emulators',
+            'check',
+        ]
         if fast
         else [
-            python,
-            '-m',
-            'scripts.run.run_ci_emulators',
-            '--mode',
+            'docker',
+            'compose',
+            '-f',
+            'tools/autonomy/docker-compose.autonomy-dev.yml',
+            'exec',
+            '-T',
+            'autonomy-runtime',
+            'autonomy-ci-emulators',
             'both',
             '--act-workflow',
             '.config/ci/act.local.matrix.yml',

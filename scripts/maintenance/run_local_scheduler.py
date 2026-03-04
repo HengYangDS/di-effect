@@ -60,7 +60,7 @@ _DEFAULTS = SimpleNamespace(
     jobstore_path='var/tools/autonomy/scheduler/jobs.sqlite',
     cycle_command_module='scripts.maintenance.run_single_agent_orchestrator',
 )
-_SCHEDULER_RUNTIME: Optional[Dict[str, object]] = None
+_SCHEDULER_RUNTIME_STATE: Dict[str, Optional[Dict[str, object]]] = {'runtime': None}
 
 # ============================================================================
 # CLI
@@ -456,21 +456,19 @@ def _run_scheduler_loop(  # noqa: PLR0913
 
 def _set_scheduler_runtime(**runtime: object) -> None:
     """Store scheduler runtime context for module-level jobs."""
-    global _SCHEDULER_RUNTIME
-    _SCHEDULER_RUNTIME = dict(runtime)
+    _SCHEDULER_RUNTIME_STATE['runtime'] = dict(runtime)
 
 
 def _clear_scheduler_runtime() -> None:
     """Clear scheduler runtime context."""
-    global _SCHEDULER_RUNTIME
-    _SCHEDULER_RUNTIME = None
+    _SCHEDULER_RUNTIME_STATE['runtime'] = None
 
 
 def _scheduler_runtime() -> Dict[str, object]:
     """Return scheduler runtime context."""
-    runtime = _SCHEDULER_RUNTIME
+    runtime = _SCHEDULER_RUNTIME_STATE.get('runtime')
     if not isinstance(runtime, dict):
-        raise RuntimeError('scheduler runtime not initialized')
+        raise TypeError('scheduler runtime not initialized')
     return runtime
 
 
@@ -488,16 +486,16 @@ def _guarded_runtime_run(*, name: str, command: Sequence[str]) -> Dict[str, obje
     runtime = _scheduler_runtime()
     health = runtime.get('health')
     if not isinstance(health, dict):
-        raise RuntimeError('scheduler health state missing')
+        raise TypeError('scheduler health state missing')
     report_path = runtime.get('report_path')
     if not isinstance(report_path, Path):
-        raise RuntimeError('scheduler report path missing')
+        raise TypeError('scheduler report path missing')
     state_path = runtime.get('state_path')
     if not isinstance(state_path, Path):
-        raise RuntimeError('scheduler state path missing')
+        raise TypeError('scheduler state path missing')
     root = runtime.get('root')
     if not isinstance(root, Path):
-        raise RuntimeError('scheduler root path missing')
+        raise TypeError('scheduler root path missing')
 
     if not _health_allows_run(health):
         skipped = {

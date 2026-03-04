@@ -81,7 +81,9 @@ def test_sync_steps_unattended_uses_canary_policy_sync_mode():
         include_docs=False,
         skill_tune_profile='unattended',
     )
-    sync_step = next(step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks')
+    sync_step = next(
+        step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks'
+    )
     command = sync_step.get('command')
     assert isinstance(command, list)
     assert '--policy-json' in command
@@ -97,7 +99,9 @@ def test_sync_steps_interactive_uses_full_sync_mode():
         include_docs=False,
         skill_tune_profile='interactive',
     )
-    sync_step = next(step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks')
+    sync_step = next(
+        step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks'
+    )
     command = sync_step.get('command')
     assert isinstance(command, list)
     assert '--apply-mode' in command

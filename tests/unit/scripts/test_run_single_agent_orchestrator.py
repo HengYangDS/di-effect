@@ -126,7 +126,8 @@ def test_role_scout_runs_graph_and_abstraction_steps(monkeypatch, tmp_path: Path
     commands = [' '.join(command) for command in captured['commands']]
     assert any('scripts.maintenance.build_repo_graph_index' in command for command in commands)
     assert any(
-        'scripts.maintenance.generate_abstraction_recommendations' in command for command in commands
+        'scripts.maintenance.generate_abstraction_recommendations' in command
+        for command in commands
     )
 
 

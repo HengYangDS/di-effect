@@ -201,7 +201,9 @@ def _run(args: SimpleNamespace) -> int:
     """Run lifecycle action."""
     action = str(args.action).strip().lower()
     if action not in VALID_ACTIONS:
-        raise typer.BadParameter('action must be one of: start, stop, status, restart, reap-orphans')
+        raise typer.BadParameter(
+            'action must be one of: start, stop, status, restart, reap-orphans'
+        )
 
     root = repo_root()
     lock_path = _resolve_path(root, str(args.lock_path))
@@ -353,7 +355,9 @@ def _action_start(  # noqa: PLR0913
 
     if discovered:
         _terminate_pid_list(root=root, pids=discovered)
-        emit_line('Reaped scheduler orphan processes before start: count={0}'.format(len(discovered)))
+        emit_line(
+            'Reaped scheduler orphan processes before start: count={0}'.format(len(discovered))
+        )
     _remove_stale_lock(lock_path)
     _clear_stop_signal(stop_signal_path)
 
@@ -374,7 +378,9 @@ def _action_start(  # noqa: PLR0913
         timeout_seconds=start_timeout_seconds,
     )
     if ok:
-        emit_line('Local scheduler started: pid={0}'.format(_scheduler_pid(lock_path) or spawned_pid))
+        emit_line(
+            'Local scheduler started: pid={0}'.format(_scheduler_pid(lock_path) or spawned_pid)
+        )
         return 0
     emit_line('Local scheduler did not become ready within timeout.')
     return 1
@@ -402,7 +408,9 @@ def _action_stop(
         if not orphan_pids:
             return 0
         if not force:
-            emit_line('Orphan scheduler processes detected but force is disabled: {0}'.format(orphan_pids))
+            emit_line(
+                'Orphan scheduler processes detected but force is disabled: {0}'.format(orphan_pids)
+            )
             return 1
         _terminate_pid_list(root=root, pids=orphan_pids)
         remaining = _discover_scheduler_pids(
@@ -436,7 +444,11 @@ def _action_stop(
                 exclude_pid=os.getpid(),
             )
             if remaining:
-                emit_line('Scheduler stopped but failed to reap all orphan processes: {0}'.format(remaining))
+                emit_line(
+                    'Scheduler stopped but failed to reap all orphan processes: {0}'.format(
+                        remaining
+                    )
+                )
                 return 1
         emit_line('Local scheduler stopped: pid={0}'.format(pid))
         return 0
@@ -459,15 +471,15 @@ def _action_reap_orphans(
         exclude_pid=os.getpid(),
     )
     orphan_pids = [
-        pid
-        for pid in discovered
-        if not (lock_alive and int(pid) == int(lock_pid or -1))
+        pid for pid in discovered if not (lock_alive and int(pid) == int(lock_pid or -1))
     ]
     if not orphan_pids:
         emit_line('No scheduler orphan processes detected.')
         return 0
     if not force:
-        emit_line('Scheduler orphan processes detected but force is disabled: {0}'.format(orphan_pids))
+        emit_line(
+            'Scheduler orphan processes detected but force is disabled: {0}'.format(orphan_pids)
+        )
         return 1
     _terminate_pid_list(root=root, pids=orphan_pids)
     remaining = _discover_scheduler_pids(
@@ -475,9 +487,7 @@ def _action_reap_orphans(
         exclude_pid=os.getpid(),
     )
     remaining_orphans = [
-        pid
-        for pid in remaining
-        if not (lock_alive and int(pid) == int(lock_pid or -1))
+        pid for pid in remaining if not (lock_alive and int(pid) == int(lock_pid or -1))
     ]
     if remaining_orphans:
         emit_line('Failed to reap scheduler orphan processes: {0}'.format(remaining_orphans))
@@ -505,11 +515,7 @@ def _collect_status(  # noqa: PLR0913
         scheduler_module=scheduler_module,
         exclude_pid=os.getpid(),
     )
-    orphan_pids = [
-        pid
-        for pid in scheduler_pids
-        if lock_pid is None or int(pid) != int(lock_pid)
-    ]
+    orphan_pids = [pid for pid in scheduler_pids if lock_pid is None or int(pid) != int(lock_pid)]
     running = bool(lock_running) or bool(scheduler_pids)
 
     heartbeat_age_seconds = None
@@ -627,7 +633,9 @@ def _list_processes_windows() -> List[Tuple[int, str]]:
 
 def _list_processes_posix() -> List[Tuple[int, str]]:
     """List process metadata on POSIX systems."""
-    result = subprocess.run(['ps', '-eo', 'pid=,args='], capture_output=True, text=True, check=False)  # noqa: S603
+    result = subprocess.run(
+        ['ps', '-eo', 'pid=,args='], capture_output=True, text=True, check=False
+    )  # noqa: S603
     if result.returncode != 0:
         return []
     rows: List[Tuple[int, str]] = []

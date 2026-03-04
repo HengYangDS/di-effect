@@ -970,7 +970,9 @@ def _sync_feedback_overall(sync_feedback_metrics: Optional[Dict[str, object]]) -
     return {}
 
 
-def _sync_feedback_domains(sync_feedback_metrics: Optional[Dict[str, object]]) -> Dict[str, Dict[str, object]]:
+def _sync_feedback_domains(
+    sync_feedback_metrics: Optional[Dict[str, object]],
+) -> Dict[str, Dict[str, object]]:
     """Return normalized per-domain sync feedback buckets."""
     if not isinstance(sync_feedback_metrics, dict):
         return {}

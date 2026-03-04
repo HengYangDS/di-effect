@@ -204,9 +204,7 @@ def run(  # noqa: PLR0913
         raise typer.BadParameter('max-actions must be >= 1')
     if args.min_priority_score is not None and args.min_priority_score < 1:
         raise typer.BadParameter('min-priority-score must be >= 1')
-    if args.min_confidence is not None and (
-        args.min_confidence < 0.0 or args.min_confidence > 1.0
-    ):
+    if args.min_confidence is not None and (args.min_confidence < 0.0 or args.min_confidence > 1.0):
         raise typer.BadParameter('min-confidence must be between 0 and 1')
     if args.min_expected_roi is not None and (
         args.min_expected_roi < 0.0 or args.min_expected_roi > 1.0
@@ -437,7 +435,11 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                     item=item,
                 )
                 continue
-        if apply_mode == 'canary' and operation == 'create' and create_planned >= canary_create_limit:
+        if (
+            apply_mode == 'canary'
+            and operation == 'create'
+            and create_planned >= canary_create_limit
+        ):
             _record_skip(
                 skip_reasons,
                 skipped,
@@ -524,11 +526,6 @@ def _apply_plan(plan: List[Dict[str, object]], args: SimpleNamespace) -> List[Di
 def _preview_actions(plan: List[Dict[str, object]]) -> List[Dict[str, object]]:
     """Return planned actions in dry-run mode."""
     return [_action_record(item, 'planned', 0) for item in plan]
-
-
-# ============================================================================
-# Policy Resolution
-# ============================================================================
 
 
 def _resolve_thresholds(

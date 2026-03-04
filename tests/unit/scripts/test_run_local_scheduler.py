@@ -167,9 +167,9 @@ def test_health_allows_run_respects_circuit_window():
     future = (datetime.now(timezone.utc) + timedelta(minutes=2)).strftime('%Y-%m-%dT%H:%M:%SZ')
     health = {'circuit_open_until': future}
     assert not scheduler._health_allows_run(health)  # noqa: SLF001
-    health['circuit_open_until'] = (
-        datetime.now(timezone.utc) - timedelta(minutes=2)
-    ).strftime('%Y-%m-%dT%H:%M:%SZ')
+    health['circuit_open_until'] = (datetime.now(timezone.utc) - timedelta(minutes=2)).strftime(
+        '%Y-%m-%dT%H:%M:%SZ'
+    )
     assert scheduler._health_allows_run(health)  # noqa: SLF001
 
 

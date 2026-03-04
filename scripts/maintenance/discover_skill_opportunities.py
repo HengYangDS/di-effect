@@ -676,7 +676,9 @@ def _apply_sync_pressure_signals(
         failed_hits = int(stats.get('failed_hits') or 0)
         success_hits = int(stats.get('success_hits') or 0)
         if pressure_hits > 0:
-            bucket['sync_pressure_hits'] = int(bucket.get('sync_pressure_hits') or 0) + pressure_hits
+            bucket['sync_pressure_hits'] = (
+                int(bucket.get('sync_pressure_hits') or 0) + pressure_hits
+            )
             _add_sample(bucket, 'sync pressure: {0}'.format(pressure_hits))
         if noise_hits > 0:
             bucket['sync_noise_hits'] = int(bucket.get('sync_noise_hits') or 0) + noise_hits
@@ -704,13 +706,19 @@ def _apply_causality_signals(
         aligned_hits = int(stats.get('aligned_hits') or 0)
         shift_hits = int(stats.get('shift_hits') or 0)
         if diverged_hits > 0:
-            bucket['causality_diverged_hits'] = int(bucket.get('causality_diverged_hits') or 0) + diverged_hits
+            bucket['causality_diverged_hits'] = (
+                int(bucket.get('causality_diverged_hits') or 0) + diverged_hits
+            )
             _add_sample(bucket, 'causality diverged: {0}'.format(diverged_hits))
         if aligned_hits > 0:
-            bucket['causality_aligned_hits'] = int(bucket.get('causality_aligned_hits') or 0) + aligned_hits
+            bucket['causality_aligned_hits'] = (
+                int(bucket.get('causality_aligned_hits') or 0) + aligned_hits
+            )
             _add_sample(bucket, 'causality aligned: {0}'.format(aligned_hits))
         if shift_hits > 0:
-            bucket['causality_shift_hits'] = int(bucket.get('causality_shift_hits') or 0) + shift_hits
+            bucket['causality_shift_hits'] = (
+                int(bucket.get('causality_shift_hits') or 0) + shift_hits
+            )
             _add_sample(bucket, 'causality shift: {0}'.format(shift_hits))
 
 
@@ -1270,20 +1278,18 @@ def _render_markdown(payload: Dict[str, object]) -> str:
             signals = item.get('signals', {})
             signal_text = '-'
             if isinstance(signals, dict):
-                signal_text = (
-                    'tasks={0}, text={1}, blocked={2}, conflict={3}, revisit={4}, sync_p={5}, sync_f={6}, causal_d={7}, causal_s={8}, gate={9}, cov_gap={10}'.format(
-                        signals.get('task_hits', 0),
-                        signals.get('text_hits', 0),
-                        signals.get('blocked_hits', 0),
-                        signals.get('conflict_hits', 0),
-                        signals.get('revisit_hits', 0),
-                        signals.get('sync_pressure_hits', 0),
-                        signals.get('sync_failed_hits', 0),
-                        signals.get('causality_diverged_hits', 0),
-                        signals.get('causality_shift_hits', 0),
-                        signals.get('gate_failures', 0),
-                        signals.get('coverage_gap', 0),
-                    )
+                signal_text = 'tasks={0}, text={1}, blocked={2}, conflict={3}, revisit={4}, sync_p={5}, sync_f={6}, causal_d={7}, causal_s={8}, gate={9}, cov_gap={10}'.format(
+                    signals.get('task_hits', 0),
+                    signals.get('text_hits', 0),
+                    signals.get('blocked_hits', 0),
+                    signals.get('conflict_hits', 0),
+                    signals.get('revisit_hits', 0),
+                    signals.get('sync_pressure_hits', 0),
+                    signals.get('sync_failed_hits', 0),
+                    signals.get('causality_diverged_hits', 0),
+                    signals.get('causality_shift_hits', 0),
+                    signals.get('gate_failures', 0),
+                    signals.get('coverage_gap', 0),
                 )
             target = item.get('target_skill') or item.get('suggested_skill_name') or '-'
             lines.append(
@@ -1900,7 +1906,10 @@ def _build_rationale(
         parts.append('score_multiplier_base={0:.2f}'.format(score_multiplier_base))
     if abs(adaptive_multiplier - 1.0) > 0.001:
         parts.append('adaptive_multiplier={0:.2f}'.format(adaptive_multiplier))
-    if abs(score_multiplier - 1.0) > 0.001 and abs(score_multiplier - score_multiplier_base) > 0.001:
+    if (
+        abs(score_multiplier - 1.0) > 0.001
+        and abs(score_multiplier - score_multiplier_base) > 0.001
+    ):
         parts.append('score_multiplier={0:.2f}'.format(score_multiplier))
     parts.append('confidence={0:.2f}'.format(confidence))
     parts.append('novelty={0:.2f}'.format(novelty))

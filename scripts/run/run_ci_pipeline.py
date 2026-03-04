@@ -1,9 +1,10 @@
-"""Run local CI gates with a cross-platform Python entrypoint."""
+"""Run CI gates with Docker-gate enforcement for local execution."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,6 +30,10 @@ from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_MODES = {'full', 'fast'}
 CROSS_PLATFORM_REPORT_PATH = 'var/reports/compliance/cross-platform-compat.json'
+ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
+DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'
+DOCKER_GATE_SERVICE = 'dev-gate'
+DOCKER_GATE_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 
 # ============================================================================
 # CLI
@@ -174,6 +179,7 @@ def run(
         valid = ', '.join(sorted(VALID_MODES))
         raise ValueError(f'Invalid --mode "{args.mode}". Expected one of: {valid}')
     _validate_options(args)
+    _enforce_docker_gate_policy()
 
     steps = _select_steps(
         _build_steps(
@@ -361,6 +367,38 @@ def _build_steps(
         ]
     )
     return steps
+
+
+def _is_hosted_ci_environment() -> bool:
+    """Return True when running in hosted CI providers."""
+    return (
+        os.environ.get('CI') == 'true'
+        or os.environ.get('GITHUB_ACTIONS') == 'true'
+        or os.environ.get('GITLAB_CI') == 'true'
+    )
+
+
+def _enforce_docker_gate_policy() -> None:
+    """Enforce docker-gate execution for local developer invocations."""
+    if os.environ.get(ALLOW_HOST_GATES_ENV) == '1':
+        return
+    if os.environ.get(DOCKER_GATE_MARKER_ENV) == '1':
+        return
+    if _is_hosted_ci_environment():
+        return
+
+    compose_hint = (
+        f'docker compose -f {DOCKER_GATE_COMPOSE_FILE} up -d {DOCKER_GATE_SERVICE}'
+    )
+    exec_hint = (
+        f'docker compose -f {DOCKER_GATE_COMPOSE_FILE} exec -T '
+        f'{DOCKER_GATE_SERVICE} python -m scripts.run.run_ci_pipeline --mode fast'
+    )
+    raise RuntimeError(
+        'Local CI pipeline must run inside Docker gate. '
+        f'Start gate with: {compose_hint} ; then execute: {exec_hint} . '
+        f'Break-glass: set {ALLOW_HOST_GATES_ENV}=1 for this invocation.'
+    )
 
 
 def _select_steps(

@@ -111,7 +111,9 @@ def _run(args: SimpleNamespace) -> int:
         'edges': edges,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    output_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    )
     emit_line(
         'Graph index built: nodes={0} edges={1} output={2}'.format(
             metrics['node_count'],

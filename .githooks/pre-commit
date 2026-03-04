@@ -1,10 +1,11 @@
 #!/usr/bin/env python
-"""Git pre-commit hook with encoding checks and policy gates."""
+"""Git pre-commit hook with local encoding checks and Docker-first gates."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import os
 import shutil
 import subprocess
 import sys
@@ -15,11 +16,16 @@ from typing import List
 from typing import Optional
 
 # ============================================================================
-# Helpers
+# Config
 # ============================================================================
 
+ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
+DOCKER_GATE_SERVICE = 'dev-gate'
+DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
 
-# Git Helpers
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _run(
@@ -47,7 +53,6 @@ def _repo_root() -> Path:
     result = _run(['git', 'rev-parse', '--show-toplevel'], text=True)
     if result.returncode != 0:
         return Path.cwd()
-
     return Path(result.stdout.strip())
 
 
@@ -66,8 +71,73 @@ def _read_index(path: str) -> Optional[bytes]:
     result = _run(['git', 'show', f':{path}'])
     if result.returncode != 0:
         return None
-
     return result.stdout
+
+
+def _allow_host_gates() -> bool:
+    """Return True when emergency host-mode gates are explicitly enabled."""
+    return os.environ.get(ALLOW_HOST_GATES_ENV) == '1'
+
+
+def _compose_path(repo_root: Path) -> Path:
+    """Return absolute docker compose file path for dev gate."""
+    return repo_root / DOCKER_GATE_COMPOSE_RELATIVE
+
+
+def _compose_base_command(repo_root: Path) -> List[str]:
+    """Build a docker compose command anchored to the gate compose file."""
+    return ['docker', 'compose', '-f', str(_compose_path(repo_root))]
+
+
+def _docker_gate_setup_hint(repo_root: Path) -> str:
+    """Return bootstrap command for the dev-gate service."""
+    return (
+        f'docker compose -f "{_compose_path(repo_root)}" '
+        f'up -d {DOCKER_GATE_SERVICE}'
+    )
+
+
+def _ensure_docker_gate(repo_root: Path) -> int:
+    """Ensure docker and the dev-gate service are available."""
+    if shutil.which('docker') is None:
+        sys.stderr.write('ERROR: docker CLI is required for pre-commit gates.\n')
+        sys.stderr.write(f'Run: {_docker_gate_setup_hint(repo_root)}\n')
+        sys.stderr.write(
+            f'Break-glass (host mode): set {ALLOW_HOST_GATES_ENV}=1 for this invocation.\n'
+        )
+        return 2
+
+    compose_path = _compose_path(repo_root)
+    if not compose_path.exists():
+        sys.stderr.write(f'ERROR: Missing compose file: {compose_path}\n')
+        return 2
+
+    up_result = _run(
+        [*_compose_base_command(repo_root), 'up', '-d', DOCKER_GATE_SERVICE],
+        cwd=repo_root,
+        capture=False,
+    )
+    if up_result.returncode != 0:
+        sys.stderr.write('ERROR: Failed to start docker dev gate service.\n')
+        sys.stderr.write(f'Run manually: {_docker_gate_setup_hint(repo_root)}\n')
+        return int(up_result.returncode)
+    return 0
+
+
+def _run_in_docker_gate(repo_root: Path, command: List[str]) -> int:
+    """Run a command inside the dev-gate container."""
+    result = _run(
+        [
+            *_compose_base_command(repo_root),
+            'exec',
+            '-T',
+            DOCKER_GATE_SERVICE,
+            *command,
+        ],
+        cwd=repo_root,
+        capture=False,
+    )
+    return int(result.returncode)
 
 
 # Hook Utilities
@@ -82,46 +152,69 @@ def _pre_commit_command() -> Optional[List[str]]:
     return None
 
 
-def _run_pre_commit(repo_root: Path) -> int:
-    """Run pre-commit using the repo configuration when present."""
+def _run_pre_commit(repo_root: Path, *, host_mode: bool) -> int:
+    """Run pre-commit using host or docker gate depending on policy."""
     config_path = repo_root / '.pre-commit-config.yaml'
     if not config_path.exists():
         return 0
 
-    command = _pre_commit_command()
-    if not command:
-        return 0
+    if host_mode:
+        command = _pre_commit_command()
+        if not command:
+            return 0
+        result = _run(
+            [
+                *command,
+                'run',
+                '--hook-stage',
+                'pre-commit',
+                '--config',
+                str(config_path),
+            ],
+            cwd=repo_root,
+            capture=False,
+        )
+        return int(result.returncode)
 
-    result = _run(
+    return _run_in_docker_gate(
+        repo_root,
         [
-            *command,
+            'python',
+            '-m',
+            'pre_commit',
             'run',
             '--hook-stage',
             'pre-commit',
             '--config',
-            str(config_path),
+            '.pre-commit-config.yaml',
         ],
-        cwd=repo_root,
-        capture=False,
     )
-    return result.returncode
 
 
-def _run_root_artifact_check(repo_root: Path) -> int:
+def _run_root_artifact_check(repo_root: Path, *, host_mode: bool) -> int:
     """Run MCP memory heal then root artifact policy check."""
-    heal_result = _run(
-        [sys.executable, '-m', 'scripts.maintenance.heal_mcp_memory_root_pollution'],
-        cwd=repo_root,
-        capture=False,
+    if host_mode:
+        heal_result = _run(
+            [sys.executable, '-m', 'scripts.maintenance.heal_mcp_memory_root_pollution'],
+            cwd=repo_root,
+            capture=False,
+        )
+        if heal_result.returncode != 0:
+            return int(heal_result.returncode)
+        result = _run(
+            [sys.executable, '-m', 'scripts.checks.check_root_artifacts'],
+            cwd=repo_root,
+            capture=False,
+        )
+        return int(result.returncode)
+
+    heal_code = _run_in_docker_gate(
+        repo_root,
+        ['python', '-m', 'scripts.maintenance.heal_mcp_memory_root_pollution'],
     )
-    if heal_result.returncode != 0:
-        return heal_result.returncode
-    result = _run(
-        [sys.executable, '-m', 'scripts.checks.check_root_artifacts'],
-        cwd=repo_root,
-        capture=False,
-    )
-    return result.returncode
+    if heal_code != 0:
+        return heal_code
+    return _run_in_docker_gate(repo_root, ['python', '-m', 'scripts.checks.check_root_artifacts'])
 
 
 # Validation
@@ -165,11 +258,16 @@ def main() -> int:
         return 1
 
     repo_root = _repo_root()
-    root_check = _run_root_artifact_check(repo_root)
+    host_mode = _allow_host_gates()
+    if not host_mode:
+        gate_code = _ensure_docker_gate(repo_root)
+        if gate_code != 0:
+            return gate_code
+
+    root_check = _run_root_artifact_check(repo_root, host_mode=host_mode)
     if root_check != 0:
         return root_check
-
-    return _run_pre_commit(repo_root)
+    return _run_pre_commit(repo_root, host_mode=host_mode)
 
 
 if __name__ == '__main__':

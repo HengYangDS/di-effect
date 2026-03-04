@@ -63,7 +63,9 @@ or `just ci` when task runners are available).
 - Local GitLab emulator matrix lane (tox py36-py313):
   `python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`
 - Run both local matrix lanes:
-  `python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`
+  `python -m scripts.run.run_ci_emulators --mode both`
+  `--act-workflow .config/ci/act.local.matrix.yml`
+  `--gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`
 
 ---
 

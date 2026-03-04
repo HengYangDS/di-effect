@@ -124,7 +124,9 @@ def _run(args: SimpleNamespace) -> int:
         'steps': steps,
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    report_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    )
     emit_line(
         'Diff validation: steps={0} failed={1} report={2}'.format(
             len(steps),
