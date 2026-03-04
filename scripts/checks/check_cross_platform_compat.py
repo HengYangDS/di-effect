@@ -47,11 +47,12 @@ DEFAULT_SCAN_SUFFIXES = (
     '.sh',
     '.template',
 )
-DEFAULT_ROOT_SCAN_GLOBS = ('Makefile',)
+DEFAULT_ROOT_SCAN_GLOBS = ('justfile',)
 DEFAULT_BASH_SHEBANG_PATTERN = r'^#!\s*/(?:usr/bin/env\s+)?(?:bash|sh)\b'
 DEFAULT_SHEBANG_GUARD_PREFIXES = ('scripts/', '.githooks/', '.config/ci/')
 DEFAULT_LEGACY_LITERAL_FIXES = (
-    ('makefile-ci.sh.template', 'makefile-ci.py.template'),
+    ('makefile-ci.sh.template', 'justfile-ci.py.template'),
+    ('makefile-ci.py.template', 'justfile-ci.py.template'),
     ('.githooks/_cleanup-branches.sh', '.githooks/_cleanup_branches.py'),
 )
 DEFAULT_LEGACY_LITERAL_ALLOW_PREFIXES = (
@@ -64,24 +65,24 @@ DEFAULT_LEGACY_LITERAL_ALLOW_EXACT_PATHS = (
     'tests/unit/scripts/test_check_cross_platform_compat.py',
 )
 DEFAULT_PLATFORM_AGNOSTIC_MAKE_PATTERNS = (
-    r'platform-agnostic.*`make\s+ci`',
-    r'full local ci-equivalent gate:\s*`make\s+ci`',
+    r'platform-agnostic.*`(?:make|just)\s+ci`',
+    r'full local ci-equivalent gate:\s*`(?:make|just)\s+ci`',
 )
 DEFAULT_DOC_FIX_ENTRIES = (
     (
-        r'(?m)^- Local platform-agnostic baseline gate:\s*`make ci`\.\s*$',
+        r'(?m)^- Local platform-agnostic baseline gate:\s*`(?:make|just) ci`\.\s*$',
         '- Local platform-agnostic baseline gate: '
         '`python -m scripts.run.run_ci_pipeline --mode full`\n'
-        '  (optional alias: `make ci`).',
+        '  (optional alias: `just ci`).',
     ),
     (
-        r'(?m)^- Full local CI-equivalent gate:\s*`make ci`\s*$',
+        r'(?m)^- Full local CI-equivalent gate:\s*`(?:make|just) ci`\s*$',
         '- Full local CI-equivalent gate: '
         '`python -m scripts.run.run_ci_pipeline --mode full`\n'
-        '  (optional alias: `make ci`)',
+        '  (optional alias: `just ci`)',
     ),
     (
-        r'(?m)^(\| Full local gate\s+\|\s+)`make ci`(\s+\|.*)$',
+        r'(?m)^(\| Full local gate\s+\|\s+)`(?:make|just) ci`(\s+\|.*)$',
         r'\1`python -m scripts.run.run_ci_pipeline --mode full`\2',
     ),
 )
@@ -90,8 +91,8 @@ DEFAULT_GITLEAKS_HINT_TOKENS = (
     'Linux/macOS (bash):',
     'Windows (PowerShell):',
 )
-DEFAULT_MAKEFILE_REL_PATH = 'Makefile'
-DEFAULT_MAKEFILE_REQUIRED_TOKENS = (
+DEFAULT_JUSTFILE_REL_PATH = 'justfile'
+DEFAULT_JUSTFILE_REQUIRED_TOKENS = (
     'scripts.run.run_ci_pipeline --mode full',
     'scripts.run.run_ci_pipeline --mode fast',
 )
@@ -221,13 +222,17 @@ def _build_rules(payload: Dict[str, Any], *, config_path: Optional[Path]) -> Dic
         fallback=DEFAULT_GITLEAKS_HINT_TOKENS,
     )
 
-    makefile_rel_path = str(content.get('makefile_rel_path') or DEFAULT_MAKEFILE_REL_PATH).strip()
-    if not makefile_rel_path:
-        makefile_rel_path = DEFAULT_MAKEFILE_REL_PATH
+    justfile_rel_path = str(
+        content.get('justfile_rel_path')
+        or content.get('makefile_rel_path')
+        or DEFAULT_JUSTFILE_REL_PATH
+    ).strip()
+    if not justfile_rel_path:
+        justfile_rel_path = DEFAULT_JUSTFILE_REL_PATH
 
-    makefile_required_tokens = _as_str_tuple(
-        content.get('makefile_required_tokens'),
-        fallback=DEFAULT_MAKEFILE_REQUIRED_TOKENS,
+    justfile_required_tokens = _as_str_tuple(
+        content.get('justfile_required_tokens') or content.get('makefile_required_tokens'),
+        fallback=DEFAULT_JUSTFILE_REQUIRED_TOKENS,
     )
 
     platform_agnostic_patterns = tuple(
@@ -252,8 +257,8 @@ def _build_rules(payload: Dict[str, Any], *, config_path: Optional[Path]) -> Dic
         'doc_fix_patterns': doc_fix_patterns,
         'gitleaks_hints_rel_path': gitleaks_hints_rel_path,
         'gitleaks_hint_tokens': gitleaks_hint_tokens,
-        'makefile_rel_path': makefile_rel_path,
-        'makefile_required_tokens': makefile_required_tokens,
+        'justfile_rel_path': justfile_rel_path,
+        'justfile_required_tokens': justfile_required_tokens,
     }
 
 
@@ -342,7 +347,7 @@ def _collect_file_issues(
             for pattern in active['platform_agnostic_patterns']:
                 if pattern.search(line):
                     issues.append(
-                        f'{rel_path}:{line_no} platform-agnostic wording must not rely solely on `make ci`'
+                        f'{rel_path}:{line_no} platform-agnostic wording must not rely solely on `just ci`'
                     )
 
     if rel_path == active['gitleaks_hints_rel_path']:
@@ -352,11 +357,11 @@ def _collect_file_issues(
                 f'{rel_path}:1 gitleaks install hints missing required tokens: {", ".join(missing)}'
             )
 
-    if rel_path == active['makefile_rel_path']:
-        for token in active['makefile_required_tokens']:
+    if rel_path == active['justfile_rel_path']:
+        for token in active['justfile_required_tokens']:
             if token not in content:
                 issues.append(
-                    f'{rel_path}:1 Makefile missing required CI delegate token: "{token}"'
+                    f'{rel_path}:1 justfile missing required CI delegate token: "{token}"'
                 )
 
     return issues
