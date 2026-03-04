@@ -60,6 +60,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/run_autonomous_if_dirty.py`: poll git status and trigger
   `autonomous_evolve --commit` only when changes are detected (supports commit retries and optional
   `--no-verify` fallback forwarding).
+- `scripts/maintenance/autonomous_evolve.py`: unattended maintenance/sync cycle; emits
+  `autonomous-evolve.json` summary and `skill-opportunity-causality.json` in evidence directory to
+  trace weight-delta vs ranking-delta causality for skill evolution.
 - `scripts/maintenance/schedule_autonomous_evolve.py`: manage Windows Task Scheduler entries for
   autonomous runs; supports optional `--include-poll` minute-based trigger that calls
   `run_autonomous_if_dirty --once`.

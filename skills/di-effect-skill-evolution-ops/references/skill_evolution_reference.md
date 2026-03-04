@@ -149,6 +149,8 @@ python -m scripts.maintenance.discover_skill_opportunities \
 1. `var/artifacts/skills/opportunity_tasks.json`
 1. Review skip diagnostics:
 1. `opportunity_tasks.json -> planning.skip_reasons` and `planning.skipped`.
+1. Review autonomous causality summary when running unattended:
+1. `var/evidence/<tag>/skill-opportunity-causality.json` (weight deltas vs ranking deltas).
 1. Execute top N items:
 1. Update existing skill or scaffold a new one.
 1. Validate changed skills:

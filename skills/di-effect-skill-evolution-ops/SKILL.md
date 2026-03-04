@@ -57,6 +57,8 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 - Treat sync report diagnostics as first-class learning signal: tuner should ingest
   `opportunity_tasks.json` (+ history) so domain weights react to real execution outcomes and
   low-signal skip patterns.
+- In unattended cycles, inspect `skill-opportunity-causality.json` to verify that weight changes
+  are causally aligned with subsequent opportunity ranking shifts.
 
 ---
 
