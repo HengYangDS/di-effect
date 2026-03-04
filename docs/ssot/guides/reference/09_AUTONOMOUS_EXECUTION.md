@@ -103,7 +103,7 @@ Unified governance baseline (explicit service semantics):
 - Service metadata + canonical runtime paths are centralized in
   `scripts/maintenance/autonomy_service_registry.py` (SSOT registry).
 - PID liveness checks are centralized in `scripts/maintenance/process_lifecycle.py` to prevent
-  Windows false-positive \"alive\" detection that can leave stale lock/state.
+  Windows false-positive "alive" detection that can leave stale lock/state.
 - `manage_autonomy_service` writes `var/artifacts/autonomy/autonomy_service_report.json` with
   scheduler status, doctor summary, audit snapshot, and service registry projection.
 - `audit_process_lifecycle --strict` is the repository-wide gate for unmanaged high-severity
