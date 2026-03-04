@@ -35,11 +35,19 @@ def test_ingest_one_skips_non_allowlisted(tmp_path: Path):
 
 
 def test_run_writes_report_and_memory(monkeypatch, tmp_path: Path):
-    sources = tmp_path / '.config' / 'tooling' / 'automation' / 'learning_sources.txt'
-    allowlist = tmp_path / '.config' / 'tooling' / 'automation' / 'learning_allowlist.txt'
-    sources.parent.mkdir(parents=True, exist_ok=True)
-    sources.write_text('https://docs.python.org/3/\n', encoding='utf-8')
-    allowlist.write_text('docs.python.org\n', encoding='utf-8')
+    config = tmp_path / '.config' / 'tooling' / 'automation' / 'learning.toml'
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(
+        '\n'.join(
+            [
+                '[learning]',
+                'allowlist = ["docs.python.org"]',
+                'sources = ["https://docs.python.org/3/"]',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
     monkeypatch.setattr(
         ingest,
         '_fetch_url',
@@ -47,8 +55,8 @@ def test_run_writes_report_and_memory(monkeypatch, tmp_path: Path):
     )
     monkeypatch.setattr(ingest, 'repo_root', lambda: tmp_path)
     args = SimpleNamespace(
-        sources_path='.config/tooling/automation/learning_sources.txt',
-        allowlist_path='.config/tooling/automation/learning_allowlist.txt',
+        sources_path='.config/tooling/automation/learning.toml',
+        allowlist_path='.config/tooling/automation/learning.toml',
         output_dir='var/artifacts/learning/snapshots',
         report_path='var/artifacts/learning/ingest_report.json',
         events_path='var/artifacts/learning/ingest_events.jsonl',

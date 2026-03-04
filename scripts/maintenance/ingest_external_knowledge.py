@@ -21,6 +21,7 @@ from urllib.parse import urlparse
 from urllib.request import Request
 from urllib.request import urlopen
 
+from di_effect_compat.toml import tomllib
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -37,8 +38,8 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
-    sources_path='.config/tooling/automation/learning_sources.txt',
-    allowlist_path='.config/tooling/automation/learning_allowlist.txt',
+    sources_path='.config/tooling/automation/learning.toml',
+    allowlist_path='.config/tooling/automation/learning.toml',
     output_dir='var/artifacts/learning/snapshots',
     report_path='var/artifacts/learning/ingest_report.json',
     events_path='var/artifacts/learning/ingest_events.jsonl',
@@ -62,12 +63,12 @@ def run(  # noqa: PLR0913
     sources_path: str = typer.Option(
         _DEFAULTS.sources_path,
         '--sources-path',
-        help='Source URL file path (text lines, or legacy JSON with `sources`).',
+        help='Source config path (preferred TOML [learning].sources, legacy text/JSON also accepted).',
     ),
     allowlist_path: str = typer.Option(
         _DEFAULTS.allowlist_path,
         '--allowlist-path',
-        help='Text file path containing allowed domains (one per line).',
+        help='Allowlist config path (preferred TOML [learning].allowlist, legacy text also accepted).',
     ),
     output_dir: str = typer.Option(
         _DEFAULTS.output_dir,
@@ -260,9 +261,15 @@ def _extract_text(html: str) -> str:
 
 
 def _load_sources(path: Path) -> List[str]:
-    """Load URL list from text lines, or legacy JSON payload."""
+    """Load URL list from TOML, or legacy text/JSON payload."""
     if not path.exists():
         return []
+    if path.suffix.lower() == '.toml':
+        payload = _load_learning_toml(path)
+        urls = payload.get('sources', [])
+        if not isinstance(urls, list):
+            return []
+        return _normalize_urls(urls)
     if path.suffix.lower() == '.json':
         try:
             payload = json.loads(path.read_text(encoding='utf-8'))
@@ -271,17 +278,10 @@ def _load_sources(path: Path) -> List[str]:
         urls = payload.get('sources') if isinstance(payload, dict) else None
         if not isinstance(urls, list):
             return []
-        normalized: List[str] = []
-        for item in urls:
-            if not isinstance(item, str):
-                continue
-            raw = item.strip()
-            if raw.startswith(('http://', 'https://')):
-                normalized.append(raw)
-        return normalized
+        return _normalize_urls(urls)
 
     rows = path.read_text(encoding='utf-8').splitlines()
-    normalized = []
+    normalized: List[str] = []
     for row in rows:
         raw = row.strip()
         if not raw or raw.startswith('#'):
@@ -292,17 +292,47 @@ def _load_sources(path: Path) -> List[str]:
 
 
 def _load_allowlist(path: Path) -> List[str]:
-    """Load allowlist domain entries."""
+    """Load allowlist domain entries from TOML or legacy text."""
     if not path.exists():
         return []
-    rows = path.read_text(encoding='utf-8').splitlines()
+    if path.suffix.lower() == '.toml':
+        payload = _load_learning_toml(path)
+        rows = payload.get('allowlist', [])
+        if not isinstance(rows, list):
+            return []
+    else:
+        rows = path.read_text(encoding='utf-8').splitlines()
     values: List[str] = []
     for row in rows:
-        raw = row.strip().lower()
+        raw = str(row).strip().lower()
         if not raw or raw.startswith('#'):
             continue
         values.append(raw)
     return sorted(set(values))
+
+
+def _normalize_urls(values: Sequence[object]) -> List[str]:
+    """Normalize URL list and keep http(s) items only."""
+    normalized: List[str] = []
+    for item in values:
+        if not isinstance(item, str):
+            continue
+        raw = item.strip()
+        if raw.startswith(('http://', 'https://')):
+            normalized.append(raw)
+    return normalized
+
+
+def _load_learning_toml(path: Path) -> Dict[str, object]:
+    """Load [learning] table from TOML config."""
+    try:
+        payload = tomllib.loads(path.read_text(encoding='utf-8'))
+    except Exception:
+        return {}
+    if not isinstance(payload, dict):
+        return {}
+    learning = payload.get('learning')
+    return learning if isinstance(learning, dict) else {}
 
 
 def _host_from_url(url: str) -> str:

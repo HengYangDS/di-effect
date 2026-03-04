@@ -86,9 +86,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   scheduler lifecycle + startup enable/disable/check + doctor/recover flows with consolidated
   runtime status report; doctor defaults to orphan-free enforcement (`--require-orphan-free`).
 - `scripts/maintenance/manage_autonomy_runtime.py`: unified runtime control-plane with
-  `--runtime auto|docker|local` (Docker-first + local fallback), explicit runtime state/report
-  emission, exclusivity reconciliation between docker and local scheduler runtimes, and optional
-  CI-emulation readiness gating (`--require-ci-emulation`) for `act` + `gitlab-ci-local` lanes.
+  `--runtime auto|docker` (Docker-only runtime policy), explicit runtime state/report emission, and
+  optional CI-emulation readiness gating (`--require-ci-emulation`) for `act` + `gitlab-ci-local`
+  lanes.
 - `scripts/maintenance/autonomy_service_registry.py`: SSOT registry for autonomy service metadata,
   managed lifecycle-governed files, and canonical state/report paths used by control-plane and
   audit tooling.
@@ -107,8 +107,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/ingest_external_knowledge.py`: ingest allowlisted online references into
   local learning snapshots (`var/artifacts/learning/`) and SQLite memory
   (`var/tools/autonomy/memory/learning_memory.sqlite`), driven by
-  `.config/tooling/automation/learning_sources.txt` and
-  `.config/tooling/automation/learning_allowlist.txt`.
+  `.config/tooling/automation/learning.toml` (`[learning].sources` and
+  `[learning].allowlist`).
 
 ---
 

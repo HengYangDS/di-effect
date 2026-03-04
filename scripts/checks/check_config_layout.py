@@ -128,8 +128,9 @@ CONFIG_ALLOWED_DIRS = {
 }
 CONFIG_ALLOWED_FILES = {'README.md'}
 TOOLING_AUTOMATION_DIR = Path('.config/tooling/automation')
-LEARNING_SOURCES_PATH = TOOLING_AUTOMATION_DIR / 'learning_sources.txt'
-LEARNING_ALLOWLIST_PATH = TOOLING_AUTOMATION_DIR / 'learning_allowlist.txt'
+LEARNING_CONFIG_PATH = TOOLING_AUTOMATION_DIR / 'learning.toml'
+LEGACY_LEARNING_SOURCES_PATH = TOOLING_AUTOMATION_DIR / 'learning_sources.txt'
+LEGACY_LEARNING_ALLOWLIST_PATH = TOOLING_AUTOMATION_DIR / 'learning_allowlist.txt'
 _ALLOWLIST_DOMAIN_RE = re.compile(
     r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$'
 )
@@ -190,45 +191,83 @@ def _check_runtime_env(root: Path) -> list:
 def _check_learning_automation_config(root: Path) -> list:
     """Validate unattended learning source/allowlist config under .config/tooling/automation."""
     issues = []
-    allowlist_path = root / LEARNING_ALLOWLIST_PATH
-    sources_path = root / LEARNING_SOURCES_PATH
-
-    allowlist: List[str] = []
-    if not allowlist_path.is_file():
-        issues.append(f'Missing learning allowlist: {LEARNING_ALLOWLIST_PATH.as_posix()}')
-    else:
-        seen_allowlist = set()
-        for line in read_text(allowlist_path, encoding='utf-8', errors='replace').splitlines():
-            token = line.strip().lstrip('\ufeff').lower()
-            if not token or token.startswith('#'):
-                continue
-            if token in seen_allowlist:
-                issues.append(
-                    f'Duplicate learning allowlist entry in {LEARNING_ALLOWLIST_PATH.as_posix()}: {token}'
-                )
-                continue
-            seen_allowlist.add(token)
-            if '://' in token or '/' in token:
-                issues.append(f'Invalid learning allowlist entry (must be bare domain): {token}')
-                continue
-            if _ALLOWLIST_DOMAIN_RE.match(token) is None:
-                issues.append(f'Invalid learning allowlist domain token: {token}')
-                continue
-            allowlist.append(token)
-        if not allowlist:
+    config_path = root / LEARNING_CONFIG_PATH
+    legacy_paths = [
+        root / LEGACY_LEARNING_ALLOWLIST_PATH,
+        root / LEGACY_LEARNING_SOURCES_PATH,
+    ]
+    for legacy_path in legacy_paths:
+        if legacy_path.exists():
             issues.append(
-                f'Learning allowlist must contain at least one domain: {LEARNING_ALLOWLIST_PATH.as_posix()}'
+                'Deprecated learning config path still exists: {0}'.format(
+                    legacy_path.relative_to(root).as_posix()
+                )
             )
 
-    if not sources_path.is_file():
-        issues.append(f'Missing learning sources config: {LEARNING_SOURCES_PATH.as_posix()}')
+    payload: dict = {}
+    if not config_path.is_file():
+        issues.append(f'Missing learning automation config: {LEARNING_CONFIG_PATH.as_posix()}')
+        return issues
+    try:
+        payload = tomllib.loads(read_text(config_path, encoding='utf-8', errors='replace'))
+    except Exception as exc:
+        issues.append(
+            f'Failed to parse learning automation TOML {LEARNING_CONFIG_PATH.as_posix()}: {exc}'
+        )
+        return issues
+    learning = payload.get('learning') if isinstance(payload, dict) else None
+    if not isinstance(learning, dict):
+        issues.append(
+            'Learning automation config must define table [learning]: {0}'.format(
+                LEARNING_CONFIG_PATH.as_posix()
+            )
+        )
         return issues
 
+    raw_allowlist = learning.get('allowlist')
+    if not isinstance(raw_allowlist, list):
+        issues.append('learning.allowlist must be an array of domain strings')
+        raw_allowlist = []
+
+    allowlist: List[str] = []
+    seen_allowlist = set()
+    for item in raw_allowlist:
+        if not isinstance(item, str):
+            issues.append('learning.allowlist entries must be strings')
+            continue
+        token = item.strip().lstrip('\ufeff').lower()
+        if not token:
+            continue
+        if token in seen_allowlist:
+            issues.append(f'Duplicate learning allowlist entry: {token}')
+            continue
+        seen_allowlist.add(token)
+        if '://' in token or '/' in token:
+            issues.append(f'Invalid learning allowlist entry (must be bare domain): {token}')
+            continue
+        if _ALLOWLIST_DOMAIN_RE.match(token) is None:
+            issues.append(f'Invalid learning allowlist domain token: {token}')
+            continue
+        allowlist.append(token)
+    if not allowlist:
+        issues.append(
+            'Learning allowlist must contain at least one domain: {0}'.format(
+                LEARNING_CONFIG_PATH.as_posix()
+            )
+        )
+
+    raw_sources = learning.get('sources')
+    if not isinstance(raw_sources, list):
+        issues.append('learning.sources must be an array of URLs')
+        return issues
     sources: List[str] = []
     seen_sources = set()
-    for line in read_text(sources_path, encoding='utf-8', errors='replace').splitlines():
-        url = line.strip().lstrip('\ufeff')
-        if not url or url.startswith('#'):
+    for item in raw_sources:
+        if not isinstance(item, str):
+            issues.append('learning.sources entries must be strings')
+            continue
+        url = item.strip().lstrip('\ufeff')
+        if not url:
             continue
         if url in seen_sources:
             issues.append(f'Duplicate learning source URL: {url}')
@@ -238,7 +277,9 @@ def _check_learning_automation_config(root: Path) -> list:
 
     if not sources:
         issues.append(
-            f'Learning sources config must include at least one URL: {LEARNING_SOURCES_PATH.as_posix()}'
+            'Learning sources config must include at least one URL: {0}'.format(
+                LEARNING_CONFIG_PATH.as_posix()
+            )
         )
         return issues
 
@@ -260,7 +301,7 @@ def _check_learning_automation_config(root: Path) -> list:
         if allowlist and not _host_allowlisted(host, allowlist):
             issues.append(
                 'Learning source host is not allowlisted in {0}: {1}'.format(
-                    LEARNING_ALLOWLIST_PATH.as_posix(),
+                    LEARNING_CONFIG_PATH.as_posix(),
                     url,
                 )
             )

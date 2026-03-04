@@ -1,0 +1,14 @@
+[learning]
+allowlist = [
+  "docs.python.org",
+  "docs.sqlalchemy.org",
+  "apscheduler.readthedocs.io",
+  "platform.openai.com",
+  "github.com",
+]
+sources = [
+  "https://docs.python.org/3/library/asyncio-task.html",
+  "https://docs.sqlalchemy.org/en/20/orm/session_basics.html",
+  "https://apscheduler.readthedocs.io/en/3.x/userguide.html",
+  "https://platform.openai.com/docs/guides/agents",
+]

@@ -1,5 +1,0 @@
-docs.python.org
-docs.sqlalchemy.org
-apscheduler.readthedocs.io
-platform.openai.com
-github.com
