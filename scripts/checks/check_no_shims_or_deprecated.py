@@ -163,9 +163,14 @@ def _collect_changed_only_lines(
     include_tests: bool,
 ) -> Dict[str, List[Tuple[int, str]]]:
     """Collect added lines from changed files."""
-    resolved_base = resolve_diff_base(root, base)
-    changed = git_changed_files(root, resolved_base, head)
-    if changed is None:
+    # Use explicit base/head only when caller provides --base.
+    # Otherwise, inspect local staged + unstaged changes.
+    resolved_base = resolve_diff_base(root, base) if base else None
+    if resolved_base:
+        changed = git_changed_files(root, resolved_base, head)
+    else:
+        changed = git_changed_files(root, None, None)
+    if changed is None and resolved_base:
         changed = git_changed_files(root, None, None)
     if changed is None:
         emit_line('Unable to resolve changed files; skipping check.')

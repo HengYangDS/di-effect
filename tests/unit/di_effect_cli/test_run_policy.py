@@ -42,7 +42,7 @@ def test_policy_steps_include_no_shims_check(tmp_path):
         mermaid_config=None,
     )
     target = next(
-        step for step in steps if step.get('label') == 'Check no shim/deprecated alias markers'
+        step for step in steps if step.get('label') == 'Check compatibility-marker keywords'
     )
     command = target['command']
     assert 'scripts/checks/check_no_shims_or_deprecated.py' in command
