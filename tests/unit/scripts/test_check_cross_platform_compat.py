@@ -15,7 +15,7 @@ from scripts.checks import check_cross_platform_compat
 
 
 def test_collect_file_issues_flags_ci_shell_template(tmp_path: Path):
-    path = tmp_path / '.config' / 'ci' / 'makefile-ci.sh.template'
+    path = tmp_path / '.config' / 'ci' / 'legacy-ci.sh.template'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('#!/usr/bin/env bash\nset -euo pipefail\n', encoding='utf-8')
 
@@ -55,19 +55,17 @@ def test_apply_safe_fixes_updates_known_cross_platform_drift():
         '- Local platform-agnostic baseline gate: `just ci`.\n'
         '| Full local gate    | `just ci` | note |\n'
         '- `.githooks/_cleanup-branches.sh`\n'
-        '- makefile-ci.sh.template\n'
     )
     updated, count = check_cross_platform_compat._apply_safe_fixes(original)  # noqa: SLF001
-    assert count >= 4
+    assert count >= 3
     assert 'python -m scripts.run.run_ci_pipeline --mode full' in updated
     assert '.githooks/_cleanup_branches.py' in updated
-    assert 'justfile-ci.py.template' in updated
 
 
 def test_collect_issues_allows_historical_legacy_literals_in_changes(tmp_path: Path):
     changes_note = tmp_path / 'changes' / 'note.md'
     changes_note.parent.mkdir(parents=True, exist_ok=True)
-    changes_note.write_text('legacy makefile-ci.sh.template mention\n', encoding='utf-8')
+    changes_note.write_text('legacy .githooks/_cleanup-branches.sh mention\n', encoding='utf-8')
 
     issues = check_cross_platform_compat._collect_issues(tmp_path)  # noqa: SLF001
     assert issues == []
@@ -76,7 +74,7 @@ def test_collect_issues_allows_historical_legacy_literals_in_changes(tmp_path: P
 def test_collect_file_issues_allows_checker_self_reference(tmp_path: Path):
     checker = tmp_path / 'scripts' / 'checks' / 'check_cross_platform_compat.py'
     checker.parent.mkdir(parents=True, exist_ok=True)
-    checker.write_text('legacy makefile-ci.sh.template mention\n', encoding='utf-8')
+    checker.write_text('legacy .githooks/_cleanup-branches.sh mention\n', encoding='utf-8')
 
     issues = check_cross_platform_compat._collect_file_issues(checker, tmp_path)  # noqa: SLF001
     assert issues == []

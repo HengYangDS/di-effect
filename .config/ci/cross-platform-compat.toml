@@ -8,8 +8,6 @@ guard_prefixes = ["scripts/", ".githooks/", ".config/ci/"]
 
 [legacy]
 fix_pairs = [
-  ["makefile-ci.sh.template", "justfile-ci.py.template"],
-  ["makefile-ci.py.template", "justfile-ci.py.template"],
   [".githooks/_cleanup-branches.sh", ".githooks/_cleanup_branches.py"],
 ]
 allow_prefixes = ["changes/", "docs/ssot/archives/"]

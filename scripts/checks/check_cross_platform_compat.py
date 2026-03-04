@@ -51,8 +51,6 @@ DEFAULT_ROOT_SCAN_GLOBS = ('justfile',)
 DEFAULT_BASH_SHEBANG_PATTERN = r'^#!\s*/(?:usr/bin/env\s+)?(?:bash|sh)\b'
 DEFAULT_SHEBANG_GUARD_PREFIXES = ('scripts/', '.githooks/', '.config/ci/')
 DEFAULT_LEGACY_LITERAL_FIXES = (
-    ('makefile-ci.sh.template', 'justfile-ci.py.template'),
-    ('makefile-ci.py.template', 'justfile-ci.py.template'),
     ('.githooks/_cleanup-branches.sh', '.githooks/_cleanup_branches.py'),
 )
 DEFAULT_LEGACY_LITERAL_ALLOW_PREFIXES = (
