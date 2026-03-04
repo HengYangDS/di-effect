@@ -68,4 +68,4 @@ pytest-xdist>=2.5
 ruff==0.15.1; python_version >= '3.7'
 tox<4; python_version < '3.8'
 tox>=4; python_version >= '3.8'
-ty==0.0.1a11; python_version >= '3.8'
+ty==0.0.20; python_version >= '3.8'

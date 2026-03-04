@@ -45,7 +45,7 @@ base = [
   "docstr-coverage>=2.3.2",
 ]
 "python_version < '3.8'" = ["tox<4"]
-"python_version >= '3.8'" = ["tox>=4", "ty==0.0.1a11"]
+"python_version >= '3.8'" = ["tox>=4", "ty==0.0.20"]
 "python_version >= '3.9'" = [
   "mdformat==0.7.22",
   "mdformat-gfm==0.4.1",
@@ -350,6 +350,46 @@ module = [
 ]
 ignore_missing_imports = true
 follow_imports = "skip"
+
+# ------------------------------------------------------------------------------
+# Ty
+# ------------------------------------------------------------------------------
+
+[tool.ty.environment]
+python-version = "3.8" # SSOT: tool.di_effect.python.ty
+extra-paths = [
+  "./packages/di-effect-ai/src",
+  "./packages/di-effect-api/src",
+  "./packages/di-effect-async/src",
+  "./packages/di-effect-cli/src",
+  "./packages/di-effect-cloud/src",
+  "./packages/di-effect-collections/src",
+  "./packages/di-effect-compat/src",
+  "./packages/di-effect-core/src",
+  "./packages/di-effect-data/src",
+  "./packages/di-effect-dataeng/src",
+  "./packages/di-effect-dataframe/src",
+  "./packages/di-effect-db/src",
+  "./packages/di-effect-distributed/src",
+  "./packages/di-effect-events/src",
+  "./packages/di-effect-fp/src",
+  "./packages/di-effect-governance/src",
+  "./packages/di-effect-observability/src",
+  "./packages/di-effect-orchestration/src",
+  "./packages/di-effect-perf/src",
+  "./packages/di-effect-reactive/src",
+  "./packages/di-effect-saga/src",
+  "./packages/di-effect-security/src",
+  "./packages/di-effect-serialization/src",
+  "./packages/di-effect-stdlib/src",
+  "./packages/di-effect-stream/src",
+  "./packages/di-effect-system/src",
+  "./packages/di-effect-test/src",
+  "./packages/di-effect-text/src",
+  "./packages/di-effect-tooling/src",
+  "./packages/di-effect-validators/src",
+  "./packages/di-effect-web/src",
+]
 
 # ------------------------------------------------------------------------------
 # Ruff

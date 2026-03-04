@@ -622,6 +622,8 @@ def _append_ty_step(
     """Append the ty policy step when applicable."""
     if sys.version_info < (3, 8):
         return
+    if ty_changed_only and changed_files is None:
+        return
     ty_targets: Optional[List[str]] = None
     if ty_changed_only and changed_files is not None:
         ty_targets = _collect_changed_package_python_targets(root, changed_files)
@@ -1531,7 +1533,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         steps,
         root=root,
         changed_files=changed_files,
-        ty_changed_only=mypy_changed_only,
+        ty_changed_only=True,
     )
     if policy_mode == _POLICY_MODE_LOCAL and changed_only and changed_files is not None:
         _apply_local_overrides(steps)
@@ -1722,6 +1724,7 @@ def _handle_changed_only(
             docs_scoped_files,
             args.docs_changed_only,
             args.mypy_changed_only,
+            args.cli_changed_only,
             change_flags,
             args.policy_mode,
             args.mermaid_jobs,

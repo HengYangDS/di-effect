@@ -327,7 +327,7 @@ tox==4.44.0
     # via -r .config/requirements/requirements-dev.txt
 tqdm==4.67.3
     # via docstr-coverage
-ty==0.0.1a11
+ty==0.0.20
     # via -r .config/requirements/requirements-dev.txt
 typer==0.24.1
     # via -r .config/requirements/requirements-dev.txt

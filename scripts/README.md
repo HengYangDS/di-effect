@@ -142,8 +142,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_integration_stack.py` (RUN-40): docker-compose integration stack.
 - `scripts/run/run_integration_suite.py` (RUN-41): bring up stack + run integration suite.
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
-- `scripts/run/run_ty.py`: run supplemental `ty check` type validation (Python 3.8+), optionally
-  scoped to changed paths via positional args.
+- `scripts/run/run_ty.py`: run supplemental `ty check` type validation (Python 3.8+), with
+  settings sourced from `pyproject.toml` (`[tool.ty.environment]`). Defaults to changed package
+  Python files when no explicit paths are provided.
 - `scripts/run/run_ci_pipeline.py`: cross-platform local CI orchestrator
   (`--mode full|fast`, optional hosted template checks, optional `--auto-fix-cross-platform` which
   also emits `var/reports/compliance/cross-platform-compat.json`, optional

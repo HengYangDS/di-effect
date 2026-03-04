@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -79,21 +80,66 @@ def test_policy_steps_include_process_lifecycle_audit(tmp_path):
 def test_policy_steps_include_ty_gate_when_supported(tmp_path):
     if run_policy_module.sys.version_info < (3, 8):
         pytest.skip('ty gate requires Python 3.8+')
+    target = tmp_path / 'packages' / 'demo' / 'src' / 'demo.py'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('x = 1\n', encoding='utf-8')
     steps = run_policy_module._policy_steps(  # noqa: SLF001
-        changed_only=False,
-        base=None,
-        head=None,
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
         root=tmp_path,
-        changed_files=None,
-        docs_scoped_files=None,
-        docs_changed_only=False,
-        mypy_changed_only=False,
+        changed_files=['packages/demo/src/demo.py'],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
         cli_changed_only=False,
         flags={},
-        policy_mode='full',
+        policy_mode='fast',
         mermaid_jobs=None,
         mermaid_cache=None,
         mermaid_config=None,
     )
     labels = {step['label'] for step in steps}
     assert 'Check ty' in labels
+
+
+def test_handle_changed_only_fallback_passes_cli_changed_only(monkeypatch, tmp_path):
+    captured = {}
+
+    def _fake_policy_steps(*args):  # noqa: ANN001
+        captured['args'] = args
+        return [{'label': 'fallback', 'command': ['python']}]
+
+    monkeypatch.setattr(run_policy_module, '_policy_steps', _fake_policy_steps)
+    monkeypatch.setattr(run_policy_module, 'record_assumption', lambda *_args, **_kwargs: None)
+    args = run_policy_module.SimpleNamespace(
+        changed_only=True,
+        base=None,
+        head=None,
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    evidence = SimpleNamespace(
+        evidence_dir=tmp_path / 'var' / 'evidence',
+        emit=lambda _m: None,
+    )
+    changed, flags, docs_scoped, steps = run_policy_module._handle_changed_only(  # noqa: SLF001
+        args=args,
+        changed_files=None,
+        change_flags={'python': True},
+        docs_scoped_files=[],
+        root=tmp_path,
+        steps=[],
+        evidence=evidence,
+    )
+    assert changed is None
+    assert flags == {}
+    assert docs_scoped == []
+    assert steps == [{'label': 'fallback', 'command': ['python']}]
+    assert args.changed_only is False
+    assert captured['args'][8] is True
