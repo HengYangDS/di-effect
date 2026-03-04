@@ -7,6 +7,9 @@ RUN apt-get update \
         curl \
         git \
         jq \
+        just \
+        nodejs \
+        npm \
         procps \
         ripgrep \
         tmux \

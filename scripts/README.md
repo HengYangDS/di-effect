@@ -121,6 +121,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 ## Run helpers
 
 - `scripts/run/run_examples.py` (RUN-20): core DI + orchestration + pipeline + IO + web examples.
+- `scripts/run/run_act.py`: run GitHub Actions locally via `act` with repo defaults.
+- `scripts/run/run_gitlab_ci_local.py`: run GitLab CI locally via `gitlab-ci-local` (or `npx`
+  fallback when available).
 - `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to
   run the quant daily E2E; use `--env-file` to load integration env; use `--evidence-tag <tag>` to
   snapshot logs in `var/evidence/<tag>/`).

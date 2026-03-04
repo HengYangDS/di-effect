@@ -8,7 +8,10 @@ Docker-first runtime substrate for unattended autonomy scheduling.
   `scripts/maintenance/manage_autonomy_runtime.py`.
 - Runtime mode strategy: `auto` (prefer Docker, fallback to local), `docker`, `local`.
 - Container UX tools: `tmux`, `jq`, `ripgrep`.
-- CI-parity helper inside container: `autonomy-ci-parity [fast|full]`.
+- CI-parity helper inside container: `autonomy-ci-parity [fast|full]` (prefers `just` if
+  available).
+- Local CI emulators can be invoked from inside container:
+  `python -m scripts.run.run_act` and `python -m scripts.run.run_gitlab_ci_local`.
 
 ---
 ## Compose Stack

@@ -1,7 +1,7 @@
 # Runbook: Makefile + CI
 
 - **Status**: Active
-- **Last Updated**: 2026-03-03
+- **Last Updated**: 2026-03-04
 - **Reference map**: [Runbooks Index](../README.md)
 - **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
 - **Up**: [Runbooks Index](README.md)
@@ -12,6 +12,7 @@
 
 `make` targets are convenience aliases. For cross-platform execution (especially on Windows where
 `make` may be missing), use the Python command listed in the corresponding RUN/SSOT entry.
+`justfile` now provides the same primary aliases and is the preferred task-runner surface.
 
 | ID      | Command                  | Purpose                             | Outputs                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Notes                                                                                                                                                                                      |
 | ------- | ------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -89,6 +90,8 @@ the same baseline when running repo-local only.
 | Pre-commit all                    | `python -m pre_commit run --all-files`                                                                                                                                                                                                    | RUN-96 (CI: pre-commit job installs node for Spectral)                           |
 | Secrets scan                      | `python -m pre_commit run gitleaks --all-files --hook-stage manual --color always`                                                                                                                                                        | RUN-96A (CI: uploads `var/reports/gitleaks/`)                                    |
 | Local secrets scan                | `python -m scripts.run.run_gitleaks_local`                                                                                                                                                                                                | RUN-98A (uses pre-commit + optional binary JSON; `make gitleaks` optional alias) |
+| GitHub Actions local emulation    | `python -m scripts.run.run_act`                                                                                                                                                                                                            | Requires `act`; can be invoked via `just act`.                                    |
+| GitLab CI local emulation         | `python -m scripts.run.run_gitlab_ci_local`                                                                                                                                                                                                | Requires `gitlab-ci-local` (or `npx` fallback); `just gitlab-ci-local`.          |
 
 ---
 
