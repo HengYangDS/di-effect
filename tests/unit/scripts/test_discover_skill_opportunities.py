@@ -404,3 +404,95 @@ def test_apply_stability_marks_create_as_ready_after_persistence():
     )
     assert second[0]['stability_runs'] == 2
     assert second[0]['promotion_ready'] is True
+
+
+def test_load_sync_pressure_signals_collects_domain_pressure(tmp_path):
+    report = tmp_path / 'var' / 'artifacts' / 'skills' / 'opportunity_tasks.json'
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(
+        json.dumps(
+            {
+                'generated_at': '2099-01-01T00:00:00Z',
+                'actions': [
+                    {'domain': 'quality-gates', 'status': 'failed'},
+                    {'domain': 'quality-gates', 'status': 'created'},
+                ],
+                'planning': {
+                    'skipped': [
+                        {'domain': 'quality-gates', 'reason': 'not_promotion_ready'},
+                        {'domain': 'quality-gates', 'reason': 'below_confidence'},
+                    ]
+                },
+            },
+            ensure_ascii=True,
+        ),
+        encoding='utf-8',
+    )
+    payload = discover_skill_opportunities._load_sync_pressure_signals(  # noqa: SLF001
+        root=tmp_path,
+        window_days=36500,
+        latest_report_path=report,
+        history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
+    )
+    domain_stats = payload['domain_stats']
+    assert domain_stats['quality-gates']['failed_hits'] == 1
+    assert domain_stats['quality-gates']['pressure_hits'] == 1
+    assert domain_stats['quality-gates']['noise_hits'] == 1
+
+
+def test_load_causality_signals_collects_diverged_and_shift(tmp_path):
+    causality = tmp_path / 'var' / 'evidence' / 'run-a' / 'skill-opportunity-causality.json'
+    causality.parent.mkdir(parents=True, exist_ok=True)
+    causality.write_text(
+        json.dumps(
+            {
+                'generated_at': '2099-01-01T00:00:00Z',
+                'inferred_links': [
+                    {'domain': 'quality-gates', 'relation': 'diverged'},
+                    {'domain': 'quality-gates', 'relation': 'aligned'},
+                ],
+                'ranking_deltas': [
+                    {'domain': 'quality-gates', 'state': 'new'},
+                    {'domain': 'quality-gates', 'state': 'stable'},
+                ],
+            },
+            ensure_ascii=True,
+        ),
+        encoding='utf-8',
+    )
+    payload = discover_skill_opportunities._load_causality_signals(  # noqa: SLF001
+        evidence_root=tmp_path / 'var' / 'evidence',
+        window_days=36500,
+        history_glob='*/skill-opportunity-causality.json',
+    )
+    domain_stats = payload['domain_stats']
+    assert domain_stats['quality-gates']['diverged_hits'] == 1
+    assert domain_stats['quality-gates']['aligned_hits'] == 1
+    assert domain_stats['quality-gates']['shift_hits'] == 1
+
+
+def test_rank_opportunities_includes_sync_and_causality_signals():
+    domain_signals = discover_skill_opportunities._init_domain_signals()  # noqa: SLF001
+    bucket = domain_signals['quality-gates']
+    bucket['sync_pressure_hits'] = 2
+    bucket['sync_failed_hits'] = 1
+    bucket['sync_noise_hits'] = 1
+    bucket['causality_diverged_hits'] = 1
+    bucket['causality_aligned_hits'] = 1
+    bucket['causality_shift_hits'] = 1
+    bucket['samples'] = ['sync pressure', 'causality diverged']
+    opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
+        domain_signals=domain_signals,
+        existing_skills={},
+        scoring=discover_skill_opportunities.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
+        outcome_stats={'overall': {'completion_rate': 0.7, 'reopen_rate': 0.1}, 'domains': {}},
+        top=5,
+    )
+    assert len(opportunities) == 1
+    item = opportunities[0]
+    signals = item['signals']
+    assert int(signals['sync_pressure_hits']) == 2
+    assert int(signals['sync_failed_hits']) == 1
+    assert int(signals['causality_diverged_hits']) == 1
+    assert int(signals['causality_shift_hits']) == 1
+    assert int(item['score']) > 0

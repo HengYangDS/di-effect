@@ -49,6 +49,8 @@ DEFAULT_SCORING_WEIGHTS = {
     'gate_failure_weight': 10,
     'coverage_gap_weight': 100,
     'create_bonus': 8,
+    'sync_pressure_weight': 4,
+    'causality_divergence_weight': 5,
     'domain_multipliers': {},
 }
 
@@ -143,6 +145,13 @@ SYNC_LOW_SIGNAL_SKIP_REASONS = {
     'not_promotion_ready',
     'not_reopen_eligible',
 }
+SYNC_PRESSURE_SKIP_REASONS = {
+    'not_promotion_ready',
+    'not_reopen_eligible',
+    'canary_create_limited',
+    'max_actions_reached',
+}
+CAUSALITY_HISTORY_GLOB_DEFAULT = '*/skill-opportunity-causality.json'
 
 # ============================================================================
 # CLI
@@ -300,6 +309,17 @@ def _build_report(
         latest_report_path=root / SYNC_TASK_REPORT_PATH_DEFAULT,
         history_glob=SYNC_TASK_HISTORY_GLOB_DEFAULT,
     )
+    sync_pressure = _load_sync_pressure_signals(
+        root=root,
+        window_days=window_days,
+        latest_report_path=root / SYNC_TASK_REPORT_PATH_DEFAULT,
+        history_glob=SYNC_TASK_HISTORY_GLOB_DEFAULT,
+    )
+    causality_feedback = _load_causality_signals(
+        evidence_root=evidence_root,
+        window_days=window_days,
+        history_glob=CAUSALITY_HISTORY_GLOB_DEFAULT,
+    )
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     domain_signals = _init_domain_signals()
 
@@ -315,6 +335,8 @@ def _build_report(
         target_coverage=target_coverage,
     )
     _apply_quality_signals(domain_signals, quality)
+    _apply_sync_pressure_signals(domain_signals, sync_pressure)
+    _apply_causality_signals(domain_signals, causality_feedback)
 
     opportunities = _rank_opportunities(
         domain_signals=domain_signals,
@@ -344,11 +366,14 @@ def _build_report(
             'scoring_weights_path': str(effective_scoring_path),
             'sync_task_report_path': str(root / SYNC_TASK_REPORT_PATH_DEFAULT),
             'sync_task_history_glob': SYNC_TASK_HISTORY_GLOB_DEFAULT,
+            'causality_history_glob': CAUSALITY_HISTORY_GLOB_DEFAULT,
         },
         'skills': sorted(skill_catalog.keys()),
         'scoring': scoring,
         'outcome_stats': outcome_stats,
         'sync_feedback': sync_feedback,
+        'sync_pressure': sync_pressure,
+        'causality_feedback': causality_feedback,
         'quality': quality,
         'metrics': metrics,
         'opportunities': opportunities,
@@ -525,6 +550,12 @@ def _ensure_domain_bucket(
         'conflict_hits': 0,
         'dynamic_hits': 0,
         'revisit_hits': 0,
+        'sync_pressure_hits': 0,
+        'sync_noise_hits': 0,
+        'sync_failed_hits': 0,
+        'causality_diverged_hits': 0,
+        'causality_aligned_hits': 0,
+        'causality_shift_hits': 0,
         'gate_failures': 0,
         'coverage_gap': 0.0,
         'dynamic_domain': domain not in DOMAIN_SKILL_MAP and domain != 'general',
@@ -628,6 +659,257 @@ def _apply_quality_signals(
         _add_sample(bucket, 'coverage hotspot: {0} ({1} missed)'.format(file_path, missed))
 
 
+def _apply_sync_pressure_signals(
+    domain_signals: Dict[str, Dict[str, object]],
+    sync_pressure: Dict[str, object],
+) -> None:
+    """Apply sync execution pressure/noise signals to each domain."""
+    domain_stats = sync_pressure.get('domain_stats')
+    if not isinstance(domain_stats, dict):
+        return
+    for domain, stats in domain_stats.items():
+        if not isinstance(stats, dict):
+            continue
+        bucket = _ensure_domain_bucket(domain_signals, str(domain))
+        pressure_hits = int(stats.get('pressure_hits') or 0)
+        noise_hits = int(stats.get('noise_hits') or 0)
+        failed_hits = int(stats.get('failed_hits') or 0)
+        success_hits = int(stats.get('success_hits') or 0)
+        if pressure_hits > 0:
+            bucket['sync_pressure_hits'] = int(bucket.get('sync_pressure_hits') or 0) + pressure_hits
+            _add_sample(bucket, 'sync pressure: {0}'.format(pressure_hits))
+        if noise_hits > 0:
+            bucket['sync_noise_hits'] = int(bucket.get('sync_noise_hits') or 0) + noise_hits
+            _add_sample(bucket, 'sync noise: {0}'.format(noise_hits))
+        if failed_hits > 0:
+            bucket['sync_failed_hits'] = int(bucket.get('sync_failed_hits') or 0) + failed_hits
+            _add_sample(bucket, 'sync failed: {0}'.format(failed_hits))
+        if success_hits > 0:
+            _add_sample(bucket, 'sync success: {0}'.format(success_hits))
+
+
+def _apply_causality_signals(
+    domain_signals: Dict[str, Dict[str, object]],
+    causality_feedback: Dict[str, object],
+) -> None:
+    """Apply causal drift/alignment signals from unattended evidence."""
+    domain_stats = causality_feedback.get('domain_stats')
+    if not isinstance(domain_stats, dict):
+        return
+    for domain, stats in domain_stats.items():
+        if not isinstance(stats, dict):
+            continue
+        bucket = _ensure_domain_bucket(domain_signals, str(domain))
+        diverged_hits = int(stats.get('diverged_hits') or 0)
+        aligned_hits = int(stats.get('aligned_hits') or 0)
+        shift_hits = int(stats.get('shift_hits') or 0)
+        if diverged_hits > 0:
+            bucket['causality_diverged_hits'] = int(bucket.get('causality_diverged_hits') or 0) + diverged_hits
+            _add_sample(bucket, 'causality diverged: {0}'.format(diverged_hits))
+        if aligned_hits > 0:
+            bucket['causality_aligned_hits'] = int(bucket.get('causality_aligned_hits') or 0) + aligned_hits
+            _add_sample(bucket, 'causality aligned: {0}'.format(aligned_hits))
+        if shift_hits > 0:
+            bucket['causality_shift_hits'] = int(bucket.get('causality_shift_hits') or 0) + shift_hits
+            _add_sample(bucket, 'causality shift: {0}'.format(shift_hits))
+
+
+def _load_sync_pressure_signals(
+    *,
+    root: Path,
+    window_days: int,
+    latest_report_path: Path,
+    history_glob: str,
+) -> Dict[str, object]:
+    """Load per-domain execution pressure from task sync reports."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
+    stats: Dict[str, Dict[str, int]] = {}
+    paths: List[Path] = []
+    if latest_report_path.exists():
+        paths.append(latest_report_path)
+    paths.extend(sorted(root.glob(history_glob)))
+    for path in paths:
+        payload = _load_json(output_path=path)
+        generated_at = _parse_ts(str(payload.get('generated_at') or ''))
+        if generated_at is not None and generated_at < cutoff:
+            continue
+        _collect_sync_pressure_stats(payload, stats)
+
+    domain_stats: Dict[str, Dict[str, int]] = {}
+    totals = {
+        'pressure_hits': 0,
+        'noise_hits': 0,
+        'failed_hits': 0,
+        'success_hits': 0,
+    }
+    for domain, bucket in sorted(stats.items(), key=lambda item: item[0]):
+        pressure_hits = int(bucket.get('pressure_hits') or 0)
+        noise_hits = int(bucket.get('noise_hits') or 0)
+        failed_hits = int(bucket.get('failed_hits') or 0)
+        success_hits = int(bucket.get('success_hits') or 0)
+        samples = pressure_hits + noise_hits + failed_hits + success_hits
+        if samples <= 0:
+            continue
+        domain_stats[domain] = {
+            'samples': samples,
+            'pressure_hits': pressure_hits,
+            'noise_hits': noise_hits,
+            'failed_hits': failed_hits,
+            'success_hits': success_hits,
+        }
+        totals['pressure_hits'] += pressure_hits
+        totals['noise_hits'] += noise_hits
+        totals['failed_hits'] += failed_hits
+        totals['success_hits'] += success_hits
+    return {
+        'window_days': window_days,
+        'domain_count': len(domain_stats),
+        'domain_stats': domain_stats,
+        'totals': totals,
+    }
+
+
+def _collect_sync_pressure_stats(
+    payload: Dict[str, object],
+    stats: Dict[str, Dict[str, int]],
+) -> None:
+    """Collect execution pressure and noise from one sync report payload."""
+    actions = payload.get('actions')
+    if isinstance(actions, list):
+        for row in actions:
+            if not isinstance(row, dict):
+                continue
+            domain = _slug(str(row.get('domain') or ''))
+            if not domain:
+                continue
+            bucket = _ensure_sync_pressure_bucket(stats, domain)
+            status = str(row.get('status') or '').strip().lower()
+            if status in SYNC_NEGATIVE_STATUSES:
+                bucket['failed_hits'] += 1
+            elif status in SYNC_POSITIVE_STATUSES:
+                bucket['success_hits'] += 1
+    planning = payload.get('planning')
+    if isinstance(planning, dict):
+        skipped = planning.get('skipped')
+        if isinstance(skipped, list):
+            for row in skipped:
+                if not isinstance(row, dict):
+                    continue
+                domain = _slug(str(row.get('domain') or ''))
+                if not domain:
+                    continue
+                bucket = _ensure_sync_pressure_bucket(stats, domain)
+                reason = str(row.get('reason') or '').strip()
+                if reason in SYNC_PRESSURE_SKIP_REASONS:
+                    bucket['pressure_hits'] += 1
+                elif reason in SYNC_LOW_SIGNAL_SKIP_REASONS:
+                    bucket['noise_hits'] += 1
+
+
+def _ensure_sync_pressure_bucket(
+    stats: Dict[str, Dict[str, int]],
+    domain: str,
+) -> Dict[str, int]:
+    """Ensure sync-pressure stats bucket."""
+    bucket = stats.get(domain)
+    if isinstance(bucket, dict):
+        return bucket
+    bucket = {'pressure_hits': 0, 'noise_hits': 0, 'failed_hits': 0, 'success_hits': 0}
+    stats[domain] = bucket
+    return bucket
+
+
+def _load_causality_signals(
+    *,
+    evidence_root: Path,
+    window_days: int,
+    history_glob: str,
+) -> Dict[str, object]:
+    """Load per-domain causality feedback from unattended evidence reports."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
+    stats: Dict[str, Dict[str, int]] = {}
+    files_considered = 0
+    for path in sorted(evidence_root.glob(history_glob)):
+        payload = _load_json(output_path=path)
+        generated_at = _parse_ts(str(payload.get('generated_at') or ''))
+        if generated_at is not None and generated_at < cutoff:
+            continue
+        _collect_causality_stats(payload, stats)
+        files_considered += 1
+    domain_stats: Dict[str, Dict[str, int]] = {}
+    totals = {'diverged_hits': 0, 'aligned_hits': 0, 'shift_hits': 0}
+    for domain, bucket in sorted(stats.items(), key=lambda item: item[0]):
+        diverged_hits = int(bucket.get('diverged_hits') or 0)
+        aligned_hits = int(bucket.get('aligned_hits') or 0)
+        shift_hits = int(bucket.get('shift_hits') or 0)
+        samples = diverged_hits + aligned_hits + shift_hits
+        if samples <= 0:
+            continue
+        domain_stats[domain] = {
+            'samples': samples,
+            'diverged_hits': diverged_hits,
+            'aligned_hits': aligned_hits,
+            'shift_hits': shift_hits,
+        }
+        totals['diverged_hits'] += diverged_hits
+        totals['aligned_hits'] += aligned_hits
+        totals['shift_hits'] += shift_hits
+    return {
+        'window_days': window_days,
+        'files_considered': files_considered,
+        'domain_count': len(domain_stats),
+        'domain_stats': domain_stats,
+        'totals': totals,
+    }
+
+
+def _collect_causality_stats(
+    payload: Dict[str, object],
+    stats: Dict[str, Dict[str, int]],
+) -> None:
+    """Collect divergence/alignment counts from one causality report."""
+    links = payload.get('inferred_links')
+    if isinstance(links, list):
+        for row in links:
+            if not isinstance(row, dict):
+                continue
+            domain = _slug(str(row.get('domain') or ''))
+            if not domain:
+                continue
+            relation = str(row.get('relation') or '').strip().lower()
+            bucket = _ensure_causality_bucket(stats, domain)
+            if relation == 'diverged':
+                bucket['diverged_hits'] += 1
+            elif relation == 'aligned':
+                bucket['aligned_hits'] += 1
+    ranking_deltas = payload.get('ranking_deltas')
+    if isinstance(ranking_deltas, list):
+        for row in ranking_deltas:
+            if not isinstance(row, dict):
+                continue
+            domain = _slug(str(row.get('domain') or ''))
+            if not domain:
+                continue
+            state = str(row.get('state') or '').strip().lower()
+            if state in {'', 'stable'}:
+                continue
+            bucket = _ensure_causality_bucket(stats, domain)
+            bucket['shift_hits'] += 1
+
+
+def _ensure_causality_bucket(
+    stats: Dict[str, Dict[str, int]],
+    domain: str,
+) -> Dict[str, int]:
+    """Ensure causality stats bucket."""
+    bucket = stats.get(domain)
+    if isinstance(bucket, dict):
+        return bucket
+    bucket = {'diverged_hits': 0, 'aligned_hits': 0, 'shift_hits': 0}
+    stats[domain] = bucket
+    return bucket
+
+
 def _rank_opportunities(
     *,
     domain_signals: Dict[str, Dict[str, object]],
@@ -650,6 +932,12 @@ def _rank_opportunities(
         blocked_hits = int(signals.get('blocked_hits') or 0)
         conflict_hits = int(signals.get('conflict_hits') or 0)
         dynamic_hits = int(signals.get('dynamic_hits') or 0)
+        sync_pressure_hits = int(signals.get('sync_pressure_hits') or 0)
+        sync_noise_hits = int(signals.get('sync_noise_hits') or 0)
+        sync_failed_hits = int(signals.get('sync_failed_hits') or 0)
+        causality_diverged_hits = int(signals.get('causality_diverged_hits') or 0)
+        causality_aligned_hits = int(signals.get('causality_aligned_hits') or 0)
+        causality_shift_hits = int(signals.get('causality_shift_hits') or 0)
         dynamic_domain = bool(signals.get('dynamic_domain'))
         revisit_hits = int(signals['revisit_hits'])
         gate_failures = int(signals['gate_failures'])
@@ -658,6 +946,27 @@ def _rank_opportunities(
         blocked_score = blocked_hits * blocked_weight
         conflict_penalty_weight = max(1, int(scoring.get('task_hit_weight') or 0) // 2)
         conflict_penalty = round(conflict_hits * conflict_penalty_weight * 0.25)
+        sync_pressure_weight = max(0, int(scoring.get('sync_pressure_weight') or 0))
+        sync_pressure_score = (
+            (sync_pressure_hits + 2 * sync_failed_hits) * sync_pressure_weight
+            if sync_pressure_weight > 0
+            else 0
+        )
+        sync_noise_penalty = (
+            round(sync_noise_hits * max(1, sync_pressure_weight // 2))
+            if sync_pressure_weight > 0
+            else 0
+        )
+        causality_weight = max(0, int(scoring.get('causality_divergence_weight') or 0))
+        causality_divergence_score = (
+            causality_diverged_hits * causality_weight if causality_weight > 0 else 0
+        )
+        causality_shift_score = (
+            causality_shift_hits * max(1, causality_weight // 2) if causality_weight > 0 else 0
+        )
+        causality_alignment_bonus = (
+            causality_aligned_hits * max(1, causality_weight // 3) if causality_weight > 0 else 0
+        )
         base_score = (
             task_hits * int(scoring.get('task_hit_weight') or 0)
             + text_hits
@@ -665,7 +974,12 @@ def _rank_opportunities(
             + blocked_score
             + gate_failures * int(scoring.get('gate_failure_weight') or 0)
             + round(coverage_gap * float(scoring.get('coverage_gap_weight') or 0.0))
+            + sync_pressure_score
+            + causality_divergence_score
+            + causality_shift_score
+            + causality_alignment_bonus
             - conflict_penalty
+            - sync_noise_penalty
         )
         score = int(base_score)
         if dynamic_domain and dynamic_hits < DYNAMIC_DOMAIN_MIN_HITS:
@@ -692,6 +1006,12 @@ def _rank_opportunities(
             revisit_hits=revisit_hits,
             gate_failures=gate_failures,
             coverage_gap=coverage_gap,
+            sync_pressure_hits=sync_pressure_hits,
+            sync_noise_hits=sync_noise_hits,
+            sync_failed_hits=sync_failed_hits,
+            causality_diverged_hits=causality_diverged_hits,
+            causality_aligned_hits=causality_aligned_hits,
+            causality_shift_hits=causality_shift_hits,
             dynamic_domain=dynamic_domain,
             sample_count=len(signals['samples']) if isinstance(signals.get('samples'), list) else 0,
         )
@@ -702,6 +1022,8 @@ def _rank_opportunities(
             text_hits=text_hits,
             blocked_hits=blocked_hits,
             revisit_hits=revisit_hits,
+            sync_failed_hits=sync_failed_hits,
+            causality_diverged_hits=causality_diverged_hits,
         )
         novelty_decay = _novelty_decay_factor(
             action=action,
@@ -715,6 +1037,9 @@ def _rank_opportunities(
             revisit_hits=revisit_hits,
             blocked_hits=blocked_hits,
             gate_failures=gate_failures,
+            sync_failed_hits=sync_failed_hits,
+            causality_diverged_hits=causality_diverged_hits,
+            causality_aligned_hits=causality_aligned_hits,
             outcome_stats=outcome_stats,
         )
         priority_score = _priority_score(
@@ -745,6 +1070,12 @@ def _rank_opportunities(
                     'blocked_hits': blocked_hits,
                     'conflict_hits': conflict_hits,
                     'revisit_hits': revisit_hits,
+                    'sync_pressure_hits': sync_pressure_hits,
+                    'sync_noise_hits': sync_noise_hits,
+                    'sync_failed_hits': sync_failed_hits,
+                    'causality_diverged_hits': causality_diverged_hits,
+                    'causality_aligned_hits': causality_aligned_hits,
+                    'causality_shift_hits': causality_shift_hits,
                     'gate_failures': gate_failures,
                     'coverage_gap': round(coverage_gap, 6),
                     'dynamic_hits': dynamic_hits,
@@ -762,6 +1093,11 @@ def _rank_opportunities(
                     coverage_gap=coverage_gap,
                     dynamic_hits=dynamic_hits,
                     conflict_penalty=conflict_penalty,
+                    sync_pressure_score=sync_pressure_score,
+                    sync_noise_penalty=sync_noise_penalty,
+                    causality_divergence_score=causality_divergence_score,
+                    causality_shift_score=causality_shift_score,
+                    causality_alignment_bonus=causality_alignment_bonus,
                     score_multiplier=multiplier,
                     score_multiplier_base=score_multiplier,
                     adaptive_multiplier=adaptive_multiplier,
@@ -909,12 +1245,14 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     scoring = payload.get('scoring')
     if isinstance(scoring, dict):
         lines.append(
-            '- Scoring weights: task={0}, revisit={1}, gate={2}, cov={3}, create={4}'.format(
+            '- Scoring weights: task={0}, revisit={1}, gate={2}, cov={3}, create={4}, sync={5}, causality={6}'.format(
                 scoring.get('task_hit_weight', 0),
                 scoring.get('revisit_weight', 0),
                 scoring.get('gate_failure_weight', 0),
                 scoring.get('coverage_gap_weight', 0),
                 scoring.get('create_bonus', 0),
+                scoring.get('sync_pressure_weight', 0),
+                scoring.get('causality_divergence_weight', 0),
             )
         )
     lines.append('')
@@ -933,12 +1271,16 @@ def _render_markdown(payload: Dict[str, object]) -> str:
             signal_text = '-'
             if isinstance(signals, dict):
                 signal_text = (
-                    'tasks={0}, text={1}, blocked={2}, conflict={3}, revisit={4}, gate={5}, cov_gap={6}'.format(
+                    'tasks={0}, text={1}, blocked={2}, conflict={3}, revisit={4}, sync_p={5}, sync_f={6}, causal_d={7}, causal_s={8}, gate={9}, cov_gap={10}'.format(
                         signals.get('task_hits', 0),
                         signals.get('text_hits', 0),
                         signals.get('blocked_hits', 0),
                         signals.get('conflict_hits', 0),
                         signals.get('revisit_hits', 0),
+                        signals.get('sync_pressure_hits', 0),
+                        signals.get('sync_failed_hits', 0),
+                        signals.get('causality_diverged_hits', 0),
+                        signals.get('causality_shift_hits', 0),
                         signals.get('gate_failures', 0),
                         signals.get('coverage_gap', 0),
                     )
@@ -1121,11 +1463,28 @@ def _estimate_confidence(  # noqa: PLR0913
     revisit_hits: int,
     gate_failures: int,
     coverage_gap: float,
+    sync_pressure_hits: int,
+    sync_noise_hits: int,
+    sync_failed_hits: int,
+    causality_diverged_hits: int,
+    causality_aligned_hits: int,
+    causality_shift_hits: int,
     dynamic_domain: bool,
     sample_count: int,
 ) -> float:
     """Estimate confidence of an opportunity from evidence breadth and depth."""
-    evidence_points = task_hits + text_hits + revisit_hits + blocked_hits + (2 * gate_failures)
+    evidence_points = (
+        task_hits
+        + text_hits
+        + revisit_hits
+        + blocked_hits
+        + sync_pressure_hits
+        + (2 * sync_failed_hits)
+        + causality_diverged_hits
+        + causality_aligned_hits
+        + causality_shift_hits
+        + (2 * gate_failures)
+    )
     source_kinds = 0
     if task_hits > 0:
         source_kinds += 1
@@ -1137,11 +1496,18 @@ def _estimate_confidence(  # noqa: PLR0913
         source_kinds += 1
     if gate_failures > 0 or coverage_gap > 0:
         source_kinds += 1
+    if sync_pressure_hits > 0 or sync_noise_hits > 0 or sync_failed_hits > 0:
+        source_kinds += 1
+    if causality_diverged_hits > 0 or causality_aligned_hits > 0 or causality_shift_hits > 0:
+        source_kinds += 1
     raw = 0.20
     raw += min(0.50, evidence_points / 20.0)
     raw += min(0.20, source_kinds * 0.04)
     raw += min(0.10, sample_count * 0.02)
     raw -= min(0.16, conflict_hits * 0.03)
+    raw -= min(0.08, causality_diverged_hits * 0.03)
+    raw -= min(0.08, sync_noise_hits * 0.02)
+    raw += min(0.05, causality_aligned_hits * 0.02)
     if dynamic_domain:
         raw -= 0.08
     return round(_clamp(raw, 0.10, 0.99), 2)
@@ -1155,6 +1521,8 @@ def _estimate_novelty(
     text_hits: int,
     blocked_hits: int,
     revisit_hits: int,
+    sync_failed_hits: int,
+    causality_diverged_hits: int,
 ) -> float:
     """Estimate opportunity novelty for exploration-vs-exploitation balance."""
     novelty = 0.30
@@ -1166,6 +1534,10 @@ def _estimate_novelty(
         novelty += 0.10
     if blocked_hits > 0:
         novelty += 0.10
+    if sync_failed_hits > 0:
+        novelty += 0.05
+    if causality_diverged_hits > 0:
+        novelty += 0.08
     if revisit_hits >= 3:
         novelty -= 0.10
     return round(_clamp(novelty, 0.05, 0.95), 2)
@@ -1179,6 +1551,9 @@ def _estimate_expected_roi(  # noqa: PLR0913
     revisit_hits: int,
     blocked_hits: int,
     gate_failures: int,
+    sync_failed_hits: int,
+    causality_diverged_hits: int,
+    causality_aligned_hits: int,
     outcome_stats: Dict[str, object],
 ) -> float:
     """Estimate expected ROI from historical completion/reopen outcomes."""
@@ -1190,9 +1565,16 @@ def _estimate_expected_roi(  # noqa: PLR0913
     effort_penalty = 0.85 if action == 'create' else 1.0
     friction_penalty = _clamp(1.0 - (revisit_hits * 0.04 + blocked_hits * 0.03), 0.60, 1.0)
     quality_penalty = _clamp(1.0 - gate_failures * 0.10, 0.70, 1.0)
+    sync_penalty = _clamp(1.0 - sync_failed_hits * 0.08, 0.70, 1.0)
+    causality_factor = _clamp(
+        1.0 + causality_aligned_hits * 0.02 - causality_diverged_hits * 0.03,
+        0.75,
+        1.10,
+    )
     dynamic_penalty = 0.90 if dynamic_domain else 1.0
     reliability_factor = 0.80 + 0.20 * reliability
     roi = success * effort_penalty * friction_penalty * quality_penalty * dynamic_penalty
+    roi *= sync_penalty * causality_factor
     roi *= reliability_factor
     return round(_clamp(roi, 0.05, 0.99), 2)
 
@@ -1255,6 +1637,8 @@ def _load_scoring_weights(path: Path) -> Dict[str, object]:
         'gate_failure_weight',
         'coverage_gap_weight',
         'create_bonus',
+        'sync_pressure_weight',
+        'causality_divergence_weight',
     )
     for key in int_fields:
         raw = candidate.get(key)
@@ -1472,6 +1856,11 @@ def _build_rationale(
     coverage_gap: float,
     dynamic_hits: int,
     conflict_penalty: int,
+    sync_pressure_score: int,
+    sync_noise_penalty: int,
+    causality_divergence_score: int,
+    causality_shift_score: int,
+    causality_alignment_bonus: int,
     score_multiplier: float,
     score_multiplier_base: float,
     adaptive_multiplier: float,
@@ -1495,6 +1884,16 @@ def _build_rationale(
         parts.append('dynamic_hits={0}'.format(dynamic_hits))
     if conflict_penalty > 0:
         parts.append('conflict_penalty={0}'.format(conflict_penalty))
+    if sync_pressure_score > 0:
+        parts.append('sync_pressure_score={0}'.format(sync_pressure_score))
+    if sync_noise_penalty > 0:
+        parts.append('sync_noise_penalty={0}'.format(sync_noise_penalty))
+    if causality_divergence_score > 0:
+        parts.append('causality_divergence_score={0}'.format(causality_divergence_score))
+    if causality_shift_score > 0:
+        parts.append('causality_shift_score={0}'.format(causality_shift_score))
+    if causality_alignment_bonus > 0:
+        parts.append('causality_alignment_bonus={0}'.format(causality_alignment_bonus))
     if coverage_gap > 0:
         parts.append('coverage_gap={0:.3f}'.format(coverage_gap))
     if abs(score_multiplier_base - 1.0) > 0.001:
