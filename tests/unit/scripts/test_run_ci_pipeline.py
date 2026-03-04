@@ -27,8 +27,11 @@ def test_build_steps_full_mode():
 def test_build_steps_fast_mode():
     steps = run_ci_pipeline._build_steps('fast')  # noqa: SLF001
     assert '--all-files' not in steps[0]['command']
-    assert steps[1]['command'][-1] == 'fast'
+    assert steps[1]['command'][-1] == 'local'
+    assert 'scripts.run.run_changed_tests' in steps[2]['command']
     assert '--fast' in steps[2]['command']
+    assert '--fallback' in steps[2]['command']
+    assert 'none' in steps[2]['command']
 
 
 def test_build_steps_includes_template_check_when_enabled():

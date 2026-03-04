@@ -25,7 +25,7 @@ Use when hosted CI files are not tracked and Docker gate is the source of truth.
    `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml up -d dev-gate`
 1. Run full CI gate in Docker:
    `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode full`
-1. Optional fast iteration loop:
+1. Optional fast iteration loop (changed-only tests, no fallback full-test sweep):
    `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode fast`
 1. Review outputs under `var/reports/`.
 
