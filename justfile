@@ -32,7 +32,7 @@ docker-gate-up:
     docker compose -f {{ docker_gate_compose_file }} up -d {{ docker_gate_service }}
 
 docker-gate-exec args='':
-    @python -c "import shlex, subprocess, sys; raw='{{ args }}'.strip(); raw=raw[5:] if raw.startswith('args=') else raw; sys.exit('Error: args is required. Example: just docker-gate-exec \"python -m scripts.run.run_ci_pipeline --mode fast\"' if not raw else 0); cmd=['docker','compose','-f','{{ docker_gate_compose_file }}','exec','-T','{{ docker_gate_service }}',*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"
+    @python -c "import shlex, subprocess; raw='{{ args }}'.strip(); raw=raw[5:] if raw.startswith('args=') else raw; parts=shlex.split(raw) if raw else (_ for _ in ()).throw(SystemExit('Error: args is required. Example: just docker-gate-exec python -m scripts.run.run_ci_pipeline --mode fast')); cmd=['docker','compose','-f','{{ docker_gate_compose_file }}','exec','-T','{{ docker_gate_service }}',*parts]; raise SystemExit(subprocess.call(cmd))"
 
 policy:
     just docker-gate-up

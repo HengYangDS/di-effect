@@ -354,10 +354,12 @@ def _build_steps(
     if mode == 'full':
         pre_commit.extend(['--all-files', '--hook-stage', 'manual', '--color', 'always'])
 
-    policy = [sys.executable, '-m', 'scripts.run.run_policy', '--mode', mode]
-    tests = [sys.executable, '-m', 'scripts.run.run_tests']
+    policy_mode = 'local' if mode == 'fast' else mode
+    policy = [sys.executable, '-m', 'scripts.run.run_policy', '--mode', policy_mode]
     if mode == 'fast':
-        tests.append('--fast')
+        tests = [sys.executable, '-m', 'scripts.run.run_changed_tests', '--fast']
+    else:
+        tests = [sys.executable, '-m', 'scripts.run.run_tests']
 
     steps.extend(
         [
