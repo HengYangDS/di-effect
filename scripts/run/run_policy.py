@@ -909,6 +909,15 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 bom_command.extend(bom_targets)
             else:
                 emit_line('BOM targets too long for inline args; scanning full tree.')
+    no_shims_command = [
+        sys.executable,
+        'scripts/checks/check_no_shims_or_deprecated.py',
+        '--changed-only',
+    ]
+    if base:
+        no_shims_command.extend(['--base', base])
+    if head:
+        no_shims_command.extend(['--head', head])
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     py36_step = _build_py36_step(
         root,
@@ -1076,6 +1085,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check compat imports',
             [sys.executable, 'scripts/checks/check_compat_imports.py'],
             requires=['packages'],
+        ),
+        _make_step(
+            'Check no shim/deprecated alias markers',
+            no_shims_command,
+            requires=['text'],
         ),
         _make_step(
             'Check require_callable usage',

@@ -382,6 +382,8 @@ def _role_scout(context: Dict[str, object]) -> Dict[str, object]:
     root = context['root']
     commands = [
         [sys.executable, '-m', 'scripts.maintenance.discover_refactor_opportunities'],
+        [sys.executable, '-m', 'scripts.maintenance.build_repo_graph_index'],
+        [sys.executable, '-m', 'scripts.maintenance.generate_abstraction_recommendations'],
         [sys.executable, '-m', 'scripts.maintenance.discover_skill_opportunities'],
     ]
     results = _run_commands(commands=commands, root=root, dry_run=bool(context['dry_run']))
@@ -393,6 +395,13 @@ def _role_scout(context: Dict[str, object]) -> Dict[str, object]:
         'commands': results,
         'artifacts': {
             'refactor_opportunities': 'var/artifacts/refactor/opportunities.json',
+            'refactor_graph_index': 'var/artifacts/refactor/graph_index.json',
+            'abstraction_recommendations_json': (
+                'var/artifacts/refactor/abstraction_recommendations.json'
+            ),
+            'abstraction_recommendations_markdown': (
+                'var/artifacts/refactor/abstraction_recommendations.md'
+            ),
             'skill_opportunities': 'var/artifacts/skills/opportunities.json',
         },
     }
@@ -455,7 +464,19 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
     """Run cross-platform CI verification gate and persist a verifier report."""
     root = context['root']
     verify_report_path = context['verify_report_path']
-    command = [
+    diff_command = [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.run_diff_validation',
+        '--run-policy',
+        '--run-tests',
+        '--changed-only',
+    ]
+    if str(context['verify_mode']) == 'fast':
+        diff_command.append('--tests-fast')
+    else:
+        diff_command.append('--tests-full')
+    ci_command = [
         sys.executable,
         '-m',
         'scripts.run.run_ci_pipeline',
@@ -464,21 +485,28 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         '--auto-discover-refactor-opportunities',
         '--auto-sync-refactor-tasks',
     ]
-    result = _run_commands(commands=[command], root=root, dry_run=bool(context['dry_run']))[0]
+    results = _run_commands(
+        commands=[diff_command, ci_command],
+        root=root,
+        dry_run=bool(context['dry_run']),
+    )
+    exit_code = _first_failure(results)
     payload = {
         'generated_at': _utc_now(),
         'mode': str(context['verify_mode']),
-        'exit_code': int(result['exit_code']),
-        'status': 'ok' if int(result['exit_code']) == 0 else 'failed',
-        'command': result,
+        'exit_code': int(exit_code),
+        'status': 'ok' if int(exit_code) == 0 else 'failed',
+        'command': results[0] if results else {},
+        'commands': results,
+        'diff_validation_report': 'var/artifacts/autonomy/diff_validation_report.json',
     }
     _write_json(verify_report_path, payload)
-    context['verifier_exit_code'] = int(result['exit_code'])
+    context['verifier_exit_code'] = int(exit_code)
     context['verifier_status'] = payload['status']
     return {
         'role': 'verifier',
         'status': payload['status'],
-        'exit_code': int(result['exit_code']),
+        'exit_code': int(exit_code),
         'artifact': str(verify_report_path),
     }
 
@@ -591,6 +619,7 @@ def _role_curator(context: Dict[str, object]) -> Dict[str, object]:
             'unattended',
         ],
         [sys.executable, '-m', 'scripts.maintenance.sync_skill_evolution_tasks', '--apply'],
+        [sys.executable, '-m', 'scripts.maintenance.maintain_autonomy_memory'],
     ]
     results = _run_commands(commands=commands, root=root, dry_run=bool(context['dry_run']))
     exit_code = _first_failure(results)

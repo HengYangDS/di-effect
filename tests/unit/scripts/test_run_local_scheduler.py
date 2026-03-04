@@ -153,3 +153,62 @@ def test_health_allows_run_respects_circuit_window():
         datetime.now(timezone.utc) - timedelta(minutes=2)
     ).strftime('%Y-%m-%dT%H:%M:%SZ')
     assert scheduler._health_allows_run(health)  # noqa: SLF001
+
+
+def test_scheduler_learning_job_runs_memory_maintenance(monkeypatch, tmp_path: Path):
+    scheduled_jobs = []
+    captured = []
+
+    class _FakeScheduler:
+        def __init__(self, **_kwargs):
+            self.jobs = []
+
+        def add_job(self, func, **_kwargs):  # noqa: ANN001
+            self.jobs.append(func)
+            scheduled_jobs.append(func)
+
+        def start(self):
+            for job in self.jobs:
+                job()
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(
+        scheduler,
+        '_load_apscheduler',
+        lambda: (_FakeScheduler, lambda **_kwargs: object(), None),
+    )
+
+    def _fake_run_job_command(*, root: Path, name: str, command, report_path: Path):  # noqa: ANN001
+        assert root == tmp_path
+        _ = report_path
+        captured.append({'name': name, 'command': list(command)})
+        return {'name': name, 'command': list(command), 'exit_code': 0}
+
+    monkeypatch.setattr(scheduler, '_run_job_command', _fake_run_job_command)
+
+    args = SimpleNamespace(
+        interval_minutes=10,
+        heartbeat_seconds=30,
+        enable_dirty_poll=False,
+        dirty_poll_minutes=5,
+        enable_learning=True,
+        learning_minutes=60,
+        max_consecutive_failures=3,
+        cooldown_minutes=5,
+        cycle_command_module='scripts.maintenance.run_single_agent_orchestrator',
+        cycle_phase='full',
+        cycle_dry_run=True,
+        profile='daily',
+        verify_mode='fast',
+    )
+    exit_code = scheduler._run_scheduler_loop(  # noqa: SLF001
+        root=tmp_path,
+        args=args,
+        heartbeat_path=tmp_path / 'heartbeat.json',
+        report_path=tmp_path / 'report.jsonl',
+        state_path=tmp_path / 'state.json',
+        jobstore_path=tmp_path / 'jobs.sqlite',
+    )
+    assert exit_code == 0
+    assert scheduled_jobs
+    assert any(item['name'] == 'learning_memory_maintenance' for item in captured)

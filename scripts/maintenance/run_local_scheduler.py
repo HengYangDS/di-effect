@@ -420,6 +420,14 @@ def _run_scheduler_loop(  # noqa: PLR0913
                     'scripts.maintenance.ingest_external_knowledge',
                 ],
             )
+            _guarded_run(
+                name='learning_memory_maintenance',
+                command=[
+                    sys.executable,
+                    '-m',
+                    'scripts.maintenance.maintain_autonomy_memory',
+                ],
+            )
 
         scheduler.add_job(
             _learning_job,

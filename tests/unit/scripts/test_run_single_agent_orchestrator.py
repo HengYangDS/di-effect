@@ -102,6 +102,34 @@ def test_role_architect_writes_decision_specs(tmp_path: Path):
     assert payload['items'][0]['id'] == 'ref-1'
 
 
+def test_role_scout_runs_graph_and_abstraction_steps(monkeypatch, tmp_path: Path):
+    captured = {'commands': []}
+
+    def _fake_run_commands(*, root: Path, commands, dry_run: bool):  # noqa: ANN001
+        assert root == tmp_path
+        assert dry_run
+        captured['commands'] = [list(command) for command in commands]
+        return [
+            {
+                'command': list(command),
+                'exit_code': 0,
+                'stdout': '',
+                'stderr': '',
+                'dry_run': True,
+            }
+            for command in commands
+        ]
+
+    monkeypatch.setattr(orchestrator, '_run_commands', _fake_run_commands)
+    result = orchestrator._role_scout({'root': tmp_path, 'dry_run': True})  # noqa: SLF001
+    assert result['status'] == 'ok'
+    commands = [' '.join(command) for command in captured['commands']]
+    assert any('scripts.maintenance.build_repo_graph_index' in command for command in commands)
+    assert any(
+        'scripts.maintenance.generate_abstraction_recommendations' in command for command in commands
+    )
+
+
 def test_role_governor_fails_when_budget_exceeded(monkeypatch, tmp_path: Path):
     baseline = ['a.py']
     monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: ['a.py', 'b.py', 'c.py'])
@@ -131,6 +159,51 @@ def test_role_governor_fails_when_budget_exceeded(monkeypatch, tmp_path: Path):
     assert result['exit_code'] == 3
     assert 'changed_file_budget_exceeded' in result['reasons']
     assert Path(result['rollback_patch']).exists()
+
+
+def test_role_verifier_runs_diff_validation_before_ci(tmp_path: Path):
+    verify_report_path = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'verify_report.json'
+    context = {
+        'root': tmp_path,
+        'verify_report_path': verify_report_path,
+        'verify_mode': 'fast',
+        'dry_run': True,
+    }
+    result = orchestrator._role_verifier(context)  # noqa: SLF001
+    assert result['exit_code'] == 0
+    payload = json.loads(verify_report_path.read_text(encoding='utf-8'))
+    commands = payload.get('commands')
+    assert isinstance(commands, list)
+    assert len(commands) == 2
+    first = str(commands[0].get('command', []))
+    second = str(commands[1].get('command', []))
+    assert 'scripts.maintenance.run_diff_validation' in first
+    assert 'scripts.run.run_ci_pipeline' in second
+
+
+def test_role_curator_runs_memory_maintenance(monkeypatch, tmp_path: Path):
+    captured = {'commands': []}
+
+    def _fake_run_commands(*, root: Path, commands, dry_run: bool):  # noqa: ANN001
+        assert root == tmp_path
+        assert dry_run
+        captured['commands'] = [list(command) for command in commands]
+        return [
+            {
+                'command': list(command),
+                'exit_code': 0,
+                'stdout': '',
+                'stderr': '',
+                'dry_run': True,
+            }
+            for command in commands
+        ]
+
+    monkeypatch.setattr(orchestrator, '_run_commands', _fake_run_commands)
+    result = orchestrator._role_curator({'root': tmp_path, 'dry_run': True})  # noqa: SLF001
+    assert result['status'] == 'ok'
+    commands = [' '.join(command) for command in captured['commands']]
+    assert any('scripts.maintenance.maintain_autonomy_memory' in command for command in commands)
 
 
 def test_run_cycle_emits_reports(monkeypatch, tmp_path: Path):
