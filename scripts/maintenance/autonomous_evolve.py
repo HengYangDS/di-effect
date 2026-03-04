@@ -88,6 +88,9 @@ SYNC_DOC_STEP_NAMES = {
 SKILL_WEIGHTS_ARTIFACT = 'var/artifacts/skills/opportunity_weights.json'
 SKILL_OPPORTUNITIES_ARTIFACT = 'var/artifacts/skills/opportunities.json'
 SKILL_CAUSALITY_REPORT_NAME = 'skill-opportunity-causality.json'
+CAUSALITY_HISTORY_GLOB = 'var/evidence/*/skill-opportunity-causality.json'
+CAUSALITY_ALERT_HISTORY_LIMIT = 12
+CAUSALITY_ALERT_MIN_STREAK = 2
 
 _DEFAULTS = SimpleNamespace(
     profile='daily',
@@ -720,6 +723,8 @@ def _extract_scoring(payload: Dict[str, object]) -> Dict[str, object]:
         'gate_failure_weight',
         'coverage_gap_weight',
         'create_bonus',
+        'sync_pressure_weight',
+        'causality_divergence_weight',
     ):
         value = _safe_int(candidate.get(field))
         if value is not None:
@@ -765,6 +770,7 @@ def _build_skill_causality_report(
     before_snapshot: Dict[str, object],
     after_snapshot: Dict[str, object],
     steps: List[Dict[str, object]],
+    root: Optional[Path] = None,
 ) -> Dict[str, object]:
     """Build causal comparison report for weight and ranking evolution."""
     step_status = {
@@ -789,6 +795,17 @@ def _build_skill_causality_report(
         before_rows=before_rows,
         after_rows=after_rows,
     )
+    divergence_alerts = _build_causality_divergence_alerts(
+        root=root,
+        current_report={
+            'inferred_links': inferred_links,
+            'ranking_deltas': ranking_deltas,
+            'generated_at': _utc_now(),
+        },
+        min_streak=CAUSALITY_ALERT_MIN_STREAK,
+        max_reports=CAUSALITY_ALERT_HISTORY_LIMIT,
+    )
+    auto_denoise_recommendations = _build_auto_denoise_recommendations(divergence_alerts)
     return {
         'generated_at': _utc_now(),
         'step_status': step_status,
@@ -801,12 +818,15 @@ def _build_skill_causality_report(
         'weight_deltas': weight_deltas,
         'ranking_deltas': ranking_deltas,
         'inferred_links': inferred_links,
+        'divergence_alerts': divergence_alerts,
+        'auto_denoise_recommendations': auto_denoise_recommendations,
         'counts': {
             'before_opportunities': len(before_rows),
             'after_opportunities': len(after_rows),
             'weight_global_changes': len(weight_deltas.get('global', [])),
             'weight_domain_changes': len(weight_deltas.get('domain', [])),
             'ranking_changes': len(ranking_deltas),
+            'divergence_alerts': len(divergence_alerts),
         },
     }
 
@@ -823,6 +843,8 @@ def _weight_deltas(
         'gate_failure_weight',
         'coverage_gap_weight',
         'create_bonus',
+        'sync_pressure_weight',
+        'causality_divergence_weight',
     ):
         before_value = _safe_int(before_scoring.get(field))
         after_value = _safe_int(after_scoring.get(field))
@@ -974,6 +996,160 @@ def _infer_weight_rank_links(
     return links
 
 
+def _build_causality_divergence_alerts(
+    *,
+    root: Optional[Path],
+    current_report: Dict[str, object],
+    min_streak: int,
+    max_reports: int,
+) -> List[Dict[str, object]]:
+    """Build per-domain divergence alerts from recent causality history."""
+    reports = _load_recent_causality_reports(root=root, max_reports=max_reports)
+    reports.insert(0, current_report)
+    reports = reports[: max_reports + 1]
+    if len(reports) <= 1:
+        return []
+    domain_universe = set()
+    domain_sequences: List[Dict[str, set]] = []
+    for payload in reports:
+        diverged = _collect_diverged_domains(payload)
+        shifted = _collect_shift_domains(payload)
+        domain_universe.update(diverged)
+        domain_universe.update(shifted)
+        domain_sequences.append({'diverged': diverged, 'shifted': shifted})
+    alerts: List[Dict[str, object]] = []
+    for domain in sorted(domain_universe):
+        diverged_streak = _leading_membership_streak(domain_sequences, domain, key='diverged')
+        shifted_streak = _leading_membership_streak(domain_sequences, domain, key='shifted')
+        if diverged_streak < min_streak and shifted_streak < min_streak:
+            continue
+        severity = 'high' if diverged_streak >= min_streak + 1 or shifted_streak >= min_streak + 2 else 'medium'
+        alerts.append(
+            {
+                'domain': domain,
+                'severity': severity,
+                'consecutive_diverged_runs': diverged_streak,
+                'consecutive_shift_runs': shifted_streak,
+                'min_streak': min_streak,
+                'history_runs_considered': len(reports),
+            }
+        )
+    alerts.sort(
+        key=lambda item: (
+            0 if str(item.get('severity') or '') == 'high' else 1,
+            -int(item.get('consecutive_diverged_runs') or 0),
+            -int(item.get('consecutive_shift_runs') or 0),
+            str(item.get('domain') or ''),
+        )
+    )
+    return alerts[:20]
+
+
+def _build_auto_denoise_recommendations(
+    alerts: List[Dict[str, object]],
+) -> List[Dict[str, object]]:
+    """Build lightweight auto-denoise recommendations from divergence alerts."""
+    recommendations: List[Dict[str, object]] = []
+    for alert in alerts[:8]:
+        if not isinstance(alert, dict):
+            continue
+        domain = str(alert.get('domain') or '')
+        if not domain:
+            continue
+        diverged_streak = int(alert.get('consecutive_diverged_runs') or 0)
+        shifted_streak = int(alert.get('consecutive_shift_runs') or 0)
+        action = 'increase_causality_weight'
+        if diverged_streak >= 3:
+            action = 'increase_causality_weight_and_reduce_create_bonus'
+        elif shifted_streak >= 3:
+            action = 'raise_sync_priority_threshold'
+        recommendations.append(
+            {
+                'domain': domain,
+                'action': action,
+                'why': 'persistent_causality_drift',
+                'diverged_streak': diverged_streak,
+                'shifted_streak': shifted_streak,
+            }
+        )
+    return recommendations
+
+
+def _load_recent_causality_reports(*, root: Optional[Path], max_reports: int) -> List[Dict[str, object]]:
+    """Load recent causality reports from evidence history."""
+    if root is None or max_reports < 1:
+        return []
+    rows: List[Tuple[datetime, Dict[str, object]]] = []
+    for path in root.glob(CAUSALITY_HISTORY_GLOB):
+        payload = _load_json(path)
+        if not payload:
+            continue
+        generated_at = _parse_ts(str(payload.get('generated_at') or ''))
+        if generated_at is None:
+            try:
+                generated_at = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+            except OSError:
+                generated_at = datetime.min.replace(tzinfo=timezone.utc)
+        rows.append((generated_at, payload))
+    rows.sort(key=lambda item: item[0], reverse=True)
+    return [payload for _, payload in rows[:max_reports]]
+
+
+def _collect_diverged_domains(payload: Dict[str, object]) -> set:
+    """Collect domains marked as diverged in inferred links."""
+    domains = set()
+    links = payload.get('inferred_links')
+    if not isinstance(links, list):
+        return domains
+    for row in links:
+        if not isinstance(row, dict):
+            continue
+        relation = str(row.get('relation') or '').strip().lower()
+        if relation != 'diverged':
+            continue
+        domain = str(row.get('domain') or '').strip()
+        if domain:
+            domains.add(domain)
+    return domains
+
+
+def _collect_shift_domains(payload: Dict[str, object]) -> set:
+    """Collect domains with non-stable ranking shifts."""
+    domains = set()
+    ranking_deltas = payload.get('ranking_deltas')
+    if not isinstance(ranking_deltas, list):
+        return domains
+    for row in ranking_deltas:
+        if not isinstance(row, dict):
+            continue
+        state = str(row.get('state') or '').strip().lower()
+        if state in {'', 'stable'}:
+            continue
+        domain = str(row.get('domain') or '').strip()
+        if domain:
+            domains.add(domain)
+    return domains
+
+
+def _leading_membership_streak(
+    sequence: List[Dict[str, set]],
+    domain: str,
+    *,
+    key: str,
+) -> int:
+    """Count consecutive reports from head where domain appears in key-set."""
+    streak = 0
+    for row in sequence:
+        members = row.get(key)
+        if not isinstance(members, set):
+            break
+        if domain in members:
+            streak += 1
+            continue
+        break
+    return streak
+
+
 def _domain_mean_score(rows: List[Dict[str, object]]) -> Dict[str, float]:
     """Compute per-domain mean opportunity score."""
     accum: Dict[str, Dict[str, float]] = {}
@@ -1038,6 +1214,35 @@ def _safe_float(raw: object) -> Optional[float]:
         return float(raw)
     except (TypeError, ValueError):
         return None
+
+
+def _parse_ts(raw: str) -> Optional[datetime]:
+    """Parse timestamp in ISO8601 / UTC formats."""
+    value = raw.strip()
+    if not value:
+        return None
+    try:
+        if value.endswith('Z'):
+            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+        parsed = datetime.fromisoformat(value)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _load_json(path: Path) -> Dict[str, object]:
+    """Load JSON object from path with safe fallback."""
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        return {}
+    if isinstance(payload, dict):
+        return payload
+    return {}
 
 
 def _sync_steps(*, include_docs: bool, skill_tune_profile: str) -> List[Dict[str, object]]:
@@ -1533,6 +1738,7 @@ def _run_cycle(
             before_snapshot=before_skill_snapshot,
             after_snapshot=after_skill_snapshot,
             steps=steps,
+            root=root,
         )
         skill_causality_report_path = _write_skill_causality_report(
             evidence,

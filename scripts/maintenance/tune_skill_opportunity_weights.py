@@ -67,6 +67,7 @@ EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
 OUTPUT_JSON_DEFAULT = 'var/artifacts/skills/opportunity_weights.json'
 SYNC_TASK_REPORT_PATH_DEFAULT = 'var/artifacts/skills/opportunity_tasks.json'
 SYNC_TASK_HISTORY_GLOB_DEFAULT = 'var/artifacts/skills/history/opportunity_tasks_*.json'
+CAUSALITY_REPORT_GLOB_DEFAULT = 'var/evidence/*/skill-opportunity-causality.json'
 
 TASK_PREFIX = 'skill-opp-'
 OPEN_STATUSES = {'now', 'next', 'blocked'}
@@ -85,6 +86,8 @@ DEFAULT_SCORING = {
     'gate_failure_weight': 10,
     'coverage_gap_weight': 100,
     'create_bonus': 8,
+    'sync_pressure_weight': 4,
+    'causality_divergence_weight': 5,
     'domain_multipliers': {},
 }
 
@@ -123,6 +126,11 @@ def run(  # noqa: PLR0913
         SYNC_TASK_HISTORY_GLOB_DEFAULT,
         '--sync-task-history-glob',
         help='Glob for sync_skill_evolution_tasks history snapshots.',
+    ),
+    causality_report_glob: str = typer.Option(
+        CAUSALITY_REPORT_GLOB_DEFAULT,
+        '--causality-report-glob',
+        help='Glob for skill-opportunity-causality history snapshots.',
     ),
     window_days: int = typer.Option(
         WINDOW_DAYS_DEFAULT,
@@ -174,6 +182,7 @@ def run(  # noqa: PLR0913
         output_json=output_json,
         sync_task_report_path=sync_task_report_path,
         sync_task_history_glob=sync_task_history_glob,
+        causality_report_glob=causality_report_glob,
         window_days=window_days,
         profile=profile,
         target_completion=target_completion,
@@ -216,9 +225,15 @@ def _run(args: SimpleNamespace) -> int:
         history_glob=args.sync_task_history_glob,
         window_days=args.window_days,
     )
+    causality_feedback_metrics = _collect_causality_feedback_metrics(
+        root=root,
+        history_glob=args.causality_report_glob,
+        window_days=args.window_days,
+    )
     candidate_scoring, adjustments = _tune_scoring(
         metrics=metrics,
         sync_feedback_metrics=sync_feedback_metrics,
+        causality_feedback_metrics=causality_feedback_metrics,
         target_completion=args.target_completion,
         min_samples=args.min_samples,
         global_step=args.global_step,
@@ -248,9 +263,11 @@ def _run(args: SimpleNamespace) -> int:
             'events_path': str(events_path),
             'sync_task_report_path': str(sync_task_report_path),
             'sync_task_history_glob': args.sync_task_history_glob,
+            'causality_report_glob': args.causality_report_glob,
         },
         'metrics': metrics,
         'sync_feedback_metrics': sync_feedback_metrics,
+        'causality_feedback_metrics': causality_feedback_metrics,
         'baseline_scoring': dict(DEFAULT_SCORING),
         'previous_scoring': previous_scoring if has_previous else None,
         'scoring_candidate': candidate_scoring,
@@ -318,6 +335,7 @@ def _resolve_tuning_profile(args: SimpleNamespace) -> SimpleNamespace:
         output_json=args.output_json,
         sync_task_report_path=args.sync_task_report_path,
         sync_task_history_glob=args.sync_task_history_glob,
+        causality_report_glob=args.causality_report_glob,
         window_days=int(args.window_days),
         profile=str(args.profile),
         target_completion=target_completion,
@@ -486,6 +504,125 @@ def _collect_sync_feedback_metrics(
     }
 
 
+def _collect_causality_feedback_metrics(
+    *,
+    root: Path,
+    history_glob: str,
+    window_days: int,
+) -> Dict[str, object]:
+    """Collect per-domain causality metrics from unattended evidence history."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
+    per_domain: Dict[str, Dict[str, int]] = {}
+    for path in sorted(root.glob(history_glob)):
+        payload = _load_json(path)
+        generated_at = _parse_ts(str(payload.get('generated_at') or ''))
+        if generated_at is not None and generated_at < cutoff:
+            continue
+        _collect_causality_feedback_rows(payload, per_domain)
+
+    domain_metrics: Dict[str, Dict[str, object]] = {}
+    totals = {
+        'diverged': 0,
+        'aligned': 0,
+        'weak': 0,
+        'shifts': 0,
+    }
+    for domain, bucket in sorted(per_domain.items(), key=lambda item: item[0]):
+        diverged = int(bucket.get('diverged') or 0)
+        aligned = int(bucket.get('aligned') or 0)
+        weak = int(bucket.get('weak') or 0)
+        shifts = int(bucket.get('shifts') or 0)
+        samples = diverged + aligned + weak + shifts
+        if samples <= 0:
+            continue
+        evidence = diverged + aligned
+        divergence_rate = diverged / max(1.0, float(evidence))
+        alignment_rate = aligned / max(1.0, float(evidence))
+        shift_rate = shifts / max(1.0, float(samples))
+        domain_metrics[domain] = {
+            'samples': samples,
+            'diverged': diverged,
+            'aligned': aligned,
+            'weak': weak,
+            'shifts': shifts,
+            'divergence_rate': round(divergence_rate, 4),
+            'alignment_rate': round(alignment_rate, 4),
+            'shift_rate': round(shift_rate, 4),
+        }
+        totals['diverged'] += diverged
+        totals['aligned'] += aligned
+        totals['weak'] += weak
+        totals['shifts'] += shifts
+
+    total_samples = totals['diverged'] + totals['aligned'] + totals['weak'] + totals['shifts']
+    total_evidence = totals['diverged'] + totals['aligned']
+    overall_divergence_rate = totals['diverged'] / max(1.0, float(total_evidence))
+    overall_alignment_rate = totals['aligned'] / max(1.0, float(total_evidence))
+    overall_shift_rate = totals['shifts'] / max(1.0, float(total_samples))
+    return {
+        'overall': {
+            'samples': total_samples,
+            'diverged': totals['diverged'],
+            'aligned': totals['aligned'],
+            'weak': totals['weak'],
+            'shifts': totals['shifts'],
+            'divergence_rate': round(overall_divergence_rate, 4),
+            'alignment_rate': round(overall_alignment_rate, 4),
+            'shift_rate': round(overall_shift_rate, 4),
+        },
+        'domains': domain_metrics,
+    }
+
+
+def _collect_causality_feedback_rows(
+    payload: Dict[str, object],
+    per_domain: Dict[str, Dict[str, int]],
+) -> None:
+    """Collect causality rows from one evidence payload."""
+    links = payload.get('inferred_links')
+    if isinstance(links, list):
+        for item in links:
+            if not isinstance(item, dict):
+                continue
+            domain = _slug(str(item.get('domain') or ''))
+            if not domain:
+                continue
+            bucket = _ensure_causality_feedback_bucket(per_domain, domain)
+            relation = str(item.get('relation') or '').strip().lower()
+            if relation == 'diverged':
+                bucket['diverged'] += 1
+            elif relation == 'aligned':
+                bucket['aligned'] += 1
+            elif relation:
+                bucket['weak'] += 1
+    ranking_deltas = payload.get('ranking_deltas')
+    if isinstance(ranking_deltas, list):
+        for item in ranking_deltas:
+            if not isinstance(item, dict):
+                continue
+            domain = _slug(str(item.get('domain') or ''))
+            if not domain:
+                continue
+            state = str(item.get('state') or '').strip().lower()
+            if state in {'', 'stable'}:
+                continue
+            bucket = _ensure_causality_feedback_bucket(per_domain, domain)
+            bucket['shifts'] += 1
+
+
+def _ensure_causality_feedback_bucket(
+    per_domain: Dict[str, Dict[str, int]],
+    domain: str,
+) -> Dict[str, int]:
+    """Ensure causality feedback bucket exists for a domain."""
+    bucket = per_domain.get(domain)
+    if isinstance(bucket, dict):
+        return bucket
+    bucket = {'diverged': 0, 'aligned': 0, 'weak': 0, 'shifts': 0}
+    per_domain[domain] = bucket
+    return bucket
+
+
 def _collect_sync_feedback_rows(
     payload: Dict[str, object],
     per_domain: Dict[str, Dict[str, int]],
@@ -594,6 +731,7 @@ def _tune_scoring(
     *,
     metrics: Dict[str, object],
     sync_feedback_metrics: Optional[Dict[str, object]] = None,
+    causality_feedback_metrics: Optional[Dict[str, object]] = None,
     target_completion: float,
     min_samples: int,
     global_step: int = 1,
@@ -616,6 +754,11 @@ def _tune_scoring(
     feedback_samples = int(feedback_overall.get('samples') or 0)
     feedback_quality = float(feedback_overall.get('quality') or 0.0)
     feedback_stability = float(feedback_overall.get('stability') or 0.0)
+    causality_overall = _causality_feedback_overall(causality_feedback_metrics)
+    causality_samples = int(causality_overall.get('samples') or 0)
+    causality_divergence = float(causality_overall.get('divergence_rate') or 0.0)
+    causality_alignment = float(causality_overall.get('alignment_rate') or 0.0)
+    causality_shift = float(causality_overall.get('shift_rate') or 0.0)
 
     if completion_rate < target_completion:
         _inc(scoring, 'revisit_weight', global_step, min_value=4, max_value=14)
@@ -661,6 +804,7 @@ def _tune_scoring(
         if feedback_quality < -0.20:
             _inc(scoring, 'create_bonus', -global_step, min_value=4, max_value=12)
             _inc(scoring, 'revisit_weight', global_step, min_value=4, max_value=14)
+            _inc(scoring, 'sync_pressure_weight', global_step, min_value=1, max_value=12)
             adjustments.append(
                 {
                     'type': 'global',
@@ -673,6 +817,7 @@ def _tune_scoring(
         if feedback_stability < 0.70:
             _inc(scoring, 'task_hit_weight', -global_step, min_value=2, max_value=8)
             _inc(scoring, 'revisit_weight', global_step, min_value=4, max_value=14)
+            _inc(scoring, 'sync_pressure_weight', global_step, min_value=1, max_value=12)
             adjustments.append(
                 {
                     'type': 'global',
@@ -684,6 +829,7 @@ def _tune_scoring(
             )
         if feedback_quality > 0.35 and feedback_stability >= 0.85:
             _inc(scoring, 'task_hit_weight', global_step, min_value=2, max_value=8)
+            _inc(scoring, 'sync_pressure_weight', -global_step, min_value=1, max_value=12)
             adjustments.append(
                 {
                     'type': 'global',
@@ -694,9 +840,53 @@ def _tune_scoring(
                     'global_step': global_step,
                 }
             )
+    if causality_samples >= min_samples:
+        if causality_divergence >= 0.40:
+            _inc(scoring, 'task_hit_weight', -global_step, min_value=2, max_value=8)
+            _inc(scoring, 'revisit_weight', global_step, min_value=4, max_value=14)
+            _inc(scoring, 'causality_divergence_weight', global_step, min_value=1, max_value=12)
+            adjustments.append(
+                {
+                    'type': 'global',
+                    'reason': 'causality_high_divergence',
+                    'divergence_rate': round(causality_divergence, 4),
+                    'alignment_rate': round(causality_alignment, 4),
+                    'shift_rate': round(causality_shift, 4),
+                    'causality_samples': causality_samples,
+                    'global_step': global_step,
+                }
+            )
+        if causality_shift >= 0.45:
+            _inc(scoring, 'create_bonus', -global_step, min_value=4, max_value=12)
+            _inc(scoring, 'causality_divergence_weight', global_step, min_value=1, max_value=12)
+            adjustments.append(
+                {
+                    'type': 'global',
+                    'reason': 'causality_high_shift',
+                    'divergence_rate': round(causality_divergence, 4),
+                    'shift_rate': round(causality_shift, 4),
+                    'causality_samples': causality_samples,
+                    'global_step': global_step,
+                }
+            )
+        if causality_alignment >= 0.65 and causality_divergence <= 0.15 and causality_shift <= 0.20:
+            _inc(scoring, 'task_hit_weight', global_step, min_value=2, max_value=8)
+            _inc(scoring, 'causality_divergence_weight', -global_step, min_value=1, max_value=12)
+            adjustments.append(
+                {
+                    'type': 'global',
+                    'reason': 'causality_high_alignment',
+                    'alignment_rate': round(causality_alignment, 4),
+                    'divergence_rate': round(causality_divergence, 4),
+                    'shift_rate': round(causality_shift, 4),
+                    'causality_samples': causality_samples,
+                    'global_step': global_step,
+                }
+            )
 
     domains = metrics.get('domains')
     feedback_domains = _sync_feedback_domains(sync_feedback_metrics)
+    causality_domains = _causality_feedback_domains(causality_feedback_metrics)
     if isinstance(domains, dict):
         multipliers: Dict[str, float] = {}
         for domain, value in domains.items():
@@ -718,54 +908,54 @@ def _tune_scoring(
             elif domain_completion > 0.85 and domain_reopen == 0.0:
                 multiplier = 1.0 - domain_step
                 reason = 'stable_domain'
-            if multiplier != 1.0:
-                feedback_multiplier = _domain_feedback_multiplier(
-                    domain=domain,
-                    feedback_domains=feedback_domains,
-                    domain_step=domain_step,
-                )
-                combined = multiplier * feedback_multiplier
-                normalized = round(max(0.7, min(1.3, combined)), 2)
+            feedback_multiplier = _domain_feedback_multiplier(
+                domain=domain,
+                feedback_domains=feedback_domains,
+                domain_step=domain_step,
+            )
+            causality_multiplier = _domain_causality_multiplier(
+                domain=domain,
+                causality_domains=causality_domains,
+                domain_step=domain_step,
+            )
+            changed = (
+                abs(multiplier - 1.0) > 0.001
+                or abs(feedback_multiplier - 1.0) > 0.001
+                or abs(causality_multiplier - 1.0) > 0.001
+            )
+            if not changed:
+                continue
+            combined = multiplier * feedback_multiplier * causality_multiplier
+            normalized = round(max(0.7, min(1.3, combined)), 2)
+            if abs(normalized - 1.0) > 0.001:
                 multipliers[str(domain)] = normalized
-                adjustments.append(
-                    {
-                        'type': 'domain',
-                        'domain': str(domain),
-                        'reason': reason,
-                        'multiplier': normalized,
-                        'metric_multiplier': round(multiplier, 2),
-                        'feedback_multiplier': round(feedback_multiplier, 2),
-                        'completion_rate': domain_completion,
-                        'reopen_rate': domain_reopen,
-                    }
-                )
-            else:
-                feedback_multiplier = _domain_feedback_multiplier(
-                    domain=domain,
-                    feedback_domains=feedback_domains,
-                    domain_step=domain_step,
-                )
-                if abs(feedback_multiplier - 1.0) > 0.001:
-                    normalized = round(max(0.7, min(1.3, feedback_multiplier)), 2)
-                    multipliers[str(domain)] = normalized
-                    feedback_bucket = feedback_domains.get(str(domain), {})
-                    adjustments.append(
-                        {
-                            'type': 'domain',
-                            'domain': str(domain),
-                            'reason': 'sync_feedback',
-                            'multiplier': normalized,
-                            'metric_multiplier': 1.0,
-                            'feedback_multiplier': round(feedback_multiplier, 2),
-                            'feedback_samples': int(feedback_bucket.get('samples') or 0),
-                            'feedback_quality': round(
-                                float(feedback_bucket.get('quality') or 0.0), 4
-                            ),
-                            'feedback_stability': round(
-                                float(feedback_bucket.get('stability') or 0.0), 4
-                            ),
-                        }
-                    )
+            feedback_bucket = feedback_domains.get(str(domain), {})
+            causality_bucket = causality_domains.get(str(domain), {})
+            combined_reason = reason or 'sync_causality_feedback'
+            adjustments.append(
+                {
+                    'type': 'domain',
+                    'domain': str(domain),
+                    'reason': combined_reason,
+                    'multiplier': normalized,
+                    'metric_multiplier': round(multiplier, 2),
+                    'feedback_multiplier': round(feedback_multiplier, 2),
+                    'causality_multiplier': round(causality_multiplier, 2),
+                    'completion_rate': domain_completion,
+                    'reopen_rate': domain_reopen,
+                    'feedback_samples': int(feedback_bucket.get('samples') or 0),
+                    'feedback_quality': round(float(feedback_bucket.get('quality') or 0.0), 4),
+                    'feedback_stability': round(float(feedback_bucket.get('stability') or 0.0), 4),
+                    'causality_samples': int(causality_bucket.get('samples') or 0),
+                    'causality_divergence': round(
+                        float(causality_bucket.get('divergence_rate') or 0.0), 4
+                    ),
+                    'causality_alignment': round(
+                        float(causality_bucket.get('alignment_rate') or 0.0), 4
+                    ),
+                    'causality_shift': round(float(causality_bucket.get('shift_rate') or 0.0), 4),
+                }
+            )
         scoring['domain_multipliers'] = dict(sorted(multipliers.items(), key=lambda item: item[0]))
     return scoring, adjustments
 
@@ -785,6 +975,34 @@ def _sync_feedback_domains(sync_feedback_metrics: Optional[Dict[str, object]]) -
     if not isinstance(sync_feedback_metrics, dict):
         return {}
     domains = sync_feedback_metrics.get('domains')
+    if not isinstance(domains, dict):
+        return {}
+    normalized: Dict[str, Dict[str, object]] = {}
+    for domain, bucket in domains.items():
+        if isinstance(bucket, dict):
+            normalized[str(domain)] = bucket
+    return normalized
+
+
+def _causality_feedback_overall(
+    causality_feedback_metrics: Optional[Dict[str, object]],
+) -> Dict[str, object]:
+    """Return normalized causality feedback overall bucket."""
+    if not isinstance(causality_feedback_metrics, dict):
+        return {}
+    overall = causality_feedback_metrics.get('overall')
+    if isinstance(overall, dict):
+        return overall
+    return {}
+
+
+def _causality_feedback_domains(
+    causality_feedback_metrics: Optional[Dict[str, object]],
+) -> Dict[str, Dict[str, object]]:
+    """Return normalized per-domain causality feedback buckets."""
+    if not isinstance(causality_feedback_metrics, dict):
+        return {}
+    domains = causality_feedback_metrics.get('domains')
     if not isinstance(domains, dict):
         return {}
     normalized: Dict[str, Dict[str, object]] = {}
@@ -814,6 +1032,28 @@ def _domain_feedback_multiplier(
     return max(0.80, min(1.20, 1.0 + delta))
 
 
+def _domain_causality_multiplier(
+    *,
+    domain: str,
+    causality_domains: Dict[str, Dict[str, object]],
+    domain_step: float,
+) -> float:
+    """Return additional domain multiplier derived from causality drift."""
+    bucket = causality_domains.get(str(domain))
+    if not isinstance(bucket, dict):
+        return 1.0
+    samples = int(bucket.get('samples') or 0)
+    if samples < 2:
+        return 1.0
+    divergence = float(bucket.get('divergence_rate') or 0.0)
+    alignment = float(bucket.get('alignment_rate') or 0.0)
+    shift = float(bucket.get('shift_rate') or 0.0)
+    reliability = max(0.0, min(1.0, samples / 10.0))
+    # Bias toward escalation when divergence/shift persist; dampen when alignment dominates.
+    delta = (0.60 * (divergence - alignment) + 0.40 * shift) * domain_step * reliability
+    return max(0.80, min(1.20, 1.0 + delta))
+
+
 def _load_previous_scoring(path: Path) -> Tuple[Dict[str, object], bool]:
     """Load previous scoring profile from output path."""
     payload = _load_json(path)
@@ -836,6 +1076,8 @@ def _normalize_scoring(candidate: Dict[str, object]) -> Dict[str, object]:
         'gate_failure_weight': (6, 18),
         'coverage_gap_weight': (20, 200),
         'create_bonus': (4, 12),
+        'sync_pressure_weight': (1, 12),
+        'causality_divergence_weight': (1, 12),
     }
     for key, (minimum, maximum) in bounds.items():
         raw = candidate.get(key)
@@ -880,6 +1122,8 @@ def _apply_drift_guard(
         'gate_failure_weight',
         'coverage_gap_weight',
         'create_bonus',
+        'sync_pressure_weight',
+        'causality_divergence_weight',
     )
     for key in fields:
         previous_value = int(baseline.get(key) or 0)

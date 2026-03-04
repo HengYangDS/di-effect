@@ -215,6 +215,61 @@ def test_build_skill_causality_report_handles_missing_steps_gracefully():
     assert report['opportunity_ranking_changed'] is False
 
 
+def test_build_skill_causality_report_adds_divergence_alerts(tmp_path: Path):
+    historical = tmp_path / 'var' / 'evidence' / 'run-old' / 'skill-opportunity-causality.json'
+    historical.parent.mkdir(parents=True, exist_ok=True)
+    historical.write_text(
+        (
+            '{'
+            '"generated_at":"2099-01-01T00:00:00Z",'
+            '"inferred_links":[{"domain":"docs-governance","relation":"diverged"}],'
+            '"ranking_deltas":[{"domain":"docs-governance","state":"new"}]'
+            '}'
+        ),
+        encoding='utf-8',
+    )
+    before_snapshot = {
+        'weights': {'domain_multipliers': {'docs-governance': 1.0}},
+        'opportunities': [
+            {
+                'id': 'update:di-effect-ssot-doc-governance:docs-governance',
+                'domain': 'docs-governance',
+                'rank': 1,
+                'score': 100,
+                'priority_score': 100,
+            }
+        ],
+    }
+    after_snapshot = {
+        'weights': {'domain_multipliers': {'docs-governance': 1.1}},
+        'opportunities': [
+            {
+                'id': 'update:di-effect-ssot-doc-governance:docs-governance',
+                'domain': 'docs-governance',
+                'rank': 1,
+                'score': 90,
+                'priority_score': 90,
+            }
+        ],
+    }
+    steps = [
+        {'name': 'tune_skill_opportunity_weights', 'exit_code': 0},
+        {'name': 'discover_skill_opportunities', 'exit_code': 0},
+    ]
+    report = autonomous_evolve._build_skill_causality_report(  # noqa: SLF001
+        before_snapshot=before_snapshot,
+        after_snapshot=after_snapshot,
+        steps=steps,
+        root=tmp_path,
+    )
+    alerts = report.get('divergence_alerts')
+    assert isinstance(alerts, list)
+    assert any(str(item.get('domain') or '') == 'docs-governance' for item in alerts)
+    recommendations = report.get('auto_denoise_recommendations')
+    assert isinstance(recommendations, list)
+    assert any(str(item.get('domain') or '') == 'docs-governance' for item in recommendations)
+
+
 def test_status_paths_handles_regular_and_rename_entries():
     lines = [
         ' M scripts/maintenance/autonomous_evolve.py',

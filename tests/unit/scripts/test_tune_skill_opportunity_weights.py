@@ -124,6 +124,7 @@ def test_resolve_tuning_profile_uses_profile_defaults():
         output_json='var/artifacts/skills/opportunity_weights.json',
         sync_task_report_path='var/artifacts/skills/opportunity_tasks.json',
         sync_task_history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
+        causality_report_glob='var/evidence/*/skill-opportunity-causality.json',
         window_days=56,
         profile='supervised',
         target_completion=None,
@@ -146,6 +147,7 @@ def test_resolve_tuning_profile_rejects_invalid_profile():
         output_json='var/artifacts/skills/opportunity_weights.json',
         sync_task_report_path='var/artifacts/skills/opportunity_tasks.json',
         sync_task_history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
+        causality_report_glob='var/evidence/*/skill-opportunity-causality.json',
         window_days=56,
         profile='weekly',
         target_completion=None,
@@ -165,6 +167,7 @@ def test_resolve_tuning_profile_honors_overrides():
         output_json='var/artifacts/skills/opportunity_weights.json',
         sync_task_report_path='var/artifacts/skills/opportunity_tasks.json',
         sync_task_history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
+        causality_report_glob='var/evidence/*/skill-opportunity-causality.json',
         window_days=56,
         profile='unattended',
         target_completion=0.81,
@@ -317,3 +320,122 @@ def test_tune_scoring_applies_sync_feedback_adjustments():
     assert float(multipliers['feature-delivery']) < 1.0
     reasons = {str(item.get('reason') or '') for item in adjustments}
     assert 'sync_feedback_negative_quality' in reasons
+
+
+def test_collect_causality_feedback_metrics_aggregates_divergence_and_shift(tmp_path):
+    report = tmp_path / 'var' / 'evidence' / 'run-a' / 'skill-opportunity-causality.json'
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(
+        (
+            '{'
+            '"generated_at":"2099-01-01T00:00:00Z",'
+            '"inferred_links":['
+            '{"domain":"docs-governance","relation":"diverged"},'
+            '{"domain":"docs-governance","relation":"aligned"},'
+            '{"domain":"quality-gates","relation":"diverged"}'
+            '],'
+            '"ranking_deltas":['
+            '{"domain":"docs-governance","state":"new"},'
+            '{"domain":"quality-gates","state":"resolved"},'
+            '{"domain":"quality-gates","state":"stable"}'
+            ']'
+            '}'
+        ),
+        encoding='utf-8',
+    )
+    metrics = tune._collect_causality_feedback_metrics(  # noqa: SLF001
+        root=tmp_path,
+        history_glob='var/evidence/*/skill-opportunity-causality.json',
+        window_days=36500,
+    )
+    docs = metrics['domains']['docs-governance']
+    quality = metrics['domains']['quality-gates']
+    assert docs['diverged'] == 1
+    assert docs['aligned'] == 1
+    assert docs['shifts'] == 1
+    assert quality['diverged'] == 1
+    assert quality['shifts'] == 1
+
+
+def test_tune_scoring_applies_causality_feedback_adjustments():
+    metrics = {
+        'overall': {
+            'samples': 12,
+            'created': 6,
+            'completed': 4,
+            'reopened': 1,
+            'completion_rate': 0.6667,
+            'reopen_rate': 0.25,
+            'regression_rate': 0.1667,
+        },
+        'domains': {
+            'docs-governance': {
+                'samples': 4,
+                'created': 2,
+                'completed': 1,
+                'reopened': 1,
+                'completion_rate': 0.5,
+                'reopen_rate': 1.0,
+                'regression_rate': 0.5,
+            },
+            'feature-delivery': {
+                'samples': 4,
+                'created': 2,
+                'completed': 2,
+                'reopened': 0,
+                'completion_rate': 1.0,
+                'reopen_rate': 0.0,
+                'regression_rate': 0.0,
+            },
+        },
+    }
+    causality_feedback = {
+        'overall': {
+            'samples': 8,
+            'diverged': 5,
+            'aligned': 1,
+            'weak': 1,
+            'shifts': 4,
+            'divergence_rate': 0.8333,
+            'alignment_rate': 0.1667,
+            'shift_rate': 0.5,
+        },
+        'domains': {
+            'docs-governance': {
+                'samples': 4,
+                'diverged': 3,
+                'aligned': 0,
+                'weak': 0,
+                'shifts': 2,
+                'divergence_rate': 1.0,
+                'alignment_rate': 0.0,
+                'shift_rate': 0.5,
+            },
+            'feature-delivery': {
+                'samples': 4,
+                'diverged': 0,
+                'aligned': 3,
+                'weak': 0,
+                'shifts': 0,
+                'divergence_rate': 0.0,
+                'alignment_rate': 1.0,
+                'shift_rate': 0.0,
+            },
+        },
+    }
+    scoring, adjustments = tune._tune_scoring(  # noqa: SLF001
+        metrics=metrics,
+        causality_feedback_metrics=causality_feedback,
+        target_completion=0.7,
+        min_samples=3,
+        global_step=1,
+        domain_step=0.10,
+    )
+    assert int(scoring['causality_divergence_weight']) > int(
+        tune.DEFAULT_SCORING['causality_divergence_weight']  # noqa: SLF001
+    )
+    multipliers = scoring['domain_multipliers']
+    assert float(multipliers['docs-governance']) >= 1.0
+    assert float(multipliers['feature-delivery']) < 1.0
+    reasons = {str(item.get('reason') or '') for item in adjustments}
+    assert 'causality_high_divergence' in reasons
