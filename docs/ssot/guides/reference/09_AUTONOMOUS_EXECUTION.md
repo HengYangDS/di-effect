@@ -64,7 +64,8 @@ Canonical boundary:
 Enforcement path:
 
 - `.githooks/pre-commit` starts/uses `dev-gate` and runs gate steps in container.
-- `.githooks/pre-push` starts/uses `dev-gate` and runs hardening + fast CI in container.
+- `.githooks/pre-push` starts/uses `dev-gate` and runs hardening + fast CI smoke in container by
+  default. Set `DI_EFFECT_PRE_PUSH_STRICT=1` to run strict fast CI (policy + tests) on push.
 - `scripts.run.run_ci_pipeline` rejects host-local execution unless in hosted CI or break-glass.
 - `just` quality/test entrypoints (`policy`, `lint`, `precommit-*`, `ci*`, `test*`) are routed to
   `dev-gate`.

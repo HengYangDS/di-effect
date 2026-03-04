@@ -57,7 +57,8 @@ WORKDIR /workspace
 
 COPY .config/requirements/requirements-dev.txt /tmp/requirements-dev.txt
 RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r /tmp/requirements-dev.txt
+    && pip install --no-cache-dir -r /tmp/requirements-dev.txt \
+    && pip install --no-cache-dir pre-commit
 
 COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts
 RUN chmod +x /opt/di-effect/tools/autonomy/scripts/*.sh \

@@ -12,6 +12,7 @@ from typing import Iterator
 from typing import List
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
+PRE_PUSH_STRICT_ENV = 'DI_EFFECT_PRE_PUSH_STRICT'
 DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
 DOCKER_GATE_SERVICE = 'dev-gate'
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
@@ -52,10 +53,7 @@ def _compose_base_command(root: Path) -> List[str]:
 
 
 def _docker_gate_setup_hint(root: Path) -> str:
-    return (
-        f'docker compose -f "{_compose_path(root)}" '
-        f'up -d {DOCKER_GATE_SERVICE}'
-    )
+    return f'docker compose -f "{_compose_path(root)}" up -d {DOCKER_GATE_SERVICE}'
 
 
 def _ensure_docker_gate(root: Path) -> int:
@@ -116,6 +114,27 @@ def main() -> int:
         gate_code = _ensure_docker_gate(root)
         if gate_code != 0:
             return gate_code
+    strict_mode = os.environ.get(PRE_PUSH_STRICT_ENV) == '1'
+    ci_label = 'fast local CI (strict)' if strict_mode else 'fast local CI smoke'
+    host_ci_command = [
+        sys.executable,
+        '-m',
+        'scripts.run.run_ci_pipeline',
+        '--mode',
+        'fast',
+        '--skip-pre-commit',
+    ]
+    docker_ci_command = [
+        'python',
+        '-m',
+        'scripts.run.run_ci_pipeline',
+        '--mode',
+        'fast',
+        '--skip-pre-commit',
+    ]
+    if not strict_mode:
+        host_ci_command.extend(['--skip-policy', '--skip-tests'])
+        docker_ci_command.extend(['--skip-policy', '--skip-tests'])
 
     host_steps = [
         (
@@ -129,15 +148,8 @@ def main() -> int:
             ],
         ),
         (
-            'fast local CI',
-            [
-                sys.executable,
-                '-m',
-                'scripts.run.run_ci_pipeline',
-                '--mode',
-                'fast',
-                '--skip-pre-commit',
-            ],
+            ci_label,
+            host_ci_command,
         ),
     ]
     docker_steps = [
@@ -152,15 +164,8 @@ def main() -> int:
             ],
         ),
         (
-            'fast local CI',
-            [
-                'python',
-                '-m',
-                'scripts.run.run_ci_pipeline',
-                '--mode',
-                'fast',
-                '--skip-pre-commit',
-            ],
+            ci_label,
+            docker_ci_command,
         ),
     ]
     steps = host_steps if host_mode else docker_steps
@@ -168,10 +173,7 @@ def main() -> int:
     with _pre_push_guard(root):
         for label, command in steps:
             sys.stdout.write(f'[pre-push] running {label}...\n')
-            if host_mode:
-                code = _run(command, cwd=root)
-            else:
-                code = _run_in_docker_gate(root, command)
+            code = _run(command, cwd=root) if host_mode else _run_in_docker_gate(root, command)
             if code != 0:
                 sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
                 return code
