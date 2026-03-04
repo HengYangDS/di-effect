@@ -66,8 +66,8 @@ ENV-09 to install dev deps.
 - See `ssot/guides/reference/10_IDE_TOOLING.md` for PyCharm + Ruff + Mypy alignment.
 - Ruff is the only formatter; reformat must match `python -m ruff format`.
 - MyPy must read `pyproject.toml` and use the same interpreter as the CLI.
-- Sync the tracked PyCharm template with `make ide-sync`, then apply locally with
-  `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or
+- Sync the tracked PyCharm template with `just ide-sync`, then apply locally with
+  `python -m scripts.run.run_ide_apply` (or `just ide-apply`, or
   `python -m scripts.sync.sync_ide_settings --ide-dir .idea`).
 
 ---
@@ -79,13 +79,13 @@ Run these before opening a merge request:
 See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 - Full local CI-equivalent gate: `python -m scripts.run.run_ci_pipeline --mode full`
-  (optional alias: `make ci`)
+  (optional alias: `just ci`)
 - Strict gate for hosted CI parity:
   `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
-  (optional alias: `make ci-strict`)
+  (optional alias: `just ci-strict`)
 - Collaboration auto-hardening (safe autofix + drift discovery):
   `python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata`
-  (optional alias: `make collab-autofix`)
+  (optional alias: `just collab-autofix`)
 - Policy gate: RUN-01
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
@@ -98,10 +98,10 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
   files).
 - Repo `pre-push` hook runs collaboration hardening + fast local CI before push. Emergency bypass:
   `DI_EFFECT_SKIP_PRE_PUSH=1 git push`.
-- Bootstrap git hygiene defaults (hooks + local prune): `make git-setup`.
-- Optional global prune defaults: `make git-setup-global`.
+- Bootstrap git hygiene defaults (hooks + local prune): `just git-setup`.
+- Optional global prune defaults: `just git-setup-global`.
 - Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
-  `origin/agents/*` branches. Use `make git-clean` or `make git-clean-dry` to run manually.
+  `origin/agents/*` branches. Use `just git-clean` or `just git-clean-dry` to run manually.
 - Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
   `.pre-commit-config.yaml`). The set includes:
   - Secrets: gitleaks (`.gitleaksignore` supports fingerprints for false positives).

@@ -12,7 +12,7 @@
   records per-probe drift evidence and can auto-repair known contract drift.
 - Added autonomous evolve change-budget enforcement for `daily` runs (default
   `max_changed_files=30`) with CLI override.
-- Updated `make autonomous-daily` to pass explicit change budget.
+- Updated `just autonomous-daily` to pass explicit change budget.
 
 ---
 
@@ -22,7 +22,7 @@
 - `scripts/maintenance/autonomous_evolve.py`
 - `tests/unit/scripts/test_harden_collaboration.py`
 - `tests/unit/scripts/test_autonomous_evolve.py`
-- `Makefile`
+- `justfile`
 
 ---
 

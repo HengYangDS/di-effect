@@ -21,7 +21,7 @@
 - `scripts/checks/check_commit_messages.py`
 - `.gitlab-ci.yml`
 - `docs/CONTRIBUTING.md`
-- `docs/ssot/guides/reference/runbooks/09_MAKEFILE_AND_CI.md`
+- `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
 - `rules/agents/COORDINATION.md`
 - `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/message.py`
 - `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py`

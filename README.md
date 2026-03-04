@@ -196,12 +196,12 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 
 ### Quality and Commands
 
-- Makefile shortcuts: `RUN-70` (policy), `RUN-71` (test), `RUN-72` (lock), `RUN-73` (lock-optional),
+- justfile shortcuts: `RUN-70` (policy), `RUN-71` (test), `RUN-72` (lock), `RUN-73` (lock-optional),
   `RUN-75..RUN-79` (check/lint/format/type-check).
 - Policy gates: `RUN-01`.
 - Policy gate details: `RUN-02..RUN-07` and `SSOT-15..SSOT-21` (see runbook for full list).
 - Tests: `RUN-10`/`RUN-11`/`RUN-13`/`RUN-15`.
-- Format + lint + type-check: `RUN-90`/`RUN-91`/`RUN-92` (or `make format` / `make lint`).
+- Format + lint + type-check: `RUN-90`/`RUN-91`/`RUN-92` (or `just format` / `just lint`).
 - Docs build (Sphinx): `RUN-16`.
 - Examples + services: `RUN-20`/`RUN-21`/`RUN-23` (WSGI smoke: `RUN-22`).
 - Maintenance: `RUN-50`/`RUN-51` (see runbook for dry-run variants).
@@ -211,7 +211,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 
 ### Tooling and IDE
 
-- Local full gate: `python -m scripts.run.run_ci_pipeline --mode full` (optional alias: `make ci`).
+- Local full gate: `python -m scripts.run.run_ci_pipeline --mode full` (optional alias: `just ci`).
 - CI templates: `.config/ci/` (GitLab/GitHub + local CI template).
 - Generate hosted CI files on demand:
   `python -m scripts.sync.sync_ci_templates --target github --force` or
@@ -221,9 +221,9 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Optional tooling configs: `.config/` (lint/CI/env/tooling) and `.pre-commit-config.yaml`.
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs +
   canonical CLI).
-- IDE sync (PyCharm): `make ide-sync` updates `.config/ide/pycharm`; apply locally with
-  `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or
-  `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `make ide-check`.
+- IDE sync (PyCharm): `just ide-sync` updates `.config/ide/pycharm`; apply locally with
+  `python -m scripts.run.run_ide_apply` (or `just ide-apply`, or
+  `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `just ide-check`.
 - Regenerate requirements (from pyproject), tooling, policy appendices: `RUN-61..RUN-64`.
 - SSOT maintenance: update `docs/ssot` directly; use `SSOT-09` for count checks.
 

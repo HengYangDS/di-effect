@@ -47,7 +47,7 @@ Recommended commit strategy:
 
 ```bash
 # Commit 1: Configuration updates
-git add .config/ .gitattributes Makefile tox.ini .config/requirements/requirements-dev.txt
+git add .config/ .gitattributes justfile tox.ini .config/requirements/requirements-dev.txt
 git commit -m "chore: Clean up configuration and remove obsolete paths"
 
 # Commit 2: SSOT documentation updates

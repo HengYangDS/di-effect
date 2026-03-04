@@ -27,7 +27,6 @@ Execution steps and pass criteria are captured in `CI_EXECUTION_CHECKLIST.md`.
 - Local strict gate (hosted files must exist and match templates):
   `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
 - Just aliases (preferred): `just ci`, `just ci-fast`, `just ci-strict`
-- Make aliases (compat): `make ci`, `make ci-fast`, `make ci-strict`
 - Local emulator entrypoints:
   - GitHub Actions: `python -m scripts.run.run_act`
   - GitLab CI: `python -m scripts.run.run_gitlab_ci_local`

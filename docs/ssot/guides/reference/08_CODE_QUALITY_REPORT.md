@@ -161,7 +161,7 @@ testpaths = ["packages", "tests"]
 ```
 
 - **Parallel execution**: pytest-xdist (`-n auto`)
-- **Benchmarks excluded**: Run separately with `make test-benchmark`
+- **Benchmarks excluded**: Run separately with `just test-benchmark`
 - **Coverage target**: 95% line / 90% branch (line actual: 96.31%)
 
 ---

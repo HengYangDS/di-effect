@@ -35,17 +35,17 @@ python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
 python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
 ```
 
-### Using Makefile (if available)
+### Using justfile
 
 ```bash
 # Run benchmarks
-make test-benchmark
+just test-benchmark
 
 # Save baseline
-make benchmark-baseline NAME=initial
+just benchmark-baseline name=initial
 
 # Compare against baseline
-make benchmark-compare
+just benchmark-compare
 ```
 
 ### Manual Commands

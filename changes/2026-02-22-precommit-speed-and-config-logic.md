@@ -8,7 +8,7 @@
 
 ## Summary
 
-- Add `make precommit-fast`, `make test-changed`, and `make test-changed-fast` for faster loops.
+- Add `just precommit-fast`, `just test-changed`, and `just test-changed-fast` for faster loops.
 - Increase parallelism for SSOT doc format/size checks in pre-commit.
 - Move lint baselines and Vale style rules into `rules/lint` to keep `.config` config-only.
 - Group lint configs under `.config/lint/{python,markdown,prose}/` with tool-specific filenames
@@ -24,7 +24,7 @@
 ## Impacted Modules
 
 - `.pre-commit-config.yaml`
-- `Makefile`
+- `justfile`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
 - `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
 - `.config/README.md`
@@ -71,7 +71,7 @@
 
 ## Migration Notes
 
-- Prefer `make precommit-fast` and `make test-changed*` during iteration, then run RUN-96 before
+- Prefer `just precommit-fast` and `just test-changed*` during iteration, then run RUN-96 before
   release.
 - Vale + pydoclint baselines now live under `rules/lint/baselines/`.
 - PyCharm template module file is now `project.iml` under `.config/ide/pycharm/`.

@@ -79,8 +79,8 @@ create a dedicated inspection profile:
 Run the sync script to keep the tracked template aligned with SSOT:
 
 - `python -m scripts.sync.sync_ide_settings --ide-dir .config/ide/pycharm`
-- `make ide-sync` (Makefile shortcut; syncs the template)
-- `make ide-apply` (Makefile shortcut; applies the template to `.idea`)
+- `just ide-sync` (justfile shortcut; syncs the template)
+- `just ide-apply` (justfile shortcut; applies the template to `.idea`)
 - Preferred apply path (cross-platform): `python -m scripts.run.run_ide_apply`
 - `python -m scripts.run.run_ide_apply` passes through `--ruff-mode`, `--ruff-path`, `--mypy-path`,
   `--run-on-save`, and `--no-run-on-save`.
@@ -97,11 +97,11 @@ Optional overrides (env or flags):
   `.config/ide/pycharm`.
 - Pre-commit: hook id `ide-settings-check` runs
   `sync_ide_settings.py --check --ide-dir .config/ide/pycharm`.
-- Makefile check: `make ide-check` (equivalent to SSOT-29; checks the template).
+- justfile check: `just ide-check` (equivalent to SSOT-29; checks the template).
 
 To apply the template locally after opening the project in PyCharm:
 
-- `make ide-apply`
+- `just ide-apply`
 - `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
 - `python -m scripts.run.run_ide_apply`
 

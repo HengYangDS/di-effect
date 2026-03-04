@@ -13,7 +13,7 @@
 - Note check-jsonschema + Spectral coverage in lint config docs.
 - Add dedicated `gitleaks` CI jobs (GitHub Actions + GitLab) with log + JSON artifacts.
 - Swap deprecated `check-byte-order-marker` hook for `fix-byte-order-marker`.
-- Add local `make gitleaks` target (pre-commit scan + optional binary JSON output).
+- Add local `just gitleaks` target (pre-commit scan + optional binary JSON output).
 
 ---
 
@@ -21,7 +21,7 @@
 
 - `docs/CONTRIBUTING.md`
 - `.config/lint/README.md`
-- `docs/ssot/guides/reference/runbooks/09_MAKEFILE_AND_CI.md`
+- `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
 - `.gitleaksignore`
 
 ---

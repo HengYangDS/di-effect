@@ -40,7 +40,7 @@
 - `packages/di-effect-cli/src/di_effect_cli/agents/state/presence.py`
 - `packages/di-effect-cli/src/di_effect_cli/agents/state/score.py`
 - `tests/unit/di_effect_cli/test_agents_core.py`
-- `docs/ssot/guides/reference/runbooks/09_MAKEFILE_AND_CI.md`
+- `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
 - `docs/ssot/guides/reference/08_CODE_QUALITY_REPORT.md`
 - `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
 - `docs/CONTRIBUTING.md`

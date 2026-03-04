@@ -119,7 +119,7 @@ The `var/` top level must contain only canonical directories. SSOT-27 enforces t
 normalize and move strays into the canonical tree.
 
 Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are not committed;
-regenerate with RUN-16 or `make docs`.
+regenerate with RUN-16 or `just docs`.
 
 ---
 

@@ -136,7 +136,7 @@ Canonical CLI forms live in [Runbook Registry](05_RUNBOOK_REGISTRY.md). Guidance
 - Fast iteration uses RUN-11 (`--fast`: no coverage, maxfail=1).
 - Focused runs use RUN-10 with coverage/workers/maxfail overrides.
 - Diff-based selection uses RUN-12; use `--print-only` to preview.
-- Makefile shortcuts wrap the same runbook commands.
+- justfile shortcuts wrap the same runbook commands.
 
 ---
 

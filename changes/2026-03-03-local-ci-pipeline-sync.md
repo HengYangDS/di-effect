@@ -10,7 +10,7 @@
 
 - Added a Python-based local CI entrypoint
   (`scripts.run.run_ci_pipeline`) to mirror hosted CI baseline checks.
-- Updated Makefile and CI templates/docs to promote Python-first orchestration under `.config/ci/`.
+- Updated justfile and CI templates/docs to promote Python-first orchestration under `.config/ci/`.
 - Extended script helpers and tests for gitleaks, diagram workflow, and CI template synchronization.
 
 ---
@@ -23,7 +23,7 @@
 - `scripts/run/run_diagram_design_workflow.py`
 - `.config/ci/*`
 - `tests/unit/scripts/*`
-- `docs/ssot/guides/reference/runbooks/09_MAKEFILE_AND_CI.md`
+- `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
 
 ---
 
