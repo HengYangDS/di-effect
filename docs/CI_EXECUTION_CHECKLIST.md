@@ -24,9 +24,11 @@ Use when hosted CI files are not tracked and Docker gate is the source of truth.
 1. Ensure Docker gate is running:
    `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml up -d dev-gate`
 1. Run full CI gate in Docker:
-   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode full`
+   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate`
+   `python -m scripts.run.run_ci_pipeline --mode full`
 1. Optional fast iteration loop (changed-only tests, no fallback full-test sweep):
-   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode fast`
+   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate`
+   `python -m scripts.run.run_ci_pipeline --mode fast`
 1. Review outputs under `var/reports/`.
 
 ### Pass Criteria
@@ -50,7 +52,9 @@ Use when one hosted platform is active and generated CI files are part of review
 1. Verify template sync:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 1. Run strict Docker gate:
-   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate`
+   `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates`
+   `--hosted-templates-require-present`
 1. Open PR/MR with template source changes and generated file changes together.
 
 ### Pass Criteria
@@ -72,7 +76,9 @@ Use when both platforms run in parallel.
 1. Run strict template check:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 1. Run strict Docker gate:
-   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate`
+   `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates`
+   `--hosted-templates-require-present`
 1. Compare platform run outputs (status, failed stage, artifact shape, runtime).
 1. Resolve any parity drift before merging.
 

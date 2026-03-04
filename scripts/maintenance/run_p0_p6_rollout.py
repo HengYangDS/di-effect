@@ -35,6 +35,8 @@ _DEFAULTS = SimpleNamespace(
     fail_fast=True,
     report_path='var/artifacts/autonomy/p0_p6_rollout_report.json',
 )
+_AUTONOMY_PROJECT_NAME = 'di-effect-autonomy'
+_AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 
 # ============================================================================
 # CLI
@@ -145,8 +147,10 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
         [
             'docker',
             'compose',
+            '--project-name',
+            _AUTONOMY_PROJECT_NAME,
             '-f',
-            'tools/autonomy/docker-compose.autonomy-dev.yml',
+            _AUTONOMY_COMPOSE_FILE,
             'exec',
             '-T',
             'autonomy-runtime',
@@ -157,8 +161,10 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
         else [
             'docker',
             'compose',
+            '--project-name',
+            _AUTONOMY_PROJECT_NAME,
             '-f',
-            'tools/autonomy/docker-compose.autonomy-dev.yml',
+            _AUTONOMY_COMPOSE_FILE,
             'exec',
             '-T',
             'autonomy-runtime',

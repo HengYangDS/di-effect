@@ -516,7 +516,6 @@ def _inspect_legacy_windows_scheduler_tasks() -> Dict[str, object]:
         return snapshot
     result = run_command(
         ['schtasks', '/Query', '/FO', 'CSV', '/NH'],
-        cwd=repo_root(),
         check=False,
         capture_output=True,
     )
@@ -562,7 +561,6 @@ def _disable_legacy_windows_scheduler_tasks() -> Dict[str, object]:
     for task_name in list(snapshot.get('detected') or []):
         result = run_command(
             ['schtasks', '/Change', '/TN', task_name, '/DISABLE'],
-            cwd=repo_root(),
             check=False,
             capture_output=True,
         )

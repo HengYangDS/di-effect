@@ -396,9 +396,7 @@ def _enforce_docker_gate_policy() -> None:
     if _is_hosted_ci_environment():
         return
 
-    compose_hint = (
-        f'docker compose -f {DOCKER_GATE_COMPOSE_FILE} up -d {DOCKER_GATE_SERVICE}'
-    )
+    compose_hint = f'docker compose -f {DOCKER_GATE_COMPOSE_FILE} up -d {DOCKER_GATE_SERVICE}'
     exec_hint = (
         f'docker compose -f {DOCKER_GATE_COMPOSE_FILE} exec -T '
         f'{DOCKER_GATE_SERVICE} python -m scripts.run.run_ci_pipeline --mode fast'

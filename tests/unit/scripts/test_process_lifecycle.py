@@ -21,7 +21,7 @@ def test_pid_is_alive_current_process_true():
 
 
 def test_pid_is_alive_returns_false_after_process_exit():
-    proc = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(0.1)'])  # noqa: S603
+    proc = subprocess.Popen([sys.executable, '-S', '-c', 'import time; time.sleep(0.1)'])  # noqa: S603
     pid = int(proc.pid)
     proc.wait(timeout=5)
     deadline = time.monotonic() + 2.0
