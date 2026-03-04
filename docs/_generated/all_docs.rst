@@ -853,7 +853,7 @@ All Docs
    ../ssot/guides/reference/runbooks/06_OPS_AND_DIAGNOSTICS
    ../ssot/guides/reference/runbooks/07_BENCHMARKS
    ../ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC
-   ../ssot/guides/reference/runbooks/09_MAKEFILE_AND_CI
+   ../ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI
    ../ssot/guides/reference/runbooks/README
    ../ssot/guides/usage/01_CODE_EXAMPLES
    ../ssot/guides/usage/02_MIGRATION_GUIDE

@@ -2,7 +2,7 @@
 
 CI templates for policy, tests, and compatibility gates. The repository keeps these as source
 artifacts and defaults to local CI execution (`python -m scripts.run.run_ci_pipeline --mode full`,
-or `just ci` / `make ci` when task runners are available).
+or `just ci` when task runners are available).
 
 ## Role
 
@@ -51,7 +51,6 @@ or `just ci` / `make ci` when task runners are available).
   `python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json`
 - Local full gate with proactive docs opportunity scan:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-optimize-docs`
-- Make alias (optional): `make ci`
 - GitHub Actions local emulator: `python -m scripts.run.run_act`
 - GitLab local emulator: `python -m scripts.run.run_gitlab_ci_local`
 

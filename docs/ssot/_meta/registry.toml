@@ -6913,15 +6913,15 @@ notes = "Maintenance + sync runbooks"
 
 [[documents]]
 doc_id = "DOC-GUIDE-048"
-path = "guides/reference/runbooks/09_MAKEFILE_AND_CI.md"
-title = "Runbook: Makefile + CI"
+path = "guides/reference/runbooks/09_JUSTFILE_AND_CI.md"
+title = "Runbook: justfile + CI"
 type = "guide"
 domain = "GUIDE"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Makefile + CI runbooks"
+notes = "justfile + CI runbooks"
 
 [[documents]]
 doc_id = "DOC-GUIDE-039"

@@ -294,7 +294,7 @@ Rules:
 | DOC-GUIDE-045 | guides/reference/runbooks/06_OPS_AND_DIAGNOSTICS.md                                                                                   | Guide  | Active | Ops, diagnostics, integration                 |
 | DOC-GUIDE-046 | guides/reference/runbooks/07_BENCHMARKS.md                                                                                            | Guide  | Active | Benchmark runbooks                            |
 | DOC-GUIDE-047 | guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md                                                                                  | Guide  | Active | Maintenance + sync runbooks                   |
-| DOC-GUIDE-048 | guides/reference/runbooks/09_MAKEFILE_AND_CI.md                                                                                       | Guide  | Active | Makefile + CI runbooks                        |
+| DOC-GUIDE-048 | guides/reference/runbooks/09_JUSTFILE_AND_CI.md                                                                                       | Guide  | Active | justfile + CI runbooks                        |
 | DOC-GUIDE-019 | guides/reference/06_REPO_LAYOUT.md                                                                                                    | Guide  | Active |                                               |
 | DOC-GUIDE-020 | guides/reference/07_PACKAGE_METADATA_POLICY.md                                                                                        | Guide  | Active |                                               |
 | DOC-GUIDE-021 | guides/reference/08_CLI_CONFIG_PRECEDENCE.md                                                                                          | Guide  | Active |                                               |

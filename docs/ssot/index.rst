@@ -133,7 +133,7 @@ SSOT Index
    guides/reference/runbooks/06_OPS_AND_DIAGNOSTICS
    guides/reference/runbooks/07_BENCHMARKS
    guides/reference/runbooks/08_MAINTENANCE_AND_SYNC
-   guides/reference/runbooks/09_MAKEFILE_AND_CI
+   guides/reference/runbooks/09_JUSTFILE_AND_CI
    guides/reference/06_REPO_LAYOUT
    guides/reference/07_PACKAGE_METADATA_POLICY
    guides/reference/08_CLI_CONFIG_PRECEDENCE

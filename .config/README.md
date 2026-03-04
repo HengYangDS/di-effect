@@ -57,9 +57,9 @@ by policy gates and CI templates but optional for day-to-day development.
 - Enforce generated hosted file presence with
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
 - Local platform-agnostic baseline gate: `python -m scripts.run.run_ci_pipeline --mode full`
-  (optional aliases: `just ci`, `make ci`).
+  (optional alias: `just ci`).
 - Local strict gate: `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
-  (optional aliases: `just ci-strict`, `make ci-strict`).
+  (optional alias: `just ci-strict`).
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - Templates include optional pydantic1/2 test jobs to validate cross-version behavior.
 - Pydantic2 profiles are separate jobs gated by `ENABLE_PYDANTIC2_PROFILES` in CI.

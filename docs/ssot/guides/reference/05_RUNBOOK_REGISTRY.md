@@ -226,5 +226,5 @@ Use these focused runbooks for exact commands by workflow.
   management.
 - [Runbook: Maintenance + Sync](runbooks/08_MAINTENANCE_AND_SYNC.md): Maintenance routines
   and dependency/tooling sync tasks.
-- [Runbook: Makefile + CI](runbooks/09_MAKEFILE_AND_CI.md): Makefile shortcuts, packaging,
+- [Runbook: justfile + CI](runbooks/09_JUSTFILE_AND_CI.md): justfile shortcuts, packaging,
   and CI local equivalents.

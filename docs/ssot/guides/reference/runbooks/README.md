@@ -26,5 +26,5 @@
 - [Runbook: Benchmarks](07_BENCHMARKS.md): Benchmark execution and baseline management.
 - [Runbook: Maintenance + Sync](08_MAINTENANCE_AND_SYNC.md): Maintenance routines and
   dependency/tooling sync tasks.
-- [Runbook: Makefile + CI](09_MAKEFILE_AND_CI.md): Makefile shortcuts, packaging, and CI local
+- [Runbook: justfile + CI](09_JUSTFILE_AND_CI.md): justfile shortcuts, packaging, and CI local
   equivalents.
