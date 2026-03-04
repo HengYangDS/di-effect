@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import os
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -57,6 +58,21 @@ def test_acquire_lock_rejects_second_holder(tmp_path: Path):
     assert second is None
     scheduler._release_lock(lock_path, int(fd))  # noqa: SLF001
     assert not lock_path.exists()
+
+
+def test_acquire_lock_reaps_stale_when_owner_pid_is_dead(tmp_path: Path):
+    lock_path = tmp_path / 'var' / 'tools' / 'autonomy' / 'locks' / 'stale.lock'
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text(
+        json.dumps({'pid': 99999999, 'acquired_at': '2000-01-01T00:00:00Z'}, ensure_ascii=True)
+        + '\n',
+        encoding='utf-8',
+    )
+    fd = scheduler._acquire_lock(lock_path, stale_after_seconds=1)  # noqa: SLF001
+    assert fd is not None
+    payload = json.loads(lock_path.read_text(encoding='utf-8'))
+    assert int(payload['pid']) == os.getpid()
+    scheduler._release_lock(lock_path, int(fd))  # noqa: SLF001
 
 
 def test_run_cycle_once_writes_report(monkeypatch, tmp_path: Path):
@@ -116,7 +132,9 @@ def test_run_returns_error_when_apscheduler_missing(monkeypatch, tmp_path: Path)
         learning_minutes=120,
         max_consecutive_failures=4,
         cooldown_minutes=30,
+        lock_stale_minutes=30,
         lock_path='var/tools/autonomy/locks/local_scheduler.lock',
+        stop_signal_path='var/tools/autonomy/locks/local_scheduler.stop',
         heartbeat_path='var/artifacts/autonomy/heartbeat.json',
         scheduler_report_path='var/artifacts/autonomy/scheduler_runs.jsonl',
         scheduler_state_path='var/artifacts/autonomy/scheduler_state.json',
@@ -204,6 +222,7 @@ def test_scheduler_learning_job_runs_memory_maintenance(monkeypatch, tmp_path: P
     exit_code = scheduler._run_scheduler_loop(  # noqa: SLF001
         root=tmp_path,
         args=args,
+        stop_signal_path=tmp_path / 'stop.signal',
         heartbeat_path=tmp_path / 'heartbeat.json',
         report_path=tmp_path / 'report.jsonl',
         state_path=tmp_path / 'state.json',

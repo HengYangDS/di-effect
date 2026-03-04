@@ -78,6 +78,19 @@ Canonical startup installer command:
 python -m scripts.maintenance.install_local_scheduler_startup --apply
 ```
 
+Canonical runtime lifecycle commands:
+
+```bash
+# explicit start
+python -m scripts.maintenance.manage_local_scheduler start
+
+# explicit stop (graceful stop signal, then force-kill fallback)
+python -m scripts.maintenance.manage_local_scheduler stop
+
+# runtime health/status
+python -m scripts.maintenance.manage_local_scheduler status --require-running --require-healthy
+```
+
 Windows (Task Scheduler at logon):
 
 1. Create wrapper script under `var/tools/autonomy/startup/run_local_scheduler.cmd`:
@@ -138,6 +151,22 @@ Operational checks:
 - Heartbeat file updates: `var/artifacts/autonomy/heartbeat.json`
 - Scheduler state: `var/artifacts/autonomy/scheduler_state.json`
 - Job run journal: `var/artifacts/autonomy/scheduler_runs.jsonl`
+
+Explicit enable/disable controls:
+
+- Enable startup auto-run: `python -m scripts.maintenance.install_local_scheduler_startup --apply`
+- Disable startup auto-run: `python -m scripts.maintenance.install_local_scheduler_startup --remove`
+- Runtime on/off (no reboot required): `manage_local_scheduler start|stop`
+
+Crash handling policy:
+
+- Scheduler lock now supports stale-lock reaping when lock owner PID is dead.
+- Stop requests are file-signaled (`var/tools/autonomy/locks/local_scheduler.stop`) and consumed by
+  scheduler for graceful shutdown.
+- `manage_local_scheduler stop --force` kills lingering scheduler process tree if graceful stop
+  times out.
+- Status health uses heartbeat freshness; stale heartbeat is treated as unhealthy and should be
+  restarted.
 
 Role pipeline details:
 

@@ -50,7 +50,9 @@ _DEFAULTS = SimpleNamespace(
     learning_minutes=180,
     max_consecutive_failures=4,
     cooldown_minutes=30,
+    lock_stale_minutes=240,
     lock_path='var/tools/autonomy/locks/local_scheduler.lock',
+    stop_signal_path='var/tools/autonomy/locks/local_scheduler.stop',
     heartbeat_path='var/artifacts/autonomy/heartbeat.json',
     scheduler_report_path='var/artifacts/autonomy/scheduler_runs.jsonl',
     scheduler_state_path='var/artifacts/autonomy/scheduler_state.json',
@@ -139,10 +141,21 @@ def run(  # noqa: PLR0913
         min=1,
         help='Circuit-open cooldown before jobs are attempted again.',
     ),
+    lock_stale_minutes: int = typer.Option(
+        _DEFAULTS.lock_stale_minutes,
+        '--lock-stale-minutes',
+        min=1,
+        help='Reap stale scheduler lock when owner PID is dead and lock age exceeds this threshold.',
+    ),
     lock_path: str = typer.Option(
         _DEFAULTS.lock_path,
         '--lock-path',
         help='Process lock file path.',
+    ),
+    stop_signal_path: str = typer.Option(
+        _DEFAULTS.stop_signal_path,
+        '--stop-signal-path',
+        help='Stop-signal file path used for graceful shutdown requests.',
     ),
     heartbeat_path: str = typer.Option(
         _DEFAULTS.heartbeat_path,
@@ -188,7 +201,9 @@ def run(  # noqa: PLR0913
         learning_minutes=learning_minutes,
         max_consecutive_failures=max_consecutive_failures,
         cooldown_minutes=cooldown_minutes,
+        lock_stale_minutes=lock_stale_minutes,
         lock_path=lock_path,
+        stop_signal_path=stop_signal_path,
         heartbeat_path=heartbeat_path,
         scheduler_report_path=scheduler_report_path,
         scheduler_state_path=scheduler_state_path,
@@ -215,12 +230,17 @@ def _run(args: SimpleNamespace) -> int:
     """Run once or start scheduler loop."""
     root = repo_root()
     lock_path = _resolve_path(root, args.lock_path)
+    stop_signal_path = _resolve_path(root, args.stop_signal_path)
     heartbeat_path = _resolve_path(root, args.heartbeat_path)
     report_path = _resolve_path(root, args.scheduler_report_path)
     state_path = _resolve_path(root, args.scheduler_state_path)
     jobstore_path = _resolve_path(root, args.jobstore_path)
 
-    lock_fd = _acquire_lock(lock_path)
+    _clear_stop_signal(stop_signal_path)
+    lock_fd = _acquire_lock(
+        lock_path,
+        stale_after_seconds=int(args.lock_stale_minutes) * 60,
+    )
     if lock_fd is None:
         emit_line('Local scheduler lock is already held: {0}'.format(lock_path))
         return 2
@@ -245,6 +265,7 @@ def _run(args: SimpleNamespace) -> int:
         return _run_scheduler_loop(
             root=root,
             args=args,
+            stop_signal_path=stop_signal_path,
             heartbeat_path=heartbeat_path,
             report_path=report_path,
             state_path=state_path,
@@ -285,6 +306,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
     *,
     root: Path,
     args: SimpleNamespace,
+    stop_signal_path: Path,
     heartbeat_path: Path,
     report_path: Path,
     state_path: Path,
@@ -310,6 +332,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
         'max_consecutive_failures': int(args.max_consecutive_failures),
         'cooldown_minutes': int(args.cooldown_minutes),
     }
+    control: Dict[str, object] = {'stop_requested': False}
 
     def _guarded_run(*, name: str, command: Sequence[str]) -> Dict[str, object]:
         if not _health_allows_run(health):
@@ -360,6 +383,68 @@ def _run_scheduler_loop(  # noqa: PLR0913
                 'pid': os.getpid(),
             },
         )
+
+    def _heartbeat_job() -> None:
+        _write_heartbeat(
+            heartbeat_path,
+            {
+                'status': 'running',
+                'updated_at': _utc_now(),
+                'pid': os.getpid(),
+                'health': dict(health),
+            },
+        )
+
+    def _stop_signal_job() -> None:
+        if bool(control.get('stop_requested')):
+            return
+        if not stop_signal_path.exists():
+            return
+        control['stop_requested'] = True
+        _write_state_file(
+            state_path,
+            {
+                'updated_at': _utc_now(),
+                'status': 'stopping',
+                'pid': os.getpid(),
+                'reason': 'stop_signal',
+                'health': dict(health),
+            },
+        )
+        _write_heartbeat(
+            heartbeat_path,
+            {
+                'status': 'stopping',
+                'updated_at': _utc_now(),
+                'pid': os.getpid(),
+                'reason': 'stop_signal',
+                'health': dict(health),
+            },
+        )
+        emit_line('Stop signal detected; shutting down local scheduler.')
+        with suppress(Exception):
+            scheduler.shutdown(wait=False)
+
+    scheduler.add_job(
+        _heartbeat_job,
+        trigger='interval',
+        seconds=max(10, int(args.heartbeat_seconds)),
+        id='heartbeat',
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+        misfire_grace_time=max(10, int(args.heartbeat_seconds) * 2),
+    )
+    scheduler.add_job(
+        _stop_signal_job,
+        trigger='interval',
+        seconds=max(10, int(args.heartbeat_seconds)),
+        id='stop_signal_watch',
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+        misfire_grace_time=max(10, int(args.heartbeat_seconds) * 2),
+    )
 
     scheduler.add_job(
         _cycle_job,
@@ -445,7 +530,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
         {
             'updated_at': _utc_now(),
             'jobstore_path': str(jobstore_path),
-            'jobs': ['single_agent_cycle']
+            'jobs': ['heartbeat', 'stop_signal_watch', 'single_agent_cycle']
             + (['dirty_poll'] if bool(args.enable_dirty_poll) else [])
             + (['learning_tune'] if bool(args.enable_learning) else []),
             'status': 'running',
@@ -469,6 +554,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
     except KeyboardInterrupt:
         emit_line('Local scheduler interrupted by user.')
     finally:
+        _clear_stop_signal(stop_signal_path)
         _write_state_file(
             state_path,
             {
@@ -582,14 +668,20 @@ def _load_apscheduler() -> Tuple[Optional[Callable], Optional[Callable], Optiona
     return BlockingScheduler, SQLAlchemyJobStore, None
 
 
-def _acquire_lock(lock_path: Path) -> Optional[int]:
+def _acquire_lock(lock_path: Path, *, stale_after_seconds: int = 0) -> Optional[int]:
     """Acquire process lock by creating lock file atomically."""
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
     try:
         fd = os.open(str(lock_path), flags)
     except FileExistsError:
-        return None
+        if _reap_stale_lock(lock_path, stale_after_seconds=stale_after_seconds):
+            try:
+                fd = os.open(str(lock_path), flags)
+            except FileExistsError:
+                return None
+        else:
+            return None
     payload = json.dumps({'pid': os.getpid(), 'acquired_at': _utc_now()}, ensure_ascii=True) + '\n'
     os.write(fd, payload.encode('utf-8'))
     return fd
@@ -601,6 +693,75 @@ def _release_lock(lock_path: Path, fd: int) -> None:
         os.close(fd)
     with suppress(OSError):
         lock_path.unlink()
+
+
+def _reap_stale_lock(lock_path: Path, *, stale_after_seconds: int) -> bool:
+    """Reap stale lock when owner PID is gone and lock age exceeds threshold."""
+    payload = _read_lock_payload(lock_path)
+    pid = _int_value(payload.get('pid'))
+    acquired_at = _parse_utc(str(payload.get('acquired_at') or ''))
+    now = datetime.now(timezone.utc)
+    age_seconds = None
+    if acquired_at is not None:
+        age_seconds = max(0, int((now - acquired_at).total_seconds()))
+    pid_dead = pid is not None and not _pid_is_alive(pid)
+    age_stale = age_seconds is None or age_seconds >= max(0, int(stale_after_seconds))
+    if not pid_dead:
+        return False
+    if int(stale_after_seconds) > 0 and not age_stale:
+        return False
+    with suppress(OSError):
+        lock_path.unlink()
+    emit_line('Reaped stale scheduler lock: {0}'.format(lock_path))
+    return True
+
+
+def _read_lock_payload(lock_path: Path) -> Dict[str, object]:
+    """Read lock payload JSON best-effort."""
+    if not lock_path.exists():
+        return {}
+    try:
+        raw = lock_path.read_text(encoding='utf-8', errors='replace').strip()
+    except OSError:
+        return {}
+    if not raw:
+        return {}
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _pid_is_alive(pid: int) -> bool:
+    """Return True when PID appears alive."""
+    if pid <= 0:
+        return False
+    if pid == os.getpid():
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    return True
+
+
+def _clear_stop_signal(path: Path) -> None:
+    """Clear stop signal file when present."""
+    with suppress(OSError):
+        path.unlink()
+
+
+def _int_value(raw: object) -> Optional[int]:
+    """Convert value to int when possible."""
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return None
 
 
 def _write_heartbeat(path: Path, payload: Dict[str, object]) -> None:
