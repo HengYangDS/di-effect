@@ -44,6 +44,7 @@ SECTION_MYPY = 'tool.mypy'
 SECTION_TY_ENV = 'tool.ty.environment'
 SECTION_RUFF = 'tool.ruff'
 SECTION_RUFF_ISORT = 'tool.ruff.lint.isort'
+MYPY_FILES_GLOB = 'packages/*/src'
 
 # ============================================================================
 # CLI
@@ -326,11 +327,7 @@ def _run(args: SimpleNamespace) -> int:
 
     packages = list(_iter_packages(root))
     modules = [module for _, module, _ in packages]
-    module_to_path = {module: path for _, module, path in packages}
     ordered_modules = _normalize_order(modules, coverage_sources)
-    ordered_paths = [
-        module_to_path[module] for module in ordered_modules if module in module_to_path
-    ]
 
     pytest_addopts = (
         tool.get('pytest', {}).get('ini_options', {}).get('addopts')
@@ -361,8 +358,7 @@ def _run(args: SimpleNamespace) -> int:
     _replace_scalar(lines, SECTION_TY_ENV, 'python-version', ty_python)
     _replace_scalar(lines, SECTION_RUFF, 'target-version', _to_ruff_target(ruff_python))
     _replace_list(lines, SECTION_COVERAGE, 'source', ordered_modules)
-    _replace_list(lines, SECTION_MYPY, 'files', ordered_paths)
-    _replace_list(lines, SECTION_TY_ENV, 'extra-paths', [f'./{path}' for path in ordered_paths])
+    _replace_list(lines, SECTION_MYPY, 'files', [MYPY_FILES_GLOB])
     _replace_list(lines, SECTION_RUFF_ISORT, 'known-first-party', ordered_modules)
 
     updated = '\n'.join(lines)

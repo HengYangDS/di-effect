@@ -143,8 +143,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_integration_suite.py` (RUN-41): bring up stack + run integration suite.
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
 - `scripts/run/run_ty.py`: run supplemental `ty check` type validation (Python 3.8+), with
-  settings sourced from `pyproject.toml` (`[tool.ty.environment]`). Defaults to changed package
-  Python files when no explicit paths are provided.
+  Python version sourced from `pyproject.toml` (`[tool.ty.environment]`) and package search paths
+  auto-discovered at runtime. Defaults to changed package Python files when no explicit paths are
+  provided.
 - `scripts/run/run_ci_pipeline.py`: cross-platform local CI orchestrator
   (`--mode full|fast`, optional hosted template checks, optional `--auto-fix-cross-platform` which
   also emits `var/reports/compliance/cross-platform-compat.json`, optional
@@ -258,7 +259,7 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/generate/generate_policy_appendix.py` (RUN-64): rebuild policy appendix.
 - `scripts/generate/export_policy_registry_json.py` (SSOT-12): export registry snapshot.
 - `scripts/sync/sync_tooling_lists.py` (RUN-62): sync `pytest` coverage targets, `tool.coverage.run.source`,
-  `tool.mypy.{python_version,files}`, `tool.ty.environment.{python-version,extra-paths}`,
+  `tool.mypy.{python_version,files}`, `tool.ty.environment.python-version`,
   `tool.ruff.target-version`, and `tool.ruff.lint.isort.known-first-party` from SSOT.
 - `scripts/sync/sync_ide_settings.py` (SSOT-29): sync PyCharm IDE template from SSOT (default
   `.config/ide/pycharm`).

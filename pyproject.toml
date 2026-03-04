@@ -255,37 +255,7 @@ show_error_codes = true
 show_error_context = true
 disable_error_code = ["var-annotated", "call-arg", "attr-defined"]
 files = [
-  "packages/di-effect-core/src",
-  "packages/di-effect-compat/src",
-  "packages/di-effect-stdlib/src",
-  "packages/di-effect-validators/src",
-  "packages/di-effect-fp/src",
-  "packages/di-effect-perf/src",
-  "packages/di-effect-async/src",
-  "packages/di-effect-observability/src",
-  "packages/di-effect-test/src",
-  "packages/di-effect-data/src",
-  "packages/di-effect-orchestration/src",
-  "packages/di-effect-cli/src",
-  "packages/di-effect-text/src",
-  "packages/di-effect-security/src",
-  "packages/di-effect-serialization/src",
-  "packages/di-effect-system/src",
-  "packages/di-effect-collections/src",
-  "packages/di-effect-web/src",
-  "packages/di-effect-db/src",
-  "packages/di-effect-cloud/src",
-  "packages/di-effect-stream/src",
-  "packages/di-effect-distributed/src",
-  "packages/di-effect-dataframe/src",
-  "packages/di-effect-reactive/src",
-  "packages/di-effect-events/src",
-  "packages/di-effect-saga/src",
-  "packages/di-effect-dataeng/src",
-  "packages/di-effect-governance/src",
-  "packages/di-effect-ai/src",
-  "packages/di-effect-api/src",
-  "packages/di-effect-tooling/src",
+  "packages/*/src",
 ]
 
 [[tool.mypy.overrides]]
@@ -357,39 +327,6 @@ follow_imports = "skip"
 
 [tool.ty.environment]
 python-version = "3.8"
-extra-paths = [
-  "./packages/di-effect-core/src",
-  "./packages/di-effect-compat/src",
-  "./packages/di-effect-stdlib/src",
-  "./packages/di-effect-validators/src",
-  "./packages/di-effect-fp/src",
-  "./packages/di-effect-perf/src",
-  "./packages/di-effect-async/src",
-  "./packages/di-effect-observability/src",
-  "./packages/di-effect-test/src",
-  "./packages/di-effect-data/src",
-  "./packages/di-effect-orchestration/src",
-  "./packages/di-effect-cli/src",
-  "./packages/di-effect-text/src",
-  "./packages/di-effect-security/src",
-  "./packages/di-effect-serialization/src",
-  "./packages/di-effect-system/src",
-  "./packages/di-effect-collections/src",
-  "./packages/di-effect-web/src",
-  "./packages/di-effect-db/src",
-  "./packages/di-effect-cloud/src",
-  "./packages/di-effect-stream/src",
-  "./packages/di-effect-distributed/src",
-  "./packages/di-effect-dataframe/src",
-  "./packages/di-effect-reactive/src",
-  "./packages/di-effect-events/src",
-  "./packages/di-effect-saga/src",
-  "./packages/di-effect-dataeng/src",
-  "./packages/di-effect-governance/src",
-  "./packages/di-effect-ai/src",
-  "./packages/di-effect-api/src",
-  "./packages/di-effect-tooling/src",
-]
 
 # ------------------------------------------------------------------------------
 # Ruff

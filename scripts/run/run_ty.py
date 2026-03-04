@@ -29,6 +29,7 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.process.commands import require_executable
 from di_effect_tooling.python.policy import load_python_config
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -158,8 +159,10 @@ def _resolve_default_targets(root: Path) -> List[str]:
 
 
 def _build_command(*, executable: str, root: Path, targets: List[str]) -> List[str]:
-    """Build the ty command using pyproject.toml tool.ty settings."""
+    """Build the ty command using pyproject settings plus dynamic search paths."""
     command = [executable, 'check', '--project', str(root)]
+    for search_path in _resolve_extra_search_paths(root):
+        command.extend(['--extra-search-path', search_path])
     command.extend(targets)
     return command
 
@@ -183,6 +186,19 @@ def _parse_python_version(value: str) -> Tuple[int, int]:
     if len(parts) == 1:
         parts.append(0)
     return parts[0], parts[1]
+
+
+def _resolve_extra_search_paths(root: Path) -> List[str]:
+    """Return package src paths for ty module resolution."""
+    paths: List[str] = []
+    seen = set()
+    for src_path in package_src_paths(root):
+        normalized = str(src_path.resolve())
+        if normalized in seen:
+            continue
+        seen.add(normalized)
+        paths.append(normalized)
+    return paths
 
 
 # ============================================================================

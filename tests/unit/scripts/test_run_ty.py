@@ -120,7 +120,8 @@ def test_resolve_targets_expands_python_sources(tmp_path):
     assert targets == ['packages/first.py', 'packages/second.pyi']
 
 
-def test_build_command_includes_project(tmp_path):
+def test_build_command_includes_project_and_extra_paths(monkeypatch, tmp_path):
+    monkeypatch.setattr(run_ty, '_resolve_extra_search_paths', lambda _root: ['/tmp/a', '/tmp/b'])
     command = run_ty._build_command(  # noqa: SLF001
         executable='/usr/bin/ty',
         root=tmp_path,
@@ -131,6 +132,10 @@ def test_build_command_includes_project(tmp_path):
         'check',
         '--project',
         str(tmp_path),
+        '--extra-search-path',
+        '/tmp/a',
+        '--extra-search-path',
+        '/tmp/b',
         'packages/demo.py',
     ]
 
@@ -142,3 +147,11 @@ def test_load_min_supported_python_reads_pyproject_setting(monkeypatch, tmp_path
 
 def test_parse_python_version_accepts_major_minor():
     assert run_ty._parse_python_version('3.12') == (3, 12)  # noqa: SLF001
+
+
+def test_resolve_extra_search_paths_deduplicates(monkeypatch, tmp_path):
+    first = tmp_path / 'packages' / 'a' / 'src'
+    second = tmp_path / 'packages' / 'b' / 'src'
+    monkeypatch.setattr(run_ty, 'package_src_paths', lambda _root: [first, second, first])
+    paths = run_ty._resolve_extra_search_paths(tmp_path)  # noqa: SLF001
+    assert paths == [str(first.resolve()), str(second.resolve())]

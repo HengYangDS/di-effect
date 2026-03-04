@@ -63,7 +63,7 @@ known-first-party = [\"legacy\"]
 # ============================================================================
 
 
-def test_run_updates_ty_extra_paths(monkeypatch, tmp_path):
+def test_run_updates_tool_targets_from_python_policy(monkeypatch, tmp_path):
     _seed_repo(tmp_path)
     monkeypatch.setattr(sync_tooling_lists, 'repo_root', lambda: tmp_path)
     code = sync_tooling_lists._run(SimpleNamespace(check=False))  # noqa: SLF001
@@ -73,12 +73,9 @@ def test_run_updates_ty_extra_paths(monkeypatch, tmp_path):
     tool = data['tool']
     assert tool['coverage']['run']['source'] == ['di_effect_alpha', 'di_effect_zeta']
     assert tool['mypy']['python_version'] == '3.9'
-    assert tool['mypy']['files'] == ['packages/di-effect-alpha/src', 'packages/di-effect-zeta/src']
+    assert tool['mypy']['files'] == ['packages/*/src']
     assert tool['ty']['environment']['python-version'] == '3.10'
-    assert tool['ty']['environment']['extra-paths'] == [
-        './packages/di-effect-alpha/src',
-        './packages/di-effect-zeta/src',
-    ]
+    assert tool['ty']['environment']['extra-paths'] == ['./packages/legacy/src']
     assert tool['ruff']['target-version'] == 'py311'
     assert tool['ruff']['lint']['isort']['known-first-party'] == [
         'di_effect_alpha',
@@ -86,7 +83,7 @@ def test_run_updates_ty_extra_paths(monkeypatch, tmp_path):
     ]
 
 
-def test_run_check_detects_ty_extra_paths_drift(monkeypatch, tmp_path):
+def test_run_check_detects_mypy_files_drift(monkeypatch, tmp_path):
     _seed_repo(tmp_path)
     monkeypatch.setattr(sync_tooling_lists, 'repo_root', lambda: tmp_path)
     assert sync_tooling_lists._run(SimpleNamespace(check=False)) == 0  # noqa: SLF001
@@ -94,8 +91,8 @@ def test_run_check_detects_ty_extra_paths_drift(monkeypatch, tmp_path):
     pyproject_path = tmp_path / 'pyproject.toml'
     content = read_text(pyproject_path, encoding='utf-8')
     content = content.replace(
-        './packages/di-effect-alpha/src',
-        './packages/legacy/src',
+        '"packages/*/src",',
+        '"packages/legacy/src",',
         1,
     )
     write_text(pyproject_path, content, encoding='utf-8')
