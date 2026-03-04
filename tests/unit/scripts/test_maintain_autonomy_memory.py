@@ -66,3 +66,35 @@ def test_run_writes_report(monkeypatch, tmp_path):
     assert code == 0
     report_path = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'memory_maintenance_report.json'
     assert report_path.exists()
+
+
+def test_maintain_db_supports_vacuum_true(tmp_path):
+    db_path = tmp_path / 'learning.sqlite'
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            'CREATE TABLE learning_memory ('
+            'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+            'ts TEXT NOT NULL, '
+            'url TEXT NOT NULL, '
+            'host TEXT NOT NULL, '
+            'status TEXT NOT NULL, '
+            'digest TEXT, '
+            'snapshot_path TEXT, '
+            'payload_json TEXT NOT NULL'
+            ')'
+        )
+        ts = (datetime.now(timezone.utc) - timedelta(days=10)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        conn.execute(
+            'INSERT INTO learning_memory (ts, url, host, status, digest, snapshot_path, payload_json) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?)',
+            (ts, 'https://example.com', 'example.com', 'ok', None, None, '{}'),
+        )
+        conn.commit()
+    result = memory_maintenance._maintain_db(  # noqa: SLF001
+        db_path=db_path,
+        table='learning_memory',
+        ts_column='ts',
+        retention_days=5,
+        vacuum=True,
+    )
+    assert int(result['deleted_rows']) == 1

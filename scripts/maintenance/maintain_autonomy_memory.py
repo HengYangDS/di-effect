@@ -174,11 +174,11 @@ def _maintain_db(
             'DELETE FROM {0} WHERE {1} < ?'.format(table, ts_column),
             (cutoff_text,),
         )
-        deleted = before - _table_count(conn=conn, table=table)
-        if vacuum:
-            conn.execute('VACUUM')
         remaining = _table_count(conn=conn, table=table)
+        deleted = before - remaining
         conn.commit()
+    if vacuum:
+        _vacuum_db(db_path)
     return {
         'db_path': str(db_path),
         'table': table,
@@ -222,6 +222,13 @@ def _ensure_table(*, conn: sqlite3.Connection, table: str) -> None:
 def _table_count(*, conn: sqlite3.Connection, table: str) -> int:
     """Return table row count."""
     return int(conn.execute('SELECT COUNT(*) FROM {0}'.format(table)).fetchone()[0])
+
+
+def _vacuum_db(db_path: Path) -> None:
+    """Run SQLite VACUUM outside any active transaction."""
+    with sqlite3.connect(db_path) as conn:
+        conn.execute('VACUUM')
+        conn.commit()
 
 
 def _resolve_path(root: Path, value: str) -> Path:
