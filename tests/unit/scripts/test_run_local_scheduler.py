@@ -230,4 +230,5 @@ def test_scheduler_learning_job_runs_memory_maintenance(monkeypatch, tmp_path: P
     )
     assert exit_code == 0
     assert scheduled_jobs
+    assert all('<locals>' not in job.__qualname__ for job in scheduled_jobs)
     assert any(item['name'] == 'learning_memory_maintenance' for item in captured)

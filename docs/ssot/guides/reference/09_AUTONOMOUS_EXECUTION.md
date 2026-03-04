@@ -98,6 +98,19 @@ Unified control-plane command (recommended):
 python -m scripts.maintenance.manage_autonomy_service doctor --require-running --require-healthy --strict-audit
 ```
 
+Unified governance baseline (explicit service semantics):
+
+- Service metadata + canonical runtime paths are centralized in
+  `scripts/maintenance/autonomy_service_registry.py` (SSOT registry).
+- PID liveness checks are centralized in `scripts/maintenance/process_lifecycle.py` to prevent
+  Windows false-positive \"alive\" detection that can leave stale lock/state.
+- `manage_autonomy_service` writes `var/artifacts/autonomy/autonomy_service_report.json` with
+  scheduler status, doctor summary, audit snapshot, and service registry projection.
+- `audit_process_lifecycle --strict` is the repository-wide gate for unmanaged high-severity
+  detached-background process risks.
+- Recommended operator surface:
+  `manage_autonomy_service start|stop|status|enable-startup|disable-startup|doctor|recover`.
+
 Windows (Task Scheduler at logon):
 
 1. Create wrapper script under `var/tools/autonomy/startup/run_local_scheduler.cmd`:

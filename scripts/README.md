@@ -84,9 +84,14 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/manage_autonomy_service.py`: unified autonomy service control-plane for
   scheduler lifecycle + startup enable/disable/check + doctor/recover flows with consolidated
   runtime status report.
+- `scripts/maintenance/autonomy_service_registry.py`: SSOT registry for autonomy service metadata,
+  managed lifecycle-governed files, and canonical state/report paths used by control-plane and
+  audit tooling.
 - `scripts/maintenance/install_local_scheduler_startup.py`: install/check/remove platform startup
   registration for `run_local_scheduler` (Windows Task Scheduler / Linux systemd user / macOS
   launchd).
+- `scripts/maintenance/process_lifecycle.py`: shared cross-platform PID liveness probe used by
+  scheduler runtime and lifecycle manager to avoid stale-process false positives.
 - `scripts/maintenance/run_diff_validation.py`: run changed-scope policy + changed-tests validation
   and emit `var/artifacts/autonomy/diff_validation_report.json`.
 - `scripts/maintenance/maintain_autonomy_memory.py`: apply retention/vacuum maintenance for
