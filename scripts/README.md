@@ -128,6 +128,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   fallback when available; default pipeline: `.config/ci/gitlab-ci.local.yml`).
 - `scripts/run/run_ci_emulators.py`: unified readiness gate + executor for `act` and
   `gitlab-ci-local` lanes (`--mode check|github|gitlab|both`).
+  Multi-version tox lane uses `.config/ci/act.local.matrix.yml` and
+  `.config/ci/gitlab-ci.local.matrix.yml`.
 - `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to
   run the quant daily E2E; use `--env-file` to load integration env; use `--evidence-tag <tag>` to
   snapshot logs in `var/evidence/<tag>/`).
@@ -194,6 +196,7 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   across packages.
 - `scripts/checks/check_lock_platform_markers.py`: ensure platform-specific lock entries (for example
   `pywin32`) keep explicit platform markers.
+- `scripts/checks/check_ini_syntax.py`: validate parser-safe syntax for `.ini`/`.cfg` files.
 - `scripts/checks/check_cross_platform_compat.py`: detect cross-platform regressions in core
   workflows/docs and optionally apply safe drift fixes (`--fix`). Rules are configured in
   `.config/ci/cross-platform-compat.toml`; optional JSON report via `--report-path`.

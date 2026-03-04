@@ -1,0 +1,26 @@
+stages:
+  - compat
+
+python_compat_matrix:
+  stage: compat
+  image: python:${PYTHON_VERSION}
+  parallel:
+    matrix:
+      - PYTHON_VERSION: "3.6"
+      - PYTHON_VERSION: "3.7"
+      - PYTHON_VERSION: "3.8"
+      - PYTHON_VERSION: "3.9"
+      - PYTHON_VERSION: "3.10"
+      - PYTHON_VERSION: "3.11"
+      - PYTHON_VERSION: "3.12"
+      - PYTHON_VERSION: "3.13"
+  script:
+    - |
+      if [ "${PYTHON_VERSION}" = "3.6" ] || [ "${PYTHON_VERSION}" = "3.7" ]; then
+        python -m pip install --upgrade "pip<24"
+      else
+        python -m pip install --upgrade pip
+      fi
+    - python -m pip install -r .config/requirements/requirements-dev.txt
+    - export TOX_ENV="py$(echo "${PYTHON_VERSION}" | tr -d '.')"
+    - python -m tox -e "${TOX_ENV}" --skip-missing-interpreters false

@@ -52,6 +52,9 @@ docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators github --act-dr
 
 # Optional: list local GitLab jobs (default pipeline: .config/ci/gitlab-ci.local.yml)
 docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators gitlab --gitlab-list-jobs
+
+# Run both local multi-version tox matrix lanes (py36-py313)
+docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
 ```
 
 ---

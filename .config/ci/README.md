@@ -17,7 +17,9 @@ or `just ci` when task runners are available).
 - github-actions.yml.template
 - gitlab-ci.yml.template
 - act.local.yml
+- act.local.matrix.yml
 - gitlab-ci.local.yml
+- gitlab-ci.local.matrix.yml
 - justfile-ci.py.template
 - renovate.json.template
 
@@ -56,6 +58,12 @@ or `just ci` when task runners are available).
 - GitHub Actions local emulator: `python -m scripts.run.run_act`
 - GitLab local emulator: `python -m scripts.run.run_gitlab_ci_local`
 - Unified emulator entrypoint: `python -m scripts.run.run_ci_emulators --mode check|github|gitlab|both`
+- Local GitHub emulator matrix lane (tox py36-py313):
+  `python -m scripts.run.run_ci_emulators --mode github --act-workflow .config/ci/act.local.matrix.yml`
+- Local GitLab emulator matrix lane (tox py36-py313):
+  `python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`
+- Run both local matrix lanes:
+  `python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`
 
 ---
 
@@ -144,5 +152,8 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 ## Notes
 
 - Matrix jobs (py36-py313) run a fast test pass to enforce compatibility.
+- Local matrix emulator templates (`act.local.matrix.yml`, `gitlab-ci.local.matrix.yml`) execute
+  `tox -e pyXY --skip-missing-interpreters false` per Python version to guarantee tox coverage even
+  when the default Docker runtime image is single-version (`python:3.12-slim`).
 - GitLab template assumes Linux container runners; use custom runners when adding Windows/macOS jobs.
 - Policy jobs include the IDE sync check (SSOT-29) against `.config/ide/pycharm`.

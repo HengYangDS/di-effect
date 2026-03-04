@@ -44,6 +44,10 @@ repos:
   - id: pretty-format-yaml
     args: [--autofix, --indent, "2", --preserve-quotes]
     exclude: ^\.config/lint/markdown/\.markdownlint-cli2\.yaml$
+  - id: pretty-format-ini
+    args: [--autofix]
+  - id: pretty-format-ini
+    alias: pretty-format-ini-check
 - repo: https://github.com/adrienverge/yamllint
   rev: v1.35.1
   hooks:
@@ -101,6 +105,23 @@ repos:
       # ------------------------------------------------------------------------
       # Code Quality
       # ------------------------------------------------------------------------
+  - id: format-justfile
+    name: Format justfile
+    entry: just --unstable --fmt
+    language: system
+    pass_filenames: false
+    files: ^justfile$
+  - id: lint-justfile
+    name: Lint justfile
+    entry: just --unstable --fmt --check
+    language: system
+    pass_filenames: false
+    files: ^justfile$
+  - id: check-ini-syntax
+    name: Check INI syntax
+    entry: python -m scripts.checks.check_ini_syntax
+    language: system
+    files: \.(ini|cfg)$
   - id: spectral
     name: Spectral lint (JSON/YAML schemas)
     entry: npx --yes @stoplight/spectral-cli@6.15.0 lint

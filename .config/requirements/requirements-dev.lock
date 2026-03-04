@@ -281,6 +281,8 @@ ruamel-yaml==0.19.1
     # via mdformat-frontmatter
 ruff==0.15.1
     # via -r .config/requirements/requirements-dev.txt
+rust-just==1.46.0
+    # via -r .config/requirements/requirements-dev.txt
 shellingham==1.5.4
     # via typer
 six==1.17.0

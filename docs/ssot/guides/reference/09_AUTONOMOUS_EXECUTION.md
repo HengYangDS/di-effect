@@ -124,12 +124,16 @@ Docker runtime substrate:
 - Compose runtime mounts `/var/run/docker.sock` to support CI emulation from inside container.
 - Local emulator defaults are pinned to repo-local files:
   `.config/ci/act.local.yml` and `.config/ci/gitlab-ci.local.yml`.
+- Local tox compatibility matrix lanes are pinned to:
+  `.config/ci/act.local.matrix.yml` and `.config/ci/gitlab-ci.local.matrix.yml`.
 - Optional tmux dashboard (after runtime start):
   `docker exec -it di-effect-autonomy-runtime autonomy-tmux`.
 - CI emulator readiness check (after runtime start):
   `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators check`.
 - Execute both emulator lanes (after runtime start):
   `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both`.
+- Execute both tox compatibility matrix lanes (after runtime start):
+  `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`.
 
 Unified governance baseline (explicit service semantics):
 
