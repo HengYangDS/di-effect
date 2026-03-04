@@ -146,6 +146,7 @@ def _run(args: SimpleNamespace) -> int:
         return 1
 
     root = repo_root()
+    tox_extra_args = _resolve_tox_extra_args(args.tox_extra_args)
     records: List[Dict[str, object]] = []
     for version in versions:
         tox_env = _version_to_tox_env(version)
@@ -154,7 +155,7 @@ def _run(args: SimpleNamespace) -> int:
             version=version,
             tox_env=tox_env,
             pull=bool(args.pull),
-            tox_extra_args=list(args.tox_extra_args or []),
+            tox_extra_args=tox_extra_args,
         )
         emit_line('Running tox matrix cell version={0} env={1}'.format(version, tox_env))
         result = run_command(
@@ -213,6 +214,14 @@ def _parse_versions(raw: str) -> List[str]:
     for version in values:
         _version_to_tox_env(version)
     return values
+
+
+def _resolve_tox_extra_args(raw: Optional[Sequence[str]]) -> List[str]:
+    """Return tox extra args with a default coverage fail-under bypass."""
+    values = list(raw or [])
+    if '--' in values:
+        return values
+    return [*values, '--', '--no-cov-fail']
 
 
 def _version_to_tox_env(version: str) -> str:

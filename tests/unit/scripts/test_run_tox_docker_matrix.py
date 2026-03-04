@@ -39,6 +39,21 @@ def test_build_docker_command_without_pull(tmp_path: Path):
     assert '--skip-missing-interpreters false' in command[-1]
 
 
+def test_resolve_tox_extra_args_adds_default_no_cov_fail():
+    values = run_tox_docker_matrix._resolve_tox_extra_args([])  # noqa: SLF001
+    assert values == ['--', '--no-cov-fail']
+
+
+def test_resolve_tox_extra_args_appends_default_when_passthrough_missing():
+    values = run_tox_docker_matrix._resolve_tox_extra_args(['-q'])  # noqa: SLF001
+    assert values == ['-q', '--', '--no-cov-fail']
+
+
+def test_resolve_tox_extra_args_respects_explicit_passthrough():
+    values = run_tox_docker_matrix._resolve_tox_extra_args(['--', '--maxfail', '1'])  # noqa: SLF001
+    assert values == ['--', '--maxfail', '1']
+
+
 def test_run_fails_when_supported_version_set_is_partial(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(run_tox_docker_matrix, 'repo_root', lambda: tmp_path)
     args = SimpleNamespace(
