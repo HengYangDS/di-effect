@@ -36,10 +36,16 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   `var/artifacts/skills/opportunity_weights.json`; supports
   `--profile interactive|supervised|unattended` and applies drift guard caps for gradual
   self-evolution.
+- `scripts/maintenance/tune_skill_sync_policy.py`: auto-tune unattended sync thresholds
+  (`min-priority-score`, `min-confidence`, `min-expected-roi`) from historical opportunity task
+  outcomes and write `var/artifacts/skills/opportunity_sync_policy.json` with drift-guarded
+  updates.
 - `scripts/maintenance/sync_skill_evolution_tasks.py`: convert top-ranked skill opportunities into
   deduplicated DECP-2 tasks (create/reopen) and emit
   `var/artifacts/skills/opportunity_tasks.json` for unattended loop tracing. Supports risk filters
-  (`--min-priority-score`, `--min-confidence`, `--min-expected-roi`) to suppress noisy automation.
+  (`--min-priority-score`, `--min-confidence`, `--min-expected-roi`) to suppress noisy automation,
+  `--policy-json` for learned defaults, `--apply-mode canary` for create-action canary rollouts,
+  and decision diagnostics (`planning.skip_reasons`) for closed-loop tuning.
 - `scripts/maintenance/auto_optimize_docs.py`: discover Markdown/Mermaid optimization opportunities
   on changed docs, auto-apply safe normalizations + Mermaid agentic optimization, then run
   post-checks and emit a report at `var/artifacts/docs/auto-optimize/report.json`.

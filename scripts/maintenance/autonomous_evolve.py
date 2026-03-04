@@ -680,6 +680,18 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
 
 def _sync_steps(*, include_docs: bool, skill_tune_profile: str) -> List[Dict[str, object]]:
     """Return sync steps."""
+    apply_mode, canary_create_limit = _sync_apply_mode(skill_tune_profile)
+    sync_skill_command: List[str] = [
+        sys.executable,
+        'scripts/maintenance/sync_skill_evolution_tasks.py',
+        '--apply',
+        '--policy-json',
+        'var/artifacts/skills/opportunity_sync_policy.json',
+        '--apply-mode',
+        apply_mode,
+    ]
+    if apply_mode == 'canary':
+        sync_skill_command.extend(['--canary-create-limit', str(canary_create_limit)])
     steps = [
         {
             'name': 'mcp_gate_validate',
@@ -807,16 +819,21 @@ def _sync_steps(*, include_docs: bool, skill_tune_profile: str) -> List[Dict[str
             'command': [sys.executable, 'scripts/maintenance/discover_skill_opportunities.py'],
         },
         {
+            'name': 'tune_skill_sync_policy',
+            'command': [
+                sys.executable,
+                'scripts/maintenance/tune_skill_sync_policy.py',
+                '--profile',
+                skill_tune_profile,
+            ],
+        },
+        {
             'name': 'discover_refactor_opportunities',
             'command': [sys.executable, 'scripts/maintenance/discover_refactor_opportunities.py'],
         },
         {
             'name': 'sync_skill_evolution_tasks',
-            'command': [
-                sys.executable,
-                'scripts/maintenance/sync_skill_evolution_tasks.py',
-                '--apply',
-            ],
+            'command': sync_skill_command,
         },
         {
             'name': 'sync_refactor_opportunity_tasks',
@@ -830,6 +847,15 @@ def _sync_steps(*, include_docs: bool, skill_tune_profile: str) -> List[Dict[str
     if include_docs:
         return steps
     return [step for step in steps if str(step.get('name', '')) not in SYNC_DOC_STEP_NAMES]
+
+
+def _sync_apply_mode(skill_tune_profile: str) -> Tuple[str, int]:
+    """Map tune profile to unattended apply mode for skill task sync."""
+    if skill_tune_profile == 'interactive':
+        return 'full', 0
+    if skill_tune_profile == 'supervised':
+        return 'canary', 2
+    return 'canary', 1
 
 
 def _maintenance_steps(

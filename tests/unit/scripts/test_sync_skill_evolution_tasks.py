@@ -212,3 +212,96 @@ def test_build_plan_skips_create_when_promotion_not_ready():
         min_expected_roi=0.25,
     )
     assert plan == []
+
+
+def test_build_plan_with_diagnostics_tracks_skip_reasons_and_canary_limit():
+    opportunities = [
+        {
+            'id': 'create:di-effect-canary-1:docs-governance',
+            'domain': 'docs-governance',
+            'action': 'create',
+            'suggested_skill_name': 'di-effect-canary-1',
+            'score': 80,
+            'priority_score': 82,
+            'confidence': 0.80,
+            'expected_roi': 0.70,
+            'trend': 'new',
+            'promotion_ready': True,
+            'rationale': 'first create candidate',
+        },
+        {
+            'id': 'create:di-effect-canary-2:docs-governance',
+            'domain': 'docs-governance',
+            'action': 'create',
+            'suggested_skill_name': 'di-effect-canary-2',
+            'score': 79,
+            'priority_score': 81,
+            'confidence': 0.79,
+            'expected_roi': 0.68,
+            'trend': 'new',
+            'promotion_ready': True,
+            'rationale': 'second create candidate',
+        },
+        {
+            'id': 'update:di-effect-quality-gate-triage:quality-gates',
+            'domain': 'quality-gates',
+            'action': 'update',
+            'target_skill': 'di-effect-quality-gate-triage',
+            'score': 12,
+            'priority_score': 18,
+            'confidence': 0.40,
+            'expected_roi': 0.20,
+            'trend': 'flat',
+            'rationale': 'below thresholds',
+        },
+    ]
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=opportunities,
+        tasks={},
+        score_threshold=20,
+        reactivate_threshold=35,
+        max_actions=5,
+        min_priority_score=20,
+        min_confidence=0.45,
+        min_expected_roi=0.25,
+        apply_mode='canary',
+        canary_create_limit=1,
+    )
+    assert len(plan) == 1
+    assert plan[0]['operation'] == 'create'
+    assert diagnostics['skip_reasons']['canary_create_limited'] == 1
+    assert diagnostics['skip_reasons']['below_score_threshold'] == 1
+    assert diagnostics['canary_create_planned'] == 1
+
+
+def test_resolve_thresholds_prefers_cli_then_policy_then_default():
+    policy_payload = {
+        'thresholds': {
+            'min_priority_score': 31,
+            'min_confidence': 0.61,
+            'min_expected_roi': 0.44,
+        }
+    }
+    args = type(
+        'Args',
+        (),
+        {
+            'min_priority_score': None,
+            'min_confidence': None,
+            'min_expected_roi': None,
+        },
+    )()
+    resolved = sync._resolve_thresholds(args=args, policy_payload=policy_payload)  # noqa: SLF001
+    assert resolved['min_priority_score'] == 31
+    assert resolved['min_confidence'] == 0.61
+    assert resolved['min_expected_roi'] == 0.44
+    assert resolved['sources']['min_priority_score'] == 'policy'
+
+    args.min_priority_score = 27
+    args.min_confidence = 0.52
+    args.min_expected_roi = 0.33
+    resolved_cli = sync._resolve_thresholds(args=args, policy_payload=policy_payload)  # noqa: SLF001
+    assert resolved_cli['min_priority_score'] == 27
+    assert resolved_cli['min_confidence'] == 0.52
+    assert resolved_cli['min_expected_roi'] == 0.33
+    assert resolved_cli['sources']['min_confidence'] == 'cli'

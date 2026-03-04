@@ -17,9 +17,10 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 1. Discover opportunities from telemetry.
 1. Run `python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended`.
 1. Run `python -m scripts.maintenance.discover_skill_opportunities`.
+1. Run `python -m scripts.maintenance.tune_skill_sync_policy --profile unattended`.
 1. Review `var/artifacts/skills/opportunities.json` and `opportunities.md`.
 1. Sync top opportunities into DECP-2 backlog.
-1. Run `python -m scripts.maintenance.sync_skill_evolution_tasks --apply`.
+1. Run `python -m scripts.maintenance.sync_skill_evolution_tasks --apply --policy-json var/artifacts/skills/opportunity_sync_policy.json --apply-mode canary --canary-create-limit 1`.
 1. Review `var/artifacts/skills/opportunity_tasks.json`.
 1. Classify top items.
 1. `action=update`: patch existing skill (`SKILL.md`, `agents/openai.yaml`, references).
@@ -40,6 +41,10 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 - Treat repeated domain signals without mapped skill as `create` candidates.
 - For dynamic domains, require repeated evidence across runs before creating a new skill.
 - Prioritize by `priority_score` with `confidence` and `expected_roi`, not raw score only.
+- Use learned sync policy thresholds from `opportunity_sync_policy.json` before default static
+  thresholds.
+- In unattended mode, default to `apply-mode=canary` and cap create actions per run.
+- Inspect `planning.skip_reasons` in sync report and feed it back to policy tuning.
 - Require `promotion_ready=true` for unattended `action=create` dispatch.
 - Do not auto-retire skills in one pass; mark as deprecate candidate and observe one more cycle.
 - Keep skill edits small and testable; avoid broad multi-domain monolithic skills.

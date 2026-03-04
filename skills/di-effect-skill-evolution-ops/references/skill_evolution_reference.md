@@ -54,6 +54,15 @@ Drift guard:
 - Domain multipliers are capped per run (`max_domain_delta`).
 - Missing domain multipliers decay back to `1.0` gradually instead of dropping abruptly.
 
+Sync policy tuning (`tune_skill_sync_policy.py`):
+
+- Learns unattended sync thresholds (`min_priority_score`, `min_confidence`, `min_expected_roi`)
+  from historical task lifecycle outcomes.
+- Optimizes thresholds against selected success, positive recall, and projected opportunity volume.
+- Applies drift guard caps (`max_priority_delta`, `max_confidence_delta`, `max_roi_delta`) to
+  prevent abrupt threshold swings.
+- Produces `var/artifacts/skills/opportunity_sync_policy.json` for downstream task sync defaults.
+
 Output action:
 
 - `update`: mapped skill exists.
@@ -80,6 +89,9 @@ python -m scripts.maintenance.tune_skill_opportunity_weights \
 # Run discovery with defaults
 python -m scripts.maintenance.discover_skill_opportunities
 
+# Learn unattended sync thresholds from outcomes
+python -m scripts.maintenance.tune_skill_sync_policy --profile unattended
+
 # Sync ranked opportunities into DECP-2 tasks (create/reopen)
 python -m scripts.maintenance.sync_skill_evolution_tasks --apply
 
@@ -88,6 +100,12 @@ python -m scripts.maintenance.sync_skill_evolution_tasks --apply \
   --min-priority-score 20 \
   --min-confidence 0.45 \
   --min-expected-roi 0.25
+
+# Sync with learned policy defaults + canary rollout
+python -m scripts.maintenance.sync_skill_evolution_tasks --apply \
+  --policy-json var/artifacts/skills/opportunity_sync_policy.json \
+  --apply-mode canary \
+  --canary-create-limit 1
 
 # Wider telemetry window
 python -m scripts.maintenance.discover_skill_opportunities --window-days 30 --top 20
@@ -107,12 +125,16 @@ python -m scripts.maintenance.discover_skill_opportunities \
 1. `scripts/maintenance/autonomous_evolve.py` sync phase runs weight tuning first with
    profile-aware mapping (`daily->unattended`, `weekly->supervised`, `full->interactive`).
 1. `scripts/maintenance/autonomous_evolve.py` sync phase already runs discovery.
+1. `scripts/maintenance/autonomous_evolve.py` sync phase runs sync-policy tuning before task sync.
 1. Schedule opportunity->task sync:
-1. `scripts/maintenance/autonomous_evolve.py` sync phase runs task sync with `--apply`.
+1. `scripts/maintenance/autonomous_evolve.py` sync phase runs task sync with
+   `--policy-json ... --apply-mode canary` (profile aware).
 1. Review ranked opportunities:
 1. `var/artifacts/skills/opportunities.md`
 1. Review generated backlog actions:
 1. `var/artifacts/skills/opportunity_tasks.json`
+1. Review skip diagnostics:
+1. `opportunity_tasks.json -> planning.skip_reasons` and `planning.skipped`.
 1. Execute top N items:
 1. Update existing skill or scaffold a new one.
 1. Validate changed skills:

@@ -67,6 +67,44 @@ def test_sync_steps_pass_tune_profile_into_command():
     assert 'supervised' in command
 
 
+def test_sync_steps_include_sync_policy_tuning_step():
+    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+        include_docs=False,
+        skill_tune_profile='unattended',
+    )
+    names = [str(step.get('name', '')) for step in steps]
+    assert 'tune_skill_sync_policy' in names
+
+
+def test_sync_steps_unattended_uses_canary_policy_sync_mode():
+    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+        include_docs=False,
+        skill_tune_profile='unattended',
+    )
+    sync_step = next(step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks')
+    command = sync_step.get('command')
+    assert isinstance(command, list)
+    assert '--policy-json' in command
+    assert 'var/artifacts/skills/opportunity_sync_policy.json' in command
+    assert '--apply-mode' in command
+    assert 'canary' in command
+    assert '--canary-create-limit' in command
+    assert '1' in command
+
+
+def test_sync_steps_interactive_uses_full_sync_mode():
+    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+        include_docs=False,
+        skill_tune_profile='interactive',
+    )
+    sync_step = next(step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks')
+    command = sync_step.get('command')
+    assert isinstance(command, list)
+    assert '--apply-mode' in command
+    assert 'full' in command
+    assert '--canary-create-limit' not in command
+
+
 def test_resolve_skill_tune_profile_uses_run_profile_default():
     args = SimpleNamespace(profile='weekly', skill_tune_profile=None)
     assert autonomous_evolve._resolve_skill_tune_profile(args) == 'supervised'  # noqa: SLF001
