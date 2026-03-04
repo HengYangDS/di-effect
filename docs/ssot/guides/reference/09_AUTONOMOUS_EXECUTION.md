@@ -115,7 +115,7 @@ Unified governance baseline (explicit service semantics):
 - `audit_process_lifecycle --strict` is the repository-wide gate for unmanaged high-severity
   detached-background process risks.
 - Recommended operator surface:
-  `manage_autonomy_service start|stop|status|enable-startup|disable-startup|doctor|recover`.
+  `manage_autonomy_service start|stop|status|reap-orphans|enable-startup|disable-startup|doctor|recover`.
 
 Windows (Task Scheduler at logon):
 
