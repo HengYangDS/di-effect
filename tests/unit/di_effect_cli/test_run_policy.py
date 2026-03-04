@@ -6,6 +6,8 @@
 
 import json
 
+import pytest
+
 from scripts.run import run_policy as run_policy_module
 
 # ============================================================================
@@ -72,3 +74,26 @@ def test_policy_steps_include_process_lifecycle_audit(tmp_path):
     command = target['command']
     assert 'scripts/maintenance/audit_process_lifecycle.py' in command
     assert '--strict' in command
+
+
+def test_policy_steps_include_ty_gate_when_supported(tmp_path):
+    if run_policy_module.sys.version_info < (3, 8):
+        pytest.skip('ty gate requires Python 3.8+')
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=False,
+        base=None,
+        head=None,
+        root=tmp_path,
+        changed_files=None,
+        docs_scoped_files=None,
+        docs_changed_only=False,
+        mypy_changed_only=False,
+        cli_changed_only=False,
+        flags={},
+        policy_mode='full',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    labels = {step['label'] for step in steps}
+    assert 'Check ty' in labels

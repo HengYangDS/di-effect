@@ -700,7 +700,7 @@ def _collect_docker_ci_toolchain_status(
 
     probe_code = (
         'import json, os, shutil;'
-        "tools=['act','docker','just','node','npm','npx','gitlab-ci-local','glci','actionlint','yq','fd'];"
+        "tools=['act','docker','just','node','npm','npx','gitlab-ci-local','glci','actionlint','yq','fd','mypy','ty'];"
         'availability={name: bool(shutil.which(name)) for name in tools};'
         "sock='/var/run/docker.sock';"
         'socket_exists=os.path.exists(sock);'
@@ -709,6 +709,7 @@ def _collect_docker_ci_toolchain_status(
         "data={'checked': True, 'availability': availability, 'docker_socket_path': sock, 'docker_socket_exists': socket_exists, 'docker_socket_rw': socket_rw, 'gitlab_ci_local_available': bool(gitlab_available)};"
         "data['act_ready']=bool(availability.get('act') and availability.get('docker') and socket_rw);"
         "data['gitlab_ready']=bool(data['gitlab_ci_local_available'] and availability.get('docker') and socket_rw);"
+        "data['type_gates_ready']=bool(availability.get('mypy') and availability.get('ty'));"
         "data['ci_emulation_ready']=bool(data['act_ready'] and data['gitlab_ready']);"
         'print(json.dumps(data, ensure_ascii=True))'
     )

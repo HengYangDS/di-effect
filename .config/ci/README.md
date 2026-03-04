@@ -76,6 +76,7 @@ or `just ci` when task runners are available).
   `--auto-sync-skill-tasks`.
 - Policy includes `check_ci_template_consistency`, so GitHub/GitLab templates must keep shared
   policy/pre-commit/docs/test/benchmark command tokens aligned.
+- Policy type gates run `mypy` plus supplemental `ty` (Python 3.8+).
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1` scopes markdown/doc checks to changed markdown files.
 - Fast Mermaid gate performance cap can be tuned with `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS`.
   Threshold source priority is:

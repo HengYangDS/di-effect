@@ -120,6 +120,7 @@ Docker runtime substrate:
 - Image: `tools/autonomy/Dockerfile`
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
 - CI emulator toolchain in image includes `act`, `gitlab-ci-local`, `actionlint`, and `bun`.
+- Type-check toolchain in image includes `mypy` + supplemental `ty` (Python 3.8+ lane).
 - Compose runtime mounts `/var/run/docker.sock` to support CI emulation from inside container.
 - Local emulator defaults are pinned to repo-local files:
   `.config/ci/act.local.yml` and `.config/ci/gitlab-ci.local.yml`.

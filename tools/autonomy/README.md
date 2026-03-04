@@ -12,6 +12,7 @@ Docker-first runtime substrate for unattended autonomy scheduling.
   available).
 - CI emulation helper inside container: `autonomy-ci-emulators [check|github|gitlab|both]`.
 - Installed CI tools in image: `act`, `gitlab-ci-local`, `actionlint`, `bun`.
+- Installed type gates in image (via dev requirements): `mypy` + `ty`.
 
 ---
 
@@ -63,6 +64,8 @@ docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators gitlab --gitlab
   `gitlab-ci-local` can run against host Docker daemon.
 - `manage_autonomy_runtime doctor --runtime auto --require-ci-emulation` enforces CI emulator
   readiness (`act`, `gitlab-ci-local`, docker socket access) when docker runtime is running.
+- Doctor report also exposes `docker_ci_toolchain.type_gates_ready` (`mypy` + `ty`) for runtime
+  toolchain observability.
 - Startup registration actions (`enable-startup`, `disable-startup`, `startup-status`) are host
   local controls and are delegated to `manage_autonomy_service`.
 - Legacy Windows scheduled tasks (`di-effect-autonomous-*`) are outside the canonical runtime path.

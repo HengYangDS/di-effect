@@ -612,6 +612,33 @@ def _append_mypy_step(
     )
 
 
+def _append_ty_step(
+    steps: List[dict],
+    *,
+    root: Path,
+    changed_files: Optional[List[str]],
+    ty_changed_only: bool,
+) -> None:
+    """Append the ty policy step when applicable."""
+    if sys.version_info < (3, 8):
+        return
+    ty_targets: Optional[List[str]] = None
+    if ty_changed_only and changed_files is not None:
+        ty_targets = _collect_changed_package_python_targets(root, changed_files)
+        if not ty_targets:
+            return
+    command = [sys.executable, 'scripts/run/run_ty.py']
+    if ty_targets:
+        command.extend(ty_targets)
+    steps.append(
+        _make_step(
+            'Check ty',
+            command,
+            requires=['python', 'pyproject'],
+        )
+    )
+
+
 def _build_py36_step(
     root: Path,
     *,
@@ -1499,6 +1526,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         root=root,
         changed_files=changed_files,
         mypy_changed_only=mypy_changed_only,
+    )
+    _append_ty_step(
+        steps,
+        root=root,
+        changed_files=changed_files,
+        ty_changed_only=mypy_changed_only,
     )
     if policy_mode == _POLICY_MODE_LOCAL and changed_only and changed_files is not None:
         _apply_local_overrides(steps)

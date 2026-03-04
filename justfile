@@ -25,10 +25,15 @@ policy:
 lint:
   python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py
   python -m scripts.run.run_mypy
+  python -m scripts.run.run_ty
   python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py
 
 type-check:
   python -m scripts.run.run_mypy
+  python -m scripts.run.run_ty
+
+ty-check:
+  python -m scripts.run.run_ty
 
 format:
   python -m ruff format packages scripts tests examples tools docs conftest.py sitecustomize.py
