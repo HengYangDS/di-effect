@@ -59,6 +59,7 @@ _DEFAULTS = SimpleNamespace(
     jobstore_path='var/tools/autonomy/scheduler/jobs.sqlite',
     cycle_command_module='scripts.maintenance.run_single_agent_orchestrator',
 )
+_SCHEDULER_RUNTIME: Optional[Dict[str, object]] = None
 
 # ============================================================================
 # CLI
@@ -333,100 +334,21 @@ def _run_scheduler_loop(  # noqa: PLR0913
         'cooldown_minutes': int(args.cooldown_minutes),
     }
     control: Dict[str, object] = {'stop_requested': False}
-
-    def _guarded_run(*, name: str, command: Sequence[str]) -> Dict[str, object]:
-        if not _health_allows_run(health):
-            skipped = {
-                'name': name,
-                'started_at': _utc_now(),
-                'finished_at': _utc_now(),
-                'exit_code': 0,
-                'command': list(command),
-                'stdout': '',
-                'stderr': '',
-                'status': 'skipped_circuit_open',
-                'circuit_open_until': health.get('circuit_open_until'),
-            }
-            _append_jsonl(report_path, skipped)
-            _write_state_file(
-                state_path,
-                {
-                    'updated_at': _utc_now(),
-                    'status': 'running',
-                    'pid': os.getpid(),
-                    'health': dict(health),
-                },
-            )
-            return skipped
-        result = _run_job_command(root=root, name=name, command=command, report_path=report_path)
-        _update_health(health=health, result=result)
-        _write_state_file(
-            state_path,
-            {
-                'updated_at': _utc_now(),
-                'status': 'running',
-                'pid': os.getpid(),
-                'health': dict(health),
-            },
-        )
-        return result
-
-    def _cycle_job() -> None:
-        result = _guarded_run(name='single_agent_cycle', command=_build_cycle_command(args))
-        _write_heartbeat(
-            heartbeat_path,
-            {
-                'status': 'running',
-                'updated_at': _utc_now(),
-                'last_job': result,
-                'health': dict(health),
-                'pid': os.getpid(),
-            },
-        )
-
-    def _heartbeat_job() -> None:
-        _write_heartbeat(
-            heartbeat_path,
-            {
-                'status': 'running',
-                'updated_at': _utc_now(),
-                'pid': os.getpid(),
-                'health': dict(health),
-            },
-        )
-
-    def _stop_signal_job() -> None:
-        if bool(control.get('stop_requested')):
-            return
-        if not stop_signal_path.exists():
-            return
-        control['stop_requested'] = True
-        _write_state_file(
-            state_path,
-            {
-                'updated_at': _utc_now(),
-                'status': 'stopping',
-                'pid': os.getpid(),
-                'reason': 'stop_signal',
-                'health': dict(health),
-            },
-        )
-        _write_heartbeat(
-            heartbeat_path,
-            {
-                'status': 'stopping',
-                'updated_at': _utc_now(),
-                'pid': os.getpid(),
-                'reason': 'stop_signal',
-                'health': dict(health),
-            },
-        )
-        emit_line('Stop signal detected; shutting down local scheduler.')
-        with suppress(Exception):
-            scheduler.shutdown(wait=False)
+    _set_scheduler_runtime(
+        root=root,
+        args=args,
+        stop_signal_path=stop_signal_path,
+        heartbeat_path=heartbeat_path,
+        report_path=report_path,
+        state_path=state_path,
+        health=health,
+        control=control,
+        scheduler=scheduler,
+    )
+    stop_watch_seconds = max(2, min(10, int(args.heartbeat_seconds)))
 
     scheduler.add_job(
-        _heartbeat_job,
+        _scheduler_job_heartbeat,
         trigger='interval',
         seconds=max(10, int(args.heartbeat_seconds)),
         id='heartbeat',
@@ -436,18 +358,18 @@ def _run_scheduler_loop(  # noqa: PLR0913
         misfire_grace_time=max(10, int(args.heartbeat_seconds) * 2),
     )
     scheduler.add_job(
-        _stop_signal_job,
+        _scheduler_job_stop_signal,
         trigger='interval',
-        seconds=max(10, int(args.heartbeat_seconds)),
+        seconds=stop_watch_seconds,
         id='stop_signal_watch',
         replace_existing=True,
         max_instances=1,
         coalesce=True,
-        misfire_grace_time=max(10, int(args.heartbeat_seconds) * 2),
+        misfire_grace_time=max(10, stop_watch_seconds * 3),
     )
 
     scheduler.add_job(
-        _cycle_job,
+        _scheduler_job_cycle,
         trigger='interval',
         minutes=int(args.interval_minutes),
         id='single_agent_cycle',
@@ -458,23 +380,8 @@ def _run_scheduler_loop(  # noqa: PLR0913
     )
 
     if bool(args.enable_dirty_poll):
-
-        def _poll_job() -> None:
-            _guarded_run(
-                name='dirty_poll',
-                command=[
-                    sys.executable,
-                    '-m',
-                    'scripts.maintenance.run_autonomous_if_dirty',
-                    '--once',
-                    '--profile',
-                    str(args.profile).strip().lower(),
-                    '--continue-on-failure',
-                ],
-            )
-
         scheduler.add_job(
-            _poll_job,
+            _scheduler_job_dirty_poll,
             trigger='interval',
             minutes=int(args.dirty_poll_minutes),
             id='dirty_poll',
@@ -485,37 +392,8 @@ def _run_scheduler_loop(  # noqa: PLR0913
         )
 
     if bool(args.enable_learning):
-
-        def _learning_job() -> None:
-            _guarded_run(
-                name='learning_tune',
-                command=[
-                    sys.executable,
-                    '-m',
-                    'scripts.maintenance.tune_skill_opportunity_weights',
-                    '--profile',
-                    'unattended',
-                ],
-            )
-            _guarded_run(
-                name='learning_ingest',
-                command=[
-                    sys.executable,
-                    '-m',
-                    'scripts.maintenance.ingest_external_knowledge',
-                ],
-            )
-            _guarded_run(
-                name='learning_memory_maintenance',
-                command=[
-                    sys.executable,
-                    '-m',
-                    'scripts.maintenance.maintain_autonomy_memory',
-                ],
-            )
-
         scheduler.add_job(
-            _learning_job,
+            _scheduler_job_learning,
             trigger='interval',
             minutes=int(args.learning_minutes),
             id='learning_tune',
@@ -554,6 +432,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
     except KeyboardInterrupt:
         emit_line('Local scheduler interrupted by user.')
     finally:
+        _clear_scheduler_runtime()
         _clear_stop_signal(stop_signal_path)
         _write_state_file(
             state_path,
@@ -572,6 +451,224 @@ def _run_scheduler_loop(  # noqa: PLR0913
             },
         )
     return 0
+
+
+def _set_scheduler_runtime(**runtime: object) -> None:
+    """Store scheduler runtime context for module-level jobs."""
+    global _SCHEDULER_RUNTIME
+    _SCHEDULER_RUNTIME = dict(runtime)
+
+
+def _clear_scheduler_runtime() -> None:
+    """Clear scheduler runtime context."""
+    global _SCHEDULER_RUNTIME
+    _SCHEDULER_RUNTIME = None
+
+
+def _scheduler_runtime() -> Dict[str, object]:
+    """Return scheduler runtime context."""
+    runtime = _SCHEDULER_RUNTIME
+    if not isinstance(runtime, dict):
+        raise RuntimeError('scheduler runtime not initialized')
+    return runtime
+
+
+def _scheduler_health_snapshot() -> Dict[str, object]:
+    """Read health snapshot from runtime context."""
+    runtime = _scheduler_runtime()
+    health = runtime.get('health')
+    if not isinstance(health, dict):
+        return {}
+    return dict(health)
+
+
+def _guarded_runtime_run(*, name: str, command: Sequence[str]) -> Dict[str, object]:
+    """Run one scheduler job with circuit-breaker handling."""
+    runtime = _scheduler_runtime()
+    health = runtime.get('health')
+    if not isinstance(health, dict):
+        raise RuntimeError('scheduler health state missing')
+    report_path = runtime.get('report_path')
+    if not isinstance(report_path, Path):
+        raise RuntimeError('scheduler report path missing')
+    state_path = runtime.get('state_path')
+    if not isinstance(state_path, Path):
+        raise RuntimeError('scheduler state path missing')
+    root = runtime.get('root')
+    if not isinstance(root, Path):
+        raise RuntimeError('scheduler root path missing')
+
+    if not _health_allows_run(health):
+        skipped = {
+            'name': name,
+            'started_at': _utc_now(),
+            'finished_at': _utc_now(),
+            'exit_code': 0,
+            'command': list(command),
+            'stdout': '',
+            'stderr': '',
+            'status': 'skipped_circuit_open',
+            'circuit_open_until': health.get('circuit_open_until'),
+        }
+        _append_jsonl(report_path, skipped)
+        _write_state_file(
+            state_path,
+            {
+                'updated_at': _utc_now(),
+                'status': 'running',
+                'pid': os.getpid(),
+                'health': dict(health),
+            },
+        )
+        return skipped
+
+    result = _run_job_command(root=root, name=name, command=command, report_path=report_path)
+    _update_health(health=health, result=result)
+    _write_state_file(
+        state_path,
+        {
+            'updated_at': _utc_now(),
+            'status': 'running',
+            'pid': os.getpid(),
+            'health': dict(health),
+        },
+    )
+    return result
+
+
+def _scheduler_job_cycle() -> None:
+    """Run scheduled autonomy cycle and refresh heartbeat."""
+    runtime = _scheduler_runtime()
+    args = runtime.get('args')
+    heartbeat_path = runtime.get('heartbeat_path')
+    if not isinstance(args, SimpleNamespace) or not isinstance(heartbeat_path, Path):
+        return
+    result = _guarded_runtime_run(name='single_agent_cycle', command=_build_cycle_command(args))
+    _write_heartbeat(
+        heartbeat_path,
+        {
+            'status': 'running',
+            'updated_at': _utc_now(),
+            'last_job': result,
+            'health': _scheduler_health_snapshot(),
+            'pid': os.getpid(),
+        },
+    )
+
+
+def _scheduler_job_heartbeat() -> None:
+    """Write periodic scheduler heartbeat."""
+    runtime = _scheduler_runtime()
+    heartbeat_path = runtime.get('heartbeat_path')
+    if not isinstance(heartbeat_path, Path):
+        return
+    _write_heartbeat(
+        heartbeat_path,
+        {
+            'status': 'running',
+            'updated_at': _utc_now(),
+            'pid': os.getpid(),
+            'health': _scheduler_health_snapshot(),
+        },
+    )
+
+
+def _scheduler_job_stop_signal() -> None:
+    """Watch stop-signal file and request scheduler shutdown."""
+    runtime = _scheduler_runtime()
+    stop_signal_path = runtime.get('stop_signal_path')
+    state_path = runtime.get('state_path')
+    heartbeat_path = runtime.get('heartbeat_path')
+    control = runtime.get('control')
+    if (
+        not isinstance(stop_signal_path, Path)
+        or not isinstance(state_path, Path)
+        or not isinstance(heartbeat_path, Path)
+        or not isinstance(control, dict)
+    ):
+        return
+    if bool(control.get('stop_requested')):
+        return
+    if not stop_signal_path.exists():
+        return
+
+    control['stop_requested'] = True
+    _write_state_file(
+        state_path,
+        {
+            'updated_at': _utc_now(),
+            'status': 'stopping',
+            'pid': os.getpid(),
+            'reason': 'stop_signal',
+            'health': _scheduler_health_snapshot(),
+        },
+    )
+    _write_heartbeat(
+        heartbeat_path,
+        {
+            'status': 'stopping',
+            'updated_at': _utc_now(),
+            'pid': os.getpid(),
+            'reason': 'stop_signal',
+            'health': _scheduler_health_snapshot(),
+        },
+    )
+    emit_line('Stop signal detected; shutting down local scheduler.')
+    scheduler = runtime.get('scheduler')
+    if scheduler is None:
+        return
+    with suppress(Exception):
+        scheduler.shutdown(wait=False)
+
+
+def _scheduler_job_dirty_poll() -> None:
+    """Run dirty-poll cycle job."""
+    runtime = _scheduler_runtime()
+    args = runtime.get('args')
+    if not isinstance(args, SimpleNamespace):
+        return
+    _guarded_runtime_run(
+        name='dirty_poll',
+        command=[
+            sys.executable,
+            '-m',
+            'scripts.maintenance.run_autonomous_if_dirty',
+            '--once',
+            '--profile',
+            str(args.profile).strip().lower(),
+            '--continue-on-failure',
+        ],
+    )
+
+
+def _scheduler_job_learning() -> None:
+    """Run periodic learning and maintenance jobs."""
+    _guarded_runtime_run(
+        name='learning_tune',
+        command=[
+            sys.executable,
+            '-m',
+            'scripts.maintenance.tune_skill_opportunity_weights',
+            '--profile',
+            'unattended',
+        ],
+    )
+    _guarded_runtime_run(
+        name='learning_ingest',
+        command=[
+            sys.executable,
+            '-m',
+            'scripts.maintenance.ingest_external_knowledge',
+        ],
+    )
+    _guarded_runtime_run(
+        name='learning_memory_maintenance',
+        command=[
+            sys.executable,
+            '-m',
+            'scripts.maintenance.maintain_autonomy_memory',
+        ],
+    )
 
 
 def _build_cycle_command(args: SimpleNamespace) -> List[str]:
