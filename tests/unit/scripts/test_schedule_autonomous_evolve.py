@@ -180,7 +180,7 @@ def test_run_plan_mode_does_not_execute_schtasks(monkeypatch, tmp_path: Path):
     assert called['value'] is False
 
 
-def test_run_apply_mode_executes_create(monkeypatch, tmp_path: Path):
+def test_run_apply_mode_is_blocked_by_default(monkeypatch, tmp_path: Path):
     commands = []
 
     def _fake_run_schtasks(command):  # noqa: ANN001
@@ -210,6 +210,44 @@ def test_run_apply_mode_executes_create(monkeypatch, tmp_path: Path):
         log_dir='var/logs/autonomous',
         wrapper_dir='var/tasks',
         report_json='var/artifacts/maintenance/autonomous_schedule.json',
+        allow_legacy_apply=False,
+    )
+    code = schedule._run(args)  # noqa: SLF001
+    assert code == 1
+    assert commands == []
+
+
+def test_run_apply_mode_executes_create_when_explicitly_opted_in(monkeypatch, tmp_path: Path):
+    commands = []
+
+    def _fake_run_schtasks(command):  # noqa: ANN001
+        commands.append(list(command))
+        return SimpleNamespace(returncode=0, stdout='ok', stderr='')
+
+    monkeypatch.setattr(schedule, '_is_windows', lambda: True)
+    monkeypatch.setattr(schedule, '_run_schtasks', _fake_run_schtasks)
+    monkeypatch.setattr(schedule, 'repo_root', lambda: tmp_path)
+
+    args = SimpleNamespace(
+        apply=True,
+        check=False,
+        remove=False,
+        task_prefix='di-effect-autonomous',
+        daily_time='09:00',
+        weekly_day='SUN',
+        weekly_time='10:00',
+        include_poll=False,
+        poll_every_minutes=15,
+        poll_start_time='00:00',
+        poll_profile='daily',
+        poll_commit_retries=2,
+        poll_no_verify_fallback=True,
+        poll_continue_on_failure=True,
+        python_executable='C:/Python/python.exe',
+        log_dir='var/logs/autonomous',
+        wrapper_dir='var/tasks',
+        report_json='var/artifacts/maintenance/autonomous_schedule.json',
+        allow_legacy_apply=True,
     )
     code = schedule._run(args)  # noqa: SLF001
     assert code == 0

@@ -138,8 +138,16 @@ Unified governance baseline (explicit service semantics):
   detached-background process risks.
 - Recommended operator surface:
   `manage_autonomy_service start|stop|status|reap-orphans|enable-startup|disable-startup|doctor|recover`.
+- Legacy Windows autonomous tasks (`di-effect-autonomous-*`) are not a runtime service. They are
+  treated as migration residue only; `doctor` flags them and `recover` attempts disable cleanup.
+  `schedule_autonomous_evolve` is reserved for `--check/--remove` cleanup, and `--apply` is blocked
+  unless explicitly opted in with `--allow-legacy-apply`.
 
 Windows (Task Scheduler at logon):
+
+- This section applies to local fallback startup registration (`di-effect-local-scheduler`) only.
+- Do not use Task Scheduler to create `di-effect-autonomous-*` unattended evolution tasks in normal
+  operation; Docker runtime is canonical.
 
 1. Create wrapper script under `var/tools/autonomy/startup/run_local_scheduler.cmd`:
 

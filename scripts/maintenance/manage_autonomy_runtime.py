@@ -187,7 +187,9 @@ def _run(args: SimpleNamespace) -> int:
         args=args,
     )
 
-    local_status = _collect_local_status(max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds))
+    local_status = _collect_local_status(
+        max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds)
+    )
     docker_status = _collect_docker_status(
         container_name=str(args.container_name),
         compose_file=compose_file,
@@ -196,10 +198,28 @@ def _run(args: SimpleNamespace) -> int:
         timeout_seconds=int(args.docker_timeout_seconds),
     )
     issues = list(result.get('issues') or [])
-    if bool(args.exclusive) and bool(local_status.get('running')) and bool(docker_status.get('running')):
+    exit_code = int(result.get('exit_code', 1))
+    if (
+        bool(args.exclusive)
+        and bool(local_status.get('running'))
+        and bool(docker_status.get('running'))
+    ):
         issues.append('exclusive_runtime_conflict_local_and_docker_running')
 
-    exit_code = int(result.get('exit_code', 1))
+    host_legacy_windows_scheduler = (
+        manage_autonomy_service._inspect_legacy_windows_scheduler_tasks()
+    )  # noqa: SLF001
+    if (
+        action == 'doctor'
+        and bool(args.require_orphan_free)
+        and bool(host_legacy_windows_scheduler.get('supported', False))
+    ):
+        if int(host_legacy_windows_scheduler.get('query_exit_code', 0)) != 0:
+            issues.append('host_legacy_windows_scheduler_task_query_failed')
+            exit_code = max(exit_code, 1)
+        elif bool(host_legacy_windows_scheduler.get('detected')):
+            issues.append('host_legacy_windows_scheduler_tasks_detected')
+            exit_code = max(exit_code, 1)
     if action in {'status', 'doctor'}:
         selected = docker_status if runtime_selected == 'docker' else local_status
         if bool(args.require_running) and not bool(selected.get('running')):
@@ -221,6 +241,7 @@ def _run(args: SimpleNamespace) -> int:
         'runtime_result': result,
         'local_status': local_status,
         'docker_status': docker_status,
+        'host_legacy_windows_scheduler_tasks': host_legacy_windows_scheduler,
     }
     _write_json(report_path, payload)
     _write_json(
@@ -286,7 +307,11 @@ def _dispatch_action(  # noqa: PLR0913
     args: SimpleNamespace,
 ) -> Dict[str, object]:
     """Dispatch runtime action to selected control-plane."""
-    if runtime_selected == 'docker' and not bool(docker_probe.get('available')) and action in _CORE_ACTIONS:
+    if (
+        runtime_selected == 'docker'
+        and not bool(docker_probe.get('available'))
+        and action in _CORE_ACTIONS
+    ):
         return {
             'exit_code': 1,
             'issues': ['docker_runtime_requested_but_unavailable'],
@@ -294,7 +319,11 @@ def _dispatch_action(  # noqa: PLR0913
         }
 
     if runtime_selected == 'local':
-        if bool(args.exclusive) and action in {'start', 'restart'} and bool(docker_probe.get('available')):
+        if (
+            bool(args.exclusive)
+            and action in {'start', 'restart'}
+            and bool(docker_probe.get('available'))
+        ):
             _docker_down(
                 root=root,
                 compose_file=compose_file,
@@ -640,7 +669,9 @@ def _docker_up(  # noqa: PLR0913
 ) -> Dict[str, object]:
     """Start docker runtime."""
     command = [
-        *_compose_base_args(compose_file=compose_file, env_file=env_file, project_name=project_name),
+        *_compose_base_args(
+            compose_file=compose_file, env_file=env_file, project_name=project_name
+        ),
         'up',
         '-d',
         '--remove-orphans',
@@ -669,7 +700,9 @@ def _docker_down(
 ) -> Dict[str, object]:
     """Stop docker runtime."""
     command = [
-        *_compose_base_args(compose_file=compose_file, env_file=env_file, project_name=project_name),
+        *_compose_base_args(
+            compose_file=compose_file, env_file=env_file, project_name=project_name
+        ),
         'down',
         '--remove-orphans',
     ]
@@ -729,7 +762,9 @@ def _docker_exec_autonomy_service(
     }
 
 
-def _compose_base_args(*, compose_file: Path, env_file: Optional[Path], project_name: str) -> List[str]:
+def _compose_base_args(
+    *, compose_file: Path, env_file: Optional[Path], project_name: str
+) -> List[str]:
     """Build docker compose base args."""
     args = ['docker', 'compose', '--project-name', project_name, '-f', str(compose_file)]
     if env_file is not None and env_file.exists():

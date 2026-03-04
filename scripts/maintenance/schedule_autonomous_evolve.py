@@ -1,4 +1,4 @@
-"""Manage Windows Task Scheduler entries for unattended autonomous evolution."""
+"""Manage legacy Windows Task Scheduler entries for migration and cleanup."""
 
 # ============================================================================
 # Imports
@@ -65,13 +65,14 @@ POLL_CONTINUE_ON_FAILURE_DEFAULT = True
 LOG_DIR_DEFAULT = Path('var/tools/autonomous/logs')
 WRAPPER_DIR_DEFAULT = Path('var/tools/autonomous/tasks')
 REPORT_JSON_DEFAULT = Path('var/artifacts/maintenance/autonomous_schedule.json')
+ALLOW_LEGACY_APPLY_DEFAULT = False
 
 # ============================================================================
 # CLI
 # ============================================================================
 
 app = typer.Typer(
-    help='Manage Windows Task Scheduler entries for unattended autonomous evolution.',
+    help='Manage legacy Windows Task Scheduler entries for migration and cleanup.',
     add_completion=False,
 )
 
@@ -171,6 +172,11 @@ def run(
         '--report-json',
         help='Output machine-readable report path.',
     ),
+    allow_legacy_apply: bool = typer.Option(
+        ALLOW_LEGACY_APPLY_DEFAULT,
+        '--allow-legacy-apply',
+        help='Allow legacy task creation/update (disabled by default; use Docker runtime instead).',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -195,6 +201,7 @@ def run(
         log_dir=log_dir,
         wrapper_dir=wrapper_dir,
         report_json=report_json,
+        allow_legacy_apply=allow_legacy_apply,
     )
     apply_cli_options(
         ctx,
@@ -249,6 +256,18 @@ def _run(args: SimpleNamespace) -> int:
         records = _check_tasks(tasks)
     elif mode == 'remove':
         records = _remove_tasks(tasks)
+    elif not bool(getattr(args, 'allow_legacy_apply', False)):
+        records = [
+            {
+                'task': '*',
+                'action': 'apply_blocked',
+                'exit_code': 1,
+                'reason': 'legacy_apply_disabled_use_manage_autonomy_runtime',
+            }
+        ]
+        emit_line(
+            'Refusing legacy Task Scheduler apply. Use manage_autonomy_runtime start --runtime auto|docker.'
+        )
     else:
         records = _apply_tasks(
             root=root,

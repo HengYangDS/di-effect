@@ -94,16 +94,16 @@ autonomous-daily:
 autonomous-weekly:
   python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly --fail-on-revisit
 
-autonomous-schedule-plan:
+autonomous-legacy-schedule-plan:
   python -m scripts.maintenance.schedule_autonomous_evolve
 
-autonomous-schedule-check:
+autonomous-legacy-schedule-check:
   python -m scripts.maintenance.schedule_autonomous_evolve --check
 
-autonomous-schedule-apply:
-  python -m scripts.maintenance.schedule_autonomous_evolve --apply
+autonomous-legacy-schedule-apply:
+  python -m scripts.maintenance.schedule_autonomous_evolve --apply --allow-legacy-apply
 
-autonomous-schedule-remove:
+autonomous-legacy-schedule-remove:
   python -m scripts.maintenance.schedule_autonomous_evolve --remove
 
 refactor-opportunities:

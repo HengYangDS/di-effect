@@ -67,9 +67,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   `autonomous-evolve.json` summary and `skill-opportunity-causality.json` in evidence directory to
   trace weight-delta vs ranking-delta causality for skill evolution, including persistent
   divergence alerts and auto-denoise recommendations.
-- `scripts/maintenance/schedule_autonomous_evolve.py`: manage Windows Task Scheduler entries for
-  autonomous runs; supports optional `--include-poll` minute-based trigger that calls
-  `run_autonomous_if_dirty --once`.
+- `scripts/maintenance/schedule_autonomous_evolve.py`: inspect/remove legacy Windows Task Scheduler
+  entries from pre-Docker runtime; `--apply` is blocked by default and requires
+  `--allow-legacy-apply` explicit opt-in.
 - `scripts/maintenance/run_single_agent_orchestrator.py`: execute a role-based single-agent cycle
   (`scout -> architect -> executor -> verifier -> governor -> curator`) and emit structured
   artifacts (`decision_specs.json`, `verify_report.json`, cycle report, SQLite/JSONL memory log).
