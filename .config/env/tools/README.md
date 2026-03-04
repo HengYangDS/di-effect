@@ -18,3 +18,5 @@ Optional globals:
 - `DI_EFFECT_DEFAULT_HOST`
 - `DI_EFFECT_DEFAULT_BIND_HOST`
 - `DI_EFFECT_DEFAULT_PORT`
+- `AUTONOMY_*` for docker-first autonomy scheduler runtime tuning
+  (`AUTONOMY_PROFILE`, `AUTONOMY_CYCLE_PHASE`, `AUTONOMY_VERIFY_MODE`, etc.).

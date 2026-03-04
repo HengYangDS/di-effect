@@ -85,6 +85,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/manage_autonomy_service.py`: unified autonomy service control-plane for
   scheduler lifecycle + startup enable/disable/check + doctor/recover flows with consolidated
   runtime status report; doctor defaults to orphan-free enforcement (`--require-orphan-free`).
+- `scripts/maintenance/manage_autonomy_runtime.py`: unified runtime control-plane with
+  `--runtime auto|docker|local` (Docker-first + local fallback), explicit runtime state/report
+  emission, and exclusivity reconciliation between docker and local scheduler runtimes.
 - `scripts/maintenance/autonomy_service_registry.py`: SSOT registry for autonomy service metadata,
   managed lifecycle-governed files, and canonical state/report paths used by control-plane and
   audit tooling.

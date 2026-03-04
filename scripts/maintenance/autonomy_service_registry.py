@@ -36,6 +36,7 @@ _SERVICES: Sequence[Dict[str, object]] = (
             'scripts/maintenance/run_local_scheduler.py',
             'scripts/maintenance/install_local_scheduler_startup.py',
             'scripts/maintenance/manage_autonomy_service.py',
+            'scripts/maintenance/manage_autonomy_runtime.py',
             'scripts/maintenance/process_lifecycle.py',
             'scripts/ops/cleanup_mcp_memory_processes.py',
         ),

@@ -104,6 +104,24 @@ python -m scripts.maintenance.manage_autonomy_service doctor --require-running -
 python -m scripts.maintenance.manage_autonomy_service doctor --require-orphan-free --strict-audit
 ```
 
+Unified runtime control-plane (docker-first, recommended for unattended service mode):
+
+```bash
+# Docker-first auto mode (fallback to local when docker is unavailable)
+python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
+python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
+python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free
+python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
+```
+
+Docker runtime substrate:
+
+- Compose: `tools/autonomy/docker-compose.autonomy-dev.yml`
+- Image: `tools/autonomy/Dockerfile`
+- Container UX tools include `tmux`, `jq`, and `ripgrep`.
+- Optional tmux dashboard (after runtime start):
+  `docker exec -it di-effect-autonomy-runtime autonomy-tmux`.
+
 Unified governance baseline (explicit service semantics):
 
 - Service metadata + canonical runtime paths are centralized in
@@ -112,6 +130,10 @@ Unified governance baseline (explicit service semantics):
   Windows false-positive "alive" detection that can leave stale lock/state.
 - `manage_autonomy_service` writes `var/artifacts/autonomy/autonomy_service_report.json` with
   scheduler status, doctor summary, audit snapshot, and service registry projection.
+- `manage_autonomy_runtime` writes:
+  - `var/artifacts/autonomy/autonomy_runtime_report.json` (selected runtime, fallback reason,
+    docker/local snapshots, issues).
+  - `var/tools/autonomy/runtime/runtime_state.json` (last action/mode/exit code).
 - `audit_process_lifecycle --strict` is the repository-wide gate for unmanaged high-severity
   detached-background process risks.
 - Recommended operator surface:

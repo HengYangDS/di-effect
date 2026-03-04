@@ -1,0 +1,45 @@
+# Autonomy Runtime (Docker-first)
+
+Docker-first runtime substrate for unattended autonomy scheduling.
+
+## What it provides
+
+- Explicit service lifecycle (`start|stop|restart|status|doctor`) through
+  `scripts/maintenance/manage_autonomy_runtime.py`.
+- Runtime mode strategy: `auto` (prefer Docker, fallback to local), `docker`, `local`.
+- Container UX tools: `tmux`, `jq`, `ripgrep`.
+- CI-parity helper inside container: `autonomy-ci-parity [fast|full]`.
+
+---
+## Compose Stack
+
+- Compose file: `tools/autonomy/docker-compose.autonomy-dev.yml`
+- Image: `tools/autonomy/Dockerfile`
+- Entrypoint/scripts: `tools/autonomy/scripts/*`
+
+---
+## Commands
+
+```bash
+# Docker-first auto mode
+python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
+python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
+python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free
+python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
+```
+
+```bash
+# Attach tmux dashboard inside running container
+docker exec -it di-effect-autonomy-runtime autonomy-tmux
+
+# Run local CI-parity lane inside container
+docker exec -it di-effect-autonomy-runtime autonomy-ci-parity fast
+```
+
+---
+## Notes
+
+- `manage_autonomy_runtime --runtime auto` falls back to local runtime when Docker daemon or
+  compose is unavailable.
+- Startup registration actions (`enable-startup`, `disable-startup`, `startup-status`) are host
+  local controls and are delegated to `manage_autonomy_service`.

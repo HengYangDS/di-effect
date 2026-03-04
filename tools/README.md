@@ -27,6 +27,8 @@ under `var/tools/<tool>/`.
 ## Layout
 
 - `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
+- `tools/autonomy/`: Docker-first autonomy runtime stack (scheduler service + dev UX scripts);
+  state in `var/tools/autonomy/`.
 - `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/{superset,metabase}`.
 - `tools/dagster/`: Dagster config; state in `var/tools/dagster/`.
 - `tools/datahub/`: DataHub config; state in `var/tools/datahub/`.
