@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-03-03
+- **Last Updated**: 2026-03-04
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
@@ -43,6 +43,8 @@ Scheduling note:
 - Unattended scheduling is supported by `python -m scripts.maintenance.run_local_scheduler`.
 - Platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is an
   operational layer on top of the same scheduler command.
+- Scheduler learning lane includes skill-weight tuning, external-knowledge ingest, and memory
+  retention maintenance.
 
 ---
 
@@ -136,6 +138,16 @@ Operational checks:
 - Heartbeat file updates: `var/artifacts/autonomy/heartbeat.json`
 - Scheduler state: `var/artifacts/autonomy/scheduler_state.json`
 - Job run journal: `var/artifacts/autonomy/scheduler_runs.jsonl`
+
+Role pipeline details:
+
+- `scout`: `discover_refactor_opportunities` + `build_repo_graph_index` +
+  `generate_abstraction_recommendations` + `discover_skill_opportunities`.
+- `architect`: materialize decision specs (`decision_specs.json`) from discovered opportunities.
+- `executor`: run `scripts.maintenance.autonomous_evolve`.
+- `verifier`: run `scripts.maintenance.run_diff_validation` then `scripts.run.run_ci_pipeline`.
+- `governor`: enforce changed-file/line/failure budgets and optional rollback patch apply.
+- `curator`: tune/sync skill evolution and run `maintain_autonomy_memory`.
 
 ---
 

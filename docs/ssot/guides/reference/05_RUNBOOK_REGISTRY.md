@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-03-03
+- **Last Updated**: 2026-03-04
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -69,6 +69,7 @@ and assumption schema.
 | `python -m scripts.checks.check_mermaid_render`                      | Validate Mermaid blocks by rendering with mermaid-cli.                               | `scripts/checks/check_mermaid_render.py`                                  |
 | `python -m scripts.checks.check_module_layout`                       | Fail if module layout rules are violated in key paths.                               | `scripts/checks/check_module_layout.py`                                   |
 | `python -m scripts.checks.check_no_cjk`                              | Check SSOT docs for CJK characters.                                                  | `scripts/checks/check_no_cjk.py`                                          |
+| `python -m scripts.checks.check_no_shims_or_deprecated`              | Fail when shim/re-export/deprecated-alias markers are introduced.                    | `scripts/checks/check_no_shims_or_deprecated.py`                          |
 | `python -m scripts.checks.check_optional_dependencies`               | Validate optional() usage against package optional-dependencies.                     | `scripts/checks/check_optional_dependencies.py`                           |
 | `python -m scripts.checks.check_optional_extras`                     | Validate optional dependency groups for SSOT/MECE.                                   | `scripts/checks/check_optional_extras.py`                                 |
 | `python -m scripts.checks.check_py36_compat`                         | Check Python 3.6 compatibility for source and example code.                          | `scripts/checks/check_py36_compat.py`                                     |

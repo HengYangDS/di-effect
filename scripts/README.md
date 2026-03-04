@@ -25,6 +25,12 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   including event text/domain hints, blocked-state friction, and dynamic-domain discovery from
   emerging path patterns. Emits `confidence`, `novelty`, `expected_roi`, and `priority_score`
   for unattended scheduling, plus `stability_runs`/`promotion_ready` for create-action gating.
+- `scripts/maintenance/build_repo_graph_index.py`: build a lightweight repository graph index
+  (`var/artifacts/refactor/graph_index.json`) from Python AST imports/calls for cross-file
+  abstraction opportunity analysis.
+- `scripts/maintenance/generate_abstraction_recommendations.py`: generate ranked substrate/IR
+  unification recommendations from refactor opportunities + graph index into
+  `var/artifacts/refactor/abstraction_recommendations.{json,md}`.
 - `scripts/maintenance/tune_skill_opportunity_weights.py`: learn scoring weights weekly from
   DECP-2 skill-opportunity task outcomes (completion/reopen/regression) and write
   `var/artifacts/skills/opportunity_weights.json`; supports
@@ -51,12 +57,19 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/run_single_agent_orchestrator.py`: execute a role-based single-agent cycle
   (`scout -> architect -> executor -> verifier -> governor -> curator`) and emit structured
   artifacts (`decision_specs.json`, `verify_report.json`, cycle report, SQLite/JSONL memory log).
+  `scout` now runs refactor discovery + graph index + abstraction recommendations; `verifier`
+  includes differential validation (`run_diff_validation`) before CI pipeline; `curator` includes
+  memory retention maintenance.
 - `scripts/maintenance/run_local_scheduler.py`: run cross-platform local APScheduler loop with
   SQLite jobstore, file lock, heartbeat, and periodic jobs (single-agent cycle, dirty poll,
-  learning tune).
+  learning tune/ingest/memory maintenance).
 - `scripts/maintenance/install_local_scheduler_startup.py`: install/check/remove platform startup
   registration for `run_local_scheduler` (Windows Task Scheduler / Linux systemd user / macOS
   launchd).
+- `scripts/maintenance/run_diff_validation.py`: run changed-scope policy + changed-tests validation
+  and emit `var/artifacts/autonomy/diff_validation_report.json`.
+- `scripts/maintenance/maintain_autonomy_memory.py`: apply retention/vacuum maintenance for
+  autonomy + learning memory SQLite stores and emit maintenance report.
 - `scripts/maintenance/ingest_external_knowledge.py`: ingest allowlisted online references into
   local learning snapshots (`var/artifacts/learning/`) and SQLite memory
   (`var/tools/autonomy/memory/learning_memory.sqlite`), driven by
@@ -183,6 +196,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_pipeline_specs.py` (SSOT-21): validate example pipeline specs under strict
   policy rules.
 - `scripts/checks/check_compat_imports.py` (SSOT-14): validate compat usage.
+- `scripts/checks/check_no_shims_or_deprecated.py`: guard against introducing shim/re-export/
+  deprecated-alias markers in changed lines.
 - `scripts/checks/check_require_callable.py`: require `require_callable` in adapters/plugins.
 - `scripts/checks/check_diff_coverage.py` (RUN-07): diff coverage gate for changed lines (CI-only).
 - `scripts/checks/check_no_cjk.py` (SSOT-07): prevent unintended CJK in core files.

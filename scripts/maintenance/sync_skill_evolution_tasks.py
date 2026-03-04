@@ -22,6 +22,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_cli.agents.commands.tasks import run_move
 from di_effect_cli.agents.commands.tasks import run_task_add
@@ -53,6 +54,11 @@ OPEN_STATUSES = {'now', 'next', 'blocked'}
 
 REPORT_JSON_DEFAULT = 'var/artifacts/skills/opportunity_tasks.json'
 OPPORTUNITIES_JSON_DEFAULT = 'var/artifacts/skills/opportunities.json'
+POLICY_JSON_DEFAULT = 'var/artifacts/skills/opportunity_sync_policy.json'
+APPLY_MODE_DEFAULT = 'full'
+CANARY_CREATE_LIMIT_DEFAULT = 1
+APPLY_MODES = {'full', 'canary'}
+SKIPPED_DECISIONS_MAX = 200
 
 # ============================================================================
 # CLI
@@ -92,20 +98,35 @@ def run(  # noqa: PLR0913
         '--max-actions',
         help='Maximum task create/reopen actions per run.',
     ),
-    min_priority_score: int = typer.Option(
-        MIN_PRIORITY_SCORE_DEFAULT,
+    min_priority_score: Optional[int] = typer.Option(
+        None,
         '--min-priority-score',
-        help='Minimum blended priority score required to create/reopen task.',
+        help='Minimum blended priority score required to create/reopen task (policy/default when omitted).',
     ),
-    min_confidence: float = typer.Option(
-        MIN_CONFIDENCE_DEFAULT,
+    min_confidence: Optional[float] = typer.Option(
+        None,
         '--min-confidence',
-        help='Minimum opportunity confidence (0-1).',
+        help='Minimum opportunity confidence (0-1, policy/default when omitted).',
     ),
-    min_expected_roi: float = typer.Option(
-        MIN_EXPECTED_ROI_DEFAULT,
+    min_expected_roi: Optional[float] = typer.Option(
+        None,
         '--min-expected-roi',
-        help='Minimum expected ROI (0-1).',
+        help='Minimum expected ROI (0-1, policy/default when omitted).',
+    ),
+    policy_json: str = typer.Option(
+        POLICY_JSON_DEFAULT,
+        '--policy-json',
+        help='Policy JSON path from tune_skill_sync_policy.py.',
+    ),
+    apply_mode: str = typer.Option(
+        APPLY_MODE_DEFAULT,
+        '--apply-mode',
+        help='Apply mode: full or canary (caps create actions).',
+    ),
+    canary_create_limit: int = typer.Option(
+        CANARY_CREATE_LIMIT_DEFAULT,
+        '--canary-create-limit',
+        help='Maximum create actions per run in canary mode.',
     ),
     status: str = typer.Option(
         'next',
@@ -156,6 +177,9 @@ def run(  # noqa: PLR0913
         min_priority_score=min_priority_score,
         min_confidence=min_confidence,
         min_expected_roi=min_expected_roi,
+        policy_json=policy_json,
+        apply_mode=apply_mode,
+        canary_create_limit=canary_create_limit,
         status=status,
         scope=scope,
         risk_budget=risk_budget,
@@ -178,12 +202,20 @@ def run(  # noqa: PLR0913
         raise typer.BadParameter('reactivate-threshold must be >= 1')
     if args.max_actions < 1:
         raise typer.BadParameter('max-actions must be >= 1')
-    if args.min_priority_score < 1:
+    if args.min_priority_score is not None and args.min_priority_score < 1:
         raise typer.BadParameter('min-priority-score must be >= 1')
-    if args.min_confidence < 0.0 or args.min_confidence > 1.0:
+    if args.min_confidence is not None and (
+        args.min_confidence < 0.0 or args.min_confidence > 1.0
+    ):
         raise typer.BadParameter('min-confidence must be between 0 and 1')
-    if args.min_expected_roi < 0.0 or args.min_expected_roi > 1.0:
+    if args.min_expected_roi is not None and (
+        args.min_expected_roi < 0.0 or args.min_expected_roi > 1.0
+    ):
         raise typer.BadParameter('min-expected-roi must be between 0 and 1')
+    if str(args.apply_mode) not in APPLY_MODES:
+        raise typer.BadParameter('apply-mode must be full or canary')
+    if args.canary_create_limit < 1:
+        raise typer.BadParameter('canary-create-limit must be >= 1')
     return _run(args)
 
 
@@ -197,18 +229,23 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     input_path = root / args.opportunities_json
     report_path = root / args.report_json
+    policy_path = root / args.policy_json
 
     opportunities = _load_opportunities(input_path)
+    policy_payload = _load_json(policy_path)
+    thresholds = _resolve_thresholds(args=args, policy_payload=policy_payload)
     tasks, _ = build_state(load_events())
-    plan = _build_plan(
+    plan, planning = _build_plan_with_diagnostics(
         opportunities=opportunities,
         tasks=tasks,
         score_threshold=args.score_threshold,
         reactivate_threshold=args.reactivate_threshold,
         max_actions=args.max_actions,
-        min_priority_score=args.min_priority_score,
-        min_confidence=args.min_confidence,
-        min_expected_roi=args.min_expected_roi,
+        min_priority_score=thresholds['min_priority_score'],
+        min_confidence=thresholds['min_confidence'],
+        min_expected_roi=thresholds['min_expected_roi'],
+        apply_mode=str(args.apply_mode),
+        canary_create_limit=int(args.canary_create_limit),
     )
     actions = _apply_plan(plan, args) if args.apply else _preview_actions(plan)
     failed = [item for item in actions if item.get('status') == 'failed']
@@ -217,12 +254,19 @@ def _run(args: SimpleNamespace) -> int:
         'apply': bool(args.apply),
         'inputs': {
             'opportunities_json': str(input_path),
+            'policy_json': str(policy_path),
+            'policy_loaded': bool(policy_payload),
             'score_threshold': args.score_threshold,
             'reactivate_threshold': args.reactivate_threshold,
             'max_actions': args.max_actions,
-            'min_priority_score': args.min_priority_score,
-            'min_confidence': args.min_confidence,
-            'min_expected_roi': args.min_expected_roi,
+            'min_priority_score': thresholds['min_priority_score'],
+            'min_confidence': thresholds['min_confidence'],
+            'min_expected_roi': thresholds['min_expected_roi'],
+            'min_priority_score_source': thresholds['sources']['min_priority_score'],
+            'min_confidence_source': thresholds['sources']['min_confidence'],
+            'min_expected_roi_source': thresholds['sources']['min_expected_roi'],
+            'apply_mode': args.apply_mode,
+            'canary_create_limit': args.canary_create_limit,
             'status': args.status,
             'scope': args.scope,
             'risk_budget': args.risk_budget,
@@ -232,19 +276,24 @@ def _run(args: SimpleNamespace) -> int:
         },
         'metrics': {
             'opportunities_total': len(opportunities),
+            'opportunities_considered': planning['considered'],
+            'skipped_opportunities': planning['skipped_total'],
             'planned_actions': len(plan),
             'executed_actions': len(actions),
             'failed_actions': len(failed),
         },
+        'planning': planning,
         'actions': actions,
     }
     _write_json(report_path, payload)
     _write_history(report_path, payload)
     emit_line(
-        'Skill opportunity task sync: planned={0}, failed={1}, mode={2}, report={3}'.format(
+        'Skill opportunity task sync: planned={0}, skipped={1}, failed={2}, mode={3}/{4}, report={5}'.format(
             len(plan),
+            planning['skipped_total'],
             len(failed),
             'apply' if args.apply else 'dry-run',
+            args.apply_mode,
             report_path,
         )
     )
@@ -262,13 +311,58 @@ def _build_plan(  # noqa: PLR0913
     min_confidence: float,
     min_expected_roi: float,
 ) -> List[Dict[str, object]]:
+    """Compatibility wrapper returning only planned actions."""
+    plan, _ = _build_plan_with_diagnostics(
+        opportunities=opportunities,
+        tasks=tasks,
+        score_threshold=score_threshold,
+        reactivate_threshold=reactivate_threshold,
+        max_actions=max_actions,
+        min_priority_score=min_priority_score,
+        min_confidence=min_confidence,
+        min_expected_roi=min_expected_roi,
+        apply_mode='full',
+        canary_create_limit=max_actions,
+    )
+    return plan
+
+
+def _build_plan_with_diagnostics(  # noqa: PLR0913
+    *,
+    opportunities: Iterable[Dict[str, object]],
+    tasks: Dict[str, Dict],
+    score_threshold: int,
+    reactivate_threshold: int,
+    max_actions: int,
+    min_priority_score: int,
+    min_confidence: float,
+    min_expected_roi: float,
+    apply_mode: str,
+    canary_create_limit: int,
+) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
     """Plan create/reopen actions from ranked opportunities."""
     planned: List[Dict[str, object]] = []
+    skip_reasons: Dict[str, int] = {}
+    skipped: List[Dict[str, object]] = []
+    considered = 0
+    create_planned = 0
     for item in opportunities:
         if not isinstance(item, dict):
+            _record_skip(skip_reasons, skipped, reason='invalid_payload', item={})
+            continue
+        considered += 1
+        if len(planned) >= max_actions:
+            _record_skip(skip_reasons, skipped, reason='max_actions_reached', item=item)
             continue
         score = int(item.get('score') or 0)
         if score < score_threshold:
+            _record_skip(
+                skip_reasons,
+                skipped,
+                reason='below_score_threshold',
+                item=item,
+                details={'threshold': score_threshold},
+            )
             continue
         priority_score = int(item.get('priority_score') or score)
         confidence = _safe_float(item.get('confidence'))
@@ -278,10 +372,31 @@ def _build_plan(  # noqa: PLR0913
         if expected_roi is None:
             expected_roi = _fallback_expected_roi_from_score(score)
         if priority_score < min_priority_score:
+            _record_skip(
+                skip_reasons,
+                skipped,
+                reason='below_priority_threshold',
+                item=item,
+                details={'threshold': min_priority_score},
+            )
             continue
         if confidence < min_confidence:
+            _record_skip(
+                skip_reasons,
+                skipped,
+                reason='below_confidence',
+                item=item,
+                details={'threshold': min_confidence},
+            )
             continue
         if expected_roi < min_expected_roi:
+            _record_skip(
+                skip_reasons,
+                skipped,
+                reason='below_roi',
+                item=item,
+                details={'threshold': min_expected_roi},
+            )
             continue
         task_id = _task_id_for_opportunity(item)
         current = tasks.get(task_id)
@@ -289,6 +404,13 @@ def _build_plan(  # noqa: PLR0913
         if current:
             status = str(current.get('status') or 'next')
             if status in OPEN_STATUSES:
+                _record_skip(
+                    skip_reasons,
+                    skipped,
+                    reason='already_open',
+                    item=item,
+                    details={'task_id': task_id, 'task_status': status},
+                )
                 continue
             trend = str(item.get('trend') or '')
             if status == 'done' and (
@@ -296,17 +418,86 @@ def _build_plan(  # noqa: PLR0913
             ):
                 operation = 'reopen'
             else:
+                _record_skip(
+                    skip_reasons,
+                    skipped,
+                    reason='not_reopen_eligible',
+                    item=item,
+                    details={'task_id': task_id, 'task_status': status},
+                )
                 continue
         else:
             if str(item.get('action') or 'create') == 'create' and not bool(
                 item.get('promotion_ready', True)
             ):
+                _record_skip(
+                    skip_reasons,
+                    skipped,
+                    reason='not_promotion_ready',
+                    item=item,
+                )
                 continue
+        if apply_mode == 'canary' and operation == 'create' and create_planned >= canary_create_limit:
+            _record_skip(
+                skip_reasons,
+                skipped,
+                reason='canary_create_limited',
+                item=item,
+                details={'canary_create_limit': canary_create_limit},
+            )
+            continue
         task_spec = _build_task_spec(item, task_id)
         planned.append({'operation': operation, **task_spec})
-        if len(planned) >= max_actions:
-            break
-    return planned
+        if operation == 'create':
+            create_planned += 1
+    skipped_total = sum(skip_reasons.values())
+    return planned, {
+        'apply_mode': apply_mode,
+        'canary_create_limit': canary_create_limit if apply_mode == 'canary' else None,
+        'canary_create_planned': create_planned,
+        'considered': considered,
+        'planned': len(planned),
+        'skipped_total': skipped_total,
+        'skip_reasons': dict(sorted(skip_reasons.items(), key=lambda item: (-item[1], item[0]))),
+        'skipped': skipped,
+    }
+
+
+def _record_skip(
+    skip_reasons: Dict[str, int],
+    skipped: List[Dict[str, object]],
+    *,
+    reason: str,
+    item: Dict[str, object],
+    details: Optional[Dict[str, object]] = None,
+) -> None:
+    """Collect skip reason counters and capped diagnostic payload."""
+    skip_reasons[reason] = int(skip_reasons.get(reason, 0)) + 1
+    if len(skipped) >= SKIPPED_DECISIONS_MAX:
+        return
+    score = int(item.get('score') or 0)
+    priority_score = int(item.get('priority_score') or score)
+    confidence = _safe_float(item.get('confidence'))
+    expected_roi = _safe_float(item.get('expected_roi'))
+    if confidence is None:
+        confidence = _fallback_confidence_from_score(score)
+    if expected_roi is None:
+        expected_roi = _fallback_expected_roi_from_score(score)
+    payload = {
+        'reason': reason,
+        'opportunity_id': str(item.get('id') or ''),
+        'domain': str(item.get('domain') or ''),
+        'action': str(item.get('action') or ''),
+        'score': score,
+        'priority_score': priority_score,
+        'confidence': round(confidence, 2),
+        'expected_roi': round(expected_roi, 2),
+        'trend': str(item.get('trend') or ''),
+        'promotion_ready': bool(item.get('promotion_ready', True)),
+    }
+    if details:
+        payload.update(details)
+    skipped.append(payload)
 
 
 def _apply_plan(plan: List[Dict[str, object]], args: SimpleNamespace) -> List[Dict[str, object]]:
@@ -333,6 +524,91 @@ def _apply_plan(plan: List[Dict[str, object]], args: SimpleNamespace) -> List[Di
 def _preview_actions(plan: List[Dict[str, object]]) -> List[Dict[str, object]]:
     """Return planned actions in dry-run mode."""
     return [_action_record(item, 'planned', 0) for item in plan]
+
+
+# ============================================================================
+# Policy Resolution
+# ============================================================================
+
+
+def _resolve_thresholds(
+    *,
+    args: SimpleNamespace,
+    policy_payload: Dict[str, object],
+) -> Dict[str, object]:
+    """Resolve thresholds from CLI overrides, policy payload, then static defaults."""
+    policy_thresholds = _policy_thresholds(policy_payload)
+    min_priority_score, priority_source = _resolve_int_threshold(
+        cli_value=args.min_priority_score,
+        policy_value=policy_thresholds.get('min_priority_score'),
+        default=MIN_PRIORITY_SCORE_DEFAULT,
+        min_value=1,
+    )
+    min_confidence, confidence_source = _resolve_float_threshold(
+        cli_value=args.min_confidence,
+        policy_value=policy_thresholds.get('min_confidence'),
+        default=MIN_CONFIDENCE_DEFAULT,
+        min_value=0.0,
+        max_value=1.0,
+    )
+    min_expected_roi, roi_source = _resolve_float_threshold(
+        cli_value=args.min_expected_roi,
+        policy_value=policy_thresholds.get('min_expected_roi'),
+        default=MIN_EXPECTED_ROI_DEFAULT,
+        min_value=0.0,
+        max_value=1.0,
+    )
+    return {
+        'min_priority_score': min_priority_score,
+        'min_confidence': min_confidence,
+        'min_expected_roi': min_expected_roi,
+        'sources': {
+            'min_priority_score': priority_source,
+            'min_confidence': confidence_source,
+            'min_expected_roi': roi_source,
+        },
+    }
+
+
+def _policy_thresholds(policy_payload: Dict[str, object]) -> Dict[str, object]:
+    """Extract policy threshold mapping from policy JSON payload."""
+    thresholds = policy_payload.get('thresholds')
+    if isinstance(thresholds, dict):
+        return thresholds
+    return policy_payload if isinstance(policy_payload, dict) else {}
+
+
+def _resolve_int_threshold(
+    *,
+    cli_value: Optional[int],
+    policy_value: object,
+    default: int,
+    min_value: int,
+) -> Tuple[int, str]:
+    """Resolve integer threshold and its source."""
+    if cli_value is not None:
+        return int(cli_value), 'cli'
+    parsed = _safe_int(policy_value)
+    if parsed is not None and parsed >= min_value:
+        return parsed, 'policy'
+    return default, 'default'
+
+
+def _resolve_float_threshold(
+    *,
+    cli_value: Optional[float],
+    policy_value: object,
+    default: float,
+    min_value: float,
+    max_value: float,
+) -> Tuple[float, str]:
+    """Resolve floating threshold and its source."""
+    if cli_value is not None:
+        return float(cli_value), 'cli'
+    parsed = _safe_float(policy_value)
+    if parsed is not None and min_value <= parsed <= max_value:
+        return float(parsed), 'policy'
+    return default, 'default'
 
 
 # ============================================================================
@@ -499,6 +775,14 @@ def _safe_float(raw: object) -> Optional[float]:
     """Parse float safely."""
     try:
         return float(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def _safe_int(raw: object) -> Optional[int]:
+    """Parse int safely."""
+    try:
+        return int(raw)
     except (TypeError, ValueError):
         return None
 

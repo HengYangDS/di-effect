@@ -22,3 +22,28 @@ def test_run_policy_list_json():
     assert payload['steps']
     labels = {step['label'] for step in payload['steps']}
     assert 'Check ADR code links' in labels
+
+
+def test_policy_steps_include_no_shims_check(tmp_path):
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=[],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    target = next(
+        step for step in steps if step.get('label') == 'Check no shim/deprecated alias markers'
+    )
+    command = target['command']
+    assert 'scripts/checks/check_no_shims_or_deprecated.py' in command
+    assert '--changed-only' in command
