@@ -9,6 +9,7 @@ import os
 import sys
 from contextlib import suppress
 from datetime import datetime
+from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -47,6 +48,8 @@ _DEFAULTS = SimpleNamespace(
     dirty_poll_minutes=10,
     enable_learning=True,
     learning_minutes=180,
+    max_consecutive_failures=4,
+    cooldown_minutes=30,
     lock_path='var/tools/autonomy/locks/local_scheduler.lock',
     heartbeat_path='var/artifacts/autonomy/heartbeat.json',
     scheduler_report_path='var/artifacts/autonomy/scheduler_runs.jsonl',
@@ -124,6 +127,18 @@ def run(  # noqa: PLR0913
         min=10,
         help='Learning job interval in minutes.',
     ),
+    max_consecutive_failures: int = typer.Option(
+        _DEFAULTS.max_consecutive_failures,
+        '--max-consecutive-failures',
+        min=1,
+        help='Open circuit after this many consecutive failing jobs.',
+    ),
+    cooldown_minutes: int = typer.Option(
+        _DEFAULTS.cooldown_minutes,
+        '--cooldown-minutes',
+        min=1,
+        help='Circuit-open cooldown before jobs are attempted again.',
+    ),
     lock_path: str = typer.Option(
         _DEFAULTS.lock_path,
         '--lock-path',
@@ -171,6 +186,8 @@ def run(  # noqa: PLR0913
         dirty_poll_minutes=dirty_poll_minutes,
         enable_learning=enable_learning,
         learning_minutes=learning_minutes,
+        max_consecutive_failures=max_consecutive_failures,
+        cooldown_minutes=cooldown_minutes,
         lock_path=lock_path,
         heartbeat_path=heartbeat_path,
         scheduler_report_path=scheduler_report_path,
@@ -285,20 +302,61 @@ def _run_scheduler_loop(  # noqa: PLR0913
         jobstores={'default': jobstore_factory(url=jobstore_url)},
         timezone='UTC',
     )
+    health: Dict[str, object] = {
+        'consecutive_failures': 0,
+        'circuit_open_until': None,
+        'last_failure_at': None,
+        'last_failure_job': None,
+        'max_consecutive_failures': int(args.max_consecutive_failures),
+        'cooldown_minutes': int(args.cooldown_minutes),
+    }
+
+    def _guarded_run(*, name: str, command: Sequence[str]) -> Dict[str, object]:
+        if not _health_allows_run(health):
+            skipped = {
+                'name': name,
+                'started_at': _utc_now(),
+                'finished_at': _utc_now(),
+                'exit_code': 0,
+                'command': list(command),
+                'stdout': '',
+                'stderr': '',
+                'status': 'skipped_circuit_open',
+                'circuit_open_until': health.get('circuit_open_until'),
+            }
+            _append_jsonl(report_path, skipped)
+            _write_state_file(
+                state_path,
+                {
+                    'updated_at': _utc_now(),
+                    'status': 'running',
+                    'pid': os.getpid(),
+                    'health': dict(health),
+                },
+            )
+            return skipped
+        result = _run_job_command(root=root, name=name, command=command, report_path=report_path)
+        _update_health(health=health, result=result)
+        _write_state_file(
+            state_path,
+            {
+                'updated_at': _utc_now(),
+                'status': 'running',
+                'pid': os.getpid(),
+                'health': dict(health),
+            },
+        )
+        return result
 
     def _cycle_job() -> None:
-        result = _run_job_command(
-            root=root,
-            name='single_agent_cycle',
-            command=_build_cycle_command(args),
-            report_path=report_path,
-        )
+        result = _guarded_run(name='single_agent_cycle', command=_build_cycle_command(args))
         _write_heartbeat(
             heartbeat_path,
             {
                 'status': 'running',
                 'updated_at': _utc_now(),
                 'last_job': result,
+                'health': dict(health),
                 'pid': os.getpid(),
             },
         )
@@ -317,8 +375,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
     if bool(args.enable_dirty_poll):
 
         def _poll_job() -> None:
-            _run_job_command(
-                root=root,
+            _guarded_run(
                 name='dirty_poll',
                 command=[
                     sys.executable,
@@ -329,7 +386,6 @@ def _run_scheduler_loop(  # noqa: PLR0913
                     str(args.profile).strip().lower(),
                     '--continue-on-failure',
                 ],
-                report_path=report_path,
             )
 
         scheduler.add_job(
@@ -346,8 +402,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
     if bool(args.enable_learning):
 
         def _learning_job() -> None:
-            _run_job_command(
-                root=root,
+            _guarded_run(
                 name='learning_tune',
                 command=[
                     sys.executable,
@@ -356,17 +411,14 @@ def _run_scheduler_loop(  # noqa: PLR0913
                     '--profile',
                     'unattended',
                 ],
-                report_path=report_path,
             )
-            _run_job_command(
-                root=root,
+            _guarded_run(
                 name='learning_ingest',
                 command=[
                     sys.executable,
                     '-m',
                     'scripts.maintenance.ingest_external_knowledge',
                 ],
-                report_path=report_path,
             )
 
         scheduler.add_job(
@@ -389,6 +441,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
             + (['dirty_poll'] if bool(args.enable_dirty_poll) else [])
             + (['learning_tune'] if bool(args.enable_learning) else []),
             'status': 'running',
+            'health': dict(health),
             'pid': os.getpid(),
         },
     )
@@ -399,6 +452,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
             'updated_at': _utc_now(),
             'pid': os.getpid(),
             'note': 'scheduler_started',
+            'health': dict(health),
         },
     )
     emit_line('Local scheduler started. Press Ctrl+C to stop.')
@@ -467,6 +521,47 @@ def _run_job_command(
     _append_jsonl(report_path, row)
     emit_line('Job {0} exit_code={1}'.format(name, row['exit_code']))
     return row
+
+
+def _health_allows_run(health: Dict[str, object]) -> bool:
+    """Return True when circuit breaker allows job execution."""
+    open_until = health.get('circuit_open_until')
+    if not isinstance(open_until, str) or not open_until:
+        return True
+    when = _parse_utc(open_until)
+    if when is None:
+        return True
+    return datetime.now(timezone.utc) >= when
+
+
+def _update_health(*, health: Dict[str, object], result: Dict[str, object]) -> None:
+    """Update in-memory circuit breaker from one job result."""
+    exit_code = int(result.get('exit_code', 0))
+    status = str(result.get('status') or '')
+    max_failures = int(health.get('max_consecutive_failures', 1))
+    cooldown_minutes = int(health.get('cooldown_minutes', 1))
+    now = datetime.now(timezone.utc)
+
+    if status == 'skipped_circuit_open':
+        return
+    if exit_code == 0:
+        health['consecutive_failures'] = 0
+        health['circuit_open_until'] = None
+        return
+    consecutive = int(health.get('consecutive_failures', 0)) + 1
+    health['consecutive_failures'] = consecutive
+    health['last_failure_at'] = now.strftime('%Y-%m-%dT%H:%M:%SZ')
+    health['last_failure_job'] = str(result.get('name') or '')
+    if consecutive < max_failures:
+        return
+    reopen_at = now + timedelta(minutes=cooldown_minutes)
+    health['circuit_open_until'] = reopen_at.strftime('%Y-%m-%dT%H:%M:%SZ')
+    emit_line(
+        'Circuit opened after {0} consecutive failures; cooldown until {1}.'.format(
+            consecutive,
+            health['circuit_open_until'],
+        )
+    )
 
 
 def _load_apscheduler() -> Tuple[Optional[Callable], Optional[Callable], Optional[str]]:
@@ -538,6 +633,22 @@ def _truncate(text: str, *, limit: int = 3000) -> str:
 def _utc_now() -> str:
     """Return ISO UTC timestamp."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _parse_utc(value: str) -> Optional[datetime]:
+    """Parse UTC timestamp in ISO form."""
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        if text.endswith('Z'):
+            return datetime.strptime(text, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
 
 
 # ============================================================================

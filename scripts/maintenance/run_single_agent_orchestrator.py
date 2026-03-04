@@ -53,6 +53,12 @@ _DEFAULTS = SimpleNamespace(
     memory_log_path='var/artifacts/autonomy/memory_log.jsonl',
     max_decisions=20,
     max_changed_files=60,
+    max_added_lines=1200,
+    max_removed_lines=1200,
+    failure_budget=2,
+    require_decision_spec_coverage=False,
+    auto_rollback_on_governor_failure=False,
+    rollback_command_timeout_seconds=30,
     continue_on_failure=True,
     commit=False,
     commit_message='chore(autonomous): single-agent cycle',
@@ -133,6 +139,40 @@ def run(  # noqa: PLR0913
         min=1,
         help='Governor hard limit for changed files after cycle.',
     ),
+    max_added_lines: int = typer.Option(
+        _DEFAULTS.max_added_lines,
+        '--max-added-lines',
+        min=0,
+        help='Governor hard limit for added lines introduced during this cycle.',
+    ),
+    max_removed_lines: int = typer.Option(
+        _DEFAULTS.max_removed_lines,
+        '--max-removed-lines',
+        min=0,
+        help='Governor hard limit for removed lines introduced during this cycle.',
+    ),
+    failure_budget: int = typer.Option(
+        _DEFAULTS.failure_budget,
+        '--failure-budget',
+        min=0,
+        help='Maximum number of failed roles allowed before cycle is marked failed.',
+    ),
+    require_decision_spec_coverage: bool = typer.Option(
+        _DEFAULTS.require_decision_spec_coverage,
+        '--require-decision-spec-coverage/--no-require-decision-spec-coverage',
+        help='Require new changed files to be covered by architect decision specs.',
+    ),
+    auto_rollback_on_governor_failure: bool = typer.Option(
+        _DEFAULTS.auto_rollback_on_governor_failure,
+        '--auto-rollback-on-governor-failure/--no-auto-rollback-on-governor-failure',
+        help='Apply reverse rollback patch automatically when governor fails.',
+    ),
+    rollback_command_timeout_seconds: int = typer.Option(
+        _DEFAULTS.rollback_command_timeout_seconds,
+        '--rollback-command-timeout-seconds',
+        min=1,
+        help='Timeout seconds for rollback command when auto rollback is enabled.',
+    ),
     continue_on_failure: bool = typer.Option(
         _DEFAULTS.continue_on_failure,
         '--continue-on-failure/--stop-on-failure',
@@ -182,6 +222,12 @@ def run(  # noqa: PLR0913
         memory_log_path=memory_log_path,
         max_decisions=max_decisions,
         max_changed_files=max_changed_files,
+        max_added_lines=max_added_lines,
+        max_removed_lines=max_removed_lines,
+        failure_budget=failure_budget,
+        require_decision_spec_coverage=require_decision_spec_coverage,
+        auto_rollback_on_governor_failure=auto_rollback_on_governor_failure,
+        rollback_command_timeout_seconds=rollback_command_timeout_seconds,
         continue_on_failure=continue_on_failure,
         commit=commit,
         commit_message=commit_message,
@@ -227,6 +273,7 @@ def _run_cycle(args: SimpleNamespace) -> int:
     start_ts = _utc_now()
     cycle_id = 'single_agent_{0}'.format(_utc_compact())
     baseline_changed = _git_status_paths(root)
+    baseline_diff_stats = _git_diff_numstat(root)
     selected_roles = _resolve_roles(str(args.phase).strip().lower())
     artifact_root = _resolve_path(root, args.artifact_root)
     artifact_root.mkdir(parents=True, exist_ok=True)
@@ -248,6 +295,12 @@ def _run_cycle(args: SimpleNamespace) -> int:
         'memory_log_path': memory_log_path,
         'max_decisions': int(args.max_decisions),
         'max_changed_files': int(args.max_changed_files),
+        'max_added_lines': int(args.max_added_lines),
+        'max_removed_lines': int(args.max_removed_lines),
+        'failure_budget': int(args.failure_budget),
+        'require_decision_spec_coverage': bool(args.require_decision_spec_coverage),
+        'auto_rollback_on_governor_failure': bool(args.auto_rollback_on_governor_failure),
+        'rollback_command_timeout_seconds': int(args.rollback_command_timeout_seconds),
         'continue_on_failure': bool(args.continue_on_failure),
         'commit': bool(args.commit),
         'commit_message': str(args.commit_message),
@@ -255,6 +308,7 @@ def _run_cycle(args: SimpleNamespace) -> int:
         'commit_no_verify_fallback': bool(args.commit_no_verify_fallback),
         'dry_run': bool(args.dry_run),
         'baseline_changed': baseline_changed,
+        'baseline_diff_stats': baseline_diff_stats,
         'verifier_exit_code': 0,
         'verifier_status': 'not_run',
     }
@@ -283,6 +337,11 @@ def _run_cycle(args: SimpleNamespace) -> int:
             break
 
     final_changed = _git_status_paths(root)
+    failed_roles = len([item for item in role_records if int(item.get('exit_code', 0)) != 0])
+    failure_budget = int(context['failure_budget'])
+    budget_failure = failed_roles > failure_budget
+    if budget_failure and exit_code == 0:
+        exit_code = 8
     report = {
         'cycle_id': cycle_id,
         'started_at': start_ts,
@@ -295,9 +354,9 @@ def _run_cycle(args: SimpleNamespace) -> int:
         'final_changed_files': final_changed,
         'summary': {
             'selected_roles': selected_roles,
-            'failed_roles': len(
-                [item for item in role_records if int(item.get('exit_code', 0)) != 0]
-            ),
+            'failed_roles': failed_roles,
+            'failure_budget': failure_budget,
+            'failure_budget_exceeded': budget_failure,
             'status': 'ok' if exit_code == 0 else 'failed',
             'exit_code': exit_code,
         },
@@ -428,10 +487,28 @@ def _role_governor(context: Dict[str, object]) -> Dict[str, object]:
     """Evaluate run risk budget and emit rollback artifact."""
     root = context['root']
     baseline_changed = list(context['baseline_changed'])
+    baseline_diff_stats = context.get('baseline_diff_stats')
+    if not isinstance(baseline_diff_stats, dict):
+        baseline_diff_stats = {}
     after_changed = _git_status_paths(root)
+    after_diff_stats = _git_diff_numstat(root)
     added = sorted(set(after_changed).difference(set(baseline_changed)))
     changed_count = len(after_changed)
     max_changed = int(context['max_changed_files'])
+    max_added = int(context['max_added_lines'])
+    max_removed = int(context['max_removed_lines'])
+    delta_stats = _diff_numstat_delta(
+        baseline=baseline_diff_stats,
+        after=after_diff_stats,
+    )
+    added_lines = int(delta_stats.get('added_lines', 0))
+    removed_lines = int(delta_stats.get('removed_lines', 0))
+    decision_spec_path = Path(str(context['decision_specs_path']))
+    coverage_required = bool(context['require_decision_spec_coverage'])
+    coverage_result = _decision_spec_coverage(
+        decision_specs_path=decision_spec_path,
+        changed_files=added,
+    )
     rollback_patch = Path(context['artifact_root']) / 'rollback.patch'
     patch_result = run_command(
         ['git', 'diff', '--binary'],
@@ -455,6 +532,35 @@ def _role_governor(context: Dict[str, object]) -> Dict[str, object]:
         if exit_code == 0:
             exit_code = 3
         reasons.append('changed_file_budget_exceeded')
+    if added_lines > max_added:
+        status = 'failed'
+        if exit_code == 0:
+            exit_code = 4
+        reasons.append('added_line_budget_exceeded')
+    if removed_lines > max_removed:
+        status = 'failed'
+        if exit_code == 0:
+            exit_code = 5
+        reasons.append('removed_line_budget_exceeded')
+    if coverage_required and not bool(coverage_result.get('ok', False)):
+        status = 'failed'
+        if exit_code == 0:
+            exit_code = 6
+        reasons.append('decision_spec_coverage_missing')
+    rollback = {'attempted': False, 'ok': True, 'exit_code': 0, 'stderr': ''}
+    if (
+        status == 'failed'
+        and bool(context.get('auto_rollback_on_governor_failure'))
+        and rollback_patch.exists()
+        and not bool(context.get('dry_run', False))
+    ):
+        rollback = _apply_rollback_patch(
+            root=root,
+            rollback_patch=rollback_patch,
+            timeout_seconds=int(context.get('rollback_command_timeout_seconds', 30)),
+        )
+        if not bool(rollback.get('ok', False)):
+            reasons.append('auto_rollback_failed')
     return {
         'role': 'governor',
         'status': status,
@@ -462,8 +568,14 @@ def _role_governor(context: Dict[str, object]) -> Dict[str, object]:
         'reasons': reasons,
         'changed_files': changed_count,
         'max_changed_files': max_changed,
+        'added_lines': added_lines,
+        'removed_lines': removed_lines,
+        'max_added_lines': max_added,
+        'max_removed_lines': max_removed,
+        'decision_spec_coverage': coverage_result,
         'new_changed_files': added,
         'rollback_patch': str(rollback_patch),
+        'rollback': rollback,
     }
 
 
@@ -609,6 +721,109 @@ def _git_status_paths(root: Path) -> List[str]:
             raw = rhs.strip()
         paths.append(raw.replace('\\', '/'))
     return sorted(set(paths))
+
+
+def _git_diff_numstat(root: Path) -> Dict[str, Dict[str, int]]:
+    """Return git diff --numstat map keyed by normalized path."""
+    result = run_command(['git', 'diff', '--numstat'], cwd=root, check=False, capture_output=True)
+    if result.returncode != 0:
+        return {}
+    rows: Dict[str, Dict[str, int]] = {}
+    for line in (result.stdout or '').splitlines():
+        parts = line.strip().split('\t')
+        if len(parts) != 3:
+            continue
+        added_raw, removed_raw, path_raw = parts
+        path = str(path_raw).replace('\\', '/').strip()
+        if not path:
+            continue
+        added = _safe_int(added_raw)
+        removed = _safe_int(removed_raw)
+        rows[path] = {'added': added, 'removed': removed}
+    return rows
+
+
+def _diff_numstat_delta(
+    *,
+    baseline: Dict[str, Dict[str, int]],
+    after: Dict[str, Dict[str, int]],
+) -> Dict[str, int]:
+    """Return incremental added/removed line counts from baseline to after."""
+    added_total = 0
+    removed_total = 0
+    keys = set(baseline).union(set(after))
+    for key in keys:
+        base = baseline.get(key, {})
+        now = after.get(key, {})
+        base_added = int(base.get('added', 0))
+        base_removed = int(base.get('removed', 0))
+        now_added = int(now.get('added', 0))
+        now_removed = int(now.get('removed', 0))
+        added_total += max(0, now_added - base_added)
+        removed_total += max(0, now_removed - base_removed)
+    return {'added_lines': added_total, 'removed_lines': removed_total}
+
+
+def _decision_spec_coverage(
+    *,
+    decision_specs_path: Path,
+    changed_files: Sequence[str],
+) -> Dict[str, object]:
+    """Evaluate whether changed files are covered by decision specs."""
+    if not changed_files:
+        return {'ok': True, 'reason': 'no_new_changed_files', 'uncovered': []}
+    payload = _load_json(decision_specs_path)
+    items = payload.get('items')
+    if not isinstance(items, list):
+        return {
+            'ok': False,
+            'reason': 'missing_decision_specs',
+            'uncovered': sorted(set(changed_files)),
+        }
+    covered: set = set()
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        files = item.get('files')
+        if not isinstance(files, list):
+            continue
+        for file_item in files:
+            token = str(file_item or '').replace('\\', '/').strip()
+            if token:
+                covered.add(token)
+    uncovered = sorted({str(path).replace('\\', '/') for path in changed_files if path not in covered})
+    return {
+        'ok': len(uncovered) == 0,
+        'reason': 'ok' if len(uncovered) == 0 else 'uncovered_changed_files',
+        'covered': sorted(covered)[:200],
+        'uncovered': uncovered,
+    }
+
+
+def _apply_rollback_patch(*, root: Path, rollback_patch: Path, timeout_seconds: int) -> Dict[str, object]:
+    """Apply reverse rollback patch and return command result."""
+    result = run_command(
+        ['git', 'apply', '-R', str(rollback_patch)],
+        cwd=root,
+        check=False,
+        capture_output=True,
+        timeout=float(timeout_seconds),
+    )
+    return {
+        'attempted': True,
+        'ok': int(result.returncode) == 0,
+        'exit_code': int(result.returncode),
+        'stdout': _truncate_text(result.stdout or ''),
+        'stderr': _truncate_text(result.stderr or ''),
+    }
+
+
+def _safe_int(value: str) -> int:
+    """Parse integer best-effort for numstat parsing."""
+    try:
+        return int(str(value).strip())
+    except ValueError:
+        return 0
 
 
 def _record_memory_summary(

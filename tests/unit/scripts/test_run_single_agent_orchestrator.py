@@ -105,6 +105,7 @@ def test_role_architect_writes_decision_specs(tmp_path: Path):
 def test_role_governor_fails_when_budget_exceeded(monkeypatch, tmp_path: Path):
     baseline = ['a.py']
     monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: ['a.py', 'b.py', 'c.py'])
+    monkeypatch.setattr(orchestrator, '_git_diff_numstat', lambda _root: {})
     monkeypatch.setattr(
         orchestrator,
         'run_command',
@@ -114,7 +115,15 @@ def test_role_governor_fails_when_budget_exceeded(monkeypatch, tmp_path: Path):
         'root': tmp_path,
         'artifact_root': tmp_path / 'var' / 'artifacts' / 'autonomy',
         'baseline_changed': baseline,
+        'baseline_diff_stats': {},
+        'decision_specs_path': tmp_path / 'var' / 'artifacts' / 'autonomy' / 'decision_specs.json',
         'max_changed_files': 2,
+        'max_added_lines': 1000,
+        'max_removed_lines': 1000,
+        'require_decision_spec_coverage': False,
+        'auto_rollback_on_governor_failure': False,
+        'rollback_command_timeout_seconds': 10,
+        'dry_run': False,
         'verifier_exit_code': 0,
     }
     result = orchestrator._role_governor(context)  # noqa: SLF001
@@ -152,6 +161,12 @@ def test_run_cycle_emits_reports(monkeypatch, tmp_path: Path):
         memory_log_path='var/artifacts/autonomy/memory_log.jsonl',
         max_decisions=10,
         max_changed_files=20,
+        max_added_lines=1000,
+        max_removed_lines=1000,
+        failure_budget=2,
+        require_decision_spec_coverage=False,
+        auto_rollback_on_governor_failure=False,
+        rollback_command_timeout_seconds=10,
         continue_on_failure=True,
         commit=False,
         commit_message='x',
@@ -164,3 +179,37 @@ def test_run_cycle_emits_reports(monkeypatch, tmp_path: Path):
     assert (tmp_path / 'var' / 'artifacts' / 'autonomy' / 'latest_cycle.json').exists()
     assert (tmp_path / 'var' / 'artifacts' / 'autonomy' / 'events.jsonl').exists()
     assert (tmp_path / 'var' / 'tools' / 'autonomy' / 'memory' / 'autonomy_memory.sqlite').exists()
+
+
+def test_role_governor_fails_when_decision_spec_coverage_missing(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: ['a.py', 'b.py'])
+    monkeypatch.setattr(orchestrator, '_git_diff_numstat', lambda _root: {})
+    monkeypatch.setattr(
+        orchestrator,
+        'run_command',
+        lambda *_args, **_kwargs: SimpleNamespace(returncode=0, stdout='diff', stderr=''),
+    )
+    decision_specs = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'decision_specs.json'
+    decision_specs.parent.mkdir(parents=True, exist_ok=True)
+    decision_specs.write_text(
+        json.dumps({'items': [{'files': ['c.py']}]}, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+    )
+    context = {
+        'root': tmp_path,
+        'artifact_root': tmp_path / 'var' / 'artifacts' / 'autonomy',
+        'baseline_changed': ['a.py'],
+        'baseline_diff_stats': {},
+        'decision_specs_path': decision_specs,
+        'max_changed_files': 20,
+        'max_added_lines': 1000,
+        'max_removed_lines': 1000,
+        'require_decision_spec_coverage': True,
+        'auto_rollback_on_governor_failure': False,
+        'rollback_command_timeout_seconds': 10,
+        'dry_run': False,
+        'verifier_exit_code': 0,
+    }
+    result = orchestrator._role_governor(context)  # noqa: SLF001
+    assert result['status'] == 'failed'
+    assert 'decision_spec_coverage_missing' in result['reasons']

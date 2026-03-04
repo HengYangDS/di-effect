@@ -1,0 +1,184 @@
+"""Run differential validation gates for changed files."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import sys
+from datetime import datetime
+from datetime import timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Optional
+
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_DEFAULTS = SimpleNamespace(
+    run_policy=True,
+    run_tests=True,
+    tests_fast=True,
+    changed_only=True,
+    report_path='var/artifacts/autonomy/diff_validation_report.json',
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run diff-scoped validation gates.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    run_policy: bool = typer.Option(
+        _DEFAULTS.run_policy,
+        '--run-policy/--skip-policy',
+        help='Run policy gate in changed-only mode.',
+    ),
+    run_tests: bool = typer.Option(
+        _DEFAULTS.run_tests,
+        '--run-tests/--skip-tests',
+        help='Run changed test suite.',
+    ),
+    tests_fast: bool = typer.Option(
+        _DEFAULTS.tests_fast,
+        '--tests-fast/--tests-full',
+        help='Run changed tests in fast mode.',
+    ),
+    changed_only: bool = typer.Option(
+        _DEFAULTS.changed_only,
+        '--changed-only/--full-scope',
+        help='Run checks in changed-only scope when supported.',
+    ),
+    report_path: str = typer.Option(
+        _DEFAULTS.report_path,
+        '--report-path',
+        help='Output JSON report path.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Execute differential validation workflow."""
+    args = SimpleNamespace(
+        run_policy=run_policy,
+        run_tests=run_tests,
+        tests_fast=tests_fast,
+        changed_only=changed_only,
+        report_path=report_path,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Run diff validation commands and emit report."""
+    root = repo_root()
+    report_path = _resolve_path(root, str(args.report_path))
+    steps: List[Dict[str, object]] = []
+    if bool(args.run_policy):
+        command = [sys.executable, '-m', 'scripts.run.run_policy']
+        if bool(args.changed_only):
+            command.append('--changed-only')
+        steps.append(_exec_step(root=root, name='policy', command=command))
+    if bool(args.run_tests):
+        command = [sys.executable, '-m', 'scripts.run.run_changed_tests']
+        if bool(args.tests_fast):
+            command.append('--fast')
+        steps.append(_exec_step(root=root, name='changed_tests', command=command))
+    failed = [step for step in steps if int(step.get('exit_code', 0)) != 0]
+    payload = {
+        'generated_at': _utc_now(),
+        'status': 'ok' if not failed else 'failed',
+        'failed_steps': len(failed),
+        'steps': steps,
+    }
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    emit_line(
+        'Diff validation: steps={0} failed={1} report={2}'.format(
+            len(steps),
+            len(failed),
+            report_path,
+        )
+    )
+    return 1 if failed else 0
+
+
+def _exec_step(*, root: Path, name: str, command: List[str]) -> Dict[str, object]:
+    """Run one command step."""
+    started = _utc_now()
+    result = run_command(command, cwd=root, check=False, capture_output=True)
+    return {
+        'name': name,
+        'started_at': started,
+        'finished_at': _utc_now(),
+        'command': command,
+        'exit_code': int(result.returncode),
+        'stdout': _truncate(result.stdout or ''),
+        'stderr': _truncate(result.stderr or ''),
+    }
+
+
+def _resolve_path(root: Path, value: str) -> Path:
+    """Resolve absolute or repo-relative path."""
+    path = Path(value)
+    if path.is_absolute():
+        return path
+    return (root / path).resolve()
+
+
+def _truncate(value: str, *, limit: int = 3000) -> str:
+    """Truncate report text field."""
+    if len(value) <= limit:
+        return value
+    return value[:limit] + '\n...[truncated]...'
+
+
+def _utc_now() -> str:
+    """Return current UTC timestamp."""
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

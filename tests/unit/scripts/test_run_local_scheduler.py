@@ -5,6 +5,9 @@
 # ============================================================================
 
 import json
+from datetime import datetime
+from datetime import timedelta
+from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -111,6 +114,8 @@ def test_run_returns_error_when_apscheduler_missing(monkeypatch, tmp_path: Path)
         dirty_poll_minutes=5,
         enable_learning=False,
         learning_minutes=120,
+        max_consecutive_failures=4,
+        cooldown_minutes=30,
         lock_path='var/tools/autonomy/locks/local_scheduler.lock',
         heartbeat_path='var/artifacts/autonomy/heartbeat.json',
         scheduler_report_path='var/artifacts/autonomy/scheduler_runs.jsonl',
@@ -120,3 +125,31 @@ def test_run_returns_error_when_apscheduler_missing(monkeypatch, tmp_path: Path)
     )
     code = scheduler._run(args)  # noqa: SLF001
     assert code == 2
+
+
+def test_update_health_opens_circuit_after_threshold():
+    health = {
+        'consecutive_failures': 1,
+        'circuit_open_until': None,
+        'last_failure_at': None,
+        'last_failure_job': None,
+        'max_consecutive_failures': 2,
+        'cooldown_minutes': 5,
+    }
+    scheduler._update_health(  # noqa: SLF001
+        health=health,
+        result={'name': 'job_a', 'exit_code': 1},
+    )
+    assert int(health['consecutive_failures']) == 2
+    assert isinstance(health['circuit_open_until'], str)
+    assert str(health['last_failure_job']) == 'job_a'
+
+
+def test_health_allows_run_respects_circuit_window():
+    future = (datetime.now(timezone.utc) + timedelta(minutes=2)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    health = {'circuit_open_until': future}
+    assert not scheduler._health_allows_run(health)  # noqa: SLF001
+    health['circuit_open_until'] = (
+        datetime.now(timezone.utc) - timedelta(minutes=2)
+    ).strftime('%Y-%m-%dT%H:%M:%SZ')
+    assert scheduler._health_allows_run(health)  # noqa: SLF001
