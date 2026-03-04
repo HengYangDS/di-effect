@@ -1,7 +1,7 @@
 # CI Execution Checklist
 
 - **Status**: Active
-- **Last Updated**: 2026-03-03
+- **Last Updated**: 2026-03-04
 - **Reference map**: [CI Contract](CI_CONTRACT.md)
 
 ---
@@ -14,17 +14,19 @@ Use this document when you need concrete commands and pass criteria.
 
 ---
 
-## Mode A: Local-Only (Default)
+## Mode A: Docker-Gate Baseline (Default)
 
-Use when hosted CI files are not tracked and local quality is the source of truth.
+Use when hosted CI files are not tracked and Docker gate is the source of truth.
 
 ### Steps
 
 1. Sync environment dependencies.
-1. Run local full CI gate:
-   `python -m scripts.run.run_ci_pipeline --mode full`
+1. Ensure Docker gate is running:
+   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml up -d dev-gate`
+1. Run full CI gate in Docker:
+   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode full`
 1. Optional fast iteration loop:
-   `python -m scripts.run.run_ci_pipeline --mode fast`
+   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode fast`
 1. Review outputs under `var/reports/`.
 
 ### Pass Criteria
@@ -47,14 +49,14 @@ Use when one hosted platform is active and generated CI files are part of review
    - GitLab: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
 1. Verify template sync:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
-1. Run strict local gate:
-   `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+1. Run strict Docker gate:
+   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
 1. Open PR/MR with template source changes and generated file changes together.
 
 ### Pass Criteria
 
 - Template check passes with `--require-present`.
-- Strict local gate passes.
+- Strict Docker gate passes.
 - Hosted pipeline passes on target platform.
 
 ---
@@ -69,8 +71,8 @@ Use when both platforms run in parallel.
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --force`
 1. Run strict template check:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
-1. Run strict local gate:
-   `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+1. Run strict Docker gate:
+   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
 1. Compare platform run outputs (status, failed stage, artifact shape, runtime).
 1. Resolve any parity drift before merging.
 
@@ -89,7 +91,7 @@ Use when a CI template change causes unexpected failures.
 1. Revert template change in `.config/ci/*.template`.
 1. Re-generate hosted file(s) from reverted template.
 1. Re-run strict template check.
-1. Re-run strict local gate.
+1. Re-run strict Docker gate.
 1. Re-open platform run and confirm recovery.
 
 ---

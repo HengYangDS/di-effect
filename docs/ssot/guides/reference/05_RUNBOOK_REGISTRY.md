@@ -157,7 +157,7 @@ and assumption schema.
 | `python -m scripts.run.run_benchmarks`                               | Run pytest benchmarks with repo defaults.                                            | `scripts/run/run_benchmarks.py`                                           |
 | `python -m scripts.run.run_changed_tests`                            | Run tests based on git changes.                                                      | `scripts/run/run_changed_tests.py`                                        |
 | `python -m scripts.run.run_ci_emulators`                             | Run CI emulators (act and gitlab-ci-local) with readiness checks.                    | `scripts/run/run_ci_emulators.py`                                         |
-| `python -m scripts.run.run_ci_pipeline`                              | Run local CI gates with a cross-platform Python entrypoint.                          | `scripts/run/run_ci_pipeline.py`                                          |
+| `python -m scripts.run.run_ci_pipeline`                              | Run CI gates with Docker-gate enforcement for local execution.                       | `scripts/run/run_ci_pipeline.py`                                          |
 | `python -m scripts.run.run_compliance_report`                        | Generate a compliance report for format selection and resource policies.             | `scripts/run/run_compliance_report.py`                                    |
 | `python -m scripts.run.run_daily_snapshots`                          | Run daily evidence snapshots for policy and data platform golden path.               | `scripts/run/run_daily_snapshots.py`                                      |
 | `python -m scripts.run.run_data_platform_examples`                   | Run data platform example scripts with the repo PYTHONPATH.                          | `scripts/run/run_data_platform_examples.py`                               |
@@ -232,4 +232,4 @@ Use these focused runbooks for exact commands by workflow.
 - [Runbook: Maintenance + Sync](runbooks/08_MAINTENANCE_AND_SYNC.md): Maintenance routines
   and dependency/tooling sync tasks.
 - [Runbook: justfile + CI](runbooks/09_JUSTFILE_AND_CI.md): justfile shortcuts, packaging,
-  and CI local equivalents.
+  and CI Docker equivalents.

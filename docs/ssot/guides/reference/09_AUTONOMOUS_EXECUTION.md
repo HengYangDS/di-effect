@@ -49,6 +49,33 @@ Scheduling note:
 
 ---
 
+## Execution Boundary (Host vs Docker)
+
+> **Section Goal**: Remove ambiguity by defining strict host/container execution ownership.
+
+Canonical boundary:
+
+- Host local is limited to Git plumbing and Docker launch control:
+  `git add|commit|push`, `docker compose up|down|exec`, and editor actions.
+- Gate and automation execution runs in Docker gate containers by default, including:
+  `pre-commit`, `pre-push`, policy checks, CI pipelines, and test lanes.
+- Agent-orchestrated quality gates must target Docker gate services, not host interpreters.
+
+Enforcement path:
+
+- `.githooks/pre-commit` starts/uses `dev-gate` and runs gate steps in container.
+- `.githooks/pre-push` starts/uses `dev-gate` and runs hardening + fast CI in container.
+- `scripts.run.run_ci_pipeline` rejects host-local execution unless in hosted CI or break-glass.
+- `just` quality/test entrypoints (`policy`, `lint`, `precommit-*`, `ci*`, `test*`) are routed to
+  `dev-gate`.
+
+Break-glass:
+
+- Set `DI_EFFECT_ALLOW_HOST_GATES=1` for emergency host execution when Docker is unavailable.
+- Break-glass is temporary and should be recorded in run evidence/notes when used.
+
+---
+
 ## Definitions
 
 > **Section Goal**: Clarify key terms and avoid ambiguity.
@@ -119,6 +146,7 @@ Docker runtime substrate:
 
 - Compose: `tools/autonomy/docker-compose.autonomy-dev.yml`
 - Image: `tools/autonomy/Dockerfile`
+- Gate service: `dev-gate` (long-lived command runner for hooks/just/agent gates).
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
 - CI emulator toolchain in image includes `act`, `gitlab-ci-local`, `actionlint`, and `bun`.
 - Type-check toolchain in image includes `mypy` + supplemental `ty` (Python 3.8+ lane).

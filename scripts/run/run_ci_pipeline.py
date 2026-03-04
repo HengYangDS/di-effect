@@ -39,7 +39,7 @@ DOCKER_GATE_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run local CI gates.', add_completion=False)
+app = typer.Typer(help='Run CI gates.', add_completion=False)
 
 
 @app.command()

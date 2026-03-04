@@ -32,7 +32,7 @@ docker-gate-up:
     docker compose -f {{ docker_gate_compose_file }} up -d {{ docker_gate_service }}
 
 docker-gate-exec args='':
-    @python -c "import shlex, subprocess, sys; raw='{{ args }}'.strip(); sys.exit('Error: args is required. Example: just docker-gate-exec args=\"python -m scripts.run.run_ci_pipeline --mode fast\"' if not raw else 0); cmd=['docker','compose','-f','{{ docker_gate_compose_file }}','exec','-T','{{ docker_gate_service }}',*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"
+    @python -c "import shlex, subprocess, sys; raw='{{ args }}'.strip(); raw=raw[5:] if raw.startswith('args=') else raw; sys.exit('Error: args is required. Example: just docker-gate-exec \"python -m scripts.run.run_ci_pipeline --mode fast\"' if not raw else 0); cmd=['docker','compose','-f','{{ docker_gate_compose_file }}','exec','-T','{{ docker_gate_service }}',*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"
 
 policy:
     just docker-gate-up
@@ -101,32 +101,41 @@ ci-autopilot-sync:
     just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks"
 
 gitleaks:
-    python -m scripts.run.run_gitleaks_local
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_gitleaks_local"
 
 cross-platform-check:
-    python -m scripts.checks.check_cross_platform_compat
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.checks.check_cross_platform_compat"
 
 cross-platform-fix:
-    python -m scripts.checks.check_cross_platform_compat --fix
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.checks.check_cross_platform_compat --fix"
 
 ci-prepare-github:
-    python -m scripts.sync.sync_ci_templates --target github --force
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.sync.sync_ci_templates --target github --force"
 
 ci-prepare-gitlab:
-    python -m scripts.sync.sync_ci_templates --target gitlab --force
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.sync.sync_ci_templates --target gitlab --force"
 
 ci-templates-check:
-    python -m scripts.sync.sync_ci_templates --target github,gitlab --check
-    python -m scripts.checks.check_ci_template_consistency
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.sync.sync_ci_templates --target github,gitlab --check"
+    just docker-gate-exec args="python -m scripts.checks.check_ci_template_consistency"
 
 ci-templates-consistency:
-    python -m scripts.checks.check_ci_template_consistency
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.checks.check_ci_template_consistency"
 
 collab-health:
-    python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open"
 
 collab-autofix:
-    python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata"
 
 autonomous-daily:
     python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit --max-changed-files 30
@@ -200,7 +209,7 @@ test-e2e:
 
 test-property:
     just docker-gate-up
-    just docker-gate-exec args="python -c \"import os, subprocess, sys; env=dict(os.environ); env['DI_EFFECT_PROPERTY_TESTS']='1'; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.run.run_tests', '--pytest-args', 'tests/property'], env=env))\""
+    docker compose -f {{ docker_gate_compose_file }} exec -T {{ docker_gate_service }} bash -lc "DI_EFFECT_PROPERTY_TESTS=1 python -m scripts.run.run_tests --pytest-args tests/property"
 
 test-benchmark:
     python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
@@ -371,41 +380,52 @@ airflow-clean:
     @python -c "import subprocess, sys; dag='{{ dag_id }}'.strip(); states='{{ states }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-clean' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'clean', '--dag-id', dag, '--states', states]))"
 
 # ==============================================================================
-# CI Emulators (Host Entrypoints)
+# CI Emulators (Docker Gate Entrypoints)
 
 # ==============================================================================
 ci-emulators-check:
-    python -m scripts.run.run_ci_emulators --mode check
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_emulators --mode check"
 
 ci-emulators:
-    python -m scripts.run.run_ci_emulators --mode both
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_emulators --mode both"
 
 ci-emulators-github:
-    python -m scripts.run.run_ci_emulators --mode github
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_emulators --mode github"
 
 ci-emulators-gitlab:
-    python -m scripts.run.run_ci_emulators --mode gitlab
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_emulators --mode gitlab"
 
 ci-emulators-matrix:
-    python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"
 
 ci-emulators-github-matrix:
-    python -m scripts.run.run_ci_emulators --mode github --act-workflow .config/ci/act.local.matrix.yml
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_emulators --mode github --act-workflow .config/ci/act.local.matrix.yml"
 
 ci-emulators-gitlab-matrix:
-    python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"
 
 act:
-    python -m scripts.run.run_act
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_act"
 
 act-args args='':
-    python -m scripts.run.run_act {{ args }}
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_act {{ args }}"
 
 gitlab-ci-local:
-    python -m scripts.run.run_gitlab_ci_local
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_gitlab_ci_local"
 
 gitlab-ci-local-args args='':
-    python -m scripts.run.run_gitlab_ci_local {{ args }}
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_gitlab_ci_local {{ args }}"
 
 # ==============================================================================
 # Autonomy Runtime (Docker-Only Policy)
