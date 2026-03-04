@@ -24,9 +24,11 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   quality reports to produce a ranked skill evolution backlog under `var/artifacts/skills/`,
   including event text/domain hints, blocked-state friction, and dynamic-domain discovery from
   emerging path patterns. Adds cross-domain conflict penalties, cross-run novelty decay for
-  persistent flat opportunities, and adaptive per-domain weighting learned from sync-task outcomes.
-  Emits `confidence`, `novelty`, `expected_roi`, and `priority_score` for unattended scheduling,
-  plus `stability_runs`/`promotion_ready` for create-action gating.
+  persistent flat opportunities, adaptive per-domain weighting learned from sync-task outcomes,
+  sync execution pressure/noise signals from `opportunity_tasks` history, and causality feedback
+  (`skill-opportunity-causality.json`) for divergence-aware prioritization. Emits `confidence`,
+  `novelty`, `expected_roi`, and `priority_score` for unattended scheduling, plus
+  `stability_runs`/`promotion_ready` for create-action gating.
 - `scripts/maintenance/build_repo_graph_index.py`: build a lightweight repository graph index
   (`var/artifacts/refactor/graph_index.json`) from Python AST imports/calls for cross-file
   abstraction opportunity analysis.

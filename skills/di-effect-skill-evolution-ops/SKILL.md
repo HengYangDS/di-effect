@@ -20,7 +20,8 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 1. Run `python -m scripts.maintenance.tune_skill_sync_policy --profile unattended`.
 1. Review `var/artifacts/skills/opportunities.json` and `opportunities.md`.
 1. Sync top opportunities into DECP-2 backlog.
-1. Run `python -m scripts.maintenance.sync_skill_evolution_tasks --apply --policy-json var/artifacts/skills/opportunity_sync_policy.json --apply-mode canary --canary-create-limit 1`.
+1. Run `python -m scripts.maintenance.sync_skill_evolution_tasks --apply --policy-json`
+   `var/artifacts/skills/opportunity_sync_policy.json --apply-mode canary --canary-create-limit 1`.
 1. Review `var/artifacts/skills/opportunity_tasks.json`.
 1. Classify top items.
 1. `action=update`: patch existing skill (`SKILL.md`, `agents/openai.yaml`, references).
@@ -59,6 +60,12 @@ scoring, and convert top opportunities into concrete skill creation or update ac
   low-signal skip patterns.
 - In unattended cycles, inspect `skill-opportunity-causality.json` to verify that weight changes
   are causally aligned with subsequent opportunity ranking shifts.
+- Incorporate sync execution pressure (`failed` actions, `not_promotion_ready`,
+  `not_reopen_eligible`, canary/max-action skips) into opportunity prioritization to avoid hiding
+  real automation friction.
+- Incorporate causality drift feedback (`relation=diverged`, non-stable ranking deltas) into
+  opportunity signals so domains with repeated weight/ranking mismatch are escalated for targeted
+  skill updates.
 
 ---
 

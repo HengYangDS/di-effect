@@ -14,6 +14,10 @@
 - `var/evidence/**/assumptions.json`: `revisit=true` decisions (friction signal).
 - `var/reports/tests/summary.json`: gate failure signal.
 - `var/reports/tests/coverage.xml`: coverage gap and hotspot signal.
+- `var/artifacts/skills/opportunity_tasks.json` (+ history): sync execution pressure/noise
+  (`failed`, promotion/reopen/canary/max-action skips) for automation-friction aware ranking.
+- `var/evidence/*/skill-opportunity-causality.json`: weight/ranking causality feedback
+  (`relation=diverged|aligned`, non-stable ranking deltas) for divergence-aware escalation.
 
 ---
 
@@ -25,6 +29,9 @@ Per-domain score:
 - `revisit_hits * 6`
 - `gate_failures * 10`
 - `int(coverage_gap * 100)`
+- `sync_pressure_weight * (sync_pressure_hits + 2 * sync_failed_hits)` with low-signal sync noise
+  penalty
+- `causality_divergence_weight * causality_diverged_hits` plus causality shift/alignment modifiers
 - `+8` when domain has no mapped existing skill (`action=create`)
 - Optional per-domain multiplier from
   `var/artifacts/skills/opportunity_weights.json` (`domain_multipliers`).
@@ -45,6 +52,8 @@ Adaptive discovery weighting:
   learn per-domain adaptive multipliers (bounded drift, evidence minimum sample guard).
 - Domains with repeated successful create/reopen outcomes are moderately boosted.
 - Domains with repeated low-signal skips/failed outcomes are moderately damped.
+- Discovery also fuses direct per-domain sync pressure/noise counts and causality divergence/alignment
+  counts into domain signals before ranking.
 
 Weights are learned weekly by `tune_skill_opportunity_weights.py` from DECP-2 task outcomes:
 
