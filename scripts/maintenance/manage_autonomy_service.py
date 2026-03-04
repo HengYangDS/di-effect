@@ -23,6 +23,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import audit_process_lifecycle
+from scripts.maintenance.autonomy_service_registry import list_services
 from scripts.maintenance import install_local_scheduler_startup
 from scripts.maintenance import manage_local_scheduler
 from scripts.ops import cleanup_mcp_memory_processes
@@ -190,6 +191,7 @@ def _run(args: SimpleNamespace) -> int:
                 'action': action,
                 'exit_code': code,
                 'status': status,
+                'services': list_services(),
             },
         )
         return code
@@ -211,6 +213,7 @@ def _run(args: SimpleNamespace) -> int:
                 'action': action,
                 'mode': mode,
                 'exit_code': code,
+                'services': list_services(),
             },
         )
         return code
@@ -227,7 +230,15 @@ def _run(args: SimpleNamespace) -> int:
             strict_audit=bool(args.strict_audit),
             cleanup_mcp=bool(args.cleanup_mcp),
         )
-        _write_report(report_path, {'generated_at': _utc_now(), 'action': action, **doctor})
+        _write_report(
+            report_path,
+            {
+                'generated_at': _utc_now(),
+                'action': action,
+                'services': list_services(),
+                **doctor,
+            },
+        )
         return int(doctor.get('exit_code', 1))
 
     recover = _run_recover(
@@ -241,7 +252,15 @@ def _run(args: SimpleNamespace) -> int:
         cleanup_mcp=bool(args.cleanup_mcp),
         force=bool(args.force),
     )
-    _write_report(report_path, {'generated_at': _utc_now(), 'action': action, **recover})
+    _write_report(
+        report_path,
+        {
+            'generated_at': _utc_now(),
+            'action': action,
+            'services': list_services(),
+            **recover,
+        },
+    )
     return int(recover.get('exit_code', 1))
 
 
@@ -326,6 +345,7 @@ def _run_doctor(  # noqa: PLR0913
     audit_args = SimpleNamespace(**audit_defaults)
     audit_args.strict = bool(strict_audit)
     audit_code = int(audit_process_lifecycle._run(audit_args))  # noqa: SLF001
+    audit_snapshot = _read_audit_snapshot(audit_args)
 
     cleanup = _mcp_cleanup(clean=cleanup_mcp)
     issues = []
@@ -352,9 +372,11 @@ def _run_doctor(  # noqa: PLR0913
     return {
         'exit_code': exit_code,
         'issues': issues,
+        'services': list_services(),
         'scheduler_status': scheduler_status,
         'startup_check_exit_code': startup_code,
         'audit_exit_code': audit_code,
+        'audit_snapshot': audit_snapshot,
         'mcp_cleanup': cleanup,
     }
 
@@ -440,6 +462,43 @@ def _mcp_cleanup(*, clean: bool) -> Dict[str, object]:
         'targets': len(targets),
         'killed': [pid for pid in targets if pid not in failures],
         'failed': failures,
+    }
+
+
+def _read_audit_snapshot(args: SimpleNamespace) -> Dict[str, object]:
+    """Read condensed process-lifecycle audit snapshot for doctor reports."""
+    root = repo_root()
+    report_path = _resolve_path(root, str(args.output_json_path))
+    if not report_path.exists():
+        return {'report_path': str(report_path), 'available': False}
+    try:
+        payload = json.loads(report_path.read_text(encoding='utf-8', errors='replace'))
+    except ValueError:
+        return {'report_path': str(report_path), 'available': False, 'error': 'invalid_json'}
+    if not isinstance(payload, dict):
+        return {'report_path': str(report_path), 'available': False, 'error': 'invalid_payload'}
+    findings = payload.get('findings')
+    if not isinstance(findings, list):
+        findings = []
+    unmanaged = []
+    for row in findings:
+        if not isinstance(row, dict):
+            continue
+        if bool(row.get('managed')):
+            continue
+        unmanaged.append(
+            {
+                'path': str(row.get('path') or ''),
+                'line': int(row.get('line') or 0),
+                'signal': str(row.get('signal') or ''),
+                'severity': str(row.get('severity') or ''),
+            }
+        )
+    return {
+        'report_path': str(report_path),
+        'available': True,
+        'metrics': payload.get('metrics'),
+        'unmanaged_findings': unmanaged[:20],
     }
 
 

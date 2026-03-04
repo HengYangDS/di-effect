@@ -26,6 +26,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from scripts.maintenance.autonomy_service_registry import MANAGED_PROCESS_LIFECYCLE_ALLOWLIST
 
 # ============================================================================
 # Config
@@ -40,16 +41,6 @@ _DEFAULTS = SimpleNamespace(
 )
 
 _INCLUDE_PREFIXES: Sequence[str] = ('scripts/', 'packages/', 'tools/', 'examples/', 'tests/')
-_MANAGED_ALLOWLIST = frozenset(
-    {
-        'scripts/maintenance/audit_process_lifecycle.py',
-        'scripts/maintenance/manage_local_scheduler.py',
-        'scripts/maintenance/run_local_scheduler.py',
-        'scripts/maintenance/install_local_scheduler_startup.py',
-        'scripts/maintenance/manage_autonomy_service.py',
-        'scripts/ops/cleanup_mcp_memory_processes.py',
-    }
-)
 _SCAN_SUFFIXES: Sequence[str] = ('.py',)
 _MAX_FINDINGS = 300
 
@@ -191,6 +182,7 @@ def _scan_repo(*, root: Path, include_tests: bool) -> List[Dict[str, object]]:
         findings.extend(file_findings)
         if len(findings) >= _MAX_FINDINGS:
             break
+    findings = _deduplicate_findings(findings)
     findings.sort(
         key=lambda row: (
             _severity_rank(str(row.get('severity') or 'low')),
@@ -206,7 +198,7 @@ def _scan_file(*, rel_path: str, text: str) -> List[Dict[str, object]]:
     """Scan one file text and return lifecycle findings."""
     lines = text.splitlines()
     out: List[Dict[str, object]] = []
-    managed = rel_path in _MANAGED_ALLOWLIST
+    managed = rel_path in MANAGED_PROCESS_LIFECYCLE_ALLOWLIST
     has_sleep = 'time.sleep(' in text
     for idx, line in enumerate(lines, 1):
         line_findings = _scan_line(rel_path=rel_path, line_no=idx, line=line, managed=managed)
@@ -359,7 +351,29 @@ def _render_markdown(payload: Dict[str, object]) -> str:
 def _severity_rank(value: str) -> int:
     """Sort helper for severity order."""
     order = {'high': 0, 'medium': 1, 'low': 2, 'info': 3}
-    return order.get(value, 4)
+    return order.get(str(value).lower(), 4)
+
+
+def _deduplicate_findings(findings: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+    """Drop duplicate findings emitted from overlapping signal heuristics."""
+    unique: Dict[tuple, Dict[str, object]] = {}
+    for row in findings:
+        if not isinstance(row, dict):
+            continue
+        key = (
+            str(row.get('path') or ''),
+            int(row.get('line') or 0),
+            str(row.get('signal') or ''),
+        )
+        existing = unique.get(key)
+        if existing is None:
+            unique[key] = row
+            continue
+        if _severity_rank(str(row.get('severity') or 'low')) < _severity_rank(
+            str(existing.get('severity') or 'low')
+        ):
+            unique[key] = row
+    return list(unique.values())
 
 
 def _to_rel(root: Path, path: Path) -> str:

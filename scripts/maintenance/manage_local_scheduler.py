@@ -31,6 +31,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from scripts.maintenance.process_lifecycle import pid_is_alive
 
 # ============================================================================
 # Config
@@ -569,19 +570,7 @@ def _read_json(path: Path) -> Dict[str, object]:
 
 def _pid_is_alive(pid: int) -> bool:
     """Return True when PID appears alive."""
-    if pid <= 0:
-        return False
-    if pid == os.getpid():
-        return True
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    except OSError:
-        return False
-    return True
+    return pid_is_alive(pid)
 
 
 def _resolve_path(root: Path, value: str) -> Path:

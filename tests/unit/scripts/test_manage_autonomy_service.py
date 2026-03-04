@@ -89,3 +89,34 @@ def test_mcp_cleanup_dry_run(monkeypatch):
     assert result['exit_code'] == 0
     assert result['targets'] == 1
     assert result['cleaned'] is False
+
+
+def test_read_audit_snapshot_returns_unmanaged_findings(monkeypatch, tmp_path):
+    monkeypatch.setattr(service, 'repo_root', lambda: tmp_path)
+    report = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'process_lifecycle_audit.json'
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(
+        json.dumps(
+            {
+                'metrics': {'total_findings': 2, 'unmanaged_high': 0},
+                'findings': [
+                    {'path': 'a.py', 'line': 3, 'signal': 'popen_call', 'severity': 'low'},
+                    {
+                        'path': 'b.py',
+                        'line': 9,
+                        'signal': 'detached_spawn',
+                        'severity': 'high',
+                        'managed': True,
+                    },
+                ],
+            },
+            ensure_ascii=True,
+        ),
+        encoding='utf-8',
+    )
+    snapshot = service._read_audit_snapshot(  # noqa: SLF001
+        SimpleNamespace(output_json_path='var/artifacts/autonomy/process_lifecycle_audit.json')
+    )
+    assert snapshot['available'] is True
+    assert snapshot['metrics']['total_findings'] == 2
+    assert snapshot['unmanaged_findings'][0]['path'] == 'a.py'
