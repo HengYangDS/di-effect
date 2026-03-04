@@ -89,6 +89,9 @@ python -m scripts.maintenance.manage_local_scheduler stop
 
 # runtime health/status
 python -m scripts.maintenance.manage_local_scheduler status --require-running --require-healthy
+
+# explicit orphan reaping for scheduler-signature processes
+python -m scripts.maintenance.manage_local_scheduler reap-orphans --force
 ```
 
 Unified control-plane command (recommended):
@@ -96,6 +99,9 @@ Unified control-plane command (recommended):
 ```bash
 # one command for lifecycle/startup/doctor/recover
 python -m scripts.maintenance.manage_autonomy_service doctor --require-running --require-healthy --strict-audit
+
+# orphan-free governance (enabled by default)
+python -m scripts.maintenance.manage_autonomy_service doctor --require-orphan-free --strict-audit
 ```
 
 Unified governance baseline (explicit service semantics):
@@ -185,8 +191,10 @@ Crash handling policy:
   scheduler for graceful shutdown.
 - `manage_local_scheduler stop --force` kills lingering scheduler process tree if graceful stop
   times out.
+- `manage_local_scheduler reap-orphans --force` reaps scheduler-signature processes that are not
+  the active lock owner (prevents orphan survivors after terminal/IDE crashes).
 - Status health uses heartbeat freshness; stale heartbeat is treated as unhealthy and should be
-  restarted.
+  restarted. Health is also degraded when `orphan_count > 0`.
 - `manage_autonomy_service recover` provides a deterministic recovery sequence:
   `stop -> optional MCP cleanup -> start -> doctor`.
 - `audit_process_lifecycle --strict` is the governance gate for unmanaged detached-background

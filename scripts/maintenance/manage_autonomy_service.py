@@ -23,9 +23,9 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import audit_process_lifecycle
-from scripts.maintenance.autonomy_service_registry import list_services
 from scripts.maintenance import install_local_scheduler_startup
 from scripts.maintenance import manage_local_scheduler
+from scripts.maintenance.autonomy_service_registry import list_services
 from scripts.ops import cleanup_mcp_memory_processes
 
 # ============================================================================
@@ -38,6 +38,7 @@ VALID_ACTIONS = {
     'stop',
     'restart',
     'status',
+    'reap-orphans',
     'enable-startup',
     'disable-startup',
     'startup-status',
@@ -53,6 +54,7 @@ _DEFAULTS = SimpleNamespace(
     max_heartbeat_age_seconds=300,
     require_running=False,
     require_healthy=False,
+    require_orphan_free=True,
     require_startup=False,
     strict_audit=False,
     cleanup_mcp=False,
@@ -71,7 +73,7 @@ def run(  # noqa: PLR0913
     ctx: typer.Context,
     action: str = typer.Argument(
         _DEFAULTS.action,
-        help='Action: start|stop|restart|status|enable-startup|disable-startup|startup-status|doctor|recover.',
+        help='Action: start|stop|restart|status|reap-orphans|enable-startup|disable-startup|startup-status|doctor|recover.',
     ),
     scheduler_args: str = typer.Option(
         _DEFAULTS.scheduler_args,
@@ -109,6 +111,11 @@ def run(  # noqa: PLR0913
         '--require-healthy',
         help='Status/doctor fails when scheduler heartbeat is stale.',
     ),
+    require_orphan_free: bool = typer.Option(
+        _DEFAULTS.require_orphan_free,
+        '--require-orphan-free/--allow-orphans',
+        help='Doctor fails when orphan scheduler processes are detected.',
+    ),
     require_startup: bool = typer.Option(
         _DEFAULTS.require_startup,
         '--require-startup',
@@ -143,6 +150,7 @@ def run(  # noqa: PLR0913
         max_heartbeat_age_seconds=max_heartbeat_age_seconds,
         require_running=require_running,
         require_healthy=require_healthy,
+        require_orphan_free=require_orphan_free,
         require_startup=require_startup,
         strict_audit=strict_audit,
         cleanup_mcp=cleanup_mcp,
@@ -173,7 +181,7 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     report_path = _resolve_path(root, str(args.report_path))
 
-    if action in {'start', 'stop', 'restart', 'status'}:
+    if action in {'start', 'stop', 'restart', 'status', 'reap-orphans'}:
         code = _run_scheduler_action(
             action=action,
             scheduler_args=str(args.scheduler_args),
@@ -226,6 +234,7 @@ def _run(args: SimpleNamespace) -> int:
             max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds),
             require_running=bool(args.require_running),
             require_healthy=bool(args.require_healthy),
+            require_orphan_free=bool(args.require_orphan_free),
             require_startup=bool(args.require_startup),
             strict_audit=bool(args.strict_audit),
             cleanup_mcp=bool(args.cleanup_mcp),
@@ -248,6 +257,7 @@ def _run(args: SimpleNamespace) -> int:
         max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds),
         require_running=bool(args.require_running),
         require_healthy=bool(args.require_healthy),
+        require_orphan_free=bool(args.require_orphan_free),
         require_startup=bool(args.require_startup),
         cleanup_mcp=bool(args.cleanup_mcp),
         force=bool(args.force),
@@ -297,6 +307,7 @@ def _scheduler_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
         stop_signal_path=manage_local_scheduler._resolve_path(root, str(defaults.stop_signal_path)),  # noqa: SLF001
         heartbeat_path=manage_local_scheduler._resolve_path(root, str(defaults.heartbeat_path)),  # noqa: SLF001
         state_path=manage_local_scheduler._resolve_path(root, str(defaults.state_path)),  # noqa: SLF001
+        scheduler_module=str(defaults.scheduler_module),
         max_heartbeat_age_seconds=int(max_heartbeat_age_seconds),
     )
 
@@ -329,6 +340,7 @@ def _run_doctor(  # noqa: PLR0913
     max_heartbeat_age_seconds: int,
     require_running: bool,
     require_healthy: bool,
+    require_orphan_free: bool,
     require_startup: bool,
     strict_audit: bool,
     cleanup_mcp: bool,
@@ -353,6 +365,8 @@ def _run_doctor(  # noqa: PLR0913
         issues.append('scheduler_not_running')
     if bool(require_healthy) and not bool(scheduler_status.get('healthy')):
         issues.append('scheduler_unhealthy')
+    if bool(require_orphan_free) and int(scheduler_status.get('orphan_count', 0)) > 0:
+        issues.append('scheduler_orphan_processes_detected')
     if bool(require_startup) and startup_code != 0:
         issues.append('startup_check_failed')
     if audit_code != 0:
@@ -361,9 +375,10 @@ def _run_doctor(  # noqa: PLR0913
         issues.append('mcp_cleanup_failed')
     exit_code = 0 if not issues else 1
     emit_line(
-        'Autonomy doctor: scheduler_running={0} healthy={1} startup_ok={2} audit_ok={3} mcp_targets={4}'.format(
+        'Autonomy doctor: scheduler_running={0} healthy={1} orphans={2} startup_ok={3} audit_ok={4} mcp_targets={5}'.format(
             scheduler_status.get('running'),
             scheduler_status.get('healthy'),
+            scheduler_status.get('orphan_count', 0),
             startup_code == 0,
             audit_code == 0,
             cleanup.get('targets', 0),
@@ -389,6 +404,7 @@ def _run_recover(  # noqa: PLR0913
     max_heartbeat_age_seconds: int,
     require_running: bool,
     require_healthy: bool,
+    require_orphan_free: bool,
     require_startup: bool,
     cleanup_mcp: bool,
     force: bool,
@@ -432,6 +448,7 @@ def _run_recover(  # noqa: PLR0913
         max_heartbeat_age_seconds=max_heartbeat_age_seconds,
         require_running=require_running,
         require_healthy=require_healthy,
+        require_orphan_free=require_orphan_free,
         require_startup=require_startup,
         strict_audit=False,
         cleanup_mcp=False,

@@ -80,10 +80,11 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   SQLite jobstore, file lock, heartbeat, and periodic jobs (single-agent cycle, dirty poll,
   learning tune/ingest/memory maintenance).
 - `scripts/maintenance/manage_local_scheduler.py`: explicit local scheduler lifecycle controls
-  (`start|stop|status|restart`) with graceful stop signal and force-kill fallback.
+  (`start|stop|status|restart|reap-orphans`) with graceful stop signal, orphan reaping, and
+  force-kill fallback.
 - `scripts/maintenance/manage_autonomy_service.py`: unified autonomy service control-plane for
   scheduler lifecycle + startup enable/disable/check + doctor/recover flows with consolidated
-  runtime status report.
+  runtime status report; doctor defaults to orphan-free enforcement (`--require-orphan-free`).
 - `scripts/maintenance/autonomy_service_registry.py`: SSOT registry for autonomy service metadata,
   managed lifecycle-governed files, and canonical state/report paths used by control-plane and
   audit tooling.

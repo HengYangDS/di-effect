@@ -20,6 +20,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -38,7 +39,7 @@ from scripts.maintenance.process_lifecycle import pid_is_alive
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-VALID_ACTIONS = {'start', 'stop', 'status', 'restart'}
+VALID_ACTIONS = {'start', 'stop', 'status', 'restart', 'reap-orphans'}
 _DEFAULTS = SimpleNamespace(
     action='status',
     scheduler_module='scripts.maintenance.run_local_scheduler',
@@ -71,7 +72,7 @@ def run(  # noqa: PLR0913
     ctx: typer.Context,
     action: str = typer.Argument(
         _DEFAULTS.action,
-        help='Lifecycle action: start, stop, status, restart.',
+        help='Lifecycle action: start, stop, status, restart, reap-orphans.',
     ),
     scheduler_module: str = typer.Option(
         _DEFAULTS.scheduler_module,
@@ -200,7 +201,7 @@ def _run(args: SimpleNamespace) -> int:
     """Run lifecycle action."""
     action = str(args.action).strip().lower()
     if action not in VALID_ACTIONS:
-        raise typer.BadParameter('action must be one of: start, stop, status, restart')
+        raise typer.BadParameter('action must be one of: start, stop, status, restart, reap-orphans')
 
     root = repo_root()
     lock_path = _resolve_path(root, str(args.lock_path))
@@ -228,6 +229,7 @@ def _run(args: SimpleNamespace) -> int:
             root=root,
             lock_path=lock_path,
             stop_signal_path=stop_signal_path,
+            scheduler_module=str(args.scheduler_module),
             graceful_timeout_seconds=int(args.graceful_timeout_seconds),
             force=bool(args.force),
         )
@@ -236,6 +238,7 @@ def _run(args: SimpleNamespace) -> int:
             root=root,
             lock_path=lock_path,
             stop_signal_path=stop_signal_path,
+            scheduler_module=str(args.scheduler_module),
             graceful_timeout_seconds=int(args.graceful_timeout_seconds),
             force=bool(args.force),
         )
@@ -261,12 +264,20 @@ def _run(args: SimpleNamespace) -> int:
             scheduler_args=str(args.scheduler_args),
             start_timeout_seconds=int(args.start_timeout_seconds),
         )
+    elif action == 'reap-orphans':
+        code = _action_reap_orphans(
+            root=root,
+            lock_path=lock_path,
+            scheduler_module=str(args.scheduler_module),
+            force=bool(args.force),
+        )
     else:
         status = _collect_status(
             lock_path=lock_path,
             stop_signal_path=stop_signal_path,
             heartbeat_path=heartbeat_path,
             state_path=state_path,
+            scheduler_module=str(args.scheduler_module),
             max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds),
         )
         _write_report(
@@ -274,7 +285,7 @@ def _run(args: SimpleNamespace) -> int:
             {
                 'generated_at': _utc_now(),
                 'action': action,
-                'ok': bool(status.get('running')) and not bool(status.get('heartbeat_stale')),
+                'ok': bool(status.get('healthy')),
                 'status': status,
             },
         )
@@ -296,6 +307,7 @@ def _run(args: SimpleNamespace) -> int:
         stop_signal_path=stop_signal_path,
         heartbeat_path=heartbeat_path,
         state_path=state_path,
+        scheduler_module=str(args.scheduler_module),
         max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds),
     )
     _write_report(
@@ -325,9 +337,23 @@ def _action_start(  # noqa: PLR0913
 ) -> int:
     """Start scheduler process when not already running."""
     current_pid = _scheduler_pid(lock_path)
+    discovered = _discover_scheduler_pids(
+        scheduler_module=scheduler_module,
+        exclude_pid=os.getpid(),
+    )
     if current_pid is not None and _pid_is_alive(current_pid):
+        orphan_pids = [pid for pid in discovered if pid != int(current_pid)]
+        if orphan_pids:
+            _terminate_pid_list(root=root, pids=orphan_pids)
+            emit_line(
+                'Reaped scheduler orphan processes before start: count={0}'.format(len(orphan_pids))
+            )
         emit_line('Local scheduler already running: pid={0}'.format(current_pid))
         return 0
+
+    if discovered:
+        _terminate_pid_list(root=root, pids=discovered)
+        emit_line('Reaped scheduler orphan processes before start: count={0}'.format(len(discovered)))
     _remove_stale_lock(lock_path)
     _clear_stop_signal(stop_signal_path)
 
@@ -359,6 +385,7 @@ def _action_stop(
     root: Path,
     lock_path: Path,
     stop_signal_path: Path,
+    scheduler_module: str,
     graceful_timeout_seconds: int,
     force: bool,
 ) -> int:
@@ -368,6 +395,24 @@ def _action_stop(
         _remove_stale_lock(lock_path)
         _clear_stop_signal(stop_signal_path)
         emit_line('Local scheduler is not running.')
+        orphan_pids = _discover_scheduler_pids(
+            scheduler_module=scheduler_module,
+            exclude_pid=os.getpid(),
+        )
+        if not orphan_pids:
+            return 0
+        if not force:
+            emit_line('Orphan scheduler processes detected but force is disabled: {0}'.format(orphan_pids))
+            return 1
+        _terminate_pid_list(root=root, pids=orphan_pids)
+        remaining = _discover_scheduler_pids(
+            scheduler_module=scheduler_module,
+            exclude_pid=os.getpid(),
+        )
+        if remaining:
+            emit_line('Failed to fully reap scheduler orphans: {0}'.format(remaining))
+            return 1
+        emit_line('Reaped scheduler orphan processes: count={0}'.format(len(orphan_pids)))
         return 0
     _write_stop_signal(stop_signal_path, pid=pid)
     stopped = _wait_for_pid_exit(pid, timeout_seconds=graceful_timeout_seconds)
@@ -377,10 +422,68 @@ def _action_stop(
     if stopped:
         _remove_stale_lock(lock_path)
         _clear_stop_signal(stop_signal_path)
+        orphan_pids = _discover_scheduler_pids(
+            scheduler_module=scheduler_module,
+            exclude_pid=os.getpid(),
+        )
+        if orphan_pids:
+            if not force:
+                emit_line('Scheduler stopped but orphan processes remain: {0}'.format(orphan_pids))
+                return 1
+            _terminate_pid_list(root=root, pids=orphan_pids)
+            remaining = _discover_scheduler_pids(
+                scheduler_module=scheduler_module,
+                exclude_pid=os.getpid(),
+            )
+            if remaining:
+                emit_line('Scheduler stopped but failed to reap all orphan processes: {0}'.format(remaining))
+                return 1
         emit_line('Local scheduler stopped: pid={0}'.format(pid))
         return 0
     emit_line('Local scheduler stop timed out: pid={0}'.format(pid))
     return 1
+
+
+def _action_reap_orphans(
+    *,
+    root: Path,
+    lock_path: Path,
+    scheduler_module: str,
+    force: bool,
+) -> int:
+    """Reap scheduler orphan processes while preserving the active lock owner."""
+    lock_pid = _scheduler_pid(lock_path)
+    lock_alive = lock_pid is not None and _pid_is_alive(lock_pid)
+    discovered = _discover_scheduler_pids(
+        scheduler_module=scheduler_module,
+        exclude_pid=os.getpid(),
+    )
+    orphan_pids = [
+        pid
+        for pid in discovered
+        if not (lock_alive and int(pid) == int(lock_pid or -1))
+    ]
+    if not orphan_pids:
+        emit_line('No scheduler orphan processes detected.')
+        return 0
+    if not force:
+        emit_line('Scheduler orphan processes detected but force is disabled: {0}'.format(orphan_pids))
+        return 1
+    _terminate_pid_list(root=root, pids=orphan_pids)
+    remaining = _discover_scheduler_pids(
+        scheduler_module=scheduler_module,
+        exclude_pid=os.getpid(),
+    )
+    remaining_orphans = [
+        pid
+        for pid in remaining
+        if not (lock_alive and int(pid) == int(lock_pid or -1))
+    ]
+    if remaining_orphans:
+        emit_line('Failed to reap scheduler orphan processes: {0}'.format(remaining_orphans))
+        return 1
+    emit_line('Scheduler orphan processes reaped: count={0}'.format(len(orphan_pids)))
+    return 0
 
 
 def _collect_status(  # noqa: PLR0913
@@ -389,6 +492,7 @@ def _collect_status(  # noqa: PLR0913
     stop_signal_path: Path,
     heartbeat_path: Path,
     state_path: Path,
+    scheduler_module: str,
     max_heartbeat_age_seconds: int,
 ) -> Dict[str, object]:
     """Collect scheduler process/heartbeat status."""
@@ -396,7 +500,17 @@ def _collect_status(  # noqa: PLR0913
     state_payload = _read_json(state_path)
     heartbeat_payload = _read_json(heartbeat_path)
     lock_pid = _int_value(lock_payload.get('pid'))
-    running = lock_pid is not None and _pid_is_alive(lock_pid)
+    lock_running = lock_pid is not None and _pid_is_alive(lock_pid)
+    scheduler_pids = _discover_scheduler_pids(
+        scheduler_module=scheduler_module,
+        exclude_pid=os.getpid(),
+    )
+    orphan_pids = [
+        pid
+        for pid in scheduler_pids
+        if lock_pid is None or int(pid) != int(lock_pid)
+    ]
+    running = bool(lock_running) or bool(scheduler_pids)
 
     heartbeat_age_seconds = None
     heartbeat_updated_at = str(heartbeat_payload.get('updated_at') or '')
@@ -411,6 +525,11 @@ def _collect_status(  # noqa: PLR0913
         'lock_path': str(lock_path),
         'lock_exists': lock_path.exists(),
         'lock_pid': lock_pid,
+        'lock_running': bool(lock_running),
+        'scheduler_pids': scheduler_pids,
+        'orphan_pids': orphan_pids,
+        'orphan_count': len(orphan_pids),
+        'orphan_free': len(orphan_pids) == 0,
         'running': running,
         'stop_signal_path': str(stop_signal_path),
         'stop_signal_exists': stop_signal_path.exists(),
@@ -420,8 +539,117 @@ def _collect_status(  # noqa: PLR0913
         'heartbeat_stale': heartbeat_stale,
         'state_path': str(state_path),
         'state_status': str(state_payload.get('status') or ''),
-        'healthy': bool(running) and not bool(heartbeat_stale),
+        'healthy': bool(lock_running) and not bool(heartbeat_stale) and len(orphan_pids) == 0,
     }
+
+
+def _discover_scheduler_pids(*, scheduler_module: str, exclude_pid: int) -> List[int]:
+    """Discover running scheduler process PIDs by command-line signature."""
+    signatures = _scheduler_signatures(scheduler_module)
+    pids: List[int] = []
+    for process_id, command_line in _list_processes():
+        if process_id <= 0 or process_id == exclude_pid:
+            continue
+        if _command_matches_scheduler(command_line, signatures):
+            pids.append(process_id)
+    return sorted(set(pids))
+
+
+def _scheduler_signatures(scheduler_module: str) -> Tuple[str, str, str]:
+    """Build scheduler command signatures for process discovery."""
+    module = str(scheduler_module).strip().lower()
+    return (
+        '-m {0}'.format(module),
+        '{0}.py'.format(module.replace('.', '/')),
+        '{0}.py'.format(module.replace('.', '\\')),
+    )
+
+
+def _command_matches_scheduler(command_line: str, signatures: Tuple[str, str, str]) -> bool:
+    """Return True when command line matches scheduler runtime signatures."""
+    text = str(command_line or '').strip().lower()
+    if not text:
+        return False
+    module_flag, path_posix, path_windows = signatures
+    if module_flag in text:
+        return True
+    return path_posix in text or path_windows in text
+
+
+def _list_processes() -> List[Tuple[int, str]]:
+    """List process ids and command lines for cross-platform process discovery."""
+    if os.name == 'nt':
+        return _list_processes_windows()
+    return _list_processes_posix()
+
+
+def _list_processes_windows() -> List[Tuple[int, str]]:
+    """List process metadata on Windows using PowerShell CIM."""
+    result = subprocess.run(  # noqa: S603
+        [
+            'powershell',
+            '-NoProfile',
+            '-Command',
+            (
+                '[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;'
+                'Get-CimInstance Win32_Process | '
+                'Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress'
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return []
+    raw = str(result.stdout or '').strip()
+    if not raw:
+        return []
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return []
+    if isinstance(payload, dict):
+        payload = [payload]
+    if not isinstance(payload, list):
+        return []
+    rows: List[Tuple[int, str]] = []
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        process_id = _int_value(item.get('ProcessId'))
+        if process_id is None:
+            continue
+        command_line = item.get('CommandLine')
+        rows.append((int(process_id), str(command_line or '')))
+    return rows
+
+
+def _list_processes_posix() -> List[Tuple[int, str]]:
+    """List process metadata on POSIX systems."""
+    result = subprocess.run(['ps', '-eo', 'pid=,args='], capture_output=True, text=True, check=False)  # noqa: S603
+    if result.returncode != 0:
+        return []
+    rows: List[Tuple[int, str]] = []
+    for line in str(result.stdout or '').splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        pieces = stripped.split(None, 1)
+        if not pieces:
+            continue
+        pid = _int_value(pieces[0])
+        if pid is None:
+            continue
+        rows.append((int(pid), pieces[1] if len(pieces) > 1 else ''))
+    return rows
+
+
+def _terminate_pid_list(*, root: Path, pids: Sequence[int]) -> None:
+    """Terminate a PID list using force-kill semantics."""
+    unique = {int(item) for item in pids if int(item) > 0}
+    for pid in sorted(unique):
+        _force_terminate_pid(root=root, pid=int(pid))
 
 
 def _build_scheduler_command(

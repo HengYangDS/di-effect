@@ -31,6 +31,7 @@ def test_run_status_writes_report(monkeypatch, tmp_path):
         max_heartbeat_age_seconds=300,
         require_running=False,
         require_healthy=False,
+        require_orphan_free=True,
         require_startup=False,
         strict_audit=False,
         cleanup_mcp=False,
@@ -67,6 +68,7 @@ def test_run_doctor_reports_issues(monkeypatch, tmp_path):
         max_heartbeat_age_seconds=300,
         require_running=True,
         require_healthy=True,
+        require_orphan_free=True,
         require_startup=False,
         strict_audit=False,
         cleanup_mcp=False,
@@ -120,3 +122,29 @@ def test_read_audit_snapshot_returns_unmanaged_findings(monkeypatch, tmp_path):
     assert snapshot['available'] is True
     assert snapshot['metrics']['total_findings'] == 2
     assert snapshot['unmanaged_findings'][0]['path'] == 'a.py'
+
+
+def test_run_doctor_flags_orphans_when_required(monkeypatch):
+    monkeypatch.setattr(
+        service,
+        '_scheduler_status',
+        lambda **_kwargs: {'running': True, 'healthy': False, 'orphan_count': 2},
+    )
+    monkeypatch.setattr(service, '_run_startup_action', lambda **_kwargs: 0)
+    monkeypatch.setattr(service.audit_process_lifecycle, '_run', lambda _args: 0)  # noqa: SLF001
+    monkeypatch.setattr(service, '_read_audit_snapshot', lambda _args: {'available': False})
+    monkeypatch.setattr(service, '_mcp_cleanup', lambda clean: {'exit_code': 0, 'targets': 0, 'cleaned': clean})  # noqa: ARG005
+    doctor = service._run_doctor(  # noqa: SLF001
+        platform='auto',
+        scheduler_args='--profile daily',
+        python_executable='',
+        max_heartbeat_age_seconds=300,
+        require_running=True,
+        require_healthy=False,
+        require_orphan_free=True,
+        require_startup=False,
+        strict_audit=False,
+        cleanup_mcp=False,
+    )
+    assert doctor['exit_code'] == 1
+    assert 'scheduler_orphan_processes_detected' in doctor['issues']
