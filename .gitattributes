@@ -124,7 +124,7 @@ docs/ export-ignore
 scripts/ export-ignore
 examples/ export-ignore
 tox.ini export-ignore
-Makefile export-ignore
+justfile export-ignore
 
 # Documentation (except README/CHANGELOG/LICENSE)
 *.md export-ignore

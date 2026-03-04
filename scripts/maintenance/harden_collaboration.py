@@ -259,8 +259,8 @@ def _run_checks(*, root: Path, apply: bool, refresh_cli_metadata: bool) -> List[
     findings.append(
         _check_text_contains(
             rule_id='dev_install_lock_first',
-            title='Makefile dev-install uses lockfile-first fallback',
-            path=root / 'Makefile',
+            title='justfile dev-install uses lockfile-first fallback',
+            path=root / 'justfile',
             required=['requirements-dev.lock', 'requirements-dev.txt'],
         )
     )
@@ -298,8 +298,8 @@ def _run_checks(*, root: Path, apply: bool, refresh_cli_metadata: bool) -> List[
     findings.append(
         _check_text_contains(
             rule_id='local_ci_entrypoint',
-            title='Makefile CI targets use cross-platform run_ci_pipeline entrypoint',
-            path=root / 'Makefile',
+            title='justfile CI targets use cross-platform run_ci_pipeline entrypoint',
+            path=root / 'justfile',
             required=[
                 'scripts.run.run_ci_pipeline --mode full',
                 'scripts.run.run_ci_pipeline --mode fast',

@@ -64,25 +64,25 @@ DEFAULT_LEGACY_LITERAL_ALLOW_EXACT_PATHS = (
     'scripts/checks/check_cross_platform_compat.py',
     'tests/unit/scripts/test_check_cross_platform_compat.py',
 )
-DEFAULT_PLATFORM_AGNOSTIC_MAKE_PATTERNS = (
-    r'platform-agnostic.*`(?:make|just)\s+ci`',
-    r'full local ci-equivalent gate:\s*`(?:make|just)\s+ci`',
+DEFAULT_PLATFORM_AGNOSTIC_CI_PATTERNS = (
+    r'platform-agnostic.*`just\s+ci`',
+    r'full local ci-equivalent gate:\s*`just\s+ci`',
 )
 DEFAULT_DOC_FIX_ENTRIES = (
     (
-        r'(?m)^- Local platform-agnostic baseline gate:\s*`(?:make|just) ci`\.\s*$',
+        r'(?m)^- Local platform-agnostic baseline gate:\s*`just ci`\.\s*$',
         '- Local platform-agnostic baseline gate: '
         '`python -m scripts.run.run_ci_pipeline --mode full`\n'
         '  (optional alias: `just ci`).',
     ),
     (
-        r'(?m)^- Full local CI-equivalent gate:\s*`(?:make|just) ci`\s*$',
+        r'(?m)^- Full local CI-equivalent gate:\s*`just ci`\s*$',
         '- Full local CI-equivalent gate: '
         '`python -m scripts.run.run_ci_pipeline --mode full`\n'
         '  (optional alias: `just ci`)',
     ),
     (
-        r'(?m)^(\| Full local gate\s+\|\s+)`(?:make|just) ci`(\s+\|.*)$',
+        r'(?m)^(\| Full local gate\s+\|\s+)`just ci`(\s+\|.*)$',
         r'\1`python -m scripts.run.run_ci_pipeline --mode full`\2',
     ),
 )
@@ -199,8 +199,8 @@ def _build_rules(payload: Dict[str, Any], *, config_path: Optional[Path]) -> Dic
         fallback=DEFAULT_LEGACY_LITERAL_ALLOW_EXACT_PATHS,
     )
     platform_agnostic_patterns_raw = _as_str_tuple(
-        content.get('platform_agnostic_make_patterns'),
-        fallback=DEFAULT_PLATFORM_AGNOSTIC_MAKE_PATTERNS,
+        content.get('platform_agnostic_ci_patterns'),
+        fallback=DEFAULT_PLATFORM_AGNOSTIC_CI_PATTERNS,
     )
     doc_fix_entries_raw = _as_doc_fix_entries(
         payload.get('doc_fix'),
@@ -223,20 +223,18 @@ def _build_rules(payload: Dict[str, Any], *, config_path: Optional[Path]) -> Dic
     )
 
     justfile_rel_path = str(
-        content.get('justfile_rel_path')
-        or content.get('makefile_rel_path')
-        or DEFAULT_JUSTFILE_REL_PATH
+        content.get('justfile_rel_path') or DEFAULT_JUSTFILE_REL_PATH
     ).strip()
     if not justfile_rel_path:
         justfile_rel_path = DEFAULT_JUSTFILE_REL_PATH
 
     justfile_required_tokens = _as_str_tuple(
-        content.get('justfile_required_tokens') or content.get('makefile_required_tokens'),
+        content.get('justfile_required_tokens'),
         fallback=DEFAULT_JUSTFILE_REQUIRED_TOKENS,
     )
 
     platform_agnostic_patterns = tuple(
-        _compile_regex(pattern, label='content.platform_agnostic_make_patterns')
+        _compile_regex(pattern, label='content.platform_agnostic_ci_patterns')
         for pattern in platform_agnostic_patterns_raw
     )
     doc_fix_patterns = tuple(

@@ -1,6 +1,15 @@
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
+python_default := `python -m di_effect_tooling.python.print_default`
+python_dataeng_lock := env_var_or_default('PYTHON_DATAENG_LOCK', python_default)
+dag_id := env_var_or_default('DAG_ID', '')
+run_id := env_var_or_default('RUN_ID', '')
+states := env_var_or_default('STATES', 'failed,queued')
+
+_default:
+  @just --list --unsorted
+
 default:
   @just --list --unsorted
 
@@ -8,6 +17,8 @@ help:
   @just --list --unsorted
 
 # Quality
+check: policy lint test
+
 policy:
   python -m scripts.run.run_policy
 
@@ -16,8 +27,20 @@ lint:
   python -m scripts.run.run_mypy
   python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py
 
+type-check:
+  python -m scripts.run.run_mypy
+
 format:
   python -m ruff format packages scripts tests examples tools docs conftest.py sitecustomize.py
+
+format-check:
+  python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py
+
+precommit-fast:
+  python -m pre_commit run
+
+precommit-all:
+  python -m pre_commit run --all-files --hook-stage manual --color always
 
 ci:
   python -m scripts.run.run_ci_pipeline --mode full
@@ -28,8 +51,79 @@ ci-fast:
 ci-strict:
   python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present
 
+ci-autofix:
+  python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform
+
+ci-autopilot-detect:
+  python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-discover-skill-opportunities
+
+ci-autopilot-sync:
+  python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks
+
 gitleaks:
   python -m scripts.run.run_gitleaks_local
+
+cross-platform-check:
+  python -m scripts.checks.check_cross_platform_compat
+
+cross-platform-fix:
+  python -m scripts.checks.check_cross_platform_compat --fix
+
+ci-prepare-github:
+  python -m scripts.sync.sync_ci_templates --target github --force
+
+ci-prepare-gitlab:
+  python -m scripts.sync.sync_ci_templates --target gitlab --force
+
+ci-templates-check:
+  python -m scripts.sync.sync_ci_templates --target github,gitlab --check
+  python -m scripts.checks.check_ci_template_consistency
+
+ci-templates-consistency:
+  python -m scripts.checks.check_ci_template_consistency
+
+collab-health:
+  python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open
+
+collab-autofix:
+  python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata
+
+autonomous-daily:
+  python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit --max-changed-files 30
+
+autonomous-weekly:
+  python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly --fail-on-revisit
+
+autonomous-schedule-plan:
+  python -m scripts.maintenance.schedule_autonomous_evolve
+
+autonomous-schedule-check:
+  python -m scripts.maintenance.schedule_autonomous_evolve --check
+
+autonomous-schedule-apply:
+  python -m scripts.maintenance.schedule_autonomous_evolve --apply
+
+autonomous-schedule-remove:
+  python -m scripts.maintenance.schedule_autonomous_evolve --remove
+
+refactor-opportunities:
+  python -m scripts.maintenance.discover_refactor_opportunities
+
+refactor-opportunities-sync:
+  python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply
+
+destructive-refactor-lane evidence_tag='' execute_commit='':
+  @python -c "import subprocess, sys; tag='{{evidence_tag}}'.strip(); exec_commit='{{execute_commit}}'.strip(); sys.exit('Error: evidence_tag is required. Example: just destructive-refactor-lane evidence_tag=refactor_20260304' if not tag else 0); args=[sys.executable, '-m', 'scripts.maintenance.run_destructive_refactor_lane', '--evidence-tag', tag]; args += ['--execute-commit'] if exec_commit else []; raise SystemExit(subprocess.call(args))"
+
+# IDE
+ide-check:
+  python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+
+ide-sync:
+  python -m scripts.sync.sync_ide_settings --ide-dir .config/ide/pycharm
+
+ide-apply:
+  python -m scripts.sync.sync_ide_settings --ide-dir .idea
 
 # Tests
 test:
@@ -50,22 +144,154 @@ test-unit:
 test-integration:
   python -m scripts.run.run_tests --pytest-args tests/integration
 
-# Docs
+test-e2e:
+  python -m scripts.run.run_tests --pytest-args tests/e2e
+
+test-property:
+  python -c "import os, subprocess, sys; env=dict(os.environ); env['DI_EFFECT_PROPERTY_TESTS']='1'; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.run.run_tests', '--pytest-args', 'tests/property'], env=env))"
+
+test-benchmark:
+  python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
+
+test-allure:
+  python -m scripts.run.run_tests --allure --allure-single-file
+
+matrix:
+  python -m scripts.run.run_matrix_tests
+
+# Benchmarks
+benchmark-baseline name='':
+  @python -c "import subprocess, sys; name='{{name}}'.strip(); sys.exit('Error: name is required. Example: just benchmark-baseline name=initial' if not name else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.benchmarks.baseline', 'save', name]))"
+
+benchmark-compare:
+  python -m scripts.benchmarks.compare --threshold 0.20
+
+# Docs + examples
 docs:
   python -m scripts.run.run_docs
 
 doc-checks-fast:
   python -m scripts.run.run_doc_checks_fast
 
-# IDE
-ide-check:
-  python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+examples:
+  python -m scripts.run.run_examples
 
-ide-sync:
-  python -m scripts.sync.sync_ide_settings --ide-dir .config/ide/pycharm
+data-platform:
+  python -m scripts.run.run_data_platform_examples
 
-ide-apply:
-  python -m scripts.sync.sync_ide_settings --ide-dir .idea
+agentic-quick:
+  python -m scripts.run.run_agentic_workflow --profile quick
+
+agentic-standard:
+  python -m scripts.run.run_agentic_workflow --profile standard
+
+agentic-hardening:
+  python -m scripts.run.run_agentic_workflow --profile hardening
+
+markdown-compact-metrics-check:
+  python -m scripts.maintenance.normalize_markdown_compact_metrics --check docs examples README.md
+
+markdown-compact-metrics-fix:
+  python -m scripts.maintenance.normalize_markdown_compact_metrics docs examples README.md
+
+# Environment and installs
+dev-install:
+  python -c "import subprocess, sys; spec='pip<24' if sys.version_info < (3, 8) else 'pip'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', '--disable-pip-version-check', spec])"
+  python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-dev.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-dev.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+
+optional-install-pydantic1:
+  python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic1.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic1.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+
+optional-install-pydantic2:
+  python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+
+optional-install-pydantic2-orchestration:
+  python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-orchestration.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-orchestration.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+
+optional-install-pydantic2-governance:
+  python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-governance.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-governance.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+
+optional-install-pydantic2-db:
+  python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-db.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-db.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+
+optional-install-pydantic2-dataeng:
+  python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-dataeng.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-dataeng.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+
+env-help:
+  python -m scripts.env.bootstrap_env
+
+env-uv:
+  python -m scripts.env.bootstrap_env --tool uv
+
+env-conda:
+  python -m scripts.env.bootstrap_env --tool conda
+
+env-poetry:
+  python -m scripts.env.bootstrap_env --tool poetry
+
+# Lockfiles
+lock: lock-dev lock-optional
+
+lock-dev:
+  uv pip compile --python {{python_default}} --universal --no-strip-markers .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock
+
+lock-optional: lock-optional-pydantic1 lock-optional-pydantic2 lock-optional-pydantic2-orchestration lock-optional-pydantic2-governance lock-optional-pydantic2-db lock-optional-pydantic2-dataeng
+
+lock-optional-pydantic1:
+  uv pip compile --python {{python_default}} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic1.txt -o .config/requirements/requirements-optional-pydantic1.lock
+
+lock-optional-pydantic2:
+  uv pip compile --python {{python_default}} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2.txt -o .config/requirements/requirements-optional-pydantic2.lock
+
+lock-optional-pydantic2-orchestration:
+  uv pip compile --python {{python_default}} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-orchestration.txt -o .config/requirements/requirements-optional-pydantic2-orchestration.lock
+
+lock-optional-pydantic2-governance:
+  uv pip compile --python {{python_default}} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-governance.txt -o .config/requirements/requirements-optional-pydantic2-governance.lock
+
+lock-optional-pydantic2-db:
+  uv pip compile --python {{python_default}} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-db.txt -o .config/requirements/requirements-optional-pydantic2-db.lock
+
+lock-optional-pydantic2-dataeng:
+  uv pip compile --python {{python_dataeng_lock}} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-dataeng.txt -o .config/requirements/requirements-optional-pydantic2-dataeng.lock
+
+# Maintenance
+git-clean:
+  python -c "import os, subprocess, sys; env=dict(os.environ); env['QUIET']='0'; raise SystemExit(subprocess.call([sys.executable, '.githooks/_cleanup_branches.py'], env=env))"
+
+git-clean-dry:
+  python -c "import os, subprocess, sys; env=dict(os.environ); env['DRY_RUN']='1'; env['QUIET']='0'; raise SystemExit(subprocess.call([sys.executable, '.githooks/_cleanup_branches.py'], env=env))"
+
+git-setup:
+  python -m scripts.git.setup
+
+git-setup-global:
+  python -m scripts.git.setup --global-prune
+
+clean-artifacts:
+  python -m scripts.maintenance.clean_artifacts --apply
+
+clean-artifacts-dry:
+  python -m scripts.maintenance.clean_artifacts
+
+style-opportunities:
+  python -m scripts.maintenance.style_opportunity_autopilot --strict
+
+style-opportunities-apply:
+  python -m scripts.maintenance.style_opportunity_autopilot --apply --strict
+
+# Airflow ops
+airflow-pause:
+  @python -c "import subprocess, sys; dag='{{dag_id}}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-pause' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'pause', '--dag-id', dag]))"
+
+airflow-unpause:
+  @python -c "import subprocess, sys; dag='{{dag_id}}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-unpause' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'unpause', '--dag-id', dag]))"
+
+airflow-trigger:
+  @python -c "import subprocess, sys; dag='{{dag_id}}'.strip(); rid='{{run_id}}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-trigger' if not dag else 0); args=[sys.executable, '-m', 'scripts.ops.airflow_ops', 'trigger', '--dag-id', dag]; args += ['--run-id', rid] if rid else []; raise SystemExit(subprocess.call(args))"
+
+airflow-clean:
+  @python -c "import subprocess, sys; dag='{{dag_id}}'.strip(); states='{{states}}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-clean' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'clean', '--dag-id', dag, '--states', states]))"
 
 # CI emulators
 act:

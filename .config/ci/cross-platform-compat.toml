@@ -1,6 +1,6 @@
 [scan]
 suffixes = [".py", ".toml", ".json", ".yml", ".yaml", ".md", ".rst", ".txt", ".sh", ".template"]
-root_globs = ["Makefile"]
+root_globs = ["justfile"]
 
 [shebang]
 regex = '^#!\s*/(?:usr/bin/env\s+)?(?:bash|sh)\b'
@@ -8,7 +8,8 @@ guard_prefixes = ["scripts/", ".githooks/", ".config/ci/"]
 
 [legacy]
 fix_pairs = [
-  ["makefile-ci.sh.template", "makefile-ci.py.template"],
+  ["makefile-ci.sh.template", "justfile-ci.py.template"],
+  ["makefile-ci.py.template", "justfile-ci.py.template"],
   [".githooks/_cleanup-branches.sh", ".githooks/_cleanup_branches.py"],
 ]
 allow_prefixes = ["changes/", "docs/ssot/archives/"]
@@ -19,26 +20,26 @@ allow_exact_paths = [
 ]
 
 [content]
-platform_agnostic_make_patterns = [
-  "platform-agnostic.*`make\\s+ci`",
-  "full local ci-equivalent gate:\\s*`make\\s+ci`",
+platform_agnostic_ci_patterns = [
+  "platform-agnostic.*`just\\s+ci`",
+  "full local ci-equivalent gate:\\s*`just\\s+ci`",
 ]
 gitleaks_hints_rel_path = "scripts/run/run_gitleaks_local.py"
 gitleaks_required_tokens = ["Linux/macOS (bash):", "Windows (PowerShell):"]
-makefile_rel_path = "Makefile"
-makefile_required_tokens = [
+justfile_rel_path = "justfile"
+justfile_required_tokens = [
   "scripts.run.run_ci_pipeline --mode full",
   "scripts.run.run_ci_pipeline --mode fast",
 ]
 
 [[doc_fix]]
-pattern = "(?m)^- Local platform-agnostic baseline gate:\\s*`make ci`\\.\\s*$"
-replacement = "- Local platform-agnostic baseline gate: `python -m scripts.run.run_ci_pipeline --mode full`\n  (optional alias: `make ci`)."
+pattern = "(?m)^- Local platform-agnostic baseline gate:\\s*`just ci`\\.\\s*$"
+replacement = "- Local platform-agnostic baseline gate: `python -m scripts.run.run_ci_pipeline --mode full`\n  (optional alias: `just ci`)."
 
 [[doc_fix]]
-pattern = "(?m)^- Full local CI-equivalent gate:\\s*`make ci`\\s*$"
-replacement = "- Full local CI-equivalent gate: `python -m scripts.run.run_ci_pipeline --mode full`\n  (optional alias: `make ci`)"
+pattern = "(?m)^- Full local CI-equivalent gate:\\s*`just ci`\\s*$"
+replacement = "- Full local CI-equivalent gate: `python -m scripts.run.run_ci_pipeline --mode full`\n  (optional alias: `just ci`)"
 
 [[doc_fix]]
-pattern = "(?m)^(\\| Full local gate\\s+\\|\\s+)`make ci`(\\s+\\|.*)$"
+pattern = "(?m)^(\\| Full local gate\\s+\\|\\s+)`just ci`(\\s+\\|.*)$"
 replacement = "\\1`python -m scripts.run.run_ci_pipeline --mode full`\\2"

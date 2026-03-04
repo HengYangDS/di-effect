@@ -1379,7 +1379,7 @@ def _infer_emerging_domain_from_path(path: str) -> str:
     if not segments:
         return ''
     if len(segments) == 1:
-        # Ignore root-level filenames (Makefile, README, dotfiles) to reduce noise.
+        # Ignore root-level filenames (justfile, README, dotfiles) to reduce noise.
         return ''
     root = segments[0]
     token = root

@@ -16,7 +16,7 @@ or `just ci` / `make ci` when task runners are available).
 
 - github-actions.yml.template
 - gitlab-ci.yml.template
-- makefile-ci.py.template
+- justfile-ci.py.template
 - renovate.json.template
 
 ---

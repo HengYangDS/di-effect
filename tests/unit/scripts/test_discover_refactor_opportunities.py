@@ -115,8 +115,8 @@ def test_collect_cross_platform_signals_groups_by_path(tmp_path: Path):
             {
                 'ok': False,
                 'issues': [
-                    'docs/README.md:12 platform-agnostic wording must not rely solely on `make ci`',
-                    'docs/README.md:27 platform-agnostic wording must not rely solely on `make ci`',
+                    'docs/README.md:12 platform-agnostic wording must not rely solely on `just ci`',
+                    'docs/README.md:27 platform-agnostic wording must not rely solely on `just ci`',
                     'scripts/run/run_gitleaks_local.py:1 gitleaks install hints missing required tokens: Windows (PowerShell):',
                     'unscoped issue payload',
                 ],

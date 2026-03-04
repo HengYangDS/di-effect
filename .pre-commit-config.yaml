@@ -168,7 +168,7 @@ repos:
     entry: python -m scripts.checks.check_cross_platform_compat
     language: system
     pass_filenames: false
-    files: ^(\.githooks/|\.config/ci/|Makefile|README\.md|docs/|scripts/)
+    files: ^(\.githooks/|\.config/ci/|justfile|README\.md|docs/|scripts/)
   - id: check-ci-template-consistency
     name: Check CI template consistency
     entry: python -m scripts.checks.check_ci_template_consistency

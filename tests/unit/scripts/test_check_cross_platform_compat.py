@@ -24,10 +24,10 @@ def test_collect_file_issues_flags_ci_shell_template(tmp_path: Path):
     assert any('bash/shebang' in issue for issue in issues)
 
 
-def test_collect_file_issues_flags_platform_agnostic_make_claim(tmp_path: Path):
+def test_collect_file_issues_flags_platform_agnostic_ci_alias_only_claim(tmp_path: Path):
     path = tmp_path / 'docs' / 'CONTRIBUTING.md'
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text('- Full local CI-equivalent gate: `make ci`\n', encoding='utf-8')
+    path.write_text('- Full local CI-equivalent gate: `just ci`\n', encoding='utf-8')
 
     issues = check_cross_platform_compat._collect_file_issues(path, tmp_path)  # noqa: SLF001
     assert any('platform-agnostic wording' in issue for issue in issues)
@@ -42,18 +42,18 @@ def test_collect_file_issues_requires_dual_platform_gitleaks_hints(tmp_path: Pat
     assert any('gitleaks install hints' in issue for issue in issues)
 
 
-def test_collect_file_issues_checks_makefile_ci_delegate(tmp_path: Path):
-    path = tmp_path / 'Makefile'
+def test_collect_file_issues_checks_justfile_ci_delegate(tmp_path: Path):
+    path = tmp_path / 'justfile'
     path.write_text('ci:\n\tpython -m scripts.run.run_tests\n', encoding='utf-8')
 
     issues = check_cross_platform_compat._collect_file_issues(path, tmp_path)  # noqa: SLF001
-    assert any('Makefile missing required CI delegate token' in issue for issue in issues)
+    assert any('justfile missing required CI delegate token' in issue for issue in issues)
 
 
 def test_apply_safe_fixes_updates_known_cross_platform_drift():
     original = (
-        '- Local platform-agnostic baseline gate: `make ci`.\n'
-        '| Full local gate    | `make ci` | note |\n'
+        '- Local platform-agnostic baseline gate: `just ci`.\n'
+        '| Full local gate    | `just ci` | note |\n'
         '- `.githooks/_cleanup-branches.sh`\n'
         '- makefile-ci.sh.template\n'
     )
@@ -61,7 +61,7 @@ def test_apply_safe_fixes_updates_known_cross_platform_drift():
     assert count >= 4
     assert 'python -m scripts.run.run_ci_pipeline --mode full' in updated
     assert '.githooks/_cleanup_branches.py' in updated
-    assert 'makefile-ci.py.template' in updated
+    assert 'justfile-ci.py.template' in updated
 
 
 def test_collect_issues_allows_historical_legacy_literals_in_changes(tmp_path: Path):
@@ -92,7 +92,7 @@ def test_load_rules_uses_config_overrides(tmp_path: Path):
                 'fix_pairs = [["legacy.sh", "modern.py"]]',
                 'allow_exact_paths = ["custom/path.txt"]',
                 '[content]',
-                'makefile_required_tokens = ["python -m scripts.run.run_ci_pipeline --mode full"]',
+                'justfile_required_tokens = ["python -m scripts.run.run_ci_pipeline --mode full"]',
             ]
         )
         + '\n',
