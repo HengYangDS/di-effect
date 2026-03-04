@@ -51,6 +51,7 @@ _DEFAULTS = SimpleNamespace(
     require_running=False,
     require_healthy=False,
     require_orphan_free=True,
+    require_ci_emulation=True,
     require_startup=False,
     strict_audit=False,
     cleanup_mcp=False,
@@ -93,6 +94,10 @@ def run(  # noqa: PLR0913
         _DEFAULTS.require_orphan_free,
         '--require-orphan-free/--allow-orphans',
     ),
+    require_ci_emulation: bool = typer.Option(
+        _DEFAULTS.require_ci_emulation,
+        '--require-ci-emulation/--allow-missing-ci-emulation',
+    ),
     require_startup: bool = typer.Option(_DEFAULTS.require_startup, '--require-startup'),
     strict_audit: bool = typer.Option(_DEFAULTS.strict_audit, '--strict-audit'),
     cleanup_mcp: bool = typer.Option(_DEFAULTS.cleanup_mcp, '--cleanup-mcp'),
@@ -126,6 +131,7 @@ def run(  # noqa: PLR0913
         require_running=require_running,
         require_healthy=require_healthy,
         require_orphan_free=require_orphan_free,
+        require_ci_emulation=require_ci_emulation,
         require_startup=require_startup,
         strict_audit=strict_audit,
         cleanup_mcp=cleanup_mcp,
@@ -209,6 +215,13 @@ def _run(args: SimpleNamespace) -> int:
     host_legacy_windows_scheduler = (
         manage_autonomy_service._inspect_legacy_windows_scheduler_tasks()
     )  # noqa: SLF001
+    docker_ci_toolchain = _collect_docker_ci_toolchain_status(
+        root=root,
+        runtime_selected=runtime_selected,
+        docker_status=docker_status,
+        container_name=str(args.container_name),
+        timeout_seconds=int(args.docker_timeout_seconds),
+    )
     if (
         action == 'doctor'
         and bool(args.require_orphan_free)
@@ -219,6 +232,18 @@ def _run(args: SimpleNamespace) -> int:
             exit_code = max(exit_code, 1)
         elif bool(host_legacy_windows_scheduler.get('detected')):
             issues.append('host_legacy_windows_scheduler_tasks_detected')
+            exit_code = max(exit_code, 1)
+    if (
+        action == 'doctor'
+        and runtime_selected == 'docker'
+        and bool(args.require_ci_emulation)
+        and bool(docker_status.get('running'))
+    ):
+        if not bool(docker_ci_toolchain.get('checked')):
+            issues.append('docker_ci_emulation_probe_failed')
+            exit_code = max(exit_code, 1)
+        elif not bool(docker_ci_toolchain.get('ci_emulation_ready')):
+            issues.append('docker_ci_emulation_not_ready')
             exit_code = max(exit_code, 1)
     if action in {'status', 'doctor'}:
         selected = docker_status if runtime_selected == 'docker' else local_status
@@ -241,6 +266,7 @@ def _run(args: SimpleNamespace) -> int:
         'runtime_result': result,
         'local_status': local_status,
         'docker_status': docker_status,
+        'docker_ci_toolchain': docker_ci_toolchain,
         'host_legacy_windows_scheduler_tasks': host_legacy_windows_scheduler,
     }
     _write_json(report_path, payload)
@@ -646,6 +672,88 @@ def _collect_docker_status(
     if int(compose_ps.get('returncode', 1)) == 0:
         status['orphan_containers'] = _parse_orphans(output)
     return status
+
+
+def _collect_docker_ci_toolchain_status(
+    *,
+    root: Path,
+    runtime_selected: str,
+    docker_status: Dict[str, object],
+    container_name: str,
+    timeout_seconds: int,
+) -> Dict[str, object]:
+    """Collect CI-emulation toolchain readiness from running docker runtime."""
+    if runtime_selected != 'docker':
+        return {
+            'checked': False,
+            'reason': 'runtime_not_docker',
+            'ci_emulation_ready': False,
+            'availability': {},
+        }
+    if not bool(docker_status.get('running')):
+        return {
+            'checked': False,
+            'reason': 'container_not_running',
+            'ci_emulation_ready': False,
+            'availability': {},
+        }
+
+    probe_code = (
+        'import json, os, shutil;'
+        "tools=['act','docker','just','node','npm','npx','gitlab-ci-local','glci','actionlint','yq','fd'];"
+        'availability={name: bool(shutil.which(name)) for name in tools};'
+        "sock='/var/run/docker.sock';"
+        'socket_exists=os.path.exists(sock);'
+        'socket_rw=os.access(sock, os.R_OK | os.W_OK);'
+        "gitlab_available=availability.get('gitlab-ci-local') or availability.get('glci') or availability.get('npx');"
+        "data={'checked': True, 'availability': availability, 'docker_socket_path': sock, 'docker_socket_exists': socket_exists, 'docker_socket_rw': socket_rw, 'gitlab_ci_local_available': bool(gitlab_available)};"
+        "data['act_ready']=bool(availability.get('act') and availability.get('docker') and socket_rw);"
+        "data['gitlab_ready']=bool(data['gitlab_ci_local_available'] and availability.get('docker') and socket_rw);"
+        "data['ci_emulation_ready']=bool(data['act_ready'] and data['gitlab_ready']);"
+        'print(json.dumps(data, ensure_ascii=True))'
+    )
+    command = ['docker', 'exec', container_name, 'python', '-c', probe_code]
+    result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
+    if int(result.get('returncode', 1)) != 0:
+        return {
+            'checked': False,
+            'reason': 'docker_exec_failed',
+            'ci_emulation_ready': False,
+            'availability': {},
+            'command': command,
+            'stderr': result.get('stderr', ''),
+            'stdout': result.get('stdout', ''),
+        }
+    raw = str(result.get('stdout') or '').strip()
+    if not raw:
+        return {
+            'checked': False,
+            'reason': 'empty_probe_output',
+            'ci_emulation_ready': False,
+            'availability': {},
+            'command': command,
+        }
+    try:
+        payload = json.loads(raw.splitlines()[-1])
+    except ValueError:
+        return {
+            'checked': False,
+            'reason': 'invalid_probe_json',
+            'ci_emulation_ready': False,
+            'availability': {},
+            'command': command,
+            'stdout': raw,
+        }
+    if not isinstance(payload, dict):
+        return {
+            'checked': False,
+            'reason': 'invalid_probe_payload',
+            'ci_emulation_ready': False,
+            'availability': {},
+            'command': command,
+        }
+    payload['command'] = command
+    return payload
 
 
 def _parse_orphans(output: str) -> List[str]:

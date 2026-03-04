@@ -1,10 +1,18 @@
 FROM python:3.12-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
+ARG ACT_VERSION=v0.2.82
+ARG ACTIONLINT_VERSION=1.7.8
+ARG GITLAB_CI_LOCAL_VERSION=4.66.0
+ARG DOCKER_CLI_VERSION=27.5.1
+ARG BUN_VERSION=1.2.4
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         bash \
+        ca-certificates \
         curl \
+        fd-find \
         git \
         jq \
         just \
@@ -12,8 +20,37 @@ RUN apt-get update \
         npm \
         procps \
         ripgrep \
+        yq \
+        unzip \
         tmux \
     && rm -rf /var/lib/apt/lists/*
+
+RUN ln -sf /usr/bin/fdfind /usr/local/bin/fd
+
+RUN set -eux; \
+    arch="$(dpkg --print-architecture)"; \
+    case "${arch}" in \
+      amd64) act_arch="x86_64"; actionlint_arch="amd64"; docker_arch="x86_64"; bun_arch="x64" ;; \
+      arm64) act_arch="arm64"; actionlint_arch="arm64"; docker_arch="aarch64"; bun_arch="aarch64" ;; \
+      *) echo "Unsupported architecture: ${arch}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-${bun_arch}.zip" -o /tmp/bun.zip; \
+    unzip -q /tmp/bun.zip -d /tmp; \
+    mv /tmp/bun-linux-${bun_arch}/bun /usr/local/bin/bun; \
+    chmod +x /usr/local/bin/bun; \
+    curl -fsSL "https://download.docker.com/linux/static/stable/${docker_arch}/docker-${DOCKER_CLI_VERSION}.tgz" -o /tmp/docker-cli.tgz; \
+    tar -xzf /tmp/docker-cli.tgz -C /tmp; \
+    mv /tmp/docker/docker /usr/local/bin/docker; \
+    chmod +x /usr/local/bin/docker; \
+    curl -fsSL "https://github.com/nektos/act/releases/download/${ACT_VERSION}/act_Linux_${act_arch}.tar.gz" -o /tmp/act.tgz; \
+    tar -xzf /tmp/act.tgz -C /usr/local/bin act; \
+    chmod +x /usr/local/bin/act; \
+    curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" -o /tmp/actionlint.tgz; \
+    tar -xzf /tmp/actionlint.tgz -C /usr/local/bin actionlint; \
+    chmod +x /usr/local/bin/actionlint; \
+    rm -rf /tmp/bun.zip /tmp/bun-linux-${bun_arch} /tmp/docker /tmp/docker-cli.tgz /tmp/act.tgz /tmp/actionlint.tgz
+
+RUN npm install --global "gitlab-ci-local@${GITLAB_CI_LOCAL_VERSION}"
 
 RUN useradd --create-home --shell /bin/bash app
 WORKDIR /workspace
@@ -25,7 +62,8 @@ RUN pip install --no-cache-dir --upgrade pip \
 COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts
 RUN chmod +x /opt/di-effect/tools/autonomy/scripts/*.sh \
     && ln -sf /opt/di-effect/tools/autonomy/scripts/autonomy_tmux.sh /usr/local/bin/autonomy-tmux \
-    && ln -sf /opt/di-effect/tools/autonomy/scripts/run_ci_parity.sh /usr/local/bin/autonomy-ci-parity
+    && ln -sf /opt/di-effect/tools/autonomy/scripts/run_ci_parity.sh /usr/local/bin/autonomy-ci-parity \
+    && ln -sf /opt/di-effect/tools/autonomy/scripts/run_ci_emulators.sh /usr/local/bin/autonomy-ci-emulators
 
 ENV PATH="/opt/di-effect/tools/autonomy/scripts:${PATH}"
 ENV PYTHONDONTWRITEBYTECODE=1

@@ -87,7 +87,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   runtime status report; doctor defaults to orphan-free enforcement (`--require-orphan-free`).
 - `scripts/maintenance/manage_autonomy_runtime.py`: unified runtime control-plane with
   `--runtime auto|docker|local` (Docker-first + local fallback), explicit runtime state/report
-  emission, and exclusivity reconciliation between docker and local scheduler runtimes.
+  emission, exclusivity reconciliation between docker and local scheduler runtimes, and optional
+  CI-emulation readiness gating (`--require-ci-emulation`) for `act` + `gitlab-ci-local` lanes.
 - `scripts/maintenance/autonomy_service_registry.py`: SSOT registry for autonomy service metadata,
   managed lifecycle-governed files, and canonical state/report paths used by control-plane and
   audit tooling.
@@ -121,9 +122,12 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 ## Run helpers
 
 - `scripts/run/run_examples.py` (RUN-20): core DI + orchestration + pipeline + IO + web examples.
-- `scripts/run/run_act.py`: run GitHub Actions locally via `act` with repo defaults.
+- `scripts/run/run_act.py`: run GitHub Actions locally via `act` (default local workflow:
+  `.config/ci/act.local.yml`).
 - `scripts/run/run_gitlab_ci_local.py`: run GitLab CI locally via `gitlab-ci-local` (or `npx`
-  fallback when available).
+  fallback when available; default pipeline: `.config/ci/gitlab-ci.local.yml`).
+- `scripts/run/run_ci_emulators.py`: unified readiness gate + executor for `act` and
+  `gitlab-ci-local` lanes (`--mode check|github|gitlab|both`).
 - `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to
   run the quant daily E2E; use `--env-file` to load integration env; use `--evidence-tag <tag>` to
   snapshot logs in `var/evidence/<tag>/`).

@@ -28,7 +28,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
-    pipeline_file='.gitlab-ci.yml',
+    pipeline_file='.config/ci/gitlab-ci.local.yml',
     job='',
     list_jobs=False,
     dry_run=False,
@@ -109,12 +109,12 @@ def _run(args: SimpleNamespace) -> int:
 
 def _build_command(*, root: Path, args: SimpleNamespace) -> List[str]:
     """Build gitlab-ci-local command argv."""
+    _ = root
     executable = list(_resolve_executable())
     pipeline_file = Path(str(args.pipeline_file).strip() or _DEFAULTS.pipeline_file)
-    if not pipeline_file.is_absolute():
-        pipeline_file = (root / pipeline_file).resolve()
+    pipeline_path = str(pipeline_file)
 
-    command = [*executable, '--file', str(pipeline_file)]
+    command = [*executable, '--file', pipeline_path]
     if bool(args.list_jobs):
         command.append('--list')
     if bool(args.dry_run):

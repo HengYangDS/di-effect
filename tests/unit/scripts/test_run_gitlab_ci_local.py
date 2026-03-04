@@ -58,6 +58,27 @@ def test_build_command_includes_job_and_flags(monkeypatch, tmp_path):
     assert 'policy' in command
 
 
+def test_build_command_keeps_relative_pipeline_path(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        run_gitlab_ci_local,
+        '_resolve_executable',
+        lambda: ['/usr/bin/gitlab-ci-local'],
+    )
+    args = SimpleNamespace(
+        pipeline_file='.gitlab-ci.yml',
+        job='',
+        list_jobs=False,
+        dry_run=False,
+        extra_args=[],
+    )
+    command = run_gitlab_ci_local._build_command(  # noqa: SLF001
+        root=tmp_path,
+        args=args,
+    )
+    file_index = command.index('--file') + 1
+    assert command[file_index] == '.gitlab-ci.yml'
+
+
 def test_run_executes_command(monkeypatch, tmp_path):
     captured = {}
     monkeypatch.setattr(run_gitlab_ci_local, 'repo_root', lambda: tmp_path)

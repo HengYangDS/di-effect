@@ -22,6 +22,7 @@ def test_build_command_includes_defaults(tmp_path):
         verbose=False,
         actor='',
         pull=False,
+        platform_image='ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest',
         extra_args=[],
     )
     command = run_act._build_command(  # noqa: SLF001
@@ -45,6 +46,7 @@ def test_run_returns_127_when_act_missing(monkeypatch):
             verbose=False,
             actor='',
             pull=False,
+            platform_image='ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest',
             extra_args=[],
         )
     )
@@ -70,6 +72,7 @@ def test_run_executes_with_resolved_act(monkeypatch, tmp_path):
             verbose=True,
             actor='bot',
             pull=True,
+            platform_image='ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest',
             extra_args=['--container-architecture', 'linux/amd64'],
         )
     )

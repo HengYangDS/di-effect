@@ -163,6 +163,7 @@ def test_run_writes_report_with_auto_fallback(monkeypatch, tmp_path):
         require_running=True,
         require_healthy=True,
         require_orphan_free=True,
+        require_ci_emulation=True,
         require_startup=False,
         strict_audit=False,
         cleanup_mcp=False,
@@ -227,6 +228,7 @@ def test_run_doctor_flags_host_legacy_windows_scheduler_tasks(monkeypatch, tmp_p
         require_running=True,
         require_healthy=True,
         require_orphan_free=True,
+        require_ci_emulation=True,
         require_startup=False,
         strict_audit=False,
         cleanup_mcp=False,
@@ -243,3 +245,105 @@ def test_run_doctor_flags_host_legacy_windows_scheduler_tasks(monkeypatch, tmp_p
     report = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'autonomy_runtime_report.json'
     payload = json.loads(report.read_text(encoding='utf-8'))
     assert 'host_legacy_windows_scheduler_tasks_detected' in payload['issues']
+
+
+def test_collect_docker_ci_toolchain_status_parses_payload(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        runtime,
+        '_safe_run_command',
+        lambda command, **_kwargs: {  # noqa: ARG005
+            'returncode': 0,
+            'stdout': json.dumps(
+                {
+                    'checked': True,
+                    'ci_emulation_ready': True,
+                    'availability': {'act': True, 'docker': True},
+                    'gitlab_ci_local_available': True,
+                    'docker_socket_exists': True,
+                    'docker_socket_rw': True,
+                },
+                ensure_ascii=True,
+            ),
+            'stderr': '',
+        },
+    )
+    payload = runtime._collect_docker_ci_toolchain_status(  # noqa: SLF001
+        root=tmp_path,
+        runtime_selected='docker',
+        docker_status={'running': True},
+        container_name='di-effect-autonomy-runtime',
+        timeout_seconds=10,
+    )
+    assert payload['checked'] is True
+    assert payload['ci_emulation_ready'] is True
+
+
+def test_run_doctor_flags_ci_emulation_not_ready(monkeypatch, tmp_path):
+    monkeypatch.setattr(runtime, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        runtime,
+        '_probe_docker',
+        lambda timeout_seconds: {'available': True, 'reason': ''},  # noqa: ARG005
+    )
+    monkeypatch.setattr(
+        runtime,
+        '_dispatch_action',
+        lambda **_kwargs: {'exit_code': 0, 'issues': []},
+    )
+    monkeypatch.setattr(
+        runtime, '_collect_local_status', lambda **_kwargs: {'running': False, 'healthy': False}
+    )
+    monkeypatch.setattr(
+        runtime, '_collect_docker_status', lambda **_kwargs: {'running': True, 'healthy': True}
+    )
+    monkeypatch.setattr(
+        runtime.manage_autonomy_service,  # noqa: SLF001
+        '_inspect_legacy_windows_scheduler_tasks',
+        lambda: {
+            'supported': True,
+            'prefix': 'di-effect-autonomous-',
+            'query_exit_code': 0,
+            'query_error': '',
+            'detected': [],
+        },
+    )
+    monkeypatch.setattr(
+        runtime,
+        '_collect_docker_ci_toolchain_status',
+        lambda **_kwargs: {
+            'checked': True,
+            'ci_emulation_ready': False,
+            'availability': {'act': False, 'docker': True},
+        },
+    )
+    args = SimpleNamespace(
+        action='doctor',
+        runtime='auto',
+        compose_file='tools/autonomy/docker-compose.autonomy-dev.yml',
+        env_file='.config/env/tools/.env.tools.local',
+        project_name='di-effect-autonomy',
+        service_name='autonomy-runtime',
+        container_name='di-effect-autonomy-runtime',
+        report_path='var/artifacts/autonomy/autonomy_runtime_report.json',
+        state_path='var/tools/autonomy/runtime/runtime_state.json',
+        max_heartbeat_age_seconds=300,
+        require_running=False,
+        require_healthy=False,
+        require_orphan_free=True,
+        require_ci_emulation=True,
+        require_startup=False,
+        strict_audit=False,
+        cleanup_mcp=False,
+        force=True,
+        exclusive=True,
+        build=False,
+        docker_timeout_seconds=20,
+        scheduler_args='--profile daily --cycle-phase full --verify-mode fast',
+        python_executable='',
+        platform='auto',
+    )
+    code = runtime._run(args)  # noqa: SLF001
+    assert code == 1
+    report = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'autonomy_runtime_report.json'
+    payload = json.loads(report.read_text(encoding='utf-8'))
+    assert 'docker_ci_emulation_not_ready' in payload['issues']

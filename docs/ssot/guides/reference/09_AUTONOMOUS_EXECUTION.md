@@ -110,7 +110,7 @@ Unified runtime control-plane (docker-first, recommended for unattended service 
 # Docker-first auto mode (fallback to local when docker is unavailable)
 python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
 python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
-python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free
+python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
 python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
 ```
 
@@ -118,9 +118,17 @@ Docker runtime substrate:
 
 - Compose: `tools/autonomy/docker-compose.autonomy-dev.yml`
 - Image: `tools/autonomy/Dockerfile`
-- Container UX tools include `tmux`, `jq`, and `ripgrep`.
+- Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
+- CI emulator toolchain in image includes `act`, `gitlab-ci-local`, `actionlint`, and `bun`.
+- Compose runtime mounts `/var/run/docker.sock` to support CI emulation from inside container.
+- Local emulator defaults are pinned to repo-local files:
+  `.config/ci/act.local.yml` and `.config/ci/gitlab-ci.local.yml`.
 - Optional tmux dashboard (after runtime start):
   `docker exec -it di-effect-autonomy-runtime autonomy-tmux`.
+- CI emulator readiness check (after runtime start):
+  `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators check`.
+- Execute both emulator lanes (after runtime start):
+  `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both`.
 
 Unified governance baseline (explicit service semantics):
 

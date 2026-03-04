@@ -294,6 +294,18 @@ airflow-clean:
   @python -c "import subprocess, sys; dag='{{dag_id}}'.strip(); states='{{states}}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-clean' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'clean', '--dag-id', dag, '--states', states]))"
 
 # CI emulators
+ci-emulators-check:
+  python -m scripts.run.run_ci_emulators --mode check
+
+ci-emulators:
+  python -m scripts.run.run_ci_emulators --mode both
+
+ci-emulators-github:
+  python -m scripts.run.run_ci_emulators --mode github
+
+ci-emulators-gitlab:
+  python -m scripts.run.run_ci_emulators --mode gitlab
+
 act:
   python -m scripts.run.run_act
 
@@ -317,7 +329,7 @@ autonomy-status:
   python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
 
 autonomy-doctor:
-  python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free
+  python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
 
 # Container CI parity
 docker-ci-fast:
@@ -325,3 +337,9 @@ docker-ci-fast:
 
 docker-ci-full:
   docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-parity full
+
+docker-ci-emulators-check:
+  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators check
+
+docker-ci-emulators:
+  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators both

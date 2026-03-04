@@ -28,12 +28,13 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     event='push',
-    workflow='.github/workflows/ci.yml',
+    workflow='.config/ci/act.local.yml',
     job='',
     dry_run=False,
     verbose=False,
     actor='',
     pull=False,
+    platform_image='ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest',
     extra_args=None,
 )
 
@@ -87,6 +88,11 @@ def run(  # noqa: PLR0913
         '--pull',
         help='Always pull images before running jobs.',
     ),
+    platform_image: str = typer.Option(
+        _DEFAULTS.platform_image,
+        '--platform-image',
+        help='Default image mapping passed to act -P (set empty to disable).',
+    ),
     extra_args: Optional[List[str]] = EXTRA_ARGS_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -101,6 +107,7 @@ def run(  # noqa: PLR0913
         verbose=verbose,
         actor=actor,
         pull=pull,
+        platform_image=platform_image,
         extra_args=extra_args,
     )
     apply_cli_options(
@@ -148,6 +155,9 @@ def _build_command(*, executable: str, root: Path, args: SimpleNamespace) -> Lis
         command.extend(['--actor', actor])
     if bool(args.pull):
         command.append('--pull')
+    platform_image = str(args.platform_image).strip()
+    if platform_image:
+        command.extend(['-P', platform_image])
     if bool(args.dry_run):
         command.append('-n')
     if bool(args.verbose):

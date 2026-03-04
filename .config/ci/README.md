@@ -16,6 +16,8 @@ or `just ci` when task runners are available).
 
 - github-actions.yml.template
 - gitlab-ci.yml.template
+- act.local.yml
+- gitlab-ci.local.yml
 - justfile-ci.py.template
 - renovate.json.template
 
@@ -53,6 +55,7 @@ or `just ci` when task runners are available).
   `python -m scripts.run.run_ci_pipeline --mode full --auto-optimize-docs`
 - GitHub Actions local emulator: `python -m scripts.run.run_act`
 - GitLab local emulator: `python -m scripts.run.run_gitlab_ci_local`
+- Unified emulator entrypoint: `python -m scripts.run.run_ci_emulators --mode check|github|gitlab|both`
 
 ---
 

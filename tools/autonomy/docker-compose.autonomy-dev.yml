@@ -5,10 +5,13 @@ services:
       dockerfile: tools/autonomy/Dockerfile
     container_name: di-effect-autonomy-runtime
     init: true
+    group_add:
+    - "0"
     restart: unless-stopped
     working_dir: /workspace
     environment:
       AUTONOMY_REPO_ROOT: /workspace
+      DOCKER_HOST: unix:///var/run/docker.sock
       PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
       AUTONOMY_PROFILE: ${AUTONOMY_PROFILE:-daily}
       AUTONOMY_CYCLE_PHASE: ${AUTONOMY_CYCLE_PHASE:-full}
@@ -19,6 +22,7 @@ services:
       AUTONOMY_LEARNING_MINUTES: ${AUTONOMY_LEARNING_MINUTES:-180}
     volumes:
     - ../../:/workspace
+    - /var/run/docker.sock:/var/run/docker.sock
     healthcheck:
       test:
       - CMD-SHELL

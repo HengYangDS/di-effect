@@ -97,3 +97,4 @@ tools/datahub/.datahub/
 # ==============================================================================
 /.github/workflows/ci.yml
 /.gitlab-ci.yml
+/.gitlab-ci-local/
