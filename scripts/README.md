@@ -39,8 +39,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   DECP-2 skill-opportunity task outcomes (completion/reopen/regression) and write
   `var/artifacts/skills/opportunity_weights.json`; supports
   `--profile interactive|supervised|unattended`, consumes sync-task feedback
-  (`opportunity_tasks.json` + history) for closed-loop weighting, and applies drift guard caps for
-  gradual self-evolution.
+  (`opportunity_tasks.json` + history) and causality feedback
+  (`var/evidence/*/skill-opportunity-causality.json`) for closed-loop weighting, and applies drift
+  guard caps for gradual self-evolution.
 - `scripts/maintenance/tune_skill_sync_policy.py`: auto-tune unattended sync thresholds
   (`min-priority-score`, `min-confidence`, `min-expected-roi`) from historical opportunity task
   outcomes and write `var/artifacts/skills/opportunity_sync_policy.json` with drift-guarded
@@ -64,7 +65,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   `--no-verify` fallback forwarding).
 - `scripts/maintenance/autonomous_evolve.py`: unattended maintenance/sync cycle; emits
   `autonomous-evolve.json` summary and `skill-opportunity-causality.json` in evidence directory to
-  trace weight-delta vs ranking-delta causality for skill evolution.
+  trace weight-delta vs ranking-delta causality for skill evolution, including persistent
+  divergence alerts and auto-denoise recommendations.
 - `scripts/maintenance/schedule_autonomous_evolve.py`: manage Windows Task Scheduler entries for
   autonomous runs; supports optional `--include-poll` minute-based trigger that calls
   `run_autonomous_if_dirty --once`.
@@ -210,8 +212,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_pipeline_specs.py` (SSOT-21): validate example pipeline specs under strict
   policy rules.
 - `scripts/checks/check_compat_imports.py` (SSOT-14): validate compat usage.
-- `scripts/checks/check_no_shims_or_deprecated.py`: guard against introducing shim/re-export/
-  deprecated-alias markers in changed lines.
+- `scripts/checks/check_no_shims_or_deprecated.py`: guard against introducing compatibility bridge/
+  forwarding/obsolete-alias markers in changed lines.
 - `scripts/checks/check_require_callable.py`: require `require_callable` in adapters/plugins.
 - `scripts/checks/check_diff_coverage.py` (RUN-07): diff coverage gate for changed lines (CI-only).
 - `scripts/checks/check_no_cjk.py` (SSOT-07): prevent unintended CJK in core files.

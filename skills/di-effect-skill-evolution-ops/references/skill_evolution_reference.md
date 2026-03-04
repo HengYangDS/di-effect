@@ -62,6 +62,8 @@ Weights are learned weekly by `tune_skill_opportunity_weights.py` from DECP-2 ta
 - Regression rate
 - Sync execution feedback (`opportunity_tasks.json` + history), including
   success/failure actions and low-signal skip diagnostics.
+- Causality feedback (`var/evidence/*/skill-opportunity-causality.json`), including divergence/
+  alignment and ranking-shift patterns for drift-aware tuning.
 
 Tuner policy presets:
 
@@ -76,6 +78,8 @@ Drift guard:
 - Missing domain multipliers decay back to `1.0` gradually instead of dropping abruptly.
 - Sync feedback is merged conservatively (sample-gated + drift-capped), so unattended loops do not
   overreact to one-off runs.
+- Causality feedback is merged conservatively (sample-gated + drift-capped), so divergence/shift
+  anomalies influence weights without destabilizing the loop.
 
 Sync policy tuning (`tune_skill_sync_policy.py`):
 
@@ -160,6 +164,7 @@ python -m scripts.maintenance.discover_skill_opportunities \
 1. `opportunity_tasks.json -> planning.skip_reasons` and `planning.skipped`.
 1. Review autonomous causality summary when running unattended:
 1. `var/evidence/<tag>/skill-opportunity-causality.json` (weight deltas vs ranking deltas).
+1. Inspect `divergence_alerts` and `auto_denoise_recommendations` for persistent unstable domains.
 1. Execute top N items:
 1. Update existing skill or scaffold a new one.
 1. Validate changed skills:

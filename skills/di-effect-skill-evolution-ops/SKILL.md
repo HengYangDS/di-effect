@@ -60,6 +60,8 @@ scoring, and convert top opportunities into concrete skill creation or update ac
   low-signal skip patterns.
 - In unattended cycles, inspect `skill-opportunity-causality.json` to verify that weight changes
   are causally aligned with subsequent opportunity ranking shifts.
+- When `divergence_alerts` persists for a domain, apply denoise first (tighten create bias/thresholds)
+  before increasing automated create throughput.
 - Incorporate sync execution pressure (`failed` actions, `not_promotion_ready`,
   `not_reopen_eligible`, canary/max-action skips) into opportunity prioritization to avoid hiding
   real automation friction.
