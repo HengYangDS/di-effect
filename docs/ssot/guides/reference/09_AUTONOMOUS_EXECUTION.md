@@ -40,9 +40,10 @@ Out of scope:
 
 Scheduling note:
 
-- Unattended scheduling is supported by `python -m scripts.maintenance.run_local_scheduler`.
-- Platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is an
-  operational layer on top of the same scheduler command.
+- Unattended scheduling is supported inside the Docker runtime container via
+  `python -m scripts.maintenance.run_local_scheduler`.
+- Host platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is
+  migration-only and not part of canonical runtime.
 - Scheduler learning lane includes skill-weight tuning, external-knowledge ingest, and memory
   retention maintenance.
 
@@ -62,7 +63,7 @@ Scheduling note:
 
 ---
 
-## Unattended Startup (Cross-Platform)
+## Unattended Startup (Docker Canonical)
 
 > **Section Goal**: Provide an executable baseline so the autonomy scheduler survives restarts.
 
@@ -104,10 +105,10 @@ python -m scripts.maintenance.manage_autonomy_service doctor --require-running -
 python -m scripts.maintenance.manage_autonomy_service doctor --require-orphan-free --strict-audit
 ```
 
-Unified runtime control-plane (docker-first, recommended for unattended service mode):
+Unified runtime control-plane (docker-only, required for unattended service mode):
 
 ```bash
-# Docker-first auto mode (fallback to local when docker is unavailable)
+# Docker auto mode (no local fallback; docker unavailable -> fail)
 python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
 python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
 python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
@@ -133,7 +134,9 @@ Docker runtime substrate:
 - Execute both emulator lanes (after runtime start):
   `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both`.
 - Execute both tox compatibility matrix lanes (after runtime start):
-  `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`.
+  `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both`
+  `--act-workflow .config/ci/act.local.matrix.yml`
+  `--gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`.
 
 Unified governance baseline (explicit service semantics):
 
@@ -158,61 +161,16 @@ Unified governance baseline (explicit service semantics):
 
 Windows (Task Scheduler at logon):
 
-- This section applies to local fallback startup registration (`di-effect-local-scheduler`) only.
-- Do not use Task Scheduler to create `di-effect-autonomous-*` unattended evolution tasks in normal
-  operation; Docker runtime is canonical.
+- Host startup registration is not canonical runtime.
+- Use host controls only for migration cleanup.
 
-1. Create wrapper script under `var/tools/autonomy/startup/run_local_scheduler.cmd`:
-
-```text
-@echo off
-cd /d C:\path\to\repo
-python -m scripts.maintenance.run_local_scheduler --profile daily --cycle-phase full --verify-mode fast >> var\tools\autonomy\logs\scheduler.stdout.log 2>> var\tools\autonomy\logs\scheduler.stderr.log
-```
-
-1. Register startup task:
-
-```powershell
-schtasks /Create /TN "di-effect-local-scheduler" /SC ONLOGON /TR "C:\path\to\repo\var\tools\autonomy\startup\run_local_scheduler.cmd" /F
-```
-
-Linux (systemd user service):
-
-1. Create `~/.config/systemd/user/di-effect-local-scheduler.service`:
-
-```ini
-[Unit]
-Description=di-effect local autonomy scheduler
-After=network-online.target
-
-[Service]
-Type=simple
-WorkingDirectory=/path/to/repo
-ExecStart=/path/to/python -m scripts.maintenance.run_local_scheduler --profile daily --cycle-phase full --verify-mode fast
-Restart=always
-RestartSec=15
-
-[Install]
-WantedBy=default.target
-```
-
-1. Enable and start:
+Host cleanup commands:
 
 ```bash
-systemctl --user daemon-reload
-systemctl --user enable --now di-effect-local-scheduler.service
-```
-
-macOS (launchd LaunchAgent):
-
-1. Create `~/Library/LaunchAgents/com.di_effect.local_scheduler.plist` with `ProgramArguments`
-   set to the canonical scheduler command and `RunAtLoad=true`, `KeepAlive=true`.
-
-1. Load and persist:
-
-```bash
-launchctl unload ~/Library/LaunchAgents/com.di_effect.local_scheduler.plist >/dev/null 2>&1 || true
-launchctl load -w ~/Library/LaunchAgents/com.di_effect.local_scheduler.plist
+python -m scripts.maintenance.cleanup_legacy_host_runtime --strict
+python -m scripts.maintenance.cleanup_legacy_host_runtime --apply
+python -m scripts.maintenance.schedule_autonomous_evolve --check
+python -m scripts.maintenance.schedule_autonomous_evolve --remove
 ```
 
 Operational checks:
@@ -223,9 +181,7 @@ Operational checks:
 
 Explicit enable/disable controls:
 
-- Enable startup auto-run: `python -m scripts.maintenance.install_local_scheduler_startup --apply`
-- Disable startup auto-run: `python -m scripts.maintenance.install_local_scheduler_startup --remove`
-- Runtime on/off (no reboot required): `manage_local_scheduler start|stop`
+- Runtime on/off (inside autonomy container): `manage_local_scheduler start|stop`
 
 Crash handling policy:
 

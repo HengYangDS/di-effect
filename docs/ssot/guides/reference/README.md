@@ -31,3 +31,5 @@ the parent file as the entry point.
   notice.
 - [HAOS + DECP Unified Operating Model](15_HAOS_DECP_UNIFIED.md): unified human + agents operating
   model and rollout path.
+- [P0-P6 Autonomous Rollout](16_P0_P6_ROLLOUT.md): executable phase lanes, acceptance gates, and
+  rollback paths.

@@ -1,0 +1,58 @@
+"""Tests for scripts.run.run_tox_docker_matrix."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from scripts.run import run_tox_docker_matrix
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_parse_versions_deduplicates_and_preserves_order():
+    values = run_tox_docker_matrix._parse_versions('3.8,3.8, 3.9')  # noqa: SLF001
+    assert values == ['3.8', '3.9']
+
+
+def test_version_to_tox_env_maps_supported_minor_versions():
+    assert run_tox_docker_matrix._version_to_tox_env('3.6') == 'py36'  # noqa: SLF001
+    assert run_tox_docker_matrix._version_to_tox_env('3.13') == 'py313'  # noqa: SLF001
+
+
+def test_build_docker_command_without_pull(tmp_path: Path):
+    command = run_tox_docker_matrix._build_docker_command(  # noqa: SLF001
+        root=tmp_path,
+        version='3.10',
+        tox_env='py310',
+        pull=False,
+        tox_extra_args=['-q'],
+    )
+    assert command[0] == 'docker'
+    assert command[1] == 'run'
+    assert 'python:3.10' in command
+    assert '--skip-missing-interpreters false' in command[-1]
+
+
+def test_run_fails_when_supported_version_set_is_partial(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(run_tox_docker_matrix, 'repo_root', lambda: tmp_path)
+    args = SimpleNamespace(
+        versions='3.10,3.11',
+        report_path='var/reports/tests/tox_docker_matrix_report.json',
+        stop_on_failure=False,
+        pull=False,
+        timeout_seconds=120,
+        tox_extra_args=[],
+        require_full_supported_set=True,
+    )
+    code = run_tox_docker_matrix._run(args)  # noqa: SLF001
+    assert code == 1
+    report_path = tmp_path / 'var' / 'reports' / 'tests' / 'tox_docker_matrix_report.json'
+    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    assert payload['ok'] is False
+    assert payload['reason'] == 'supported_version_set_mismatch'

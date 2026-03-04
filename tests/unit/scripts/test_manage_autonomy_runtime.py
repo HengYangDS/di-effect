@@ -14,20 +14,18 @@ from scripts.maintenance import manage_autonomy_runtime as runtime
 # ============================================================================
 
 
-def test_resolve_runtime_auto_falls_back_local_when_docker_unavailable():
+def test_resolve_runtime_auto_requires_docker_when_unavailable():
     selected, reason = runtime._resolve_runtime(  # noqa: SLF001
         action='status',
-        runtime_requested='auto',
         docker_probe={'available': False, 'reason': 'docker_not_found'},
     )
-    assert selected == 'local'
+    assert selected == 'docker'
     assert reason == 'docker_not_found'
 
 
 def test_resolve_runtime_startup_action_forces_local():
     selected, reason = runtime._resolve_runtime(  # noqa: SLF001
         action='enable-startup',
-        runtime_requested='docker',
         docker_probe={'available': True, 'reason': ''},
     )
     assert selected == 'local'
@@ -119,7 +117,40 @@ def test_dispatch_action_docker_start_reconciles_local(monkeypatch, tmp_path):
     assert local_actions == ['stop', 'reap-orphans']
 
 
-def test_run_writes_report_with_auto_fallback(monkeypatch, tmp_path):
+def test_dispatch_action_rejects_local_runtime_for_core_actions(tmp_path):
+    result = runtime._dispatch_action(  # noqa: SLF001
+        root=tmp_path,
+        action='status',
+        runtime_selected='local',
+        runtime_requested='auto',
+        compose_file=tmp_path / 'docker-compose.yml',
+        env_file=None,
+        docker_probe={'available': False, 'reason': 'docker_not_found'},
+        args=SimpleNamespace(
+            exclusive=True,
+            project_name='di-effect-autonomy',
+            service_name='autonomy-runtime',
+            container_name='di-effect-autonomy-runtime',
+            docker_timeout_seconds=20,
+            build=False,
+            scheduler_args='--profile daily',
+            python_executable='',
+            platform='auto',
+            max_heartbeat_age_seconds=300,
+            require_running=False,
+            require_healthy=False,
+            require_orphan_free=True,
+            require_startup=False,
+            strict_audit=False,
+            cleanup_mcp=False,
+            force=True,
+        ),
+    )
+    assert result['exit_code'] == 1
+    assert 'local_runtime_forbidden_docker_only_policy' in result['issues']
+
+
+def test_run_writes_report_with_auto_docker_requirement(monkeypatch, tmp_path):
     monkeypatch.setattr(runtime, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         runtime,
@@ -160,8 +191,8 @@ def test_run_writes_report_with_auto_fallback(monkeypatch, tmp_path):
         report_path='var/artifacts/autonomy/autonomy_runtime_report.json',
         state_path='var/tools/autonomy/runtime/runtime_state.json',
         max_heartbeat_age_seconds=300,
-        require_running=True,
-        require_healthy=True,
+        require_running=False,
+        require_healthy=False,
         require_orphan_free=True,
         require_ci_emulation=True,
         require_startup=False,
@@ -180,7 +211,7 @@ def test_run_writes_report_with_auto_fallback(monkeypatch, tmp_path):
 
     report = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'autonomy_runtime_report.json'
     payload = json.loads(report.read_text(encoding='utf-8'))
-    assert payload['selected_runtime'] == 'local'
+    assert payload['selected_runtime'] == 'docker'
     assert payload['fallback_reason'] == 'docker_not_found'
     assert payload['exit_code'] == 0
 
@@ -225,8 +256,8 @@ def test_run_doctor_flags_host_legacy_windows_scheduler_tasks(monkeypatch, tmp_p
         report_path='var/artifacts/autonomy/autonomy_runtime_report.json',
         state_path='var/tools/autonomy/runtime/runtime_state.json',
         max_heartbeat_age_seconds=300,
-        require_running=True,
-        require_healthy=True,
+        require_running=False,
+        require_healthy=False,
         require_orphan_free=True,
         require_ci_emulation=True,
         require_startup=False,

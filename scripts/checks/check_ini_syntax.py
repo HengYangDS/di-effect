@@ -4,11 +4,12 @@
 # Imports
 # ============================================================================
 
-import argparse
 import configparser
+import sys
 from pathlib import Path
 from typing import List
 from typing import Sequence
+from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
@@ -28,11 +29,18 @@ _TARGET_SUFFIXES = ('.ini', '.cfg')
 # ============================================================================
 
 
-def _parse_args(argv: Sequence[str]) -> argparse.Namespace:
-    """Parse CLI arguments."""
-    parser = argparse.ArgumentParser(description='Validate INI/CFG syntax.')
-    parser.add_argument('paths', nargs='*', help='Optional file paths to validate.')
-    return parser.parse_args(list(argv))
+def _parse_args(argv: Sequence[str]) -> Tuple[List[str], int]:
+    """Parse CLI path arguments."""
+    tokens = [item for item in argv if item]
+    if any(item in {'-h', '--help'} for item in tokens):
+        emit_line('Usage: python -m scripts.checks.check_ini_syntax [PATH ...]')
+        emit_line('Validate INI/CFG syntax for repo files or provided paths.')
+        return [], 0
+    unsupported = sorted({item for item in tokens if item.startswith('-')})
+    if unsupported:
+        emit_line(f'Unsupported option(s): {" ".join(unsupported)}', file=sys.stderr)
+        return [], 2
+    return tokens, 0
 
 
 def _resolve_targets(root: Path, raw_paths: Sequence[str]) -> List[Path]:
@@ -101,8 +109,10 @@ def _collect_issues(targets: Sequence[Path], root: Path) -> List[str]:
 def main(argv: Sequence[str] | None = None) -> int:
     """Run INI/CFG syntax validation."""
     root = repo_root()
-    args = _parse_args(argv or [])
-    targets = _resolve_targets(root, args.paths)
+    raw_paths, code = _parse_args(argv if argv is not None else sys.argv[1:])
+    if code != 0:
+        return code
+    targets = _resolve_targets(root, raw_paths)
     issues = _collect_issues(targets, root)
     if issues:
         emit_line('INI syntax violations:')

@@ -99,8 +99,12 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   scheduler runtime and lifecycle manager to avoid stale-process false positives.
 - `scripts/maintenance/run_diff_validation.py`: run changed-scope policy + changed-tests validation
   and emit `var/artifacts/autonomy/diff_validation_report.json`.
+- `scripts/maintenance/run_p0_p6_rollout.py`: execute phased P0-P6 rollout commands and emit
+  `var/artifacts/autonomy/p0_p6_rollout_report.json` (supports `--fast` and fail-fast control).
 - `scripts/maintenance/maintain_autonomy_memory.py`: apply retention/vacuum maintenance for
   autonomy + learning memory SQLite stores and emit maintenance report.
+- `scripts/maintenance/cleanup_legacy_host_runtime.py`: centralized host residue cleanup/check for
+  legacy Windows tasks, local scheduler process/orphans, and startup registration.
 - `scripts/maintenance/audit_process_lifecycle.py`: audit repository process lifecycle governance
   (detached spawn/daemon/persistent loop signals), emit JSON+Markdown findings, and support
   strict failure mode for unmanaged high-severity risks.
@@ -137,6 +141,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   reports in `var/reports/tests/`).
 - `scripts/run/run_docs.py` (RUN-16): build Sphinx docs (outputs to `var/artifacts/docs/html/`).
 - `scripts/run/run_matrix_tests.py` (RUN-13): multi-Python test matrix (3.6-3.13).
+- `scripts/run/run_tox_docker_matrix.py`: enforce tox compatibility matrix in Docker across
+  Python 3.6-3.13 (strict coverage policy; optional stop-on-failure/pull).
 - `scripts/run/run_changed_tests.py` (RUN-12): run tests impacted by git diff (includes integration
   tests when examples change, enables property tests when selected).
 - `scripts/run/run_ide_apply.py` (RUN-83): apply the tracked PyCharm template to a local IDE

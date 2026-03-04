@@ -844,6 +844,7 @@ All Docs
    ../ssot/guides/reference/13_FORMAT_SELECTION_GUIDE
    ../ssot/guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE
    ../ssot/guides/reference/15_HAOS_DECP_UNIFIED
+   ../ssot/guides/reference/16_P0_P6_ROLLOUT
    ../ssot/guides/reference/README
    ../ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP
    ../ssot/guides/reference/runbooks/02_POLICY_GATES

@@ -1,12 +1,12 @@
-# Autonomy Runtime (Docker-first)
+# Autonomy Runtime (Docker-only)
 
-Docker-first runtime substrate for unattended autonomy scheduling.
+Docker-only runtime substrate for unattended autonomy scheduling.
 
 ## What it provides
 
 - Explicit service lifecycle (`start|stop|restart|status|doctor`) through
   `scripts/maintenance/manage_autonomy_runtime.py`.
-- Runtime mode strategy: `auto` (prefer Docker, fallback to local), `docker`, `local`.
+- Runtime mode strategy: `auto` (Docker required) and `docker` (explicit).
 - Container UX tools: `tmux`, `jq`, `ripgrep`, `fd`, `yq`.
 - CI-parity helper inside container: `autonomy-ci-parity [fast|full]` (prefers `just` if
   available).
@@ -27,7 +27,7 @@ Docker-first runtime substrate for unattended autonomy scheduling.
 ## Commands
 
 ```bash
-# Docker-first auto mode
+# Docker auto mode (Docker required; no local fallback)
 python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
 python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
 python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
@@ -61,8 +61,8 @@ docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both --act-work
 
 ## Notes
 
-- `manage_autonomy_runtime --runtime auto` falls back to local runtime when Docker daemon or
-  compose is unavailable.
+- `manage_autonomy_runtime --runtime auto` does not fall back to local runtime. If Docker daemon
+  or compose is unavailable, action fails.
 - Compose mounts `/var/run/docker.sock` into runtime container so `act` and
   `gitlab-ci-local` can run against host Docker daemon.
 - `manage_autonomy_runtime doctor --runtime auto --require-ci-emulation` enforces CI emulator
@@ -73,6 +73,5 @@ docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both --act-work
   local controls and are delegated to `manage_autonomy_service`.
 - Legacy Windows scheduled tasks (`di-effect-autonomous-*`) are outside the canonical runtime path.
   `manage_autonomy_service doctor` and `manage_autonomy_runtime doctor --require-orphan-free` flag
-  them, and recover flow attempts cleanup. Use
-  `python -m scripts.maintenance.schedule_autonomous_evolve --check` and `--remove` for migration
-  cleanup only.
+  them. Use `python -m scripts.maintenance.cleanup_legacy_host_runtime --apply` for centralized
+  migration cleanup (legacy tasks + startup registration + local scheduler residues).

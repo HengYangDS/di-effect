@@ -1,4 +1,4 @@
-"""Unified autonomy runtime manager with Docker-first local fallback semantics."""
+"""Unified autonomy runtime manager with Docker-only execution semantics."""
 
 # ============================================================================
 # Imports
@@ -35,7 +35,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _CORE_ACTIONS = {'start', 'stop', 'restart', 'status', 'doctor', 'recover', 'reap-orphans'}
 _STARTUP_ACTIONS = {'enable-startup', 'disable-startup', 'startup-status'}
 VALID_ACTIONS = frozenset(_CORE_ACTIONS | _STARTUP_ACTIONS)
-VALID_RUNTIMES = frozenset({'auto', 'docker', 'local'})
+VALID_RUNTIMES = frozenset({'auto', 'docker'})
 
 _DEFAULTS = SimpleNamespace(
     action='status',
@@ -58,7 +58,7 @@ _DEFAULTS = SimpleNamespace(
     force=True,
     exclusive=True,
     build=False,
-    docker_timeout_seconds=20,
+    docker_timeout_seconds=60,
     scheduler_args='--profile daily --cycle-phase full --verify-mode fast',
     python_executable='',
     platform='auto',
@@ -68,7 +68,7 @@ _DEFAULTS = SimpleNamespace(
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Manage autonomy runtime across docker/local modes.', add_completion=False)
+app = typer.Typer(help='Manage autonomy runtime in Docker-only mode.', add_completion=False)
 
 
 @app.command()
@@ -168,7 +168,7 @@ def _run(args: SimpleNamespace) -> int:
             'action must be one of: start, stop, restart, status, doctor, recover, reap-orphans, enable-startup, disable-startup, startup-status'
         )
     if runtime_requested not in VALID_RUNTIMES:
-        raise typer.BadParameter('runtime must be one of: auto, docker, local')
+        raise typer.BadParameter('runtime must be one of: auto, docker')
 
     root = repo_root()
     compose_file = _resolve_path(root, str(args.compose_file))
@@ -178,7 +178,6 @@ def _run(args: SimpleNamespace) -> int:
     docker_probe = _probe_docker(timeout_seconds=int(args.docker_timeout_seconds))
     runtime_selected, fallback_reason = _resolve_runtime(
         action=action,
-        runtime_requested=runtime_requested,
         docker_probe=docker_probe,
     )
 
@@ -298,27 +297,15 @@ def _run(args: SimpleNamespace) -> int:
 def _resolve_runtime(
     *,
     action: str,
-    runtime_requested: str,
     docker_probe: Dict[str, object],
 ) -> Tuple[str, str]:
     """Resolve selected runtime and fallback reason."""
     if action in _STARTUP_ACTIONS:
-        if runtime_requested == 'docker':
-            return 'local', 'startup_actions_are_host_local_only'
-        if runtime_requested == 'auto' and not bool(docker_probe.get('available')):
-            return 'local', str(docker_probe.get('reason') or 'docker_unavailable')
-        return 'local', ''
-
-    if runtime_requested == 'local':
-        return 'local', ''
-    if runtime_requested == 'docker':
-        if bool(docker_probe.get('available')):
-            return 'docker', ''
-        return 'docker', str(docker_probe.get('reason') or 'docker_unavailable')
+        return 'local', 'startup_actions_are_host_local_only'
 
     if bool(docker_probe.get('available')):
         return 'docker', ''
-    return 'local', str(docker_probe.get('reason') or 'docker_unavailable')
+    return 'docker', str(docker_probe.get('reason') or 'docker_unavailable')
 
 
 def _dispatch_action(  # noqa: PLR0913
@@ -345,6 +332,16 @@ def _dispatch_action(  # noqa: PLR0913
         }
 
     if runtime_selected == 'local':
+        if action not in _STARTUP_ACTIONS:
+            return {
+                'exit_code': 1,
+                'issues': ['local_runtime_forbidden_docker_only_policy'],
+                'details': {
+                    'action': action,
+                    'runtime_selected': runtime_selected,
+                    'runtime_requested': runtime_requested,
+                },
+            }
         if (
             bool(args.exclusive)
             and action in {'start', 'restart'}

@@ -1,3 +1,7 @@
+# ==============================================================================
+# Justfile
+# ==============================================================================
+
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
@@ -16,7 +20,10 @@ default:
 help:
     @just --list --unsorted
 
-# Quality
+# ==============================================================================
+# Quality Gates
+
+# ==============================================================================
 check: policy lint test
 
 policy:
@@ -105,17 +112,15 @@ autonomous-daily:
 autonomous-weekly:
     python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly --fail-on-revisit
 
-autonomous-legacy-schedule-plan:
-    python -m scripts.maintenance.schedule_autonomous_evolve
+# Legacy host scheduler cleanup only (runtime remains Docker-only).
+autonomy-legacy-check:
+    python -m scripts.maintenance.cleanup_legacy_host_runtime --strict
 
-autonomous-legacy-schedule-check:
-    python -m scripts.maintenance.schedule_autonomous_evolve --check
+autonomy-legacy-remove:
+    python -m scripts.maintenance.cleanup_legacy_host_runtime --apply
 
-autonomous-legacy-schedule-apply:
-    python -m scripts.maintenance.schedule_autonomous_evolve --apply --allow-legacy-apply
-
-autonomous-legacy-schedule-remove:
-    python -m scripts.maintenance.schedule_autonomous_evolve --remove
+autonomy-legacy-cleanup:
+    python -m scripts.maintenance.cleanup_legacy_host_runtime --apply
 
 refactor-opportunities:
     python -m scripts.maintenance.discover_refactor_opportunities
@@ -126,7 +131,10 @@ refactor-opportunities-sync:
 destructive-refactor-lane evidence_tag='' execute_commit='':
     @python -c "import subprocess, sys; tag='{{ evidence_tag }}'.strip(); exec_commit='{{ execute_commit }}'.strip(); sys.exit('Error: evidence_tag is required. Example: just destructive-refactor-lane evidence_tag=refactor_20260304' if not tag else 0); args=[sys.executable, '-m', 'scripts.maintenance.run_destructive_refactor_lane', '--evidence-tag', tag]; args += ['--execute-commit'] if exec_commit else []; raise SystemExit(subprocess.call(args))"
 
-# IDE
+# ==============================================================================
+# IDE Sync
+
+# ==============================================================================
 ide-check:
     python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
 
@@ -136,7 +144,10 @@ ide-sync:
 ide-apply:
     python -m scripts.sync.sync_ide_settings --ide-dir .idea
 
-# Tests
+# ==============================================================================
+# Test Lanes
+
+# ==============================================================================
 test:
     python -m scripts.run.run_tests
 
@@ -170,14 +181,26 @@ test-allure:
 matrix:
     python -m scripts.run.run_matrix_tests
 
-# Benchmarks
+tox-matrix-docker:
+    python -m scripts.run.run_tox_docker_matrix
+
+tox-matrix-docker-args args='':
+    python -m scripts.run.run_tox_docker_matrix {{ args }}
+
+# ==============================================================================
+# Benchmark Lanes
+
+# ==============================================================================
 benchmark-baseline name='':
     @python -c "import subprocess, sys; name='{{ name }}'.strip(); sys.exit('Error: name is required. Example: just benchmark-baseline name=initial' if not name else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.benchmarks.baseline', 'save', name]))"
 
 benchmark-compare:
     python -m scripts.benchmarks.compare --threshold 0.20
 
-# Docs + examples
+# ==============================================================================
+# Docs and Examples
+
+# ==============================================================================
 docs:
     python -m scripts.run.run_docs
 
@@ -205,7 +228,10 @@ markdown-compact-metrics-check:
 markdown-compact-metrics-fix:
     python -m scripts.maintenance.normalize_markdown_compact_metrics docs examples README.md
 
-# Environment and installs
+# ==============================================================================
+# Environment Bootstrap and Install
+
+# ==============================================================================
 dev-install:
     python -c "import subprocess, sys; spec='pip<24' if sys.version_info < (3, 8) else 'pip'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', '--disable-pip-version-check', spec])"
     python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-dev.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-dev.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
@@ -240,7 +266,10 @@ env-conda:
 env-poetry:
     python -m scripts.env.bootstrap_env --tool poetry
 
-# Lockfiles
+# ==============================================================================
+# Lockfile Maintenance
+
+# ==============================================================================
 lock: lock-dev lock-optional
 
 lock-dev:
@@ -266,7 +295,10 @@ lock-optional-pydantic2-db:
 lock-optional-pydantic2-dataeng:
     uv pip compile --python {{ python_dataeng_lock }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-dataeng.txt -o .config/requirements/requirements-optional-pydantic2-dataeng.lock
 
-# Maintenance
+# ==============================================================================
+# Repository Maintenance
+
+# ==============================================================================
 git-clean:
     python -c "import os, subprocess, sys; env=dict(os.environ); env['QUIET']='0'; raise SystemExit(subprocess.call([sys.executable, '.githooks/_cleanup_branches.py'], env=env))"
 
@@ -291,7 +323,10 @@ style-opportunities:
 style-opportunities-apply:
     python -m scripts.maintenance.style_opportunity_autopilot --apply --strict
 
-# Airflow ops
+# ==============================================================================
+# Airflow Operations
+
+# ==============================================================================
 airflow-pause:
     @python -c "import subprocess, sys; dag='{{ dag_id }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-pause' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'pause', '--dag-id', dag]))"
 
@@ -304,7 +339,10 @@ airflow-trigger:
 airflow-clean:
     @python -c "import subprocess, sys; dag='{{ dag_id }}'.strip(); states='{{ states }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-clean' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'clean', '--dag-id', dag, '--states', states]))"
 
-# CI emulators
+# ==============================================================================
+# CI Emulators (Host Entrypoints)
+
+# ==============================================================================
 ci-emulators-check:
     python -m scripts.run.run_ci_emulators --mode check
 
@@ -338,7 +376,10 @@ gitlab-ci-local:
 gitlab-ci-local-args args='':
     python -m scripts.run.run_gitlab_ci_local {{ args }}
 
-# Docker-first autonomy runtime
+# ==============================================================================
+# Autonomy Runtime (Docker-Only Policy)
+
+# ==============================================================================
 autonomy-start:
     python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
 
@@ -351,7 +392,10 @@ autonomy-status:
 autonomy-doctor:
     python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
 
-# Container CI parity
+# ==============================================================================
+# Container CI Parity
+
+# ==============================================================================
 docker-ci-fast:
     docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-parity fast
 
@@ -372,3 +416,43 @@ docker-ci-emulators-github-matrix:
 
 docker-ci-emulators-gitlab-matrix:
     docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+
+# ==============================================================================
+# P0-P6 Rollout Lanes
+
+# ==============================================================================
+p0-baseline:
+    just autonomy-start
+    just autonomy-doctor
+
+p1-opportunity-discovery:
+    python -m scripts.maintenance.discover_refactor_opportunities
+    python -m scripts.maintenance.discover_skill_opportunities
+
+p2-destructive-lane-sync:
+    python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply
+
+p3-architecture-abstraction:
+    python -m scripts.maintenance.build_repo_graph_index
+    python -m scripts.maintenance.generate_abstraction_recommendations
+
+p4-runtime-and-matrix:
+    just docker-ci-emulators-matrix
+    just tox-matrix-docker
+
+p5-learning-loop:
+    python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended
+    python -m scripts.maintenance.sync_skill_evolution_tasks --apply
+
+p6-governance-consistency:
+    just collab-health
+    just policy
+
+p0-p6-rollout:
+    just p0-baseline
+    just p1-opportunity-discovery
+    just p2-destructive-lane-sync
+    just p3-architecture-abstraction
+    just p4-runtime-and-matrix
+    just p5-learning-loop
+    just p6-governance-consistency
