@@ -1,4 +1,0 @@
-Scope: tooling MCP runtime docstring cleanup.
-
-- Removed redundant "Notes: Private helper." sections from MCP CLI/runtime helpers.
-- No behavior changes intended; readability and lint alignment only.
