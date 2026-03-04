@@ -85,6 +85,9 @@ SYNC_DOC_STEP_NAMES = {
     'fix_doc_format',
     'update_design_doc_counts',
 }
+SKILL_WEIGHTS_ARTIFACT = 'var/artifacts/skills/opportunity_weights.json'
+SKILL_OPPORTUNITIES_ARTIFACT = 'var/artifacts/skills/opportunities.json'
+SKILL_CAUSALITY_REPORT_NAME = 'skill-opportunity-causality.json'
 
 _DEFAULTS = SimpleNamespace(
     profile='daily',
@@ -638,6 +641,8 @@ class _SummaryContext(NamedTuple):
     steps: List[Dict[str, object]]
     git_before: List[str]
     git_after: List[str]
+    skill_causality_report: Dict[str, object]
+    skill_causality_report_path: Optional[str]
 
 
 class _ChangeBudgetResult(NamedTuple):
@@ -672,10 +677,367 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
         'steps': ctx.steps,
         'git_status_before': ctx.git_before,
         'git_status_after': ctx.git_after,
+        'skill_causality_report': ctx.skill_causality_report,
+        'skill_causality_report_path': ctx.skill_causality_report_path,
     }
     with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
     return summary_path
+
+
+def _capture_skill_snapshot(root: Path) -> Dict[str, object]:
+    """Capture current skill scoring/opportunity snapshot."""
+    weights_payload = _load_json_object(root / SKILL_WEIGHTS_ARTIFACT)
+    opportunities_payload = _load_json_object(root / SKILL_OPPORTUNITIES_ARTIFACT)
+    return {
+        'weights': _extract_scoring(weights_payload),
+        'opportunities': _extract_opportunity_rows(opportunities_payload),
+    }
+
+
+def _load_json_object(path: Path) -> Dict[str, object]:
+    """Load JSON object safely."""
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        return {}
+    if isinstance(payload, dict):
+        return payload
+    return {}
+
+
+def _extract_scoring(payload: Dict[str, object]) -> Dict[str, object]:
+    """Extract scoring fields from opportunity weights payload."""
+    candidate = payload.get('scoring') if isinstance(payload.get('scoring'), dict) else payload
+    if not isinstance(candidate, dict):
+        return {}
+    scoring: Dict[str, object] = {}
+    for field in (
+        'task_hit_weight',
+        'revisit_weight',
+        'gate_failure_weight',
+        'coverage_gap_weight',
+        'create_bonus',
+    ):
+        value = _safe_int(candidate.get(field))
+        if value is not None:
+            scoring[field] = value
+    multipliers = candidate.get('domain_multipliers')
+    normalized_multipliers: Dict[str, float] = {}
+    if isinstance(multipliers, dict):
+        for domain, raw in multipliers.items():
+            value = _safe_float(raw)
+            if value is None:
+                continue
+            normalized_multipliers[str(domain)] = round(value, 4)
+    scoring['domain_multipliers'] = normalized_multipliers
+    return scoring
+
+
+def _extract_opportunity_rows(payload: Dict[str, object]) -> List[Dict[str, object]]:
+    """Extract lightweight opportunity rows with rank and key scores."""
+    rows = payload.get('opportunities')
+    if not isinstance(rows, list):
+        return []
+    extracted: List[Dict[str, object]] = []
+    for rank, item in enumerate(rows, start=1):
+        if not isinstance(item, dict):
+            continue
+        row_id = str(item.get('id') or '').strip()
+        if not row_id:
+            continue
+        extracted.append(
+            {
+                'id': row_id,
+                'domain': str(item.get('domain') or '').strip(),
+                'rank': rank,
+                'score': int(item.get('score') or 0),
+                'priority_score': int(item.get('priority_score') or item.get('score') or 0),
+            }
+        )
+    return extracted
+
+
+def _build_skill_causality_report(
+    *,
+    before_snapshot: Dict[str, object],
+    after_snapshot: Dict[str, object],
+    steps: List[Dict[str, object]],
+) -> Dict[str, object]:
+    """Build causal comparison report for weight and ranking evolution."""
+    step_status = {
+        'tune_skill_opportunity_weights': _step_status(steps, 'tune_skill_opportunity_weights'),
+        'discover_skill_opportunities': _step_status(steps, 'discover_skill_opportunities'),
+        'sync_skill_evolution_tasks': _step_status(steps, 'sync_skill_evolution_tasks'),
+    }
+    weights_before = before_snapshot.get('weights')
+    weights_after = after_snapshot.get('weights')
+    opportunities_before = before_snapshot.get('opportunities')
+    opportunities_after = after_snapshot.get('opportunities')
+    before_scoring = weights_before if isinstance(weights_before, dict) else {}
+    after_scoring = weights_after if isinstance(weights_after, dict) else {}
+    before_rows = opportunities_before if isinstance(opportunities_before, list) else []
+    after_rows = opportunities_after if isinstance(opportunities_after, list) else []
+
+    weight_deltas = _weight_deltas(before_scoring, after_scoring)
+    ranking_deltas = _ranking_deltas(before_rows, after_rows)
+    inferred_links = _infer_weight_rank_links(
+        before_scoring=before_scoring,
+        after_scoring=after_scoring,
+        before_rows=before_rows,
+        after_rows=after_rows,
+    )
+    return {
+        'generated_at': _utc_now(),
+        'step_status': step_status,
+        'analysis_ready': (
+            step_status['tune_skill_opportunity_weights'] == 'ok'
+            and step_status['discover_skill_opportunities'] == 'ok'
+        ),
+        'weights_changed': bool(weight_deltas.get('global') or weight_deltas.get('domain')),
+        'opportunity_ranking_changed': bool(ranking_deltas),
+        'weight_deltas': weight_deltas,
+        'ranking_deltas': ranking_deltas,
+        'inferred_links': inferred_links,
+        'counts': {
+            'before_opportunities': len(before_rows),
+            'after_opportunities': len(after_rows),
+            'weight_global_changes': len(weight_deltas.get('global', [])),
+            'weight_domain_changes': len(weight_deltas.get('domain', [])),
+            'ranking_changes': len(ranking_deltas),
+        },
+    }
+
+
+def _weight_deltas(
+    before_scoring: Dict[str, object],
+    after_scoring: Dict[str, object],
+) -> Dict[str, List[Dict[str, object]]]:
+    """Compute global and domain multiplier deltas."""
+    global_changes: List[Dict[str, object]] = []
+    for field in (
+        'task_hit_weight',
+        'revisit_weight',
+        'gate_failure_weight',
+        'coverage_gap_weight',
+        'create_bonus',
+    ):
+        before_value = _safe_int(before_scoring.get(field))
+        after_value = _safe_int(after_scoring.get(field))
+        if before_value is None and after_value is None:
+            continue
+        if before_value == after_value:
+            continue
+        global_changes.append(
+            {
+                'field': field,
+                'before': before_value,
+                'after': after_value,
+                'delta': (after_value or 0) - (before_value or 0),
+            }
+        )
+    before_domains_raw = before_scoring.get('domain_multipliers')
+    after_domains_raw = after_scoring.get('domain_multipliers')
+    before_domains = before_domains_raw if isinstance(before_domains_raw, dict) else {}
+    after_domains = after_domains_raw if isinstance(after_domains_raw, dict) else {}
+    domain_changes: List[Dict[str, object]] = []
+    for domain in sorted(set(before_domains.keys()) | set(after_domains.keys())):
+        before_value = _safe_float(before_domains.get(domain))
+        after_value = _safe_float(after_domains.get(domain))
+        if before_value is None and after_value is None:
+            continue
+        if before_value is not None and after_value is not None and abs(after_value - before_value) < 1e-9:
+            continue
+        domain_changes.append(
+            {
+                'domain': domain,
+                'before': round(before_value, 4) if before_value is not None else None,
+                'after': round(after_value, 4) if after_value is not None else None,
+                'delta': round((after_value or 1.0) - (before_value or 1.0), 4),
+            }
+        )
+    return {'global': global_changes, 'domain': domain_changes}
+
+
+def _ranking_deltas(
+    before_rows: List[Dict[str, object]],
+    after_rows: List[Dict[str, object]],
+) -> List[Dict[str, object]]:
+    """Compute per-opportunity ranking/score deltas."""
+    before_map = {str(item.get('id') or ''): item for item in before_rows if isinstance(item, dict)}
+    after_map = {str(item.get('id') or ''): item for item in after_rows if isinstance(item, dict)}
+    results: List[Dict[str, object]] = []
+    for row_id in sorted(set(before_map.keys()) | set(after_map.keys())):
+        if not row_id:
+            continue
+        before = before_map.get(row_id) or {}
+        after = after_map.get(row_id) or {}
+        before_rank = _safe_int(before.get('rank'))
+        after_rank = _safe_int(after.get('rank'))
+        before_priority = _safe_int(before.get('priority_score')) or 0
+        after_priority = _safe_int(after.get('priority_score')) or 0
+        before_score = _safe_int(before.get('score')) or 0
+        after_score = _safe_int(after.get('score')) or 0
+        state = 'stable'
+        if row_id not in before_map:
+            state = 'new'
+        elif row_id not in after_map:
+            state = 'resolved'
+        rank_delta = None
+        if before_rank is not None and after_rank is not None:
+            rank_delta = before_rank - after_rank
+        changed = (
+            state != 'stable'
+            or rank_delta not in (None, 0)
+            or before_priority != after_priority
+            or before_score != after_score
+        )
+        if not changed:
+            continue
+        results.append(
+            {
+                'id': row_id,
+                'domain': str(after.get('domain') or before.get('domain') or ''),
+                'state': state,
+                'before_rank': before_rank,
+                'after_rank': after_rank,
+                'rank_delta': rank_delta,
+                'before_priority_score': before_priority,
+                'after_priority_score': after_priority,
+                'priority_delta': after_priority - before_priority,
+                'before_score': before_score,
+                'after_score': after_score,
+                'score_delta': after_score - before_score,
+            }
+        )
+    results.sort(
+        key=lambda item: (
+            0 if str(item.get('state') or '') != 'stable' else 1,
+            -abs(_safe_int(item.get('rank_delta')) or 0),
+            -abs(_safe_int(item.get('priority_delta')) or 0),
+            str(item.get('id') or ''),
+        )
+    )
+    return results[:40]
+
+
+def _infer_weight_rank_links(
+    *,
+    before_scoring: Dict[str, object],
+    after_scoring: Dict[str, object],
+    before_rows: List[Dict[str, object]],
+    after_rows: List[Dict[str, object]],
+) -> List[Dict[str, object]]:
+    """Infer simple domain-level links between multiplier and score shifts."""
+    before_domains_raw = before_scoring.get('domain_multipliers')
+    after_domains_raw = after_scoring.get('domain_multipliers')
+    before_domains = before_domains_raw if isinstance(before_domains_raw, dict) else {}
+    after_domains = after_domains_raw if isinstance(after_domains_raw, dict) else {}
+    before_mean = _domain_mean_score(before_rows)
+    after_mean = _domain_mean_score(after_rows)
+    links: List[Dict[str, object]] = []
+    for domain in sorted(set(before_domains.keys()) | set(after_domains.keys())):
+        before_mult = _safe_float(before_domains.get(domain))
+        after_mult = _safe_float(after_domains.get(domain))
+        if before_mult is None and after_mult is None:
+            continue
+        delta_mult = (after_mult or 1.0) - (before_mult or 1.0)
+        if abs(delta_mult) < 0.0001:
+            continue
+        score_before = before_mean.get(domain)
+        score_after = after_mean.get(domain)
+        if score_before is None or score_after is None:
+            relation = 'insufficient_domain_scores'
+            delta_score = None
+        else:
+            delta_score = score_after - score_before
+            if abs(delta_score) < 0.5:
+                relation = 'weak'
+            elif delta_mult * delta_score > 0:
+                relation = 'aligned'
+            else:
+                relation = 'diverged'
+        links.append(
+            {
+                'domain': domain,
+                'multiplier_before': round(before_mult, 4) if before_mult is not None else None,
+                'multiplier_after': round(after_mult, 4) if after_mult is not None else None,
+                'multiplier_delta': round(delta_mult, 4),
+                'mean_score_before': round(score_before, 4) if score_before is not None else None,
+                'mean_score_after': round(score_after, 4) if score_after is not None else None,
+                'mean_score_delta': round(delta_score, 4) if delta_score is not None else None,
+                'relation': relation,
+            }
+        )
+    return links
+
+
+def _domain_mean_score(rows: List[Dict[str, object]]) -> Dict[str, float]:
+    """Compute per-domain mean opportunity score."""
+    accum: Dict[str, Dict[str, float]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        domain = str(row.get('domain') or '').strip()
+        if not domain:
+            continue
+        score = float(_safe_int(row.get('score')) or 0)
+        bucket = accum.get(domain)
+        if not isinstance(bucket, dict):
+            bucket = {'sum': 0.0, 'count': 0.0}
+            accum[domain] = bucket
+        bucket['sum'] += score
+        bucket['count'] += 1.0
+    result: Dict[str, float] = {}
+    for domain, bucket in accum.items():
+        count = float(bucket.get('count') or 0.0)
+        if count <= 0.0:
+            continue
+        result[domain] = float(bucket.get('sum') or 0.0) / count
+    return result
+
+
+def _step_status(steps: List[Dict[str, object]], name: str) -> str:
+    """Return status label for a named step."""
+    for step in reversed(steps):
+        if str(step.get('name') or '') != name:
+            continue
+        code = _safe_int(step.get('exit_code'))
+        return 'ok' if code == 0 else 'failed'
+    return 'missing'
+
+
+def _write_skill_causality_report(
+    evidence: EvidenceSession,
+    report: Dict[str, object],
+) -> Optional[Path]:
+    """Persist skill causality report to evidence directory."""
+    if not evidence.evidence_dir:
+        return None
+    report_path = evidence.evidence_dir / SKILL_CAUSALITY_REPORT_NAME
+    report_path.write_text(
+        json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+    )
+    return report_path
+
+
+def _safe_int(raw: object) -> Optional[int]:
+    """Parse int safely."""
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def _safe_float(raw: object) -> Optional[float]:
+    """Parse float safely."""
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return None
 
 
 def _sync_steps(*, include_docs: bool, skill_tune_profile: str) -> List[Dict[str, object]]:
@@ -1141,6 +1503,7 @@ def _run_cycle(
     started_at = _utc_now()
     exit_code = 0
     git_before = _git_status()
+    before_skill_snapshot = _capture_skill_snapshot(root)
     change_budget = _ChangeBudgetResult(
         max_changed_files=max_changed_files,
         introduced_changed_files=0,
@@ -1165,6 +1528,16 @@ def _run_cycle(
     finally:
         finished_at = _utc_now()
         git_after = _git_status()
+        after_skill_snapshot = _capture_skill_snapshot(root)
+        skill_causality_report = _build_skill_causality_report(
+            before_snapshot=before_skill_snapshot,
+            after_snapshot=after_skill_snapshot,
+            steps=steps,
+        )
+        skill_causality_report_path = _write_skill_causality_report(
+            evidence,
+            skill_causality_report,
+        )
         change_budget = _evaluate_change_budget(
             git_before=git_before,
             git_after=git_after,
@@ -1197,6 +1570,10 @@ def _run_cycle(
             steps=steps,
             git_before=git_before,
             git_after=git_after,
+            skill_causality_report=skill_causality_report,
+            skill_causality_report_path=(
+                str(skill_causality_report_path) if skill_causality_report_path else None
+            ),
         )
         summary_path = _write_summary(evidence, summary_ctx)
         status = 'success' if exit_code == 0 else 'failed'
@@ -1210,6 +1587,9 @@ def _run_cycle(
                 'introduced_changed_files': change_budget.introduced_changed_files,
                 'change_budget_exceeded': change_budget.exceeded,
                 'summary': str(summary_path) if summary_path else None,
+                'skill_causality_report': (
+                    str(skill_causality_report_path) if skill_causality_report_path else None
+                ),
             },
         )
         evidence.close(status=status, exit_code=exit_code)

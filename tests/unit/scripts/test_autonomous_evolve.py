@@ -131,6 +131,90 @@ def test_resolve_max_changed_files_honors_explicit_override():
     assert autonomous_evolve._resolve_max_changed_files(args) == 4  # noqa: SLF001
 
 
+def test_build_skill_causality_report_detects_weight_and_rank_changes():
+    before_snapshot = {
+        'weights': {
+            'task_hit_weight': 3,
+            'revisit_weight': 6,
+            'domain_multipliers': {'docs-governance': 1.0},
+        },
+        'opportunities': [
+            {
+                'id': 'update:di-effect-ssot-doc-governance:docs-governance',
+                'domain': 'docs-governance',
+                'rank': 1,
+                'score': 100,
+                'priority_score': 90,
+            },
+            {
+                'id': 'update:di-effect-quality-gate-triage:quality-gates',
+                'domain': 'quality-gates',
+                'rank': 2,
+                'score': 80,
+                'priority_score': 70,
+            },
+        ],
+    }
+    after_snapshot = {
+        'weights': {
+            'task_hit_weight': 4,
+            'revisit_weight': 6,
+            'domain_multipliers': {'docs-governance': 1.1},
+        },
+        'opportunities': [
+            {
+                'id': 'update:di-effect-quality-gate-triage:quality-gates',
+                'domain': 'quality-gates',
+                'rank': 1,
+                'score': 95,
+                'priority_score': 85,
+            },
+            {
+                'id': 'update:di-effect-ssot-doc-governance:docs-governance',
+                'domain': 'docs-governance',
+                'rank': 2,
+                'score': 105,
+                'priority_score': 92,
+            },
+        ],
+    }
+    steps = [
+        {'name': 'tune_skill_opportunity_weights', 'exit_code': 0},
+        {'name': 'discover_skill_opportunities', 'exit_code': 0},
+        {'name': 'sync_skill_evolution_tasks', 'exit_code': 0},
+    ]
+    report = autonomous_evolve._build_skill_causality_report(  # noqa: SLF001
+        before_snapshot=before_snapshot,
+        after_snapshot=after_snapshot,
+        steps=steps,
+    )
+    assert report['analysis_ready'] is True
+    assert report['weights_changed'] is True
+    assert report['opportunity_ranking_changed'] is True
+    global_changes = report['weight_deltas']['global']
+    assert any(str(item.get('field') or '') == 'task_hit_weight' for item in global_changes)
+    domain_changes = report['weight_deltas']['domain']
+    assert any(str(item.get('domain') or '') == 'docs-governance' for item in domain_changes)
+    assert any(
+        str(item.get('id') or '') == 'update:di-effect-quality-gate-triage:quality-gates'
+        and int(item.get('rank_delta') or 0) > 0
+        for item in report['ranking_deltas']
+    )
+    assert any(str(item.get('relation') or '') == 'aligned' for item in report['inferred_links'])
+
+
+def test_build_skill_causality_report_handles_missing_steps_gracefully():
+    report = autonomous_evolve._build_skill_causality_report(  # noqa: SLF001
+        before_snapshot={},
+        after_snapshot={},
+        steps=[],
+    )
+    assert report['analysis_ready'] is False
+    assert report['step_status']['tune_skill_opportunity_weights'] == 'missing'
+    assert report['weights_changed'] is False
+    assert report['opportunity_ranking_changed'] is False
+
+
 def test_status_paths_handles_regular_and_rename_entries():
     lines = [
         ' M scripts/maintenance/autonomous_evolve.py',
