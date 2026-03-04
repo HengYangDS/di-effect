@@ -36,8 +36,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/tune_skill_opportunity_weights.py`: learn scoring weights weekly from
   DECP-2 skill-opportunity task outcomes (completion/reopen/regression) and write
   `var/artifacts/skills/opportunity_weights.json`; supports
-  `--profile interactive|supervised|unattended` and applies drift guard caps for gradual
-  self-evolution.
+  `--profile interactive|supervised|unattended`, consumes sync-task feedback
+  (`opportunity_tasks.json` + history) for closed-loop weighting, and applies drift guard caps for
+  gradual self-evolution.
 - `scripts/maintenance/tune_skill_sync_policy.py`: auto-tune unattended sync thresholds
   (`min-priority-score`, `min-confidence`, `min-expected-roi`) from historical opportunity task
   outcomes and write `var/artifacts/skills/opportunity_sync_policy.json` with drift-guarded

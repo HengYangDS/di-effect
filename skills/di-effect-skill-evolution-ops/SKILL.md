@@ -54,6 +54,9 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 - Keep skill edits small and testable; avoid broad multi-domain monolithic skills.
 - Keep weight drift gradual: rely on tuner drift guard (`max_global_delta`, `max_domain_delta`) and
   avoid one-shot large scoring swings.
+- Treat sync report diagnostics as first-class learning signal: tuner should ingest
+  `opportunity_tasks.json` (+ history) so domain weights react to real execution outcomes and
+  low-signal skip patterns.
 
 ---
 

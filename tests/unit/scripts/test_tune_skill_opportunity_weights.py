@@ -122,6 +122,8 @@ def test_resolve_tuning_profile_uses_profile_defaults():
     args = SimpleNamespace(
         events_path='var/tools/agents/events.log',
         output_json='var/artifacts/skills/opportunity_weights.json',
+        sync_task_report_path='var/artifacts/skills/opportunity_tasks.json',
+        sync_task_history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
         window_days=56,
         profile='supervised',
         target_completion=None,
@@ -142,6 +144,8 @@ def test_resolve_tuning_profile_rejects_invalid_profile():
     args = SimpleNamespace(
         events_path='var/tools/agents/events.log',
         output_json='var/artifacts/skills/opportunity_weights.json',
+        sync_task_report_path='var/artifacts/skills/opportunity_tasks.json',
+        sync_task_history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
         window_days=56,
         profile='weekly',
         target_completion=None,
@@ -159,6 +163,8 @@ def test_resolve_tuning_profile_honors_overrides():
     args = SimpleNamespace(
         events_path='var/tools/agents/events.log',
         output_json='var/artifacts/skills/opportunity_weights.json',
+        sync_task_report_path='var/artifacts/skills/opportunity_tasks.json',
+        sync_task_history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
         window_days=56,
         profile='unattended',
         target_completion=0.81,
@@ -222,3 +228,92 @@ def test_apply_drift_guard_moves_removed_domain_gradually_to_one():
     )
     domains = guarded['domain_multipliers']
     assert domains['quality-gates'] == 1.07
+
+
+def test_collect_sync_feedback_metrics_aggregates_actions_and_skips(tmp_path):
+    report = tmp_path / 'var' / 'artifacts' / 'skills' / 'opportunity_tasks.json'
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(
+        (
+            '{'
+            '"generated_at":"2099-01-01T00:00:00Z",'
+            '"actions":['
+            '{"domain":"docs-governance","status":"created"},'
+            '{"domain":"docs-governance","status":"reopened"},'
+            '{"domain":"quality-gates","status":"failed"}'
+            '],'
+            '"planning":{"skipped":['
+            '{"domain":"quality-gates","reason":"below_confidence"},'
+            '{"domain":"docs-governance","reason":"already_open"}'
+            ']}}'
+        ),
+        encoding='utf-8',
+    )
+    metrics = tune._collect_sync_feedback_metrics(  # noqa: SLF001
+        root=tmp_path,
+        latest_report_path=report,
+        history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
+        window_days=36500,
+    )
+    docs = metrics['domains']['docs-governance']
+    quality = metrics['domains']['quality-gates']
+    assert docs['positives'] == 2
+    assert docs['neutral_skips'] == 1
+    assert quality['negatives'] == 1
+    assert quality['low_signal_skips'] == 1
+
+
+def test_tune_scoring_applies_sync_feedback_adjustments():
+    metrics = {
+        'overall': {
+            'samples': 12,
+            'created': 6,
+            'completed': 2,
+            'reopened': 1,
+            'completion_rate': 0.3333,
+            'reopen_rate': 0.5,
+            'regression_rate': 0.1667,
+        },
+        'domains': {
+            'docs-governance': {
+                'samples': 4,
+                'created': 2,
+                'completed': 1,
+                'reopened': 1,
+                'completion_rate': 0.5,
+                'reopen_rate': 1.0,
+                'regression_rate': 0.5,
+            },
+            'feature-delivery': {
+                'samples': 4,
+                'created': 2,
+                'completed': 2,
+                'reopened': 0,
+                'completion_rate': 1.0,
+                'reopen_rate': 0.0,
+                'regression_rate': 0.0,
+            },
+        },
+    }
+    sync_feedback = {
+        'overall': {'samples': 12, 'quality': -0.4, 'stability': 0.5},
+        'domains': {
+            'docs-governance': {'samples': 6, 'quality': -0.5, 'stability': 0.5},
+            'feature-delivery': {'samples': 6, 'quality': 0.6, 'stability': 0.9},
+        },
+    }
+    scoring, adjustments = tune._tune_scoring(  # noqa: SLF001
+        metrics=metrics,
+        sync_feedback_metrics=sync_feedback,
+        target_completion=0.7,
+        min_samples=3,
+        global_step=1,
+        domain_step=0.10,
+    )
+    assert int(scoring['revisit_weight']) >= int(tune.DEFAULT_SCORING['revisit_weight'])  # noqa: SLF001
+    assert int(scoring['create_bonus']) <= int(tune.DEFAULT_SCORING['create_bonus'])  # noqa: SLF001
+    multipliers = scoring['domain_multipliers']
+    assert float(multipliers['docs-governance']) >= 1.0
+    assert float(multipliers['feature-delivery']) < 1.0
+    reasons = {str(item.get('reason') or '') for item in adjustments}
+    assert 'sync_feedback_negative_quality' in reasons

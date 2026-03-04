@@ -65,9 +65,19 @@ PROFILE_PRESETS: Dict[str, Dict[str, object]] = {
 
 EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
 OUTPUT_JSON_DEFAULT = 'var/artifacts/skills/opportunity_weights.json'
+SYNC_TASK_REPORT_PATH_DEFAULT = 'var/artifacts/skills/opportunity_tasks.json'
+SYNC_TASK_HISTORY_GLOB_DEFAULT = 'var/artifacts/skills/history/opportunity_tasks_*.json'
 
 TASK_PREFIX = 'skill-opp-'
 OPEN_STATUSES = {'now', 'next', 'blocked'}
+SYNC_LOW_SIGNAL_SKIP_REASONS = {
+    'below_score_threshold',
+    'below_priority_threshold',
+    'below_confidence',
+    'below_roi',
+    'not_promotion_ready',
+    'not_reopen_eligible',
+}
 
 DEFAULT_SCORING = {
     'task_hit_weight': 3,
@@ -103,6 +113,16 @@ def run(  # noqa: PLR0913
         OUTPUT_JSON_DEFAULT,
         '--output-json',
         help='Learned scoring weights output path.',
+    ),
+    sync_task_report_path: str = typer.Option(
+        SYNC_TASK_REPORT_PATH_DEFAULT,
+        '--sync-task-report-path',
+        help='Latest sync_skill_evolution_tasks report path.',
+    ),
+    sync_task_history_glob: str = typer.Option(
+        SYNC_TASK_HISTORY_GLOB_DEFAULT,
+        '--sync-task-history-glob',
+        help='Glob for sync_skill_evolution_tasks history snapshots.',
     ),
     window_days: int = typer.Option(
         WINDOW_DAYS_DEFAULT,
@@ -152,6 +172,8 @@ def run(  # noqa: PLR0913
     args = SimpleNamespace(
         events_path=events_path,
         output_json=output_json,
+        sync_task_report_path=sync_task_report_path,
+        sync_task_history_glob=sync_task_history_glob,
         window_days=window_days,
         profile=profile,
         target_completion=target_completion,
@@ -184,11 +206,19 @@ def _run(args: SimpleNamespace) -> int:
     """Execute tuning and write learned scoring profile."""
     root = repo_root()
     events_path = root / args.events_path
+    sync_task_report_path = root / args.sync_task_report_path
     output_path = root / args.output_json
     rows = _load_jsonl(events_path)
     metrics = _collect_metrics(rows=rows, window_days=args.window_days)
+    sync_feedback_metrics = _collect_sync_feedback_metrics(
+        root=root,
+        latest_report_path=sync_task_report_path,
+        history_glob=args.sync_task_history_glob,
+        window_days=args.window_days,
+    )
     candidate_scoring, adjustments = _tune_scoring(
         metrics=metrics,
+        sync_feedback_metrics=sync_feedback_metrics,
         target_completion=args.target_completion,
         min_samples=args.min_samples,
         global_step=args.global_step,
@@ -214,8 +244,13 @@ def _run(args: SimpleNamespace) -> int:
         'domain_step': args.domain_step,
         'max_global_delta': args.max_global_delta,
         'max_domain_delta': args.max_domain_delta,
-        'inputs': {'events_path': str(events_path)},
+        'inputs': {
+            'events_path': str(events_path),
+            'sync_task_report_path': str(sync_task_report_path),
+            'sync_task_history_glob': args.sync_task_history_glob,
+        },
         'metrics': metrics,
+        'sync_feedback_metrics': sync_feedback_metrics,
         'baseline_scoring': dict(DEFAULT_SCORING),
         'previous_scoring': previous_scoring if has_previous else None,
         'scoring_candidate': candidate_scoring,
@@ -281,6 +316,8 @@ def _resolve_tuning_profile(args: SimpleNamespace) -> SimpleNamespace:
     return SimpleNamespace(
         events_path=args.events_path,
         output_json=args.output_json,
+        sync_task_report_path=args.sync_task_report_path,
+        sync_task_history_glob=args.sync_task_history_glob,
         window_days=int(args.window_days),
         profile=str(args.profile),
         target_completion=target_completion,
@@ -377,6 +414,128 @@ def _collect_metrics(*, rows: Iterable[Dict[str, object]], window_days: int) -> 
     }
 
 
+def _collect_sync_feedback_metrics(
+    *,
+    root: Path,
+    latest_report_path: Path,
+    history_glob: str,
+    window_days: int,
+) -> Dict[str, object]:
+    """Collect per-domain sync feedback metrics from task sync reports."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
+    paths: List[Path] = []
+    if latest_report_path.exists():
+        paths.append(latest_report_path)
+    paths.extend(sorted(root.glob(history_glob)))
+    per_domain: Dict[str, Dict[str, int]] = {}
+    for path in paths:
+        payload = _load_json(path)
+        generated_at = _parse_ts(str(payload.get('generated_at') or ''))
+        if generated_at is not None and generated_at < cutoff:
+            continue
+        _collect_sync_feedback_rows(payload, per_domain)
+    domain_metrics: Dict[str, Dict[str, object]] = {}
+    totals = {
+        'positives': 0,
+        'negatives': 0,
+        'low_signal_skips': 0,
+        'neutral_skips': 0,
+    }
+    for domain, bucket in sorted(per_domain.items(), key=lambda item: item[0]):
+        positives = int(bucket.get('positives') or 0)
+        negatives = int(bucket.get('negatives') or 0)
+        low_signal_skips = int(bucket.get('low_signal_skips') or 0)
+        neutral_skips = int(bucket.get('neutral_skips') or 0)
+        samples = positives + negatives + low_signal_skips + neutral_skips
+        quality = (positives - negatives) / max(1.0, float(positives + negatives))
+        stability = 1.0 - (low_signal_skips / max(1.0, float(samples)))
+        domain_metrics[domain] = {
+            'samples': samples,
+            'positives': positives,
+            'negatives': negatives,
+            'low_signal_skips': low_signal_skips,
+            'neutral_skips': neutral_skips,
+            'quality': round(quality, 4),
+            'stability': round(stability, 4),
+        }
+        totals['positives'] += positives
+        totals['negatives'] += negatives
+        totals['low_signal_skips'] += low_signal_skips
+        totals['neutral_skips'] += neutral_skips
+    total_samples = (
+        totals['positives']
+        + totals['negatives']
+        + totals['low_signal_skips']
+        + totals['neutral_skips']
+    )
+    overall_quality = (totals['positives'] - totals['negatives']) / max(
+        1.0, float(totals['positives'] + totals['negatives'])
+    )
+    overall_stability = 1.0 - (totals['low_signal_skips'] / max(1.0, float(total_samples)))
+    return {
+        'overall': {
+            'samples': total_samples,
+            'positives': totals['positives'],
+            'negatives': totals['negatives'],
+            'low_signal_skips': totals['low_signal_skips'],
+            'neutral_skips': totals['neutral_skips'],
+            'quality': round(overall_quality, 4),
+            'stability': round(overall_stability, 4),
+        },
+        'domains': domain_metrics,
+    }
+
+
+def _collect_sync_feedback_rows(
+    payload: Dict[str, object],
+    per_domain: Dict[str, Dict[str, int]],
+) -> None:
+    """Collect action and skip feedback rows from one sync report payload."""
+    actions = payload.get('actions')
+    if isinstance(actions, list):
+        for item in actions:
+            if not isinstance(item, dict):
+                continue
+            domain = _slug(str(item.get('domain') or ''))
+            if not domain:
+                continue
+            bucket = _ensure_sync_feedback_bucket(per_domain, domain)
+            status = str(item.get('status') or '').strip().lower()
+            if status in {'created', 'reopened'}:
+                bucket['positives'] += 1
+            elif status == 'failed':
+                bucket['negatives'] += 1
+    planning = payload.get('planning')
+    if isinstance(planning, dict):
+        skipped = planning.get('skipped')
+        if isinstance(skipped, list):
+            for item in skipped:
+                if not isinstance(item, dict):
+                    continue
+                domain = _slug(str(item.get('domain') or ''))
+                if not domain:
+                    continue
+                bucket = _ensure_sync_feedback_bucket(per_domain, domain)
+                reason = str(item.get('reason') or '')
+                if reason in SYNC_LOW_SIGNAL_SKIP_REASONS:
+                    bucket['low_signal_skips'] += 1
+                else:
+                    bucket['neutral_skips'] += 1
+
+
+def _ensure_sync_feedback_bucket(
+    per_domain: Dict[str, Dict[str, int]],
+    domain: str,
+) -> Dict[str, int]:
+    """Ensure sync feedback bucket exists for a domain."""
+    bucket = per_domain.get(domain)
+    if isinstance(bucket, dict):
+        return bucket
+    bucket = {'positives': 0, 'negatives': 0, 'low_signal_skips': 0, 'neutral_skips': 0}
+    per_domain[domain] = bucket
+    return bucket
+
+
 def _build_task_domain_map(rows: Iterable[Dict[str, object]]) -> Dict[str, str]:
     """Build task_id -> domain map from any task.add/task.update payload."""
     mapping: Dict[str, str] = {}
@@ -434,6 +593,7 @@ def _extract_domain(row: Dict[str, object]) -> str:
 def _tune_scoring(
     *,
     metrics: Dict[str, object],
+    sync_feedback_metrics: Optional[Dict[str, object]] = None,
     target_completion: float,
     min_samples: int,
     global_step: int = 1,
@@ -452,6 +612,10 @@ def _tune_scoring(
 
     completion_rate = float(overall.get('completion_rate') or 0.0)
     reopen_rate = float(overall.get('reopen_rate') or 0.0)
+    feedback_overall = _sync_feedback_overall(sync_feedback_metrics)
+    feedback_samples = int(feedback_overall.get('samples') or 0)
+    feedback_quality = float(feedback_overall.get('quality') or 0.0)
+    feedback_stability = float(feedback_overall.get('stability') or 0.0)
 
     if completion_rate < target_completion:
         _inc(scoring, 'revisit_weight', global_step, min_value=4, max_value=14)
@@ -493,7 +657,46 @@ def _tune_scoring(
             }
         )
 
+    if feedback_samples >= min_samples:
+        if feedback_quality < -0.20:
+            _inc(scoring, 'create_bonus', -global_step, min_value=4, max_value=12)
+            _inc(scoring, 'revisit_weight', global_step, min_value=4, max_value=14)
+            adjustments.append(
+                {
+                    'type': 'global',
+                    'reason': 'sync_feedback_negative_quality',
+                    'feedback_quality': round(feedback_quality, 4),
+                    'feedback_samples': feedback_samples,
+                    'global_step': global_step,
+                }
+            )
+        if feedback_stability < 0.70:
+            _inc(scoring, 'task_hit_weight', -global_step, min_value=2, max_value=8)
+            _inc(scoring, 'revisit_weight', global_step, min_value=4, max_value=14)
+            adjustments.append(
+                {
+                    'type': 'global',
+                    'reason': 'sync_feedback_low_stability',
+                    'feedback_stability': round(feedback_stability, 4),
+                    'feedback_samples': feedback_samples,
+                    'global_step': global_step,
+                }
+            )
+        if feedback_quality > 0.35 and feedback_stability >= 0.85:
+            _inc(scoring, 'task_hit_weight', global_step, min_value=2, max_value=8)
+            adjustments.append(
+                {
+                    'type': 'global',
+                    'reason': 'sync_feedback_high_quality',
+                    'feedback_quality': round(feedback_quality, 4),
+                    'feedback_stability': round(feedback_stability, 4),
+                    'feedback_samples': feedback_samples,
+                    'global_step': global_step,
+                }
+            )
+
     domains = metrics.get('domains')
+    feedback_domains = _sync_feedback_domains(sync_feedback_metrics)
     if isinstance(domains, dict):
         multipliers: Dict[str, float] = {}
         for domain, value in domains.items():
@@ -516,7 +719,13 @@ def _tune_scoring(
                 multiplier = 1.0 - domain_step
                 reason = 'stable_domain'
             if multiplier != 1.0:
-                normalized = round(max(0.7, min(1.3, multiplier)), 2)
+                feedback_multiplier = _domain_feedback_multiplier(
+                    domain=domain,
+                    feedback_domains=feedback_domains,
+                    domain_step=domain_step,
+                )
+                combined = multiplier * feedback_multiplier
+                normalized = round(max(0.7, min(1.3, combined)), 2)
                 multipliers[str(domain)] = normalized
                 adjustments.append(
                     {
@@ -524,12 +733,85 @@ def _tune_scoring(
                         'domain': str(domain),
                         'reason': reason,
                         'multiplier': normalized,
+                        'metric_multiplier': round(multiplier, 2),
+                        'feedback_multiplier': round(feedback_multiplier, 2),
                         'completion_rate': domain_completion,
                         'reopen_rate': domain_reopen,
                     }
                 )
+            else:
+                feedback_multiplier = _domain_feedback_multiplier(
+                    domain=domain,
+                    feedback_domains=feedback_domains,
+                    domain_step=domain_step,
+                )
+                if abs(feedback_multiplier - 1.0) > 0.001:
+                    normalized = round(max(0.7, min(1.3, feedback_multiplier)), 2)
+                    multipliers[str(domain)] = normalized
+                    feedback_bucket = feedback_domains.get(str(domain), {})
+                    adjustments.append(
+                        {
+                            'type': 'domain',
+                            'domain': str(domain),
+                            'reason': 'sync_feedback',
+                            'multiplier': normalized,
+                            'metric_multiplier': 1.0,
+                            'feedback_multiplier': round(feedback_multiplier, 2),
+                            'feedback_samples': int(feedback_bucket.get('samples') or 0),
+                            'feedback_quality': round(
+                                float(feedback_bucket.get('quality') or 0.0), 4
+                            ),
+                            'feedback_stability': round(
+                                float(feedback_bucket.get('stability') or 0.0), 4
+                            ),
+                        }
+                    )
         scoring['domain_multipliers'] = dict(sorted(multipliers.items(), key=lambda item: item[0]))
     return scoring, adjustments
+
+
+def _sync_feedback_overall(sync_feedback_metrics: Optional[Dict[str, object]]) -> Dict[str, object]:
+    """Return normalized sync feedback overall bucket."""
+    if not isinstance(sync_feedback_metrics, dict):
+        return {}
+    overall = sync_feedback_metrics.get('overall')
+    if isinstance(overall, dict):
+        return overall
+    return {}
+
+
+def _sync_feedback_domains(sync_feedback_metrics: Optional[Dict[str, object]]) -> Dict[str, Dict[str, object]]:
+    """Return normalized per-domain sync feedback buckets."""
+    if not isinstance(sync_feedback_metrics, dict):
+        return {}
+    domains = sync_feedback_metrics.get('domains')
+    if not isinstance(domains, dict):
+        return {}
+    normalized: Dict[str, Dict[str, object]] = {}
+    for domain, bucket in domains.items():
+        if isinstance(bucket, dict):
+            normalized[str(domain)] = bucket
+    return normalized
+
+
+def _domain_feedback_multiplier(
+    *,
+    domain: str,
+    feedback_domains: Dict[str, Dict[str, object]],
+    domain_step: float,
+) -> float:
+    """Return additional domain multiplier derived from sync feedback."""
+    bucket = feedback_domains.get(str(domain))
+    if not isinstance(bucket, dict):
+        return 1.0
+    samples = int(bucket.get('samples') or 0)
+    if samples < 2:
+        return 1.0
+    quality = float(bucket.get('quality') or 0.0)
+    stability = float(bucket.get('stability') or 0.0)
+    reliability = max(0.0, min(1.0, samples / 10.0))
+    delta = (0.65 * quality + 0.35 * (stability - 0.5)) * domain_step * reliability
+    return max(0.80, min(1.20, 1.0 + delta))
 
 
 def _load_previous_scoring(path: Path) -> Tuple[Dict[str, object], bool]:

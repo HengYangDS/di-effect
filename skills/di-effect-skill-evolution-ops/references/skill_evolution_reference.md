@@ -51,6 +51,8 @@ Weights are learned weekly by `tune_skill_opportunity_weights.py` from DECP-2 ta
 - Completion rate
 - Reopen rate
 - Regression rate
+- Sync execution feedback (`opportunity_tasks.json` + history), including
+  success/failure actions and low-signal skip diagnostics.
 
 Tuner policy presets:
 
@@ -63,6 +65,8 @@ Drift guard:
 - Global integer weights are capped per run (`max_global_delta`).
 - Domain multipliers are capped per run (`max_domain_delta`).
 - Missing domain multipliers decay back to `1.0` gradually instead of dropping abruptly.
+- Sync feedback is merged conservatively (sample-gated + drift-capped), so unattended loops do not
+  overreact to one-off runs.
 
 Sync policy tuning (`tune_skill_sync_policy.py`):
 
