@@ -153,8 +153,8 @@ Use this before merge/release sign-off:
 - Command registry:
   [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md)
 - CI contract:
-  [../../../../CI_CONTRACT.md](../../../../CI_CONTRACT.md)
+  [../../../CI_CONTRACT.md](../../../CI_CONTRACT.md)
 - CI execution checklist:
-  [../../../../CI_EXECUTION_CHECKLIST.md](../../../../CI_EXECUTION_CHECKLIST.md)
+  [../../../CI_EXECUTION_CHECKLIST.md](../../../CI_EXECUTION_CHECKLIST.md)
 - Execution runbook:
   [runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md)
