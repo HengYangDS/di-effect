@@ -138,6 +138,38 @@ def test_run_once_dirty_tree_skips_when_pre_push_guard_active(monkeypatch, tmp_p
     assert commands == []
 
 
+def test_run_once_dirty_tree_skips_when_git_ops_guard_active(monkeypatch, tmp_path: Path):
+    commands = []
+    guard_path = tmp_path / poller.GIT_OPS_GUARD_RELATIVE  # noqa: SLF001
+    guard_path.parent.mkdir(parents=True, exist_ok=True)
+    guard_path.write_text('pid=1\n', encoding='utf-8')
+
+    def _fake_run_command(command, **_kwargs):  # noqa: ANN001
+        commands.append(list(command))
+        return SimpleNamespace(returncode=0, stdout='ok', stderr='')
+
+    monkeypatch.setattr(poller, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(poller, '_git_status_lines', lambda _root: [' M scripts/a.py'])
+    monkeypatch.setattr(poller, 'run_command', _fake_run_command)
+
+    args = SimpleNamespace(
+        interval=1,
+        max_cycles=0,
+        max_triggers=0,
+        once=True,
+        profile='daily',
+        commit_message='chore: test',
+        commit_retries=2,
+        commit_no_verify_fallback=True,
+        continue_on_failure=False,
+        evidence_tag_prefix='auto_poll',
+        dry_run=False,
+    )
+    code = poller._run(args)  # noqa: SLF001
+    assert code == 0
+    assert commands == []
+
+
 def test_run_propagates_autonomous_failure(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(poller, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(poller, '_git_status_lines', lambda _root: [' M scripts/a.py'])

@@ -38,6 +38,7 @@ policy:
 
 lint:
     just docker-gate-up
+    just docker-gate-exec args="python -m scripts.checks.check_execution_boundary"
     just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"
     just docker-gate-exec args="python -m scripts.checks.check_ini_syntax"
     just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
@@ -212,7 +213,8 @@ test-property:
     docker compose -f {{ docker_gate_compose_file }} exec -T {{ docker_gate_service }} bash -lc "DI_EFFECT_PROPERTY_TESTS=1 python -m scripts.run.run_tests --pytest-args tests/property"
 
 test-benchmark:
-    python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
+    just docker-gate-up
+    just docker-gate-exec args="python -m pytest tests/benchmarks/ -o addopts='' --benchmark-only --benchmark-autosave -v"
 
 test-allure:
     just docker-gate-up
@@ -233,11 +235,13 @@ tox-matrix-docker-args args='':
 # ==============================================================================
 # Benchmark Lanes
 # ==============================================================================
-benchmark-baseline name='':
-    @python -c "import subprocess, sys; name='{{ name }}'.strip(); sys.exit('Error: name is required. Example: just benchmark-baseline name=initial' if not name else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.benchmarks.baseline', 'save', name]))"
+benchmark-baseline name:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.benchmarks.baseline save {{ name }}"
 
 benchmark-compare:
-    python -m scripts.benchmarks.compare --threshold 0.20
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.benchmarks.compare --threshold 0.20"
 
 # ==============================================================================
 # Docs and Examples
@@ -365,10 +369,12 @@ clean-artifacts-dry:
     python -m scripts.maintenance.clean_artifacts
 
 style-opportunities:
-    python -m scripts.maintenance.style_opportunity_autopilot --strict
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.style_opportunity_autopilot --strict"
 
 style-opportunities-apply:
-    python -m scripts.maintenance.style_opportunity_autopilot --apply --strict
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.style_opportunity_autopilot --apply --strict"
 
 # ==============================================================================
 # Airflow Operations

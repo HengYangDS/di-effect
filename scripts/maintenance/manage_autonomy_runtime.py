@@ -370,6 +370,7 @@ def _dispatch_action(  # noqa: PLR0913
         container_name=str(args.container_name),
         timeout_seconds=int(args.docker_timeout_seconds),
         build=bool(args.build),
+        compose_available=bool(docker_probe.get('compose_available', False)),
         args=args,
         runtime_requested=runtime_requested,
     )
@@ -406,6 +407,7 @@ def _dispatch_docker(  # noqa: PLR0913
     container_name: str,
     timeout_seconds: int,
     build: bool,
+    compose_available: bool,
     args: SimpleNamespace,
     runtime_requested: str,
 ) -> Dict[str, object]:
@@ -419,6 +421,14 @@ def _dispatch_docker(  # noqa: PLR0913
 
     if action in _STARTUP_ACTIONS:
         return _dispatch_local(action=action, args=args)
+
+    lifecycle_actions = {'start', 'stop', 'restart', 'recover'}
+    if action in lifecycle_actions and not compose_available:
+        return {
+            'exit_code': 1,
+            'issues': ['docker_compose_unavailable_for_lifecycle_action'],
+            'details': {'action': action, 'requested_runtime': runtime_requested},
+        }
 
     if action == 'start':
         return _docker_up(
@@ -585,28 +595,33 @@ def _probe_docker(*, timeout_seconds: int) -> Dict[str, object]:
     """Probe docker daemon and compose availability."""
     docker_path = find_executable('docker')
     if not docker_path:
-        return {'available': False, 'reason': 'docker_not_found', 'docker_path': ''}
-    compose = _safe_run_command(['docker', 'compose', 'version'], timeout_seconds=timeout_seconds)
-    if int(compose.get('returncode', 1)) != 0:
         return {
             'available': False,
-            'reason': 'docker_compose_unavailable',
-            'docker_path': docker_path,
-            'compose_stderr': compose.get('stderr', ''),
+            'compose_available': False,
+            'reason': 'docker_not_found',
+            'docker_path': '',
         }
+    compose = _safe_run_command(['docker', 'compose', 'version'], timeout_seconds=timeout_seconds)
+    compose_available = int(compose.get('returncode', 1)) == 0
     info = _safe_run_command(['docker', 'info'], timeout_seconds=timeout_seconds)
     if int(info.get('returncode', 1)) != 0:
         return {
             'available': False,
+            'compose_available': compose_available,
             'reason': 'docker_daemon_unreachable',
             'docker_path': docker_path,
+            'compose_stderr': compose.get('stderr', ''),
             'info_stderr': info.get('stderr', ''),
         }
     return {
         'available': True,
-        'reason': '',
+        'compose_available': compose_available,
+        'reason': '' if compose_available else 'docker_compose_unavailable',
         'docker_path': docker_path,
-        'compose_version': str(compose.get('stdout') or '').strip(),
+        'compose_version': (
+            str(compose.get('stdout') or '').strip() if compose_available else ''
+        ),
+        'compose_stderr': str(compose.get('stderr') or ''),
     }
 
 

@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from contextlib import contextmanager
 from contextlib import suppress
 from pathlib import Path
@@ -17,6 +18,9 @@ PRE_PUSH_HARDENING_ENV = 'DI_EFFECT_PRE_PUSH_HARDENING'
 DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
 DOCKER_GATE_SERVICE = 'dev-gate'
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
+GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
+GIT_OPS_GUARD_TIMEOUT_SECONDS = 120.0
+GIT_OPS_GUARD_STALE_SECONDS = 600.0
 
 
 def _run(command: List[str], *, cwd: Path) -> int:
@@ -109,6 +113,38 @@ def _run_in_docker_gate(root: Path, command: List[str]) -> int:
 
 
 @contextmanager
+def _git_ops_guard(root: Path) -> Iterator[None]:
+    lock_path = root / GIT_OPS_GUARD_RELATIVE
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.time() + GIT_OPS_GUARD_TIMEOUT_SECONDS
+    acquired = False
+    while not acquired:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                stale = (time.time() - lock_path.stat().st_mtime) >= GIT_OPS_GUARD_STALE_SECONDS
+            except FileNotFoundError:
+                stale = False
+            if stale:
+                with suppress(OSError):
+                    lock_path.unlink()
+                continue
+            if time.time() >= deadline:
+                raise TimeoutError('git operations guard lock timeout') from None
+            time.sleep(0.2)
+            continue
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as handle:
+            handle.write(f'pid={os.getpid()}\n')
+        acquired = True
+    try:
+        yield
+    finally:
+        with suppress(FileNotFoundError):
+            lock_path.unlink()
+
+
+@contextmanager
 def _pre_push_guard(root: Path) -> Iterator[None]:
     lock_path = root / PRE_PUSH_GUARD_RELATIVE
     lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -188,13 +224,21 @@ def main() -> int:
     docker_steps.append((ci_label, docker_ci_command))
     steps = host_steps if host_mode else docker_steps
 
-    with _pre_push_guard(root):
-        for label, command in steps:
-            sys.stdout.write(f'[pre-push] running {label}...\n')
-            code = _run(command, cwd=root) if host_mode else _run_in_docker_gate(root, command)
-            if code != 0:
-                sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
-                return code
+    try:
+        with _git_ops_guard(root):
+            with _pre_push_guard(root):
+                for label, command in steps:
+                    sys.stdout.write(f'[pre-push] running {label}...\n')
+                    code = _run(command, cwd=root) if host_mode else _run_in_docker_gate(root, command)
+                    if code != 0:
+                        sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
+                        return code
+    except TimeoutError:
+        sys.stderr.write(
+            'ERROR: Timed out waiting for git operations guard lock '
+            f'({GIT_OPS_GUARD_RELATIVE.as_posix()}).\n'
+        )
+        return 2
     return 0
 
 

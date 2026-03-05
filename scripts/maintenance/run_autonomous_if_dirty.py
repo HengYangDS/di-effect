@@ -31,6 +31,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_PROFILES = {'daily', 'weekly', 'full'}
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
+GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 
 _DEFAULTS = SimpleNamespace(
     interval=60,
@@ -186,6 +187,11 @@ def _pre_push_guard_active(root: Path) -> bool:
     return (root / PRE_PUSH_GUARD_RELATIVE).exists()
 
 
+def _git_ops_guard_active(root: Path) -> bool:
+    """Return True when git-ops guard is active."""
+    return (root / GIT_OPS_GUARD_RELATIVE).exists()
+
+
 def _build_autonomous_command(*, args: SimpleNamespace, evidence_tag: str) -> List[str]:
     """Build autonomous evolve command for one triggered run."""
     command = [
@@ -231,7 +237,13 @@ def _run(args: SimpleNamespace) -> int:
             cycle += 1
             status_lines = _git_status_lines(root)
             if status_lines:
-                if _pre_push_guard_active(root):
+                if _git_ops_guard_active(root):
+                    emit_line(
+                        'Poll cycle {0}: git-ops guard active; skipping autonomous trigger.'.format(
+                            cycle
+                        )
+                    )
+                elif _pre_push_guard_active(root):
                     emit_line(
                         'Poll cycle {0}: pre-push guard active; skipping autonomous trigger.'.format(
                             cycle

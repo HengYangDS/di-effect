@@ -146,28 +146,16 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
     p4_matrix_command = (
         [
             'docker',
-            'compose',
-            '--project-name',
-            _AUTONOMY_PROJECT_NAME,
-            '-f',
-            _AUTONOMY_COMPOSE_FILE,
             'exec',
-            '-T',
-            'autonomy-runtime',
+            'di-effect-autonomy-runtime',
             'autonomy-ci-emulators',
             'check',
         ]
         if fast
         else [
             'docker',
-            'compose',
-            '--project-name',
-            _AUTONOMY_PROJECT_NAME,
-            '-f',
-            _AUTONOMY_COMPOSE_FILE,
             'exec',
-            '-T',
-            'autonomy-runtime',
+            'di-effect-autonomy-runtime',
             'autonomy-ci-emulators',
             'both',
             '--act-workflow',
@@ -176,18 +164,15 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
             '.config/ci/gitlab-ci.local.matrix.yml',
         ]
     )
-    p4_tox_command = (
-        [
-            python,
-            '-m',
-            'scripts.run.run_tox_docker_matrix',
-            '--allow-partial-set',
-            '--versions',
-            '3.12',
-        ]
-        if fast
-        else [python, '-m', 'scripts.run.run_tox_docker_matrix']
-    )
+    p4_tox_command = [
+        'docker',
+        'exec',
+        'di-effect-autonomy-runtime',
+        'python',
+        '-m',
+        'tox',
+        '-av',
+    ]
     return [
         {
             'phase': 'P0',
@@ -203,6 +188,7 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
                 '--require-healthy',
                 '--require-orphan-free',
                 '--require-ci-emulation',
+                '--no-exclusive',
             ],
         },
         {

@@ -139,28 +139,16 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
     p4_matrix_command = (
         [
             'docker',
-            'compose',
-            '--project-name',
-            _AUTONOMY_PROJECT_NAME,
-            '-f',
-            _AUTONOMY_COMPOSE_FILE,
             'exec',
-            '-T',
-            'autonomy-runtime',
+            'di-effect-autonomy-runtime',
             'autonomy-ci-emulators',
             'check',
         ]
         if fast
         else [
             'docker',
-            'compose',
-            '--project-name',
-            _AUTONOMY_PROJECT_NAME,
-            '-f',
-            _AUTONOMY_COMPOSE_FILE,
             'exec',
-            '-T',
-            'autonomy-runtime',
+            'di-effect-autonomy-runtime',
             'autonomy-ci-emulators',
             'both',
             '--act-workflow',
@@ -169,18 +157,15 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
             '.config/ci/gitlab-ci.local.matrix.yml',
         ]
     )
-    p4_tox_command = (
-        [
-            python,
-            '-m',
-            'scripts.run.run_tox_docker_matrix',
-            '--allow-partial-set',
-            '--versions',
-            '3.12',
-        ]
-        if fast
-        else [python, '-m', 'scripts.run.run_tox_docker_matrix']
-    )
+    p4_tox_command = [
+        'docker',
+        'exec',
+        'di-effect-autonomy-runtime',
+        'python',
+        '-m',
+        'tox',
+        '-av',
+    ]
     p10_ci_pipeline = (
         [
             python,
@@ -222,7 +207,9 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
         '--max-sources',
         '5' if fast else '20',
     ]
-    return _base_commands(p4_matrix_command=p4_matrix_command, p4_tox_command=p4_tox_command) + [
+    base = _base_commands(p4_matrix_command=p4_matrix_command, p4_tox_command=p4_tox_command)
+    return [
+        *base,
         {
             'phase': 'P7',
             'label': 'single-agent scout lane',
@@ -248,6 +235,7 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
                 '--require-orphan-free',
                 '--require-ci-emulation',
                 '--strict-audit',
+                '--no-exclusive',
             ],
         },
         {
@@ -350,6 +338,7 @@ def _base_commands(
                 '--require-healthy',
                 '--require-orphan-free',
                 '--require-ci-emulation',
+                '--no-exclusive',
             ],
         },
         {

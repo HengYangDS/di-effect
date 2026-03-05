@@ -10,9 +10,12 @@ import shutil
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
+from contextlib import suppress
 from importlib import util
 from pathlib import Path
 from typing import Dict
+from typing import Iterator
 from typing import List
 from typing import Optional
 
@@ -25,6 +28,9 @@ DOCKER_GATE_SERVICE = 'dev-gate'
 DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
 PRE_COMMIT_INDEX_LOCK_RETRIES = 6
 PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS = 1.0
+GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
+GIT_OPS_GUARD_TIMEOUT_SECONDS = 120.0
+GIT_OPS_GUARD_STALE_SECONDS = 600.0
 
 # ============================================================================
 # Helpers
@@ -157,6 +163,44 @@ def _run_in_docker_gate(repo_root: Path, command: List[str]) -> int:
 
 
 # Hook Utilities
+
+
+def _is_stale_lock(lock_path: Path) -> bool:
+    """Return True when a lock file is stale and safe to reap."""
+    try:
+        age = time.time() - lock_path.stat().st_mtime
+    except FileNotFoundError:
+        return False
+    return age >= GIT_OPS_GUARD_STALE_SECONDS
+
+
+@contextmanager
+def _git_ops_guard(repo_root: Path) -> Iterator[None]:
+    """Serialize git-hook critical sections to avoid index lock races."""
+    lock_path = repo_root / GIT_OPS_GUARD_RELATIVE
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.time() + GIT_OPS_GUARD_TIMEOUT_SECONDS
+    acquired = False
+    while not acquired:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            if _is_stale_lock(lock_path):
+                with suppress(OSError):
+                    lock_path.unlink()
+                continue
+            if time.time() >= deadline:
+                raise TimeoutError('git operations guard lock timeout') from None
+            time.sleep(0.2)
+            continue
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as handle:
+            handle.write(f'pid={os.getpid()}\n')
+        acquired = True
+    try:
+        yield
+    finally:
+        with suppress(FileNotFoundError):
+            lock_path.unlink()
 
 
 def _emit_result_output(result: subprocess.CompletedProcess) -> None:
@@ -323,10 +367,18 @@ def main() -> int:
         if gate_code != 0:
             return gate_code
 
-    root_check = _run_root_artifact_check(repo_root, host_mode=host_mode)
-    if root_check != 0:
-        return root_check
-    return _run_pre_commit(repo_root, host_mode=host_mode)
+    try:
+        with _git_ops_guard(repo_root):
+            root_check = _run_root_artifact_check(repo_root, host_mode=host_mode)
+            if root_check != 0:
+                return root_check
+            return _run_pre_commit(repo_root, host_mode=host_mode)
+    except TimeoutError:
+        sys.stderr.write(
+            'ERROR: Timed out waiting for git operations guard lock '
+            f'({GIT_OPS_GUARD_RELATIVE.as_posix()}).\n'
+        )
+        return 2
 
 
 if __name__ == '__main__':

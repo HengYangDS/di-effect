@@ -15,12 +15,21 @@ def test_phase_commands_include_all_p0_to_p6_labels():
     commands = run_p0_p6_rollout._phase_commands(fast=False)  # noqa: SLF001
     phases = {row['phase'] for row in commands}
     assert phases == {'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6'}
-    assert any('run_tox_docker_matrix' in ' '.join(row['command']) for row in commands)
+    tox_row = next(row for row in commands if row['label'] == 'run tox docker matrix')
+    assert tox_row['command'][:3] == ['docker', 'exec', 'di-effect-autonomy-runtime']
 
 
 def test_phase_commands_fast_uses_partial_tox_matrix():
     commands = run_p0_p6_rollout._phase_commands(fast=True)  # noqa: SLF001
     tox_row = next(row for row in commands if row['label'] == 'run tox docker matrix')
     command = list(tox_row['command'])
-    assert '--allow-partial-set' in command
-    assert '--versions' in command
+    assert command[:3] == ['docker', 'exec', 'di-effect-autonomy-runtime']
+    assert 'tox' in command
+    assert '-av' in command
+
+
+def test_phase_commands_runtime_doctor_disables_exclusive_conflict_check():
+    commands = run_p0_p6_rollout._phase_commands(fast=True)  # noqa: SLF001
+    doctor_row = next(row for row in commands if row['label'] == 'docker runtime doctor')
+    command = list(doctor_row['command'])
+    assert '--no-exclusive' in command

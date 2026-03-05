@@ -117,6 +117,13 @@ repos:
     language: system
     pass_filenames: false
     always_run: true
+  - id: check-execution-boundary
+    name: Check execution boundary
+    entry: python -m scripts.checks.check_execution_boundary
+    language: system
+    pass_filenames: false
+    always_run: true
+    files: ^(justfile|\.githooks/|scripts/run/run_ci_pipeline\.py|\.config/tooling/agents/git\.unattended\.toml|docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION\.md)
   - id: check-ini-syntax
     name: Check INI syntax
     entry: python -m scripts.checks.check_ini_syntax
