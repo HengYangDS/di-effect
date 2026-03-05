@@ -25,6 +25,7 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Set
+from typing import Tuple
 from urllib.parse import unquote
 
 from di_effect_stdlib.io.text import read_text
@@ -38,6 +39,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.docs.paths import resolve_worker_count
 from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.lint.gate_policy import DOC_LINKS_DEFAULT_ROOT
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -58,13 +60,13 @@ app = typer.Typer(
 
 PATHS_ARGUMENT = typer.Argument(
     None,
-    help='Files or directories to scan (defaults to docs/).',
+    help='Files or directories to scan (defaults to the configured root).',
 )
 
 ROOT_OPTION = typer.Option(
     None,
     '--root',
-    help='Root path to scan (added to explicit paths).',
+    help='Root path to scan (defaults to policy value).',
 )
 
 JOBS_OPTION = typer.Option(
@@ -124,35 +126,32 @@ def run(
         script_path=Path(__file__),
     )
     project_root = repo_root()
-    docs_root = project_root / 'docs'
-
-    if not docs_root.exists():
-        emit_line(f'ERROR: docs/ directory not found at {docs_root}')
+    scan_root = _resolve_scan_root(project_root, args.root)
+    if not scan_root.exists():
+        emit_line(f'ERROR: scan root not found at {scan_root}')
         return 1
 
     resolved_paths = list(args.paths or [])
-    if args.root:
-        resolved_paths.append(args.root)
     jobs = max(0, int(args.jobs or 0))
-    checker = _LinkChecker(docs_root)
+    checker = _LinkChecker(scan_root=scan_root, project_root=project_root)
     md_files = None
     if args.changed_only:
         changed_docs = _resolve_changed_docs(
             project_root,
-            docs_root,
+            scan_root,
             base=args.base,
             head=args.head,
         )
         if changed_docs is None:
             emit_line('Unable to resolve git diff; falling back to full scan.')
         elif not changed_docs:
-            emit_line('No changed markdown files under docs/.')
+            emit_line('No changed markdown files under the scan root.')
             return 0
         else:
             changed_set = {path.resolve() for path in changed_docs}
             if resolved_paths:
                 scoped = resolve_doc_paths(
-                    docs_root,
+                    scan_root,
                     paths=resolved_paths,
                     repo_root=project_root,
                     extensions=('.md',),
@@ -161,13 +160,13 @@ def run(
             else:
                 md_files = changed_docs
             if not md_files:
-                emit_line('No changed markdown files under docs/.')
+                emit_line('No changed markdown files under the scan root.')
                 return 0
 
     if md_files is None:
         if resolved_paths:
             md_files = resolve_doc_paths(
-                docs_root,
+                scan_root,
                 paths=resolved_paths,
                 repo_root=project_root,
                 extensions=('.md',),
@@ -190,9 +189,9 @@ def run(
 class _LinkChecker:
     """Check markdown links for broken references."""
 
-    def __init__(self, docs_root: Path):
-        self.docs_root = docs_root
-        self.project_root = docs_root.parent  # Allow links to project root
+    def __init__(self, *, scan_root: Path, project_root: Path):
+        self.scan_root = scan_root
+        self.project_root = project_root
         self.errors: List[str] = []
         self.warnings: List[str] = []
         self.checked_files = 0
@@ -200,8 +199,8 @@ class _LinkChecker:
         self.broken_links = 0
 
     def check_all(self, *, jobs: int = 0) -> bool:
-        """Check all markdown files in docs/."""
-        md_files = resolve_doc_paths(self.docs_root, extensions=('.md',))
+        """Check all markdown files in scan root."""
+        md_files = resolve_doc_paths(self.scan_root, extensions=('.md',))
         return self.check_files(md_files, jobs=jobs)
 
     def check_files(self, md_files: List[Path], *, jobs: int = 0) -> bool:
@@ -261,9 +260,9 @@ class _LinkChecker:
                 if not target_path or not target_path.exists():
                     broken_links += 1
                     errors.append(
-                        f'BROKEN LINK: {file_path.relative_to(self.docs_root)}\n'
+                        f'BROKEN LINK: {self._display_path(file_path)}\n'
                         f'  Link: [{link_text}]({link_url})\n'
-                        f'  Target: {target_path.relative_to(self.docs_root) if target_path else file_part} (NOT FOUND)'
+                        f'  Target: {self._display_path(target_path) if target_path else file_part} (NOT FOUND)'
                     )
                 elif anchor_part and target_path.suffix == '.md':
                     # Check anchor exists in target file
@@ -287,7 +286,7 @@ class _LinkChecker:
         return link_url in ('unresolved', 'undefined', 'placeholder', 'example')
 
     @staticmethod
-    def _split_link(link_url: str) -> tuple[str, Optional[str]]:
+    def _split_link(link_url: str) -> Tuple[str, Optional[str]]:
         if '#' in link_url:
             file_part, anchor_part = link_url.split('#', 1)
             return file_part, anchor_part
@@ -308,12 +307,24 @@ class _LinkChecker:
             target_path = (source_dir / relative_url).resolve()
 
             # Allow links to project root (for pyproject.toml, tox.ini, etc.)
-            if not str(target_path).startswith(str(self.project_root)):
+            try:
+                target_path.relative_to(self.project_root)
+            except ValueError:
                 return None
 
             return target_path
         except Exception:
             return None
+
+    def _display_path(self, path: Path) -> str:
+        """Format a path relative to scan root (or project root fallback)."""
+        try:
+            return path.relative_to(self.scan_root).as_posix()
+        except ValueError:
+            try:
+                return path.relative_to(self.project_root).as_posix()
+            except ValueError:
+                return path.as_posix()
 
     def _check_anchor(
         self,
@@ -325,11 +336,12 @@ class _LinkChecker:
     ) -> Optional[str]:
         """Check if anchor exists in target markdown file."""
         valid_anchors = _load_anchors(target_file)
-        if anchor not in valid_anchors:
+        normalized_anchor = anchor.lower()
+        if normalized_anchor not in valid_anchors:
             return (
-                f'BROKEN ANCHOR: {source_file.relative_to(self.docs_root)}\n'
+                f'BROKEN ANCHOR: {self._display_path(source_file)}\n'
                 f'  Link: [{link_text}]({link_url})\n'
-                f'  Target: {target_file.relative_to(self.docs_root)}#{anchor}\n'
+                f'  Target: {self._display_path(target_file)}#{anchor}\n'
                 f'  Available anchors: {", ".join(sorted(valid_anchors)[:5])}'
             )
         return None
@@ -337,15 +349,14 @@ class _LinkChecker:
     @staticmethod
     def _heading_to_anchor(heading: str) -> str:
         """Convert markdown heading to anchor format."""
-        # Remove markdown formatting
-        heading = re.sub(r'[*_`]', '', heading)
-        # Convert to lowercase
+        # Remove markdown formatting markers while preserving underscores used in identifiers.
+        heading = re.sub(r'[*`]', '', heading)
+        # Convert to lowercase.
         heading = heading.lower()
-        # Replace spaces and special chars with hyphens
+        # Remove non-word punctuation; keep underscores to match common markdown sluggers.
         heading = re.sub(r'[^\w\s-]', '', heading)
-        heading = re.sub(r'[\s_]+', '-', heading)
-        # Remove leading/trailing hyphens
-        return heading.strip('-')
+        # Convert spaces to hyphens and keep leading hyphen when emoji/symbol prefixes are stripped.
+        return re.sub(r'\s+', '-', heading)
 
     def print_report(self) -> None:
         """Print link check report."""
@@ -383,7 +394,7 @@ class _LinkChecker:
 
 def _resolve_changed_docs(
     root: Path,
-    docs_root: Path,
+    scan_root: Path,
     *,
     base: Optional[str],
     head: Optional[str],
@@ -399,7 +410,7 @@ def _resolve_changed_docs(
             continue
         path = (root / rel).resolve()
         try:
-            path.relative_to(docs_root)
+            path.relative_to(scan_root)
         except ValueError:
             continue
         if not path.is_file():
@@ -409,6 +420,14 @@ def _resolve_changed_docs(
         seen.add(path)
         files.append(path)
     return sorted(files)
+
+
+def _resolve_scan_root(project_root: Path, root_value: Optional[Path]) -> Path:
+    """Resolve scan root from CLI override or policy default."""
+    candidate = root_value if root_value is not None else Path(DOC_LINKS_DEFAULT_ROOT)
+    if candidate.is_absolute():
+        return candidate.resolve()
+    return (project_root / candidate).resolve()
 
 
 @lru_cache(maxsize=1024)

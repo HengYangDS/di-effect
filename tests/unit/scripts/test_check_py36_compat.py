@@ -67,3 +67,26 @@ def test_check_syntax_py36_accepts_typing_based_annotations(tmp_path: Path):
     )
     issue = module._check_syntax_py36(path)  # noqa: SLF001
     assert issue is None
+
+
+def test_collect_targets_includes_scripts_directory(tmp_path: Path, monkeypatch):
+    (tmp_path / 'scripts').mkdir(parents=True)
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [])  # noqa: SLF001
+
+    targets = module._collect_targets(tmp_path)  # noqa: SLF001
+
+    assert tmp_path / 'scripts' in targets
+
+
+def test_iter_python_files_scans_scripts_by_default(tmp_path: Path, monkeypatch):
+    (tmp_path / 'scripts').mkdir(parents=True)
+    script_file = _write(
+        tmp_path / 'scripts',
+        'check_section_headers.py',
+        'def run() -> int:\n    return 0\n',
+    )
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [])  # noqa: SLF001
+
+    candidates = module._iter_python_files(tmp_path)  # noqa: SLF001
+
+    assert script_file in candidates

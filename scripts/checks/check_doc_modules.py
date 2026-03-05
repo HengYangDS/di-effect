@@ -22,6 +22,11 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.lint.gate_policy import DOC_MODULES_DEFAULT_PATHS
+from di_effect_tooling.lint.gate_policy import DOC_MODULES_LOCAL_PREFIXES
+from di_effect_tooling.lint.gate_policy import DOC_MODULES_PLACEHOLDER_MARKERS
+from di_effect_tooling.lint.gate_policy import DOC_MODULES_PLACEHOLDER_TOKENS
+from di_effect_tooling.lint.gate_policy import DOC_MODULES_TOKEN_WRAPPERS
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -31,9 +36,10 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-LOCAL_PREFIXES = ('examples.', 'scripts.')
-PLACEHOLDER_MARKERS = ('$', '{', '}', '<', '>', '[', ']')
-PLACEHOLDER_TOKENS = ('path.to', 'your_example', 'your.example')
+LOCAL_PREFIXES = DOC_MODULES_LOCAL_PREFIXES
+PLACEHOLDER_MARKERS = DOC_MODULES_PLACEHOLDER_MARKERS
+PLACEHOLDER_TOKENS = DOC_MODULES_PLACEHOLDER_TOKENS
+MODULE_TOKEN_WRAPPERS = DOC_MODULES_TOKEN_WRAPPERS
 
 # ============================================================================
 # CLI
@@ -106,7 +112,7 @@ def run(
 
 def _default_paths(root: Path) -> List[Path]:
     """Return the default doc paths to scan."""
-    return [root / 'docs', root / 'examples', root / 'README.md']
+    return [root / rel_path for rel_path in DOC_MODULES_DEFAULT_PATHS]
 
 
 def _should_check(module: str) -> bool:
@@ -126,6 +132,11 @@ def _module_exists(root: Path, module: str) -> bool:
     return (root / f'{rel_path}.py').exists() or (root / rel_path / '__main__.py').exists()
 
 
+def _normalize_module_token(token: str) -> str:
+    """Strip markdown/table wrappers around a module token."""
+    return token.strip().strip(MODULE_TOKEN_WRAPPERS)
+
+
 def _extract_modules(lines: Iterable[str]) -> List[Tuple[str, int, str]]:
     """Extract local module references from python -m lines."""
     matches: List[Tuple[str, int, str]] = []
@@ -141,7 +152,9 @@ def _extract_modules(lines: Iterable[str]) -> List[Tuple[str, int, str]]:
                 continue
             if not any(item.startswith('python') for item in tokens[:pos]):
                 continue
-            module = tokens[pos + 1]
+            module = _normalize_module_token(tokens[pos + 1])
+            if not module:
+                continue
             matches.append((module, idx, line.rstrip()))
     return matches
 

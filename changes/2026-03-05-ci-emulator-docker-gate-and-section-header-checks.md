@@ -50,7 +50,8 @@
 ## Validation
 
 - `python -m ruff check scripts/checks/check_section_headers.py scripts/run/run_ci_emulators.py`
-- `python -m pytest tests/unit/scripts/test_run_ci_emulators.py tests/unit/scripts/test_check_section_headers.py -q --no-cov`
+- `python -m pytest tests/unit/scripts/test_run_ci_emulators.py`
+  `tests/unit/scripts/test_check_section_headers.py -q --no-cov`
 - `python -m scripts.checks.check_section_headers --check justfile .pre-commit-config.yaml .config/ci/README.md`
 - `python -m scripts.run.run_compliance_report`
 - `python -m scripts.maintenance.update_doc_auto_blocks`

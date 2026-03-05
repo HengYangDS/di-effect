@@ -15,17 +15,21 @@ from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
-from di_effect_tooling.lint.paths import BANDIT_CONFIG
-from di_effect_tooling.lint.paths import CODESPELL_CONFIG
-from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
-from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
-from di_effect_tooling.lint.paths import IMPORT_LINTER_CONFIG
 from di_effect_tooling.lint.paths import LINT_DIR
 from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
 from di_effect_tooling.lint.paths import MDFORMAT_CONFIG
-from di_effect_tooling.lint.paths import MERMAID_CONFIG
-from di_effect_tooling.lint.paths import VALE_CONFIG
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.config_layout_policy import AGENT_AUTOMATION_ALLOWED_SUFFIXES
+from di_effect_tooling.repo.config_layout_policy import CONFIG_ALLOWED_DIRS
+from di_effect_tooling.repo.config_layout_policy import CONFIG_ALLOWED_FILES
+from di_effect_tooling.repo.config_layout_policy import LINT_ALLOWED_DIRS
+from di_effect_tooling.repo.config_layout_policy import LINT_ALLOWED_FILES
+from di_effect_tooling.repo.config_layout_policy import LINT_ALLOWED_SUBDIR_FILES
+from di_effect_tooling.repo.config_layout_policy import LINT_BASELINE_PATTERN
+from di_effect_tooling.repo.config_layout_policy import LINT_FORBIDDEN_PATHS
+from di_effect_tooling.repo.config_layout_policy import LINT_REQUIRED_FILES
+from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_DIR
+from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_REQUIRED_FILES
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -41,103 +45,13 @@ TOOLING_CONDA_ENV = Path('.config/tooling/conda/environment.yml')
 RUNTIME_ENV_DIR = Path('.config/env')
 RUNTIME_CONDA_DIR = RUNTIME_ENV_DIR / 'conda'
 RUNTIME_ENV_FILENAME = 'environment.yml'
-LINT_BASELINE_PATTERN = '*-baseline.json'
 IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
-LINT_ALLOWED_FILES = {
-    'README.md',
-}
-LINT_ALLOWED_DIRS = {
-    'markdown',
-    'prose',
-    'python',
-    'yaml',
-    'toml',
-}
-LINT_ALLOWED_SUBDIR_FILES = {
-    'python': {
-        'README.md',
-        'bandit.toml',
-        'import-linter.ini',
-        'docstr-coverage.yaml',
-        'docstr-coverage-strict.yaml',
-    },
-    'markdown': {
-        'README.md',
-        '.markdownlint-cli2.yaml',
-        'mdformat.toml',
-        'mermaid.json',
-    },
-    'prose': {
-        'README.md',
-        'codespell.ini',
-        'vale.ini',
-    },
-    'yaml': {
-        'README.md',
-        'yamllint.yaml',
-        'spectral.yaml',
-    },
-    'toml': {
-        'README.md',
-        'taplo.toml',
-        'format-style.toml',
-    },
-}
-LINT_REQUIRED_FILES = [
-    BANDIT_CONFIG,
-    IMPORT_LINTER_CONFIG,
-    DOCSTR_COVERAGE_CONFIG,
-    DOCSTR_COVERAGE_STRICT_CONFIG,
-    VALE_CONFIG,
-    CODESPELL_CONFIG,
-    MARKDOWNLINT_CONFIG,
-    MERMAID_CONFIG,
-    MDFORMAT_CONFIG,
-    LINT_DIR / 'toml' / 'format-style.toml',
-]
-LINT_FORBIDDEN_PATHS = [
-    LINT_DIR / 'markdown.markdownlint-cli2.yaml',
-    LINT_DIR / 'markdownlint-cli2.yaml',
-    LINT_DIR / 'md.markdownlint-cli2.yaml',
-    LINT_DIR / '.markdownlint-cli2.yaml',
-    LINT_DIR / '.markdownlint-cli2.jsonc',
-    LINT_DIR / 'markdownlint-cli2.jsonc',
-    LINT_DIR / 'md.markdownlint-cli2.jsonc',
-    LINT_DIR / 'markdown.markdownlint-cli2.jsonc',
-    LINT_DIR / '.mdformat.toml',
-    LINT_DIR / 'mdformat.toml',
-    LINT_DIR / 'mermaid.json',
-    LINT_DIR / 'markdown.md',
-    LINT_DIR / 'prose.md',
-    LINT_DIR / 'python.md',
-    LINT_DIR / 'prose-codespell.ini',
-    LINT_DIR / 'prose-vale.ini',
-    LINT_DIR / 'python-bandit.toml',
-    LINT_DIR / 'python-import-linter.ini',
-    LINT_DIR / 'python-docstr-coverage.yaml',
-    LINT_DIR / 'python-docstr-coverage-strict.yaml',
-]
-CONFIG_ALLOWED_DIRS = {
-    'ci',
-    'env',
-    'ide',
-    'lint',
-    'requirements',
-    'tooling',
-}
-CONFIG_ALLOWED_FILES = {'README.md'}
 TOOLING_AUTOMATION_DIR = Path('.config/tooling/automation')
 AGENT_AUTOMATION_DIR = Path('.config/tooling/agents/automation')
-TOOLING_REPO_DIR = Path('.config/tooling/repo')
-SECTION_GOVERNANCE_POLICY_PATH = TOOLING_REPO_DIR / 'section_governance.toml'
-FORMAT_EXCEPTION_REGISTRY_PATH = TOOLING_REPO_DIR / 'format_exceptions.toml'
-SECTION_GOVERNANCE_EXCEPTION_REGISTRY_PATH = TOOLING_REPO_DIR / 'section_governance_exceptions.toml'
-OWNERS_REGISTRY_PATH = TOOLING_REPO_DIR / 'owners.toml'
 LEARNING_CONFIG_PATH = TOOLING_AUTOMATION_DIR / 'learning.toml'
 LEGACY_LEARNING_SOURCES_PATH = TOOLING_AUTOMATION_DIR / 'learning_sources.txt'
 LEGACY_LEARNING_ALLOWLIST_PATH = TOOLING_AUTOMATION_DIR / 'learning_allowlist.txt'
-AGENT_AUTOMATION_ALLOWED_SUFFIXES = {'.toml', '.yaml', '.yml', '.json', '.md'}
 _ALLOWLIST_DOMAIN_RE = re.compile(
     r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$'
 )
@@ -343,15 +257,8 @@ def _check_agent_automation_config(root: Path) -> list:
 def _check_tooling_repo_registries(root: Path) -> list:
     """Validate tooling repo registries used by governance checks."""
     issues = []
-    for rel_path, label in (
-        (SECTION_GOVERNANCE_POLICY_PATH, 'section governance policy'),
-        (FORMAT_EXCEPTION_REGISTRY_PATH, 'format exception registry'),
-        (
-            SECTION_GOVERNANCE_EXCEPTION_REGISTRY_PATH,
-            'section governance exception registry',
-        ),
-        (OWNERS_REGISTRY_PATH, 'owner mapping registry'),
-    ):
+    for rel_token, label in TOOLING_REPO_REQUIRED_FILES:
+        rel_path = TOOLING_REPO_DIR / rel_token
         path = root / rel_path
         if not path.is_file():
             issues.append(f'Missing {label}: {rel_path.as_posix()}')
@@ -425,7 +332,7 @@ def _check_lint_root_entries(root: Path, lint_root: Path) -> list:
 def _check_lint_subdir(root: Path, lint_dir: Path) -> list:
     """Check lint subdirectory contents against allowed lists."""
     issues = []
-    allowed = LINT_ALLOWED_SUBDIR_FILES.get(lint_dir.name, set())
+    allowed = set(LINT_ALLOWED_SUBDIR_FILES.get(lint_dir.name, ()))
     for entry in lint_dir.iterdir():
         rel = entry.relative_to(root).as_posix()
         if entry.is_dir():
@@ -443,7 +350,8 @@ def _check_lint_subdir(root: Path, lint_dir: Path) -> list:
 def _check_lint_required_files(root: Path) -> list:
     """Check that required lint config files exist."""
     issues = []
-    for rel_path in LINT_REQUIRED_FILES:
+    for rel_token in LINT_REQUIRED_FILES:
+        rel_path = Path(rel_token)
         if not (root / rel_path).is_file():
             issues.append(f'Missing lint config: {rel_path.as_posix()}')
     return issues
@@ -452,7 +360,8 @@ def _check_lint_required_files(root: Path) -> list:
 def _check_lint_forbidden_paths(root: Path) -> list:
     """Check for deprecated lint config paths."""
     issues = []
-    for rel_path in LINT_FORBIDDEN_PATHS:
+    for rel_token in LINT_FORBIDDEN_PATHS:
+        rel_path = Path(rel_token)
         if (root / rel_path).exists():
             issues.append(f'Deprecated lint path still exists: {rel_path.as_posix()}')
     return issues

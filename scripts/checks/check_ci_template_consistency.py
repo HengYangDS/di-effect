@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
@@ -47,7 +48,7 @@ SHARED_REQUIRED_TOKENS = (
 # ============================================================================
 
 
-def _load_templates(root: Path) -> tuple[Dict[str, str], List[str]]:
+def _load_templates(root: Path) -> Tuple[Dict[str, str], List[str]]:
     """Load template text content and collect load issues."""
     contents: Dict[str, str] = {}
     issues: List[str] = []

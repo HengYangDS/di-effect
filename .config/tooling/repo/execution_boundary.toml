@@ -1,0 +1,114 @@
+# ============================================================================
+# Execution Boundary Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[paths]
+justfile = "justfile"
+pre_commit_hook = ".githooks/pre-commit"
+pre_push_hook = ".githooks/pre-push"
+ci_pipeline = "scripts/run/run_ci_pipeline.py"
+unattended_git_policy = ".config/tooling/agents/git.unattended.toml"
+
+[recipes]
+docker_required = [
+  "policy",
+  "lint",
+  "type-check",
+  "ty-check",
+  "format",
+  "format-check",
+  "precommit-fast",
+  "precommit-all",
+  "ci",
+  "ci-fast",
+  "ci-strict",
+  "ci-autofix",
+  "ci-autopilot-detect",
+  "ci-autopilot-sync",
+  "gitleaks",
+  "cross-platform-check",
+  "cross-platform-fix",
+  "ci-prepare-github",
+  "ci-prepare-gitlab",
+  "ci-templates-check",
+  "ci-templates-consistency",
+  "collab-health",
+  "collab-autofix",
+  "autonomous-daily",
+  "autonomous-weekly",
+  "refactor-opportunities",
+  "refactor-opportunities-sync",
+  "test",
+  "test-fast",
+  "test-changed",
+  "test-changed-fast",
+  "test-unit",
+  "test-integration",
+  "test-e2e",
+  "test-property",
+  "test-allure",
+  "matrix",
+  "tox-matrix-docker",
+  "tox-matrix-docker-args",
+  "test-benchmark",
+  "benchmark-baseline",
+  "benchmark-compare",
+  "docs",
+  "doc-checks-fast",
+  "examples",
+  "data-platform",
+  "agentic-quick",
+  "agentic-standard",
+  "agentic-hardening",
+  "markdown-compact-metrics-check",
+  "markdown-compact-metrics-fix",
+  "style-opportunities",
+  "style-opportunities-apply",
+  "ci-emulators-check",
+  "ci-emulators",
+  "ci-emulators-github",
+  "ci-emulators-gitlab",
+  "ci-emulators-matrix",
+  "ci-emulators-github-matrix",
+  "ci-emulators-gitlab-matrix",
+  "act",
+  "act-args",
+  "gitlab-ci-local",
+  "gitlab-ci-local-args",
+]
+
+[markers.pre_commit]
+required = [
+  "DOCKER_GATE_SERVICE",
+  "_ensure_docker_gate",
+  "DI_EFFECT_ALLOW_HOST_GATES",
+  "_run_with_index_lock_retry",
+]
+
+[markers.pre_push]
+required = [
+  "DOCKER_GATE_SERVICE",
+  "_ensure_docker_gate",
+  "DI_EFFECT_PRE_PUSH_STRICT",
+  "--check-hosted-templates",
+]
+
+[markers.ci_pipeline]
+required = [
+  "_enforce_docker_gate_policy",
+  "DI_EFFECT_ALLOW_HOST_GATES",
+  "DI_EFFECT_IN_DOCKER_GATE",
+  "Local CI pipeline must run inside Docker gate.",
+]
+
+[unattended_policy.expected]
+branch_strategy = "task"
+auto_include_unrelated = true
+auto_include_untracked = true
+auto_commit = true
+auto_push = false

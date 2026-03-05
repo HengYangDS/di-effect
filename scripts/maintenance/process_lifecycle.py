@@ -11,11 +11,11 @@ if os.name == 'nt':  # pragma: no cover - imported only on Windows
     from ctypes import wintypes
 
 # ============================================================================
-# Public API
+# Helpers
 # ============================================================================
 
 
-def pid_is_alive(pid: int) -> bool:
+def _pid_is_alive(pid: int) -> bool:
     """Return True when PID appears alive on the current platform."""
     if pid <= 0:
         return False
@@ -24,11 +24,6 @@ def pid_is_alive(pid: int) -> bool:
     if os.name == 'nt':
         return _windows_pid_is_alive(pid)
     return _posix_pid_is_alive(pid)
-
-
-# ============================================================================
-# Platform Implementations
-# ============================================================================
 
 
 def _posix_pid_is_alive(pid: int) -> bool:

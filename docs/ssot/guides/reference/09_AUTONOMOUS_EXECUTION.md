@@ -78,6 +78,8 @@ Enforcement path:
 - `scripts.checks.check_execution_boundary` is a blocking gate in lint/pre-commit and validates
   hook markers, Docker-routed `just` recipes, CI pipeline boundary markers, and unattended git
   policy settings.
+- Execution-boundary policy source is `.config/tooling/repo/execution_boundary.toml`
+  (override via `DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH`).
 
 Manual human window lock:
 
@@ -164,7 +166,7 @@ Docker runtime substrate:
 
 - Compose: `tools/autonomy/docker-compose.autonomy-dev.yml`
 - Image: `tools/autonomy/Dockerfile`
-- Gate service: `dev-gate` (long-lived command runner for hooks/just/agent gates).
+- Gate service: `dev-gate` (long-lived command runner for hooks, `just`, and agent gates).
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
 - CI emulator toolchain in image includes `act`, `gitlab-ci-local`, `actionlint`, and `bun`.
 - Type-check toolchain in image includes `mypy` + supplemental `ty` (Python 3.8+ lane).

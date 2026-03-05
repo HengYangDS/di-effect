@@ -10,6 +10,9 @@ Boundary: No cache eviction policy beyond the wrappers.
 # ============================================================================
 
 from functools import lru_cache
+from typing import Any
+from typing import Callable
+from typing import TypeVar
 
 # ============================================================================
 # Dependency Guard
@@ -18,7 +21,11 @@ from functools import lru_cache
 try:
     from functools import cache
 except ImportError:
-    cache = lru_cache(maxsize=None)
+    _CacheCallable = TypeVar('_CacheCallable', bound=Callable[..., Any])
+
+    def cache(user_function: _CacheCallable) -> Callable[..., Any]:
+        """Fallback ``cache`` implementation backed by ``lru_cache``."""
+        return lru_cache(maxsize=None)(user_function)
 
 try:
     from functools import cached_property

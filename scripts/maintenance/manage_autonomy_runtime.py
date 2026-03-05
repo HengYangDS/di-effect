@@ -618,9 +618,7 @@ def _probe_docker(*, timeout_seconds: int) -> Dict[str, object]:
         'compose_available': compose_available,
         'reason': '' if compose_available else 'docker_compose_unavailable',
         'docker_path': docker_path,
-        'compose_version': (
-            str(compose.get('stdout') or '').strip() if compose_available else ''
-        ),
+        'compose_version': (str(compose.get('stdout') or '').strip() if compose_available else ''),
         'compose_stderr': str(compose.get('stderr') or ''),
     }
 

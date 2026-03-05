@@ -189,7 +189,7 @@ Each example connects to other concepts. Here's how they relate:
 ## Tips
 
 1. **Follow the order** - Each example builds on previous concepts
-1. **Run the code** - Don't just read, execute and experiment
+1. **Run the code** - Don't only read, execute and experiment
 1. **Read docstrings** - Each file explains what/why/how
 1. **Modify and break** - Best way to learn is by experimenting
 1. **Take breaks** - Absorb one phase before moving to next

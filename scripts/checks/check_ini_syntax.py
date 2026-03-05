@@ -8,6 +8,7 @@ import configparser
 import sys
 from pathlib import Path
 from typing import List
+from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
@@ -106,7 +107,7 @@ def _collect_issues(targets: Sequence[Path], root: Path) -> List[str]:
 # ============================================================================
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run INI/CFG syntax validation."""
     root = repo_root()
     raw_paths, code = _parse_args(argv if argv is not None else sys.argv[1:])

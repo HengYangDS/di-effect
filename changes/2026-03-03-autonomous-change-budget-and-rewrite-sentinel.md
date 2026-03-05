@@ -40,7 +40,7 @@
 - Rewrite probes execute extra maintenance commands and may increase
   `collab-health` runtime.
 - Change budget can fail unattended runs if a routine sync exceeds the default
-  threshold; threshold remains overrideable via `--max-changed-files`.
+  threshold; threshold remains overridable via `--max-changed-files`.
 
 ---
 

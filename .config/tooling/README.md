@@ -22,8 +22,21 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - MCP runtime overrides: `.config/tooling/mcp/runtime.toml`.
 - Repo layout overrides: `.config/tooling/repo/layout.toml`.
 - Section governance policy: `.config/tooling/repo/section_governance.toml`.
+- Format selection policy: `.config/tooling/repo/format_selection.toml`.
+- Execution boundary policy: `.config/tooling/repo/execution_boundary.toml`.
+- Config layout policy: `.config/tooling/repo/config_layout.toml`.
 - Format exception registry: `.config/tooling/repo/format_exceptions.toml`.
 - Section governance exception registry: `.config/tooling/repo/section_governance_exceptions.toml`.
 - Owner mapping registry: `.config/tooling/repo/owners.toml`.
+- Lint/doc gates policy: `.config/tooling/repo/lint_gates.toml`.
 - Autonomous learning config (SSOT): `.config/tooling/automation/learning.toml`.
 - Optional deps (pydantic split and pydantic2 profiles) are installed after env creation.
+
+---
+
+## Policy Overrides
+
+- `DI_EFFECT_FORMAT_SELECTION_POLICY_PATH` overrides format selection policy path.
+- `DI_EFFECT_LINT_GATES_POLICY_PATH` overrides lint/doc gates policy path.
+- `DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH` overrides execution-boundary policy path.
+- `DI_EFFECT_CONFIG_LAYOUT_POLICY_PATH` overrides config-layout policy path.

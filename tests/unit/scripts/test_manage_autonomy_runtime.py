@@ -64,7 +64,9 @@ def test_dispatch_docker_start_requires_compose_plugin(tmp_path: Path) -> None:
     assert payload['issues'] == ['docker_compose_unavailable_for_lifecycle_action']
 
 
-def test_dispatch_docker_doctor_does_not_require_compose_plugin(monkeypatch, tmp_path: Path) -> None:
+def test_dispatch_docker_doctor_does_not_require_compose_plugin(
+    monkeypatch, tmp_path: Path
+) -> None:
     compose_file = tmp_path / 'docker-compose.yml'
     compose_file.write_text('services: {}\n', encoding='utf-8')
     args = SimpleNamespace(

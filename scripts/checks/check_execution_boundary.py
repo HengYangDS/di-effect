@@ -8,12 +8,23 @@ import re
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Optional
 from typing import Sequence
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.execution_boundary_policy import CI_PIPELINE_PATH
+from di_effect_tooling.repo.execution_boundary_policy import CI_PIPELINE_REQUIRED_MARKERS
+from di_effect_tooling.repo.execution_boundary_policy import DOCKER_REQUIRED_RECIPES
+from di_effect_tooling.repo.execution_boundary_policy import JUSTFILE_PATH
+from di_effect_tooling.repo.execution_boundary_policy import PRE_COMMIT_HOOK_PATH
+from di_effect_tooling.repo.execution_boundary_policy import PRE_COMMIT_REQUIRED_MARKERS
+from di_effect_tooling.repo.execution_boundary_policy import PRE_PUSH_HOOK_PATH
+from di_effect_tooling.repo.execution_boundary_policy import PRE_PUSH_REQUIRED_MARKERS
+from di_effect_tooling.repo.execution_boundary_policy import UNATTENDED_GIT_POLICY_PATH
+from di_effect_tooling.repo.execution_boundary_policy import UNATTENDED_POLICY_EXPECTED
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -22,90 +33,8 @@ from di_effect_tooling.repo.root import repo_root
 
 _ = bootstrap_script(Path(__file__))
 
-JUSTFILE_PATH = Path('justfile')
-PRE_COMMIT_HOOK_PATH = Path('.githooks/pre-commit')
-PRE_PUSH_HOOK_PATH = Path('.githooks/pre-push')
-CI_PIPELINE_PATH = Path('scripts/run/run_ci_pipeline.py')
-UNATTENDED_GIT_POLICY_PATH = Path('.config/tooling/agents/git.unattended.toml')
-
-DOCKER_REQUIRED_RECIPES = (
-    'policy',
-    'lint',
-    'type-check',
-    'ty-check',
-    'format',
-    'format-check',
-    'precommit-fast',
-    'precommit-all',
-    'ci',
-    'ci-fast',
-    'ci-strict',
-    'ci-autofix',
-    'ci-autopilot-detect',
-    'ci-autopilot-sync',
-    'gitleaks',
-    'cross-platform-check',
-    'cross-platform-fix',
-    'ci-prepare-github',
-    'ci-prepare-gitlab',
-    'ci-templates-check',
-    'ci-templates-consistency',
-    'collab-health',
-    'collab-autofix',
-    'autonomous-daily',
-    'autonomous-weekly',
-    'refactor-opportunities',
-    'refactor-opportunities-sync',
-    'test',
-    'test-fast',
-    'test-changed',
-    'test-changed-fast',
-    'test-unit',
-    'test-integration',
-    'test-e2e',
-    'test-property',
-    'test-allure',
-    'matrix',
-    'tox-matrix-docker',
-    'tox-matrix-docker-args',
-    'test-benchmark',
-    'benchmark-baseline',
-    'benchmark-compare',
-    'docs',
-    'doc-checks-fast',
-    'examples',
-    'data-platform',
-    'agentic-quick',
-    'agentic-standard',
-    'agentic-hardening',
-    'markdown-compact-metrics-check',
-    'markdown-compact-metrics-fix',
-    'style-opportunities',
-    'style-opportunities-apply',
-    'ci-emulators-check',
-    'ci-emulators',
-    'ci-emulators-github',
-    'ci-emulators-gitlab',
-    'ci-emulators-matrix',
-    'ci-emulators-github-matrix',
-    'ci-emulators-gitlab-matrix',
-    'act',
-    'act-args',
-    'gitlab-ci-local',
-    'gitlab-ci-local-args',
-)
-
 _RECIPE_RE = re.compile(r'^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:]*)?:\s*$')
 _HOST_PYTHON_RE = re.compile(r'^\s*@?\s*python(?:\s|$)')
-
-_UNATTENDED_POLICY_EXPECTED = {
-    'branch_strategy': 'task',
-    'auto_include_unrelated': True,
-    'auto_include_untracked': True,
-    'auto_commit': True,
-    'auto_push': False,
-}
-
 
 # ============================================================================
 # Helpers
@@ -190,26 +119,14 @@ def _check_hook_boundary(root: Path) -> List[str]:
         issues.append(f'missing hook: {PRE_COMMIT_HOOK_PATH.as_posix()}')
     else:
         content = read_text(pre_commit, encoding='utf-8-sig')
-        required = (
-            'DOCKER_GATE_SERVICE',
-            '_ensure_docker_gate',
-            'DI_EFFECT_ALLOW_HOST_GATES',
-            '_run_with_index_lock_retry',
-        )
-        for token in required:
+        for token in PRE_COMMIT_REQUIRED_MARKERS:
             if token not in content:
                 issues.append(f'pre-commit missing marker: {token}')
     if not pre_push.is_file():
         issues.append(f'missing hook: {PRE_PUSH_HOOK_PATH.as_posix()}')
     else:
         content = read_text(pre_push, encoding='utf-8-sig')
-        required = (
-            'DOCKER_GATE_SERVICE',
-            '_ensure_docker_gate',
-            'DI_EFFECT_PRE_PUSH_STRICT',
-            '--check-hosted-templates',
-        )
-        for token in required:
+        for token in PRE_PUSH_REQUIRED_MARKERS:
             if token not in content:
                 issues.append(f'pre-push missing marker: {token}')
     return issues
@@ -221,14 +138,8 @@ def _check_ci_pipeline_boundary(root: Path) -> List[str]:
     if not path.is_file():
         return [f'missing script: {CI_PIPELINE_PATH.as_posix()}']
     content = read_text(path, encoding='utf-8-sig')
-    required = (
-        '_enforce_docker_gate_policy',
-        'DI_EFFECT_ALLOW_HOST_GATES',
-        'DI_EFFECT_IN_DOCKER_GATE',
-        'Local CI pipeline must run inside Docker gate.',
-    )
     issues: List[str] = []
-    for token in required:
+    for token in CI_PIPELINE_REQUIRED_MARKERS:
         if token not in content:
             issues.append(f'run_ci_pipeline missing marker: {token}')
     return issues
@@ -246,7 +157,7 @@ def _check_unattended_git_policy(root: Path) -> List[str]:
     if not isinstance(payload, dict):
         return ['unattended git policy must be a TOML object']
     issues: List[str] = []
-    for key, expected in _UNATTENDED_POLICY_EXPECTED.items():
+    for key, expected in UNATTENDED_POLICY_EXPECTED.items():
         actual = payload.get(key)
         if actual != expected:
             issues.append(
@@ -270,7 +181,7 @@ def _collect_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint."""
     _ = argv
     root = repo_root()

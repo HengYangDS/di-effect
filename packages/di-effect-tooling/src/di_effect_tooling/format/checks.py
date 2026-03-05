@@ -55,7 +55,15 @@ def collect_extension_violations(root: Path) -> List[Tuple[str, str]]:
 def collect_extension_violations_scoped(
     root: Path, scope_paths: Optional[Sequence[str]] = None
 ) -> List[Tuple[str, str]]:
-    """Collect extension violations under the repo root (optionally scoped)."""
+    """Collect extension violations under the repo root (optionally scoped).
+
+    Args:
+        root (Path): Repository root path.
+        scope_paths (Optional[Sequence[str]]): Optional scoped relative paths.
+
+    Returns:
+        List[Tuple[str, str]]: List of (relative path, extension) violations.
+    """
     violations: List[Tuple[str, str]] = []
     for path in _iter_candidates(root, scope_paths):
         if not path.exists():
@@ -87,7 +95,15 @@ def collect_json_allowlist_violations(root: Path) -> List[str]:
 def collect_json_allowlist_violations_scoped(
     root: Path, scope_paths: Optional[Sequence[str]] = None
 ) -> List[str]:
-    """Collect JSON allowlist violations (optionally scoped)."""
+    """Collect JSON allowlist violations (optionally scoped).
+
+    Args:
+        root (Path): Repository root path.
+        scope_paths (Optional[Sequence[str]]): Optional scoped relative paths.
+
+    Returns:
+        List[str]: Relative JSON paths that are not allowlisted.
+    """
     json_paths = _iter_json_candidates(root, scope_paths)
     violations: List[str] = []
     for path in json_paths:
@@ -119,7 +135,15 @@ def collect_json_violations(root: Path) -> List[Tuple[str, str]]:
 def collect_json_violations_scoped(
     root: Path, scope_paths: Optional[Sequence[str]] = None
 ) -> List[Tuple[str, str]]:
-    """Collect disallowed JSON violations (optionally scoped)."""
+    """Collect disallowed JSON violations (optionally scoped).
+
+    Args:
+        root (Path): Repository root path.
+        scope_paths (Optional[Sequence[str]]): Optional scoped relative paths.
+
+    Returns:
+        List[Tuple[str, str]]: List of (relative path, violation reason) pairs.
+    """
     scope = set(_normalize_scope_paths(scope_paths))
     pairs: List[Tuple[str, str]] = []
     for rel, reason in DISALLOWED_JSON.items():
@@ -140,6 +164,7 @@ def _iter_candidates(root: Path, scope_paths: Optional[Sequence[str]] = None) ->
 
     Args:
         root (Path): Repo root path.
+        scope_paths (Optional[Sequence[str]]): Optional scoped relative paths.
 
     Returns:
         Iterable[Path]: Candidate file paths.
@@ -158,7 +183,15 @@ def _iter_candidates(root: Path, scope_paths: Optional[Sequence[str]] = None) ->
 
 
 def _iter_json_candidates(root: Path, scope_paths: Optional[Sequence[str]] = None) -> List[Path]:
-    """Return JSON candidate paths for allowlist checks."""
+    """Return JSON candidate paths for allowlist checks.
+
+    Args:
+        root (Path): Repository root path.
+        scope_paths (Optional[Sequence[str]]): Optional scoped relative paths.
+
+    Returns:
+        List[Path]: Candidate JSON paths.
+    """
     if scope_paths:
         return [root / rel for rel in _normalize_scope_paths(scope_paths) if rel.endswith('.json')]
     return (
@@ -173,7 +206,14 @@ def _iter_json_candidates(root: Path, scope_paths: Optional[Sequence[str]] = Non
 
 
 def _normalize_scope_paths(paths: Optional[Sequence[str]]) -> List[str]:
-    """Normalize scoped path inputs."""
+    """Normalize scoped path inputs.
+
+    Args:
+        paths (Optional[Sequence[str]]): Raw scoped path inputs.
+
+    Returns:
+        List[str]: Normalized scoped relative paths.
+    """
     if not paths:
         return []
     normalized: List[str] = []

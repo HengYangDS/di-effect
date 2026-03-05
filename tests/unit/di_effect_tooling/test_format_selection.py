@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import importlib
+
 from di_effect_tooling.format import policy as format_selection
 
 # ============================================================================
@@ -65,3 +67,45 @@ def test_is_extension_allowed_runtime_artifacts():
     assert format_selection.is_extension_allowed('var/evidence/events.jsonl', '.jsonl') is True
     assert format_selection.is_extension_allowed('tools/run.log', '.log') is False
     assert format_selection.is_extension_allowed('logs/events.jsonl', '.jsonl') is False
+
+
+def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+    policy_path = tmp_path / 'format_selection.toml'
+    policy_path.write_text(
+        '\n'.join(
+            [
+                '[root]',
+                'allowed_files = [".example.yml"]',
+                '',
+                '[txt]',
+                'prefixes = ["docs/"]',
+                'allowed_files = ["docs/special.txt"]',
+                '',
+                '[json]',
+                'allowed_files = ["resources/custom.json"]',
+                'allowed_prefixes = ["schemas/"]',
+                '',
+                '[json.disallowed]',
+                '"old.json" = "use toml"',
+                '',
+                '[extension_allowlist]',
+                '".yaml" = ["docs/"]',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setenv('DI_EFFECT_FORMAT_SELECTION_POLICY_PATH', str(policy_path))
+    module = importlib.reload(format_selection)
+    try:
+        assert {'.example.yml'} == module.ROOT_ALLOWED_FILES
+        assert {'docs/'} == module.TXT_PREFIXES
+        assert {'docs/special.txt'} == module.TXT_ALLOWED_FILES
+        assert {'resources/custom.json'} == module.JSON_ALLOWED_FILES
+        assert {'schemas/'} == module.JSON_ALLOWED_PREFIXES
+        assert module.DISALLOWED_JSON == {'old.json': 'use toml'}
+        assert module.EXT_ALLOWLIST['.yaml'] == {'docs/'}
+    finally:
+        monkeypatch.delenv('DI_EFFECT_FORMAT_SELECTION_POLICY_PATH', raising=False)
+        importlib.reload(module)

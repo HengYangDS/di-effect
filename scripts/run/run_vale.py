@@ -27,6 +27,11 @@ from di_effect_tooling.docs.changed import collect_changed_markdown_targets
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.lint.gate_policy import VALE_BATCH_SIZE
+from di_effect_tooling.lint.gate_policy import VALE_DEFAULT_PATHS
+from di_effect_tooling.lint.gate_policy import VALE_DOC_EXTENSIONS
+from di_effect_tooling.lint.gate_policy import VALE_EXCLUDE_PREFIXES
+from di_effect_tooling.lint.gate_policy import VALE_INCLUDE_SSOT_DEFAULT
 from di_effect_tooling.lint.paths import VALE_CONFIG
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
@@ -41,17 +46,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_CONFIG = VALE_CONFIG
 DEFAULT_BASELINE = Path('rules/lint/baselines/vale-baseline.json')
-DOC_EXTENSIONS = ('.md',)
-EXCLUDE_PREFIXES = (
-    '.git/',
-    '.venv/',
-    'venv/',
-    'var/',
-    'node_modules/',
-    'dist/',
-    'build/',
-    '.tox/',
-)
+DOC_EXTENSIONS = VALE_DOC_EXTENSIONS
+EXCLUDE_PREFIXES = VALE_EXCLUDE_PREFIXES
 
 # ============================================================================
 # CLI
@@ -83,8 +79,8 @@ REFRESH_BASELINE_OPTION = typer.Option(
 )
 
 INCLUDE_SSOT_OPTION = typer.Option(
-    False,
-    '--include-ssot',
+    VALE_INCLUDE_SSOT_DEFAULT,
+    '--include-ssot/--exclude-ssot',
     help='Include docs/ssot files',
 )
 _CHANGED_ONLY_OPTION = typer.Option(
@@ -148,7 +144,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     baseline_path = _normalize_path(Path(args.baseline), root)
     resolved_paths = list(args.paths)
     if not resolved_paths:
-        resolved_paths = [root / 'docs', root / 'rules']
+        resolved_paths = [root / rel_path for rel_path in VALE_DEFAULT_PATHS]
     targets = None
     if args.changed_only and not args.refresh_baseline:
         base = resolve_diff_base(root, args.base)
@@ -305,7 +301,7 @@ def _run_vale(
         return 0, []
     exit_code = 0
     alerts: List[Dict[str, object]] = []
-    for batch in _chunk_targets(targets, batch_size=200):
+    for batch in _chunk_targets(targets, batch_size=VALE_BATCH_SIZE):
         command = [
             str(vale_bin),
             '--output=JSON',

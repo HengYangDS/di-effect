@@ -231,7 +231,9 @@ def _load_owner_registry(path: Path) -> Tuple[List[Tuple[str, List[str]]], List[
     return entries, issues
 
 
-def _resolve_owner_entries(root: Path) -> Tuple[List[Tuple[str, List[str]]], Optional[str], List[str]]:
+def _resolve_owner_entries(
+    root: Path,
+) -> Tuple[List[Tuple[str, List[str]]], Optional[str], List[str]]:
     """Resolve owner mapping entries from registry first, then CODEOWNERS."""
     issues: List[str] = []
     registry_path = root / _OWNERS_REGISTRY_PATH

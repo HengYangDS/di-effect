@@ -1,0 +1,140 @@
+# ============================================================================
+# Config Layout Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[config_root]
+allowed_dirs = [
+  "ci",
+  "env",
+  "ide",
+  "lint",
+  "requirements",
+  "tooling",
+]
+allowed_files = ["README.md"]
+
+[lint]
+baseline_pattern = "*-baseline.json"
+allowed_files = ["README.md"]
+allowed_dirs = [
+  "markdown",
+  "prose",
+  "python",
+  "yaml",
+  "toml",
+]
+required_files = [
+  ".config/lint/python/bandit.toml",
+  ".config/lint/python/import-linter.ini",
+  ".config/lint/python/docstr-coverage.yaml",
+  ".config/lint/python/docstr-coverage-strict.yaml",
+  ".config/lint/prose/vale.ini",
+  ".config/lint/prose/codespell.ini",
+  ".config/lint/markdown/.markdownlint-cli2.yaml",
+  ".config/lint/markdown/mermaid.json",
+  ".config/lint/markdown/mdformat.toml",
+  ".config/lint/toml/format-style.toml",
+]
+forbidden_paths = [
+  ".config/lint/markdown.markdownlint-cli2.yaml",
+  ".config/lint/markdownlint-cli2.yaml",
+  ".config/lint/md.markdownlint-cli2.yaml",
+  ".config/lint/.markdownlint-cli2.yaml",
+  ".config/lint/.markdownlint-cli2.jsonc",
+  ".config/lint/markdownlint-cli2.jsonc",
+  ".config/lint/md.markdownlint-cli2.jsonc",
+  ".config/lint/markdown.markdownlint-cli2.jsonc",
+  ".config/lint/.mdformat.toml",
+  ".config/lint/mdformat.toml",
+  ".config/lint/mermaid.json",
+  ".config/lint/markdown.md",
+  ".config/lint/prose.md",
+  ".config/lint/python.md",
+  ".config/lint/prose-codespell.ini",
+  ".config/lint/prose-vale.ini",
+  ".config/lint/python-bandit.toml",
+  ".config/lint/python-import-linter.ini",
+  ".config/lint/python-docstr-coverage.yaml",
+  ".config/lint/python-docstr-coverage-strict.yaml",
+]
+
+[lint.subdirs.python]
+allowed_files = [
+  "README.md",
+  "bandit.toml",
+  "import-linter.ini",
+  "docstr-coverage.yaml",
+  "docstr-coverage-strict.yaml",
+]
+
+[lint.subdirs.markdown]
+allowed_files = [
+  "README.md",
+  ".markdownlint-cli2.yaml",
+  "mdformat.toml",
+  "mermaid.json",
+]
+
+[lint.subdirs.prose]
+allowed_files = [
+  "README.md",
+  "codespell.ini",
+  "vale.ini",
+]
+
+[lint.subdirs.yaml]
+allowed_files = [
+  "README.md",
+  "yamllint.yaml",
+  "spectral.yaml",
+]
+
+[lint.subdirs.toml]
+allowed_files = [
+  "README.md",
+  "taplo.toml",
+  "format-style.toml",
+]
+
+[agent_automation]
+allowed_suffixes = [".toml", ".yaml", ".yml", ".json", ".md"]
+
+[tooling_repo]
+directory = ".config/tooling/repo"
+
+[[tooling_repo.required]]
+path = "section_governance.toml"
+label = "section governance policy"
+
+[[tooling_repo.required]]
+path = "format_selection.toml"
+label = "format selection policy"
+
+[[tooling_repo.required]]
+path = "format_exceptions.toml"
+label = "format exception registry"
+
+[[tooling_repo.required]]
+path = "section_governance_exceptions.toml"
+label = "section governance exception registry"
+
+[[tooling_repo.required]]
+path = "owners.toml"
+label = "owner mapping registry"
+
+[[tooling_repo.required]]
+path = "lint_gates.toml"
+label = "lint/doc gates policy"
+
+[[tooling_repo.required]]
+path = "execution_boundary.toml"
+label = "execution boundary policy"
+
+[[tooling_repo.required]]
+path = "config_layout.toml"
+label = "config layout policy"

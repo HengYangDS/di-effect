@@ -15,6 +15,11 @@ from typing import Sequence
 
 from di_effect_tooling.docs.paths import DOCS_DIRNAME
 from di_effect_tooling.docs.paths import SSOT_DIRNAME
+from di_effect_tooling.lint.gate_policy import DOC_CHECKS_CODESPELL_SCOPE
+from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_ENABLED
+from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY
+from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS
+from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LYCHEE_SCOPE
 from di_effect_tooling.lint.paths import CODESPELL_CONFIG
 from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
 from di_effect_tooling.process.commands import build_module_command
@@ -41,8 +46,8 @@ DOC_COMPACT_METRICS = 'scripts.maintenance.normalize_markdown_compact_metrics'
 VALE_RUN = 'scripts.run.run_vale'
 
 CODESPELL_MODULE = 'codespell_lib'
-DOCS_SCOPE = ('docs', 'rules')
-LYCHEE_SCOPE = ('.',)
+DOCS_SCOPE = DOC_CHECKS_CODESPELL_SCOPE
+LYCHEE_SCOPE = DOC_CHECKS_LYCHEE_SCOPE
 LYCHEE_CONFIG = '.config/tooling/docs/lychee.toml'
 
 DOC_LINKS = 'scripts.lint.check_doc_links'
@@ -146,14 +151,15 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     lychee_external_command = _build_lychee_command(rel_docs=rel_docs, rel_all=rel_all)
     if lychee_external_command:
         steps.append(_make_step('Check external links (lychee)', lychee_external_command))
-    lychee_fragment_command = _build_lychee_command(
-        rel_docs=rel_docs,
-        rel_all=rel_all,
-        include_fragments=True,
-        file_only=True,
-    )
-    if lychee_fragment_command:
-        steps.append(_make_step('Check local anchors (lychee)', lychee_fragment_command))
+    if DOC_CHECKS_LOCAL_ANCHORS_ENABLED:
+        lychee_fragment_command = _build_lychee_command(
+            rel_docs=rel_docs,
+            rel_all=rel_all,
+            include_fragments=DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS,
+            file_only=DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY,
+        )
+        if lychee_fragment_command:
+            steps.append(_make_step('Check local anchors (lychee)', lychee_fragment_command))
 
     if include_linkcheck:
         if docs_linkcheck_output is None:

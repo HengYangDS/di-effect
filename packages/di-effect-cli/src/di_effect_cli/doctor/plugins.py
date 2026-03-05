@@ -240,12 +240,15 @@ def _entrypoint_origin_token(module: Optional[str]) -> Optional[str]:
 def _iter_entry_points(group: str) -> Iterable[object]:
     """Return iter entry points."""
     try:
-        eps = entry_points()
+        eps = cast(Any, entry_points())
     except (AttributeError, TypeError, ValueError):
         return []
-    select = _optional_callable(getattr(eps, 'select', None), message='entry point selector')
-    if select is not None:
-        return list(select(group=group))
+    select = getattr(eps, 'select', None)
+    if callable(select):
+        try:
+            return list(select(group=group))
+        except (AttributeError, TypeError, ValueError):
+            return []
     if isinstance(eps, dict):
         return list(eps.get(group, []))
     try:
@@ -371,8 +374,21 @@ def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List
                 )
             )
             continue
+        loader = getattr(ep, 'load', None)
+        if not callable(loader):
+            plugins.append(
+                PluginInfo(
+                    name,
+                    'invalid',
+                    message='entry point does not provide a callable load()',
+                    entrypoint=entrypoint,
+                    distribution=dist_name,
+                    version=dist_version,
+                )
+            )
+            continue
         try:
-            loaded = ep.load()
+            loaded = loader()
         except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
             plugins.append(
                 PluginInfo(

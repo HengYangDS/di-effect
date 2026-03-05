@@ -14,7 +14,7 @@
   the correct runtime service is targeted.
 - Stabilized process lifecycle test behavior under coverage/site initialization by launching
   the child interpreter with `-S`.
-- Reformatted the Just/CI runbook markdown to satisfy `mdformat` policy checks.
+- Reformatted the `just`/CI runbook markdown to satisfy `mdformat` policy checks.
 
 ---
 

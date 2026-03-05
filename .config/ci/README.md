@@ -171,7 +171,9 @@ or `just ci` when task runners are available).
   CI to avoid dependency conflicts.
 - Policy jobs can run changed-only when a base SHA is available; disable with
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to always run full policy.
-- Format-selection rollout default is changed-only blocking plus full warning (`DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=0`); set `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=1` to enforce full blocking.
+- Format-selection rollout default is changed-only blocking plus full warning
+  (`DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=0`); set
+  `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=1` to enforce full blocking.
 - Test jobs honor `DI_EFFECT_TEST_DURATIONS` (slow-test reporting) and `DI_EFFECT_COV_EPSILON`
   (coverage fail-under tolerance).
 - Pip-audit defaults are set via `DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT` and

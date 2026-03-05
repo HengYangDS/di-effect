@@ -266,15 +266,20 @@ def test_check_agent_automation_config_accepts_toml(tmp_path):
 def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert any('Missing section governance policy' in issue for issue in issues)
+    assert any('Missing format selection policy' in issue for issue in issues)
     assert any('Missing format exception registry' in issue for issue in issues)
     assert any('Missing section governance exception registry' in issue for issue in issues)
     assert any('Missing owner mapping registry' in issue for issue in issues)
+    assert any('Missing lint/doc gates policy' in issue for issue in issues)
+    assert any('Missing execution boundary policy' in issue for issue in issues)
+    assert any('Missing config layout policy' in issue for issue in issues)
 
 
 def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     repo_dir = tmp_path / '.config' / 'tooling' / 'repo'
     repo_dir.mkdir(parents=True, exist_ok=True)
     (repo_dir / 'section_governance.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'format_selection.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'format_exceptions.toml').write_text(
         '[[exceptions]]\npath = "a.txt"\n', encoding='utf-8'
     )
@@ -285,5 +290,8 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'owners.toml').write_text(
         '[[rules]]\npattern = "*"\nowners = ["team"]\n', encoding='utf-8'
     )
+    (repo_dir / 'lint_gates.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'execution_boundary.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'config_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert issues == []

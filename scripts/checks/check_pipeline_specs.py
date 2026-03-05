@@ -6,6 +6,7 @@
 
 import sys
 import tempfile
+from contextlib import suppress
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Iterable
@@ -97,6 +98,17 @@ def _bootstrap() -> Path:
     root_value = str(SCRIPT_ROOT)
     if root_value not in sys.path:
         sys.path.insert(0, root_value)
+    with suppress(Exception):
+        import sitecustomize  # noqa: F401
+    packages_dir = SCRIPT_ROOT / 'packages'
+    if packages_dir.is_dir():
+        for entry in sorted(packages_dir.iterdir()):
+            src = entry / 'src'
+            if not src.is_dir():
+                continue
+            src_value = str(src)
+            if src_value not in sys.path:
+                sys.path.insert(0, src_value)
     from di_effect_tooling.repo.bootstrap import configure_pycache_prefix
 
     configure_pycache_prefix(SCRIPT_ROOT)

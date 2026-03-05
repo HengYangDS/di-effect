@@ -123,7 +123,7 @@ flowchart TB
 - Do not introduce ad-hoc `.txt` files for notes/config; use `.md`/`.toml` by intent.
 - Do not commit `.log`/`.jsonl` outside `var/`.
 - Do not add new JSON outside the allowlist below without updating this guide and
-  `scripts/checks/check_format_selection.py`.
+  `.config/tooling/repo/format_selection.toml`.
 
 ---
 
@@ -258,7 +258,8 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
   `python -m scripts.maintenance.diff_compliance_report --baseline resources/locks/format-compliance.baseline.json`
   to write `var/reports/compliance/format-compliance-diff.json`.
 - `python -m scripts.run.run_policy` generates the report during policy runs.
-- JSON allowlist enforcement lives in `scripts/checks/check_format_selection.py`.
+- JSON allowlist enforcement policy lives in `.config/tooling/repo/format_selection.toml`
+  and is consumed by `scripts/checks/check_format_selection.py`.
 
 ---
 

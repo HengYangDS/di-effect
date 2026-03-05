@@ -17,7 +17,7 @@ from scripts.maintenance import process_lifecycle
 
 
 def test_pid_is_alive_current_process_true():
-    assert process_lifecycle.pid_is_alive(os.getpid()) is True
+    assert process_lifecycle._pid_is_alive(os.getpid()) is True
 
 
 def test_pid_is_alive_returns_false_after_process_exit():
@@ -26,7 +26,7 @@ def test_pid_is_alive_returns_false_after_process_exit():
     proc.wait(timeout=5)
     deadline = time.monotonic() + 2.0
     while time.monotonic() < deadline:
-        if not process_lifecycle.pid_is_alive(pid):
+        if not process_lifecycle._pid_is_alive(pid):
             break
         time.sleep(0.05)
-    assert process_lifecycle.pid_is_alive(pid) is False
+    assert process_lifecycle._pid_is_alive(pid) is False

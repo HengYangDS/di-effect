@@ -33,7 +33,9 @@ def test_resolve_owner_entries_prefers_registry(tmp_path):
 
 
 def test_build_report_applies_owner_mapping(tmp_path, monkeypatch):
-    monkeypatch.setattr(audit, 'collect_json_allowlist_violations', lambda _root: ['packages/x.json'])
+    monkeypatch.setattr(
+        audit, 'collect_json_allowlist_violations', lambda _root: ['packages/x.json']
+    )
     monkeypatch.setattr(audit, 'collect_json_violations', lambda _root: [])
 
     report = audit._build_report(  # noqa: SLF001

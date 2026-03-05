@@ -1,0 +1,59 @@
+# ============================================================================
+# Lint / Doc Gates Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[doc_checks]
+codespell_scope = [
+  "docs",
+  "rules",
+  "examples",
+  "changes",
+  "README.md",
+]
+lychee_scope = ["."]
+local_anchors_enabled = true
+local_anchors_file_only = true
+local_anchors_include_fragments = true
+
+[doc_modules]
+default_paths = [
+  "docs",
+  "rules",
+  "examples",
+  "changes",
+  "README.md",
+]
+local_prefixes = ["examples.", "scripts."]
+placeholder_markers = ["$", "{", "}", "<", ">", "[", "]"]
+placeholder_tokens = ["path.to", "your_example", "your.example"]
+token_wrappers = "`|"
+
+[vale]
+default_paths = [
+  "docs",
+  "rules",
+  "examples",
+  "changes",
+  "README.md",
+]
+doc_extensions = [".md"]
+exclude_prefixes = [
+  ".git/",
+  ".venv/",
+  "venv/",
+  "var/",
+  "node_modules/",
+  "dist/",
+  "build/",
+  ".tox/",
+]
+include_ssot_default = true
+batch_size = 200
+
+[doc_links]
+default_root = "."

@@ -9,7 +9,7 @@ from typing import List
 from typing import Sequence
 
 # ============================================================================
-# Registry
+# Types and Constants
 # ============================================================================
 
 _SERVICES: Sequence[Dict[str, object]] = (
@@ -50,13 +50,12 @@ MANAGED_PROCESS_LIFECYCLE_ALLOWLIST = frozenset(
     if isinstance(path, str) and path
 )
 
-
 # ============================================================================
-# Public API
+# Helpers
 # ============================================================================
 
 
-def list_services() -> List[Dict[str, object]]:
+def _list_services() -> List[Dict[str, object]]:
     """Return copy-safe autonomy service registry records."""
     out: List[Dict[str, object]] = []
     for item in _SERVICES:

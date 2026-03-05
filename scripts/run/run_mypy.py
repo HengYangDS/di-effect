@@ -40,6 +40,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 MYPY_ENV_OVERRIDE = 'DI_EFFECT_MYPY_PYTHON'
 MYPY_ENV_ROOT = '.conda/envs'
+MYPY_TYPED_AST_FALLBACK_ENV = 'DI_EFFECT_MYPY_ALLOW_TYPED_AST_FALLBACK'
 PREFERRED_ENV_NAMES = (
     'py312',
     'py311',
@@ -54,6 +55,7 @@ PREFERRED_ENV_NAMES = (
 DMYPY_FALLBACK_CODE = 2
 DMYPY_MIN_TARGETS_ENV = 'DI_EFFECT_MYPY_DAEMON_MIN_TARGETS'
 DMYPY_MIN_TARGETS_DEFAULT = 25
+_TYPED_AST_FALLBACK_TARGET = (3, 8)
 
 # ============================================================================
 # CLI
@@ -95,45 +97,69 @@ def run(
     )
     root = repo_root()
     target = _parse_python_version(_load_target(root))
+    effective_target = target
     python_exe = _select_python_exe()
+    allow_typed_ast_fallback = get_env_bool(MYPY_TYPED_AST_FALLBACK_ENV, default=True)
     if os.environ.get(MYPY_ENV_OVERRIDE):
         _probe_mypy(python_exe)
         if _requires_typed_ast(target) and not _has_typed_ast(python_exe):
-            emit_line(
-                'typed_ast is required for python_version {0}.{1}. '
-                'Install typed-ast or set {2} to a python with typed-ast installed.'.format(
-                    target[0],
-                    target[1],
-                    MYPY_ENV_OVERRIDE,
-                ),
-                file=sys.stderr,
-            )
-            raise SystemExit(1)
+            if not allow_typed_ast_fallback:
+                emit_line(
+                    'typed_ast is required for python_version {0}.{1}. '
+                    'Install typed-ast or set {2} to a python with typed-ast installed.'.format(
+                        target[0],
+                        target[1],
+                        MYPY_ENV_OVERRIDE,
+                    ),
+                    file=sys.stderr,
+                )
+                raise SystemExit(1)
+            effective_target = _typed_ast_fallback_target(target)
+            _emit_typed_ast_fallback(target, effective_target, python_exe)
     else:
         selected = None
+        selected_without_typed_ast = None
         for candidate in _candidate_python_paths():
             try:
                 _probe_mypy(candidate)
             except SystemExit:
                 continue
             if _requires_typed_ast(target) and not _has_typed_ast(candidate):
+                if selected_without_typed_ast is None:
+                    selected_without_typed_ast = candidate
                 continue
             selected = candidate
             break
         if selected is None:
-            emit_line(
-                'No compatible python interpreter with mypy found. '
-                f'Set {MYPY_ENV_OVERRIDE} to a python with mypy and typed-ast installed.',
-                file=sys.stderr,
-            )
-            raise SystemExit(1)
+            if (
+                _requires_typed_ast(target)
+                and allow_typed_ast_fallback
+                and selected_without_typed_ast is not None
+            ):
+                selected = selected_without_typed_ast
+                effective_target = _typed_ast_fallback_target(target)
+                _emit_typed_ast_fallback(target, effective_target, selected)
+            else:
+                emit_line(
+                    'No compatible python interpreter with mypy found. '
+                    f'Set {MYPY_ENV_OVERRIDE} to a python with mypy and typed-ast installed.',
+                    file=sys.stderr,
+                )
+                raise SystemExit(1)
         python_exe = selected
     env = apply_pythonpath()
     _add_warning_filter(env, 'ignore::DeprecationWarning')
     _ensure_mypy_path(env)
     targets = _resolve_targets(root, args.paths or [])
     use_daemon = _resolve_daemon(args.daemon, targets)
-    return _run_mypy(root, env, python_exe, targets, use_daemon=use_daemon)
+    return _run_mypy(
+        root,
+        env,
+        python_exe,
+        targets,
+        use_daemon=use_daemon,
+        python_version=effective_target,
+    )
 
 
 # ============================================================================
@@ -165,6 +191,33 @@ def _parse_python_version(value: str) -> Tuple[int, int]:
 def _requires_typed_ast(target: Tuple[int, int]) -> bool:
     """Return requires typed ast."""
     return target < (3, 8)
+
+
+def _typed_ast_fallback_target(target: Tuple[int, int]) -> Tuple[int, int]:
+    """Return fallback target when typed_ast is unavailable."""
+    if target >= _TYPED_AST_FALLBACK_TARGET:
+        return target
+    return _TYPED_AST_FALLBACK_TARGET
+
+
+def _emit_typed_ast_fallback(
+    requested: Tuple[int, int],
+    effective: Tuple[int, int],
+    python_exe: Path,
+) -> None:
+    """Emit fallback notice for typed_ast-unavailable environments."""
+    emit_line(
+        'typed_ast unavailable for {0}; fallback mypy target {1}.{2} (requested {3}.{4}). '
+        'Set {5}=0 to fail hard.'.format(
+            python_exe,
+            effective[0],
+            effective[1],
+            requested[0],
+            requested[1],
+            MYPY_TYPED_AST_FALLBACK_ENV,
+        ),
+        file=sys.stderr,
+    )
 
 
 def _has_typed_ast(python_exe: Path) -> bool:
@@ -251,6 +304,7 @@ def _run_mypy(
     targets: List[str],
     *,
     use_daemon: bool,
+    python_version: Tuple[int, int],
 ) -> int:
     """Run mypy."""
     if use_daemon:
@@ -259,14 +313,21 @@ def _run_mypy(
                 'dmypy requested without targets; falling back to full mypy.', file=sys.stderr
             )
         elif _probe_dmypy(python_exe):
-            code, fallback = _run_dmypy(root, env, python_exe, targets)
+            code, fallback = _run_dmypy(root, env, python_exe, targets, python_version)
             if not fallback:
                 return code
             emit_line('dmypy failed; falling back to mypy.', file=sys.stderr)
         else:
             emit_line('dmypy not available; falling back to mypy.', file=sys.stderr)
     result = run_command(
-        [str(python_exe), '-m', 'mypy', *targets],
+        [
+            str(python_exe),
+            '-m',
+            'mypy',
+            '--python-version',
+            f'{python_version[0]}.{python_version[1]}',
+            *targets,
+        ],
         cwd=root,
         env=env,
     )
@@ -339,7 +400,13 @@ def _probe_dmypy(python_exe: Path) -> bool:
     return result.returncode == 0
 
 
-def _run_dmypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> Tuple[int, bool]:
+def _run_dmypy(
+    root: Path,
+    env: dict,
+    python_exe: Path,
+    targets: List[str],
+    python_version: Tuple[int, int],
+) -> Tuple[int, bool]:
     """Run dmypy."""
     cache_root = root / 'var' / 'cache' / 'mypy'
     cache_root.mkdir(parents=True, exist_ok=True)
@@ -352,6 +419,8 @@ def _run_dmypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> T
         str(status_file),
         'run',
         '--',
+        '--python-version',
+        f'{python_version[0]}.{python_version[1]}',
         *targets,
     ]
     result = run_timed_command(command, cwd=root, env=env)

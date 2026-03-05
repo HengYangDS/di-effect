@@ -27,7 +27,7 @@ from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import audit_process_lifecycle
 from scripts.maintenance import install_local_scheduler_startup
 from scripts.maintenance import manage_local_scheduler
-from scripts.maintenance.autonomy_service_registry import list_services
+from scripts.maintenance.autonomy_service_registry import _list_services
 from scripts.ops import cleanup_mcp_memory_processes
 
 # ============================================================================
@@ -204,7 +204,7 @@ def _run(args: SimpleNamespace) -> int:
                 'exit_code': code,
                 'status': status,
                 'legacy_windows_scheduler_tasks': legacy_windows_scheduler,
-                'services': list_services(),
+                'services': _list_services(),
             },
         )
         return code
@@ -226,7 +226,7 @@ def _run(args: SimpleNamespace) -> int:
                 'action': action,
                 'mode': mode,
                 'exit_code': code,
-                'services': list_services(),
+                'services': _list_services(),
             },
         )
         return code
@@ -249,7 +249,7 @@ def _run(args: SimpleNamespace) -> int:
             {
                 'generated_at': _utc_now(),
                 'action': action,
-                'services': list_services(),
+                'services': _list_services(),
                 **doctor,
             },
         )
@@ -272,7 +272,7 @@ def _run(args: SimpleNamespace) -> int:
         {
             'generated_at': _utc_now(),
             'action': action,
-            'services': list_services(),
+            'services': _list_services(),
             **recover,
         },
     )
@@ -398,7 +398,7 @@ def _run_doctor(  # noqa: PLR0913
     return {
         'exit_code': exit_code,
         'issues': issues,
-        'services': list_services(),
+        'services': _list_services(),
         'scheduler_status': scheduler_status,
         'startup_check_exit_code': startup_code,
         'audit_exit_code': audit_code,

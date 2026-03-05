@@ -8,7 +8,6 @@ from pathlib import Path
 
 from scripts.checks import check_execution_boundary as module
 
-
 # ============================================================================
 # Tests
 # ============================================================================
