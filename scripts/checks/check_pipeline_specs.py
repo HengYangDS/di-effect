@@ -14,11 +14,6 @@ from typing import Callable
 from typing import Iterable
 from typing import Tuple
 
-from di_effect_tooling.repo.pipeline_specs_policy import PIPELINE_SPECS_BUILDERS
-from di_effect_tooling.repo.pipeline_specs_policy import PIPELINE_SPECS_IGNORED_ISSUE_KEYS
-from di_effect_tooling.repo.pipeline_specs_policy import PIPELINE_SPECS_VALIDATION_PROFILE
-from di_effect_tooling.repo.pipeline_specs_policy import PIPELINE_SPECS_VALIDATION_STRICT
-
 if TYPE_CHECKING:
     from di_effect_data.pipeline.spec.core import PipelineSpec
 
@@ -53,12 +48,18 @@ def _resolve_builder(module_name: str, callable_name: str) -> Callable[..., 'Pip
     raise AttributeError(f'Invalid spec builder target: {module_name}:{callable_name}')
 
 
+def _load_policy_module():
+    """Load pipeline-spec policy module lazily after bootstrap."""
+    return import_module('di_effect_tooling.repo.pipeline_specs_policy')
+
+
 def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
     """Collect configured example pipeline specs."""
+    policy = _load_policy_module()
     db_path = base_dir / 'orders.db'
     csv_path = base_dir / 'orders.csv'
     collected = []
-    for label, module_name, callable_name, mode in PIPELINE_SPECS_BUILDERS:
+    for label, module_name, callable_name, mode in policy.PIPELINE_SPECS_BUILDERS:
         factory = _resolve_builder(module_name, callable_name)
         if mode == 'base_dir':
             collected.append((label, factory(base_dir)))
@@ -81,6 +82,7 @@ def _format_issue(label: str, issue) -> str:
 
 def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, Tuple[str, ...]]:
     """Validate specs under configured strictness/profile."""
+    policy = _load_policy_module()
     from di_effect_data.metadata_registry.constants import LEVEL_ERROR
     from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 
@@ -88,11 +90,11 @@ def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, 
     for label, spec in specs:
         issues = spec.validate(
             registry=DEFAULT_METADATA_REGISTRY,
-            strict=PIPELINE_SPECS_VALIDATION_STRICT,
-            profile=PIPELINE_SPECS_VALIDATION_PROFILE,
+            strict=policy.PIPELINE_SPECS_VALIDATION_STRICT,
+            profile=policy.PIPELINE_SPECS_VALIDATION_PROFILE,
         )
         for issue in issues:
-            if issue.key in PIPELINE_SPECS_IGNORED_ISSUE_KEYS:
+            if issue.key in policy.PIPELINE_SPECS_IGNORED_ISSUE_KEYS:
                 continue
             if issue.level == LEVEL_ERROR:
                 errors.append(_format_issue(label, issue))
