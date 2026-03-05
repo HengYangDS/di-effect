@@ -13,6 +13,7 @@ from functools import lru_cache
 from typing import Any
 from typing import Callable
 from typing import TypeVar
+from typing import cast
 
 # ============================================================================
 # Dependency Guard
@@ -23,17 +24,28 @@ try:
 except ImportError:
     _CacheCallable = TypeVar('_CacheCallable', bound=Callable[..., Any])
 
-    def cache(user_function: _CacheCallable) -> Callable[..., Any]:
-        """Fallback ``cache`` implementation backed by ``lru_cache``."""
-        return lru_cache(maxsize=None)(user_function)
+    def cache(user_function: _CacheCallable) -> _CacheCallable:
+        """Fallback ``cache`` implementation backed by ``lru_cache``.
+
+        Args:
+            user_function (_CacheCallable): Callable to memoize.
+
+        Returns:
+            _CacheCallable: Memoized callable with unbounded cache size.
+        """
+        return cast(_CacheCallable, lru_cache(maxsize=None)(user_function))
+
 
 try:
-    from functools import cached_property
+    from functools import cached_property as functools_cached_property
 except ImportError:
     try:
-        from backports.cached_property import cached_property
+        from backports.cached_property import cached_property as backports_cached_property
     except ImportError as exc:
         raise ImportError('backports.cached_property is required on Python < 3.8') from exc
+    cached_property = backports_cached_property
+else:
+    cached_property = functools_cached_property
 
 # ============================================================================
 # Exports

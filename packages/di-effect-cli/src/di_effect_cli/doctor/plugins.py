@@ -244,9 +244,10 @@ def _iter_entry_points(group: str) -> Iterable[object]:
     except (AttributeError, TypeError, ValueError):
         return []
     select = getattr(eps, 'select', None)
-    if callable(select):
+    select_fn = _optional_callable(select, message='entry_points.select')
+    if select_fn is not None:
         try:
-            return list(select(group=group))
+            return list(select_fn(group=group))
         except (AttributeError, TypeError, ValueError):
             return []
     if isinstance(eps, dict):
@@ -304,7 +305,7 @@ def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
 def _coerce_plugin(plugin: object, typer) -> Optional[object]:
     """Coerce plugin."""
     if isinstance(plugin, typer.Typer):
-        return cast(object, plugin)
+        return plugin
     plugin_factory = _optional_callable(plugin, message='plugin factory')
     if plugin_factory is not None:
         try:
@@ -375,7 +376,8 @@ def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List
             )
             continue
         loader = getattr(ep, 'load', None)
-        if not callable(loader):
+        loader_fn = _optional_callable(loader, message='entry point load')
+        if loader_fn is None:
             plugins.append(
                 PluginInfo(
                     name,
@@ -388,7 +390,7 @@ def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List
             )
             continue
         try:
-            loaded = loader()
+            loaded = loader_fn()
         except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
             plugins.append(
                 PluginInfo(
