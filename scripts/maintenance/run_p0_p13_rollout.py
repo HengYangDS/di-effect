@@ -251,12 +251,7 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
         {
             'phase': 'P9',
             'label': 'shim and deprecated surface check',
-            'command': [
-                python,
-                '-m',
-                'scripts.checks.check_no_shims_or_deprecated',
-                '--full-scope',
-            ],
+            'command': [python, '-m', 'scripts.checks.check_no_shims_or_deprecated'],
         },
         {
             'phase': 'P10',

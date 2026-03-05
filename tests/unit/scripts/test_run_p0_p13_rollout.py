@@ -40,6 +40,7 @@ def test_phase_commands_fast_uses_lightweight_controls():
     ci_row = next(row for row in commands if row['label'] == 'ci pipeline parity lane')
     ingest_row = next(row for row in commands if row['label'] == 'ingest external knowledge')
     diff_row = next(row for row in commands if row['label'] == 'convergence diff validation')
+    shim_row = next(row for row in commands if row['label'] == 'shim and deprecated surface check')
     assert '--no-exclusive' in doctor_row['command']
     assert '--no-exclusive' in doctor_strict_row['command']
     assert '--mode' in ci_row['command']
@@ -47,3 +48,4 @@ def test_phase_commands_fast_uses_lightweight_controls():
     assert '--max-sources' in ingest_row['command']
     assert '5' in ingest_row['command']
     assert '--tests-fast' in diff_row['command']
+    assert '--full-scope' not in shim_row['command']
