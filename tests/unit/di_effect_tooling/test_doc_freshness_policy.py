@@ -1,0 +1,44 @@
+"""Tests for doc freshness policy helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+
+from di_effect_tooling.repo import doc_freshness_policy
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_defaults_are_loaded():
+    assert doc_freshness_policy.DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG.startswith('.config/')
+    assert doc_freshness_policy.DOC_FRESHNESS_DEFAULT_CHANGED_ONLY is True
+    assert doc_freshness_policy.DOC_FRESHNESS_DATE_PREFIX_LEN == 10
+
+
+def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+    policy_path = tmp_path / 'doc_freshness.toml'
+    policy_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'governance_config = "./docs/policy.toml"',
+                'changed_only = false',
+                'date_prefix_len = 12',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_DOC_FRESHNESS_POLICY_PATH', str(policy_path))
+    module = importlib.reload(doc_freshness_policy)
+    try:
+        assert module.DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG == 'docs/policy.toml'
+        assert module.DOC_FRESHNESS_DEFAULT_CHANGED_ONLY is False
+        assert module.DOC_FRESHNESS_DATE_PREFIX_LEN == 12
+    finally:
+        monkeypatch.delenv('DI_EFFECT_DOC_FRESHNESS_POLICY_PATH', raising=False)
+        importlib.reload(module)

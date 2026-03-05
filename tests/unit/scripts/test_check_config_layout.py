@@ -286,6 +286,8 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing doc registry policy' in issue for issue in issues)
     assert any('Missing optional dependencies policy' in issue for issue in issues)
     assert any('Missing artifacts policy' in issue for issue in issues)
+    assert any('Missing doc freshness policy' in issue for issue in issues)
+    assert any('Missing pipeline specs policy' in issue for issue in issues)
 
 
 def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
@@ -319,5 +321,7 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'doc_registry.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'optional_dependencies.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'artifacts.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_freshness.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'pipeline_specs.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert issues == []

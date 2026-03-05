@@ -1,0 +1,45 @@
+﻿# Policy Externalization for Artifacts and Registry Checks
+
+## Date
+
+2026-03-05
+
+---
+
+## Summary
+
+- Externalized additional repository check defaults into TOML policy files under `.config/tooling/repo/`.
+- Added policy loader modules for artifacts, compat imports, doc registry, optional dependencies, doc freshness, and pipeline specs checks.
+- Updated check scripts and tests to consume the new policy-backed constants.
+- Kept strict gates aligned with section-governance, script-literal, and format-selection constraints.
+
+---
+
+## Impacted Modules
+
+- `.config/tooling/repo/artifacts.toml`
+- `.config/tooling/repo/compat_imports.toml`
+- `.config/tooling/repo/doc_registry.toml`
+- `.config/tooling/repo/optional_dependencies.toml`
+- `.config/tooling/repo/doc_freshness.toml`
+- `.config/tooling/repo/pipeline_specs.toml`
+- `packages/di-effect-tooling/src/di_effect_tooling/artifacts/policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/optional_dependencies_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_freshness_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/pipeline_specs_policy.py`
+- `scripts/checks/check_compat_imports.py`
+- `scripts/checks/check_doc_registry.py`
+- `scripts/checks/check_optional_dependencies.py`
+- `scripts/checks/check_doc_freshness.py`
+- `scripts/checks/check_pipeline_specs.py`
+
+---
+
+## Validation
+
+- `python -m scripts.checks.check_config_layout`
+- `python -m scripts.checks.check_script_literals`
+- `python -m scripts.run.run_mypy`
+- `python -m scripts.run.run_policy --mode full`

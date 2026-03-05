@@ -190,3 +190,11 @@ label = "optional dependencies policy"
 [[tooling_repo.required]]
 path = "artifacts.toml"
 label = "artifacts policy"
+
+[[tooling_repo.required]]
+path = "doc_freshness.toml"
+label = "doc freshness policy"
+
+[[tooling_repo.required]]
+path = "pipeline_specs.toml"
+label = "pipeline specs policy"

@@ -32,6 +32,9 @@ from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.doc_freshness_policy import DOC_FRESHNESS_DATE_PREFIX_LEN
+from di_effect_tooling.repo.doc_freshness_policy import DOC_FRESHNESS_DEFAULT_CHANGED_ONLY
+from di_effect_tooling.repo.doc_freshness_policy import DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -41,8 +44,8 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_GOVERNANCE = Path('.config/tooling/docs/governance.toml')
-DATE_PREFIX_LEN = 10
+DEFAULT_GOVERNANCE = Path(DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG)
+DATE_PREFIX_LEN = DOC_FRESHNESS_DATE_PREFIX_LEN
 
 # ============================================================================
 # CLI
@@ -65,7 +68,7 @@ def run(
         help='Governance config path.',
     ),
     changed_only: bool = typer.Option(
-        True,
+        DOC_FRESHNESS_DEFAULT_CHANGED_ONLY,
         '--changed-only/--all',
         help='Check changed/signal-driven docs only or all governed docs.',
     ),

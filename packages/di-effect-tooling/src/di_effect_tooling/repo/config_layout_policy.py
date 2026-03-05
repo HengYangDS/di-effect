@@ -151,6 +151,8 @@ _DEFAULT_TOOLING_REPO_REQUIRED_FILES = (
     ('doc_registry.toml', 'doc registry policy'),
     ('optional_dependencies.toml', 'optional dependencies policy'),
     ('artifacts.toml', 'artifacts policy'),
+    ('doc_freshness.toml', 'doc freshness policy'),
+    ('pipeline_specs.toml', 'pipeline specs policy'),
 )
 
 # ============================================================================

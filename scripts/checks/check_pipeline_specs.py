@@ -7,10 +7,17 @@
 import sys
 import tempfile
 from contextlib import suppress
+from importlib import import_module
 from pathlib import Path
 from typing import TYPE_CHECKING
+from typing import Callable
 from typing import Iterable
 from typing import Tuple
+
+from di_effect_tooling.repo.pipeline_specs_policy import PIPELINE_SPECS_BUILDERS
+from di_effect_tooling.repo.pipeline_specs_policy import PIPELINE_SPECS_IGNORED_ISSUE_KEYS
+from di_effect_tooling.repo.pipeline_specs_policy import PIPELINE_SPECS_VALIDATION_PROFILE
+from di_effect_tooling.repo.pipeline_specs_policy import PIPELINE_SPECS_VALIDATION_STRICT
 
 if TYPE_CHECKING:
     from di_effect_data.pipeline.spec.core import PipelineSpec
@@ -26,43 +33,44 @@ SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 # ============================================================================
 
 
-def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
-    """Return collect specs."""
-    from examples.advanced_production.feature_store import build_stage5_feature_store_spec
-    from examples.advanced_production.governance import build_stage2_governance_spec
-    from examples.advanced_production.monitoring import build_stage1_monitoring_spec
-    from examples.advanced_production.streaming import build_stage3_streaming_spec
-    from examples.cdc_and_pit.binlog_realtime import build_binlog_cdc_poc
-    from examples.cdc_and_pit.cdc_to_pit import build_cdc_pit_poc
-    from examples.data_fusion.multi_sink import build_multi_sink_poc
-    from examples.data_fusion.multi_source_fusion import build_multi_source_poc
-    from examples.data_fusion.multi_source_pit import build_multi_source_pit_poc
-    from examples.data_ingestion.hybrid_storage import build_db_to_object_store_poc
-    from examples.data_ingestion.hybrid_storage import build_object_store_to_db_poc
-    from examples.data_ingestion.rdbms_connector import build_rdbms_poc
-    from examples.dsl_and_pipelines.pipeline import build_spec
-    from examples.quant_scenarios._daily_factor_pipeline.airflow import (
-        _build_quant_daily_airflow_pipeline,
-    )
+def _resolve_builder(module_name: str, callable_name: str) -> Callable[..., 'PipelineSpec']:
+    """Resolve a spec builder from module and callable names.
 
+    Args:
+        module_name (str): Module path to import.
+        callable_name (str): Callable name to resolve in the module.
+
+    Returns:
+        Callable[..., PipelineSpec]: Spec builder callable.
+
+    Raises:
+        AttributeError: When the resolved target is missing or not callable.
+    """
+    module = import_module(module_name)
+    target = getattr(module, callable_name, None)
+    if callable(target):
+        return target
+    raise AttributeError(f'Invalid spec builder target: {module_name}:{callable_name}')
+
+
+def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
+    """Collect configured example pipeline specs."""
     db_path = base_dir / 'orders.db'
     csv_path = base_dir / 'orders.csv'
-    return (
-        ('multi_sink_poc', build_multi_sink_poc(base_dir)),
-        ('object_store_to_db_poc', build_object_store_to_db_poc(base_dir)),
-        ('db_to_object_store_poc', build_db_to_object_store_poc(base_dir)),
-        ('rdbms_poc', build_rdbms_poc(base_dir)),
-        ('multi_source_fusion_poc', build_multi_source_poc(base_dir, db_path, csv_path)),
-        ('multi_source_pit_poc', build_multi_source_pit_poc(base_dir)),
-        ('cdc_pit_poc', build_cdc_pit_poc(base_dir)),
-        ('binlog_cdc_pit_poc', build_binlog_cdc_poc(base_dir)),
-        ('quant_daily_airflow_pipeline', _build_quant_daily_airflow_pipeline()),
-        ('stage1_monitoring_spec', build_stage1_monitoring_spec()),
-        ('stage2_governance_spec', build_stage2_governance_spec()),
-        ('stage3_streaming_spec', build_stage3_streaming_spec()),
-        ('stage5_feature_store_spec', build_stage5_feature_store_spec()),
-        ('orchestration_minimal', build_spec()),
-    )
+    collected = []
+    for label, module_name, callable_name, mode in PIPELINE_SPECS_BUILDERS:
+        factory = _resolve_builder(module_name, callable_name)
+        if mode == 'base_dir':
+            collected.append((label, factory(base_dir)))
+            continue
+        if mode == 'base_dir_db_csv':
+            collected.append((label, factory(base_dir, db_path, csv_path)))
+            continue
+        if mode == 'no_args':
+            collected.append((label, factory()))
+            continue
+        raise ValueError(f'Unsupported pipeline spec builder mode: {mode}')
+    return tuple(collected)
 
 
 def _format_issue(label: str, issue) -> str:
@@ -72,7 +80,7 @@ def _format_issue(label: str, issue) -> str:
 
 
 def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, Tuple[str, ...]]:
-    """Validate specs."""
+    """Validate specs under configured strictness/profile."""
     from di_effect_data.metadata_registry.constants import LEVEL_ERROR
     from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 
@@ -80,14 +88,12 @@ def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, 
     for label, spec in specs:
         issues = spec.validate(
             registry=DEFAULT_METADATA_REGISTRY,
-            strict=True,
-            profile='base',
+            strict=PIPELINE_SPECS_VALIDATION_STRICT,
+            profile=PIPELINE_SPECS_VALIDATION_PROFILE,
         )
-        redundant = [issue for issue in issues if issue.key == 'edges.redundant']
-        if redundant:
-            errors.extend(_format_issue(label, issue) for issue in redundant)
-            continue
         for issue in issues:
+            if issue.key in PIPELINE_SPECS_IGNORED_ISSUE_KEYS:
+                continue
             if issue.level == LEVEL_ERROR:
                 errors.append(_format_issue(label, issue))
     return (len(errors) == 0), tuple(errors)

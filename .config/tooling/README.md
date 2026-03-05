@@ -38,6 +38,8 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Doc registry policy: `.config/tooling/repo/doc_registry.toml`.
 - Optional dependencies policy: `.config/tooling/repo/optional_dependencies.toml`.
 - Artifacts policy: `.config/tooling/repo/artifacts.toml`.
+- Doc freshness policy: `.config/tooling/repo/doc_freshness.toml`.
+- Pipeline specs policy: `.config/tooling/repo/pipeline_specs.toml`.
 - Format exception registry: `.config/tooling/repo/format_exceptions.toml`.
 - Section governance exception registry: `.config/tooling/repo/section_governance_exceptions.toml`.
 - Owner mapping registry: `.config/tooling/repo/owners.toml`.
@@ -66,3 +68,5 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - `DI_EFFECT_DOC_REGISTRY_POLICY_PATH` overrides doc-registry policy path.
 - `DI_EFFECT_OPTIONAL_DEPENDENCIES_POLICY_PATH` overrides optional-dependencies policy path.
 - `DI_EFFECT_ARTIFACT_POLICY_PATH` overrides artifacts policy path.
+- `DI_EFFECT_DOC_FRESHNESS_POLICY_PATH` overrides doc-freshness policy path.
+- `DI_EFFECT_PIPELINE_SPECS_POLICY_PATH` overrides pipeline-specs policy path.
