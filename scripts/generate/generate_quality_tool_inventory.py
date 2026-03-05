@@ -193,6 +193,36 @@ def _command_to_script_paths(command: Sequence[str]) -> List[str]:
     return sorted(set(paths))
 
 
+def _looks_like_python_executable(token: str) -> bool:
+    """Return True when token points to a Python executable."""
+    cleaned = token.strip().replace('\\', '/')
+    if not cleaned:
+        return False
+    name = Path(cleaned).name.lower()
+    return name.startswith('python')
+
+
+def _normalize_command_tokens(command: Sequence[str], *, root: Optional[Path] = None) -> List[str]:
+    """Normalize command tokens for cross-platform stability."""
+    root_prefix = ''
+    if root is not None:
+        root_prefix = root.resolve().as_posix().rstrip('/')
+    normalized: List[str] = []
+    for index, token in enumerate(command):
+        cleaned = token.strip().replace('\\', '/')
+        if not cleaned:
+            continue
+        if root_prefix:
+            prefix = root_prefix + '/'
+            if cleaned.lower().startswith(prefix.lower()):
+                cleaned = cleaned[len(prefix) :]
+        if index == 0 and _looks_like_python_executable(cleaned):
+            normalized.append('python')
+            continue
+        normalized.append(cleaned)
+    return normalized
+
+
 def _run_policy_list(root: Path, mode: str) -> dict:
     """Run run_policy --list --json for a specific mode."""
     command = [
@@ -262,7 +292,7 @@ def _collect_policy_inventory(root: Path) -> Dict[str, object]:
             if not isinstance(step, dict):
                 continue
             label = _safe_string(step.get('label'))
-            command = _string_list(step.get('command'))
+            command = _normalize_command_tokens(_string_list(step.get('command')), root=root)
             if not label or not command:
                 continue
             key = json.dumps({'label': label, 'command': command}, sort_keys=True)
@@ -476,7 +506,7 @@ def _collect_lint_config_inventory(root: Path) -> Dict[str, object]:
     lint_root = root / _LINT_CONFIG_ROOT
     files: List[str] = []
     if lint_root.exists():
-        for path in sorted(lint_root.rglob('*')):
+        for path in sorted(lint_root.rglob('*'), key=lambda item: item.as_posix().lower()):
             if not path.is_file():
                 continue
             files.append(path.relative_to(root).as_posix())
@@ -491,14 +521,20 @@ def _collect_script_inventory(
 ) -> Dict[str, object]:
     """Collect script coverage inventory for checks/run wrappers."""
     check_scripts = sorted(
-        path.relative_to(root).as_posix()
-        for path in (root / _CHECKS_ROOT).glob('*.py')
-        if path.is_file()
+        (
+            path.relative_to(root).as_posix()
+            for path in (root / _CHECKS_ROOT).glob('*.py')
+            if path.is_file()
+        ),
+        key=str.lower,
     )
     run_scripts = sorted(
-        path.relative_to(root).as_posix()
-        for path in (root / _RUN_ROOT).glob('run_*.py')
-        if path.is_file()
+        (
+            path.relative_to(root).as_posix()
+            for path in (root / _RUN_ROOT).glob('run_*.py')
+            if path.is_file()
+        ),
+        key=str.lower,
     )
     referenced = set()
     for step in policy_inventory.get('steps', []):

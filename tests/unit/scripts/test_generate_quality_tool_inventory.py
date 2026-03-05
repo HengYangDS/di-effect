@@ -51,6 +51,37 @@ def test_normalize_script_token_handles_module_and_path():
     )
 
 
+def test_normalize_command_tokens_collapses_python_executable():
+    command = module._normalize_command_tokens(  # noqa: SLF001
+        [
+            r'C:\Python312\python.exe',
+            '-m',
+            'scripts.run.run_policy',
+            '--mode',
+            'full',
+        ]
+    )
+    assert command[0] == 'python'
+    assert command[1:] == ['-m', 'scripts.run.run_policy', '--mode', 'full']
+
+
+def test_normalize_command_tokens_relativizes_repo_absolute_paths(tmp_path: Path):
+    absolute_repo_path = (tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core').as_posix()
+    command = module._normalize_command_tokens(  # noqa: SLF001
+        [
+            '/usr/local/bin/python',
+            'scripts/checks/check_typevar_imports.py',
+            absolute_repo_path,
+        ],
+        root=tmp_path,
+    )
+    assert command == [
+        'python',
+        'scripts/checks/check_typevar_imports.py',
+        'packages/di-effect-core/src/di_effect_core',
+    ]
+
+
 def test_render_markdown_contains_key_sections():
     markdown = module._render_markdown(  # noqa: SLF001
         {
