@@ -35,6 +35,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from scripts.maintenance import _refactor_ssot_signals as _ssot_signals
+from scripts.maintenance import _refactor_structural_signals as _structural_signals
 
 # ============================================================================
 # Config
@@ -79,7 +81,6 @@ DOMAIN_RULES = [
 
 PYTHON_PROFILE_PREFIXES: Tuple[str, ...] = ('packages/', 'scripts/', 'tools/', 'skills/')
 NON_SNAKE_RE = re.compile(r'^[a-z][a-z0-9_]*$')
-MARKDOWN_H1_RE = re.compile(r'^\s*#\s+(.+?)\s*$')
 DEPRECATED_MARKER_RE = re.compile(
     r'\b(deprecated|legacy|compatibility\s+shim|compat\s+shim|shim\s+layer|re-?export)\b',
     flags=re.IGNORECASE,
@@ -105,7 +106,6 @@ GENERIC_FRAGMENTATION_STEMS = {
     'types',
     'utils',
 }
-SSOT_SHADOW_DOC_EXCLUDE = {'README.md', 'INDEX.md'}
 DRY_MIN_BODY_LINES = 5
 DRY_MIN_BODY_CHARS = 120
 SEMANTIC_MIN_FUNCTION_LINES = 6
@@ -855,348 +855,26 @@ def _collect_dry_duplicate_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect DRY duplicate-function-body signals."""
-    groups: Dict[str, List[Dict[str, object]]] = defaultdict(list)
-    for profile in profiles:
-        path = str(profile.get('path') or '')
-        domain = str(profile.get('domain') or _classify_domain(path))
-        payloads = profile.get('function_bodies')
-        if not isinstance(payloads, list):
-            continue
-        for payload in payloads:
-            if not isinstance(payload, dict):
-                continue
-            digest = str(payload.get('digest') or '')
-            if not digest:
-                continue
-            groups[digest].append(
-                {
-                    'path': path,
-                    'domain': domain,
-                    'body_lines': int(payload.get('body_lines') or 0),
-                    'name': str(payload.get('name') or ''),
-                }
-            )
-
-    path_buckets: Dict[str, Dict[str, object]] = {}
-    for rows in groups.values():
-        files = sorted({str(item.get('path') or '') for item in rows if item.get('path')})
-        if len(files) < 2:
-            continue
-        domains = sorted(
-            {str(item.get('domain') or '') for item in rows if str(item.get('domain') or '')}
-        )
-        max_body_lines = max(int(item.get('body_lines') or 0) for item in rows)
-        if len(files) == 2 and max_body_lines < 12:
-            continue
-        function_names = sorted({str(item.get('name') or '') for item in rows if item.get('name')})
-        for path in files:
-            bucket = path_buckets.get(path)
-            if bucket is None:
-                bucket = {
-                    'path': path,
-                    'domain': _classify_domain(path),
-                    'group_count': 0,
-                    'max_group_size': 0,
-                    'max_body_lines': 0,
-                    'domain_span': 0,
-                    'sample_paths': [],
-                    'sample_functions': [],
-                }
-                path_buckets[path] = bucket
-            bucket['group_count'] = int(bucket.get('group_count') or 0) + 1
-            bucket['max_group_size'] = max(int(bucket.get('max_group_size') or 0), len(files))
-            bucket['max_body_lines'] = max(int(bucket.get('max_body_lines') or 0), max_body_lines)
-            bucket['domain_span'] = max(int(bucket.get('domain_span') or 0), len(domains))
-            sample_paths = {str(value) for value in bucket.get('sample_paths', [])}
-            sample_paths.update(files[:6])
-            bucket['sample_paths'] = sorted(sample_paths)[:6]
-            sample_functions = {str(value) for value in bucket.get('sample_functions', [])}
-            sample_functions.update(function_names[:6])
-            bucket['sample_functions'] = sorted(sample_functions)[:6]
-
-    signals: List[Dict[str, object]] = []
-    for path, bucket in sorted(path_buckets.items(), key=lambda item: item[0]):
-        group_count = int(bucket.get('group_count') or 0)
-        max_group_size = int(bucket.get('max_group_size') or 0)
-        max_body_lines = int(bucket.get('max_body_lines') or 0)
-        domain_span = int(bucket.get('domain_span') or 0)
-        score = min(
-            34,
-            8 + group_count * 3 + max_group_size + max(0, (max_body_lines - 8) // 8),
-        )
-        action = (
-            'unify-shared-substrate'
-            if max_group_size >= 4 and domain_span >= 2
-            else 'extract-shared-kernel'
-        )
-        destructive = max_group_size >= 5 or (
-            action == 'unify-shared-substrate' and group_count >= 2
-        )
-        signals.append(
-            {
-                'key': path,
-                'path': path,
-                'domain': str(bucket.get('domain') or _classify_domain(path)),
-                'signal': 'dry_duplicate_logic',
-                'score': score,
-                'destructive_candidate': destructive,
-                'details': {
-                    'group_count': group_count,
-                    'duplicate_group_size': max_group_size,
-                    'max_body_lines': max_body_lines,
-                    'domain_span': domain_span,
-                    'sample_paths': list(bucket.get('sample_paths') or []),
-                    'sample_functions': list(bucket.get('sample_functions') or []),
-                },
-                'action': action,
-            }
-        )
-    return signals
+    return _structural_signals._collect_dry_duplicate_signals(profiles)
 
 
 def _collect_semantic_clone_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect cross-file semantic-clone clusters for abstraction/unification opportunities."""
-    groups: Dict[str, List[Dict[str, object]]] = defaultdict(list)
-    for profile in profiles:
-        path = str(profile.get('path') or '')
-        if not path:
-            continue
-        domain = str(profile.get('domain') or _classify_domain(path))
-        payloads = profile.get('semantic_signatures')
-        if not isinstance(payloads, list):
-            continue
-        for payload in payloads:
-            if not isinstance(payload, dict):
-                continue
-            digest = str(payload.get('digest') or '')
-            if not digest:
-                continue
-            groups[digest].append(
-                {
-                    'path': path,
-                    'domain': domain,
-                    'line_count': int(payload.get('line_count') or 0),
-                    'branch_count': int(payload.get('branch_count') or 0),
-                    'name': str(payload.get('name') or ''),
-                }
-            )
-
-    path_buckets: Dict[str, Dict[str, object]] = {}
-    for rows in groups.values():
-        files = sorted({str(item.get('path') or '') for item in rows if item.get('path')})
-        domains = sorted(
-            {str(item.get('domain') or '') for item in rows if str(item.get('domain') or '')}
-        )
-        if len(files) < 3 or len(domains) < 2:
-            continue
-        max_lines = max(int(item.get('line_count') or 0) for item in rows)
-        max_branches = max(int(item.get('branch_count') or 0) for item in rows)
-        if max_lines < 10 and max_branches < 3:
-            continue
-        function_names = sorted({str(item.get('name') or '') for item in rows if item.get('name')})
-        for path in files:
-            bucket = path_buckets.get(path)
-            if bucket is None:
-                bucket = {
-                    'path': path,
-                    'domain': _classify_domain(path),
-                    'cluster_count': 0,
-                    'max_cluster_size': 0,
-                    'max_domain_count': 0,
-                    'max_lines': 0,
-                    'max_branches': 0,
-                    'sample_paths': [],
-                    'sample_functions': [],
-                }
-                path_buckets[path] = bucket
-            bucket['cluster_count'] = int(bucket.get('cluster_count') or 0) + 1
-            bucket['max_cluster_size'] = max(int(bucket.get('max_cluster_size') or 0), len(files))
-            bucket['max_domain_count'] = max(
-                int(bucket.get('max_domain_count') or 0),
-                len(domains),
-            )
-            bucket['max_lines'] = max(int(bucket.get('max_lines') or 0), max_lines)
-            bucket['max_branches'] = max(int(bucket.get('max_branches') or 0), max_branches)
-            sample_paths = {str(value) for value in bucket.get('sample_paths', [])}
-            sample_paths.update(files[:8])
-            bucket['sample_paths'] = sorted(sample_paths)[:8]
-            sample_functions = {str(value) for value in bucket.get('sample_functions', [])}
-            sample_functions.update(function_names[:8])
-            bucket['sample_functions'] = sorted(sample_functions)[:8]
-
-    signals: List[Dict[str, object]] = []
-    for path, bucket in sorted(path_buckets.items(), key=lambda item: item[0]):
-        cluster_count = int(bucket.get('cluster_count') or 0)
-        max_cluster_size = int(bucket.get('max_cluster_size') or 0)
-        max_domain_count = int(bucket.get('max_domain_count') or 0)
-        max_lines = int(bucket.get('max_lines') or 0)
-        max_branches = int(bucket.get('max_branches') or 0)
-        score = min(
-            36,
-            10
-            + cluster_count * 3
-            + max_cluster_size
-            + max(0, max_domain_count - 1) * 2
-            + max(0, (max_lines - 12) // 8)
-            + max(0, max_branches - 3),
-        )
-        action = (
-            'unify-shared-substrate'
-            if (
-                (max_cluster_size >= 4 and max_domain_count >= 2)
-                or (max_cluster_size >= 3 and max_domain_count >= 3)
-            )
-            else 'extract-shared-kernel'
-        )
-        destructive = (
-            max_cluster_size >= 6
-            or (max_cluster_size >= 5 and max_domain_count >= 3)
-            or (cluster_count >= 3 and action == 'unify-shared-substrate')
-        )
-        signals.append(
-            {
-                'key': path,
-                'path': path,
-                'domain': str(bucket.get('domain') or _classify_domain(path)),
-                'signal': 'semantic_clone_cluster',
-                'score': score,
-                'destructive_candidate': destructive,
-                'details': {
-                    'cluster_count': cluster_count,
-                    'max_cluster_size': max_cluster_size,
-                    'max_domain_count': max_domain_count,
-                    'max_lines': max_lines,
-                    'max_branches': max_branches,
-                    'sample_paths': list(bucket.get('sample_paths') or []),
-                    'sample_functions': list(bucket.get('sample_functions') or []),
-                },
-                'action': action,
-            }
-        )
-    return signals
+    return _structural_signals._collect_semantic_clone_signals(profiles)
 
 
 def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
     """Collect SOLID/SRP structural signals for oversized responsibility surfaces."""
-    signals: List[Dict[str, object]] = []
-    for profile in profiles:
-        path = str(profile.get('path') or '')
-        if not path:
-            continue
-        loc = int(profile.get('loc') or 0)
-        public_defs = int(profile.get('public_defs') or 0)
-        functions = int(profile.get('functions') or 0)
-        classes = int(profile.get('classes') or 0)
-        branch_count = int(profile.get('branch_count') or 0)
-        max_function_branches = int(profile.get('max_function_branches') or 0)
-        srp_surface = loc >= 380 and public_defs >= 14
-        complex_surface = max_function_branches >= 20 or (branch_count >= 120 and public_defs >= 10)
-        if not (srp_surface or complex_surface):
-            continue
-        score = min(
-            40,
-            10
-            + max(0, public_defs - 12) * 2
-            + max(0, (loc - 320) // 120)
-            + max(0, (max_function_branches - 12) // 3)
-            + max(0, (branch_count - 50) // 15),
-        )
-        destructive = (
-            public_defs >= 24 or loc >= 900 or max_function_branches >= 24 or branch_count >= 150
-        )
-        signals.append(
-            {
-                'key': path,
-                'path': path,
-                'domain': str(profile.get('domain') or _classify_domain(path)),
-                'signal': 'solid_srp_breach',
-                'score': score,
-                'destructive_candidate': destructive,
-                'details': {
-                    'loc': loc,
-                    'public_defs': public_defs,
-                    'functions': functions,
-                    'classes': classes,
-                    'branch_count': branch_count,
-                    'max_function_branches': max_function_branches,
-                },
-                'action': (
-                    'split-by-responsibility-destructive'
-                    if destructive
-                    else 'split-by-responsibility'
-                ),
-            }
-        )
-    return signals
+    return _structural_signals._collect_solid_signals(profiles)
 
 
 def _collect_shim_reexport_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect no-deprecated/no-shim signals."""
-    signals: List[Dict[str, object]] = []
-    for profile in profiles:
-        path = str(profile.get('path') or '')
-        if not path or not path.startswith(('packages/', 'scripts/')):
-            continue
-        loc = int(profile.get('loc') or 0)
-        imports = int(profile.get('imports') or 0)
-        has_all = bool(profile.get('has_all', False))
-        import_only = bool(profile.get('import_only', False))
-        deprecated_hits = int(profile.get('deprecated_hits') or 0)
-        public_defs = int(profile.get('public_defs') or 0)
-        functions = int(profile.get('functions') or 0)
-        classes = int(profile.get('classes') or 0)
-        domain = str(profile.get('domain') or _classify_domain(path))
-        thin_export_surface = (
-            has_all
-            and imports >= 2
-            and public_defs == 0
-            and functions == 0
-            and classes == 0
-            and loc <= 220
-        )
-
-        if (import_only and has_all and imports >= 2 and loc <= 160) or thin_export_surface:
-            score = min(30, 8 + imports * 3 + (2 if thin_export_surface and not import_only else 0))
-            signals.append(
-                {
-                    'key': path,
-                    'path': path,
-                    'domain': domain,
-                    'signal': 'reexport_shim_surface',
-                    'score': score,
-                    'destructive_candidate': True,
-                    'details': {
-                        'imports': imports,
-                        'has_all': has_all,
-                        'loc': loc,
-                        'import_only': import_only,
-                        'thin_export_surface': thin_export_surface,
-                        'public_defs': public_defs,
-                        'functions': functions,
-                        'classes': classes,
-                    },
-                    'action': 'remove-reexport-shims',
-                }
-            )
-        if deprecated_hits >= 2:
-            score = min(24, 8 + deprecated_hits * 3)
-            signals.append(
-                {
-                    'key': path,
-                    'path': path,
-                    'domain': domain,
-                    'signal': 'deprecated_surface',
-                    'score': score,
-                    'destructive_candidate': deprecated_hits >= 4,
-                    'details': {'deprecated_hits': deprecated_hits, 'loc': loc},
-                    'action': 'remove-deprecated-surface',
-                }
-            )
-    return signals
+    return _structural_signals._collect_shim_reexport_signals(profiles)
 
 
 def _collect_mece_fragmentation_signals(
@@ -1528,87 +1206,7 @@ def _collect_style_drift_signals(profiles: Sequence[Dict[str, object]]) -> List[
 
 def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
     """Collect SSOT shadow-surface signals for docs naming overlaps."""
-    ssot: Dict[str, List[str]] = defaultdict(list)
-    other_docs: Dict[str, List[str]] = defaultdict(list)
-    ssot_titles: Dict[str, List[str]] = defaultdict(list)
-    other_titles: Dict[str, List[str]] = defaultdict(list)
-    for path in iter_repo_paths_by_suffix(root, suffixes=('.md',)):
-        rel = _to_repo_relative(root, path)
-        if not rel:
-            continue
-        if rel.startswith('var/'):
-            continue
-        if not rel.startswith('docs/'):
-            continue
-        name = Path(rel).name
-        if name in SSOT_SHADOW_DOC_EXCLUDE:
-            continue
-        title_key = _markdown_primary_heading_key(path)
-        if rel.startswith('docs/ssot/'):
-            ssot[name].append(rel)
-            if title_key:
-                ssot_titles[title_key].append(rel)
-        else:
-            other_docs[name].append(rel)
-            if title_key:
-                other_titles[title_key].append(rel)
-
-    signals: List[Dict[str, object]] = []
-    overlap_names = sorted(set(ssot.keys()).intersection(other_docs.keys()))
-    for name in overlap_names:
-        ssot_paths = sorted(ssot.get(name, []))
-        doc_paths = sorted(other_docs.get(name, []))
-        overlap = len(ssot_paths) + len(doc_paths)
-        if overlap < 3:
-            continue
-        score = min(22, 8 + overlap * 2)
-        signals.append(
-            {
-                'key': '__domain__/docs-governance/ssot-shadow/{0}'.format(name.lower()),
-                'path': None,
-                'domain': 'docs-governance',
-                'signal': 'ssot_shadow_surface',
-                'score': score,
-                'destructive_candidate': overlap >= 6,
-                'details': {
-                    'name': name,
-                    'ssot_count': len(ssot_paths),
-                    'docs_count': len(doc_paths),
-                    'ssot_sample': ssot_paths[:4],
-                    'docs_sample': doc_paths[:4],
-                },
-                'action': 'consolidate-ssot-authority',
-            }
-        )
-    overlap_titles = sorted(set(ssot_titles.keys()).intersection(other_titles.keys()))
-    for title_key in overlap_titles:
-        ssot_paths = sorted(ssot_titles.get(title_key, []))
-        doc_paths = sorted(other_titles.get(title_key, []))
-        overlap = len(ssot_paths) + len(doc_paths)
-        if overlap < 2:
-            continue
-        score = min(22, 7 + overlap * 3)
-        signals.append(
-            {
-                'key': '__domain__/docs-governance/ssot-shadow-title/{0}'.format(
-                    _slugify_shadow_key(title_key)
-                ),
-                'path': None,
-                'domain': 'docs-governance',
-                'signal': 'ssot_shadow_surface',
-                'score': score,
-                'destructive_candidate': overlap >= 5,
-                'details': {
-                    'title': title_key,
-                    'ssot_count': len(ssot_paths),
-                    'docs_count': len(doc_paths),
-                    'ssot_sample': ssot_paths[:4],
-                    'docs_sample': doc_paths[:4],
-                },
-                'action': 'consolidate-ssot-authority',
-            }
-        )
-    return signals
+    return _ssot_signals._collect_ssot_shadow_signals(root)
 
 
 def _collect_ssot_churn_overlap_signals(
@@ -2087,39 +1685,12 @@ def _normalize_path(value: str) -> str:
 
 def _markdown_primary_heading_key(path: Path) -> Optional[str]:
     """Return normalized first markdown H1 heading, excluding front matter."""
-    try:
-        lines = read_text(path, encoding='utf-8', errors='replace').splitlines()
-    except OSError:
-        return None
-    index = 0
-    while index < len(lines) and not lines[index].strip():
-        index += 1
-    if index < len(lines) and lines[index].strip() == '---':
-        index += 1
-        while index < len(lines):
-            if lines[index].strip() == '---':
-                index += 1
-                break
-            index += 1
-    while index < len(lines):
-        line = lines[index].strip()
-        index += 1
-        if not line:
-            continue
-        match = MARKDOWN_H1_RE.match(line)
-        if not match:
-            continue
-        heading = match.group(1)
-        heading = re.sub(r'[`*_~<>\[\]\(\)]', ' ', heading)
-        heading = re.sub(r'\s+', ' ', heading).strip().lower()
-        return heading or None
-    return None
+    return _ssot_signals._markdown_primary_heading_key(path)
 
 
 def _slugify_shadow_key(value: str) -> str:
     """Build stable slug token for SSOT shadow keys."""
-    token = re.sub(r'[^a-z0-9]+', '-', value.lower()).strip('-')
-    return token or 'unknown'
+    return _ssot_signals._slugify_shadow_key(value)
 
 
 def _extract_issue_path(issue: str) -> Optional[str]:

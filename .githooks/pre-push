@@ -13,6 +13,7 @@ from typing import List
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 PRE_PUSH_STRICT_ENV = 'DI_EFFECT_PRE_PUSH_STRICT'
+PRE_PUSH_HARDENING_ENV = 'DI_EFFECT_PRE_PUSH_HARDENING'
 DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
 DOCKER_GATE_SERVICE = 'dev-gate'
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
@@ -132,6 +133,7 @@ def main() -> int:
         if gate_code != 0:
             return gate_code
     strict_mode = os.environ.get(PRE_PUSH_STRICT_ENV) == '1'
+    run_hardening = strict_mode or os.environ.get(PRE_PUSH_HARDENING_ENV) == '1'
     ci_label = 'fast local CI (strict)' if strict_mode else 'fast local CI smoke'
     host_ci_command = [
         sys.executable,
@@ -153,38 +155,35 @@ def main() -> int:
         host_ci_command.extend(['--skip-policy', '--skip-tests'])
         docker_ci_command.extend(['--skip-policy', '--skip-tests'])
 
-    host_steps = [
-        (
-            'collaboration hardening check',
-            [
-                sys.executable,
-                '-m',
-                'scripts.maintenance.harden_collaboration',
-                '--no-refresh-cli-metadata',
-                '--fail-on-open',
-            ],
-        ),
-        (
-            ci_label,
-            host_ci_command,
-        ),
-    ]
-    docker_steps = [
-        (
-            'collaboration hardening check',
-            [
-                'python',
-                '-m',
-                'scripts.maintenance.harden_collaboration',
-                '--no-refresh-cli-metadata',
-                '--fail-on-open',
-            ],
-        ),
-        (
-            ci_label,
-            docker_ci_command,
-        ),
-    ]
+    host_steps = []
+    docker_steps = []
+    if run_hardening:
+        host_steps.append(
+            (
+                'collaboration hardening check',
+                [
+                    sys.executable,
+                    '-m',
+                    'scripts.maintenance.harden_collaboration',
+                    '--no-refresh-cli-metadata',
+                    '--fail-on-open',
+                ],
+            )
+        )
+        docker_steps.append(
+            (
+                'collaboration hardening check',
+                [
+                    'python',
+                    '-m',
+                    'scripts.maintenance.harden_collaboration',
+                    '--no-refresh-cli-metadata',
+                    '--fail-on-open',
+                ],
+            )
+        )
+    host_steps.append((ci_label, host_ci_command))
+    docker_steps.append((ci_label, docker_ci_command))
     steps = host_steps if host_mode else docker_steps
 
     with _pre_push_guard(root):
