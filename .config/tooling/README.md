@@ -34,6 +34,10 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - CLI framework policy: `.config/tooling/repo/cli_framework.toml`.
 - Diff coverage policy: `.config/tooling/repo/diff_coverage.toml`.
 - Doc format policy: `.config/tooling/repo/doc_format.toml`.
+- Compat imports policy: `.config/tooling/repo/compat_imports.toml`.
+- Doc registry policy: `.config/tooling/repo/doc_registry.toml`.
+- Optional dependencies policy: `.config/tooling/repo/optional_dependencies.toml`.
+- Artifacts policy: `.config/tooling/repo/artifacts.toml`.
 - Format exception registry: `.config/tooling/repo/format_exceptions.toml`.
 - Section governance exception registry: `.config/tooling/repo/section_governance_exceptions.toml`.
 - Owner mapping registry: `.config/tooling/repo/owners.toml`.
@@ -58,3 +62,7 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - `DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH` overrides cli-framework policy path.
 - `DI_EFFECT_DIFF_COVERAGE_POLICY_PATH` overrides diff-coverage policy path.
 - `DI_EFFECT_DOC_FORMAT_POLICY_PATH` overrides doc-format policy path.
+- `DI_EFFECT_COMPAT_IMPORTS_POLICY_PATH` overrides compat-imports policy path.
+- `DI_EFFECT_DOC_REGISTRY_POLICY_PATH` overrides doc-registry policy path.
+- `DI_EFFECT_OPTIONAL_DEPENDENCIES_POLICY_PATH` overrides optional-dependencies policy path.
+- `DI_EFFECT_ARTIFACT_POLICY_PATH` overrides artifacts policy path.

@@ -174,3 +174,19 @@ label = "diff coverage policy"
 [[tooling_repo.required]]
 path = "doc_format.toml"
 label = "doc format policy"
+
+[[tooling_repo.required]]
+path = "compat_imports.toml"
+label = "compat imports policy"
+
+[[tooling_repo.required]]
+path = "doc_registry.toml"
+label = "doc registry policy"
+
+[[tooling_repo.required]]
+path = "optional_dependencies.toml"
+label = "optional dependencies policy"
+
+[[tooling_repo.required]]
+path = "artifacts.toml"
+label = "artifacts policy"

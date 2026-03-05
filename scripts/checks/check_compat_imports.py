@@ -1,10 +1,9 @@
-"""Reject disallowed di_effect_compat import paths."""
+"""Reject disallowed ``di_effect_compat`` import paths."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import re
 import sys
 from pathlib import Path
 from typing import Iterable
@@ -15,6 +14,13 @@ from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_BACKPORT_IMPORT_PATTERN
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_DOT_PATTERN
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_MODULES
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_EXTRA_PATHS
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_IMPORT_LINE_PATTERN
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_SCRIPT_TOML_IMPORT_PATTERN
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_STDLIB_IMPORT_PATTERN
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.root import repo_root
 
@@ -24,43 +30,13 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DISALLOWED_MODULES = {
-    'patches',
-}
-
-DISALLOWED_DOT_PATTERN = re.compile(
-    r'di_effect_compat\.(%s)\b' % '|'.join(sorted(DISALLOWED_MODULES))
-)
-IMPORT_LINE_PATTERN = re.compile(r'^\s*from\s+di_effect_compat\s+import\s+(.+)$')
-
-DISALLOWED_BACKPORTS = {
-    'async_generator',
-    'backports',
-    'backports.cached_property',
-    'backports.zoneinfo',
-    'graphlib_backport',
-    'importlib_metadata',
-    'importlib_resources',
-    'singledispatchmethod',
-    'tomli',
-}
-
-BACKPORT_IMPORT_PATTERN = re.compile(
-    r'^\s*(from|import)\s+({0})(\s+|\.|$)'.format('|'.join(sorted(DISALLOWED_BACKPORTS)))
-)
-
-DISALLOWED_STDLIB = {
-    'dataclasses',
-}
-
-STDLIB_IMPORT_PATTERN = re.compile(
-    r'^\s*(from|import)\s+({0})(\s+|\.|$)'.format('|'.join(sorted(DISALLOWED_STDLIB)))
-)
-
-SCRIPT_TOML_MODULES = ('toml', 'tomli', 'tomllib')
-SCRIPT_TOML_IMPORT_PATTERN = re.compile(
-    r'^\s*(from|import)\s+({0})(\s+|\.|$)'.format('|'.join(SCRIPT_TOML_MODULES))
-)
+DISALLOWED_MODULES = set(COMPAT_IMPORTS_DISALLOWED_MODULES)
+DISALLOWED_DOT_PATTERN = COMPAT_IMPORTS_DISALLOWED_DOT_PATTERN
+IMPORT_LINE_PATTERN = COMPAT_IMPORTS_IMPORT_LINE_PATTERN
+BACKPORT_IMPORT_PATTERN = COMPAT_IMPORTS_BACKPORT_IMPORT_PATTERN
+STDLIB_IMPORT_PATTERN = COMPAT_IMPORTS_STDLIB_IMPORT_PATTERN
+SCRIPT_TOML_IMPORT_PATTERN = COMPAT_IMPORTS_SCRIPT_TOML_IMPORT_PATTERN
+EXTRA_PATHS = COMPAT_IMPORTS_EXTRA_PATHS
 
 # ============================================================================
 # Helpers
@@ -126,8 +102,7 @@ def main() -> int:
     targets: List[Path] = []
     for src in package_src_paths(root):
         targets.append(src)
-    extras = ('tests', 'scripts', 'examples', 'tools')
-    for extra in extras:
+    for extra in EXTRA_PATHS:
         extra_path = root / extra
         if extra_path.exists():
             targets.append(extra_path)

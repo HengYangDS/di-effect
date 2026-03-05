@@ -1,0 +1,32 @@
+# ============================================================================
+# Compat Imports Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[scan]
+extra_paths = [
+  "tests",
+  "scripts",
+  "examples",
+  "tools",
+]
+
+[rules]
+disallowed_modules = ["patches"]
+disallowed_backports = [
+  "async_generator",
+  "backports",
+  "backports.cached_property",
+  "backports.zoneinfo",
+  "graphlib_backport",
+  "importlib_metadata",
+  "importlib_resources",
+  "singledispatchmethod",
+  "tomli",
+]
+disallowed_stdlib = ["dataclasses"]
+script_toml_modules = ["toml", "tomli", "tomllib"]

@@ -11,7 +11,6 @@ Exit codes:
 # Imports
 # ============================================================================
 
-import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -34,6 +33,14 @@ from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.docs.paths import resolve_docs_root
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_ALLOWED_STATUS
+from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS
+from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_DEFAULT_DOMAIN_MAP
+from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_DEFAULT_REGISTRY
+from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_DEFAULT_ROOT
+from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_DOC_ID_RE
+from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_DOMAIN_MAP_COLS
+from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_REGISTRY_COLS
 from di_effect_tooling.repo.pythonpath import apply_sys_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -44,10 +51,11 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-DOC_ID_RE = re.compile(r'^DOC-[A-Z]+-\d{3}$')
-ALLOWED_STATUS = {'Accepted', 'Active', 'Complete', 'Draft', 'Superseded'}
-DOMAIN_MAP_COLS = 3
-REGISTRY_COLS = 5
+DOC_ID_RE = DOC_REGISTRY_DOC_ID_RE
+ALLOWED_STATUS = set(DOC_REGISTRY_ALLOWED_STATUS)
+DOMAIN_MAP_COLS = DOC_REGISTRY_DOMAIN_MAP_COLS
+REGISTRY_COLS = DOC_REGISTRY_REGISTRY_COLS
+COVERAGE_EXCLUDE_DIRS = set(DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS)
 
 # ============================================================================
 # CLI
@@ -66,9 +74,9 @@ _PATHS_ARG = typer.Argument(
 @app.command()
 def run(
     ctx: typer.Context,
-    root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
+    root: str = typer.Option(DOC_REGISTRY_DEFAULT_ROOT, '--root', help='Root directory to scan.'),
     registry: str = typer.Option(
-        'docs/ssot/REGISTRY.md',
+        DOC_REGISTRY_DEFAULT_REGISTRY,
         '--registry',
         help='Registry file path.',
     ),
@@ -150,14 +158,7 @@ def _parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
             header_index = idx
             break
     if header_index is None:
-        return [
-            ('guides/data-platform/', 'DATA'),
-            ('guides/', 'GUIDE'),
-            ('core/', 'CORE'),
-            ('adr/', 'ADR'),
-            ('planning/', 'PLAN'),
-            ('', 'ROOT'),
-        ]
+        return list(DOC_REGISTRY_DEFAULT_DOMAIN_MAP)
 
     entries: List[Tuple[str, str]] = []
     for line in lines[header_index + 1 :]:
@@ -257,7 +258,12 @@ def _validate_coverage(
     """Validate registry coverage against markdown files on disk."""
     errors: List[str] = []
     registry_paths = {entry.path for entry in entries}
-    for path in _iter_md_files(root, exclude_dirs={'archives'}, paths=paths, repo=repo):
+    for path in _iter_md_files(
+        root,
+        exclude_dirs=COVERAGE_EXCLUDE_DIRS,
+        paths=paths,
+        repo=repo,
+    ):
         rel = path.relative_to(root).as_posix()
         if rel not in registry_paths:
             errors.append(f'Missing registry entry for: {rel}')

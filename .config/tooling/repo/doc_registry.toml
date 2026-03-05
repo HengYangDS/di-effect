@@ -1,0 +1,49 @@
+# ============================================================================
+# Doc Registry Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[defaults]
+root = "docs/ssot"
+registry = "docs/ssot/REGISTRY.md"
+
+[validation]
+doc_id_pattern = "^DOC-[A-Z]+-\\d{3}$"
+allowed_statuses = [
+  "Accepted",
+  "Active",
+  "Complete",
+  "Draft",
+  "Superseded",
+]
+domain_map_cols = 3
+registry_cols = 5
+coverage_exclude_dirs = ["archives"]
+
+[[domain_map.fallback]]
+prefix = "guides/data-platform/"
+code = "DATA"
+
+[[domain_map.fallback]]
+prefix = "guides/"
+code = "GUIDE"
+
+[[domain_map.fallback]]
+prefix = "core/"
+code = "CORE"
+
+[[domain_map.fallback]]
+prefix = "adr/"
+code = "ADR"
+
+[[domain_map.fallback]]
+prefix = "planning/"
+code = "PLAN"
+
+[[domain_map.fallback]]
+prefix = ""
+code = "ROOT"

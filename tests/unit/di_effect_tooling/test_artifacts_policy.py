@@ -1,0 +1,46 @@
+"""Tests for artifacts policy helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+
+from di_effect_tooling.artifacts import policy as artifacts_policy
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_defaults_are_loaded():
+    assert artifacts_policy.VAR_ARTIFACT_SUBDIRS == ('docs', 'e2e')
+    assert 'tools/airflow/logs' in artifacts_policy.TOOLS_STATE_PATTERNS
+    assert artifacts_policy.TOOLS_CACHE_PATTERNS == ('tools/**/__pycache__',)
+
+
+def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+    policy_path = tmp_path / 'artifacts.toml'
+    policy_path.write_text(
+        '\n'.join(
+            [
+                '[var]',
+                'artifact_subdirs = ["reports"]',
+                '',
+                '[tools]',
+                'state_patterns = ["tools/x/state"]',
+                'cache_patterns = ["tools/x/cache"]',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_ARTIFACT_POLICY_PATH', str(policy_path))
+    module = importlib.reload(artifacts_policy)
+    try:
+        assert module.VAR_ARTIFACT_SUBDIRS == ('reports',)
+        assert module.TOOLS_STATE_PATTERNS == ('tools/x/state',)
+        assert module.TOOLS_CACHE_PATTERNS == ('tools/x/cache',)
+    finally:
+        monkeypatch.delenv('DI_EFFECT_ARTIFACT_POLICY_PATH', raising=False)
+        importlib.reload(module)

@@ -1,0 +1,15 @@
+# ============================================================================
+# Optional Dependencies Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[scan]
+optional_usage_regex = "(?:optional|require_optional)\\(\\s*['\\\"]([^'\\\"]+)['\\\"]"
+
+[[ignore_unused]]
+package = "di-effect-compat"
+deps = ["immutables"]

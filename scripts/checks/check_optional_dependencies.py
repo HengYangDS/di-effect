@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -26,7 +25,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import COMPAT_PACKAGE
+from di_effect_tooling.repo.optional_dependencies_policy import OPTIONAL_DEPENDENCIES_IGNORE_UNUSED
+from di_effect_tooling.repo.optional_dependencies_policy import OPTIONAL_DEPENDENCIES_USAGE_PATTERN
 from di_effect_tooling.repo.packages import iter_package_dirs as _iter_package_dirs
 from di_effect_tooling.repo.root import repo_root
 
@@ -37,9 +37,10 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-OPTIONAL_PATTERN = re.compile(r"(?:optional|require_optional)\(\s*['\"]([^'\"]+)['\"]")
+OPTIONAL_PATTERN = OPTIONAL_DEPENDENCIES_USAGE_PATTERN
 IGNORE_UNUSED = {
-    COMPAT_PACKAGE: {'immutables'},
+    package_name: set(entries)
+    for package_name, entries in OPTIONAL_DEPENDENCIES_IGNORE_UNUSED.items()
 }
 
 # ============================================================================

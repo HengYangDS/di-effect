@@ -147,6 +147,10 @@ _DEFAULT_TOOLING_REPO_REQUIRED_FILES = (
     ('cli_framework.toml', 'cli framework policy'),
     ('diff_coverage.toml', 'diff coverage policy'),
     ('doc_format.toml', 'doc format policy'),
+    ('compat_imports.toml', 'compat imports policy'),
+    ('doc_registry.toml', 'doc registry policy'),
+    ('optional_dependencies.toml', 'optional dependencies policy'),
+    ('artifacts.toml', 'artifacts policy'),
 )
 
 # ============================================================================
