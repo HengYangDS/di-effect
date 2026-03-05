@@ -16,7 +16,7 @@ from di_effect_tooling.repo import doc_format_policy
 
 def test_defaults_are_loaded():
     assert doc_format_policy.DOC_FORMAT_MAX_ISSUES_PER_FILE == 10
-    assert doc_format_policy.DOC_FORMAT_BASELINE_PATH == Path('docs/ssot/.format_baseline.txt')
+    assert Path('docs/ssot/.format_baseline.txt') == doc_format_policy.DOC_FORMAT_BASELINE_PATH
     assert 'bash' in doc_format_policy.DOC_FORMAT_ALLOWED_FENCE_LANGS
 
 
@@ -52,7 +52,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.DOC_FORMAT_MAX_ISSUES_PER_FILE == 2
         assert module.DOC_FORMAT_MAX_FILES == 5
         assert module.DOC_FORMAT_DEFAULT_MAX_JOBS == 3
-        assert module.DOC_FORMAT_BASELINE_PATH == Path('docs/base.txt')
+        assert Path('docs/base.txt') == module.DOC_FORMAT_BASELINE_PATH
         assert module.DOC_FORMAT_MIN_TABLE_COLS == 1
         assert module.DOC_FORMAT_MAX_TABLE_COLS == 9
         assert module.DOC_FORMAT_ORDERED_LIST_SUBITEM_INDENT == 5
