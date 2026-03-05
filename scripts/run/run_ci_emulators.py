@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -30,6 +31,10 @@ from scripts.run import run_gitlab_ci_local
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_MODES = frozenset({'check', 'github', 'gitlab', 'both'})
+ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
+DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'
+DOCKER_GATE_SERVICE = 'dev-gate'
+DOCKER_GATE_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 _DEFAULTS = SimpleNamespace(
     mode='check',
     act_event='push',
@@ -47,6 +52,12 @@ _DEFAULTS = SimpleNamespace(
     act_extra_args=None,
     gitlab_extra_args=None,
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run CI emulators with readiness checks.', add_completion=False)
 ACT_EXTRA_ARGS_OPTION = typer.Option(
     _DEFAULTS.act_extra_args,
     '--act-extra-arg',
@@ -57,12 +68,6 @@ GITLAB_EXTRA_ARGS_OPTION = typer.Option(
     '--gitlab-extra-arg',
     help='Additional arg for gitlab-ci-local (repeatable).',
 )
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-app = typer.Typer(help='Run CI emulators with readiness checks.', add_completion=False)
 
 
 @app.command()
@@ -136,6 +141,7 @@ def _run(args: SimpleNamespace) -> int:
     mode = str(args.mode).strip().lower()
     if mode not in VALID_MODES:
         raise typer.BadParameter('mode must be one of: check, github, gitlab, both')
+    _enforce_docker_gate_policy()
 
     readiness = _collect_readiness()
     _emit_readiness(readiness)
@@ -229,6 +235,36 @@ def _collect_readiness() -> Dict[str, object]:
         'gitlab_ready': gitlab_ready,
         'both_ready': bool(act_ready and gitlab_ready),
     }
+
+
+def _is_hosted_ci_environment() -> bool:
+    """Return True when running in hosted CI providers."""
+    return (
+        os.environ.get('CI') == 'true'
+        or os.environ.get('GITHUB_ACTIONS') == 'true'
+        or os.environ.get('GITLAB_CI') == 'true'
+    )
+
+
+def _enforce_docker_gate_policy() -> None:
+    """Enforce docker-gate execution for local developer invocations."""
+    if os.environ.get(ALLOW_HOST_GATES_ENV) == '1':
+        return
+    if os.environ.get(DOCKER_GATE_MARKER_ENV) == '1':
+        return
+    if _is_hosted_ci_environment():
+        return
+
+    compose_hint = f'docker compose -f {DOCKER_GATE_COMPOSE_FILE} up -d {DOCKER_GATE_SERVICE}'
+    exec_hint = (
+        f'docker compose -f {DOCKER_GATE_COMPOSE_FILE} exec -T '
+        f'{DOCKER_GATE_SERVICE} python -m scripts.run.run_ci_emulators --mode check'
+    )
+    raise RuntimeError(
+        'Local CI emulators must run inside Docker gate. '
+        f'Start gate with: {compose_hint} ; then execute: {exec_hint} . '
+        f'Break-glass: set {ALLOW_HOST_GATES_ENV}=1 for this invocation.'
+    )
 
 
 def _resolve_repo_path(value: str) -> Path:

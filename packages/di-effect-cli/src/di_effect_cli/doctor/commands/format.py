@@ -29,8 +29,10 @@ from di_effect_tooling.format.policy import allowed_prefixes_for_extension
 from di_effect_tooling.format.policy import is_extension_allowed
 from di_effect_tooling.format.policy import is_json_allowed
 from di_effect_tooling.format.policy import is_lock_path
+from di_effect_tooling.format.policy import is_runtime_artifact_path
 from di_effect_tooling.format.policy import is_schema_path
 from di_effect_tooling.format.policy import is_test_path
+from di_effect_tooling.format.policy import is_txt_allowed
 
 # ============================================================================
 # Exports
@@ -153,6 +155,35 @@ def _is_tool_bound(rel: str, ext: str) -> bool:
 def _recommend_format(rel: str, ext: str) -> Dict[str, str]:
     if ext == '.toml':
         return {'format': 'toml', 'rationale': 'Repo default for human-authored config.'}
+    if ext == '.txt':
+        if is_txt_allowed(rel):
+            if rel.endswith('requirements.txt') or rel.startswith('.config/requirements/'):
+                return {
+                    'format': 'requirements.txt',
+                    'rationale': 'Plain text is allowed for dependency requirement manifests.',
+                }
+            if rel.startswith('tests/snapshots/'):
+                return {
+                    'format': 'txt',
+                    'rationale': 'Plain text is allowed for snapshot testing fixtures.',
+                }
+            if is_runtime_artifact_path(rel):
+                return {
+                    'format': 'txt',
+                    'rationale': 'Runtime evidence under var/.',
+                }
+            return {
+                'format': 'txt',
+                'rationale': 'Path is an approved plain-text exception.',
+            }
+        return {
+            'format': 'md or toml',
+            'rationale': 'Avoid generic .txt for repo-authored docs and configs.',
+        }
+    if ext == '.log':
+        return {'format': 'log', 'rationale': 'Append-only runtime logs under var/.'}
+    if ext == '.jsonl':
+        return {'format': 'jsonl', 'rationale': 'Stream/event records under var/.'}
     if ext in ('.yaml', '.yml'):
         return {'format': 'yaml', 'rationale': 'Tool-bound YAML format.'}
     if ext == '.json':
@@ -170,7 +201,14 @@ def _recommend_format(rel: str, ext: str) -> Dict[str, str]:
 
 def _policy_violations(rel: str, ext: str) -> List[str]:
     violations: List[str] = []
-    if ext in EXT_ALLOWLIST and not is_extension_allowed(rel, ext):
+    if ext == '.txt' and not is_txt_allowed(rel):
+        violations.append(
+            '.txt only allowed for requirements manifests, snapshots, runtime evidence, '
+            'or explicit exceptions.'
+        )
+    elif ext in ('.log', '.jsonl') and not is_runtime_artifact_path(rel):
+        violations.append(f'{ext} only allowed under var/ as runtime artifacts.')
+    elif ext in EXT_ALLOWLIST and not is_extension_allowed(rel, ext):
         allowed = ', '.join(sorted(allowed_prefixes_for_extension(ext)))
         if allowed:
             violations.append(f'{ext} only allowed under: {allowed}')
@@ -196,6 +234,12 @@ def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
             steps.append('If JSON must remain, update the allowlist and SSOT format guide.')
     elif ext in ('.yaml', '.yml'):
         steps.append('Move under a tool-bound prefix or migrate to TOML.')
+    elif ext == '.txt':
+        steps.append('Use Markdown (.md) for prose docs and narratives.')
+        steps.append('Use TOML for human-authored config; use JSON/JSONL for machine data.')
+        steps.append('Keep .txt only for requirements manifests, snapshots, or approved exceptions.')
+    elif ext in ('.log', '.jsonl'):
+        steps.append('Move runtime artifacts under var/ or avoid committing them.')
     elif ext in EXT_ALLOWLIST:
         steps.append('Move under allowed prefixes or convert to TOML.')
     else:

@@ -6,6 +6,8 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from scripts.run import run_ci_emulators as emulators
 
 # ============================================================================
@@ -44,6 +46,7 @@ def test_collect_readiness_ready_when_all_available(monkeypatch):
 
 
 def test_run_check_mode_returns_failure_when_not_ready(monkeypatch):
+    monkeypatch.setattr(emulators, '_enforce_docker_gate_policy', lambda: None)
     monkeypatch.setattr(emulators, '_collect_readiness', lambda: {'both_ready': False})
     monkeypatch.setattr(emulators, '_emit_readiness', lambda _payload: None)
     code = emulators._run(SimpleNamespace(mode='check'))  # noqa: SLF001
@@ -51,6 +54,7 @@ def test_run_check_mode_returns_failure_when_not_ready(monkeypatch):
 
 
 def test_run_both_executes_wrapped_runners(monkeypatch):
+    monkeypatch.setattr(emulators, '_enforce_docker_gate_policy', lambda: None)
     calls = {'act': 0, 'gitlab': 0}
     monkeypatch.setattr(
         emulators,
@@ -89,3 +93,19 @@ def test_run_both_executes_wrapped_runners(monkeypatch):
     assert code == 0
     assert calls['act'] == 1
     assert calls['gitlab'] == 1
+
+
+def test_enforce_docker_gate_policy_rejects_host(monkeypatch):
+    monkeypatch.delenv('DI_EFFECT_ALLOW_HOST_GATES', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IN_DOCKER_GATE', raising=False)
+    monkeypatch.delenv('CI', raising=False)
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    monkeypatch.delenv('GITLAB_CI', raising=False)
+    with pytest.raises(RuntimeError, match='Local CI emulators must run inside Docker gate'):
+        emulators._enforce_docker_gate_policy()  # noqa: SLF001
+
+
+def test_enforce_docker_gate_policy_allows_break_glass(monkeypatch):
+    monkeypatch.setenv('DI_EFFECT_ALLOW_HOST_GATES', '1')
+    monkeypatch.delenv('DI_EFFECT_IN_DOCKER_GATE', raising=False)
+    emulators._enforce_docker_gate_policy()  # noqa: SLF001

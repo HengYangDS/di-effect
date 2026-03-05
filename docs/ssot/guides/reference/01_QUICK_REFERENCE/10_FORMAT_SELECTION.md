@@ -2,7 +2,7 @@
 
 - **Status**: Active
 
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-05
 
 - **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
 
@@ -20,6 +20,10 @@
 
 - Format advisor JSON: `di-effect doctor format --path <file> --json` (add `--strict` to fail on
   violations).
+
+- `.txt` is conditional (requirements/snapshots/approved exceptions only); prose docs use `.md`.
+
+- `.log` and `.jsonl` are runtime artifacts and must stay under `var/`.
 
 Example (JSON output + strict):
 

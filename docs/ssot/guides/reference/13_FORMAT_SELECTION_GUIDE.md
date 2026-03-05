@@ -1,7 +1,7 @@
 # Format Selection Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-05
 - **Reference map**: [Reference Guides Index](README.md)
 
 Back: [Guides - Reference](README.md)
@@ -31,6 +31,9 @@ Back: [Guides - Reference](README.md)
 | Human-authored config or manifest     | TOML   | Comments + stable diffs            |
 | Machine output, schemas, locks, tests | JSON   | Deterministic + tool-friendly      |
 | Tool-mandated config                  | YAML   | Ecosystem standard (tool-specific) |
+| Dependency requirement manifests       | TXT    | `requirements.txt` ecosystem norm  |
+| Runtime append-only diagnostic logs    | LOG    | Operational timeline under `var/`  |
+| Runtime event streams                  | JSONL  | Line-delimited machine parsing     |
 
 ---
 
@@ -42,6 +45,20 @@ These tool-bound files are allowed at repo root (generated files are optional):
 - `.pre-commit-config.yaml`
 - `.readthedocs.yml`
 - `tox.ini`
+
+---
+
+## Plain Text and Runtime Formats (Strict)
+
+- `.txt` is conditional, not a default:
+  - allowed for dependency requirement manifests (`requirements.txt`);
+  - allowed for snapshot fixtures under `tests/snapshots/**`;
+  - allowed for explicit approved exceptions (for example `docs/ssot/.size_exemptions.txt`);
+  - allowed under `var/` for runtime evidence artifacts.
+- `.log` is runtime-only and must live under `var/`.
+- `.jsonl` is runtime-only and must live under `var/`.
+- For narrative/project documentation, use Markdown (`.md`) instead of generic `.txt`.
+- For human-authored configuration, use TOML (`.toml`) instead of `.txt`.
 
 ---
 
@@ -103,6 +120,8 @@ flowchart TB
 - Do not migrate JSON schemas/locks/snapshots to TOML/YAML.
 - Do not introduce YAML as a core config format.
 - Do not store generated JSON under non-`var/` paths unless explicitly part of the repo contract.
+- Do not introduce ad-hoc `.txt` files for notes/config; use `.md`/`.toml` by intent.
+- Do not commit `.log`/`.jsonl` outside `var/`.
 - Do not add new JSON outside the allowlist below without updating this guide and
   `scripts/checks/check_format_selection.py`.
 
@@ -122,6 +141,11 @@ Only when tooling mandates it and the file lives under a tool-bound prefix.
 **What if a tool requires JSON but we want human edits?**
 
 Use the dual-format pattern: keep TOML as the source of truth and export JSON for the tool.
+
+**When is `.txt` acceptable?**
+
+Only for explicit contracts such as dependency requirement manifests, approved exceptions, or
+runtime/snapshot artifacts. For prose use `.md`; for configs use `.toml`.
 
 ---
 

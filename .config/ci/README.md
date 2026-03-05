@@ -28,44 +28,95 @@ or `just ci` when task runners are available).
 ## Activation
 
 - Generate GitHub workflow: `python -m scripts.sync.sync_ci_templates --target github --force`
+
 - Generate GitLab pipeline: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
+
 - Validate template drift: `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`
+
 - Check GitHub/GitLab template logic consistency:
   `python -m scripts.checks.check_ci_template_consistency`
+
 - Enforce generated file presence while checking:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
+
 - Local full gate (platform-agnostic): `python -m scripts.run.run_ci_pipeline --mode full`
-- Just alias (recommended): `just ci` (`just ci-fast`, `just ci-strict`)
+
+- Task-runner aliases (recommended): `just ci` (`just ci-fast`, `just ci-strict`)
+
 - Local full gate with automatic cross-platform safe fixes:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
+
 - Local full gate with automatic cross-platform safe fixes + refactor opportunity discovery:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
   `--auto-discover-refactor-opportunities`
+
 - Local full gate with automatic cross-platform safe fixes + discovery + task sync:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
   `--auto-discover-refactor-opportunities --auto-sync-refactor-tasks`
+
 - Local full gate with cross-platform autofix + refactor+skill discovery:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
   `--auto-discover-refactor-opportunities --auto-discover-skill-opportunities`
+
 - Local full gate with cross-platform autofix + refactor+skill discovery + task sync:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
   `--auto-discover-refactor-opportunities --auto-sync-refactor-tasks`
   `--auto-discover-skill-opportunities --auto-sync-skill-tasks`
+
 - Cross-platform check report:
   `python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json`
+
 - Local full gate with proactive docs opportunity scan:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-optimize-docs`
-- GitHub Actions local emulator: `python -m scripts.run.run_act`
-- GitLab local emulator: `python -m scripts.run.run_gitlab_ci_local`
-- Unified emulator entrypoint: `python -m scripts.run.run_ci_emulators --mode check|github|gitlab|both`
-- Local GitHub emulator matrix lane (tox py36-py313):
-  `python -m scripts.run.run_ci_emulators --mode github --act-workflow .config/ci/act.local.matrix.yml`
-- Local GitLab emulator matrix lane (tox py36-py313):
-  `python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`
-- Run both local matrix lanes:
-  `python -m scripts.run.run_ci_emulators --mode both`
-  `--act-workflow .config/ci/act.local.matrix.yml`
-  `--gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`
+
+- GitHub Actions local emulator (Docker gate):
+
+  ```bash
+  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    dev-gate python -m scripts.run.run_act
+  ```
+
+- GitLab local emulator (Docker gate):
+
+  ```bash
+  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    dev-gate python -m scripts.run.run_gitlab_ci_local
+  ```
+
+- Unified emulator entrypoint (Docker gate):
+
+  ```bash
+  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    dev-gate python -m scripts.run.run_ci_emulators --mode check|github|gitlab|both
+  ```
+
+- Local GitHub emulator matrix lane (tox py36-py313, Docker gate):
+
+  ```bash
+  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    dev-gate python -m scripts.run.run_ci_emulators --mode github \
+    --act-workflow .config/ci/act.local.matrix.yml
+  ```
+
+- Local GitLab emulator matrix lane (tox py36-py313, Docker gate):
+
+  ```bash
+  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    dev-gate python -m scripts.run.run_ci_emulators --mode gitlab \
+    --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+  ```
+
+- Run both local matrix lanes (Docker gate):
+
+  ```bash
+  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    dev-gate python -m scripts.run.run_ci_emulators --mode both \
+    --act-workflow .config/ci/act.local.matrix.yml \
+    --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+  ```
+
+- Host execution for emulator scripts is break-glass only: set
+  `DI_EFFECT_ALLOW_HOST_GATES=1` for emergency use.
 
 ---
 

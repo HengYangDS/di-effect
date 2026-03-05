@@ -46,3 +46,21 @@ def test_is_json_allowed_file_and_prefix():
 def test_is_tool_bound_prefix():
     assert format_selection.is_tool_bound_prefix('.config/ci/tool.yaml') is True
     assert format_selection.is_tool_bound_prefix('docs/ci/tool.yaml') is False
+
+
+def test_is_extension_allowed_txt_contracts():
+    assert (
+        format_selection.is_extension_allowed(
+            'packages/di-effect-core/requirements.txt', '.txt'
+        )
+        is True
+    )
+    assert format_selection.is_extension_allowed('docs/ssot/.size_exemptions.txt', '.txt') is True
+    assert format_selection.is_extension_allowed('notes/todo.txt', '.txt') is False
+
+
+def test_is_extension_allowed_runtime_artifacts():
+    assert format_selection.is_extension_allowed('var/evidence/run.log', '.log') is True
+    assert format_selection.is_extension_allowed('var/evidence/events.jsonl', '.jsonl') is True
+    assert format_selection.is_extension_allowed('tools/run.log', '.log') is False
+    assert format_selection.is_extension_allowed('logs/events.jsonl', '.jsonl') is False

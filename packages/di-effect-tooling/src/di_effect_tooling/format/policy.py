@@ -21,18 +21,24 @@ __all__ = [
     'DISALLOWED_JSON',
     'EXT_ALLOWLIST',
     'INI_PREFIXES',
+    'JSONL_PREFIXES',
     'JSON_ALLOWED_FILES',
     'JSON_ALLOWED_PREFIXES',
+    'LOG_PREFIXES',
     'ROOT_ALLOWED_FILES',
     'TOOL_PREFIXES',
+    'TXT_ALLOWED_FILES',
+    'TXT_PREFIXES',
     'XML_PREFIXES',
     'YAML_PREFIXES',
     'allowed_prefixes_for_extension',
     'is_extension_allowed',
     'is_json_allowed',
     'is_lock_path',
+    'is_runtime_artifact_path',
     'is_schema_path',
     'is_test_path',
+    'is_txt_allowed',
     'is_tool_bound_prefix',
 ]
 
@@ -51,6 +57,20 @@ YAML_PREFIXES = {'.config/', '.github/', 'rules/', 'skills/', 'tools/'}
 XML_PREFIXES = {'.config/'}
 INI_PREFIXES = {'.config/'}
 TOOL_PREFIXES = {'.ai/', '.config/', '.github/', 'tools/'}
+LOG_PREFIXES = {'var/'}
+JSONL_PREFIXES = {'var/'}
+TXT_PREFIXES = {
+    '.config/requirements/',
+    'docs/ssot/',
+    'packages/',
+    'tests/snapshots/',
+    'tools/',
+    'var/',
+}
+
+TXT_ALLOWED_FILES = {
+    'docs/ssot/.size_exemptions.txt',
+}
 
 DISALLOWED_JSON = {
     '.config/ci/test-impact-map.json': 'Use .config/ci/test-impact-map.toml instead.',
@@ -104,6 +124,9 @@ EXT_ALLOWLIST: Dict[str, Set[str]] = {
     '.xml': XML_PREFIXES,
     '.ini': INI_PREFIXES,
     '.cfg': INI_PREFIXES,
+    '.txt': TXT_PREFIXES,
+    '.log': LOG_PREFIXES,
+    '.jsonl': JSONL_PREFIXES,
     '.json5': TOOL_PREFIXES,
     '.jsonc': TOOL_PREFIXES,
     '.hcl': TOOL_PREFIXES,
@@ -146,6 +169,10 @@ def is_extension_allowed(rel: str, ext: str) -> bool:
     Returns:
         bool: True when the extension is allowed for the path.
     """
+    if ext == '.txt':
+        return is_txt_allowed(rel)
+    if ext in ('.log', '.jsonl'):
+        return is_runtime_artifact_path(rel)
     if rel in ROOT_ALLOWED_FILES:
         return True
     prefixes = EXT_ALLOWLIST.get(ext)
@@ -178,6 +205,31 @@ def is_tool_bound_prefix(rel: str) -> bool:
         bool: True when the path is tool-bound.
     """
     return any(rel.startswith(prefix) for prefix in TOOL_PREFIXES)
+
+
+def is_runtime_artifact_path(rel: str) -> bool:
+    """Return whether the path is a runtime-artifact location."""
+    return rel.startswith('var/')
+
+
+def is_txt_allowed(rel: str) -> bool:
+    """Return whether plain text is allowed for the path.
+
+    Plain text is intentionally narrow to avoid ambiguous ad-hoc documents.
+    """
+    if rel in TXT_ALLOWED_FILES:
+        return True
+    if rel.startswith('tests/snapshots/'):
+        return True
+    if is_runtime_artifact_path(rel):
+        return True
+    if rel.startswith('.config/requirements/'):
+        return True
+    if rel.endswith('/requirements.txt') and (
+        rel.startswith('packages/') or rel.startswith('tools/')
+    ):
+        return True
+    return False
 
 
 def is_schema_path(rel: str) -> bool:

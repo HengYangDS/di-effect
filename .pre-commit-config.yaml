@@ -105,18 +105,18 @@ repos:
       # ------------------------------------------------------------------------
       # Code Quality
       # ------------------------------------------------------------------------
-  - id: format-justfile
-    name: Format justfile
-    entry: just --unstable --fmt
+  - id: format-root-section-headers
+    name: Format root section headers
+    entry: python -m scripts.checks.check_section_headers --fix
     language: system
     pass_filenames: false
-    files: ^justfile$
-  - id: lint-justfile
-    name: Lint justfile
-    entry: just --unstable --fmt --check
+    files: ^(justfile|\.editorconfig|\.gitattributes|\.gitignore|\.gitlab-ci\.yml|\.pre-commit-config\.yaml|\.readthedocs\.yml|pyproject\.toml|tox\.ini)$
+  - id: check-root-section-headers
+    name: Check root section headers
+    entry: python -m scripts.checks.check_section_headers --check
     language: system
     pass_filenames: false
-    files: ^justfile$
+    files: ^(justfile|\.editorconfig|\.gitattributes|\.gitignore|\.gitlab-ci\.yml|\.pre-commit-config\.yaml|\.readthedocs\.yml|pyproject\.toml|tox\.ini)$
   - id: check-ini-syntax
     name: Check INI syntax
     entry: python -m scripts.checks.check_ini_syntax

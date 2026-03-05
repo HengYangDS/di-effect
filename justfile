@@ -1,7 +1,6 @@
 # ==============================================================================
 # Justfile
 # ==============================================================================
-
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
@@ -24,7 +23,6 @@ help:
 
 # ==============================================================================
 # Quality Gates
-
 # ==============================================================================
 check: policy lint test
 
@@ -40,7 +38,7 @@ policy:
 
 lint:
     just docker-gate-up
-    just docker-gate-exec args="just --unstable --fmt --check"
+    just docker-gate-exec args="python -m scripts.checks.check_section_headers --check"
     just docker-gate-exec args="python -m scripts.checks.check_ini_syntax"
     just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
     just docker-gate-exec args="python -m scripts.run.run_mypy"
@@ -58,13 +56,13 @@ ty-check:
 
 format:
     just docker-gate-up
-    just docker-gate-exec args="just --unstable --fmt"
+    just docker-gate-exec args="python -m scripts.checks.check_section_headers --fix"
     just docker-gate-exec args="python -m pre_commit run pretty-format-ini --all-files"
     just docker-gate-exec args="python -m ruff format packages scripts tests examples tools docs conftest.py sitecustomize.py"
 
 format-check:
     just docker-gate-up
-    just docker-gate-exec args="just --unstable --fmt --check"
+    just docker-gate-exec args="python -m scripts.checks.check_section_headers --check"
     just docker-gate-exec args="python -m pre_commit run pretty-format-ini-check --all-files"
     just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
 
@@ -168,7 +166,6 @@ destructive-refactor-lane evidence_tag='' execute_commit='':
 
 # ==============================================================================
 # IDE Sync
-
 # ==============================================================================
 ide-check:
     python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
@@ -181,7 +178,6 @@ ide-apply:
 
 # ==============================================================================
 # Test Lanes
-
 # ==============================================================================
 test:
     just docker-gate-up
@@ -236,7 +232,6 @@ tox-matrix-docker-args args='':
 
 # ==============================================================================
 # Benchmark Lanes
-
 # ==============================================================================
 benchmark-baseline name='':
     @python -c "import subprocess, sys; name='{{ name }}'.strip(); sys.exit('Error: name is required. Example: just benchmark-baseline name=initial' if not name else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.benchmarks.baseline', 'save', name]))"
@@ -246,7 +241,6 @@ benchmark-compare:
 
 # ==============================================================================
 # Docs and Examples
-
 # ==============================================================================
 docs:
     just docker-gate-up
@@ -286,7 +280,6 @@ markdown-compact-metrics-fix:
 
 # ==============================================================================
 # Environment Bootstrap and Install
-
 # ==============================================================================
 dev-install:
     python -c "import subprocess, sys; spec='pip<24' if sys.version_info < (3, 8) else 'pip'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', '--disable-pip-version-check', spec])"
@@ -324,7 +317,6 @@ env-poetry:
 
 # ==============================================================================
 # Lockfile Maintenance
-
 # ==============================================================================
 lock: lock-dev lock-optional
 
@@ -353,7 +345,6 @@ lock-optional-pydantic2-dataeng:
 
 # ==============================================================================
 # Repository Maintenance
-
 # ==============================================================================
 git-clean:
     python -c "import os, subprocess, sys; env=dict(os.environ); env['QUIET']='0'; raise SystemExit(subprocess.call([sys.executable, '.githooks/_cleanup_branches.py'], env=env))"
@@ -381,7 +372,6 @@ style-opportunities-apply:
 
 # ==============================================================================
 # Airflow Operations
-
 # ==============================================================================
 airflow-pause:
     @python -c "import subprocess, sys; dag='{{ dag_id }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-pause' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'pause', '--dag-id', dag]))"
@@ -397,7 +387,6 @@ airflow-clean:
 
 # ==============================================================================
 # CI Emulators (Docker Gate Entrypoints)
-
 # ==============================================================================
 ci-emulators-check:
     just docker-gate-up
@@ -445,7 +434,6 @@ gitlab-ci-local-args args='':
 
 # ==============================================================================
 # Autonomy Runtime (Docker-Only Policy)
-
 # ==============================================================================
 autonomy-start:
     python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
@@ -461,7 +449,6 @@ autonomy-doctor:
 
 # ==============================================================================
 # Container CI Parity
-
 # ==============================================================================
 docker-ci-fast:
     docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-parity fast
@@ -485,9 +472,7 @@ docker-ci-emulators-gitlab-matrix:
     docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
 
 # ==============================================================================
-# ==============================================================================
 # P0-P6 Rollout Lanes
-
 # ==============================================================================
 p0-baseline:
     just autonomy-start

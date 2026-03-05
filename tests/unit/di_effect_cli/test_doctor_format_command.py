@@ -96,3 +96,15 @@ def test_next_steps_for_json_violation():
     steps = format_command._next_steps('config/app.json', '.json', ['violation'])
     assert steps[0].startswith('Migrate to TOML')
     assert 'Reference:' in steps[-1]
+
+
+def test_policy_violations_txt_is_restricted():
+    violations = format_command._policy_violations('docs/notes/todo.txt', '.txt')
+    assert violations
+    assert '.txt only allowed' in violations[0]
+
+
+def test_next_steps_for_txt_violation():
+    steps = format_command._next_steps('docs/notes/todo.txt', '.txt', ['violation'])
+    assert steps[0].startswith('Use Markdown')
+    assert 'Reference:' in steps[-1]
