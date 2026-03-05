@@ -91,10 +91,20 @@ def _compose_base_command(repo_root: Path) -> List[str]:
 
 def _docker_gate_setup_hint(repo_root: Path) -> str:
     """Return bootstrap command for the dev-gate service."""
-    return (
-        f'docker compose -f "{_compose_path(repo_root)}" '
-        f'up -d {DOCKER_GATE_SERVICE}'
+    return f'docker compose -f "{_compose_path(repo_root)}" up -d {DOCKER_GATE_SERVICE}'
+
+
+def _is_docker_gate_running(repo_root: Path) -> bool:
+    """Return True when dev-gate service is already running."""
+    result = _run(
+        [*_compose_base_command(repo_root), 'ps', '--status', 'running', '--services'],
+        cwd=repo_root,
+        text=True,
     )
+    if result.returncode != 0:
+        return False
+    services = {(line or '').strip() for line in (result.stdout or '').splitlines()}
+    return DOCKER_GATE_SERVICE in services
 
 
 def _ensure_docker_gate(repo_root: Path) -> int:
@@ -111,6 +121,9 @@ def _ensure_docker_gate(repo_root: Path) -> int:
     if not compose_path.exists():
         sys.stderr.write(f'ERROR: Missing compose file: {compose_path}\n')
         return 2
+
+    if _is_docker_gate_running(repo_root):
+        return 0
 
     up_result = _run(
         [*_compose_base_command(repo_root), 'up', '-d', DOCKER_GATE_SERVICE],

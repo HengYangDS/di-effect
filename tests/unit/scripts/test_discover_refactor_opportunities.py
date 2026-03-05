@@ -168,6 +168,36 @@ def test_collect_shim_reexport_signals_flags_compat_layer(tmp_path: Path):
     )
 
 
+def test_collect_shim_reexport_signals_flags_thin_export_surface(tmp_path: Path):
+    module = tmp_path / 'packages' / 'thin_surface.py'
+    module.parent.mkdir(parents=True, exist_ok=True)
+    module.write_text(
+        '\n'.join(
+            [
+                '"""Thin export layer."""',
+                'from package.internal import ServiceA',
+                'from package.internal import ServiceB',
+                '__all__ = ["ServiceA", "ServiceB"]',
+                'ALIAS = ServiceA',
+                '',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    item = next(
+        row
+        for row in signals
+        if str(row.get('path')) == 'packages/thin_surface.py'
+        and str(row.get('signal')) == 'reexport_shim_surface'
+    )
+    details = item.get('details')
+    assert isinstance(details, dict)
+    assert details.get('thin_export_surface') is True
+    assert details.get('import_only') is False
+
+
 def test_collect_dry_duplicate_signals_detects_shared_kernel(tmp_path: Path):
     file_a = tmp_path / 'packages' / 'alpha.py'
     file_b = tmp_path / 'scripts' / 'beta.py'
@@ -479,10 +509,41 @@ def test_collect_ssot_shadow_signals_flags_duplicate_authority(tmp_path: Path):
         path.write_text('# heading\n', encoding='utf-8')
 
     signals = discover._collect_ssot_shadow_signals(tmp_path)  # noqa: SLF001
-    assert len(signals) == 1
-    item = signals[0]
+    matched = [
+        row
+        for row in signals
+        if str(row.get('key')) == '__domain__/docs-governance/ssot-shadow/arch_decision_ledger.md'
+    ]
+    assert len(matched) == 1
+    item = matched[0]
     assert item['signal'] == 'ssot_shadow_surface'
     assert item['action'] == 'consolidate-ssot-authority'
+
+
+def test_collect_ssot_shadow_signals_flags_heading_overlap_without_name_overlap(tmp_path: Path):
+    ssot = tmp_path / 'docs' / 'ssot' / 'core' / 'a.md'
+    other = tmp_path / 'docs' / 'guides' / 'b.md'
+    for path in [ssot, other]:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    ssot.write_text(
+        '\n'.join(['---', 'title: Canonical', '---', '', '# Unified Runtime Contract', '']),
+        encoding='utf-8',
+    )
+    other.write_text('# Unified Runtime Contract\n', encoding='utf-8')
+
+    signals = discover._collect_ssot_shadow_signals(tmp_path)  # noqa: SLF001
+    matched = [
+        row
+        for row in signals
+        if str(row.get('key')).startswith('__domain__/docs-governance/ssot-shadow-title/')
+    ]
+    assert len(matched) == 1
+    item = matched[0]
+    assert item['signal'] == 'ssot_shadow_surface'
+    assert item['action'] == 'consolidate-ssot-authority'
+    details = item.get('details')
+    assert isinstance(details, dict)
+    assert details.get('title') == 'unified runtime contract'
 
 
 def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):

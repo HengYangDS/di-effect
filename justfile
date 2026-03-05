@@ -29,7 +29,7 @@ help:
 check: policy lint test
 
 docker-gate-up:
-    docker compose -f {{ docker_gate_compose_file }} up -d {{ docker_gate_service }}
+    @python -c "import subprocess; base=['docker','compose','-f','{{ docker_gate_compose_file }}']; svc='{{ docker_gate_service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))"
 
 docker-gate-exec args='':
     @python -c "import shlex, subprocess; raw='{{ args }}'.strip(); raw=raw[5:] if raw.startswith('args=') else raw; parts=shlex.split(raw) if raw else (_ for _ in ()).throw(SystemExit('Error: args is required. Example: just docker-gate-exec python -m scripts.run.run_ci_pipeline --mode fast')); cmd=['docker','compose','-f','{{ docker_gate_compose_file }}','exec','-T','{{ docker_gate_service }}',*parts]; raise SystemExit(subprocess.call(cmd))"
@@ -138,10 +138,12 @@ collab-autofix:
     just docker-gate-exec args="python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata"
 
 autonomous-daily:
-    python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit --max-changed-files 30
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit --max-changed-files 30"
 
 autonomous-weekly:
-    python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly --fail-on-revisit
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly --fail-on-revisit"
 
 # Legacy host scheduler cleanup only (runtime remains Docker-only).
 autonomy-legacy-check:
@@ -154,10 +156,12 @@ autonomy-legacy-cleanup:
     python -m scripts.maintenance.cleanup_legacy_host_runtime --apply
 
 refactor-opportunities:
-    python -m scripts.maintenance.discover_refactor_opportunities
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.discover_refactor_opportunities"
 
 refactor-opportunities-sync:
-    python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply"
 
 destructive-refactor-lane evidence_tag='' execute_commit='':
     @python -c "import subprocess, sys; tag='{{ evidence_tag }}'.strip(); exec_commit='{{ execute_commit }}'.strip(); sys.exit('Error: evidence_tag is required. Example: just destructive-refactor-lane evidence_tag=refactor_20260304' if not tag else 0); args=[sys.executable, '-m', 'scripts.maintenance.run_destructive_refactor_lane', '--evidence-tag', tag]; args += ['--execute-commit'] if exec_commit else []; raise SystemExit(subprocess.call(args))"
@@ -219,13 +223,16 @@ test-allure:
     just docker-gate-exec args="python -m scripts.run.run_tests --allure --allure-single-file"
 
 matrix:
-    python -m scripts.run.run_matrix_tests
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_matrix_tests"
 
 tox-matrix-docker:
-    python -m scripts.run.run_tox_docker_matrix
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_tox_docker_matrix"
 
 tox-matrix-docker-args args='':
-    python -m scripts.run.run_tox_docker_matrix {{ args }}
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_tox_docker_matrix {{ args }}"
 
 # ==============================================================================
 # Benchmark Lanes
@@ -242,31 +249,40 @@ benchmark-compare:
 
 # ==============================================================================
 docs:
-    python -m scripts.run.run_docs
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_docs"
 
 doc-checks-fast:
-    python -m scripts.run.run_doc_checks_fast
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_doc_checks_fast"
 
 examples:
-    python -m scripts.run.run_examples
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_examples"
 
 data-platform:
-    python -m scripts.run.run_data_platform_examples
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_data_platform_examples"
 
 agentic-quick:
-    python -m scripts.run.run_agentic_workflow --profile quick
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile quick"
 
 agentic-standard:
-    python -m scripts.run.run_agentic_workflow --profile standard
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile standard"
 
 agentic-hardening:
-    python -m scripts.run.run_agentic_workflow --profile hardening
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile hardening"
 
 markdown-compact-metrics-check:
-    python -m scripts.maintenance.normalize_markdown_compact_metrics --check docs examples README.md
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.normalize_markdown_compact_metrics --check docs examples README.md"
 
 markdown-compact-metrics-fix:
-    python -m scripts.maintenance.normalize_markdown_compact_metrics docs examples README.md
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.normalize_markdown_compact_metrics docs examples README.md"
 
 # ==============================================================================
 # Environment Bootstrap and Install
@@ -478,23 +494,27 @@ p0-baseline:
     just autonomy-doctor
 
 p1-opportunity-discovery:
-    python -m scripts.maintenance.discover_refactor_opportunities
-    python -m scripts.maintenance.discover_skill_opportunities
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.discover_refactor_opportunities"
+    just docker-gate-exec args="python -m scripts.maintenance.discover_skill_opportunities"
 
 p2-destructive-lane-sync:
-    python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply"
 
 p3-architecture-abstraction:
-    python -m scripts.maintenance.build_repo_graph_index
-    python -m scripts.maintenance.generate_abstraction_recommendations
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.build_repo_graph_index"
+    just docker-gate-exec args="python -m scripts.maintenance.generate_abstraction_recommendations"
 
 p4-runtime-and-matrix:
     just docker-ci-emulators-matrix
     just tox-matrix-docker
 
 p5-learning-loop:
-    python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended
-    python -m scripts.maintenance.sync_skill_evolution_tasks --apply
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended"
+    just docker-gate-exec args="python -m scripts.maintenance.sync_skill_evolution_tasks --apply"
 
 p6-governance-consistency:
     just collab-health

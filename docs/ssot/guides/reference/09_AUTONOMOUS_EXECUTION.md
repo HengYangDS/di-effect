@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-03-04
+- **Last Updated**: 2026-03-05
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
@@ -66,9 +66,12 @@ Enforcement path:
 - `.githooks/pre-commit` starts/uses `dev-gate` and runs gate steps in container.
 - `.githooks/pre-push` starts/uses `dev-gate` and runs hardening + fast CI smoke in container by
   default. Set `DI_EFFECT_PRE_PUSH_STRICT=1` to run strict fast CI (policy + tests) on push.
+- Pre-push/pre-commit now short-circuit startup when `dev-gate` is already running to reduce
+  repeated `docker compose up` overhead.
 - `scripts.run.run_ci_pipeline` rejects host-local execution unless in hosted CI or break-glass.
-- `just` quality/test entrypoints (`policy`, `lint`, `precommit-*`, `ci*`, `test*`) are routed to
-  `dev-gate`.
+- `just` quality/test/automation entrypoints (`policy`, `lint`, `precommit-*`, `ci*`, `test*`,
+  `docs`, `doc-checks-fast`, `examples`, `data-platform`, `agentic-*`, `matrix`, `tox-matrix-*`)
+  are routed to `dev-gate`.
 
 Break-glass:
 

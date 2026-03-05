@@ -79,6 +79,7 @@ DOMAIN_RULES = [
 
 PYTHON_PROFILE_PREFIXES: Tuple[str, ...] = ('packages/', 'scripts/', 'tools/', 'skills/')
 NON_SNAKE_RE = re.compile(r'^[a-z][a-z0-9_]*$')
+MARKDOWN_H1_RE = re.compile(r'^\s*#\s+(.+?)\s*$')
 DEPRECATED_MARKER_RE = re.compile(
     r'\b(deprecated|legacy|compatibility\s+shim|compat\s+shim|shim\s+layer|re-?export)\b',
     flags=re.IGNORECASE,
@@ -1145,10 +1146,21 @@ def _collect_shim_reexport_signals(
         has_all = bool(profile.get('has_all', False))
         import_only = bool(profile.get('import_only', False))
         deprecated_hits = int(profile.get('deprecated_hits') or 0)
+        public_defs = int(profile.get('public_defs') or 0)
+        functions = int(profile.get('functions') or 0)
+        classes = int(profile.get('classes') or 0)
         domain = str(profile.get('domain') or _classify_domain(path))
+        thin_export_surface = (
+            has_all
+            and imports >= 2
+            and public_defs == 0
+            and functions == 0
+            and classes == 0
+            and loc <= 220
+        )
 
-        if import_only and has_all and imports >= 2 and loc <= 160:
-            score = min(28, 8 + imports * 3)
+        if (import_only and has_all and imports >= 2 and loc <= 160) or thin_export_surface:
+            score = min(30, 8 + imports * 3 + (2 if thin_export_surface and not import_only else 0))
             signals.append(
                 {
                     'key': path,
@@ -1157,7 +1169,16 @@ def _collect_shim_reexport_signals(
                     'signal': 'reexport_shim_surface',
                     'score': score,
                     'destructive_candidate': True,
-                    'details': {'imports': imports, 'has_all': has_all, 'loc': loc},
+                    'details': {
+                        'imports': imports,
+                        'has_all': has_all,
+                        'loc': loc,
+                        'import_only': import_only,
+                        'thin_export_surface': thin_export_surface,
+                        'public_defs': public_defs,
+                        'functions': functions,
+                        'classes': classes,
+                    },
                     'action': 'remove-reexport-shims',
                 }
             )
@@ -1509,19 +1530,28 @@ def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
     """Collect SSOT shadow-surface signals for docs naming overlaps."""
     ssot: Dict[str, List[str]] = defaultdict(list)
     other_docs: Dict[str, List[str]] = defaultdict(list)
+    ssot_titles: Dict[str, List[str]] = defaultdict(list)
+    other_titles: Dict[str, List[str]] = defaultdict(list)
     for path in iter_repo_paths_by_suffix(root, suffixes=('.md',)):
         rel = _to_repo_relative(root, path)
         if not rel:
             continue
         if rel.startswith('var/'):
             continue
+        if not rel.startswith('docs/'):
+            continue
         name = Path(rel).name
         if name in SSOT_SHADOW_DOC_EXCLUDE:
             continue
+        title_key = _markdown_primary_heading_key(path)
         if rel.startswith('docs/ssot/'):
             ssot[name].append(rel)
-        elif rel.startswith('docs/'):
+            if title_key:
+                ssot_titles[title_key].append(rel)
+        else:
             other_docs[name].append(rel)
+            if title_key:
+                other_titles[title_key].append(rel)
 
     signals: List[Dict[str, object]] = []
     overlap_names = sorted(set(ssot.keys()).intersection(other_docs.keys()))
@@ -1542,6 +1572,34 @@ def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
                 'destructive_candidate': overlap >= 6,
                 'details': {
                     'name': name,
+                    'ssot_count': len(ssot_paths),
+                    'docs_count': len(doc_paths),
+                    'ssot_sample': ssot_paths[:4],
+                    'docs_sample': doc_paths[:4],
+                },
+                'action': 'consolidate-ssot-authority',
+            }
+        )
+    overlap_titles = sorted(set(ssot_titles.keys()).intersection(other_titles.keys()))
+    for title_key in overlap_titles:
+        ssot_paths = sorted(ssot_titles.get(title_key, []))
+        doc_paths = sorted(other_titles.get(title_key, []))
+        overlap = len(ssot_paths) + len(doc_paths)
+        if overlap < 2:
+            continue
+        score = min(22, 7 + overlap * 3)
+        signals.append(
+            {
+                'key': '__domain__/docs-governance/ssot-shadow-title/{0}'.format(
+                    _slugify_shadow_key(title_key)
+                ),
+                'path': None,
+                'domain': 'docs-governance',
+                'signal': 'ssot_shadow_surface',
+                'score': score,
+                'destructive_candidate': overlap >= 5,
+                'details': {
+                    'title': title_key,
                     'ssot_count': len(ssot_paths),
                     'docs_count': len(doc_paths),
                     'ssot_sample': ssot_paths[:4],
@@ -2025,6 +2083,43 @@ def _to_repo_relative(root: Path, path: Path) -> str:
 def _normalize_path(value: str) -> str:
     """Normalize path separators and trim."""
     return value.replace('\\', '/').lstrip('./').strip()
+
+
+def _markdown_primary_heading_key(path: Path) -> Optional[str]:
+    """Return normalized first markdown H1 heading, excluding front matter."""
+    try:
+        lines = read_text(path, encoding='utf-8', errors='replace').splitlines()
+    except OSError:
+        return None
+    index = 0
+    while index < len(lines) and not lines[index].strip():
+        index += 1
+    if index < len(lines) and lines[index].strip() == '---':
+        index += 1
+        while index < len(lines):
+            if lines[index].strip() == '---':
+                index += 1
+                break
+            index += 1
+    while index < len(lines):
+        line = lines[index].strip()
+        index += 1
+        if not line:
+            continue
+        match = MARKDOWN_H1_RE.match(line)
+        if not match:
+            continue
+        heading = match.group(1)
+        heading = re.sub(r'[`*_~<>\[\]\(\)]', ' ', heading)
+        heading = re.sub(r'\s+', ' ', heading).strip().lower()
+        return heading or None
+    return None
+
+
+def _slugify_shadow_key(value: str) -> str:
+    """Build stable slug token for SSOT shadow keys."""
+    token = re.sub(r'[^a-z0-9]+', '-', value.lower()).strip('-')
+    return token or 'unknown'
 
 
 def _extract_issue_path(issue: str) -> Optional[str]:
