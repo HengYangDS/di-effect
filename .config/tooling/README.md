@@ -25,6 +25,11 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Format selection policy: `.config/tooling/repo/format_selection.toml`.
 - Execution boundary policy: `.config/tooling/repo/execution_boundary.toml`.
 - Config layout policy: `.config/tooling/repo/config_layout.toml`.
+- Commit message policy: `.config/tooling/repo/commit_message.toml`.
+- Doc naming policy: `.config/tooling/repo/doc_naming.toml`.
+- Root artifacts policy: `.config/tooling/repo/root_artifacts.toml`.
+- Spec deltas policy: `.config/tooling/repo/spec_deltas.toml`.
+- Resource rules policy: `.config/tooling/repo/resource_rules.toml`.
 - Format exception registry: `.config/tooling/repo/format_exceptions.toml`.
 - Section governance exception registry: `.config/tooling/repo/section_governance_exceptions.toml`.
 - Owner mapping registry: `.config/tooling/repo/owners.toml`.
@@ -40,3 +45,8 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - `DI_EFFECT_LINT_GATES_POLICY_PATH` overrides lint/doc gates policy path.
 - `DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH` overrides execution-boundary policy path.
 - `DI_EFFECT_CONFIG_LAYOUT_POLICY_PATH` overrides config-layout policy path.
+- `DI_EFFECT_COMMIT_MESSAGE_POLICY_PATH` overrides commit-message policy path.
+- `DI_EFFECT_DOC_NAMING_POLICY_PATH` overrides doc-naming policy path.
+- `DI_EFFECT_ROOT_ARTIFACTS_POLICY_PATH` overrides root-artifacts policy path.
+- `DI_EFFECT_SPEC_DELTAS_POLICY_PATH` overrides spec-deltas policy path.
+- `DI_EFFECT_RESOURCE_RULES_POLICY_PATH` overrides resource-rules policy path.

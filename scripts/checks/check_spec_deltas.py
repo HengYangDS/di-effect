@@ -14,35 +14,15 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.spec_deltas_policy import CODE_PREFIXES
+from di_effect_tooling.repo.spec_deltas_policy import IGNORED_PREFIXES
+from di_effect_tooling.repo.spec_deltas_policy import SPEC_PREFIXES
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-
-SPEC_PREFIXES = (
-    'specs/',
-    'changes/',
-    'decisions/',
-)
-CODE_PREFIXES = (
-    'packages/',
-    'examples/',
-    'scripts/',
-    'tools/',
-    'tests/',
-)
-IGNORED_PREFIXES = (
-    '.config/',
-    '.github/',
-    '.idea/',
-    '.githooks/',
-    '.git/',
-    'docs/',
-    'rules/',
-    'var/',
-)
 
 # ============================================================================
 # Helpers

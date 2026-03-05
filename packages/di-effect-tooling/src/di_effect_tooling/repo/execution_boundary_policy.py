@@ -9,15 +9,13 @@ Boundary: Parse TOML policy with safe fallback to built-in defaults.
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Dict
-from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
 # Exports
@@ -154,21 +152,6 @@ _DEFAULT_UNATTENDED_POLICY_EXPECTED = {
 # ============================================================================
 
 
-def _normalize_rel_path(value: str) -> str:
-    """Normalize a path token to POSIX relative form.
-
-    Args:
-        value (str): Raw path token.
-
-    Returns:
-        str: Normalized relative POSIX path.
-    """
-    token = value.replace('\\', '/').strip()
-    if token.startswith('./'):
-        token = token[2:]
-    return token
-
-
 def _as_string_tuple(
     raw: object,
     *,
@@ -191,58 +174,10 @@ def _as_string_tuple(
     for item in raw:
         if not isinstance(item, str):
             continue
-        token = _normalize_rel_path(item) if normalize_paths else item.strip()
+        token = normalize_rel_path(item) if normalize_paths else item.strip()
         if token:
             values.append(token)
     return tuple(values) if values else tuple(fallback)
-
-
-def _resolve_default_policy_path() -> Path:
-    """Resolve default policy path by searching from CWD parents.
-
-    Returns:
-        Path: Resolved policy path candidate.
-    """
-    cwd = Path.cwd().resolve()
-    for base in [cwd, *cwd.parents]:
-        candidate = (base / EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH).resolve()
-        if candidate.is_file():
-            return candidate
-    return (cwd / EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH).resolve()
-
-
-def _resolve_policy_path() -> Path:
-    """Resolve policy path from env override or repository default.
-
-    Returns:
-        Path: Resolved policy file path.
-    """
-    raw = os.environ.get(EXECUTION_BOUNDARY_POLICY_ENV, '').strip()
-    if not raw:
-        return _resolve_default_policy_path()
-    configured = Path(raw).expanduser()
-    if configured.is_absolute():
-        return configured.resolve()
-    return (Path.cwd().resolve() / configured).resolve()
-
-
-def _load_payload(path: Path) -> Optional[dict]:
-    """Load TOML payload from disk.
-
-    Args:
-        path (Path): Candidate policy file path.
-
-    Returns:
-        Optional[dict]: Parsed policy payload when valid.
-    """
-    if not path.is_file():
-        return None
-    try:
-        content = read_text(path, encoding='utf-8-sig')
-        payload = tomllib.loads(content)
-    except Exception:  # noqa: BLE001 - keep defaults on invalid policy files
-        return None
-    return payload if isinstance(payload, dict) else None
 
 
 def _parse_expected(raw: object) -> Dict[str, object]:
@@ -289,23 +224,23 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
     if isinstance(paths, dict):
         raw_justfile = paths.get('justfile')
         if isinstance(raw_justfile, str) and raw_justfile.strip():
-            JUSTFILE_PATH = Path(_normalize_rel_path(raw_justfile))
+            JUSTFILE_PATH = Path(normalize_rel_path(raw_justfile))
 
         raw_pre_commit = paths.get('pre_commit_hook')
         if isinstance(raw_pre_commit, str) and raw_pre_commit.strip():
-            PRE_COMMIT_HOOK_PATH = Path(_normalize_rel_path(raw_pre_commit))
+            PRE_COMMIT_HOOK_PATH = Path(normalize_rel_path(raw_pre_commit))
 
         raw_pre_push = paths.get('pre_push_hook')
         if isinstance(raw_pre_push, str) and raw_pre_push.strip():
-            PRE_PUSH_HOOK_PATH = Path(_normalize_rel_path(raw_pre_push))
+            PRE_PUSH_HOOK_PATH = Path(normalize_rel_path(raw_pre_push))
 
         raw_ci_pipeline = paths.get('ci_pipeline')
         if isinstance(raw_ci_pipeline, str) and raw_ci_pipeline.strip():
-            CI_PIPELINE_PATH = Path(_normalize_rel_path(raw_ci_pipeline))
+            CI_PIPELINE_PATH = Path(normalize_rel_path(raw_ci_pipeline))
 
         raw_unattended = paths.get('unattended_git_policy')
         if isinstance(raw_unattended, str) and raw_unattended.strip():
-            UNATTENDED_GIT_POLICY_PATH = Path(_normalize_rel_path(raw_unattended))
+            UNATTENDED_GIT_POLICY_PATH = Path(normalize_rel_path(raw_unattended))
 
     recipes = payload.get('recipes')
     if isinstance(recipes, dict):
@@ -358,6 +293,9 @@ PRE_PUSH_REQUIRED_MARKERS = tuple(_DEFAULT_PRE_PUSH_REQUIRED_MARKERS)
 CI_PIPELINE_REQUIRED_MARKERS = tuple(_DEFAULT_CI_PIPELINE_REQUIRED_MARKERS)
 UNATTENDED_POLICY_EXPECTED = dict(_DEFAULT_UNATTENDED_POLICY_EXPECTED)
 
-_POLICY_PAYLOAD = _load_payload(_resolve_policy_path())
+_POLICY_PAYLOAD = load_toml_policy(
+    env_key=EXECUTION_BOUNDARY_POLICY_ENV,
+    default_rel=EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH,
+)
 if _POLICY_PAYLOAD is not None:
     _apply_payload(_POLICY_PAYLOAD)

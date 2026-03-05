@@ -9,14 +9,12 @@ Boundary: Loads policy from TOML with safe fallbacks to built-in defaults.
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Dict
-from typing import Optional
 from typing import Set
 
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
 # Exports
@@ -311,21 +309,6 @@ def is_test_path(rel: str) -> bool:
 # ============================================================================
 
 
-def _normalize_rel_path(value: str) -> str:
-    """Normalize a path token to POSIX relative form.
-
-    Args:
-        value (str): Raw path token.
-
-    Returns:
-        str: Normalized POSIX-style relative path token.
-    """
-    token = value.replace('\\', '/').strip()
-    if token.startswith('./'):
-        token = token[2:]
-    return token
-
-
 def _normalize_prefix(value: str) -> str:
     """Normalize a prefix token to POSIX form.
 
@@ -354,58 +337,10 @@ def _as_string_set(raw: object, *, normalize_paths: bool = False) -> Set[str]:
     for item in raw:
         if not isinstance(item, str):
             continue
-        token = _normalize_rel_path(item) if normalize_paths else _normalize_prefix(item)
+        token = normalize_rel_path(item) if normalize_paths else _normalize_prefix(item)
         if token:
             values.add(token)
     return values
-
-
-def _resolve_default_policy_path() -> Path:
-    """Resolve the default policy path by searching parents from CWD.
-
-    Returns:
-        Path: Resolved policy path candidate.
-    """
-    cwd = Path.cwd().resolve()
-    for base in [cwd, *cwd.parents]:
-        candidate = (base / FORMAT_SELECTION_POLICY_DEFAULT_PATH).resolve()
-        if candidate.is_file():
-            return candidate
-    return (cwd / FORMAT_SELECTION_POLICY_DEFAULT_PATH).resolve()
-
-
-def _resolve_policy_path() -> Path:
-    """Resolve policy path from env override or repository default.
-
-    Returns:
-        Path: Resolved policy file path.
-    """
-    raw = os.environ.get(FORMAT_SELECTION_POLICY_ENV, '').strip()
-    if not raw:
-        return _resolve_default_policy_path()
-    configured = Path(raw).expanduser()
-    if configured.is_absolute():
-        return configured.resolve()
-    return (Path.cwd().resolve() / configured).resolve()
-
-
-def _load_payload(path: Path) -> Optional[dict]:
-    """Load a TOML payload from disk.
-
-    Args:
-        path (Path): Candidate policy file path.
-
-    Returns:
-        Optional[dict]: Parsed payload when valid, otherwise ``None``.
-    """
-    if not path.is_file():
-        return None
-    try:
-        content = read_text(path, encoding='utf-8-sig')
-        payload = tomllib.loads(content)
-    except Exception:  # noqa: BLE001 - keep defaults on invalid policy files
-        return None
-    return payload if isinstance(payload, dict) else None
 
 
 def _parse_disallowed_json(table: object) -> Dict[str, str]:
@@ -423,7 +358,7 @@ def _parse_disallowed_json(table: object) -> Dict[str, str]:
     for raw_path, raw_reason in table.items():
         if not isinstance(raw_path, str) or not isinstance(raw_reason, str):
             continue
-        path = _normalize_rel_path(raw_path)
+        path = normalize_rel_path(raw_path)
         reason = raw_reason.strip()
         if path and reason:
             parsed[path] = reason
@@ -557,6 +492,9 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = _load_payload(_resolve_policy_path())
+_POLICY_PAYLOAD = load_toml_policy(
+    env_key=FORMAT_SELECTION_POLICY_ENV,
+    default_rel=FORMAT_SELECTION_POLICY_DEFAULT_PATH,
+)
 if _POLICY_PAYLOAD is not None:
     _apply_payload(_POLICY_PAYLOAD)

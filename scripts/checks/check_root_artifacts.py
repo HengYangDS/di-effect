@@ -12,6 +12,10 @@ from typing import Tuple
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root_artifacts_policy import ROOT_ARTIFACTS
+from di_effect_tooling.repo.root_artifacts_policy import ROOT_GLOBS
+from di_effect_tooling.repo.root_artifacts_policy import ROOT_MEMORY_PLACEHOLDER_GLOBS
+from di_effect_tooling.repo.root_artifacts_policy import ROOT_SQLITE_GLOBS
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -19,36 +23,6 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-
-
-ROOT_ARTIFACTS = (
-    '.benchmarks',
-    '.pytest_cache',
-    '.hypothesis',
-    '.mypy_cache',
-    '.ruff_cache',
-    '.tox',
-    '.venv',
-    'venv',
-    '__pycache__',
-    '.coverage',
-    'coverage.xml',
-    'coverage.json',
-    'htmlcov',
-    'junit.xml',
-    'benchmarks',
-    'test-reports',
-    'allure-results',
-    'allure-report',
-)
-ROOT_GLOBS = ('.coverage.*',)
-ROOT_SQLITE_GLOBS = (
-    '*.db',
-    '*.db-shm',
-    '*.db-wal',
-    '*.db-journal',
-)
-ROOT_MEMORY_PLACEHOLDER_GLOBS = ('*MEMORY_DB_PATH*',)
 
 # ============================================================================
 # Helpers

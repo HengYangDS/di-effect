@@ -1,0 +1,32 @@
+# ============================================================================
+# Spec Deltas Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[paths]
+spec_prefixes = [
+  "specs/",
+  "changes/",
+  "decisions/",
+]
+code_prefixes = [
+  "packages/",
+  "examples/",
+  "scripts/",
+  "tools/",
+  "tests/",
+]
+ignored_prefixes = [
+  ".config/",
+  ".github/",
+  ".idea/",
+  ".githooks/",
+  ".git/",
+  "docs/",
+  "rules/",
+  "var/",
+]

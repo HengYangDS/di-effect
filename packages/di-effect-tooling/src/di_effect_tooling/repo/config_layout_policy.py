@@ -9,16 +9,14 @@ Boundary: Parse policy file; no command execution.
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Dict
-from typing import Optional
 from typing import Sequence
 from typing import Tuple
 from typing import cast
 
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
 # Exports
@@ -140,26 +138,16 @@ _DEFAULT_TOOLING_REPO_REQUIRED_FILES = (
     ('lint_gates.toml', 'lint/doc gates policy'),
     ('execution_boundary.toml', 'execution boundary policy'),
     ('config_layout.toml', 'config layout policy'),
+    ('commit_message.toml', 'commit message policy'),
+    ('doc_naming.toml', 'doc naming policy'),
+    ('root_artifacts.toml', 'root artifacts policy'),
+    ('spec_deltas.toml', 'spec deltas policy'),
+    ('resource_rules.toml', 'resource rules policy'),
 )
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _normalize_rel_path(value: str) -> str:
-    """Normalize a path token to POSIX relative form.
-
-    Args:
-        value (str): Raw path token.
-
-    Returns:
-        str: Normalized relative POSIX path.
-    """
-    token = value.replace('\\', '/').strip()
-    if token.startswith('./'):
-        token = token[2:]
-    return token
 
 
 def _as_string_tuple(
@@ -184,58 +172,10 @@ def _as_string_tuple(
     for item in raw:
         if not isinstance(item, str):
             continue
-        token = _normalize_rel_path(item) if normalize_paths else item.strip()
+        token = normalize_rel_path(item) if normalize_paths else item.strip()
         if token:
             values.append(token)
     return tuple(values) if values else tuple(fallback)
-
-
-def _resolve_default_policy_path() -> Path:
-    """Resolve default policy path by searching from CWD parents.
-
-    Returns:
-        Path: Resolved policy path candidate.
-    """
-    cwd = Path.cwd().resolve()
-    for base in [cwd, *cwd.parents]:
-        candidate = (base / CONFIG_LAYOUT_POLICY_DEFAULT_PATH).resolve()
-        if candidate.is_file():
-            return candidate
-    return (cwd / CONFIG_LAYOUT_POLICY_DEFAULT_PATH).resolve()
-
-
-def _resolve_policy_path() -> Path:
-    """Resolve policy path from env override or repository default.
-
-    Returns:
-        Path: Resolved policy file path.
-    """
-    raw = os.environ.get(CONFIG_LAYOUT_POLICY_ENV, '').strip()
-    if not raw:
-        return _resolve_default_policy_path()
-    configured = Path(raw).expanduser()
-    if configured.is_absolute():
-        return configured.resolve()
-    return (Path.cwd().resolve() / configured).resolve()
-
-
-def _load_payload(path: Path) -> Optional[dict]:
-    """Load TOML payload from disk.
-
-    Args:
-        path (Path): Candidate policy file path.
-
-    Returns:
-        Optional[dict]: Parsed policy payload when valid.
-    """
-    if not path.is_file():
-        return None
-    try:
-        content = read_text(path, encoding='utf-8-sig')
-        payload = tomllib.loads(content)
-    except Exception:  # noqa: BLE001 - keep defaults on invalid policy files
-        return None
-    return payload if isinstance(payload, dict) else None
 
 
 def _parse_subdirs(raw: object) -> Dict[str, Tuple[str, ...]]:
@@ -285,7 +225,7 @@ def _parse_required_entries(raw: object) -> Tuple[Tuple[str, str], ...]:
         raw_label = item_dict.get('label')
         if not isinstance(raw_path, str) or not isinstance(raw_label, str):
             continue
-        path = _normalize_rel_path(raw_path)
+        path = normalize_rel_path(raw_path)
         label = raw_label.strip()
         if path and label:
             parsed.append((path, label))
@@ -359,7 +299,7 @@ def _apply_payload(payload: dict) -> None:
     if isinstance(tooling_repo, dict):
         raw_dir = tooling_repo.get('directory')
         if isinstance(raw_dir, str) and raw_dir.strip():
-            TOOLING_REPO_DIR = Path(_normalize_rel_path(raw_dir))
+            TOOLING_REPO_DIR = Path(normalize_rel_path(raw_dir))
         TOOLING_REPO_REQUIRED_FILES = _parse_required_entries(tooling_repo.get('required'))
 
 
@@ -381,6 +321,9 @@ AGENT_AUTOMATION_ALLOWED_SUFFIXES = tuple(_DEFAULT_AGENT_AUTOMATION_ALLOWED_SUFF
 TOOLING_REPO_DIR = Path(_DEFAULT_TOOLING_REPO_DIR)
 TOOLING_REPO_REQUIRED_FILES = tuple(_DEFAULT_TOOLING_REPO_REQUIRED_FILES)
 
-_POLICY_PAYLOAD = _load_payload(_resolve_policy_path())
+_POLICY_PAYLOAD = load_toml_policy(
+    env_key=CONFIG_LAYOUT_POLICY_ENV,
+    default_rel=CONFIG_LAYOUT_POLICY_DEFAULT_PATH,
+)
 if _POLICY_PAYLOAD is not None:
     _apply_payload(_POLICY_PAYLOAD)

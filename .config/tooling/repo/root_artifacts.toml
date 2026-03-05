@@ -1,0 +1,33 @@
+# ============================================================================
+# Root Artifacts Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[root]
+artifacts = [
+  ".benchmarks",
+  ".pytest_cache",
+  ".hypothesis",
+  ".mypy_cache",
+  ".ruff_cache",
+  ".tox",
+  ".venv",
+  "venv",
+  "__pycache__",
+  ".coverage",
+  "coverage.xml",
+  "coverage.json",
+  "htmlcov",
+  "junit.xml",
+  "benchmarks",
+  "test-reports",
+  "allure-results",
+  "allure-report",
+]
+globs = [".coverage.*"]
+sqlite_globs = ["*.db", "*.db-shm", "*.db-wal", "*.db-journal"]
+memory_placeholder_globs = ["*MEMORY_DB_PATH*"]

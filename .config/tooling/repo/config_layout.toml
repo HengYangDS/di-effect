@@ -138,3 +138,23 @@ label = "execution boundary policy"
 [[tooling_repo.required]]
 path = "config_layout.toml"
 label = "config layout policy"
+
+[[tooling_repo.required]]
+path = "commit_message.toml"
+label = "commit message policy"
+
+[[tooling_repo.required]]
+path = "doc_naming.toml"
+label = "doc naming policy"
+
+[[tooling_repo.required]]
+path = "root_artifacts.toml"
+label = "root artifacts policy"
+
+[[tooling_repo.required]]
+path = "spec_deltas.toml"
+label = "spec deltas policy"
+
+[[tooling_repo.required]]
+path = "resource_rules.toml"
+label = "resource rules policy"

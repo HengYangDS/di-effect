@@ -31,25 +31,14 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.commit_message_policy import COMMIT_SUBJECT_MAX
+from di_effect_tooling.repo.commit_message_policy import COMMIT_TYPES
+from di_effect_tooling.repo.commit_message_policy import MR_TITLE_DRAFT_PREFIXES
+from di_effect_tooling.repo.commit_message_policy import PROJECT_OVERRIDE_FILE
 
 # ============================================================================
 # Config
 # ============================================================================
-
-DEFAULT_TYPES = (
-    'feat',
-    'fix',
-    'docs',
-    'style',
-    'refactor',
-    'perf',
-    'test',
-    'build',
-    'ci',
-    'chore',
-    'revert',
-)
-DEFAULT_SUBJECT_MAX = 72
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
@@ -148,9 +137,9 @@ def _repo_root() -> Path:
 
 def _load_config(root: Path) -> Tuple[List[str], int]:
     """Load Conventional Commit config overrides."""
-    types = list(DEFAULT_TYPES)
-    subject_max = DEFAULT_SUBJECT_MAX
-    config_path = root / '.config' / 'tooling' / 'agents' / 'git.toml'
+    types = list(COMMIT_TYPES)
+    subject_max = COMMIT_SUBJECT_MAX
+    config_path = root / PROJECT_OVERRIDE_FILE
     if not config_path.is_file():
         return types, subject_max
     try:
@@ -260,7 +249,7 @@ def _normalize_mr_title(title: str) -> str:
     title = title.strip()
     if not title:
         return ''
-    prefixes = ('draft:', 'wip:')
+    prefixes = tuple(prefix.lower() for prefix in MR_TITLE_DRAFT_PREFIXES)
     lower = title.lower()
     for prefix in prefixes:
         if lower.startswith(prefix):

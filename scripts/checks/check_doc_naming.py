@@ -29,6 +29,11 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ADR_ALLOW_FILES
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ADR_PATTERN
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_DOUBLE_PREFIX_PATTERN
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_NAME_PATTERN
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ROOT_ALLOW_FILES
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -38,20 +43,12 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-NAME_RE = re.compile(r'^\d{2}_[A-Z0-9][A-Z0-9_]*\.md$')
-ADR_RE = re.compile(r'^ADR-\d{3}-[A-Z0-9_-]+\.md$')
-DOUBLE_PREFIX_RE = re.compile(r'^\d{2}_\d{2}_')
+NAME_RE = re.compile(DOC_NAMING_NAME_PATTERN)
+ADR_RE = re.compile(DOC_NAMING_ADR_PATTERN)
+DOUBLE_PREFIX_RE = re.compile(DOC_NAMING_DOUBLE_PREFIX_PATTERN)
 
-ALLOW_ROOT = {'README.md', 'NOTICE.md', 'REGISTRY.md'}
-ALLOW_ADR = {
-    'README.md',
-    'ADR_TEMPLATE.md',
-    'ADR_INDEX.md',
-    'ADR_DEPENDENCY_MAP.md',
-    'ADR_AUDIT_REPORT.md',
-    'ADR_CODE_LINKS.md',
-    'APPENDIX.md',
-}
+ALLOW_ROOT = set(DOC_NAMING_ROOT_ALLOW_FILES)
+ALLOW_ADR = set(DOC_NAMING_ADR_ALLOW_FILES)
 
 # ============================================================================
 # CLI

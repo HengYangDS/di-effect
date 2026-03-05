@@ -1,0 +1,58 @@
+"""Tests for resource rules policy helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+from pathlib import Path
+
+from di_effect_tooling.repo import resource_rules_policy
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_defaults_are_loaded():
+    assert '.sql' in resource_rules_policy.RESOURCE_SCRIPT_SUFFIXES
+    assert resource_rules_policy.RESOURCE_SCRIPT_PACKS_ROOT == Path('resources/packs')
+    assert '.py' in resource_rules_policy.RESOURCE_URI_SCAN_SUFFIXES
+
+
+def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+    policy_path = tmp_path / 'resource_rules.toml'
+    policy_path.write_text(
+        '\n'.join(
+            [
+                '[script_locations]',
+                'script_suffixes = [".psql"]',
+                'packs_root = "./assets/packs"',
+                'registry_path = "./assets/registry.json"',
+                'allowed_non_pack_prefixes = ["tools/sql/"]',
+                'min_pack_parts = 3',
+                '',
+                '[uris]',
+                'scan_suffixes = [".cfg", ".ini"]',
+                'allowed_test_orgs = ["sandbox"]',
+                'registry_path = "./assets/registry-uris.json"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setenv('DI_EFFECT_RESOURCE_RULES_POLICY_PATH', str(policy_path))
+    module = importlib.reload(resource_rules_policy)
+    try:
+        assert module.RESOURCE_SCRIPT_SUFFIXES == ('.psql',)
+        assert module.RESOURCE_SCRIPT_PACKS_ROOT == Path('assets/packs')
+        assert module.RESOURCE_SCRIPT_REGISTRY_PATH == Path('assets/registry.json')
+        assert module.RESOURCE_SCRIPT_ALLOWED_NON_PACK_PREFIXES == ('tools/sql/',)
+        assert module.RESOURCE_SCRIPT_MIN_PACK_PARTS == 3
+        assert module.RESOURCE_URI_SCAN_SUFFIXES == ('.cfg', '.ini')
+        assert module.RESOURCE_URI_ALLOWED_TEST_ORGS == ('sandbox',)
+        assert module.RESOURCE_URI_REGISTRY_PATH == Path('assets/registry-uris.json')
+    finally:
+        monkeypatch.delenv('DI_EFFECT_RESOURCE_RULES_POLICY_PATH', raising=False)
+        importlib.reload(module)

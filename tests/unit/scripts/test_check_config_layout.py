@@ -273,6 +273,11 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing lint/doc gates policy' in issue for issue in issues)
     assert any('Missing execution boundary policy' in issue for issue in issues)
     assert any('Missing config layout policy' in issue for issue in issues)
+    assert any('Missing commit message policy' in issue for issue in issues)
+    assert any('Missing doc naming policy' in issue for issue in issues)
+    assert any('Missing root artifacts policy' in issue for issue in issues)
+    assert any('Missing spec deltas policy' in issue for issue in issues)
+    assert any('Missing resource rules policy' in issue for issue in issues)
 
 
 def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
@@ -293,5 +298,10 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'lint_gates.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'execution_boundary.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'config_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'commit_message.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_naming.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'root_artifacts.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'spec_deltas.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'resource_rules.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert issues == []

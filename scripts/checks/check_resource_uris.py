@@ -17,6 +17,9 @@ from di_effect_stdlib.resources.registry import ResourceRegistry
 from di_effect_stdlib.resources.resolver import parse_resource_uri
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_ALLOWED_TEST_ORGS
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_REGISTRY_PATH
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_SCAN_SUFFIXES
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -24,19 +27,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-
-SCAN_SUFFIXES = (
-    '.py',
-    '.pyi',
-    '.md',
-    '.rst',
-    '.toml',
-    '.json',
-    '.yml',
-    '.yaml',
-)
-
-ALLOWED_TEST_ORGS = {'test', 'local'}
+ALLOWED_TEST_ORGS = set(RESOURCE_URI_ALLOWED_TEST_ORGS)
 
 RESOURCE_URI_RE = re.compile(r'(?<![A-Za-z0-9+.-])(?:res|resource)://[^\s"\'`]+')
 TRAILING_CHARS = '`\'")],.;:}>'
@@ -49,7 +40,7 @@ PLACEHOLDER_CHARS = '<>{}[]'
 
 def _iter_scan_paths(root: Path) -> Iterable[Path]:
     """Yield repository paths that match the scan suffixes."""
-    return iter_repo_paths_by_suffix(root, suffixes=SCAN_SUFFIXES)
+    return iter_repo_paths_by_suffix(root, suffixes=RESOURCE_URI_SCAN_SUFFIXES)
 
 
 def _strip_uri(value: str) -> str:
@@ -144,7 +135,7 @@ def main() -> int:
         Process exit code, where 0 is success.
     """
     root = repo_root()
-    registry_path = root / 'resources' / 'registry' / 'resources.json'
+    registry_path = root / RESOURCE_URI_REGISTRY_PATH
     if not registry_path.exists():
         emit_line(f'Resource registry not found: {registry_path}')
         return 1

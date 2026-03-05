@@ -1,0 +1,26 @@
+# ============================================================================
+# Commit Message Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[conventional_commits]
+types = [
+  "feat",
+  "fix",
+  "docs",
+  "style",
+  "refactor",
+  "perf",
+  "test",
+  "build",
+  "ci",
+  "chore",
+  "revert",
+]
+subject_max = 72
+mr_title_draft_prefixes = ["draft:", "wip:"]
+project_override_file = ".config/tooling/agents/git.toml"

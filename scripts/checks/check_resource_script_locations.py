@@ -13,6 +13,11 @@ from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.resources.registry import ResourceRegistry
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_SCRIPT_ALLOWED_NON_PACK_PREFIXES
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_SCRIPT_MIN_PACK_PARTS
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_SCRIPT_PACKS_ROOT
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_SCRIPT_REGISTRY_PATH
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_SCRIPT_SUFFIXES
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -21,12 +26,6 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-SCRIPT_SUFFIXES = ('.sql', '.dos')
-PACKS_ROOT = Path('resources/packs')
-REGISTRY_PATH = Path('resources/registry/resources.json')
-ALLOWED_NON_PACK_PREFIXES = ('tools/dbt/',)
-MIN_PACK_PARTS = 2
-
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -34,7 +33,7 @@ MIN_PACK_PARTS = 2
 
 def _load_registry_entries(root: Path) -> Set[Tuple[str, str]]:
     """Load registry entries."""
-    registry_path = (root / REGISTRY_PATH).resolve()
+    registry_path = (root / RESOURCE_SCRIPT_REGISTRY_PATH).resolve()
     if not registry_path.exists():
         emit_line(f'Resource registry not found: {registry_path}')
         raise FileNotFoundError(str(registry_path))
@@ -49,20 +48,20 @@ def _load_registry_entries(root: Path) -> Set[Tuple[str, str]]:
 
 def _is_allowed_non_pack(rel: str) -> bool:
     """Return whether allowed non pack."""
-    return any(rel.startswith(prefix) for prefix in ALLOWED_NON_PACK_PREFIXES)
+    return any(rel.startswith(prefix) for prefix in RESOURCE_SCRIPT_ALLOWED_NON_PACK_PREFIXES)
 
 
 def _iter_scripts(root: Path) -> List[Path]:
     """Iterate scripts."""
-    return iter_repo_paths_by_suffix(root, suffixes=SCRIPT_SUFFIXES)
+    return iter_repo_paths_by_suffix(root, suffixes=RESOURCE_SCRIPT_SUFFIXES)
 
 
 def _split_pack_rel(rel: str) -> Tuple[str, str]:
     """Split pack rel."""
     rel_path = Path(rel)
-    pack_rel = rel_path.relative_to(PACKS_ROOT)
+    pack_rel = rel_path.relative_to(RESOURCE_SCRIPT_PACKS_ROOT)
     parts = pack_rel.parts
-    if len(parts) < MIN_PACK_PARTS:
+    if len(parts) < RESOURCE_SCRIPT_MIN_PACK_PARTS:
         return parts[0] if parts else '', ''
     pack = parts[0]
     pack_path = Path(*parts[1:]).as_posix()
@@ -82,7 +81,7 @@ def main() -> int:
     except FileNotFoundError:
         return 1
     errors: List[str] = []
-    packs_prefix = PACKS_ROOT.as_posix() + '/'
+    packs_prefix = RESOURCE_SCRIPT_PACKS_ROOT.as_posix() + '/'
 
     for path in _iter_scripts(root):
         try:
