@@ -357,6 +357,7 @@ def _build_steps(
     policy_mode = 'local' if mode == 'fast' else mode
     policy = [sys.executable, '-m', 'scripts.run.run_policy', '--mode', policy_mode]
     if mode == 'fast':
+        policy.append('--changed-only')
         tests = [
             sys.executable,
             '-m',

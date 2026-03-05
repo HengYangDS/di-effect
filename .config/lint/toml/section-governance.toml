@@ -1,0 +1,85 @@
+# ============================================================================
+# Section Header Governance
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[scan]
+include_globs = [
+  "*",
+  "**/*",
+]
+exclude_globs = [
+  "**/*.md",
+  "**/*.markdown",
+  "**/*.mdx",
+]
+
+[rules]
+trim_trailing_whitespace = true
+normalize_header_prefix_space = true
+forbid_blank_between_divider_and_header = true
+forbid_blank_between_header_and_divider = true
+normalize_final_newline = true
+enforce_consistent_divider_style = false
+min_divider_length = 10
+allowed_divider_chars = "=-"
+
+[[profiles]]
+name = "root-critical"
+files = [
+  "justfile",
+  ".pre-commit-config.yaml",
+  ".gitlab-ci.yml",
+  ".readthedocs.yml",
+  ".editorconfig",
+  ".gitattributes",
+  ".gitignore",
+  "pyproject.toml",
+  "tox.ini",
+]
+min_section_blocks = 1
+
+[[profiles]]
+name = "python"
+patterns = [
+  "**/*.py",
+  "**/*.pyi",
+  "**/*.pyx",
+  "**/*.pxd",
+  "**/*.pxi",
+]
+divider_char = "="
+divider_length = 76
+
+[[profiles]]
+name = "shell"
+patterns = [
+  "**/*.sh",
+  ".githooks/*",
+  "tools/**/Dockerfile",
+]
+
+[[profiles]]
+name = "config"
+patterns = [
+  "**/*.toml",
+  "**/*.yaml",
+  "**/*.yml",
+  "**/*.ini",
+  "**/*.cfg",
+  "**/*.json",
+  "**/*.json5",
+  "**/*.jsonc",
+  "**/*.xml",
+]
+
+[[profiles]]
+name = "fallback-noext"
+patterns = [
+  "*",
+  "**/*",
+]

@@ -326,6 +326,34 @@ def test_commit_changes_succeeds_on_first_attempt(monkeypatch, tmp_path: Path):
     ]
 
 
+def test_commit_changes_skips_when_manual_window_lock_active(monkeypatch, tmp_path: Path):
+    lock_path = tmp_path / autonomous_evolve.MANUAL_WINDOW_LOCK_RELATIVE  # noqa: SLF001
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text('owner=human\n', encoding='utf-8')
+
+    monkeypatch.setattr(autonomous_evolve, '_git_status', lambda: [' M scripts/a.py'])
+    calls = []
+
+    def _fake_run_command(command, **_kwargs):  # noqa: ANN001
+        calls.append(list(command))
+        return SimpleNamespace(returncode=0, stdout='', stderr='')
+
+    monkeypatch.setattr(autonomous_evolve, 'run_command', _fake_run_command)
+    evidence = _EvidenceSpy()
+
+    code = autonomous_evolve._commit_changes(  # noqa: SLF001
+        tmp_path,
+        'chore: test',
+        evidence,
+        env={},
+        retries=2,
+        no_verify_fallback=True,
+    )
+
+    assert code == 0
+    assert calls == []
+
+
 def test_commit_changes_retries_after_fixers(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(autonomous_evolve, '_git_status', lambda: [' M scripts/a.py'])
     calls = []

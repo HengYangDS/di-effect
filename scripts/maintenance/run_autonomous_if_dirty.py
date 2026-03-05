@@ -32,6 +32,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_PROFILES = {'daily', 'weekly', 'full'}
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
+MANUAL_WINDOW_LOCK_RELATIVE = Path('var/tools/autonomous/locks/manual-window.lock')
 
 _DEFAULTS = SimpleNamespace(
     interval=60,
@@ -192,6 +193,11 @@ def _git_ops_guard_active(root: Path) -> bool:
     return (root / GIT_OPS_GUARD_RELATIVE).exists()
 
 
+def _manual_window_lock_active(root: Path) -> bool:
+    """Return True when manual human execution window lock is active."""
+    return (root / MANUAL_WINDOW_LOCK_RELATIVE).exists()
+
+
 def _build_autonomous_command(*, args: SimpleNamespace, evidence_tag: str) -> List[str]:
     """Build autonomous evolve command for one triggered run."""
     command = [
@@ -237,7 +243,13 @@ def _run(args: SimpleNamespace) -> int:
             cycle += 1
             status_lines = _git_status_lines(root)
             if status_lines:
-                if _git_ops_guard_active(root):
+                if _manual_window_lock_active(root):
+                    emit_line(
+                        'Poll cycle {0}: manual window lock active; skipping autonomous trigger.'.format(
+                            cycle
+                        )
+                    )
+                elif _git_ops_guard_active(root):
                     emit_line(
                         'Poll cycle {0}: git-ops guard active; skipping autonomous trigger.'.format(
                             cycle

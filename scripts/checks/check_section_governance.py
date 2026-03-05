@@ -4,15 +4,14 @@
 # Imports
 # ============================================================================
 
-import argparse
 import fnmatch
 import json
 import re
 import sys
-from dataclasses import dataclass
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -21,7 +20,9 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
-from di_effect_compat.toml import tomllib
+from di_effect_compat.attrs import frozen
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
@@ -45,7 +46,7 @@ _HEADER_RE = re.compile(
 )
 
 
-@dataclass(frozen=True)
+@frozen
 class RuleSet:
     """Normalized common rules."""
 
@@ -59,7 +60,7 @@ class RuleSet:
     allowed_divider_chars: Tuple[str, ...]
 
 
-@dataclass(frozen=True)
+@frozen
 class Profile:
     """Profile-specific rules."""
 
@@ -79,7 +80,7 @@ class Profile:
         return any(fnmatch.fnmatchcase(rel_path, pattern) for pattern in self.patterns)
 
 
-@dataclass(frozen=True)
+@frozen
 class Policy:
     """Section-governance policy payload."""
 
@@ -91,7 +92,7 @@ class Policy:
     fallback_profile: Profile
 
 
-@dataclass(frozen=True)
+@frozen
 class _Divider:
     """Divider metadata."""
 
@@ -101,7 +102,7 @@ class _Divider:
     length: int
 
 
-@dataclass(frozen=True)
+@frozen
 class _SectionBlock:
     """Structured section block."""
 
@@ -113,7 +114,7 @@ class _SectionBlock:
     closing: _Divider
 
 
-@dataclass(frozen=True)
+@frozen
 class _FileResult:
     """Per-file evaluation result."""
 
@@ -135,44 +136,78 @@ _FALLBACK_PROFILE = Profile(
     section_order=(),
 )
 
-
 # ============================================================================
 # CLI
 # ============================================================================
 
 
-def _parse_args(argv: Sequence[str]) -> argparse.Namespace:
+def _parse_args(argv: Sequence[str]) -> Tuple[SimpleNamespace, int]:
     """Parse CLI arguments."""
-    parser = argparse.ArgumentParser(
-        prog='python -m scripts.checks.check_section_governance',
-        description='Check/fix section-header governance for non-Markdown text files.',
+    tokens = [token for token in argv if token]
+    args = SimpleNamespace(
+        check=False,
+        fix=False,
+        changed_only=False,
+        base=None,
+        head=None,
+        config=str(DEFAULT_CONFIG_PATH),
+        atlas_out=None,
+        profile=[],
+        paths=[],
     )
-    parser.add_argument('--check', action='store_true', help='Run in check mode (default).')
-    parser.add_argument('--fix', action='store_true', help='Apply automatic fixes in place.')
-    parser.add_argument(
-        '--changed-only',
-        action='store_true',
-        help='Restrict scan to git changed files (tracked + untracked).',
-    )
-    parser.add_argument('--base', help='Base git ref used with --changed-only.')
-    parser.add_argument('--head', help='Head git ref used with --changed-only.')
-    parser.add_argument(
-        '--config',
-        default=str(DEFAULT_CONFIG_PATH),
-        help='Section governance TOML path (default: .config/lint/toml/section-governance.toml).',
-    )
-    parser.add_argument(
-        '--atlas-out',
-        help='Optional JSON report output path.',
-    )
-    parser.add_argument(
-        '--profile',
-        action='append',
-        default=[],
-        help='Limit checks to selected profile(s); repeatable.',
-    )
-    parser.add_argument('paths', nargs='*', help='Optional explicit file paths to scan.')
-    return parser.parse_args(list(argv))
+    if any(token in {'-h', '--help'} for token in tokens):
+        emit_line(
+            'Usage: python -m scripts.checks.check_section_governance '
+            '[--check|--fix] [--changed-only] [--base REF] [--head REF] '
+            '[--config PATH] [--atlas-out PATH] [--profile NAME] [PATH ...]'
+        )
+        emit_line('Check/fix section-header governance for non-Markdown text files.')
+        return args, 0
+
+    unsupported: List[str] = []
+    index = 0
+    while index < len(tokens):
+        token = tokens[index]
+        if token == '--check':
+            args.check = True
+            index += 1
+            continue
+        if token == '--fix':
+            args.fix = True
+            index += 1
+            continue
+        if token == '--changed-only':
+            args.changed_only = True
+            index += 1
+            continue
+        if token in {'--base', '--head', '--config', '--atlas-out', '--profile'}:
+            if index + 1 >= len(tokens):
+                emit_line(f'Missing value for option: {token}', file=sys.stderr)
+                return args, 2
+            value = tokens[index + 1]
+            if token == '--base':
+                args.base = value
+            elif token == '--head':
+                args.head = value
+            elif token == '--config':
+                args.config = value
+            elif token == '--atlas-out':
+                args.atlas_out = value
+            else:
+                args.profile.append(value)
+            index += 2
+            continue
+        if token.startswith('-'):
+            unsupported.append(token)
+            index += 1
+            continue
+        args.paths.append(token)
+        index += 1
+
+    if unsupported:
+        emit_line(f'Unsupported option(s): {" ".join(sorted(set(unsupported)))}', file=sys.stderr)
+        return args, 2
+    return args, 0
 
 
 # ============================================================================
@@ -246,13 +281,9 @@ def _as_bool(value: object, default: bool) -> bool:
 def _read_toml(path: Path) -> dict:
     """Read TOML payload from path."""
     try:
-        content = read_text(path, encoding='utf-8-sig')
-    except OSError as exc:
+        payload = load_toml_file(str(path))
+    except ConfigError as exc:
         raise ValueError(f'Unable to read governance config {path}: {exc}') from exc
-    try:
-        payload = tomllib.loads(content)
-    except Exception as exc:  # noqa: BLE001 - parse failures must fail fast
-        raise ValueError(f'Unable to parse governance config {path}: {exc}') from exc
     if not isinstance(payload, dict):
         raise TypeError(f'Governance config must be a TOML object: {path}')
     return payload
@@ -344,7 +375,7 @@ def _load_policy(config_path: Path) -> Policy:
     )
 
 
-def _resolve_candidates(root: Path, args: argparse.Namespace) -> Tuple[List[Path], bool]:
+def _resolve_candidates(root: Path, args: SimpleNamespace) -> Tuple[List[Path], bool]:
     """Resolve candidate files before policy filtering."""
     fallback_from_changed_only = False
     if args.paths:
@@ -882,7 +913,9 @@ def _write_atlas(root: Path, atlas_out: str, payload: dict) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
-    args = _parse_args(argv if argv is not None else sys.argv[1:])
+    args, code = _parse_args(argv if argv is not None else sys.argv[1:])
+    if code != 0:
+        return code
     fix = bool(args.fix)
 
     root = repo_root()

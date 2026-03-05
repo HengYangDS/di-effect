@@ -5,12 +5,10 @@
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Sequence
-from typing import Tuple
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
@@ -22,7 +20,7 @@ from di_effect_tooling.repo.root import repo_root
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_ = bootstrap_script(Path(__file__))
 
 JUSTFILE_PATH = Path('justfile')
 PRE_COMMIT_HOOK_PATH = Path('.githooks/pre-commit')
@@ -126,7 +124,7 @@ def _parse_justfile_recipes(text: str) -> Dict[str, List[str]]:
             continue
         if not current_name:
             continue
-        if line.startswith(' ') or line.startswith('\t'):
+        if line.startswith((' ', '\t')):
             recipes[current_name].append(line)
             continue
         current_name = ''
@@ -152,9 +150,7 @@ def _is_delegated_just_call(command: str) -> bool:
 def _uses_docker_gate(command: str) -> bool:
     """Return True when command executes via docker gate."""
     return (
-        'docker-gate-up' in command
-        or 'docker-gate-exec' in command
-        or 'docker compose' in command
+        'docker-gate-up' in command or 'docker-gate-exec' in command or 'docker compose' in command
     )
 
 
@@ -178,7 +174,9 @@ def _check_justfile_boundary(root: Path) -> List[str]:
             continue
         if any(_HOST_PYTHON_RE.match(command) for command in commands):
             issues.append(f'justfile recipe uses host python directly: {recipe}')
-        if not any(_uses_docker_gate(command) or _is_delegated_just_call(command) for command in commands):
+        if not any(
+            _uses_docker_gate(command) or _is_delegated_just_call(command) for command in commands
+        ):
             issues.append(f'justfile recipe not routed through docker/just delegation: {recipe}')
     return issues
 
@@ -251,7 +249,9 @@ def _check_unattended_git_policy(root: Path) -> List[str]:
     for key, expected in _UNATTENDED_POLICY_EXPECTED.items():
         actual = payload.get(key)
         if actual != expected:
-            issues.append(f'unattended git policy mismatch: {key}={actual!r}, expected {expected!r}')
+            issues.append(
+                f'unattended git policy mismatch: {key}={actual!r}, expected {expected!r}'
+            )
     return issues
 
 

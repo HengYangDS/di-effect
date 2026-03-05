@@ -91,6 +91,7 @@ SKILL_CAUSALITY_REPORT_NAME = 'skill-opportunity-causality.json'
 CAUSALITY_HISTORY_GLOB = 'var/evidence/*/skill-opportunity-causality.json'
 CAUSALITY_ALERT_HISTORY_LIMIT = 12
 CAUSALITY_ALERT_MIN_STREAK = 2
+MANUAL_WINDOW_LOCK_RELATIVE = Path('var/tools/autonomous/locks/manual-window.lock')
 
 _DEFAULTS = SimpleNamespace(
     profile='daily',
@@ -1561,6 +1562,11 @@ def _is_no_changes_commit_failure(result: subprocess.CompletedProcess) -> bool:
     return 'nothing to commit' in text or 'no changes added to commit' in text
 
 
+def _manual_window_lock_active(root: Path) -> bool:
+    """Return True when manual human execution window lock is active."""
+    return (root / MANUAL_WINDOW_LOCK_RELATIVE).exists()
+
+
 def _commit_changes(  # noqa: PLR0913
     root: Path,
     message: str,
@@ -1571,6 +1577,12 @@ def _commit_changes(  # noqa: PLR0913
     no_verify_fallback: bool = True,
 ) -> int:
     """Create a commit with bounded repair retries and optional --no-verify fallback."""
+    if _manual_window_lock_active(root):
+        evidence.emit(
+            'Manual window lock active '
+            f'({MANUAL_WINDOW_LOCK_RELATIVE.as_posix()}); skipping autonomous commit.'
+        )
+        return 0
     status = _git_status()
     if not status:
         evidence.emit('No changes detected; skipping commit.')
@@ -1609,6 +1621,11 @@ def _commit_changes(  # noqa: PLR0913
             _run_commit_fixers(root, evidence, env=run_env)
 
     if no_verify_fallback:
+        if _manual_window_lock_active(root):
+            evidence.emit(
+                'Manual window lock became active before fallback commit; skipping autonomous commit.'
+            )
+            return 0
         evidence.emit('Commit retries exhausted; attempting --no-verify fallback.')
         add_result = _run_logged_command(
             ['git', 'add', '-A'],

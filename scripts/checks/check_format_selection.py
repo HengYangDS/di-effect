@@ -11,9 +11,9 @@ Exit codes:
 # Imports
 # ============================================================================
 
-import argparse
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Tuple
@@ -40,22 +40,53 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 # ============================================================================
 
 
-def _parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+def _parse_args(argv: Optional[List[str]] = None) -> Tuple[SimpleNamespace, int]:
     """Parse CLI arguments."""
-    parser = argparse.ArgumentParser(description='Check format selection policy.')
-    parser.add_argument(
-        '--changed-only',
-        action='store_true',
-        help='Only check changed files from git diff scope.',
+    tokens = list(argv or [])
+    args = SimpleNamespace(
+        changed_only=False,
+        base=None,
+        head=None,
+        warn_only=False,
     )
-    parser.add_argument('--base', default=None, help='Base git ref for changed-only mode.')
-    parser.add_argument('--head', default=None, help='Head git ref for changed-only mode.')
-    parser.add_argument(
-        '--warn-only',
-        action='store_true',
-        help='Emit warnings but always exit 0.',
-    )
-    return parser.parse_args(argv)
+    if any(token in {'-h', '--help'} for token in tokens):
+        emit_line(
+            'Usage: python -m scripts.checks.check_format_selection '
+            '[--changed-only] [--base REF] [--head REF] [--warn-only]'
+        )
+        emit_line('Check format selection policy.')
+        return args, 0
+
+    unsupported: List[str] = []
+    index = 0
+    while index < len(tokens):
+        token = tokens[index]
+        if token == '--changed-only':
+            args.changed_only = True
+            index += 1
+            continue
+        if token == '--warn-only':
+            args.warn_only = True
+            index += 1
+            continue
+        if token in {'--base', '--head'}:
+            if index + 1 >= len(tokens):
+                emit_line(f'Missing value for option: {token}', file=sys.stderr)
+                return args, 2
+            value = tokens[index + 1]
+            if token == '--base':
+                args.base = value
+            else:
+                args.head = value
+            index += 2
+            continue
+        unsupported.append(token)
+        index += 1
+
+    if unsupported:
+        emit_line(f'Unsupported option(s): {" ".join(sorted(set(unsupported)))}', file=sys.stderr)
+        return args, 2
+    return args, 0
 
 
 def _normalize_paths(paths: List[str]) -> List[str]:
@@ -113,7 +144,12 @@ def _emit_violations(
     scoped_paths: Optional[List[str]],
 ) -> int:
     """Emit violations."""
-    if not violations and not json_violations and not json_allowlist_violations and not exception_issues:
+    if (
+        not violations
+        and not json_violations
+        and not json_allowlist_violations
+        and not exception_issues
+    ):
         if changed_only:
             count = len(scoped_paths or [])
             emit_line(f'Format selection check passed (changed scope: {count} file(s)).')
@@ -165,7 +201,9 @@ def _emit_violations(
 
 def main(argv: Optional[List[str]] = None) -> int:
     """CLI entrypoint."""
-    args = _parse_args(argv)
+    args, code = _parse_args(argv if argv is not None else sys.argv[1:])
+    if code != 0:
+        return code
     root = repo_root()
     scoped_paths, scope_error = _resolve_scope_paths(
         root,
