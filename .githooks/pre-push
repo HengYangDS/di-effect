@@ -142,6 +142,7 @@ def main() -> int:
         '--mode',
         'fast',
         '--skip-pre-commit',
+        '--check-hosted-templates',
     ]
     docker_ci_command = [
         'python',
@@ -150,6 +151,7 @@ def main() -> int:
         '--mode',
         'fast',
         '--skip-pre-commit',
+        '--check-hosted-templates',
     ]
     if not strict_mode:
         host_ci_command.extend(['--skip-policy', '--skip-tests'])

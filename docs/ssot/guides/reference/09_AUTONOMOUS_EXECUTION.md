@@ -64,7 +64,8 @@ Canonical boundary:
 Enforcement path:
 
 - `.githooks/pre-commit` starts/uses `dev-gate` and runs gate steps in container.
-- `.githooks/pre-push` starts/uses `dev-gate` and runs fast CI smoke in container by default.
+- `.githooks/pre-push` starts/uses `dev-gate` and runs fast CI smoke in container by default
+  (hosted-template sync + consistency checks).
   Set `DI_EFFECT_PRE_PUSH_STRICT=1` to run strict fast CI (hardening + policy + tests) on push.
   Set `DI_EFFECT_PRE_PUSH_HARDENING=1` to keep hardening enabled in smoke mode.
 - Pre-push/pre-commit now short-circuit startup when `dev-gate` is already running to reduce
