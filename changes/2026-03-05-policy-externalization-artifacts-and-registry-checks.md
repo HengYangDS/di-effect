@@ -9,7 +9,8 @@
 ## Summary
 
 - Externalized additional repository check defaults into TOML policy files under `.config/tooling/repo/`.
-- Added policy loader modules for artifacts, compat imports, doc registry, optional dependencies, doc freshness, and pipeline specs checks.
+- Added policy loader modules for artifacts, compat imports, and doc registry checks.
+- Added policy loader modules for optional dependencies, doc freshness, and pipeline specs checks.
 - Updated check scripts and tests to consume the new policy-backed constants.
 - Kept strict gates aligned with section-governance, script-literal, and format-selection constraints.
 
