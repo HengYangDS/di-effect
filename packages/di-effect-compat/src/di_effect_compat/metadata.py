@@ -21,8 +21,17 @@ from typing import cast
 # Dependency Guard
 # ============================================================================
 
+
 def _load_metadata_symbols() -> Tuple[Any, Type[BaseException], Callable[..., Any]]:
-    """Load metadata compatibility symbols once."""
+    """Load metadata compatibility symbols once.
+
+    Returns:
+        Tuple[Any, Type[BaseException], Callable[..., Any]]: Loaded metadata module,
+            package-not-found exception class, and entry-point loader.
+
+    Raises:
+        ImportError: If neither stdlib nor backport metadata APIs are available.
+    """
     try:
         metadata_mod = import_module('importlib.metadata')
         package_not_found_error = cast(
