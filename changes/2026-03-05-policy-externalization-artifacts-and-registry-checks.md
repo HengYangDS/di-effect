@@ -1,4 +1,4 @@
-﻿# Policy Externalization for Artifacts and Registry Checks
+# Policy Externalization for Artifacts and Registry Checks
 
 ## Date
 
