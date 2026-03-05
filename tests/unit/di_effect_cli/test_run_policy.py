@@ -77,6 +77,53 @@ def test_policy_steps_include_process_lifecycle_audit(tmp_path):
     assert '--strict' in command
 
 
+def test_policy_steps_section_governance_warn_stage(monkeypatch, tmp_path):
+    monkeypatch.setenv('DI_EFFECT_SECTION_GOVERNANCE_STAGE', 'warn')
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=[],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    target = next(step for step in steps if step.get('label') == 'Check section governance')
+    assert '--warn-only' in target['command']
+    assert '--changed-only' not in target['command']
+
+
+def test_policy_steps_section_governance_full_stage(monkeypatch, tmp_path):
+    monkeypatch.setenv('DI_EFFECT_SECTION_GOVERNANCE_STAGE', 'full')
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=[],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={},
+        policy_mode='full',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    target = next(step for step in steps if step.get('label') == 'Check section governance')
+    assert '--trend-baseline' in target['command']
+    assert 'resources/locks/section-governance.baseline.json' in target['command']
+    assert '--fail-on-regression' in target['command']
+
+
 def test_policy_steps_include_ty_gate_when_supported(tmp_path):
     if run_policy_module.sys.version_info < (3, 8):
         pytest.skip('ty gate requires Python 3.8+')

@@ -365,7 +365,7 @@ extract_s3 = extract_step(
 )
 ```
 
-See [`data_ingestion/rdbms_connector.py`](../data_ingestion/README.md#rdbmsconnectorpy) for
+See [`data_ingestion/rdbms_connector.py`](../data_ingestion/README.md#rdbms_connectorpy) for
 production database configuration.
 
 ---
@@ -601,7 +601,7 @@ normalize_events(
 **Impact**: 10-30% overstatement of returns due to look-ahead bias.
 
 **See Also**:
-[`cdc_and_pit/README.md`](../cdc_and_pit/README.md#pitfall-1-using-reportdate-instead-of-publishdate)
+[`cdc_and_pit/README.md`](../cdc_and_pit/README.md#-pitfall-1-using-report_date-instead-of-publish_date)
 
 ### Pitfall 2: Key Field Cardinality Mismatch
 
@@ -761,7 +761,7 @@ register_dolphindb_io_real(
 ### Papers & Articles
 
 - **Point-in-Time Data**: [Look-Ahead Bias](https://www.investopedia.com/terms/l/lookaheadbias.asp)
-- **Data Quality**: [ISO 8000 Data Quality](https://www.iso.org/iso-8000-data-quality.html)
+- **Data Quality**: [ISO 8000 Data Quality](https://en.wikipedia.org/wiki/ISO_8000)
 - **Multi-Source Fusion**: [Data Fusion](https://en.wikipedia.org/wiki/Data_fusion)
 
 ---

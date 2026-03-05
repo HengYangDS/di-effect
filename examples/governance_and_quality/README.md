@@ -801,7 +801,7 @@ def extract_bars(): ...
 
 ### External Tools
 
-- **DataHub**: [datahubproject.io](https://datahubproject.io)
+- **DataHub**: [DataHub Docs](https://docs.datahub.com/docs/)
 - **Great Expectations**: [greatexpectations.io](https://greatexpectations.io)
 - **Soda**: [soda.io](https://www.soda.io)
 
@@ -827,4 +827,4 @@ After mastering governance and quality:
 - Streaming lineage updates
 
 **Questions?** Open an issue with the `governance` label:
-[di-effect Issues](https://github.com/your-org/di-effect/issues)
+[Issue Guide](../../docs/CONTRIBUTING.md)

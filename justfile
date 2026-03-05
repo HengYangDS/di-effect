@@ -67,6 +67,10 @@ format-check:
     just docker-gate-exec args="python -m pre_commit run pretty-format-ini-check --all-files"
     just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
 
+section-governance-fix:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.checks.check_section_governance --fix --init-missing-sections"
+
 precommit-fast:
     just docker-gate-up
     just docker-gate-exec args="python -m pre_commit run"
@@ -536,7 +540,7 @@ p8-runtime-lifecycle-hardening:
 p9-format-governance:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.checks.check_format_selection"
-    just docker-gate-exec args="python -m scripts.checks.check_section_headers --check"
+    just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"
     just docker-gate-exec args="python -m scripts.checks.check_no_shims_or_deprecated --full-scope"
 
 p10-ci-parity-hardening:

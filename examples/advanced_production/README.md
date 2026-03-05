@@ -985,7 +985,7 @@ zipper = merge_cdc_events(events_sorted)
 - **Exactly-Once Semantics**:
   [Kafka Transactions](https://kafka.apache.org/documentation/#semantics)
 - **Feature Stores**: [Feast Architecture](https://docs.feast.dev/getting-started/architecture)
-- **Data Governance**: [DataHub Design](https://datahubproject.io/docs/)
+- **Data Governance**: [DataHub Design](https://docs.datahub.com/docs/)
 
 ---
 
@@ -1010,4 +1010,4 @@ Share your production patterns:
 - Submit case studies
 
 **Questions?** Open an issue with the `advanced-production` label:
-[di-effect Issues](https://github.com/your-org/di-effect/issues)
+[Issue Guide](../../docs/CONTRIBUTING.md)

@@ -222,6 +222,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`        | file   | Tool-bound     | Skills MCP segment overlay.                                        |
 | `resources/locks/format-compliance.baseline.json`                                            | file   | Baseline       | Tracked format compliance baseline.                                |
 | `resources/locks/release.lock.json`                                                          | file   | Lock           | Deterministic machine output.                                      |
+| `resources/locks/section-governance.baseline.json`                                           | file   | Baseline       | Tracked section-governance trend baseline.                         |
 | `resources/packs/examples/manifest.json`                                                     | file   | Dual-format    | JSON export of TOML manifest.                                      |
 | `resources/registry/resources.json`                                                          | file   | Registry       | Generated resource registry.                                       |
 | `rules/lint/baselines/pydoclint-baseline.json`                                               | file   | Tool artifacts | Lint baselines.                                                    |

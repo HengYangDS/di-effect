@@ -42,6 +42,7 @@ VALE_RUN = 'scripts.run.run_vale'
 
 CODESPELL_MODULE = 'codespell_lib'
 DOCS_SCOPE = ('docs', 'rules')
+LYCHEE_SCOPE = ('.',)
 LYCHEE_CONFIG = '.config/tooling/docs/lychee.toml'
 
 DOC_LINKS = 'scripts.lint.check_doc_links'
@@ -142,9 +143,17 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         else:
             steps.extend(_build_ssot_steps(rel_ssot, doc_jobs=doc_jobs))
 
-    lychee_command = _build_lychee_command(rel_docs=rel_docs, rel_all=rel_all)
-    if lychee_command:
-        steps.append(_make_step('Check external links (lychee)', lychee_command))
+    lychee_external_command = _build_lychee_command(rel_docs=rel_docs, rel_all=rel_all)
+    if lychee_external_command:
+        steps.append(_make_step('Check external links (lychee)', lychee_external_command))
+    lychee_fragment_command = _build_lychee_command(
+        rel_docs=rel_docs,
+        rel_all=rel_all,
+        include_fragments=True,
+        file_only=True,
+    )
+    if lychee_fragment_command:
+        steps.append(_make_step('Check local anchors (lychee)', lychee_fragment_command))
 
     if include_linkcheck:
         if docs_linkcheck_output is None:
@@ -329,6 +338,8 @@ def _build_lychee_command(
     *,
     rel_docs: Sequence[str],
     rel_all: Sequence[str],
+    include_fragments: bool = False,
+    file_only: bool = False,
 ) -> Optional[List[str]]:
     """Build the lychee link-check command."""
     exe = require_executable(
@@ -341,10 +352,16 @@ def _build_lychee_command(
             '-c',
             "import sys; print('lychee is required for doc checks'); sys.exit(1)",
         ]
-    targets = list(rel_docs) if rel_docs else list(rel_all) if rel_all else list(DOCS_SCOPE)
+    targets = list(rel_docs) if rel_docs else list(rel_all) if rel_all else list(LYCHEE_SCOPE)
     if not targets:
         return None
-    return [exe, '--config', LYCHEE_CONFIG, *targets]
+    command = [exe, '--config', LYCHEE_CONFIG]
+    if file_only:
+        command.extend(['--scheme', 'file'])
+    if include_fragments:
+        command.append('--include-fragments')
+    command.extend(targets)
+    return command
 
 
 def _build_mermaid_command(

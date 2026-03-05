@@ -82,7 +82,6 @@ LINT_ALLOWED_SUBDIR_FILES = {
         'README.md',
         'taplo.toml',
         'format-style.toml',
-        'section-governance.toml',
     },
 }
 LINT_REQUIRED_FILES = [
@@ -96,7 +95,6 @@ LINT_REQUIRED_FILES = [
     MERMAID_CONFIG,
     MDFORMAT_CONFIG,
     LINT_DIR / 'toml' / 'format-style.toml',
-    LINT_DIR / 'toml' / 'section-governance.toml',
 ]
 LINT_FORBIDDEN_PATHS = [
     LINT_DIR / 'markdown.markdownlint-cli2.yaml',
@@ -132,7 +130,9 @@ CONFIG_ALLOWED_FILES = {'README.md'}
 TOOLING_AUTOMATION_DIR = Path('.config/tooling/automation')
 AGENT_AUTOMATION_DIR = Path('.config/tooling/agents/automation')
 TOOLING_REPO_DIR = Path('.config/tooling/repo')
+SECTION_GOVERNANCE_POLICY_PATH = TOOLING_REPO_DIR / 'section_governance.toml'
 FORMAT_EXCEPTION_REGISTRY_PATH = TOOLING_REPO_DIR / 'format_exceptions.toml'
+SECTION_GOVERNANCE_EXCEPTION_REGISTRY_PATH = TOOLING_REPO_DIR / 'section_governance_exceptions.toml'
 OWNERS_REGISTRY_PATH = TOOLING_REPO_DIR / 'owners.toml'
 LEARNING_CONFIG_PATH = TOOLING_AUTOMATION_DIR / 'learning.toml'
 LEGACY_LEARNING_SOURCES_PATH = TOOLING_AUTOMATION_DIR / 'learning_sources.txt'
@@ -344,7 +344,12 @@ def _check_tooling_repo_registries(root: Path) -> list:
     """Validate tooling repo registries used by governance checks."""
     issues = []
     for rel_path, label in (
+        (SECTION_GOVERNANCE_POLICY_PATH, 'section governance policy'),
         (FORMAT_EXCEPTION_REGISTRY_PATH, 'format exception registry'),
+        (
+            SECTION_GOVERNANCE_EXCEPTION_REGISTRY_PATH,
+            'section governance exception registry',
+        ),
         (OWNERS_REGISTRY_PATH, 'owner mapping registry'),
     ):
         path = root / rel_path

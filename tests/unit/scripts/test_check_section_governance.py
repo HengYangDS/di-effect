@@ -46,6 +46,7 @@ def _profile(
         min_section_blocks=min_section_blocks,
         required_sections=(),
         section_order=(),
+        bootstrap_sections=(),
     )
 
 
@@ -177,14 +178,84 @@ def test_build_atlas_summary_counts():
         ),
     ]
     atlas = module._build_atlas(  # noqa: SLF001
-        config_path=Path('.config/lint/toml/section-governance.toml'),
+        config_path=Path('.config/tooling/repo/section_governance.toml'),
+        exceptions_path=Path('.config/tooling/repo/section_governance_exceptions.toml'),
         changed_only=False,
         fallback_from_changed_only=False,
         selected_profiles=[],
         results=results,
+        trend_baseline_path=None,
+        trend_compare=None,
     )
     assert atlas['summary']['files'] == 2
     assert atlas['summary']['sectioned_files'] == 2
     assert atlas['summary']['violating_files'] == 1
     assert atlas['summary']['violations'] == 1
     assert atlas['summary']['updated_files'] == 1
+
+
+def test_normalize_lines_bootstraps_missing_sections():
+    profile = module.Profile(
+        name='python',
+        patterns=('**/*.py',),
+        files=(),
+        divider_char='=',
+        divider_length=12,
+        min_section_blocks=0,
+        required_sections=(),
+        section_order=(),
+        bootstrap_sections=('Imports', 'Main'),
+    )
+    normalized = module._normalize_lines(  # noqa: SLF001
+        ['value = 1'],
+        _rules(),
+        profile,
+        init_missing_sections=True,
+    )
+    assert normalized[:7] == [
+        '# ============',
+        '# Imports',
+        '# ============',
+        '',
+        '# ============',
+        '# Main',
+        '# ============',
+    ]
+
+
+def test_apply_exceptions_suppresses_matching_rule():
+    result = module._FileResult(  # noqa: SLF001
+        path='demo.py',
+        profile='python',
+        section_blocks=1,
+        issues=('1: trailing whitespace',),
+        issue_codes=('trailing_whitespace',),
+        updated=False,
+    )
+    exception = module.SectionException(
+        path='demo.py',
+        owner='owner',
+        reason='reason',
+        expires_on=module.datetime.now(module.timezone.utc).date(),  # noqa: DTZ005
+        profiles=('python',),
+        rules=('trailing_whitespace',),
+    )
+    filtered, suppressed = module._apply_exceptions([result], [exception])  # noqa: SLF001
+    assert suppressed == 1
+    assert filtered[0].issues == ()
+
+
+def test_compare_baseline_detects_regression():
+    summary = {
+        'violating_files': 2,
+        'violations': 5,
+    }
+    baseline = {
+        'summary': {
+            'violating_files': 1,
+            'violations': 5,
+        }
+    }
+    compare, issues = module._compare_baseline(summary, baseline)  # noqa: SLF001
+    assert compare['has_regression'] is True
+    assert any('violating_files' in issue for issue in issues)

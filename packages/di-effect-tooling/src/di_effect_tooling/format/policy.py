@@ -85,6 +85,7 @@ JSON_ALLOWED_FILES = {
     'packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json',
     'resources/locks/format-compliance.baseline.json',
     'resources/locks/release.lock.json',
+    'resources/locks/section-governance.baseline.json',
     'resources/packs/examples/manifest.json',
     'resources/registry/resources.json',
     'rules/lint/baselines/pydoclint-baseline.json',

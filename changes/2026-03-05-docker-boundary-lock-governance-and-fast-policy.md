@@ -23,7 +23,7 @@
 - `.githooks/pre-push`
 - `.pre-commit-config.yaml`
 - `justfile`
-- `.config/lint/toml/section-governance.toml`
+- `.config/tooling/repo/section_governance.toml`
 - `scripts/checks/check_execution_boundary.py`
 - `scripts/maintenance/autonomous_evolve.py`
 - `scripts/maintenance/run_autonomous_if_dirty.py`

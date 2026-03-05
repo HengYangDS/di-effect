@@ -14,6 +14,6 @@
   The `[principles]` section captures abstract goals (`tiered_line_width`, `stable_order`,
   `multiline_structures`, `deterministic_lists`, `low_noise_whitespace`) that are validated
   against concrete tool settings.
-- `section-governance.toml`: Section header governance SSOT for all non-Markdown files.
-  It defines scan scope, reusable profile families (`python`, `shell`, `config`, root-critical),
-  and fixed formatting rules (divider/header spacing, trailing whitespace, divider consistency).
+- Section header governance is not part of TOML formatter/linter policy. It lives at
+  `.config/tooling/repo/section_governance.toml` with exceptions in
+  `.config/tooling/repo/section_governance_exceptions.toml`.

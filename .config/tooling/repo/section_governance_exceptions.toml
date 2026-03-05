@@ -1,0 +1,19 @@
+# Section governance exception registry.
+# Every exception must include:
+# - path (exact path or glob)
+# - owner
+# - reason
+# - expires_on (YYYY-MM-DD)
+# Optional:
+# - profiles = ["profile-name"]
+# - rules = ["rule_code"]
+#
+# Keep this list intentionally small and time-bounded.
+
+# [[exceptions]]
+# path = "tools/generated/example.ini"
+# owner = "architecture-committee"
+# reason = "Legacy generated file pending migration."
+# expires_on = "2026-12-31"
+# profiles = ["config"]
+# rules = ["min_section_blocks"]

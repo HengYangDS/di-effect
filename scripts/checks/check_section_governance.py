@@ -8,8 +8,10 @@ import fnmatch
 import json
 import re
 import sys
+from datetime import date
 from datetime import datetime
 from datetime import timezone
+from itertools import zip_longest
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -37,8 +39,26 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_CONFIG_PATH = Path('.config/lint/toml/section-governance.toml')
+DEFAULT_CONFIG_PATH = Path('.config/tooling/repo/section_governance.toml')
+DEFAULT_EXCEPTIONS_PATH = Path('.config/tooling/repo/section_governance_exceptions.toml')
 DEFAULT_MARKDOWN_SUFFIXES = ('.md', '.markdown', '.mdx')
+KNOWN_RULE_CODES = frozenset(
+    {
+        'trailing_whitespace',
+        'blank_after_divider',
+        'blank_before_divider',
+        'header_prefix_space',
+        'closing_divider_mismatch',
+        'divider_char',
+        'divider_length',
+        'min_section_blocks',
+        'missing_required_section',
+        'section_order',
+        'read_error',
+        'write_error',
+    }
+)
+REGRESSION_FIELDS = ('violating_files', 'violations')
 
 _DIVIDER_RE = re.compile(r'^(?P<indent>\s*)(?P<prefix>[#;])\s*(?P<bars>[=-]{10,})\s*$')
 _HEADER_RE = re.compile(
@@ -72,6 +92,7 @@ class Profile:
     min_section_blocks: int
     required_sections: Tuple[str, ...]
     section_order: Tuple[str, ...]
+    bootstrap_sections: Tuple[str, ...]
 
     def matches(self, rel_path: str) -> bool:
         """Return whether the profile applies to the relative path."""
@@ -90,6 +111,18 @@ class Policy:
     rules: RuleSet
     profiles: Tuple[Profile, ...]
     fallback_profile: Profile
+
+
+@frozen
+class SectionException:
+    """Scoped exception entry for section governance."""
+
+    path: str
+    owner: str
+    reason: str
+    expires_on: date
+    profiles: Tuple[str, ...]
+    rules: Tuple[str, ...]
 
 
 @frozen
@@ -115,6 +148,19 @@ class _SectionBlock:
 
 
 @frozen
+class _IssueRecord:
+    """Single normalized governance issue."""
+
+    line: int
+    code: str
+    message: str
+
+    def render(self) -> str:
+        """Render issue for output."""
+        return f'{self.line}: {self.message}'
+
+
+@frozen
 class _FileResult:
     """Per-file evaluation result."""
 
@@ -122,7 +168,10 @@ class _FileResult:
     profile: str
     section_blocks: int
     issues: Tuple[str, ...]
-    updated: bool
+    issue_codes: Tuple[str, ...] = ()
+    updated: bool = False
+    would_update: bool = False
+    suppressed_issues: int = 0
 
 
 _FALLBACK_PROFILE = Profile(
@@ -134,6 +183,7 @@ _FALLBACK_PROFILE = Profile(
     min_section_blocks=0,
     required_sections=(),
     section_order=(),
+    bootstrap_sections=(),
 )
 
 # ============================================================================
@@ -151,15 +201,23 @@ def _parse_args(argv: Sequence[str]) -> Tuple[SimpleNamespace, int]:
         base=None,
         head=None,
         config=str(DEFAULT_CONFIG_PATH),
+        exceptions=str(DEFAULT_EXCEPTIONS_PATH),
         atlas_out=None,
         profile=[],
+        warn_only=False,
+        dry_run=False,
+        init_missing_sections=False,
+        trend_baseline=None,
+        fail_on_regression=False,
         paths=[],
     )
     if any(token in {'-h', '--help'} for token in tokens):
         emit_line(
             'Usage: python -m scripts.checks.check_section_governance '
             '[--check|--fix] [--changed-only] [--base REF] [--head REF] '
-            '[--config PATH] [--atlas-out PATH] [--profile NAME] [PATH ...]'
+            '[--config PATH] [--exceptions PATH] [--atlas-out PATH] [--profile NAME] '
+            '[--warn-only] [--dry-run] [--init-missing-sections] '
+            '[--trend-baseline PATH] [--fail-on-regression] [PATH ...]'
         )
         emit_line('Check/fix section-header governance for non-Markdown text files.')
         return args, 0
@@ -180,7 +238,31 @@ def _parse_args(argv: Sequence[str]) -> Tuple[SimpleNamespace, int]:
             args.changed_only = True
             index += 1
             continue
-        if token in {'--base', '--head', '--config', '--atlas-out', '--profile'}:
+        if token == '--warn-only':
+            args.warn_only = True
+            index += 1
+            continue
+        if token == '--dry-run':
+            args.dry_run = True
+            index += 1
+            continue
+        if token == '--init-missing-sections':
+            args.init_missing_sections = True
+            index += 1
+            continue
+        if token == '--fail-on-regression':
+            args.fail_on_regression = True
+            index += 1
+            continue
+        if token in {
+            '--base',
+            '--head',
+            '--config',
+            '--exceptions',
+            '--atlas-out',
+            '--profile',
+            '--trend-baseline',
+        }:
             if index + 1 >= len(tokens):
                 emit_line(f'Missing value for option: {token}', file=sys.stderr)
                 return args, 2
@@ -191,8 +273,12 @@ def _parse_args(argv: Sequence[str]) -> Tuple[SimpleNamespace, int]:
                 args.head = value
             elif token == '--config':
                 args.config = value
+            elif token == '--exceptions':
+                args.exceptions = value
             elif token == '--atlas-out':
                 args.atlas_out = value
+            elif token == '--trend-baseline':
+                args.trend_baseline = value
             else:
                 args.profile.append(value)
             index += 2
@@ -243,6 +329,11 @@ def _as_string_tuple(value: object) -> Tuple[str, ...]:
         if token:
             items.append(token)
     return tuple(items)
+
+
+def _as_lower_string_tuple(value: object) -> Tuple[str, ...]:
+    """Return lower-cased tuple of normalized string values."""
+    return tuple(item.lower() for item in _as_string_tuple(value))
 
 
 def _as_optional_char(value: object) -> Optional[str]:
@@ -305,6 +396,7 @@ def _load_profiles(payload: dict) -> Tuple[Profile, ...]:
         files = _normalize_globs(_as_string_tuple(raw.get('files')))
         required_sections = _as_string_tuple(raw.get('required_sections'))
         section_order = _as_string_tuple(raw.get('section_order'))
+        bootstrap_sections = _as_string_tuple(raw.get('bootstrap_sections'))
         profile = Profile(
             name=name.strip(),
             patterns=patterns,
@@ -314,6 +406,7 @@ def _load_profiles(payload: dict) -> Tuple[Profile, ...]:
             min_section_blocks=_as_non_negative_int(raw.get('min_section_blocks')),
             required_sections=required_sections,
             section_order=section_order,
+            bootstrap_sections=bootstrap_sections,
         )
         profiles.append(profile)
     return tuple(profiles)
@@ -373,6 +466,101 @@ def _load_policy(config_path: Path) -> Policy:
         profiles=profiles,
         fallback_profile=_FALLBACK_PROFILE,
     )
+
+
+def _parse_iso_date(raw: object) -> Optional[date]:
+    """Parse an ISO date token."""
+    if not isinstance(raw, str):
+        return None
+    token = raw.strip()
+    if not token:
+        return None
+    try:
+        return date.fromisoformat(token)
+    except ValueError:
+        return None
+
+
+def _load_exceptions(path: Path) -> Tuple[Tuple[SectionException, ...], Tuple[str, ...]]:
+    """Load scoped section governance exceptions."""
+    if not path.is_file():
+        return (), (f'missing exception registry: {path.as_posix()}',)
+
+    try:
+        payload = _read_toml(path)
+    except (TypeError, ValueError) as exc:
+        return (), (str(exc),)
+    raw_entries = payload.get('exceptions')
+    if raw_entries is None:
+        return (), ()
+    if not isinstance(raw_entries, list):
+        return (), (f'exception registry must use [[exceptions]] list: {path.as_posix()}',)
+
+    entries: List[SectionException] = []
+    issues: List[str] = []
+    today = datetime.now(timezone.utc).date()
+    for index, raw in enumerate(raw_entries, start=1):
+        if not isinstance(raw, dict):
+            issues.append(f'exceptions[{index}] must be a TOML table')
+            continue
+
+        raw_path = raw.get('path')
+        owner = raw.get('owner')
+        reason = raw.get('reason')
+        expires_on = _parse_iso_date(raw.get('expires_on'))
+        profiles = _as_lower_string_tuple(raw.get('profiles'))
+        rules = _as_lower_string_tuple(raw.get('rules'))
+
+        if not isinstance(raw_path, str) or not raw_path.strip():
+            issues.append(f'exceptions[{index}] missing required string field: path')
+            continue
+        if not isinstance(owner, str) or not owner.strip():
+            issues.append(f'exceptions[{index}] missing required string field: owner')
+            continue
+        if not isinstance(reason, str) or not reason.strip():
+            issues.append(f'exceptions[{index}] missing required string field: reason')
+            continue
+        if expires_on is None:
+            issues.append(
+                f'exceptions[{index}] invalid expires_on (expected YYYY-MM-DD): {raw.get("expires_on")!r}'
+            )
+            continue
+
+        normalized_path = raw_path.strip().replace('\\', '/')
+        if normalized_path.startswith('./'):
+            normalized_path = normalized_path[2:]
+        if expires_on < today:
+            issues.append(
+                'exceptions[{0}] expired on {1}: {2}'.format(
+                    index,
+                    expires_on.isoformat(),
+                    normalized_path,
+                )
+            )
+            continue
+
+        unknown_rules = sorted(rule for rule in rules if rule not in KNOWN_RULE_CODES)
+        if unknown_rules:
+            issues.append(
+                'exceptions[{0}] unknown rule code(s): {1}'.format(
+                    index,
+                    ', '.join(unknown_rules),
+                )
+            )
+            continue
+
+        entries.append(
+            SectionException(
+                path=normalized_path,
+                owner=owner.strip(),
+                reason=reason.strip(),
+                expires_on=expires_on,
+                profiles=tuple(dict.fromkeys(profiles)),
+                rules=tuple(dict.fromkeys(rules)),
+            )
+        )
+
+    return tuple(entries), tuple(issues)
 
 
 def _resolve_candidates(root: Path, args: SimpleNamespace) -> Tuple[List[Path], bool]:
@@ -601,18 +789,33 @@ def _expected_divider_style(
     return expected_char, expected_length
 
 
-def _collect_profile_issues(blocks: Sequence[_SectionBlock], profile: Profile) -> List[str]:
+def _collect_profile_issue_records(
+    blocks: Sequence[_SectionBlock], profile: Profile
+) -> List[_IssueRecord]:
     """Collect profile-level section governance issues."""
-    issues: List[str] = []
+    issues: List[_IssueRecord] = []
     if profile.min_section_blocks > 0 and len(blocks) < profile.min_section_blocks:
         issues.append(
-            f'1: expected at least {profile.min_section_blocks} section block(s) for profile "{profile.name}"'
+            _IssueRecord(
+                line=1,
+                code='min_section_blocks',
+                message='expected at least {0} section block(s) for profile "{1}"'.format(
+                    profile.min_section_blocks,
+                    profile.name,
+                ),
+            )
         )
 
     title_to_line = {block.title.lower(): block.header_index + 1 for block in blocks}
     for required in profile.required_sections:
         if required.lower() not in title_to_line:
-            issues.append(f'1: missing required section "{required}"')
+            issues.append(
+                _IssueRecord(
+                    line=1,
+                    code='missing_required_section',
+                    message=f'missing required section "{required}"',
+                )
+            )
 
     if profile.section_order:
         order_index: Dict[str, int] = {
@@ -625,33 +828,46 @@ def _collect_profile_issues(blocks: Sequence[_SectionBlock], profile: Profile) -
                 continue
             if current < last_seen:
                 issues.append(
-                    f'{block.header_index + 1}: section "{block.title}" is out of configured order'
+                    _IssueRecord(
+                        line=block.header_index + 1,
+                        code='section_order',
+                        message=f'section "{block.title}" is out of configured order',
+                    )
                 )
                 break
             last_seen = current
     return issues
 
 
-def _dedupe_issues(issues: Iterable[str]) -> List[str]:
-    """Deduplicate issues while preserving order."""
-    unique: List[str] = []
+def _dedupe_issue_records(issues: Iterable[_IssueRecord]) -> List[_IssueRecord]:
+    """Deduplicate issue records while preserving order."""
+    unique: List[_IssueRecord] = []
     seen = set()
     for issue in issues:
-        if issue in seen:
+        key = (issue.line, issue.code, issue.message)
+        if key in seen:
             continue
-        seen.add(issue)
+        seen.add(key)
         unique.append(issue)
     return unique
 
 
-def _collect_issues(lines: Sequence[str], rules: RuleSet, profile: Profile) -> List[str]:
+def _collect_issue_records(
+    lines: Sequence[str], rules: RuleSet, profile: Profile
+) -> List[_IssueRecord]:
     """Collect all governance issues for lines."""
-    issues: List[str] = []
+    issues: List[_IssueRecord] = []
 
     if rules.trim_trailing_whitespace:
         for index, line in enumerate(lines):
             if line != line.rstrip(' \t'):
-                issues.append(f'{index + 1}: trailing whitespace')
+                issues.append(
+                    _IssueRecord(
+                        line=index + 1,
+                        code='trailing_whitespace',
+                        message='trailing whitespace',
+                    )
+                )
 
     for index in range(max(0, len(lines) - 3)):
         opening = _parse_divider(lines[index], rules)
@@ -665,7 +881,11 @@ def _collect_issues(lines: Sequence[str], rules: RuleSet, profile: Profile) -> L
             and _is_matching_closing_divider(lines[index + 3], opening, rules)
         ):
             issues.append(
-                f'{index + 2}: blank line between divider and section header is not allowed'
+                _IssueRecord(
+                    line=index + 2,
+                    code='blank_after_divider',
+                    message='blank line between divider and section header is not allowed',
+                )
             )
 
         if (
@@ -675,7 +895,11 @@ def _collect_issues(lines: Sequence[str], rules: RuleSet, profile: Profile) -> L
             and _is_matching_closing_divider(lines[index + 3], opening, rules)
         ):
             issues.append(
-                f'{index + 3}: blank line between section header and divider is not allowed'
+                _IssueRecord(
+                    line=index + 3,
+                    code='blank_before_divider',
+                    message='blank line between section header and divider is not allowed',
+                )
             )
 
         title = _parse_header_for_opening(lines[index + 1], opening, rules)
@@ -687,13 +911,25 @@ def _collect_issues(lines: Sequence[str], rules: RuleSet, profile: Profile) -> L
             and _is_same_frame(opening, closing)
             and (closing.char != opening.char or closing.length != opening.length)
         ):
-            issues.append(f'{index + 3}: closing divider must match opening divider style')
+            issues.append(
+                _IssueRecord(
+                    line=index + 3,
+                    code='closing_divider_mismatch',
+                    message='closing divider must match opening divider style',
+                )
+            )
         if (
             rules.normalize_header_prefix_space
             and _is_matching_closing_divider(lines[index + 2], opening, rules)
             and lines[index + 1] != _normalized_header_line(opening, title)
         ):
-            issues.append(f'{index + 2}: section header text must use single-space comment prefix')
+            issues.append(
+                _IssueRecord(
+                    line=index + 2,
+                    code='header_prefix_space',
+                    message='section header text must use single-space comment prefix',
+                )
+            )
 
     blocks = _extract_section_blocks(lines, rules)
     expected_style = _expected_divider_style(blocks, profile, rules)
@@ -702,18 +938,90 @@ def _collect_issues(lines: Sequence[str], rules: RuleSet, profile: Profile) -> L
         for block in blocks:
             if expected_char is not None and block.opening.char != expected_char:
                 issues.append(
-                    f'{block.opening_index + 1}: divider char should be "{expected_char}" in profile "{profile.name}"'
+                    _IssueRecord(
+                        line=block.opening_index + 1,
+                        code='divider_char',
+                        message='divider char should be "{0}" in profile "{1}"'.format(
+                            expected_char,
+                            profile.name,
+                        ),
+                    )
                 )
             if expected_length is not None and block.opening.length != expected_length:
                 issues.append(
-                    f'{block.opening_index + 1}: divider length should be {expected_length} in profile "{profile.name}"'
+                    _IssueRecord(
+                        line=block.opening_index + 1,
+                        code='divider_length',
+                        message='divider length should be {0} in profile "{1}"'.format(
+                            expected_length,
+                            profile.name,
+                        ),
+                    )
                 )
 
-    issues.extend(_collect_profile_issues(blocks, profile))
-    return _dedupe_issues(issues)
+    issues.extend(_collect_profile_issue_records(blocks, profile))
+    return _dedupe_issue_records(issues)
 
 
-def _normalize_lines(lines: Sequence[str], rules: RuleSet, profile: Profile) -> List[str]:
+def _collect_issues(lines: Sequence[str], rules: RuleSet, profile: Profile) -> List[str]:
+    """Collect string-rendered issues for tests/backward compatibility."""
+    return [issue.render() for issue in _collect_issue_records(lines, rules, profile)]
+
+
+def _choose_comment_prefix(lines: Sequence[str]) -> str:
+    """Choose comment prefix for bootstrapped section blocks."""
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith('#'):
+            return '#'
+        if stripped.startswith(';'):
+            return ';'
+    return '#'
+
+
+def _bootstrap_divider_char(profile: Profile, rules: RuleSet) -> str:
+    """Return divider char for generated section blocks."""
+    if profile.divider_char:
+        return profile.divider_char
+    if rules.allowed_divider_chars:
+        return rules.allowed_divider_chars[0]
+    return '='
+
+
+def _bootstrap_divider_length(profile: Profile, rules: RuleSet) -> int:
+    """Return divider length for generated section blocks."""
+    if profile.divider_length is not None:
+        return profile.divider_length
+    return max(10, rules.min_divider_length)
+
+
+def _inject_bootstrap_sections(lines: Sequence[str], rules: RuleSet, profile: Profile) -> List[str]:
+    """Inject section blocks at file top when profile provides bootstrap sections."""
+    if not profile.bootstrap_sections:
+        return list(lines)
+    prefix = _choose_comment_prefix(lines)
+    divider = '{0} {1}'.format(
+        prefix,
+        _bootstrap_divider_char(profile, rules) * _bootstrap_divider_length(profile, rules),
+    )
+    generated: List[str] = []
+    for index, title in enumerate(profile.bootstrap_sections):
+        generated.extend([divider, f'{prefix} {title}', divider])
+        if index + 1 < len(profile.bootstrap_sections):
+            generated.append('')
+    if any(line.strip() for line in lines):
+        generated.append('')
+        generated.extend(lines)
+    return generated
+
+
+def _normalize_lines(
+    lines: Sequence[str],
+    rules: RuleSet,
+    profile: Profile,
+    *,
+    init_missing_sections: bool = False,
+) -> List[str]:
     """Normalize lines according to governance policy."""
     normalized = list(lines)
     if rules.trim_trailing_whitespace:
@@ -754,6 +1062,9 @@ def _normalize_lines(lines: Sequence[str], rules: RuleSet, profile: Profile) -> 
         index += 1
 
     blocks = _extract_section_blocks(normalized, rules)
+    if init_missing_sections and not blocks and profile.bootstrap_sections:
+        normalized = _inject_bootstrap_sections(normalized, rules, profile)
+        blocks = _extract_section_blocks(normalized, rules)
     expected_style = _expected_divider_style(blocks, profile, rules)
     if expected_style is not None:
         expected_char, expected_length = expected_style
@@ -781,7 +1092,10 @@ def _analyze_file(
     root: Path,
     rules: RuleSet,
     profile: Profile,
+    *,
     fix: bool,
+    dry_run: bool = False,
+    init_missing_sections: bool = False,
 ) -> _FileResult:
     """Analyze one file and optionally apply fixes."""
     rel = path.relative_to(root).as_posix()
@@ -793,98 +1107,279 @@ def _analyze_file(
             profile=profile.name,
             section_blocks=0,
             issues=(f'1: unable to read file ({exc})',),
+            issue_codes=('read_error',),
             updated=False,
         )
 
     lines = content.splitlines()
-    normalized = _normalize_lines(lines, rules, profile)
+    normalized = _normalize_lines(
+        lines,
+        rules,
+        profile,
+        init_missing_sections=init_missing_sections and fix,
+    )
     updated = False
+    would_update = False
+    analyzed_lines = lines
     if fix and normalized != lines:
-        rendered = _render_text(normalized, content.endswith('\n'), rules)
-        try:
-            write_text(path, rendered, encoding='utf-8', newline='\n')
-            updated = True
-            lines = normalized
-        except OSError as exc:
-            return _FileResult(
-                path=rel,
-                profile=profile.name,
-                section_blocks=len(_extract_section_blocks(lines, rules)),
-                issues=(f'1: unable to write file ({exc})',),
-                updated=False,
-            )
+        analyzed_lines = normalized
+        if dry_run:
+            would_update = True
+        else:
+            rendered = _render_text(normalized, content.endswith('\n'), rules)
+            try:
+                write_text(path, rendered, encoding='utf-8', newline='\n')
+                updated = True
+            except OSError as exc:
+                return _FileResult(
+                    path=rel,
+                    profile=profile.name,
+                    section_blocks=len(_extract_section_blocks(lines, rules)),
+                    issues=(f'1: unable to write file ({exc})',),
+                    issue_codes=('write_error',),
+                    updated=False,
+                )
 
-    issues = _collect_issues(lines, rules, profile)
+    issue_records = _collect_issue_records(analyzed_lines, rules, profile)
     return _FileResult(
         path=rel,
         profile=profile.name,
-        section_blocks=len(_extract_section_blocks(lines, rules)),
-        issues=tuple(issues),
+        section_blocks=len(_extract_section_blocks(analyzed_lines, rules)),
+        issues=tuple(issue.render() for issue in issue_records),
+        issue_codes=tuple(issue.code for issue in issue_records),
         updated=updated,
+        would_update=would_update,
+    )
+
+
+def _path_matches_exception(rel_path: str, pattern: str) -> bool:
+    """Return whether rel_path matches exception path pattern."""
+    if any(token in pattern for token in '*?['):
+        return fnmatch.fnmatchcase(rel_path, pattern)
+    return rel_path == pattern
+
+
+def _is_exception_match(
+    exception: SectionException,
+    *,
+    rel_path: str,
+    profile_name: str,
+    rule_code: str,
+) -> bool:
+    """Return whether an exception entry applies to one issue."""
+    if not _path_matches_exception(rel_path, exception.path):
+        return False
+    if exception.profiles and profile_name.lower() not in exception.profiles:
+        return False
+    return not (exception.rules and rule_code.lower() not in exception.rules)
+
+
+def _apply_exceptions(
+    results: Sequence[_FileResult],
+    exceptions: Sequence[SectionException],
+) -> Tuple[List[_FileResult], int]:
+    """Apply scoped exceptions and return filtered results."""
+    if not exceptions:
+        return list(results), 0
+
+    filtered: List[_FileResult] = []
+    suppressed_total = 0
+    for result in results:
+        kept_issues: List[str] = []
+        kept_codes: List[str] = []
+        suppressed = 0
+        for issue, code in zip_longest(result.issues, result.issue_codes, fillvalue='unknown'):
+            normalized_code = str(code).lower()
+            if any(
+                _is_exception_match(
+                    exception,
+                    rel_path=result.path,
+                    profile_name=result.profile,
+                    rule_code=normalized_code,
+                )
+                for exception in exceptions
+            ):
+                suppressed += 1
+                suppressed_total += 1
+                continue
+            kept_issues.append(str(issue))
+            kept_codes.append(normalized_code)
+        filtered.append(
+            _FileResult(
+                path=result.path,
+                profile=result.profile,
+                section_blocks=result.section_blocks,
+                issues=tuple(kept_issues),
+                issue_codes=tuple(kept_codes),
+                updated=result.updated,
+                would_update=result.would_update,
+                suppressed_issues=suppressed,
+            )
+        )
+    return filtered, suppressed_total
+
+
+def _top_level_bucket(rel_path: str) -> str:
+    """Return top-level bucket key for relative path."""
+    head, sep, _tail = rel_path.partition('/')
+    return head if sep else '.'
+
+
+def _empty_stats() -> dict:
+    """Return an empty stats payload."""
+    return {
+        'files': 0,
+        'sectioned_files': 0,
+        'violating_files': 0,
+        'violations': 0,
+        'updated_files': 0,
+        'would_update_files': 0,
+        'suppressed_issues': 0,
+    }
+
+
+def _accumulate_stats(stats: dict, result: _FileResult) -> None:
+    """Accumulate one file result into stats."""
+    stats['files'] += 1
+    if result.section_blocks > 0:
+        stats['sectioned_files'] += 1
+    if result.issues:
+        stats['violating_files'] += 1
+        stats['violations'] += len(result.issues)
+    if result.updated:
+        stats['updated_files'] += 1
+    if result.would_update:
+        stats['would_update_files'] += 1
+    if result.suppressed_issues > 0:
+        stats['suppressed_issues'] += result.suppressed_issues
+
+
+def _load_trend_baseline(path: Path) -> Tuple[dict, Tuple[str, ...]]:
+    """Load trend baseline JSON payload."""
+    if not path.is_file():
+        return {}, (f'missing trend baseline: {path.as_posix()}',)
+    try:
+        payload = json.loads(read_text(path, encoding='utf-8'))
+    except OSError as exc:
+        return {}, (f'unable to read trend baseline {path.as_posix()}: {exc}',)
+    except Exception as exc:  # noqa: BLE001 - strict parse errors
+        return {}, (f'unable to parse trend baseline {path.as_posix()}: {exc}',)
+    if not isinstance(payload, dict):
+        return {}, (f'trend baseline must be a JSON object: {path.as_posix()}',)
+    return payload, ()
+
+
+def _summary_from_baseline(payload: dict) -> Optional[dict]:
+    """Return normalized baseline summary payload."""
+    summary = payload.get('summary')
+    if isinstance(summary, dict):
+        return summary
+    nested = payload.get('section_governance')
+    if isinstance(nested, dict):
+        nested_summary = nested.get('summary')
+        if isinstance(nested_summary, dict):
+            return nested_summary
+    return None
+
+
+def _as_int(value: object, default: int = 0) -> int:
+    """Return integer-like value with fallback."""
+    if isinstance(value, int):
+        return value
+    return default
+
+
+def _compare_baseline(current_summary: dict, baseline_payload: dict) -> Tuple[dict, List[str]]:
+    """Compare current summary with baseline summary."""
+    baseline_summary = _summary_from_baseline(baseline_payload)
+    if baseline_summary is None:
+        return {}, ['trend baseline is missing summary block']
+
+    comparisons: List[dict] = []
+    regression_messages: List[str] = []
+    has_regression = False
+    for field in REGRESSION_FIELDS:
+        current = _as_int(current_summary.get(field))
+        baseline = _as_int(baseline_summary.get(field))
+        delta = current - baseline
+        regressed = delta > 0
+        if regressed:
+            has_regression = True
+            regression_messages.append(
+                'regression detected for "{0}": baseline={1}, current={2}'.format(
+                    field,
+                    baseline,
+                    current,
+                )
+            )
+        comparisons.append(
+            {
+                'field': field,
+                'baseline': baseline,
+                'current': current,
+                'delta': delta,
+                'regressed': regressed,
+            }
+        )
+    return (
+        {
+            'has_regression': has_regression,
+            'comparisons': comparisons,
+            'baseline_fields': list(REGRESSION_FIELDS),
+        },
+        regression_messages,
     )
 
 
 def _build_atlas(
     *,
     config_path: Path,
+    exceptions_path: Path,
     changed_only: bool,
     fallback_from_changed_only: bool,
     selected_profiles: Sequence[str],
     results: Sequence[_FileResult],
+    trend_baseline_path: Optional[Path],
+    trend_compare: Optional[dict],
 ) -> dict:
     """Build atlas payload for machine-readable governance reporting."""
+    summary = _empty_stats()
     profile_stats: Dict[str, dict] = {}
-    violations = 0
-    violating_files = 0
-    sectioned_files = 0
-    updated_files = 0
+    directory_stats: Dict[str, dict] = {}
 
     for result in results:
-        stats = profile_stats.setdefault(
-            result.profile,
-            {
-                'files': 0,
-                'sectioned_files': 0,
-                'violating_files': 0,
-                'violations': 0,
-                'updated_files': 0,
-            },
+        _accumulate_stats(summary, result)
+        profile_payload = profile_stats.setdefault(result.profile, _empty_stats())
+        _accumulate_stats(profile_payload, result)
+        directory_payload = directory_stats.setdefault(
+            _top_level_bucket(result.path), _empty_stats()
         )
-        stats['files'] += 1
-        if result.section_blocks > 0:
-            stats['sectioned_files'] += 1
-            sectioned_files += 1
-        if result.issues:
-            stats['violating_files'] += 1
-            stats['violations'] += len(result.issues)
-            violating_files += 1
-            violations += len(result.issues)
-        if result.updated:
-            stats['updated_files'] += 1
-            updated_files += 1
+        _accumulate_stats(directory_payload, result)
 
     return {
         'meta': {
             'generated_at_utc': datetime.now(timezone.utc).isoformat(),
             'config_path': config_path.as_posix(),
+            'exceptions_path': exceptions_path.as_posix(),
             'changed_only': changed_only,
             'changed_only_diff_fallback': fallback_from_changed_only,
             'selected_profiles': list(selected_profiles),
+            'trend_baseline_path': trend_baseline_path.as_posix()
+            if trend_baseline_path is not None
+            else None,
         },
-        'summary': {
-            'files': len(results),
-            'sectioned_files': sectioned_files,
-            'violating_files': violating_files,
-            'violations': violations,
-            'updated_files': updated_files,
-        },
+        'summary': summary,
         'profiles': profile_stats,
+        'directories': directory_stats,
+        'trend': trend_compare,
         'files': [
             {
                 'path': result.path,
                 'profile': result.profile,
                 'section_blocks': result.section_blocks,
                 'updated': result.updated,
+                'would_update': result.would_update,
+                'suppressed_issues': result.suppressed_issues,
                 'issues': list(result.issues),
             }
             for result in results
@@ -911,17 +1406,28 @@ def _write_atlas(root: Path, atlas_out: str, payload: dict) -> None:
 # ============================================================================
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint."""
     args, code = _parse_args(argv if argv is not None else sys.argv[1:])
     if code != 0:
         return code
-    fix = bool(args.fix)
+    if args.dry_run and not args.fix:
+        emit_line('--dry-run requires --fix', file=sys.stderr)
+        return 2
+    if args.init_missing_sections and not args.fix:
+        emit_line('--init-missing-sections requires --fix', file=sys.stderr)
+        return 2
+    if args.fail_on_regression and not args.trend_baseline:
+        emit_line('--fail-on-regression requires --trend-baseline', file=sys.stderr)
+        return 2
 
     root = repo_root()
     config_path = Path(args.config)
     if not config_path.is_absolute():
         config_path = root / config_path
+    exceptions_path = Path(args.exceptions)
+    if not exceptions_path.is_absolute():
+        exceptions_path = root / exceptions_path
 
     try:
         policy = _load_policy(config_path)
@@ -936,6 +1442,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         emit_line('Unknown profile(s): {0}'.format(', '.join(unknown_profiles)), file=sys.stderr)
         return 2
 
+    exceptions, exception_issues = _load_exceptions(exceptions_path)
+
     candidates, fallback_from_changed_only = _resolve_candidates(root, args)
     targets = _filter_targets(root, candidates, policy)
 
@@ -945,42 +1453,87 @@ def main(argv: Sequence[str] | None = None) -> int:
         profile = _resolve_profile(rel, policy, selected_profiles)
         if profile is None:
             continue
-        result = _analyze_file(path, root, policy.rules, profile, fix=fix)
+        result = _analyze_file(
+            path,
+            root,
+            policy.rules,
+            profile,
+            fix=bool(args.fix),
+            dry_run=bool(args.dry_run),
+            init_missing_sections=bool(args.init_missing_sections),
+        )
         results.append(result)
+
+    filtered_results, suppressed_total = _apply_exceptions(results, exceptions)
+
+    supplemental_issues: List[str] = [f'exceptions:{message}' for message in exception_issues]
+    trend_baseline_path: Optional[Path] = None
+    trend_compare: Optional[dict] = None
+    if args.trend_baseline:
+        trend_baseline_path = Path(args.trend_baseline)
+        if not trend_baseline_path.is_absolute():
+            trend_baseline_path = root / trend_baseline_path
+        baseline_payload, baseline_issues = _load_trend_baseline(trend_baseline_path)
+        supplemental_issues.extend(f'baseline:{message}' for message in baseline_issues)
+        if not baseline_issues:
+            summary_for_trend = _empty_stats()
+            for result in filtered_results:
+                _accumulate_stats(summary_for_trend, result)
+            trend_compare, regression_issues = _compare_baseline(
+                summary_for_trend, baseline_payload
+            )
+            if args.fail_on_regression:
+                supplemental_issues.extend(f'regression:{message}' for message in regression_issues)
 
     if args.atlas_out:
         atlas = _build_atlas(
             config_path=config_path,
+            exceptions_path=exceptions_path,
             changed_only=bool(args.changed_only),
             fallback_from_changed_only=fallback_from_changed_only,
             selected_profiles=sorted(selected_profiles),
-            results=results,
+            results=filtered_results,
+            trend_baseline_path=trend_baseline_path,
+            trend_compare=trend_compare,
         )
         _write_atlas(root, args.atlas_out, atlas)
 
     all_issues: List[str] = []
     updated_files: List[str] = []
-    for result in results:
+    would_update_files: List[str] = []
+    for result in filtered_results:
         if result.updated:
             updated_files.append(result.path)
+        if result.would_update:
+            would_update_files.append(result.path)
         for issue in result.issues:
             all_issues.append(f'{result.path}:{issue}')
+    all_issues.extend(supplemental_issues)
 
-    if fix:
-        if updated_files:
+    if args.fix:
+        if args.dry_run:
+            emit_line('Section governance dry-run (no files written):')
+            if would_update_files:
+                for rel in sorted(would_update_files):
+                    emit_line(f'- would update: {rel}')
+            else:
+                emit_line('- no file updates needed')
+        elif updated_files:
             emit_line('Section governance updated:')
             for rel in sorted(updated_files):
                 emit_line(f'- {rel}')
         else:
             emit_line('Section governance already satisfied for selected files.')
-        if all_issues:
-            emit_line('Section governance violations remain:')
-            for issue in all_issues:
-                emit_line(f'- {issue}')
-            return 1
-        return 0
+
+    if suppressed_total > 0:
+        emit_line(f'Section governance exceptions suppressed {suppressed_total} issue(s).')
 
     if all_issues:
+        if args.warn_only:
+            emit_line('Section governance warnings:')
+            for issue in all_issues:
+                emit_line(f'- {issue}')
+            return 0
         emit_line('Section governance violations:')
         for issue in all_issues:
             emit_line(f'- {issue}')

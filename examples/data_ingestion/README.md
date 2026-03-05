@@ -631,7 +631,7 @@ def upload_with_retry(bucket, key, data):
 
 ### External Docs:
 
-- DolphinDB: <https://www.dolphindb.com/help/>
+- DolphinDB: <https://docs.dolphindb.com/>
 
 - psycopg2: <https://www.psycopg.org/docs/>
 

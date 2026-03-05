@@ -13,7 +13,7 @@
 - 📊 [Quantitative finance workflows](#quantitative-finance) → Real-world scenarios
 - ✅ [Error handling without exceptions](#error-handling) → Production patterns
 - ⚡ [Performance optimization](#performance) → Advanced topics
-- 🔍 [Data governance & quality](#governance) → Enterprise features
+- 🔍 [Data governance & quality](#governance--quality) → Enterprise features
 
 ---
 
@@ -459,10 +459,10 @@ production_patterns.ipynb)
 
 ## 🔗 Quick Links
 
-- **Glossary**: [examples/README.md](README.md#glossary-quantitative-finance-terms)
+- **Glossary**: [examples/README.md](README.md#-glossary-quantitative-finance-terms)
 - **Quick Reference**: [REFERENCE.md](REFERENCE.md)
-- **Troubleshooting**: [notebooks/README.md](notebooks/README.md#troubleshooting)
-- **Performance Tips**: [examples/README.md](README.md#performance-tips)
+- **Troubleshooting**: [notebooks/README.md](notebooks/README.md#-troubleshooting)
+- **Performance Tips**: [examples/README.md](README.md#-performance-tips)
 
 ---
 
@@ -494,7 +494,7 @@ Use the "Related Examples" footer in each file to navigate to connected topics.
 
 1. **Can't find right example**: Use this index or [REFERENCE.md](REFERENCE.md)
 1. **Example fails to run**: Check
-   [notebooks/README.md troubleshooting](notebooks/README.md#troubleshooting)
+   [notebooks/README.md troubleshooting](notebooks/README.md#-troubleshooting)
 1. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)
 1. **Still stuck**: Open GitHub issue with `examples` label
 

@@ -532,7 +532,7 @@ pytest tests/integration/examples/ -v
 ### External Resources
 
 - DolphinDB: <https://www.dolphindb.com/>
-- DataHub: <https://datahubproject.io/>
+- DataHub: <https://docs.datahub.com/docs/>
 - Airflow: <https://airflow.apache.org/>
 
 ---

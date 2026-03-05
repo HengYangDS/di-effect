@@ -61,7 +61,7 @@ graph TB
 | [DolphinDB Executive Summary](vendors/dolphindb/executive_summary.md)    | 5 min | Go/No-Go criteria, fit score (8/10), risk matrix |
 | [Governance Executive Summary](platform/governance/executive_summary.md) | 3 min | Platform standards framework, quick navigation   |
 
-**Decision Tree**: [Should we adopt DolphinDB?](#decision-tree-dolphindb-adoption)
+**Decision Tree**: [Should we adopt DolphinDB?](#-decision-tree-dolphindb-adoption)
 
 ### 🏗️ For Technical Architects
 

@@ -60,10 +60,20 @@ _POLICY_DOCS_CHANGED_ENV = 'DI_EFFECT_POLICY_DOCS_CHANGED_ONLY'
 _POLICY_MYPY_CHANGED_ENV = 'DI_EFFECT_POLICY_MYPY_CHANGED_ONLY'
 _POLICY_CLI_CHANGED_ENV = 'DI_EFFECT_POLICY_CLI_CHANGED_ONLY'
 _POLICY_FORMAT_FULL_STRICT_ENV = 'DI_EFFECT_FORMAT_SELECTION_FULL_STRICT'
+_SECTION_GOVERNANCE_STAGE_ENV = 'DI_EFFECT_SECTION_GOVERNANCE_STAGE'
 _POLICY_MODE_FAST = 'fast'
 _POLICY_MODE_LOCAL = 'local'
 _POLICY_MODE_FULL = 'full'
 _POLICY_MODE_SCHEDULED = 'scheduled'
+_SECTION_GOVERNANCE_STAGE_WARN = 'warn'
+_SECTION_GOVERNANCE_STAGE_CHANGED = 'changed'
+_SECTION_GOVERNANCE_STAGE_FULL = 'full'
+_SECTION_GOVERNANCE_STAGES = {
+    _SECTION_GOVERNANCE_STAGE_WARN,
+    _SECTION_GOVERNANCE_STAGE_CHANGED,
+    _SECTION_GOVERNANCE_STAGE_FULL,
+}
+_SECTION_GOVERNANCE_TREND_BASELINE = 'resources/locks/section-governance.baseline.json'
 _POLICY_MODES = {
     _POLICY_MODE_FAST,
     _POLICY_MODE_LOCAL,
@@ -250,6 +260,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     root = repo_root()
     changed_files, change_flags = _resolve_changed(root, args)
     docs_scoped_files = _resolve_docs_scoped_files(root, args, changed_files)
+    section_governance_stage = _resolve_section_governance_stage(args.policy_mode)
     steps = _policy_steps(
         args.changed_only,
         args.base,
@@ -285,6 +296,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         metadata={
             'tool': 'run_policy',
             'policy_mode': args.policy_mode,
+            'section_governance_stage': section_governance_stage,
             'changed_only': args.changed_only,
             'base': args.base,
             'head': args.head,
@@ -294,6 +306,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     )
 
     evidence.emit(f'policy_mode={args.policy_mode}')
+    evidence.emit(f'section_governance_stage={section_governance_stage}')
     if args.verbose_output:
         evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
     if args.docs_changed_only and docs_scoped_files is None:
@@ -939,6 +952,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 bom_command.extend(bom_targets)
             else:
                 emit_line('BOM targets too long for inline args; scanning full tree.')
+    section_governance_stage = _resolve_section_governance_stage(policy_mode)
     section_governance_command = [
         sys.executable,
         'scripts/checks/check_section_governance.py',
@@ -946,12 +960,22 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '--atlas-out',
         'var/reports/compliance/section-governance.json',
     ]
-    if changed_only:
+    if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
+        section_governance_command.append('--warn-only')
+    elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
         section_governance_command.append('--changed-only')
         if base:
             section_governance_command.extend(['--base', base])
         if head:
             section_governance_command.extend(['--head', head])
+    elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_FULL:
+        section_governance_command.extend(
+            [
+                '--trend-baseline',
+                _SECTION_GOVERNANCE_TREND_BASELINE,
+                '--fail-on-regression',
+            ]
+        )
     no_shims_command = [
         sys.executable,
         'scripts/checks/check_no_shims_or_deprecated.py',
@@ -1713,6 +1737,35 @@ def _apply_policy_mode(args: SimpleNamespace) -> None:
         args.policy_mode = _POLICY_MODE_FAST
     else:
         args.policy_mode = _POLICY_MODE_FULL
+
+
+def _normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
+    """Normalize section governance stage value."""
+    if not raw:
+        return None
+    value = raw.strip().lower()
+    if not value:
+        return None
+    if value in {'warn', 'warning', 'warn-only', 'warning-only'}:
+        return _SECTION_GOVERNANCE_STAGE_WARN
+    if value in {'changed', 'changed-only', 'delta'}:
+        return _SECTION_GOVERNANCE_STAGE_CHANGED
+    if value in {'full', 'strict', 'blocking'}:
+        return _SECTION_GOVERNANCE_STAGE_FULL
+    message = 'Invalid section governance stage {0!r}. Use warn, changed, or full.'.format(raw)
+    raise typer.BadParameter(message)
+
+
+def _resolve_section_governance_stage(policy_mode: str) -> str:
+    """Resolve section governance stage from env with mode-aware default."""
+    stage = _normalize_section_governance_stage(
+        get_env(_SECTION_GOVERNANCE_STAGE_ENV, default=None)
+    )
+    if stage is not None:
+        return stage
+    if policy_mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}:
+        return _SECTION_GOVERNANCE_STAGE_CHANGED
+    return _SECTION_GOVERNANCE_STAGE_FULL
 
 
 def _resolve_changed(root: Path, args: SimpleNamespace) -> tuple:

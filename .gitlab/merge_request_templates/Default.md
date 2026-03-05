@@ -1,7 +1,11 @@
+# Merge Request Checklist
+
 ## Summary
 
 - [ ] Scope and intent are described clearly.
 - [ ] Spec delta is documented in `changes/`, `specs/`, or `decisions/` when required.
+
+---
 
 ## Execution Boundary Checklist
 
@@ -10,16 +14,22 @@
 - [ ] `.githooks/pre-commit` and `.githooks/pre-push` behavior was preserved or intentionally updated.
 - [ ] Break-glass (`DI_EFFECT_ALLOW_HOST_GATES=1`) was not used, or usage is justified below.
 
+---
+
 ## Concurrency and Ownership Checklist
 
 - [ ] Manual human window lock (`var/tools/autonomous/locks/manual-window.lock`) handling is respected.
 - [ ] Agent/unattended git policy remains aligned with `.config/tooling/agents/git.unattended.toml`.
 - [ ] Unexpected in-scope workspace changes were intentionally included and validated.
 
+---
+
 ## Validation
 
 - [ ] Unit tests updated and passing for touched modules.
 - [ ] Relevant hook or CI-smoke path validated.
+
+---
 
 ## Notes (optional)
 

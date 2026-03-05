@@ -30,6 +30,14 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PEP585_BUILTIN_GENERICS = {
+    'list',
+    'dict',
+    'set',
+    'tuple',
+    'frozenset',
+    'type',
+}
 
 # ============================================================================
 # CLI
@@ -93,6 +101,55 @@ def _has_future_annotations(tree: ast.AST) -> bool:
     return False
 
 
+def _annotation_nodes(tree: ast.AST) -> List[ast.AST]:
+    """Return all annotation AST nodes in the parsed tree."""
+    annotations: List[ast.AST] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.AnnAssign):
+            annotations.append(node.annotation)
+            continue
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.returns is not None:
+                annotations.append(node.returns)
+            arg_nodes = list(node.args.args) + list(node.args.kwonlyargs)
+            if hasattr(node.args, 'posonlyargs'):
+                arg_nodes.extend(node.args.posonlyargs)
+            if node.args.vararg is not None:
+                arg_nodes.append(node.args.vararg)
+            if node.args.kwarg is not None:
+                arg_nodes.append(node.args.kwarg)
+            for arg in arg_nodes:
+                if arg.annotation is not None:
+                    annotations.append(arg.annotation)
+    return annotations
+
+
+def _annotation_pep604_line(tree: ast.AST) -> Optional[int]:
+    """Return first line using PEP 604 `X | Y` annotation syntax."""
+    for annotation in _annotation_nodes(tree):
+        for token in ast.walk(annotation):
+            if isinstance(token, ast.BinOp) and isinstance(token.op, ast.BitOr):
+                return int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+    return None
+
+
+def _annotation_pep585_builtin_generic(tree: ast.AST) -> Tuple[Optional[int], Optional[str]]:
+    """Return first built-in generic annotation requiring Python 3.9+."""
+    for annotation in _annotation_nodes(tree):
+        for token in ast.walk(annotation):
+            if not isinstance(token, ast.Subscript):
+                continue
+            value = token.value
+            if not isinstance(value, ast.Name):
+                continue
+            name = value.id
+            if name not in _PEP585_BUILTIN_GENERICS:
+                continue
+            line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+            return line, name
+    return None, None
+
+
 def _check_syntax_py36(path: Path) -> Optional[str]:
     """Validate that a file parses as Python 3.6 syntax."""
     try:
@@ -107,6 +164,17 @@ def _check_syntax_py36(path: Path) -> Optional[str]:
 
     if _has_future_annotations(tree):
         return 'from __future__ import annotations requires Python 3.7+'
+
+    pep604_line = _annotation_pep604_line(tree)
+    if pep604_line is not None:
+        return f'PEP 604 union annotations (X | Y) require Python 3.10+ (line {pep604_line})'
+
+    pep585_line, pep585_name = _annotation_pep585_builtin_generic(tree)
+    if pep585_line is not None and pep585_name is not None:
+        return (
+            f'PEP 585 built-in generic annotation {pep585_name}[...] '
+            f'requires Python 3.9+ (line {pep585_line})'
+        )
 
     try:
         if sys.version_info >= (3, 8):

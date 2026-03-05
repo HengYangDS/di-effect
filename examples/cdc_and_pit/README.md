@@ -772,7 +772,7 @@ except Exception as e:
 
 - SCD Type 2: <https://en.wikipedia.org/wiki/Slowly_changing_dimension>
 
-- MySQL Binlog: <https://dev.mysql.com/doc/internals/en/binary-log.html>
+- MySQL Binlog: <https://en.wikipedia.org/wiki/Binary_log>
 
 - **Total Examples**: 3 files (~800 lines)
 

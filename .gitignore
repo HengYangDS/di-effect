@@ -95,6 +95,9 @@ tools/datahub/.datahub/
 # ==============================================================================
 # Optional Hosted CI Outputs (generated from .config/ci/*.template)
 # ==============================================================================
+# /.github/workflows/ci.yml
+# /.gitlab-ci.yml
+# /.gitlab-ci-local/
+
 /.github/workflows/ci.yml
 /.gitlab-ci.yml
-/.gitlab-ci-local/
