@@ -82,6 +82,7 @@ LINT_ALLOWED_SUBDIR_FILES = {
         'README.md',
         'taplo.toml',
         'format-style.toml',
+        'section-governance.toml',
     },
 }
 LINT_REQUIRED_FILES = [
@@ -95,6 +96,7 @@ LINT_REQUIRED_FILES = [
     MERMAID_CONFIG,
     MDFORMAT_CONFIG,
     LINT_DIR / 'toml' / 'format-style.toml',
+    LINT_DIR / 'toml' / 'section-governance.toml',
 ]
 LINT_FORBIDDEN_PATHS = [
     LINT_DIR / 'markdown.markdownlint-cli2.yaml',
@@ -129,6 +131,9 @@ CONFIG_ALLOWED_DIRS = {
 CONFIG_ALLOWED_FILES = {'README.md'}
 TOOLING_AUTOMATION_DIR = Path('.config/tooling/automation')
 AGENT_AUTOMATION_DIR = Path('.config/tooling/agents/automation')
+TOOLING_REPO_DIR = Path('.config/tooling/repo')
+FORMAT_EXCEPTION_REGISTRY_PATH = TOOLING_REPO_DIR / 'format_exceptions.toml'
+OWNERS_REGISTRY_PATH = TOOLING_REPO_DIR / 'owners.toml'
 LEARNING_CONFIG_PATH = TOOLING_AUTOMATION_DIR / 'learning.toml'
 LEGACY_LEARNING_SOURCES_PATH = TOOLING_AUTOMATION_DIR / 'learning_sources.txt'
 LEGACY_LEARNING_ALLOWLIST_PATH = TOOLING_AUTOMATION_DIR / 'learning_allowlist.txt'
@@ -332,6 +337,27 @@ def _check_agent_automation_config(root: Path) -> list:
                 rel
             )
         )
+    return issues
+
+
+def _check_tooling_repo_registries(root: Path) -> list:
+    """Validate tooling repo registries used by governance checks."""
+    issues = []
+    for rel_path, label in (
+        (FORMAT_EXCEPTION_REGISTRY_PATH, 'format exception registry'),
+        (OWNERS_REGISTRY_PATH, 'owner mapping registry'),
+    ):
+        path = root / rel_path
+        if not path.is_file():
+            issues.append(f'Missing {label}: {rel_path.as_posix()}')
+            continue
+        try:
+            payload = tomllib.loads(read_text(path, encoding='utf-8', errors='replace'))
+        except Exception as exc:
+            issues.append(f'Failed to parse {label} {rel_path.as_posix()}: {exc}')
+            continue
+        if not isinstance(payload, dict):
+            issues.append(f'Invalid {label} structure (expected TOML table): {rel_path.as_posix()}')
     return issues
 
 
@@ -1281,6 +1307,7 @@ def main() -> int:
     issues.extend(_check_runtime_env(root))
     issues.extend(_check_learning_automation_config(root))
     issues.extend(_check_agent_automation_config(root))
+    issues.extend(_check_tooling_repo_registries(root))
     issues.extend(_check_deprecated_ide_module(root))
     issues.extend(_check_lint_baselines(root))
     issues.extend(_check_lint_layout(root))

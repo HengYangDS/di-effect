@@ -237,7 +237,9 @@ def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
     elif ext == '.txt':
         steps.append('Use Markdown (.md) for prose docs and narratives.')
         steps.append('Use TOML for human-authored config; use JSON/JSONL for machine data.')
-        steps.append('Keep .txt only for requirements manifests, snapshots, or approved exceptions.')
+        steps.append(
+            'Keep .txt only for requirements manifests, snapshots, or approved exceptions.'
+        )
     elif ext in ('.log', '.jsonl'):
         steps.append('Move runtime artifacts under var/ or avoid committing them.')
     elif ext in EXT_ALLOWLIST:

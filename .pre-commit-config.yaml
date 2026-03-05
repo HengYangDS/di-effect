@@ -105,18 +105,18 @@ repos:
       # ------------------------------------------------------------------------
       # Code Quality
       # ------------------------------------------------------------------------
-  - id: format-root-section-headers
-    name: Format root section headers
-    entry: python -m scripts.checks.check_section_headers --fix
+  - id: format-section-governance
+    name: Format section governance
+    entry: python -m scripts.checks.check_section_governance --fix --changed-only
     language: system
     pass_filenames: false
-    files: ^(justfile|\.editorconfig|\.gitattributes|\.gitignore|\.gitlab-ci\.yml|\.pre-commit-config\.yaml|\.readthedocs\.yml|pyproject\.toml|tox\.ini)$
-  - id: check-root-section-headers
-    name: Check root section headers
-    entry: python -m scripts.checks.check_section_headers --check
+    always_run: true
+  - id: check-section-governance
+    name: Check section governance
+    entry: python -m scripts.checks.check_section_governance --check --changed-only
     language: system
     pass_filenames: false
-    files: ^(justfile|\.editorconfig|\.gitattributes|\.gitignore|\.gitlab-ci\.yml|\.pre-commit-config\.yaml|\.readthedocs\.yml|pyproject\.toml|tox\.ini)$
+    always_run: true
   - id: check-ini-syntax
     name: Check INI syntax
     entry: python -m scripts.checks.check_ini_syntax

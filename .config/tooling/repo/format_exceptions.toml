@@ -1,0 +1,9 @@
+# Format exception registry.
+# Every policy-approved txt exception must be listed here with owner and expiry.
+
+[[exceptions]]
+path = "docs/ssot/.size_exemptions.txt"
+format = "txt"
+owner = "architecture-committee"
+reason = "Doc size gate allows explicit exemption list in stable plain-text form."
+expires_on = "2026-12-31"

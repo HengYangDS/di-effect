@@ -16,6 +16,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
@@ -62,6 +63,7 @@ _CODEOWNERS_CANDIDATES = (
     'docs/CODEOWNERS',
     'docs/ssot/CODEOWNERS',
 )
+_OWNERS_REGISTRY_PATH = Path('.config/tooling/repo/owners.toml')
 _MIN_CODEOWNERS_COLUMNS = 2
 
 # ============================================================================
@@ -85,7 +87,7 @@ _PATH_OPTION = typer.Option(
 _OWNER_OPTION = typer.Option(
     None,
     '--owner',
-    help='Limit report to CODEOWNERS owners (repeatable).',
+    help='Limit report to owner mapping IDs (repeatable).',
 )
 
 
@@ -196,6 +198,56 @@ def _resolve_codeowners_path(root: Path) -> Optional[Path]:
     return None
 
 
+def _load_owner_registry(path: Path) -> Tuple[List[Tuple[str, List[str]]], List[str]]:
+    """Load owner mapping entries from a TOML registry."""
+    issues: List[str] = []
+    entries: List[Tuple[str, List[str]]] = []
+    try:
+        payload = tomllib.loads(read_text(path, encoding='utf-8', errors='replace'))
+    except Exception as exc:
+        return entries, [f'Failed to parse owner registry {path.as_posix()}: {exc}']
+
+    raw_rules = payload.get('rules') if isinstance(payload, dict) else None
+    if not isinstance(raw_rules, list):
+        return entries, ['Owner registry must define [[rules]] entries.']
+
+    for index, rule in enumerate(raw_rules, start=1):
+        if not isinstance(rule, dict):
+            issues.append(f'Owner registry rule #{index} must be a table.')
+            continue
+        pattern = str(rule.get('pattern', '')).strip()
+        raw_owners = rule.get('owners')
+        if not pattern:
+            issues.append(f'Owner registry rule #{index} has empty pattern.')
+            continue
+        if not isinstance(raw_owners, list):
+            issues.append(f'Owner registry rule #{index} must define owners as an array.')
+            continue
+        owners = [str(owner).strip() for owner in raw_owners if str(owner).strip()]
+        if not owners:
+            issues.append(f'Owner registry rule #{index} has no valid owners.')
+            continue
+        entries.append((pattern, owners))
+    return entries, issues
+
+
+def _resolve_owner_entries(root: Path) -> Tuple[List[Tuple[str, List[str]]], Optional[str], List[str]]:
+    """Resolve owner mapping entries from registry first, then CODEOWNERS."""
+    issues: List[str] = []
+    registry_path = root / _OWNERS_REGISTRY_PATH
+    if registry_path.exists():
+        entries, parse_issues = _load_owner_registry(registry_path)
+        issues.extend(parse_issues)
+        if entries:
+            return entries, format_path(registry_path, root), issues
+
+    codeowners_path = _resolve_codeowners_path(root)
+    if codeowners_path:
+        entries = _load_codeowners(codeowners_path)
+        return entries, format_path(codeowners_path, root), issues
+    return [], None, issues
+
+
 def _load_codeowners(path: Path) -> List[Tuple[str, List[str]]]:
     """Load CODEOWNERS entries from a file."""
     entries: List[Tuple[str, List[str]]] = []
@@ -266,15 +318,15 @@ def _build_report(
     *,
     path_filters: Sequence[str],
     owner_filters: Sequence[str],
-    codeowners_path: Optional[Path],
+    owner_entries: Sequence[Tuple[str, List[str]]],
+    owners_source: Optional[str],
+    owner_source_issues: Sequence[str],
 ) -> Dict[str, object]:
     """Build the format migration audit report."""
     allowlist_violations = collect_json_allowlist_violations(root)
     disallowed = collect_json_violations(root)
     normalized_paths = _normalize_path_filters(path_filters, root)
     normalized_owners = _normalize_owner_filters(owner_filters)
-    owner_entries = _load_codeowners(codeowners_path) if codeowners_path else []
-
     candidates: List[Dict[str, object]] = []
     for path in sorted(set(allowlist_violations)):
         if not _matches_path_filters(path, normalized_paths):
@@ -325,7 +377,8 @@ def _build_report(
             'paths': normalized_paths,
             'owners': normalized_owners,
         },
-        'owners_source': format_path(codeowners_path, root) if codeowners_path else None,
+        'owners_source': owners_source,
+        'owners_source_issues': list(owner_source_issues),
         'total_candidates': len(candidates_sorted),
         'counts_by_action': counts_by_action,
         'counts_by_status': counts_by_status,
@@ -413,16 +466,21 @@ def _write_report(
 
 def _run(args, *, root: Path) -> int:
     """Execute the audit workflow."""
-    codeowners_path = _resolve_codeowners_path(root)
+    owner_entries, owners_source, owner_source_issues = _resolve_owner_entries(root)
     owners_filter = _normalize_owner_filters(args.owners)
-    if owners_filter and codeowners_path is None:
-        emit_line('CODEOWNERS not found; --owner filter is unavailable.', file=sys.stderr)
+    if owners_filter and not owner_entries:
+        emit_line(
+            'Owner mapping unavailable; configure .config/tooling/repo/owners.toml or CODEOWNERS.',
+            file=sys.stderr,
+        )
         return 2
     report = _build_report(
         root,
         path_filters=args.paths,
         owner_filters=owners_filter,
-        codeowners_path=codeowners_path,
+        owner_entries=owner_entries,
+        owners_source=owners_source,
+        owner_source_issues=owner_source_issues,
     )
     return _write_report(
         report,

@@ -1,0 +1,42 @@
+# Owner mapping registry for migration/audit reports.
+# Rules are evaluated top-to-bottom; the last match wins.
+
+[[rules]]
+pattern = "packages/di-effect-tooling/**"
+owners = ["tooling-team"]
+
+[[rules]]
+pattern = "scripts/**"
+owners = ["tooling-team"]
+
+[[rules]]
+pattern = ".config/**"
+owners = ["tooling-team"]
+
+[[rules]]
+pattern = "packages/**"
+owners = ["core-team"]
+
+[[rules]]
+pattern = "tools/**"
+owners = ["data-platform"]
+
+[[rules]]
+pattern = "resources/**"
+owners = ["governance-team"]
+
+[[rules]]
+pattern = "tests/**"
+owners = ["quality-team"]
+
+[[rules]]
+pattern = "docs/**"
+owners = ["architecture-committee"]
+
+[[rules]]
+pattern = "changes/**"
+owners = ["architecture-committee"]
+
+[[rules]]
+pattern = "*"
+owners = ["architecture-committee"]

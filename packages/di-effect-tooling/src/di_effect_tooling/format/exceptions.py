@@ -1,0 +1,199 @@
+"""Format exception registry helpers.
+
+Responsibility: Parse and validate format exception metadata.
+Usage: Used by format policy checks and compliance reports.
+Boundary: Read-only filesystem access.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from datetime import date
+from pathlib import Path
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Sequence
+
+from di_effect_compat.toml import tomllib
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.format.policy import TXT_ALLOWED_FILES
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'FORMAT_EXCEPTION_REGISTRY_PATH',
+    'build_format_exception_report',
+]
+
+# ============================================================================
+# Config
+# ============================================================================
+
+FORMAT_EXCEPTION_REGISTRY_PATH = Path('.config/tooling/repo/format_exceptions.toml')
+_REQUIRED_FIELDS = ('path', 'format', 'owner', 'reason', 'expires_on')
+_DEFAULT_FORMAT = 'txt'
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _normalize_rel_path(value: str) -> str:
+    """Normalize a relative path to POSIX form."""
+    return value.replace('\\', '/').lstrip('./').strip()
+
+
+def _parse_date(value: str) -> date:
+    """Parse an ISO date string."""
+    return date.fromisoformat(value)
+
+
+def _is_expired(expiry: str, *, today: date) -> bool:
+    """Return True when an expiry date is in the past."""
+    return _parse_date(expiry) < today
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_format_exception_report(
+    root: Path,
+    *,
+    today: Optional[date] = None,
+    policy_txt_files: Sequence[str] = (),
+) -> Dict[str, object]:
+    """Build a validation report for format exception metadata.
+
+    Args:
+        root (Path): Repository root path.
+        today (date | None): Override current date for tests.
+        policy_txt_files (Sequence[str]): Optional policy exception list override.
+
+    Returns:
+        Dict[str, object]: Validation report payload.
+    """
+    current_day = today or date.today()
+    policy_txt = set(policy_txt_files) if policy_txt_files else set(TXT_ALLOWED_FILES)
+    registry_path = root / FORMAT_EXCEPTION_REGISTRY_PATH
+    issues: List[str] = []
+    entries: List[Dict[str, str]] = []
+    expired: List[Dict[str, str]] = []
+    seen_paths = set()
+
+    if not registry_path.exists():
+        issues.append(
+            'Missing format exception registry: {0}'.format(FORMAT_EXCEPTION_REGISTRY_PATH.as_posix())
+        )
+        return {
+            'path': FORMAT_EXCEPTION_REGISTRY_PATH.as_posix(),
+            'entries': entries,
+            'expired': expired,
+            'issues': issues,
+        }
+
+    try:
+        payload = tomllib.loads(read_text(registry_path, encoding='utf-8', errors='replace'))
+    except Exception as exc:  # pragma: no cover - defensive guard
+        issues.append(
+            'Failed to parse format exception registry {0}: {1}'.format(
+                FORMAT_EXCEPTION_REGISTRY_PATH.as_posix(),
+                exc,
+            )
+        )
+        return {
+            'path': FORMAT_EXCEPTION_REGISTRY_PATH.as_posix(),
+            'entries': entries,
+            'expired': expired,
+            'issues': issues,
+        }
+
+    raw_entries = payload.get('exceptions') if isinstance(payload, dict) else None
+    if not isinstance(raw_entries, list):
+        issues.append(
+            'Format exception registry must define [[exceptions]] entries: {0}'.format(
+                FORMAT_EXCEPTION_REGISTRY_PATH.as_posix()
+            )
+        )
+        raw_entries = []
+
+    for idx, raw in enumerate(raw_entries, start=1):
+        if not isinstance(raw, dict):
+            issues.append(f'Invalid exception entry #{idx}: expected table.')
+            continue
+
+        missing = [field for field in _REQUIRED_FIELDS if field not in raw]
+        if missing:
+            issues.append(
+                'Exception entry #{0} missing field(s): {1}'.format(idx, ', '.join(sorted(missing)))
+            )
+            continue
+
+        path = _normalize_rel_path(str(raw.get('path', '')))
+        fmt = str(raw.get('format', '')).strip().lstrip('.').lower()
+        owner = str(raw.get('owner', '')).strip()
+        reason = str(raw.get('reason', '')).strip()
+        expiry = str(raw.get('expires_on', '')).strip()
+
+        if not path:
+            issues.append(f'Exception entry #{idx} has empty path.')
+            continue
+        if path in seen_paths:
+            issues.append(f'Duplicate exception path in registry: {path}')
+            continue
+        seen_paths.add(path)
+
+        if not fmt:
+            issues.append(f'Exception entry #{idx} has empty format for {path}.')
+            continue
+        ext = Path(path).suffix.lower().lstrip('.')
+        if ext and ext != fmt:
+            issues.append(
+                'Exception format mismatch for {0}: format={1}, extension=.{2}'.format(
+                    path, fmt, ext
+                )
+            )
+            continue
+        if not owner:
+            issues.append(f'Exception entry #{idx} has empty owner for {path}.')
+            continue
+        if not reason:
+            issues.append(f'Exception entry #{idx} has empty reason for {path}.')
+            continue
+        try:
+            _parse_date(expiry)
+        except ValueError:
+            issues.append(f'Exception entry #{idx} has invalid expires_on for {path}: {expiry}')
+            continue
+
+        entry = {
+            'path': path,
+            'format': fmt,
+            'owner': owner,
+            'reason': reason,
+            'expires_on': expiry,
+        }
+        entries.append(entry)
+        if _is_expired(expiry, today=current_day):
+            expired.append(entry)
+
+    registry_txt = {entry['path'] for entry in entries if entry['format'] == _DEFAULT_FORMAT}
+    missing_registry = sorted(policy_txt - registry_txt)
+    for path in missing_registry:
+        issues.append(f'Missing txt exception metadata for policy exception path: {path}')
+
+    unmanaged_registry = sorted(registry_txt - policy_txt)
+    for path in unmanaged_registry:
+        issues.append(f'Registry txt exception path is not in policy TXT_ALLOWED_FILES: {path}')
+
+    return {
+        'path': FORMAT_EXCEPTION_REGISTRY_PATH.as_posix(),
+        'entries': entries,
+        'expired': expired,
+        'issues': issues,
+    }

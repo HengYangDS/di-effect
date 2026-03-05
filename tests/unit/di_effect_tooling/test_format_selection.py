@@ -50,9 +50,7 @@ def test_is_tool_bound_prefix():
 
 def test_is_extension_allowed_txt_contracts():
     assert (
-        format_selection.is_extension_allowed(
-            'packages/di-effect-core/requirements.txt', '.txt'
-        )
+        format_selection.is_extension_allowed('packages/di-effect-core/requirements.txt', '.txt')
         is True
     )
     assert format_selection.is_extension_allowed('docs/ssot/.size_exemptions.txt', '.txt') is True

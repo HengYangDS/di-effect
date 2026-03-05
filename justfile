@@ -38,7 +38,7 @@ policy:
 
 lint:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_section_headers --check"
+    just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"
     just docker-gate-exec args="python -m scripts.checks.check_ini_syntax"
     just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
     just docker-gate-exec args="python -m scripts.run.run_mypy"
@@ -56,13 +56,13 @@ ty-check:
 
 format:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_section_headers --fix"
+    just docker-gate-exec args="python -m scripts.checks.check_section_governance --fix"
     just docker-gate-exec args="python -m pre_commit run pretty-format-ini --all-files"
     just docker-gate-exec args="python -m ruff format packages scripts tests examples tools docs conftest.py sitecustomize.py"
 
 format-check:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_section_headers --check"
+    just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"
     just docker-gate-exec args="python -m pre_commit run pretty-format-ini-check --all-files"
     just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
 
@@ -513,3 +513,61 @@ p0-p6-rollout:
     just p4-runtime-and-matrix
     just p5-learning-loop
     just p6-governance-consistency
+
+# ==============================================================================
+# P7-P13 Evolution Lanes
+# ==============================================================================
+p7-single-agent-planning:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --phase scout --verify-mode fast"
+    just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --phase architect --verify-mode fast"
+
+p8-runtime-lifecycle-hardening:
+    just autonomy-doctor
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.audit_process_lifecycle --strict"
+
+p9-format-governance:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.checks.check_format_selection"
+    just docker-gate-exec args="python -m scripts.checks.check_section_headers --check"
+    just docker-gate-exec args="python -m scripts.checks.check_no_shims_or_deprecated --full-scope"
+
+p10-ci-parity-hardening:
+    just ci-strict
+    just ci-emulators-matrix
+
+p11-learning-memory-loop:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.ingest_external_knowledge"
+    just docker-gate-exec args="python -m scripts.maintenance.maintain_autonomy_memory"
+    just docker-gate-exec args="python -m scripts.maintenance.tune_skill_sync_policy --profile unattended"
+
+p12-task-sync-loop:
+    just refactor-opportunities-sync
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.sync_skill_evolution_tasks --apply"
+
+p13-convergence-gate:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.run_diff_validation --run-policy --run-tests --changed-only --tests-full"
+    just collab-health
+    just policy
+
+p0-p13-rollout:
+    just p0-p6-rollout
+    just p7-single-agent-planning
+    just p8-runtime-lifecycle-hardening
+    just p9-format-governance
+    just p10-ci-parity-hardening
+    just p11-learning-memory-loop
+    just p12-task-sync-loop
+    just p13-convergence-gate
+
+p0-p13-rollout-script:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.run_p0_p13_rollout"
+
+p0-p13-rollout-script-fast:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.run_p0_p13_rollout --fast"

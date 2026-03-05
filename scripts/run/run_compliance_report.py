@@ -25,6 +25,7 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.format.checks import collect_extension_violations
 from di_effect_tooling.format.checks import collect_json_allowlist_violations
 from di_effect_tooling.format.checks import collect_json_violations
+from di_effect_tooling.format.exceptions import build_format_exception_report
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import format_path
@@ -165,12 +166,19 @@ def _collect_format_selection(root: Path) -> Dict[str, object]:
     extension_violations = [
         {'path': rel, 'extension': ext} for rel, ext in collect_extension_violations(root)
     ]
+    exception_report = build_format_exception_report(root)
     return {
         'json_total': len(json_paths),
         'json_allowed': allowed,
         'json_disallowed': disallowed,
         'json_allowlist_violations': sorted(allowlist_violations),
         'extension_violations': extension_violations,
+        'exception_registry': {
+            'path': exception_report.get('path'),
+            'entry_count': len(exception_report.get('entries', [])),
+            'expired': exception_report.get('expired', []),
+            'issues': exception_report.get('issues', []),
+        },
     }
 
 

@@ -208,12 +208,25 @@ def is_tool_bound_prefix(rel: str) -> bool:
 
 
 def is_runtime_artifact_path(rel: str) -> bool:
-    """Return whether the path is a runtime-artifact location."""
+    """Return whether the path is a runtime-artifact location.
+
+    Args:
+        rel (str): Path relative to the repo root.
+
+    Returns:
+        bool: True when the path is a runtime artifact under ``var/``.
+    """
     return rel.startswith('var/')
 
 
 def is_txt_allowed(rel: str) -> bool:
     """Return whether plain text is allowed for the path.
+
+    Args:
+        rel (str): Path relative to the repo root.
+
+    Returns:
+        bool: True when the path is an approved plain-text contract.
 
     Plain text is intentionally narrow to avoid ambiguous ad-hoc documents.
     """
@@ -225,11 +238,7 @@ def is_txt_allowed(rel: str) -> bool:
         return True
     if rel.startswith('.config/requirements/'):
         return True
-    if rel.endswith('/requirements.txt') and (
-        rel.startswith('packages/') or rel.startswith('tools/')
-    ):
-        return True
-    return False
+    return rel.endswith('/requirements.txt') and rel.startswith(('packages/', 'tools/'))
 
 
 def is_schema_path(rel: str) -> bool:

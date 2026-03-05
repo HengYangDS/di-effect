@@ -1,0 +1,45 @@
+"""Tests for scripts.maintenance.run_p0_p13_rollout."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from scripts.maintenance import run_p0_p13_rollout
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_phase_commands_include_all_p0_to_p13_labels():
+    commands = run_p0_p13_rollout._phase_commands(fast=False)  # noqa: SLF001
+    phases = {str(row['phase']) for row in commands}
+    assert phases == {
+        'P0',
+        'P1',
+        'P2',
+        'P3',
+        'P4',
+        'P5',
+        'P6',
+        'P7',
+        'P8',
+        'P9',
+        'P10',
+        'P11',
+        'P12',
+        'P13',
+    }
+    assert any(row['label'] == 'ci pipeline parity lane' for row in commands)
+
+
+def test_phase_commands_fast_uses_lightweight_controls():
+    commands = run_p0_p13_rollout._phase_commands(fast=True)  # noqa: SLF001
+    ci_row = next(row for row in commands if row['label'] == 'ci pipeline parity lane')
+    ingest_row = next(row for row in commands if row['label'] == 'ingest external knowledge')
+    diff_row = next(row for row in commands if row['label'] == 'convergence diff validation')
+    assert '--mode' in ci_row['command']
+    assert 'fast' in ci_row['command']
+    assert '--max-sources' in ingest_row['command']
+    assert '5' in ingest_row['command']
+    assert '--tests-fast' in diff_row['command']

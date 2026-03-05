@@ -13,6 +13,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
@@ -36,6 +37,8 @@ ROOT_CONFIG_TARGETS = (
     'pyproject.toml',
     'tox.ini',
 )
+SECTION_GOVERNANCE_CONFIG = Path('.config/tooling/automation/section-governance.toml')
+ROOT_CRITICAL_PROFILE = 'root-critical'
 
 _DIVIDER_RE = re.compile(r'^(?P<indent>\s*)(?P<prefix>[#;])\s*(?P<bars>[=-]{10,})\s*$')
 _HEADER_RE = re.compile(
@@ -89,8 +92,9 @@ def _parse_args(argv: Sequence[str]) -> Tuple[bool, List[str], int]:
 
 def _default_targets(root: Path) -> List[Path]:
     """Return default root config targets."""
+    target_names = _root_config_targets(root)
     targets: List[Path] = []
-    for name in ROOT_CONFIG_TARGETS:
+    for name in target_names:
         path = root / name
         if path.is_file():
             targets.append(path.resolve())
@@ -117,6 +121,39 @@ def _resolve_targets(root: Path, raw_paths: Sequence[str]) -> List[Path]:
         seen.add(resolved)
         targets.append(resolved)
     return sorted(targets)
+
+
+def _root_config_targets(root: Path) -> Tuple[str, ...]:
+    """Return configured root targets when section-governance config is present."""
+    config_path = root / SECTION_GOVERNANCE_CONFIG
+    if not config_path.is_file():
+        return ROOT_CONFIG_TARGETS
+    try:
+        payload = tomllib.loads(read_text(config_path, encoding='utf-8-sig', errors='replace'))
+    except Exception:  # noqa: BLE001 - fallback to builtin targets on parse failures
+        return ROOT_CONFIG_TARGETS
+    profiles = payload.get('profiles') if isinstance(payload, dict) else None
+    if not isinstance(profiles, list):
+        return ROOT_CONFIG_TARGETS
+    for profile in profiles:
+        if not isinstance(profile, dict):
+            continue
+        if str(profile.get('name') or '').strip() != ROOT_CRITICAL_PROFILE:
+            continue
+        files = profile.get('files')
+        if not isinstance(files, list):
+            return ROOT_CONFIG_TARGETS
+        normalized: List[str] = []
+        for item in files:
+            if not isinstance(item, str):
+                continue
+            token = item.strip().replace('\\', '/')
+            if not token:
+                continue
+            normalized.append(token)
+        if normalized:
+            return tuple(dict.fromkeys(normalized))
+    return ROOT_CONFIG_TARGETS
 
 
 def _parse_divider(line: str) -> Optional[_Divider]:

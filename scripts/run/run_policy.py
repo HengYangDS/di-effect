@@ -59,6 +59,7 @@ _POLICY_MODE_ENV = 'DI_EFFECT_POLICY_MODE'
 _POLICY_DOCS_CHANGED_ENV = 'DI_EFFECT_POLICY_DOCS_CHANGED_ONLY'
 _POLICY_MYPY_CHANGED_ENV = 'DI_EFFECT_POLICY_MYPY_CHANGED_ONLY'
 _POLICY_CLI_CHANGED_ENV = 'DI_EFFECT_POLICY_CLI_CHANGED_ONLY'
+_POLICY_FORMAT_FULL_STRICT_ENV = 'DI_EFFECT_FORMAT_SELECTION_FULL_STRICT'
 _POLICY_MODE_FAST = 'fast'
 _POLICY_MODE_LOCAL = 'local'
 _POLICY_MODE_FULL = 'full'
@@ -938,6 +939,19 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 bom_command.extend(bom_targets)
             else:
                 emit_line('BOM targets too long for inline args; scanning full tree.')
+    section_governance_command = [
+        sys.executable,
+        'scripts/checks/check_section_governance.py',
+        '--check',
+        '--atlas-out',
+        'var/reports/compliance/section-governance.json',
+    ]
+    if changed_only:
+        section_governance_command.append('--changed-only')
+        if base:
+            section_governance_command.extend(['--base', base])
+        if head:
+            section_governance_command.extend(['--head', head])
     no_shims_command = [
         sys.executable,
         'scripts/checks/check_no_shims_or_deprecated.py',
@@ -947,6 +961,21 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         no_shims_command.extend(['--base', base])
     if head:
         no_shims_command.extend(['--head', head])
+    format_selection_changed_command = [
+        sys.executable,
+        'scripts/checks/check_format_selection.py',
+        '--changed-only',
+    ]
+    if base:
+        format_selection_changed_command.extend(['--base', base])
+    if head:
+        format_selection_changed_command.extend(['--head', head])
+    format_selection_warning_command = [
+        sys.executable,
+        'scripts/checks/check_format_selection.py',
+        '--warn-only',
+    ]
+    format_selection_full_strict = get_env_bool(_POLICY_FORMAT_FULL_STRICT_ENV, default=False)
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     py36_step = _build_py36_step(
         root,
@@ -1184,18 +1213,33 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
         ),
-        _make_step(
-            'Check root section headers',
-            [sys.executable, 'scripts/checks/check_section_headers.py', '--check'],
-        ),
+        _make_step('Check section governance', section_governance_command),
         _make_step(
             'Check CI template consistency',
             [sys.executable, 'scripts/checks/check_ci_template_consistency.py'],
         ),
         _make_step(
-            'Check format selection',
-            [sys.executable, 'scripts/checks/check_format_selection.py'],
+            'Check format selection (changed, blocking)',
+            format_selection_changed_command,
             requires=['text'],
+            modes=[_POLICY_MODE_FAST, _POLICY_MODE_LOCAL],
+        ),
+        _make_step(
+            'Check format selection (full, warning)',
+            format_selection_warning_command,
+            requires=[],
+        ),
+        *(
+            [
+                _make_step(
+                    'Check format selection (full, blocking)',
+                    [sys.executable, 'scripts/checks/check_format_selection.py'],
+                    requires=['text'],
+                    modes=[_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED],
+                )
+            ]
+            if format_selection_full_strict
+            else []
         ),
         _make_step(
             'Check format template schema',

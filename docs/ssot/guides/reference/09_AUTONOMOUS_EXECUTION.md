@@ -64,6 +64,7 @@ Canonical boundary:
 Enforcement path:
 
 - `.githooks/pre-commit` starts/uses `dev-gate` and runs gate steps in container.
+  It retries transient git `index.lock` contention automatically.
 - `.githooks/pre-push` starts/uses `dev-gate` and runs fast CI smoke in container by default
   (hosted-template sync + consistency checks).
   Set `DI_EFFECT_PRE_PUSH_STRICT=1` to run strict fast CI (hardening + policy + tests) on push.

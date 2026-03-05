@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from importlib import util
 from pathlib import Path
 from typing import Dict
@@ -22,6 +23,8 @@ from typing import Optional
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_GATE_SERVICE = 'dev-gate'
 DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
+PRE_COMMIT_INDEX_LOCK_RETRIES = 6
+PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS = 1.0
 
 # ============================================================================
 # Helpers
@@ -156,6 +159,47 @@ def _run_in_docker_gate(repo_root: Path, command: List[str]) -> int:
 # Hook Utilities
 
 
+def _emit_result_output(result: subprocess.CompletedProcess) -> None:
+    """Forward captured process output to current stdout/stderr streams."""
+    stdout = result.stdout or ''
+    stderr = result.stderr or ''
+    if stdout:
+        sys.stdout.write(stdout)
+    if stderr:
+        sys.stderr.write(stderr)
+
+
+def _is_index_lock_conflict(result: subprocess.CompletedProcess) -> bool:
+    """Return True when command output indicates git index lock contention."""
+    combined = f'{result.stdout or ""}\n{result.stderr or ""}'.lower()
+    return (
+        'index.lock' in combined
+        and 'unable to create' in combined
+        and 'another git process seems to be running' in combined
+    )
+
+
+def _run_with_index_lock_retry(command: List[str], *, repo_root: Path) -> int:
+    """Run command with bounded retries for transient git index lock conflicts."""
+    retries = PRE_COMMIT_INDEX_LOCK_RETRIES
+    for attempt in range(1, retries + 1):
+        result = _run(command, cwd=repo_root, capture=True, text=True)
+        _emit_result_output(result)
+        if result.returncode == 0:
+            return 0
+        if not _is_index_lock_conflict(result):
+            return int(result.returncode)
+        if attempt == retries:
+            return int(result.returncode)
+        backoff = PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS * attempt
+        sys.stderr.write(
+            'WARN: pre-commit encountered git index.lock contention; '
+            f'retrying in {backoff:.1f}s ({attempt}/{retries}).\n'
+        )
+        time.sleep(backoff)
+    return 1
+
+
 def _pre_commit_command() -> Optional[List[str]]:
     """Return a pre-commit invocation command if available."""
     if util.find_spec('pre_commit') is not None:
@@ -175,7 +219,7 @@ def _run_pre_commit(repo_root: Path, *, host_mode: bool) -> int:
         command = _pre_commit_command()
         if not command:
             return 0
-        result = _run(
+        return _run_with_index_lock_retry(
             [
                 *command,
                 'run',
@@ -184,14 +228,15 @@ def _run_pre_commit(repo_root: Path, *, host_mode: bool) -> int:
                 '--config',
                 str(config_path),
             ],
-            cwd=repo_root,
-            capture=False,
+            repo_root=repo_root,
         )
-        return int(result.returncode)
 
-    return _run_in_docker_gate(
-        repo_root,
+    return _run_with_index_lock_retry(
         [
+            *_compose_base_command(repo_root),
+            'exec',
+            '-T',
+            DOCKER_GATE_SERVICE,
             'python',
             '-m',
             'pre_commit',
@@ -201,6 +246,7 @@ def _run_pre_commit(repo_root: Path, *, host_mode: bool) -> int:
             '--config',
             '.pre-commit-config.yaml',
         ],
+        repo_root=repo_root,
     )
 
 

@@ -31,9 +31,9 @@ Back: [Guides - Reference](README.md)
 | Human-authored config or manifest     | TOML   | Comments + stable diffs            |
 | Machine output, schemas, locks, tests | JSON   | Deterministic + tool-friendly      |
 | Tool-mandated config                  | YAML   | Ecosystem standard (tool-specific) |
-| Dependency requirement manifests       | TXT    | `requirements.txt` ecosystem norm  |
-| Runtime append-only diagnostic logs    | LOG    | Operational timeline under `var/`  |
-| Runtime event streams                  | JSONL  | Line-delimited machine parsing     |
+| Dependency requirement manifests      | TXT    | `requirements.txt` ecosystem norm  |
+| Runtime append-only diagnostic logs   | LOG    | Operational timeline under `var/`  |
+| Runtime event streams                 | JSONL  | Line-delimited machine parsing     |
 
 ---
 
@@ -261,6 +261,24 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 ---
 
+## Exception Registry
+
+- Path: `.config/tooling/repo/format_exceptions.toml`.
+- Purpose: track non-default format exceptions with explicit ownership and expiry.
+- Required fields per `[[exceptions]]` entry:
+  - `path`
+  - `format`
+  - `owner`
+  - `reason`
+  - `expires_on` (`YYYY-MM-DD`)
+- Policy checks fail when:
+  - the registry is missing or malformed;
+  - required fields are missing;
+  - an exception is expired;
+  - policy txt exceptions are not documented in the registry.
+
+---
+
 ## Migration Audit
 
 - Run `python -m scripts.maintenance.format_migration_audit` to write
@@ -269,6 +287,9 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 - The report includes owners per entry and `counts_by_owner` for triage.
 - Use the backlog to prioritize JSON migrations and allowlist updates.
 - `scripts.maintenance.autonomous_evolve` runs this during sync steps.
+- Owner resolution source priority:
+  - `.config/tooling/repo/owners.toml` (preferred, free-form owner IDs);
+  - fallback to `CODEOWNERS` if no owner registry is present.
 
 ---
 

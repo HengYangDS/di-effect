@@ -11,16 +11,21 @@ Exit codes:
 # Imports
 # ============================================================================
 
+import argparse
+import sys
 from pathlib import Path
 from typing import List
+from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
-from di_effect_tooling.format.checks import collect_extension_violations
-from di_effect_tooling.format.checks import collect_json_allowlist_violations
-from di_effect_tooling.format.checks import collect_json_violations
+from di_effect_tooling.format.checks import collect_extension_violations_scoped
+from di_effect_tooling.format.checks import collect_json_allowlist_violations_scoped
+from di_effect_tooling.format.checks import collect_json_violations_scoped
+from di_effect_tooling.format.exceptions import build_format_exception_report
 from di_effect_tooling.format.policy import EXT_ALLOWLIST
 from di_effect_tooling.format.policy import ROOT_ALLOWED_FILES
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -33,6 +38,53 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    """Parse CLI arguments."""
+    parser = argparse.ArgumentParser(description='Check format selection policy.')
+    parser.add_argument(
+        '--changed-only',
+        action='store_true',
+        help='Only check changed files from git diff scope.',
+    )
+    parser.add_argument('--base', default=None, help='Base git ref for changed-only mode.')
+    parser.add_argument('--head', default=None, help='Head git ref for changed-only mode.')
+    parser.add_argument(
+        '--warn-only',
+        action='store_true',
+        help='Emit warnings but always exit 0.',
+    )
+    return parser.parse_args(argv)
+
+
+def _normalize_paths(paths: List[str]) -> List[str]:
+    """Normalize path strings to repo-relative POSIX style."""
+    normalized: List[str] = []
+    seen = set()
+    for raw in paths:
+        rel = raw.replace('\\', '/').lstrip('./').strip()
+        if not rel or rel in seen:
+            continue
+        seen.add(rel)
+        normalized.append(rel)
+    return normalized
+
+
+def _resolve_scope_paths(
+    root: Path,
+    *,
+    changed_only: bool,
+    base: Optional[str],
+    head: Optional[str],
+) -> Tuple[Optional[List[str]], Optional[str]]:
+    """Resolve scoped changed paths for checks."""
+    if not changed_only:
+        return None, None
+    changed = git_changed_files(root, base, head)
+    if changed is None:
+        return None, 'Failed to resolve changed files for --changed-only scope.'
+    return _normalize_paths(changed), None
 
 
 def _emit_allowed_prefixes() -> None:
@@ -52,13 +104,27 @@ def _emit_violations(
     violations: List[Tuple[str, str]],
     json_violations: List[Tuple[str, str]],
     json_allowlist_violations: List[str],
+    exception_issues: List[str],
+    *,
+    warn_only: bool,
+    changed_only: bool,
+    scoped_paths: Optional[List[str]],
 ) -> int:
     """Emit violations."""
-    if not violations and not json_violations and not json_allowlist_violations:
-        emit_line('Format selection check passed.')
+    if not violations and not json_violations and not json_allowlist_violations and not exception_issues:
+        if changed_only:
+            count = len(scoped_paths or [])
+            emit_line(f'Format selection check passed (changed scope: {count} file(s)).')
+        else:
+            emit_line('Format selection check passed.')
         return 0
 
-    emit_line('Format selection violations (use TOML/JSON or tool-bound locations):')
+    heading = (
+        'Format selection warnings (warning-only mode):'
+        if warn_only
+        else 'Format selection violations (use TOML/JSON or tool-bound locations):'
+    )
+    emit_line(heading)
     for rel, ext in sorted(violations):
         emit_line(f'- {rel} ({ext})')
     if json_violations:
@@ -71,6 +137,11 @@ def _emit_violations(
         emit_line('JSON allowlist violations (move to TOML/YAML or approved location):')
         for rel in sorted(json_allowlist_violations):
             emit_line(f'- {rel}')
+    if exception_issues:
+        emit_line('')
+        emit_line('Format exception registry violations:')
+        for issue in sorted(exception_issues):
+            emit_line(f'- {issue}')
     emit_line('')
     emit_line('Allowed prefixes by extension:')
     _emit_allowed_prefixes()
@@ -79,6 +150,9 @@ def _emit_violations(
     _emit_allowed_root_files()
     emit_line('')
     emit_line('See docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md for policy.')
+    if warn_only:
+        emit_line('Warning-only mode enabled; policy gate did not fail.')
+        return 0
     return 1
 
 
@@ -87,13 +161,43 @@ def _emit_violations(
 # ============================================================================
 
 
-def main() -> int:
+def main(argv: Optional[List[str]] = None) -> int:
     """CLI entrypoint."""
+    args = _parse_args(argv)
     root = repo_root()
-    violations = collect_extension_violations(root)
-    json_violations = collect_json_violations(root)
-    json_allowlist_violations = collect_json_allowlist_violations(root)
-    return _emit_violations(violations, json_violations, json_allowlist_violations)
+    scoped_paths, scope_error = _resolve_scope_paths(
+        root,
+        changed_only=args.changed_only,
+        base=args.base,
+        head=args.head,
+    )
+    if scope_error:
+        emit_line(scope_error, file=sys.stderr)
+        return 2
+    violations = collect_extension_violations_scoped(root, scoped_paths)
+    json_violations = collect_json_violations_scoped(root, scoped_paths)
+    json_allowlist_violations = collect_json_allowlist_violations_scoped(root, scoped_paths)
+    registry_report = build_format_exception_report(root)
+    exception_issues = [str(issue) for issue in registry_report.get('issues', [])]
+    for entry in registry_report.get('expired', []):
+        if not isinstance(entry, dict):
+            continue
+        exception_issues.append(
+            'Expired format exception: {0} (owner={1}, expires_on={2})'.format(
+                entry.get('path', '?'),
+                entry.get('owner', '?'),
+                entry.get('expires_on', '?'),
+            )
+        )
+    return _emit_violations(
+        violations,
+        json_violations,
+        json_allowlist_violations,
+        exception_issues,
+        warn_only=args.warn_only,
+        changed_only=args.changed_only,
+        scoped_paths=scoped_paths,
+    )
 
 
 if __name__ == '__main__':
