@@ -1,12 +1,12 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-05T17:28:08Z
+- Generated at (UTC): 2026-03-05T18:44:21Z
 - Policy steps: 101
 - Policy tools: 96
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
-- just recipes (quality): 79
-- just commands (quality): 173
+- just recipes (quality): 80
+- just commands (quality): 175
 - lint config files: 23
 - uncovered check scripts: 10
 - uncovered run scripts: 21
@@ -233,6 +233,8 @@
 | `ci-fast` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode fast"` | `scripts.run.run_ci_pipeline` |
 | `ci-strict` | `just docker-gate-up ci-gate` | `just` |
 | `ci-strict` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"` | `scripts.run.run_ci_pipeline` |
+| `ci-strict-fastlocal` | `just docker-gate-up ci-gate` | `just` |
+| `ci-strict-fastlocal` | `just docker-gate-exec ci-gate args="env SKIP=mypy,ty,spectral,vale DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode full --skip-tests --check-hosted-templates --hosted-templates-require-present"` | `scripts.run.run_ci_pipeline` |
 | `ci-templates-check` | `just docker-gate-up` | `just` |
 | `ci-templates-check` | `just docker-gate-exec args="python -m scripts.sync.sync_ci_templates --target github,gitlab --check"` | `scripts.sync.sync_ci_templates` |
 | `ci-templates-check` | `just docker-gate-exec args="python -m scripts.checks.check_ci_template_consistency"` | `scripts.checks.check_ci_template_consistency` |

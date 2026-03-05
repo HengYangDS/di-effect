@@ -112,7 +112,7 @@ ci-strict:
 
 ci-strict-fastlocal:
     just docker-gate-up ci-gate
-    just docker-gate-exec ci-gate args="env SKIP=mypy,ty,spectral,vale DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode full --skip-tests --check-hosted-templates --hosted-templates-require-present"
+    just docker-gate-exec ci-gate args="env SKIP=mypy,ty,spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode fast --check-hosted-templates --hosted-templates-require-present"
 
 ci-autofix:
     just docker-gate-up ci-gate
