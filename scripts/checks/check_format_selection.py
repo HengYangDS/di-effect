@@ -63,7 +63,9 @@ def _normalize_paths(paths: List[str]) -> List[str]:
     normalized: List[str] = []
     seen = set()
     for raw in paths:
-        rel = raw.replace('\\', '/').lstrip('./').strip()
+        rel = raw.replace('\\', '/').strip()
+        if rel.startswith('./'):
+            rel = rel[2:]
         if not rel or rel in seen:
             continue
         seen.add(rel)

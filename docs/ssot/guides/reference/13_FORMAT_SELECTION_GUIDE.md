@@ -283,13 +283,26 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Run `python -m scripts.maintenance.format_migration_audit` to write
   `var/reports/compliance/format-migration-audit.json` and a Markdown backlog report.
-- Use `--path <rel>` to scope to a subtree and `--owner <owner>` to filter by CODEOWNERS.
+- Use `--path <rel>` to scope to a subtree and `--owner <owner>` to filter by owner mapping IDs.
 - The report includes owners per entry and `counts_by_owner` for triage.
 - Use the backlog to prioritize JSON migrations and allowlist updates.
 - `scripts.maintenance.autonomous_evolve` runs this during sync steps.
 - Owner resolution source priority:
   - `.config/tooling/repo/owners.toml` (preferred, free-form owner IDs);
   - fallback to `CODEOWNERS` if no owner registry is present.
+- Use `--owner <owner-id>` for owner-scoped backlog views.
+
+---
+
+## CI Rollout Controls
+
+- Stage-1 default:
+  - changed-file format checks are blocking;
+  - full-repo format scan is warning-only.
+- Set `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=1` to enable full-repo blocking.
+- Relevant commands:
+  - blocking (changed scope): `python -m scripts.checks.check_format_selection --changed-only`
+  - warning (full scope): `python -m scripts.checks.check_format_selection --warn-only`
 
 ---
 
