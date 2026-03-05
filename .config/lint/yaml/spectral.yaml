@@ -1,7 +1,4 @@
 extends: []
-formats:
-- json
-- yaml
 rules:
   json-schema-draft7:
     description: Ensure file is a valid JSON Schema (draft-07 meta-schema)

@@ -8,7 +8,6 @@ import fnmatch
 import hashlib
 import json
 import os
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List

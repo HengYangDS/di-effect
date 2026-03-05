@@ -9,11 +9,11 @@ image: python:3.12
 # Pipeline Stages
 # ==============================================================================
 stages:
-  - policy
-  - docs
-  - architecture
-  - compat
-  - test
+- policy
+- docs
+- architecture
+- compat
+- test
 
 # ==============================================================================
 # Global Settings
@@ -45,42 +45,42 @@ variables:
 cache:
   key:
     files:
-      - .config/requirements/requirements-dev.lock
-      - .config/requirements/requirements-dev.txt
-      - pyproject.toml
+    - .config/requirements/requirements-dev.lock
+    - .config/requirements/requirements-dev.txt
+    - pyproject.toml
     prefix: policy-cache
   paths:
-    - .cache/pip
-    - var/cache/cli_smoke.json
-    - var/cache/cli_scripts.json
-    - var/cache/cli_docstrings.json
-    - var/cache/cli_inventory.json
+  - .cache/pip
+  - var/cache/cli_smoke.json
+  - var/cache/cli_scripts.json
+  - var/cache/cli_docstrings.json
+  - var/cache/cli_inventory.json
 
 before_script:
-  - |
-    if [ "${PYTHON_VERSION:-}" = "3.6" ] || [ "${PYTHON_VERSION:-}" = "3.7" ]; then
-      python -m pip install --upgrade "pip<24"
-    else
-      python -m pip install --upgrade pip
-    fi
-  - |
-    if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
-      python -m pip install -r .config/requirements/requirements-dev.lock
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
-    else
-      python -m pip install -r .config/requirements/requirements-dev.txt
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
-      # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
-    fi
+- |
+  if [ "${PYTHON_VERSION:-}" = "3.6" ] || [ "${PYTHON_VERSION:-}" = "3.7" ]; then
+    python -m pip install --upgrade "pip<24"
+  else
+    python -m pip install --upgrade pip
+  fi
+- |
+  if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+    python -m pip install -r .config/requirements/requirements-dev.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+  else
+    python -m pip install -r .config/requirements/requirements-dev.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
+  fi
 
 .install_node_24: &install_node_24 |
   set -e
@@ -103,30 +103,109 @@ before_script:
 policy:
   stage: policy
   script:
-    - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
-    - |
-      if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
-        if command -v npm >/dev/null 2>&1; then
-          python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
-        else
-          echo "npm not found; LikeC4 generation skipped."
-          if [ "${DI_EFFECT_LIKEC4_REQUIRED:-0}" = "1" ]; then
-            exit 1
-          fi
+  - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+  - |
+    if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
+      if command -v npm >/dev/null 2>&1; then
+        python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
+      else
+        echo "npm not found; LikeC4 generation skipped."
+        if [ "${DI_EFFECT_LIKEC4_REQUIRED:-0}" = "1" ]; then
+          exit 1
         fi
       fi
-    - |
-      policy_mode="${DI_EFFECT_POLICY_MODE:-}"
-      if [ -z "${policy_mode}" ]; then
-        if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-          policy_mode="scheduled"
-        else
-          policy_mode="fast"
-        fi
+    fi
+  - |
+    policy_mode="${DI_EFFECT_POLICY_MODE:-}"
+    if [ -z "${policy_mode}" ]; then
+      if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
+        policy_mode="scheduled"
+      else
+        policy_mode="fast"
       fi
-      if [ "${DI_EFFECT_POLICY_CHANGED_ONLY:-1}" != "1" ]; then
-        policy_mode="full"
+    fi
+    if [ "${DI_EFFECT_POLICY_CHANGED_ONLY:-1}" != "1" ]; then
+      policy_mode="full"
+    fi
+    base=""
+    head=""
+    if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+      head="${CI_COMMIT_SHA}"
+    elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_COMMIT_BEFORE_SHA}"
+      head="${CI_COMMIT_SHA}"
+    fi
+    if [ "${policy_mode}" = "fast" ]; then
+      if [ -n "${base}" ]; then
+        python -m scripts.run.run_policy --mode "${policy_mode}" --base "${base}" --head "${head}"
+      else
+        python -m scripts.run.run_policy --mode "${policy_mode}"
       fi
+    else
+      python -m scripts.run.run_policy --mode "${policy_mode}"
+    fi
+  artifacts:
+    when: always
+    paths:
+    - var/artifacts/likec4/
+    - var/reports/compliance/
+
+precommit:
+  stage: policy
+  script:
+  - *install_node_24
+  - python -m pip install --upgrade pip
+  - |
+    if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+      python -m pip install -r .config/requirements/requirements-dev.lock
+    else
+      python -m pip install -r .config/requirements/requirements-dev.txt
+    fi
+  - python -m pre_commit run --all-files --hook-stage manual --color always
+
+gitleaks:
+  stage: policy
+  script:
+  - |
+    set -euo pipefail
+    GITLEAKS_VERSION="8.18.4"
+    mkdir -p .bin
+    curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+      | tar -xz -C .bin gitleaks
+    export PATH="$(pwd)/.bin:${PATH}"
+  - mkdir -p var/reports/gitleaks
+  - set -o pipefail
+  - python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
+  - .bin/gitleaks detect --no-git --report-format json --report-path var/reports/gitleaks/report.json --redact
+  artifacts:
+    when: always
+    paths:
+    - var/reports/gitleaks/
+
+docs:
+  stage: docs
+  script:
+  - *install_node_24
+  - |
+    if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
+      python -m scripts.run.run_doc_checks
+    else
+      python -m scripts.run.run_doc_checks --skip-docs-linkcheck
+    fi
+  - python -m scripts.checks.check_doc_metrics
+  artifacts:
+    when: always
+    paths:
+    - var/artifacts/docs/
+
+architecture:
+  stage: architecture
+  script:
+  - |
+    if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
+      python -m scripts.run.run_architecture_graphs --skip-likec4
+    else
       base=""
       head=""
       if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
@@ -136,128 +215,49 @@ policy:
         base="${CI_COMMIT_BEFORE_SHA}"
         head="${CI_COMMIT_SHA}"
       fi
-      if [ "${policy_mode}" = "fast" ]; then
-        if [ -n "${base}" ]; then
-          python -m scripts.run.run_policy --mode "${policy_mode}" --base "${base}" --head "${head}"
-        else
-          python -m scripts.run.run_policy --mode "${policy_mode}"
-        fi
+      if [ -n "${base}" ]; then
+        python -m scripts.run.run_architecture_graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
       else
-        python -m scripts.run.run_policy --mode "${policy_mode}"
+        python -m scripts.run.run_architecture_graphs --changed-only --skip-likec4
       fi
+    fi
   artifacts:
     when: always
     paths:
-      - var/artifacts/likec4/
-      - var/reports/compliance/
-
-precommit:
-  stage: policy
-  script:
-    - *install_node_24
-    - python -m pip install --upgrade pip
-    - |
-      if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
-        python -m pip install -r .config/requirements/requirements-dev.lock
-      else
-        python -m pip install -r .config/requirements/requirements-dev.txt
-      fi
-    - python -m pre_commit run --all-files --hook-stage manual --color always
-
-gitleaks:
-  stage: policy
-  script:
-    - |
-      set -euo pipefail
-      GITLEAKS_VERSION="8.18.4"
-      mkdir -p .bin
-      curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
-        | tar -xz -C .bin gitleaks
-      export PATH="$(pwd)/.bin:${PATH}"
-    - mkdir -p var/reports/gitleaks
-    - set -o pipefail
-    - python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
-    - .bin/gitleaks detect --no-git --report-format json --report-path var/reports/gitleaks/report.json --redact
-  artifacts:
-    when: always
-    paths:
-      - var/reports/gitleaks/
-
-docs:
-  stage: docs
-  script:
-    - *install_node_24
-    - |
-      if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-        python -m scripts.run.run_doc_checks
-      else
-        python -m scripts.run.run_doc_checks --skip-docs-linkcheck
-      fi
-    - python -m scripts.checks.check_doc_metrics
-  artifacts:
-    when: always
-    paths:
-      - var/artifacts/docs/
-
-architecture:
-  stage: architecture
-  script:
-    - |
-      if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-        python -m scripts.run.run_architecture_graphs --skip-likec4
-      else
-        base=""
-        head=""
-        if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
-          base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
-          head="${CI_COMMIT_SHA}"
-        elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
-          base="${CI_COMMIT_BEFORE_SHA}"
-          head="${CI_COMMIT_SHA}"
-        fi
-        if [ -n "${base}" ]; then
-          python -m scripts.run.run_architecture_graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
-        else
-          python -m scripts.run.run_architecture_graphs --changed-only --skip-likec4
-        fi
-      fi
-  artifacts:
-    when: always
-    paths:
-      - var/artifacts/diagrams/
-      - var/reports/architecture/
+    - var/artifacts/diagrams/
+    - var/reports/architecture/
 
 python-compat:
   stage: compat
   image: python:${PYTHON_VERSION}
   parallel:
     matrix:
-      - PYTHON_VERSION: "3.6"
-      - PYTHON_VERSION: "3.7"
-      - PYTHON_VERSION: "3.8"
-      - PYTHON_VERSION: "3.9"
-      - PYTHON_VERSION: "3.10"
-      - PYTHON_VERSION: "3.11"
-      - PYTHON_VERSION: "3.12"
-      - PYTHON_VERSION: "3.13"
+    - PYTHON_VERSION: "3.6"
+    - PYTHON_VERSION: "3.7"
+    - PYTHON_VERSION: "3.8"
+    - PYTHON_VERSION: "3.9"
+    - PYTHON_VERSION: "3.10"
+    - PYTHON_VERSION: "3.11"
+    - PYTHON_VERSION: "3.12"
+    - PYTHON_VERSION: "3.13"
   script:
-    - python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
+  - python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
 
 tests-pydantic1:
   stage: test
   variables:
     PYTHON_VERSION: "3.12"
   script:
-    - python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
-    - python -m scripts.run.run_tests
+  - python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+  - python -m scripts.run.run_tests
 
 tests-pydantic2:
   stage: test
   variables:
     PYTHON_VERSION: "3.12"
   script:
-    - python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
-    - python -m scripts.run.run_tests
+  - python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+  - python -m scripts.run.run_tests
 
 tests-pydantic2-profiles:
   stage: test
@@ -265,24 +265,24 @@ tests-pydantic2-profiles:
     PYTHON_VERSION: "3.12"
   parallel:
     matrix:
-      - PROFILE: "orchestration"
-      - PROFILE: "governance"
-      - PROFILE: "db"
-      - PROFILE: "dataeng"
+    - PROFILE: "orchestration"
+    - PROFILE: "governance"
+    - PROFILE: "db"
+    - PROFILE: "dataeng"
   rules:
-    - if: '$ENABLE_PYDANTIC2_PROFILES == "1"'
+  - if: '$ENABLE_PYDANTIC2_PROFILES == "1"'
   script:
-    - python -m pip install -r .config/requirements/requirements-optional-pydantic2-${PROFILE}.lock
-    - python -m scripts.run.run_tests
+  - python -m pip install -r .config/requirements/requirements-optional-pydantic2-${PROFILE}.lock
+  - python -m scripts.run.run_tests
 
 tests:
   stage: test
   script:
-    - python -m scripts.run.run_tests
+  - python -m scripts.run.run_tests
   artifacts:
     when: always
     paths:
-      - var/reports/tests/
+    - var/reports/tests/
     reports:
       junit: var/reports/tests/junit.xml
       coverage_report:
@@ -292,38 +292,38 @@ tests:
 refactor-opportunity-discovery:
   stage: test
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  - if: '$CI_PIPELINE_SOURCE == "schedule"'
   script:
-    - python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json
-    - python -m scripts.maintenance.discover_refactor_opportunities
-    - python -m scripts.maintenance.discover_skill_opportunities
+  - python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json
+  - python -m scripts.maintenance.discover_refactor_opportunities
+  - python -m scripts.maintenance.discover_skill_opportunities
   artifacts:
     when: always
     paths:
-      - var/artifacts/refactor/
-      - var/artifacts/skills/
-      - var/reports/compliance/cross-platform-compat.json
+    - var/artifacts/refactor/
+    - var/artifacts/skills/
+    - var/reports/compliance/cross-platform-compat.json
 
 benchmarks:
   stage: test
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  - if: '$CI_PIPELINE_SOURCE == "schedule"'
   cache:
     key: benchmarks-baseline
     paths:
-      - var/benchmarks/.baseline/
+    - var/benchmarks/.baseline/
   script:
-    - python -m scripts.run.run_benchmarks
-    - |
-      if [ -f var/benchmarks/.baseline/current.json ]; then
-        python -m scripts.benchmarks.compare --fail
-        python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
-      else
-        echo "No baseline found; seeding baseline from latest."
-        mkdir -p var/benchmarks/.baseline
-        python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
-      fi
+  - python -m scripts.run.run_benchmarks
+  - |
+    if [ -f var/benchmarks/.baseline/current.json ]; then
+      python -m scripts.benchmarks.compare --fail
+      python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
+    else
+      echo "No baseline found; seeding baseline from latest."
+      mkdir -p var/benchmarks/.baseline
+      python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
+    fi
   artifacts:
     when: always
     paths:
-      - var/benchmarks/
+    - var/benchmarks/

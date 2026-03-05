@@ -33,7 +33,9 @@ from di_effect_tooling.repo.governance_reporting_policy import (
 from di_effect_tooling.repo.governance_reporting_policy import (
     GOVERNANCE_QUALITY_INVENTORY_HISTORY_PATH,
 )
-from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_QUALITY_INVENTORY_JSON_PATH
+from di_effect_tooling.repo.governance_reporting_policy import (
+    GOVERNANCE_QUALITY_INVENTORY_JSON_PATH,
+)
 from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_ATLAS_PATH
 from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_BASELINE_PATH
 from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_CONFIG_PATH
@@ -305,8 +307,8 @@ def _build_quality_snapshot(
     current_runs = current['uncovered_run_script_count']
     previous_checks = int((previous or {}).get('uncovered_check_script_count', 0))
     previous_runs = int((previous or {}).get('uncovered_run_script_count', 0))
-    within_threshold = (
-        current_checks <= int(max_uncovered_checks) and current_runs <= int(max_uncovered_runs)
+    within_threshold = current_checks <= int(max_uncovered_checks) and current_runs <= int(
+        max_uncovered_runs
     )
     return {
         'uncovered_check_script_count': current_checks,

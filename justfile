@@ -110,6 +110,10 @@ ci-strict:
     just docker-gate-up ci-gate
     just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"
 
+ci-strict-fastlocal:
+    just docker-gate-up ci-gate
+    just docker-gate-exec ci-gate args="env DI_EFFECT_DIFF_BASE=origin/main DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"
+
 ci-autofix:
     just docker-gate-up ci-gate
     just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform"

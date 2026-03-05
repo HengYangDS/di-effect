@@ -225,14 +225,13 @@ def main() -> int:
     steps = host_steps if host_mode else docker_steps
 
     try:
-        with _git_ops_guard(root):
-            with _pre_push_guard(root):
-                for label, command in steps:
-                    sys.stdout.write(f'[pre-push] running {label}...\n')
-                    code = _run(command, cwd=root) if host_mode else _run_in_docker_gate(root, command)
-                    if code != 0:
-                        sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
-                        return code
+        with _git_ops_guard(root), _pre_push_guard(root):
+            for label, command in steps:
+                sys.stdout.write(f'[pre-push] running {label}...\n')
+                code = _run(command, cwd=root) if host_mode else _run_in_docker_gate(root, command)
+                if code != 0:
+                    sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
+                    return code
     except TimeoutError:
         sys.stderr.write(
             'ERROR: Timed out waiting for git operations guard lock '

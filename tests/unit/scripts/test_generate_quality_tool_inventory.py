@@ -66,7 +66,9 @@ def test_normalize_command_tokens_collapses_python_executable():
 
 
 def test_normalize_command_tokens_relativizes_repo_absolute_paths(tmp_path: Path):
-    absolute_repo_path = (tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core').as_posix()
+    absolute_repo_path = (
+        tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core'
+    ).as_posix()
     command = module._normalize_command_tokens(  # noqa: SLF001
         [
             '/usr/local/bin/python',

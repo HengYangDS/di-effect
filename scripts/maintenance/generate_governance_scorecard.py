@@ -30,7 +30,9 @@ from di_effect_tooling.repo.governance_reporting_policy import (
 from di_effect_tooling.repo.governance_reporting_policy import (
     GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_RUNS,
 )
-from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_QUALITY_INVENTORY_JSON_PATH
+from di_effect_tooling.repo.governance_reporting_policy import (
+    GOVERNANCE_QUALITY_INVENTORY_JSON_PATH,
+)
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_MINIMUM_SCORE
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_OUTPUT_JSON_PATH
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_OUTPUT_MD_PATH
@@ -245,10 +247,9 @@ def _quality_inventory_signal(
     )
     uncovered_checks = int(summary.get('uncovered_check_script_count', 0))
     uncovered_runs = int(summary.get('uncovered_run_script_count', 0))
-    within_threshold = (
-        uncovered_checks <= int(quality_max_uncovered_checks)
-        and uncovered_runs <= int(quality_max_uncovered_runs)
-    )
+    within_threshold = uncovered_checks <= int(
+        quality_max_uncovered_checks
+    ) and uncovered_runs <= int(quality_max_uncovered_runs)
     return {
         'uncovered_check_script_count': uncovered_checks,
         'uncovered_run_script_count': uncovered_runs,
@@ -372,7 +373,9 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     weights = payload.get('weights', {})
     signals = payload.get('signals', {}) if isinstance(payload.get('signals'), dict) else {}
     quality_inventory = (
-        signals.get('quality_inventory') if isinstance(signals.get('quality_inventory'), dict) else {}
+        signals.get('quality_inventory')
+        if isinstance(signals.get('quality_inventory'), dict)
+        else {}
     )
     lines = [
         '# Governance Scorecard',
