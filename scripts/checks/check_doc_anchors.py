@@ -35,6 +35,14 @@ from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.docs.paths import resolve_docs_root
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_CODE_FENCE_RE
+from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS
+from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES
+from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP
+from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_ONLY_READMES
+from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_ROOT
+from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_HEADING_RE
+from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_LINK_RE
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -44,18 +52,16 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-HEADING_RE = re.compile(r'^(#{1,6})\s+(.*)$')
-LINK_RE = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
+HEADING_RE = DOC_ANCHORS_HEADING_RE
+LINK_RE = DOC_ANCHORS_LINK_RE
+CODE_FENCE_RE = DOC_ANCHORS_CODE_FENCE_RE
 
 _DEFAULTS = SimpleNamespace(
-    root='docs/ssot',
-    include_archives=False,
-    include_translation_backup=False,
-    exclude_dirs=(
-        '.git,.venv,.backups,.idea,.tox,.mypy_cache,.pytest_cache,.ruff_cache,'
-        '__pycache__,node_modules,.cache,.eggs'
-    ),
-    only_readmes=False,
+    root=DOC_ANCHORS_DEFAULT_ROOT,
+    include_archives=DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES,
+    include_translation_backup=DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP,
+    exclude_dirs=','.join(DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS),
+    only_readmes=DOC_ANCHORS_DEFAULT_ONLY_READMES,
 )
 
 # ============================================================================
@@ -130,7 +136,7 @@ def run(
 
 def _strip_code_fences(text: str) -> str:
     """Remove fenced code blocks from markdown text."""
-    return re.sub(r'```.*?```', '', text, flags=re.S)
+    return CODE_FENCE_RE.sub('', text)
 
 
 def _slugify_heading(text: str, slugify: Callable[[str], str]) -> str:

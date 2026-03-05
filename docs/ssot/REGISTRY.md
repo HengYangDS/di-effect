@@ -306,6 +306,7 @@ Rules:
 | DOC-GUIDE-169 | guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE.md                                                                                  | Guide  | Active | Resource URI migration notice                 |
 | DOC-GUIDE-170 | guides/reference/15_HAOS_DECP_UNIFIED.md                                                                                              | Guide  | Active | HAOS + DECP unified operating model           |
 | DOC-GUIDE-171 | guides/reference/16_P0_P6_ROLLOUT.md                                                                                                  | Guide  | Active | P0-P6 rollout execution guidance              |
+| DOC-GUIDE-172 | guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md                                                                                | Guide  | Active | First-principles governance operating model   |
 | DOC-GUIDE-024 | guides/perf/02_RESOURCE_LIMITS_TUNING.md                                                                                              | Guide  | Active |                                               |
 | DOC-GUIDE-025 | guides/perf/03_METRICS_AGGREGATION.md                                                                                                 | Guide  | Active |                                               |
 | DOC-GUIDE-026 | guides/perf/04_CI_INTEGRATION.md                                                                                                      | Guide  | Active |                                               |

@@ -16,7 +16,7 @@ from typing import Tuple
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import CORE_PACKAGE
+from di_effect_tooling.repo.package_metadata_policy import PACKAGE_METADATA_CANONICAL_PACKAGE
 from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.root import repo_root
 
@@ -27,7 +27,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-CANONICAL_PACKAGE = CORE_PACKAGE
+CANONICAL_PACKAGE = PACKAGE_METADATA_CANONICAL_PACKAGE
 
 # ============================================================================
 # Helpers

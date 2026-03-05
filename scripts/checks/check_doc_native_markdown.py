@@ -5,7 +5,6 @@
 # Imports
 # ============================================================================
 
-import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -21,18 +20,24 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.doc_native_markdown_policy import DOC_NATIVE_MARKDOWN_FENCE_RE
+from di_effect_tooling.repo.doc_native_markdown_policy import DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE
+from di_effect_tooling.repo.doc_native_markdown_policy import DOC_NATIVE_MARKDOWN_MYST_FENCE_RE
+from di_effect_tooling.repo.doc_native_markdown_policy import DOC_NATIVE_MARKDOWN_MYST_ROLE_RE
+from di_effect_tooling.repo.doc_native_markdown_policy import DOC_NATIVE_MARKDOWN_ROLE_RE
+from di_effect_tooling.repo.doc_native_markdown_policy import DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
 # ============================================================================
 
-FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
-MYST_FENCE_RE = re.compile(r'^\s*([`~]{3,})\{')
-RST_DIRECTIVE_RE = re.compile(r'^\s*\.\.\s+[A-Za-z0-9_-]+::')
-MYST_DIRECTIVE_RE = re.compile(r'^\s*:::{')
-ROLE_RE = re.compile(r':(ref|doc|class|func|mod|attr|term|option|command|envvar):`')
-MYST_ROLE_RE = re.compile(r'\{(ref|doc|download|numref|cite)\}')
+FENCE_RE = DOC_NATIVE_MARKDOWN_FENCE_RE
+MYST_FENCE_RE = DOC_NATIVE_MARKDOWN_MYST_FENCE_RE
+RST_DIRECTIVE_RE = DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE
+MYST_DIRECTIVE_RE = DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE
+ROLE_RE = DOC_NATIVE_MARKDOWN_ROLE_RE
+MYST_ROLE_RE = DOC_NATIVE_MARKDOWN_MYST_ROLE_RE
 
 # ============================================================================
 # CLI

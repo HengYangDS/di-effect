@@ -43,9 +43,14 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Doc size policy: `.config/tooling/repo/doc_size.toml`.
 - Doc metrics policy: `.config/tooling/repo/doc_metrics.toml`.
 - Doc uniqueness policy: `.config/tooling/repo/doc_uniqueness.toml`.
+- Doc anchors policy: `.config/tooling/repo/doc_anchors.toml`.
+- Doc native markdown policy: `.config/tooling/repo/doc_native_markdown.toml`.
 - Package build targets policy: `.config/tooling/repo/package_build_targets.toml`.
 - Package data layout policy: `.config/tooling/repo/package_data_layout.toml`.
+- Package metadata policy: `.config/tooling/repo/package_metadata.toml`.
 - Noncanonical artifact paths policy: `.config/tooling/repo/noncanonical_artifact_paths.toml`.
+- Governance reporting policy: `.config/tooling/repo/governance_reporting.toml`.
+- Python 3.6 compatibility policy: `.config/tooling/repo/py36_compat.toml`.
 - Format exception registry: `.config/tooling/repo/format_exceptions.toml`.
 - Section governance exception registry: `.config/tooling/repo/section_governance_exceptions.toml`.
 - Owner mapping registry: `.config/tooling/repo/owners.toml`.
@@ -79,6 +84,11 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - `DI_EFFECT_DOC_SIZE_POLICY_PATH` overrides doc-size policy path.
 - `DI_EFFECT_DOC_METRICS_POLICY_PATH` overrides doc-metrics policy path.
 - `DI_EFFECT_DOC_UNIQUENESS_POLICY_PATH` overrides doc-uniqueness policy path.
+- `DI_EFFECT_DOC_ANCHORS_POLICY_PATH` overrides doc-anchors policy path.
+- `DI_EFFECT_DOC_NATIVE_MARKDOWN_POLICY_PATH` overrides doc-native-markdown policy path.
 - `DI_EFFECT_PACKAGE_BUILD_TARGETS_POLICY_PATH` overrides package-build-targets policy path.
 - `DI_EFFECT_PACKAGE_DATA_LAYOUT_POLICY_PATH` overrides package-data-layout policy path.
+- `DI_EFFECT_PACKAGE_METADATA_POLICY_PATH` overrides package-metadata policy path.
 - `DI_EFFECT_NONCANONICAL_ARTIFACT_PATHS_POLICY_PATH` overrides noncanonical artifact paths policy path.
+- `DI_EFFECT_GOVERNANCE_REPORTING_POLICY_PATH` overrides governance-reporting policy path.
+- `DI_EFFECT_PY36_COMPAT_POLICY_PATH` overrides python-3.6-compatibility policy path.

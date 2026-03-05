@@ -39,6 +39,8 @@ Strictness notes:
   `.config/tooling/repo/lint_gates.toml` (`[policy_gates]`), not hardcoded in scripts.
 - Python quality scopes used by policy (ruff/docstrings/py36 roots) are configured in
   `.config/tooling/repo/lint_gates.toml` (`[python_quality]`).
+- Quality-tooling inventory artifact paths and execution modes are configured in
+  `.config/tooling/repo/lint_gates.toml` (`[quality_inventory]`).
 
 ---
 

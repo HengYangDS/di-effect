@@ -83,3 +83,5 @@ Lint configs are organized by domain-specific subdirectories.
 - Docstrings guidance: `python/README.md`.
 - Mode-specific policy-gate scheduling and Python lint scopes are configured in
   `.config/tooling/repo/lint_gates.toml` (`[policy_gates]`, `[python_quality]`).
+- Quality-tooling inventory outputs and policy scheduling are configured in
+  `.config/tooling/repo/lint_gates.toml` (`[quality_inventory]`).

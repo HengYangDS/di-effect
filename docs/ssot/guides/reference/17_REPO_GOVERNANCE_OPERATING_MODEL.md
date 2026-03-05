@@ -17,6 +17,20 @@ This document is normative for operational behavior and intentionally avoids a f
 dimension template. It models governance as a system of invariants, control planes, and
 feedback loops.
 
+Operationally, this document answers three concrete questions:
+
+1. Which files define policy?
+1. Which code paths enforce policy?
+1. Which reports prove that enforcement happened?
+
+---
+
+## Non-goals
+
+- This is not a product architecture document.
+- This does not replace ADR rationale for domain-specific design decisions.
+- This does not prescribe team process outside repository control surfaces.
+
 ---
 
 ## First Principles
@@ -26,6 +40,19 @@ feedback loops.
 1. **Boundary-first execution**: high-impact gates run in controlled runtime boundaries.
 1. **Evidence before assertion**: checks emit machine-readable reports and logs.
 1. **Progressive strictness**: fast local feedback and stricter scheduled/full lanes coexist.
+
+---
+
+## Governance Decision Procedure
+
+For any proposed governance change, apply this order:
+
+1. State the invariant the change protects or improves.
+1. Place the invariant in declarative policy (`.config/tooling/repo/*.toml`) if possible.
+1. Implement one runtime consumer for that policy.
+1. Add one enforcing check or orchestration gate.
+1. Emit one auditable artifact or report.
+1. Add or adjust tests that can fail on regression.
 
 ---
 

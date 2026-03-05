@@ -202,7 +202,7 @@ def _as_modes(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
     return tuple(values) if values else tuple(fallback)
 
 
-def _apply_payload(payload: dict) -> None:  # noqa: PLR0915
+def _apply_payload(payload: dict) -> None:  # noqa: PLR0915, C901
     global DOC_CHECKS_CODESPELL_SCOPE  # noqa: PLW0603
     global DOC_CHECKS_LYCHEE_SCOPE  # noqa: PLW0603
     global DOC_CHECKS_LOCAL_ANCHORS_ENABLED  # noqa: PLW0603

@@ -15,7 +15,6 @@ All Docs
    ../MIGRATION
    ../QUICKSTART
    ../README
-   ../REPO_GOVERNANCE_REFORMAT_LINT_POLICY_QA_SYSTEMATIC
    ../TESTING
    ../api/di_effect_core
    ../api/index
@@ -846,6 +845,7 @@ All Docs
    ../ssot/guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE
    ../ssot/guides/reference/15_HAOS_DECP_UNIFIED
    ../ssot/guides/reference/16_P0_P6_ROLLOUT
+   ../ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL
    ../ssot/guides/reference/README
    ../ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP
    ../ssot/guides/reference/runbooks/02_POLICY_GATES

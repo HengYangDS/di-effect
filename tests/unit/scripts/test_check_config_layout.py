@@ -292,8 +292,11 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing doc size policy' in issue for issue in issues)
     assert any('Missing doc metrics policy' in issue for issue in issues)
     assert any('Missing doc uniqueness policy' in issue for issue in issues)
+    assert any('Missing doc anchors policy' in issue for issue in issues)
+    assert any('Missing doc native markdown policy' in issue for issue in issues)
     assert any('Missing package build targets policy' in issue for issue in issues)
     assert any('Missing package data layout policy' in issue for issue in issues)
+    assert any('Missing package metadata policy' in issue for issue in issues)
     assert any('Missing noncanonical artifact paths policy' in issue for issue in issues)
     assert any('Missing governance reporting policy' in issue for issue in issues)
     assert any('Missing python 3.6 compatibility policy' in issue for issue in issues)
@@ -336,8 +339,11 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'doc_size.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'doc_metrics.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'doc_uniqueness.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_anchors.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_native_markdown.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'package_build_targets.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'package_data_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'package_metadata.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'noncanonical_artifact_paths.toml').write_text(
         '[meta]\nversion = 1\n', encoding='utf-8'
     )

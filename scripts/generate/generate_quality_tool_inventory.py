@@ -19,7 +19,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -49,7 +48,7 @@ _CHECKS_ROOT = Path('scripts/checks')
 _RUN_ROOT = Path('scripts/run')
 _RUN_POLICY_SCRIPT = Path('scripts/run/run_policy.py')
 
-_RECIPE_LINE_RE = re.compile(r'^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:]+)?:\s*$')
+_RECIPE_LINE_RE = re.compile(r'^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:]+)?:(?:\s+.*)?$')
 _QUALITY_RECIPE_TOKENS = (
     'check',
     'lint',
@@ -65,7 +64,7 @@ _QUALITY_RECIPE_TOKENS = (
 )
 _QUALITY_COMMAND_TOKENS = (
     'scripts/checks/',
-    'scripts/checks.',
+    'scripts.checks.',
     'scripts/run/run_',
     'scripts.run.run_',
     'ruff',
@@ -178,8 +177,7 @@ def _extract_tool_token(command: Sequence[str]) -> str:
         return _safe_string(command[2])
     if len(command) >= 2 and command[1].endswith('.py'):
         return _normalize_script_token(command[1])
-    executable = Path(_safe_string(command[0])).name
-    return executable
+    return Path(_safe_string(command[0])).name
 
 
 def _command_to_script_paths(command: Sequence[str]) -> List[str]:
@@ -193,8 +191,7 @@ def _command_to_script_paths(command: Sequence[str]) -> List[str]:
         module_path = _normalize_script_token(command[2])
         if module_path.startswith('scripts/') and module_path.endswith('.py'):
             paths.append(module_path)
-    unique = sorted({path for path in paths})
-    return unique
+    return sorted(set(paths))
 
 
 def _run_policy_list(root: Path, mode: str) -> dict:
@@ -206,6 +203,10 @@ def _run_policy_list(root: Path, mode: str) -> dict:
         '--json',
         '--mode',
         mode,
+        '--base',
+        'HEAD',
+        '--head',
+        'HEAD',
     ]
     completed = subprocess.run(
         command,
@@ -217,10 +218,12 @@ def _run_policy_list(root: Path, mode: str) -> dict:
     )
     if completed.returncode != 0:
         error = completed.stderr.strip() or completed.stdout.strip() or 'unknown error'
-        raise RuntimeError('run_policy --list failed for mode {0}: {1}'.format(mode, error))
+        message = 'run_policy --list failed for mode {0}: {1}'.format(mode, error)
+        raise RuntimeError(message)
     payload = _parse_json_payload(completed.stdout)
     if not isinstance(payload, dict):
-        raise RuntimeError('run_policy --list produced invalid JSON payload for mode {0}'.format(mode))
+        message = 'run_policy --list produced invalid JSON payload for mode {0}'.format(mode)
+        raise TypeError(message)
     return payload
 
 
@@ -313,7 +316,8 @@ def _load_pre_commit_payload(root: Path) -> dict:
     try:
         import yaml  # type: ignore[import-untyped]
     except Exception as exc:  # noqa: BLE001
-        raise RuntimeError('PyYAML is required to parse .pre-commit-config.yaml: {0}'.format(exc))
+        message = 'PyYAML is required to parse .pre-commit-config.yaml: {0}'.format(exc)
+        raise RuntimeError(message) from exc
     raw = read_text(path, encoding='utf-8', errors='replace')
     payload = yaml.safe_load(raw)
     return payload if isinstance(payload, dict) else {}

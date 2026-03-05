@@ -32,11 +32,11 @@ from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_BANDIT_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_IMPORT_LINTER_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_PIP_AUDIT_MODES
-from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_PY36_EXTRA_ROOTS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_RUFF_SCOPE
+from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES

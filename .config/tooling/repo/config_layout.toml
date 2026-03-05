@@ -216,12 +216,24 @@ path = "doc_uniqueness.toml"
 label = "doc uniqueness policy"
 
 [[tooling_repo.required]]
+path = "doc_anchors.toml"
+label = "doc anchors policy"
+
+[[tooling_repo.required]]
+path = "doc_native_markdown.toml"
+label = "doc native markdown policy"
+
+[[tooling_repo.required]]
 path = "package_build_targets.toml"
 label = "package build targets policy"
 
 [[tooling_repo.required]]
 path = "package_data_layout.toml"
 label = "package data layout policy"
+
+[[tooling_repo.required]]
+path = "package_metadata.toml"
+label = "package metadata policy"
 
 [[tooling_repo.required]]
 path = "noncanonical_artifact_paths.toml"

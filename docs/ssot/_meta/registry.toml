@@ -1,8 +1,16 @@
+# ==========
+# Meta
+# ==========
+
+# ==========
+# Config
+# ==========
+
 [meta]
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-03"
+updated = "2026-03-05"
 source = "docos-v2"
 
 [[domains]]
@@ -6802,6 +6810,42 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "Resource URI migration notice"
+
+[[documents]]
+doc_id = "DOC-GUIDE-170"
+path = "guides/reference/15_HAOS_DECP_UNIFIED.md"
+title = "HAOS + DECP Unified Operating Model"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "HAOS + DECP unified operating model"
+
+[[documents]]
+doc_id = "DOC-GUIDE-171"
+path = "guides/reference/16_P0_P6_ROLLOUT.md"
+title = "P0-P6 Autonomous Rollout"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "P0-P6 rollout execution guidance"
+
+[[documents]]
+doc_id = "DOC-GUIDE-172"
+path = "guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md"
+title = "Repository Governance Operating Model"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "First-principles governance operating model"
 
 [[documents]]
 doc_id = "DOC-GUIDE-012"
