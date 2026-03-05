@@ -32,13 +32,13 @@ Repository governance is a closed-loop control system:
 
 ## Governance in One View
 
-| Plane | Function | Canonical Surface |
-|---|---|---|
-| Policy declaration | Define invariant rules once | `.config/tooling/repo/*.toml` |
-| Runtime policy loading | Convert policy files into executable constraints | `di_effect_tooling` policy modules + loaders |
-| Gate orchestration | Execute deterministic gate sequences | `justfile`, `scripts/run/*`, `.githooks/*`, hosted CI jobs |
-| Gate enforcement | Check policy, code, docs, and structure | `scripts/checks/*`, pre-commit hooks, test runners |
-| Evidence | Produce audit artifacts and decision records | `var/reports/*`, `var/artifacts/*`, `var/evidence/*` |
+| Plane                  | Function                                         | Canonical Surface                                          |
+| ---------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| Policy declaration     | Define invariant rules once                      | `.config/tooling/repo/*.toml`                              |
+| Runtime policy loading | Convert policy files into executable constraints | `di_effect_tooling` policy modules + loaders               |
+| Gate orchestration     | Execute deterministic gate sequences             | `justfile`, `scripts/run/*`, `.githooks/*`, hosted CI jobs |
+| Gate enforcement       | Check policy, code, docs, and structure          | `scripts/checks/*`, pre-commit hooks, test runners         |
+| Evidence               | Produce audit artifacts and decision records     | `var/reports/*`, `var/artifacts/*`, `var/evidence/*`       |
 
 ---
 
@@ -74,27 +74,35 @@ Approve a governance change only if all checks are satisfied:
 
 ## Operating Modes
 
-| Mode | Objective | Typical Entry |
-|---|---|---|
-| Fast loop | rapid local confidence | `just ci-fast` |
-| Full gate | pre-merge confidence | `just ci` |
-| Policy focus | governance-only validation | `just policy` |
-| Static quality | lint/type/format checks | `just lint`, `just format-check` |
+| Mode            | Objective                    | Typical Entry                    |
+| --------------- | ---------------------------- | -------------------------------- |
+| Fast loop       | rapid local confidence       | `just ci-fast`                   |
+| Full gate       | pre-merge confidence         | `just ci`                        |
+| Policy focus    | governance-only validation   | `just policy`                    |
+| Static quality  | lint/type/format checks      | `just lint`, `just format-check` |
 | Test confidence | full and changed-scope tests | `just test`, `just test-changed` |
 
 ---
 
 ## Forward Plan (Complete)
 
-| Phase | Window | Goal | Key Actions | Exit Criteria |
-|---|---|---|---|---|
-| Phase 1: Baseline integrity | Weeks 1-2 | make governance state fully reproducible | lock policy/control-surface inventory; run full local + hosted parity checks; clear existing drift findings | no unresolved drift findings; registry and policy checks pass on default lane |
-| Phase 2: Boundary hardening | Weeks 3-5 | reduce bypass and environment variance | tighten Docker-first pathways; standardize break-glass usage and evidence; validate hook/CI/justfile boundary alignment | boundary checks pass consistently; no untracked host-only gate paths |
-| Phase 3: Drift automation | Weeks 6-8 | detect and surface regressions early | schedule strict drift scans; enforce template/registry sync discipline; track trend deltas in compliance outputs | scheduled lanes produce stable trend artifacts; drift alerts are actionable |
-| Phase 4: Release governance | Weeks 9-12 | convert governance into release contract | formalize go/no-go checklist; bind release readiness to policy + test + evidence gates; define escalation ownership | release checklist executed with auditable evidence and zero blocking governance gaps |
+| Phase                       | Window     | Goal                                     | Key Actions                                                                                                             | Exit Criteria                                                                        |
+| --------------------------- | ---------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Phase 1: Baseline integrity | Weeks 1-2  | make governance state fully reproducible | lock policy/control-surface inventory; run full local + hosted parity checks; clear existing drift findings             | no unresolved drift findings; registry and policy checks pass on default lane        |
+| Phase 2: Boundary hardening | Weeks 3-5  | reduce bypass and environment variance   | tighten Docker-first pathways; standardize break-glass usage and evidence; validate hook/CI/justfile boundary alignment | boundary checks pass consistently; no untracked host-only gate paths                 |
+| Phase 3: Drift automation   | Weeks 6-8  | detect and surface regressions early     | schedule strict drift scans; enforce template/registry sync discipline; track trend deltas in compliance outputs        | scheduled lanes produce stable trend artifacts; drift alerts are actionable          |
+| Phase 4: Release governance | Weeks 9-12 | convert governance into release contract | formalize go/no-go checklist; bind release readiness to policy + test + evidence gates; define escalation ownership     | release checklist executed with auditable evidence and zero blocking governance gaps |
 
 Execution authority:
 [Runbook: Governance Rollout + Closure](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md)
+
+### Immediate convergence plan (operational now)
+
+1. Keep `just ci-strict-fastlocal` green as daily control lane.
+1. Run parallel remediation streams for type-system debt, prose/doc strictness debt, generated
+   artifact freshness, and full strict release-lane parity.
+1. Close only when both strict lanes (`ci-strict-fastlocal` and `ci-strict`) pass without
+   skip/break-glass fallback.
 
 ### Ownership and cadence
 
@@ -106,13 +114,13 @@ Execution authority:
 
 ## Primary Risks and Controls
 
-| Risk | Failure Pattern | Control |
-|---|---|---|
-| Policy drift | same rule encoded in multiple places | central TOML policy + policy loaders/checks |
-| Runtime drift | host-only execution diverges from CI | Docker-first boundary contract + boundary checks |
-| Template drift | generated CI files manually edited | CI template consistency checks |
-| Artifact drift | outputs leak into non-canonical paths | layout/artifact checks + normalization scripts |
-| Validation gaps | only partial gates run | full pipeline orchestration + scheduled strict lanes |
+| Risk            | Failure Pattern                       | Control                                              |
+| --------------- | ------------------------------------- | ---------------------------------------------------- |
+| Policy drift    | same rule encoded in multiple places  | central TOML policy + policy loaders/checks          |
+| Runtime drift   | host-only execution diverges from CI  | Docker-first boundary contract + boundary checks     |
+| Template drift  | generated CI files manually edited    | CI template consistency checks                       |
+| Artifact drift  | outputs leak into non-canonical paths | layout/artifact checks + normalization scripts       |
+| Validation gaps | only partial gates run                | full pipeline orchestration + scheduled strict lanes |
 
 ---
 
