@@ -1,0 +1,16 @@
+# ============================================================================
+# Package Data Layout Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[layout]
+packages_root = "packages"
+pkgdata_dir = "pkgdata"
+package_typed_marker = "py.typed"
+ignored_dir_names = ["__pycache__"]
+disallowed_storage_dirs = ["resources", "assets", "data", "templates", "fixtures"]
+python_module_suffixes = [".py", ".pyi"]

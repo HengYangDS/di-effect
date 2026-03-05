@@ -167,6 +167,12 @@ Docker runtime substrate:
 - Compose: `tools/autonomy/docker-compose.autonomy-dev.yml`
 - Image: `tools/autonomy/Dockerfile`
 - Gate service: `dev-gate` (long-lived command runner for hooks, `just`, and agent gates).
+- Additional gate services for strict workload partitioning:
+  - `ci-gate`: CI lanes, test lanes, matrix/emulator execution.
+  - `docs-gate`: docs build/lint lanes and example/doc-platform lanes.
+  - `security-gate`: security scans (for example `gitleaks`).
+- `execution_boundary.toml` defines recipe-to-service mapping; boundary checks fail when a recipe
+  runs on a non-canonical gate service.
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
 - CI emulator toolchain in image includes `act`, `gitlab-ci-local`, `actionlint`, and `bun`.
 - Type-check toolchain in image includes `mypy` + supplemental `ty` (Python 3.8+ lane).

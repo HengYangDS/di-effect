@@ -30,16 +30,25 @@ from typing import Optional
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_HARD_THRESHOLD
+from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_HEALTH_EXCELLENT_THRESHOLD
+from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_HEALTH_GOOD_THRESHOLD
+from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_LARGEST_DOC_LIMIT
+from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_LARGEST_REPORT_LIMIT
+from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_METRICS_PATH
+from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_RESEARCH_SUBDIR
+from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_SOFT_THRESHOLD
+from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_SSOT_SUBDIR
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SOFT_THRESHOLD = 500
-HARD_THRESHOLD = 750
-HEALTH_EXCELLENT_THRESHOLD = 95
-HEALTH_GOOD_THRESHOLD = 80
+SOFT_THRESHOLD = DOC_METRICS_SOFT_THRESHOLD
+HARD_THRESHOLD = DOC_METRICS_HARD_THRESHOLD
+HEALTH_EXCELLENT_THRESHOLD = DOC_METRICS_HEALTH_EXCELLENT_THRESHOLD
+HEALTH_GOOD_THRESHOLD = DOC_METRICS_HEALTH_GOOD_THRESHOLD
 
 # ============================================================================
 # Helpers
@@ -51,8 +60,8 @@ class _DocMetricsCollector:
 
     def __init__(self, docs_root: Path, *, paths: Optional[List[Path]] = None):
         self.docs_root = docs_root
-        self.ssot_root = docs_root / 'ssot'
-        self.research_root = docs_root / 'research'
+        self.ssot_root = docs_root / DOC_METRICS_SSOT_SUBDIR
+        self.research_root = docs_root / DOC_METRICS_RESEARCH_SUBDIR
         self.metrics: Dict[str, Any] = {}
         root = repo_root()
         self._md_files = resolve_doc_paths(
@@ -260,7 +269,9 @@ class _DocMetricsCollector:
                 continue
 
         docs.sort(key=lambda x: -x[1])
-        return [{'path': path, 'lines': lines} for path, lines in docs[:20]]
+        return [
+            {'path': path, 'lines': lines} for path, lines in docs[:DOC_METRICS_LARGEST_DOC_LIMIT]
+        ]
 
     def _collect_quality_indicators(self) -> Dict[str, Any]:
         """Collect overall quality indicators."""
@@ -356,7 +367,9 @@ class _DocMetricsCollector:
         # Top 10 largest
         if self.metrics['largest_documents']:
             emit_line('\n[TOP 10 LARGEST DOCUMENTS]')
-            for i, doc in enumerate(self.metrics['largest_documents'][:10], 1):
+            for i, doc in enumerate(
+                self.metrics['largest_documents'][:DOC_METRICS_LARGEST_REPORT_LIMIT], 1
+            ):
                 emit_line(f'  {i:2d}. {doc["lines"]:4d} lines - {doc["path"]}')
 
 
@@ -393,11 +406,11 @@ def main() -> int:
         collector.print_report()
 
     # Optionally save metrics
-    output_dir = project_root / 'var' / 'artifacts' / 'docs'
-    output_dir.mkdir(parents=True, exist_ok=True)
-    with open(output_dir / 'metrics.json', 'w', encoding='utf-8') as f:
+    metrics_path = project_root / DOC_METRICS_METRICS_PATH
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(metrics_path, 'w', encoding='utf-8') as f:
         json.dump(metrics, f, indent=2)
-    emit_line(f'\n[OK] Metrics saved to: {output_dir / "metrics.json"}')
+    emit_line(f'\n[OK] Metrics saved to: {metrics_path}')
 
     return 0
 

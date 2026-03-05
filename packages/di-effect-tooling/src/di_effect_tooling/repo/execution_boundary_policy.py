@@ -24,6 +24,8 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 __all__ = [
     'CI_PIPELINE_PATH',
     'CI_PIPELINE_REQUIRED_MARKERS',
+    'DOCKER_GATE_DEFAULT_SERVICE',
+    'DOCKER_GATE_SERVICES',
     'DOCKER_REQUIRED_RECIPES',
     'EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH',
     'EXECUTION_BOUNDARY_POLICY_ENV',
@@ -33,6 +35,7 @@ __all__ = [
     'PRE_COMMIT_REQUIRED_MARKERS',
     'PRE_PUSH_HOOK_PATH',
     'PRE_PUSH_REQUIRED_MARKERS',
+    'RECIPE_DOCKER_SERVICE_MAP',
     'UNATTENDED_GIT_POLICY_PATH',
     'UNATTENDED_POLICY_EXPECTED',
 ]
@@ -117,6 +120,52 @@ _DEFAULT_DOCKER_REQUIRED_RECIPES = (
     'gitlab-ci-local',
     'gitlab-ci-local-args',
 )
+_DEFAULT_DOCKER_GATE_DEFAULT_SERVICE = 'dev-gate'
+_DEFAULT_DOCKER_GATE_SERVICES = (
+    'dev-gate',
+    'ci-gate',
+    'docs-gate',
+    'security-gate',
+)
+_DEFAULT_RECIPE_DOCKER_SERVICE_MAP: Dict[str, str] = {
+    'ci': 'ci-gate',
+    'ci-fast': 'ci-gate',
+    'ci-strict': 'ci-gate',
+    'ci-autofix': 'ci-gate',
+    'ci-autopilot-detect': 'ci-gate',
+    'ci-autopilot-sync': 'ci-gate',
+    'test': 'ci-gate',
+    'test-fast': 'ci-gate',
+    'test-changed': 'ci-gate',
+    'test-changed-fast': 'ci-gate',
+    'test-unit': 'ci-gate',
+    'test-integration': 'ci-gate',
+    'test-e2e': 'ci-gate',
+    'test-property': 'ci-gate',
+    'test-allure': 'ci-gate',
+    'matrix': 'ci-gate',
+    'tox-matrix-docker': 'ci-gate',
+    'tox-matrix-docker-args': 'ci-gate',
+    'test-benchmark': 'ci-gate',
+    'benchmark-baseline': 'ci-gate',
+    'benchmark-compare': 'ci-gate',
+    'ci-emulators-check': 'ci-gate',
+    'ci-emulators': 'ci-gate',
+    'ci-emulators-github': 'ci-gate',
+    'ci-emulators-gitlab': 'ci-gate',
+    'ci-emulators-matrix': 'ci-gate',
+    'ci-emulators-github-matrix': 'ci-gate',
+    'ci-emulators-gitlab-matrix': 'ci-gate',
+    'act': 'ci-gate',
+    'act-args': 'ci-gate',
+    'gitlab-ci-local': 'ci-gate',
+    'gitlab-ci-local-args': 'ci-gate',
+    'gitleaks': 'security-gate',
+    'docs': 'docs-gate',
+    'doc-checks-fast': 'docs-gate',
+    'examples': 'docs-gate',
+    'data-platform': 'docs-gate',
+}
 
 _DEFAULT_PRE_COMMIT_REQUIRED_MARKERS = (
     'DOCKER_GATE_SERVICE',
@@ -203,6 +252,28 @@ def _parse_expected(raw: object) -> Dict[str, object]:
     return parsed
 
 
+def _parse_recipe_service_map(raw: object) -> Dict[str, str]:
+    """Parse recipe-to-gate-service map payload.
+
+    Args:
+        raw (object): Raw mapping payload.
+
+    Returns:
+        Dict[str, str]: Normalized recipe-to-service mapping.
+    """
+    if not isinstance(raw, dict):
+        return {}
+    parsed: Dict[str, str] = {}
+    for key, value in raw.items():
+        if not isinstance(key, str) or not isinstance(value, str):
+            continue
+        recipe = key.strip()
+        service = value.strip()
+        if recipe and service:
+            parsed[recipe] = service
+    return parsed
+
+
 def _apply_payload(payload: dict) -> None:  # noqa: C901
     """Apply loaded policy payload to module globals.
 
@@ -215,6 +286,9 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
     global CI_PIPELINE_PATH  # noqa: PLW0603
     global UNATTENDED_GIT_POLICY_PATH  # noqa: PLW0603
     global DOCKER_REQUIRED_RECIPES  # noqa: PLW0603
+    global DOCKER_GATE_DEFAULT_SERVICE  # noqa: PLW0603
+    global DOCKER_GATE_SERVICES  # noqa: PLW0603
+    global RECIPE_DOCKER_SERVICE_MAP  # noqa: PLW0603
     global PRE_COMMIT_REQUIRED_MARKERS  # noqa: PLW0603
     global PRE_PUSH_REQUIRED_MARKERS  # noqa: PLW0603
     global CI_PIPELINE_REQUIRED_MARKERS  # noqa: PLW0603
@@ -248,6 +322,16 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
             recipes.get('docker_required'),
             fallback=_DEFAULT_DOCKER_REQUIRED_RECIPES,
         )
+        raw_default_service = recipes.get('gate_default_service')
+        if isinstance(raw_default_service, str) and raw_default_service.strip():
+            DOCKER_GATE_DEFAULT_SERVICE = raw_default_service.strip()
+        DOCKER_GATE_SERVICES = _as_string_tuple(
+            recipes.get('gate_services'),
+            fallback=_DEFAULT_DOCKER_GATE_SERVICES,
+        )
+        parsed_service_map = _parse_recipe_service_map(recipes.get('service_map'))
+        if parsed_service_map:
+            RECIPE_DOCKER_SERVICE_MAP = parsed_service_map
 
     markers = payload.get('markers')
     if isinstance(markers, dict):
@@ -288,6 +372,9 @@ CI_PIPELINE_PATH = Path(_DEFAULT_CI_PIPELINE_PATH)
 UNATTENDED_GIT_POLICY_PATH = Path(_DEFAULT_UNATTENDED_GIT_POLICY_PATH)
 
 DOCKER_REQUIRED_RECIPES = tuple(_DEFAULT_DOCKER_REQUIRED_RECIPES)
+DOCKER_GATE_DEFAULT_SERVICE = _DEFAULT_DOCKER_GATE_DEFAULT_SERVICE
+DOCKER_GATE_SERVICES = tuple(_DEFAULT_DOCKER_GATE_SERVICES)
+RECIPE_DOCKER_SERVICE_MAP = dict(_DEFAULT_RECIPE_DOCKER_SERVICE_MAP)
 PRE_COMMIT_REQUIRED_MARKERS = tuple(_DEFAULT_PRE_COMMIT_REQUIRED_MARKERS)
 PRE_PUSH_REQUIRED_MARKERS = tuple(_DEFAULT_PRE_PUSH_REQUIRED_MARKERS)
 CI_PIPELINE_REQUIRED_MARKERS = tuple(_DEFAULT_CI_PIPELINE_REQUIRED_MARKERS)

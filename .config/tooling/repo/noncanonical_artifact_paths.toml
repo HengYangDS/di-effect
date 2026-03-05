@@ -1,0 +1,21 @@
+# ============================================================================
+# Noncanonical Artifact Paths Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[markers]
+paths = [
+  "var/artifacts/evidence",
+  "var/e2e-artifacts",
+  "var/airflow-artifacts",
+]
+
+[cache]
+env_enable = "DI_EFFECT_ARTIFACT_PATHS_CACHE"
+env_path = "DI_EFFECT_ARTIFACT_PATHS_CACHE_PATH"
+version = 1
+default_path = "var/cache/artifact_path_markers.json"

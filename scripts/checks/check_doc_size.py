@@ -33,6 +33,11 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.docs.paths import resolve_worker_count
+from di_effect_tooling.repo.doc_size_policy import DOC_SIZE_DEFAULT_MAX_JOBS
+from di_effect_tooling.repo.doc_size_policy import DOC_SIZE_EXEMPT_FILENAMES
+from di_effect_tooling.repo.doc_size_policy import DOC_SIZE_HARD_THRESHOLD
+from di_effect_tooling.repo.doc_size_policy import DOC_SIZE_PATH_EXEMPTIONS_FILENAME
+from di_effect_tooling.repo.doc_size_policy import DOC_SIZE_SOFT_THRESHOLD
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -40,31 +45,12 @@ from di_effect_tooling.repo.root import repo_root
 # Config
 # ============================================================================
 
-SOFT_THRESHOLD = 500  # Warning threshold
-HARD_THRESHOLD = 750  # Error threshold
-DEFAULT_MAX_JOBS = 8
+SOFT_THRESHOLD = DOC_SIZE_SOFT_THRESHOLD
+HARD_THRESHOLD = DOC_SIZE_HARD_THRESHOLD
+DEFAULT_MAX_JOBS = DOC_SIZE_DEFAULT_MAX_JOBS
 
 # Files exempt from size limits (reference docs, audit artifacts, tutorials)
-SIZE_EXEMPTIONS = {
-    '03_GLOSSARY.md',  # Glossary by nature
-    '02_DEVELOPER_CHEATSHEET.md',  # Cheatsheet by nature
-    '01_QUICK_REFERENCE.md',  # Quick ref by nature
-    'ADR_AUDIT_REPORT.md',  # Audit artifact
-    '00_AUDIT_REPORT.md',  # Audit artifact
-    '01_QUICK_START.md',  # Tutorial flow - OK to be comprehensive
-    '02_LIFECYCLE_DIAGNOSTICS.md',  # Comprehensive reference - OK
-    '16_QUANT_PLATFORM_BLUEPRINT.md',  # Reference blueprint - OK
-    '02_OVERVIEW.md',  # Overview doc - OK to be comprehensive
-    '90_APPENDIX.md',  # Large appendix - reference artifact
-    '04_RELIABILITY_INTEGRATION.md',  # Comprehensive integration reference
-    '02_MIGRATION_GUIDE.md',  # Migration reference - OK to be comprehensive
-    '02_DI_SYSTEM.md',  # Core system reference
-    '01_LAYERS_DSL.md',  # Core DSL reference
-    '08_APPLICATION_PATTERNS.md',  # Patterns catalog
-    '01_CORE_TYPES_SPEC.md',  # Core types reference
-    '03_SQL_DOLPHINDB.md',  # Connector reference
-    '06_GOVERNANCE_OBSERVABILITY.md',  # Governance reference
-}
+SIZE_EXEMPTIONS = set(DOC_SIZE_EXEMPT_FILENAMES)
 
 # ============================================================================
 # Helpers
@@ -73,7 +59,7 @@ SIZE_EXEMPTIONS = {
 
 def _load_path_exemptions(ssot_root: Path) -> Set[str]:
     """Load path exemptions."""
-    path = ssot_root / '.size_exemptions.txt'
+    path = ssot_root / DOC_SIZE_PATH_EXEMPTIONS_FILENAME
     if not path.exists():
         return set()
     try:

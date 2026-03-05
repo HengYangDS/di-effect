@@ -156,6 +156,10 @@ path = "spec_deltas.toml"
 label = "spec deltas policy"
 
 [[tooling_repo.required]]
+path = "layout.toml"
+label = "repo layout policy"
+
+[[tooling_repo.required]]
 path = "resource_rules.toml"
 label = "resource rules policy"
 
@@ -198,3 +202,27 @@ label = "doc freshness policy"
 [[tooling_repo.required]]
 path = "pipeline_specs.toml"
 label = "pipeline specs policy"
+
+[[tooling_repo.required]]
+path = "doc_size.toml"
+label = "doc size policy"
+
+[[tooling_repo.required]]
+path = "doc_metrics.toml"
+label = "doc metrics policy"
+
+[[tooling_repo.required]]
+path = "doc_uniqueness.toml"
+label = "doc uniqueness policy"
+
+[[tooling_repo.required]]
+path = "package_build_targets.toml"
+label = "package build targets policy"
+
+[[tooling_repo.required]]
+path = "package_data_layout.toml"
+label = "package data layout policy"
+
+[[tooling_repo.required]]
+path = "noncanonical_artifact_paths.toml"
+label = "noncanonical artifact paths policy"

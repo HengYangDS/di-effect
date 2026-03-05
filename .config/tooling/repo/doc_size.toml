@@ -1,0 +1,36 @@
+# ============================================================================
+# Doc Size Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[thresholds]
+soft = 500
+hard = 750
+default_max_jobs = 8
+
+[exemptions]
+path_exemptions_filename = ".size_exemptions.txt"
+file_names = [
+  "03_GLOSSARY.md",
+  "02_DEVELOPER_CHEATSHEET.md",
+  "01_QUICK_REFERENCE.md",
+  "ADR_AUDIT_REPORT.md",
+  "00_AUDIT_REPORT.md",
+  "01_QUICK_START.md",
+  "02_LIFECYCLE_DIAGNOSTICS.md",
+  "16_QUANT_PLATFORM_BLUEPRINT.md",
+  "02_OVERVIEW.md",
+  "90_APPENDIX.md",
+  "04_RELIABILITY_INTEGRATION.md",
+  "02_MIGRATION_GUIDE.md",
+  "02_DI_SYSTEM.md",
+  "01_LAYERS_DSL.md",
+  "08_APPLICATION_PATTERNS.md",
+  "01_CORE_TYPES_SPEC.md",
+  "03_SQL_DOLPHINDB.md",
+  "06_GOVERNANCE_OBSERVABILITY.md",
+]

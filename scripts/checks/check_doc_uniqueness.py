@@ -6,7 +6,6 @@
 # ============================================================================
 
 import hashlib
-import re
 from difflib import SequenceMatcher
 from pathlib import Path
 from types import SimpleNamespace
@@ -26,6 +25,15 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import resolve_repo_path
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.doc_uniqueness_policy import DOC_UNIQUENESS_CODE_FENCE_RE
+from di_effect_tooling.repo.doc_uniqueness_policy import DOC_UNIQUENESS_DEFAULT_MAX_PAIRS
+from di_effect_tooling.repo.doc_uniqueness_policy import DOC_UNIQUENESS_DEFAULT_ROOT
+from di_effect_tooling.repo.doc_uniqueness_policy import DOC_UNIQUENESS_DEFAULT_THRESHOLD
+from di_effect_tooling.repo.doc_uniqueness_policy import DOC_UNIQUENESS_LINK_RE
+from di_effect_tooling.repo.doc_uniqueness_policy import DOC_UNIQUENESS_MIN_LENGTH_RATIO
+from di_effect_tooling.repo.doc_uniqueness_policy import DOC_UNIQUENESS_SKIP_FILENAMES
+from di_effect_tooling.repo.doc_uniqueness_policy import DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS
+from di_effect_tooling.repo.doc_uniqueness_policy import DOC_UNIQUENESS_SPACE_RE
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -33,10 +41,11 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_ROOT = 'docs'
-CODE_FENCE_RE = re.compile(r'```.*?```', re.DOTALL)
-LINK_RE = re.compile(r'\[([^\]]+)\]\([^\)]+\)')
-SPACE_RE = re.compile(r'\s+')
+DEFAULT_ROOT = DOC_UNIQUENESS_DEFAULT_ROOT
+CODE_FENCE_RE = DOC_UNIQUENESS_CODE_FENCE_RE
+LINK_RE = DOC_UNIQUENESS_LINK_RE
+SPACE_RE = DOC_UNIQUENESS_SPACE_RE
+SKIP_FILENAMES_LOWER = {item.lower() for item in DOC_UNIQUENESS_SKIP_FILENAMES}
 
 # ============================================================================
 # CLI
@@ -54,10 +63,16 @@ def run(
     ctx: typer.Context,
     root: str = typer.Option(DEFAULT_ROOT, '--root', help='Root directory to scan.'),
     threshold: float = typer.Option(
-        0.95, '--threshold', help='Near-duplicate ratio threshold (0-1).'
+        DOC_UNIQUENESS_DEFAULT_THRESHOLD,
+        '--threshold',
+        help='Near-duplicate ratio threshold (0-1).',
     ),
     warn_only: bool = typer.Option(False, '--warn-only', help='Report without failing.'),
-    max_pairs: int = typer.Option(200, '--max-pairs', help='Maximum pair findings to report.'),
+    max_pairs: int = typer.Option(
+        DOC_UNIQUENESS_DEFAULT_MAX_PAIRS,
+        '--max-pairs',
+        help='Maximum pair findings to report.',
+    ),
     paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -110,9 +125,10 @@ def _run(args: SimpleNamespace) -> int:
 def _is_candidate(path: Path) -> bool:
     """Return whether a markdown file should be scanned."""
     name = path.name.lower()
-    if name == 'readme.md':
+    if name in SKIP_FILENAMES_LOWER:
         return False
-    return 'translation-backup' not in path.as_posix()
+    normalized = path.as_posix()
+    return not any(token in normalized for token in DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS)
 
 
 def _build_candidate(root: Path, path: Path) -> dict:
@@ -151,7 +167,7 @@ def _scan(candidates: Sequence[dict], *, threshold: float, max_pairs: int) -> tu
             right = candidates[jdx]
             if left['signature'] == right['signature']:
                 continue
-            if _length_ratio(left['length'], right['length']) < 0.85:
+            if _length_ratio(left['length'], right['length']) < DOC_UNIQUENESS_MIN_LENGTH_RATIO:
                 continue
             ratio = SequenceMatcher(None, left['normalized'], right['normalized']).ratio()
             if ratio >= threshold:

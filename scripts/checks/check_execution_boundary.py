@@ -17,12 +17,15 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.execution_boundary_policy import CI_PIPELINE_PATH
 from di_effect_tooling.repo.execution_boundary_policy import CI_PIPELINE_REQUIRED_MARKERS
+from di_effect_tooling.repo.execution_boundary_policy import DOCKER_GATE_DEFAULT_SERVICE
+from di_effect_tooling.repo.execution_boundary_policy import DOCKER_GATE_SERVICES
 from di_effect_tooling.repo.execution_boundary_policy import DOCKER_REQUIRED_RECIPES
 from di_effect_tooling.repo.execution_boundary_policy import JUSTFILE_PATH
 from di_effect_tooling.repo.execution_boundary_policy import PRE_COMMIT_HOOK_PATH
 from di_effect_tooling.repo.execution_boundary_policy import PRE_COMMIT_REQUIRED_MARKERS
 from di_effect_tooling.repo.execution_boundary_policy import PRE_PUSH_HOOK_PATH
 from di_effect_tooling.repo.execution_boundary_policy import PRE_PUSH_REQUIRED_MARKERS
+from di_effect_tooling.repo.execution_boundary_policy import RECIPE_DOCKER_SERVICE_MAP
 from di_effect_tooling.repo.execution_boundary_policy import UNATTENDED_GIT_POLICY_PATH
 from di_effect_tooling.repo.execution_boundary_policy import UNATTENDED_POLICY_EXPECTED
 from di_effect_tooling.repo.root import repo_root
@@ -83,6 +86,36 @@ def _uses_docker_gate(command: str) -> bool:
     )
 
 
+def _command_uses_expected_service(command: str, expected_service: str) -> bool:
+    """Return True when command targets the expected docker service.
+
+    Args:
+        command (str): Normalized recipe command line.
+        expected_service (str): Expected docker gate service.
+
+    Returns:
+        bool: True when service routing is explicit and matches expectation.
+    """
+    normalized = command.replace('"', "'")
+    if 'docker compose' in normalized:
+        return expected_service in normalized
+
+    explicit_service: Optional[str] = None
+    named_match = re.search(r"service='([^']+)'", normalized)
+    if named_match is not None:
+        explicit_service = named_match.group(1)
+    else:
+        positional_match = re.search(r'\bdocker-gate-(?:up|exec)\s+([^\s]+)', normalized)
+        if positional_match is not None:
+            candidate = positional_match.group(1).strip("'")
+            if candidate and not candidate.startswith('args='):
+                explicit_service = candidate
+
+    if explicit_service is None:
+        return expected_service == DOCKER_GATE_DEFAULT_SERVICE
+    return explicit_service == expected_service
+
+
 def _check_justfile_boundary(root: Path) -> List[str]:
     """Validate Docker-first recipe boundary in justfile."""
     justfile = root / JUSTFILE_PATH
@@ -92,6 +125,12 @@ def _check_justfile_boundary(root: Path) -> List[str]:
     recipes = _parse_justfile_recipes(content)
 
     issues: List[str] = []
+    for mapped_recipe in RECIPE_DOCKER_SERVICE_MAP:
+        if mapped_recipe not in DOCKER_REQUIRED_RECIPES:
+            issues.append(
+                f'execution-boundary recipe service map references non-required recipe: {mapped_recipe}'
+            )
+
     for recipe in DOCKER_REQUIRED_RECIPES:
         body = recipes.get(recipe)
         if body is None:
@@ -107,6 +146,20 @@ def _check_justfile_boundary(root: Path) -> List[str]:
             _uses_docker_gate(command) or _is_delegated_just_call(command) for command in commands
         ):
             issues.append(f'justfile recipe not routed through docker/just delegation: {recipe}')
+            continue
+        expected_service = RECIPE_DOCKER_SERVICE_MAP.get(recipe, DOCKER_GATE_DEFAULT_SERVICE)
+        if expected_service not in DOCKER_GATE_SERVICES:
+            issues.append(
+                f'execution-boundary recipe service map uses unknown service: {recipe} -> {expected_service}'
+            )
+            continue
+        if not any(
+            _command_uses_expected_service(command, expected_service) for command in commands
+        ):
+            issues.append(
+                'justfile recipe not routed to expected docker service: '
+                f'{recipe} -> {expected_service}'
+            )
     return issues
 
 

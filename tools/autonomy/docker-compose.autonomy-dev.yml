@@ -56,3 +56,69 @@ services:
     command:
     - sleep
     - infinity
+
+  ci-gate:
+    build:
+      context: ../..
+      dockerfile: tools/autonomy/Dockerfile
+    container_name: di-effect-ci-gate
+    init: true
+    group_add:
+    - "0"
+    restart: unless-stopped
+    working_dir: /workspace
+    environment:
+      AUTONOMY_REPO_ROOT: /workspace
+      DOCKER_HOST: unix:///var/run/docker.sock
+      PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+      DI_EFFECT_IN_DOCKER_GATE: "1"
+    volumes:
+    - ../../:/workspace
+    - /var/run/docker.sock:/var/run/docker.sock
+    command:
+    - sleep
+    - infinity
+
+  docs-gate:
+    build:
+      context: ../..
+      dockerfile: tools/autonomy/Dockerfile
+    container_name: di-effect-docs-gate
+    init: true
+    group_add:
+    - "0"
+    restart: unless-stopped
+    working_dir: /workspace
+    environment:
+      AUTONOMY_REPO_ROOT: /workspace
+      DOCKER_HOST: unix:///var/run/docker.sock
+      PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+      DI_EFFECT_IN_DOCKER_GATE: "1"
+    volumes:
+    - ../../:/workspace
+    - /var/run/docker.sock:/var/run/docker.sock
+    command:
+    - sleep
+    - infinity
+
+  security-gate:
+    build:
+      context: ../..
+      dockerfile: tools/autonomy/Dockerfile
+    container_name: di-effect-security-gate
+    init: true
+    group_add:
+    - "0"
+    restart: unless-stopped
+    working_dir: /workspace
+    environment:
+      AUTONOMY_REPO_ROOT: /workspace
+      DOCKER_HOST: unix:///var/run/docker.sock
+      PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+      DI_EFFECT_IN_DOCKER_GATE: "1"
+    volumes:
+    - ../../:/workspace
+    - /var/run/docker.sock:/var/run/docker.sock
+    command:
+    - sleep
+    - infinity

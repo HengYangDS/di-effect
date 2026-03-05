@@ -14,6 +14,12 @@ from typing import Tuple
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.package_build_targets_policy import (
+    PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX,
+)
+from di_effect_tooling.repo.package_build_targets_policy import (
+    PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES,
+)
 from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.root import repo_root
 
@@ -24,7 +30,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-EXPECTED_SOURCES = ['src']
+EXPECTED_SOURCES = list(PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES)
 
 # ============================================================================
 # Helpers
@@ -56,7 +62,7 @@ def _as_list(value: object) -> Optional[List[str]]:
 
 def _expected_include(module: str) -> List[str]:
     """Expected include."""
-    return [f'/src/{module}']
+    return [f'{PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX}{module}']
 
 
 def _validate_targets(

@@ -47,6 +47,23 @@ def test_check_justfile_boundary_flags_host_python(tmp_path: Path):
     assert any('uses host python directly: policy' in issue for issue in issues)
 
 
+def test_check_justfile_boundary_flags_wrong_service_route(tmp_path: Path):
+    justfile = tmp_path / 'justfile'
+    justfile.write_text(
+        '\n'.join(
+            [
+                'ci:',
+                '    just docker-gate-up',
+                '    just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode fast"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    issues = module._check_justfile_boundary(tmp_path)  # noqa: SLF001
+    assert any('ci -> ci-gate' in issue for issue in issues)
+
+
 def test_check_unattended_git_policy_reports_mismatch(tmp_path: Path):
     policy = tmp_path / '.config' / 'tooling' / 'agents' / 'git.unattended.toml'
     policy.parent.mkdir(parents=True, exist_ok=True)
@@ -75,11 +92,25 @@ def test_collect_issues_passes_for_minimal_boundary(tmp_path: Path):
 
     just_lines = []
     for recipe in module.DOCKER_REQUIRED_RECIPES:  # noqa: SLF001
+        expected_service = module.RECIPE_DOCKER_SERVICE_MAP.get(  # noqa: SLF001
+            recipe,
+            module.DOCKER_GATE_DEFAULT_SERVICE,  # noqa: SLF001
+        )
+        up_line = '    just docker-gate-up'
+        exec_line = (
+            '    just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode fast"'
+        )
+        if expected_service != module.DOCKER_GATE_DEFAULT_SERVICE:  # noqa: SLF001
+            up_line = f'    just docker-gate-up {expected_service}'
+            exec_line = (
+                f'    just docker-gate-exec {expected_service} '
+                'args="python -m scripts.run.run_ci_pipeline --mode fast"'
+            )
         just_lines.extend(
             [
                 f'{recipe}:',
-                '    just docker-gate-up',
-                '    just docker-gate-exec args="python -m scripts.run.run_ci_pipeline --mode fast"',
+                up_line,
+                exec_line,
                 '',
             ]
         )

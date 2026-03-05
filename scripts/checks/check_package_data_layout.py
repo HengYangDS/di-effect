@@ -14,6 +14,16 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.package_data_layout_policy import (
+    PACKAGE_DATA_LAYOUT_DISALLOWED_STORAGE_DIRS,
+)
+from di_effect_tooling.repo.package_data_layout_policy import PACKAGE_DATA_LAYOUT_IGNORED_DIR_NAMES
+from di_effect_tooling.repo.package_data_layout_policy import (
+    PACKAGE_DATA_LAYOUT_PACKAGE_TYPED_MARKER,
+)
+from di_effect_tooling.repo.package_data_layout_policy import PACKAGE_DATA_LAYOUT_PACKAGES_ROOT
+from di_effect_tooling.repo.package_data_layout_policy import PACKAGE_DATA_LAYOUT_PKGDATA_DIR
+from di_effect_tooling.repo.package_data_layout_policy import PACKAGE_DATA_LAYOUT_PY_MODULE_SUFFIXES
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -21,12 +31,12 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-PACKAGES_ROOT = Path('packages')
-PKGDATA_DIR = 'pkgdata'
-DISALLOWED_STORAGE_DIRS = ('resources', 'assets', 'data', 'templates', 'fixtures')
-PY_MODULE_SUFFIXES = ('.py', '.pyi')
-PACKAGE_TYPED_MARKER = 'py.typed'
-IGNORED_DIR_NAMES = ('__pycache__',)
+PACKAGES_ROOT = Path(PACKAGE_DATA_LAYOUT_PACKAGES_ROOT)
+PKGDATA_DIR = PACKAGE_DATA_LAYOUT_PKGDATA_DIR
+DISALLOWED_STORAGE_DIRS = tuple(PACKAGE_DATA_LAYOUT_DISALLOWED_STORAGE_DIRS)
+PY_MODULE_SUFFIXES = tuple(PACKAGE_DATA_LAYOUT_PY_MODULE_SUFFIXES)
+PACKAGE_TYPED_MARKER = PACKAGE_DATA_LAYOUT_PACKAGE_TYPED_MARKER
+IGNORED_DIR_NAMES = tuple(PACKAGE_DATA_LAYOUT_IGNORED_DIR_NAMES)
 
 # ============================================================================
 # Helpers

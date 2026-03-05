@@ -277,6 +277,7 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing doc naming policy' in issue for issue in issues)
     assert any('Missing root artifacts policy' in issue for issue in issues)
     assert any('Missing spec deltas policy' in issue for issue in issues)
+    assert any('Missing repo layout policy' in issue for issue in issues)
     assert any('Missing resource rules policy' in issue for issue in issues)
     assert any('Missing script literals policy' in issue for issue in issues)
     assert any('Missing cli framework policy' in issue for issue in issues)
@@ -288,6 +289,12 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing artifacts policy' in issue for issue in issues)
     assert any('Missing doc freshness policy' in issue for issue in issues)
     assert any('Missing pipeline specs policy' in issue for issue in issues)
+    assert any('Missing doc size policy' in issue for issue in issues)
+    assert any('Missing doc metrics policy' in issue for issue in issues)
+    assert any('Missing doc uniqueness policy' in issue for issue in issues)
+    assert any('Missing package build targets policy' in issue for issue in issues)
+    assert any('Missing package data layout policy' in issue for issue in issues)
+    assert any('Missing noncanonical artifact paths policy' in issue for issue in issues)
 
 
 def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
@@ -312,6 +319,7 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'doc_naming.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'root_artifacts.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'spec_deltas.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'resource_rules.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'script_literals.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'cli_framework.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
@@ -323,5 +331,21 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'artifacts.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'doc_freshness.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'pipeline_specs.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_size.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_metrics.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_uniqueness.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'package_build_targets.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'package_data_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'noncanonical_artifact_paths.toml').write_text(
+        '[meta]\nversion = 1\n', encoding='utf-8'
+    )
+    (repo_dir / 'doc_size.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_metrics.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_uniqueness.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'package_build_targets.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'package_data_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'noncanonical_artifact_paths.toml').write_text(
+        '[meta]\nversion = 1\n', encoding='utf-8'
+    )
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert issues == []

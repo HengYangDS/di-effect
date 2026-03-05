@@ -1,0 +1,23 @@
+# ============================================================================
+# Doc Uniqueness Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[defaults]
+root = "docs"
+threshold = 0.95
+max_pairs = 200
+min_length_ratio = 0.85
+
+[filters]
+skip_filenames = ["README.md"]
+skip_path_substrings = ["translation-backup"]
+
+[patterns]
+code_fence = "```.*?```"
+link = "\\[([^\\]]+)\\]\\([^\\)]+\\)"
+space = "\\s+"

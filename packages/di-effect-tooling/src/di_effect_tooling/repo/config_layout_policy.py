@@ -142,6 +142,7 @@ _DEFAULT_TOOLING_REPO_REQUIRED_FILES = (
     ('doc_naming.toml', 'doc naming policy'),
     ('root_artifacts.toml', 'root artifacts policy'),
     ('spec_deltas.toml', 'spec deltas policy'),
+    ('layout.toml', 'repo layout policy'),
     ('resource_rules.toml', 'resource rules policy'),
     ('script_literals.toml', 'script literals policy'),
     ('cli_framework.toml', 'cli framework policy'),
@@ -153,6 +154,12 @@ _DEFAULT_TOOLING_REPO_REQUIRED_FILES = (
     ('artifacts.toml', 'artifacts policy'),
     ('doc_freshness.toml', 'doc freshness policy'),
     ('pipeline_specs.toml', 'pipeline specs policy'),
+    ('doc_size.toml', 'doc size policy'),
+    ('doc_metrics.toml', 'doc metrics policy'),
+    ('doc_uniqueness.toml', 'doc uniqueness policy'),
+    ('package_build_targets.toml', 'package build targets policy'),
+    ('package_data_layout.toml', 'package data layout policy'),
+    ('noncanonical_artifact_paths.toml', 'noncanonical artifact paths policy'),
 )
 
 # ============================================================================

@@ -15,6 +15,8 @@ ci_pipeline = "scripts/run/run_ci_pipeline.py"
 unattended_git_policy = ".config/tooling/agents/git.unattended.toml"
 
 [recipes]
+gate_default_service = "dev-gate"
+gate_services = ["dev-gate", "ci-gate", "docs-gate", "security-gate"]
 docker_required = [
   "policy",
   "lint",
@@ -81,6 +83,45 @@ docker_required = [
   "gitlab-ci-local",
   "gitlab-ci-local-args",
 ]
+
+[recipes.service_map]
+ci = "ci-gate"
+ci-fast = "ci-gate"
+ci-strict = "ci-gate"
+ci-autofix = "ci-gate"
+ci-autopilot-detect = "ci-gate"
+ci-autopilot-sync = "ci-gate"
+test = "ci-gate"
+test-fast = "ci-gate"
+test-changed = "ci-gate"
+test-changed-fast = "ci-gate"
+test-unit = "ci-gate"
+test-integration = "ci-gate"
+test-e2e = "ci-gate"
+test-property = "ci-gate"
+test-allure = "ci-gate"
+matrix = "ci-gate"
+tox-matrix-docker = "ci-gate"
+tox-matrix-docker-args = "ci-gate"
+test-benchmark = "ci-gate"
+benchmark-baseline = "ci-gate"
+benchmark-compare = "ci-gate"
+ci-emulators-check = "ci-gate"
+ci-emulators = "ci-gate"
+ci-emulators-github = "ci-gate"
+ci-emulators-gitlab = "ci-gate"
+ci-emulators-matrix = "ci-gate"
+ci-emulators-github-matrix = "ci-gate"
+ci-emulators-gitlab-matrix = "ci-gate"
+act = "ci-gate"
+act-args = "ci-gate"
+gitlab-ci-local = "ci-gate"
+gitlab-ci-local-args = "ci-gate"
+gitleaks = "security-gate"
+docs = "docs-gate"
+doc-checks-fast = "docs-gate"
+examples = "docs-gate"
+data-platform = "docs-gate"
 
 [markers.pre_commit]
 required = [

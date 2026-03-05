@@ -6,6 +6,7 @@ ARG ACTIONLINT_VERSION=1.7.8
 ARG GITLAB_CI_LOCAL_VERSION=4.66.0
 ARG DOCKER_CLI_VERSION=27.5.1
 ARG BUN_VERSION=1.2.4
+ARG VALE_VERSION=3.9.5
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -30,8 +31,8 @@ RUN ln -sf /usr/bin/fdfind /usr/local/bin/fd
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
     case "${arch}" in \
-      amd64) act_arch="x86_64"; actionlint_arch="amd64"; docker_arch="x86_64"; bun_arch="x64" ;; \
-      arm64) act_arch="arm64"; actionlint_arch="arm64"; docker_arch="aarch64"; bun_arch="aarch64" ;; \
+      amd64) act_arch="x86_64"; actionlint_arch="amd64"; docker_arch="x86_64"; bun_arch="x64"; vale_arch="64-bit" ;; \
+      arm64) act_arch="arm64"; actionlint_arch="arm64"; docker_arch="aarch64"; bun_arch="aarch64"; vale_arch="arm64" ;; \
       *) echo "Unsupported architecture: ${arch}" >&2; exit 1 ;; \
     esac; \
     curl -fsSL "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-${bun_arch}.zip" -o /tmp/bun.zip; \
@@ -48,7 +49,11 @@ RUN set -eux; \
     curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" -o /tmp/actionlint.tgz; \
     tar -xzf /tmp/actionlint.tgz -C /usr/local/bin actionlint; \
     chmod +x /usr/local/bin/actionlint; \
-    rm -rf /tmp/bun.zip /tmp/bun-linux-${bun_arch} /tmp/docker /tmp/docker-cli.tgz /tmp/act.tgz /tmp/actionlint.tgz
+    curl -fsSL "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_${vale_arch}.tar.gz" -o /tmp/vale.tgz; \
+    tar -xzf /tmp/vale.tgz -C /tmp; \
+    mv /tmp/vale /usr/local/bin/vale; \
+    chmod +x /usr/local/bin/vale; \
+    rm -rf /tmp/bun.zip /tmp/bun-linux-${bun_arch} /tmp/docker /tmp/docker-cli.tgz /tmp/act.tgz /tmp/actionlint.tgz /tmp/vale.tgz
 
 RUN npm install --global "gitlab-ci-local@${GITLAB_CI_LOCAL_VERSION}"
 

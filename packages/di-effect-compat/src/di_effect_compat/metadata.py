@@ -24,9 +24,9 @@ try:
         raise ImportError('entry_points lacks parameter support')
 except (ImportError, AttributeError, ValueError, TypeError):
     try:
-        import importlib_metadata as metadata  # type: ignore[no-redef]
-        from importlib_metadata import PackageNotFoundError  # type: ignore[no-redef]
-        from importlib_metadata import entry_points  # type: ignore[no-redef]
+        import importlib_metadata as metadata
+        from importlib_metadata import PackageNotFoundError
+        from importlib_metadata import entry_points
     except ImportError as exc:
         raise ImportError('importlib-metadata is required on Python < 3.10') from exc
 

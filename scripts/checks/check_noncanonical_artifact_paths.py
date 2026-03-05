@@ -15,6 +15,21 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.noncanonical_artifact_paths_policy import (
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV,
+)
+from di_effect_tooling.repo.noncanonical_artifact_paths_policy import (
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV,
+)
+from di_effect_tooling.repo.noncanonical_artifact_paths_policy import (
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION,
+)
+from di_effect_tooling.repo.noncanonical_artifact_paths_policy import (
+    NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH,
+)
+from di_effect_tooling.repo.noncanonical_artifact_paths_policy import (
+    NONCANONICAL_ARTIFACT_PATHS_MARKERS,
+)
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -24,15 +39,11 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-NONCANONICAL_MARKERS = (
-    'var/artifacts/evidence',
-    'var/e2e-artifacts',
-    'var/airflow-artifacts',
-)
-CACHE_ENV = 'DI_EFFECT_ARTIFACT_PATHS_CACHE'
-CACHE_PATH_ENV = 'DI_EFFECT_ARTIFACT_PATHS_CACHE_PATH'
-CACHE_VERSION = 1
-DEFAULT_CACHE_PATH = Path('var/cache/artifact_path_markers.json')
+NONCANONICAL_MARKERS = tuple(NONCANONICAL_ARTIFACT_PATHS_MARKERS)
+CACHE_ENV = NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV
+CACHE_PATH_ENV = NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV
+CACHE_VERSION = NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION
+DEFAULT_CACHE_PATH = Path(NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH)
 
 # ============================================================================
 # Helpers

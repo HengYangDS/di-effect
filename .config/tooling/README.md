@@ -40,6 +40,12 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Artifacts policy: `.config/tooling/repo/artifacts.toml`.
 - Doc freshness policy: `.config/tooling/repo/doc_freshness.toml`.
 - Pipeline specs policy: `.config/tooling/repo/pipeline_specs.toml`.
+- Doc size policy: `.config/tooling/repo/doc_size.toml`.
+- Doc metrics policy: `.config/tooling/repo/doc_metrics.toml`.
+- Doc uniqueness policy: `.config/tooling/repo/doc_uniqueness.toml`.
+- Package build targets policy: `.config/tooling/repo/package_build_targets.toml`.
+- Package data layout policy: `.config/tooling/repo/package_data_layout.toml`.
+- Noncanonical artifact paths policy: `.config/tooling/repo/noncanonical_artifact_paths.toml`.
 - Format exception registry: `.config/tooling/repo/format_exceptions.toml`.
 - Section governance exception registry: `.config/tooling/repo/section_governance_exceptions.toml`.
 - Owner mapping registry: `.config/tooling/repo/owners.toml`.
@@ -70,3 +76,9 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - `DI_EFFECT_ARTIFACT_POLICY_PATH` overrides artifacts policy path.
 - `DI_EFFECT_DOC_FRESHNESS_POLICY_PATH` overrides doc-freshness policy path.
 - `DI_EFFECT_PIPELINE_SPECS_POLICY_PATH` overrides pipeline-specs policy path.
+- `DI_EFFECT_DOC_SIZE_POLICY_PATH` overrides doc-size policy path.
+- `DI_EFFECT_DOC_METRICS_POLICY_PATH` overrides doc-metrics policy path.
+- `DI_EFFECT_DOC_UNIQUENESS_POLICY_PATH` overrides doc-uniqueness policy path.
+- `DI_EFFECT_PACKAGE_BUILD_TARGETS_POLICY_PATH` overrides package-build-targets policy path.
+- `DI_EFFECT_PACKAGE_DATA_LAYOUT_POLICY_PATH` overrides package-data-layout policy path.
+- `DI_EFFECT_NONCANONICAL_ARTIFACT_PATHS_POLICY_PATH` overrides noncanonical artifact paths policy path.

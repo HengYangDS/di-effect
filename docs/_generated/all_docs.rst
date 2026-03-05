@@ -15,6 +15,7 @@ All Docs
    ../MIGRATION
    ../QUICKSTART
    ../README
+   ../REPO_GOVERNANCE_REFORMAT_LINT_POLICY_QA_SYSTEMATIC
    ../TESTING
    ../api/di_effect_core
    ../api/index

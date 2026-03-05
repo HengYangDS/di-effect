@@ -1,0 +1,12 @@
+# ============================================================================
+# Package Build Targets Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[wheel]
+expected_sources = ["src"]
+include_prefix = "/src/"
