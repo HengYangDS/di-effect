@@ -1,0 +1,40 @@
+# ============================================================================
+# Script Literals Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[scan]
+suffixes = [
+  ".py",
+  ".pyi",
+  ".md",
+  ".rst",
+  ".toml",
+  ".json",
+  ".yml",
+  ".yaml",
+]
+allowed_paths = [
+  "resources/registry/resources.json",
+  "scripts/checks/check_script_literals.py",
+]
+
+[[patterns.key]]
+label = "sql dot path key"
+regex = "\\bsql\\.path\\b"
+
+[[patterns.key]]
+label = "ddb script dot path key"
+regex = "\\bddb\\.script\\.path\\b"
+
+[[patterns.path]]
+label = "sql script path"
+regex = "(?<![A-Za-z0-9_])sql[\\\\/][^\\s\"'`]+\\.sql"
+
+[[patterns.path]]
+label = "ddb script path"
+regex = "(?<![A-Za-z0-9_])ddb[\\\\/][^\\s\"'`]+\\.dos"

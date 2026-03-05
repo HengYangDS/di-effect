@@ -16,7 +16,6 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -29,10 +28,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import CLI_PACKAGE
-from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
-from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
-from di_effect_tooling.repo.layout import TOOLS_DIRNAME
+from di_effect_tooling.repo.cli_framework_policy import CLI_FRAMEWORK_DEFAULT_PATHS
+from di_effect_tooling.repo.cli_framework_policy import CLI_FRAMEWORK_EXCLUDED_DIRS
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -43,12 +40,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 ARGPARSE_RE = re.compile(r'^\s*(import argparse|from argparse import)\b')
-DEFAULT_PATHS = (
-    SCRIPTS_DIRNAME,
-    TOOLS_DIRNAME,
-    f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}',
-)
-EXCLUDED_DIRS = DEFAULT_SKIP_PARTS
+DEFAULT_PATHS = CLI_FRAMEWORK_DEFAULT_PATHS
+EXCLUDED_DIRS = CLI_FRAMEWORK_EXCLUDED_DIRS
 CACHE_ENV = 'DI_EFFECT_CLI_FRAMEWORK_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_CLI_FRAMEWORK_CACHE_PATH'
 CACHE_VERSION = 1

@@ -30,6 +30,10 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Root artifacts policy: `.config/tooling/repo/root_artifacts.toml`.
 - Spec deltas policy: `.config/tooling/repo/spec_deltas.toml`.
 - Resource rules policy: `.config/tooling/repo/resource_rules.toml`.
+- Script literals policy: `.config/tooling/repo/script_literals.toml`.
+- CLI framework policy: `.config/tooling/repo/cli_framework.toml`.
+- Diff coverage policy: `.config/tooling/repo/diff_coverage.toml`.
+- Doc format policy: `.config/tooling/repo/doc_format.toml`.
 - Format exception registry: `.config/tooling/repo/format_exceptions.toml`.
 - Section governance exception registry: `.config/tooling/repo/section_governance_exceptions.toml`.
 - Owner mapping registry: `.config/tooling/repo/owners.toml`.
@@ -50,3 +54,7 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - `DI_EFFECT_ROOT_ARTIFACTS_POLICY_PATH` overrides root-artifacts policy path.
 - `DI_EFFECT_SPEC_DELTAS_POLICY_PATH` overrides spec-deltas policy path.
 - `DI_EFFECT_RESOURCE_RULES_POLICY_PATH` overrides resource-rules policy path.
+- `DI_EFFECT_SCRIPT_LITERALS_POLICY_PATH` overrides script-literals policy path.
+- `DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH` overrides cli-framework policy path.
+- `DI_EFFECT_DIFF_COVERAGE_POLICY_PATH` overrides diff-coverage policy path.
+- `DI_EFFECT_DOC_FORMAT_POLICY_PATH` overrides doc-format policy path.

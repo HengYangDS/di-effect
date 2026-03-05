@@ -25,6 +25,11 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.diff_coverage_policy import DIFF_COVERAGE_DEFAULT_COVERAGE_JSON
+from di_effect_tooling.repo.diff_coverage_policy import DIFF_COVERAGE_DEFAULT_FAIL_UNDER
+from di_effect_tooling.repo.diff_coverage_policy import DIFF_COVERAGE_DEFAULT_HEAD
+from di_effect_tooling.repo.diff_coverage_policy import DIFF_COVERAGE_DEFAULT_SHOW_MISSING
+from di_effect_tooling.repo.diff_coverage_policy import DIFF_COVERAGE_IGNORED_PREFIXES
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -35,11 +40,11 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _DEFAULTS = SimpleNamespace(
-    coverage_json='coverage.json',
+    coverage_json=DIFF_COVERAGE_DEFAULT_COVERAGE_JSON,
     base=None,
-    head='HEAD',
-    fail_under=95.0,
-    show_missing=False,
+    head=DIFF_COVERAGE_DEFAULT_HEAD,
+    fail_under=DIFF_COVERAGE_DEFAULT_FAIL_UNDER,
+    show_missing=DIFF_COVERAGE_DEFAULT_SHOW_MISSING,
 )
 
 # ============================================================================
@@ -221,17 +226,7 @@ def _summarize(
     Notes:
         Filters out non-source paths and non-Python changes before counting.
     """
-    ignored_prefixes = (
-        'tests/',
-        'docs/',
-        'examples/',
-        'scripts/',
-        'tools/',
-        '.config/ci/',
-        '.config/',
-        '.idea/',
-        'var/',
-    )
+    ignored_prefixes = DIFF_COVERAGE_IGNORED_PREFIXES
     covered = 0
     total = 0
     missing_lines = []

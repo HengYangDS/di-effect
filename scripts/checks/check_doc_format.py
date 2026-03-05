@@ -35,41 +35,36 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.docs.paths import resolve_worker_count
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_ALLOWED_FENCE_LANGS
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_BASELINE_PATH
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_BASH_PROMPT_PREFIXES
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_COMMAND_FENCE_LANGS
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_DEFAULT_MAX_JOBS
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_MAX_FILES
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_MAX_ISSUES_PER_FILE
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_MAX_TABLE_COLS
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_MIN_TABLE_COLS
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_ORDERED_LIST_SUBITEM_INDENT
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_POWERSHELL_PROMPT_PREFIXES
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config
 # ============================================================================
 
-MAX_ISSUES_PER_FILE = 10
-MAX_FILES = 30
-DEFAULT_BASELINE = Path('docs/ssot/.format_baseline.txt')
-DEFAULT_MAX_JOBS = 8
+MAX_ISSUES_PER_FILE = DOC_FORMAT_MAX_ISSUES_PER_FILE
+MAX_FILES = DOC_FORMAT_MAX_FILES
+DEFAULT_BASELINE = DOC_FORMAT_BASELINE_PATH
+DEFAULT_MAX_JOBS = DOC_FORMAT_DEFAULT_MAX_JOBS
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$')
-MIN_TABLE_COLS = 2
-MAX_TABLE_COLS = 7
-ORDERED_LIST_SUBITEM_INDENT = 3
-ALLOWED_FENCE_LANGS = {
-    'bash',
-    'diff',
-    'groovy',
-    'ini',
-    'json',
-    'markdown',
-    'mermaid',
-    'powershell',
-    'promql',
-    'pycon',
-    'python',
-    'sql',
-    'text',
-    'toml',
-    'yaml',
-}
-COMMAND_FENCE_LANGS = {'bash', 'powershell'}
-BASH_PROMPT_PREFIXES = ('$ ',)
-POWERSHELL_PROMPT_PREFIXES = ('PS> ',)
+MIN_TABLE_COLS = DOC_FORMAT_MIN_TABLE_COLS
+MAX_TABLE_COLS = DOC_FORMAT_MAX_TABLE_COLS
+ORDERED_LIST_SUBITEM_INDENT = DOC_FORMAT_ORDERED_LIST_SUBITEM_INDENT
+ALLOWED_FENCE_LANGS = set(DOC_FORMAT_ALLOWED_FENCE_LANGS)
+COMMAND_FENCE_LANGS = set(DOC_FORMAT_COMMAND_FENCE_LANGS)
+BASH_PROMPT_PREFIXES = tuple(DOC_FORMAT_BASH_PROMPT_PREFIXES)
+POWERSHELL_PROMPT_PREFIXES = tuple(DOC_FORMAT_POWERSHELL_PROMPT_PREFIXES)
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 

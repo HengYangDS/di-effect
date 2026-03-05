@@ -1,0 +1,32 @@
+# ============================================================================
+# CLI Framework Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[scan]
+default_paths = [
+  "scripts",
+  "tools",
+  "packages/di-effect-cli",
+]
+excluded_dirs = [
+  ".git",
+  ".hg",
+  ".svn",
+  "node_modules",
+  ".venv",
+  "venv",
+  "venvs",
+  ".mypy_cache",
+  ".pytest_cache",
+  ".ruff_cache",
+  "__pycache__",
+  ".tox",
+  "dist",
+  "build",
+  "site-packages",
+]

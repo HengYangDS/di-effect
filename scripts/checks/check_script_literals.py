@@ -4,17 +4,19 @@
 # Imports
 # ============================================================================
 
-import re
 from pathlib import Path
 from typing import Iterable
 from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.script_literals_policy import SCRIPT_LITERALS_ALLOWED_PATHS
+from di_effect_tooling.repo.script_literals_policy import SCRIPT_LITERALS_KEY_PATTERNS
+from di_effect_tooling.repo.script_literals_policy import SCRIPT_LITERALS_PATH_PATTERNS
+from di_effect_tooling.repo.script_literals_policy import SCRIPT_LITERALS_SCAN_SUFFIXES
 
 # ============================================================================
 # Config
@@ -22,41 +24,9 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-SCAN_SUFFIXES = (
-    '.py',
-    '.pyi',
-    '.md',
-    '.rst',
-    '.toml',
-    '.json',
-    '.yml',
-    '.yaml',
-)
-
-ALLOWED_PATHS = frozenset(
-    {
-        'resources/registry/resources.json',
-        'scripts/checks/check_script_literals.py',
-    }
-)
-
-KEY_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
-    ('sql.path', re.compile(r'\bsql\.path\b')),
-    ('ddb.script.path', re.compile(r'\bddb\.script\.path\b')),
-)
-
-PATH_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
-    (
-        'sql script path',
-        re.compile(r'(?<![A-Za-z0-9_])sql[\\/][^\s"\'`]+\.sql'),
-    ),
-    (
-        'ddb script path',
-        re.compile(r'(?<![A-Za-z0-9_])ddb[\\/][^\s"\'`]+\.dos'),
-    ),
-)
-
-PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = KEY_PATTERNS + PATH_PATTERNS
+SCAN_SUFFIXES = SCRIPT_LITERALS_SCAN_SUFFIXES
+ALLOWED_PATHS = frozenset(SCRIPT_LITERALS_ALLOWED_PATHS)
+PATTERNS = SCRIPT_LITERALS_KEY_PATTERNS + SCRIPT_LITERALS_PATH_PATTERNS
 
 # ============================================================================
 # Helpers

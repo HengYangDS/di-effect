@@ -143,6 +143,10 @@ _DEFAULT_TOOLING_REPO_REQUIRED_FILES = (
     ('root_artifacts.toml', 'root artifacts policy'),
     ('spec_deltas.toml', 'spec deltas policy'),
     ('resource_rules.toml', 'resource rules policy'),
+    ('script_literals.toml', 'script literals policy'),
+    ('cli_framework.toml', 'cli framework policy'),
+    ('diff_coverage.toml', 'diff coverage policy'),
+    ('doc_format.toml', 'doc format policy'),
 )
 
 # ============================================================================

@@ -278,6 +278,10 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing root artifacts policy' in issue for issue in issues)
     assert any('Missing spec deltas policy' in issue for issue in issues)
     assert any('Missing resource rules policy' in issue for issue in issues)
+    assert any('Missing script literals policy' in issue for issue in issues)
+    assert any('Missing cli framework policy' in issue for issue in issues)
+    assert any('Missing diff coverage policy' in issue for issue in issues)
+    assert any('Missing doc format policy' in issue for issue in issues)
 
 
 def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
@@ -303,5 +307,9 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'root_artifacts.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'spec_deltas.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'resource_rules.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'script_literals.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'cli_framework.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'diff_coverage.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'doc_format.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert issues == []

@@ -158,3 +158,19 @@ label = "spec deltas policy"
 [[tooling_repo.required]]
 path = "resource_rules.toml"
 label = "resource rules policy"
+
+[[tooling_repo.required]]
+path = "script_literals.toml"
+label = "script literals policy"
+
+[[tooling_repo.required]]
+path = "cli_framework.toml"
+label = "cli framework policy"
+
+[[tooling_repo.required]]
+path = "diff_coverage.toml"
+label = "diff coverage policy"
+
+[[tooling_repo.required]]
+path = "doc_format.toml"
+label = "doc format policy"

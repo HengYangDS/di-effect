@@ -1,0 +1,65 @@
+"""Tests for doc format policy helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+from pathlib import Path
+
+from di_effect_tooling.repo import doc_format_policy
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_defaults_are_loaded():
+    assert doc_format_policy.DOC_FORMAT_MAX_ISSUES_PER_FILE == 10
+    assert doc_format_policy.DOC_FORMAT_BASELINE_PATH == Path('docs/ssot/.format_baseline.txt')
+    assert 'bash' in doc_format_policy.DOC_FORMAT_ALLOWED_FENCE_LANGS
+
+
+def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+    policy_path = tmp_path / 'doc_format.toml'
+    policy_path.write_text(
+        '\n'.join(
+            [
+                '[limits]',
+                'max_issues_per_file = 2',
+                'max_files = 5',
+                'default_max_jobs = 3',
+                'baseline_path = "./docs/base.txt"',
+                '',
+                '[tables]',
+                'min_cols = 1',
+                'max_cols = 9',
+                'ordered_list_subitem_indent = 5',
+                '',
+                '[code_fences]',
+                'allowed_languages = ["text", "python"]',
+                'command_languages = ["python"]',
+                'bash_prompt_prefixes = ["> "]',
+                'powershell_prompt_prefixes = ["PS# "]',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_DOC_FORMAT_POLICY_PATH', str(policy_path))
+    module = importlib.reload(doc_format_policy)
+    try:
+        assert module.DOC_FORMAT_MAX_ISSUES_PER_FILE == 2
+        assert module.DOC_FORMAT_MAX_FILES == 5
+        assert module.DOC_FORMAT_DEFAULT_MAX_JOBS == 3
+        assert module.DOC_FORMAT_BASELINE_PATH == Path('docs/base.txt')
+        assert module.DOC_FORMAT_MIN_TABLE_COLS == 1
+        assert module.DOC_FORMAT_MAX_TABLE_COLS == 9
+        assert module.DOC_FORMAT_ORDERED_LIST_SUBITEM_INDENT == 5
+        assert module.DOC_FORMAT_ALLOWED_FENCE_LANGS == ('text', 'python')
+        assert module.DOC_FORMAT_COMMAND_FENCE_LANGS == ('python',)
+        assert module.DOC_FORMAT_BASH_PROMPT_PREFIXES == ('> ',)
+        assert module.DOC_FORMAT_POWERSHELL_PROMPT_PREFIXES == ('PS# ',)
+    finally:
+        monkeypatch.delenv('DI_EFFECT_DOC_FORMAT_POLICY_PATH', raising=False)
+        importlib.reload(module)

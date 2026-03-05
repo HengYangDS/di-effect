@@ -1,0 +1,41 @@
+"""Tests for CLI framework policy helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+
+from di_effect_tooling.repo import cli_framework_policy
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_defaults_are_loaded():
+    assert 'scripts' in cli_framework_policy.CLI_FRAMEWORK_DEFAULT_PATHS
+    assert cli_framework_policy.CLI_FRAMEWORK_EXCLUDED_DIRS
+
+
+def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+    policy_path = tmp_path / 'cli_framework.toml'
+    policy_path.write_text(
+        '\n'.join(
+            [
+                '[scan]',
+                'default_paths = ["./alpha", "beta"]',
+                'excluded_dirs = ["cache", "tmp"]',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH', str(policy_path))
+    module = importlib.reload(cli_framework_policy)
+    try:
+        assert module.CLI_FRAMEWORK_DEFAULT_PATHS == ('alpha', 'beta')
+        assert module.CLI_FRAMEWORK_EXCLUDED_DIRS == ('cache', 'tmp')
+    finally:
+        monkeypatch.delenv('DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH', raising=False)
+        importlib.reload(module)
