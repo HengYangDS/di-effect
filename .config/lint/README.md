@@ -81,3 +81,5 @@ Lint configs are organized by domain-specific subdirectories.
 - Pre-commit config lives at repo root: `.pre-commit-config.yaml`.
 - Markdown/prose guides: `markdown/README.md`, `prose/README.md`.
 - Docstrings guidance: `python/README.md`.
+- Mode-specific policy-gate scheduling and Python lint scopes are configured in
+  `.config/tooling/repo/lint_gates.toml` (`[policy_gates]`, `[python_quality]`).

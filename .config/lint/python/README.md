@@ -35,6 +35,10 @@ Strictness notes:
 - Docstring coverage remains policy-gated (target: 95%+).
 - Changed-only policy uses strict docstring coverage for code changes (public-only).
 - Private helper docstring rules are enforced via the module layout check for scripts/tools/examples.
+- Policy-gate scheduling for `import-linter` / `bandit` / `pip-audit` is configured in
+  `.config/tooling/repo/lint_gates.toml` (`[policy_gates]`), not hardcoded in scripts.
+- Python quality scopes used by policy (ruff/docstrings/py36 roots) are configured in
+  `.config/tooling/repo/lint_gates.toml` (`[python_quality]`).
 
 ---
 

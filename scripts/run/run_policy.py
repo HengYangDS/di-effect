@@ -12,6 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+from typing import Sequence
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
@@ -28,6 +29,13 @@ from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.lint.gate_policy import POLICY_GATE_BANDIT_MODES
+from di_effect_tooling.lint.gate_policy import POLICY_GATE_IMPORT_LINTER_MODES
+from di_effect_tooling.lint.gate_policy import POLICY_GATE_PIP_AUDIT_MODES
+from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS
+from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
+from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_PY36_EXTRA_ROOTS
+from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_RUFF_SCOPE
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
@@ -40,7 +48,6 @@ from di_effect_tooling.repo.layout import DOCS_DIRNAME
 from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
 from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
-from di_effect_tooling.repo.layout import TESTS_DIRNAME
 from di_effect_tooling.repo.layout import TOOLS_DIRNAME
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.packages import package_src_paths
@@ -86,12 +93,6 @@ _MAX_INLINE_TARGETS_LEN = 6000
 _CLI_TOOLING_PATHS = {
     'scripts/_shared/_cli_inventory.py',
 }
-_DOCSTRING_TARGET_DIRS = [
-    PACKAGES_DIRNAME,
-    SCRIPTS_DIRNAME,
-    TOOLS_DIRNAME,
-    EXAMPLES_DIRNAME,
-]
 _TEXT_SUFFIXES = TEXT_SUFFIXES
 
 # ============================================================================
@@ -420,16 +421,7 @@ def _build_change_flags(paths: List[str]) -> dict:
 
 def _ruff_default_paths() -> List[str]:
     """Return ruff default paths."""
-    return [
-        PACKAGES_DIRNAME,
-        SCRIPTS_DIRNAME,
-        TESTS_DIRNAME,
-        EXAMPLES_DIRNAME,
-        TOOLS_DIRNAME,
-        DOCS_DIRNAME,
-        'conftest.py',
-        'sitecustomize.py',
-    ]
+    return list(PYTHON_QUALITY_RUFF_SCOPE)
 
 
 def _collect_ruff_targets(
@@ -457,12 +449,16 @@ def _collect_ruff_targets(
 
 def _collect_pydoclint_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed Python targets for pydoclint."""
-    return _collect_changed_python_targets(root, changed_files, _DOCSTRING_TARGET_DIRS)
+    return _collect_changed_python_targets(
+        root, changed_files, list(PYTHON_QUALITY_DOCSTRING_TARGET_DIRS)
+    )
 
 
 def _collect_docstr_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed Python targets for docstring coverage."""
-    return _collect_changed_python_targets(root, changed_files, _DOCSTRING_TARGET_DIRS)
+    return _collect_changed_python_targets(
+        root, changed_files, list(PYTHON_QUALITY_DOCSTRING_TARGET_DIRS)
+    )
 
 
 def _path_under_roots(path: Path, roots: List[Path]) -> bool:
@@ -479,7 +475,7 @@ def _path_under_roots(path: Path, roots: List[Path]) -> bool:
 def _py36_allowed_roots(root: Path) -> List[Path]:
     """Return roots scanned by the Python 3.6 compatibility check."""
     roots = [path.resolve() for path in package_src_paths(root)]
-    for extra in (EXAMPLES_DIRNAME, TESTS_DIRNAME, SCRIPTS_DIRNAME):
+    for extra in PYTHON_QUALITY_PY36_EXTRA_ROOTS:
         path = (root / extra).resolve()
         if path.exists():
             roots.append(path)
@@ -515,13 +511,17 @@ def _collect_changed_package_python_targets(
     root: Path, changed_files: Optional[List[str]]
 ) -> List[str]:
     """Return changed package Python targets."""
-    return _collect_changed_python_targets(root, changed_files, [PACKAGES_DIRNAME])
+    return _collect_changed_python_targets(
+        root,
+        changed_files,
+        list(PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS),
+    )
 
 
 def _collect_changed_python_targets(
     root: Path,
     changed_files: Optional[List[str]],
-    roots: List[str],
+    roots: Sequence[str],
 ) -> List[str]:
     """Return changed Python targets under the provided roots."""
     if not changed_files:
@@ -1194,6 +1194,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['packages'],
         ),
         _make_step(
+            'Check import linter',
+            [sys.executable, '-m', 'scripts.run.run_import_linter'],
+            requires=['packages'],
+            modes=list(POLICY_GATE_IMPORT_LINTER_MODES),
+        ),
+        _make_step(
             'Check BOM markers and line endings',
             bom_command,
             requires=['text'],
@@ -1295,6 +1301,18 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check script literals',
             [sys.executable, 'scripts/checks/check_script_literals.py'],
+        ),
+        _make_step(
+            'Check Bandit security',
+            [sys.executable, '-m', 'scripts.run.run_bandit'],
+            requires=['packages'],
+            modes=list(POLICY_GATE_BANDIT_MODES),
+        ),
+        _make_step(
+            'Check pip-audit security',
+            [sys.executable, '-m', 'scripts.run.run_pip_audit'],
+            requires=['requirements', 'pyproject'],
+            modes=list(POLICY_GATE_PIP_AUDIT_MODES),
         ),
         _make_step(
             'Audit process lifecycle governance',

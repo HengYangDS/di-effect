@@ -9,14 +9,12 @@ Boundary: Parse policy file with safe fallback to built-in defaults.
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
-from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
 # Exports
@@ -37,6 +35,13 @@ __all__ = [
     'LINT_GATES_POLICY_DEFAULT_PATH',
     'LINT_GATES_POLICY_ENV',
     'LINT_GATES_POLICY_PATH',
+    'POLICY_GATE_BANDIT_MODES',
+    'POLICY_GATE_IMPORT_LINTER_MODES',
+    'POLICY_GATE_PIP_AUDIT_MODES',
+    'PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS',
+    'PYTHON_QUALITY_DOCSTRING_TARGET_DIRS',
+    'PYTHON_QUALITY_PY36_EXTRA_ROOTS',
+    'PYTHON_QUALITY_RUFF_SCOPE',
     'VALE_BATCH_SIZE',
     'VALE_DEFAULT_PATHS',
     'VALE_DOC_EXTENSIONS',
@@ -99,16 +104,32 @@ _DEFAULT_VALE_BATCH_SIZE = 200
 
 _DEFAULT_DOC_LINKS_DEFAULT_ROOT = '.'
 
+_DEFAULT_PYTHON_QUALITY_RUFF_SCOPE = (
+    'packages',
+    'scripts',
+    'tests',
+    'examples',
+    'tools',
+    'docs',
+    'conftest.py',
+    'sitecustomize.py',
+)
+_DEFAULT_PYTHON_QUALITY_DOCSTRING_TARGET_DIRS = (
+    'packages',
+    'scripts',
+    'tools',
+    'examples',
+)
+_DEFAULT_PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS = ('packages',)
+_DEFAULT_PYTHON_QUALITY_PY36_EXTRA_ROOTS = ('examples', 'tests', 'scripts')
+
+_DEFAULT_POLICY_GATE_IMPORT_LINTER_MODES = ('local', 'full', 'scheduled')
+_DEFAULT_POLICY_GATE_BANDIT_MODES = ('scheduled',)
+_DEFAULT_POLICY_GATE_PIP_AUDIT_MODES = ('scheduled',)
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _normalize_rel_path(value: str) -> str:
-    token = value.replace('\\', '/').strip()
-    if token.startswith('./'):
-        token = token[2:]
-    return token
 
 
 def _normalize_prefix(value: str) -> str:
@@ -127,7 +148,7 @@ def _as_string_tuple(
     for item in raw:
         if not isinstance(item, str):
             continue
-        token = _normalize_rel_path(item) if normalize_paths else _normalize_prefix(item)
+        token = normalize_rel_path(item) if normalize_paths else _normalize_prefix(item)
         if token:
             values.append(token)
     return tuple(values) if values else tuple(fallback)
@@ -161,37 +182,20 @@ def _as_extensions(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
     return tuple(items) if items else tuple(fallback)
 
 
-def _resolve_default_policy_path() -> Path:
-    cwd = Path.cwd().resolve()
-    for base in [cwd, *cwd.parents]:
-        candidate = (base / LINT_GATES_POLICY_DEFAULT_PATH).resolve()
-        if candidate.is_file():
-            return candidate
-    return (cwd / LINT_GATES_POLICY_DEFAULT_PATH).resolve()
+def _as_modes(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
+    if not isinstance(raw, list):
+        return tuple(fallback)
+    values = []
+    for item in raw:
+        if not isinstance(item, str):
+            continue
+        mode = item.strip().lower()
+        if mode:
+            values.append(mode)
+    return tuple(values) if values else tuple(fallback)
 
 
-def _resolve_policy_path() -> Path:
-    raw = os.environ.get(LINT_GATES_POLICY_ENV, '').strip()
-    if not raw:
-        return _resolve_default_policy_path()
-    configured = Path(raw).expanduser()
-    if configured.is_absolute():
-        return configured.resolve()
-    return (Path.cwd().resolve() / configured).resolve()
-
-
-def _load_payload(path: Path) -> Optional[dict]:
-    if not path.is_file():
-        return None
-    try:
-        text = read_text(path, encoding='utf-8-sig')
-        payload = tomllib.loads(text)
-    except Exception:  # noqa: BLE001 - keep defaults on invalid policy files
-        return None
-    return payload if isinstance(payload, dict) else None
-
-
-def _apply_payload(payload: dict) -> None:
+def _apply_payload(payload: dict) -> None:  # noqa: PLR0915
     global DOC_CHECKS_CODESPELL_SCOPE  # noqa: PLW0603
     global DOC_CHECKS_LYCHEE_SCOPE  # noqa: PLW0603
     global DOC_CHECKS_LOCAL_ANCHORS_ENABLED  # noqa: PLW0603
@@ -208,6 +212,13 @@ def _apply_payload(payload: dict) -> None:
     global VALE_INCLUDE_SSOT_DEFAULT  # noqa: PLW0603
     global VALE_BATCH_SIZE  # noqa: PLW0603
     global DOC_LINKS_DEFAULT_ROOT  # noqa: PLW0603
+    global PYTHON_QUALITY_RUFF_SCOPE  # noqa: PLW0603
+    global PYTHON_QUALITY_DOCSTRING_TARGET_DIRS  # noqa: PLW0603
+    global PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS  # noqa: PLW0603
+    global PYTHON_QUALITY_PY36_EXTRA_ROOTS  # noqa: PLW0603
+    global POLICY_GATE_IMPORT_LINTER_MODES  # noqa: PLW0603
+    global POLICY_GATE_BANDIT_MODES  # noqa: PLW0603
+    global POLICY_GATE_PIP_AUDIT_MODES  # noqa: PLW0603
 
     doc_checks = payload.get('doc_checks')
     if isinstance(doc_checks, dict):
@@ -285,12 +296,52 @@ def _apply_payload(payload: dict) -> None:
     if isinstance(doc_links, dict):
         raw_root = doc_links.get('default_root')
         if isinstance(raw_root, str) and raw_root.strip():
-            DOC_LINKS_DEFAULT_ROOT = _normalize_rel_path(raw_root)
+            DOC_LINKS_DEFAULT_ROOT = normalize_rel_path(raw_root)
+
+    python_quality = payload.get('python_quality')
+    if isinstance(python_quality, dict):
+        PYTHON_QUALITY_RUFF_SCOPE = _as_string_tuple(
+            python_quality.get('ruff_scope'),
+            fallback=_DEFAULT_PYTHON_QUALITY_RUFF_SCOPE,
+            normalize_paths=True,
+        )
+        PYTHON_QUALITY_DOCSTRING_TARGET_DIRS = _as_string_tuple(
+            python_quality.get('docstring_target_dirs'),
+            fallback=_DEFAULT_PYTHON_QUALITY_DOCSTRING_TARGET_DIRS,
+            normalize_paths=True,
+        )
+        PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS = _as_string_tuple(
+            python_quality.get('changed_package_roots'),
+            fallback=_DEFAULT_PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS,
+            normalize_paths=True,
+        )
+        PYTHON_QUALITY_PY36_EXTRA_ROOTS = _as_string_tuple(
+            python_quality.get('py36_extra_roots'),
+            fallback=_DEFAULT_PYTHON_QUALITY_PY36_EXTRA_ROOTS,
+            normalize_paths=True,
+        )
+
+    policy_gates = payload.get('policy_gates')
+    if isinstance(policy_gates, dict):
+        POLICY_GATE_IMPORT_LINTER_MODES = _as_modes(
+            policy_gates.get('import_linter_modes'),
+            fallback=_DEFAULT_POLICY_GATE_IMPORT_LINTER_MODES,
+        )
+        POLICY_GATE_BANDIT_MODES = _as_modes(
+            policy_gates.get('bandit_modes'),
+            fallback=_DEFAULT_POLICY_GATE_BANDIT_MODES,
+        )
+        POLICY_GATE_PIP_AUDIT_MODES = _as_modes(
+            policy_gates.get('pip_audit_modes'),
+            fallback=_DEFAULT_POLICY_GATE_PIP_AUDIT_MODES,
+        )
 
 
 def _load_policy() -> bool:
-    path = _resolve_policy_path()
-    payload = _load_payload(path)
+    payload = load_toml_policy(
+        env_key=LINT_GATES_POLICY_ENV,
+        default_rel=LINT_GATES_POLICY_DEFAULT_PATH,
+    )
     if payload is None:
         return False
     _apply_payload(payload)
@@ -320,5 +371,14 @@ VALE_INCLUDE_SSOT_DEFAULT = _DEFAULT_VALE_INCLUDE_SSOT_DEFAULT
 VALE_BATCH_SIZE = _DEFAULT_VALE_BATCH_SIZE
 
 DOC_LINKS_DEFAULT_ROOT = _DEFAULT_DOC_LINKS_DEFAULT_ROOT
+
+PYTHON_QUALITY_RUFF_SCOPE = tuple(_DEFAULT_PYTHON_QUALITY_RUFF_SCOPE)
+PYTHON_QUALITY_DOCSTRING_TARGET_DIRS = tuple(_DEFAULT_PYTHON_QUALITY_DOCSTRING_TARGET_DIRS)
+PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS = tuple(_DEFAULT_PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS)
+PYTHON_QUALITY_PY36_EXTRA_ROOTS = tuple(_DEFAULT_PYTHON_QUALITY_PY36_EXTRA_ROOTS)
+
+POLICY_GATE_IMPORT_LINTER_MODES = tuple(_DEFAULT_POLICY_GATE_IMPORT_LINTER_MODES)
+POLICY_GATE_BANDIT_MODES = tuple(_DEFAULT_POLICY_GATE_BANDIT_MODES)
+POLICY_GATE_PIP_AUDIT_MODES = tuple(_DEFAULT_POLICY_GATE_PIP_AUDIT_MODES)
 
 _LINT_POLICY_LOADED = _load_policy()

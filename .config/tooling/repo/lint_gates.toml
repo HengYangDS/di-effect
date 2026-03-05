@@ -57,3 +57,28 @@ batch_size = 200
 
 [doc_links]
 default_root = "."
+
+[python_quality]
+ruff_scope = [
+  "packages",
+  "scripts",
+  "tests",
+  "examples",
+  "tools",
+  "docs",
+  "conftest.py",
+  "sitecustomize.py",
+]
+docstring_target_dirs = [
+  "packages",
+  "scripts",
+  "tools",
+  "examples",
+]
+changed_package_roots = ["packages"]
+py36_extra_roots = ["examples", "tests", "scripts"]
+
+[policy_gates]
+import_linter_modes = ["local", "full", "scheduled"]
+bandit_modes = ["scheduled"]
+pip_audit_modes = ["scheduled"]
