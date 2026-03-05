@@ -38,6 +38,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_CONFIG = MARKDOWNLINT_CONFIG
+MARKDOWNLINT_NPX_PACKAGE = 'markdownlint-cli2@0.16.0'
 CACHE_ENV = 'DI_EFFECT_MARKDOWN_LINT_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_MARKDOWN_LINT_CACHE_PATH'
 CACHE_VERSION = 1
@@ -211,9 +212,12 @@ def _select_command() -> Sequence[str]:
         Sequence[str]: Command tokens.
     """
     cmd = resolve_npx_command(
-        'markdownlint-cli2',
+        MARKDOWNLINT_NPX_PACKAGE,
         exec_name='markdownlint-cli2',
-        install_hint='Install it with npm or ensure npx can fetch it.',
+        install_hint=(
+            'Install markdownlint-cli2 globally or ensure npx can fetch '
+            f'{MARKDOWNLINT_NPX_PACKAGE}.'
+        ),
     )
     if len(cmd) == 1:
         return _wrap_cmd(cmd[0])

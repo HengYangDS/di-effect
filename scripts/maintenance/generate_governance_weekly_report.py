@@ -1,0 +1,403 @@
+"""Generate weekly section-governance trend reports."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Optional
+
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.logging.formatting import utc_now
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_ATLAS_PATH
+from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_BASELINE_PATH
+from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_CONFIG_PATH
+from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_HISTORY_PATH
+from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_HOTSPOT_LIMIT
+from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_WEEKLY_JSON_PATH
+from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_WEEKLY_MD_PATH
+from di_effect_tooling.repo.paths.output import ensure_output_file
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Generate weekly section-governance report.', add_completion=False)
+
+ATLAS_OPTION = typer.Option(
+    Path(SECTION_GOVERNANCE_ATLAS_PATH),
+    '--atlas-path',
+    help='Section-governance atlas JSON path.',
+)
+BASELINE_OPTION = typer.Option(
+    Path(SECTION_GOVERNANCE_BASELINE_PATH),
+    '--baseline-path',
+    help='Section-governance regression baseline path.',
+)
+CONFIG_OPTION_PATH = typer.Option(
+    Path(SECTION_GOVERNANCE_CONFIG_PATH),
+    '--section-config',
+    help='Section-governance policy config path.',
+)
+OUTPUT_JSON_OPTION = typer.Option(
+    Path(SECTION_GOVERNANCE_WEEKLY_JSON_PATH),
+    '--output',
+    help='Weekly JSON report path.',
+)
+OUTPUT_MD_OPTION = typer.Option(
+    Path(SECTION_GOVERNANCE_WEEKLY_MD_PATH),
+    '--output-md',
+    help='Weekly Markdown report path.',
+)
+HISTORY_OPTION = typer.Option(
+    Path(SECTION_GOVERNANCE_HISTORY_PATH),
+    '--history-path',
+    help='Weekly history JSONL path.',
+)
+HOTSPOT_LIMIT_OPTION = typer.Option(
+    SECTION_GOVERNANCE_HOTSPOT_LIMIT,
+    '--hotspot-limit',
+    help='Maximum number of directory hotspots to report.',
+)
+CHANGED_ONLY_OPTION = typer.Option(
+    False,
+    '--changed-only',
+    help='Run section governance only for changed files.',
+)
+BASE_OPTION = typer.Option(
+    None,
+    '--base',
+    help='Base ref for --changed-only.',
+)
+HEAD_OPTION = typer.Option(
+    None,
+    '--head',
+    help='Head ref for --changed-only.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    atlas_path: Path = ATLAS_OPTION,
+    baseline_path: Path = BASELINE_OPTION,
+    section_config: Path = CONFIG_OPTION_PATH,
+    output: Path = OUTPUT_JSON_OPTION,
+    output_md: Path = OUTPUT_MD_OPTION,
+    history_path: Path = HISTORY_OPTION,
+    hotspot_limit: int = HOTSPOT_LIMIT_OPTION,
+    changed_only: bool = CHANGED_ONLY_OPTION,
+    base: Optional[str] = BASE_OPTION,
+    head: Optional[str] = HEAD_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run section governance and emit weekly trend reports."""
+    args = SimpleNamespace(
+        atlas_path=atlas_path,
+        baseline_path=baseline_path,
+        section_config=section_config,
+        output=output,
+        output_md=output_md,
+        history_path=history_path,
+        hotspot_limit=hotspot_limit,
+        changed_only=changed_only,
+        base=base,
+        head=head,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _abs_path(root: Path, path: Path) -> Path:
+    """Resolve path against repository root."""
+    return path if path.is_absolute() else (root / path)
+
+
+def _run_section_governance(
+    *,
+    root: Path,
+    atlas_path: Path,
+    baseline_path: Path,
+    section_config: Path,
+    changed_only: bool,
+    base: Optional[str],
+    head: Optional[str],
+) -> int:
+    """Execute section-governance check and emit atlas payload."""
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_section_governance',
+        '--check',
+        '--warn-only',
+        '--config',
+        section_config.as_posix(),
+        '--atlas-out',
+        atlas_path.as_posix(),
+        '--trend-baseline',
+        baseline_path.as_posix(),
+    ]
+    if changed_only:
+        command.append('--changed-only')
+        if base:
+            command.extend(['--base', base])
+        if head:
+            command.extend(['--head', head])
+    result = run_command(command, cwd=root)
+    return int(result.returncode)
+
+
+def _load_json(path: Path) -> Dict[str, object]:
+    """Load JSON payload from path."""
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(read_text(path, encoding='utf-8', errors='replace'))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _directory_hotspots(atlas: Dict[str, object], *, limit: int) -> List[Dict[str, object]]:
+    """Compute directory hotspots sorted by violation density."""
+    directories = atlas.get('directories')
+    if not isinstance(directories, dict):
+        return []
+    rows: List[Dict[str, object]] = []
+    for directory, metrics in directories.items():
+        if not isinstance(directory, str) or not isinstance(metrics, dict):
+            continue
+        violating = int(metrics.get('violating_files', 0))
+        violations = int(metrics.get('violations', 0))
+        if violating == 0 and violations == 0:
+            continue
+        rows.append(
+            {
+                'directory': directory,
+                'violating_files': violating,
+                'violations': violations,
+                'sectioned_files': int(metrics.get('sectioned_files', 0)),
+            }
+        )
+    rows.sort(
+        key=lambda row: (-int(row['violations']), -int(row['violating_files']), row['directory'])
+    )
+    return rows[: max(limit, 1)]
+
+
+def _load_history(path: Path) -> List[Dict[str, object]]:
+    """Load JSONL history payload."""
+    if not path.exists():
+        return []
+    entries: List[Dict[str, object]] = []
+    for line in read_text(path, encoding='utf-8', errors='replace').splitlines():
+        token = line.strip()
+        if not token:
+            continue
+        try:
+            payload = json.loads(token)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(payload, dict):
+            entries.append(payload)
+    return entries
+
+
+def _append_history(path: Path, entry: Dict[str, object]) -> None:
+    """Append a JSONL history entry."""
+    output_path = ensure_output_file(path)
+    with output_path.open('a', encoding='utf-8') as handle:
+        handle.write(json.dumps(entry, sort_keys=True) + '\n')
+
+
+def _build_weekly_payload(
+    atlas: Dict[str, object],
+    *,
+    generated_at: str,
+    gate_exit_code: int,
+    hotspot_limit: int,
+    previous: Optional[Dict[str, object]],
+) -> Dict[str, object]:
+    """Build weekly report payload."""
+    summary = atlas.get('summary') if isinstance(atlas.get('summary'), dict) else {}
+    trend = atlas.get('trend') if isinstance(atlas.get('trend'), dict) else {}
+    current_violations = int(summary.get('violations', 0))
+    current_violating_files = int(summary.get('violating_files', 0))
+    previous_violations = int((previous or {}).get('violations', 0))
+    previous_violating_files = int((previous or {}).get('violating_files', 0))
+    return {
+        'generated_at_utc': generated_at,
+        'gate_exit_code': gate_exit_code,
+        'summary': summary,
+        'trend': trend,
+        'delta': {
+            'violations': current_violations - previous_violations,
+            'violating_files': current_violating_files - previous_violating_files,
+        },
+        'hotspots': _directory_hotspots(atlas, limit=hotspot_limit),
+    }
+
+
+def _render_markdown(report: Dict[str, object]) -> str:
+    """Render weekly report Markdown."""
+    summary = report.get('summary', {})
+    trend = report.get('trend', {})
+    delta = report.get('delta', {})
+    hotspots = list(report.get('hotspots', []))
+    lines = [
+        '# Section Governance Weekly Report',
+        '',
+        '- Generated at (UTC): {0}'.format(report.get('generated_at_utc', 'unknown')),
+        '- Gate exit code: {0}'.format(report.get('gate_exit_code', 1)),
+        '- Regressed: {0}'.format('yes' if bool(trend.get('has_regression')) else 'no'),
+        '',
+        '---',
+        '',
+        '## Snapshot',
+        '',
+        '| Metric | Value |',
+        '| --- | ---: |',
+        '| Files scanned | {0} |'.format(int(summary.get('files', 0))),
+        '| Sectioned files | {0} |'.format(int(summary.get('sectioned_files', 0))),
+        '| Violating files | {0} |'.format(int(summary.get('violating_files', 0))),
+        '| Violations | {0} |'.format(int(summary.get('violations', 0))),
+        '| Delta violations | {0} |'.format(int(delta.get('violations', 0))),
+        '| Delta violating files | {0} |'.format(int(delta.get('violating_files', 0))),
+        '',
+        '---',
+        '',
+        '## Hotspots',
+        '',
+    ]
+    if not hotspots:
+        lines.append('No violating directories in this run.')
+    else:
+        lines.extend(
+            [
+                '| Directory | Violating Files | Violations | Sectioned Files |',
+                '| --- | ---: | ---: | ---: |',
+            ]
+        )
+        for row in hotspots:
+            lines.append(
+                '| `{0}` | {1} | {2} | {3} |'.format(
+                    row.get('directory', '.'),
+                    int(row.get('violating_files', 0)),
+                    int(row.get('violations', 0)),
+                    int(row.get('sectioned_files', 0)),
+                )
+            )
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Governance Actions',
+            '',
+            '1. Keep `section_governance.toml` and exception registry synchronized with repo scope.',
+            '1. Run `python -m scripts.maintenance.scaffold_section_headers --changed-only` before gate runs.',
+            '1. Keep this weekly report and governance scorecard archived for trend review.',
+            '',
+        ]
+    )
+    return '\n'.join(lines)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute weekly report generation."""
+    root = repo_root()
+    atlas_path = _abs_path(root, args.atlas_path)
+    baseline_path = _abs_path(root, args.baseline_path)
+    section_config = _abs_path(root, args.section_config)
+    output_json = _abs_path(root, args.output)
+    output_md = _abs_path(root, args.output_md)
+    history_path = _abs_path(root, args.history_path)
+
+    gate_exit_code = _run_section_governance(
+        root=root,
+        atlas_path=atlas_path,
+        baseline_path=baseline_path,
+        section_config=section_config,
+        changed_only=bool(args.changed_only),
+        base=args.base,
+        head=args.head,
+    )
+    atlas = _load_json(atlas_path)
+    if not atlas:
+        emit_line(
+            'Failed to load section-governance atlas: {0}'.format(atlas_path), file=sys.stderr
+        )
+        return 1
+
+    history = _load_history(history_path)
+    previous = history[-1] if history else None
+    generated_at = utc_now()
+    report = _build_weekly_payload(
+        atlas,
+        generated_at=generated_at,
+        gate_exit_code=gate_exit_code,
+        hotspot_limit=int(args.hotspot_limit),
+        previous=previous if isinstance(previous, dict) else None,
+    )
+    _append_history(
+        history_path,
+        {
+            'generated_at_utc': generated_at,
+            'violations': int(report.get('summary', {}).get('violations', 0)),
+            'violating_files': int(report.get('summary', {}).get('violating_files', 0)),
+            'files': int(report.get('summary', {}).get('files', 0)),
+        },
+    )
+    write_text(ensure_output_file(output_json), json.dumps(report, indent=2, sort_keys=True) + '\n')
+    write_text(ensure_output_file(output_md), _render_markdown(report))
+    emit_line('Governance weekly report generated: {0} and {1}'.format(output_json, output_md))
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Run CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

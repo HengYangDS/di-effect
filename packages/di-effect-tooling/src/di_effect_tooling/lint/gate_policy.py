@@ -38,6 +38,9 @@ __all__ = [
     'POLICY_GATE_BANDIT_MODES',
     'POLICY_GATE_IMPORT_LINTER_MODES',
     'POLICY_GATE_PIP_AUDIT_MODES',
+    'QUALITY_INVENTORY_OUTPUT_JSON',
+    'QUALITY_INVENTORY_OUTPUT_MD',
+    'QUALITY_INVENTORY_POLICY_MODES',
     'PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS',
     'PYTHON_QUALITY_DOCSTRING_TARGET_DIRS',
     'PYTHON_QUALITY_PY36_EXTRA_ROOTS',
@@ -126,6 +129,10 @@ _DEFAULT_PYTHON_QUALITY_PY36_EXTRA_ROOTS = ('examples', 'tests', 'scripts')
 _DEFAULT_POLICY_GATE_IMPORT_LINTER_MODES = ('local', 'full', 'scheduled')
 _DEFAULT_POLICY_GATE_BANDIT_MODES = ('scheduled',)
 _DEFAULT_POLICY_GATE_PIP_AUDIT_MODES = ('scheduled',)
+
+_DEFAULT_QUALITY_INVENTORY_OUTPUT_JSON = 'docs/_generated/quality_tooling_inventory.json'
+_DEFAULT_QUALITY_INVENTORY_OUTPUT_MD = 'docs/_generated/quality_tooling_inventory.md'
+_DEFAULT_QUALITY_INVENTORY_POLICY_MODES = ('full', 'scheduled')
 
 # ============================================================================
 # Private Helpers
@@ -219,6 +226,9 @@ def _apply_payload(payload: dict) -> None:  # noqa: PLR0915
     global POLICY_GATE_IMPORT_LINTER_MODES  # noqa: PLW0603
     global POLICY_GATE_BANDIT_MODES  # noqa: PLW0603
     global POLICY_GATE_PIP_AUDIT_MODES  # noqa: PLW0603
+    global QUALITY_INVENTORY_OUTPUT_JSON  # noqa: PLW0603
+    global QUALITY_INVENTORY_OUTPUT_MD  # noqa: PLW0603
+    global QUALITY_INVENTORY_POLICY_MODES  # noqa: PLW0603
 
     doc_checks = payload.get('doc_checks')
     if isinstance(doc_checks, dict):
@@ -336,6 +346,23 @@ def _apply_payload(payload: dict) -> None:  # noqa: PLR0915
             fallback=_DEFAULT_POLICY_GATE_PIP_AUDIT_MODES,
         )
 
+    quality_inventory = payload.get('quality_inventory')
+    if isinstance(quality_inventory, dict):
+        raw_json = quality_inventory.get('output_json')
+        if isinstance(raw_json, str):
+            token = normalize_rel_path(raw_json)
+            if token:
+                QUALITY_INVENTORY_OUTPUT_JSON = token
+        raw_md = quality_inventory.get('output_md')
+        if isinstance(raw_md, str):
+            token = normalize_rel_path(raw_md)
+            if token:
+                QUALITY_INVENTORY_OUTPUT_MD = token
+        QUALITY_INVENTORY_POLICY_MODES = _as_modes(
+            quality_inventory.get('policy_modes'),
+            fallback=_DEFAULT_QUALITY_INVENTORY_POLICY_MODES,
+        )
+
 
 def _load_policy() -> bool:
     payload = load_toml_policy(
@@ -380,5 +407,9 @@ PYTHON_QUALITY_PY36_EXTRA_ROOTS = tuple(_DEFAULT_PYTHON_QUALITY_PY36_EXTRA_ROOTS
 POLICY_GATE_IMPORT_LINTER_MODES = tuple(_DEFAULT_POLICY_GATE_IMPORT_LINTER_MODES)
 POLICY_GATE_BANDIT_MODES = tuple(_DEFAULT_POLICY_GATE_BANDIT_MODES)
 POLICY_GATE_PIP_AUDIT_MODES = tuple(_DEFAULT_POLICY_GATE_PIP_AUDIT_MODES)
+
+QUALITY_INVENTORY_OUTPUT_JSON = _DEFAULT_QUALITY_INVENTORY_OUTPUT_JSON
+QUALITY_INVENTORY_OUTPUT_MD = _DEFAULT_QUALITY_INVENTORY_OUTPUT_MD
+QUALITY_INVENTORY_POLICY_MODES = tuple(_DEFAULT_QUALITY_INVENTORY_POLICY_MODES)
 
 _LINT_POLICY_LOADED = _load_policy()

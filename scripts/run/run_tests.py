@@ -47,6 +47,7 @@ from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _ADDOPTS_ENV = 'DI_EFFECT_TEST_ADDOPTS'
+_REPORT_DIR_FALLBACK = Path('/tmp/di-effect/reports/tests')
 
 _DEFAULTS = SimpleNamespace(
     pytest_args=None,
@@ -628,6 +629,18 @@ def _build_pytest_args(
     return pytest_args, artifacts
 
 
+def _is_writable_dir(path: Path) -> bool:
+    """Return True when a directory can be created and written."""
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / '.write-probe'
+        probe.write_text('probe', encoding='utf-8')
+        probe.unlink(missing_ok=True)
+    except OSError:
+        return False
+    return True
+
+
 def _configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Optional[Path]:
     """Configure report output environment variables."""
     if args.no_report:
@@ -635,7 +648,13 @@ def _configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Opti
     report_dir = Path(args.report_dir) if args.report_dir else root / 'var' / 'reports' / 'tests'
     if not report_dir.is_absolute():
         report_dir = root / report_dir
-    report_dir.mkdir(parents=True, exist_ok=True)
+    if not _is_writable_dir(report_dir):
+        if not _is_writable_dir(_REPORT_DIR_FALLBACK):
+            raise OSError(
+                'Unable to write test reports to either '
+                f'{report_dir.as_posix()} or {_REPORT_DIR_FALLBACK.as_posix()}'
+            )
+        report_dir = _REPORT_DIR_FALLBACK
     env['DI_EFFECT_TEST_REPORT'] = '1'
     env['DI_EFFECT_TEST_REPORT_DIR'] = str(report_dir)
     if args.report_name:

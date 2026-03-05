@@ -1,0 +1,11 @@
+# ============================================================================
+# Package Metadata Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[defaults]
+canonical_package = "di-effect-core"

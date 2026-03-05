@@ -1,0 +1,854 @@
+"""Generate quality tooling inventory artifacts.
+
+Responsibility: Build a comprehensive quality-tool inventory from live repo entrypoints.
+Usage: Generate/update JSON and Markdown inventory artifacts; supports --check drift mode.
+Boundary: Read repository metadata and command plans; does not execute quality gates.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.logging.formatting import utc_now
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
+from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_POLICY_MODES = ('local', 'full', 'scheduled')
+_PRE_COMMIT_PATH = Path('.pre-commit-config.yaml')
+_JUSTFILE_PATH = Path('justfile')
+_LINT_CONFIG_ROOT = Path('.config/lint')
+_CHECKS_ROOT = Path('scripts/checks')
+_RUN_ROOT = Path('scripts/run')
+_RUN_POLICY_SCRIPT = Path('scripts/run/run_policy.py')
+
+_RECIPE_LINE_RE = re.compile(r'^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:]+)?:\s*$')
+_QUALITY_RECIPE_TOKENS = (
+    'check',
+    'lint',
+    'format',
+    'policy',
+    'quality',
+    'governance',
+    'precommit',
+    'doc',
+    'type',
+    'compliance',
+    'security',
+)
+_QUALITY_COMMAND_TOKENS = (
+    'scripts/checks/',
+    'scripts/checks.',
+    'scripts/run/run_',
+    'scripts.run.run_',
+    'ruff',
+    'mypy',
+    'ty',
+    'pre_commit',
+    'bandit',
+    'pip_audit',
+    'import_linter',
+    'markdownlint',
+    'mdformat',
+    'docformatter',
+    'pydoclint',
+    'docstr_coverage',
+    'vale',
+    'codespell',
+    'yamllint',
+    'taplo',
+    'spectral',
+    'gitleaks',
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Generate quality tooling inventory artifacts.', add_completion=False)
+
+OUTPUT_OPTION = typer.Option(
+    Path(QUALITY_INVENTORY_OUTPUT_JSON),
+    '--output',
+    help='Output JSON artifact path.',
+)
+OUTPUT_MD_OPTION = typer.Option(
+    Path(QUALITY_INVENTORY_OUTPUT_MD),
+    '--output-md',
+    help='Output Markdown artifact path.',
+)
+CHECK_OPTION = typer.Option(
+    False,
+    '--check',
+    help='Check that inventory artifacts are up to date.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    output: Path = OUTPUT_OPTION,
+    output_md: Path = OUTPUT_MD_OPTION,
+    check: bool = CHECK_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Generate quality tooling inventory JSON/Markdown artifacts."""
+    args = SimpleNamespace(output=output, output_md=output_md, check=check)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _safe_string(value: object) -> str:
+    """Return normalized string representation."""
+    if not isinstance(value, str):
+        return ''
+    return value.strip()
+
+
+def _string_list(value: object) -> List[str]:
+    """Return list of non-empty strings."""
+    if not isinstance(value, list):
+        return []
+    items: List[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            continue
+        token = item.strip()
+        if token:
+            items.append(token)
+    return items
+
+
+def _normalize_script_token(token: str) -> str:
+    """Normalize a script/module token into a repo-relative script path."""
+    cleaned = token.strip().replace('\\', '/')
+    if cleaned.endswith('.py'):
+        return cleaned
+    if cleaned.startswith('scripts.'):
+        return cleaned.replace('.', '/') + '.py'
+    return cleaned
+
+
+def _extract_tool_token(command: Sequence[str]) -> str:
+    """Extract a tool token from a command sequence."""
+    if not command:
+        return ''
+    if len(command) >= 3 and command[1] == '-m':
+        return _safe_string(command[2])
+    if len(command) >= 2 and command[1].endswith('.py'):
+        return _normalize_script_token(command[1])
+    executable = Path(_safe_string(command[0])).name
+    return executable
+
+
+def _command_to_script_paths(command: Sequence[str]) -> List[str]:
+    """Extract referenced repository script paths from a command."""
+    paths: List[str] = []
+    for token in command:
+        normalized = _normalize_script_token(token)
+        if normalized.startswith('scripts/') and normalized.endswith('.py'):
+            paths.append(normalized)
+    if len(command) >= 3 and command[1] == '-m':
+        module_path = _normalize_script_token(command[2])
+        if module_path.startswith('scripts/') and module_path.endswith('.py'):
+            paths.append(module_path)
+    unique = sorted({path for path in paths})
+    return unique
+
+
+def _run_policy_list(root: Path, mode: str) -> dict:
+    """Run run_policy --list --json for a specific mode."""
+    command = [
+        sys.executable,
+        str(_RUN_POLICY_SCRIPT.as_posix()),
+        '--list',
+        '--json',
+        '--mode',
+        mode,
+    ]
+    completed = subprocess.run(
+        command,
+        cwd=str(root),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        error = completed.stderr.strip() or completed.stdout.strip() or 'unknown error'
+        raise RuntimeError('run_policy --list failed for mode {0}: {1}'.format(mode, error))
+    payload = _parse_json_payload(completed.stdout)
+    if not isinstance(payload, dict):
+        raise RuntimeError('run_policy --list produced invalid JSON payload for mode {0}'.format(mode))
+    return payload
+
+
+def _parse_json_payload(raw: str) -> object:
+    """Parse JSON payload, tolerating surrounding log lines."""
+    text = raw.strip()
+    if not text:
+        raise ValueError('empty JSON payload')
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find('{')
+        end = text.rfind('}')
+        if start == -1 or end < start:
+            raise
+        return json.loads(text[start : end + 1])
+
+
+def _collect_policy_inventory(root: Path) -> Dict[str, object]:
+    """Collect policy gate inventory across canonical modes."""
+    entries_by_key: Dict[str, Dict[str, object]] = {}
+    mode_summaries: List[Dict[str, object]] = []
+    for mode in _POLICY_MODES:
+        payload = _run_policy_list(root, mode)
+        steps = payload.get('steps')
+        if not isinstance(steps, list):
+            continue
+        mode_summaries.append(
+            {
+                'mode': mode,
+                'step_count': len(steps),
+                'will_run_count': sum(1 for step in steps if bool(step.get('will_run'))),
+            }
+        )
+        for step in steps:
+            if not isinstance(step, dict):
+                continue
+            label = _safe_string(step.get('label'))
+            command = _string_list(step.get('command'))
+            if not label or not command:
+                continue
+            key = json.dumps({'label': label, 'command': command}, sort_keys=True)
+            item = entries_by_key.get(key)
+            if item is None:
+                item = {
+                    'label': label,
+                    'command': command,
+                    'requires': sorted(set(_string_list(step.get('requires')))),
+                    'modes_defined': sorted(set(_string_list(step.get('modes')))),
+                    'modes_listed': set(),
+                    'modes_will_run': set(),
+                    'tool': _extract_tool_token(command),
+                    'script_paths': _command_to_script_paths(command),
+                }
+                entries_by_key[key] = item
+            item['modes_listed'].add(mode)
+            if bool(step.get('will_run')):
+                item['modes_will_run'].add(mode)
+    entries: List[Dict[str, object]] = []
+    for item in entries_by_key.values():
+        entries.append(
+            {
+                'label': item['label'],
+                'command': item['command'],
+                'requires': item['requires'],
+                'modes_defined': item['modes_defined'],
+                'modes_listed': sorted(item['modes_listed']),
+                'modes_will_run': sorted(item['modes_will_run']),
+                'tool': item['tool'],
+                'script_paths': item['script_paths'],
+            }
+        )
+    entries.sort(key=lambda row: (str(row['label']), ' '.join(row['command'])))
+    tools = sorted({str(item['tool']) for item in entries if str(item['tool'])})
+    return {
+        'modes': list(_POLICY_MODES),
+        'mode_summaries': mode_summaries,
+        'step_count': len(entries),
+        'tool_count': len(tools),
+        'tools': tools,
+        'steps': entries,
+    }
+
+
+def _load_pre_commit_payload(root: Path) -> dict:
+    """Load pre-commit YAML payload."""
+    path = root / _PRE_COMMIT_PATH
+    if not path.exists():
+        return {}
+    try:
+        import yaml  # type: ignore[import-untyped]
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError('PyYAML is required to parse .pre-commit-config.yaml: {0}'.format(exc))
+    raw = read_text(path, encoding='utf-8', errors='replace')
+    payload = yaml.safe_load(raw)
+    return payload if isinstance(payload, dict) else {}
+
+
+def _hook_tool_token(hook: Dict[str, object]) -> str:
+    """Return a representative tool token for a pre-commit hook."""
+    hook_id = _safe_string(hook.get('id'))
+    entry = _safe_string(hook.get('entry'))
+    if entry:
+        module_match = re.search(r'python\s+-m\s+([A-Za-z0-9_\.]+)', entry)
+        if module_match:
+            return module_match.group(1)
+        if 'scripts/' in entry:
+            script_match = re.search(r'(scripts/[A-Za-z0-9_\-\/]+\.py)', entry)
+            if script_match:
+                return script_match.group(1)
+        first = entry.split()
+        if first:
+            return first[0]
+    return hook_id
+
+
+def _collect_pre_commit_inventory(root: Path) -> Dict[str, object]:
+    """Collect pre-commit hook inventory."""
+    payload = _load_pre_commit_payload(root)
+    repos = payload.get('repos')
+    hooks_payload: List[Dict[str, object]] = []
+    if isinstance(repos, list):
+        for repo_item in repos:
+            if not isinstance(repo_item, dict):
+                continue
+            repo = _safe_string(repo_item.get('repo'))
+            rev = _safe_string(repo_item.get('rev'))
+            hooks = repo_item.get('hooks')
+            if not isinstance(hooks, list):
+                continue
+            for hook_item in hooks:
+                if not isinstance(hook_item, dict):
+                    continue
+                hook_id = _safe_string(hook_item.get('id'))
+                if not hook_id:
+                    continue
+                entry = _safe_string(hook_item.get('entry'))
+                name = _safe_string(hook_item.get('name'))
+                alias = _safe_string(hook_item.get('alias'))
+                stages = _string_list(hook_item.get('stages'))
+                files = _safe_string(hook_item.get('files'))
+                language = _safe_string(hook_item.get('language'))
+                hooks_payload.append(
+                    {
+                        'repo': repo,
+                        'rev': rev,
+                        'id': hook_id,
+                        'name': name,
+                        'alias': alias,
+                        'entry': entry,
+                        'language': language,
+                        'files': files,
+                        'stages': stages,
+                        'tool': _hook_tool_token(hook_item),
+                    }
+                )
+    hooks_payload.sort(key=lambda item: (item['repo'], item['id'], item['entry']))
+    tools = sorted({item['tool'] for item in hooks_payload if item.get('tool')})
+    return {
+        'hook_count': len(hooks_payload),
+        'tool_count': len(tools),
+        'tools': tools,
+        'hooks': hooks_payload,
+    }
+
+
+def _parse_justfile_recipes(content: str) -> Dict[str, List[str]]:
+    """Parse recipe->command mapping from justfile content."""
+    recipes: Dict[str, List[str]] = {}
+    current: Optional[str] = None
+    for raw in content.splitlines():
+        line = raw.rstrip()
+        stripped = line.strip()
+        if not stripped or stripped.startswith('#'):
+            continue
+        if line.startswith((' ', '\t')):
+            if current is None:
+                continue
+            command = stripped[1:].strip() if stripped.startswith('@') else stripped
+            if command:
+                recipes[current].append(command)
+            continue
+        current = None
+        if ':=' in line:
+            continue
+        match = _RECIPE_LINE_RE.match(line)
+        if not match:
+            continue
+        name = match.group(1)
+        recipes.setdefault(name, [])
+        current = name
+    return recipes
+
+
+def _is_quality_recipe(name: str, commands: Sequence[str]) -> bool:
+    """Return True when a just recipe is quality-oriented."""
+    lowered_name = name.lower()
+    if any(token in lowered_name for token in _QUALITY_RECIPE_TOKENS):
+        return True
+    body = '\n'.join(commands).lower()
+    return any(token in body for token in _QUALITY_COMMAND_TOKENS)
+
+
+def _command_tool_token(command: str) -> str:
+    """Extract a representative tool token from a shell command line."""
+    module_match = re.search(r'python\s+-m\s+([A-Za-z0-9_\.]+)', command)
+    if module_match:
+        return module_match.group(1)
+    script_match = re.search(r'(scripts/[A-Za-z0-9_\-\/]+\.py)', command)
+    if script_match:
+        return script_match.group(1)
+    words = command.split()
+    if not words:
+        return ''
+    return words[0]
+
+
+def _collect_justfile_inventory(root: Path) -> Dict[str, object]:
+    """Collect quality-relevant justfile recipes and commands."""
+    path = root / _JUSTFILE_PATH
+    if not path.exists():
+        return {'recipe_count': 0, 'command_count': 0, 'tools': [], 'recipes': []}
+    content = read_text(path, encoding='utf-8', errors='replace')
+    recipe_map = _parse_justfile_recipes(content)
+    recipes: List[Dict[str, object]] = []
+    tools = set()
+    for name in sorted(recipe_map):
+        commands = recipe_map[name]
+        if not _is_quality_recipe(name, commands):
+            continue
+        command_items = []
+        for command in commands:
+            tool = _command_tool_token(command)
+            if tool:
+                tools.add(tool)
+            command_items.append({'command': command, 'tool': tool})
+        recipes.append({'name': name, 'commands': command_items})
+    command_count = sum(len(item['commands']) for item in recipes)
+    return {
+        'recipe_count': len(recipes),
+        'command_count': command_count,
+        'tools': sorted(tools),
+        'recipes': recipes,
+    }
+
+
+def _collect_lint_config_inventory(root: Path) -> Dict[str, object]:
+    """Collect lint configuration files under .config/lint."""
+    lint_root = root / _LINT_CONFIG_ROOT
+    files: List[str] = []
+    if lint_root.exists():
+        for path in sorted(lint_root.rglob('*')):
+            if not path.is_file():
+                continue
+            files.append(path.relative_to(root).as_posix())
+    return {'file_count': len(files), 'files': files}
+
+
+def _collect_script_inventory(
+    root: Path,
+    policy_inventory: Dict[str, object],
+    pre_commit_inventory: Dict[str, object],
+    justfile_inventory: Dict[str, object],
+) -> Dict[str, object]:
+    """Collect script coverage inventory for checks/run wrappers."""
+    check_scripts = sorted(
+        path.relative_to(root).as_posix()
+        for path in (root / _CHECKS_ROOT).glob('*.py')
+        if path.is_file()
+    )
+    run_scripts = sorted(
+        path.relative_to(root).as_posix()
+        for path in (root / _RUN_ROOT).glob('run_*.py')
+        if path.is_file()
+    )
+    referenced = set()
+    for step in policy_inventory.get('steps', []):
+        if not isinstance(step, dict):
+            continue
+        for script_path in _string_list(step.get('script_paths')):
+            referenced.add(script_path)
+    for hook in pre_commit_inventory.get('hooks', []):
+        if not isinstance(hook, dict):
+            continue
+        token = _safe_string(hook.get('tool'))
+        token = _normalize_script_token(token)
+        if token.startswith('scripts/') and token.endswith('.py'):
+            referenced.add(token)
+    for recipe in justfile_inventory.get('recipes', []):
+        if not isinstance(recipe, dict):
+            continue
+        commands = recipe.get('commands')
+        if not isinstance(commands, list):
+            continue
+        for command_item in commands:
+            if not isinstance(command_item, dict):
+                continue
+            token = _safe_string(command_item.get('tool'))
+            token = _normalize_script_token(token)
+            if token.startswith('scripts/') and token.endswith('.py'):
+                referenced.add(token)
+    missing_checks = [path for path in check_scripts if path not in referenced]
+    missing_runs = [path for path in run_scripts if path not in referenced]
+    return {
+        'check_script_count': len(check_scripts),
+        'run_script_count': len(run_scripts),
+        'referenced_script_count': len(referenced),
+        'check_scripts': check_scripts,
+        'run_scripts': run_scripts,
+        'uncovered_check_scripts': missing_checks,
+        'uncovered_run_scripts': missing_runs,
+    }
+
+
+def _build_payload(root: Path) -> Dict[str, object]:
+    """Build quality tooling inventory payload."""
+    policy_inventory = _collect_policy_inventory(root)
+    pre_commit_inventory = _collect_pre_commit_inventory(root)
+    justfile_inventory = _collect_justfile_inventory(root)
+    lint_config_inventory = _collect_lint_config_inventory(root)
+    script_inventory = _collect_script_inventory(
+        root,
+        policy_inventory=policy_inventory,
+        pre_commit_inventory=pre_commit_inventory,
+        justfile_inventory=justfile_inventory,
+    )
+    summary = {
+        'policy_step_count': int(policy_inventory.get('step_count', 0)),
+        'policy_tool_count': int(policy_inventory.get('tool_count', 0)),
+        'pre_commit_hook_count': int(pre_commit_inventory.get('hook_count', 0)),
+        'pre_commit_tool_count': int(pre_commit_inventory.get('tool_count', 0)),
+        'just_recipe_count': int(justfile_inventory.get('recipe_count', 0)),
+        'just_command_count': int(justfile_inventory.get('command_count', 0)),
+        'lint_config_file_count': int(lint_config_inventory.get('file_count', 0)),
+        'check_script_count': int(script_inventory.get('check_script_count', 0)),
+        'run_script_count': int(script_inventory.get('run_script_count', 0)),
+        'uncovered_check_script_count': len(script_inventory.get('uncovered_check_scripts', [])),
+        'uncovered_run_script_count': len(script_inventory.get('uncovered_run_scripts', [])),
+    }
+    return {
+        'generated_at_utc': utc_now(),
+        'summary': summary,
+        'policy': policy_inventory,
+        'pre_commit': pre_commit_inventory,
+        'justfile': justfile_inventory,
+        'lint_configs': lint_config_inventory,
+        'script_coverage': script_inventory,
+    }
+
+
+def _table_cell(value: str) -> str:
+    """Escape markdown table cell."""
+    return value.replace('|', '\\|')
+
+
+def _render_markdown(payload: Dict[str, object]) -> str:
+    """Render payload to Markdown."""
+    summary = payload.get('summary', {})
+    policy = payload.get('policy', {})
+    pre_commit = payload.get('pre_commit', {})
+    justfile = payload.get('justfile', {})
+    lint_configs = payload.get('lint_configs', {})
+    coverage = payload.get('script_coverage', {})
+
+    lines = [
+        '# Quality Tooling Inventory',
+        '',
+        '- Generated at (UTC): {0}'.format(payload.get('generated_at_utc', 'unknown')),
+        '- Policy steps: {0}'.format(summary.get('policy_step_count', 0)),
+        '- Policy tools: {0}'.format(summary.get('policy_tool_count', 0)),
+        '- Pre-commit hooks: {0}'.format(summary.get('pre_commit_hook_count', 0)),
+        '- Pre-commit tools: {0}'.format(summary.get('pre_commit_tool_count', 0)),
+        '- just recipes (quality): {0}'.format(summary.get('just_recipe_count', 0)),
+        '- just commands (quality): {0}'.format(summary.get('just_command_count', 0)),
+        '- lint config files: {0}'.format(summary.get('lint_config_file_count', 0)),
+        '- uncovered check scripts: {0}'.format(summary.get('uncovered_check_script_count', 0)),
+        '- uncovered run scripts: {0}'.format(summary.get('uncovered_run_script_count', 0)),
+        '',
+        '---',
+        '',
+        '## Policy Mode Summary',
+        '',
+        '| Mode | Listed Steps | Will Run Steps |',
+        '| --- | ---: | ---: |',
+    ]
+    for item in policy.get('mode_summaries', []):
+        if not isinstance(item, dict):
+            continue
+        lines.append(
+            '| {0} | {1} | {2} |'.format(
+                item.get('mode', ''),
+                item.get('step_count', 0),
+                item.get('will_run_count', 0),
+            )
+        )
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Policy Steps',
+            '',
+            '| Label | Tool | Will Run Modes | Requires | Command |',
+            '| --- | --- | --- | --- | --- |',
+        ]
+    )
+    for step in policy.get('steps', []):
+        if not isinstance(step, dict):
+            continue
+        lines.append(
+            '| {0} | `{1}` | `{2}` | `{3}` | `{4}` |'.format(
+                _table_cell(_safe_string(step.get('label'))),
+                _table_cell(_safe_string(step.get('tool'))),
+                _table_cell(','.join(_string_list(step.get('modes_will_run')))),
+                _table_cell(','.join(_string_list(step.get('requires')))),
+                _table_cell(' '.join(_string_list(step.get('command')))),
+            )
+        )
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Pre-commit Hooks',
+            '',
+            '| Repo | Hook | Tool | Stages | Entry |',
+            '| --- | --- | --- | --- | --- |',
+        ]
+    )
+    for hook in pre_commit.get('hooks', []):
+        if not isinstance(hook, dict):
+            continue
+        lines.append(
+            '| {0} | `{1}` | `{2}` | `{3}` | `{4}` |'.format(
+                _table_cell(_safe_string(hook.get('repo'))),
+                _table_cell(_safe_string(hook.get('id'))),
+                _table_cell(_safe_string(hook.get('tool'))),
+                _table_cell(','.join(_string_list(hook.get('stages')))),
+                _table_cell(_safe_string(hook.get('entry'))),
+            )
+        )
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## just Quality Recipes',
+            '',
+            '| Recipe | Command | Tool |',
+            '| --- | --- | --- |',
+        ]
+    )
+    for recipe in justfile.get('recipes', []):
+        if not isinstance(recipe, dict):
+            continue
+        name = _safe_string(recipe.get('name'))
+        commands = recipe.get('commands')
+        if not isinstance(commands, list) or not commands:
+            lines.append('| `{0}` |  |  |'.format(_table_cell(name)))
+            continue
+        for command in commands:
+            if not isinstance(command, dict):
+                continue
+            lines.append(
+                '| `{0}` | `{1}` | `{2}` |'.format(
+                    _table_cell(name),
+                    _table_cell(_safe_string(command.get('command'))),
+                    _table_cell(_safe_string(command.get('tool'))),
+                )
+            )
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Lint Config Files',
+            '',
+        ]
+    )
+    for rel in lint_configs.get('files', []):
+        if not isinstance(rel, str):
+            continue
+        lines.append('- `{0}`'.format(rel))
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Uncovered Scripts',
+            '',
+            '### checks/',
+        ]
+    )
+    for rel in coverage.get('uncovered_check_scripts', []):
+        if not isinstance(rel, str):
+            continue
+        lines.append('- `{0}`'.format(rel))
+
+    lines.extend(
+        [
+            '',
+            '### run/',
+        ]
+    )
+    for rel in coverage.get('uncovered_run_scripts', []):
+        if not isinstance(rel, str):
+            continue
+        lines.append('- `{0}`'.format(rel))
+
+    return '\n'.join(lines).strip() + '\n'
+
+
+def _normalize_json_for_compare(payload: Dict[str, object]) -> str:
+    """Normalize JSON payload for stable comparisons."""
+    normalized = dict(payload)
+    normalized.pop('generated_at_utc', None)
+    return json.dumps(normalized, indent=2, sort_keys=True) + '\n'
+
+
+def _normalize_markdown_for_compare(content: str) -> str:
+    """Normalize markdown content for stable comparisons."""
+    lines: List[str] = []
+    for line in content.splitlines():
+        if line.startswith('- Generated at (UTC):'):
+            continue
+        lines.append(line.rstrip())
+    return '\n'.join(lines).strip() + '\n'
+
+
+def _ensure_parent(path: Path) -> Path:
+    """Ensure output parent exists and return absolute path."""
+    root = repo_root()
+    absolute = path if path.is_absolute() else (root / path)
+    absolute.parent.mkdir(parents=True, exist_ok=True)
+    return absolute
+
+
+def _check_artifacts(
+    *,
+    payload: Dict[str, object],
+    markdown: str,
+    output_json: Path,
+    output_md: Path,
+) -> int:
+    """Check artifact drift without writing."""
+    json_path = output_json if output_json.is_absolute() else (repo_root() / output_json)
+    md_path = output_md if output_md.is_absolute() else (repo_root() / output_md)
+    expected_json = _normalize_json_for_compare(payload)
+    expected_md = _normalize_markdown_for_compare(markdown)
+    current_json = ''
+    current_md = ''
+    if json_path.exists():
+        try:
+            parsed = json.loads(read_text(json_path, encoding='utf-8', errors='replace'))
+            if isinstance(parsed, dict):
+                current_json = _normalize_json_for_compare(parsed)
+        except json.JSONDecodeError:
+            current_json = ''
+    if md_path.exists():
+        current_md = _normalize_markdown_for_compare(
+            read_text(md_path, encoding='utf-8', errors='replace')
+        )
+    mismatches = []
+    if current_json != expected_json:
+        mismatches.append(json_path.as_posix())
+    if current_md != expected_md:
+        mismatches.append(md_path.as_posix())
+    if mismatches:
+        emit_line('Quality tooling inventory artifacts are out of date:')
+        for path in mismatches:
+            emit_line('- {0}'.format(path))
+        return 1
+    emit_line('Quality tooling inventory artifacts are up to date.')
+    return 0
+
+
+def _write_artifacts(
+    *,
+    payload: Dict[str, object],
+    markdown: str,
+    output_json: Path,
+    output_md: Path,
+) -> None:
+    """Write inventory artifacts."""
+    json_path = _ensure_parent(output_json)
+    md_path = _ensure_parent(output_md)
+    write_text(json_path, json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_text(md_path, markdown, encoding='utf-8')
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute inventory generate/check workflow."""
+    root = repo_root()
+    payload = _build_payload(root)
+    markdown = _render_markdown(payload)
+    if bool(args.check):
+        return _check_artifacts(
+            payload=payload,
+            markdown=markdown,
+            output_json=args.output,
+            output_md=args.output_md,
+        )
+    _write_artifacts(
+        payload=payload,
+        markdown=markdown,
+        output_json=args.output,
+        output_md=args.output_md,
+    )
+    emit_line(
+        'Quality tooling inventory generated: json={0} md={1}'.format(args.output, args.output_md)
+    )
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Run CLI."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,258 +1,191 @@
-# 仓库治理全景文档（Reformat / Lint / Scripts / Policy / QA）
+# Repository Governance Operating Model
 
-- 文档目标：用一份可执行、可追溯、可审计的全景文档说明本仓库质量治理体系。
-- 文档范围：`reformat`、`lint`、`scripts`、`policy`、`qa` 及其文件与代码执行关系。
-- 快照时间：2026-03-05（本地仓库状态）。
+- **Status**: Active
+- **Last Updated**: 2026-03-05
+- **Reference map**: [Reference Guides Index](README.md)
 
----
-
-## 1. 治理架构总览
-
-本仓库采用五层治理：策略配置中心 -> 运行时策略模块 -> 执行脚本 -> 本地钩子/CI 门禁 -> 报告产物。
-
-1. 策略配置中心：以 `.config/tooling/repo/*.toml` 为单一来源（共 30 个 TOML）。
-1. 运行时策略模块：`di_effect_tooling` 按领域加载策略（repo/artifacts/format/lint）。
-1. 执行脚本：`scripts/run` 负责编排，`scripts/checks` 负责规则验证。
-1. 门禁入口：`justfile`、`.githooks/*`、`.pre-commit-config.yaml`、GitHub/GitLab CI。
-1. 产物与证据：统一输出到 `var/reports/*`、`var/artifacts/*`、`var/evidence/*`。
-
-### 1.1 关键总控文件
-
-- `justfile`
-- `pyproject.toml`
-- `tox.ini`
-- `.pre-commit-config.yaml`
-- `.editorconfig`
-- `.gitattributes`
-- `.gitignore`
-- `.github/workflows/ci.yml`
-- `.gitlab-ci.yml`
-- `scripts/README.md`
-- `docs/CI_CONTRACT.md`
-- `docs/CI_EXECUTION_CHECKLIST.md`
-
-### 1.2 统一映射矩阵（配置 -> 执行 -> 检查 -> 产物）
-
-| 领域     | 配置来源                                                                        | 执行器                                                         | 检查器/门禁                                                        | 主要产物                                                        |
-| -------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
-| Reformat | `.config/tooling/repo/format_selection.toml`、`.editorconfig`、`.gitattributes` | `just format`、`scripts/run/run_markdown_format.py`            | `check_format_selection.py`、pre-commit formatter hooks            | `var/reports/compliance/format-compliance.json`                 |
-| Lint     | `.config/tooling/repo/lint_gates.toml`、`.config/lint/**`、`pyproject.toml`     | `just lint`、`scripts/run/run_policy.py`                       | ruff/mypy/ty/pydoclint/docstr-coverage + docs/config lint hooks    | `var/reports/compliance/*`、`var/reports/tests/*`               |
-| Policy   | `.config/tooling/repo/*.toml`                                                   | `scripts/run/run_policy.py`、`scripts/run/run_ci_pipeline.py`  | `scripts/checks/*` + `.githooks/pre-commit` + `.githooks/pre-push` | `var/reports/compliance/*`、`var/evidence/*`                    |
-| QA       | `pyproject.toml`、`tox.ini`、`.github/workflows/ci.yml`、`.gitlab-ci.yml`       | `scripts/run/run_tests.py`、`scripts/run/run_changed_tests.py` | coverage 阈值、tox 矩阵、CI jobs/stages                            | `var/reports/tests/junit.xml`、`var/reports/tests/coverage.xml` |
+Back: [Guides - Reference](README.md)
 
 ---
 
-## 2. Reformat（格式化体系）
+## Purpose
 
-### 2.1 策略来源
+Define the repository governance model from first principles, then map each principle to
+the real control surfaces in code, scripts, hooks, CI, and artifacts.
 
-- 格式选择总策略：`.config/tooling/repo/format_selection.toml`。
-- 例外策略：`.config/tooling/repo/format_exceptions.toml`。
-- 文档格式相关策略：`.config/tooling/repo/doc_format.toml`。
-- 行尾与缩进基线：`.editorconfig` + `.gitattributes`。
-
-### 2.2 执行器与检查器
-
-- Python：`ruff format`（`pyproject.toml` + `just format/format-check`）。
-- Markdown：`scripts/run/run_markdown_format.py` + `.config/lint/markdown/mdformat.toml`。
-- 配置类文件：pre-commit hooks（`pretty-format-yaml/json/ini`、`taplo-format`、`yamllint`）。
-- 选择策略校验：`scripts/checks/check_format_selection.py`。
-- 合规报告：`scripts/run/run_compliance_report.py` 产出 JSON 报告。
-
-### 2.3 代码关系链
-
-1. `format_selection.toml` -> `packages/di-effect-tooling/src/di_effect_tooling/format/policy.py`。
-1. `policy.py` 暴露 allowlist/disallow 规则 -> `check_format_selection.py`/`run_compliance_report.py` 消费。
-1. 本地由 pre-commit hook + `just format-check` 执行，CI 中作为 policy 阶段的一部分执行。
+This document is normative for operational behavior and intentionally avoids a fixed
+dimension template. It models governance as a system of invariants, control planes, and
+feedback loops.
 
 ---
 
-## 3. Lint（静态与规范检查体系）
+## First Principles
 
-### 3.1 Lint 策略与配置层
-
-- Lint gate 策略：`.config/tooling/repo/lint_gates.toml`。
-- Python lint 配置：`.config/lint/python/*`。
-- Markdown lint 配置：`.config/lint/markdown/*`。
-- Prose lint 配置：`.config/lint/prose/*`。
-- YAML/TOML lint 配置：`.config/lint/yaml/*`、`.config/lint/toml/*`。
-
-### 3.2 Lint 执行面
-
-- Python 质量：ruff / mypy / ty / pydoclint / docstr-coverage / import-linter / bandit / pip-audit。
-- 文档质量：markdownlint / mdformat / codespell / vale / lychee / mermaid render。
-- 配置与 schema：yamllint / taplo / check-jsonschema / spectral。
-- pre-commit 总 hook 数：52（含本地 policy hooks）。
-
-### 3.3 Mode 门控（由代码加载策略）
-
-- import-linter modes: `local/full/scheduled`。
-- bandit modes: `scheduled`。
-- pip-audit modes: `scheduled`。
-- changed-only 作用域由 `run_policy.py` 与 `lint/gate_policy.py` 协同决定。
+1. **Determinism over convenience**: every gate should be reproducible locally and in CI.
+1. **Single-source policy**: rules are declared once (TOML) and consumed by code.
+1. **Boundary-first execution**: high-impact gates run in controlled runtime boundaries.
+1. **Evidence before assertion**: checks emit machine-readable reports and logs.
+1. **Progressive strictness**: fast local feedback and stricter scheduled/full lanes coexist.
 
 ---
 
-## 4. Scripts（执行层架构）
+## System Model
 
-### 4.1 脚本规模（排除 `__pycache__`）
+### Policy Plane
 
-- scripts 文件总数：220
+- Primary policy source: `.config/tooling/repo/*.toml` (35 files).
+- Policy loaders: `di_effect_tooling.repo.policy_loader` and policy modules under
+  `packages/di-effect-tooling/src/di_effect_tooling/**`.
 
-| 子域          | 文件数 |
-| ------------- | -----: |
-| `__init__.py` |      1 |
-| `_internal`   |      3 |
-| `benchmarks`  |      2 |
-| `checks`      |     73 |
-| `docs`        |      2 |
-| `env`         |      1 |
-| `generate`    |      9 |
-| `git`         |      3 |
-| `lint`        |      1 |
-| `maintenance` |     59 |
-| `ops`         |      4 |
-| `README.md`   |      1 |
-| `run`         |     48 |
-| `smoke`       |      3 |
-| `sync`        |     10 |
+### Execution Plane
 
-### 4.2 执行角色分层
+- Orchestration surfaces: `justfile`, `scripts/run/*`, `scripts/checks/*`, `.githooks/*`.
+- Local and CI orchestration converge on the same Python entry points.
 
-- `scripts/run/*`：任务编排入口（CI、policy、tests、docs、security、matrix）。
-- `scripts/checks/*`：规则校验器（结构、边界、规范、策略一致性）。
-- `scripts/sync/*`：模板与清单同步器（CI 模板、metadata、IDE 设置等）。
-- `scripts/maintenance/*`：治理运维与自动化（清理、归一化、机会发现、闭环学习）。
-- `scripts/generate/*`：派生产物生成器（policy registry、requirements、resource registry 等）。
+### Assurance Plane
 
-### 4.3 关键编排器
+- Static gates: formatting, lint, type, schema, policy checks.
+- Dynamic gates: tests, compatibility matrix, benchmarks, selected integration/e2e flows.
 
-- `scripts/run/run_policy.py`
-- `scripts/run/run_ci_pipeline.py`
-- `scripts/run/run_tests.py`
-- `scripts/run/run_changed_tests.py`
-- `scripts/run/run_compliance_report.py`
+### Evidence Plane
+
+- Reports and artifacts are routed to `var/reports/*`, `var/artifacts/*`, and `var/evidence/*`.
+
+### Evolution Plane
+
+- Maintenance and sync scripts continuously detect drift and enforce consistency.
+- Examples: template sync, policy appendix generation, compliance report generation.
 
 ---
 
-## 5. Policy（策略中心与运行时加载）
+## Trust and Boundary Model
 
-### 5.1 策略配置中心
+### Docker-First Gate Boundary
 
-- 目录：`.config/tooling/repo/`（共 30 个策略 TOML）。
-- 特点：规则优先由 TOML + 运行时 loader 驱动。
+- `scripts/run/run_ci_pipeline.py` enforces Docker-gate execution for local CI by default.
+- `.githooks/pre-commit` and `.githooks/pre-push` route gated execution through containers.
+- `scripts/checks/check_execution_boundary.py` verifies boundary markers in `justfile`, hooks,
+  and CI runner code.
+- Break-glass override exists and is explicit: `DI_EFFECT_ALLOW_HOST_GATES=1`.
 
-### 5.2 运行时策略模块
+### Why This Boundary Exists
 
-- 运行时策略模块总数（含 loader）：26
-- 主 loader：`packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py`。
-- 执行边界策略：`.../repo/execution_boundary_policy.py`。
-- Lint gate 策略：`.../lint/gate_policy.py`。
-- Format 策略：`.../format/policy.py`。
-- Artifact 策略：`.../artifacts/policy.py`。
-
-### 5.3 Docker-first 执行边界（硬约束）
-
-- `run_ci_pipeline.py` 中 `_enforce_docker_gate_policy` 强制本地 CI 在 Docker gate 内执行。
-- `.githooks/pre-commit` 与 `.githooks/pre-push` 内置 docker gate 启动与容器内执行逻辑。
-- `scripts/checks/check_execution_boundary.py` 校验 justfile/hook/ci pipeline 边界标记。
-- Break-glass 变量：`DI_EFFECT_ALLOW_HOST_GATES=1`。
+- Runtime parity: local gates behave like CI gates.
+- Reduced host drift: fewer false negatives/positives due to local environment mismatch.
+- Auditability: boundary decisions are encoded and checkable.
 
 ---
 
-## 6. QA（测试、覆盖率、CI）
+## Control Surface Map
 
-### 6.1 测试与覆盖率基线
-
-- `pyproject.toml` 中 pytest 与 coverage 统一配置。
-- coverage 阈值：`fail_under = 95`。
-- 默认并行执行：`-n auto`（run_tests 支持覆盖阈值与 epsilon 容差控制）。
-
-### 6.2 tox 兼容矩阵
-
-- `tox.ini` envlist 覆盖：`py36..py313`，且包含 `lint` 与 `policy`。
-- `skip_missing_interpreters = false`。
-
-### 6.3 CI 分层
-
-- GitHub：`policy -> precommit/docs/architecture/tests/...`，含 cross-platform、compat matrix、pydantic profiles、benchmarks。
-- GitLab：对应 `policy/docs/test` stages，语义与本地/模板链路一致。
-- CI 契约文档：`docs/CI_CONTRACT.md` + `docs/CI_EXECUTION_CHECKLIST.md`。
-
-### 6.4 测试资产盘点
-
-- 测试文件总数：366
-- unit：350；integration：8；property：3；e2e：1；benchmarks：4
-- `tests/unit/scripts`：88（脚本治理相关测试密度高）。
-- policy 相关测试文件：30
+| Concern | Declarative Source | Runtime Consumer | Enforcer | Evidence |
+|---|---|---|---|---|
+| Execution boundary | `.config/tooling/repo/execution_boundary.toml` | `execution_boundary_policy.py` | `run_ci_pipeline.py`, git hooks, `check_execution_boundary.py` | gate logs + compliance checks |
+| Format selection | `.config/tooling/repo/format_selection.toml` | `format/policy.py` | `check_format_selection.py`, formatter hooks | `var/reports/compliance/format-compliance.json` |
+| Lint modes and scopes | `.config/tooling/repo/lint_gates.toml` | `lint/gate_policy.py` | `run_policy.py`, pre-commit hooks | policy logs and reports |
+| Config/repo shape | `.config/tooling/repo/config_layout.toml` | `config_layout_policy.py` | `check_config_layout.py` | compliance reports |
+| Package metadata/layout | `.config/tooling/repo/package_*.toml` | `*_policy.py` modules | package checks + sync scripts | policy report and sync outputs |
+| Docs governance | `.config/tooling/repo/doc_*.toml` | doc policy modules | doc checks and runbooks | docs artifacts and metrics |
+| Resource governance | `.config/tooling/repo/resource_rules.toml` | `resource_rules_policy.py` | resource checks and generators | resource registry artifacts |
+| Test and coverage contract | `pyproject.toml`, `tox.ini` | test runners | `run_tests.py`, tox, CI jobs | junit, coverage, test reports |
 
 ---
 
-## 7. 端到端执行链（文件 -> 代码 -> 门禁）
+## Lifecycle Flows
 
-### 7.1 本地提交链（pre-commit）
+### Developer Inner Loop
 
-1. 开发者改动文件。
-1. `.githooks/pre-commit` 检查 docker gate，可自动拉起 `dev-gate`。
-1. 在容器中执行 pre-commit hooks（格式化、lint、policy checks、文档检查）。
-1. 失败即阻断提交；通过后允许提交。
+1. Edit code or docs.
+1. Run targeted local commands (`just lint`, `just test`, or direct script runners).
+1. Commit triggers `.githooks/pre-commit` with containerized enforcement.
 
-### 7.2 推送链（pre-push）
+### Pre-Push Integration Loop
 
-1. `.githooks/pre-push` 启动/确认 docker gate。
-1. 调用 `python -m scripts.run.run_ci_pipeline --mode fast|full`（容器内）。
-1. 失败阻断 push。
+1. `.githooks/pre-push` ensures gate runtime.
+1. Runs CI pipeline entrypoint (`run_ci_pipeline`) in fast/full mode.
+1. Blocks push on gate failures.
 
-### 7.3 统一编排链（just）
+### Hosted CI Loop
 
-1. `just check` = `policy + lint + test`。
-1. `just policy/lint/format/test/ci` 默认经 `docker-gate-up` + `docker-gate-exec`。
-1. service 映射由执行边界策略控制（`dev-gate/ci-gate/docs-gate/security-gate`）。
+1. GitHub/GitLab jobs run policy, pre-commit parity checks, tests, and docs/arch tasks.
+1. Matrix lanes extend assurance for platform/Python/profile combinations.
+1. Artifacts are published for traceability.
 
-### 7.4 CI 链（GitHub/GitLab）
+### Scheduled Governance Loop
 
-1. Hosted CI job 触发。
-1. `run_policy` 与 `run_tests` 进入对应 job。
-1. 产物输出到 `var/reports/*` 与 `var/artifacts/*`，并上传为 CI artifacts。
+1. Scheduled lanes execute stricter and slower gates (for example security or benchmark deltas).
+1. Trend and compliance artifacts feed back into maintenance and planning.
 
 ---
 
-## 8. 常用命令矩阵（本地 \<-> CI 对照）
+## Operating Commands
 
-| 目标         | 本地推荐命令                                  | 脚本入口                                            | CI 对应                                |
-| ------------ | --------------------------------------------- | --------------------------------------------------- | -------------------------------------- |
-| 全量 CI 门禁 | `just ci`                                     | `python -m scripts.run.run_ci_pipeline --mode full` | `policy/precommit/tests/docs/...` jobs |
-| 快速门禁     | `just ci-fast`                                | `python -m scripts.run.run_ci_pipeline --mode fast` | fast 分支策略（changed-only）          |
-| Policy       | `just policy`                                 | `python -m scripts.run.run_policy`                  | `policy` job/stage                     |
-| Lint         | `just lint`                                   | 多个 `scripts/checks/*` + ruff/mypy/ty              | precommit/policy 子阶段                |
-| Format 检查  | `just format-check`                           | ruff format + markdown/config formatter checks      | precommit/policy 子阶段                |
-| 测试         | `just test`                                   | `python -m scripts.run.run_tests`                   | `tests*` jobs/stages                   |
-| 变更测试     | `just test-changed`                           | `python -m scripts.run.run_changed_tests`           | fast/test-impact 路径                  |
-| 合规模型报告 | `python -m scripts.run.run_compliance_report` | `run_compliance_report.py`                          | policy 子阶段                          |
+| Goal | Primary Entry | Notes |
+|---|---|---|
+| Full local CI gates | `just ci` | Containerized full gate orchestration.
+| Fast local CI gates | `just ci-fast` | Faster policy/test subset for tight loops.
+| Policy-only evaluation | `just policy` | Runs `scripts.run.run_policy`.
+| Lint and static checks | `just lint` | Includes boundary and policy-aware checks.
+| Formatting and format checks | `just format`, `just format-check` | Python + markdown + config surfaces.
+| Full tests | `just test` | Uses `scripts.run.run_tests` and coverage contract.
+| Changed-scope tests | `just test-changed` | Diff-driven selection with fallback behavior.
+| Compliance report | `python -m scripts.run.run_compliance_report` | Format/resource compliance snapshot.
 
-### 8.1 全量步骤审计命令（避免遗漏）
+Audit commands (to inspect complete step graphs):
 
-- `python -m scripts.run.run_policy --list`：输出 policy gate 的完整执行清单（含 run/skip 与 mode 条件）。
-- `python -m scripts.run.run_ci_pipeline --help`：输出 CI 编排参数与可跳过阶段。
-- `python -m scripts.run.run_tests --help`：输出测试执行、覆盖率、报告、证据参数。
-- `python -m scripts.run.run_changed_tests --help`：输出 diff 选测与 fallback 规则。
-
----
-
-## 9. 完整性声明（本快照）
-
-- policy TOML：30 个（附录 A）。
-- lint 配置：19 个（附录 B）。
-- CI 配置模板：11 个（附录 C）。
-- githooks：6 个（附录 D）。
-- pre-commit hooks：52 个（附录 E）。
-- scripts：220 个文件（附录 F）。
-- package：31 个（附录 G）。
-- policy 测试：30 个（附录 H）。
+- `python -m scripts.run.run_policy --list`
+- `python -m scripts.run.run_ci_pipeline --help`
+- `python -m scripts.run.run_tests --help`
+- `python -m scripts.run.run_changed_tests --help`
 
 ---
 
-## 附录 A：`.config/tooling/repo` 全量文件（30）
+## Snapshot Metrics
+
+- Policy TOML files: 35
+- Lint config files: 19
+- CI template/config files: 11
+- Git hooks: 6
+- Pre-commit hook IDs: 52
+- Script files (excluding `__pycache__`): 225
+- Package directories: 31
+- Test files: 372
+- Test split: unit=356, integration=8, property=3, e2e=1, benchmarks=4
+- Policy-related tests: 32
+- Runtime policy modules (including loader): 29
+
+---
+
+## Change Protocol for Governance Surfaces
+
+When changing governance behavior, apply this sequence:
+
+1. Update declarative policy first (`.config/tooling/repo/*.toml`) where applicable.
+1. Update runtime policy module or check runner to consume the policy change.
+1. Update orchestration surfaces (`justfile`, hooks, CI templates) only after policy/runtime alignment.
+1. Add or update tests for the policy module and script boundary.
+1. Regenerate/sync derived artifacts if required (registry, appendices, templates).
+1. Run policy and test gates to validate parity across local and CI paths.
+
+---
+
+## Risk Model and Detection
+
+| Failure Mode | Typical Cause | Detection Surface | Recovery Path |
+|---|---|---|---|
+| Policy drift | manual edits in multiple places | policy checks, registry checks | centralize in TOML and rerun policy gates |
+| Host/runtime drift | host-only execution path | execution boundary checks, hook failures | run through Docker gate or explicit break-glass |
+| Template drift | hosted CI file edited directly | CI template consistency checks | regenerate from `.config/ci/*.template` |
+| Artifact drift | non-canonical outputs in root/tools | root artifact and layout checks | normalize/clean via maintenance scripts |
+| Incomplete change validation | only partial gates run | CI failures or policy diff reports | run `run_ci_pipeline` full mode |
+
+---
+
+## Completeness Appendices
+
+The appendices below are generated from filesystem inventory for this snapshot.
+
+### Appendix A: Policy Config Files (`.config/tooling/repo`, 35)
 
 - `.config/tooling/repo/artifacts.toml`
 - `.config/tooling/repo/cli_framework.toml`
@@ -260,16 +193,19 @@
 - `.config/tooling/repo/compat_imports.toml`
 - `.config/tooling/repo/config_layout.toml`
 - `.config/tooling/repo/diff_coverage.toml`
+- `.config/tooling/repo/doc_anchors.toml`
 - `.config/tooling/repo/doc_format.toml`
 - `.config/tooling/repo/doc_freshness.toml`
 - `.config/tooling/repo/doc_metrics.toml`
 - `.config/tooling/repo/doc_naming.toml`
+- `.config/tooling/repo/doc_native_markdown.toml`
 - `.config/tooling/repo/doc_registry.toml`
 - `.config/tooling/repo/doc_size.toml`
 - `.config/tooling/repo/doc_uniqueness.toml`
 - `.config/tooling/repo/execution_boundary.toml`
 - `.config/tooling/repo/format_exceptions.toml`
 - `.config/tooling/repo/format_selection.toml`
+- `.config/tooling/repo/governance_reporting.toml`
 - `.config/tooling/repo/layout.toml`
 - `.config/tooling/repo/lint_gates.toml`
 - `.config/tooling/repo/noncanonical_artifact_paths.toml`
@@ -277,7 +213,9 @@
 - `.config/tooling/repo/owners.toml`
 - `.config/tooling/repo/package_build_targets.toml`
 - `.config/tooling/repo/package_data_layout.toml`
+- `.config/tooling/repo/package_metadata.toml`
 - `.config/tooling/repo/pipeline_specs.toml`
+- `.config/tooling/repo/py36_compat.toml`
 - `.config/tooling/repo/resource_rules.toml`
 - `.config/tooling/repo/root_artifacts.toml`
 - `.config/tooling/repo/script_literals.toml`
@@ -285,9 +223,7 @@
 - `.config/tooling/repo/section_governance_exceptions.toml`
 - `.config/tooling/repo/spec_deltas.toml`
 
----
-
-## 附录 B：`.config/lint` 全量文件（19）
+### Appendix B: Lint Config Files (`.config/lint`, 19)
 
 - `.config/lint/markdown/.markdownlint-cli2.yaml`
 - `.config/lint/markdown/mdformat.toml`
@@ -297,8 +233,8 @@
 - `.config/lint/prose/README.md`
 - `.config/lint/prose/vale.ini`
 - `.config/lint/python/bandit.toml`
-- `.config/lint/python/docstr-coverage.yaml`
 - `.config/lint/python/docstr-coverage-strict.yaml`
+- `.config/lint/python/docstr-coverage.yaml`
 - `.config/lint/python/import-linter.ini`
 - `.config/lint/python/README.md`
 - `.config/lint/README.md`
@@ -309,9 +245,7 @@
 - `.config/lint/yaml/spectral.yaml`
 - `.config/lint/yaml/yamllint.yaml`
 
----
-
-## 附录 C：`.config/ci` 全量文件（11）
+### Appendix C: CI Config and Templates (`.config/ci`, 11)
 
 - `.config/ci/act.local.matrix.yml`
 - `.config/ci/act.local.yml`
@@ -325,9 +259,7 @@
 - `.config/ci/renovate.json.template`
 - `.config/ci/test-impact-map.toml`
 
----
-
-## 附录 D：`.githooks` 全量文件（6）
+### Appendix D: Git Hook Files (`.githooks`, 6)
 
 - `.githooks/_cleanup_branches.py`
 - `.githooks/commit-msg`
@@ -336,9 +268,7 @@
 - `.githooks/pre-commit`
 - `.githooks/pre-push`
 
----
-
-## 附录 E：pre-commit Hook IDs（52）
+### Appendix E: Pre-commit Hook IDs (52)
 
 - `check-added-large-files`
 - `fix-byte-order-marker`
@@ -393,9 +323,27 @@
 - `doc-checks-fast`
 - `check-doc-metrics`
 
----
+### Appendix F: Script Inventory (`scripts`, excluding `__pycache__`, 225)
 
-## 附录 F：`scripts` 全量文件（排除 `__pycache__`，共 220）
+| Domain | File Count |
+|---|---:|
+| `README.md` | 1 |
+| `__init__.py` | 1 |
+| `_internal` | 3 |
+| `benchmarks` | 2 |
+| `checks` | 73 |
+| `docs` | 2 |
+| `env` | 1 |
+| `generate` | 11 |
+| `git` | 3 |
+| `lint` | 1 |
+| `maintenance` | 62 |
+| `ops` | 4 |
+| `run` | 48 |
+| `smoke` | 3 |
+| `sync` | 10 |
+
+Full script file list:
 
 - `scripts/__init__.py`
 - `scripts/_internal/__init__.py`
@@ -482,10 +430,12 @@
 - `scripts/generate/export_policy_registry_json.py`
 - `scripts/generate/generate_completions.py`
 - `scripts/generate/generate_dev_requirements.py`
+- `scripts/generate/generate_governance_mapping.py`
 - `scripts/generate/generate_optional_requirement_groups.py`
 - `scripts/generate/generate_package_requirements.py`
 - `scripts/generate/generate_policy_appendix.py`
 - `scripts/generate/generate_pyproject_layout.py`
+- `scripts/generate/generate_quality_tool_inventory.py`
 - `scripts/generate/generate_resource_registry.py`
 - `scripts/generate/resource_tool.py`
 - `scripts/git/__init__.py`
@@ -510,6 +460,8 @@
 - `scripts/maintenance/format_migration_audit.py`
 - `scripts/maintenance/generate_abstraction_recommendations.py`
 - `scripts/maintenance/generate_docs_toctree.py`
+- `scripts/maintenance/generate_governance_scorecard.py`
+- `scripts/maintenance/generate_governance_weekly_report.py`
 - `scripts/maintenance/generate_guidelines_bundle.py`
 - `scripts/maintenance/harden_collaboration.py`
 - `scripts/maintenance/heal_mcp_memory_root_pollution.py`
@@ -542,6 +494,7 @@
 - `scripts/maintenance/run_single_agent_orchestrator.py`
 - `scripts/maintenance/scaffold_creative_mode.py`
 - `scripts/maintenance/scaffold_format_templates.py`
+- `scripts/maintenance/scaffold_section_headers.py`
 - `scripts/maintenance/scan_placeholders.py`
 - `scripts/maintenance/schedule_autonomous_evolve.py`
 - `scripts/maintenance/style_opportunity_autopilot.py`
@@ -618,9 +571,7 @@
 - `scripts/sync/sync_tooling_lists.py`
 - `scripts/sync/update_design_doc_counts.py`
 
----
-
-## 附录 G：`packages` 全量模块（31）
+### Appendix G: Package Inventory (`packages`, 31)
 
 - `packages/di-effect-ai`
 - `packages/di-effect-api`
@@ -654,9 +605,7 @@
 - `packages/di-effect-validators`
 - `packages/di-effect-web`
 
----
-
-## 附录 H：Policy 相关测试文件（30）
+### Appendix H: Policy-related Tests (32)
 
 - `tests/unit/di_effect_cli/test_run_policy.py`
 - `tests/unit/di_effect_core/test_policy.py`
@@ -676,6 +625,7 @@
 - `tests/unit/di_effect_tooling/test_doc_size_policy.py`
 - `tests/unit/di_effect_tooling/test_doc_uniqueness_policy.py`
 - `tests/unit/di_effect_tooling/test_execution_boundary_policy.py`
+- `tests/unit/di_effect_tooling/test_governance_reporting_policy.py`
 - `tests/unit/di_effect_tooling/test_lint_gate_policy.py`
 - `tests/unit/di_effect_tooling/test_noncanonical_artifact_paths_policy.py`
 - `tests/unit/di_effect_tooling/test_optional_dependencies_policy.py`
@@ -683,21 +633,21 @@
 - `tests/unit/di_effect_tooling/test_package_data_layout_policy.py`
 - `tests/unit/di_effect_tooling/test_pipeline_specs_policy.py`
 - `tests/unit/di_effect_tooling/test_policy_loader.py`
+- `tests/unit/di_effect_tooling/test_py36_compat_policy.py`
 - `tests/unit/di_effect_tooling/test_resource_rules_policy.py`
 - `tests/unit/di_effect_tooling/test_root_artifacts_policy.py`
 - `tests/unit/di_effect_tooling/test_script_literals_policy.py`
 - `tests/unit/di_effect_tooling/test_spec_deltas_policy.py`
 - `tests/unit/scripts/test_tune_skill_sync_policy.py`
 
----
-
-## 附录 I：运行时策略模块清单（含 loader，共 26）
+### Appendix I: Runtime Policy Modules (including loader, 29)
 
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/cli_framework_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/commit_message_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/config_layout_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/diff_coverage_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_anchors_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_format_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_freshness_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_metrics_policy.py`
@@ -706,11 +656,13 @@
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_size_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_uniqueness_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/execution_boundary_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/governance_reporting_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/noncanonical_artifact_paths_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/optional_dependencies_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/package_build_targets_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/package_data_layout_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/pipeline_specs_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/py36_compat_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/resource_rules_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/root_artifacts_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/script_literals_policy.py`
@@ -720,9 +672,7 @@
 - `packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py`
 
----
-
-## 附录 J：Runbook 清单（10）
+### Appendix J: Governance Runbooks (`docs/ssot/guides/reference/runbooks`, 10)
 
 - `docs/ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP.md`
 - `docs/ssot/guides/reference/runbooks/02_POLICY_GATES.md`
@@ -735,14 +685,11 @@
 - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
 - `docs/ssot/guides/reference/runbooks/README.md`
 
----
-
-## 附录 K：Rules 清单（30）
+### Appendix K: Rules Inventory (`rules`, 30)
 
 - `rules/agents/AGENTS.md`
 - `rules/agents/AUTONOMY.md`
 - `rules/agents/COORDINATION.md`
-- `rules/guidelines.md`
 - `rules/guidelines/advanced_topics.md`
 - `rules/guidelines/appendices/artifact_paths.md`
 - `rules/guidelines/appendices/compatibility_matrix.md`
@@ -760,6 +707,7 @@
 - `rules/guidelines/quick_reference.md`
 - `rules/guidelines/README.md`
 - `rules/guidelines/scope_boundary.md`
+- `rules/guidelines.md`
 - `rules/lint/baselines/pydoclint-baseline.json`
 - `rules/lint/baselines/vale-baseline.json`
 - `rules/lint/module_layout.schema.json`

@@ -1,0 +1,16 @@
+# ============================================================================
+# Doc Native Markdown Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[patterns]
+fence = "^\\s*([`~]{3,})(.*)$"
+myst_fence = "^\\s*([`~]{3,})\\{"
+rst_directive = "^\\s*\\.\\.\\s+[A-Za-z0-9_-]+::"
+myst_directive = "^\\s*:::{"
+role = ":(ref|doc|class|func|mod|attr|term|option|command|envvar):`"
+myst_role = "\\{(ref|doc|download|numref|cite)\\}"

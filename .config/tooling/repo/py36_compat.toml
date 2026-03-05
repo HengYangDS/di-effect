@@ -1,0 +1,28 @@
+# ============================================================================
+# Python 3.6 Compatibility Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[scan]
+extra_roots = [
+  "examples",
+  "tests",
+  "scripts",
+]
+exclude_globs = [
+  "**/__pycache__/**",
+  ".venv/**",
+  "venv/**",
+  ".tox/**",
+  "build/**",
+  "dist/**",
+  "var/**",
+  "docs/**",
+]
+
+[diff]
+default_base = "origin/main"

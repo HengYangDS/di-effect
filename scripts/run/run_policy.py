@@ -32,6 +32,7 @@ from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_BANDIT_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_IMPORT_LINTER_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_PIP_AUDIT_MODES
+from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_PY36_EXTRA_ROOTS
@@ -1123,6 +1124,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['cli_inventory', 'docs_ssot'],
         ),
         _make_step(
+            'Check quality tooling inventory',
+            [sys.executable, 'scripts/generate/generate_quality_tool_inventory.py', '--check'],
+            requires=['policy', 'text'],
+            modes=list(QUALITY_INVENTORY_POLICY_MODES),
+        ),
+        _make_step(
             'Check IDE settings',
             [
                 sys.executable,
@@ -1244,6 +1251,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
         ),
         _make_step('Check section governance', section_governance_command),
+        _make_step(
+            'Check governance mapping',
+            [sys.executable, 'scripts/generate/generate_governance_mapping.py', '--check'],
+            requires=['text'],
+        ),
+        _make_step(
+            'Generate governance scorecard',
+            [sys.executable, 'scripts/maintenance/generate_governance_scorecard.py'],
+            requires=['text'],
+        ),
         _make_step(
             'Check CI template consistency',
             [sys.executable, 'scripts/checks/check_ci_template_consistency.py'],

@@ -160,6 +160,8 @@ _DEFAULT_TOOLING_REPO_REQUIRED_FILES = (
     ('package_build_targets.toml', 'package build targets policy'),
     ('package_data_layout.toml', 'package data layout policy'),
     ('noncanonical_artifact_paths.toml', 'noncanonical artifact paths policy'),
+    ('governance_reporting.toml', 'governance reporting policy'),
+    ('py36_compat.toml', 'python 3.6 compatibility policy'),
 )
 
 # ============================================================================

@@ -1,13 +1,15 @@
-"""Check Python 3.6 compatibility for source and example code."""
+"""Check Python 3.6 compatibility for repository Python files."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 import ast
+import fnmatch
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
@@ -21,8 +23,13 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import package_src_paths
+from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_DEFAULT_BASE
+from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXCLUDE_GLOBS
+from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXTRA_ROOTS
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -38,6 +45,15 @@ _PEP585_BUILTIN_GENERICS = {
     'frozenset',
     'type',
 }
+_DIFF_BASE_FALLBACK = (
+    PY36_COMPAT_DEFAULT_BASE,
+    'origin/main',
+    'origin/master',
+    'main',
+    'master',
+    'HEAD~1',
+    'HEAD',
+)
 
 # ============================================================================
 # CLI
@@ -49,12 +65,30 @@ PATHS_ARGUMENT = typer.Argument(
     None,
     help='Python files or directories to scan.',
 )
+CHANGED_ONLY_OPTION = typer.Option(
+    False,
+    '--changed-only',
+    help='Scan only changed Python files under py36-compatible roots.',
+)
+BASE_OPTION = typer.Option(
+    None,
+    '--base',
+    help='Base git ref for --changed-only (defaults to resolved upstream).',
+)
+HEAD_OPTION = typer.Option(
+    None,
+    '--head',
+    help='Head git ref for --changed-only (defaults to working tree when omitted).',
+)
 
 
 @app.command()
 def run(
     ctx: typer.Context,
     paths: List[Path] = PATHS_ARGUMENT,
+    changed_only: bool = CHANGED_ONLY_OPTION,
+    base: Optional[str] = BASE_OPTION,
+    head: Optional[str] = HEAD_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -64,6 +98,9 @@ def run(
     Args:
         ctx: Typer context.
         paths: Python files or directories to scan.
+        changed_only: When True, scan only changed files within policy roots.
+        base: Optional base git ref for changed-only diff resolution.
+        head: Optional head git ref for changed-only diff resolution.
         config_path: Optional configuration file path.
         config_section: Optional configuration section name.
         log_json: When True, emit log output as JSON.
@@ -72,6 +109,9 @@ def run(
         Process exit code, where 0 is success.
     """
     args = SimpleNamespace(paths=paths)
+    args.changed_only = changed_only
+    args.base = base
+    args.head = head
     apply_cli_options(
         ctx,
         args,
@@ -189,23 +229,117 @@ def _check_syntax_py36(path: Path) -> Optional[str]:
 def _collect_targets(root: Path) -> List[Path]:
     """Collect default target directories for scanning."""
     targets: List[Path] = []
-    targets.extend(package_src_paths(root))
-    for extra in ('examples', 'tests', 'scripts'):
+    seen = set()
+    for path in package_src_paths(root):
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        targets.append(path)
+    for extra in PY36_COMPAT_EXTRA_ROOTS:
         path = root / extra
-        if path.exists():
-            targets.append(path)
+        if not path.exists():
+            continue
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        targets.append(path)
     return targets
 
 
-def _iter_python_files(root: Path, paths: Optional[List[Path]] = None) -> List[Path]:
+def _normalize_changed_paths(changed: Iterable[str]) -> List[str]:
+    """Normalize changed path tokens for filtering."""
+    normalized: List[str] = []
+    seen = set()
+    for item in changed:
+        token = item.replace('\\', '/').lstrip('./').strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        normalized.append(token)
+    return normalized
+
+
+def _is_excluded(rel_path: str) -> bool:
+    """Return True when path matches py36 exclusion globs."""
+    return any(fnmatch.fnmatch(rel_path, pattern) for pattern in PY36_COMPAT_EXCLUDE_GLOBS)
+
+
+def _path_under_roots(path: Path, roots: List[Path]) -> bool:
+    """Return whether path is under any of the configured roots."""
+    for root in roots:
+        try:
+            path.relative_to(root.resolve())
+            return True
+        except ValueError:
+            continue
+    return False
+
+
+def _resolve_changed_paths(
+    root: Path,
+    *,
+    base: Optional[str],
+    head: Optional[str],
+) -> Optional[List[str]]:
+    """Resolve changed paths for changed-only scans."""
+    clean_base = (base or '').strip() or None
+    clean_head = (head or '').strip() or None
+    if clean_base is None and clean_head is None:
+        return git_changed_files(root, base=None, head=None)
+    resolved_base = resolve_diff_base(
+        root,
+        clean_base,
+        use_upstream=True,
+        fallback=_DIFF_BASE_FALLBACK,
+    )
+    return git_changed_files(root, base=resolved_base, head=clean_head)
+
+
+def _iter_python_files(
+    root: Path,
+    paths: Optional[List[Path]] = None,
+    *,
+    changed_only: bool = False,
+    base: Optional[str] = None,
+    head: Optional[str] = None,
+) -> List[Path]:
     """Resolve Python files to scan."""
     if paths:
         return iter_repo_paths_by_suffix(root, paths=paths, suffixes=['.py'])
 
+    targets = _collect_targets(root)
+    if changed_only:
+        changed = _resolve_changed_paths(root, base=base, head=head)
+        if changed is None:
+            return []
+        allowed_roots = [path.resolve() for path in targets]
+        selected: List[Path] = []
+        seen_selected = set()
+        for rel in _normalize_changed_paths(changed):
+            if not rel.endswith('.py'):
+                continue
+            if _is_excluded(rel):
+                continue
+            path = (root / rel).resolve()
+            if not path.is_file():
+                continue
+            if not _path_under_roots(path, allowed_roots):
+                continue
+            if path in seen_selected:
+                continue
+            seen_selected.add(path)
+            selected.append(path)
+        return selected
+
     candidates: List[Path] = []
     seen = set()
-    for target in _collect_targets(root):
+    for target in targets:
         for path in iter_repo_paths_by_suffix(target, suffixes=['.py']):
+            rel = _format_violation_path(path.resolve(), root)
+            if _is_excluded(rel):
+                continue
             resolved = path.resolve()
             if resolved in seen:
                 continue
@@ -225,7 +359,17 @@ def _format_violation_path(path: Path, root: Path) -> str:
 def _run(args: SimpleNamespace) -> int:
     """Execute the Python 3.6 compatibility check."""
     root = repo_root()
-    candidates = _iter_python_files(root, args.paths)
+    if args.paths and args.changed_only:
+        emit_line('--changed-only cannot be combined with explicit paths.', file=sys.stderr)
+        return 2
+
+    candidates = _iter_python_files(
+        root,
+        args.paths,
+        changed_only=bool(args.changed_only),
+        base=args.base,
+        head=args.head,
+    )
     if not candidates:
         emit_line('No Python files to check.')
         return 0

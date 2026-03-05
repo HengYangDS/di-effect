@@ -1,0 +1,379 @@
+"""Generate governance scorecard artifacts."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import Optional
+
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.logging.formatting import utc_now
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_MAPPING_OUTPUT_JSON_PATH
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_MINIMUM_SCORE
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_OUTPUT_JSON_PATH
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_OUTPUT_MD_PATH
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_WEIGHT_DOC
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_WEIGHT_MAPPING
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_WEIGHT_SECTION
+from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_ATLAS_PATH
+from di_effect_tooling.repo.paths.output import ensure_output_file
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_DOC_METRICS_PATH = Path('var/artifacts/docs/metrics.json')
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Generate governance scorecard.', add_completion=False)
+
+SECTION_ATLAS_OPTION = typer.Option(
+    Path(SECTION_GOVERNANCE_ATLAS_PATH),
+    '--section-atlas',
+    help='Section-governance atlas path.',
+)
+DOC_METRICS_OPTION = typer.Option(
+    _DOC_METRICS_PATH,
+    '--doc-metrics',
+    help='Documentation metrics JSON path.',
+)
+MAPPING_OPTION = typer.Option(
+    Path(GOVERNANCE_MAPPING_OUTPUT_JSON_PATH),
+    '--mapping',
+    help='Governance mapping JSON path.',
+)
+OUTPUT_OPTION = typer.Option(
+    Path(GOVERNANCE_SCORECARD_OUTPUT_JSON_PATH),
+    '--output',
+    help='Governance scorecard JSON path.',
+)
+OUTPUT_MD_OPTION = typer.Option(
+    Path(GOVERNANCE_SCORECARD_OUTPUT_MD_PATH),
+    '--output-md',
+    help='Governance scorecard Markdown path.',
+)
+MINIMUM_SCORE_OPTION = typer.Option(
+    GOVERNANCE_SCORECARD_MINIMUM_SCORE,
+    '--minimum-score',
+    help='Minimum passing governance score.',
+)
+WEIGHT_SECTION_OPTION = typer.Option(
+    GOVERNANCE_SCORECARD_WEIGHT_SECTION,
+    '--weight-section',
+    help='Section-governance weight.',
+)
+WEIGHT_DOC_OPTION = typer.Option(
+    GOVERNANCE_SCORECARD_WEIGHT_DOC,
+    '--weight-doc',
+    help='Documentation quality weight.',
+)
+WEIGHT_MAPPING_OPTION = typer.Option(
+    GOVERNANCE_SCORECARD_WEIGHT_MAPPING,
+    '--weight-mapping',
+    help='Mapping coverage weight.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    section_atlas: Path = SECTION_ATLAS_OPTION,
+    doc_metrics: Path = DOC_METRICS_OPTION,
+    mapping: Path = MAPPING_OPTION,
+    output: Path = OUTPUT_OPTION,
+    output_md: Path = OUTPUT_MD_OPTION,
+    minimum_score: int = MINIMUM_SCORE_OPTION,
+    weight_section: int = WEIGHT_SECTION_OPTION,
+    weight_doc: int = WEIGHT_DOC_OPTION,
+    weight_mapping: int = WEIGHT_MAPPING_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Generate governance scorecard JSON/Markdown artifacts."""
+    args = SimpleNamespace(
+        section_atlas=section_atlas,
+        doc_metrics=doc_metrics,
+        mapping=mapping,
+        output=output,
+        output_md=output_md,
+        minimum_score=minimum_score,
+        weight_section=weight_section,
+        weight_doc=weight_doc,
+        weight_mapping=weight_mapping,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _abs_path(root: Path, path: Path) -> Path:
+    """Resolve path against repo root."""
+    return path if path.is_absolute() else (root / path)
+
+
+def _load_json(path: Path) -> Dict[str, object]:
+    """Load JSON payload safely."""
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(read_text(path, encoding='utf-8', errors='replace'))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _ensure_section_atlas(root: Path, path: Path) -> Dict[str, object]:
+    """Ensure section atlas exists, generating it when missing."""
+    payload = _load_json(path)
+    if payload:
+        return payload
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_section_governance',
+        '--check',
+        '--warn-only',
+        '--atlas-out',
+        path.as_posix(),
+    ]
+    run_command(command, cwd=root)
+    return _load_json(path)
+
+
+def _ensure_mapping_payload(root: Path, path: Path) -> Dict[str, object]:
+    """Ensure governance mapping payload exists."""
+    payload = _load_json(path)
+    if payload:
+        return payload
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.generate.generate_governance_mapping',
+        '--output',
+        path.as_posix(),
+    ]
+    run_command(command, cwd=root)
+    return _load_json(path)
+
+
+def _bounded_score(raw: float) -> float:
+    """Clamp score into [0, 100]."""
+    if raw < 0:
+        return 0.0
+    if raw > 100:
+        return 100.0
+    return round(raw, 2)
+
+
+def _section_score(section_atlas: Dict[str, object]) -> float:
+    """Compute section-governance sub-score."""
+    summary = section_atlas.get('summary') if isinstance(section_atlas.get('summary'), dict) else {}
+    violations = float(summary.get('violations', 0))
+    violating_files = float(summary.get('violating_files', 0))
+    would_update_files = float(summary.get('would_update_files', 0))
+    penalty = (violations * 5.0) + (violating_files * 2.0) + (would_update_files * 1.0)
+    return _bounded_score(100.0 - penalty)
+
+
+def _doc_score(doc_metrics: Dict[str, object]) -> float:
+    """Compute documentation sub-score."""
+    quality = doc_metrics.get('quality_indicators')
+    if not isinstance(quality, dict):
+        return 80.0
+    raw = quality.get('documentation_health', 80)
+    if isinstance(raw, (int, float)):
+        return _bounded_score(float(raw))
+    return 80.0
+
+
+def _mapping_score(mapping_payload: Dict[str, object]) -> float:
+    """Compute mapping completeness sub-score."""
+    summary = (
+        mapping_payload.get('summary') if isinstance(mapping_payload.get('summary'), dict) else {}
+    )
+    total = float(summary.get('total_policies', 0))
+    coverage = float(summary.get('mapping_coverage_pct', 0))
+    policies_with_checks = float(summary.get('policies_with_checks', 0))
+    check_ratio = (policies_with_checks / total) * 100.0 if total > 0 else 0.0
+    return _bounded_score((coverage * 0.7) + (check_ratio * 0.3))
+
+
+def _weighted_average(
+    *, section: float, doc: float, mapping: float, weights: Dict[str, int]
+) -> float:
+    """Compute weighted governance score."""
+    total_weight = float(weights['section'] + weights['doc'] + weights['mapping'])
+    if total_weight <= 0:
+        return _bounded_score((section + doc + mapping) / 3.0)
+    score = (
+        (section * float(weights['section']))
+        + (doc * float(weights['doc']))
+        + (mapping * float(weights['mapping']))
+    ) / total_weight
+    return _bounded_score(score)
+
+
+def _build_payload(
+    *,
+    section_atlas: Dict[str, object],
+    doc_metrics: Dict[str, object],
+    mapping_payload: Dict[str, object],
+    minimum_score: int,
+    weights: Dict[str, int],
+) -> Dict[str, object]:
+    """Build governance scorecard payload."""
+    section = _section_score(section_atlas)
+    doc = _doc_score(doc_metrics)
+    mapping = _mapping_score(mapping_payload)
+    overall = _weighted_average(section=section, doc=doc, mapping=mapping, weights=weights)
+    trend = section_atlas.get('trend') if isinstance(section_atlas.get('trend'), dict) else {}
+    has_regression = bool(trend.get('has_regression', False))
+    status = 'pass' if overall >= float(minimum_score) and not has_regression else 'review'
+    return {
+        'generated_at_utc': utc_now(),
+        'scores': {
+            'section_governance': section,
+            'documentation': doc,
+            'mapping': mapping,
+            'overall': overall,
+            'minimum_score': int(minimum_score),
+            'status': status,
+        },
+        'weights': weights,
+        'signals': {
+            'section_summary': section_atlas.get('summary', {}),
+            'section_trend': trend,
+            'mapping_summary': mapping_payload.get('summary', {}),
+            'doc_quality': doc_metrics.get('quality_indicators', {}),
+        },
+    }
+
+
+def _render_markdown(payload: Dict[str, object]) -> str:
+    """Render governance scorecard Markdown."""
+    scores = payload.get('scores', {})
+    weights = payload.get('weights', {})
+    lines = [
+        '# Governance Scorecard',
+        '',
+        '- Generated at (UTC): {0}'.format(payload.get('generated_at_utc', 'unknown')),
+        '- Status: {0}'.format(scores.get('status', 'review')),
+        '',
+        '---',
+        '',
+        '## Scores',
+        '',
+        '| Dimension | Score | Weight |',
+        '| --- | ---: | ---: |',
+        '| Section Governance | {0} | {1} |'.format(
+            scores.get('section_governance', 0),
+            int(weights.get('section', 0)),
+        ),
+        '| Documentation | {0} | {1} |'.format(
+            scores.get('documentation', 0),
+            int(weights.get('doc', 0)),
+        ),
+        '| Mapping | {0} | {1} |'.format(
+            scores.get('mapping', 0),
+            int(weights.get('mapping', 0)),
+        ),
+        '| Overall | {0} | 100 |'.format(scores.get('overall', 0)),
+        '',
+        '---',
+        '',
+        '## Acceptance',
+        '',
+        '- Minimum score: {0}'.format(int(scores.get('minimum_score', 0))),
+        '- Current overall score: {0}'.format(scores.get('overall', 0)),
+        '- Gate status: {0}'.format(scores.get('status', 'review')),
+        '',
+    ]
+    return '\n'.join(lines)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute governance scorecard generation."""
+    root = repo_root()
+    section_atlas_path = _abs_path(root, args.section_atlas)
+    doc_metrics_path = _abs_path(root, args.doc_metrics)
+    mapping_path = _abs_path(root, args.mapping)
+    output_path = _abs_path(root, args.output)
+    output_md_path = _abs_path(root, args.output_md)
+
+    section_atlas = _ensure_section_atlas(root, section_atlas_path)
+    if not section_atlas:
+        emit_line(
+            'Section-governance atlas unavailable: {0}'.format(section_atlas_path), file=sys.stderr
+        )
+        return 1
+    doc_metrics = _load_json(doc_metrics_path)
+    mapping_payload = _ensure_mapping_payload(root, mapping_path)
+    if not mapping_payload:
+        emit_line(
+            'Governance mapping payload unavailable: {0}'.format(mapping_path), file=sys.stderr
+        )
+        return 1
+
+    weights = {
+        'section': int(args.weight_section),
+        'doc': int(args.weight_doc),
+        'mapping': int(args.weight_mapping),
+    }
+    payload = _build_payload(
+        section_atlas=section_atlas,
+        doc_metrics=doc_metrics,
+        mapping_payload=mapping_payload,
+        minimum_score=int(args.minimum_score),
+        weights=weights,
+    )
+    write_text(
+        ensure_output_file(output_path), json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    )
+    write_text(ensure_output_file(output_md_path), _render_markdown(payload))
+    emit_line('Governance scorecard generated: {0} and {1}'.format(output_path, output_md_path))
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Run CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

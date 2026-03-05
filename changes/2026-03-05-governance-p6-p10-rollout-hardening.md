@@ -1,0 +1,40 @@
+# 2026-03-05 Governance P6-P10 Rollout Hardening
+
+## Summary
+
+- Pushed existing governance externalization commit to remote branch.
+- Landed P6-P10 follow-up automation for weekly governance reporting,
+  section scaffolding, mapping generation, and governance scorecards.
+- Added py36 changed-only fast gate support and rollout lane integration.
+
+---
+
+## Scope
+
+- New policy files:
+  - `.config/tooling/repo/governance_reporting.toml`
+  - `.config/tooling/repo/py36_compat.toml`
+- New policy loaders:
+  - `di_effect_tooling.repo.governance_reporting_policy`
+  - `di_effect_tooling.repo.py36_compat_policy`
+- New scripts:
+  - `scripts/maintenance/scaffold_section_headers.py`
+  - `scripts/maintenance/generate_governance_weekly_report.py`
+  - `scripts/generate/generate_governance_mapping.py`
+  - `scripts/maintenance/generate_governance_scorecard.py`
+- Updated orchestration:
+  - `justfile` P6/P9/P10 lanes and quality-gate recipes.
+  - `scripts/maintenance/run_p0_p13_rollout.py`
+  - `scripts/run/run_policy.py`
+
+---
+
+## Validation
+
+- `python -m pytest --no-cov -q tests/unit/scripts/test_check_py36_compat.py`
+- `python -m pytest --no-cov -q tests/unit/scripts/test_scaffold_section_headers.py`
+- `python -m pytest --no-cov -q tests/unit/scripts/test_generate_governance_mapping.py`
+- `python -m pytest --no-cov -q tests/unit/scripts/test_generate_governance_weekly_report.py`
+- `python -m pytest --no-cov -q tests/unit/scripts/test_generate_governance_scorecard.py`
+- `python -m pytest --no-cov -q tests/unit/scripts/test_check_config_layout.py tests/unit/scripts/test_run_p0_p13_rollout.py`
+- `python -m scripts.run.run_policy --mode full`

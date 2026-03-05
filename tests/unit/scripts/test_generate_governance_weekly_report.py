@@ -1,0 +1,60 @@
+"""Tests for scripts.maintenance.generate_governance_weekly_report."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from scripts.maintenance import generate_governance_weekly_report as module
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_directory_hotspots_sorts_by_violations_then_files():
+    hotspots = module._directory_hotspots(  # noqa: SLF001
+        {
+            'directories': {
+                'a': {'violations': 1, 'violating_files': 2, 'sectioned_files': 10},
+                'b': {'violations': 3, 'violating_files': 1, 'sectioned_files': 4},
+                'c': {'violations': 3, 'violating_files': 5, 'sectioned_files': 6},
+            }
+        },
+        limit=2,
+    )
+    assert [row['directory'] for row in hotspots] == ['c', 'b']
+
+
+def test_build_weekly_payload_computes_delta():
+    payload = module._build_weekly_payload(  # noqa: SLF001
+        {
+            'summary': {
+                'files': 100,
+                'sectioned_files': 90,
+                'violating_files': 5,
+                'violations': 7,
+            },
+            'trend': {'has_regression': True},
+            'directories': {},
+        },
+        generated_at='2026-03-05T00:00:00+00:00',
+        gate_exit_code=0,
+        hotspot_limit=10,
+        previous={'violations': 3, 'violating_files': 2},
+    )
+    assert payload['delta']['violations'] == 4
+    assert payload['delta']['violating_files'] == 3
+
+
+def test_render_markdown_includes_snapshot_table():
+    markdown = module._render_markdown(  # noqa: SLF001
+        {
+            'generated_at_utc': '2026-03-05T00:00:00+00:00',
+            'gate_exit_code': 0,
+            'summary': {'files': 10, 'sectioned_files': 8, 'violating_files': 1, 'violations': 2},
+            'trend': {'has_regression': False},
+            'delta': {'violations': 1, 'violating_files': 0},
+            'hotspots': [],
+        }
+    )
+    assert '| Files scanned | 10 |' in markdown

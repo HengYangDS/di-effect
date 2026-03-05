@@ -38,14 +38,20 @@ def test_phase_commands_fast_uses_lightweight_controls():
     doctor_row = next(row for row in commands if row['label'] == 'docker runtime doctor')
     doctor_strict_row = next(row for row in commands if row['label'] == 'runtime doctor strict')
     ci_row = next(row for row in commands if row['label'] == 'ci pipeline parity lane')
+    py36_row = next(row for row in commands if row['label'] == 'py36 compatibility fast gate')
     ingest_row = next(row for row in commands if row['label'] == 'ingest external knowledge')
     diff_row = next(row for row in commands if row['label'] == 'convergence diff validation')
     shim_row = next(row for row in commands if row['label'] == 'shim and deprecated surface check')
+    weekly_row = next(row for row in commands if row['label'] == 'governance weekly report')
     assert '--no-exclusive' in doctor_row['command']
     assert '--no-exclusive' in doctor_strict_row['command']
     assert '--mode' in ci_row['command']
     assert 'fast' in ci_row['command']
+    assert '--changed-only' in py36_row['command']
     assert '--max-sources' in ingest_row['command']
     assert '5' in ingest_row['command']
     assert '--tests-fast' in diff_row['command']
     assert '--full-scope' not in shim_row['command']
+    assert 'scripts.maintenance.generate_governance_weekly_report' in ' '.join(
+        weekly_row['command']
+    )

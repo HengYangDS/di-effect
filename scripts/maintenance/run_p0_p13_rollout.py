@@ -250,8 +250,23 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
         },
         {
             'phase': 'P9',
+            'label': 'governance mapping sync',
+            'command': [python, '-m', 'scripts.generate.generate_governance_mapping'],
+        },
+        {
+            'phase': 'P9',
+            'label': 'governance scorecard update',
+            'command': [python, '-m', 'scripts.maintenance.generate_governance_scorecard'],
+        },
+        {
+            'phase': 'P9',
             'label': 'shim and deprecated surface check',
             'command': [python, '-m', 'scripts.checks.check_no_shims_or_deprecated'],
+        },
+        {
+            'phase': 'P10',
+            'label': 'py36 compatibility fast gate',
+            'command': [python, '-m', 'scripts.checks.check_py36_compat', '--changed-only'],
         },
         {
             'phase': 'P10',
@@ -406,6 +421,34 @@ def _base_commands(
                 'scripts.maintenance.harden_collaboration',
                 '--refresh-cli-metadata',
                 '--fail-on-open',
+            ],
+        },
+        {
+            'phase': 'P6',
+            'label': 'section header scaffolding (changed)',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.scaffold_section_headers',
+                '--changed-only',
+            ],
+        },
+        {
+            'phase': 'P6',
+            'label': 'governance weekly report',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.generate_governance_weekly_report',
+            ],
+        },
+        {
+            'phase': 'P6',
+            'label': 'governance scorecard report',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.generate_governance_scorecard',
             ],
         },
         {

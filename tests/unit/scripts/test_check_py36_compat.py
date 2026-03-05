@@ -90,3 +90,51 @@ def test_iter_python_files_scans_scripts_by_default(tmp_path: Path, monkeypatch)
     candidates = module._iter_python_files(tmp_path)  # noqa: SLF001
 
     assert script_file in candidates
+
+
+def test_iter_python_files_changed_only_respects_scope_and_excludes(tmp_path: Path, monkeypatch):
+    (tmp_path / 'scripts').mkdir(parents=True)
+    (tmp_path / 'docs').mkdir(parents=True)
+    script_file = _write(
+        tmp_path / 'scripts',
+        'ok.py',
+        'def run() -> int:\n    return 0\n',
+    )
+    _write(
+        tmp_path / 'docs',
+        'ignored.py',
+        'def run() -> int:\n    return 0\n',
+    )
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_resolve_changed_paths',
+        lambda *_args, **_kwargs: ['scripts/ok.py', 'docs/ignored.py'],  # noqa: SLF001
+    )
+
+    candidates = module._iter_python_files(  # noqa: SLF001
+        tmp_path,
+        changed_only=True,
+        base=None,
+        head=None,
+    )
+
+    assert candidates == [script_file.resolve()]
+
+
+def test_run_rejects_changed_only_with_paths(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    args = type(
+        'Args',
+        (),
+        {
+            'paths': [tmp_path / 'scripts' / 'x.py'],
+            'changed_only': True,
+            'base': None,
+            'head': None,
+        },
+    )()
+
+    code = module._run(args)  # noqa: SLF001
+
+    assert code == 2

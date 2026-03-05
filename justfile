@@ -70,6 +70,26 @@ section-governance-fix:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.checks.check_section_governance --fix --init-missing-sections"
 
+section-scaffold-changed:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.scaffold_section_headers --changed-only"
+
+governance-weekly:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.generate_governance_weekly_report"
+
+governance-mapping:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.generate.generate_governance_mapping"
+
+governance-scorecard:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.generate_governance_scorecard"
+
+py36-fast:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.checks.check_py36_compat --changed-only"
+
 precommit-fast:
     just docker-gate-up
     just docker-gate-exec args="python -m pre_commit run"
@@ -512,6 +532,9 @@ p5-learning-loop:
 
 p6-governance-consistency:
     just collab-health
+    just section-scaffold-changed
+    just governance-weekly
+    just governance-scorecard
     just policy
 
 p0-p6-rollout:
@@ -540,9 +563,12 @@ p9-format-governance:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.checks.check_format_selection"
     just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"
+    just docker-gate-exec args="python -m scripts.generate.generate_governance_mapping"
+    just docker-gate-exec args="python -m scripts.maintenance.generate_governance_scorecard"
     just docker-gate-exec args="python -m scripts.checks.check_no_shims_or_deprecated --full-scope"
 
 p10-ci-parity-hardening:
+    just py36-fast
     just ci-strict
     just ci-emulators-matrix
 
