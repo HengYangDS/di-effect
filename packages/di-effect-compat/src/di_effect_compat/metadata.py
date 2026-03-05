@@ -33,26 +33,27 @@ def _load_metadata_symbols() -> Tuple[Any, Type[BaseException], Callable[..., An
         ImportError: If neither stdlib nor backport metadata APIs are available.
     """
     try:
-        metadata_mod = import_module('importlib.metadata')
+        from importlib import metadata as stdlib_metadata
+
         package_not_found_error = cast(
             Type[BaseException],
-            metadata_mod.PackageNotFoundError,
+            stdlib_metadata.PackageNotFoundError,
         )
-        entry_points = cast(Callable[..., Any], metadata_mod.entry_points)
+        entry_points = cast(Callable[..., Any], stdlib_metadata.entry_points)
         if not signature(entry_points).parameters:
             raise ImportError('entry_points lacks parameter support')
-        return metadata_mod, package_not_found_error, entry_points
+        return cast(Any, stdlib_metadata), package_not_found_error, entry_points
     except (ImportError, AttributeError, ValueError, TypeError):
         try:
-            metadata_mod = import_module('importlib_metadata')
+            backport_metadata = import_module('importlib_metadata')
         except ImportError as exc:
             raise ImportError('importlib-metadata is required on Python < 3.10') from exc
         package_not_found_error = cast(
             Type[BaseException],
-            metadata_mod.PackageNotFoundError,
+            backport_metadata.PackageNotFoundError,
         )
-        entry_points = cast(Callable[..., Any], metadata_mod.entry_points)
-        return metadata_mod, package_not_found_error, entry_points
+        entry_points = cast(Callable[..., Any], backport_metadata.entry_points)
+        return cast(Any, backport_metadata), package_not_found_error, entry_points
 
 
 metadata, PackageNotFoundError, entry_points = _load_metadata_symbols()
