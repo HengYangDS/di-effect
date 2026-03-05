@@ -305,7 +305,7 @@ def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
 def _coerce_plugin(plugin: object, typer) -> Optional[object]:
     """Coerce plugin."""
     if isinstance(plugin, typer.Typer):
-        return plugin
+        return cast(object, plugin)
     plugin_factory = _optional_callable(plugin, message='plugin factory')
     if plugin_factory is not None:
         try:
