@@ -1,15 +1,15 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-05T15:22:01Z
+- Generated at (UTC): 2026-03-05T15:48:45Z
 - Policy steps: 98
 - Policy tools: 93
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
 - just recipes (quality): 79
 - just commands (quality): 173
-- lint config files: 19
-- uncovered check scripts: 10
-- uncovered run scripts: 21
+- lint config files: 23
+- uncovered check scripts: 11
+- uncovered run scripts: 23
 
 ---
 
@@ -370,18 +370,22 @@
 
 ## Lint Config Files
 
+- `.config/lint/markdown/.markdownlint-cli2-strict.yaml`
 - `.config/lint/markdown/.markdownlint-cli2.yaml`
+- `.config/lint/markdown/mdformat-strict.toml`
 - `.config/lint/markdown/mdformat.toml`
 - `.config/lint/markdown/mermaid.json`
 - `.config/lint/markdown/README.md`
 - `.config/lint/prose/codespell.ini`
 - `.config/lint/prose/README.md`
+- `.config/lint/prose/vale-strict.ini`
 - `.config/lint/prose/vale.ini`
 - `.config/lint/python/bandit.toml`
 - `.config/lint/python/docstr-coverage-strict.yaml`
 - `.config/lint/python/docstr-coverage.yaml`
 - `.config/lint/python/import-linter.ini`
 - `.config/lint/python/README.md`
+- `.config/lint/python/ruff-strict.toml`
 - `.config/lint/README.md`
 - `.config/lint/toml/format-style.toml`
 - `.config/lint/toml/README.md`
@@ -404,6 +408,7 @@
 - `scripts/checks/check_doc_native_markdown.py`
 - `scripts/checks/check_doc_size.py`
 - `scripts/checks/check_doc_uniqueness.py`
+- `scripts/checks/check_quality_tooling_inventory.py`
 - `scripts/checks/check_section_headers.py`
 
 ### run/
@@ -427,4 +432,6 @@
 - `scripts/run/run_pyan.py`
 - `scripts/run/run_pydeps.py`
 - `scripts/run/run_pyreverse.py`
+- `scripts/run/run_quality_advisory_audits.py`
+- `scripts/run/run_quality_strict_audits.py`
 - `scripts/run/run_wsgi_service.py`

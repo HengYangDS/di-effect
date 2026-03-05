@@ -40,6 +40,12 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'output_md_path = "var/reports/custom/mapping.md"',
                 'docs_output_path = "docs/_generated/custom_mapping.md"',
                 '',
+                '[quality_inventory]',
+                'inventory_json_path = "docs/_generated/custom_quality_inventory.json"',
+                'history_path = "var/reports/custom/quality_history.jsonl"',
+                'expected_max_uncovered_checks = 4',
+                'expected_max_uncovered_runs = 22',
+                '',
                 '[scorecard]',
                 'output_json_path = "var/reports/custom/scorecard.json"',
                 'output_md_path = "var/reports/custom/scorecard.md"',
@@ -65,6 +71,16 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.GOVERNANCE_MAPPING_OUTPUT_JSON_PATH == 'var/reports/custom/mapping.json'
         assert module.GOVERNANCE_MAPPING_OUTPUT_MD_PATH == 'var/reports/custom/mapping.md'
         assert module.GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH == 'docs/_generated/custom_mapping.md'
+        assert (
+            module.GOVERNANCE_QUALITY_INVENTORY_JSON_PATH
+            == 'docs/_generated/custom_quality_inventory.json'
+        )
+        assert (
+            module.GOVERNANCE_QUALITY_INVENTORY_HISTORY_PATH
+            == 'var/reports/custom/quality_history.jsonl'
+        )
+        assert module.GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS == 4
+        assert module.GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_RUNS == 22
         assert module.GOVERNANCE_SCORECARD_OUTPUT_JSON_PATH == 'var/reports/custom/scorecard.json'
         assert module.GOVERNANCE_SCORECARD_OUTPUT_MD_PATH == 'var/reports/custom/scorecard.md'
         assert module.GOVERNANCE_SCORECARD_MINIMUM_SCORE == 91

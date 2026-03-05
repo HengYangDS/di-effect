@@ -8,6 +8,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -44,6 +45,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     check=False,
     include_ssot=True,
+    mdformat_config=None,
     verbose_output=False,
     evidence_dir=None,
     evidence_tag=None,
@@ -94,6 +96,11 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         '--include-ssot/--exclude-ssot',
         help='Include or exclude docs/ssot Markdown files in formatting.',
     ),
+    mdformat_config: Optional[str] = typer.Option(
+        _DEFAULTS.mdformat_config,
+        '--mdformat-config',
+        help='Override mdformat config file path.',
+    ),
     verbose_output: bool = typer.Option(
         _DEFAULTS.verbose_output,
         '--verbose-output',
@@ -119,6 +126,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     args = SimpleNamespace(
         check=check,
         include_ssot=include_ssot,
+        mdformat_config=mdformat_config,
         verbose_output=verbose_output,
         cache=cache,
         cache_path=cache_path,

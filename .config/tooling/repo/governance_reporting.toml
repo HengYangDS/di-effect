@@ -21,6 +21,12 @@ output_json_path = "var/reports/governance/governance-mapping.json"
 output_md_path = "var/reports/governance/governance-mapping.md"
 docs_output_path = "docs/_generated/governance_mapping.md"
 
+[quality_inventory]
+inventory_json_path = "docs/_generated/quality_tooling_inventory.json"
+history_path = "var/reports/governance/quality-tooling-history.jsonl"
+expected_max_uncovered_checks = 3
+expected_max_uncovered_runs = 21
+
 [scorecard]
 output_json_path = "var/reports/governance/governance-scorecard.json"
 output_md_path = "var/reports/governance/governance-scorecard.md"

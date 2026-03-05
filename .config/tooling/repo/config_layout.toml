@@ -35,9 +35,13 @@ required_files = [
   ".config/lint/python/docstr-coverage-strict.yaml",
   ".config/lint/prose/vale.ini",
   ".config/lint/prose/codespell.ini",
+  ".config/lint/prose/vale-strict.ini",
   ".config/lint/markdown/.markdownlint-cli2.yaml",
+  ".config/lint/markdown/.markdownlint-cli2-strict.yaml",
   ".config/lint/markdown/mermaid.json",
   ".config/lint/markdown/mdformat.toml",
+  ".config/lint/markdown/mdformat-strict.toml",
+  ".config/lint/python/ruff-strict.toml",
   ".config/lint/toml/format-style.toml",
 ]
 forbidden_paths = [
@@ -70,13 +74,16 @@ allowed_files = [
   "import-linter.ini",
   "docstr-coverage.yaml",
   "docstr-coverage-strict.yaml",
+  "ruff-strict.toml",
 ]
 
 [lint.subdirs.markdown]
 allowed_files = [
   "README.md",
   ".markdownlint-cli2.yaml",
+  ".markdownlint-cli2-strict.yaml",
   "mdformat.toml",
+  "mdformat-strict.toml",
   "mermaid.json",
 ]
 
@@ -85,6 +92,7 @@ allowed_files = [
   "README.md",
   "codespell.ini",
   "vale.ini",
+  "vale-strict.ini",
 ]
 
 [lint.subdirs.yaml]

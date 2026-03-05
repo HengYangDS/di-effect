@@ -24,6 +24,16 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.governance_reporting_policy import (
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS,
+)
+from di_effect_tooling.repo.governance_reporting_policy import (
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_RUNS,
+)
+from di_effect_tooling.repo.governance_reporting_policy import (
+    GOVERNANCE_QUALITY_INVENTORY_HISTORY_PATH,
+)
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_QUALITY_INVENTORY_JSON_PATH
 from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_ATLAS_PATH
 from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_BASELINE_PATH
 from di_effect_tooling.repo.governance_reporting_policy import SECTION_GOVERNANCE_CONFIG_PATH
@@ -81,6 +91,26 @@ HOTSPOT_LIMIT_OPTION = typer.Option(
     '--hotspot-limit',
     help='Maximum number of directory hotspots to report.',
 )
+QUALITY_INVENTORY_OPTION = typer.Option(
+    Path(GOVERNANCE_QUALITY_INVENTORY_JSON_PATH),
+    '--quality-inventory',
+    help='Quality tooling inventory JSON path.',
+)
+QUALITY_HISTORY_OPTION = typer.Option(
+    Path(GOVERNANCE_QUALITY_INVENTORY_HISTORY_PATH),
+    '--quality-history-path',
+    help='Quality tooling history JSONL path.',
+)
+QUALITY_MAX_UNCOVERED_CHECKS_OPTION = typer.Option(
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS,
+    '--quality-max-uncovered-checks',
+    help='Expected max uncovered check scripts.',
+)
+QUALITY_MAX_UNCOVERED_RUNS_OPTION = typer.Option(
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_RUNS,
+    '--quality-max-uncovered-runs',
+    help='Expected max uncovered run scripts.',
+)
 CHANGED_ONLY_OPTION = typer.Option(
     False,
     '--changed-only',
@@ -108,6 +138,10 @@ def run(
     output_md: Path = OUTPUT_MD_OPTION,
     history_path: Path = HISTORY_OPTION,
     hotspot_limit: int = HOTSPOT_LIMIT_OPTION,
+    quality_inventory: Path = QUALITY_INVENTORY_OPTION,
+    quality_history_path: Path = QUALITY_HISTORY_OPTION,
+    quality_max_uncovered_checks: int = QUALITY_MAX_UNCOVERED_CHECKS_OPTION,
+    quality_max_uncovered_runs: int = QUALITY_MAX_UNCOVERED_RUNS_OPTION,
     changed_only: bool = CHANGED_ONLY_OPTION,
     base: Optional[str] = BASE_OPTION,
     head: Optional[str] = HEAD_OPTION,
@@ -124,6 +158,10 @@ def run(
         output_md=output_md,
         history_path=history_path,
         hotspot_limit=hotspot_limit,
+        quality_inventory=quality_inventory,
+        quality_history_path=quality_history_path,
+        quality_max_uncovered_checks=quality_max_uncovered_checks,
+        quality_max_uncovered_runs=quality_max_uncovered_runs,
         changed_only=changed_only,
         base=base,
         head=head,
@@ -245,6 +283,42 @@ def _append_history(path: Path, entry: Dict[str, object]) -> None:
         handle.write(json.dumps(entry, sort_keys=True) + '\n')
 
 
+def _quality_counts(payload: Dict[str, object]) -> Dict[str, int]:
+    """Extract uncovered script counts from a quality inventory payload."""
+    summary = payload.get('summary') if isinstance(payload.get('summary'), dict) else {}
+    return {
+        'uncovered_check_script_count': int(summary.get('uncovered_check_script_count', 0)),
+        'uncovered_run_script_count': int(summary.get('uncovered_run_script_count', 0)),
+    }
+
+
+def _build_quality_snapshot(
+    quality_payload: Dict[str, object],
+    *,
+    previous: Optional[Dict[str, object]],
+    max_uncovered_checks: int,
+    max_uncovered_runs: int,
+) -> Dict[str, object]:
+    """Build quality tooling trend snapshot."""
+    current = _quality_counts(quality_payload)
+    current_checks = current['uncovered_check_script_count']
+    current_runs = current['uncovered_run_script_count']
+    previous_checks = int((previous or {}).get('uncovered_check_script_count', 0))
+    previous_runs = int((previous or {}).get('uncovered_run_script_count', 0))
+    within_threshold = (
+        current_checks <= int(max_uncovered_checks) and current_runs <= int(max_uncovered_runs)
+    )
+    return {
+        'uncovered_check_script_count': current_checks,
+        'delta_uncovered_check_script_count': current_checks - previous_checks,
+        'uncovered_run_script_count': current_runs,
+        'delta_uncovered_run_script_count': current_runs - previous_runs,
+        'max_uncovered_checks': int(max_uncovered_checks),
+        'max_uncovered_runs': int(max_uncovered_runs),
+        'within_threshold': within_threshold,
+    }
+
+
 def _build_weekly_payload(
     atlas: Dict[str, object],
     *,
@@ -252,6 +326,7 @@ def _build_weekly_payload(
     gate_exit_code: int,
     hotspot_limit: int,
     previous: Optional[Dict[str, object]],
+    quality_snapshot: Optional[Dict[str, object]],
 ) -> Dict[str, object]:
     """Build weekly report payload."""
     summary = atlas.get('summary') if isinstance(atlas.get('summary'), dict) else {}
@@ -270,6 +345,7 @@ def _build_weekly_payload(
             'violating_files': current_violating_files - previous_violating_files,
         },
         'hotspots': _directory_hotspots(atlas, limit=hotspot_limit),
+        'quality_inventory': quality_snapshot if isinstance(quality_snapshot, dict) else {},
     }
 
 
@@ -279,6 +355,9 @@ def _render_markdown(report: Dict[str, object]) -> str:
     trend = report.get('trend', {})
     delta = report.get('delta', {})
     hotspots = list(report.get('hotspots', []))
+    quality_inventory = (
+        report.get('quality_inventory') if isinstance(report.get('quality_inventory'), dict) else {}
+    )
     lines = [
         '# Section Governance Weekly Report',
         '',
@@ -327,10 +406,39 @@ def _render_markdown(report: Dict[str, object]) -> str:
             '',
             '---',
             '',
+            '## Quality Tooling Trend',
+            '',
+            '| Metric | Value |',
+            '| --- | ---: |',
+            '| Uncovered checks | {0} |'.format(
+                int(quality_inventory.get('uncovered_check_script_count', 0))
+            ),
+            '| Delta uncovered checks | {0} |'.format(
+                int(quality_inventory.get('delta_uncovered_check_script_count', 0))
+            ),
+            '| Uncovered run scripts | {0} |'.format(
+                int(quality_inventory.get('uncovered_run_script_count', 0))
+            ),
+            '| Delta uncovered run scripts | {0} |'.format(
+                int(quality_inventory.get('delta_uncovered_run_script_count', 0))
+            ),
+            '| Max uncovered checks | {0} |'.format(
+                int(quality_inventory.get('max_uncovered_checks', 0))
+            ),
+            '| Max uncovered run scripts | {0} |'.format(
+                int(quality_inventory.get('max_uncovered_runs', 0))
+            ),
+            '| Within threshold | {0} |'.format(
+                'yes' if bool(quality_inventory.get('within_threshold')) else 'no'
+            ),
+            '',
+            '---',
+            '',
             '## Governance Actions',
             '',
             '1. Keep `section_governance.toml` and exception registry synchronized with repo scope.',
             '1. Run `python -m scripts.maintenance.scaffold_section_headers --changed-only` before gate runs.',
+            '1. Review quality tooling uncovered-script trend and shrink allowlists over time.',
             '1. Keep this weekly report and governance scorecard archived for trend review.',
             '',
         ]
@@ -347,6 +455,8 @@ def _run(args: SimpleNamespace) -> int:
     output_json = _abs_path(root, args.output)
     output_md = _abs_path(root, args.output_md)
     history_path = _abs_path(root, args.history_path)
+    quality_inventory_path = _abs_path(root, args.quality_inventory)
+    quality_history_path = _abs_path(root, args.quality_history_path)
 
     gate_exit_code = _run_section_governance(
         root=root,
@@ -366,6 +476,15 @@ def _run(args: SimpleNamespace) -> int:
 
     history = _load_history(history_path)
     previous = history[-1] if history else None
+    quality_inventory_payload = _load_json(quality_inventory_path)
+    quality_history = _load_history(quality_history_path)
+    previous_quality = quality_history[-1] if quality_history else None
+    quality_snapshot = _build_quality_snapshot(
+        quality_inventory_payload,
+        previous=previous_quality if isinstance(previous_quality, dict) else None,
+        max_uncovered_checks=int(args.quality_max_uncovered_checks),
+        max_uncovered_runs=int(args.quality_max_uncovered_runs),
+    )
     generated_at = utc_now()
     report = _build_weekly_payload(
         atlas,
@@ -373,6 +492,7 @@ def _run(args: SimpleNamespace) -> int:
         gate_exit_code=gate_exit_code,
         hotspot_limit=int(args.hotspot_limit),
         previous=previous if isinstance(previous, dict) else None,
+        quality_snapshot=quality_snapshot,
     )
     _append_history(
         history_path,
@@ -381,6 +501,19 @@ def _run(args: SimpleNamespace) -> int:
             'violations': int(report.get('summary', {}).get('violations', 0)),
             'violating_files': int(report.get('summary', {}).get('violating_files', 0)),
             'files': int(report.get('summary', {}).get('files', 0)),
+        },
+    )
+    _append_history(
+        quality_history_path,
+        {
+            'generated_at_utc': generated_at,
+            'uncovered_check_script_count': int(
+                report.get('quality_inventory', {}).get('uncovered_check_script_count', 0)
+            ),
+            'uncovered_run_script_count': int(
+                report.get('quality_inventory', {}).get('uncovered_run_script_count', 0)
+            ),
+            'within_threshold': bool(report.get('quality_inventory', {}).get('within_threshold')),
         },
     )
     write_text(ensure_output_file(output_json), json.dumps(report, indent=2, sort_keys=True) + '\n')

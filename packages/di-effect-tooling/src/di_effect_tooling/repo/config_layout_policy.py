@@ -67,17 +67,21 @@ _DEFAULT_LINT_ALLOWED_SUBDIR_FILES: Dict[str, Tuple[str, ...]] = {
         'import-linter.ini',
         'docstr-coverage.yaml',
         'docstr-coverage-strict.yaml',
+        'ruff-strict.toml',
     ),
     'markdown': (
         'README.md',
         '.markdownlint-cli2.yaml',
+        '.markdownlint-cli2-strict.yaml',
         'mdformat.toml',
+        'mdformat-strict.toml',
         'mermaid.json',
     ),
     'prose': (
         'README.md',
         'codespell.ini',
         'vale.ini',
+        'vale-strict.ini',
     ),
     'yaml': (
         'README.md',
@@ -96,11 +100,15 @@ _DEFAULT_LINT_REQUIRED_FILES = (
     '.config/lint/python/import-linter.ini',
     '.config/lint/python/docstr-coverage.yaml',
     '.config/lint/python/docstr-coverage-strict.yaml',
+    '.config/lint/python/ruff-strict.toml',
     '.config/lint/prose/vale.ini',
     '.config/lint/prose/codespell.ini',
+    '.config/lint/prose/vale-strict.ini',
     '.config/lint/markdown/.markdownlint-cli2.yaml',
+    '.config/lint/markdown/.markdownlint-cli2-strict.yaml',
     '.config/lint/markdown/mermaid.json',
     '.config/lint/markdown/mdformat.toml',
+    '.config/lint/markdown/mdformat-strict.toml',
     '.config/lint/toml/format-style.toml',
 )
 

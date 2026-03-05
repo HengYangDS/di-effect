@@ -12,22 +12,22 @@ jobs:
       matrix:
         python-version: ["3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-      - name: Upgrade pip
-        run: |
-          if [ "${{ matrix.python-version }}" = "3.6" ] || [ "${{ matrix.python-version }}" = "3.7" ]; then
-            python -m pip install --upgrade "pip<24"
-          else
-            python -m pip install --upgrade pip
-          fi
-      - name: Install dev requirements
-        run: python -m pip install -r .config/requirements/requirements-dev.txt
-      - name: Run tox compatibility env
-        run: |
-          TOX_ENV="py${{ matrix.python-version }}"
-          TOX_ENV="${TOX_ENV/.}"
-          python -m tox -e "${TOX_ENV}" --skip-missing-interpreters false
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: pip
+    - name: Upgrade pip
+      run: |
+        if [ "${{ matrix.python-version }}" = "3.6" ] || [ "${{ matrix.python-version }}" = "3.7" ]; then
+          python -m pip install --upgrade "pip<24"
+        else
+          python -m pip install --upgrade pip
+        fi
+    - name: Install dev requirements
+      run: python -m pip install -r .config/requirements/requirements-dev.txt
+    - name: Run tox compatibility env
+      run: |
+        TOX_ENV="py${{ matrix.python-version }}"
+        TOX_ENV="${TOX_ENV/.}"
+        python -m tox -e "${TOX_ENV}" --skip-missing-interpreters false

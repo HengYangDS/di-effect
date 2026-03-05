@@ -41,9 +41,15 @@ def test_build_weekly_payload_computes_delta():
         gate_exit_code=0,
         hotspot_limit=10,
         previous={'violations': 3, 'violating_files': 2},
+        quality_snapshot={
+            'uncovered_check_script_count': 2,
+            'uncovered_run_script_count': 10,
+            'within_threshold': True,
+        },
     )
     assert payload['delta']['violations'] == 4
     assert payload['delta']['violating_files'] == 3
+    assert payload['quality_inventory']['within_threshold'] is True
 
 
 def test_render_markdown_includes_snapshot_table():
@@ -55,6 +61,14 @@ def test_render_markdown_includes_snapshot_table():
             'trend': {'has_regression': False},
             'delta': {'violations': 1, 'violating_files': 0},
             'hotspots': [],
+            'quality_inventory': {
+                'uncovered_check_script_count': 2,
+                'delta_uncovered_check_script_count': -1,
+                'uncovered_run_script_count': 10,
+                'delta_uncovered_run_script_count': 1,
+                'within_threshold': True,
+            },
         }
     )
     assert '| Files scanned | 10 |' in markdown
+    assert '## Quality Tooling Trend' in markdown

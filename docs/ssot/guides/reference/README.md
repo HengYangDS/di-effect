@@ -35,3 +35,5 @@ the parent file as the entry point.
   rollback paths.
 - [Repository Governance Operating Model](17_REPO_GOVERNANCE_OPERATING_MODEL.md): first-principles
   governance model and complete control-surface inventory.
+- [Repository Governance Executive Brief](18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md): condensed review
+  version for architecture and release decisions.

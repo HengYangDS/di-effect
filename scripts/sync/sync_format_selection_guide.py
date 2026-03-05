@@ -40,6 +40,10 @@ DEFAULT_CHECK = False
 FILE_METADATA: Dict[str, Tuple[str, str]] = {
     '.ai/mcp/mcp.json': ('Tool-bound', 'Local MCP client configuration.'),
     '.config/lint/markdown/mermaid.json': ('Tool-bound', 'Mermaid CLI config.'),
+    'docs/_generated/quality_tooling_inventory.json': (
+        'Generated',
+        'Generated quality-tooling inventory artifact.',
+    ),
     'packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json': (
         'Generated',
         'Export from TOML registry.',

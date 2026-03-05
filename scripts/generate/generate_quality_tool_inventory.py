@@ -30,8 +30,6 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
-from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -46,7 +44,8 @@ _JUSTFILE_PATH = Path('justfile')
 _LINT_CONFIG_ROOT = Path('.config/lint')
 _CHECKS_ROOT = Path('scripts/checks')
 _RUN_ROOT = Path('scripts/run')
-_RUN_POLICY_SCRIPT = Path('scripts/run/run_policy.py')
+_DEFAULT_OUTPUT_JSON = Path('var/reports/quality/quality_tooling_inventory.json')
+_DEFAULT_OUTPUT_MD = Path('docs/_generated/quality_tooling_inventory.md')
 
 _RECIPE_LINE_RE = re.compile(r'^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:]+)?:(?:\s+.*)?$')
 _QUALITY_RECIPE_TOKENS = (
@@ -94,12 +93,12 @@ _QUALITY_COMMAND_TOKENS = (
 app = typer.Typer(help='Generate quality tooling inventory artifacts.', add_completion=False)
 
 OUTPUT_OPTION = typer.Option(
-    Path(QUALITY_INVENTORY_OUTPUT_JSON),
+    _DEFAULT_OUTPUT_JSON,
     '--output',
     help='Output JSON artifact path.',
 )
 OUTPUT_MD_OPTION = typer.Option(
-    Path(QUALITY_INVENTORY_OUTPUT_MD),
+    _DEFAULT_OUTPUT_MD,
     '--output-md',
     help='Output Markdown artifact path.',
 )
@@ -198,7 +197,8 @@ def _run_policy_list(root: Path, mode: str) -> dict:
     """Run run_policy --list --json for a specific mode."""
     command = [
         sys.executable,
-        str(_RUN_POLICY_SCRIPT.as_posix()),
+        '-m',
+        'scripts.run.run_policy',
         '--list',
         '--json',
         '--mode',

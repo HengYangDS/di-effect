@@ -36,7 +36,10 @@ from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_CHANGED_PACKAGE_RO
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_PY36_EXTRA_ROOTS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_RUFF_SCOPE
+from di_effect_tooling.lint.gate_policy import QUALITY_ADVISORY_MODES
+from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
@@ -1128,6 +1131,24 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/generate/generate_quality_tool_inventory.py', '--check'],
             requires=['policy', 'text'],
             modes=list(QUALITY_INVENTORY_POLICY_MODES),
+        ),
+        _make_step(
+            'Check quality tooling inventory coverage',
+            [sys.executable, 'scripts/checks/check_quality_tooling_inventory.py'],
+            requires=['policy', 'text'],
+            modes=list(QUALITY_INVENTORY_COVERAGE_MODES),
+        ),
+        _make_step(
+            'Audit strict quality profiles',
+            [sys.executable, 'scripts/run/run_quality_strict_audits.py'],
+            requires=['lint_config', 'text'],
+            modes=list(QUALITY_STRICT_AUDIT_MODES),
+        ),
+        _make_step(
+            'Audit advisory quality checks',
+            [sys.executable, 'scripts/run/run_quality_advisory_audits.py'],
+            requires=['text'],
+            modes=list(QUALITY_ADVISORY_MODES),
         ),
         _make_step(
             'Check IDE settings',

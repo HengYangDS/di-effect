@@ -87,3 +87,68 @@ pip_audit_modes = ["scheduled"]
 output_json = "docs/_generated/quality_tooling_inventory.json"
 output_md = "docs/_generated/quality_tooling_inventory.md"
 policy_modes = ["full", "scheduled"]
+coverage_modes = ["scheduled"]
+coverage_max_uncovered_checks = 3
+coverage_max_uncovered_runs = 21
+coverage_allowed_uncovered_checks = [
+  "scripts/checks/check_commit_messages.py",
+  "scripts/checks/check_diff_coverage.py",
+  "scripts/checks/check_section_headers.py",
+]
+coverage_allowed_uncovered_runs = [
+  "scripts/run/run_agentic_mermaid_ci_gate.py",
+  "scripts/run/run_agentic_mermaid_pipeline.py",
+  "scripts/run/run_architecture_graphs.py",
+  "scripts/run/run_benchmarks.py",
+  "scripts/run/run_daily_snapshots.py",
+  "scripts/run/run_data_platform_golden_path.py",
+  "scripts/run/run_diagram_design_workflow.py",
+  "scripts/run/run_docos_rollout.py",
+  "scripts/run/run_grimp.py",
+  "scripts/run/run_ide_apply.py",
+  "scripts/run/run_integration_stack.py",
+  "scripts/run/run_integration_suite.py",
+  "scripts/run/run_mcp_inspector.py",
+  "scripts/run/run_mermaid_layout_compare.py",
+  "scripts/run/run_mermaid_render.py",
+  "scripts/run/run_mutation_tests.py",
+  "scripts/run/run_public_api_inventory.py",
+  "scripts/run/run_pyan.py",
+  "scripts/run/run_pydeps.py",
+  "scripts/run/run_pyreverse.py",
+  "scripts/run/run_wsgi_service.py",
+]
+
+[strict_quality]
+modes = ["scheduled"]
+warn_only = true
+ruff_config = ".config/lint/python/ruff-strict.toml"
+ruff_scope = [
+  "packages",
+  "scripts",
+  "tests",
+  "examples",
+  "tools",
+  "docs",
+]
+markdownlint_config = ".config/lint/markdown/.markdownlint-cli2-strict.yaml"
+mdformat_config = ".config/lint/markdown/mdformat-strict.toml"
+markdown_scope = [
+  "docs",
+  "rules",
+  "examples",
+  "changes",
+  "README.md",
+]
+vale_config = ".config/lint/prose/vale-strict.ini"
+vale_scope = [
+  "docs",
+  "rules",
+  "examples",
+  "changes",
+  "README.md",
+]
+
+[advisory_quality]
+modes = ["scheduled"]
+diff_coverage_json = "var/reports/tests/coverage.json"

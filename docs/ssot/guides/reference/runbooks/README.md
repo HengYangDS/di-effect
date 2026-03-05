@@ -1,7 +1,7 @@
 # Runbooks - Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-05
 - **Reference map**: [Guides - Reference](../README.md)
 - **Back**: [Reference Guides](../README.md)
 - **Parent**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
@@ -28,3 +28,5 @@
   dependency/tooling sync tasks.
 - [Runbook: justfile + CI](09_JUSTFILE_AND_CI.md): justfile shortcuts, packaging, and CI local
   equivalents.
+- [Runbook: Governance Rollout + Closure](10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md): phased execution,
+  hard closure gates, and no-residual completion protocol.

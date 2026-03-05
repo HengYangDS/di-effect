@@ -38,9 +38,26 @@ __all__ = [
     'POLICY_GATE_BANDIT_MODES',
     'POLICY_GATE_IMPORT_LINTER_MODES',
     'POLICY_GATE_PIP_AUDIT_MODES',
+    'QUALITY_ADVISORY_DIFF_COVERAGE_JSON',
+    'QUALITY_ADVISORY_MODES',
+    'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS',
+    'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS',
+    'QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS',
+    'QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS',
+    'QUALITY_INVENTORY_COVERAGE_MODES',
     'QUALITY_INVENTORY_OUTPUT_JSON',
     'QUALITY_INVENTORY_OUTPUT_MD',
     'QUALITY_INVENTORY_POLICY_MODES',
+    'QUALITY_STRICT_AUDIT_MODES',
+    'QUALITY_STRICT_MARKDOWNLINT_CONFIG',
+    'QUALITY_STRICT_MARKDOWN_SCOPE',
+    'QUALITY_STRICT_MDFORMAT_CONFIG',
+    'QUALITY_STRICT_MODES',
+    'QUALITY_STRICT_RUFF_CONFIG',
+    'QUALITY_STRICT_RUFF_SCOPE',
+    'QUALITY_STRICT_VALE_CONFIG',
+    'QUALITY_STRICT_VALE_SCOPE',
+    'QUALITY_STRICT_WARN_ONLY',
     'PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS',
     'PYTHON_QUALITY_DOCSTRING_TARGET_DIRS',
     'PYTHON_QUALITY_PY36_EXTRA_ROOTS',
@@ -133,6 +150,70 @@ _DEFAULT_POLICY_GATE_PIP_AUDIT_MODES = ('scheduled',)
 _DEFAULT_QUALITY_INVENTORY_OUTPUT_JSON = 'docs/_generated/quality_tooling_inventory.json'
 _DEFAULT_QUALITY_INVENTORY_OUTPUT_MD = 'docs/_generated/quality_tooling_inventory.md'
 _DEFAULT_QUALITY_INVENTORY_POLICY_MODES = ('full', 'scheduled')
+_DEFAULT_QUALITY_INVENTORY_COVERAGE_MODES = ('scheduled',)
+_DEFAULT_QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS = 3
+_DEFAULT_QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS = 21
+_DEFAULT_QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS = (
+    'scripts/checks/check_commit_messages.py',
+    'scripts/checks/check_diff_coverage.py',
+    'scripts/checks/check_section_headers.py',
+)
+_DEFAULT_QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS = (
+    'scripts/run/run_agentic_mermaid_ci_gate.py',
+    'scripts/run/run_agentic_mermaid_pipeline.py',
+    'scripts/run/run_architecture_graphs.py',
+    'scripts/run/run_benchmarks.py',
+    'scripts/run/run_daily_snapshots.py',
+    'scripts/run/run_data_platform_golden_path.py',
+    'scripts/run/run_diagram_design_workflow.py',
+    'scripts/run/run_docos_rollout.py',
+    'scripts/run/run_grimp.py',
+    'scripts/run/run_ide_apply.py',
+    'scripts/run/run_integration_stack.py',
+    'scripts/run/run_integration_suite.py',
+    'scripts/run/run_mcp_inspector.py',
+    'scripts/run/run_mermaid_layout_compare.py',
+    'scripts/run/run_mermaid_render.py',
+    'scripts/run/run_mutation_tests.py',
+    'scripts/run/run_public_api_inventory.py',
+    'scripts/run/run_pyan.py',
+    'scripts/run/run_pydeps.py',
+    'scripts/run/run_pyreverse.py',
+    'scripts/run/run_wsgi_service.py',
+)
+
+_DEFAULT_QUALITY_ADVISORY_MODES = ('scheduled',)
+_DEFAULT_QUALITY_ADVISORY_DIFF_COVERAGE_JSON = 'var/reports/tests/coverage.json'
+
+_DEFAULT_QUALITY_STRICT_MODES = ('scheduled',)
+_DEFAULT_QUALITY_STRICT_WARN_ONLY = True
+_DEFAULT_QUALITY_STRICT_RUFF_CONFIG = '.config/lint/python/ruff-strict.toml'
+_DEFAULT_QUALITY_STRICT_RUFF_SCOPE = (
+    'packages',
+    'scripts',
+    'tests',
+    'examples',
+    'tools',
+    'docs',
+)
+_DEFAULT_QUALITY_STRICT_MARKDOWNLINT_CONFIG = '.config/lint/markdown/.markdownlint-cli2-strict.yaml'
+_DEFAULT_QUALITY_STRICT_MDFORMAT_CONFIG = '.config/lint/markdown/mdformat-strict.toml'
+_DEFAULT_QUALITY_STRICT_MARKDOWN_SCOPE = (
+    'docs',
+    'rules',
+    'examples',
+    'changes',
+    'README.md',
+)
+_DEFAULT_QUALITY_STRICT_VALE_CONFIG = '.config/lint/prose/vale-strict.ini'
+_DEFAULT_QUALITY_STRICT_VALE_SCOPE = (
+    'docs',
+    'rules',
+    'examples',
+    'changes',
+    'README.md',
+)
+_DEFAULT_QUALITY_STRICT_AUDIT_MODES = _DEFAULT_QUALITY_STRICT_MODES
 
 # ============================================================================
 # Private Helpers
@@ -202,7 +283,7 @@ def _as_modes(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
     return tuple(values) if values else tuple(fallback)
 
 
-def _apply_payload(payload: dict) -> None:  # noqa: PLR0915, C901
+def _apply_payload(payload: dict) -> None:  # noqa: PLR0912, PLR0915, C901
     global DOC_CHECKS_CODESPELL_SCOPE  # noqa: PLW0603
     global DOC_CHECKS_LYCHEE_SCOPE  # noqa: PLW0603
     global DOC_CHECKS_LOCAL_ANCHORS_ENABLED  # noqa: PLW0603
@@ -229,6 +310,23 @@ def _apply_payload(payload: dict) -> None:  # noqa: PLR0915, C901
     global QUALITY_INVENTORY_OUTPUT_JSON  # noqa: PLW0603
     global QUALITY_INVENTORY_OUTPUT_MD  # noqa: PLW0603
     global QUALITY_INVENTORY_POLICY_MODES  # noqa: PLW0603
+    global QUALITY_INVENTORY_COVERAGE_MODES  # noqa: PLW0603
+    global QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS  # noqa: PLW0603
+    global QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS  # noqa: PLW0603
+    global QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS  # noqa: PLW0603
+    global QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS  # noqa: PLW0603
+    global QUALITY_STRICT_AUDIT_MODES  # noqa: PLW0603
+    global QUALITY_STRICT_MODES  # noqa: PLW0603
+    global QUALITY_STRICT_WARN_ONLY  # noqa: PLW0603
+    global QUALITY_STRICT_RUFF_CONFIG  # noqa: PLW0603
+    global QUALITY_STRICT_RUFF_SCOPE  # noqa: PLW0603
+    global QUALITY_STRICT_MARKDOWNLINT_CONFIG  # noqa: PLW0603
+    global QUALITY_STRICT_MDFORMAT_CONFIG  # noqa: PLW0603
+    global QUALITY_STRICT_MARKDOWN_SCOPE  # noqa: PLW0603
+    global QUALITY_STRICT_VALE_CONFIG  # noqa: PLW0603
+    global QUALITY_STRICT_VALE_SCOPE  # noqa: PLW0603
+    global QUALITY_ADVISORY_MODES  # noqa: PLW0603
+    global QUALITY_ADVISORY_DIFF_COVERAGE_JSON  # noqa: PLW0603
 
     doc_checks = payload.get('doc_checks')
     if isinstance(doc_checks, dict):
@@ -362,6 +460,89 @@ def _apply_payload(payload: dict) -> None:  # noqa: PLR0915, C901
             quality_inventory.get('policy_modes'),
             fallback=_DEFAULT_QUALITY_INVENTORY_POLICY_MODES,
         )
+        QUALITY_INVENTORY_COVERAGE_MODES = _as_modes(
+            quality_inventory.get('coverage_modes'),
+            fallback=_DEFAULT_QUALITY_INVENTORY_COVERAGE_MODES,
+        )
+        QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS = _as_int(
+            quality_inventory.get('coverage_max_uncovered_checks'),
+            _DEFAULT_QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS,
+            minimum=0,
+        )
+        QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS = _as_int(
+            quality_inventory.get('coverage_max_uncovered_runs'),
+            _DEFAULT_QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS,
+            minimum=0,
+        )
+        QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS = _as_string_tuple(
+            quality_inventory.get('coverage_allowed_uncovered_checks'),
+            fallback=_DEFAULT_QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS,
+            normalize_paths=True,
+        )
+        QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS = _as_string_tuple(
+            quality_inventory.get('coverage_allowed_uncovered_runs'),
+            fallback=_DEFAULT_QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS,
+            normalize_paths=True,
+        )
+
+    strict_quality = payload.get('strict_quality')
+    if isinstance(strict_quality, dict):
+        QUALITY_STRICT_AUDIT_MODES = _as_modes(
+            strict_quality.get('modes'),
+            fallback=_DEFAULT_QUALITY_STRICT_AUDIT_MODES,
+        )
+        QUALITY_STRICT_MODES = QUALITY_STRICT_AUDIT_MODES
+        QUALITY_STRICT_WARN_ONLY = _as_bool(
+            strict_quality.get('warn_only'),
+            _DEFAULT_QUALITY_STRICT_WARN_ONLY,
+        )
+        raw_ruff_config = strict_quality.get('ruff_config')
+        if isinstance(raw_ruff_config, str):
+            token = normalize_rel_path(raw_ruff_config)
+            if token:
+                QUALITY_STRICT_RUFF_CONFIG = token
+        QUALITY_STRICT_RUFF_SCOPE = _as_string_tuple(
+            strict_quality.get('ruff_scope'),
+            fallback=_DEFAULT_QUALITY_STRICT_RUFF_SCOPE,
+            normalize_paths=True,
+        )
+        raw_markdownlint_config = strict_quality.get('markdownlint_config')
+        if isinstance(raw_markdownlint_config, str):
+            token = normalize_rel_path(raw_markdownlint_config)
+            if token:
+                QUALITY_STRICT_MARKDOWNLINT_CONFIG = token
+        raw_mdformat_config = strict_quality.get('mdformat_config')
+        if isinstance(raw_mdformat_config, str):
+            token = normalize_rel_path(raw_mdformat_config)
+            if token:
+                QUALITY_STRICT_MDFORMAT_CONFIG = token
+        QUALITY_STRICT_MARKDOWN_SCOPE = _as_string_tuple(
+            strict_quality.get('markdown_scope'),
+            fallback=_DEFAULT_QUALITY_STRICT_MARKDOWN_SCOPE,
+            normalize_paths=True,
+        )
+        raw_vale_config = strict_quality.get('vale_config')
+        if isinstance(raw_vale_config, str):
+            token = normalize_rel_path(raw_vale_config)
+            if token:
+                QUALITY_STRICT_VALE_CONFIG = token
+        QUALITY_STRICT_VALE_SCOPE = _as_string_tuple(
+            strict_quality.get('vale_scope'),
+            fallback=_DEFAULT_QUALITY_STRICT_VALE_SCOPE,
+            normalize_paths=True,
+        )
+
+    advisory_quality = payload.get('advisory_quality')
+    if isinstance(advisory_quality, dict):
+        QUALITY_ADVISORY_MODES = _as_modes(
+            advisory_quality.get('modes'),
+            fallback=_DEFAULT_QUALITY_ADVISORY_MODES,
+        )
+        raw_diff_coverage_json = advisory_quality.get('diff_coverage_json')
+        if isinstance(raw_diff_coverage_json, str):
+            token = normalize_rel_path(raw_diff_coverage_json)
+            if token:
+                QUALITY_ADVISORY_DIFF_COVERAGE_JSON = token
 
 
 def _load_policy() -> bool:
@@ -411,5 +592,32 @@ POLICY_GATE_PIP_AUDIT_MODES = tuple(_DEFAULT_POLICY_GATE_PIP_AUDIT_MODES)
 QUALITY_INVENTORY_OUTPUT_JSON = _DEFAULT_QUALITY_INVENTORY_OUTPUT_JSON
 QUALITY_INVENTORY_OUTPUT_MD = _DEFAULT_QUALITY_INVENTORY_OUTPUT_MD
 QUALITY_INVENTORY_POLICY_MODES = tuple(_DEFAULT_QUALITY_INVENTORY_POLICY_MODES)
+QUALITY_INVENTORY_COVERAGE_MODES = tuple(_DEFAULT_QUALITY_INVENTORY_COVERAGE_MODES)
+QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS = (
+    _DEFAULT_QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS
+)
+QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS = (
+    _DEFAULT_QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS
+)
+QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS = tuple(
+    _DEFAULT_QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS
+)
+QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS = tuple(
+    _DEFAULT_QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS
+)
+
+QUALITY_STRICT_AUDIT_MODES = tuple(_DEFAULT_QUALITY_STRICT_AUDIT_MODES)
+QUALITY_STRICT_MODES = QUALITY_STRICT_AUDIT_MODES
+QUALITY_STRICT_WARN_ONLY = _DEFAULT_QUALITY_STRICT_WARN_ONLY
+QUALITY_STRICT_RUFF_CONFIG = _DEFAULT_QUALITY_STRICT_RUFF_CONFIG
+QUALITY_STRICT_RUFF_SCOPE = tuple(_DEFAULT_QUALITY_STRICT_RUFF_SCOPE)
+QUALITY_STRICT_MARKDOWNLINT_CONFIG = _DEFAULT_QUALITY_STRICT_MARKDOWNLINT_CONFIG
+QUALITY_STRICT_MDFORMAT_CONFIG = _DEFAULT_QUALITY_STRICT_MDFORMAT_CONFIG
+QUALITY_STRICT_MARKDOWN_SCOPE = tuple(_DEFAULT_QUALITY_STRICT_MARKDOWN_SCOPE)
+QUALITY_STRICT_VALE_CONFIG = _DEFAULT_QUALITY_STRICT_VALE_CONFIG
+QUALITY_STRICT_VALE_SCOPE = tuple(_DEFAULT_QUALITY_STRICT_VALE_SCOPE)
+
+QUALITY_ADVISORY_MODES = tuple(_DEFAULT_QUALITY_ADVISORY_MODES)
+QUALITY_ADVISORY_DIFF_COVERAGE_JSON = _DEFAULT_QUALITY_ADVISORY_DIFF_COVERAGE_JSON
 
 _LINT_POLICY_LOADED = _load_policy()

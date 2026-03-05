@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-03-04
+- **Last Updated**: 2026-03-05
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -74,6 +74,7 @@ and assumption schema.
 | `python -m scripts.checks.check_optional_extras`                     | Validate optional dependency groups for SSOT/MECE.                                   | `scripts/checks/check_optional_extras.py`                                 |
 | `python -m scripts.checks.check_py36_compat`                         | Check Python 3.6 compatibility for repository Python files.                          | `scripts/checks/check_py36_compat.py`                                     |
 | `python -m scripts.checks.check_pyproject_layout`                    | Check pyproject.                                                                     | `scripts/checks/check_pyproject_layout.py`                                |
+| `python -m scripts.checks.check_quality_tooling_inventory`           | Validate quality tooling inventory coverage and thresholds.                          | `scripts/checks/check_quality_tooling_inventory.py`                       |
 | `python -m scripts.checks.check_ssot_metadata`                       | Validate SSOT metadata blocks include required fields.                               | `scripts/checks/check_ssot_metadata.py`                                   |
 | `python -m scripts.checks.check_superseded_adr_refs`                 | Fail if superseded ADRs are referenced without annotation.                           | `scripts/checks/check_superseded_adr_refs.py`                             |
 | `python -m scripts.checks.check_typevar_imports`                     | Lint script to ensure canonical TypeVars are imported from types.                    | `scripts/checks/check_typevar_imports.py`                                 |
@@ -195,6 +196,8 @@ and assumption schema.
 | `python -m scripts.run.run_pyan`                                     | Run pyan call graph generation with repo defaults.                                   | `scripts/run/run_pyan.py`                                                 |
 | `python -m scripts.run.run_pydeps`                                   | Run pydeps for module dependency graphs.                                             | `scripts/run/run_pydeps.py`                                               |
 | `python -m scripts.run.run_pyreverse`                                | Run Pyreverse for architecture diagrams.                                             | `scripts/run/run_pyreverse.py`                                            |
+| `python -m scripts.run.run_quality_advisory_audits`                  | Run advisory quality audits for gaps outside primary policy chain.                   | `scripts/run/run_quality_advisory_audits.py`                              |
+| `python -m scripts.run.run_quality_strict_audits`                    | Run strict quality profile audits across lint/format/prose tools.                    | `scripts/run/run_quality_strict_audits.py`                                |
 | `python -m scripts.run.run_tests`                                    | Cross-platform test runner for di-effect.                                            | `scripts/run/run_tests.py`                                                |
 | `python -m scripts.run.run_tox_docker_matrix`                        | Run tox compatibility envs in Docker across supported Python versions.               | `scripts/run/run_tox_docker_matrix.py`                                    |
 | `python -m scripts.run.run_ty`                                       | Run ty type checking with repository defaults.                                       | `scripts/run/run_ty.py`                                                   |
@@ -239,3 +242,5 @@ Use these focused runbooks for exact commands by workflow.
   and dependency/tooling sync tasks.
 - [Runbook: justfile + CI](runbooks/09_JUSTFILE_AND_CI.md): justfile shortcuts, packaging,
   and CI Docker equivalents.
+- [Runbook: Governance Rollout + Closure](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md): phased
+  rollout execution, evidence requirements, and hard no-residual closure gate.

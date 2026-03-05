@@ -10,12 +10,11 @@ Back: [Guides - Reference](README.md)
 
 ## Purpose
 
-Define the repository governance model from first principles, then map each principle to
-the real control surfaces in code, scripts, hooks, CI, and artifacts.
+Define repository governance from first principles and map each principle to concrete control
+surfaces in code, scripts, hooks, CI, and artifacts.
 
-This document is normative for operational behavior and intentionally avoids a fixed
-dimension template. It models governance as a system of invariants, control planes, and
-feedback loops.
+This is a normative operations document. It intentionally avoids a fixed dimension template and
+models governance as a system of invariants, control planes, and feedback loops.
 
 Operationally, this document answers three concrete questions:
 
@@ -23,13 +22,19 @@ Operationally, this document answers three concrete questions:
 1. Which code paths enforce policy?
 1. Which reports prove that enforcement happened?
 
+Use this document in two modes:
+
+1. **Decision mode**: read through `First Principles`, `Governance Decision Procedure`, and
+   `Change Protocol for Governance Surfaces`.
+1. **Audit mode**: read `Control Surface Map`, `Risk Model and Detection`, and the appendices.
+
 ---
 
 ## Non-goals
 
-- This is not a product architecture document.
-- This does not replace ADR rationale for domain-specific design decisions.
-- This does not prescribe team process outside repository control surfaces.
+- This document does not replace product architecture documentation.
+- This document does not replace ADR rationale for domain-specific design decisions.
+- This document does not prescribe team process outside repository control surfaces.
 
 ---
 
@@ -45,7 +50,7 @@ Operationally, this document answers three concrete questions:
 
 ## Governance Decision Procedure
 
-For any proposed governance change, apply this order:
+For any proposed governance change, apply this sequence without skipping steps:
 
 1. State the invariant the change protects or improves.
 1. Place the invariant in declarative policy (`.config/tooling/repo/*.toml`) if possible.
@@ -58,48 +63,34 @@ For any proposed governance change, apply this order:
 
 ## System Model
 
-### Policy Plane
+The governance system is implemented as five control planes.
 
-- Primary policy source: `.config/tooling/repo/*.toml` (35 files).
-- Policy loaders: `di_effect_tooling.repo.policy_loader` and policy modules under
-  `packages/di-effect-tooling/src/di_effect_tooling/**`.
-
-### Execution Plane
-
-- Orchestration surfaces: `justfile`, `scripts/run/*`, `scripts/checks/*`, `.githooks/*`.
-- Local and CI orchestration converge on the same Python entry points.
-
-### Assurance Plane
-
-- Static gates: formatting, lint, type, schema, policy checks.
-- Dynamic gates: tests, compatibility matrix, benchmarks, selected integration/e2e flows.
-
-### Evidence Plane
-
-- Reports and artifacts are routed to `var/reports/*`, `var/artifacts/*`, and `var/evidence/*`.
-
-### Evolution Plane
-
-- Maintenance and sync scripts continuously detect drift and enforce consistency.
-- Examples: template sync, policy appendix generation, compliance report generation.
+| Plane | Objective | Primary Sources | Primary Executors | Primary Evidence |
+|---|---|---|---|---|
+| Policy | Declare enforceable rules once | `.config/tooling/repo/*.toml` | `di_effect_tooling` policy modules + loaders | policy logs and policy reports |
+| Execution | Route checks through stable entrypoints | `justfile`, `scripts/run/*`, `.githooks/*`, CI jobs | local runners + hosted CI runners | gate execution traces |
+| Assurance | Detect defects, drift, and regressions | lint/test/doc/schema configs | `scripts/checks/*`, test runners, pre-commit hooks | test/lint/compliance outputs |
+| Evidence | Preserve auditable outputs | report/artifact path contracts | gate runners and sync scripts | `var/reports/*`, `var/artifacts/*`, `var/evidence/*` |
+| Evolution | Keep control surfaces consistent over time | templates, registries, sync policies | `scripts/sync/*`, `scripts/maintenance/*` | generated registries, drift checks |
 
 ---
 
-## Trust and Boundary Model
+## Boundary Contract
 
-### Docker-First Gate Boundary
+### Docker-First Gate Contract
 
-- `scripts/run/run_ci_pipeline.py` enforces Docker-gate execution for local CI by default.
-- `.githooks/pre-commit` and `.githooks/pre-push` route gated execution through containers.
-- `scripts/checks/check_execution_boundary.py` verifies boundary markers in `justfile`, hooks,
-  and CI runner code.
-- Break-glass override exists and is explicit: `DI_EFFECT_ALLOW_HOST_GATES=1`.
+- Local CI orchestration is container-first by design.
+- `scripts/run/run_ci_pipeline.py` enforces this contract for developer-triggered local CI runs.
+- `.githooks/pre-commit` and `.githooks/pre-push` route gate execution through Docker services.
+- `scripts/checks/check_execution_boundary.py` asserts boundary markers in `justfile`, hooks, and
+  CI runner code.
+- Explicit break-glass path: `DI_EFFECT_ALLOW_HOST_GATES=1`.
 
-### Why This Boundary Exists
+### Rationale
 
-- Runtime parity: local gates behave like CI gates.
-- Reduced host drift: fewer false negatives/positives due to local environment mismatch.
-- Auditability: boundary decisions are encoded and checkable.
+- **Parity**: local gate behavior should match CI gate behavior.
+- **Stability**: reduce environment-dependent variance from host-only execution.
+- **Auditability**: boundary decisions must be machine-checkable, not convention-only.
 
 ---
 
@@ -120,28 +111,16 @@ For any proposed governance change, apply this order:
 
 ## Lifecycle Flows
 
-### Developer Inner Loop
+These loops form an escalation chain: local feedback -> commit/push enforcement -> hosted CI ->
+scheduled assurance.
 
-1. Edit code or docs.
-1. Run targeted local commands (`just lint`, `just test`, or direct script runners).
-1. Commit triggers `.githooks/pre-commit` with containerized enforcement.
-
-### Pre-Push Integration Loop
-
-1. `.githooks/pre-push` ensures gate runtime.
-1. Runs CI pipeline entrypoint (`run_ci_pipeline`) in fast/full mode.
-1. Blocks push on gate failures.
-
-### Hosted CI Loop
-
-1. GitHub/GitLab jobs run policy, pre-commit parity checks, tests, and docs/arch tasks.
-1. Matrix lanes extend assurance for platform/Python/profile combinations.
-1. Artifacts are published for traceability.
-
-### Scheduled Governance Loop
-
-1. Scheduled lanes execute stricter and slower gates (for example security or benchmark deltas).
-1. Trend and compliance artifacts feed back into maintenance and planning.
+| Loop | Trigger | Primary Action | Exit Condition | Main Outputs |
+|---|---|---|---|---|
+| Developer inner loop | local edits | targeted local checks (`just lint`, `just test`, direct runners) | local checks pass | fast local feedback |
+| Commit gate loop | `git commit` | `.githooks/pre-commit` runs containerized gate set | all commit-time gates pass | validated staged changes |
+| Push gate loop | `git push` | `.githooks/pre-push` runs fast/full CI pipeline entrypoint | push-time gates pass | validated branch updates |
+| Hosted CI loop | PR/MR/push/scheduled job | policy, pre-commit parity, tests, docs/arch tasks | job matrix passes | reports and CI artifacts |
+| Scheduled governance loop | periodic schedule | slower and stricter lanes (for example security and benchmark delta checks) | policy threshold and trend checks pass | longitudinal governance evidence |
 
 ---
 
@@ -149,14 +128,14 @@ For any proposed governance change, apply this order:
 
 | Goal | Primary Entry | Notes |
 |---|---|---|
-| Full local CI gates | `just ci` | Containerized full gate orchestration.
-| Fast local CI gates | `just ci-fast` | Faster policy/test subset for tight loops.
-| Policy-only evaluation | `just policy` | Runs `scripts.run.run_policy`.
-| Lint and static checks | `just lint` | Includes boundary and policy-aware checks.
-| Formatting and format checks | `just format`, `just format-check` | Python + markdown + config surfaces.
-| Full tests | `just test` | Uses `scripts.run.run_tests` and coverage contract.
-| Changed-scope tests | `just test-changed` | Diff-driven selection with fallback behavior.
-| Compliance report | `python -m scripts.run.run_compliance_report` | Format/resource compliance snapshot.
+| Full local CI gates | `just ci` | Containerized full gate orchestration. |
+| Fast local CI gates | `just ci-fast` | Faster policy/test subset for tight loops. |
+| Policy-only evaluation | `just policy` | Runs `scripts.run.run_policy`. |
+| Lint and static checks | `just lint` | Includes boundary and policy-aware checks. |
+| Formatting and format checks | `just format`, `just format-check` | Python + markdown + config surfaces. |
+| Full tests | `just test` | Uses `scripts.run.run_tests` and coverage contract. |
+| Changed-scope tests | `just test-changed` | Diff-driven selection with fallback behavior. |
+| Compliance report | `python -m scripts.run.run_compliance_report` | Format/resource compliance snapshot. |
 
 Audit commands (to inspect complete step graphs):
 
@@ -187,12 +166,25 @@ Audit commands (to inspect complete step graphs):
 
 When changing governance behavior, apply this sequence:
 
-1. Update declarative policy first (`.config/tooling/repo/*.toml`) where applicable.
-1. Update runtime policy module or check runner to consume the policy change.
+1. Update declarative policy first (`.config/tooling/repo/*.toml`) when applicable.
+1. Update runtime policy modules or check runners to consume the policy change.
 1. Update orchestration surfaces (`justfile`, hooks, CI templates) only after policy/runtime alignment.
-1. Add or update tests for the policy module and script boundary.
-1. Regenerate/sync derived artifacts if required (registry, appendices, templates).
-1. Run policy and test gates to validate parity across local and CI paths.
+1. Add or update tests for both policy logic and boundary enforcement.
+1. Regenerate or sync derived artifacts where required (registries, appendices, templates).
+1. Run policy and test gates to confirm local/CI parity.
+
+---
+
+## Execution Rollout and Closure
+
+The governance program is operationalized through
+[Runbook: Governance Rollout + Closure](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md).
+
+Use that runbook as the execution authority for phase-by-phase rollout, evidence requirements, and
+hard closure criteria.
+
+No rollout phase is considered complete until the runbook hard closure gate passes with no open
+drift, assumption revisit flags, or registry mismatch.
 
 ---
 

@@ -24,6 +24,13 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_MAPPING_OUTPUT_JSON_PATH
+from di_effect_tooling.repo.governance_reporting_policy import (
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS,
+)
+from di_effect_tooling.repo.governance_reporting_policy import (
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_RUNS,
+)
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_QUALITY_INVENTORY_JSON_PATH
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_MINIMUM_SCORE
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_OUTPUT_JSON_PATH
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_SCORECARD_OUTPUT_MD_PATH
@@ -62,6 +69,11 @@ MAPPING_OPTION = typer.Option(
     '--mapping',
     help='Governance mapping JSON path.',
 )
+QUALITY_INVENTORY_OPTION = typer.Option(
+    Path(GOVERNANCE_QUALITY_INVENTORY_JSON_PATH),
+    '--quality-inventory',
+    help='Quality tooling inventory JSON path.',
+)
 OUTPUT_OPTION = typer.Option(
     Path(GOVERNANCE_SCORECARD_OUTPUT_JSON_PATH),
     '--output',
@@ -92,6 +104,16 @@ WEIGHT_MAPPING_OPTION = typer.Option(
     '--weight-mapping',
     help='Mapping coverage weight.',
 )
+QUALITY_MAX_UNCOVERED_CHECKS_OPTION = typer.Option(
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS,
+    '--quality-max-uncovered-checks',
+    help='Expected max uncovered check scripts.',
+)
+QUALITY_MAX_UNCOVERED_RUNS_OPTION = typer.Option(
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_RUNS,
+    '--quality-max-uncovered-runs',
+    help='Expected max uncovered run scripts.',
+)
 
 
 @app.command()
@@ -100,12 +122,15 @@ def run(
     section_atlas: Path = SECTION_ATLAS_OPTION,
     doc_metrics: Path = DOC_METRICS_OPTION,
     mapping: Path = MAPPING_OPTION,
+    quality_inventory: Path = QUALITY_INVENTORY_OPTION,
     output: Path = OUTPUT_OPTION,
     output_md: Path = OUTPUT_MD_OPTION,
     minimum_score: int = MINIMUM_SCORE_OPTION,
     weight_section: int = WEIGHT_SECTION_OPTION,
     weight_doc: int = WEIGHT_DOC_OPTION,
     weight_mapping: int = WEIGHT_MAPPING_OPTION,
+    quality_max_uncovered_checks: int = QUALITY_MAX_UNCOVERED_CHECKS_OPTION,
+    quality_max_uncovered_runs: int = QUALITY_MAX_UNCOVERED_RUNS_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -115,12 +140,15 @@ def run(
         section_atlas=section_atlas,
         doc_metrics=doc_metrics,
         mapping=mapping,
+        quality_inventory=quality_inventory,
         output=output,
         output_md=output_md,
         minimum_score=minimum_score,
         weight_section=weight_section,
         weight_doc=weight_doc,
         weight_mapping=weight_mapping,
+        quality_max_uncovered_checks=quality_max_uncovered_checks,
+        quality_max_uncovered_runs=quality_max_uncovered_runs,
     )
     apply_cli_options(
         ctx,
@@ -187,6 +215,49 @@ def _ensure_mapping_payload(root: Path, path: Path) -> Dict[str, object]:
     return _load_json(path)
 
 
+def _ensure_quality_inventory_payload(root: Path, path: Path) -> Dict[str, object]:
+    """Ensure quality tooling inventory payload exists."""
+    payload = _load_json(path)
+    if payload:
+        return payload
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.generate.generate_quality_tool_inventory',
+        '--output',
+        path.as_posix(),
+    ]
+    run_command(command, cwd=root)
+    return _load_json(path)
+
+
+def _quality_inventory_signal(
+    quality_inventory_payload: Dict[str, object],
+    *,
+    quality_max_uncovered_checks: int,
+    quality_max_uncovered_runs: int,
+) -> Dict[str, object]:
+    """Build quality inventory gate signal."""
+    summary = (
+        quality_inventory_payload.get('summary')
+        if isinstance(quality_inventory_payload.get('summary'), dict)
+        else {}
+    )
+    uncovered_checks = int(summary.get('uncovered_check_script_count', 0))
+    uncovered_runs = int(summary.get('uncovered_run_script_count', 0))
+    within_threshold = (
+        uncovered_checks <= int(quality_max_uncovered_checks)
+        and uncovered_runs <= int(quality_max_uncovered_runs)
+    )
+    return {
+        'uncovered_check_script_count': uncovered_checks,
+        'uncovered_run_script_count': uncovered_runs,
+        'max_uncovered_checks': int(quality_max_uncovered_checks),
+        'max_uncovered_runs': int(quality_max_uncovered_runs),
+        'within_threshold': within_threshold,
+    }
+
+
 def _bounded_score(raw: float) -> float:
     """Clamp score into [0, 100]."""
     if raw < 0:
@@ -249,6 +320,9 @@ def _build_payload(
     section_atlas: Dict[str, object],
     doc_metrics: Dict[str, object],
     mapping_payload: Dict[str, object],
+    quality_inventory_payload: Dict[str, object],
+    quality_max_uncovered_checks: int,
+    quality_max_uncovered_runs: int,
     minimum_score: int,
     weights: Dict[str, int],
 ) -> Dict[str, object]:
@@ -259,7 +333,18 @@ def _build_payload(
     overall = _weighted_average(section=section, doc=doc, mapping=mapping, weights=weights)
     trend = section_atlas.get('trend') if isinstance(section_atlas.get('trend'), dict) else {}
     has_regression = bool(trend.get('has_regression', False))
-    status = 'pass' if overall >= float(minimum_score) and not has_regression else 'review'
+    quality_inventory = _quality_inventory_signal(
+        quality_inventory_payload,
+        quality_max_uncovered_checks=quality_max_uncovered_checks,
+        quality_max_uncovered_runs=quality_max_uncovered_runs,
+    )
+    status = (
+        'pass'
+        if overall >= float(minimum_score)
+        and not has_regression
+        and bool(quality_inventory.get('within_threshold'))
+        else 'review'
+    )
     return {
         'generated_at_utc': utc_now(),
         'scores': {
@@ -276,6 +361,7 @@ def _build_payload(
             'section_trend': trend,
             'mapping_summary': mapping_payload.get('summary', {}),
             'doc_quality': doc_metrics.get('quality_indicators', {}),
+            'quality_inventory': quality_inventory,
         },
     }
 
@@ -284,6 +370,10 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     """Render governance scorecard Markdown."""
     scores = payload.get('scores', {})
     weights = payload.get('weights', {})
+    signals = payload.get('signals', {}) if isinstance(payload.get('signals'), dict) else {}
+    quality_inventory = (
+        signals.get('quality_inventory') if isinstance(signals.get('quality_inventory'), dict) else {}
+    )
     lines = [
         '# Governance Scorecard',
         '',
@@ -317,6 +407,17 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         '- Minimum score: {0}'.format(int(scores.get('minimum_score', 0))),
         '- Current overall score: {0}'.format(scores.get('overall', 0)),
         '- Gate status: {0}'.format(scores.get('status', 'review')),
+        '- Uncovered checks: {0} (max {1})'.format(
+            int(quality_inventory.get('uncovered_check_script_count', 0)),
+            int(quality_inventory.get('max_uncovered_checks', 0)),
+        ),
+        '- Uncovered run scripts: {0} (max {1})'.format(
+            int(quality_inventory.get('uncovered_run_script_count', 0)),
+            int(quality_inventory.get('max_uncovered_runs', 0)),
+        ),
+        '- Quality inventory within threshold: {0}'.format(
+            'yes' if bool(quality_inventory.get('within_threshold')) else 'no'
+        ),
         '',
     ]
     return '\n'.join(lines)
@@ -328,6 +429,7 @@ def _run(args: SimpleNamespace) -> int:
     section_atlas_path = _abs_path(root, args.section_atlas)
     doc_metrics_path = _abs_path(root, args.doc_metrics)
     mapping_path = _abs_path(root, args.mapping)
+    quality_inventory_path = _abs_path(root, args.quality_inventory)
     output_path = _abs_path(root, args.output)
     output_md_path = _abs_path(root, args.output_md)
 
@@ -344,6 +446,13 @@ def _run(args: SimpleNamespace) -> int:
             'Governance mapping payload unavailable: {0}'.format(mapping_path), file=sys.stderr
         )
         return 1
+    quality_inventory_payload = _ensure_quality_inventory_payload(root, quality_inventory_path)
+    if not quality_inventory_payload:
+        emit_line(
+            'Quality inventory payload unavailable: {0}'.format(quality_inventory_path),
+            file=sys.stderr,
+        )
+        return 1
 
     weights = {
         'section': int(args.weight_section),
@@ -354,6 +463,9 @@ def _run(args: SimpleNamespace) -> int:
         section_atlas=section_atlas,
         doc_metrics=doc_metrics,
         mapping_payload=mapping_payload,
+        quality_inventory_payload=quality_inventory_payload,
+        quality_max_uncovered_checks=int(args.quality_max_uncovered_checks),
+        quality_max_uncovered_runs=int(args.quality_max_uncovered_runs),
         minimum_score=int(args.minimum_score),
         weights=weights,
     )

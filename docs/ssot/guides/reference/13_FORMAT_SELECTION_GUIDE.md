@@ -211,6 +211,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | -------------------------------------------------------------------------------------------- | ------ | -------------- | ------------------------------------------------------------------ |
 | `.ai/mcp/mcp.json`                                                                           | file   | Tool-bound     | Local MCP client configuration.                                    |
 | `.config/lint/markdown/mermaid.json`                                                         | file   | Tool-bound     | Mermaid CLI config.                                                |
+| `docs/_generated/quality_tooling_inventory.json`                                             | file   | Generated      | Generated quality-tooling inventory artifact.                      |
 | `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`                    | file   | Generated      | Export from TOML registry.                                         |
 | `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json` | file   | Tool-bound     | Data-platform MCP segment overlay.                                 |
 | `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`          | file   | Tool-bound     | Docs MCP segment overlay.                                          |

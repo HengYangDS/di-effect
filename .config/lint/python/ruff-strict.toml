@@ -1,0 +1,10 @@
+# Ruff strict audit profile (scheduled, warn-only by default).
+
+extend = "../../../pyproject.toml"
+
+[lint]
+extend-select = [
+  "ANN",
+  "PTH",
+  "UP",
+]

@@ -1,11 +1,3 @@
-# ==========
-# Meta
-# ==========
-
-# ==========
-# Config
-# ==========
-
 [meta]
 version = 1
 status = "active"
@@ -6848,6 +6840,18 @@ source_of_truth = true
 notes = "First-principles governance operating model"
 
 [[documents]]
+doc_id = "DOC-GUIDE-173"
+path = "guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md"
+title = "Repository Governance Executive Brief"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Decision-focused governance summary"
+
+[[documents]]
 doc_id = "DOC-GUIDE-012"
 path = "guides/reference/README.md"
 title = "Guides - Reference"
@@ -6966,6 +6970,18 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "justfile + CI runbooks"
+
+[[documents]]
+doc_id = "DOC-GUIDE-174"
+path = "guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md"
+title = "Runbook: Governance Rollout + Closure"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Governance rollout execution and closure runbook"
 
 [[documents]]
 doc_id = "DOC-GUIDE-039"
