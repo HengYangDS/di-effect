@@ -434,6 +434,15 @@ def _run(args, remainder: List[str]) -> int:
     if not pytest_args:
         pytest_args.extend(str(path) for path in _fallback_paths(root, args.fallback))
 
+    if not pytest_args and args.fallback == 'none' and not args.print_only:
+        evidence.emit('No impacted tests selected; skipping test run.')
+        evidence.record_latest(
+            'changed_tests',
+            extra={'status': 'success', 'exit_code': 0, 'base': base, 'head': args.head},
+        )
+        evidence.close(status='success', exit_code=0)
+        return 0
+
     if args.print_only:
         evidence.emit('Selected tests:')
         for path in pytest_args:

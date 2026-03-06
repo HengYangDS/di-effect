@@ -83,7 +83,7 @@ def build_prompt(messages: Sequence[Mapping[str, str]]) -> ChatPrompt:
     """Build a ChatPrompt from dict messages."""
     items = []
     for item in messages:
-        role = item.get('role')
-        content = item.get('content')
+        role = normalize_non_empty_str(item.get('role'), field='role')
+        content = normalize_non_empty_str(item.get('content'), field='content')
         items.append(ChatMessage(role=role, content=content))
     return ChatPrompt(tuple(items))

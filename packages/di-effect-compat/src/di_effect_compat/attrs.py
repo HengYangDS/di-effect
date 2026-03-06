@@ -14,8 +14,10 @@ from functools import lru_cache
 from typing import Any
 from typing import Callable
 from typing import Dict
+from typing import overload
 
 import attrs
+from typing_extensions import dataclass_transform
 
 # ============================================================================
 # Exports
@@ -40,7 +42,18 @@ evolve = attrs.evolve
 asdict = attrs.asdict
 has = attrs.has
 
+_ClassT = typing.TypeVar('_ClassT', bound=type)
 
+
+@overload
+def define(cls: _ClassT, **kwargs: Any) -> _ClassT: ...
+
+
+@overload
+def define(**kwargs: Any) -> Callable[[_ClassT], _ClassT]: ...
+
+
+@dataclass_transform(field_specifiers=(field,))
 def define(*args: Any, **kwargs: Any) -> Any:
     """Create an attrs class with a slots policy safe for generics.
 
@@ -59,6 +72,15 @@ def define(*args: Any, **kwargs: Any) -> Any:
     return _DEFINE(*args, **kwargs)
 
 
+@overload
+def frozen(cls: _ClassT, **kwargs: Any) -> _ClassT: ...
+
+
+@overload
+def frozen(**kwargs: Any) -> Callable[[_ClassT], _ClassT]: ...
+
+
+@dataclass_transform(field_specifiers=(field,))
 def frozen(*args: Any, **kwargs: Any) -> Any:
     """Create an immutable attrs class with a slots policy safe for generics.
 
@@ -77,6 +99,15 @@ def frozen(*args: Any, **kwargs: Any) -> Any:
     return _FROZEN(*args, **kwargs)
 
 
+@overload
+def mutable(cls: _ClassT, **kwargs: Any) -> _ClassT: ...
+
+
+@overload
+def mutable(**kwargs: Any) -> Callable[[_ClassT], _ClassT]: ...
+
+
+@dataclass_transform(field_specifiers=(field,))
 def mutable(*args: Any, **kwargs: Any) -> Any:
     """Create a mutable attrs class with a slots policy safe for generics.
 
