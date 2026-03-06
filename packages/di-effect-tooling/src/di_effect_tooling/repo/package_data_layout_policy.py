@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -133,21 +132,8 @@ PACKAGE_DATA_LAYOUT_PY_MODULE_SUFFIXES = tuple(_DEFAULT_PY_MODULE_SUFFIXES)
 PACKAGE_DATA_LAYOUT_PACKAGE_TYPED_MARKER = _DEFAULT_PACKAGE_TYPED_MARKER
 PACKAGE_DATA_LAYOUT_IGNORED_DIR_NAMES = tuple(_DEFAULT_IGNORED_DIR_NAMES)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=PACKAGE_DATA_LAYOUT_POLICY_ENV,
     default_rel=PACKAGE_DATA_LAYOUT_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_PACKAGES_ROOT = PACKAGE_DATA_LAYOUT_PACKAGES_ROOT
-_DEFAULT_PKGDATA_DIR = PACKAGE_DATA_LAYOUT_PKGDATA_DIR
-_DEFAULT_DISALLOWED_STORAGE_DIRS = PACKAGE_DATA_LAYOUT_DISALLOWED_STORAGE_DIRS
-_DEFAULT_PY_MODULE_SUFFIXES = PACKAGE_DATA_LAYOUT_PY_MODULE_SUFFIXES
-_DEFAULT_PACKAGE_TYPED_MARKER = PACKAGE_DATA_LAYOUT_PACKAGE_TYPED_MARKER
-_DEFAULT_IGNORED_DIR_NAMES = PACKAGE_DATA_LAYOUT_IGNORED_DIR_NAMES
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=PACKAGE_DATA_LAYOUT_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

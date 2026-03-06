@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -113,18 +112,8 @@ PY36_COMPAT_EXTRA_ROOTS = tuple(_DEFAULT_EXTRA_ROOTS)
 PY36_COMPAT_EXCLUDE_GLOBS = tuple(_DEFAULT_EXCLUDE_GLOBS)
 PY36_COMPAT_DEFAULT_BASE = _DEFAULT_DIFF_BASE
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=PY36_COMPAT_POLICY_ENV,
     default_rel=PY36_COMPAT_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_EXTRA_ROOTS = PY36_COMPAT_EXTRA_ROOTS
-_DEFAULT_EXCLUDE_GLOBS = PY36_COMPAT_EXCLUDE_GLOBS
-_DEFAULT_DIFF_BASE = PY36_COMPAT_DEFAULT_BASE
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=PY36_COMPAT_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

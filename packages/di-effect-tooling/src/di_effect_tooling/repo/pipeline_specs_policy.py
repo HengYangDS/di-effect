@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
 # Exports
@@ -167,19 +166,8 @@ PIPELINE_SPECS_VALIDATION_PROFILE = _DEFAULT_VALIDATION_PROFILE
 PIPELINE_SPECS_IGNORED_ISSUE_KEYS = tuple(_DEFAULT_IGNORED_ISSUE_KEYS)
 PIPELINE_SPECS_BUILDERS = tuple(_DEFAULT_BUILDERS)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=PIPELINE_SPECS_POLICY_ENV,
     default_rel=PIPELINE_SPECS_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_VALIDATION_STRICT = PIPELINE_SPECS_VALIDATION_STRICT
-_DEFAULT_VALIDATION_PROFILE = PIPELINE_SPECS_VALIDATION_PROFILE
-_DEFAULT_IGNORED_ISSUE_KEYS = PIPELINE_SPECS_IGNORED_ISSUE_KEYS
-_DEFAULT_BUILDERS = PIPELINE_SPECS_BUILDERS
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=PIPELINE_SPECS_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

@@ -11,8 +11,7 @@ Boundary: Parse policy file with safe fallbacks.
 
 from pathlib import Path
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -125,18 +124,8 @@ DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG = _DEFAULT_GOVERNANCE_CONFIG
 DOC_FRESHNESS_DEFAULT_CHANGED_ONLY = _DEFAULT_CHANGED_ONLY
 DOC_FRESHNESS_DATE_PREFIX_LEN = _DEFAULT_DATE_PREFIX_LEN
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=DOC_FRESHNESS_POLICY_ENV,
     default_rel=DOC_FRESHNESS_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_GOVERNANCE_CONFIG = DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG
-_DEFAULT_CHANGED_ONLY = DOC_FRESHNESS_DEFAULT_CHANGED_ONLY
-_DEFAULT_DATE_PREFIX_LEN = DOC_FRESHNESS_DATE_PREFIX_LEN
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=DOC_FRESHNESS_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

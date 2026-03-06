@@ -1,12 +1,12 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-05T17:26:15Z
-- Policy steps: 101
-- Policy tools: 96
+- Generated at (UTC): 2026-03-06T08:29:52Z
+- Policy steps: 104
+- Policy tools: 99
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
-- just recipes (quality): 79
-- just commands (quality): 173
+- just recipes (quality): 86
+- just commands (quality): 187
 - lint config files: 23
 - uncovered check scripts: 10
 - uncovered run scripts: 21
@@ -17,9 +17,9 @@
 
 | Mode | Listed Steps | Will Run Steps |
 | --- | ---: | ---: |
-| local | 92 | 13 |
-| full | 98 | 90 |
-| scheduled | 98 | 97 |
+| local | 95 | 5 |
+| full | 101 | 93 |
+| scheduled | 101 | 100 |
 
 ---
 
@@ -34,7 +34,7 @@
 | Check ADR metadata | `scripts/checks/check_adr_metadata.py` | `full,scheduled` | `docs_ssot_adr` | `python scripts/checks/check_adr_metadata.py` |
 | Check BOM markers and line endings | `scripts/checks/check_bom.py` | `full,scheduled` | `text` | `python scripts/checks/check_bom.py` |
 | Check Bandit security | `scripts.run.run_bandit` | `scheduled` | `packages` | `python -m scripts.run.run_bandit` |
-| Check CI template consistency | `scripts/checks/check_ci_template_consistency.py` | `full,local,scheduled` | `` | `python scripts/checks/check_ci_template_consistency.py` |
+| Check CI template consistency | `scripts/checks/check_ci_template_consistency.py` | `full,scheduled` | `ci_templates` | `python scripts/checks/check_ci_template_consistency.py` |
 | Check CJK in SSOT docs | `scripts/checks/check_no_cjk.py` | `full,scheduled` | `docs_ssot_md` | `python scripts/checks/check_no_cjk.py` |
 | Check CLI completions | `scripts/checks/check_cli_completions.py` | `full,scheduled` | `cli_completions` | `python scripts/checks/check_cli_completions.py` |
 | Check CLI config wiring | `scripts/checks/check_cli_config.py` | `full,scheduled` | `cli_apps` | `python scripts/checks/check_cli_config.py` |
@@ -44,7 +44,7 @@
 | Check CLI smoke | `scripts/checks/check_cli_smoke.py` | `full,scheduled` | `cli_smoke` | `python scripts/checks/check_cli_smoke.py` |
 | Check IDE settings | `scripts/sync/sync_ide_settings.py` | `full,scheduled` | `ide_config,idea` | `python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm` |
 | Check MCP example overlay sync | `scripts/sync/sync_mcp_examples.py` | `full,scheduled` | `cli,packages` | `python scripts/sync/sync_mcp_examples.py --check` |
-| Check MCP render contract | `scripts/checks/check_mcp_render_contract.py` | `full,local,scheduled` | `` | `python scripts/checks/check_mcp_render_contract.py` |
+| Check MCP render contract | `scripts/checks/check_mcp_render_contract.py` | `full,scheduled` | `config,mcp` | `python scripts/checks/check_mcp_render_contract.py` |
 | Check Mermaid label length | `scripts/checks/check_mermaid_label_len.py` | `full,scheduled` | `docs_ssot_md` | `python scripts/checks/check_mermaid_label_len.py --root docs/ssot` |
 | Check Mermaid render | `scripts/checks/check_mermaid_render.py` | `full,scheduled` | `docs,lint_config` | `python scripts/checks/check_mermaid_render.py --root docs` |
 | Check Python 3.6 compatibility | `scripts/checks/check_py36_compat.py` | `full,scheduled` | `python` | `python scripts/checks/check_py36_compat.py` |
@@ -56,7 +56,7 @@
 | Check compatibility-marker keywords | `scripts/checks/check_no_shims_or_deprecated.py` | `full,scheduled` | `text` | `python scripts/checks/check_no_shims_or_deprecated.py --changed-only --base HEAD --head HEAD` |
 | Check compliance diff | `scripts/maintenance/diff_compliance_report.py` | `scheduled` | `text` | `python scripts/maintenance/diff_compliance_report.py --baseline resources/locks/format-compliance.baseline.json --fail-on-new` |
 | Check config layout | `scripts/checks/check_config_layout.py` | `full,scheduled` | `config` | `python scripts/checks/check_config_layout.py` |
-| Check cross-platform compatibility | `scripts/checks/check_cross_platform_compat.py` | `full,local,scheduled` | `` | `python scripts/checks/check_cross_platform_compat.py --report-path var/reports/compliance/cross-platform-compat.json` |
+| Check cross-platform compatibility | `scripts/checks/check_cross_platform_compat.py` | `full,scheduled` | `text` | `python scripts/checks/check_cross_platform_compat.py --report-path var/reports/compliance/cross-platform-compat.json` |
 | Check dependency consistency | `scripts/checks/check_dependency_consistency.py` | `full,scheduled` | `packages,pyproject` | `python scripts/checks/check_dependency_consistency.py` |
 | Check dependency floors | `scripts/checks/check_dependency_floor.py` | `full,scheduled` | `requirements` | `python scripts/checks/check_dependency_floor.py` |
 | Check design doc counts | `scripts/sync/update_design_doc_counts.py` | `full,scheduled` | `docs_ssot_md` | `python scripts/sync/update_design_doc_counts.py --check` |
@@ -66,12 +66,12 @@
 | Check doc placeholders | `scripts/maintenance/scan_placeholders.py` | `full,scheduled` | `docs_ssot_md` | `python scripts/maintenance/scan_placeholders.py --root docs/ssot` |
 | Check doc registry | `scripts/checks/check_doc_registry.py` | `full,scheduled` | `docs_ssot_md` | `python scripts/checks/check_doc_registry.py` |
 | Check docs toctree | `scripts/maintenance/generate_docs_toctree.py` | `full,scheduled` | `docs` | `python scripts/maintenance/generate_docs_toctree.py --check` |
-| Check docstring coverage | `scripts/run/run_docstr_coverage.py` | `full,scheduled` | `packages` | `python scripts/run/run_docstr_coverage.py --docstr-config .config/lint/python/docstr-coverage.yaml` |
+| Check docstring coverage | `scripts/run/run_docstr_coverage.py` | `full,scheduled` | `python` | `python scripts/run/run_docstr_coverage.py --docstr-config .config/lint/python/docstr-coverage.yaml` |
 | Check format selection (changed, blocking) | `scripts/checks/check_format_selection.py` | `` | `text` | `python scripts/checks/check_format_selection.py --changed-only --base HEAD --head HEAD` |
-| Check format selection (full, warning) | `scripts/checks/check_format_selection.py` | `full,local,scheduled` | `` | `python scripts/checks/check_format_selection.py --warn-only` |
+| Check format selection (full, warning) | `scripts/checks/check_format_selection.py` | `full,scheduled` | `text` | `python scripts/checks/check_format_selection.py --warn-only` |
 | Check format selection guide allowlist | `scripts/sync/sync_format_selection_guide.py` | `full,scheduled` | `docs_ssot` | `python scripts/sync/sync_format_selection_guide.py --check` |
 | Check format template schema | `scripts/checks/check_format_template_schema.py` | `full,scheduled` | `text` | `python scripts/checks/check_format_template_schema.py` |
-| Check governance mapping | `scripts/generate/generate_governance_mapping.py` | `full,scheduled` | `text` | `python scripts/generate/generate_governance_mapping.py --check` |
+| Check governance mapping | `scripts/generate/generate_governance_mapping.py` | `full,scheduled` | `governance_reporting` | `python scripts/generate/generate_governance_mapping.py --check` |
 | Check guidelines links | `scripts/checks/check_guidelines_links.py` | `full,scheduled` | `markdown` | `python scripts/checks/check_guidelines_links.py` |
 | Check import linter | `scripts.run.run_import_linter` | `full,scheduled` | `packages` | `python -m scripts.run.run_import_linter` |
 | Check internal imports | `scripts/checks/check_internal_imports.py` | `full,scheduled` | `packages` | `python scripts/checks/check_internal_imports.py` |
@@ -84,7 +84,7 @@
 | Check module layout | `scripts/checks/check_module_layout.py` | `full,scheduled` | `python` | `python scripts/checks/check_module_layout.py` |
 | Check module layout | `scripts/checks/check_module_layout.py` | `` | `python` | `python scripts/checks/check_module_layout.py --changed-only --base HEAD --head HEAD` |
 | Check mypy | `scripts/run/run_mypy.py` | `full,scheduled` | `pyproject,python` | `python scripts/run/run_mypy.py` |
-| Check non-canonical artifact paths | `scripts/checks/check_noncanonical_artifact_paths.py` | `full,local,scheduled` | `` | `python scripts/checks/check_noncanonical_artifact_paths.py` |
+| Check non-canonical artifact paths | `scripts/checks/check_noncanonical_artifact_paths.py` | `full,scheduled` | `markdown` | `python scripts/checks/check_noncanonical_artifact_paths.py` |
 | Check optional dependency usage | `scripts/checks/check_optional_dependencies.py` | `full,scheduled` | `packages` | `python scripts/checks/check_optional_dependencies.py` |
 | Check optional extras | `scripts/checks/check_optional_extras.py` | `full,scheduled` | `packages` | `python scripts/checks/check_optional_extras.py` |
 | Check optional requirement groups | `scripts/generate/generate_optional_requirement_groups.py` | `full,scheduled` | `packages,pyproject,requirements` | `python scripts/generate/generate_optional_requirement_groups.py --check` |
@@ -97,10 +97,10 @@
 | Check plugin manifest schema | `scripts/checks/check_plugin_manifest_schema.py` | `full,scheduled` | `core` | `python scripts/checks/check_plugin_manifest_schema.py` |
 | Check private import boundaries | `scripts/checks/check_visibility_paths.py` | `full,scheduled` | `packages` | `python scripts/checks/check_visibility_paths.py` |
 | Check private import boundaries | `scripts/checks/check_visibility_paths.py` | `` | `packages` | `python scripts/checks/check_visibility_paths.py --changed-only --base HEAD --head HEAD` |
-| Check pydoclint | `scripts/run/run_pydoclint.py` | `full,scheduled` | `packages` | `python scripts/run/run_pydoclint.py` |
+| Check pydoclint | `scripts/run/run_pydoclint.py` | `full,scheduled` | `python` | `python scripts/run/run_pydoclint.py` |
 | Check pyproject layout | `scripts/checks/check_pyproject_layout.py` | `full,scheduled` | `packages,pyproject` | `python scripts/checks/check_pyproject_layout.py` |
-| Check quality tooling inventory | `scripts/generate/generate_quality_tool_inventory.py` | `full,scheduled` | `policy,text` | `python scripts/generate/generate_quality_tool_inventory.py --check` |
-| Check quality tooling inventory coverage | `scripts/checks/check_quality_tooling_inventory.py` | `scheduled` | `policy,text` | `python scripts/checks/check_quality_tooling_inventory.py` |
+| Check quality tooling inventory | `scripts/generate/generate_quality_tool_inventory.py` | `full,scheduled` | `quality_inventory` | `python scripts/generate/generate_quality_tool_inventory.py --check` |
+| Check quality tooling inventory coverage | `scripts/checks/check_quality_tooling_inventory.py` | `scheduled` | `quality_inventory` | `python scripts/checks/check_quality_tooling_inventory.py` |
 | Check require_callable usage | `scripts/checks/check_require_callable.py` | `full,scheduled` | `packages` | `python scripts/checks/check_require_callable.py` |
 | Check resource URIs | `scripts/checks/check_resource_uris.py` | `full,scheduled` | `resources,text` | `python scripts/checks/check_resource_uris.py` |
 | Check resource registry | `scripts/generate/generate_resource_registry.py` | `full,scheduled` | `resources` | `python scripts/generate/generate_resource_registry.py --check` |
@@ -109,22 +109,25 @@
 | Check root artifacts | `scripts/checks/check_root_artifacts.py` | `full,local,scheduled` | `` | `python scripts/checks/check_root_artifacts.py` |
 | Check ruff format | `ruff` | `full,scheduled` | `pyproject,python` | `python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py` |
 | Check ruff lint | `ruff` | `full,scheduled` | `pyproject,python` | `python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py` |
-| Check script literals | `scripts/checks/check_script_literals.py` | `full,local,scheduled` | `` | `python scripts/checks/check_script_literals.py` |
+| Check script literals | `scripts/checks/check_script_literals.py` | `full,scheduled` | `text` | `python scripts/checks/check_script_literals.py` |
 | Check section governance | `scripts/checks/check_section_governance.py` | `local` | `` | `python scripts/checks/check_section_governance.py --check --atlas-out var/reports/compliance/section-governance.json --changed-only --base HEAD --head HEAD` |
 | Check section governance | `scripts/checks/check_section_governance.py` | `full,scheduled` | `` | `python scripts/checks/check_section_governance.py --check --atlas-out var/reports/compliance/section-governance.json --trend-baseline resources/locks/section-governance.baseline.json --fail-on-regression` |
 | Check spec deltas | `scripts/checks/check_spec_deltas.py` | `full,local,scheduled` | `` | `python scripts/checks/check_spec_deltas.py` |
 | Check superseded ADR references | `scripts/checks/check_superseded_adr_refs.py` | `full,scheduled` | `docs_ssot_md` | `python scripts/checks/check_superseded_adr_refs.py` |
-| Check test layout | `scripts/checks/check_test_layout.py` | `full,local,scheduled` | `` | `python scripts/checks/check_test_layout.py` |
+| Check test layout | `scripts/checks/check_test_layout.py` | `full,scheduled` | `tests` | `python scripts/checks/check_test_layout.py` |
 | Check tier dependencies | `scripts/checks/check_tier_dependencies.py` | `full,scheduled` | `packages,planning` | `python scripts/checks/check_tier_dependencies.py` |
 | Check tooling lists | `scripts/sync/sync_tooling_lists.py` | `full,scheduled` | `packages,pyproject` | `python scripts/sync/sync_tooling_lists.py --check` |
-| Check tools state | `scripts/checks/check_tools_state.py` | `full,local,scheduled` | `` | `python scripts/checks/check_tools_state.py` |
+| Check tools state | `scripts/checks/check_tools_state.py` | `full,scheduled` | `config,tools` | `python scripts/checks/check_tools_state.py` |
+| Check ty baseline policy | `scripts/checks/check_ty_baseline.py` | `full,scheduled` | `ty_baseline` | `python scripts/checks/check_ty_baseline.py --changed-only --base HEAD --head HEAD` |
 | Check var layout | `scripts/checks/check_var_layout.py` | `full,local,scheduled` | `` | `python scripts/checks/check_var_layout.py` |
 | Check version history | `scripts/checks/check_version_history.py` | `full,scheduled` | `docs_ssot_md` | `python scripts/checks/check_version_history.py` |
 | Export policy registry JSON | `scripts/generate/export_policy_registry_json.py` | `full,scheduled` | `policy` | `python scripts/generate/export_policy_registry_json.py` |
 | Generate compliance report | `scripts/run/run_compliance_report.py` | `full,scheduled` | `text` | `python scripts/run/run_compliance_report.py` |
 | Generate format migration audit | `scripts/maintenance/format_migration_audit.py` | `full,scheduled` | `text` | `python scripts/maintenance/format_migration_audit.py` |
-| Generate governance scorecard | `scripts/maintenance/generate_governance_scorecard.py` | `full,scheduled` | `text` | `python scripts/maintenance/generate_governance_scorecard.py` |
+| Generate governance scorecard | `scripts/maintenance/generate_governance_scorecard.py` | `full,scheduled` | `governance_reporting` | `python scripts/maintenance/generate_governance_scorecard.py` |
 | Generate policy appendix | `scripts/generate/generate_policy_appendix.py` | `full,scheduled` | `docs_ssot,policy` | `python scripts/generate/generate_policy_appendix.py` |
+| Generate ty baseline debt wave plan | `scripts/maintenance/plan_ty_debt_waves.py` | `full,scheduled` | `ty_baseline` | `python scripts/maintenance/plan_ty_debt_waves.py --changed-only --base HEAD --head HEAD` |
+| Generate ty baseline report | `scripts/maintenance/generate_ty_baseline_report.py` | `full,scheduled` | `ty_baseline` | `python scripts/maintenance/generate_ty_baseline_report.py --changed-only --base HEAD --head HEAD` |
 | Heal MCP memory root pollution | `scripts/maintenance/heal_mcp_memory_root_pollution.py` | `full,local,scheduled` | `` | `python scripts/maintenance/heal_mcp_memory_root_pollution.py` |
 | Run full doc checks | `scripts/run/run_doc_checks.py` | `scheduled` | `docs` | `python scripts/run/run_doc_checks.py` |
 | Validate policy registry | `scripts/checks/validate_policy_registry.py` | `full,scheduled` | `policy` | `python scripts/checks/validate_policy_registry.py` |
@@ -205,7 +208,7 @@
 | `agentic-standard` | `just docker-gate-up` | `just` |
 | `agentic-standard` | `just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile standard"` | `scripts.run.run_agentic_workflow` |
 | `autonomy-doctor` | `python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation` | `scripts.maintenance.manage_autonomy_runtime` |
-| `autonomy-legacy-check` | `python -m scripts.maintenance.cleanup_legacy_host_runtime --strict` | `scripts.maintenance.cleanup_legacy_host_runtime` |
+| `autonomy-host-runtime-residue-check` | `python -m scripts.maintenance.cleanup_host_runtime_residue --strict` | `scripts.maintenance.cleanup_host_runtime_residue` |
 | `check` |  |  |
 | `ci` | `just docker-gate-up ci-gate` | `just` |
 | `ci` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full"` | `scripts.run.run_ci_pipeline` |
@@ -233,6 +236,8 @@
 | `ci-fast` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode fast"` | `scripts.run.run_ci_pipeline` |
 | `ci-strict` | `just docker-gate-up ci-gate` | `just` |
 | `ci-strict` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"` | `scripts.run.run_ci_pipeline` |
+| `ci-strict-fastlocal` | `just docker-gate-up ci-gate` | `just` |
+| `ci-strict-fastlocal` | `just docker-gate-exec ci-gate args="env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode fast --check-hosted-templates --hosted-templates-require-present"` | `scripts.run.run_ci_pipeline` |
 | `ci-templates-check` | `just docker-gate-up` | `just` |
 | `ci-templates-check` | `just docker-gate-exec args="python -m scripts.sync.sync_ci_templates --target github,gitlab --check"` | `scripts.sync.sync_ci_templates` |
 | `ci-templates-check` | `just docker-gate-exec args="python -m scripts.checks.check_ci_template_consistency"` | `scripts.checks.check_ci_template_consistency` |
@@ -363,6 +368,18 @@
 | `tox-matrix-docker` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tox_docker_matrix"` | `scripts.run.run_tox_docker_matrix` |
 | `tox-matrix-docker-args` | `just docker-gate-up ci-gate` | `just` |
 | `tox-matrix-docker-args` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tox_docker_matrix {{ args }}"` | `scripts.run.run_tox_docker_matrix` |
+| `ty-baseline-check` | `just docker-gate-up` | `just` |
+| `ty-baseline-check` | `just docker-gate-exec args="python -m scripts.checks.check_ty_baseline"` | `scripts.checks.check_ty_baseline` |
+| `ty-baseline-refresh` | `just docker-gate-up` | `just` |
+| `ty-baseline-refresh` | `just docker-gate-exec args="python -m scripts.run.run_ty --refresh-baseline packages"` | `scripts.run.run_ty` |
+| `ty-baseline-report` | `just docker-gate-up` | `just` |
+| `ty-baseline-report` | `just docker-gate-exec args="python -m scripts.maintenance.generate_ty_baseline_report"` | `scripts.maintenance.generate_ty_baseline_report` |
+| `ty-baseline-report-check` | `just docker-gate-up` | `just` |
+| `ty-baseline-report-check` | `just docker-gate-exec args="python -m scripts.maintenance.generate_ty_baseline_report --check"` | `scripts.maintenance.generate_ty_baseline_report` |
+| `ty-baseline-wave-plan` | `just docker-gate-up` | `just` |
+| `ty-baseline-wave-plan` | `just docker-gate-exec args="python -m scripts.maintenance.plan_ty_debt_waves"` | `scripts.maintenance.plan_ty_debt_waves` |
+| `ty-baseline-wave-plan-check` | `just docker-gate-up` | `just` |
+| `ty-baseline-wave-plan-check` | `just docker-gate-exec args="python -m scripts.maintenance.plan_ty_debt_waves --check"` | `scripts.maintenance.plan_ty_debt_waves` |
 | `ty-check` | `just docker-gate-up` | `just` |
 | `ty-check` | `just docker-gate-exec args="python -m scripts.run.run_ty"` | `scripts.run.run_ty` |
 | `type-check` | `just docker-gate-up` | `just` |

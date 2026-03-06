@@ -27,7 +27,7 @@ P0 Baseline and Guardrails:
   `manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy`
   `--require-orphan-free --require-ci-emulation` returns 0.
 - Failure handling:
-  `just autonomy-legacy-cleanup`, then `just autonomy-doctor`.
+  `just autonomy-host-runtime-residue-clean`, then `just autonomy-doctor`.
 
 P1 Opportunity Discovery:
 
@@ -104,8 +104,8 @@ Report:
 
 - Runtime rollback:
   `just autonomy-stop` then `just autonomy-start`.
-- Legacy host cleanup:
-  `just autonomy-legacy-check`, `just autonomy-legacy-remove`, `just autonomy-legacy-cleanup`.
+- Host runtime residue cleanup:
+  `just autonomy-host-runtime-residue-check`, `just autonomy-host-runtime-residue-clean`.
 - Destructive refactor must stay evidence-tagged:
   `just destructive-refactor-lane evidence_tag=<tag>`.
 

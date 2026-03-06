@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
 # Exports
@@ -94,17 +93,8 @@ def _apply_payload(payload: dict) -> None:
 PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES = tuple(_DEFAULT_EXPECTED_SOURCES)
 PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX = _DEFAULT_INCLUDE_PREFIX
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=PACKAGE_BUILD_TARGETS_POLICY_ENV,
     default_rel=PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_EXPECTED_SOURCES = PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES
-_DEFAULT_INCLUDE_PREFIX = PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=PACKAGE_BUILD_TARGETS_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

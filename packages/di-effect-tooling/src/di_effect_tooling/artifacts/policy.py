@@ -22,8 +22,7 @@ from di_effect_tooling.repo.layout import REPORTS_DIRNAME
 from di_effect_tooling.repo.layout import TMP_DIRNAME
 from di_effect_tooling.repo.layout import TOOLS_STATE_DIRNAME
 from di_effect_tooling.repo.layout import VENV_DIRNAME
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
 # Exports
@@ -129,18 +128,8 @@ VAR_ARTIFACT_SUBDIRS = tuple(_DEFAULT_VAR_ARTIFACT_SUBDIRS)
 TOOLS_STATE_PATTERNS = tuple(_DEFAULT_TOOLS_STATE_PATTERNS)
 TOOLS_CACHE_PATTERNS = tuple(_DEFAULT_TOOLS_CACHE_PATTERNS)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=ARTIFACT_POLICY_ENV,
     default_rel=ARTIFACT_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_VAR_ARTIFACT_SUBDIRS = VAR_ARTIFACT_SUBDIRS
-_DEFAULT_TOOLS_STATE_PATTERNS = TOOLS_STATE_PATTERNS
-_DEFAULT_TOOLS_CACHE_PATTERNS = TOOLS_CACHE_PATTERNS
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=ARTIFACT_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

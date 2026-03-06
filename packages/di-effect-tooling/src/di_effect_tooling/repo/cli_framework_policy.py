@@ -13,13 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from di_effect_tooling.repo.layout import CLI_PACKAGE
-from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
-from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
-from di_effect_tooling.repo.layout import TOOLS_DIRNAME
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -108,17 +102,8 @@ def _apply_payload(payload: dict) -> None:
 CLI_FRAMEWORK_DEFAULT_PATHS = tuple(_DEFAULT_PATHS)
 CLI_FRAMEWORK_EXCLUDED_DIRS = tuple(_DEFAULT_EXCLUDED_DIRS)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=CLI_FRAMEWORK_POLICY_ENV,
     default_rel=CLI_FRAMEWORK_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_PATHS = CLI_FRAMEWORK_DEFAULT_PATHS
-_DEFAULT_EXCLUDED_DIRS = CLI_FRAMEWORK_EXCLUDED_DIRS
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=CLI_FRAMEWORK_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

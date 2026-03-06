@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -189,23 +188,8 @@ RESOURCE_URI_SCAN_SUFFIXES = tuple(_DEFAULT_RESOURCE_URI_SCAN_SUFFIXES)
 RESOURCE_URI_ALLOWED_TEST_ORGS = tuple(_DEFAULT_RESOURCE_URI_ALLOWED_TEST_ORGS)
 RESOURCE_URI_REGISTRY_PATH = Path(_DEFAULT_RESOURCE_URI_REGISTRY_PATH)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=RESOURCE_RULES_POLICY_ENV,
     default_rel=RESOURCE_RULES_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_RESOURCE_SCRIPT_SUFFIXES = RESOURCE_SCRIPT_SUFFIXES
-_DEFAULT_RESOURCE_SCRIPT_PACKS_ROOT = RESOURCE_SCRIPT_PACKS_ROOT
-_DEFAULT_RESOURCE_SCRIPT_REGISTRY_PATH = RESOURCE_SCRIPT_REGISTRY_PATH
-_DEFAULT_RESOURCE_SCRIPT_ALLOWED_NON_PACK_PREFIXES = RESOURCE_SCRIPT_ALLOWED_NON_PACK_PREFIXES
-_DEFAULT_RESOURCE_SCRIPT_MIN_PACK_PARTS = RESOURCE_SCRIPT_MIN_PACK_PARTS
-_DEFAULT_RESOURCE_URI_SCAN_SUFFIXES = RESOURCE_URI_SCAN_SUFFIXES
-_DEFAULT_RESOURCE_URI_ALLOWED_TEST_ORGS = RESOURCE_URI_ALLOWED_TEST_ORGS
-_DEFAULT_RESOURCE_URI_REGISTRY_PATH = RESOURCE_URI_REGISTRY_PATH
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=RESOURCE_RULES_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

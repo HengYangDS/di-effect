@@ -71,7 +71,7 @@ docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both --act-work
   toolchain observability.
 - Startup registration actions (`enable-startup`, `disable-startup`, `startup-status`) are host
   local controls and are delegated to `manage_autonomy_service`.
-- Legacy Windows scheduled tasks (`di-effect-autonomous-*`) are outside the canonical runtime path.
+- Windows scheduled tasks (`di-effect-autonomous-*`) are outside the canonical runtime path.
   `manage_autonomy_service doctor` and `manage_autonomy_runtime doctor --require-orphan-free` flag
-  them. Use `python -m scripts.maintenance.cleanup_legacy_host_runtime --apply` for centralized
-  migration cleanup (legacy tasks + startup registration + local scheduler residues).
+  them. Use `python -m scripts.maintenance.cleanup_host_runtime_residue --apply` for centralized
+  residue cleanup (scheduled tasks + startup registration + local scheduler residues).

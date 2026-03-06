@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from di_effect_tooling.repo import policy_loader
 
 # ============================================================================
@@ -59,3 +61,90 @@ def test_load_toml_policy_override_supports_relative_path(monkeypatch, tmp_path)
     monkeypatch.setenv('TEST_POLICY_PATH', 'override.toml')
     payload = policy_loader.load_toml_policy_override(env_key='TEST_POLICY_PATH')
     assert payload == {'meta': {'version': 3}}
+
+
+def test_load_toml_policy_strict_uses_default_payload(monkeypatch, tmp_path):
+    repo = tmp_path / 'repo'
+    nested = repo / 'packages' / 'di-effect-tooling'
+    nested.mkdir(parents=True)
+    default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
+    default_path.parent.mkdir(parents=True)
+    default_path.write_text('[limits]\nmax = 10\n', encoding='utf-8')
+    monkeypatch.chdir(nested)
+    monkeypatch.delenv('TEST_POLICY_PATH', raising=False)
+    payload = policy_loader.load_toml_policy_strict(
+        env_key='TEST_POLICY_PATH',
+        default_rel=Path('.config/tooling/repo/strict.toml'),
+    )
+    assert payload == {'limits': {'max': 10}}
+
+
+def test_load_toml_policy_strict_merges_partial_override(monkeypatch, tmp_path):
+    repo = tmp_path / 'repo'
+    nested = repo / 'packages' / 'di-effect-tooling'
+    nested.mkdir(parents=True)
+    default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
+    default_path.parent.mkdir(parents=True)
+    default_path.write_text(
+        '[limits]\nmax = 10\nmin = 2\n\n[paths]\nout = "var/reports/default.json"\n',
+        encoding='utf-8',
+    )
+    override_path = repo / 'override.toml'
+    override_path.write_text('[limits]\nmax = 20\n', encoding='utf-8')
+    monkeypatch.chdir(nested)
+    monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
+    payload = policy_loader.load_toml_policy_strict(
+        env_key='TEST_POLICY_PATH',
+        default_rel=Path('.config/tooling/repo/strict.toml'),
+    )
+    assert payload == {
+        'limits': {'max': 20, 'min': 2},
+        'paths': {'out': 'var/reports/default.json'},
+    }
+
+
+def test_load_toml_policy_strict_rejects_unknown_key(monkeypatch, tmp_path):
+    repo = tmp_path / 'repo'
+    nested = repo / 'packages' / 'di-effect-tooling'
+    nested.mkdir(parents=True)
+    default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
+    default_path.parent.mkdir(parents=True)
+    default_path.write_text('[limits]\nmax = 10\n', encoding='utf-8')
+    override_path = repo / 'override.toml'
+    override_path.write_text('[limits]\nmax = 20\nother = 1\n', encoding='utf-8')
+    monkeypatch.chdir(nested)
+    monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
+    with pytest.raises(ValueError, match='unknown key'):
+        policy_loader.load_toml_policy_strict(
+            env_key='TEST_POLICY_PATH',
+            default_rel=Path('.config/tooling/repo/strict.toml'),
+        )
+
+
+def test_load_toml_policy_strict_rejects_type_mismatch(monkeypatch, tmp_path):
+    repo = tmp_path / 'repo'
+    nested = repo / 'packages' / 'di-effect-tooling'
+    nested.mkdir(parents=True)
+    default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
+    default_path.parent.mkdir(parents=True)
+    default_path.write_text('[limits]\nmax = 10\n', encoding='utf-8')
+    override_path = repo / 'override.toml'
+    override_path.write_text('[limits]\nmax = "twenty"\n', encoding='utf-8')
+    monkeypatch.chdir(nested)
+    monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
+    with pytest.raises(ValueError, match='invalid type'):
+        policy_loader.load_toml_policy_strict(
+            env_key='TEST_POLICY_PATH',
+            default_rel=Path('.config/tooling/repo/strict.toml'),
+        )
+
+
+def test_load_toml_policy_strict_requires_default(monkeypatch, tmp_path):
+    repo = tmp_path / 'repo'
+    repo.mkdir()
+    monkeypatch.chdir(repo)
+    with pytest.raises(FileNotFoundError, match='default policy'):
+        policy_loader.load_toml_policy_strict(
+            env_key='TEST_POLICY_PATH',
+            default_rel=Path('.config/tooling/repo/missing.toml'),
+        )

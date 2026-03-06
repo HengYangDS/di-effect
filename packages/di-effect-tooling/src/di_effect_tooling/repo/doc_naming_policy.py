@@ -14,8 +14,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
 # Exports
@@ -145,20 +144,8 @@ DOC_NAMING_DOUBLE_PREFIX_PATTERN = _DEFAULT_DOC_NAMING_DOUBLE_PREFIX_PATTERN
 DOC_NAMING_ROOT_ALLOW_FILES = tuple(_DEFAULT_DOC_NAMING_ROOT_ALLOW_FILES)
 DOC_NAMING_ADR_ALLOW_FILES = tuple(_DEFAULT_DOC_NAMING_ADR_ALLOW_FILES)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=DOC_NAMING_POLICY_ENV,
     default_rel=DOC_NAMING_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_DOC_NAMING_NAME_PATTERN = DOC_NAMING_NAME_PATTERN
-_DEFAULT_DOC_NAMING_ADR_PATTERN = DOC_NAMING_ADR_PATTERN
-_DEFAULT_DOC_NAMING_DOUBLE_PREFIX_PATTERN = DOC_NAMING_DOUBLE_PREFIX_PATTERN
-_DEFAULT_DOC_NAMING_ROOT_ALLOW_FILES = DOC_NAMING_ROOT_ALLOW_FILES
-_DEFAULT_DOC_NAMING_ADR_ALLOW_FILES = DOC_NAMING_ADR_ALLOW_FILES
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=DOC_NAMING_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -106,18 +105,8 @@ SPEC_PREFIXES = tuple(_DEFAULT_SPEC_PREFIXES)
 CODE_PREFIXES = tuple(_DEFAULT_CODE_PREFIXES)
 IGNORED_PREFIXES = tuple(_DEFAULT_IGNORED_PREFIXES)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=SPEC_DELTAS_POLICY_ENV,
     default_rel=SPEC_DELTAS_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_SPEC_PREFIXES = SPEC_PREFIXES
-_DEFAULT_CODE_PREFIXES = CODE_PREFIXES
-_DEFAULT_IGNORED_PREFIXES = IGNORED_PREFIXES
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=SPEC_DELTAS_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

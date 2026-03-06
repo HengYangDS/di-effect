@@ -15,8 +15,7 @@ from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -161,17 +160,8 @@ SCRIPT_LITERALS_PATH_PATTERNS = tuple(
     (label, re.compile(pattern)) for label, pattern in _DEFAULT_PATH_PATTERNS
 )
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=SCRIPT_LITERALS_POLICY_ENV,
     default_rel=SCRIPT_LITERALS_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_SCAN_SUFFIXES = SCRIPT_LITERALS_SCAN_SUFFIXES
-_DEFAULT_ALLOWED_PATHS = SCRIPT_LITERALS_ALLOWED_PATHS
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=SCRIPT_LITERALS_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

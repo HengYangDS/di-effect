@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -175,20 +174,8 @@ DIFF_COVERAGE_DEFAULT_FAIL_UNDER = _DEFAULT_FAIL_UNDER
 DIFF_COVERAGE_DEFAULT_SHOW_MISSING = _DEFAULT_SHOW_MISSING
 DIFF_COVERAGE_IGNORED_PREFIXES = tuple(_DEFAULT_IGNORED_PREFIXES)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=DIFF_COVERAGE_POLICY_ENV,
     default_rel=DIFF_COVERAGE_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_COVERAGE_JSON = DIFF_COVERAGE_DEFAULT_COVERAGE_JSON
-_DEFAULT_HEAD = DIFF_COVERAGE_DEFAULT_HEAD
-_DEFAULT_FAIL_UNDER = DIFF_COVERAGE_DEFAULT_FAIL_UNDER
-_DEFAULT_SHOW_MISSING = DIFF_COVERAGE_DEFAULT_SHOW_MISSING
-_DEFAULT_IGNORED_PREFIXES = DIFF_COVERAGE_IGNORED_PREFIXES
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=DIFF_COVERAGE_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

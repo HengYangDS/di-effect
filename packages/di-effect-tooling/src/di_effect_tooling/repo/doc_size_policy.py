@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
 # Exports
@@ -141,20 +140,8 @@ DOC_SIZE_DEFAULT_MAX_JOBS = _DEFAULT_MAX_JOBS
 DOC_SIZE_PATH_EXEMPTIONS_FILENAME = _DEFAULT_PATH_EXEMPTIONS_FILENAME
 DOC_SIZE_EXEMPT_FILENAMES = tuple(_DEFAULT_EXEMPT_FILENAMES)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=DOC_SIZE_POLICY_ENV,
     default_rel=DOC_SIZE_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_SOFT_THRESHOLD = DOC_SIZE_SOFT_THRESHOLD
-_DEFAULT_HARD_THRESHOLD = DOC_SIZE_HARD_THRESHOLD
-_DEFAULT_MAX_JOBS = DOC_SIZE_DEFAULT_MAX_JOBS
-_DEFAULT_PATH_EXEMPTIONS_FILENAME = DOC_SIZE_PATH_EXEMPTIONS_FILENAME
-_DEFAULT_EXEMPT_FILENAMES = DOC_SIZE_EXEMPT_FILENAMES
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=DOC_SIZE_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

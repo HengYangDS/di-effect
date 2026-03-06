@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -144,20 +143,8 @@ NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV = _DEFAULT_CACHE_PATH_ENV
 NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION = _DEFAULT_CACHE_VERSION
 NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH = _DEFAULT_CACHE_PATH
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=NONCANONICAL_ARTIFACT_PATHS_POLICY_ENV,
     default_rel=NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_MARKERS = NONCANONICAL_ARTIFACT_PATHS_MARKERS
-_DEFAULT_CACHE_ENV = NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV
-_DEFAULT_CACHE_PATH_ENV = NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV
-_DEFAULT_CACHE_VERSION = NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION
-_DEFAULT_CACHE_PATH = NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=NONCANONICAL_ARTIFACT_PATHS_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

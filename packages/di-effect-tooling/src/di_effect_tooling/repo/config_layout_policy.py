@@ -15,8 +15,7 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -240,26 +239,8 @@ AGENT_AUTOMATION_ALLOWED_SUFFIXES = tuple(_DEFAULT_AGENT_AUTOMATION_ALLOWED_SUFF
 TOOLING_REPO_DIR = Path(_DEFAULT_TOOLING_REPO_DIR)
 TOOLING_REPO_REQUIRED_FILES = tuple(_DEFAULT_TOOLING_REPO_REQUIRED_FILES)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=CONFIG_LAYOUT_POLICY_ENV,
     default_rel=CONFIG_LAYOUT_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_CONFIG_ALLOWED_DIRS = CONFIG_ALLOWED_DIRS
-_DEFAULT_CONFIG_ALLOWED_FILES = CONFIG_ALLOWED_FILES
-_DEFAULT_LINT_BASELINE_PATTERN = LINT_BASELINE_PATTERN
-_DEFAULT_LINT_ALLOWED_FILES = LINT_ALLOWED_FILES
-_DEFAULT_LINT_ALLOWED_DIRS = LINT_ALLOWED_DIRS
-_DEFAULT_LINT_ALLOWED_SUBDIR_FILES = LINT_ALLOWED_SUBDIR_FILES
-_DEFAULT_LINT_REQUIRED_FILES = LINT_REQUIRED_FILES
-_DEFAULT_LINT_FORBIDDEN_PATHS = LINT_FORBIDDEN_PATHS
-_DEFAULT_AGENT_AUTOMATION_ALLOWED_SUFFIXES = AGENT_AUTOMATION_ALLOWED_SUFFIXES
-_DEFAULT_TOOLING_REPO_DIR = TOOLING_REPO_DIR
-_DEFAULT_TOOLING_REPO_REQUIRED_FILES = TOOLING_REPO_REQUIRED_FILES
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=CONFIG_LAYOUT_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

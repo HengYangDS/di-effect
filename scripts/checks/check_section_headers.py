@@ -1,4 +1,4 @@
-"""Compatibility wrapper for legacy section-header checker entrypoint."""
+"""Root-critical section-governance entrypoint."""
 
 # ============================================================================
 # Imports
@@ -30,14 +30,14 @@ ROOT_CRITICAL_PROFILE = 'root-critical'
 # ============================================================================
 
 
-def _parse_legacy_args(argv: Sequence[str]) -> Tuple[bool, List[str], int]:
-    """Parse legacy wrapper CLI arguments."""
+def _parse_args(argv: Sequence[str]) -> Tuple[bool, List[str], int]:
+    """Parse CLI arguments."""
     tokens = [token for token in argv if token]
     if any(token in {'-h', '--help'} for token in tokens):
         emit_line(
             'Usage: python -m scripts.checks.check_section_headers [--check|--fix] [PATH ...]'
         )
-        emit_line('Legacy compatibility wrapper for root config section governance.')
+        emit_line('Root config section governance check (root-critical profile).')
         return False, [], 0
 
     fix = False
@@ -80,9 +80,9 @@ def _build_governance_args(root: Path, *, fix: bool, paths: Sequence[str]) -> Li
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run legacy wrapper and delegate to section governance checker."""
+    """Run root-critical governance check by delegating to section governance checker."""
     raw_args = list(argv if argv is not None else sys.argv[1:])
-    fix, paths, code = _parse_legacy_args(raw_args)
+    fix, paths, code = _parse_args(raw_args)
     if code != 0:
         return code
     if any(token in {'-h', '--help'} for token in raw_args):

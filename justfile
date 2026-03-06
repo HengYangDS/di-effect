@@ -195,15 +195,12 @@ autonomous-weekly:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly --fail-on-revisit"
 
-# Legacy host scheduler cleanup only (runtime remains Docker-only).
-autonomy-legacy-check:
-    python -m scripts.maintenance.cleanup_legacy_host_runtime --strict
+# Host runtime residue cleanup only (runtime remains Docker-only).
+autonomy-host-runtime-residue-check:
+    python -m scripts.maintenance.cleanup_host_runtime_residue --strict
 
-autonomy-legacy-remove:
-    python -m scripts.maintenance.cleanup_legacy_host_runtime --apply
-
-autonomy-legacy-cleanup:
-    python -m scripts.maintenance.cleanup_legacy_host_runtime --apply
+autonomy-host-runtime-residue-clean:
+    python -m scripts.maintenance.cleanup_host_runtime_residue --apply
 
 refactor-opportunities:
     just docker-gate-up

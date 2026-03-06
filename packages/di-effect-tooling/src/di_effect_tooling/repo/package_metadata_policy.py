@@ -11,9 +11,7 @@ Boundary: Parse policy file with safe fallbacks.
 
 from pathlib import Path
 
-from di_effect_tooling.repo.layout import CORE_PACKAGE
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
 # Exports
@@ -63,16 +61,8 @@ def _apply_payload(payload: dict) -> None:
 
 PACKAGE_METADATA_CANONICAL_PACKAGE = _DEFAULT_CANONICAL_PACKAGE
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=PACKAGE_METADATA_POLICY_ENV,
     default_rel=PACKAGE_METADATA_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_CANONICAL_PACKAGE = PACKAGE_METADATA_CANONICAL_PACKAGE
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=PACKAGE_METADATA_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

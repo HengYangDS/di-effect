@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -235,26 +234,8 @@ DOC_FORMAT_COMMAND_FENCE_LANGS = tuple(_DEFAULT_COMMAND_FENCE_LANGS)
 DOC_FORMAT_BASH_PROMPT_PREFIXES = tuple(_DEFAULT_BASH_PROMPT_PREFIXES)
 DOC_FORMAT_POWERSHELL_PROMPT_PREFIXES = tuple(_DEFAULT_POWERSHELL_PROMPT_PREFIXES)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=DOC_FORMAT_POLICY_ENV,
     default_rel=DOC_FORMAT_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_MAX_ISSUES_PER_FILE = DOC_FORMAT_MAX_ISSUES_PER_FILE
-_DEFAULT_MAX_FILES = DOC_FORMAT_MAX_FILES
-_DEFAULT_DEFAULT_MAX_JOBS = DOC_FORMAT_DEFAULT_MAX_JOBS
-_DEFAULT_BASELINE_PATH = DOC_FORMAT_BASELINE_PATH
-_DEFAULT_MIN_TABLE_COLS = DOC_FORMAT_MIN_TABLE_COLS
-_DEFAULT_MAX_TABLE_COLS = DOC_FORMAT_MAX_TABLE_COLS
-_DEFAULT_ORDERED_LIST_SUBITEM_INDENT = DOC_FORMAT_ORDERED_LIST_SUBITEM_INDENT
-_DEFAULT_ALLOWED_FENCE_LANGS = DOC_FORMAT_ALLOWED_FENCE_LANGS
-_DEFAULT_COMMAND_FENCE_LANGS = DOC_FORMAT_COMMAND_FENCE_LANGS
-_DEFAULT_BASH_PROMPT_PREFIXES = DOC_FORMAT_BASH_PROMPT_PREFIXES
-_DEFAULT_POWERSHELL_PROMPT_PREFIXES = DOC_FORMAT_POWERSHELL_PROMPT_PREFIXES
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=DOC_FORMAT_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

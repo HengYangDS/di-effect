@@ -471,7 +471,7 @@ Full script file list:
 - `scripts/maintenance/build_repo_graph_index.py`
 - `scripts/maintenance/classify_doc_changes.py`
 - `scripts/maintenance/clean_artifacts.py`
-- `scripts/maintenance/cleanup_legacy_host_runtime.py`
+- `scripts/maintenance/cleanup_host_runtime_residue.py`
 - `scripts/maintenance/diff_compliance_report.py`
 - `scripts/maintenance/discover_refactor_opportunities.py`
 - `scripts/maintenance/discover_skill_opportunities.py`

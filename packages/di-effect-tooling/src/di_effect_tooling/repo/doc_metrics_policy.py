@@ -11,8 +11,7 @@ Boundary: Parse policy file with safe fallbacks.
 
 from pathlib import Path
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -171,24 +170,8 @@ DOC_METRICS_LARGEST_DOC_LIMIT = _DEFAULT_LARGEST_DOC_LIMIT
 DOC_METRICS_LARGEST_REPORT_LIMIT = _DEFAULT_LARGEST_REPORT_LIMIT
 DOC_METRICS_METRICS_PATH = _DEFAULT_METRICS_PATH
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=DOC_METRICS_POLICY_ENV,
     default_rel=DOC_METRICS_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_SOFT_THRESHOLD = DOC_METRICS_SOFT_THRESHOLD
-_DEFAULT_HARD_THRESHOLD = DOC_METRICS_HARD_THRESHOLD
-_DEFAULT_HEALTH_EXCELLENT_THRESHOLD = DOC_METRICS_HEALTH_EXCELLENT_THRESHOLD
-_DEFAULT_HEALTH_GOOD_THRESHOLD = DOC_METRICS_HEALTH_GOOD_THRESHOLD
-_DEFAULT_SSOT_SUBDIR = DOC_METRICS_SSOT_SUBDIR
-_DEFAULT_RESEARCH_SUBDIR = DOC_METRICS_RESEARCH_SUBDIR
-_DEFAULT_LARGEST_DOC_LIMIT = DOC_METRICS_LARGEST_DOC_LIMIT
-_DEFAULT_LARGEST_REPORT_LIMIT = DOC_METRICS_LARGEST_REPORT_LIMIT
-_DEFAULT_METRICS_PATH = DOC_METRICS_METRICS_PATH
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=DOC_METRICS_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

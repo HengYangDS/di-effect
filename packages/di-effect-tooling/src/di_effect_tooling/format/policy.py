@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Dict
 from typing import Set
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -416,27 +415,8 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
 # Module State
 # ============================================================================
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=FORMAT_SELECTION_POLICY_ENV,
     default_rel=FORMAT_SELECTION_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_ROOT_ALLOWED_FILES = ROOT_ALLOWED_FILES
-_DEFAULT_YAML_PREFIXES = YAML_PREFIXES
-_DEFAULT_XML_PREFIXES = XML_PREFIXES
-_DEFAULT_INI_PREFIXES = INI_PREFIXES
-_DEFAULT_TOOL_PREFIXES = TOOL_PREFIXES
-_DEFAULT_LOG_PREFIXES = LOG_PREFIXES
-_DEFAULT_JSONL_PREFIXES = JSONL_PREFIXES
-_DEFAULT_TXT_PREFIXES = TXT_PREFIXES
-_DEFAULT_TXT_ALLOWED_FILES = TXT_ALLOWED_FILES
-_DEFAULT_DISALLOWED_JSON = DISALLOWED_JSON
-_DEFAULT_JSON_ALLOWED_FILES = JSON_ALLOWED_FILES
-_DEFAULT_JSON_ALLOWED_PREFIXES = JSON_ALLOWED_PREFIXES
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=FORMAT_SELECTION_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

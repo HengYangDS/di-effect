@@ -221,8 +221,8 @@ Windows (Task Scheduler at logon):
 Host cleanup commands:
 
 ```bash
-python -m scripts.maintenance.cleanup_legacy_host_runtime --strict
-python -m scripts.maintenance.cleanup_legacy_host_runtime --apply
+python -m scripts.maintenance.cleanup_host_runtime_residue --strict
+python -m scripts.maintenance.cleanup_host_runtime_residue --apply
 python -m scripts.maintenance.schedule_autonomous_evolve --check
 python -m scripts.maintenance.schedule_autonomous_evolve --remove
 ```

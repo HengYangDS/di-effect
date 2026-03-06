@@ -109,8 +109,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   `var/artifacts/autonomy/p0_p13_rollout_report.json` (supports `--fast` and fail-fast control).
 - `scripts/maintenance/maintain_autonomy_memory.py`: apply retention/vacuum maintenance for
   autonomy + learning memory SQLite stores and emit maintenance report.
-- `scripts/maintenance/cleanup_legacy_host_runtime.py`: centralized host residue cleanup/check for
-  legacy Windows tasks, local scheduler process/orphans, and startup registration.
+- `scripts/maintenance/cleanup_host_runtime_residue.py`: centralized host residue cleanup/check for
+  Windows tasks, local scheduler process/orphans, and startup registration.
 - `scripts/maintenance/audit_process_lifecycle.py`: audit repository process lifecycle governance
   (detached spawn/daemon/persistent loop signals), emit JSON+Markdown findings, and support
   strict failure mode for unmanaged high-severity risks.

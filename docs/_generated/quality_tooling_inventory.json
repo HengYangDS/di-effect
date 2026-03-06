@@ -1,8 +1,8 @@
 {
-  "generated_at_utc": "2026-03-05T15:22:01Z",
+  "generated_at_utc": "2026-03-06T08:29:52Z",
   "justfile": {
-    "command_count": 173,
-    "recipe_count": 79,
+    "command_count": 187,
+    "recipe_count": 86,
     "recipes": [
       {
         "commands": [
@@ -81,11 +81,11 @@
       {
         "commands": [
           {
-            "command": "python -m scripts.maintenance.cleanup_legacy_host_runtime --strict",
-            "tool": "scripts.maintenance.cleanup_legacy_host_runtime"
+            "command": "python -m scripts.maintenance.cleanup_host_runtime_residue --strict",
+            "tool": "scripts.maintenance.cleanup_host_runtime_residue"
           }
         ],
-        "name": "autonomy-legacy-check"
+        "name": "autonomy-host-runtime-residue-check"
       },
       {
         "commands": [],
@@ -259,6 +259,19 @@
           }
         ],
         "name": "ci-strict"
+      },
+      {
+        "commands": [
+          {
+            "command": "just docker-gate-up ci-gate",
+            "tool": "just"
+          },
+          {
+            "command": "just docker-gate-exec ci-gate args=\"env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode fast --check-hosted-templates --hosted-templates-require-present\"",
+            "tool": "scripts.run.run_ci_pipeline"
+          }
+        ],
+        "name": "ci-strict-fastlocal"
       },
       {
         "commands": [
@@ -1067,6 +1080,84 @@
             "tool": "just"
           },
           {
+            "command": "just docker-gate-exec args=\"python -m scripts.checks.check_ty_baseline\"",
+            "tool": "scripts.checks.check_ty_baseline"
+          }
+        ],
+        "name": "ty-baseline-check"
+      },
+      {
+        "commands": [
+          {
+            "command": "just docker-gate-up",
+            "tool": "just"
+          },
+          {
+            "command": "just docker-gate-exec args=\"python -m scripts.run.run_ty --refresh-baseline packages\"",
+            "tool": "scripts.run.run_ty"
+          }
+        ],
+        "name": "ty-baseline-refresh"
+      },
+      {
+        "commands": [
+          {
+            "command": "just docker-gate-up",
+            "tool": "just"
+          },
+          {
+            "command": "just docker-gate-exec args=\"python -m scripts.maintenance.generate_ty_baseline_report\"",
+            "tool": "scripts.maintenance.generate_ty_baseline_report"
+          }
+        ],
+        "name": "ty-baseline-report"
+      },
+      {
+        "commands": [
+          {
+            "command": "just docker-gate-up",
+            "tool": "just"
+          },
+          {
+            "command": "just docker-gate-exec args=\"python -m scripts.maintenance.generate_ty_baseline_report --check\"",
+            "tool": "scripts.maintenance.generate_ty_baseline_report"
+          }
+        ],
+        "name": "ty-baseline-report-check"
+      },
+      {
+        "commands": [
+          {
+            "command": "just docker-gate-up",
+            "tool": "just"
+          },
+          {
+            "command": "just docker-gate-exec args=\"python -m scripts.maintenance.plan_ty_debt_waves\"",
+            "tool": "scripts.maintenance.plan_ty_debt_waves"
+          }
+        ],
+        "name": "ty-baseline-wave-plan"
+      },
+      {
+        "commands": [
+          {
+            "command": "just docker-gate-up",
+            "tool": "just"
+          },
+          {
+            "command": "just docker-gate-exec args=\"python -m scripts.maintenance.plan_ty_debt_waves --check\"",
+            "tool": "scripts.maintenance.plan_ty_debt_waves"
+          }
+        ],
+        "name": "ty-baseline-wave-plan-check"
+      },
+      {
+        "commands": [
+          {
+            "command": "just docker-gate-up",
+            "tool": "just"
+          },
+          {
             "command": "just docker-gate-exec args=\"python -m scripts.run.run_ty\"",
             "tool": "scripts.run.run_ty"
           }
@@ -1105,12 +1196,15 @@
       "scripts.checks.check_no_shims_or_deprecated",
       "scripts.checks.check_py36_compat",
       "scripts.checks.check_section_governance",
+      "scripts.checks.check_ty_baseline",
       "scripts.generate.generate_governance_mapping",
-      "scripts.maintenance.cleanup_legacy_host_runtime",
+      "scripts.maintenance.cleanup_host_runtime_residue",
       "scripts.maintenance.generate_governance_scorecard",
       "scripts.maintenance.generate_governance_weekly_report",
+      "scripts.maintenance.generate_ty_baseline_report",
       "scripts.maintenance.manage_autonomy_runtime",
       "scripts.maintenance.normalize_markdown_compact_metrics",
+      "scripts.maintenance.plan_ty_debt_waves",
       "scripts.maintenance.style_opportunity_autopilot",
       "scripts.maintenance.sync_refactor_opportunity_tasks",
       "scripts.maintenance.sync_skill_evolution_tasks",
@@ -1138,20 +1232,24 @@
     ]
   },
   "lint_configs": {
-    "file_count": 19,
+    "file_count": 23,
     "files": [
+      ".config/lint/markdown/.markdownlint-cli2-strict.yaml",
       ".config/lint/markdown/.markdownlint-cli2.yaml",
+      ".config/lint/markdown/mdformat-strict.toml",
       ".config/lint/markdown/mdformat.toml",
       ".config/lint/markdown/mermaid.json",
       ".config/lint/markdown/README.md",
       ".config/lint/prose/codespell.ini",
       ".config/lint/prose/README.md",
+      ".config/lint/prose/vale-strict.ini",
       ".config/lint/prose/vale.ini",
       ".config/lint/python/bandit.toml",
       ".config/lint/python/docstr-coverage-strict.yaml",
       ".config/lint/python/docstr-coverage.yaml",
       ".config/lint/python/import-linter.ini",
       ".config/lint/python/README.md",
+      ".config/lint/python/ruff-strict.toml",
       ".config/lint/README.md",
       ".config/lint/toml/format-style.toml",
       ".config/lint/toml/README.md",
@@ -1165,18 +1263,18 @@
     "mode_summaries": [
       {
         "mode": "local",
-        "step_count": 89,
-        "will_run_count": 13
+        "step_count": 95,
+        "will_run_count": 5
       },
       {
         "mode": "full",
-        "step_count": 95,
-        "will_run_count": 90
+        "step_count": 101,
+        "will_run_count": 93
       },
       {
         "mode": "scheduled",
-        "step_count": 95,
-        "will_run_count": 94
+        "step_count": 101,
+        "will_run_count": 100
       }
     ],
     "modes": [
@@ -1184,11 +1282,36 @@
       "full",
       "scheduled"
     ],
-    "step_count": 98,
+    "step_count": 104,
     "steps": [
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
+          "scripts/run/run_quality_advisory_audits.py"
+        ],
+        "label": "Audit advisory quality checks",
+        "modes_defined": [
+          "scheduled"
+        ],
+        "modes_listed": [
+          "full",
+          "local",
+          "scheduled"
+        ],
+        "modes_will_run": [
+          "scheduled"
+        ],
+        "requires": [
+          "text"
+        ],
+        "script_paths": [
+          "scripts/run/run_quality_advisory_audits.py"
+        ],
+        "tool": "scripts/run/run_quality_advisory_audits.py"
+      },
+      {
+        "command": [
+          "python",
           "scripts/maintenance/audit_process_lifecycle.py",
           "--strict"
         ],
@@ -1213,7 +1336,33 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
+          "scripts/run/run_quality_strict_audits.py"
+        ],
+        "label": "Audit strict quality profiles",
+        "modes_defined": [
+          "scheduled"
+        ],
+        "modes_listed": [
+          "full",
+          "local",
+          "scheduled"
+        ],
+        "modes_will_run": [
+          "scheduled"
+        ],
+        "requires": [
+          "lint_config",
+          "text"
+        ],
+        "script_paths": [
+          "scripts/run/run_quality_strict_audits.py"
+        ],
+        "tool": "scripts/run/run_quality_strict_audits.py"
+      },
+      {
+        "command": [
+          "python",
           "scripts/checks/check_adr_code_links.py"
         ],
         "label": "Check ADR code links",
@@ -1238,7 +1387,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_adr_metadata.py"
         ],
         "label": "Check ADR metadata",
@@ -1262,7 +1411,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_bom.py"
         ],
         "label": "Check BOM markers and line endings",
@@ -1286,7 +1435,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "-m",
           "scripts.run.run_bandit"
         ],
@@ -1312,7 +1461,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_ci_template_consistency.py"
         ],
         "label": "Check CI template consistency",
@@ -1324,10 +1473,11 @@
         ],
         "modes_will_run": [
           "full",
-          "local",
           "scheduled"
         ],
-        "requires": [],
+        "requires": [
+          "ci_templates"
+        ],
         "script_paths": [
           "scripts/checks/check_ci_template_consistency.py"
         ],
@@ -1335,7 +1485,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_no_cjk.py"
         ],
         "label": "Check CJK in SSOT docs",
@@ -1359,7 +1509,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_cli_completions.py"
         ],
         "label": "Check CLI completions",
@@ -1382,7 +1532,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_cli_config.py"
         ],
         "label": "Check CLI config wiring",
@@ -1406,7 +1556,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_cli_framework.py"
         ],
         "label": "Check CLI framework",
@@ -1430,7 +1580,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/sync/sync_cli_inventory.py",
           "--check"
         ],
@@ -1456,7 +1606,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "-m",
           "di_effect_cli.doctor",
           "doctor",
@@ -1482,7 +1632,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_cli_smoke.py"
         ],
         "label": "Check CLI smoke",
@@ -1505,7 +1655,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/sync/sync_ide_settings.py",
           "--check",
           "--ide-dir",
@@ -1533,7 +1683,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/sync/sync_mcp_examples.py",
           "--check"
         ],
@@ -1559,7 +1709,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_mcp_render_contract.py"
         ],
         "label": "Check MCP render contract",
@@ -1571,10 +1721,12 @@
         ],
         "modes_will_run": [
           "full",
-          "local",
           "scheduled"
         ],
-        "requires": [],
+        "requires": [
+          "config",
+          "mcp"
+        ],
         "script_paths": [
           "scripts/checks/check_mcp_render_contract.py"
         ],
@@ -1582,7 +1734,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_mermaid_label_len.py",
           "--root",
           "docs/ssot"
@@ -1608,7 +1760,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_mermaid_render.py",
           "--root",
           "docs"
@@ -1635,7 +1787,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_py36_compat.py"
         ],
         "label": "Check Python 3.6 compatibility",
@@ -1658,7 +1810,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_ssot_metadata.py"
         ],
         "label": "Check SSOT metadata",
@@ -1682,9 +1834,9 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_typevar_imports.py",
-          "C:\\Users\\Administrator\\projects\\di-effect\\packages\\di-effect-core\\src\\di_effect_core"
+          "packages/di-effect-core/src/di_effect_core"
         ],
         "label": "Check TypeVar imports",
         "modes_defined": [],
@@ -1707,7 +1859,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/maintenance/normalize_markdown_compact_metrics.py",
           "--check"
         ],
@@ -1732,7 +1884,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_compat_imports.py"
         ],
         "label": "Check compat imports",
@@ -1756,7 +1908,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_compat_public_api.py"
         ],
         "label": "Check compat public exports",
@@ -1780,7 +1932,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_no_shims_or_deprecated.py",
           "--changed-only",
           "--base",
@@ -1809,7 +1961,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/maintenance/diff_compliance_report.py",
           "--baseline",
           "resources/locks/format-compliance.baseline.json",
@@ -1837,7 +1989,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_config_layout.py"
         ],
         "label": "Check config layout",
@@ -1861,7 +2013,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_cross_platform_compat.py",
           "--report-path",
           "var/reports/compliance/cross-platform-compat.json"
@@ -1875,10 +2027,11 @@
         ],
         "modes_will_run": [
           "full",
-          "local",
           "scheduled"
         ],
-        "requires": [],
+        "requires": [
+          "text"
+        ],
         "script_paths": [
           "scripts/checks/check_cross_platform_compat.py"
         ],
@@ -1886,7 +2039,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_dependency_consistency.py"
         ],
         "label": "Check dependency consistency",
@@ -1911,7 +2064,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_dependency_floor.py"
         ],
         "label": "Check dependency floors",
@@ -1935,7 +2088,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/sync/update_design_doc_counts.py",
           "--check"
         ],
@@ -1960,7 +2113,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/generate/generate_dev_requirements.py",
           "--check"
         ],
@@ -1986,7 +2139,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_doc_anchors.py"
         ],
         "label": "Check doc anchors",
@@ -2010,7 +2163,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_doc_naming.py"
         ],
         "label": "Check doc naming",
@@ -2034,7 +2187,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/maintenance/scan_placeholders.py",
           "--root",
           "docs/ssot"
@@ -2060,7 +2213,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_doc_registry.py"
         ],
         "label": "Check doc registry",
@@ -2084,7 +2237,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/maintenance/generate_docs_toctree.py",
           "--check"
         ],
@@ -2109,10 +2262,10 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/run/run_docstr_coverage.py",
           "--docstr-config",
-          ".config\\lint\\python\\docstr-coverage.yaml"
+          ".config/lint/python/docstr-coverage.yaml"
         ],
         "label": "Check docstring coverage",
         "modes_defined": [],
@@ -2125,7 +2278,7 @@
           "scheduled"
         ],
         "requires": [
-          "packages"
+          "python"
         ],
         "script_paths": [
           "scripts/run/run_docstr_coverage.py"
@@ -2134,7 +2287,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_format_selection.py",
           "--changed-only",
           "--base",
@@ -2163,12 +2316,15 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_format_selection.py",
           "--warn-only"
         ],
         "label": "Check format selection (full, warning)",
-        "modes_defined": [],
+        "modes_defined": [
+          "full",
+          "scheduled"
+        ],
         "modes_listed": [
           "full",
           "local",
@@ -2176,10 +2332,11 @@
         ],
         "modes_will_run": [
           "full",
-          "local",
           "scheduled"
         ],
-        "requires": [],
+        "requires": [
+          "text"
+        ],
         "script_paths": [
           "scripts/checks/check_format_selection.py"
         ],
@@ -2187,7 +2344,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/sync/sync_format_selection_guide.py",
           "--check"
         ],
@@ -2212,7 +2369,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_format_template_schema.py"
         ],
         "label": "Check format template schema",
@@ -2236,7 +2393,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/generate/generate_governance_mapping.py",
           "--check"
         ],
@@ -2252,7 +2409,7 @@
           "scheduled"
         ],
         "requires": [
-          "text"
+          "governance_reporting"
         ],
         "script_paths": [
           "scripts/generate/generate_governance_mapping.py"
@@ -2261,7 +2418,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_guidelines_links.py"
         ],
         "label": "Check guidelines links",
@@ -2285,7 +2442,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "-m",
           "scripts.run.run_import_linter"
         ],
@@ -2314,7 +2471,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_internal_imports.py"
         ],
         "label": "Check internal imports",
@@ -2338,7 +2495,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_lock_platform_markers.py"
         ],
         "label": "Check lock platform markers",
@@ -2362,7 +2519,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_markdown_format.py"
         ],
         "label": "Check markdown format",
@@ -2387,7 +2544,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "-m",
           "scripts.run.run_markdown_format",
           "--check",
@@ -2415,7 +2572,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_markdown_line_breaks.py"
         ],
         "label": "Check markdown line breaks",
@@ -2440,7 +2597,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_markdown_lint.py"
         ],
         "label": "Check markdown lint",
@@ -2465,7 +2622,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_markdown_structure.py"
         ],
         "label": "Check markdown structure",
@@ -2490,7 +2647,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_module_layout.py"
         ],
         "label": "Check module layout",
@@ -2513,7 +2670,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_module_layout.py",
           "--changed-only",
           "--base",
@@ -2537,7 +2694,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/run/run_mypy.py"
         ],
         "label": "Check mypy",
@@ -2561,7 +2718,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_noncanonical_artifact_paths.py"
         ],
         "label": "Check non-canonical artifact paths",
@@ -2573,10 +2730,11 @@
         ],
         "modes_will_run": [
           "full",
-          "local",
           "scheduled"
         ],
-        "requires": [],
+        "requires": [
+          "markdown"
+        ],
         "script_paths": [
           "scripts/checks/check_noncanonical_artifact_paths.py"
         ],
@@ -2584,7 +2742,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_optional_dependencies.py"
         ],
         "label": "Check optional dependency usage",
@@ -2608,7 +2766,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_optional_extras.py"
         ],
         "label": "Check optional extras",
@@ -2632,7 +2790,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/generate/generate_optional_requirement_groups.py",
           "--check"
         ],
@@ -2659,7 +2817,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_package_build_targets.py"
         ],
         "label": "Check package build targets",
@@ -2684,7 +2842,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_package_data_layout.py"
         ],
         "label": "Check package data layout",
@@ -2708,7 +2866,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_package_metadata.py"
         ],
         "label": "Check package metadata",
@@ -2733,7 +2891,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/sync/sync_package_metadata_policy.py",
           "--check"
         ],
@@ -2759,7 +2917,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "-m",
           "scripts.run.run_pip_audit"
         ],
@@ -2786,7 +2944,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_pipeline_specs.py"
         ],
         "label": "Check pipeline specs",
@@ -2811,7 +2969,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_plugin_manifest_schema.py"
         ],
         "label": "Check plugin manifest schema",
@@ -2835,7 +2993,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_visibility_paths.py"
         ],
         "label": "Check private import boundaries",
@@ -2858,7 +3016,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_visibility_paths.py",
           "--changed-only",
           "--base",
@@ -2882,7 +3040,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/run/run_pydoclint.py"
         ],
         "label": "Check pydoclint",
@@ -2896,7 +3054,7 @@
           "scheduled"
         ],
         "requires": [
-          "packages"
+          "python"
         ],
         "script_paths": [
           "scripts/run/run_pydoclint.py"
@@ -2905,7 +3063,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_pyproject_layout.py"
         ],
         "label": "Check pyproject layout",
@@ -2930,7 +3088,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/generate/generate_quality_tool_inventory.py",
           "--check"
         ],
@@ -2949,8 +3107,7 @@
           "scheduled"
         ],
         "requires": [
-          "policy",
-          "text"
+          "quality_inventory"
         ],
         "script_paths": [
           "scripts/generate/generate_quality_tool_inventory.py"
@@ -2959,7 +3116,32 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
+          "scripts/checks/check_quality_tooling_inventory.py"
+        ],
+        "label": "Check quality tooling inventory coverage",
+        "modes_defined": [
+          "scheduled"
+        ],
+        "modes_listed": [
+          "full",
+          "local",
+          "scheduled"
+        ],
+        "modes_will_run": [
+          "scheduled"
+        ],
+        "requires": [
+          "quality_inventory"
+        ],
+        "script_paths": [
+          "scripts/checks/check_quality_tooling_inventory.py"
+        ],
+        "tool": "scripts/checks/check_quality_tooling_inventory.py"
+      },
+      {
+        "command": [
+          "python",
           "scripts/checks/check_require_callable.py"
         ],
         "label": "Check require_callable usage",
@@ -2983,7 +3165,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_resource_uris.py"
         ],
         "label": "Check resource URIs",
@@ -3008,7 +3190,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/generate/generate_resource_registry.py",
           "--check"
         ],
@@ -3033,7 +3215,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_resource_schema.py"
         ],
         "label": "Check resource schema",
@@ -3057,7 +3239,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_resource_script_locations.py"
         ],
         "label": "Check resource script locations",
@@ -3082,7 +3264,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_root_artifacts.py"
         ],
         "label": "Check root artifacts",
@@ -3105,7 +3287,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "-m",
           "ruff",
           "format",
@@ -3139,7 +3321,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "-m",
           "ruff",
           "check",
@@ -3172,7 +3354,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_script_literals.py"
         ],
         "label": "Check script literals",
@@ -3184,10 +3366,11 @@
         ],
         "modes_will_run": [
           "full",
-          "local",
           "scheduled"
         ],
-        "requires": [],
+        "requires": [
+          "text"
+        ],
         "script_paths": [
           "scripts/checks/check_script_literals.py"
         ],
@@ -3195,7 +3378,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_section_governance.py",
           "--check",
           "--atlas-out",
@@ -3222,7 +3405,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_section_governance.py",
           "--check",
           "--atlas-out",
@@ -3249,7 +3432,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_spec_deltas.py"
         ],
         "label": "Check spec deltas",
@@ -3272,7 +3455,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_superseded_adr_refs.py"
         ],
         "label": "Check superseded ADR references",
@@ -3296,7 +3479,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_test_layout.py"
         ],
         "label": "Check test layout",
@@ -3308,10 +3491,11 @@
         ],
         "modes_will_run": [
           "full",
-          "local",
           "scheduled"
         ],
-        "requires": [],
+        "requires": [
+          "tests"
+        ],
         "script_paths": [
           "scripts/checks/check_test_layout.py"
         ],
@@ -3319,7 +3503,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_tier_dependencies.py"
         ],
         "label": "Check tier dependencies",
@@ -3344,7 +3528,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/sync/sync_tooling_lists.py",
           "--check"
         ],
@@ -3370,7 +3554,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_tools_state.py"
         ],
         "label": "Check tools state",
@@ -3382,10 +3566,12 @@
         ],
         "modes_will_run": [
           "full",
-          "local",
           "scheduled"
         ],
-        "requires": [],
+        "requires": [
+          "config",
+          "tools"
+        ],
         "script_paths": [
           "scripts/checks/check_tools_state.py"
         ],
@@ -3393,7 +3579,36 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
+          "scripts/checks/check_ty_baseline.py",
+          "--changed-only",
+          "--base",
+          "HEAD",
+          "--head",
+          "HEAD"
+        ],
+        "label": "Check ty baseline policy",
+        "modes_defined": [],
+        "modes_listed": [
+          "full",
+          "local",
+          "scheduled"
+        ],
+        "modes_will_run": [
+          "full",
+          "scheduled"
+        ],
+        "requires": [
+          "ty_baseline"
+        ],
+        "script_paths": [
+          "scripts/checks/check_ty_baseline.py"
+        ],
+        "tool": "scripts/checks/check_ty_baseline.py"
+      },
+      {
+        "command": [
+          "python",
           "scripts/checks/check_var_layout.py"
         ],
         "label": "Check var layout",
@@ -3416,7 +3631,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/check_version_history.py"
         ],
         "label": "Check version history",
@@ -3440,7 +3655,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/generate/export_policy_registry_json.py"
         ],
         "label": "Export policy registry JSON",
@@ -3464,11 +3679,14 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/run/run_compliance_report.py"
         ],
         "label": "Generate compliance report",
-        "modes_defined": [],
+        "modes_defined": [
+          "full",
+          "scheduled"
+        ],
         "modes_listed": [
           "full",
           "local",
@@ -3488,11 +3706,14 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/maintenance/format_migration_audit.py"
         ],
         "label": "Generate format migration audit",
-        "modes_defined": [],
+        "modes_defined": [
+          "full",
+          "scheduled"
+        ],
         "modes_listed": [
           "full",
           "local",
@@ -3512,11 +3733,14 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/maintenance/generate_governance_scorecard.py"
         ],
         "label": "Generate governance scorecard",
-        "modes_defined": [],
+        "modes_defined": [
+          "full",
+          "scheduled"
+        ],
         "modes_listed": [
           "full",
           "local",
@@ -3527,7 +3751,7 @@
           "scheduled"
         ],
         "requires": [
-          "text"
+          "governance_reporting"
         ],
         "script_paths": [
           "scripts/maintenance/generate_governance_scorecard.py"
@@ -3536,7 +3760,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/generate/generate_policy_appendix.py"
         ],
         "label": "Generate policy appendix",
@@ -3561,7 +3785,65 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
+          "scripts/maintenance/plan_ty_debt_waves.py",
+          "--changed-only",
+          "--base",
+          "HEAD",
+          "--head",
+          "HEAD"
+        ],
+        "label": "Generate ty baseline debt wave plan",
+        "modes_defined": [],
+        "modes_listed": [
+          "full",
+          "local",
+          "scheduled"
+        ],
+        "modes_will_run": [
+          "full",
+          "scheduled"
+        ],
+        "requires": [
+          "ty_baseline"
+        ],
+        "script_paths": [
+          "scripts/maintenance/plan_ty_debt_waves.py"
+        ],
+        "tool": "scripts/maintenance/plan_ty_debt_waves.py"
+      },
+      {
+        "command": [
+          "python",
+          "scripts/maintenance/generate_ty_baseline_report.py",
+          "--changed-only",
+          "--base",
+          "HEAD",
+          "--head",
+          "HEAD"
+        ],
+        "label": "Generate ty baseline report",
+        "modes_defined": [],
+        "modes_listed": [
+          "full",
+          "local",
+          "scheduled"
+        ],
+        "modes_will_run": [
+          "full",
+          "scheduled"
+        ],
+        "requires": [
+          "ty_baseline"
+        ],
+        "script_paths": [
+          "scripts/maintenance/generate_ty_baseline_report.py"
+        ],
+        "tool": "scripts/maintenance/generate_ty_baseline_report.py"
+      },
+      {
+        "command": [
+          "python",
           "scripts/maintenance/heal_mcp_memory_root_pollution.py"
         ],
         "label": "Heal MCP memory root pollution",
@@ -3584,7 +3866,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/run/run_doc_checks.py"
         ],
         "label": "Run full doc checks",
@@ -3609,7 +3891,7 @@
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\.conda\\envs\\py312\\python.exe",
+          "python",
           "scripts/checks/validate_policy_registry.py"
         ],
         "label": "Validate policy registry",
@@ -3632,7 +3914,7 @@
         "tool": "scripts/checks/validate_policy_registry.py"
       }
     ],
-    "tool_count": 93,
+    "tool_count": 99,
     "tools": [
       "di_effect_cli.doctor",
       "ruff",
@@ -3682,6 +3964,7 @@
       "scripts/checks/check_plugin_manifest_schema.py",
       "scripts/checks/check_py36_compat.py",
       "scripts/checks/check_pyproject_layout.py",
+      "scripts/checks/check_quality_tooling_inventory.py",
       "scripts/checks/check_require_callable.py",
       "scripts/checks/check_resource_schema.py",
       "scripts/checks/check_resource_script_locations.py",
@@ -3695,6 +3978,7 @@
       "scripts/checks/check_test_layout.py",
       "scripts/checks/check_tier_dependencies.py",
       "scripts/checks/check_tools_state.py",
+      "scripts/checks/check_ty_baseline.py",
       "scripts/checks/check_typevar_imports.py",
       "scripts/checks/check_var_layout.py",
       "scripts/checks/check_version_history.py",
@@ -3712,14 +3996,18 @@
       "scripts/maintenance/format_migration_audit.py",
       "scripts/maintenance/generate_docs_toctree.py",
       "scripts/maintenance/generate_governance_scorecard.py",
+      "scripts/maintenance/generate_ty_baseline_report.py",
       "scripts/maintenance/heal_mcp_memory_root_pollution.py",
       "scripts/maintenance/normalize_markdown_compact_metrics.py",
+      "scripts/maintenance/plan_ty_debt_waves.py",
       "scripts/maintenance/scan_placeholders.py",
       "scripts/run/run_compliance_report.py",
       "scripts/run/run_doc_checks.py",
       "scripts/run/run_docstr_coverage.py",
       "scripts/run/run_mypy.py",
       "scripts/run/run_pydoclint.py",
+      "scripts/run/run_quality_advisory_audits.py",
+      "scripts/run/run_quality_strict_audits.py",
       "scripts/sync/sync_cli_inventory.py",
       "scripts/sync/sync_format_selection_guide.py",
       "scripts/sync/sync_ide_settings.py",
@@ -4416,7 +4704,7 @@
     ]
   },
   "script_coverage": {
-    "check_script_count": 73,
+    "check_script_count": 75,
     "check_scripts": [
       "scripts/checks/check_adr_code_links.py",
       "scripts/checks/check_adr_metadata.py",
@@ -4472,6 +4760,7 @@
       "scripts/checks/check_plugin_manifest_schema.py",
       "scripts/checks/check_py36_compat.py",
       "scripts/checks/check_pyproject_layout.py",
+      "scripts/checks/check_quality_tooling_inventory.py",
       "scripts/checks/check_require_callable.py",
       "scripts/checks/check_resource_schema.py",
       "scripts/checks/check_resource_script_locations.py",
@@ -4486,14 +4775,15 @@
       "scripts/checks/check_test_layout.py",
       "scripts/checks/check_tier_dependencies.py",
       "scripts/checks/check_tools_state.py",
+      "scripts/checks/check_ty_baseline.py",
       "scripts/checks/check_typevar_imports.py",
       "scripts/checks/check_var_layout.py",
       "scripts/checks/check_version_history.py",
       "scripts/checks/check_visibility_paths.py",
       "scripts/checks/validate_policy_registry.py"
     ],
-    "referenced_script_count": 122,
-    "run_script_count": 48,
+    "referenced_script_count": 128,
+    "run_script_count": 50,
     "run_scripts": [
       "scripts/run/run_act.py",
       "scripts/run/run_agentic_mermaid_ci_gate.py",
@@ -4538,6 +4828,8 @@
       "scripts/run/run_pydeps.py",
       "scripts/run/run_pydoclint.py",
       "scripts/run/run_pyreverse.py",
+      "scripts/run/run_quality_advisory_audits.py",
+      "scripts/run/run_quality_strict_audits.py",
       "scripts/run/run_tests.py",
       "scripts/run/run_tox_docker_matrix.py",
       "scripts/run/run_ty.py",
@@ -4581,15 +4873,15 @@
     ]
   },
   "summary": {
-    "check_script_count": 73,
-    "just_command_count": 173,
-    "just_recipe_count": 79,
-    "lint_config_file_count": 19,
-    "policy_step_count": 98,
-    "policy_tool_count": 93,
+    "check_script_count": 75,
+    "just_command_count": 187,
+    "just_recipe_count": 86,
+    "lint_config_file_count": 23,
+    "policy_step_count": 104,
+    "policy_tool_count": 99,
     "pre_commit_hook_count": 52,
     "pre_commit_tool_count": 50,
-    "run_script_count": 48,
+    "run_script_count": 50,
     "uncovered_check_script_count": 10,
     "uncovered_run_script_count": 21
   }

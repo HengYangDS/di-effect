@@ -10,6 +10,7 @@ Boundary: File IO only; no CLI/environment mutation.
 # ============================================================================
 
 import os
+from copy import deepcopy
 from pathlib import Path
 from typing import Optional
 
@@ -23,10 +24,19 @@ from di_effect_stdlib.io.text import read_text
 __all__ = [
     'load_toml_policy_default',
     'load_toml_policy_override',
+    'load_toml_policy_strict',
     'load_toml_policy',
     'normalize_rel_path',
     'resolve_policy_path',
 ]
+
+_OPEN_MAP_PATHS = {
+    ('recipes', 'service_map'),
+    ('json', 'disallowed'),
+    ('extension_allowlist',),
+    ('lint', 'subdirs'),
+    ('unattended_policy', 'expected'),
+}
 
 # ============================================================================
 # Public API
@@ -84,6 +94,224 @@ def _load_toml_file(path: Path) -> Optional[dict]:
     return payload if isinstance(payload, dict) else None
 
 
+def _load_toml_file_strict(path: Path, *, label: str) -> dict:
+    """Load TOML file and raise when missing/invalid.
+
+    Args:
+        path (Path): TOML file path.
+        label (str): Source label included in error messages.
+
+    Returns:
+        dict: Parsed payload.
+
+    Raises:
+        FileNotFoundError: If file does not exist.
+        ValueError: If TOML cannot be parsed.
+        TypeError: If TOML root is not a table.
+    """
+    if not path.is_file():
+        raise FileNotFoundError(f'{label} not found: {path}')
+    try:
+        content = read_text(path, encoding='utf-8-sig')
+        payload = tomllib.loads(content)
+    except Exception as exc:
+        raise ValueError(f'{label} is invalid TOML: {path}') from exc
+    if not isinstance(payload, dict):
+        raise TypeError(f'{label} must contain a TOML table root: {path}')
+    return payload
+
+
+def _type_name(value: object) -> str:
+    """Return a compact type name."""
+    return type(value).__name__
+
+
+def _dot_path(path_parts: tuple[str, ...]) -> str:
+    """Render dotted key path."""
+    return '.'.join(path_parts) if path_parts else '<root>'
+
+
+def _validate_like_template(  # noqa: C901, PLR0911, PLR0912
+    value: object,
+    template: object,
+    *,
+    path_parts: tuple[str, ...],
+    source: str,
+) -> None:
+    """Validate payload value shape/types against template value.
+
+    Args:
+        value (object): Candidate payload value.
+        template (object): Template value from default policy.
+        path_parts (tuple[str, ...]): Dotted key path parts.
+        source (str): Source label for diagnostics.
+
+    Raises:
+        ValueError: If keys are missing/unknown.
+        TypeError: If value types mismatch.
+    """
+    # Bool is a subclass of int: validate bool before int.
+    if isinstance(template, bool):
+        if not isinstance(value, bool):
+            raise TypeError(
+                f'{source} has invalid type at {_dot_path(path_parts)}: '
+                f'expected bool, got {_type_name(value)}'
+            )
+        return
+
+    if isinstance(template, int):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(
+                f'{source} has invalid type at {_dot_path(path_parts)}: '
+                f'expected int, got {_type_name(value)}'
+            )
+        return
+
+    if isinstance(template, float):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError(
+                f'{source} has invalid type at {_dot_path(path_parts)}: '
+                f'expected float, got {_type_name(value)}'
+            )
+        return
+
+    if isinstance(template, str):
+        if not isinstance(value, str):
+            raise TypeError(
+                f'{source} has invalid type at {_dot_path(path_parts)}: '
+                f'expected str, got {_type_name(value)}'
+            )
+        return
+
+    if isinstance(template, list):
+        if not isinstance(value, list):
+            raise TypeError(
+                f'{source} has invalid type at {_dot_path(path_parts)}: '
+                f'expected list, got {_type_name(value)}'
+            )
+        if not template:
+            return
+        element_template = template[0]
+        for index, item in enumerate(value):
+            _validate_like_template(
+                item,
+                element_template,
+                path_parts=(*path_parts, str(index)),
+                source=source,
+            )
+        return
+
+    if isinstance(template, dict):
+        if not isinstance(value, dict):
+            raise TypeError(
+                f'{source} has invalid type at {_dot_path(path_parts)}: '
+                f'expected table, got {_type_name(value)}'
+            )
+        if path_parts in _OPEN_MAP_PATHS:
+            if not template:
+                return
+            templates = list(template.values())
+            for key, mapped_value in value.items():
+                key_path = (*path_parts, str(key))
+                matched = False
+                for candidate in templates:
+                    try:
+                        _validate_like_template(
+                            mapped_value,
+                            candidate,
+                            path_parts=key_path,
+                            source=source,
+                        )
+                    except (ValueError, TypeError):
+                        continue
+                    matched = True
+                    break
+                if not matched:
+                    raise ValueError(
+                        f'{source} has invalid type at {_dot_path(key_path)}'
+                    )
+            return
+        missing_keys = [key for key in template if key not in value]
+        if missing_keys:
+            raise ValueError(
+                f'{source} missing required keys at {_dot_path(path_parts)}: '
+                + ', '.join(sorted(missing_keys))
+            )
+        unknown_keys = [key for key in value if key not in template]
+        if unknown_keys:
+            raise ValueError(
+                f'{source} has unknown keys at {_dot_path(path_parts)}: '
+                + ', '.join(sorted(unknown_keys))
+            )
+        for key, template_value in template.items():
+            _validate_like_template(
+                value[key],
+                template_value,
+                path_parts=(*path_parts, str(key)),
+                source=source,
+            )
+        return
+
+    if template is None:
+        if value is not None:
+            raise ValueError(
+                f'{source} has invalid value at {_dot_path(path_parts)}: '
+                f'expected None, got {_type_name(value)}'
+            )
+        return
+
+    if not isinstance(value, type(template)):
+        raise TypeError(
+            f'{source} has invalid type at {_dot_path(path_parts)}: '
+            f'expected {_type_name(template)}, got {_type_name(value)}'
+        )
+
+
+def _merge_override_into_base(
+    base: dict,
+    override: dict,
+    *,
+    path_parts: tuple[str, ...],
+    source: str,
+) -> None:
+    """Merge override payload into base payload with strict key checks.
+
+    Args:
+        base (dict): Mutable base payload.
+        override (dict): Override payload.
+        path_parts (tuple[str, ...]): Dotted key path parts.
+        source (str): Source label for diagnostics.
+
+    Raises:
+        ValueError: If override introduces unknown keys.
+        TypeError: If override breaks required table types.
+    """
+    for key, override_value in override.items():
+        key_str = str(key)
+        if key not in base:
+            raise ValueError(
+                f'{source} has unknown key at {_dot_path((*path_parts, key_str))}'
+            )
+        current_path = (*path_parts, key_str)
+        base_value = base[key]
+        if isinstance(base_value, dict):
+            if not isinstance(override_value, dict):
+                raise TypeError(
+                    f'{source} must keep table at {_dot_path(current_path)}'
+                )
+            if current_path in _OPEN_MAP_PATHS:
+                base[key] = override_value
+                continue
+            _merge_override_into_base(
+                base_value,
+                override_value,
+                path_parts=current_path,
+                source=source,
+            )
+        else:
+            base[key] = override_value
+
+
 def resolve_policy_path(*, env_key: str, default_rel: Path) -> Path:
     """Resolve policy path from env override or repository default.
 
@@ -133,6 +361,59 @@ def load_toml_policy_override(*, env_key: str) -> Optional[dict]:
     if not configured.is_absolute():
         configured = Path.cwd().resolve() / configured
     return _load_toml_file(configured.resolve())
+
+
+def load_toml_policy_strict(*, env_key: str, default_rel: Path) -> dict:
+    """Load strict policy payload from default config and optional env override.
+
+    The default policy file is mandatory and acts as the schema template.
+    When an override is provided, it is merged on top of the default payload
+    and must not introduce unknown keys or incompatible value types.
+
+    Args:
+        env_key (str): Environment variable key for optional override path.
+        default_rel (Path): Default policy path relative to repo root.
+
+    Returns:
+        dict: Fully resolved policy payload.
+
+    """
+    default_path = _resolve_default_policy_path(default_rel=default_rel)
+    try:
+        default_payload = _load_toml_file_strict(
+            default_path,
+            label=f'default policy for {default_rel.as_posix()}',
+        )
+
+        raw = os.environ.get(env_key, '').strip()
+        if not raw:
+            return default_payload
+
+        override_path = Path(raw).expanduser()
+        if not override_path.is_absolute():
+            override_path = Path.cwd().resolve() / override_path
+        override_path = override_path.resolve()
+        override_payload = _load_toml_file_strict(
+            override_path,
+            label=f'override policy from {env_key}',
+        )
+
+        merged_payload = deepcopy(default_payload)
+        _merge_override_into_base(
+            merged_payload,
+            override_payload,
+            path_parts=(),
+            source=f'override policy from {env_key}',
+        )
+        _validate_like_template(
+            merged_payload,
+            default_payload,
+            path_parts=(),
+            source=f'override policy from {env_key}',
+        )
+    except TypeError as exc:
+        raise ValueError(str(exc)) from exc
+    return merged_payload
 
 
 def load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:

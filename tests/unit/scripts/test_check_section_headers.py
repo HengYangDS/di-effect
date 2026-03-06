@@ -1,4 +1,4 @@
-"""Tests for scripts.checks.check_section_headers compatibility wrapper."""
+"""Tests for scripts.checks.check_section_headers."""
 
 # ============================================================================
 # Imports
@@ -13,8 +13,8 @@ from scripts.checks import check_section_headers as module
 # ============================================================================
 
 
-def test_parse_legacy_args_fix_and_paths():
-    fix, paths, code = module._parse_legacy_args(  # noqa: SLF001
+def test_parse_args_fix_and_paths():
+    fix, paths, code = module._parse_args(  # noqa: SLF001
         ['--fix', 'justfile', '.pre-commit-config.yaml']
     )
     assert code == 0
@@ -22,8 +22,8 @@ def test_parse_legacy_args_fix_and_paths():
     assert paths == ['justfile', '.pre-commit-config.yaml']
 
 
-def test_parse_legacy_args_rejects_unknown_option():
-    fix, paths, code = module._parse_legacy_args(['--unknown'])  # noqa: SLF001
+def test_parse_args_rejects_unknown_option():
+    fix, paths, code = module._parse_args(['--unknown'])  # noqa: SLF001
     assert code == 2
     assert fix is False
     assert paths == []

@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -134,19 +133,8 @@ COMMIT_SUBJECT_MAX = _DEFAULT_COMMIT_SUBJECT_MAX
 MR_TITLE_DRAFT_PREFIXES = tuple(_DEFAULT_MR_TITLE_DRAFT_PREFIXES)
 PROJECT_OVERRIDE_FILE = _DEFAULT_PROJECT_OVERRIDE_FILE
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=COMMIT_MESSAGE_POLICY_ENV,
     default_rel=COMMIT_MESSAGE_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_COMMIT_TYPES = COMMIT_TYPES
-_DEFAULT_COMMIT_SUBJECT_MAX = COMMIT_SUBJECT_MAX
-_DEFAULT_MR_TITLE_DRAFT_PREFIXES = MR_TITLE_DRAFT_PREFIXES
-_DEFAULT_PROJECT_OVERRIDE_FILE = PROJECT_OVERRIDE_FILE
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=COMMIT_MESSAGE_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

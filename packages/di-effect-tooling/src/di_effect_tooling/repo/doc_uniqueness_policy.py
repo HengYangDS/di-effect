@@ -15,8 +15,7 @@ from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -232,24 +231,8 @@ DOC_UNIQUENESS_CODE_FENCE_RE = re.compile(_DEFAULT_CODE_FENCE_PATTERN, re.DOTALL
 DOC_UNIQUENESS_LINK_RE = re.compile(_DEFAULT_LINK_PATTERN)
 DOC_UNIQUENESS_SPACE_RE = re.compile(_DEFAULT_SPACE_PATTERN)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=DOC_UNIQUENESS_POLICY_ENV,
     default_rel=DOC_UNIQUENESS_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_ROOT = DOC_UNIQUENESS_DEFAULT_ROOT
-_DEFAULT_THRESHOLD = DOC_UNIQUENESS_DEFAULT_THRESHOLD
-_DEFAULT_MAX_PAIRS = DOC_UNIQUENESS_DEFAULT_MAX_PAIRS
-_DEFAULT_MIN_LENGTH_RATIO = DOC_UNIQUENESS_MIN_LENGTH_RATIO
-_DEFAULT_SKIP_FILENAMES = DOC_UNIQUENESS_SKIP_FILENAMES
-_DEFAULT_SKIP_PATH_SUBSTRINGS = DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS
-_DEFAULT_CODE_FENCE_PATTERN = DOC_UNIQUENESS_CODE_FENCE_RE
-_DEFAULT_LINK_PATTERN = DOC_UNIQUENESS_LINK_RE
-_DEFAULT_SPACE_PATTERN = DOC_UNIQUENESS_SPACE_RE
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=DOC_UNIQUENESS_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)

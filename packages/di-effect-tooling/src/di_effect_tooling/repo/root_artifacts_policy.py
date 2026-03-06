@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy_default
-from di_effect_tooling.repo.policy_loader import load_toml_policy_override
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
 # Exports
@@ -111,19 +110,8 @@ ROOT_GLOBS = tuple(_DEFAULT_ROOT_GLOBS)
 ROOT_SQLITE_GLOBS = tuple(_DEFAULT_ROOT_SQLITE_GLOBS)
 ROOT_MEMORY_PLACEHOLDER_GLOBS = tuple(_DEFAULT_ROOT_MEMORY_PLACEHOLDER_GLOBS)
 
-_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=ROOT_ARTIFACTS_POLICY_ENV,
     default_rel=ROOT_ARTIFACTS_POLICY_DEFAULT_PATH,
 )
-if _DEFAULT_POLICY_PAYLOAD is not None:
-    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
-
-_DEFAULT_ROOT_ARTIFACTS = ROOT_ARTIFACTS
-_DEFAULT_ROOT_GLOBS = ROOT_GLOBS
-_DEFAULT_ROOT_SQLITE_GLOBS = ROOT_SQLITE_GLOBS
-_DEFAULT_ROOT_MEMORY_PLACEHOLDER_GLOBS = ROOT_MEMORY_PLACEHOLDER_GLOBS
-
-_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
-    env_key=ROOT_ARTIFACTS_POLICY_ENV,
-)
-if _OVERRIDE_POLICY_PAYLOAD is not None:
-    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
+_apply_payload(_POLICY_PAYLOAD)
