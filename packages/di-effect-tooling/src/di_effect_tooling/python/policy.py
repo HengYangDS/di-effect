@@ -53,24 +53,35 @@ def load_python_config(root: Path) -> Dict[str, str]:
 
     Raises:
         TypeError: If the expected tool.di_effect.python mapping is missing or invalid.
+        ValueError: If any configured value is blank after trimming.
     """
     data = load_pyproject(root)
-    tool = data.get('tool')
+    try:
+        tool = data['tool']
+    except KeyError:
+        raise TypeError('pyproject.toml tool section is missing or invalid') from None
     if not isinstance(tool, dict):
         raise TypeError('pyproject.toml tool section is missing or invalid')
-    di_effect = tool.get('di_effect')
+    try:
+        di_effect = tool['di_effect']
+    except KeyError:
+        raise TypeError('pyproject.toml tool.di_effect section is missing or invalid') from None
     if not isinstance(di_effect, dict):
         raise TypeError('pyproject.toml tool.di_effect section is missing or invalid')
-    python_cfg = di_effect.get('python')
+    try:
+        python_cfg = di_effect['python']
+    except KeyError:
+        raise TypeError('pyproject.toml tool.di_effect.python section is missing or invalid') from None
     if not isinstance(python_cfg, dict):
         raise TypeError('pyproject.toml tool.di_effect.python section is missing or invalid')
     parsed: Dict[str, str] = {}
     for key, value in python_cfg.items():
-        if value is None:
-            continue
         if not isinstance(value, str):
             raise TypeError('Python policy values must be strings')
-        parsed[key] = value
+        token = value.strip()
+        if not token:
+            raise ValueError('Python policy values must be non-empty strings')
+        parsed[key] = token
     return parsed
 
 
@@ -87,7 +98,6 @@ def get_python_default(root: Path) -> str:
         ValueError: If the default value is missing.
     """
     config = load_python_config(root)
-    value = config.get('default')
-    if not value:
+    if 'default' not in config:
         raise ValueError('tool.di_effect.python.default is required')
-    return value
+    return config['default']

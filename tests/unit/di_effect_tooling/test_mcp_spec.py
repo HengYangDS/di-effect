@@ -40,3 +40,21 @@ def test_runtime_spec_rejects_unknown_key():
         assert 'Unknown MCP runtime config key' in str(exc)
     else:
         raise AssertionError('expected ConfigError')
+
+
+def test_runtime_spec_rejects_missing_required_key():
+    try:
+        McpRuntimeSpec.from_mapping(
+            {
+                'mcp_version': 'mcp>=1.0.0',
+                'repo_packages': ['di-effect-tooling'],
+                'runtime_import_checks': [],
+                'runtime_attr_checks': [],
+                'default_server_names': ['di-effect-ssot'],
+                'smoke_tool_calls': [],
+            }
+        )
+    except ConfigError as exc:
+        assert 'Missing MCP runtime config key' in str(exc)
+    else:
+        raise AssertionError('expected ConfigError')

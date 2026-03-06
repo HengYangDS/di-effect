@@ -59,10 +59,10 @@ def _parse_builders(raw: object) -> Tuple[Tuple[str, str, str, str], ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        label = item.get('label')
-        module = item.get('module')
-        callable_name = item.get('callable')
-        mode = item.get('mode')
+        label = item['label']
+        module = item['module']
+        callable_name = item['callable']
+        mode = item['mode']
         if (
             not isinstance(label, str)
             or not isinstance(module, str)

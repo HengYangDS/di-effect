@@ -36,7 +36,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_MAX_WORKERS = 4
+_MAX_WORKER_CAP = 4
 _StepEmitFn = Callable[[str], None]
 _StepExecuteFn = Callable[[Sequence[str], Optional[Mapping[str, str]], Path], int]
 
@@ -127,7 +127,7 @@ def resolve_parallel_workers(
     task_count: int,
     override: Optional[int] = None,
     *,
-    cap: int = _DEFAULT_MAX_WORKERS,
+    cap: int = _MAX_WORKER_CAP,
 ) -> int:
     """Resolve parallel worker count for step execution.
 
@@ -235,8 +235,11 @@ def _normalize_step(step: Mapping[str, object]) -> Tuple[str, Tuple[str, ...]]:
         ValueError: If label/command values are empty.
         TypeError: If command has an invalid type.
     """
-    label_value = step.get('label')
-    command_value = step.get('command')
+    try:
+        label_value = step['label']
+        command_value = step['command']
+    except KeyError as exc:
+        raise ValueError(f"Step mapping missing required key: {exc.args[0]}") from None
     if not isinstance(label_value, str) or not label_value.strip():
         raise ValueError('Step label must be a non-empty string')
     if not isinstance(command_value, (list, tuple)):
@@ -280,4 +283,4 @@ def _os_cpu_count() -> int:
     """
     from os import cpu_count
 
-    return cpu_count() or _DEFAULT_MAX_WORKERS
+    return cpu_count() or _MAX_WORKER_CAP

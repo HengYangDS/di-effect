@@ -63,3 +63,11 @@ def test_load_role_matrix_template_uses_default_when_missing(tmp_path):
     assert isinstance(payload, dict)
     assert 'roles' in payload
     assert 'pm' in payload['roles']
+
+
+def test_resolve_skill_install_root_prefers_explicit_dest(tmp_path):
+    root = module._resolve_skill_install_root(  # noqa: SLF001
+        installer_script=tmp_path / 'install.py',
+        skills_dest=str(tmp_path / 'skills'),
+    )
+    assert root == (tmp_path / 'skills').resolve()

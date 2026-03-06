@@ -2,7 +2,7 @@
 
 Responsibility: Share format policy rules across scripts and CLI helpers.
 Usage: Import to validate format selection rules or emit guidance.
-Boundary: Loads policy from TOML with safe fallbacks to built-in defaults.
+Boundary: Parse policy file with strict validation.
 """
 
 # ============================================================================
@@ -55,42 +55,6 @@ __all__ = [
 FORMAT_SELECTION_POLICY_ENV = 'DI_EFFECT_FORMAT_SELECTION_POLICY_PATH'
 FORMAT_SELECTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/format_selection.toml')
 FORMAT_SELECTION_POLICY_PATH = FORMAT_SELECTION_POLICY_DEFAULT_PATH.as_posix()
-
-_DEFAULT_ROOT_ALLOWED_FILES = ()
-
-_DEFAULT_YAML_PREFIXES = ()
-_DEFAULT_XML_PREFIXES = ()
-_DEFAULT_INI_PREFIXES = ()
-_DEFAULT_TOOL_PREFIXES = ()
-_DEFAULT_LOG_PREFIXES = ()
-_DEFAULT_JSONL_PREFIXES = ()
-_DEFAULT_TXT_PREFIXES = ()
-
-_DEFAULT_TXT_ALLOWED_FILES = ()
-
-_DEFAULT_DISALLOWED_JSON = {}
-
-_DEFAULT_JSON_ALLOWED_FILES = ()
-
-_DEFAULT_JSON_ALLOWED_PREFIXES = ()
-
-_DEFAULT_EXT_ALLOWLIST: Dict[str, Set[str]] = {}
-
-ROOT_ALLOWED_FILES = set(_DEFAULT_ROOT_ALLOWED_FILES)
-YAML_PREFIXES = set(_DEFAULT_YAML_PREFIXES)
-XML_PREFIXES = set(_DEFAULT_XML_PREFIXES)
-INI_PREFIXES = set(_DEFAULT_INI_PREFIXES)
-TOOL_PREFIXES = set(_DEFAULT_TOOL_PREFIXES)
-LOG_PREFIXES = set(_DEFAULT_LOG_PREFIXES)
-JSONL_PREFIXES = set(_DEFAULT_JSONL_PREFIXES)
-TXT_PREFIXES = set(_DEFAULT_TXT_PREFIXES)
-TXT_ALLOWED_FILES = set(_DEFAULT_TXT_ALLOWED_FILES)
-DISALLOWED_JSON = dict(_DEFAULT_DISALLOWED_JSON)
-JSON_ALLOWED_FILES = set(_DEFAULT_JSON_ALLOWED_FILES)
-JSON_ALLOWED_PREFIXES = set(_DEFAULT_JSON_ALLOWED_PREFIXES)
-EXT_ALLOWLIST: Dict[str, Set[str]] = {
-    ext: set(prefixes) for ext, prefixes in _DEFAULT_EXT_ALLOWLIST.items()
-}
 
 # ============================================================================
 # Public API
@@ -253,13 +217,16 @@ def _as_string_set(raw: object, *, normalize_paths: bool = False) -> Set[str]:
 
     Returns:
         Set[str]: Normalized, deduplicated string entries.
+
+    Raises:
+        TypeError: If ``raw`` is not ``list[str]``.
     """
     if not isinstance(raw, list):
-        return set()
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values: Set[str] = set()
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = normalize_rel_path(item) if normalize_paths else _normalize_prefix(item)
         if token:
             values.add(token)
@@ -274,17 +241,22 @@ def _parse_disallowed_json(table: object) -> Dict[str, str]:
 
     Returns:
         Dict[str, str]: Normalized path-to-reason mapping.
+
+    Raises:
+        TypeError: If ``table`` is not ``dict[str, str]``.
+        ValueError: If any path or reason is empty after normalization.
     """
     if not isinstance(table, dict):
-        return {}
+        raise TypeError(f'Expected dict, got {type(table).__name__}')
     parsed: Dict[str, str] = {}
     for raw_path, raw_reason in table.items():
         if not isinstance(raw_path, str) or not isinstance(raw_reason, str):
-            continue
+            raise TypeError('json.disallowed keys and values must be strings')
         path = normalize_rel_path(raw_path)
         reason = raw_reason.strip()
-        if path and reason:
-            parsed[path] = reason
+        if not path or not reason:
+            raise ValueError('json.disallowed entries must have non-empty path and reason')
+        parsed[path] = reason
     return parsed
 
 
@@ -296,54 +268,27 @@ def _parse_extension_allowlist(table: object) -> Dict[str, Set[str]]:
 
     Returns:
         Dict[str, Set[str]]: Normalized extension-to-prefix mapping.
+
+    Raises:
+        TypeError: If ``table`` contains invalid key/value types.
+        ValueError: If any extension key is empty.
     """
     if not isinstance(table, dict):
-        return {}
+        raise TypeError(f'Expected dict, got {type(table).__name__}')
     parsed: Dict[str, Set[str]] = {}
     for raw_ext, raw_prefixes in table.items():
         if not isinstance(raw_ext, str):
-            continue
+            raise TypeError('extension_allowlist keys must be strings')
         ext = raw_ext.strip().lower()
         if not ext:
-            continue
+            raise ValueError('extension_allowlist keys must be non-empty')
         if not ext.startswith('.'):
             ext = '.' + ext
         parsed[ext] = _as_string_set(raw_prefixes)
     return parsed
 
 
-def _build_extension_allowlist() -> Dict[str, Set[str]]:
-    """Build extension allowlist from currently resolved prefix groups.
-
-    Returns:
-        Dict[str, Set[str]]: Extension allowlist derived from active prefix groups.
-    """
-    return {
-        '.yaml': set(YAML_PREFIXES),
-        '.yml': set(YAML_PREFIXES),
-        '.xml': set(XML_PREFIXES),
-        '.ini': set(INI_PREFIXES),
-        '.cfg': set(INI_PREFIXES),
-        '.txt': set(TXT_PREFIXES),
-        '.log': set(LOG_PREFIXES),
-        '.jsonl': set(JSONL_PREFIXES),
-        '.json5': set(TOOL_PREFIXES),
-        '.jsonc': set(TOOL_PREFIXES),
-        '.hcl': set(TOOL_PREFIXES),
-        '.cue': set(TOOL_PREFIXES),
-        '.dhall': set(TOOL_PREFIXES),
-        '.jsonnet': set(TOOL_PREFIXES),
-        '.nickel': set(TOOL_PREFIXES),
-        '.star': set(TOOL_PREFIXES),
-        '.proto': set(TOOL_PREFIXES),
-        '.avsc': set(TOOL_PREFIXES),
-        '.avdl': set(TOOL_PREFIXES),
-        '.fbs': set(TOOL_PREFIXES),
-        '.capnp': set(TOOL_PREFIXES),
-    }
-
-
-def _apply_payload(payload: dict) -> None:  # noqa: C901
+def _apply_payload(payload: dict) -> None:
     """Apply loaded policy payload to module globals.
 
     Args:
@@ -363,52 +308,36 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
     global JSON_ALLOWED_PREFIXES  # noqa: PLW0603
     global EXT_ALLOWLIST  # noqa: PLW0603
 
-    root_table = payload.get('root')
-    if isinstance(root_table, dict) and 'allowed_files' in root_table:
-        ROOT_ALLOWED_FILES = _as_string_set(root_table.get('allowed_files'), normalize_paths=True)
+    root_table = payload['root']
+    ROOT_ALLOWED_FILES = _as_string_set(root_table['allowed_files'], normalize_paths=True)
 
-    yaml_table = payload.get('yaml')
-    if isinstance(yaml_table, dict) and 'prefixes' in yaml_table:
-        YAML_PREFIXES = _as_string_set(yaml_table.get('prefixes'))
+    yaml_table = payload['yaml']
+    YAML_PREFIXES = _as_string_set(yaml_table['prefixes'])
 
-    xml_table = payload.get('xml')
-    if isinstance(xml_table, dict) and 'prefixes' in xml_table:
-        XML_PREFIXES = _as_string_set(xml_table.get('prefixes'))
+    xml_table = payload['xml']
+    XML_PREFIXES = _as_string_set(xml_table['prefixes'])
 
-    ini_table = payload.get('ini')
-    if isinstance(ini_table, dict) and 'prefixes' in ini_table:
-        INI_PREFIXES = _as_string_set(ini_table.get('prefixes'))
+    ini_table = payload['ini']
+    INI_PREFIXES = _as_string_set(ini_table['prefixes'])
 
-    tool_table = payload.get('tool')
-    if isinstance(tool_table, dict) and 'prefixes' in tool_table:
-        TOOL_PREFIXES = _as_string_set(tool_table.get('prefixes'))
+    tool_table = payload['tool']
+    TOOL_PREFIXES = _as_string_set(tool_table['prefixes'])
 
-    runtime_table = payload.get('runtime')
-    if isinstance(runtime_table, dict) and 'log_prefixes' in runtime_table:
-        LOG_PREFIXES = _as_string_set(runtime_table.get('log_prefixes'))
-    if isinstance(runtime_table, dict) and 'jsonl_prefixes' in runtime_table:
-        JSONL_PREFIXES = _as_string_set(runtime_table.get('jsonl_prefixes'))
+    runtime_table = payload['runtime']
+    LOG_PREFIXES = _as_string_set(runtime_table['log_prefixes'])
+    JSONL_PREFIXES = _as_string_set(runtime_table['jsonl_prefixes'])
 
-    txt_table = payload.get('txt')
-    if isinstance(txt_table, dict) and 'prefixes' in txt_table:
-        TXT_PREFIXES = _as_string_set(txt_table.get('prefixes'))
-    if isinstance(txt_table, dict) and 'allowed_files' in txt_table:
-        TXT_ALLOWED_FILES = _as_string_set(txt_table.get('allowed_files'), normalize_paths=True)
+    txt_table = payload['txt']
+    TXT_PREFIXES = _as_string_set(txt_table['prefixes'])
+    TXT_ALLOWED_FILES = _as_string_set(txt_table['allowed_files'], normalize_paths=True)
 
-    json_table = payload.get('json')
-    if isinstance(json_table, dict) and 'allowed_files' in json_table:
-        JSON_ALLOWED_FILES = _as_string_set(json_table.get('allowed_files'), normalize_paths=True)
-    if isinstance(json_table, dict) and 'allowed_prefixes' in json_table:
-        JSON_ALLOWED_PREFIXES = _as_string_set(json_table.get('allowed_prefixes'))
-    if isinstance(json_table, dict) and 'disallowed' in json_table:
-        DISALLOWED_JSON = _parse_disallowed_json(json_table.get('disallowed'))
+    json_table = payload['json']
+    JSON_ALLOWED_FILES = _as_string_set(json_table['allowed_files'], normalize_paths=True)
+    JSON_ALLOWED_PREFIXES = _as_string_set(json_table['allowed_prefixes'])
+    DISALLOWED_JSON = _parse_disallowed_json(json_table['disallowed'])
 
-    parsed_extensions = _parse_extension_allowlist(payload.get('extension_allowlist'))
-    EXT_ALLOWLIST = (
-        {ext: set(prefixes) for ext, prefixes in parsed_extensions.items()}
-        if parsed_extensions
-        else _build_extension_allowlist()
-    )
+    parsed_extensions = _parse_extension_allowlist(payload['extension_allowlist'])
+    EXT_ALLOWLIST = {ext: set(prefixes) for ext, prefixes in parsed_extensions.items()}
 
 
 # ============================================================================

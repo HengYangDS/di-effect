@@ -37,7 +37,7 @@ __all__ = [
 
 FORMAT_EXCEPTION_REGISTRY_PATH = Path('.config/tooling/repo/format_exceptions.toml')
 _REQUIRED_FIELDS = ('path', 'format', 'owner', 'reason', 'expires_on')
-_DEFAULT_FORMAT = 'txt'
+_TXT_FORMAT = 'txt'
 
 # ============================================================================
 # Public API
@@ -97,7 +97,7 @@ def build_format_exception_report(  # noqa: C901, PLR0912, PLR0915
             'issues': issues,
         }
 
-    raw_entries = payload.get('exceptions') if isinstance(payload, dict) else None
+    raw_entries = payload['exceptions'] if isinstance(payload, dict) and 'exceptions' in payload else None
     if not isinstance(raw_entries, list):
         issues.append(
             'Format exception registry must define [[exceptions]] entries: {0}'.format(
@@ -118,11 +118,26 @@ def build_format_exception_report(  # noqa: C901, PLR0912, PLR0915
             )
             continue
 
-        path = _normalize_rel_path(str(raw.get('path', '')))
-        fmt = str(raw.get('format', '')).strip().lstrip('.').lower()
-        owner = str(raw.get('owner', '')).strip()
-        reason = str(raw.get('reason', '')).strip()
-        expiry = str(raw.get('expires_on', '')).strip()
+        raw_path = raw['path']
+        raw_format = raw['format']
+        raw_owner = raw['owner']
+        raw_reason = raw['reason']
+        raw_expiry = raw['expires_on']
+        if (
+            not isinstance(raw_path, str)
+            or not isinstance(raw_format, str)
+            or not isinstance(raw_owner, str)
+            or not isinstance(raw_reason, str)
+            or not isinstance(raw_expiry, str)
+        ):
+            issues.append(f'Exception entry #{idx} must use string field values.')
+            continue
+
+        path = _normalize_rel_path(raw_path)
+        fmt = raw_format.strip().lstrip('.').lower()
+        owner = raw_owner.strip()
+        reason = raw_reason.strip()
+        expiry = raw_expiry.strip()
 
         if not path:
             issues.append(f'Exception entry #{idx} has empty path.')
@@ -166,7 +181,7 @@ def build_format_exception_report(  # noqa: C901, PLR0912, PLR0915
         if _is_expired(expiry, today=current_day):
             expired.append(entry)
 
-    registry_txt = {entry['path'] for entry in entries if entry['format'] == _DEFAULT_FORMAT}
+    registry_txt = {entry['path'] for entry in entries if entry['format'] == _TXT_FORMAT}
     missing_registry = sorted(policy_txt - registry_txt)
     for path in missing_registry:
         issues.append(f'Missing txt exception metadata for policy exception path: {path}')

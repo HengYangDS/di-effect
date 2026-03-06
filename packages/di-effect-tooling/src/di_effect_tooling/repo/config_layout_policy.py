@@ -64,6 +64,9 @@ def _as_string_tuple(
 
     Returns:
         Tuple[str, ...]: Parsed tuple of normalized strings.
+
+    Raises:
+        TypeError: If ``raw`` is not ``list[str]``.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -85,6 +88,10 @@ def _parse_subdirs(raw: object) -> Dict[str, Tuple[str, ...]]:
 
     Returns:
         Dict[str, Tuple[str, ...]]: Allowed file map by lint subdirectory.
+
+    Raises:
+        TypeError: If subdir keys or values have invalid types.
+        ValueError: If a subdir key is empty after normalization.
     """
     if not isinstance(raw, dict):
         raise TypeError(f'Expected dict, got {type(raw).__name__}')
@@ -111,6 +118,10 @@ def _parse_required_entries(raw: object) -> Tuple[Tuple[str, str], ...]:
 
     Returns:
         Tuple[Tuple[str, str], ...]: Required (path, label) entries.
+
+    Raises:
+        TypeError: If entries are not ``dict[str, str]`` rows.
+        ValueError: If ``path`` or ``label`` is empty after normalization.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -119,8 +130,8 @@ def _parse_required_entries(raw: object) -> Tuple[Tuple[str, str], ...]:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
         item_dict = cast(Dict[str, object], item)
-        raw_path = item_dict.get('path')
-        raw_label = item_dict.get('label')
+        raw_path = item_dict['path']
+        raw_label = item_dict['label']
         if not isinstance(raw_path, str) or not isinstance(raw_label, str):
             raise TypeError('tooling_repo.required rows require path:str and label:str')
         path = normalize_rel_path(raw_path)
@@ -136,6 +147,9 @@ def _apply_payload(payload: dict) -> None:
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Raises:
+        TypeError: If required scalar fields are not strings.
     """
     global CONFIG_ALLOWED_DIRS  # noqa: PLW0603
     global CONFIG_ALLOWED_FILES  # noqa: PLW0603

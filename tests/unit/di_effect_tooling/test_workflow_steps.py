@@ -11,6 +11,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+import pytest
+
 from di_effect_tooling.workflow.steps import resolve_parallel_workers
 from di_effect_tooling.workflow.steps import run_labeled_steps_partitioned
 from di_effect_tooling.workflow.steps import run_labeled_steps_serial
@@ -99,3 +101,12 @@ def test_resolve_parallel_workers_obeys_override_and_cap():
     assert resolve_parallel_workers(10, override=0) == 1
     assert resolve_parallel_workers(10, override=8) == 8
     assert resolve_parallel_workers(10, cap=2) == 2
+
+
+def test_run_labeled_steps_serial_requires_command_key():
+    with pytest.raises(ValueError, match='Step mapping missing required key: command'):
+        run_labeled_steps_serial(
+            [{'label': 'missing-command'}],
+            cwd=Path('.'),
+            emit=lambda message: None,
+        )

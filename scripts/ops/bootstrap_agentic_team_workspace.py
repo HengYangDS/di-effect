@@ -308,13 +308,12 @@ def run(  # noqa: PLR0913
             ) != 0:
                 return 1
 
-    if write_role_matrix:
-        if not _write_role_matrix(
-            template_path=role_matrix_template_path,
-            output_path=role_matrix_output_path,
-            dry_run=dry_run,
-        ):
-            return 1
+    if write_role_matrix and not _write_role_matrix(
+        template_path=role_matrix_template_path,
+        output_path=role_matrix_output_path,
+        dry_run=dry_run,
+    ):
+        return 1
 
     if install_curated_skills:
         skills = _resolve_curated_skills(
@@ -328,18 +327,23 @@ def run(  # noqa: PLR0913
                 'Provide --skill-installer-script or set DI_EFFECT_SKILL_INSTALLER_SCRIPT.'
             )
             return 1
-        install_cmd = _build_curated_skill_install_command(
-            installer_script=installer,
-            skill_names=skills,
-            skills_dest=skills_dest.strip() or None,
-        )
-        if _run_step(
-            label='install_curated_skills',
-            command=install_cmd,
-            cwd=root,
-            dry_run=dry_run,
-        ) != 0:
-            return 1
+        target_root = _resolve_skill_install_root(installer, skills_dest.strip() or None)
+        for skill_name in skills:
+            if target_root is not None and (target_root / skill_name).exists():
+                emit_line(f'[install_curated_skill_{skill_name}] already installed; skipping.')
+                continue
+            install_cmd = _build_curated_skill_install_command(
+                installer_script=installer,
+                skill_names=[skill_name],
+                skills_dest=skills_dest.strip() or None,
+            )
+            if _run_step(
+                label=f'install_curated_skill_{skill_name}',
+                command=install_cmd,
+                cwd=root,
+                dry_run=dry_run,
+            ) != 0:
+                return 1
         emit_line('Curated skills installation requested. Restart Codex to pick up new skills.')
 
     emit_line('Agentic team workspace bootstrap completed.')
@@ -558,6 +562,16 @@ def _build_curated_skill_install_command(
     if skills_dest:
         command.extend(['--dest', skills_dest])
     return command
+
+
+def _resolve_skill_install_root(installer_script: Path, skills_dest: Optional[str]) -> Optional[Path]:
+    """Resolve destination root used by skill installer."""
+    if skills_dest:
+        return Path(skills_dest).expanduser().resolve()
+    if len(installer_script.parents) < 4:
+        return None
+    skills_root = installer_script.parents[3]
+    return skills_root.resolve() if skills_root.exists() else None
 
 
 # ============================================================================

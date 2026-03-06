@@ -36,8 +36,8 @@ def _parse_ignore_unused(raw: object) -> Dict[str, Tuple[str, ...]]:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
         row = cast(Dict[str, object], item)
-        package = row.get('package')
-        deps = row.get('deps')
+        package = row['package']
+        deps = row['deps']
         if not isinstance(package, str) or not isinstance(deps, list):
             raise TypeError('ignore_unused row must contain package:str and deps:list[str]')
         package_name = package.strip()

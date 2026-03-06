@@ -117,15 +117,28 @@ class McpRuntimeSpec(object):
             McpRuntimeSpec: Parsed runtime spec.
         """
         _validate_keys(mapping)
-        mcp_version = _require_str(mapping.get('mcp_version'), 'mcp_version')
-        default_timeout = _normalize_timeout(mapping.get('default_timeout'), 'default_timeout')
-        repo_packages = _normalize_str_list(mapping.get('repo_packages'), 'repo_packages')
-        default_server_names = _normalize_str_list(
-            mapping.get('default_server_names'), 'default_server_names'
+        mcp_version = _require_str(_require_mapping_key(mapping, 'mcp_version'), 'mcp_version')
+        default_timeout = _normalize_timeout(
+            _require_mapping_key(mapping, 'default_timeout'),
+            'default_timeout',
         )
-        runtime_import_checks = _normalize_import_checks(mapping.get('runtime_import_checks'))
-        runtime_attr_checks = _normalize_attr_checks(mapping.get('runtime_attr_checks'))
-        smoke_tool_calls = _normalize_smoke_tool_calls(mapping.get('smoke_tool_calls'))
+        repo_packages = _normalize_str_list(
+            _require_mapping_key(mapping, 'repo_packages'),
+            'repo_packages',
+        )
+        default_server_names = _normalize_str_list(
+            _require_mapping_key(mapping, 'default_server_names'),
+            'default_server_names',
+        )
+        runtime_import_checks = _normalize_import_checks(
+            _require_mapping_key(mapping, 'runtime_import_checks')
+        )
+        runtime_attr_checks = _normalize_attr_checks(
+            _require_mapping_key(mapping, 'runtime_attr_checks')
+        )
+        smoke_tool_calls = _normalize_smoke_tool_calls(
+            _require_mapping_key(mapping, 'smoke_tool_calls')
+        )
         return cls(
             mcp_version=mcp_version,
             repo_packages=repo_packages,
@@ -298,11 +311,32 @@ def _validate_keys(mapping: Mapping[str, object]) -> None:
         mapping (Mapping[str, object]): Runtime spec mapping.
 
     Raises:
-        ConfigError: If unexpected keys are present.
+        ConfigError: If expected keys are missing or unexpected keys are present.
     """
     for key in mapping:
         if key not in _EXPECTED_KEYS:
             raise ConfigError('Unknown MCP runtime config key', key=key)
+    for key in _EXPECTED_KEYS:
+        if key not in mapping:
+            raise ConfigError('Missing MCP runtime config key', key=key)
+
+
+def _require_mapping_key(mapping: Mapping[str, object], key: str) -> object:
+    """Return required mapping value.
+
+    Args:
+        mapping (Mapping[str, object]): Source mapping.
+        key (str): Required key.
+
+    Returns:
+        object: Raw value stored at ``key``.
+
+    Raises:
+        ConfigError: If key is absent.
+    """
+    if key not in mapping:
+        raise ConfigError('Missing MCP runtime config key', key=key)
+    return mapping[key]
 
 
 def _require_str(value: object, key: str) -> str:
@@ -356,8 +390,6 @@ def _normalize_str_list(value: object, key: str) -> Tuple[str, ...]:
     Raises:
         ConfigError: If the list is missing or invalid.
     """
-    if value is None:
-        return ()
     if not isinstance(value, list):
         raise ConfigError('Expected list of strings', key=key)
     items = []
@@ -380,8 +412,6 @@ def _normalize_import_checks(value: object) -> Tuple[Tuple[str, str], ...]:
     Raises:
         ConfigError: If the import checks are invalid.
     """
-    if value is None:
-        return ()
     if not isinstance(value, list):
         raise ConfigError('Expected runtime_import_checks list', key='runtime_import_checks')
     checks = []
@@ -403,8 +433,6 @@ def _normalize_attr_checks(value: object) -> Tuple[Tuple[str, str, str], ...]:
     Raises:
         ConfigError: If the attribute checks are invalid.
     """
-    if value is None:
-        return ()
     if not isinstance(value, list):
         raise ConfigError('Expected runtime_attr_checks list', key='runtime_attr_checks')
     checks = []
@@ -442,9 +470,9 @@ def _normalize_check_mapping(
             module, spec = entry
             attr = None
     elif isinstance(entry, Mapping):
-        module = entry.get('module')
-        spec = entry.get('spec')
-        attr = entry.get('attr') if expect_attr else None
+        module = _require_mapping_key(entry, 'module')
+        spec = _require_mapping_key(entry, 'spec')
+        attr = _require_mapping_key(entry, 'attr') if expect_attr else None
     else:
         raise ConfigError('Expected runtime check mapping')
     if not isinstance(module, str) or not module.strip():
@@ -472,17 +500,15 @@ def _normalize_smoke_tool_calls(
     Raises:
         ConfigError: If entries are invalid.
     """
-    if value is None:
-        return ()
     if not isinstance(value, list):
         raise ConfigError('Expected smoke_tool_calls list', key='smoke_tool_calls')
     calls = []
     for entry in value:
         if not isinstance(entry, Mapping):
             raise ConfigError('Expected smoke_tool_calls mapping entries')
-        server = _require_str(entry.get('server'), 'smoke_tool_calls.server')
-        tool = _require_str(entry.get('tool'), 'smoke_tool_calls.tool')
-        raw_args = entry.get('args')
+        server = _require_str(_require_mapping_key(entry, 'server'), 'smoke_tool_calls.server')
+        tool = _require_str(_require_mapping_key(entry, 'tool'), 'smoke_tool_calls.tool')
+        raw_args = entry.get('args', None)
         if raw_args is None:
             args = None
         elif isinstance(raw_args, Mapping):

@@ -39,6 +39,7 @@ SCRIPT_LITERALS_POLICY_ENV = 'DI_EFFECT_SCRIPT_LITERALS_POLICY_PATH'
 SCRIPT_LITERALS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/script_literals.toml')
 SCRIPT_LITERALS_POLICY_PATH = SCRIPT_LITERALS_POLICY_DEFAULT_PATH.as_posix()
 
+
 def _as_string_tuple(
     raw: object, *, normalize_paths: bool = False
 ) -> Tuple[str, ...]:
@@ -50,6 +51,9 @@ def _as_string_tuple(
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
+
+    Raises:
+        TypeError: If ``raw`` is not ``list[str]``.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -70,8 +74,13 @@ def _compile_patterns(
 
     Args:
         raw (object): Raw array-of-table payload with ``label`` and ``regex``.
+
     Returns:
         Tuple[Tuple[str, Pattern[str]], ...]: Compiled labeled patterns.
+
+    Raises:
+        TypeError: If rows have invalid structure or value types.
+        ValueError: If any ``label`` or ``regex`` is empty.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -79,8 +88,8 @@ def _compile_patterns(
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        label = item.get('label')
-        regex = item.get('regex')
+        label = item['label']
+        regex = item['regex']
         if not isinstance(label, str) or not isinstance(regex, str):
             raise TypeError('pattern rows must contain label:str and regex:str')
         label_token = label.strip()
