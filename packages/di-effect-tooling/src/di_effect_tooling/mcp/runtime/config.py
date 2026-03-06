@@ -21,6 +21,8 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
+from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import resolve_env_file
 
 # ============================================================================
 # Exports
@@ -195,10 +197,13 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
         Dict[str, str]: Template substitution mapping.
     """
     root = normalize_slash_path(repo_root)
+    repo_env = _load_repo_env_vars(Path(repo_root))
     pythonpath = build_repo_pythonpath(Path(repo_root))
     pythonpath = normalize_pythonpath(pythonpath)
-    skills_dir = _resolve_env_value('SKILLS_DIR') or str(Path(repo_root) / 'skills')
-    memory_db_path = _resolve_env_value('MEMORY_DB_PATH') or str(
+    skills_dir = _resolve_env_value('SKILLS_DIR', fallback=repo_env) or str(
+        Path(repo_root) / 'skills'
+    )
+    memory_db_path = _resolve_env_value('MEMORY_DB_PATH', fallback=repo_env) or str(
         Path(repo_root) / 'var' / 'tools' / 'mcp' / 'memory' / 'memory.db'
     )
     template_vars = {
@@ -209,21 +214,42 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
         'SKILLS_DIR': normalize_slash_path(skills_dir),
         'MEMORY_DB_PATH': normalize_slash_path(memory_db_path),
     }
-    database_url = _resolve_env_value('DATABASE_URL')
-    if database_url is not None:
-        template_vars['DATABASE_URL'] = database_url
-    redis_url = _resolve_env_value('REDIS_URL')
-    if redis_url is not None:
-        template_vars['REDIS_URL'] = redis_url
+    for name in (
+        'DATABASE_URL',
+        'REDIS_URL',
+        'CONTEXT7_API_KEY',
+        'GITHUB_PERSONAL_ACCESS_TOKEN',
+        'YOUTRACK_MCP_URL',
+        'YOUTRACK_MCP_AUTH_HEADER',
+    ):
+        value = _resolve_env_value(name, fallback=repo_env)
+        if value is not None:
+            template_vars[name] = value
     return template_vars
 
 
-def _resolve_env_value(name: str) -> Optional[str]:
+def _resolve_env_value(name: str, *, fallback: Optional[Dict[str, str]] = None) -> Optional[str]:
     """Return a stripped environment value when set and non-empty."""
     raw = os.environ.get(name)
+    if raw is None and fallback is not None:
+        raw = fallback.get(name)
     if raw is None:
         return None
     value = raw.strip()
     if not value:
         return None
     return value
+
+
+def _load_repo_env_vars(root: Path) -> Dict[str, str]:
+    """Load repository env defaults (for example .config/env/tools/.env.tools.local)."""
+    try:
+        env_path = resolve_env_file(root)
+    except Exception:  # noqa: BLE001
+        return {}
+    if env_path is None or not env_path.exists():
+        return {}
+    try:
+        return load_env_file(env_path)
+    except Exception:  # noqa: BLE001
+        return {}

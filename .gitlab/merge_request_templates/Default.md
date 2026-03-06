@@ -9,7 +9,7 @@
 
 ## Execution Boundary Checklist
 
-- [ ] Local quality/test/CI gates were run in Docker gate (`dev-gate`), not host Python.
+- [ ] Local quality/test/CI gates were run in Docker gate (`gate-dev`/`gate-ci`), not host Python.
 - [ ] `python -m scripts.checks.check_execution_boundary` passes.
 - [ ] `.githooks/pre-commit` and `.githooks/pre-push` behavior was preserved or intentionally updated.
 - [ ] Break-glass (`DI_EFFECT_ALLOW_HOST_GATES=1`) was not used, or usage is justified below.

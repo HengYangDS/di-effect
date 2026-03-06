@@ -1,16 +1,30 @@
 name: di-effect-autonomy
 
+x-autonomy-build: &autonomy-build
+  image: di-effect-autonomy-gate:local
+  build:
+    context: ../..
+    dockerfile: tools/autonomy/Dockerfile
+
+x-autonomy-common: &autonomy-common
+  <<: *autonomy-build
+  init: true
+  group_add:
+  - "0"
+  restart: unless-stopped
+  working_dir: /workspace
+  environment:
+    AUTONOMY_REPO_ROOT: /workspace
+    DOCKER_HOST: unix:///var/run/docker.sock
+    PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+    DI_EFFECT_IN_DOCKER_GATE: "1"
+  volumes:
+  - ../../:/workspace
+  - /var/run/docker.sock:/var/run/docker.sock
+
 services:
-  autonomy-runtime:
-    build:
-      context: ../..
-      dockerfile: tools/autonomy/Dockerfile
-    container_name: di-effect-autonomy-runtime
-    init: true
-    group_add:
-    - "0"
-    restart: unless-stopped
-    working_dir: /workspace
+  runtime:
+    <<: *autonomy-common
     environment:
       AUTONOMY_REPO_ROOT: /workspace
       DOCKER_HOST: unix:///var/run/docker.sock
@@ -23,9 +37,6 @@ services:
       AUTONOMY_HEARTBEAT_SECONDS: ${AUTONOMY_HEARTBEAT_SECONDS:-45}
       AUTONOMY_DIRTY_POLL_MINUTES: ${AUTONOMY_DIRTY_POLL_MINUTES:-10}
       AUTONOMY_LEARNING_MINUTES: ${AUTONOMY_LEARNING_MINUTES:-180}
-    volumes:
-    - ../../:/workspace
-    - /var/run/docker.sock:/var/run/docker.sock
     healthcheck:
       test:
       - CMD-SHELL
@@ -37,90 +48,26 @@ services:
     command:
     - /opt/di-effect/tools/autonomy/scripts/run_scheduler.sh
 
-  dev-gate:
-    build:
-      context: ../..
-      dockerfile: tools/autonomy/Dockerfile
-    container_name: di-effect-dev-gate
-    init: true
-    group_add:
-    - "0"
-    restart: unless-stopped
-    working_dir: /workspace
-    environment:
-      AUTONOMY_REPO_ROOT: /workspace
-      DOCKER_HOST: unix:///var/run/docker.sock
-      PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
-      DI_EFFECT_IN_DOCKER_GATE: "1"
-    volumes:
-    - ../../:/workspace
-    - /var/run/docker.sock:/var/run/docker.sock
+  gate-dev:
+    <<: *autonomy-common
     command:
     - sleep
     - infinity
 
-  ci-gate:
-    build:
-      context: ../..
-      dockerfile: tools/autonomy/Dockerfile
-    container_name: di-effect-ci-gate
-    init: true
-    group_add:
-    - "0"
-    restart: unless-stopped
-    working_dir: /workspace
-    environment:
-      AUTONOMY_REPO_ROOT: /workspace
-      DOCKER_HOST: unix:///var/run/docker.sock
-      PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
-      DI_EFFECT_IN_DOCKER_GATE: "1"
-    volumes:
-    - ../../:/workspace
-    - /var/run/docker.sock:/var/run/docker.sock
+  gate-ci:
+    <<: *autonomy-common
     command:
     - sleep
     - infinity
 
-  docs-gate:
-    build:
-      context: ../..
-      dockerfile: tools/autonomy/Dockerfile
-    container_name: di-effect-docs-gate
-    init: true
-    group_add:
-    - "0"
-    restart: unless-stopped
-    working_dir: /workspace
-    environment:
-      AUTONOMY_REPO_ROOT: /workspace
-      DOCKER_HOST: unix:///var/run/docker.sock
-      PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
-      DI_EFFECT_IN_DOCKER_GATE: "1"
-    volumes:
-    - ../../:/workspace
-    - /var/run/docker.sock:/var/run/docker.sock
+  gate-docs:
+    <<: *autonomy-common
     command:
     - sleep
     - infinity
 
-  security-gate:
-    build:
-      context: ../..
-      dockerfile: tools/autonomy/Dockerfile
-    container_name: di-effect-security-gate
-    init: true
-    group_add:
-    - "0"
-    restart: unless-stopped
-    working_dir: /workspace
-    environment:
-      AUTONOMY_REPO_ROOT: /workspace
-      DOCKER_HOST: unix:///var/run/docker.sock
-      PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
-      DI_EFFECT_IN_DOCKER_GATE: "1"
-    volumes:
-    - ../../:/workspace
-    - /var/run/docker.sock:/var/run/docker.sock
+  gate-security:
+    <<: *autonomy-common
     command:
     - sleep
     - infinity

@@ -180,7 +180,7 @@ The legacy combined example is generated from docs+memory segments by:
   `tools/mcp/mcp.docs-memory.shared.example.json`
 - Includes:
   `context7` for version-aware library docs,
-  `docs-mcp-server` (SSE endpoint) for local grounded docs,
+  `docs-mcp-server` (stdio command via `@arabold/docs-mcp-server@2.0.4`) for local grounded docs,
   `mcp-ai-memory` for semantic memory retrieval across sessions,
   `memory-lite` fallback based on `@modelcontextprotocol/server-memory`,
   `memory-local` based on `@j0hanz/memory-mcp`.
@@ -213,8 +213,8 @@ For agentic coding workflows that require semantic memory plus skills discovery/
   `memory` (`mcp-ai-memory`),
   `memory-local` (`@j0hanz/memory-mcp`),
   `memory-lite` fallback,
-  `local-skills` (`local-skills-mcp`),
-  `skills-search` (read-only registry discovery endpoint).
+  `local-skills` (`local-skills-mcp@0.4.4`),
+  `skills-search` (`skills-search-mcp@0.2.0`).
 - `local-skills` uses `SKILLS_DIR`; default render target is `<repo>/skills`.
   Set environment variable `SKILLS_DIR` to override.
 - `memory` (`mcp-ai-memory`) requires:

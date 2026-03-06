@@ -5,7 +5,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "local-skills-mcp@0.2.1"
+        "local-skills-mcp@0.4.4"
       ],
       "env": {
         "SKILLS_DIR": "C:/Users/Administrator/projects/di-effect/skills"
@@ -16,9 +16,13 @@
       }
     },
     "skills-search": {
-      "url": "https://skills-sh.run.mcp.com.ai/mcp",
+      "command": "npx",
+      "args": [
+        "-y",
+        "skills-search-mcp@0.2.0"
+      ],
       "_meta": {
-        "description": "Read-only skill discovery endpoint for curated skill candidate lookup.",
+        "description": "Read-only skill discovery via local MCP command (no external URL dependency).",
         "priority": "P2"
       }
     }

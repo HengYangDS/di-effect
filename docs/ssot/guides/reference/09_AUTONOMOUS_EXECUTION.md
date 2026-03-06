@@ -63,18 +63,18 @@ Canonical boundary:
 
 Enforcement path:
 
-- `.githooks/pre-commit` starts/uses `dev-gate` and runs gate steps in container.
+- `.githooks/pre-commit` starts/uses `gate-dev` and runs gate steps in container.
   It retries transient git `index.lock` contention automatically.
-- `.githooks/pre-push` starts/uses `dev-gate` and runs fast CI smoke in container by default
+- `.githooks/pre-push` starts/uses `gate-dev` and runs fast CI smoke in container by default
   (hosted-template sync + consistency checks).
   Set `DI_EFFECT_PRE_PUSH_STRICT=1` to run strict fast CI (hardening + policy + tests) on push.
   Set `DI_EFFECT_PRE_PUSH_HARDENING=1` to keep hardening enabled in smoke mode.
-- Pre-push/pre-commit now short-circuit startup when `dev-gate` is already running to reduce
+- Pre-push/pre-commit now short-circuit startup when `gate-dev` is already running to reduce
   repeated `docker compose up` overhead.
 - `scripts.run.run_ci_pipeline` rejects host-local execution unless in hosted CI or break-glass.
 - `just` quality/test/automation entrypoints (`policy`, `lint`, `precommit-*`, `ci*`, `test*`,
   `docs`, `doc-checks-fast`, `examples`, `data-platform`, `agentic-*`, `matrix`, `tox-matrix-*`)
-  are routed to `dev-gate`.
+  are routed to `gate-dev`.
 - `scripts.checks.check_execution_boundary` is a blocking gate in lint/pre-commit and validates
   hook markers, Docker-routed `just` recipes, CI pipeline boundary markers, and unattended git
   policy settings.
@@ -166,11 +166,11 @@ Docker runtime substrate:
 
 - Compose: `tools/autonomy/docker-compose.autonomy-dev.yml`
 - Image: `tools/autonomy/Dockerfile`
-- Gate service: `dev-gate` (long-lived command runner for hooks, `just`, and agent gates).
+- Gate service: `gate-dev` (long-lived command runner for hooks, `just`, and agent gates).
 - Additional gate services for strict workload partitioning:
-  - `ci-gate`: CI lanes, test lanes, matrix/emulator execution.
-  - `docs-gate`: docs build/lint lanes and example/doc-platform lanes.
-  - `security-gate`: security scans (for example `gitleaks`).
+  - `gate-ci`: CI lanes, test lanes, matrix/emulator execution.
+  - `gate-docs`: docs build/lint lanes and example/doc-platform lanes.
+  - `gate-security`: security scans (for example `gitleaks`).
 - `execution_boundary.toml` defines recipe-to-service mapping; boundary checks fail when a recipe
   runs on a non-canonical gate service.
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
@@ -182,13 +182,13 @@ Docker runtime substrate:
 - Local tox compatibility matrix lanes are pinned to:
   `.config/ci/act.local.matrix.yml` and `.config/ci/gitlab-ci.local.matrix.yml`.
 - Optional tmux dashboard (after runtime start):
-  `docker exec -it di-effect-autonomy-runtime autonomy-tmux`.
+  `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-tmux`.
 - CI emulator readiness check (after runtime start):
-  `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators check`.
+  `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check`.
 - Execute both emulator lanes (after runtime start):
-  `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both`.
+  `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both`.
 - Execute both tox compatibility matrix lanes (after runtime start):
-  `docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both`
+  `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both`
   `--act-workflow .config/ci/act.local.matrix.yml`
   `--gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`.
 

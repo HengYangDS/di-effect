@@ -1,7 +1,7 @@
 # CI Execution Checklist
 
 - **Status**: Active
-- **Last Updated**: 2026-03-04
+- **Last Updated**: 2026-03-06
 - **Reference map**: [CI Contract](CI_CONTRACT.md)
 
 ---
@@ -22,12 +22,14 @@ Use when hosted CI files are not tracked and Docker gate is the source of truth.
 
 1. Sync environment dependencies.
 1. Ensure Docker gate is running:
-   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml up -d dev-gate`
+   `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml up -d gate-ci`
+1. Optional image observability before CI:
+   `just docker-gate-images`
 1. Run full CI gate in Docker:
-   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate`
+   `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T gate-ci`
    `python -m scripts.run.run_ci_pipeline --mode full`
 1. Optional fast iteration loop (changed-only tests, no fallback full-test sweep):
-   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate`
+   `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T gate-ci`
    `python -m scripts.run.run_ci_pipeline --mode fast`
 1. Review outputs under `var/reports/`.
 
@@ -52,7 +54,7 @@ Use when one hosted platform is active and generated CI files are part of review
 1. Verify template sync:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 1. Run strict Docker gate:
-   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate`
+   `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T gate-ci`
    `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates`
    `--hosted-templates-require-present`
 1. Open PR/MR with template source changes and generated file changes together.
@@ -76,7 +78,7 @@ Use when both platforms run in parallel.
 1. Run strict template check:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 1. Run strict Docker gate:
-   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T dev-gate`
+   `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T gate-ci`
    `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates`
    `--hosted-templates-require-present`
 1. Compare platform run outputs (status, failed stage, artifact shape, runtime).
@@ -110,4 +112,5 @@ Use this once per week while hosted CI is active.
 1. Review flaky failures in pre-commit/policy/tests.
 1. Compare GitHub/GitLab stage durations (if dual-platform enabled).
 1. Verify reports still land under `var/reports/`.
+1. Check image hygiene (`just docker-gate-images`) and prune if needed (`just docker-gate-prune`).
 1. Track action items in your release/dev board.

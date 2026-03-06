@@ -16,7 +16,8 @@ ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 PRE_PUSH_STRICT_ENV = 'DI_EFFECT_PRE_PUSH_STRICT'
 PRE_PUSH_HARDENING_ENV = 'DI_EFFECT_PRE_PUSH_HARDENING'
 DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
-DOCKER_GATE_SERVICE = 'dev-gate'
+DOCKER_GATE_SERVICE = 'gate-dev'
+DOCKER_GATE_PROJECT_NAME = 'di-effect-autonomy'
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 GIT_OPS_GUARD_TIMEOUT_SECONDS = 120.0
@@ -54,11 +55,21 @@ def _compose_path(root: Path) -> Path:
 
 
 def _compose_base_command(root: Path) -> List[str]:
-    return ['docker', 'compose', '-f', str(_compose_path(root))]
+    return [
+        'docker',
+        'compose',
+        '--project-name',
+        DOCKER_GATE_PROJECT_NAME,
+        '-f',
+        str(_compose_path(root)),
+    ]
 
 
 def _docker_gate_setup_hint(root: Path) -> str:
-    return f'docker compose -f "{_compose_path(root)}" up -d {DOCKER_GATE_SERVICE}'
+    return (
+        'docker compose --project-name '
+        f'{DOCKER_GATE_PROJECT_NAME} -f "{_compose_path(root)}" up -d {DOCKER_GATE_SERVICE}'
+    )
 
 
 def _is_docker_gate_running(root: Path) -> bool:
@@ -73,6 +84,28 @@ def _is_docker_gate_running(root: Path) -> bool:
         return False
     services = {(line or '').strip() for line in (result.stdout or '').splitlines()}
     return DOCKER_GATE_SERVICE in services
+
+
+def _prune_dangling_gate_images(root: Path) -> int:
+    code = _run(
+        [
+            'docker',
+            'image',
+            'prune',
+            '-f',
+            '--filter',
+            'dangling=true',
+            '--filter',
+            f'label=com.docker.compose.project={DOCKER_GATE_PROJECT_NAME}',
+        ],
+        cwd=root,
+    )
+    if code != 0:
+        sys.stderr.write(
+            'ERROR: Failed to prune dangling Docker images '
+            f'for project {DOCKER_GATE_PROJECT_NAME}.\n'
+        )
+    return code
 
 
 def _ensure_docker_gate(root: Path) -> int:
@@ -96,7 +129,8 @@ def _ensure_docker_gate(root: Path) -> int:
     if up_code != 0:
         sys.stderr.write('ERROR: Failed to start docker dev gate service.\n')
         sys.stderr.write(f'Run manually: {_docker_gate_setup_hint(root)}\n')
-    return up_code
+        return up_code
+    return _prune_dangling_gate_images(root)
 
 
 def _run_in_docker_gate(root: Path, command: List[str]) -> int:

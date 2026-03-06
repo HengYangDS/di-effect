@@ -33,7 +33,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_MODES = frozenset({'check', 'github', 'gitlab', 'both'})
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'
-DOCKER_GATE_SERVICE = 'dev-gate'
+DOCKER_GATE_SERVICE = 'gate-ci'
+DOCKER_GATE_PROJECT_NAME = 'di-effect-autonomy'
 DOCKER_GATE_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 _DEFAULTS = SimpleNamespace(
     mode='check',
@@ -255,9 +256,13 @@ def _enforce_docker_gate_policy() -> None:
     if _is_hosted_ci_environment():
         return
 
-    compose_hint = f'docker compose -f {DOCKER_GATE_COMPOSE_FILE} up -d {DOCKER_GATE_SERVICE}'
+    compose_hint = (
+        'docker compose --project-name '
+        f'{DOCKER_GATE_PROJECT_NAME} -f {DOCKER_GATE_COMPOSE_FILE} up -d {DOCKER_GATE_SERVICE}'
+    )
     exec_hint = (
-        f'docker compose -f {DOCKER_GATE_COMPOSE_FILE} exec -T '
+        'docker compose --project-name '
+        f'{DOCKER_GATE_PROJECT_NAME} -f {DOCKER_GATE_COMPOSE_FILE} exec -T '
         f'{DOCKER_GATE_SERVICE} python -m scripts.run.run_ci_emulators --mode check'
     )
     raise RuntimeError(

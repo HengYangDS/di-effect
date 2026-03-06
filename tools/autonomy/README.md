@@ -19,7 +19,9 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 ## Compose Stack
 
 - Compose file: `tools/autonomy/docker-compose.autonomy-dev.yml`
-- Image: `tools/autonomy/Dockerfile`
+- Shared runtime image tag: `di-effect-autonomy-gate:local`
+- Image definition: `tools/autonomy/Dockerfile`
+- Services: `runtime`, `gate-dev`, `gate-ci`, `gate-docs`, `gate-security`
 - Entrypoint/scripts: `tools/autonomy/scripts/*`
 
 ---
@@ -35,26 +37,32 @@ python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
 ```
 
 ```bash
-# Attach tmux dashboard inside running container
-docker exec -it di-effect-autonomy-runtime autonomy-tmux
+# Attach tmux dashboard inside runtime service
+docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-tmux
 
-# Run local CI-parity lane inside container
-docker exec -it di-effect-autonomy-runtime autonomy-ci-parity fast
+# Run local CI-parity lane inside runtime service
+docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity fast
 
-# Check act + gitlab-ci-local readiness in container
-docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators check
+# Check act + gitlab-ci-local readiness in runtime service
+docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check
 
-# Execute both emulator lanes in container
-docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both
+# Execute both emulator lanes in runtime service
+docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both
 
 # Optional: run only act in dry-run mode (default workflow: .config/ci/act.local.yml)
-docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators github --act-dry-run
+docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators github --act-dry-run
 
 # Optional: list local GitLab jobs (default pipeline: .config/ci/gitlab-ci.local.yml)
-docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators gitlab --gitlab-list-jobs
+docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators gitlab --gitlab-list-jobs
 
 # Run both local multi-version tox matrix lanes (py36-py313)
-docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+
+# Show current autonomy image state
+just docker-gate-images
+
+# Manual dangling-image cleanup (project label scoped)
+just docker-gate-prune
 ```
 
 ---
@@ -65,6 +73,9 @@ docker exec -it di-effect-autonomy-runtime autonomy-ci-emulators both --act-work
   or compose is unavailable, action fails.
 - Compose mounts `/var/run/docker.sock` into runtime container so `act` and
   `gitlab-ci-local` can run against host Docker daemon.
+- `docker-gate-up` and `manage_autonomy_runtime start/restart` both run post-up dangling-image
+  cleanup via `scripts.maintenance.prune_autonomy_dangling_images` (scoped to
+  `com.docker.compose.project=di-effect-autonomy`).
 - `manage_autonomy_runtime doctor --runtime auto --require-ci-emulation` enforces CI emulator
   readiness (`act`, `gitlab-ci-local`, docker socket access) when docker runtime is running.
 - Doctor report also exposes `docker_ci_toolchain.type_gates_ready` (`mypy` + `ty`) for runtime

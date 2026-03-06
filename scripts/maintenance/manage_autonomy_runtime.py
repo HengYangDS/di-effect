@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -43,8 +44,7 @@ _DEFAULTS = SimpleNamespace(
     compose_file='tools/autonomy/docker-compose.autonomy-dev.yml',
     env_file='.config/env/tools/.env.tools.local',
     project_name='di-effect-autonomy',
-    service_name='autonomy-runtime',
-    container_name='di-effect-autonomy-runtime',
+    service_name='runtime',
     report_path='var/artifacts/autonomy/autonomy_runtime_report.json',
     state_path='var/tools/autonomy/runtime/runtime_state.json',
     max_heartbeat_age_seconds=300,
@@ -80,7 +80,6 @@ def run(  # noqa: PLR0913
     env_file: str = typer.Option(_DEFAULTS.env_file, '--env-file'),
     project_name: str = typer.Option(_DEFAULTS.project_name, '--project-name'),
     service_name: str = typer.Option(_DEFAULTS.service_name, '--service-name'),
-    container_name: str = typer.Option(_DEFAULTS.container_name, '--container-name'),
     report_path: str = typer.Option(_DEFAULTS.report_path, '--report-path'),
     state_path: str = typer.Option(_DEFAULTS.state_path, '--state-path'),
     max_heartbeat_age_seconds: int = typer.Option(
@@ -124,7 +123,6 @@ def run(  # noqa: PLR0913
         env_file=env_file,
         project_name=project_name,
         service_name=service_name,
-        container_name=container_name,
         report_path=report_path,
         state_path=state_path,
         max_heartbeat_age_seconds=max_heartbeat_age_seconds,
@@ -196,7 +194,7 @@ def _run(args: SimpleNamespace) -> int:
         max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds)
     )
     docker_status = _collect_docker_status(
-        container_name=str(args.container_name),
+        service_name=str(args.service_name),
         compose_file=compose_file,
         env_file=env_file,
         project_name=str(args.project_name),
@@ -218,7 +216,10 @@ def _run(args: SimpleNamespace) -> int:
         root=root,
         runtime_selected=runtime_selected,
         docker_status=docker_status,
-        container_name=str(args.container_name),
+        service_name=str(args.service_name),
+        compose_file=compose_file,
+        env_file=env_file,
+        project_name=str(args.project_name),
         timeout_seconds=int(args.docker_timeout_seconds),
     )
     if (
@@ -367,7 +368,6 @@ def _dispatch_action(  # noqa: PLR0913
         env_file=env_file,
         project_name=str(args.project_name),
         service_name=str(args.service_name),
-        container_name=str(args.container_name),
         timeout_seconds=int(args.docker_timeout_seconds),
         build=bool(args.build),
         compose_available=bool(docker_probe.get('compose_available', False)),
@@ -404,7 +404,6 @@ def _dispatch_docker(  # noqa: PLR0913
     env_file: Optional[Path],
     project_name: str,
     service_name: str,
-    container_name: str,
     timeout_seconds: int,
     build: bool,
     compose_available: bool,
@@ -476,7 +475,7 @@ def _dispatch_docker(  # noqa: PLR0913
 
     if action == 'status':
         status = _collect_docker_status(
-            container_name=container_name,
+            service_name=service_name,
             compose_file=compose_file,
             env_file=env_file,
             project_name=project_name,
@@ -495,7 +494,7 @@ def _dispatch_docker(  # noqa: PLR0913
 
     if action == 'reap-orphans':
         status = _collect_docker_status(
-            container_name=container_name,
+            service_name=service_name,
             compose_file=compose_file,
             env_file=env_file,
             project_name=project_name,
@@ -505,7 +504,10 @@ def _dispatch_docker(  # noqa: PLR0913
             return {'exit_code': 0, 'issues': [], 'details': {'message': 'container_not_running'}}
         result = _docker_exec_autonomy_service(
             root=root,
-            container_name=container_name,
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            service_name=service_name,
             timeout_seconds=timeout_seconds,
             action='reap-orphans',
             args=args,
@@ -516,7 +518,7 @@ def _dispatch_docker(  # noqa: PLR0913
 
     if action == 'doctor':
         status = _collect_docker_status(
-            container_name=container_name,
+            service_name=service_name,
             compose_file=compose_file,
             env_file=env_file,
             project_name=project_name,
@@ -531,7 +533,10 @@ def _dispatch_docker(  # noqa: PLR0913
         if bool(status.get('running')):
             inner = _docker_exec_autonomy_service(
                 root=root,
-                container_name=container_name,
+                compose_file=compose_file,
+                env_file=env_file,
+                project_name=project_name,
+                service_name=service_name,
                 timeout_seconds=timeout_seconds,
                 action='doctor',
                 args=args,
@@ -568,7 +573,10 @@ def _dispatch_docker(  # noqa: PLR0913
         return {'exit_code': 1, 'issues': ['docker_recover_up_failed'], 'details': {'up': up}}
     doctor = _docker_exec_autonomy_service(
         root=root,
-        container_name=container_name,
+        compose_file=compose_file,
+        env_file=env_file,
+        project_name=project_name,
+        service_name=service_name,
         timeout_seconds=timeout_seconds,
         action='doctor',
         args=args,
@@ -625,15 +633,17 @@ def _probe_docker(*, timeout_seconds: int) -> Dict[str, object]:
 
 def _collect_docker_status(
     *,
-    container_name: str,
+    service_name: str,
     compose_file: Path,
     env_file: Optional[Path],
     project_name: str,
     timeout_seconds: int,
 ) -> Dict[str, object]:
-    """Collect docker runtime status by inspect + compose ps."""
+    """Collect docker runtime status by compose service + inspect."""
     status = {
-        'container_name': container_name,
+        'service_name': service_name,
+        'container_name': '',
+        'container_id': '',
         'compose_file': str(compose_file),
         'exists': False,
         'running': False,
@@ -643,28 +653,6 @@ def _collect_docker_status(
         'orphan_containers': [],
         'compose_ps': '',
     }
-    inspect = _safe_run_command(
-        ['docker', 'inspect', container_name, '--format', '{{json .State}}'],
-        timeout_seconds=timeout_seconds,
-    )
-    if int(inspect.get('returncode', 1)) == 0:
-        raw = str(inspect.get('stdout') or '').strip()
-        try:
-            payload = json.loads(raw) if raw else {}
-        except ValueError:
-            payload = {}
-        running = bool(payload.get('Running'))
-        health = payload.get('Health') or {}
-        health_status = str(health.get('Status') or 'none')
-        status.update(
-            {
-                'exists': True,
-                'running': running,
-                'healthy': running and health_status in {'healthy', 'none'},
-                'state_status': str(payload.get('Status') or ('running' if running else 'unknown')),
-                'health_status': health_status,
-            }
-        )
     compose_ps = _safe_run_command(
         [
             *_compose_base_args(
@@ -681,6 +669,64 @@ def _collect_docker_status(
     status['compose_ps'] = output.strip()
     if int(compose_ps.get('returncode', 1)) == 0:
         status['orphan_containers'] = _parse_orphans(output)
+
+    container_id_probe = _safe_run_command(
+        [
+            *_compose_base_args(
+                compose_file=compose_file,
+                env_file=env_file,
+                project_name=project_name,
+            ),
+            'ps',
+            '--all',
+            '-q',
+            service_name,
+        ],
+        timeout_seconds=timeout_seconds,
+    )
+    if int(container_id_probe.get('returncode', 1)) != 0:
+        return status
+
+    container_ids = [
+        line.strip() for line in str(container_id_probe.get('stdout') or '').splitlines() if line.strip()
+    ]
+    if not container_ids:
+        return status
+
+    container_id = container_ids[0]
+    status['container_id'] = container_id
+
+    name_probe = _safe_run_command(
+        ['docker', 'inspect', container_id, '--format', '{{.Name}}'],
+        timeout_seconds=timeout_seconds,
+    )
+    if int(name_probe.get('returncode', 1)) == 0:
+        status['container_name'] = str(name_probe.get('stdout') or '').strip().lstrip('/')
+
+    inspect = _safe_run_command(
+        ['docker', 'inspect', container_id, '--format', '{{json .State}}'],
+        timeout_seconds=timeout_seconds,
+    )
+    if int(inspect.get('returncode', 1)) != 0:
+        return status
+
+    raw = str(inspect.get('stdout') or '').strip()
+    try:
+        payload = json.loads(raw) if raw else {}
+    except ValueError:
+        payload = {}
+    running = bool(payload.get('Running'))
+    health = payload.get('Health') or {}
+    health_status = str(health.get('Status') or 'none')
+    status.update(
+        {
+            'exists': True,
+            'running': running,
+            'healthy': running and health_status in {'healthy', 'none'},
+            'state_status': str(payload.get('Status') or ('running' if running else 'unknown')),
+            'health_status': health_status,
+        }
+    )
     return status
 
 
@@ -689,7 +735,10 @@ def _collect_docker_ci_toolchain_status(
     root: Path,
     runtime_selected: str,
     docker_status: Dict[str, object],
-    container_name: str,
+    compose_file: Path,
+    env_file: Optional[Path],
+    project_name: str,
+    service_name: str,
     timeout_seconds: int,
 ) -> Dict[str, object]:
     """Collect CI-emulation toolchain readiness from running docker runtime."""
@@ -723,12 +772,24 @@ def _collect_docker_ci_toolchain_status(
         "data['ci_emulation_ready']=bool(data['act_ready'] and data['gitlab_ready']);"
         'print(json.dumps(data, ensure_ascii=True))'
     )
-    command = ['docker', 'exec', container_name, 'python', '-c', probe_code]
+    command = [
+        *_compose_base_args(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+        ),
+        'exec',
+        '-T',
+        service_name,
+        'python',
+        '-c',
+        probe_code,
+    ]
     result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
     if int(result.get('returncode', 1)) != 0:
         return {
             'checked': False,
-            'reason': 'docker_exec_failed',
+            'reason': 'docker_compose_exec_failed',
             'ci_emulation_ready': False,
             'availability': {},
             'command': command,
@@ -800,13 +861,32 @@ def _docker_up(  # noqa: PLR0913
     command.append(service_name)
     result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
     code = int(result.get('returncode', 1))
-    return {
+    payload = {
         'exit_code': code,
         'issues': [] if code == 0 else ['docker_compose_up_failed'],
         'command': command,
         'stdout': result.get('stdout', ''),
         'stderr': result.get('stderr', ''),
     }
+    if code == 0:
+        prune = _safe_run_command(
+            [
+                sys.executable,
+                '-m',
+                'scripts.maintenance.prune_autonomy_dangling_images',
+                '--mode',
+                'prune',
+                '--project-name',
+                project_name,
+            ],
+            cwd=root,
+            timeout_seconds=timeout_seconds,
+        )
+        payload['post_up_prune'] = prune
+        if int(prune.get('returncode', 1)) != 0:
+            payload['exit_code'] = 1
+            payload['issues'] = ['docker_post_up_image_prune_failed']
+    return payload
 
 
 def _docker_down(
@@ -839,16 +919,24 @@ def _docker_down(
 def _docker_exec_autonomy_service(
     *,
     root: Path,
-    container_name: str,
+    compose_file: Path,
+    env_file: Optional[Path],
+    project_name: str,
+    service_name: str,
     timeout_seconds: int,
     action: str,
     args: SimpleNamespace,
 ) -> Dict[str, object]:
-    """Execute manage_autonomy_service inside container."""
+    """Execute manage_autonomy_service inside runtime service."""
     command = [
-        'docker',
+        *_compose_base_args(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+        ),
         'exec',
-        container_name,
+        '-T',
+        service_name,
         'python',
         '-m',
         'scripts.maintenance.manage_autonomy_service',

@@ -16,9 +16,19 @@
       }
     },
     "docs-mcp-server": {
-      "url": "http://localhost:6280/sse",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@arabold/docs-mcp-server@2.0.4",
+        "mcp",
+        "--protocol",
+        "stdio",
+        "--read-only",
+        "--store-path",
+        "C:/Users/Administrator/projects/di-effect/var/tools/mcp/docs"
+      ],
       "_meta": {
-        "description": "Grounded local docs index over SSE (run @arabold/docs-mcp-server@2.0.4 separately).",
+        "description": "Grounded local docs MCP command (stdio, read-only).",
         "priority": "P1"
       }
     }

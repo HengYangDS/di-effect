@@ -102,7 +102,19 @@ def test_sync_examples_writes_and_check_passes(tmp_path: Path):
         '_comment': 'Docs overlay additions.',
         'mcpServers': {
             'context7': {'env': {'CONTEXT7_API_KEY': '${CONTEXT7_API_KEY}'}},
-            'docs-mcp-server': {'url': 'http://localhost:6280/sse'},
+            'docs-mcp-server': {
+                'command': 'npx',
+                'args': [
+                    '-y',
+                    '@arabold/docs-mcp-server@2.0.4',
+                    'mcp',
+                    '--protocol',
+                    'stdio',
+                    '--read-only',
+                    '--store-path',
+                    '${REPO_ROOT}/var/tools/mcp/docs',
+                ],
+            },
         },
     }
     write_text(
@@ -147,7 +159,9 @@ def test_sync_examples_check_detects_drift(tmp_path: Path):
         json.dumps(
             {
                 '_comment': 'Skills overlay additions.',
-                'mcpServers': {'skills-search': {'url': 'https://skills-sh.run.mcp.com.ai/mcp'}},
+                'mcpServers': {
+                    'skills-search': {'command': 'npx', 'args': ['-y', 'skills-search-mcp@0.2.0']}
+                },
             },
             indent=2,
         ),

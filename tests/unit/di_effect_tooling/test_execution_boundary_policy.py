@@ -17,9 +17,9 @@ from di_effect_tooling.repo import execution_boundary_policy
 def test_defaults_are_loaded():
     assert Path('justfile') == execution_boundary_policy.JUSTFILE_PATH
     assert 'policy' in execution_boundary_policy.DOCKER_REQUIRED_RECIPES
-    assert execution_boundary_policy.DOCKER_GATE_DEFAULT_SERVICE == 'dev-gate'
-    assert 'ci-gate' in execution_boundary_policy.DOCKER_GATE_SERVICES
-    assert execution_boundary_policy.RECIPE_DOCKER_SERVICE_MAP['ci'] == 'ci-gate'
+    assert execution_boundary_policy.DOCKER_GATE_DEFAULT_SERVICE == 'gate-dev'
+    assert 'gate-ci' in execution_boundary_policy.DOCKER_GATE_SERVICES
+    assert execution_boundary_policy.RECIPE_DOCKER_SERVICE_MAP['ci'] == 'gate-ci'
     assert execution_boundary_policy.UNATTENDED_POLICY_EXPECTED['branch_strategy'] == 'task'
 
 
@@ -37,11 +37,11 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '',
                 '[recipes]',
                 'docker_required = ["lint", "ci"]',
-                'gate_default_service = "dev-gate"',
-                'gate_services = ["dev-gate", "ci-gate"]',
+                'gate_default_service = "gate-dev"',
+                'gate_services = ["gate-dev", "gate-ci"]',
                 '',
                 '[recipes.service_map]',
-                'ci = "ci-gate"',
+                'ci = "gate-ci"',
                 '',
                 '[markers.pre_commit]',
                 'required = ["TOKEN_A"]',
@@ -70,9 +70,9 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert Path('scripts/custom_ci.py') == module.CI_PIPELINE_PATH
         assert Path('policy/unattended.toml') == module.UNATTENDED_GIT_POLICY_PATH
         assert module.DOCKER_REQUIRED_RECIPES == ('lint', 'ci')
-        assert module.DOCKER_GATE_DEFAULT_SERVICE == 'dev-gate'
-        assert module.DOCKER_GATE_SERVICES == ('dev-gate', 'ci-gate')
-        assert module.RECIPE_DOCKER_SERVICE_MAP == {'ci': 'ci-gate'}
+        assert module.DOCKER_GATE_DEFAULT_SERVICE == 'gate-dev'
+        assert module.DOCKER_GATE_SERVICES == ('gate-dev', 'gate-ci')
+        assert module.RECIPE_DOCKER_SERVICE_MAP == {'ci': 'gate-ci'}
         assert module.PRE_COMMIT_REQUIRED_MARKERS == ('TOKEN_A',)
         assert module.PRE_PUSH_REQUIRED_MARKERS == ('TOKEN_B',)
         assert module.CI_PIPELINE_REQUIRED_MARKERS == ('TOKEN_C',)

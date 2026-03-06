@@ -52,8 +52,7 @@ def test_dispatch_docker_start_requires_compose_plugin(tmp_path: Path) -> None:
         compose_file=compose_file,
         env_file=None,
         project_name='demo',
-        service_name='autonomy-runtime',
-        container_name='demo-runtime',
+        service_name='runtime',
         timeout_seconds=5,
         build=False,
         compose_available=False,
@@ -99,8 +98,7 @@ def test_dispatch_docker_doctor_does_not_require_compose_plugin(
         compose_file=compose_file,
         env_file=None,
         project_name='demo',
-        service_name='autonomy-runtime',
-        container_name='demo-runtime',
+        service_name='runtime',
         timeout_seconds=5,
         build=False,
         compose_available=False,
@@ -109,3 +107,31 @@ def test_dispatch_docker_doctor_does_not_require_compose_plugin(
     )
     assert payload['exit_code'] == 0
     assert payload['issues'] == []
+
+
+def test_docker_up_marks_failure_when_post_up_prune_fails(
+    monkeypatch, tmp_path: Path
+) -> None:
+    responses = [
+        {'returncode': 0, 'stdout': 'up-ok', 'stderr': ''},
+        {'returncode': 1, 'stdout': '', 'stderr': 'prune-failed'},
+    ]
+
+    def fake_safe_run(command, *, cwd=None, timeout_seconds=0):  # noqa: ARG001
+        _ = command
+        return responses.pop(0)
+
+    monkeypatch.setattr(module, '_safe_run_command', fake_safe_run)
+
+    payload = module._docker_up(  # noqa: SLF001
+        root=tmp_path,
+        compose_file=tmp_path / 'docker-compose.yml',
+        env_file=None,
+        project_name='di-effect-autonomy',
+        service_name='runtime',
+        build=False,
+        timeout_seconds=10,
+    )
+    assert payload['exit_code'] == 1
+    assert payload['issues'] == ['docker_post_up_image_prune_failed']
+    assert int(payload['post_up_prune']['returncode']) == 1

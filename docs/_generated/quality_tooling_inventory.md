@@ -197,10 +197,10 @@
 
 | Recipe | Command | Tool |
 | --- | --- | --- |
-| `act` | `just docker-gate-up ci-gate` | `just` |
-| `act` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_act"` | `scripts.run.run_act` |
-| `act-args` | `just docker-gate-up ci-gate` | `just` |
-| `act-args` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_act {{ args }}"` | `scripts.run.run_act` |
+| `act` | `just docker-gate-up gate-ci` | `just` |
+| `act` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_act"` | `scripts.run.run_act` |
+| `act-args` | `just docker-gate-up gate-ci` | `just` |
+| `act-args` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_act {{ args }}"` | `scripts.run.run_act` |
 | `agentic-hardening` | `just docker-gate-up` | `just` |
 | `agentic-hardening` | `just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile hardening"` | `scripts.run.run_agentic_workflow` |
 | `agentic-quick` | `just docker-gate-up` | `just` |
@@ -210,34 +210,34 @@
 | `autonomy-doctor` | `python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation` | `scripts.maintenance.manage_autonomy_runtime` |
 | `autonomy-host-runtime-residue-check` | `python -m scripts.maintenance.cleanup_host_runtime_residue --strict` | `scripts.maintenance.cleanup_host_runtime_residue` |
 | `check` |  |  |
-| `ci` | `just docker-gate-up ci-gate` | `just` |
-| `ci` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full"` | `scripts.run.run_ci_pipeline` |
-| `ci-autofix` | `just docker-gate-up ci-gate` | `just` |
-| `ci-autofix` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform"` | `scripts.run.run_ci_pipeline` |
-| `ci-autopilot-detect` | `just docker-gate-up ci-gate` | `just` |
-| `ci-autopilot-detect` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-discover-skill-opportunities"` | `scripts.run.run_ci_pipeline` |
-| `ci-autopilot-sync` | `just docker-gate-up ci-gate` | `just` |
-| `ci-autopilot-sync` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks"` | `scripts.run.run_ci_pipeline` |
-| `ci-emulators` | `just docker-gate-up ci-gate` | `just` |
-| `ci-emulators` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_emulators --mode both"` | `scripts.run.run_ci_emulators` |
-| `ci-emulators-check` | `just docker-gate-up ci-gate` | `just` |
-| `ci-emulators-check` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_emulators --mode check"` | `scripts.run.run_ci_emulators` |
-| `ci-emulators-github` | `just docker-gate-up ci-gate` | `just` |
-| `ci-emulators-github` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_emulators --mode github"` | `scripts.run.run_ci_emulators` |
-| `ci-emulators-github-matrix` | `just docker-gate-up ci-gate` | `just` |
-| `ci-emulators-github-matrix` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_emulators --mode github --act-workflow .config/ci/act.local.matrix.yml"` | `scripts.run.run_ci_emulators` |
-| `ci-emulators-gitlab` | `just docker-gate-up ci-gate` | `just` |
-| `ci-emulators-gitlab` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_emulators --mode gitlab"` | `scripts.run.run_ci_emulators` |
-| `ci-emulators-gitlab-matrix` | `just docker-gate-up ci-gate` | `just` |
-| `ci-emulators-gitlab-matrix` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"` | `scripts.run.run_ci_emulators` |
-| `ci-emulators-matrix` | `just docker-gate-up ci-gate` | `just` |
-| `ci-emulators-matrix` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"` | `scripts.run.run_ci_emulators` |
-| `ci-fast` | `just docker-gate-up ci-gate` | `just` |
-| `ci-fast` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode fast"` | `scripts.run.run_ci_pipeline` |
-| `ci-strict` | `just docker-gate-up ci-gate` | `just` |
-| `ci-strict` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"` | `scripts.run.run_ci_pipeline` |
-| `ci-strict-fastlocal` | `just docker-gate-up ci-gate` | `just` |
-| `ci-strict-fastlocal` | `just docker-gate-exec ci-gate args="env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode fast --check-hosted-templates --hosted-templates-require-present"` | `scripts.run.run_ci_pipeline` |
+| `ci` | `just docker-gate-up gate-ci` | `just` |
+| `ci` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full"` | `scripts.run.run_ci_pipeline` |
+| `ci-autofix` | `just docker-gate-up gate-ci` | `just` |
+| `ci-autofix` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform"` | `scripts.run.run_ci_pipeline` |
+| `ci-autopilot-detect` | `just docker-gate-up gate-ci` | `just` |
+| `ci-autopilot-detect` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-discover-skill-opportunities"` | `scripts.run.run_ci_pipeline` |
+| `ci-autopilot-sync` | `just docker-gate-up gate-ci` | `just` |
+| `ci-autopilot-sync` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks"` | `scripts.run.run_ci_pipeline` |
+| `ci-emulators` | `just docker-gate-up gate-ci` | `just` |
+| `ci-emulators` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both"` | `scripts.run.run_ci_emulators` |
+| `ci-emulators-check` | `just docker-gate-up gate-ci` | `just` |
+| `ci-emulators-check` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode check"` | `scripts.run.run_ci_emulators` |
+| `ci-emulators-github` | `just docker-gate-up gate-ci` | `just` |
+| `ci-emulators-github` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode github"` | `scripts.run.run_ci_emulators` |
+| `ci-emulators-github-matrix` | `just docker-gate-up gate-ci` | `just` |
+| `ci-emulators-github-matrix` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode github --act-workflow .config/ci/act.local.matrix.yml"` | `scripts.run.run_ci_emulators` |
+| `ci-emulators-gitlab` | `just docker-gate-up gate-ci` | `just` |
+| `ci-emulators-gitlab` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode gitlab"` | `scripts.run.run_ci_emulators` |
+| `ci-emulators-gitlab-matrix` | `just docker-gate-up gate-ci` | `just` |
+| `ci-emulators-gitlab-matrix` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"` | `scripts.run.run_ci_emulators` |
+| `ci-emulators-matrix` | `just docker-gate-up gate-ci` | `just` |
+| `ci-emulators-matrix` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"` | `scripts.run.run_ci_emulators` |
+| `ci-fast` | `just docker-gate-up gate-ci` | `just` |
+| `ci-fast` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode fast"` | `scripts.run.run_ci_pipeline` |
+| `ci-strict` | `just docker-gate-up gate-ci` | `just` |
+| `ci-strict` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"` | `scripts.run.run_ci_pipeline` |
+| `ci-strict-fastlocal` | `just docker-gate-up gate-ci` | `just` |
+| `ci-strict-fastlocal` | `just docker-gate-exec gate-ci args="env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode fast --check-hosted-templates --hosted-templates-require-present"` | `scripts.run.run_ci_pipeline` |
 | `ci-templates-check` | `just docker-gate-up` | `just` |
 | `ci-templates-check` | `just docker-gate-exec args="python -m scripts.sync.sync_ci_templates --target github,gitlab --check"` | `scripts.sync.sync_ci_templates` |
 | `ci-templates-check` | `just docker-gate-exec args="python -m scripts.checks.check_ci_template_consistency"` | `scripts.checks.check_ci_template_consistency` |
@@ -247,23 +247,23 @@
 | `cross-platform-check` | `just docker-gate-exec args="python -m scripts.checks.check_cross_platform_compat"` | `scripts.checks.check_cross_platform_compat` |
 | `cross-platform-fix` | `just docker-gate-up` | `just` |
 | `cross-platform-fix` | `just docker-gate-exec args="python -m scripts.checks.check_cross_platform_compat --fix"` | `scripts.checks.check_cross_platform_compat` |
-| `data-platform` | `just docker-gate-up docs-gate` | `just` |
-| `data-platform` | `just docker-gate-exec docs-gate args="python -m scripts.run.run_data_platform_examples"` | `scripts.run.run_data_platform_examples` |
-| `doc-checks-fast` | `just docker-gate-up docs-gate` | `just` |
-| `doc-checks-fast` | `just docker-gate-exec docs-gate args="python -m scripts.run.run_doc_checks_fast"` | `scripts.run.run_doc_checks_fast` |
-| `docker-ci-emulators` | `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators both` | `docker` |
-| `docker-ci-emulators-check` | `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators check` | `docker` |
-| `docker-ci-emulators-github-matrix` | `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml` | `docker` |
-| `docker-ci-emulators-gitlab-matrix` | `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml` | `docker` |
-| `docker-ci-emulators-matrix` | `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml` | `docker` |
-| `docker-ci-fast` | `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-parity fast` | `docker` |
-| `docker-ci-full` | `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-parity full` | `docker` |
-| `docker-gate-exec` | `python -c "import shlex, subprocess; svc='{{ service }}'.strip(); raw='{{ args }}'.strip(); svc=svc[8:] if svc.startswith('service=') else svc; svc, raw=('dev-gate', svc[5:]) if (not raw and svc.startswith('args=')) else (svc, raw); raw=raw[5:] if raw.startswith('args=') else raw; svc='dev-gate' if not svc else svc; (_ for _ in ()).throw(SystemExit('Error: docker-gate-exec requires a command string.')) if not raw else None; cmd=['docker','compose','-f','{{ docker_gate_compose_file }}','exec','-T',svc,*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"` | `python` |
-| `docker-gate-up` | `python -c "import subprocess; base=['docker','compose','-f','{{ docker_gate_compose_file }}']; svc='{{ service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))"` | `python` |
-| `docs` | `just docker-gate-up docs-gate` | `just` |
-| `docs` | `just docker-gate-exec docs-gate args="python -m scripts.run.run_docs"` | `scripts.run.run_docs` |
-| `examples` | `just docker-gate-up docs-gate` | `just` |
-| `examples` | `just docker-gate-exec docs-gate args="python -m scripts.run.run_examples"` | `scripts.run.run_examples` |
+| `data-platform` | `just docker-gate-up gate-docs` | `just` |
+| `data-platform` | `just docker-gate-exec gate-docs args="python -m scripts.run.run_data_platform_examples"` | `scripts.run.run_data_platform_examples` |
+| `doc-checks-fast` | `just docker-gate-up gate-docs` | `just` |
+| `doc-checks-fast` | `just docker-gate-exec gate-docs args="python -m scripts.run.run_doc_checks_fast"` | `scripts.run.run_doc_checks_fast` |
+| `docker-ci-emulators` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both` | `docker` |
+| `docker-ci-emulators-check` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check` | `docker` |
+| `docker-ci-emulators-github-matrix` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml` | `docker` |
+| `docker-ci-emulators-gitlab-matrix` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml` | `docker` |
+| `docker-ci-emulators-matrix` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml` | `docker` |
+| `docker-ci-fast` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity fast` | `docker` |
+| `docker-ci-full` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity full` | `docker` |
+| `docker-gate-exec` | `python -c "import shlex, subprocess; svc='{{ service }}'.strip(); raw='{{ args }}'.strip(); svc=svc[8:] if svc.startswith('service=') else svc; svc, raw=('gate-dev', svc[5:]) if (not raw and svc.startswith('args=')) else (svc, raw); raw=raw[5:] if raw.startswith('args=') else raw; svc='gate-dev' if not svc else svc; (_ for _ in ()).throw(SystemExit('Error: docker-gate-exec requires a command string.')) if not raw else None; cmd=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}','exec','-T',svc,*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"` | `python` |
+| `docker-gate-up` | `python -c "import subprocess; base=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}']; svc='{{ service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))"` | `python` |
+| `docs` | `just docker-gate-up gate-docs` | `just` |
+| `docs` | `just docker-gate-exec gate-docs args="python -m scripts.run.run_docs"` | `scripts.run.run_docs` |
+| `examples` | `just docker-gate-up gate-docs` | `just` |
+| `examples` | `just docker-gate-exec gate-docs args="python -m scripts.run.run_examples"` | `scripts.run.run_examples` |
 | `format` | `just docker-gate-up` | `just` |
 | `format` | `just docker-gate-exec args="python -m scripts.checks.check_section_governance --fix"` | `scripts.checks.check_section_governance` |
 | `format` | `just docker-gate-exec args="python -m pre_commit run pretty-format-ini --all-files"` | `pre_commit` |
@@ -272,12 +272,12 @@
 | `format-check` | `just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"` | `scripts.checks.check_section_governance` |
 | `format-check` | `just docker-gate-exec args="python -m pre_commit run pretty-format-ini-check --all-files"` | `pre_commit` |
 | `format-check` | `just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"` | `ruff` |
-| `gitlab-ci-local` | `just docker-gate-up ci-gate` | `just` |
-| `gitlab-ci-local` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_gitlab_ci_local"` | `scripts.run.run_gitlab_ci_local` |
-| `gitlab-ci-local-args` | `just docker-gate-up ci-gate` | `just` |
-| `gitlab-ci-local-args` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_gitlab_ci_local {{ args }}"` | `scripts.run.run_gitlab_ci_local` |
-| `gitleaks` | `just docker-gate-up security-gate` | `just` |
-| `gitleaks` | `just docker-gate-exec security-gate args="python -m scripts.run.run_gitleaks_local"` | `scripts.run.run_gitleaks_local` |
+| `gitlab-ci-local` | `just docker-gate-up gate-ci` | `just` |
+| `gitlab-ci-local` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_gitlab_ci_local"` | `scripts.run.run_gitlab_ci_local` |
+| `gitlab-ci-local-args` | `just docker-gate-up gate-ci` | `just` |
+| `gitlab-ci-local-args` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_gitlab_ci_local {{ args }}"` | `scripts.run.run_gitlab_ci_local` |
+| `gitleaks` | `just docker-gate-up gate-security` | `just` |
+| `gitleaks` | `just docker-gate-exec gate-security args="python -m scripts.run.run_gitleaks_local"` | `scripts.run.run_gitleaks_local` |
 | `governance-mapping` | `just docker-gate-up` | `just` |
 | `governance-mapping` | `just docker-gate-exec args="python -m scripts.generate.generate_governance_mapping"` | `scripts.generate.generate_governance_mapping` |
 | `governance-scorecard` | `just docker-gate-up` | `just` |
@@ -296,8 +296,8 @@
 | `lock-optional-pydantic2-governance` | `uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-governance.txt -o .config/requirements/requirements-optional-pydantic2-governance.lock` | `uv` |
 | `markdown-compact-metrics-check` | `just docker-gate-up` | `just` |
 | `markdown-compact-metrics-check` | `just docker-gate-exec args="python -m scripts.maintenance.normalize_markdown_compact_metrics --check docs examples README.md"` | `scripts.maintenance.normalize_markdown_compact_metrics` |
-| `matrix` | `just docker-gate-up ci-gate` | `just` |
-| `matrix` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_matrix_tests"` | `scripts.run.run_matrix_tests` |
+| `matrix` | `just docker-gate-up gate-ci` | `just` |
+| `matrix` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_matrix_tests"` | `scripts.run.run_matrix_tests` |
 | `optional-install-pydantic2-governance` | `python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-governance.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-governance.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"` | `python` |
 | `p0-p13-rollout` | `just p0-p6-rollout` | `just` |
 | `p0-p13-rollout` | `just p7-single-agent-planning` | `just` |
@@ -346,28 +346,28 @@
 | `style-opportunities` | `just docker-gate-exec args="python -m scripts.maintenance.style_opportunity_autopilot --strict"` | `scripts.maintenance.style_opportunity_autopilot` |
 | `style-opportunities-apply` | `just docker-gate-up` | `just` |
 | `style-opportunities-apply` | `just docker-gate-exec args="python -m scripts.maintenance.style_opportunity_autopilot --apply --strict"` | `scripts.maintenance.style_opportunity_autopilot` |
-| `test` | `just docker-gate-up ci-gate` | `just` |
-| `test` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tests"` | `scripts.run.run_tests` |
-| `test-allure` | `just docker-gate-up ci-gate` | `just` |
-| `test-allure` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tests --allure --allure-single-file"` | `scripts.run.run_tests` |
-| `test-changed` | `just docker-gate-up ci-gate` | `just` |
-| `test-changed` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_changed_tests"` | `scripts.run.run_changed_tests` |
-| `test-changed-fast` | `just docker-gate-up ci-gate` | `just` |
-| `test-changed-fast` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_changed_tests --fast"` | `scripts.run.run_changed_tests` |
-| `test-e2e` | `just docker-gate-up ci-gate` | `just` |
-| `test-e2e` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tests --pytest-args tests/e2e"` | `scripts.run.run_tests` |
-| `test-fast` | `just docker-gate-up ci-gate` | `just` |
-| `test-fast` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tests --fast"` | `scripts.run.run_tests` |
-| `test-integration` | `just docker-gate-up ci-gate` | `just` |
-| `test-integration` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tests --pytest-args tests/integration"` | `scripts.run.run_tests` |
-| `test-property` | `just docker-gate-up ci-gate` | `just` |
-| `test-property` | `just docker-gate-exec ci-gate args="bash -lc \"DI_EFFECT_PROPERTY_TESTS=1 python -m scripts.run.run_tests --pytest-args tests/property\""` | `scripts.run.run_tests` |
-| `test-unit` | `just docker-gate-up ci-gate` | `just` |
-| `test-unit` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tests --pytest-args tests/unit"` | `scripts.run.run_tests` |
-| `tox-matrix-docker` | `just docker-gate-up ci-gate` | `just` |
-| `tox-matrix-docker` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tox_docker_matrix"` | `scripts.run.run_tox_docker_matrix` |
-| `tox-matrix-docker-args` | `just docker-gate-up ci-gate` | `just` |
-| `tox-matrix-docker-args` | `just docker-gate-exec ci-gate args="python -m scripts.run.run_tox_docker_matrix {{ args }}"` | `scripts.run.run_tox_docker_matrix` |
+| `test` | `just docker-gate-up gate-ci` | `just` |
+| `test` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tests"` | `scripts.run.run_tests` |
+| `test-allure` | `just docker-gate-up gate-ci` | `just` |
+| `test-allure` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --allure --allure-single-file"` | `scripts.run.run_tests` |
+| `test-changed` | `just docker-gate-up gate-ci` | `just` |
+| `test-changed` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_changed_tests"` | `scripts.run.run_changed_tests` |
+| `test-changed-fast` | `just docker-gate-up gate-ci` | `just` |
+| `test-changed-fast` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_changed_tests --fast"` | `scripts.run.run_changed_tests` |
+| `test-e2e` | `just docker-gate-up gate-ci` | `just` |
+| `test-e2e` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --pytest-args tests/e2e"` | `scripts.run.run_tests` |
+| `test-fast` | `just docker-gate-up gate-ci` | `just` |
+| `test-fast` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --fast"` | `scripts.run.run_tests` |
+| `test-integration` | `just docker-gate-up gate-ci` | `just` |
+| `test-integration` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --pytest-args tests/integration"` | `scripts.run.run_tests` |
+| `test-property` | `just docker-gate-up gate-ci` | `just` |
+| `test-property` | `just docker-gate-exec gate-ci args="bash -lc \"DI_EFFECT_PROPERTY_TESTS=1 python -m scripts.run.run_tests --pytest-args tests/property\""` | `scripts.run.run_tests` |
+| `test-unit` | `just docker-gate-up gate-ci` | `just` |
+| `test-unit` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --pytest-args tests/unit"` | `scripts.run.run_tests` |
+| `tox-matrix-docker` | `just docker-gate-up gate-ci` | `just` |
+| `tox-matrix-docker` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tox_docker_matrix"` | `scripts.run.run_tox_docker_matrix` |
+| `tox-matrix-docker-args` | `just docker-gate-up gate-ci` | `just` |
+| `tox-matrix-docker-args` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tox_docker_matrix {{ args }}"` | `scripts.run.run_tox_docker_matrix` |
 | `ty-baseline-check` | `just docker-gate-up` | `just` |
 | `ty-baseline-check` | `just docker-gate-exec args="python -m scripts.checks.check_ty_baseline"` | `scripts.checks.check_ty_baseline` |
 | `ty-baseline-refresh` | `just docker-gate-up` | `just` |

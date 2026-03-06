@@ -7,11 +7,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_act\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_act\"",
             "tool": "scripts.run.run_act"
           }
         ],
@@ -20,11 +20,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_act {{ args }}\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_act {{ args }}\"",
             "tool": "scripts.run.run_act"
           }
         ],
@@ -94,11 +94,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_pipeline --mode full\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_pipeline --mode full\"",
             "tool": "scripts.run.run_ci_pipeline"
           }
         ],
@@ -107,11 +107,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform\"",
             "tool": "scripts.run.run_ci_pipeline"
           }
         ],
@@ -120,11 +120,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-discover-skill-opportunities\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-discover-skill-opportunities\"",
             "tool": "scripts.run.run_ci_pipeline"
           }
         ],
@@ -133,11 +133,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks\"",
             "tool": "scripts.run.run_ci_pipeline"
           }
         ],
@@ -146,11 +146,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_emulators --mode both\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_emulators --mode both\"",
             "tool": "scripts.run.run_ci_emulators"
           }
         ],
@@ -159,11 +159,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_emulators --mode check\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_emulators --mode check\"",
             "tool": "scripts.run.run_ci_emulators"
           }
         ],
@@ -172,11 +172,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_emulators --mode github\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_emulators --mode github\"",
             "tool": "scripts.run.run_ci_emulators"
           }
         ],
@@ -185,11 +185,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_emulators --mode github --act-workflow .config/ci/act.local.matrix.yml\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_emulators --mode github --act-workflow .config/ci/act.local.matrix.yml\"",
             "tool": "scripts.run.run_ci_emulators"
           }
         ],
@@ -198,11 +198,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_emulators --mode gitlab\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_emulators --mode gitlab\"",
             "tool": "scripts.run.run_ci_emulators"
           }
         ],
@@ -211,11 +211,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml\"",
             "tool": "scripts.run.run_ci_emulators"
           }
         ],
@@ -224,11 +224,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml\"",
             "tool": "scripts.run.run_ci_emulators"
           }
         ],
@@ -237,11 +237,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_pipeline --mode fast\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_pipeline --mode fast\"",
             "tool": "scripts.run.run_ci_pipeline"
           }
         ],
@@ -250,11 +250,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present\"",
             "tool": "scripts.run.run_ci_pipeline"
           }
         ],
@@ -263,11 +263,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode fast --check-hosted-templates --hosted-templates-require-present\"",
+            "command": "just docker-gate-exec gate-ci args=\"env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode fast --check-hosted-templates --hosted-templates-require-present\"",
             "tool": "scripts.run.run_ci_pipeline"
           }
         ],
@@ -332,11 +332,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up docs-gate",
+            "command": "just docker-gate-up gate-docs",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec docs-gate args=\"python -m scripts.run.run_data_platform_examples\"",
+            "command": "just docker-gate-exec gate-docs args=\"python -m scripts.run.run_data_platform_examples\"",
             "tool": "scripts.run.run_data_platform_examples"
           }
         ],
@@ -345,11 +345,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up docs-gate",
+            "command": "just docker-gate-up gate-docs",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec docs-gate args=\"python -m scripts.run.run_doc_checks_fast\"",
+            "command": "just docker-gate-exec gate-docs args=\"python -m scripts.run.run_doc_checks_fast\"",
             "tool": "scripts.run.run_doc_checks_fast"
           }
         ],
@@ -358,7 +358,7 @@
       {
         "commands": [
           {
-            "command": "docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators both",
+            "command": "docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both",
             "tool": "docker"
           }
         ],
@@ -367,7 +367,7 @@
       {
         "commands": [
           {
-            "command": "docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators check",
+            "command": "docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check",
             "tool": "docker"
           }
         ],
@@ -376,7 +376,7 @@
       {
         "commands": [
           {
-            "command": "docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml",
+            "command": "docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml",
             "tool": "docker"
           }
         ],
@@ -385,7 +385,7 @@
       {
         "commands": [
           {
-            "command": "docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml",
+            "command": "docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml",
             "tool": "docker"
           }
         ],
@@ -394,7 +394,7 @@
       {
         "commands": [
           {
-            "command": "docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml",
+            "command": "docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml",
             "tool": "docker"
           }
         ],
@@ -403,7 +403,7 @@
       {
         "commands": [
           {
-            "command": "docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-parity fast",
+            "command": "docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity fast",
             "tool": "docker"
           }
         ],
@@ -412,7 +412,7 @@
       {
         "commands": [
           {
-            "command": "docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec autonomy-runtime autonomy-ci-parity full",
+            "command": "docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity full",
             "tool": "docker"
           }
         ],
@@ -421,7 +421,7 @@
       {
         "commands": [
           {
-            "command": "python -c \"import shlex, subprocess; svc='{{ service }}'.strip(); raw='{{ args }}'.strip(); svc=svc[8:] if svc.startswith('service=') else svc; svc, raw=('dev-gate', svc[5:]) if (not raw and svc.startswith('args=')) else (svc, raw); raw=raw[5:] if raw.startswith('args=') else raw; svc='dev-gate' if not svc else svc; (_ for _ in ()).throw(SystemExit('Error: docker-gate-exec requires a command string.')) if not raw else None; cmd=['docker','compose','-f','{{ docker_gate_compose_file }}','exec','-T',svc,*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))\"",
+            "command": "python -c \"import shlex, subprocess; svc='{{ service }}'.strip(); raw='{{ args }}'.strip(); svc=svc[8:] if svc.startswith('service=') else svc; svc, raw=('gate-dev', svc[5:]) if (not raw and svc.startswith('args=')) else (svc, raw); raw=raw[5:] if raw.startswith('args=') else raw; svc='gate-dev' if not svc else svc; (_ for _ in ()).throw(SystemExit('Error: docker-gate-exec requires a command string.')) if not raw else None; cmd=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}','exec','-T',svc,*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))\"",
             "tool": "python"
           }
         ],
@@ -430,7 +430,7 @@
       {
         "commands": [
           {
-            "command": "python -c \"import subprocess; base=['docker','compose','-f','{{ docker_gate_compose_file }}']; svc='{{ service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))\"",
+            "command": "python -c \"import subprocess; base=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}']; svc='{{ service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))\"",
             "tool": "python"
           }
         ],
@@ -439,11 +439,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up docs-gate",
+            "command": "just docker-gate-up gate-docs",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec docs-gate args=\"python -m scripts.run.run_docs\"",
+            "command": "just docker-gate-exec gate-docs args=\"python -m scripts.run.run_docs\"",
             "tool": "scripts.run.run_docs"
           }
         ],
@@ -452,11 +452,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up docs-gate",
+            "command": "just docker-gate-up gate-docs",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec docs-gate args=\"python -m scripts.run.run_examples\"",
+            "command": "just docker-gate-exec gate-docs args=\"python -m scripts.run.run_examples\"",
             "tool": "scripts.run.run_examples"
           }
         ],
@@ -507,11 +507,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_gitlab_ci_local\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_gitlab_ci_local\"",
             "tool": "scripts.run.run_gitlab_ci_local"
           }
         ],
@@ -520,11 +520,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_gitlab_ci_local {{ args }}\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_gitlab_ci_local {{ args }}\"",
             "tool": "scripts.run.run_gitlab_ci_local"
           }
         ],
@@ -533,11 +533,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up security-gate",
+            "command": "just docker-gate-up gate-security",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec security-gate args=\"python -m scripts.run.run_gitleaks_local\"",
+            "command": "just docker-gate-exec gate-security args=\"python -m scripts.run.run_gitleaks_local\"",
             "tool": "scripts.run.run_gitleaks_local"
           }
         ],
@@ -653,11 +653,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_matrix_tests\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_matrix_tests\"",
             "tool": "scripts.run.run_matrix_tests"
           }
         ],
@@ -933,11 +933,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_tests\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_tests\"",
             "tool": "scripts.run.run_tests"
           }
         ],
@@ -946,11 +946,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_tests --allure --allure-single-file\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_tests --allure --allure-single-file\"",
             "tool": "scripts.run.run_tests"
           }
         ],
@@ -959,11 +959,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_changed_tests\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_changed_tests\"",
             "tool": "scripts.run.run_changed_tests"
           }
         ],
@@ -972,11 +972,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_changed_tests --fast\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_changed_tests --fast\"",
             "tool": "scripts.run.run_changed_tests"
           }
         ],
@@ -985,11 +985,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_tests --pytest-args tests/e2e\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_tests --pytest-args tests/e2e\"",
             "tool": "scripts.run.run_tests"
           }
         ],
@@ -998,11 +998,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_tests --fast\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_tests --fast\"",
             "tool": "scripts.run.run_tests"
           }
         ],
@@ -1011,11 +1011,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_tests --pytest-args tests/integration\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_tests --pytest-args tests/integration\"",
             "tool": "scripts.run.run_tests"
           }
         ],
@@ -1024,11 +1024,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"bash -lc \\\"DI_EFFECT_PROPERTY_TESTS=1 python -m scripts.run.run_tests --pytest-args tests/property\\\"\"",
+            "command": "just docker-gate-exec gate-ci args=\"bash -lc \\\"DI_EFFECT_PROPERTY_TESTS=1 python -m scripts.run.run_tests --pytest-args tests/property\\\"\"",
             "tool": "scripts.run.run_tests"
           }
         ],
@@ -1037,11 +1037,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_tests --pytest-args tests/unit\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_tests --pytest-args tests/unit\"",
             "tool": "scripts.run.run_tests"
           }
         ],
@@ -1050,11 +1050,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_tox_docker_matrix\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_tox_docker_matrix\"",
             "tool": "scripts.run.run_tox_docker_matrix"
           }
         ],
@@ -1063,11 +1063,11 @@
       {
         "commands": [
           {
-            "command": "just docker-gate-up ci-gate",
+            "command": "just docker-gate-up gate-ci",
             "tool": "just"
           },
           {
-            "command": "just docker-gate-exec ci-gate args=\"python -m scripts.run.run_tox_docker_matrix {{ args }}\"",
+            "command": "just docker-gate-exec gate-ci args=\"python -m scripts.run.run_tox_docker_matrix {{ args }}\"",
             "tool": "scripts.run.run_tox_docker_matrix"
           }
         ],

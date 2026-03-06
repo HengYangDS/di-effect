@@ -72,45 +72,45 @@ or `just ci` when task runners are available).
 - GitHub Actions local emulator (Docker gate):
 
   ```bash
-  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    dev-gate python -m scripts.run.run_act
+  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    gate-ci python -m scripts.run.run_act
   ```
 
 - GitLab local emulator (Docker gate):
 
   ```bash
-  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    dev-gate python -m scripts.run.run_gitlab_ci_local
+  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    gate-ci python -m scripts.run.run_gitlab_ci_local
   ```
 
 - Unified emulator entrypoint (Docker gate):
 
   ```bash
-  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    dev-gate python -m scripts.run.run_ci_emulators --mode check|github|gitlab|both
+  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    gate-ci python -m scripts.run.run_ci_emulators --mode check|github|gitlab|both
   ```
 
 - Local GitHub emulator matrix lane (tox py36-py313, Docker gate):
 
   ```bash
-  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    dev-gate python -m scripts.run.run_ci_emulators --mode github \
+  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    gate-ci python -m scripts.run.run_ci_emulators --mode github \
     --act-workflow .config/ci/act.local.matrix.yml
   ```
 
 - Local GitLab emulator matrix lane (tox py36-py313, Docker gate):
 
   ```bash
-  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    dev-gate python -m scripts.run.run_ci_emulators --mode gitlab \
+  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    gate-ci python -m scripts.run.run_ci_emulators --mode gitlab \
     --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
   ```
 
 - Run both local matrix lanes (Docker gate):
 
   ```bash
-  docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    dev-gate python -m scripts.run.run_ci_emulators --mode both \
+  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
+    gate-ci python -m scripts.run.run_ci_emulators --mode both \
     --act-workflow .config/ci/act.local.matrix.yml \
     --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
   ```

@@ -61,7 +61,7 @@ def test_check_justfile_boundary_flags_wrong_service_route(tmp_path: Path):
         encoding='utf-8',
     )
     issues = module._check_justfile_boundary(tmp_path)  # noqa: SLF001
-    assert any('ci -> ci-gate' in issue for issue in issues)
+    assert any('ci -> gate-ci' in issue for issue in issues)
 
 
 def test_check_unattended_git_policy_reports_mismatch(tmp_path: Path):

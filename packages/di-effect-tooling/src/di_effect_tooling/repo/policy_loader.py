@@ -376,7 +376,6 @@ def load_toml_policy_strict(*, env_key: str, default_rel: Path) -> dict:
 
     Returns:
         dict: Fully resolved policy payload.
-
     """
     default_path = _resolve_default_policy_path(default_rel=default_rel)
     try:

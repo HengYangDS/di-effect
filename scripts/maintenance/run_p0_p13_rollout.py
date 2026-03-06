@@ -136,19 +136,22 @@ def _run(args: SimpleNamespace) -> int:
 def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
     """Return rollout command sequence."""
     python = sys.executable
+    compose_exec_runtime = [
+        'docker',
+        'compose',
+        '--project-name',
+        _AUTONOMY_PROJECT_NAME,
+        '-f',
+        _AUTONOMY_COMPOSE_FILE,
+        'exec',
+        '-T',
+        'runtime',
+    ]
     p4_matrix_command = (
-        [
-            'docker',
-            'exec',
-            'di-effect-autonomy-runtime',
-            'autonomy-ci-emulators',
-            'check',
-        ]
+        [*compose_exec_runtime, 'autonomy-ci-emulators', 'check']
         if fast
         else [
-            'docker',
-            'exec',
-            'di-effect-autonomy-runtime',
+            *compose_exec_runtime,
             'autonomy-ci-emulators',
             'both',
             '--act-workflow',
@@ -157,15 +160,7 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
             '.config/ci/gitlab-ci.local.matrix.yml',
         ]
     )
-    p4_tox_command = [
-        'docker',
-        'exec',
-        'di-effect-autonomy-runtime',
-        'python',
-        '-m',
-        'tox',
-        '-av',
-    ]
+    p4_tox_command = [*compose_exec_runtime, 'python', '-m', 'tox', '-av']
     p10_ci_pipeline = (
         [
             python,

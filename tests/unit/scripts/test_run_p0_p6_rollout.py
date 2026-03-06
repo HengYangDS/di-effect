@@ -16,14 +16,17 @@ def test_phase_commands_include_all_p0_to_p6_labels():
     phases = {row['phase'] for row in commands}
     assert phases == {'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6'}
     tox_row = next(row for row in commands if row['label'] == 'run tox docker matrix')
-    assert tox_row['command'][:3] == ['docker', 'exec', 'di-effect-autonomy-runtime']
+    command = list(tox_row['command'])
+    assert command[:2] == ['docker', 'compose']
+    assert 'runtime' in command
 
 
 def test_phase_commands_fast_uses_partial_tox_matrix():
     commands = run_p0_p6_rollout._phase_commands(fast=True)  # noqa: SLF001
     tox_row = next(row for row in commands if row['label'] == 'run tox docker matrix')
     command = list(tox_row['command'])
-    assert command[:3] == ['docker', 'exec', 'di-effect-autonomy-runtime']
+    assert command[:2] == ['docker', 'compose']
+    assert 'runtime' in command
     assert 'tox' in command
     assert '-av' in command
 

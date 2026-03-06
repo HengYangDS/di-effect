@@ -243,4 +243,3 @@ def _normalize_hash(value: object, payload: object) -> str:
     if not digest.startswith('sha256:') or len(digest) <= len('sha256:'):
         raise ValueError('hash must be a sha256:<digest> string')
     return digest
-

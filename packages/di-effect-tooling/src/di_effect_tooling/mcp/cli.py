@@ -99,6 +99,8 @@ _REQUIRED_RESOLVED_TEMPLATE_VARS = frozenset(
         'MEMORY_DB_PATH',
         'DATABASE_URL',
         'REDIS_URL',
+        'YOUTRACK_MCP_URL',
+        'YOUTRACK_MCP_AUTH_HEADER',
     )
 )
 

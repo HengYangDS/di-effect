@@ -39,4 +39,3 @@ See pyproject.toml for exact requirements.
 
 - `docs/ssot/README.md`
 - `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`
-

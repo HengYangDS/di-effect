@@ -24,7 +24,8 @@ from typing import Optional
 # ============================================================================
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
-DOCKER_GATE_SERVICE = 'dev-gate'
+DOCKER_GATE_SERVICE = 'gate-dev'
+DOCKER_GATE_PROJECT_NAME = 'di-effect-autonomy'
 DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
 PRE_COMMIT_INDEX_LOCK_RETRIES = 6
 PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS = 1.0
@@ -95,16 +96,26 @@ def _compose_path(repo_root: Path) -> Path:
 
 def _compose_base_command(repo_root: Path) -> List[str]:
     """Build a docker compose command anchored to the gate compose file."""
-    return ['docker', 'compose', '-f', str(_compose_path(repo_root))]
+    return [
+        'docker',
+        'compose',
+        '--project-name',
+        DOCKER_GATE_PROJECT_NAME,
+        '-f',
+        str(_compose_path(repo_root)),
+    ]
 
 
 def _docker_gate_setup_hint(repo_root: Path) -> str:
-    """Return bootstrap command for the dev-gate service."""
-    return f'docker compose -f "{_compose_path(repo_root)}" up -d {DOCKER_GATE_SERVICE}'
+    """Return bootstrap command for the gate-dev service."""
+    return (
+        'docker compose --project-name '
+        f'{DOCKER_GATE_PROJECT_NAME} -f "{_compose_path(repo_root)}" up -d {DOCKER_GATE_SERVICE}'
+    )
 
 
 def _is_docker_gate_running(repo_root: Path) -> bool:
-    """Return True when dev-gate service is already running."""
+    """Return True when gate-dev service is already running."""
     result = _run(
         [*_compose_base_command(repo_root), 'ps', '--status', 'running', '--services'],
         cwd=repo_root,
@@ -116,8 +127,32 @@ def _is_docker_gate_running(repo_root: Path) -> bool:
     return DOCKER_GATE_SERVICE in services
 
 
+def _prune_dangling_gate_images(repo_root: Path) -> int:
+    """Prune dangling images owned by the autonomy compose project."""
+    result = _run(
+        [
+            'docker',
+            'image',
+            'prune',
+            '-f',
+            '--filter',
+            'dangling=true',
+            '--filter',
+            f'label=com.docker.compose.project={DOCKER_GATE_PROJECT_NAME}',
+        ],
+        cwd=repo_root,
+        capture=False,
+    )
+    if result.returncode != 0:
+        sys.stderr.write(
+            'ERROR: Failed to prune dangling Docker images '
+            f'for project {DOCKER_GATE_PROJECT_NAME}.\n'
+        )
+    return int(result.returncode)
+
+
 def _ensure_docker_gate(repo_root: Path) -> int:
-    """Ensure docker and the dev-gate service are available."""
+    """Ensure docker and the gate-dev service are available."""
     if shutil.which('docker') is None:
         sys.stderr.write('ERROR: docker CLI is required for pre-commit gates.\n')
         sys.stderr.write(f'Run: {_docker_gate_setup_hint(repo_root)}\n')
@@ -143,11 +178,11 @@ def _ensure_docker_gate(repo_root: Path) -> int:
         sys.stderr.write('ERROR: Failed to start docker dev gate service.\n')
         sys.stderr.write(f'Run manually: {_docker_gate_setup_hint(repo_root)}\n')
         return int(up_result.returncode)
-    return 0
+    return _prune_dangling_gate_images(repo_root)
 
 
 def _run_in_docker_gate(repo_root: Path, command: List[str]) -> int:
-    """Run a command inside the dev-gate container."""
+    """Run a command inside the gate-dev container."""
     result = _run(
         [
             *_compose_base_command(repo_root),
