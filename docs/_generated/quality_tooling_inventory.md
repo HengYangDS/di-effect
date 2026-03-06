@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-06T21:05:37Z
+- Generated at (UTC): 2026-03-06T22:18:00Z
 - Policy steps: 105
 - Policy tools: 100
 - Pre-commit hooks: 52
@@ -18,7 +18,7 @@
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
 | local     |           96 |              5 |
-| full      |          102 |             94 |
+| full      |          101 |             93 |
 | scheduled |          102 |            101 |
 
 ---
@@ -83,7 +83,7 @@
 | Check markdown structure                   | `scripts/checks/check_markdown_structure.py`                | `full,scheduled`       | `lint_config,markdown`            | `python scripts/checks/check_markdown_structure.py`                                                                                                                                                           |
 | Check module layout                        | `scripts/checks/check_module_layout.py`                     | `full,scheduled`       | `python`                          | `python scripts/checks/check_module_layout.py`                                                                                                                                                                |
 | Check module layout                        | `scripts/checks/check_module_layout.py`                     | \`\`                   | `python`                          | `python scripts/checks/check_module_layout.py --changed-only --base HEAD --head HEAD`                                                                                                                         |
-| Check mypy                                 | `scripts/run/run_mypy.py`                                   | `full,scheduled`       | `pyproject,python`                | `python scripts/run/run_mypy.py`                                                                                                                                                                              |
+| Check mypy                                 | `scripts/run/run_mypy.py`                                   | `scheduled`            | `pyproject,python`                | `python scripts/run/run_mypy.py`                                                                                                                                                                              |
 | Check non-canonical artifact paths         | `scripts/checks/check_noncanonical_artifact_paths.py`       | `full,scheduled`       | `markdown`                        | `python scripts/checks/check_noncanonical_artifact_paths.py`                                                                                                                                                  |
 | Check optional dependency usage            | `scripts/checks/check_optional_dependencies.py`             | `full,scheduled`       | `packages`                        | `python scripts/checks/check_optional_dependencies.py`                                                                                                                                                        |
 | Check optional extras                      | `scripts/checks/check_optional_extras.py`                   | `full,scheduled`       | `packages`                        | `python scripts/checks/check_optional_extras.py`                                                                                                                                                              |

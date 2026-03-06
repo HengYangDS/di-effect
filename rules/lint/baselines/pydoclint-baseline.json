@@ -128,17 +128,6 @@ packages/di-effect-async/src/di_effect_async/scopes.py
     DOC402: Function `session_scope` has "yield" statements, but the docstring does not have a "Yields" section
     DOC404: Function `session_scope` yield type(s) in docstring not consistent with the return annotation. Return annotation exists, but docstring "yields" section does not exist or has 0 type(s).
 --------------------
-packages/di-effect-cli/src/di_effect_cli/cli.py
-    DOC101: Function `rich_print`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `rich_print`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**kwargs: Any, *args: Any].
-    DOC101: Function `progress`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `progress`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**kwargs: Any, iterable: Iterable[Any]].
-    DOC201: Function `progress` does not have a return section in docstring
-    DOC101: Function `require_typer`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `require_typer`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [_feature: str].
-    DOC201: Function `require_typer` does not have a return section in docstring
-    DOC203: Function `require_typer` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
---------------------
 packages/di-effect-cli/src/di_effect_cli/doctor/__init__.py
     DOC203: Function `main` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['int']; docstring return section types: ['']
 --------------------
@@ -169,109 +158,6 @@ packages/di-effect-cli/src/di_effect_cli/doctor/commands/plugins.py
     DOC109: Function `register_plugins_command`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Function `register_plugins_command`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Function `register_plugins_command`: Argument names match, but type hints in these args do not match: doctor, typer
---------------------
-packages/di-effect-cli/src/di_effect_cli/doctor/config.py
-    DOC109: Function `env_prefix_from_script`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `env_prefix_from_script`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `env_prefix_from_script`: Argument names match, but type hints in these args do not match: script
-    DOC203: Function `env_prefix_from_script` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Optional[str]']; docstring return section types: ['']
-    DOC109: Function `render_config_template`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `render_config_template`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `render_config_template`: Argument names match, but type hints in these args do not match: values, prefix, config_section, template_format, script_path
-    DOC203: Function `render_config_template` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['str']; docstring return section types: ['']
-    DOC109: Function `render_export_config`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `render_export_config`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `render_export_config`: Argument names match, but type hints in these args do not match: values, config_section, export_format
-    DOC203: Function `render_export_config` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['str']; docstring return section types: ['']
-    DOC109: Function `load_config_file`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `load_config_file`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `load_config_file`: Argument names match, but type hints in these args do not match: path, section
-    DOC203: Function `load_config_file` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Dict[str, Any]']; docstring return section types: ['']
-    DOC109: Function `parse_overrides`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `parse_overrides`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `parse_overrides`: Argument names match, but type hints in these args do not match: values
-    DOC203: Function `parse_overrides` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Dict[str, Any]']; docstring return section types: ['']
-    DOC109: Function `collect_env_keys`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `collect_env_keys`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `collect_env_keys`: Argument names match, but type hints in these args do not match: prefix
-    DOC203: Function `collect_env_keys` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['List[str]']; docstring return section types: ['']
-    DOC109: Function `merge_keys`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `merge_keys`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `merge_keys`: Argument names match, but type hints in these args do not match: requested_keys, env_keys, config_values, cli_overrides
-    DOC203: Function `merge_keys` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['List[str]']; docstring return section types: ['']
-    DOC109: Function `env_overrides`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `env_overrides`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `env_overrides`: Argument names match, but type hints in these args do not match: prefix, keys
-    DOC203: Function `env_overrides` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Dict[str, Any]']; docstring return section types: ['']
-    DOC109: Function `resolve_values`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `resolve_values`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `resolve_values`: Argument names match, but type hints in these args do not match: keys, overrides, env_values, config_values
-    DOC203: Function `resolve_values` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['List[ConfigValue]']; docstring return section types: ['']
-    DOC109: Function `render_config`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `render_config`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `render_config`: Argument names match, but type hints in these args do not match: resolved, prefix, config_path, config_section, json_output
-    DOC101: Function `_set_nested_section`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_set_nested_section`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: Dict[str, Any], section: str, values: Dict[str, Any]].
-    DOC101: Function `_format_toml_value`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_format_toml_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: object].
-    DOC201: Function `_format_toml_value` does not have a return section in docstring
-    DOC203: Function `_format_toml_value` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_render_config_template`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_render_config_template`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [config_section: Optional[str], prefix: str, script_path: Optional[Path], template_format: str, values: Dict[str, Any]].
-    DOC201: Function `_render_config_template` does not have a return section in docstring
-    DOC203: Function `_render_config_template` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_render_export_config`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_render_export_config`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [config_section: Optional[str], export_format: str, values: Dict[str, Any]].
-    DOC201: Function `_render_export_config` does not have a return section in docstring
-    DOC203: Function `_render_export_config` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_truthy`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_truthy`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: str].
-    DOC201: Function `_truthy` does not have a return section in docstring
-    DOC203: Function `_truthy` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_parse_env_value`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_parse_env_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [raw: Optional[str]].
-    DOC201: Function `_parse_env_value` does not have a return section in docstring
-    DOC203: Function `_parse_env_value` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_env_prefix_from_script`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_env_prefix_from_script`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [script: Optional[str]].
-    DOC201: Function `_env_prefix_from_script` does not have a return section in docstring
-    DOC203: Function `_env_prefix_from_script` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_collect_env_keys`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_collect_env_keys`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [prefix: str].
-    DOC201: Function `_collect_env_keys` does not have a return section in docstring
-    DOC203: Function `_collect_env_keys` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_merge_keys`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_merge_keys`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [cli_overrides: Dict[str, Any], config_values: Dict[str, Any], env_keys: List[str], requested: List[str]].
-    DOC201: Function `_merge_keys` does not have a return section in docstring
-    DOC203: Function `_merge_keys` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_parse_overrides`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_parse_overrides`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [values: Optional[List[str]]].
-    DOC201: Function `_parse_overrides` does not have a return section in docstring
-    DOC203: Function `_parse_overrides` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `_parse_overrides` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_parse_overrides` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.BadParameter'].
-    DOC101: Function `_env_overrides`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_env_overrides`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [keys: List[str], prefix: str].
-    DOC201: Function `_env_overrides` does not have a return section in docstring
-    DOC203: Function `_env_overrides` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_resolve_config_section`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_resolve_config_section`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [data: Any, section: Optional[str]].
-    DOC201: Function `_resolve_config_section` does not have a return section in docstring
-    DOC203: Function `_resolve_config_section` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `_resolve_config_section` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_resolve_config_section` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
-    DOC101: Function `_load_config_file`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_load_config_file`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [path: Optional[str], section: Optional[str]].
-    DOC201: Function `_load_config_file` does not have a return section in docstring
-    DOC203: Function `_load_config_file` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `_load_config_file` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_load_config_file` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
-    DOC101: Function `_resolve_values`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_resolve_values`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [config_values: Dict[str, Any], env_values: Dict[str, Any], keys: List[str], overrides: Dict[str, Any]].
-    DOC201: Function `_resolve_values` does not have a return section in docstring
-    DOC203: Function `_resolve_values` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_render_config`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_render_config`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [config_path: Optional[str], config_section: Optional[str], json_output: bool, prefix: str, resolved: List[ConfigValue]].
 --------------------
 packages/di-effect-cli/src/di_effect_cli/doctor/formatters.py
     DOC109: Function `format_diagnostics`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
@@ -760,8 +646,6 @@ packages/di-effect-core/src/di_effect_core/config/env.py
     DOC103: Function `_resolve_env_key_cached`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [env: Mapping[str, str], key: str].
     DOC201: Function `_resolve_env_key_cached` does not have a return section in docstring
     DOC203: Function `_resolve_env_key_cached` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `_set_env_key_cache`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_set_env_key_cache`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [cache: dict, size: int].
 --------------------
 packages/di-effect-core/src/di_effect_core/config/parsing.py
     DOC109: Function `is_empty_or_whitespace`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
@@ -783,7 +667,6 @@ packages/di-effect-core/src/di_effect_core/config/parsing.py
     DOC109: Function `parse_list_from_str`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Function `parse_list_from_str`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Function `parse_list_from_str`: Argument names match, but type hints in these args do not match: s, delim, max_size
-    DOC203: Function `parse_list_from_str` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['list']; docstring return section types: ['']
 --------------------
 packages/di-effect-core/src/di_effect_core/diagnostics/core.py
     DOC601: Class `DiagnosticsReport`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -2156,7 +2039,6 @@ packages/di-effect-core/src/di_effect_core/result/base.py
     DOC110: Method `Result.failure`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `Result.failure`: Argument names match, but type hints in these args do not match: error, tracing, audit
     DOC203: Method `Result.failure` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Result[E, T]']; docstring return section types: ['']
-    DOC203: Function `_resolve_outcomes` return type(s) in docstring not consistent with the return annotation. Return annotation has 0 type(s); docstring return section has 1 type(s).
     DOC101: Function `_merge`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_merge`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [left: PMap[str, object], right: PMap[str, object]].
     DOC201: Function `_merge` does not have a return section in docstring
@@ -2821,6 +2703,7 @@ packages/di-effect-data/src/di_effect_data/checkpoints.py
     DOC109: Method `MemoryCheckpointStore.save`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `MemoryCheckpointStore.save`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `MemoryCheckpointStore.save`: Argument names match, but type hints in these args do not match: key, checkpoint
+    DOC502: Method `MemoryCheckpointStore.save` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC304: Class `FileCheckpointStore`: Class docstring has an argument/parameter section; please put it in the __init__() docstring
     DOC109: Method `FileCheckpointStore.__init__`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `FileCheckpointStore.__init__`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
@@ -2833,9 +2716,11 @@ packages/di-effect-data/src/di_effect_data/checkpoints.py
     DOC110: Method `FileCheckpointStore.load`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `FileCheckpointStore.load`: Argument names match, but type hints in these args do not match: key
     DOC203: Method `FileCheckpointStore.load` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Optional[Mapping[str, object]]']; docstring return section types: ['']
+    DOC502: Method `FileCheckpointStore.load` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC109: Method `FileCheckpointStore.save`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `FileCheckpointStore.save`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `FileCheckpointStore.save`: Argument names match, but type hints in these args do not match: key, checkpoint
+    DOC502: Method `FileCheckpointStore.save` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC304: Class `RedisCheckpointStore`: Class docstring has an argument/parameter section; please put it in the __init__() docstring
     DOC109: Method `RedisCheckpointStore.__init__`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `RedisCheckpointStore.__init__`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
@@ -2844,9 +2729,11 @@ packages/di-effect-data/src/di_effect_data/checkpoints.py
     DOC110: Method `RedisCheckpointStore.load`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `RedisCheckpointStore.load`: Argument names match, but type hints in these args do not match: key
     DOC203: Method `RedisCheckpointStore.load` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Optional[Mapping[str, object]]']; docstring return section types: ['']
+    DOC502: Method `RedisCheckpointStore.load` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC109: Method `RedisCheckpointStore.save`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `RedisCheckpointStore.save`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `RedisCheckpointStore.save`: Argument names match, but type hints in these args do not match: key, checkpoint
+    DOC502: Method `RedisCheckpointStore.save` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC304: Class `PostgresCheckpointStore`: Class docstring has an argument/parameter section; please put it in the __init__() docstring
     DOC109: Method `PostgresCheckpointStore.__init__`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `PostgresCheckpointStore.__init__`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
@@ -2855,9 +2742,11 @@ packages/di-effect-data/src/di_effect_data/checkpoints.py
     DOC110: Method `PostgresCheckpointStore.load`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `PostgresCheckpointStore.load`: Argument names match, but type hints in these args do not match: key
     DOC203: Method `PostgresCheckpointStore.load` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Optional[Mapping[str, object]]']; docstring return section types: ['']
+    DOC502: Method `PostgresCheckpointStore.load` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC109: Method `PostgresCheckpointStore.save`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `PostgresCheckpointStore.save`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `PostgresCheckpointStore.save`: Argument names match, but type hints in these args do not match: key, checkpoint
+    DOC502: Method `PostgresCheckpointStore.save` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC109: Function `resolve_checkpoint_store`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Function `resolve_checkpoint_store`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Function `resolve_checkpoint_store`: Argument names match, but type hints in these args do not match: metadata, default_type, factories
@@ -3162,10 +3051,6 @@ packages/di-effect-data/src/di_effect_data/memmap/io.py
     DOC203: Function `_manifest_path` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC101: Function `_load_manifest`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_load_manifest`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [path: Path].
-    DOC201: Function `_load_manifest` does not have a return section in docstring
-    DOC203: Function `_load_manifest` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `_load_manifest` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_load_manifest` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['FileNotFoundError'].
     DOC101: Function `_build_manifest`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_build_manifest`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [files: Sequence[str], rows_total: Optional[int], spec: MemmapDirSpec].
     DOC201: Function `_build_manifest` does not have a return section in docstring
@@ -3524,7 +3409,6 @@ packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py
     DOC601: Class `PipelineSpec`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC603: Class `PipelineSpec`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [edges: Tuple[Edge, ...], metadata: PMap[str, object], mode: str, name: str, owner: Optional[str], run_context: Optional[RunContext], schedule: Optional[str], steps: Tuple[StepSpec, ...], tags: Tuple[str, ...]]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC203: Method `PipelineSpec.step_names` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Tuple[str, ...]']; docstring return section types: ['']
-    DOC203: Method `PipelineSpec.step_map` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['dict']; docstring return section types: ['']
     DOC109: Method `PipelineSpec.step`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `PipelineSpec.step`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `PipelineSpec.step`: Argument names match, but type hints in these args do not match: name
@@ -5371,7 +5255,6 @@ packages/di-effect-orchestration/src/di_effect_orchestration/airflow.py
     DOC109: Method `AirflowAdapter.export`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `AirflowAdapter.export`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `AirflowAdapter.export`: Argument names match, but type hints in these args do not match: spec, context, strict, profile, export_format, policy_engine
-    DOC203: Method `AirflowAdapter.export` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Mapping[str, object]']; docstring return section types: ['']
     DOC101: Function `_map_airflow_policy`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_map_airflow_policy`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [metadata: Mapping[str, object]].
     DOC201: Function `_map_airflow_policy` does not have a return section in docstring
@@ -5987,10 +5870,6 @@ packages/di-effect-stdlib/src/di_effect_stdlib/casting/converters.py
     DOC503: Function `_to_datetime` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'make_cast_type_error'].
     DOC101: Function `_to_date`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_to_date`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: Any].
-    DOC201: Function `_to_date` does not have a return section in docstring
-    DOC203: Function `_to_date` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `_to_date` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_to_date` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['make_cast_type_error'].
     DOC101: Function `_to_time`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_to_time`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: Any].
     DOC201: Function `_to_time` does not have a return section in docstring
@@ -6746,6 +6625,393 @@ packages/di-effect-text/src/di_effect_text/text.py
     DOC103: Function `humanize_number`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: Any].
     DOC201: Function `humanize_number` does not have a return section in docstring
     DOC203: Function `humanize_number` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/artifacts/policy.py
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/cli/runtime.py
+    DOC101: Function `get_typer_command`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `get_typer_command`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [app: Callable[..., Optional[int]]].
+    DOC201: Function `get_typer_command` does not have a return section in docstring
+    DOC203: Function `get_typer_command` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py
+    DOC105: Function `install`: Argument names match, but type hints in these args do not match: profile
+    DOC105: Function `render`: Argument names match, but type hints in these args do not match: profile
+    DOC105: Function `doctor`: Argument names match, but type hints in these args do not match: profile
+    DOC105: Function `gate`: Argument names match, but type hints in these args do not match: profile
+    DOC101: Function `explain_profile`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `explain_profile`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [config_path: Optional[str], config_section: Optional[str], ctx: typer.Context, json_output: bool, log_json: bool, profile: Optional[str], repo_root_path: Optional[str]].
+    DOC201: Function `explain_profile` does not have a return section in docstring
+    DOC203: Function `explain_profile` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `explain_profile` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `explain_profile` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemExit'].
+    DOC101: Function `validate_assembly`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `validate_assembly`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [check_env: bool, config_path: Optional[str], config_section: Optional[str], ctx: typer.Context, json_output: bool, log_json: bool, profile: Optional[str], repo_root_path: Optional[str]].
+    DOC201: Function `validate_assembly` does not have a return section in docstring
+    DOC203: Function `validate_assembly` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `validate_assembly` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `validate_assembly` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemExit'].
+    DOC101: Function `_load_mcp_assembly_or_exit`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_load_mcp_assembly_or_exit`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [root: Path].
+    DOC201: Function `_load_mcp_assembly_or_exit` does not have a return section in docstring
+    DOC203: Function `_load_mcp_assembly_or_exit` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_load_mcp_assembly_or_exit` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_load_mcp_assembly_or_exit` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemExit'].
+    DOC101: Function `_require_mcp_servers_map`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_require_mcp_servers_map`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: Dict[str, object], source: str].
+    DOC201: Function `_require_mcp_servers_map` does not have a return section in docstring
+    DOC203: Function `_require_mcp_servers_map` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_require_mcp_servers_map` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_require_mcp_servers_map` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemExit'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py
+    DOC101: Method `McpAssembly.__init__`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [aliases: Dict[str, str], capabilities: Dict[str, Dict[str, object]], capability_order: Tuple[str, ...], components: Dict[str, Dict[str, object]], contract_profiles: Tuple[str, ...], default_profile: str, gate_profile_stage_edits: Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]], gate_provider_stage_required: Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]], gate_stage_required: Dict[str, Tuple[str, ...]], gate_stages: Tuple[str, ...], profile_gate_required: Dict[str, Dict[str, Tuple[str, ...]]], profile_provider_selection: Dict[str, Dict[str, str]], profile_required_env: Dict[str, Tuple[str, ...]], profile_resources: Dict[str, Tuple[str, ...]], profiles: Dict[str, Dict[str, object]], providers: Dict[str, Dict[str, Dict[str, object]]], schema_version: int].
+    DOC101: Method `McpAssembly.from_mapping`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly.from_mapping`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [mapping: Mapping[str, object]].
+    DOC201: Method `McpAssembly.from_mapping` does not have a return section in docstring
+    DOC203: Method `McpAssembly.from_mapping` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Method `McpAssembly.from_mapping` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `McpAssembly.from_mapping` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ConfigError'].
+    DOC101: Method `McpAssembly.normalize_profile`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly.normalize_profile`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [profile: Optional[str]].
+    DOC201: Method `McpAssembly.normalize_profile` does not have a return section in docstring
+    DOC203: Method `McpAssembly.normalize_profile` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `McpAssembly.canonical_profile`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly.canonical_profile`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [profile: Optional[str]].
+    DOC201: Method `McpAssembly.canonical_profile` does not have a return section in docstring
+    DOC203: Method `McpAssembly.canonical_profile` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Method `McpAssembly.canonical_profile` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `McpAssembly.canonical_profile` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ConfigError'].
+    DOC101: Method `McpAssembly.is_default_profile`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly.is_default_profile`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [profile: Optional[str]].
+    DOC201: Method `McpAssembly.is_default_profile` does not have a return section in docstring
+    DOC203: Method `McpAssembly.is_default_profile` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC201: Method `McpAssembly.available_profiles` does not have a return section in docstring
+    DOC203: Method `McpAssembly.available_profiles` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `McpAssembly.profile_provider_selection`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly.profile_provider_selection`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [profile: Optional[str]].
+    DOC201: Method `McpAssembly.profile_provider_selection` does not have a return section in docstring
+    DOC203: Method `McpAssembly.profile_provider_selection` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `McpAssembly.profile_resources`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly.profile_resources`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [profile: Optional[str]].
+    DOC201: Method `McpAssembly.profile_resources` does not have a return section in docstring
+    DOC203: Method `McpAssembly.profile_resources` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `McpAssembly.profile_required_env`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly.profile_required_env`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [profile: Optional[str]].
+    DOC201: Method `McpAssembly.profile_required_env` does not have a return section in docstring
+    DOC203: Method `McpAssembly.profile_required_env` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `McpAssembly.explain_profile`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly.explain_profile`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [profile: Optional[str]].
+    DOC201: Method `McpAssembly.explain_profile` does not have a return section in docstring
+    DOC203: Method `McpAssembly.explain_profile` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `McpAssembly._profile_inheritance_chain`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly._profile_inheritance_chain`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [profile: str].
+    DOC201: Method `McpAssembly._profile_inheritance_chain` does not have a return section in docstring
+    DOC203: Method `McpAssembly._profile_inheritance_chain` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `McpAssembly._provider_source_profile`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `McpAssembly._provider_source_profile`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [capability: str, profile: str].
+    DOC201: Method `McpAssembly._provider_source_profile` does not have a return section in docstring
+    DOC203: Method `McpAssembly._provider_source_profile` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `resolve_assembly_config_path`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `resolve_assembly_config_path`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [default_rel: Path, env_key: str, path: Optional[Union[str, Path]], root: Optional[Path]].
+    DOC201: Function `resolve_assembly_config_path` does not have a return section in docstring
+    DOC203: Function `resolve_assembly_config_path` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `resolve_assembly_config_path` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `resolve_assembly_config_path` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ConfigError'].
+    DOC101: Function `load_assembly_mapping`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `load_assembly_mapping`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [path: Optional[Union[str, Path]], root: Optional[Path]].
+    DOC201: Function `load_assembly_mapping` does not have a return section in docstring
+    DOC203: Function `load_assembly_mapping` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `load_mcp_assembly`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `load_mcp_assembly`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [path: Optional[Union[str, Path]], root: Optional[Path]].
+    DOC201: Function `load_mcp_assembly` does not have a return section in docstring
+    DOC203: Function `load_mcp_assembly` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py
+    DOC101: Function `_resolve_env_value`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_resolve_env_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [fallback: Optional[Dict[str, str]], name: str].
+    DOC201: Function `_resolve_env_value` does not have a return section in docstring
+    DOC203: Function `_resolve_env_value` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_load_repo_env_vars`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_load_repo_env_vars`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [root: Path].
+    DOC201: Function `_load_repo_env_vars` does not have a return section in docstring
+    DOC203: Function `_load_repo_env_vars` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_resolve_repo_env_candidates`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_resolve_repo_env_candidates`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [root: Path].
+    DOC201: Function `_resolve_repo_env_candidates` does not have a return section in docstring
+    DOC203: Function `_resolve_repo_env_candidates` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py
+    DOC101: Function `_normalize_argv`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_normalize_argv`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: List[str]].
+    DOC201: Function `_normalize_argv` does not have a return section in docstring
+    DOC203: Function `_normalize_argv` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/bom_policy.py
+    DOC101: Function `_as_required_string`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_required_string`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, normalize_path: bool, raw: object].
+    DOC201: Function `_as_required_string` does not have a return section in docstring
+    DOC203: Function `_as_required_string` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_required_string` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_required_string` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_as_required_int`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_required_int`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, raw: object].
+    DOC201: Function `_as_required_int` does not have a return section in docstring
+    DOC203: Function `_as_required_int` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_required_int` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_required_int` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_apply_payload`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_apply_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: dict].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/ci_template_consistency_policy.py
+    DOC101: Function `_as_required_string`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_required_string`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, normalize_path: bool, raw: object].
+    DOC201: Function `_as_required_string` does not have a return section in docstring
+    DOC203: Function `_as_required_string` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_required_string` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_required_string` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_as_string_tuple`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_string_tuple`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, raw: object].
+    DOC201: Function `_as_string_tuple` does not have a return section in docstring
+    DOC203: Function `_as_string_tuple` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC101: Function `_apply_payload`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_apply_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: dict].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/cli_config_policy.py
+    DOC101: Function `_as_required_string`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_required_string`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, normalize_path: bool, raw: object].
+    DOC201: Function `_as_required_string` does not have a return section in docstring
+    DOC203: Function `_as_required_string` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_required_string` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_required_string` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_as_string_tuple`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_string_tuple`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, raw: object].
+    DOC201: Function `_as_string_tuple` does not have a return section in docstring
+    DOC203: Function `_as_string_tuple` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC101: Function `_as_required_int`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_required_int`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, raw: object].
+    DOC201: Function `_as_required_int` does not have a return section in docstring
+    DOC203: Function `_as_required_int` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_required_int` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_required_int` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_apply_payload`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_apply_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: dict].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/cli_framework_policy.py
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/cross_platform_compat_policy.py
+    DOC101: Function `_as_required_string`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_required_string`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, normalize_path: bool, raw: object].
+    DOC201: Function `_as_required_string` does not have a return section in docstring
+    DOC203: Function `_as_required_string` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_required_string` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_required_string` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_as_string_tuple`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_string_tuple`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, normalize_paths: bool, raw: object].
+    DOC201: Function `_as_string_tuple` does not have a return section in docstring
+    DOC203: Function `_as_string_tuple` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC101: Function `_as_fix_pairs`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_fix_pairs`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, raw: object].
+    DOC201: Function `_as_fix_pairs` does not have a return section in docstring
+    DOC203: Function `_as_fix_pairs` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_fix_pairs` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_fix_pairs` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_as_doc_fix_entries`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_doc_fix_entries`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, raw: object].
+    DOC201: Function `_as_doc_fix_entries` does not have a return section in docstring
+    DOC203: Function `_as_doc_fix_entries` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_doc_fix_entries` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_doc_fix_entries` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_apply_payload`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_apply_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: dict].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/diff_coverage_policy.py
+    DOC501: Function `_as_string` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_as_float` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_float` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_as_bool` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_bool` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_as_prefix_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_prefix_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_as_positive_int` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_positive_int` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC501: Function `_as_rel_path` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_rel_path` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_parse_domain_map` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_parse_domain_map` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_apply_payload` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_apply_payload` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/doc_size_policy.py
+    DOC501: Function `_as_positive_int` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_positive_int` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_apply_payload` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_apply_payload` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/doc_uniqueness_policy.py
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_as_float` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_float` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC501: Function `_as_positive_int` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_positive_int` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC501: Function `_compile_regex` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_compile_regex` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC501: Function `_apply_payload` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_apply_payload` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/execution_boundary_policy.py
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_parse_expected` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_parse_expected` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC501: Function `_parse_recipe_service_map` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_parse_recipe_service_map` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC501: Function `_apply_payload` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_apply_payload` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/markdown_lint_policy.py
+    DOC101: Function `_as_required_string`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_required_string`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, normalize_path: bool, raw: object].
+    DOC201: Function `_as_required_string` does not have a return section in docstring
+    DOC203: Function `_as_required_string` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_required_string` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_required_string` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_as_string_tuple`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_string_tuple`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, normalize_paths: bool, raw: object].
+    DOC201: Function `_as_string_tuple` does not have a return section in docstring
+    DOC203: Function `_as_string_tuple` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC101: Function `_as_required_int`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_required_int`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, raw: object].
+    DOC201: Function `_as_required_int` does not have a return section in docstring
+    DOC203: Function `_as_required_int` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_required_int` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_required_int` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_apply_payload`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_apply_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: dict].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/noncanonical_artifact_paths_policy.py
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_as_positive_int` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_positive_int` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC501: Function `_apply_payload` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_apply_payload` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/package_metadata_policy.py
+    DOC501: Function `_apply_payload` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_apply_payload` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py
+    DOC101: Function `_type_name`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_type_name`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: object].
+    DOC201: Function `_type_name` does not have a return section in docstring
+    DOC203: Function `_type_name` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_dot_path`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_dot_path`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [path_parts: Tuple[str, ...]].
+    DOC201: Function `_dot_path` does not have a return section in docstring
+    DOC203: Function `_dot_path` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC105: Function `_validate_like_template`: Argument names match, but type hints in these args do not match: path_parts
+    DOC105: Function `_merge_override_into_base`: Argument names match, but type hints in these args do not match: path_parts
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast_scan.py
+    DOC601: Class `ImportTarget`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC603: Class `ImportTarget`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [lineno: int, module: str]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC601: Class `SymbolDefinition`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC603: Class `SymbolDefinition`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [kind: str, lineno: int, name: str]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC601: Class `TypeVarDefinition`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC603: Class `TypeVarDefinition`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [lineno: int, name: str]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC101: Function `_iter_target_names`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_iter_target_names`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [target: ast.AST].
+    DOC402: Function `_iter_target_names` has "yield" statements, but the docstring does not have a "Yields" section
+    DOC101: Function `_is_typevar_call`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_is_typevar_call`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [node: ast.AST].
+    DOC201: Function `_is_typevar_call` does not have a return section in docstring
+    DOC203: Function `_is_typevar_call` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_type_alias_name`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_type_alias_name`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [node: ast.AST].
+    DOC201: Function `_type_alias_name` does not have a return section in docstring
+    DOC203: Function `_type_alias_name` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/resource_rules_policy.py
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC501: Function `_as_positive_int` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_positive_int` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC501: Function `_as_rel_path` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_rel_path` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/root_artifacts_policy.py
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_policy.py
+    DOC101: Function `_as_optional_rel_path`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_optional_rel_path`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [raw: object].
+    DOC201: Function `_as_optional_rel_path` does not have a return section in docstring
+    DOC203: Function `_as_optional_rel_path` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_as_optional_name`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_optional_name`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [raw: object].
+    DOC201: Function `_as_optional_name` does not have a return section in docstring
+    DOC203: Function `_as_optional_name` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_apply_payload`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_apply_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: dict].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/spec_deltas_policy.py
+    DOC501: Function `_as_prefix_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_prefix_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/tier_dependencies_policy.py
+    DOC101: Function `_as_string_tuple`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_string_tuple`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [normalize_paths: bool, raw: object].
+    DOC201: Function `_as_string_tuple` does not have a return section in docstring
+    DOC203: Function `_as_string_tuple` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_string_tuple` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_string_tuple` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+    DOC101: Function `_parse_token_map`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_parse_token_map`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [raw: object].
+    DOC201: Function `_parse_token_map` does not have a return section in docstring
+    DOC203: Function `_parse_token_map` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_parse_token_map` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_parse_token_map` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_parse_foundation_allowed`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_parse_foundation_allowed`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [raw: object].
+    DOC201: Function `_parse_foundation_allowed` does not have a return section in docstring
+    DOC203: Function `_parse_foundation_allowed` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_parse_foundation_allowed` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_parse_foundation_allowed` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_apply_payload`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_apply_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: dict].
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/repo/ty_baseline_policy.py
+    DOC101: Function `_as_required_string`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_as_required_string`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [label: str, normalize_path: bool, raw: object].
+    DOC201: Function `_as_required_string` does not have a return section in docstring
+    DOC203: Function `_as_required_string` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_as_required_string` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_as_required_string` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
+    DOC101: Function `_apply_payload`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_apply_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: dict].
 --------------------
 packages/di-effect-validators/src/di_effect_validators/adapters.py
     DOC101: Function `report_from_pydantic_error`: Docstring contains fewer arguments than in function signature.

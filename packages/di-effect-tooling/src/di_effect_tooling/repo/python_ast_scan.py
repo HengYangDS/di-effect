@@ -155,6 +155,7 @@ def iter_typevar_definitions(tree: ast.AST) -> Iterator[TypeVarDefinition]:
             continue
         if (
             isinstance(node, ast.AnnAssign)
+            and node.value is not None
             and _is_typevar_call(node.value)
             and isinstance(node.target, ast.Name)
         ):

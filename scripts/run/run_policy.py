@@ -249,7 +249,11 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             _POLICY_DOCS_CHANGED_ENV, default=default_docs_changed
         )
     if args.mypy_changed_only is None:
-        default_mypy_changed = args.policy_mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}
+        default_mypy_changed = args.policy_mode in {
+            _POLICY_MODE_FAST,
+            _POLICY_MODE_LOCAL,
+            _POLICY_MODE_FULL,
+        }
         args.mypy_changed_only = get_env_bool(
             _POLICY_MYPY_CHANGED_ENV, default=default_mypy_changed
         )
