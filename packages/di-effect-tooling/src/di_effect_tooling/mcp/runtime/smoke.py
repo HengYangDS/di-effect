@@ -323,6 +323,11 @@ def _normalize_env(value: object) -> Dict[str, str]:
     return normalized
 
 
+def _normalize_argv(value: List[str]) -> List[str]:
+    """Expand env placeholders for command/arg values."""
+    return [_expand_env_value(item) for item in value]
+
+
 def _expand_env_value(value: str) -> str:
     """Expand env placeholders in a value.
 
@@ -400,8 +405,8 @@ async def _check_server(
     *,
     layout: Optional[RepoLayout] = None,
 ) -> Dict[str, object]:
-    command = _require_str_field(server_config, 'command')
-    args = _require_list_str_field(server_config, 'args')
+    command = _expand_env_value(_require_str_field(server_config, 'command'))
+    args = _normalize_argv(_require_list_str_field(server_config, 'args'))
     raw_env = server_config.get('env')
     server_env = _normalize_env(raw_env)
     extra_env = {}

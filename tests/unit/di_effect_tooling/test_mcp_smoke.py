@@ -5,6 +5,7 @@
 # ============================================================================
 
 from di_effect_tooling.mcp.runtime.smoke import _expand_env_value
+from di_effect_tooling.mcp.runtime.smoke import _normalize_argv
 from di_effect_tooling.mcp.runtime.smoke import _normalize_env
 from di_effect_tooling.mcp.runtime.smoke import _resolve_tool_calls
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
@@ -24,6 +25,12 @@ def test_normalize_env_expands_placeholders(monkeypatch):
     monkeypatch.setenv('MCP_TOKEN', 'secret')
     env = _normalize_env({'TOKEN': '${MCP_TOKEN}', 'EMPTY': None})
     assert env == {'TOKEN': 'secret'}
+
+
+def test_normalize_argv_expands_placeholders(monkeypatch):
+    monkeypatch.setenv('MCP_URL', 'http://127.0.0.1:8081/api/mcp')
+    argv = _normalize_argv(['mcp-remote', '${MCP_URL}', '--header', 'X:${MISSING}'])
+    assert argv == ['mcp-remote', 'http://127.0.0.1:8081/api/mcp', '--header', 'X:${MISSING}']
 
 
 def test_resolve_tool_calls_applies_runtime_override():
