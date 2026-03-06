@@ -19,6 +19,7 @@ def test_build_change_flags_includes_ci_templates_and_mcp_flags():
             'scripts/run/run_policy.py',
             'tests/unit/scripts/test_run_policy.py',
             'docs/guide.md',
+            '.config/tooling/repo/lint_gates.toml',
         ]
     )
     assert flags['ci_templates'] is True
@@ -27,6 +28,18 @@ def test_build_change_flags_includes_ci_templates_and_mcp_flags():
     assert flags['tools'] is True
     assert flags['tests'] is True
     assert flags['markdown'] is True
+    assert flags['quality_inventory'] is True
+    assert flags['governance_reporting'] is True
+
+
+def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_markdown():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            'docs/research/guide.md',
+        ]
+    )
+    assert flags['quality_inventory'] is False
+    assert flags['governance_reporting'] is False
 
 
 def test_policy_steps_local_mode_skips_full_warning_format_selection(tmp_path):
@@ -112,6 +125,10 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check ty baseline policy']['requires'] == ['ty_baseline']
     assert by_label['Generate ty baseline report']['requires'] == ['ty_baseline']
     assert by_label['Generate ty baseline debt wave plan']['requires'] == ['ty_baseline']
+    assert by_label['Check quality tooling inventory']['requires'] == ['quality_inventory']
+    assert by_label['Check quality tooling inventory coverage']['requires'] == ['quality_inventory']
+    assert by_label['Check governance mapping']['requires'] == ['governance_reporting']
+    assert by_label['Generate governance scorecard']['requires'] == ['governance_reporting']
 
 
 def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_changes(tmp_path):
@@ -225,6 +242,150 @@ def test_policy_steps_skip_ty_baseline_steps_without_ty_baseline_changes(tmp_pat
             policy_mode='local',
         )
         is False
+    )
+
+
+def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_changes(tmp_path):
+    script_path = tmp_path / 'scripts' / 'run' / 'demo.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text('def demo() -> None:\n    return None\n', encoding='utf-8')
+    changed_files = ['scripts/run/demo.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    by_label = {step['label']: step for step in steps}
+    quality_inventory_step = by_label['Check quality tooling inventory']
+    quality_inventory_coverage_step = by_label['Check quality tooling inventory coverage']
+    governance_mapping_step = by_label['Check governance mapping']
+    governance_scorecard_step = by_label['Generate governance scorecard']
+
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            quality_inventory_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is False
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            quality_inventory_coverage_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is False
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            governance_mapping_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is False
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            governance_scorecard_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is False
+    )
+
+
+def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_change(tmp_path):
+    lint_gate_path = tmp_path / '.config' / 'tooling' / 'repo' / 'lint_gates.toml'
+    lint_gate_path.parent.mkdir(parents=True, exist_ok=True)
+    lint_gate_path.write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    changed_files = ['.config/tooling/repo/lint_gates.toml']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'full',
+        None,
+        None,
+        None,
+    )
+    by_label = {step['label']: step for step in steps}
+    quality_inventory_step = by_label['Check quality tooling inventory']
+    quality_inventory_coverage_step = by_label['Check quality tooling inventory coverage']
+    governance_mapping_step = by_label['Check governance mapping']
+    governance_scorecard_step = by_label['Generate governance scorecard']
+
+    assert flags['quality_inventory'] is True
+    assert flags['governance_reporting'] is True
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            quality_inventory_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='full',
+        )
+        is True
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            quality_inventory_coverage_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='full',
+        )
+        is False
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            governance_mapping_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='full',
+        )
+        is True
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            governance_scorecard_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='full',
+        )
+        is True
     )
 
 

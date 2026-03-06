@@ -434,6 +434,36 @@ def _build_change_flags(paths: List[str]) -> dict:
                 'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/',
             ],
         ),
+        'quality_inventory': any(
+            path.startswith(
+                (
+                    'scripts/checks/',
+                    'scripts/run/',
+                    'scripts/generate/',
+                    '.config/lint/',
+                    'docs/_generated/quality_tooling_inventory.',
+                )
+            )
+            or path == '.pre-commit-config.yaml'
+            or path == 'justfile'
+            or path == '.config/tooling/repo/lint_gates.toml'
+            for path in normalized
+        ),
+        'governance_reporting': any(
+            path.startswith(
+                (
+                    'docs/ssot/',
+                    'scripts/checks/check_section_governance.py',
+                    'scripts/generate/generate_governance_mapping.py',
+                    'scripts/maintenance/generate_governance_scorecard.py',
+                    'scripts/generate/generate_quality_tool_inventory.py',
+                    'scripts/checks/check_quality_tooling_inventory.py',
+                    'docs/_generated/governance_',
+                )
+            )
+            or path == '.config/tooling/repo/lint_gates.toml'
+            for path in normalized
+        ),
         'ty_baseline': 'rules/lint/baselines/ty-baseline.json' in normalized,
     }
     flags['policy'] = flags['data']
@@ -1173,13 +1203,13 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check quality tooling inventory',
             [sys.executable, 'scripts/generate/generate_quality_tool_inventory.py', '--check'],
-            requires=['policy', 'text'],
+            requires=['quality_inventory'],
             modes=list(QUALITY_INVENTORY_POLICY_MODES),
         ),
         _make_step(
             'Check quality tooling inventory coverage',
             [sys.executable, 'scripts/checks/check_quality_tooling_inventory.py'],
-            requires=['policy', 'text'],
+            requires=['quality_inventory'],
             modes=list(QUALITY_INVENTORY_COVERAGE_MODES),
         ),
         _make_step(
@@ -1335,12 +1365,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check governance mapping',
             [sys.executable, 'scripts/generate/generate_governance_mapping.py', '--check'],
-            requires=['text'],
+            requires=['governance_reporting'],
         ),
         _make_step(
             'Generate governance scorecard',
             [sys.executable, 'scripts/maintenance/generate_governance_scorecard.py'],
-            requires=['text'],
+            requires=['governance_reporting'],
         ),
         _make_step(
             'Check CI template consistency',
