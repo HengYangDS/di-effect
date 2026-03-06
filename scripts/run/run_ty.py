@@ -21,7 +21,6 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -400,27 +399,31 @@ def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
     """Resolve CLI paths into ty targets."""
     if not paths:
         return []
-    expanded: List[Path] = []
+    targets: List[str] = []
     seen = set()
     for path in paths:
         resolved = normalize_path(path, root)
         if resolved.is_dir():
-            candidates = iter_repo_paths_by_suffix(resolved, suffixes=['.py', '.pyi'])
-        elif resolved.suffix.lower() in {'.py', '.pyi'}:
-            candidates = [resolved]
+            try:
+                target = resolved.relative_to(root).as_posix()
+            except ValueError:
+                target = str(resolved)
+            if target in seen:
+                continue
+            seen.add(target)
+            targets.append(target)
+            continue
+        if resolved.suffix.lower() in {'.py', '.pyi'}:
+            try:
+                target = resolved.relative_to(root).as_posix()
+            except ValueError:
+                target = str(resolved)
+            if target in seen:
+                continue
+            seen.add(target)
+            targets.append(target)
         else:
             continue
-        for candidate in candidates:
-            if candidate in seen:
-                continue
-            seen.add(candidate)
-            expanded.append(candidate)
-    targets: List[str] = []
-    for candidate in expanded:
-        try:
-            targets.append(candidate.relative_to(root).as_posix())
-        except ValueError:
-            targets.append(str(candidate))
     return targets
 
 

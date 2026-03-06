@@ -585,7 +585,7 @@ def _append_pydoclint_step(
         _make_step(
             'Check pydoclint',
             command,
-            requires=['packages'],
+            requires=['python'],
         )
     )
 
@@ -616,7 +616,7 @@ def _append_docstr_coverage_step(
         _make_step(
             'Check docstring coverage',
             command,
-            requires=['packages'],
+            requires=['python'],
         )
     )
 

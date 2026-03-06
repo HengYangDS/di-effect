@@ -148,7 +148,7 @@ def test_run_fails_when_ty_diagnostics_are_new(monkeypatch, tmp_path):
     assert code == 1
 
 
-def test_resolve_targets_expands_python_sources(tmp_path):
+def test_resolve_targets_keeps_directory_target(tmp_path):
     pkg = tmp_path / 'packages'
     pkg.mkdir()
     first = pkg / 'first.py'
@@ -159,7 +159,21 @@ def test_resolve_targets_expands_python_sources(tmp_path):
     ignored.write_text('noop\n', encoding='utf-8')
 
     targets = run_ty._resolve_targets(tmp_path, [Path('packages')])  # noqa: SLF001
-    assert targets == ['packages/first.py', 'packages/second.pyi']
+    assert targets == ['packages']
+
+
+def test_resolve_targets_keeps_python_files_and_skips_non_python(tmp_path):
+    pkg = tmp_path / 'packages'
+    pkg.mkdir()
+    first = pkg / 'first.py'
+    ignored = pkg / 'notes.txt'
+    first.write_text('print(1)\n', encoding='utf-8')
+    ignored.write_text('noop\n', encoding='utf-8')
+
+    targets = run_ty._resolve_targets(
+        tmp_path, [Path('packages/first.py'), Path('packages/notes.txt')]
+    )  # noqa: SLF001
+    assert targets == ['packages/first.py']
 
 
 def test_build_command_includes_project_and_extra_paths(monkeypatch, tmp_path):
