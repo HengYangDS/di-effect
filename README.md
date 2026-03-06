@@ -13,7 +13,8 @@ Monorepo for the di-effect ecosystem packages.
 - [docs/INSTALL.md](docs/INSTALL.md) - Installation guide
 - [docs/QUICKSTART.md](docs/QUICKSTART.md) - Quick start guide
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Architecture overview
-- [docs/AGENTIC_TEAM_WORKSPACE.md](docs/AGENTIC_TEAM_WORKSPACE.md) - Local multi-agent workspace best practices
+- [docs/AGENTIC_TEAM_WORKSPACE.md](docs/AGENTIC_TEAM_WORKSPACE.md) - Local
+  multi-agent workspace best practices
 - [docs/CI_CONTRACT.md](docs/CI_CONTRACT.md) - Local/hosted CI behavior contract
 - [docs/CI_EXECUTION_CHECKLIST.md](docs/CI_EXECUTION_CHECKLIST.md) - CI execution and pass checklist
 - [docs/README.md](docs/README.md) - Documentation index

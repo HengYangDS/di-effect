@@ -4,10 +4,12 @@
 # Imports
 # ============================================================================
 
+import asyncio
 import json
 import os
 import subprocess
 import sys
+import uuid
 from contextlib import suppress
 from datetime import datetime
 from datetime import timedelta
@@ -193,6 +195,48 @@ def run(  # noqa: PLR0913
         '--cycle-command-module',
         help='Module path used for the autonomy cycle command.',
     ),
+    temporal_shadow_enabled: bool = typer.Option(
+        _DEFAULTS.temporal_shadow_enabled,
+        '--temporal-shadow-enabled/--no-temporal-shadow-enabled',
+        help='Submit selected APScheduler job executions to Temporal shadow workflow.',
+    ),
+    temporal_shadow_jobs: str = typer.Option(
+        _DEFAULTS.temporal_shadow_jobs,
+        '--temporal-shadow-jobs',
+        help='Comma-separated job names to submit in shadow mode.',
+    ),
+    temporal_shadow_address: str = typer.Option(
+        _DEFAULTS.temporal_shadow_address,
+        '--temporal-shadow-address',
+        help='Temporal server address for shadow workflow submission.',
+    ),
+    temporal_shadow_namespace: str = typer.Option(
+        _DEFAULTS.temporal_shadow_namespace,
+        '--temporal-shadow-namespace',
+        help='Temporal namespace used for shadow workflows.',
+    ),
+    temporal_shadow_task_queue: str = typer.Option(
+        _DEFAULTS.temporal_shadow_task_queue,
+        '--temporal-shadow-task-queue',
+        help='Temporal task queue used for shadow workflows.',
+    ),
+    temporal_shadow_execution_timeout_seconds: int = typer.Option(
+        _DEFAULTS.temporal_shadow_execution_timeout_seconds,
+        '--temporal-shadow-execution-timeout-seconds',
+        min=30,
+        help='Temporal shadow workflow execution timeout in seconds.',
+    ),
+    temporal_shadow_start_timeout_seconds: int = typer.Option(
+        _DEFAULTS.temporal_shadow_start_timeout_seconds,
+        '--temporal-shadow-start-timeout-seconds',
+        min=1,
+        help='Timeout in seconds for workflow start RPC.',
+    ),
+    temporal_shadow_report_path: str = typer.Option(
+        _DEFAULTS.temporal_shadow_report_path,
+        '--temporal-shadow-report-path',
+        help='JSONL report path for Temporal shadow dispatch rows.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -220,6 +264,14 @@ def run(  # noqa: PLR0913
         scheduler_state_path=scheduler_state_path,
         jobstore_path=jobstore_path,
         cycle_command_module=cycle_command_module,
+        temporal_shadow_enabled=temporal_shadow_enabled,
+        temporal_shadow_jobs=temporal_shadow_jobs,
+        temporal_shadow_address=temporal_shadow_address,
+        temporal_shadow_namespace=temporal_shadow_namespace,
+        temporal_shadow_task_queue=temporal_shadow_task_queue,
+        temporal_shadow_execution_timeout_seconds=temporal_shadow_execution_timeout_seconds,
+        temporal_shadow_start_timeout_seconds=temporal_shadow_start_timeout_seconds,
+        temporal_shadow_report_path=temporal_shadow_report_path,
     )
     apply_cli_options(
         ctx,
@@ -247,6 +299,12 @@ def _run(args: SimpleNamespace) -> int:
     report_path = _resolve_path(root, args.scheduler_report_path)
     state_path = _resolve_path(root, args.scheduler_state_path)
     jobstore_path = _resolve_path(root, args.jobstore_path)
+    temporal_shadow_report_path = _resolve_path(
+        root,
+        str(
+            getattr(args, 'temporal_shadow_report_path', _DEFAULTS.temporal_shadow_report_path)
+        ),
+    )
 
     _clear_stop_signal(stop_signal_path)
     lock_fd = _acquire_lock(
@@ -275,6 +333,7 @@ def _run(args: SimpleNamespace) -> int:
                 args=args,
                 report_path=report_path,
                 heartbeat_path=heartbeat_path,
+                temporal_shadow_report_path=temporal_shadow_report_path,
             )
         return _run_scheduler_loop(
             root=root,
@@ -284,6 +343,7 @@ def _run(args: SimpleNamespace) -> int:
             report_path=report_path,
             state_path=state_path,
             jobstore_path=jobstore_path,
+            temporal_shadow_report_path=temporal_shadow_report_path,
         )
     finally:
         _release_lock(lock_path, lock_fd)
@@ -295,6 +355,7 @@ def _run_cycle_once(
     args: SimpleNamespace,
     report_path: Path,
     heartbeat_path: Path,
+    temporal_shadow_report_path: Path,
 ) -> int:
     """Run exactly one autonomy cycle without APScheduler."""
     cycle_command = _build_cycle_command(args)
@@ -304,6 +365,34 @@ def _run_cycle_once(
         command=cycle_command,
         report_path=report_path,
     )
+    if _should_dispatch_temporal_shadow(args=args, job_name='single_agent_cycle_once'):
+        dispatch = _submit_temporal_shadow_workflow(
+            address=str(args.temporal_shadow_address),
+            namespace=str(args.temporal_shadow_namespace),
+            task_queue=str(args.temporal_shadow_task_queue),
+            job_name='single_agent_cycle_once',
+            command=cycle_command,
+            execution_timeout_seconds=int(args.temporal_shadow_execution_timeout_seconds),
+            start_timeout_seconds=int(args.temporal_shadow_start_timeout_seconds),
+            source_status='success' if int(result.get('exit_code', 1)) == 0 else 'failed',
+        )
+        _append_temporal_shadow_row(
+            temporal_shadow_report_path,
+            {
+                'name': 'single_agent_cycle_once_temporal_shadow_dispatch',
+                'started_at': _utc_now(),
+                'finished_at': _utc_now(),
+                'source_job_name': 'single_agent_cycle_once',
+                'source_exit_code': int(result.get('exit_code', 1)),
+                'dispatch': dispatch,
+            },
+        )
+        emit_line(
+            'Temporal shadow dispatch single_agent_cycle_once submitted={0}'.format(
+                bool(dispatch.get('submitted'))
+            )
+        )
+        result['temporal_shadow'] = dispatch
     _write_heartbeat(
         heartbeat_path,
         {
@@ -326,6 +415,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
     report_path: Path,
     state_path: Path,
     jobstore_path: Path,
+    temporal_shadow_report_path: Path,
 ) -> int:
     """Start APScheduler loop with persistent SQLite jobstore."""
     scheduler_factory, jobstore_factory, import_error = _load_apscheduler()
@@ -358,6 +448,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
         health=health,
         control=control,
         scheduler=scheduler,
+        temporal_shadow_report_path=temporal_shadow_report_path,
     )
     stop_watch_seconds = max(2, min(10, int(args.heartbeat_seconds)))
 
@@ -429,6 +520,14 @@ def _run_scheduler_loop(  # noqa: PLR0913
             'health': dict(health),
             'pid': os.getpid(),
             'runtime_scope': _runtime_scope(),
+            'temporal_shadow': {
+                'enabled': bool(getattr(args, 'temporal_shadow_enabled', False)),
+                'jobs': _parse_temporal_shadow_jobs(str(getattr(args, 'temporal_shadow_jobs', ''))),
+                'address': str(getattr(args, 'temporal_shadow_address', '')),
+                'namespace': str(getattr(args, 'temporal_shadow_namespace', '')),
+                'task_queue': str(getattr(args, 'temporal_shadow_task_queue', '')),
+                'report_path': str(temporal_shadow_report_path),
+            },
         },
     )
     _write_heartbeat(
@@ -513,6 +612,12 @@ def _guarded_runtime_run(*, name: str, command: Sequence[str]) -> Dict[str, obje
     root = runtime.get('root')
     if not isinstance(root, Path):
         raise TypeError('scheduler root path missing')
+    args = runtime.get('args')
+    if not isinstance(args, SimpleNamespace):
+        raise TypeError('scheduler args missing')
+    temporal_shadow_report_path = runtime.get('temporal_shadow_report_path')
+    if not isinstance(temporal_shadow_report_path, Path):
+        raise TypeError('temporal shadow report path missing')
 
     if not _health_allows_run(health):
         skipped = {
@@ -539,6 +644,35 @@ def _guarded_runtime_run(*, name: str, command: Sequence[str]) -> Dict[str, obje
         return skipped
 
     result = _run_job_command(root=root, name=name, command=command, report_path=report_path)
+    if _should_dispatch_temporal_shadow(args=args, job_name=name):
+        dispatch = _submit_temporal_shadow_workflow(
+            address=str(args.temporal_shadow_address),
+            namespace=str(args.temporal_shadow_namespace),
+            task_queue=str(args.temporal_shadow_task_queue),
+            job_name=name,
+            command=command,
+            execution_timeout_seconds=int(args.temporal_shadow_execution_timeout_seconds),
+            start_timeout_seconds=int(args.temporal_shadow_start_timeout_seconds),
+            source_status='success' if int(result.get('exit_code', 1)) == 0 else 'failed',
+        )
+        _append_temporal_shadow_row(
+            temporal_shadow_report_path,
+            {
+                'name': '{0}_temporal_shadow_dispatch'.format(name),
+                'started_at': _utc_now(),
+                'finished_at': _utc_now(),
+                'source_job_name': name,
+                'source_exit_code': int(result.get('exit_code', 1)),
+                'dispatch': dispatch,
+            },
+        )
+        emit_line(
+            'Temporal shadow dispatch {0} submitted={1}'.format(
+                name,
+                bool(dispatch.get('submitted')),
+            )
+        )
+        result['temporal_shadow'] = dispatch
     _update_health(health=health, result=result)
     _write_state_file(
         state_path,
@@ -689,6 +823,140 @@ def _scheduler_job_learning() -> None:
             'scripts.maintenance.maintain_autonomy_memory',
         ],
     )
+
+
+def _should_dispatch_temporal_shadow(*, args: SimpleNamespace, job_name: str) -> bool:
+    """Return True when job should be submitted to Temporal shadow."""
+    if not bool(getattr(args, 'temporal_shadow_enabled', False)):
+        return False
+    selected_jobs = _parse_temporal_shadow_jobs(str(getattr(args, 'temporal_shadow_jobs', '')))
+    return str(job_name).strip() in selected_jobs
+
+
+def _parse_temporal_shadow_jobs(raw: str) -> List[str]:
+    """Parse temporal-shadow job list preserving stable order."""
+    selected: List[str] = []
+    for token in str(raw).split(','):
+        normalized = token.strip()
+        if normalized and normalized not in selected:
+            selected.append(normalized)
+    return selected
+
+
+def _submit_temporal_shadow_workflow(  # noqa: PLR0913
+    *,
+    address: str,
+    namespace: str,
+    task_queue: str,
+    job_name: str,
+    command: Sequence[str],
+    execution_timeout_seconds: int,
+    start_timeout_seconds: int,
+    source_status: str,
+) -> Dict[str, object]:
+    """Submit one shadow workflow execution to Temporal."""
+    workflow_id = 'di-effect-shadow-{0}-{1}'.format(
+        str(job_name).strip().replace('_', '-'),
+        uuid.uuid4().hex,
+    )
+    payload = {
+        'job_name': str(job_name),
+        'command': [str(part) for part in command],
+        'source_status': str(source_status),
+        'submitted_at': _utc_now(),
+        'activity_timeout_seconds': max(30, int(execution_timeout_seconds)),
+    }
+    try:
+        submitted = _run_async(
+            _submit_temporal_shadow_workflow_async(
+                address=str(address).strip(),
+                namespace=str(namespace).strip(),
+                task_queue=str(task_queue).strip(),
+                workflow_id=workflow_id,
+                payload=payload,
+                execution_timeout_seconds=max(30, int(execution_timeout_seconds)),
+                start_timeout_seconds=max(1, int(start_timeout_seconds)),
+            )
+        )
+    except ImportError as exc:
+        return {
+            'submitted': False,
+            'reason': 'temporalio_unavailable',
+            'error': str(exc),
+            'workflow_id': workflow_id,
+            'address': address,
+            'namespace': namespace,
+            'task_queue': task_queue,
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        return {
+            'submitted': False,
+            'reason': 'temporal_shadow_submit_failed',
+            'error': str(exc),
+            'workflow_id': workflow_id,
+            'address': address,
+            'namespace': namespace,
+            'task_queue': task_queue,
+        }
+    return {
+        'submitted': bool(submitted.get('submitted')),
+        'reason': str(submitted.get('reason') or ''),
+        'workflow_id': str(submitted.get('workflow_id') or workflow_id),
+        'run_id': str(submitted.get('run_id') or ''),
+        'address': str(address),
+        'namespace': str(namespace),
+        'task_queue': str(task_queue),
+    }
+
+
+async def _submit_temporal_shadow_workflow_async(  # noqa: PLR0913
+    *,
+    address: str,
+    namespace: str,
+    task_queue: str,
+    workflow_id: str,
+    payload: Dict[str, object],
+    execution_timeout_seconds: int,
+    start_timeout_seconds: int,
+) -> Dict[str, object]:
+    """Submit one Temporal shadow workflow asynchronously."""
+    from temporalio.client import Client
+
+    async def _submit() -> Dict[str, object]:
+        client = await Client.connect(address, namespace=namespace)
+        handle = await client.start_workflow(
+            'di-effect.shadow.command',
+            payload,
+            id=workflow_id,
+            task_queue=task_queue,
+            execution_timeout=timedelta(seconds=max(30, int(execution_timeout_seconds))),
+        )
+        return {
+            'submitted': True,
+            'reason': '',
+            'workflow_id': workflow_id,
+            'run_id': str(getattr(handle, 'first_execution_run_id', '') or ''),
+        }
+
+    return await asyncio.wait_for(_submit(), timeout=max(1, int(start_timeout_seconds)))
+
+
+def _run_async(coro):  # type: ignore[no-untyped-def]
+    """Run coroutine with Python 3.6+ compatibility."""
+    runner = getattr(asyncio, 'run', None)
+    if callable(runner):
+        return runner(coro)
+    loop = asyncio.new_event_loop()
+    try:
+        return loop.run_until_complete(coro)
+    finally:
+        with suppress(Exception):
+            loop.close()
+
+
+def _append_temporal_shadow_row(path: Path, payload: Dict[str, object]) -> None:
+    """Append temporal shadow dispatch row."""
+    _append_jsonl(path, payload)
 
 
 def _build_cycle_command(args: SimpleNamespace) -> List[str]:

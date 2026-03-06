@@ -13,6 +13,7 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 __all__ = [
     'SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH',
+    'SECTION_GOVERNANCE_EXCEPTION_REGISTRY_DEFAULT_PATH',
     'SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH',
     'SECTION_GOVERNANCE_POLICY_DEFAULT_PATH',
     'SECTION_GOVERNANCE_POLICY_ENV',
@@ -25,7 +26,9 @@ SECTION_GOVERNANCE_POLICY_ENV = 'DI_EFFECT_SECTION_GOVERNANCE_POLICY_PATH'
 SECTION_GOVERNANCE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/section_governance.toml')
 SECTION_GOVERNANCE_POLICY_PATH = SECTION_GOVERNANCE_POLICY_DEFAULT_PATH.as_posix()
 SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH = SECTION_GOVERNANCE_POLICY_DEFAULT_PATH.as_posix()
-_DEFAULT_EXCEPTION_REGISTRY = '.config/tooling/repo/section_governance_exceptions.toml'
+SECTION_GOVERNANCE_EXCEPTION_REGISTRY_DEFAULT_PATH = (
+    '.config/tooling/repo/section_governance_exceptions.toml'
+)
 
 
 def _as_optional_rel_path(raw: object) -> Optional[str]:
@@ -54,7 +57,8 @@ def _apply_payload(payload: dict) -> None:
     if not isinstance(meta, dict):
         meta = {}
     SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH = (
-        _as_optional_rel_path(meta.get('exception_registry')) or _DEFAULT_EXCEPTION_REGISTRY
+        _as_optional_rel_path(meta.get('exception_registry'))
+        or SECTION_GOVERNANCE_EXCEPTION_REGISTRY_DEFAULT_PATH
     )
     SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH = _as_optional_rel_path(
         meta.get('trend_baseline')

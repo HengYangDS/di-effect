@@ -30,6 +30,9 @@ justfile_required_tokens = [
   "scripts.run.run_ci_pipeline --mode fast",
 ]
 
+[report]
+default_path = "var/reports/compliance/cross-platform-compat.json"
+
 [[doc_fix]]
 pattern = "(?m)^- Local platform-agnostic baseline gate:\\s*`just ci`\\.\\s*$"
 replacement = "- Local platform-agnostic baseline gate: `python -m scripts.run.run_ci_pipeline --mode full`\n  (optional alias: `just ci`)."

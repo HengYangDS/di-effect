@@ -39,7 +39,8 @@ The script writes runtime output to:
 
 - Decomposition basis:
   split delivery into irreducible control loops:
-  `scope`, `architecture`, `implementation`, `quality`, `operations`, `security`, `knowledge`, `data`, `intelligence`.
+  `scope`, `architecture`, `implementation`, `quality`, `operations`, `security`,
+  `knowledge`, `data`, `intelligence`.
 - Ownership rule:
   each loop has one primary owner and one closure artifact.
 - Validity check:

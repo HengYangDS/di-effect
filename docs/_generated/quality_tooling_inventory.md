@@ -1,12 +1,12 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-06T08:29:42Z
-- Policy steps: 104
-- Policy tools: 99
+- Generated at (UTC): 2026-03-06T20:05:03Z
+- Policy steps: 105
+- Policy tools: 100
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
-- just recipes (quality): 86
-- just commands (quality): 187
+- just recipes (quality): 89
+- just commands (quality): 191
 - lint config files: 23
 - uncovered check scripts: 10
 - uncovered run scripts: 21
@@ -17,9 +17,9 @@
 
 | Mode | Listed Steps | Will Run Steps |
 | --- | ---: | ---: |
-| local | 95 | 5 |
-| full | 101 | 93 |
-| scheduled | 101 | 100 |
+| local | 96 | 5 |
+| full | 102 | 94 |
+| scheduled | 102 | 101 |
 
 ---
 
@@ -95,6 +95,7 @@
 | Check pip-audit security | `scripts.run.run_pip_audit` | `scheduled` | `pyproject,requirements` | `python -m scripts.run.run_pip_audit` |
 | Check pipeline specs | `scripts/checks/check_pipeline_specs.py` | `full,scheduled` | `examples,packages` | `python scripts/checks/check_pipeline_specs.py` |
 | Check plugin manifest schema | `scripts/checks/check_plugin_manifest_schema.py` | `full,scheduled` | `core` | `python scripts/checks/check_plugin_manifest_schema.py` |
+| Check policy SSOT guard | `scripts/checks/check_policy_ssot_guard.py` | `full,scheduled` | `config,packages` | `python scripts/checks/check_policy_ssot_guard.py` |
 | Check private import boundaries | `scripts/checks/check_visibility_paths.py` | `full,scheduled` | `packages` | `python scripts/checks/check_visibility_paths.py` |
 | Check private import boundaries | `scripts/checks/check_visibility_paths.py` | `` | `packages` | `python scripts/checks/check_visibility_paths.py --changed-only --base HEAD --head HEAD` |
 | Check pydoclint | `scripts/run/run_pydoclint.py` | `full,scheduled` | `python` | `python scripts/run/run_pydoclint.py` |
@@ -251,15 +252,18 @@
 | `data-platform` | `just docker-gate-exec gate-docs args="python -m scripts.run.run_data_platform_examples"` | `scripts.run.run_data_platform_examples` |
 | `doc-checks-fast` | `just docker-gate-up gate-docs` | `just` |
 | `doc-checks-fast` | `just docker-gate-exec gate-docs args="python -m scripts.run.run_doc_checks_fast"` | `scripts.run.run_doc_checks_fast` |
-| `docker-ci-emulators` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both` | `docker` |
-| `docker-ci-emulators-check` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check` | `docker` |
-| `docker-ci-emulators-github-matrix` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml` | `docker` |
-| `docker-ci-emulators-gitlab-matrix` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml` | `docker` |
-| `docker-ci-emulators-matrix` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml` | `docker` |
-| `docker-ci-fast` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity fast` | `docker` |
-| `docker-ci-full` | `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity full` | `docker` |
+| `docker-ci-emulators` | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both` | `docker` |
+| `docker-ci-emulators-check` | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check` | `docker` |
+| `docker-ci-emulators-github-matrix` | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml` | `docker` |
+| `docker-ci-emulators-gitlab-matrix` | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml` | `docker` |
+| `docker-ci-emulators-matrix` | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml` | `docker` |
+| `docker-ci-fast` | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity fast` | `docker` |
+| `docker-ci-full` | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity full` | `docker` |
 | `docker-gate-exec` | `python -c "import shlex, subprocess; svc='{{ service }}'.strip(); raw='{{ args }}'.strip(); svc=svc[8:] if svc.startswith('service=') else svc; svc, raw=('gate-dev', svc[5:]) if (not raw and svc.startswith('args=')) else (svc, raw); raw=raw[5:] if raw.startswith('args=') else raw; svc='gate-dev' if not svc else svc; (_ for _ in ()).throw(SystemExit('Error: docker-gate-exec requires a command string.')) if not raw else None; cmd=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}','exec','-T',svc,*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"` | `python` |
+| `docker-gate-images` | `python -m scripts.maintenance.prune_autonomy_dangling_images --mode list --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"` | `scripts.maintenance.prune_autonomy_dangling_images` |
+| `docker-gate-prune` | `python -m scripts.maintenance.prune_autonomy_dangling_images --mode prune --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"` | `scripts.maintenance.prune_autonomy_dangling_images` |
 | `docker-gate-up` | `python -c "import subprocess; base=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}']; svc='{{ service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))"` | `python` |
+| `docker-gate-up` | `python -m scripts.maintenance.prune_autonomy_dangling_images --mode prune --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"` | `scripts.maintenance.prune_autonomy_dangling_images` |
 | `docs` | `just docker-gate-up gate-docs` | `just` |
 | `docs` | `just docker-gate-exec gate-docs args="python -m scripts.run.run_docs"` | `scripts.run.run_docs` |
 | `examples` | `just docker-gate-up gate-docs` | `just` |
@@ -346,6 +350,7 @@
 | `style-opportunities` | `just docker-gate-exec args="python -m scripts.maintenance.style_opportunity_autopilot --strict"` | `scripts.maintenance.style_opportunity_autopilot` |
 | `style-opportunities-apply` | `just docker-gate-up` | `just` |
 | `style-opportunities-apply` | `just docker-gate-exec args="python -m scripts.maintenance.style_opportunity_autopilot --apply --strict"` | `scripts.maintenance.style_opportunity_autopilot` |
+| `temporal-shadow-doctor` | `python -m scripts.maintenance.manage_temporal_shadow doctor --require-running --require-healthy` | `scripts.maintenance.manage_temporal_shadow` |
 | `test` | `just docker-gate-up gate-ci` | `just` |
 | `test` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tests"` | `scripts.run.run_tests` |
 | `test-allure` | `just docker-gate-up gate-ci` | `just` |

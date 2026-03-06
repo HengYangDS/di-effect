@@ -80,8 +80,8 @@ services:
     - /bin/bash
     - -lc
     - >-
-      python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('temporalio') else 1)"
-      || pip install --user "temporalio>=1.8,<2";
+      python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('temporalio') else 1)" ||
+      pip install --user "temporalio>=1.8,<2";
       python -m scripts.maintenance.run_temporal_shadow_worker
       --address "${TEMPORAL_SHADOW_WORKER_ADDRESS:-temporal:7233}"
       --namespace "${TEMPORAL_SHADOW_NAMESPACE:-default}"

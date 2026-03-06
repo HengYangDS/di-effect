@@ -13,6 +13,7 @@ import os
 from copy import deepcopy
 from pathlib import Path
 from typing import Optional
+from typing import Tuple
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
@@ -126,7 +127,7 @@ def _type_name(value: object) -> str:
     return type(value).__name__
 
 
-def _dot_path(path_parts: tuple[str, ...]) -> str:
+def _dot_path(path_parts: Tuple[str, ...]) -> str:
     """Render dotted key path."""
     return '.'.join(path_parts) if path_parts else '<root>'
 
@@ -135,7 +136,7 @@ def _validate_like_template(  # noqa: C901, PLR0911, PLR0912
     value: object,
     template: object,
     *,
-    path_parts: tuple[str, ...],
+    path_parts: Tuple[str, ...],
     source: str,
 ) -> None:
     """Validate payload value shape/types against template value.
@@ -271,7 +272,7 @@ def _merge_override_into_base(
     base: dict,
     override: dict,
     *,
-    path_parts: tuple[str, ...],
+    path_parts: Tuple[str, ...],
     source: str,
 ) -> None:
     """Merge override payload into base payload with strict key checks.

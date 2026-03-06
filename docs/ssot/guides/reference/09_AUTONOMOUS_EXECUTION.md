@@ -186,13 +186,17 @@ Docker runtime substrate:
 - Local tox compatibility matrix lanes are pinned to:
   `.config/ci/act.local.matrix.yml` and `.config/ci/gitlab-ci.local.matrix.yml`.
 - Optional tmux dashboard (after runtime start):
-  `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-tmux`.
+  `docker compose --project-name di-effect-autonomy`
+  `-f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-tmux`.
 - CI emulator readiness check (after runtime start):
-  `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check`.
+  `docker compose --project-name di-effect-autonomy`
+  `-f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check`.
 - Execute both emulator lanes (after runtime start):
-  `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both`.
+  `docker compose --project-name di-effect-autonomy`
+  `-f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both`.
 - Execute both tox compatibility matrix lanes (after runtime start):
-  `docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both`
+  `docker compose --project-name di-effect-autonomy`
+  `-f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both`
   `--act-workflow .config/ci/act.local.matrix.yml`
   `--gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`.
 

@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 from typing import Dict
+from typing import List
 from typing import Optional
 from typing import Union
 
@@ -264,9 +265,9 @@ def _load_repo_env_vars(root: Path) -> Dict[str, str]:
     return values
 
 
-def _resolve_repo_env_candidates(root: Path) -> list[Path]:
+def _resolve_repo_env_candidates(root: Path) -> List[Path]:
     """Return candidate env files in precedence order for MCP rendering."""
-    candidates: list[Path] = []
+    candidates: List[Path] = []
     tools_local = (root / '.config' / 'env' / 'tools' / '.env.tools.local').resolve()
     tools_example = (root / '.config' / 'env' / 'tools' / '.env.tools.example').resolve()
     candidates.extend([tools_local, tools_example])

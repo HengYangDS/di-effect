@@ -10,6 +10,7 @@ from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -25,6 +26,13 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
+try:  # pragma: no cover - import availability is runtime-dependent
+    from temporalio import activity as _temporal_activity
+    from temporalio import workflow as _temporal_workflow
+except Exception:  # pragma: no cover - import availability is runtime-dependent
+    _temporal_activity = None
+    _temporal_workflow = None
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -37,8 +45,94 @@ _DEFAULTS = SimpleNamespace(
     activity_timeout_seconds=1800,
     execution_result_char_limit=3000,
 )
+_WORKER_RUNTIME: Dict[str, Any] = {
+    'work_root': Path('.'),
+    'activity_timeout_seconds': int(_DEFAULTS.activity_timeout_seconds),
+    'execution_result_char_limit': int(_DEFAULTS.execution_result_char_limit),
+}
 
 app = typer.Typer(help='Run Temporal shadow worker.', add_completion=False)
+
+
+# ============================================================================
+# Worker Definitions
+# ============================================================================
+
+
+def _run_shell_command_activity_impl(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Execute submitted shell command for shadow parity."""
+    command = _normalize_command(payload.get('command'))
+    started_at = _utc_now()
+    if not command:
+        return {
+            'status': 'failed',
+            'reason': 'command_missing',
+            'started_at': started_at,
+            'finished_at': _utc_now(),
+            'exit_code': 2,
+            'command': [],
+            'stdout': '',
+            'stderr': '',
+        }
+    work_root = _WORKER_RUNTIME.get('work_root')
+    cwd = work_root if isinstance(work_root, Path) else repo_root()
+    result = run_command(list(command), cwd=cwd, check=False, capture_output=True)
+    result_limit = _int_value(_WORKER_RUNTIME.get('execution_result_char_limit')) or 3000
+    return {
+        'status': 'success' if int(result.returncode) == 0 else 'failed',
+        'reason': '',
+        'started_at': started_at,
+        'finished_at': _utc_now(),
+        'exit_code': int(result.returncode),
+        'command': list(command),
+        'stdout': _truncate(str(result.stdout or ''), limit=max(200, int(result_limit))),
+        'stderr': _truncate(str(result.stderr or ''), limit=max(200, int(result_limit))),
+    }
+
+
+if _temporal_activity is not None:  # pragma: no branch - availability switch
+
+    @_temporal_activity.defn(name='di-effect.shadow.run_shell_command')
+    async def run_shell_command_activity(payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Temporal activity wrapper for shadow command execution."""
+        return await _run_in_thread(_run_shell_command_activity_impl, payload)
+
+else:
+
+    async def run_shell_command_activity(payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Fallback activity when Temporal SDK is unavailable."""
+        _ = payload
+        raise ImportError('temporalio is required for run_shell_command_activity')
+
+
+if _temporal_workflow is not None:  # pragma: no branch - availability switch
+
+    @_temporal_workflow.defn(name='di-effect.shadow.command')
+    class ShadowCommandWorkflow:
+        """Temporal workflow for shadow command execution."""
+
+        @_temporal_workflow.run
+        async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            """Execute one shadow command activity."""
+            configured = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 1800
+            requested = _int_value(payload.get('activity_timeout_seconds'))
+            timeout_seconds = max(30, int(requested if requested is not None else configured))
+            return await _temporal_workflow.execute_activity(
+                run_shell_command_activity,
+                payload,
+                start_to_close_timeout=timedelta(seconds=timeout_seconds),
+                schedule_to_close_timeout=timedelta(seconds=timeout_seconds),
+            )
+
+else:
+
+    class ShadowCommandWorkflow:
+        """Fallback workflow when Temporal SDK is unavailable."""
+
+        async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            """Fallback workflow when Temporal SDK is unavailable."""
+            _ = payload
+            raise ImportError('temporalio is required for ShadowCommandWorkflow')
 
 
 # ============================================================================
@@ -120,57 +214,16 @@ async def _run_worker_async(  # noqa: PLR0913
     execution_result_char_limit: int,
 ) -> None:
     """Run Temporal worker event loop."""
-    from temporalio import activity
-    from temporalio import workflow
+    if _temporal_activity is None or _temporal_workflow is None:
+        raise ImportError('temporalio is required to run Temporal shadow worker')
+
     from temporalio.client import Client
+    from temporalio.worker import UnsandboxedWorkflowRunner
     from temporalio.worker import Worker
 
-    work_root = repo_root()
-
-    @activity.defn(name='di-effect.shadow.run_shell_command')
-    def run_shell_command(payload: Dict[str, object]) -> Dict[str, object]:
-        """Execute submitted shell command for shadow parity."""
-        command = _normalize_command(payload.get('command'))
-        started_at = _utc_now()
-        if not command:
-            return {
-                'status': 'failed',
-                'reason': 'command_missing',
-                'started_at': started_at,
-                'finished_at': _utc_now(),
-                'exit_code': 2,
-                'command': [],
-                'stdout': '',
-                'stderr': '',
-            }
-        result = run_command(list(command), cwd=work_root, check=False, capture_output=True)
-        return {
-            'status': 'success' if int(result.returncode) == 0 else 'failed',
-            'reason': '',
-            'started_at': started_at,
-            'finished_at': _utc_now(),
-            'exit_code': int(result.returncode),
-            'command': list(command),
-            'stdout': _truncate(str(result.stdout or ''), limit=execution_result_char_limit),
-            'stderr': _truncate(str(result.stderr or ''), limit=execution_result_char_limit),
-        }
-
-    @workflow.defn(name='di-effect.shadow.command')
-    class _ShadowCommandWorkflow:
-        @workflow.run
-        async def run(self, payload: Dict[str, object]) -> Dict[str, object]:
-            timeout_seconds = _int_value(payload.get('activity_timeout_seconds'))
-            timeout_seconds = (
-                max(30, int(timeout_seconds))
-                if timeout_seconds is not None
-                else max(30, int(activity_timeout_seconds))
-            )
-            return await workflow.execute_activity(
-                run_shell_command,
-                payload,
-                start_to_close_timeout=timedelta(seconds=timeout_seconds),
-                schedule_to_close_timeout=timedelta(seconds=timeout_seconds),
-            )
+    _WORKER_RUNTIME['work_root'] = repo_root()
+    _WORKER_RUNTIME['activity_timeout_seconds'] = int(activity_timeout_seconds)
+    _WORKER_RUNTIME['execution_result_char_limit'] = int(execution_result_char_limit)
 
     client = await Client.connect(address, namespace=namespace)
     emit_line(
@@ -183,8 +236,9 @@ async def _run_worker_async(  # noqa: PLR0913
     worker = Worker(
         client,
         task_queue=task_queue,
-        workflows=[_ShadowCommandWorkflow],
-        activities=[run_shell_command],
+        workflows=[ShadowCommandWorkflow],
+        activities=[run_shell_command_activity],
+        workflow_runner=UnsandboxedWorkflowRunner(),
     )
     await worker.run()
 
@@ -229,6 +283,15 @@ def _run_async(coro):  # type: ignore[no-untyped-def]
         return loop.run_until_complete(coro)
     finally:
         loop.close()
+
+
+async def _run_in_thread(func, *args, **kwargs):  # type: ignore[no-untyped-def]
+    """Run blocking callable in thread with Python 3.6+ compatibility."""
+    to_thread = getattr(asyncio, 'to_thread', None)
+    if callable(to_thread):
+        return await to_thread(func, *args, **kwargs)
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(None, lambda: func(*args, **kwargs))
 
 
 def _utc_now() -> str:

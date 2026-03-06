@@ -4,9 +4,11 @@
 # Imports
 # ============================================================================
 
+import importlib
 import json
 from pathlib import Path
 
+from di_effect_tooling.repo import cross_platform_compat_policy
 from scripts.checks import check_cross_platform_compat
 
 # ============================================================================
@@ -80,10 +82,9 @@ def test_collect_file_issues_allows_checker_self_reference(tmp_path: Path):
     assert issues == []
 
 
-def test_load_rules_uses_config_overrides(tmp_path: Path):
-    config_path = tmp_path / '.config' / 'ci' / 'cross-platform-compat.toml'
-    config_path.parent.mkdir(parents=True, exist_ok=True)
-    config_path.write_text(
+def test_load_rules_uses_policy_overrides(monkeypatch, tmp_path: Path):
+    policy_path = tmp_path / 'cross-platform-compat.toml'
+    policy_path.write_text(
         '\n'.join(
             [
                 '[legacy]',
@@ -97,9 +98,17 @@ def test_load_rules_uses_config_overrides(tmp_path: Path):
         encoding='utf-8',
     )
 
-    rules = check_cross_platform_compat._load_rules(tmp_path)  # noqa: SLF001
-    assert rules['legacy_literal_fixes'] == (('legacy.sh', 'modern.py'),)
-    assert rules['legacy_allow_exact_paths'] == ('custom/path.txt',)
+    monkeypatch.setenv('DI_EFFECT_CROSS_PLATFORM_COMPAT_POLICY_PATH', str(policy_path))
+    policy_module = importlib.reload(cross_platform_compat_policy)
+    module = importlib.reload(check_cross_platform_compat)
+    try:
+        rules = module._load_rules(tmp_path)  # noqa: SLF001
+        assert rules['legacy_literal_fixes'] == (('legacy.sh', 'modern.py'),)
+        assert rules['legacy_allow_exact_paths'] == ('custom/path.txt',)
+    finally:
+        monkeypatch.delenv('DI_EFFECT_CROSS_PLATFORM_COMPAT_POLICY_PATH', raising=False)
+        importlib.reload(policy_module)
+        importlib.reload(module)
 
 
 def test_parse_args_accepts_report_path():

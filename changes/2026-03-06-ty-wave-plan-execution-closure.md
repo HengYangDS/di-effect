@@ -4,7 +4,8 @@
 
 - Completed end-to-end execution hardening for ty baseline governance beyond fail-on-new checks.
 - Added deterministic debt-wave planning artifacts to convert baseline backlog into executable batches.
-- Aligned policy and runbook surfaces so daily control-lane and accelerated closure both include ty debt governance.
+- Aligned policy and runbook surfaces so daily control-lane and accelerated
+  closure both include ty debt governance.
 
 ---
 
@@ -45,8 +46,14 @@
 ## Validation
 
 - `python -m pytest tests/unit/scripts/test_plan_ty_debt_waves.py`
-- `just docker-gate-exec ci-gate args="python -m ruff format --check scripts/maintenance/plan_ty_debt_waves.py tests/unit/scripts/test_plan_ty_debt_waves.py scripts/run/run_policy.py"`
-- `just docker-gate-exec ci-gate args="python -m ruff check scripts/maintenance/plan_ty_debt_waves.py tests/unit/scripts/test_plan_ty_debt_waves.py scripts/run/run_policy.py"`
+- `just docker-gate-exec ci-gate args="python -m ruff format --check \
+  scripts/maintenance/plan_ty_debt_waves.py \
+  tests/unit/scripts/test_plan_ty_debt_waves.py \
+  scripts/run/run_policy.py"`
+- `just docker-gate-exec ci-gate args="python -m ruff check \
+  scripts/maintenance/plan_ty_debt_waves.py \
+  tests/unit/scripts/test_plan_ty_debt_waves.py \
+  scripts/run/run_policy.py"`
 - `just ty-baseline-check`
 - `just ty-baseline-report`
 - `just ty-baseline-wave-plan`

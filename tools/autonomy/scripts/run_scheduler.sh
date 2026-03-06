@@ -23,6 +23,11 @@ case "$(printf '%s' "${TEMPORAL_SHADOW_ENABLED}" | tr '[:upper:]' '[:lower:]')" 
     ;;
 esac
 
+if [ "${TEMPORAL_SHADOW_FLAG}" = "--temporal-shadow-enabled" ]; then
+  python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('temporalio') else 1)" \
+    || pip install --user "temporalio>=1.8,<2"
+fi
+
 exec python -m scripts.maintenance.run_local_scheduler \
   --profile "${PROFILE}" \
   --cycle-phase "${CYCLE_PHASE}" \

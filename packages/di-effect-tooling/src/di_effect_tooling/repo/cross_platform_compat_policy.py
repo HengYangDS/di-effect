@@ -1,0 +1,203 @@
+"""Cross-platform compatibility policy helpers.
+
+Responsibility: Load cross-platform compatibility defaults from policy TOML.
+Usage: Import constants in cross-platform compatibility checks.
+Boundary: Parse policy file with strict validation.
+"""
+
+from pathlib import Path
+from typing import Tuple
+
+from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
+from di_effect_tooling.repo.policy_loader import normalize_rel_path
+from di_effect_tooling.repo.policy_loader import resolve_policy_path
+
+__all__ = [
+    'CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX',
+    'CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH',
+    'CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES',
+    'CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH',
+    'CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS',
+    'CROSS_PLATFORM_COMPAT_JUSTFILE_REL_PATH',
+    'CROSS_PLATFORM_COMPAT_JUSTFILE_REQUIRED_TOKENS',
+    'CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS',
+    'CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES',
+    'CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS',
+    'CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS',
+    'CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH',
+    'CROSS_PLATFORM_COMPAT_POLICY_ENV',
+    'CROSS_PLATFORM_COMPAT_POLICY_PATH',
+    'CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH',
+    'CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS',
+    'CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES',
+    'CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES',
+]
+
+CROSS_PLATFORM_COMPAT_POLICY_ENV = 'DI_EFFECT_CROSS_PLATFORM_COMPAT_POLICY_PATH'
+CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH = Path('.config/ci/cross-platform-compat.toml')
+CROSS_PLATFORM_COMPAT_POLICY_PATH = CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH.as_posix()
+CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH = resolve_policy_path(
+    env_key=CROSS_PLATFORM_COMPAT_POLICY_ENV,
+    default_rel=CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH,
+).as_posix()
+_FIX_PAIR_SIZE = 2
+
+
+def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
+    """Return normalized required string from policy payload."""
+    if not isinstance(raw, str):
+        raise TypeError(f'Expected {label} str, got {type(raw).__name__}')
+    token = normalize_rel_path(raw) if normalize_path else raw.strip()
+    if not token:
+        raise ValueError(f'{label} must be non-empty')
+    return token
+
+
+def _as_string_tuple(raw: object, *, label: str, normalize_paths: bool = False) -> Tuple[str, ...]:
+    """Return normalized tuple of strings from a TOML list."""
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
+    values = []
+    for item in raw:
+        if not isinstance(item, str):
+            raise TypeError(f'Expected {label} list[str], got {type(item).__name__}')
+        token = normalize_rel_path(item) if normalize_paths else item.strip()
+        if token:
+            values.append(token)
+    return tuple(values)
+
+
+def _as_fix_pairs(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
+    """Return normalized tuple[(old, new), ...] for literal replacement pairs."""
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
+    pairs = []
+    for item in raw:
+        if not isinstance(item, list) or len(item) != _FIX_PAIR_SIZE:
+            raise TypeError(f'Expected {label} list[[old,new],...], got {type(item).__name__}')
+        old, new = item
+        if not isinstance(old, str) or not isinstance(new, str):
+            raise TypeError(f'Expected {label} entries as pair[str,str]')
+        old_token = normalize_rel_path(old)
+        new_token = normalize_rel_path(new)
+        if not old_token or not new_token:
+            raise ValueError(f'{label} entries must be non-empty')
+        pairs.append((old_token, new_token))
+    return tuple(pairs)
+
+
+def _as_doc_fix_entries(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
+    """Return normalized tuple[(pattern, replacement), ...] from doc-fix tables."""
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
+    entries = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise TypeError(f'Expected {label} list[dict], got {type(item).__name__}')
+        pattern = item.get('pattern')
+        replacement = item.get('replacement')
+        if not isinstance(pattern, str) or not isinstance(replacement, str):
+            raise TypeError(f'Expected {label} rows with pattern:str and replacement:str')
+        pattern_text = pattern.strip()
+        if not pattern_text:
+            raise ValueError(f'{label}.pattern must be non-empty')
+        entries.append((pattern_text, replacement))
+    return tuple(entries)
+
+
+def _apply_payload(payload: dict) -> None:
+    """Apply policy payload values into module constants."""
+    global CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_JUSTFILE_REL_PATH  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_JUSTFILE_REQUIRED_TOKENS  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH  # noqa: PLW0603
+
+    scan = payload['scan']
+    CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES = _as_string_tuple(
+        scan['suffixes'],
+        label='scan.suffixes',
+    )
+    CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS = _as_string_tuple(
+        scan['root_globs'],
+        label='scan.root_globs',
+    )
+
+    shebang = payload['shebang']
+    CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX = _as_required_string(
+        shebang['regex'],
+        label='shebang.regex',
+    )
+    CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES = _as_string_tuple(
+        shebang['guard_prefixes'],
+        label='shebang.guard_prefixes',
+        normalize_paths=True,
+    )
+
+    legacy = payload['legacy']
+    CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS = _as_fix_pairs(
+        legacy['fix_pairs'],
+        label='legacy.fix_pairs',
+    )
+    CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES = _as_string_tuple(
+        legacy['allow_prefixes'],
+        label='legacy.allow_prefixes',
+        normalize_paths=True,
+    )
+    CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS = _as_string_tuple(
+        legacy['allow_exact_paths'],
+        label='legacy.allow_exact_paths',
+        normalize_paths=True,
+    )
+
+    content = payload['content']
+    CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS = _as_string_tuple(
+        content['platform_agnostic_ci_patterns'],
+        label='content.platform_agnostic_ci_patterns',
+    )
+    CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH = _as_required_string(
+        content['gitleaks_hints_rel_path'],
+        label='content.gitleaks_hints_rel_path',
+        normalize_path=True,
+    )
+    CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS = _as_string_tuple(
+        content['gitleaks_required_tokens'],
+        label='content.gitleaks_required_tokens',
+    )
+    CROSS_PLATFORM_COMPAT_JUSTFILE_REL_PATH = _as_required_string(
+        content['justfile_rel_path'],
+        label='content.justfile_rel_path',
+        normalize_path=True,
+    )
+    CROSS_PLATFORM_COMPAT_JUSTFILE_REQUIRED_TOKENS = _as_string_tuple(
+        content['justfile_required_tokens'],
+        label='content.justfile_required_tokens',
+    )
+
+    CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES = _as_doc_fix_entries(
+        payload['doc_fix'],
+        label='doc_fix',
+    )
+
+    report = payload['report']
+    CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH = _as_required_string(
+        report['default_path'],
+        label='report.default_path',
+        normalize_path=True,
+    )
+
+
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=CROSS_PLATFORM_COMPAT_POLICY_ENV,
+    default_rel=CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH,
+)
+_apply_payload(_POLICY_PAYLOAD)

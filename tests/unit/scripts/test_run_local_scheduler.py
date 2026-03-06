@@ -182,6 +182,7 @@ def test_run_cycle_once_writes_report(monkeypatch, tmp_path: Path):
         args=args,
         report_path=report_path,
         heartbeat_path=heartbeat_path,
+        temporal_shadow_report_path=tmp_path / 'var' / 'artifacts' / 'autonomy' / 'shadow.jsonl',
     )
     assert code == 0
     assert report_path.exists()
@@ -314,8 +315,41 @@ def test_scheduler_learning_job_runs_memory_maintenance(monkeypatch, tmp_path: P
         report_path=tmp_path / 'report.jsonl',
         state_path=tmp_path / 'state.json',
         jobstore_path=tmp_path / 'jobs.sqlite',
+        temporal_shadow_report_path=tmp_path / 'shadow.jsonl',
     )
     assert exit_code == 0
     assert scheduled_jobs
     assert all('<locals>' not in job.__qualname__ for job in scheduled_jobs)
     assert any(item['name'] == 'learning_memory_maintenance' for item in captured)
+
+
+def test_should_dispatch_temporal_shadow_uses_enabled_job_set():
+    args = SimpleNamespace(
+        temporal_shadow_enabled=True,
+        temporal_shadow_jobs='dirty_poll,learning_tune',
+    )
+    assert scheduler._should_dispatch_temporal_shadow(args=args, job_name='dirty_poll')  # noqa: SLF001
+    assert not scheduler._should_dispatch_temporal_shadow(  # noqa: SLF001
+        args=args,
+        job_name='single_agent_cycle',
+    )
+
+
+def test_submit_temporal_shadow_workflow_handles_missing_temporalio(monkeypatch):
+    def _raise_import(coro):  # noqa: ANN001
+        coro.close()
+        raise ImportError('temporalio missing')
+
+    monkeypatch.setattr(scheduler, '_run_async', _raise_import)
+    payload = scheduler._submit_temporal_shadow_workflow(  # noqa: SLF001
+        address='host.docker.internal:7233',
+        namespace='default',
+        task_queue='di-effect-shadow',
+        job_name='dirty_poll',
+        command=['python', '-m', 'scripts.maintenance.run_autonomous_if_dirty', '--once'],
+        execution_timeout_seconds=300,
+        start_timeout_seconds=5,
+        source_status='success',
+    )
+    assert payload['submitted'] is False
+    assert payload['reason'] == 'temporalio_unavailable'

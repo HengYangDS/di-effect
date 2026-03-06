@@ -16,15 +16,56 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import Tuple
 
-from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_JUSTFILE_REL_PATH,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_JUSTFILE_REQUIRED_TOKENS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES,
+)
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -32,68 +73,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-CONFIG_REL_PATH = Path('.config/ci/cross-platform-compat.toml')
-DEFAULT_REPORT_PATH = Path('var/reports/compliance/cross-platform-compat.json')
-
-DEFAULT_SCAN_SUFFIXES = (
-    '.py',
-    '.toml',
-    '.json',
-    '.yml',
-    '.yaml',
-    '.md',
-    '.rst',
-    '.txt',
-    '.sh',
-    '.template',
-)
-DEFAULT_ROOT_SCAN_GLOBS = ('justfile',)
-DEFAULT_BASH_SHEBANG_PATTERN = r'^#!\s*/(?:usr/bin/env\s+)?(?:bash|sh)\b'
-DEFAULT_SHEBANG_GUARD_PREFIXES = ('scripts/', '.githooks/', '.config/ci/')
-DEFAULT_LEGACY_LITERAL_FIXES = (
-    ('.githooks/_cleanup-branches.sh', '.githooks/_cleanup_branches.py'),
-)
-DEFAULT_LEGACY_LITERAL_ALLOW_PREFIXES = (
-    'changes/',
-    'docs/ssot/archives/',
-)
-DEFAULT_LEGACY_LITERAL_ALLOW_EXACT_PATHS = (
-    '.config/ci/cross-platform-compat.toml',
-    'scripts/checks/check_cross_platform_compat.py',
-    'tests/unit/scripts/test_check_cross_platform_compat.py',
-)
-DEFAULT_PLATFORM_AGNOSTIC_CI_PATTERNS = (
-    r'platform-agnostic.*`just\s+ci`',
-    r'full local ci-equivalent gate:\s*`just\s+ci`',
-)
-DEFAULT_DOC_FIX_ENTRIES = (
-    (
-        r'(?m)^- Local platform-agnostic baseline gate:\s*`just ci`\.\s*$',
-        '- Local platform-agnostic baseline gate: '
-        '`python -m scripts.run.run_ci_pipeline --mode full`\n'
-        '  (optional alias: `just ci`).',
-    ),
-    (
-        r'(?m)^- Full local CI-equivalent gate:\s*`just ci`\s*$',
-        '- Full local CI-equivalent gate: '
-        '`python -m scripts.run.run_ci_pipeline --mode full`\n'
-        '  (optional alias: `just ci`)',
-    ),
-    (
-        r'(?m)^(\| Full local gate\s+\|\s+)`just ci`(\s+\|.*)$',
-        r'\1`python -m scripts.run.run_ci_pipeline --mode full`\2',
-    ),
-)
-DEFAULT_GITLEAKS_HINTS_REL_PATH = 'scripts/run/run_gitleaks_local.py'
-DEFAULT_GITLEAKS_HINT_TOKENS = (
-    'Linux/macOS (bash):',
-    'Windows (PowerShell):',
-)
-DEFAULT_JUSTFILE_REL_PATH = 'justfile'
-DEFAULT_JUSTFILE_REQUIRED_TOKENS = (
-    'scripts.run.run_ci_pipeline --mode full',
-    'scripts.run.run_ci_pipeline --mode fast',
-)
+DEFAULT_REPORT_PATH = Path(CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH)
 
 
 def _compile_regex(pattern: str, *, label: str) -> re.Pattern:
@@ -112,160 +92,44 @@ def _compile_doc_regex(pattern: str, *, label: str) -> re.Pattern:
         raise SystemExit(f'Invalid regex for {label}: {pattern!r} ({exc})') from exc
 
 
-def _as_str_tuple(value: Any, *, fallback: Sequence[str]) -> Tuple[str, ...]:
-    """Normalize a generic sequence of strings into a tuple."""
-    if not isinstance(value, (list, tuple)):
-        return tuple(fallback)
-    items: List[str] = []
-    for item in value:
-        if not isinstance(item, str):
-            continue
-        stripped = item.strip()
-        if not stripped:
-            continue
-        items.append(stripped)
-    return tuple(items) if items else tuple(fallback)
-
-
-def _as_fix_pairs(
-    value: Any, *, fallback: Sequence[Tuple[str, str]]
-) -> Tuple[Tuple[str, str], ...]:
-    """Normalize fix pair config as tuple[(old, new), ...]."""
-    if not isinstance(value, (list, tuple)):
-        return tuple(fallback)
-    pairs: List[Tuple[str, str]] = []
-    for entry in value:
-        if not isinstance(entry, (list, tuple)) or len(entry) != 2:
-            continue
-        old, new = entry
-        if not isinstance(old, str) or not isinstance(new, str):
-            continue
-        old_token = old.strip()
-        new_token = new.strip()
-        if not old_token or not new_token:
-            continue
-        pairs.append((old_token, new_token))
-    return tuple(pairs) if pairs else tuple(fallback)
-
-
-def _as_doc_fix_entries(
-    value: Any,
-    *,
-    fallback: Sequence[Tuple[str, str]],
-) -> Tuple[Tuple[str, str], ...]:
-    """Normalize doc-fix entries into tuple[(pattern, replacement), ...]."""
-    if not isinstance(value, (list, tuple)):
-        return tuple(fallback)
-    entries: List[Tuple[str, str]] = []
-    for item in value:
-        if not isinstance(item, dict):
-            continue
-        pattern = item.get('pattern')
-        replacement = item.get('replacement')
-        if not isinstance(pattern, str) or not isinstance(replacement, str):
-            continue
-        pattern_text = pattern.strip()
-        if not pattern_text:
-            continue
-        entries.append((pattern_text, replacement))
-    return tuple(entries) if entries else tuple(fallback)
-
-
-def _build_rules(payload: Dict[str, Any], *, config_path: Optional[Path]) -> Dict[str, Any]:
-    """Build runtime rules from payload + defaults."""
-    scan = payload.get('scan', {}) if isinstance(payload, dict) else {}
-    shebang = payload.get('shebang', {}) if isinstance(payload, dict) else {}
-    legacy = payload.get('legacy', {}) if isinstance(payload, dict) else {}
-    content = payload.get('content', {}) if isinstance(payload, dict) else {}
-
-    scan_suffixes = _as_str_tuple(scan.get('suffixes'), fallback=DEFAULT_SCAN_SUFFIXES)
-    root_scan_globs = _as_str_tuple(scan.get('root_globs'), fallback=DEFAULT_ROOT_SCAN_GLOBS)
-    shebang_guard_prefixes = _as_str_tuple(
-        shebang.get('guard_prefixes'),
-        fallback=DEFAULT_SHEBANG_GUARD_PREFIXES,
-    )
-    legacy_literal_fixes = _as_fix_pairs(
-        legacy.get('fix_pairs'),
-        fallback=DEFAULT_LEGACY_LITERAL_FIXES,
-    )
-    legacy_allow_prefixes = _as_str_tuple(
-        legacy.get('allow_prefixes'),
-        fallback=DEFAULT_LEGACY_LITERAL_ALLOW_PREFIXES,
-    )
-    legacy_allow_exact_paths = _as_str_tuple(
-        legacy.get('allow_exact_paths'),
-        fallback=DEFAULT_LEGACY_LITERAL_ALLOW_EXACT_PATHS,
-    )
-    platform_agnostic_patterns_raw = _as_str_tuple(
-        content.get('platform_agnostic_ci_patterns'),
-        fallback=DEFAULT_PLATFORM_AGNOSTIC_CI_PATTERNS,
-    )
-    doc_fix_entries_raw = _as_doc_fix_entries(
-        payload.get('doc_fix'),
-        fallback=DEFAULT_DOC_FIX_ENTRIES,
-    )
-
-    bash_shebang_pattern = str(shebang.get('regex') or DEFAULT_BASH_SHEBANG_PATTERN).strip()
-    if not bash_shebang_pattern:
-        bash_shebang_pattern = DEFAULT_BASH_SHEBANG_PATTERN
-
-    gitleaks_hints_rel_path = str(
-        content.get('gitleaks_hints_rel_path') or DEFAULT_GITLEAKS_HINTS_REL_PATH
-    ).strip()
-    if not gitleaks_hints_rel_path:
-        gitleaks_hints_rel_path = DEFAULT_GITLEAKS_HINTS_REL_PATH
-
-    gitleaks_hint_tokens = _as_str_tuple(
-        content.get('gitleaks_required_tokens'),
-        fallback=DEFAULT_GITLEAKS_HINT_TOKENS,
-    )
-
-    justfile_rel_path = str(content.get('justfile_rel_path') or DEFAULT_JUSTFILE_REL_PATH).strip()
-    if not justfile_rel_path:
-        justfile_rel_path = DEFAULT_JUSTFILE_REL_PATH
-
-    justfile_required_tokens = _as_str_tuple(
-        content.get('justfile_required_tokens'),
-        fallback=DEFAULT_JUSTFILE_REQUIRED_TOKENS,
-    )
-
+def _build_rules(*, config_path: Optional[Path]) -> Dict[str, Any]:
+    """Build runtime rules from policy constants."""
     platform_agnostic_patterns = tuple(
         _compile_regex(pattern, label='content.platform_agnostic_ci_patterns')
-        for pattern in platform_agnostic_patterns_raw
+        for pattern in CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS
     )
     doc_fix_patterns = tuple(
         (_compile_doc_regex(pattern, label='doc_fix.pattern'), replacement)
-        for pattern, replacement in doc_fix_entries_raw
+        for pattern, replacement in CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES
     )
 
     return {
         'config_path': config_path,
-        'scan_suffixes': scan_suffixes,
-        'root_scan_globs': root_scan_globs,
-        'bash_shebang': _compile_doc_regex(bash_shebang_pattern, label='shebang.regex'),
-        'shebang_guard_prefixes': shebang_guard_prefixes,
-        'legacy_literal_fixes': legacy_literal_fixes,
-        'legacy_allow_prefixes': legacy_allow_prefixes,
-        'legacy_allow_exact_paths': legacy_allow_exact_paths,
+        'scan_suffixes': CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES,
+        'root_scan_globs': CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS,
+        'bash_shebang': _compile_doc_regex(
+            CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX,
+            label='shebang.regex',
+        ),
+        'shebang_guard_prefixes': CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES,
+        'legacy_literal_fixes': CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS,
+        'legacy_allow_prefixes': CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES,
+        'legacy_allow_exact_paths': CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS,
         'platform_agnostic_patterns': platform_agnostic_patterns,
         'doc_fix_patterns': doc_fix_patterns,
-        'gitleaks_hints_rel_path': gitleaks_hints_rel_path,
-        'gitleaks_hint_tokens': gitleaks_hint_tokens,
-        'justfile_rel_path': justfile_rel_path,
-        'justfile_required_tokens': justfile_required_tokens,
+        'gitleaks_hints_rel_path': CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH,
+        'gitleaks_hint_tokens': CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS,
+        'justfile_rel_path': CROSS_PLATFORM_COMPAT_JUSTFILE_REL_PATH,
+        'justfile_required_tokens': CROSS_PLATFORM_COMPAT_JUSTFILE_REQUIRED_TOKENS,
     }
 
 
-DEFAULT_RULES = _build_rules({}, config_path=None)
+DEFAULT_RULES = _build_rules(config_path=Path(CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH))
 
 
-def _load_rules(root: Path) -> Dict[str, Any]:
-    """Load rules from config file with fallback defaults."""
-    config_path = root / CONFIG_REL_PATH
-    if not config_path.is_file():
-        return DEFAULT_RULES
-    payload = load_toml_file(str(config_path))
-    return _build_rules(payload, config_path=config_path)
+def _load_rules(_root: Path) -> Dict[str, Any]:
+    """Load rules from resolved policy constants."""
+    return DEFAULT_RULES
 
 
 # ============================================================================
