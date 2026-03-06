@@ -8,6 +8,7 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [root]
+# Explicit root-level files allowed to use non-default config formats.
 allowed_files = [
   ".gitlab-ci.yml",
   ".pre-commit-config.yaml",
@@ -16,6 +17,7 @@ allowed_files = [
 ]
 
 [yaml]
+# Path prefixes where YAML/YML files are permitted.
 prefixes = [
   ".config/",
   ".github/",
@@ -25,16 +27,19 @@ prefixes = [
 ]
 
 [xml]
+# Path prefixes where XML files are permitted.
 prefixes = [
   ".config/",
 ]
 
 [ini]
+# Path prefixes where INI/CFG files are permitted.
 prefixes = [
   ".config/",
 ]
 
 [tool]
+# Tooling-owned prefixes for language/config extensions managed by automation.
 prefixes = [
   ".ai/",
   ".config/",
@@ -43,6 +48,7 @@ prefixes = [
 ]
 
 [runtime]
+# Runtime artifact prefixes; used for .log and .jsonl allowances.
 log_prefixes = [
   "var/",
 ]
@@ -51,6 +57,7 @@ jsonl_prefixes = [
 ]
 
 [txt]
+# Plain-text is intentionally constrained; keep this list narrow.
 prefixes = [
   ".config/requirements/",
   "docs/ssot/",
@@ -59,11 +66,13 @@ prefixes = [
   "tools/",
   "var/",
 ]
+# File-level plain-text exceptions beyond prefix-based rules.
 allowed_files = [
   "docs/ssot/.size_exemptions.txt",
 ]
 
 [json]
+# Explicit JSON file allowlist for stable machine-readable contracts/artifacts.
 allowed_files = [
   ".ai/mcp/mcp.json",
   ".config/lint/markdown/mermaid.json",
@@ -96,6 +105,7 @@ allowed_files = [
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json",
 ]
+# Prefix-level JSON allowances for schema/baseline/report directories.
 allowed_prefixes = [
   "resources/schema/",
   "rules/lint/",
@@ -105,10 +115,12 @@ allowed_prefixes = [
 ]
 
 [json.disallowed]
+# JSON paths explicitly forbidden (with migration guidance to canonical formats).
 ".config/ci/test-impact-map.json" = "Use .config/ci/test-impact-map.toml instead."
 "examples/governance_and_quality/data_map_health_overrides.sample.json" = "Use examples/governance_and_quality/data_map_health_overrides.sample.toml instead."
 
 [extension_allowlist]
+# Canonical extension->prefix mapping consumed by format policy checks.
 ".yaml" = [".config/", ".github/", "rules/", "skills/", "tools/"]
 ".yml" = [".config/", ".github/", "rules/", "skills/", "tools/"]
 ".xml" = [".config/"]

@@ -8,6 +8,7 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [config_root]
+# Allowed first-level directories/files under `.config/`.
 allowed_dirs = [
   "ci",
   "env",
@@ -19,7 +20,9 @@ allowed_dirs = [
 allowed_files = ["README.md"]
 
 [lint]
+# Baseline filename convention under `.config/lint/**`.
 baseline_pattern = "*-baseline.json"
+# Allowed direct children in `.config/lint/`.
 allowed_files = ["README.md"]
 allowed_dirs = [
   "markdown",
@@ -28,6 +31,7 @@ allowed_dirs = [
   "yaml",
   "toml",
 ]
+# Mandatory lint policy files that must exist in-repo.
 required_files = [
   ".config/lint/python/bandit.toml",
   ".config/lint/python/import-linter.ini",
@@ -44,6 +48,7 @@ required_files = [
   ".config/lint/python/ruff-strict.toml",
   ".config/lint/toml/format-style.toml",
 ]
+# Known-bad legacy paths that must not reappear.
 forbidden_paths = [
   ".config/lint/markdown.markdownlint-cli2.yaml",
   ".config/lint/markdownlint-cli2.yaml",
@@ -68,6 +73,7 @@ forbidden_paths = [
 ]
 
 [lint.subdirs.python]
+# Allowlist for `.config/lint/python/`.
 allowed_files = [
   "README.md",
   "bandit.toml",
@@ -78,6 +84,7 @@ allowed_files = [
 ]
 
 [lint.subdirs.markdown]
+# Allowlist for `.config/lint/markdown/`.
 allowed_files = [
   "README.md",
   ".markdownlint-cli2.yaml",
@@ -88,6 +95,7 @@ allowed_files = [
 ]
 
 [lint.subdirs.prose]
+# Allowlist for `.config/lint/prose/`.
 allowed_files = [
   "README.md",
   "codespell.ini",
@@ -96,6 +104,7 @@ allowed_files = [
 ]
 
 [lint.subdirs.yaml]
+# Allowlist for `.config/lint/yaml/`.
 allowed_files = [
   "README.md",
   "yamllint.yaml",
@@ -103,6 +112,7 @@ allowed_files = [
 ]
 
 [lint.subdirs.toml]
+# Allowlist for `.config/lint/toml/`.
 allowed_files = [
   "README.md",
   "taplo.toml",
@@ -110,11 +120,16 @@ allowed_files = [
 ]
 
 [agent_automation]
+# File suffixes allowed in `.config/agent_automation/**`.
 allowed_suffixes = [".toml", ".yaml", ".yml", ".json", ".md"]
 
 [tooling_repo]
+# Canonical repository policy directory and required registry/policy files.
 directory = ".config/tooling/repo"
 
+# Required tooling repo file entries:
+# - path: file name relative to tooling repo directory
+# - label: human-readable contract label used in diagnostics
 [[tooling_repo.required]]
 path = "section_governance.toml"
 label = "section governance policy"

@@ -8,26 +8,32 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [section_governance]
+# Source policy and baseline inputs for section governance analysis.
 config_path = ".config/tooling/repo/section_governance.toml"
 baseline_path = "resources/locks/section-governance.baseline.json"
+# Generated report artifacts for machine/human consumption.
 atlas_path = "var/reports/compliance/section-governance.json"
 history_path = "var/reports/governance/section-governance-history.jsonl"
 weekly_json_path = "var/reports/governance/section-governance-weekly.json"
 weekly_md_path = "var/reports/governance/section-governance-weekly.md"
+# Max hotspots included in weekly governance output.
 hotspot_limit = 12
 
 [mapping]
+# Governance mapping outputs (JSON for tooling, Markdown for docs).
 output_json_path = "var/reports/governance/governance-mapping.json"
 output_md_path = "var/reports/governance/governance-mapping.md"
 docs_output_path = "docs/_generated/governance_mapping.md"
 
 [quality_inventory]
+# Inventory source/history and expected coverage thresholds.
 inventory_json_path = "docs/_generated/quality_tooling_inventory.json"
 history_path = "var/reports/governance/quality-tooling-history.jsonl"
 expected_max_uncovered_checks = 3
 expected_max_uncovered_runs = 21
 
 [scorecard]
+# Scorecard outputs and weighted scoring model (weights should sum to 100).
 output_json_path = "var/reports/governance/governance-scorecard.json"
 output_md_path = "var/reports/governance/governance-scorecard.md"
 minimum_score = 95

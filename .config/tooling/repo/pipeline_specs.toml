@@ -8,10 +8,18 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [validation]
+# Whether pipeline spec validation runs in strict mode (hard failure on violations).
 strict = true
+# Validation profile name consumed by the validation engine.
 profile = "base"
+# Issue keys that are acknowledged and excluded from failing checks.
 ignored_issue_keys = ["edges.redundant"]
 
+# Spec builder registry:
+# - label: stable scenario name in reports
+# - module: Python module path
+# - callable: factory function name
+# - mode: invocation mode (base_dir | base_dir_db_csv | no_args)
 [[spec_builders]]
 label = "multi_sink_poc"
 module = "examples.data_fusion.multi_sink"

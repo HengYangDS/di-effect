@@ -8,6 +8,7 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [scan]
+# File suffixes scanned for literal path/key anti-patterns.
 suffixes = [
   ".py",
   ".pyi",
@@ -18,11 +19,15 @@ suffixes = [
   ".yml",
   ".yaml",
 ]
+# Paths exempted from script-literal findings (policy implementation and registry source).
 allowed_paths = [
   "resources/registry/resources.json",
   "scripts/checks/check_script_literals.py",
 ]
 
+# Key-pattern rules:
+# - label: issue label used in diagnostics
+# - regex: pattern that identifies disallowed literal keys
 [[patterns.key]]
 label = "sql dot path key"
 regex = "\\bsql\\.path\\b"
@@ -31,6 +36,9 @@ regex = "\\bsql\\.path\\b"
 label = "ddb script dot path key"
 regex = "\\bddb\\.script\\.path\\b"
 
+# Path-pattern rules:
+# - label: issue label used in diagnostics
+# - regex: pattern that identifies disallowed literal script paths
 [[patterns.path]]
 label = "sql script path"
 regex = "(?<![A-Za-z0-9_])sql[\\\\/][^\\s\"'`]+\\.sql"

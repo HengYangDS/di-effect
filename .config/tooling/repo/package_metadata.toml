@@ -8,4 +8,5 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [defaults]
+# Canonical package expected by metadata validation checks.
 canonical_package = "di-effect-core"

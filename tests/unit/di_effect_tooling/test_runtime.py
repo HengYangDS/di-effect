@@ -133,11 +133,14 @@ def test_run_app_handles_system_exit_none():
     assert runtime_module.run_app(app) == 0
 
 
-def test_run_app_handles_system_exit_non_int():
+def test_run_app_handles_system_exit_non_int(monkeypatch, capsys):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+
     def app(standalone_mode=False):
         raise SystemExit('bad')
 
     assert runtime_module.run_app(app) == 1
+    assert 'ERROR: bad' in capsys.readouterr().err
 
 
 def test_run_app_reraises_in_debug(monkeypatch):

@@ -6,11 +6,17 @@
 # Python Version Policy (SSOT)
 # ------------------------------------------------------------------------------
 [tool.di_effect.python]
+# Lowest Python version that must remain supported by runtime code.
 min = "3.6"
+# Highest Python version currently validated by CI/tooling.
 max = "3.13"
+# Default interpreter version for local development and scripts.
 default = "3.12"
+# Interpreter baseline for Ruff execution.
 ruff = "3.7"
+# Interpreter baseline for MyPy execution.
 mypy = "3.6"
+# Interpreter baseline for Ty execution.
 ty = "3.8"
 
 # ------------------------------------------------------------------------------

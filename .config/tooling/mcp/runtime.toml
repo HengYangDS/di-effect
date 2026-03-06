@@ -1,6 +1,8 @@
 # MCP runtime overrides for this repo.
 # Base defaults live in the packaged runtime template.
 
+# Ordered default servers used by MCP CLI flows when no explicit selection is provided.
 default_server_names = ["di-effect-ssot", "di-effect-runbook", "di-effect-agents"]
 
+# Repo packages that must be available in the MCP runtime environment.
 repo_packages = ["di-effect-compat", "di-effect-core", "di-effect-stdlib", "di-effect-tooling", "di-effect-cli"]

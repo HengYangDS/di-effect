@@ -8,8 +8,12 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [scan]
+# Regex used to detect optional dependency guards in source code.
 optional_usage_regex = "(?:optional|require_optional)\\(\\s*['\\\"]([^'\\\"]+)['\\\"]"
 
+# Ignore-list for dependency checks that are intentionally optional/unreferenced.
 [[ignore_unused]]
+# Package containing optional dependency declarations.
 package = "di-effect-compat"
+# Dependency names allowed to stay unused without raising issues.
 deps = ["immutables"]

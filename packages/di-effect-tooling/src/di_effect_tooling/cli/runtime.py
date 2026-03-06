@@ -151,7 +151,13 @@ def run_app(app: Callable[..., Optional[int]]) -> int:
     except KeyboardInterrupt:
         return report_cli_error('Interrupted.', exit_code=130)
     except SystemExit as exc:
-        return _normalize_exit_code(exc.code)
+        code = exc.code
+        if code is None or isinstance(code, int):
+            return _normalize_exit_code(code)
+        message = str(code).strip()
+        if message:
+            return report_cli_error(message, exit_code=1)
+        return 1
     except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
         if debug_enabled():
             raise
