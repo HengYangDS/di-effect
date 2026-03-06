@@ -51,6 +51,7 @@ DIAGNOSTIC_LINE = re.compile(
     r'(?P<message>.+)$'
 )
 MAX_NEW_DIAGNOSTICS = 200
+WINDOWS_MAX_COMMAND_CHARS = 7600
 
 # ============================================================================
 # CLI
@@ -146,9 +147,15 @@ def _run(args: SimpleNamespace) -> int:
     if not executable:
         return 1
 
-    command = _build_command(executable=executable, root=root, targets=targets)
     env = apply_pythonpath()
-    returncode, diagnostics = _run_ty_command(command, root=root, env=env)
+    command = _build_command(executable=executable, root=root, targets=targets)
+    returncode, diagnostics = _run_ty_command_with_windows_batches(
+        command=command,
+        executable=executable,
+        root=root,
+        targets=targets,
+        env=env,
+    )
     if refresh_baseline:
         _write_baseline(baseline_path, diagnostics)
         emit_line(
@@ -212,6 +219,81 @@ def _run_ty_command(
     combined = '\n'.join(part for part in (stdout, stderr) if part)
     diagnostics = _parse_concise_diagnostics(combined)
     return result.returncode, diagnostics
+
+
+def _run_ty_command_with_windows_batches(
+    *,
+    command: List[str],
+    executable: str,
+    root: Path,
+    targets: List[str],
+    env: Dict[str, str],
+) -> Tuple[int, List[Dict[str, Any]]]:
+    """Run ty command, chunking targets on Windows when command length is too long."""
+    if not _should_batch_windows_targets(command=command, target_count=len(targets)):
+        return _run_ty_command(command, root=root, env=env)
+
+    command_prefix = _build_command(executable=executable, root=root, targets=[])
+    batches = _batch_targets_for_windows(command_prefix=command_prefix, targets=targets)
+    emit_line(
+        'Running ty in {0} Windows-safe batches (targets={1}).'.format(
+            len(batches),
+            len(targets),
+        )
+    )
+    combined_diagnostics: List[Dict[str, Any]] = []
+    combined_code = 0
+    for index, batch in enumerate(batches, start=1):
+        emit_line(
+            'Running ty batch {0}/{1} ({2} targets)...'.format(index, len(batches), len(batch))
+        )
+        batch_command = list(command_prefix)
+        batch_command.extend(batch)
+        batch_code, batch_diagnostics = _run_ty_command(batch_command, root=root, env=env)
+        combined_diagnostics.extend(batch_diagnostics)
+        if batch_code != 0 and combined_code == 0:
+            combined_code = batch_code
+    return combined_code, combined_diagnostics
+
+
+def _should_batch_windows_targets(*, command: List[str], target_count: int) -> bool:
+    """Return True when Windows command-line length likely exceeds safety limit."""
+    if sys.platform != 'win32':
+        return False
+    if target_count < 2:
+        return False
+    return _estimate_command_chars(command) > WINDOWS_MAX_COMMAND_CHARS
+
+
+def _estimate_command_chars(parts: List[str]) -> int:
+    """Estimate command line character usage for subprocess invocation."""
+    return sum(len(part) + 1 for part in parts)
+
+
+def _batch_targets_for_windows(*, command_prefix: List[str], targets: List[str]) -> List[List[str]]:
+    """Split target list into Windows-safe batches by command length."""
+    if not targets:
+        return [[]]
+    max_chars = WINDOWS_MAX_COMMAND_CHARS
+    prefix_chars = _estimate_command_chars(command_prefix)
+    if prefix_chars >= max_chars:
+        return [list(targets)]
+
+    batches: List[List[str]] = []
+    current: List[str] = []
+    current_chars = prefix_chars
+    for target in targets:
+        target_chars = len(target) + 1
+        if current and current_chars + target_chars > max_chars:
+            batches.append(current)
+            current = []
+            current_chars = prefix_chars
+        current.append(target)
+        current_chars += target_chars
+
+    if current:
+        batches.append(current)
+    return batches
 
 
 def _parse_concise_diagnostics(output: str) -> List[Dict[str, Any]]:

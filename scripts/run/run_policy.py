@@ -380,6 +380,11 @@ def _build_change_flags(paths: List[str]) -> dict:
     normalized = _normalize_changed(paths)
     flags = {
         'packages': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/']),
+        'scripts': _has_prefix(normalized, [f'{SCRIPTS_DIRNAME}/']),
+        'tools': _has_prefix(normalized, [f'{TOOLS_DIRNAME}/']),
+        'tests': _has_prefix(normalized, ['tests/']),
+        'specs': _has_prefix(normalized, ['specs/']),
+        'changes': _has_prefix(normalized, ['changes/']),
         'core': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{CORE_PACKAGE}/']),
         'compat': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{COMPAT_PACKAGE}/']),
         'data': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{DATA_PACKAGE}/']),
@@ -418,6 +423,17 @@ def _build_change_flags(paths: List[str]) -> dict:
         ),
         'toml': _has_suffix(normalized, ['.toml']),
         'lint_config': _has_prefix(normalized, ['.config/lint/']),
+        'ci_templates': _has_prefix(normalized, ['.config/ci/', '.github/', '.gitlab/'])
+        or '.gitlab-ci.yml' in normalized,
+        'mcp': _has_prefix(
+            normalized,
+            [
+                '.ai/mcp/',
+                'tools/mcp/',
+                'packages/di-effect-tooling/src/di_effect_tooling/mcp/',
+                'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/',
+            ],
+        ),
     }
     flags['policy'] = flags['data']
     return flags
@@ -1309,6 +1325,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check MCP render contract',
             [sys.executable, 'scripts/checks/check_mcp_render_contract.py'],
+            requires=['mcp', 'config'],
         ),
         _make_step(
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
@@ -1327,6 +1344,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check CI template consistency',
             [sys.executable, 'scripts/checks/check_ci_template_consistency.py'],
+            requires=['ci_templates'],
         ),
         _make_step(
             'Check format selection (changed, blocking)',
@@ -1337,7 +1355,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check format selection (full, warning)',
             format_selection_warning_command,
-            requires=[],
+            requires=['text'],
+            modes=[_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED],
         ),
         *(
             [
@@ -1357,8 +1376,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['text'],
         ),
         _make_step('Check var layout', [sys.executable, 'scripts/checks/check_var_layout.py']),
-        _make_step('Check tools state', [sys.executable, 'scripts/checks/check_tools_state.py']),
-        _make_step('Check test layout', [sys.executable, 'scripts/checks/check_test_layout.py']),
+        _make_step(
+            'Check tools state',
+            [sys.executable, 'scripts/checks/check_tools_state.py'],
+            requires=['tools', 'config'],
+        ),
+        _make_step(
+            'Check test layout',
+            [sys.executable, 'scripts/checks/check_test_layout.py'],
+            requires=['tests'],
+        ),
         _make_step(
             'Check module layout',
             module_layout_command,
@@ -1377,10 +1404,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check non-canonical artifact paths',
             [sys.executable, 'scripts/checks/check_noncanonical_artifact_paths.py'],
+            requires=['markdown'],
         ),
         _make_step(
             'Check script literals',
             [sys.executable, 'scripts/checks/check_script_literals.py'],
+            requires=['text'],
         ),
         _make_step(
             'Check Bandit security',
@@ -1411,6 +1440,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 '--report-path',
                 'var/reports/compliance/cross-platform-compat.json',
             ],
+            requires=['text'],
         ),
         _make_step(
             'Check guidelines links',

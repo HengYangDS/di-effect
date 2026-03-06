@@ -199,3 +199,60 @@ def test_resolve_extra_search_paths_deduplicates(monkeypatch, tmp_path):
     monkeypatch.setattr(run_ty, 'package_src_paths', lambda _root: [first, second, first])
     paths = run_ty._resolve_extra_search_paths(tmp_path)  # noqa: SLF001
     assert paths == [str(first.resolve()), str(second.resolve())]
+
+
+def test_should_batch_windows_targets_when_command_is_too_long(monkeypatch):
+    monkeypatch.setattr(run_ty.sys, 'platform', 'win32')
+    command = ['ty', 'check', *['x' * 3000, 'y' * 3000, 'z' * 3000]]
+    assert run_ty._should_batch_windows_targets(command=command, target_count=3)  # noqa: SLF001
+
+
+def test_batch_targets_for_windows_splits_by_command_length():
+    prefix = ['ty', 'check', '--project', '/repo']
+    targets = ['a' * 4000, 'b' * 4000, 'c' * 100]
+    batches = run_ty._batch_targets_for_windows(command_prefix=prefix, targets=targets)  # noqa: SLF001
+    assert len(batches) == 2
+    assert batches[0] == ['a' * 4000]
+    assert batches[1] == ['b' * 4000, 'c' * 100]
+
+
+def test_run_ty_command_with_windows_batches_combines_results(monkeypatch, tmp_path):
+    monkeypatch.setattr(run_ty.sys, 'platform', 'win32')
+    monkeypatch.setattr(run_ty, 'WINDOWS_MAX_COMMAND_CHARS', 60)
+
+    command_prefix = ['ty', 'check', '--project', '/repo', '--output-format', 'concise']
+    targets = ['pkg/' + ('a' * 35), 'pkg/' + ('b' * 35)]
+    command = list(command_prefix) + targets
+
+    monkeypatch.setattr(
+        run_ty,
+        '_build_command',
+        lambda **kwargs: list(command_prefix) + list(kwargs['targets']),
+    )
+    calls = []
+
+    def _fake_run(command, *, root, env):  # noqa: ANN001
+        calls.append(list(command))
+        batch_targets = command[len(command_prefix) :]
+        diag = {
+            'path': batch_targets[0],
+            'line': 1,
+            'column': 1,
+            'severity': 'error',
+            'rule': 'unknown-argument',
+            'message': 'demo',
+        }
+        return (1 if len(calls) == 1 else 0, [diag])
+
+    monkeypatch.setattr(run_ty, '_run_ty_command', _fake_run)
+    code, diagnostics = run_ty._run_ty_command_with_windows_batches(  # noqa: SLF001
+        command=command,
+        executable='ty',
+        root=tmp_path,
+        targets=targets,
+        env={'PYTHONPATH': 'repo'},
+    )
+
+    assert len(calls) == 2
+    assert code == 1
+    assert [item['path'] for item in diagnostics] == targets
