@@ -2,7 +2,7 @@
 
 Responsibility: Load expected Hatch wheel include/source rules from policy TOML.
 Usage: Import constants in package build target checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
 
 # ============================================================================
@@ -10,7 +10,6 @@ Boundary: Parse policy file with safe fallbacks.
 # ============================================================================
 
 from pathlib import Path
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -35,34 +34,29 @@ PACKAGE_BUILD_TARGETS_POLICY_ENV = 'DI_EFFECT_PACKAGE_BUILD_TARGETS_POLICY_PATH'
 PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/package_build_targets.toml')
 PACKAGE_BUILD_TARGETS_POLICY_PATH = PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_EXPECTED_SOURCES = ()
-_DEFAULT_INCLUDE_PREFIX = ''
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _as_string_tuple(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
+def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
 
     Args:
         raw (object): Candidate list payload.
-        fallback (Sequence[str]): Fallback tuple source.
-
     Returns:
         Tuple[str, ...]: Normalized string tuple.
     """
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = item.strip()
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
 def _apply_payload(payload: dict) -> None:
@@ -74,24 +68,19 @@ def _apply_payload(payload: dict) -> None:
     global PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES  # noqa: PLW0603
     global PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX  # noqa: PLW0603
 
-    wheel = payload.get('wheel')
-    if not isinstance(wheel, dict):
-        return
+    wheel = payload['wheel']
     PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES = _as_string_tuple(
-        wheel.get('expected_sources'),
-        fallback=_DEFAULT_EXPECTED_SOURCES,
+        wheel['expected_sources'],
     )
-    raw_prefix = wheel.get('include_prefix')
-    if isinstance(raw_prefix, str) and raw_prefix.strip():
-        PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX = raw_prefix.strip()
+    raw_prefix = wheel['include_prefix']
+    if not isinstance(raw_prefix, str):
+        raise TypeError(f'Expected wheel.include_prefix str, got {type(raw_prefix).__name__}')
+    PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX = raw_prefix.strip()
 
 
 # ============================================================================
 # Module State
 # ============================================================================
-
-PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES = tuple(_DEFAULT_EXPECTED_SOURCES)
-PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX = _DEFAULT_INCLUDE_PREFIX
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PACKAGE_BUILD_TARGETS_POLICY_ENV,

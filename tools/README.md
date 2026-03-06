@@ -49,3 +49,5 @@ under `var/tools/<tool>/`.
 - `tools/lineage/`: lineage utilities; state in `var/tools/lineage/`.
 - `tools/monitoring/`: monitoring stack; state in `var/tools/monitoring/`.
 - `tools/prefect/`: Prefect flows/config; state in `var/tools/prefect/`.
+- `tools/youtrack/`: YouTrack local stack for agent team coordination; state in
+  `var/tools/youtrack/`.

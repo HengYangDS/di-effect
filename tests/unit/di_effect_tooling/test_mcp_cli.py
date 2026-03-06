@@ -187,6 +187,52 @@ def test_resolve_shared_overlay_agentic_memory_profile_adds_skills(monkeypatch, 
     assert 'local-skills' in servers
 
 
+def test_resolve_shared_overlay_agentic_team_profile_adds_youtrack(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        cli_module,
+        'load_shared_template_text',
+        lambda: '{"mcpServers":{"filesystem":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_memory_base_shared_template_text',
+        lambda: '{"mcpServers":{"memory":{"command":"npx"},"memory-lite":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_docs_shared_template_text',
+        lambda: '{"mcpServers":{"context7":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_memory_shared_template_text',
+        lambda: '{"mcpServers":{"memory-local":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_skills_shared_template_text',
+        lambda: '{"mcpServers":{"local-skills":{"command":"npx"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_youtrack_shared_template_text',
+        lambda: '{"mcpServers":{"youtrack":{"command":"npx"}}}',
+    )
+    payload = cli_module._resolve_shared_overlay(
+        str(tmp_path),
+        'python',
+        shared_config=None,
+        skip_shared=False,
+        profile='agentic-team',
+    )
+    servers = payload['mcpServers']
+    assert 'filesystem' in servers
+    assert 'context7' in servers
+    assert 'memory-local' in servers
+    assert 'local-skills' in servers
+    assert 'youtrack' in servers
+
+
 def test_resolve_shared_overlay_data_platform_profile_merges_over_default(monkeypatch, tmp_path):
     monkeypatch.setattr(
         cli_module,
@@ -548,6 +594,19 @@ def test_resolve_gate_required_servers_data_platform_validate():
         'mysql',
         'mssql-reader',
         'duckdb',
+    ]
+
+
+def test_resolve_gate_required_servers_agentic_team_release():
+    required = cli_module._resolve_gate_required_servers(  # noqa: SLF001
+        'agentic-team',
+        'release',
+        None,
+    )
+    assert required == [
+        'di-effect-agents',
+        'di-effect-runbook',
+        'youtrack',
     ]
 
 

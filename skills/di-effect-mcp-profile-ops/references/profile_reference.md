@@ -7,6 +7,7 @@
 | `default`        | Baseline SSOT + runbook tooling                  |
 | `docs-memory`    | Docs context with memory services                |
 | `agentic-memory` | Docs + memory + skills discovery/execution       |
+| `agentic-team`   | Agentic memory + YouTrack team coordination      |
 | `data-platform`  | Data-platform verification (DB-focused overlays) |
 | `agentic-verify` | Alias of `data-platform`                         |
 | `gitlab-first`   | GitLab-centric MCP overlay                       |
@@ -18,6 +19,9 @@
 ```bash
 # Install profile
 python -m di_effect_tooling.mcp install --profile agentic-memory
+
+# Install profile with YouTrack coordination
+python -m di_effect_tooling.mcp install --profile agentic-team
 
 # Render merged config
 python -m di_effect_tooling.mcp render --output var/artifacts/mcp/rendered.mcp.json

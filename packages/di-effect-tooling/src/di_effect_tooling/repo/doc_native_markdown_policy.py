@@ -1,4 +1,4 @@
-﻿"""Doc native markdown policy helpers.
+"""Doc native markdown policy helpers.
 
 Responsibility: Load forbidden MyST/Sphinx pattern rules from policy TOML.
 Usage: Import constants in native markdown checks.

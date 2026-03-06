@@ -43,6 +43,7 @@ EXAMPLE_SOURCE_FILES = (
     'mcp.memory.shared.json',
     'mcp.skills.shared.json',
     'mcp.data-platform.shared.json',
+    'mcp.youtrack.shared.json',
 )
 PLACEHOLDER_PATTERN = re.compile(r'\$\{([A-Z0-9_]+)\}')
 PLACEHOLDER_SAMPLE_VALUES = {
@@ -61,6 +62,8 @@ PLACEHOLDER_SAMPLE_VALUES = {
     'MSSQL_PASSWORD': 'readonly_password',
     'DUCKDB_PATH': 'C:/data/analytics.duckdb',
     'MOTHERDUCK_TOKEN': 'replace_with_motherduck_token',
+    'YOUTRACK_MCP_URL': 'http://127.0.0.1:8081/api/mcp',
+    'YOUTRACK_MCP_AUTH_HEADER': 'Bearer replace_with_youtrack_token',
 }
 
 # ============================================================================

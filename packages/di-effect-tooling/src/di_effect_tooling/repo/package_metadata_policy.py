@@ -2,7 +2,7 @@
 
 Responsibility: Load canonical package metadata source from policy TOML.
 Usage: Import constants in package metadata checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
 
 # ============================================================================
@@ -32,8 +32,6 @@ PACKAGE_METADATA_POLICY_ENV = 'DI_EFFECT_PACKAGE_METADATA_POLICY_PATH'
 PACKAGE_METADATA_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/package_metadata.toml')
 PACKAGE_METADATA_POLICY_PATH = PACKAGE_METADATA_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_CANONICAL_PACKAGE = None
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -47,19 +45,16 @@ def _apply_payload(payload: dict) -> None:
     """
     global PACKAGE_METADATA_CANONICAL_PACKAGE  # noqa: PLW0603
 
-    defaults = payload.get('defaults')
-    if not isinstance(defaults, dict):
-        return
-    canonical = defaults.get('canonical_package')
-    if isinstance(canonical, str) and canonical.strip():
-        PACKAGE_METADATA_CANONICAL_PACKAGE = canonical.strip()
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-PACKAGE_METADATA_CANONICAL_PACKAGE = _DEFAULT_CANONICAL_PACKAGE
+    defaults = payload['defaults']
+    canonical = defaults['canonical_package']
+    if not isinstance(canonical, str):
+        raise TypeError(
+            f'Expected defaults.canonical_package str, got {type(canonical).__name__}'
+        )
+    token = canonical.strip()
+    if not token:
+        raise ValueError('defaults.canonical_package must be non-empty')
+    PACKAGE_METADATA_CANONICAL_PACKAGE = token
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PACKAGE_METADATA_POLICY_ENV,

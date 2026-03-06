@@ -1,4 +1,4 @@
-﻿"""Doc anchors policy helpers.
+"""Doc anchors policy helpers.
 
 Responsibility: Load doc anchor checker defaults and patterns from policy TOML.
 Usage: Import constants in doc anchor checks.

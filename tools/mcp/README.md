@@ -16,6 +16,8 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json`.
 - Skills segment overlay.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`.
+- YouTrack segment overlay.
+  Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json`.
 - GitLab-first shared overlay profile.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`.
 - Data-platform shared overlay profile.
@@ -82,6 +84,8 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   `agentic-verify` -> `data-platform`.
 - Agentic memory profile (C option) is now a canonical profile:
   `agentic-memory` -> `shared + docs + memory + skills` segments.
+- Agentic team profile (YouTrack-aware) is a canonical profile:
+  `agentic-team` -> `shared + docs + memory + skills + youtrack` segments.
 
 ---
 
@@ -119,6 +123,11 @@ Profile stage additions:
   `plan` add `context7`, `docs-mcp-server`, `memory`, `local-skills`, `skills-search`;
   `edit` add `context7`, `memory`, `local-skills`;
   `validate` add `memory-local`
+- `agentic-team`:
+  `plan` add `context7`, `docs-mcp-server`, `memory`, `local-skills`, `skills-search`, `youtrack`;
+  `edit` add `context7`, `memory`, `local-skills`, `youtrack`;
+  `validate` add `memory-local`, `youtrack`;
+  `release` add `youtrack`
 - `data-platform`:
   `validate` add `mysql`, `mssql-reader`, `duckdb`
 - `gitlab-first`:
@@ -138,6 +147,8 @@ Profile stage additions:
   `shared + docs + memory-base + memory`
 - `agentic-memory`:
   `shared + docs + memory-base + memory + skills`
+- `agentic-team`:
+  `shared + docs + memory-base + memory + skills + youtrack`
 - `data-platform`:
   `shared + memory-base + data-platform`
 - `agentic-verify` (alias):
@@ -213,6 +224,22 @@ For agentic coding workflows that require semantic memory plus skills discovery/
   `skills-search` (read-only registry discovery endpoint).
 - `local-skills` uses `SKILLS_DIR`; default render target is `<repo>/skills`.
   Set environment variable `SKILLS_DIR` to override.
+
+---
+
+## Agentic Team (YouTrack)
+
+For role-oriented multi-agent workflows that need issue lifecycle control in YouTrack:
+
+- Use the built-in profile:
+  `python -m di_effect_tooling.mcp install --profile agentic-team`
+- Segment example:
+  `tools/mcp/mcp.youtrack.shared.example.json`
+- Includes all `agentic-memory` servers plus:
+  `youtrack` (remote bridge via `mcp-remote`).
+- Set environment variables before install/smoke:
+  `YOUTRACK_MCP_URL` (for example `http://127.0.0.1:8081/api/mcp`) and
+  `YOUTRACK_MCP_AUTH_HEADER` (for example `Bearer <token>`).
 
 ---
 

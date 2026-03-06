@@ -1,4 +1,4 @@
-﻿"""Doc naming policy helpers.
+"""Doc naming policy helpers.
 
 Responsibility: Load SSOT naming patterns and allowlists from policy TOML.
 Usage: Import constants in doc naming checks.

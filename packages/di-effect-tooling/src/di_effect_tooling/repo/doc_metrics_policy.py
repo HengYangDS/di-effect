@@ -1,4 +1,4 @@
-﻿"""Doc metrics policy helpers.
+"""Doc metrics policy helpers.
 
 Responsibility: Load doc metrics thresholds and output defaults from policy TOML.
 Usage: Import constants in doc metrics checks.

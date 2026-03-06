@@ -1,0 +1,23 @@
+{
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json. YouTrack overlay additions for local project coordination and role-based multi-agent workflows. Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
+  "mcpServers": {
+    "youtrack": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote@0.1.38",
+        "http://127.0.0.1:8081/api/mcp",
+        "--header",
+        "Authorization:Bearer replace_with_youtrack_token"
+      ],
+      "env": {
+        "YOUTRACK_MCP_URL": "http://127.0.0.1:8081/api/mcp",
+        "YOUTRACK_MCP_AUTH_HEADER": "Bearer replace_with_youtrack_token"
+      },
+      "_meta": {
+        "description": "YouTrack MCP integration for issues, projects, users, groups, and time tracking.",
+        "priority": "P1"
+      }
+    }
+  }
+}

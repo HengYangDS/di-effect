@@ -96,4 +96,3 @@ all = [
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_compat"]
 sources = ["src"]
-

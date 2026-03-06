@@ -2,7 +2,7 @@
 
 Responsibility: Load spec/code/ignore path prefix rules from policy TOML.
 Usage: Import constants in spec delta checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
 
 # ============================================================================
@@ -10,7 +10,6 @@ Boundary: Parse policy file with safe fallbacks.
 # ============================================================================
 
 from pathlib import Path
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -37,37 +36,31 @@ SPEC_DELTAS_POLICY_ENV = 'DI_EFFECT_SPEC_DELTAS_POLICY_PATH'
 SPEC_DELTAS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/spec_deltas.toml')
 SPEC_DELTAS_POLICY_PATH = SPEC_DELTAS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_SPEC_PREFIXES = ()
-_DEFAULT_CODE_PREFIXES = ()
-_DEFAULT_IGNORED_PREFIXES = ()
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _as_prefix_tuple(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
+def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized prefix tuple.
 
     Args:
         raw (object): Candidate list value.
-        fallback (Sequence[str]): Fallback tuple source.
-
     Returns:
         Tuple[str, ...]: Normalized prefix tuple.
     """
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = normalize_rel_path(item).strip()
         if token and not token.endswith('/'):
             token = token + '/'
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
 def _apply_payload(payload: dict) -> None:
@@ -80,30 +73,21 @@ def _apply_payload(payload: dict) -> None:
     global CODE_PREFIXES  # noqa: PLW0603
     global IGNORED_PREFIXES  # noqa: PLW0603
 
-    paths = payload.get('paths')
-    if not isinstance(paths, dict):
-        return
+    paths = payload['paths']
     SPEC_PREFIXES = _as_prefix_tuple(
-        paths.get('spec_prefixes'),
-        fallback=_DEFAULT_SPEC_PREFIXES,
+        paths['spec_prefixes'],
     )
     CODE_PREFIXES = _as_prefix_tuple(
-        paths.get('code_prefixes'),
-        fallback=_DEFAULT_CODE_PREFIXES,
+        paths['code_prefixes'],
     )
     IGNORED_PREFIXES = _as_prefix_tuple(
-        paths.get('ignored_prefixes'),
-        fallback=_DEFAULT_IGNORED_PREFIXES,
+        paths['ignored_prefixes'],
     )
 
 
 # ============================================================================
 # Module State
 # ============================================================================
-
-SPEC_PREFIXES = tuple(_DEFAULT_SPEC_PREFIXES)
-CODE_PREFIXES = tuple(_DEFAULT_CODE_PREFIXES)
-IGNORED_PREFIXES = tuple(_DEFAULT_IGNORED_PREFIXES)
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=SPEC_DELTAS_POLICY_ENV,

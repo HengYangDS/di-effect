@@ -2,7 +2,7 @@
 
 Responsibility: Load doc registry governance rules from policy TOML.
 Usage: Import constants in doc registry checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
 
 # ============================================================================
@@ -11,7 +11,6 @@ Boundary: Parse policy file with safe fallbacks.
 
 import re
 from pathlib import Path
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -44,15 +43,6 @@ DOC_REGISTRY_POLICY_ENV = 'DI_EFFECT_DOC_REGISTRY_POLICY_PATH'
 DOC_REGISTRY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_registry.toml')
 DOC_REGISTRY_POLICY_PATH = DOC_REGISTRY_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_ROOT = ''
-_DEFAULT_REGISTRY = ''
-_DEFAULT_DOC_ID_PATTERN = ''
-_DEFAULT_ALLOWED_STATUS = ()
-_DEFAULT_DOMAIN_MAP_COLS = 1
-_DEFAULT_REGISTRY_COLS = 1
-_DEFAULT_COVERAGE_EXCLUDE_DIRS = ()
-_DEFAULT_DOMAIN_MAP = ()
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -61,66 +51,63 @@ _DEFAULT_DOMAIN_MAP = ()
 def _as_string_tuple(
     raw: object,
     *,
-    fallback: Sequence[str],
     normalize_paths: bool = False,
 ) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
 
     Args:
         raw (object): Candidate list payload.
-        fallback (Sequence[str]): Fallback tuple source.
         normalize_paths (bool): Normalize values as relative paths when True.
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
     """
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = normalize_rel_path(item) if normalize_paths else item.strip()
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
-def _as_positive_int(raw: object, *, fallback: int) -> int:
+def _as_positive_int(raw: object) -> int:
     """Convert an int-like value to positive integer.
 
     Args:
         raw (object): Candidate value.
-        fallback (int): Fallback integer.
-
     Returns:
-        int: Parsed integer, or fallback.
+        int: Parsed integer.
     """
     if isinstance(raw, int):
-        return raw if raw >= 1 else fallback
+        value = raw
     if isinstance(raw, str):
         try:
-            parsed = int(raw.strip())
+            value = int(raw.strip())
         except ValueError:
-            return fallback
-        return parsed if parsed >= 1 else fallback
-    return fallback
+            raise ValueError(f'Expected int-like value, got {raw!r}') from None
+    elif not isinstance(raw, int):
+        raise TypeError(f'Expected int-like value, got {type(raw).__name__}')
+    if value < 1:
+        raise ValueError(f'Expected positive int, got {value}')
+    return value
 
 
-def _as_rel_path(raw: object, *, fallback: str) -> str:
+def _as_rel_path(raw: object) -> str:
     """Convert raw path token to normalized relative path string.
 
     Args:
         raw (object): Candidate path token.
-        fallback (str): Fallback path token.
-
     Returns:
         str: Normalized path token.
     """
     if not isinstance(raw, str):
-        return fallback
+        raise TypeError(f'Expected str path, got {type(raw).__name__}')
     token = normalize_rel_path(raw)
-    return token if token else fallback
+    return token
 
 
 def _parse_domain_map(raw: object) -> Tuple[Tuple[str, str], ...]:
@@ -133,17 +120,17 @@ def _parse_domain_map(raw: object) -> Tuple[Tuple[str, str], ...]:
         Tuple[Tuple[str, str], ...]: Parsed (prefix, code) rows.
     """
     if not isinstance(raw, list):
-        return tuple(_DEFAULT_DOMAIN_MAP)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     rows = []
     for item in raw:
         if not isinstance(item, dict):
-            continue
-        prefix = item.get('prefix')
-        code = item.get('code')
+            raise TypeError(f'Expected list[dict], got {type(item).__name__}')
+        prefix = item['prefix']
+        code = item['code']
         if not isinstance(prefix, str) or not isinstance(code, str):
-            continue
+            raise TypeError('domain_map rows require prefix:str and code:str')
         rows.append((normalize_rel_path(prefix), code.strip()))
-    return tuple(rows) if rows else tuple(_DEFAULT_DOMAIN_MAP)
+    return tuple(rows)
 
 
 def _apply_payload(payload: dict) -> None:
@@ -162,40 +149,33 @@ def _apply_payload(payload: dict) -> None:
     global DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS  # noqa: PLW0603
     global DOC_REGISTRY_DEFAULT_DOMAIN_MAP  # noqa: PLW0603
 
-    defaults = payload.get('defaults')
-    if isinstance(defaults, dict):
-        DOC_REGISTRY_DEFAULT_ROOT = _as_rel_path(defaults.get('root'), fallback=_DEFAULT_ROOT)
-        DOC_REGISTRY_DEFAULT_REGISTRY = _as_rel_path(
-            defaults.get('registry'),
-            fallback=_DEFAULT_REGISTRY,
-        )
+    defaults = payload['defaults']
+    DOC_REGISTRY_DEFAULT_ROOT = _as_rel_path(defaults['root'])
+    DOC_REGISTRY_DEFAULT_REGISTRY = _as_rel_path(
+        defaults['registry'],
+    )
 
-    validation = payload.get('validation')
-    if isinstance(validation, dict):
-        raw_pattern = validation.get('doc_id_pattern')
-        if isinstance(raw_pattern, str) and raw_pattern.strip():
-            DOC_REGISTRY_DOC_ID_PATTERN = raw_pattern.strip()
-        DOC_REGISTRY_ALLOWED_STATUS = _as_string_tuple(
-            validation.get('allowed_statuses'),
-            fallback=_DEFAULT_ALLOWED_STATUS,
-        )
-        DOC_REGISTRY_DOMAIN_MAP_COLS = _as_positive_int(
-            validation.get('domain_map_cols'),
-            fallback=_DEFAULT_DOMAIN_MAP_COLS,
-        )
-        DOC_REGISTRY_REGISTRY_COLS = _as_positive_int(
-            validation.get('registry_cols'),
-            fallback=_DEFAULT_REGISTRY_COLS,
-        )
-        DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS = _as_string_tuple(
-            validation.get('coverage_exclude_dirs'),
-            fallback=_DEFAULT_COVERAGE_EXCLUDE_DIRS,
-            normalize_paths=True,
-        )
+    validation = payload['validation']
+    raw_pattern = validation['doc_id_pattern']
+    if not isinstance(raw_pattern, str):
+        raise TypeError(f'Expected validation.doc_id_pattern str, got {type(raw_pattern).__name__}')
+    DOC_REGISTRY_DOC_ID_PATTERN = raw_pattern.strip()
+    DOC_REGISTRY_ALLOWED_STATUS = _as_string_tuple(
+        validation['allowed_statuses'],
+    )
+    DOC_REGISTRY_DOMAIN_MAP_COLS = _as_positive_int(
+        validation['domain_map_cols'],
+    )
+    DOC_REGISTRY_REGISTRY_COLS = _as_positive_int(
+        validation['registry_cols'],
+    )
+    DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS = _as_string_tuple(
+        validation['coverage_exclude_dirs'],
+        normalize_paths=True,
+    )
 
-    domain_map = payload.get('domain_map')
-    if isinstance(domain_map, dict):
-        DOC_REGISTRY_DEFAULT_DOMAIN_MAP = _parse_domain_map(domain_map.get('fallback'))
+    domain_map = payload['domain_map']
+    DOC_REGISTRY_DEFAULT_DOMAIN_MAP = _parse_domain_map(domain_map['fallback'])
 
     DOC_REGISTRY_DOC_ID_RE = re.compile(DOC_REGISTRY_DOC_ID_PATTERN)
 
@@ -203,16 +183,6 @@ def _apply_payload(payload: dict) -> None:
 # ============================================================================
 # Module State
 # ============================================================================
-
-DOC_REGISTRY_DEFAULT_ROOT = _DEFAULT_ROOT
-DOC_REGISTRY_DEFAULT_REGISTRY = _DEFAULT_REGISTRY
-DOC_REGISTRY_DOC_ID_PATTERN = _DEFAULT_DOC_ID_PATTERN
-DOC_REGISTRY_DOC_ID_RE = re.compile(DOC_REGISTRY_DOC_ID_PATTERN)
-DOC_REGISTRY_ALLOWED_STATUS = tuple(_DEFAULT_ALLOWED_STATUS)
-DOC_REGISTRY_DOMAIN_MAP_COLS = _DEFAULT_DOMAIN_MAP_COLS
-DOC_REGISTRY_REGISTRY_COLS = _DEFAULT_REGISTRY_COLS
-DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS = tuple(_DEFAULT_COVERAGE_EXCLUDE_DIRS)
-DOC_REGISTRY_DEFAULT_DOMAIN_MAP = tuple(_DEFAULT_DOMAIN_MAP)
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_REGISTRY_POLICY_ENV,

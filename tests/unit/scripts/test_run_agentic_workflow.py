@@ -30,6 +30,7 @@ def test_resolve_mcp_profile_map():
     assert run_agentic_workflow._resolve_mcp_profile('standard', None) == 'agentic-memory'  # noqa: SLF001
     assert run_agentic_workflow._resolve_mcp_profile('hardening', None) == 'agentic-memory'  # noqa: SLF001
     assert run_agentic_workflow._resolve_mcp_profile('quick', 'docs-memory') == 'docs-memory'  # noqa: SLF001
+    assert run_agentic_workflow._resolve_mcp_profile('quick', 'agentic-team') == 'agentic-team'  # noqa: SLF001
 
 
 def test_build_steps_includes_mcp_gates_when_enforced():

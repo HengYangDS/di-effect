@@ -2,7 +2,7 @@
 
 Responsibility: Load CLI framework scan defaults from policy TOML.
 Usage: Import constants in CLI framework checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
 
 # ============================================================================
@@ -10,7 +10,6 @@ Boundary: Parse policy file with safe fallbacks.
 # ============================================================================
 
 from pathlib import Path
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -36,9 +35,6 @@ CLI_FRAMEWORK_POLICY_ENV = 'DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH'
 CLI_FRAMEWORK_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/cli_framework.toml')
 CLI_FRAMEWORK_POLICY_PATH = CLI_FRAMEWORK_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_PATHS = ()
-_DEFAULT_EXCLUDED_DIRS = ()
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -47,29 +43,27 @@ _DEFAULT_EXCLUDED_DIRS = ()
 def _as_string_tuple(
     raw: object,
     *,
-    fallback: Sequence[str],
     normalize_paths: bool = False,
 ) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
 
     Args:
         raw (object): Raw list-like payload.
-        fallback (Sequence[str]): Default tuple when parsing fails.
         normalize_paths (bool): Normalize entries as relative paths when True.
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
     """
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = normalize_rel_path(item) if normalize_paths else item.strip()
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
 def _apply_payload(payload: dict) -> None:
@@ -81,26 +75,19 @@ def _apply_payload(payload: dict) -> None:
     global CLI_FRAMEWORK_DEFAULT_PATHS  # noqa: PLW0603
     global CLI_FRAMEWORK_EXCLUDED_DIRS  # noqa: PLW0603
 
-    scan = payload.get('scan')
-    if not isinstance(scan, dict):
-        return
+    scan = payload['scan']
     CLI_FRAMEWORK_DEFAULT_PATHS = _as_string_tuple(
-        scan.get('default_paths'),
-        fallback=_DEFAULT_PATHS,
+        scan['default_paths'],
         normalize_paths=True,
     )
     CLI_FRAMEWORK_EXCLUDED_DIRS = _as_string_tuple(
-        scan.get('excluded_dirs'),
-        fallback=_DEFAULT_EXCLUDED_DIRS,
+        scan['excluded_dirs'],
     )
 
 
 # ============================================================================
 # Module State
 # ============================================================================
-
-CLI_FRAMEWORK_DEFAULT_PATHS = tuple(_DEFAULT_PATHS)
-CLI_FRAMEWORK_EXCLUDED_DIRS = tuple(_DEFAULT_EXCLUDED_DIRS)
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=CLI_FRAMEWORK_POLICY_ENV,

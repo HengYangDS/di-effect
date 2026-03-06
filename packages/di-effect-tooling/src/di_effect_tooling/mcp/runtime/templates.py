@@ -26,6 +26,7 @@ __all__ = [
     'load_shared_template_text',
     'load_skills_shared_template_text',
     'load_template_text',
+    'load_youtrack_shared_template_text',
 ]
 
 # ============================================================================
@@ -40,6 +41,7 @@ _MEMORY_SHARED_TEMPLATE_FILE = 'mcp.memory.shared.json'
 _SKILLS_SHARED_TEMPLATE_FILE = 'mcp.skills.shared.json'
 _DATA_PLATFORM_SHARED_TEMPLATE_FILE = 'mcp.data-platform.shared.json'
 _GITLAB_SHARED_TEMPLATE_FILE = 'mcp.gitlab.shared.json'
+_YOUTRACK_SHARED_TEMPLATE_FILE = 'mcp.youtrack.shared.json'
 
 # ============================================================================
 # Public API
@@ -116,6 +118,15 @@ def load_data_platform_shared_template_text() -> Optional[str]:
         Optional[str]: Data-platform shared MCP overlay text.
     """
     return _load_resource_text(_DATA_PLATFORM_SHARED_TEMPLATE_FILE, required=False)
+
+
+def load_youtrack_shared_template_text() -> Optional[str]:
+    """Return the YouTrack shared template overlay text when available.
+
+    Returns:
+        Optional[str]: YouTrack shared MCP overlay text.
+    """
+    return _load_resource_text(_YOUTRACK_SHARED_TEMPLATE_FILE, required=False)
 
 
 # ============================================================================

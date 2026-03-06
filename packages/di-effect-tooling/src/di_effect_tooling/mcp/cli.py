@@ -56,6 +56,7 @@ from di_effect_tooling.mcp.runtime.templates import load_memory_shared_template_
 from di_effect_tooling.mcp.runtime.templates import load_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_skills_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_template_text
+from di_effect_tooling.mcp.runtime.templates import load_youtrack_shared_template_text
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
@@ -86,6 +87,7 @@ _SHARED_PROFILE_GITLAB = 'gitlab-first'
 _SHARED_PROFILE_DOCS_MEMORY = 'docs-memory'
 _SHARED_PROFILE_DATA_PLATFORM = 'data-platform'
 _SHARED_PROFILE_AGENTIC_MEMORY = 'agentic-memory'
+_SHARED_PROFILE_AGENTIC_TEAM = 'agentic-team'
 _SHARED_PROFILE_AGENTIC_CORE = 'agentic-core'
 _SHARED_PROFILE_AGENTIC_VERIFY = 'agentic-verify'
 _SHARED_PROFILE_ALIASES = {
@@ -98,11 +100,12 @@ _SHARED_CANONICAL_PROFILES = (
     _SHARED_PROFILE_DOCS_MEMORY,
     _SHARED_PROFILE_DATA_PLATFORM,
     _SHARED_PROFILE_AGENTIC_MEMORY,
+    _SHARED_PROFILE_AGENTIC_TEAM,
 )
 _SHARED_PROFILES = _SHARED_CANONICAL_PROFILES + tuple(_SHARED_PROFILE_ALIASES.keys())
 _PROFILE_HELP = (
     'Shared overlay profile: default/agentic-core, gitlab-first, '
-    'docs-memory, data-platform/agentic-verify, or agentic-memory.'
+    'docs-memory, data-platform/agentic-verify, agentic-memory, or agentic-team.'
 )
 _PROFILE_SEGMENT_SHARED = 'shared'
 _PROFILE_SEGMENT_GITLAB = 'gitlab'
@@ -111,6 +114,7 @@ _PROFILE_SEGMENT_MEMORY_BASE = 'memory-base'
 _PROFILE_SEGMENT_MEMORY = 'memory'
 _PROFILE_SEGMENT_SKILLS = 'skills'
 _PROFILE_SEGMENT_DATA_PLATFORM = 'data-platform'
+_PROFILE_SEGMENT_YOUTRACK = 'youtrack'
 _PROFILE_SEGMENTS = {
     _SHARED_PROFILE_DEFAULT: (
         _PROFILE_SEGMENT_SHARED,
@@ -134,6 +138,14 @@ _PROFILE_SEGMENTS = {
         _PROFILE_SEGMENT_MEMORY_BASE,
         _PROFILE_SEGMENT_MEMORY,
         _PROFILE_SEGMENT_SKILLS,
+    ),
+    _SHARED_PROFILE_AGENTIC_TEAM: (
+        _PROFILE_SEGMENT_SHARED,
+        _PROFILE_SEGMENT_DOCS,
+        _PROFILE_SEGMENT_MEMORY_BASE,
+        _PROFILE_SEGMENT_MEMORY,
+        _PROFILE_SEGMENT_SKILLS,
+        _PROFILE_SEGMENT_YOUTRACK,
     ),
 }
 _GATE_STAGE_PLAN = 'plan'
@@ -191,6 +203,27 @@ _GATE_PROFILE_STAGE_REQUIRED = {
             'local-skills',
         ),
         _GATE_STAGE_VALIDATE: ('memory-local',),
+    },
+    _SHARED_PROFILE_AGENTIC_TEAM: {
+        _GATE_STAGE_PLAN: (
+            'context7',
+            'docs-mcp-server',
+            'memory',
+            'local-skills',
+            'skills-search',
+            'youtrack',
+        ),
+        _GATE_STAGE_EDIT: (
+            'context7',
+            'memory',
+            'local-skills',
+            'youtrack',
+        ),
+        _GATE_STAGE_VALIDATE: (
+            'memory-local',
+            'youtrack',
+        ),
+        _GATE_STAGE_RELEASE: ('youtrack',),
     },
 }
 _UNRESOLVED_TEMPLATE_VAR_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
@@ -1283,6 +1316,8 @@ def _load_profile_segment_text(segment: str) -> Optional[str]:
         return load_skills_shared_template_text()
     if segment == _PROFILE_SEGMENT_DATA_PLATFORM:
         return load_data_platform_shared_template_text()
+    if segment == _PROFILE_SEGMENT_YOUTRACK:
+        return load_youtrack_shared_template_text()
     return None
 
 

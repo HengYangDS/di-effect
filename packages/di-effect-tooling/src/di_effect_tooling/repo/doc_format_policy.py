@@ -1,4 +1,4 @@
-﻿"""Doc format policy helpers.
+"""Doc format policy helpers.
 
 Responsibility: Load documentation format thresholds and allowlists from TOML.
 Usage: Import constants in doc format checks.

@@ -1,6 +1,6 @@
 ---
 name: di-effect-mcp-profile-ops
-description: Install, render, inspect, and validate MCP profiles for di-effect using the di_effect_tooling.mcp CLI and inspector workflow. Use when configuring local MCP server stacks (default, docs-memory, agentic-memory, data-platform, gitlab-first), debugging profile merges, or running smoke/doctor checks.
+description: Install, render, inspect, and validate MCP profiles for di-effect using the di_effect_tooling.mcp CLI and inspector workflow. Use when configuring local MCP server stacks (default, docs-memory, agentic-memory, agentic-team, data-platform, gitlab-first), debugging profile merges, or running smoke/doctor checks.
 ---
 
 # di-effect MCP Profile Ops
@@ -17,6 +17,7 @@ commands.
 1. Select profile by task intent.
 1. Use `default` for baseline SSOT/runbook workflows.
 1. Use `docs-memory` or `agentic-memory` for richer docs + memory + skills flows.
+1. Use `agentic-team` when YouTrack-backed role coordination is required.
 1. Use `data-platform` (or alias `agentic-verify`) for live data checks.
 1. Use `gitlab-first` when GitLab MCP integration is required.
 1. Install and render configuration.

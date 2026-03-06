@@ -1,4 +1,4 @@
-﻿"""Doc freshness policy helpers.
+"""Doc freshness policy helpers.
 
 Responsibility: Load doc freshness defaults from policy TOML.
 Usage: Import defaults in doc freshness checks.

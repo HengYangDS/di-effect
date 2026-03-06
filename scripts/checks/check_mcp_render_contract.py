@@ -30,6 +30,7 @@ _DEFAULT_PROFILES = (
     'default',
     'docs-memory',
     'agentic-memory',
+    'agentic-team',
     'data-platform',
 )
 _UNRESOLVED_VAR_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')

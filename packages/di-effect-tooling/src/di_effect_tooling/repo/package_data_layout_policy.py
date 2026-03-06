@@ -1,4 +1,4 @@
-﻿"""Package data layout policy helpers.
+"""Package data layout policy helpers.
 
 Responsibility: Load package data naming/layout rules from policy TOML.
 Usage: Import constants in package data layout checks.

@@ -1,4 +1,4 @@
-﻿"""Governance reporting policy helpers.
+"""Governance reporting policy helpers.
 
 Responsibility: Load governance reporting settings from policy TOML.
 Usage: Import constants in governance reporting and scorecard scripts.

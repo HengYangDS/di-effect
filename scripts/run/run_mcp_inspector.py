@@ -34,7 +34,7 @@ DEFAULT_INSPECTOR_PACKAGE = '@modelcontextprotocol/inspector'
 DEFAULT_INSPECTOR_TIMEOUT = 60
 PROFILE_HELP = (
     'Shared overlay profile: default/agentic-core, gitlab-first, '
-    'docs-memory, data-platform/agentic-verify, or agentic-memory.'
+    'docs-memory, data-platform/agentic-verify, agentic-memory, or agentic-team.'
 )
 
 # ============================================================================

@@ -1,0 +1,4 @@
+interface:
+  display_name: "DI Effect Agentic Team Bootstrap"
+  short_description: "Bootstrap YouTrack + MCP team workflow"
+  default_prompt: "Use $di-effect-agentic-team-bootstrap to initialize local YouTrack + MCP + role-matrix workflow for this repo."

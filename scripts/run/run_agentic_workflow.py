@@ -78,6 +78,7 @@ _MCP_ALLOWED_PROFILES = {
     'data-platform',
     'agentic-verify',
     'agentic-memory',
+    'agentic-team',
 }
 
 _DEFAULTS = SimpleNamespace(
@@ -221,7 +222,7 @@ def run(  # noqa: PLR0913
         '--mcp-profile',
         help=(
             'MCP gate profile override: default/agentic-core, gitlab-first, docs-memory, '
-            'data-platform/agentic-verify, or agentic-memory.'
+            'data-platform/agentic-verify, agentic-memory, or agentic-team.'
         ),
     ),
     enforce_mcp_gates: bool = typer.Option(
@@ -492,7 +493,7 @@ def _resolve_mcp_profile(profile: str, override: Optional[str]) -> str:
             raise typer.BadParameter(
                 (
                     'mcp profile must be one of: default, agentic-core, gitlab-first, '
-                    'docs-memory, data-platform, agentic-verify, agentic-memory.'
+                    'docs-memory, data-platform, agentic-verify, agentic-memory, agentic-team.'
                 )
             )
         return candidate

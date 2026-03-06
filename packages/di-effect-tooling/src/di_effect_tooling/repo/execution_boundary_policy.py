@@ -2,7 +2,7 @@
 
 Responsibility: Load execution boundary rules from repository policy config.
 Usage: Import constants to enforce Docker-first boundaries in scripts.
-Boundary: Parse TOML policy with safe fallback to built-in defaults.
+Boundary: Parse policy file with strict validation.
 """
 
 # ============================================================================
@@ -11,7 +11,6 @@ Boundary: Parse TOML policy with safe fallback to built-in defaults.
 
 from pathlib import Path
 from typing import Dict
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -48,25 +47,6 @@ EXECUTION_BOUNDARY_POLICY_ENV = 'DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH'
 EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/execution_boundary.toml')
 EXECUTION_BOUNDARY_POLICY_PATH = EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_JUSTFILE_PATH = Path('.')
-_DEFAULT_PRE_COMMIT_HOOK_PATH = Path('.')
-_DEFAULT_PRE_PUSH_HOOK_PATH = Path('.')
-_DEFAULT_CI_PIPELINE_PATH = Path('.')
-_DEFAULT_UNATTENDED_GIT_POLICY_PATH = Path('.')
-
-_DEFAULT_DOCKER_REQUIRED_RECIPES = ()
-_DEFAULT_DOCKER_GATE_DEFAULT_SERVICE = ''
-_DEFAULT_DOCKER_GATE_SERVICES = ()
-_DEFAULT_RECIPE_DOCKER_SERVICE_MAP: Dict[str, str] = {}
-
-_DEFAULT_PRE_COMMIT_REQUIRED_MARKERS = ()
-
-_DEFAULT_PRE_PUSH_REQUIRED_MARKERS = ()
-
-_DEFAULT_CI_PIPELINE_REQUIRED_MARKERS = ()
-
-_DEFAULT_UNATTENDED_POLICY_EXPECTED = {}
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -75,29 +55,27 @@ _DEFAULT_UNATTENDED_POLICY_EXPECTED = {}
 def _as_string_tuple(
     raw: object,
     *,
-    fallback: Sequence[str],
     normalize_paths: bool = False,
 ) -> Tuple[str, ...]:
     """Convert a raw list into a normalized tuple of strings.
 
     Args:
         raw (object): Candidate list payload.
-        fallback (Sequence[str]): Fallback values when parsing fails.
         normalize_paths (bool): When True, normalize values as relative paths.
 
     Returns:
         Tuple[str, ...]: Parsed tuple of normalized strings.
     """
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = normalize_rel_path(item) if normalize_paths else item.strip()
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
 def _parse_expected(raw: object) -> Dict[str, object]:
@@ -110,16 +88,20 @@ def _parse_expected(raw: object) -> Dict[str, object]:
         Dict[str, object]: Normalized expected values mapping.
     """
     if not isinstance(raw, dict):
-        return {}
+        raise TypeError(f'Expected dict, got {type(raw).__name__}')
     parsed: Dict[str, object] = {}
     for key, value in raw.items():
         if not isinstance(key, str):
-            continue
+            raise TypeError('unattended_policy.expected keys must be strings')
         token = key.strip()
         if not token:
-            continue
+            raise ValueError('unattended_policy.expected keys must be non-empty')
         if isinstance(value, (str, bool)):
             parsed[token] = value.strip() if isinstance(value, str) else value
+        else:
+            raise TypeError(
+                f'unattended_policy.expected values must be str|bool, got {type(value).__name__}'
+            )
     return parsed
 
 
@@ -133,15 +115,16 @@ def _parse_recipe_service_map(raw: object) -> Dict[str, str]:
         Dict[str, str]: Normalized recipe-to-service mapping.
     """
     if not isinstance(raw, dict):
-        return {}
+        raise TypeError(f'Expected dict, got {type(raw).__name__}')
     parsed: Dict[str, str] = {}
     for key, value in raw.items():
         if not isinstance(key, str) or not isinstance(value, str):
-            continue
+            raise TypeError('recipes.service_map must contain string keys and values')
         recipe = key.strip()
         service = value.strip()
-        if recipe and service:
-            parsed[recipe] = service
+        if not recipe or not service:
+            raise ValueError('recipes.service_map entries must be non-empty')
+        parsed[recipe] = service
     return parsed
 
 
@@ -165,91 +148,54 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
     global CI_PIPELINE_REQUIRED_MARKERS  # noqa: PLW0603
     global UNATTENDED_POLICY_EXPECTED  # noqa: PLW0603
 
-    paths = payload.get('paths')
-    if isinstance(paths, dict):
-        raw_justfile = paths.get('justfile')
-        if isinstance(raw_justfile, str) and raw_justfile.strip():
-            JUSTFILE_PATH = Path(normalize_rel_path(raw_justfile))
+    paths = payload['paths']
+    raw_justfile = paths['justfile']
+    raw_pre_commit = paths['pre_commit_hook']
+    raw_pre_push = paths['pre_push_hook']
+    raw_ci_pipeline = paths['ci_pipeline']
+    raw_unattended = paths['unattended_git_policy']
+    if not all(isinstance(item, str) for item in [raw_justfile, raw_pre_commit, raw_pre_push, raw_ci_pipeline, raw_unattended]):
+        raise TypeError('paths values must be strings')
+    JUSTFILE_PATH = Path(normalize_rel_path(raw_justfile))
+    PRE_COMMIT_HOOK_PATH = Path(normalize_rel_path(raw_pre_commit))
+    PRE_PUSH_HOOK_PATH = Path(normalize_rel_path(raw_pre_push))
+    CI_PIPELINE_PATH = Path(normalize_rel_path(raw_ci_pipeline))
+    UNATTENDED_GIT_POLICY_PATH = Path(normalize_rel_path(raw_unattended))
 
-        raw_pre_commit = paths.get('pre_commit_hook')
-        if isinstance(raw_pre_commit, str) and raw_pre_commit.strip():
-            PRE_COMMIT_HOOK_PATH = Path(normalize_rel_path(raw_pre_commit))
+    recipes = payload['recipes']
+    DOCKER_REQUIRED_RECIPES = _as_string_tuple(
+        recipes['docker_required'],
+    )
+    raw_default_service = recipes['gate_default_service']
+    if not isinstance(raw_default_service, str):
+        raise TypeError(f'Expected recipes.gate_default_service str, got {type(raw_default_service).__name__}')
+    DOCKER_GATE_DEFAULT_SERVICE = raw_default_service.strip()
+    DOCKER_GATE_SERVICES = _as_string_tuple(
+        recipes['gate_services'],
+    )
+    RECIPE_DOCKER_SERVICE_MAP = _parse_recipe_service_map(recipes['service_map'])
 
-        raw_pre_push = paths.get('pre_push_hook')
-        if isinstance(raw_pre_push, str) and raw_pre_push.strip():
-            PRE_PUSH_HOOK_PATH = Path(normalize_rel_path(raw_pre_push))
+    markers = payload['markers']
+    pre_commit = markers['pre_commit']
+    pre_push = markers['pre_push']
+    ci_pipeline = markers['ci_pipeline']
+    PRE_COMMIT_REQUIRED_MARKERS = _as_string_tuple(
+        pre_commit['required'],
+    )
+    PRE_PUSH_REQUIRED_MARKERS = _as_string_tuple(
+        pre_push['required'],
+    )
+    CI_PIPELINE_REQUIRED_MARKERS = _as_string_tuple(
+        ci_pipeline['required'],
+    )
 
-        raw_ci_pipeline = paths.get('ci_pipeline')
-        if isinstance(raw_ci_pipeline, str) and raw_ci_pipeline.strip():
-            CI_PIPELINE_PATH = Path(normalize_rel_path(raw_ci_pipeline))
-
-        raw_unattended = paths.get('unattended_git_policy')
-        if isinstance(raw_unattended, str) and raw_unattended.strip():
-            UNATTENDED_GIT_POLICY_PATH = Path(normalize_rel_path(raw_unattended))
-
-    recipes = payload.get('recipes')
-    if isinstance(recipes, dict):
-        DOCKER_REQUIRED_RECIPES = _as_string_tuple(
-            recipes.get('docker_required'),
-            fallback=_DEFAULT_DOCKER_REQUIRED_RECIPES,
-        )
-        raw_default_service = recipes.get('gate_default_service')
-        if isinstance(raw_default_service, str) and raw_default_service.strip():
-            DOCKER_GATE_DEFAULT_SERVICE = raw_default_service.strip()
-        DOCKER_GATE_SERVICES = _as_string_tuple(
-            recipes.get('gate_services'),
-            fallback=_DEFAULT_DOCKER_GATE_SERVICES,
-        )
-        parsed_service_map = _parse_recipe_service_map(recipes.get('service_map'))
-        if parsed_service_map:
-            RECIPE_DOCKER_SERVICE_MAP = parsed_service_map
-
-    markers = payload.get('markers')
-    if isinstance(markers, dict):
-        pre_commit = markers.get('pre_commit')
-        if isinstance(pre_commit, dict):
-            PRE_COMMIT_REQUIRED_MARKERS = _as_string_tuple(
-                pre_commit.get('required'),
-                fallback=_DEFAULT_PRE_COMMIT_REQUIRED_MARKERS,
-            )
-        pre_push = markers.get('pre_push')
-        if isinstance(pre_push, dict):
-            PRE_PUSH_REQUIRED_MARKERS = _as_string_tuple(
-                pre_push.get('required'),
-                fallback=_DEFAULT_PRE_PUSH_REQUIRED_MARKERS,
-            )
-        ci_pipeline = markers.get('ci_pipeline')
-        if isinstance(ci_pipeline, dict):
-            CI_PIPELINE_REQUIRED_MARKERS = _as_string_tuple(
-                ci_pipeline.get('required'),
-                fallback=_DEFAULT_CI_PIPELINE_REQUIRED_MARKERS,
-            )
-
-    unattended_policy = payload.get('unattended_policy')
-    if isinstance(unattended_policy, dict):
-        expected = _parse_expected(unattended_policy.get('expected'))
-        if expected:
-            UNATTENDED_POLICY_EXPECTED = expected
+    unattended_policy = payload['unattended_policy']
+    UNATTENDED_POLICY_EXPECTED = _parse_expected(unattended_policy['expected'])
 
 
 # ============================================================================
 # Module State
 # ============================================================================
-
-JUSTFILE_PATH = Path(_DEFAULT_JUSTFILE_PATH)
-PRE_COMMIT_HOOK_PATH = Path(_DEFAULT_PRE_COMMIT_HOOK_PATH)
-PRE_PUSH_HOOK_PATH = Path(_DEFAULT_PRE_PUSH_HOOK_PATH)
-CI_PIPELINE_PATH = Path(_DEFAULT_CI_PIPELINE_PATH)
-UNATTENDED_GIT_POLICY_PATH = Path(_DEFAULT_UNATTENDED_GIT_POLICY_PATH)
-
-DOCKER_REQUIRED_RECIPES = tuple(_DEFAULT_DOCKER_REQUIRED_RECIPES)
-DOCKER_GATE_DEFAULT_SERVICE = _DEFAULT_DOCKER_GATE_DEFAULT_SERVICE
-DOCKER_GATE_SERVICES = tuple(_DEFAULT_DOCKER_GATE_SERVICES)
-RECIPE_DOCKER_SERVICE_MAP = dict(_DEFAULT_RECIPE_DOCKER_SERVICE_MAP)
-PRE_COMMIT_REQUIRED_MARKERS = tuple(_DEFAULT_PRE_COMMIT_REQUIRED_MARKERS)
-PRE_PUSH_REQUIRED_MARKERS = tuple(_DEFAULT_PRE_PUSH_REQUIRED_MARKERS)
-CI_PIPELINE_REQUIRED_MARKERS = tuple(_DEFAULT_CI_PIPELINE_REQUIRED_MARKERS)
-UNATTENDED_POLICY_EXPECTED = dict(_DEFAULT_UNATTENDED_POLICY_EXPECTED)
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=EXECUTION_BOUNDARY_POLICY_ENV,

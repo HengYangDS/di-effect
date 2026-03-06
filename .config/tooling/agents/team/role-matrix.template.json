@@ -1,0 +1,73 @@
+{
+  "roles": {
+    "pm": {
+      "responsibilities": [
+        "Define scope, milestones, and acceptance rules.",
+        "Maintain issue lifecycle in YouTrack (todo/in_progress/blocked/done).",
+        "Audit done-evidence and reopen low-confidence closures."
+      ],
+      "required_mcp_servers": [
+        "youtrack",
+        "di-effect-runbook",
+        "memory"
+      ],
+      "done_requires": [
+        "evidence_link",
+        "owner",
+        "review_status"
+      ]
+    },
+    "techlead": {
+      "responsibilities": [
+        "Split epics into implementation-ready tasks.",
+        "Own technical decisions and dependency graph.",
+        "Validate architecture impact before merge/release."
+      ],
+      "required_mcp_servers": [
+        "youtrack",
+        "di-effect-ssot",
+        "context7",
+        "local-skills",
+        "memory"
+      ],
+      "done_requires": [
+        "decision_record",
+        "risk_review"
+      ]
+    },
+    "dev": {
+      "responsibilities": [
+        "Implement code changes with package-boundary discipline.",
+        "Attach test and lint evidence to task updates.",
+        "Escalate blockers with concrete repro artifacts."
+      ],
+      "required_mcp_servers": [
+        "youtrack",
+        "filesystem",
+        "di-effect-ssot",
+        "memory-local"
+      ],
+      "done_requires": [
+        "commit_or_patch_ref",
+        "validation_result"
+      ]
+    },
+    "qa": {
+      "responsibilities": [
+        "Verify behavior against acceptance criteria and regression scope.",
+        "Own final close signal for release-ready tasks.",
+        "Track reopen causes for quality feedback loop."
+      ],
+      "required_mcp_servers": [
+        "youtrack",
+        "di-effect-agents",
+        "di-effect-runbook",
+        "memory-local"
+      ],
+      "done_requires": [
+        "verification_notes",
+        "release_readiness"
+      ]
+    }
+  }
+}

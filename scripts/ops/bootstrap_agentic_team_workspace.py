@@ -1,0 +1,574 @@
+"""Bootstrap local agentic team workspace (YouTrack + MCP + role templates)."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import os
+import socket
+import sys
+import time
+from datetime import datetime
+from datetime import timezone
+from pathlib import Path
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Sequence
+
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+DEFAULT_MCP_PROFILE = 'agentic-team'
+DEFAULT_ENV_FILE = Path('.config/env/tools/.env.tools.local')
+DEFAULT_COMPOSE_FILE = Path('tools/youtrack/docker-compose.youtrack.yml')
+DEFAULT_ROLE_MATRIX_TEMPLATE = Path('.config/tooling/agents/team/role-matrix.template.json')
+DEFAULT_ROLE_MATRIX_OUTPUT = Path('var/tools/agents/team/role-matrix.json')
+DEFAULT_SKILL_LIST_FILE = Path('.config/tooling/agents/team/skills.curated.txt')
+DEFAULT_CURATED_SKILLS = (
+    'linear',
+    'gh-address-comments',
+    'gh-fix-ci',
+    'notion-knowledge-capture',
+    'notion-spec-to-implementation',
+    'security-best-practices',
+)
+DEFAULT_YOUTRACK_HOST = '127.0.0.1'
+DEFAULT_YOUTRACK_PORT = 8081
+DEFAULT_YOUTRACK_WAIT_SECONDS = 180
+
+DEFAULT_ROLE_MATRIX = {
+    'roles': {
+        'pm': {
+            'responsibilities': [
+                'Define scope, milestones, and acceptance rules.',
+                'Maintain issue lifecycle in YouTrack (todo/in_progress/blocked/done).',
+                'Audit done-evidence and reopen low-confidence closures.',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'di-effect-runbook',
+                'memory',
+            ],
+            'done_requires': [
+                'evidence_link',
+                'owner',
+                'review_status',
+            ],
+        },
+        'techlead': {
+            'responsibilities': [
+                'Split epics into implementation-ready tasks.',
+                'Own technical decisions and dependency graph.',
+                'Validate architecture impact before merge/release.',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'di-effect-ssot',
+                'context7',
+                'local-skills',
+                'memory',
+            ],
+            'done_requires': [
+                'decision_record',
+                'risk_review',
+            ],
+        },
+        'dev': {
+            'responsibilities': [
+                'Implement code changes with package-boundary discipline.',
+                'Attach test and lint evidence to task updates.',
+                'Escalate blockers with concrete repro artifacts.',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'filesystem',
+                'di-effect-ssot',
+                'memory-local',
+            ],
+            'done_requires': [
+                'commit_or_patch_ref',
+                'validation_result',
+            ],
+        },
+        'qa': {
+            'responsibilities': [
+                'Verify behavior against acceptance criteria and regression scope.',
+                'Own final close signal for release-ready tasks.',
+                'Track reopen causes for quality feedback loop.',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'di-effect-agents',
+                'di-effect-runbook',
+                'memory-local',
+            ],
+            'done_requires': [
+                'verification_notes',
+                'release_readiness',
+            ],
+        },
+    }
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Bootstrap local agentic team workspace with YouTrack + MCP + role templates.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    repo_root_path: Optional[str] = typer.Option(
+        None,
+        '--repo-root',
+        help='Repository root override (defaults to auto-detected).',
+    ),
+    env_file: str = typer.Option(
+        str(DEFAULT_ENV_FILE),
+        '--env-file',
+        help='Env file used by docker compose and MCP placeholders.',
+    ),
+    compose_file: str = typer.Option(
+        str(DEFAULT_COMPOSE_FILE),
+        '--compose-file',
+        help='YouTrack docker compose file path.',
+    ),
+    mcp_profile: str = typer.Option(
+        DEFAULT_MCP_PROFILE,
+        '--mcp-profile',
+        help='MCP profile to install and validate.',
+    ),
+    start_youtrack: bool = typer.Option(
+        True,
+        '--start-youtrack/--skip-youtrack',
+        help='Start local YouTrack docker stack.',
+    ),
+    wait_for_youtrack: bool = typer.Option(
+        True,
+        '--wait-youtrack/--no-wait-youtrack',
+        help='Wait for YouTrack TCP port after docker up.',
+    ),
+    youtrack_wait_seconds: int = typer.Option(
+        DEFAULT_YOUTRACK_WAIT_SECONDS,
+        '--youtrack-wait-seconds',
+        help='Wait timeout in seconds for YouTrack reachability.',
+    ),
+    install_mcp: bool = typer.Option(
+        True,
+        '--install-mcp/--skip-install-mcp',
+        help='Install MCP config for the selected profile.',
+    ),
+    run_mcp_gates: bool = typer.Option(
+        True,
+        '--run-mcp-gates/--skip-mcp-gates',
+        help='Run MCP gate checks for plan/edit/validate/release stages.',
+    ),
+    write_role_matrix: bool = typer.Option(
+        True,
+        '--write-role-matrix/--skip-role-matrix',
+        help='Write runtime role matrix to var/tools/agents/team.',
+    ),
+    role_matrix_template: str = typer.Option(
+        str(DEFAULT_ROLE_MATRIX_TEMPLATE),
+        '--role-matrix-template',
+        help='Role matrix template JSON path.',
+    ),
+    role_matrix_output: str = typer.Option(
+        str(DEFAULT_ROLE_MATRIX_OUTPUT),
+        '--role-matrix-output',
+        help='Role matrix output JSON path.',
+    ),
+    install_curated_skills: bool = typer.Option(
+        False,
+        '--install-curated-skills/--skip-curated-skills',
+        help='Install curated skills from openai/skills.',
+    ),
+    curated_skills: str = typer.Option(
+        '',
+        '--curated-skills',
+        help='Comma-separated curated skill names. Empty uses default skill list file/fallback set.',
+    ),
+    curated_skill_list_file: str = typer.Option(
+        str(DEFAULT_SKILL_LIST_FILE),
+        '--curated-skill-list-file',
+        help='Optional text file with one skill name per line.',
+    ),
+    skill_installer_script: str = typer.Option(
+        '',
+        '--skill-installer-script',
+        help='Path to install-skill-from-github.py (auto-discovered when omitted).',
+    ),
+    skills_dest: str = typer.Option(
+        '',
+        '--skills-dest',
+        help='Optional destination directory for installed skills.',
+    ),
+    dry_run: bool = typer.Option(
+        False,
+        '--dry-run',
+        help='Print planned commands without executing them.',
+    ),
+) -> int:
+    """Run workspace bootstrap steps."""
+    root = _resolve_repo_root(repo_root_path)
+    emit_line(f'Repository root: {root}')
+
+    env_file_path = _resolve_relative_path(root, env_file)
+    compose_path = _resolve_relative_path(root, compose_file)
+    role_matrix_template_path = _resolve_relative_path(root, role_matrix_template)
+    role_matrix_output_path = _resolve_relative_path(root, role_matrix_output)
+    curated_skill_list_path = _resolve_relative_path(root, curated_skill_list_file)
+
+    if start_youtrack:
+        if not _check_executable('docker'):
+            return 1
+        if not compose_path.exists():
+            emit_line(f'Compose file not found: {compose_path}')
+            return 1
+        compose_up = _build_compose_command(
+            env_file_path=env_file_path if env_file_path.exists() else None,
+            compose_path=compose_path,
+            subcommand=('up', '-d'),
+        )
+        if _run_step(
+            label='youtrack_up',
+            command=compose_up,
+            cwd=root,
+            dry_run=dry_run,
+        ) != 0:
+            return 1
+
+        if wait_for_youtrack and not dry_run:
+            env_values = _parse_env_file(env_file_path) if env_file_path.exists() else {}
+            port = _resolve_youtrack_port(env_values)
+            emit_line(
+                f'Waiting for YouTrack on {DEFAULT_YOUTRACK_HOST}:{port} ({youtrack_wait_seconds}s)...'
+            )
+            if not _wait_for_port(DEFAULT_YOUTRACK_HOST, port, youtrack_wait_seconds):
+                emit_line('YouTrack did not become reachable before timeout.')
+                return 1
+            emit_line('YouTrack is reachable.')
+
+    if install_mcp:
+        mcp_install = [
+            sys.executable,
+            '-m',
+            'di_effect_tooling.mcp',
+            'install',
+            '--profile',
+            mcp_profile,
+            '--pycharm-servers',
+            'all',
+        ]
+        if _run_step(
+            label='mcp_install',
+            command=mcp_install,
+            cwd=root,
+            dry_run=dry_run,
+        ) != 0:
+            return 1
+
+    if run_mcp_gates:
+        for stage in ('plan', 'edit', 'validate', 'release'):
+            gate_cmd = [
+                sys.executable,
+                '-m',
+                'di_effect_tooling.mcp',
+                'gate',
+                '--profile',
+                mcp_profile,
+                '--stage',
+                stage,
+                '--strict',
+                '--json',
+            ]
+            if _run_step(
+                label=f'mcp_gate_{stage}',
+                command=gate_cmd,
+                cwd=root,
+                dry_run=dry_run,
+            ) != 0:
+                return 1
+
+    if write_role_matrix:
+        if not _write_role_matrix(
+            template_path=role_matrix_template_path,
+            output_path=role_matrix_output_path,
+            dry_run=dry_run,
+        ):
+            return 1
+
+    if install_curated_skills:
+        skills = _resolve_curated_skills(
+            csv_value=curated_skills,
+            list_file=curated_skill_list_path,
+        )
+        installer = _resolve_skill_installer_script(skill_installer_script)
+        if installer is None:
+            emit_line(
+                'Could not locate install-skill-from-github.py. '
+                'Provide --skill-installer-script or set DI_EFFECT_SKILL_INSTALLER_SCRIPT.'
+            )
+            return 1
+        install_cmd = _build_curated_skill_install_command(
+            installer_script=installer,
+            skill_names=skills,
+            skills_dest=skills_dest.strip() or None,
+        )
+        if _run_step(
+            label='install_curated_skills',
+            command=install_cmd,
+            cwd=root,
+            dry_run=dry_run,
+        ) != 0:
+            return 1
+        emit_line('Curated skills installation requested. Restart Codex to pick up new skills.')
+
+    emit_line('Agentic team workspace bootstrap completed.')
+    emit_line(
+        'Next: set YOUTRACK_MCP_AUTH_HEADER in your env file, then run '
+        '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
+    )
+    return 0
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _resolve_relative_path(root: Path, raw_path: str) -> Path:
+    """Resolve repo-relative paths while preserving absolute paths."""
+    path = Path(raw_path).expanduser()
+    return path.resolve() if path.is_absolute() else (root / path).resolve()
+
+
+def _resolve_repo_root(raw_path: Optional[str]) -> Path:
+    """Resolve repository root from optional override."""
+    if raw_path:
+        return Path(raw_path).expanduser().resolve()
+    return Path(repo_root()).resolve()
+
+
+def _check_executable(name: str) -> bool:
+    """Return whether an executable exists; emit a diagnostic when missing."""
+    if find_executable(name):
+        return True
+    emit_line(f'Required executable is not available: {name}')
+    return False
+
+
+def _build_compose_command(
+    *,
+    env_file_path: Optional[Path],
+    compose_path: Path,
+    subcommand: Sequence[str],
+) -> List[str]:
+    """Build a docker compose command with optional env-file."""
+    command = ['docker', 'compose']
+    if env_file_path is not None:
+        command.extend(['--env-file', str(env_file_path)])
+    command.extend(['-f', str(compose_path)])
+    command.extend(list(subcommand))
+    return command
+
+
+def _run_step(*, label: str, command: Sequence[str], cwd: Path, dry_run: bool) -> int:
+    """Run one bootstrap step and emit compact diagnostics."""
+    printable = ' '.join(command)
+    emit_line(f'[{label}] {printable}')
+    if dry_run:
+        return 0
+    result = run_command(command, cwd=cwd, capture_output=True, check=False)
+    stdout = (result.stdout or '').strip()
+    stderr = (result.stderr or '').strip()
+    if result.returncode != 0:
+        if stdout:
+            emit_line(stdout)
+        if stderr:
+            emit_line(stderr)
+        emit_line(f'[{label}] failed with exit code {result.returncode}.')
+    return int(result.returncode)
+
+
+def _parse_env_file(path: Path) -> Dict[str, str]:
+    """Parse KEY=VALUE pairs from a dotenv-style file."""
+    values: Dict[str, str] = {}
+    raw = read_text(path, encoding='utf-8-sig') if path.exists() else ''
+    for line in raw.splitlines():
+        candidate = line.strip()
+        if not candidate or candidate.startswith('#') or '=' not in candidate:
+            continue
+        key, value = candidate.split('=', 1)
+        values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+def _resolve_youtrack_port(env_values: Dict[str, str]) -> int:
+    """Resolve YouTrack host port from env values with safe fallback."""
+    raw = env_values.get('DI_EFFECT_YOUTRACK_PORT', str(DEFAULT_YOUTRACK_PORT))
+    try:
+        value = int(raw)
+    except ValueError:
+        return DEFAULT_YOUTRACK_PORT
+    return value if value > 0 else DEFAULT_YOUTRACK_PORT
+
+
+def _wait_for_port(host: str, port: int, timeout_seconds: int) -> bool:
+    """Wait until TCP port becomes reachable or timeout expires."""
+    deadline = time.time() + float(max(timeout_seconds, 1))
+    while time.time() < deadline:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            sock.settimeout(1.0)
+            if sock.connect_ex((host, port)) == 0:
+                return True
+        finally:
+            sock.close()
+        time.sleep(1.0)
+    return False
+
+
+def _load_role_matrix_template(path: Path) -> Dict[str, object]:
+    """Load role matrix template from JSON file or fall back to defaults."""
+    if not path.exists():
+        return dict(DEFAULT_ROLE_MATRIX)
+    payload = json.loads(read_text(path, encoding='utf-8-sig'))
+    if not isinstance(payload, dict):
+        raise TypeError(f'Role matrix template must be a JSON object: {path}')
+    return payload
+
+
+def _write_role_matrix(*, template_path: Path, output_path: Path, dry_run: bool) -> bool:
+    """Write runtime role matrix with bootstrap metadata."""
+    try:
+        payload = _load_role_matrix_template(template_path)
+    except Exception as exc:  # pragma: no cover - defensive
+        emit_line(f'Failed to load role matrix template: {exc}')
+        return False
+    payload['_meta'] = {
+        'generated_by': 'scripts.ops.bootstrap_agentic_team_workspace',
+        'generated_at_utc': datetime.now(timezone.utc).isoformat(),
+        'template_path': str(template_path),
+    }
+    rendered = '{0}\n'.format(json.dumps(payload, indent=2, ensure_ascii=True))
+    emit_line(f'[role_matrix] write -> {output_path}')
+    if dry_run:
+        return True
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    write_text(output_path, rendered, encoding='utf-8', newline='\n')
+    return True
+
+
+def _read_skill_names_from_file(path: Path) -> List[str]:
+    """Read curated skill names from text file."""
+    if not path.exists():
+        return []
+    names: List[str] = []
+    raw = read_text(path, encoding='utf-8-sig')
+    for line in raw.splitlines():
+        candidate = line.strip()
+        if not candidate or candidate.startswith('#'):
+            continue
+        names.append(candidate)
+    return names
+
+
+def _parse_csv_skills(value: str) -> List[str]:
+    """Parse comma-separated skill names."""
+    names: List[str] = []
+    for token in value.split(','):
+        candidate = token.strip()
+        if candidate:
+            names.append(candidate)
+    return names
+
+
+def _resolve_curated_skills(*, csv_value: str, list_file: Path) -> List[str]:
+    """Resolve curated skill list from CLI override, file, or fallback defaults."""
+    from_csv = _parse_csv_skills(csv_value)
+    if from_csv:
+        return from_csv
+    from_file = _read_skill_names_from_file(list_file)
+    if from_file:
+        return from_file
+    return list(DEFAULT_CURATED_SKILLS)
+
+
+def _resolve_skill_installer_script(raw_override: str) -> Optional[Path]:
+    """Resolve install-skill-from-github.py path."""
+    override = raw_override.strip()
+    if override:
+        path = Path(override).expanduser().resolve()
+        return path if path.exists() else None
+
+    env_override = os.environ.get('DI_EFFECT_SKILL_INSTALLER_SCRIPT', '').strip()
+    if env_override:
+        path = Path(env_override).expanduser().resolve()
+        if path.exists():
+            return path
+
+    local_app_data = os.environ.get('LOCALAPPDATA', '').strip()
+    if not local_app_data:
+        return None
+    base = Path(local_app_data) / 'JetBrains'
+    if not base.exists():
+        return None
+    pattern = 'PyCharm*/aia/codex/skills/.system/skill-installer/scripts/install-skill-from-github.py'
+    candidates = [path.resolve() for path in base.glob(pattern) if path.exists()]
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: item.stat().st_mtime, reverse=True)
+    return candidates[0]
+
+
+def _build_curated_skill_install_command(
+    *,
+    installer_script: Path,
+    skill_names: Sequence[str],
+    skills_dest: Optional[str],
+) -> List[str]:
+    """Build command for installing curated skills from openai/skills."""
+    command = [
+        sys.executable,
+        str(installer_script),
+        '--repo',
+        'openai/skills',
+    ]
+    for name in skill_names:
+        command.extend(['--path', f'skills/.curated/{name}'])
+    if skills_dest:
+        command.extend(['--dest', skills_dest])
+    return command
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
