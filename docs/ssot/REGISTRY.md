@@ -309,6 +309,8 @@ Rules:
 | DOC-GUIDE-172 | guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md                                                                                | Guide  | Active | First-principles governance operating model   |
 | DOC-GUIDE-173 | guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md                                                                                | Guide  | Active | Decision-focused governance summary           |
 | DOC-GUIDE-174 | guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md                                                                        | Guide  | Active | Governance rollout execution and closure runbook |
+| DOC-GUIDE-175 | guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md                                                                         | Guide  | Active | Docker-first runtime governance roadmap       |
+| DOC-GUIDE-176 | guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK.md                                                                                     | Guide  | Active | Temporal migration playbook                   |
 | DOC-GUIDE-024 | guides/perf/02_RESOURCE_LIMITS_TUNING.md                                                                                              | Guide  | Active |                                               |
 | DOC-GUIDE-025 | guides/perf/03_METRICS_AGGREGATION.md                                                                                                 | Guide  | Active |                                               |
 | DOC-GUIDE-026 | guides/perf/04_CI_INTEGRATION.md                                                                                                      | Guide  | Active |                                               |

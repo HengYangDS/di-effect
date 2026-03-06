@@ -4,12 +4,12 @@ All Docs
 .. toctree::
    :maxdepth: 1
 
+   ../AGENTIC_TEAM_WORKSPACE
    ../ARCHITECTURE
    ../CI_CONTRACT
    ../CI_EXECUTION_CHECKLIST
    ../CONTRIBUTING
    ../DECISIONS
-   ../EXAMPLES
    ../GETTING_STARTED
    ../INSTALL
    ../MIGRATION
@@ -18,6 +18,7 @@ All Docs
    ../TESTING
    ../api/di_effect_core
    ../api/index
+   ../examples
    ../portal/README
    ../release/CHANGELOG
    ../release/GITLAB_RELEASE_GUIDE
@@ -847,6 +848,8 @@ All Docs
    ../ssot/guides/reference/16_P0_P6_ROLLOUT
    ../ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL
    ../ssot/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF
+   ../ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP
+   ../ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK
    ../ssot/guides/reference/README
    ../ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP
    ../ssot/guides/reference/runbooks/02_POLICY_GATES
