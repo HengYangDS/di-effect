@@ -49,17 +49,27 @@ def load_pyproject(path: Path) -> Dict[str, object]:
         raise ValueError(message) from exc
 
 
-def load_project_table(path: Path) -> Optional[Dict[str, object]]:
-    """Return [project] table when available.
+def load_project_table(path: Path, *, required: bool = True) -> Optional[Dict[str, object]]:
+    """Return the ``[project]`` table.
 
     Args:
         path (Path): Pyproject file path.
+        required (bool): Whether ``[project]`` must exist and be a mapping.
 
     Returns:
-        Optional[Dict[str, object]]: Project table mapping.
+        Optional[Dict[str, object]]: Project table mapping when available.
+
+    Raises:
+        ValueError: If ``required`` is True and ``[project]`` is missing/invalid.
     """
     data = load_pyproject(path)
-    project = data.get('project')
+    if 'project' not in data:
+        if required:
+            raise ValueError('pyproject.toml: missing [project] table')
+        return None
+    project = data['project']
     if not isinstance(project, dict):
+        if required:
+            raise ValueError('pyproject.toml: [project] must be a table')
         return None
     return project

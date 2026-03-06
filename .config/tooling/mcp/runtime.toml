@@ -1,8 +1,19 @@
-# MCP runtime overrides for this repo.
-# Base defaults live in the packaged runtime template.
+# ============================================================================
+# MCP Runtime Overrides
+# ============================================================================
+#
+# Purpose:
+# - Override selected MCP runtime spec fields for this repository.
+# - Base defaults continue to live in packaged runtime template resource.
+#
+# Scope:
+# - Declare only values that differ from packaged defaults.
+# - Omitted keys are inherited from the packaged runtime spec.
 
+# Server defaults
 # Ordered default servers used by MCP CLI flows when no explicit selection is provided.
 default_server_names = ["di-effect-ssot", "di-effect-runbook", "di-effect-agents"]
 
+# Environment package set
 # Repo packages that must be available in the MCP runtime environment.
 repo_packages = ["di-effect-compat", "di-effect-core", "di-effect-stdlib", "di-effect-tooling", "di-effect-cli"]

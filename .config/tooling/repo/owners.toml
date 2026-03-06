@@ -1,6 +1,15 @@
-# Owner mapping registry for migration/audit reports.
-# Rules are evaluated top-to-bottom; the last match wins.
+# ============================================================================
+# Owner Mapping Registry
+# ============================================================================
+#
+# Purpose:
+# - Map repo paths to owning teams for migration, policy, and audit reports.
+#
+# Evaluation:
+# - Rules are evaluated top-to-bottom.
+# - The last matching rule wins.
 
+# Tooling-owned surfaces
 [[rules]]
 pattern = "packages/di-effect-tooling/**"
 owners = ["tooling-team"]
@@ -13,10 +22,12 @@ owners = ["tooling-team"]
 pattern = ".config/**"
 owners = ["tooling-team"]
 
+# Product/runtime packages
 [[rules]]
 pattern = "packages/**"
 owners = ["core-team"]
 
+# Data and infrastructure surfaces
 [[rules]]
 pattern = "tools/**"
 owners = ["data-platform"]
@@ -29,6 +40,7 @@ owners = ["governance-team"]
 pattern = "tests/**"
 owners = ["quality-team"]
 
+# Governance and documentation surfaces
 [[rules]]
 pattern = "docs/**"
 owners = ["architecture-committee"]
@@ -37,6 +49,7 @@ owners = ["architecture-committee"]
 pattern = "changes/**"
 owners = ["architecture-committee"]
 
+# Global fallback (must stay last)
 [[rules]]
 pattern = "*"
 owners = ["architecture-committee"]

@@ -22,8 +22,10 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`.
 - Data-platform shared overlay profile.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json`.
-- Generated example overlays (derived from pkgdata SSOT via sync script).
-  Path: `tools/mcp/mcp.*.example.json`.
+- Generated MCP JSON examples (derived from pkgdata SSOT via sync script).
+  Path: `tools/mcp/mcp*.example.json`.
+  Includes `mcp.example.json` (base template), `mcp.shared.example.json` (shared overlay),
+  and all segment/profile overlay examples.
 - Default MCP runtime requirements.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml`.
 - Repo overrides (server names + repo package list).
@@ -37,6 +39,9 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
 - Runtime state belongs under `var/tools/mcp/`.
 - `memory-local` defaults `MEMORY_DB_PATH` to
   `var/tools/mcp/memory/memory.db` when no environment override is provided.
+- Profiles that include `mcp.memory.shared.json` (`docs-memory`, `agentic-memory`,
+  `agentic-team`) require both `DATABASE_URL` and `REDIS_URL` to be set before
+  `install`, `render`, `smoke`, and `check_mcp_render_contract`.
 - `python -m di_effect_tooling.mcp install` now fails fast if rendered MCP payloads still contain
   unresolved `${...}` placeholders.
 - Root-memory self-heal:
@@ -72,7 +77,7 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json` and is merged
   unless `--skip-shared` is set.
 - Shared tool versions are pinned in the packaged overlay for reproducible installs.
-- Keep `tools/mcp/*.example.json` in sync from SSOT:
+- Keep `tools/mcp/mcp*.example.json` in sync from SSOT:
   `python scripts/sync/sync_mcp_examples.py --check`
   (write mode: `python scripts/sync/sync_mcp_examples.py`).
 - Targeted or first-run validation:
@@ -224,6 +229,8 @@ For agentic coding workflows that require semantic memory plus skills discovery/
   `skills-search` (read-only registry discovery endpoint).
 - `local-skills` uses `SKILLS_DIR`; default render target is `<repo>/skills`.
   Set environment variable `SKILLS_DIR` to override.
+- `memory` (`mcp-ai-memory`) requires:
+  `DATABASE_URL` and `REDIS_URL`.
 
 ---
 

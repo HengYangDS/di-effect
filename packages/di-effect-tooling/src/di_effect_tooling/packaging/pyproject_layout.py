@@ -164,7 +164,7 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
     name, version, description, requires_python = _project_core_fields(project, path)
 
     lines: List[str] = []
-    lines.extend(_render_build_system(data))
+    lines.extend(_render_build_system(data, path))
     lines.extend(
         _render_project_metadata(
             project,
@@ -178,7 +178,7 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
     lines.extend(_render_dependencies_section(name, project, internal_order, path))
     lines.extend(_render_scripts_section(project, path))
     lines.extend(_render_optional_section(name, project, path))
-    lines.extend(_render_build_tool_section(data))
+    lines.extend(_render_build_tool_section(data, path))
 
     return '\n'.join(lines).rstrip() + '\n'
 
@@ -297,10 +297,31 @@ def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:
     Raises:
         TypeError: If the project table is missing or invalid.
     """
-    project = data.get('project')
+    if 'project' not in data:
+        raise TypeError(f'Missing [project] table in {path}')
+    project = data['project']
     if not isinstance(project, dict):
         raise TypeError(f'Missing [project] table in {path}')
     return project
+
+
+def _require_mapping_key(project: Mapping[str, object], key: str, path: Path) -> object:
+    """Require presence of a key in a mapping.
+
+    Args:
+        project (Mapping[str, object]): Source mapping.
+        key (str): Required key.
+        path (Path): Pyproject path for error context.
+
+    Returns:
+        object: Raw mapping value.
+
+    Raises:
+        ValueError: If the key is absent.
+    """
+    if key not in project:
+        raise ValueError(f'Missing project.{key} in {path}')
+    return project[key]
 
 
 def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
@@ -317,7 +338,7 @@ def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
     Raises:
         ValueError: If the value is missing or not a string.
     """
-    value = project.get(key)
+    value = _require_mapping_key(project, key, path)
     if not isinstance(value, str) or not value:
         raise ValueError(f'Missing or invalid project.{key} in {path}')
     return value
@@ -378,10 +399,17 @@ def _format_authors(authors: object) -> List[str]:
     fragments = []
     for author in authors:
         if isinstance(author, dict):
-            name = _toml_str(str(author.get('name', '')))
-            email = author.get('email')
-            if email:
-                email_val = _toml_str(str(email))
+            if 'name' not in author:
+                raise TypeError('project.authors entries must include non-empty name')
+            raw_name = author['name']
+            if not isinstance(raw_name, str) or not raw_name.strip():
+                raise TypeError('project.authors entries must include non-empty name')
+            name = _toml_str(raw_name.strip())
+            if 'email' in author:
+                email = author['email']
+                if not isinstance(email, str) or not email.strip():
+                    raise TypeError('project.authors email must be a non-empty string when provided')
+                email_val = _toml_str(email.strip())
                 fragments.append(f'{{ name = {name}, email = {email_val} }}')
             else:
                 fragments.append(f'{{ name = {name} }}')
@@ -623,7 +651,7 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[
     if extras:
         lines.extend(_minor('Capability Extras'))
         for extra in extras:
-            items = optional_deps.get(extra) or []
+            items = optional_deps[extra]
             if not isinstance(items, list):
                 raise TypeError(f'Optional group {extra!r} must be a list')
             lines.append(f'{extra} = [')
@@ -674,10 +702,21 @@ def _render_readme_line(readme: object, path: Path) -> str:
         TypeError: If the readme value is invalid.
     """
     if isinstance(readme, dict):
-        file_value = _toml_str(str(readme.get('file', 'README.md')))
-        content_type = _toml_str(str(readme.get('content-type', 'text/markdown')))
+        if 'file' not in readme or 'content-type' not in readme:
+            raise TypeError(f'Invalid project.readme in {path}')
+        file_raw = readme['file']
+        content_type_raw = readme['content-type']
+        if (
+            not isinstance(file_raw, str)
+            or not file_raw.strip()
+            or not isinstance(content_type_raw, str)
+            or not content_type_raw.strip()
+        ):
+            raise TypeError(f'Invalid project.readme in {path}')
+        file_value = _toml_str(file_raw.strip())
+        content_type = _toml_str(content_type_raw.strip())
         return f'readme = {{ file = {file_value}, content-type = {content_type} }}'
-    if isinstance(readme, str):
+    if isinstance(readme, str) and readme:
         return f'readme = {_toml_str(readme)}'
     raise TypeError(f'Invalid project.readme in {path}')
 
@@ -695,31 +734,49 @@ def _render_license_line(license_value: object, path: Path) -> str:
     Raises:
         TypeError: If the license value is invalid.
     """
-    if isinstance(license_value, dict) and 'text' in license_value:
-        text_value = license_value.get('text')
-        return f'license = {{ text = {_toml_str(str(text_value))} }}'
+    if isinstance(license_value, dict):
+        if 'text' not in license_value:
+            raise TypeError(f'Invalid project.license in {path}')
+        text_value = license_value['text']
+        if not isinstance(text_value, str) or not text_value.strip():
+            raise TypeError(f'Invalid project.license in {path}')
+        return f'license = {{ text = {_toml_str(text_value.strip())} }}'
     if isinstance(license_value, str):
         return f'license = {_toml_str(license_value)}'
     raise TypeError(f'Invalid project.license in {path}')
 
 
-def _render_build_system(data: Mapping[str, object]) -> List[str]:
+def _render_build_system(data: Mapping[str, object], path: Path) -> List[str]:
     """Render the build-system section.
 
     Args:
         data (Mapping[str, object]): Pyproject payload.
+        path (Path): Pyproject file path (for error context).
 
     Returns:
         List[str]: TOML lines for the build-system section.
+
+    Raises:
+        TypeError: If build-system fields are missing or invalid.
     """
     lines: List[str] = []
     lines.extend(_major('Build System Configuration'))
     lines.append('[build-system]')
-    build_system = data.get('build-system', {})
-    requires = build_system.get('requires', ['hatchling'])
-    backend = build_system.get('build-backend', 'hatchling.build')
+    if 'build-system' not in data:
+        raise TypeError(f'Missing [build-system] table in {path}')
+    build_system = data['build-system']
+    if not isinstance(build_system, Mapping):
+        raise TypeError(f'Invalid [build-system] table in {path}')
+    if 'requires' not in build_system or 'build-backend' not in build_system:
+        raise TypeError(f'Missing build-system.requires/build-backend in {path}')
+    requires = build_system['requires']
+    backend = build_system['build-backend']
+    if not isinstance(requires, list) or not all(isinstance(item, str) for item in requires):
+        raise TypeError(f'Invalid build-system.requires in {path}')
+    if not isinstance(backend, str) or not backend.strip():
+        raise TypeError(f'Invalid build-system.build-backend in {path}')
     lines.append(f'requires = {json.dumps(requires, ensure_ascii=True)}')
-    lines.append(f'build-backend = {_toml_str(str(backend))}')
+    lines.append(f'build-backend = {_toml_str(backend.strip())}')
     lines.append('')
     return lines
 
@@ -752,10 +809,10 @@ def _render_project_metadata(
     lines.append(f'name = {_toml_str(name)}')
     lines.append(f'version = {_toml_str(version)}')
     lines.append(f'description = {_toml_str(description)}')
-    lines.append(_render_readme_line(project.get('readme'), path))
+    lines.append(_render_readme_line(_require_mapping_key(project, 'readme', path), path))
     lines.append(f'requires-python = {_toml_str(requires_python)}')
-    lines.append(_render_license_line(project.get('license'), path))
-    lines.extend(_format_authors(project.get('authors', [])))
+    lines.append(_render_license_line(_require_mapping_key(project, 'license', path), path))
+    lines.extend(_format_authors(_require_mapping_key(project, 'authors', path)))
     lines.append('')
     return lines
 
@@ -780,7 +837,7 @@ def _render_dependencies_section(
     Raises:
         TypeError: If the dependencies list is invalid.
     """
-    deps = project.get('dependencies') or []
+    deps = _require_mapping_key(project, 'dependencies', path)
     if not isinstance(deps, list):
         raise TypeError(f'Invalid project.dependencies in {path}')
     lines: List[str] = []
@@ -803,7 +860,9 @@ def _render_scripts_section(project: Mapping[str, object], path: Path) -> List[s
     Raises:
         TypeError: If the scripts table is invalid.
     """
-    scripts = project.get('scripts') or {}
+    if 'scripts' not in project:
+        return []
+    scripts = project['scripts']
     if not scripts:
         return []
     if not isinstance(scripts, dict):
@@ -828,7 +887,9 @@ def _render_optional_section(name: str, project: Mapping[str, object], path: Pat
     Raises:
         TypeError: If the optional-dependencies table is invalid.
     """
-    optional = project.get('optional-dependencies') or {}
+    if 'optional-dependencies' not in project:
+        return []
+    optional = project['optional-dependencies']
     if not optional:
         return []
     if not isinstance(optional, dict):
@@ -839,23 +900,45 @@ def _render_optional_section(name: str, project: Mapping[str, object], path: Pat
     return lines
 
 
-def _render_build_tool_section(data: Mapping[str, object]) -> List[str]:
+def _render_build_tool_section(data: Mapping[str, object], path: Path) -> List[str]:
     """Render the build tool section.
 
     Args:
         data (Mapping[str, object]): Pyproject payload.
+        path (Path): Pyproject file path (for error context).
 
     Returns:
         List[str]: TOML lines for build tool configuration.
+
+    Raises:
+        TypeError: If build tool fields are missing or invalid.
     """
     lines: List[str] = []
     lines.extend(_major('Build Tool Configuration'))
     lines.append('[tool.hatch.build.targets.wheel]')
-    wheel = (
-        data.get('tool', {}).get('hatch', {}).get('build', {}).get('targets', {}).get('wheel', {})
-    )
-    include = wheel.get('include', [])
-    sources = wheel.get('sources', [])
+    tool = data.get('tool')
+    if not isinstance(tool, Mapping):
+        raise TypeError(f'Missing [tool] table in {path}')
+    hatch = tool.get('hatch')
+    if not isinstance(hatch, Mapping):
+        raise TypeError(f'Missing [tool.hatch] table in {path}')
+    build = hatch.get('build')
+    if not isinstance(build, Mapping):
+        raise TypeError(f'Missing [tool.hatch.build] table in {path}')
+    targets = build.get('targets')
+    if not isinstance(targets, Mapping):
+        raise TypeError(f'Missing [tool.hatch.build.targets] table in {path}')
+    wheel = targets.get('wheel')
+    if not isinstance(wheel, Mapping):
+        raise TypeError(f'Missing [tool.hatch.build.targets.wheel] table in {path}')
+    if 'include' not in wheel or 'sources' not in wheel:
+        raise TypeError(f'Missing wheel.include/wheel.sources in {path}')
+    include = wheel['include']
+    sources = wheel['sources']
+    if not isinstance(include, list) or not all(isinstance(item, str) for item in include):
+        raise TypeError(f'Invalid wheel.include in {path}')
+    if not isinstance(sources, list) or not all(isinstance(item, str) for item in sources):
+        raise TypeError(f'Invalid wheel.sources in {path}')
     lines.append(f'include = {json.dumps(include, ensure_ascii=True)}')
     lines.append(f'sources = {json.dumps(sources, ensure_ascii=True)}')
     return lines

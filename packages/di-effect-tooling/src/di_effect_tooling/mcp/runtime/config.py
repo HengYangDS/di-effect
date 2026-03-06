@@ -128,19 +128,29 @@ def merge_mcp_config(
 
     Returns:
         Dict[str, object]: Merged MCP config payload.
+
+    Raises:
+        TypeError: If existing/overlay payloads do not follow the MCP schema.
     """
     if existing is None:
         existing = {}
-    servers = existing.get('mcpServers')
-    if not isinstance(servers, dict):
+    elif not isinstance(existing, dict):
+        raise TypeError('Existing MCP config must be a JSON object.')
+    if 'mcpServers' in existing:
+        servers = existing['mcpServers']
+        if not isinstance(servers, dict):
+            raise TypeError('Existing MCP config field "mcpServers" must be an object.')
+    else:
         servers = {}
-    existing['mcpServers'] = servers
-    overlay_servers = overlay.get('mcpServers')
+        existing['mcpServers'] = servers
+    if 'mcpServers' not in overlay:
+        raise TypeError('MCP overlay must define object field "mcpServers".')
+    overlay_servers = overlay['mcpServers']
     if not isinstance(overlay_servers, dict):
-        return existing
+        raise TypeError('MCP overlay field "mcpServers" must be an object.')
     for name, config in overlay_servers.items():
-        if not isinstance(name, str):
-            continue
+        if not isinstance(name, str) or not name.strip():
+            raise TypeError('MCP overlay server names must be non-empty strings.')
         if not overwrite and name in servers:
             continue
         servers[name] = config
@@ -175,7 +185,7 @@ def merge_mcp_config_file(
 
 
 def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
-    """Return the default template substitution mapping.
+    """Return the template substitution mapping.
 
     Args:
         repo_root (str): Repository root path.
@@ -187,19 +197,33 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     root = normalize_slash_path(repo_root)
     pythonpath = build_repo_pythonpath(Path(repo_root))
     pythonpath = normalize_pythonpath(pythonpath)
-    skills_dir = os.environ.get('SKILLS_DIR') or str(Path(repo_root) / 'skills')
-    memory_db_path = os.environ.get('MEMORY_DB_PATH') or str(
+    skills_dir = _resolve_env_value('SKILLS_DIR') or str(Path(repo_root) / 'skills')
+    memory_db_path = _resolve_env_value('MEMORY_DB_PATH') or str(
         Path(repo_root) / 'var' / 'tools' / 'mcp' / 'memory' / 'memory.db'
     )
-    database_url = os.environ.get('DATABASE_URL') or 'postgresql://localhost:5432/ai_memory'
-    redis_url = os.environ.get('REDIS_URL') or 'redis://localhost:6379/0'
-    return {
+    template_vars = {
         'REPO_ROOT': root,
         'MCP_PYTHON': normalize_slash_path(mcp_python),
         'PATHSEP': os.pathsep,
         'REPO_PYTHONPATH': pythonpath,
         'SKILLS_DIR': normalize_slash_path(skills_dir),
         'MEMORY_DB_PATH': normalize_slash_path(memory_db_path),
-        'DATABASE_URL': database_url,
-        'REDIS_URL': redis_url,
     }
+    database_url = _resolve_env_value('DATABASE_URL')
+    if database_url is not None:
+        template_vars['DATABASE_URL'] = database_url
+    redis_url = _resolve_env_value('REDIS_URL')
+    if redis_url is not None:
+        template_vars['REDIS_URL'] = redis_url
+    return template_vars
+
+
+def _resolve_env_value(name: str) -> Optional[str]:
+    """Return a stripped environment value when set and non-empty."""
+    raw = os.environ.get(name)
+    if raw is None:
+        return None
+    value = raw.strip()
+    if not value:
+        return None
+    return value

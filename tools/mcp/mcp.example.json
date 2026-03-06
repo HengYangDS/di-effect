@@ -1,0 +1,56 @@
+{
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json. Template MCP config for di-effect (replace placeholders). Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
+  "mcpServers": {
+    "di-effect-ssot": {
+      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.ssot",
+        "--root",
+        "C:/Users/Administrator/projects/di-effect"
+      ],
+      "env": {
+        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src"
+      },
+      "_meta": {
+        "description": "SSOT/rules search and read utilities.",
+        "priority": "P0"
+      }
+    },
+    "di-effect-runbook": {
+      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.runbook",
+        "--root",
+        "C:/Users/Administrator/projects/di-effect"
+      ],
+      "env": {
+        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src"
+      },
+      "_meta": {
+        "description": "Runbook registry search utilities.",
+        "priority": "P0"
+      }
+    },
+    "di-effect-agents": {
+      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.agents",
+        "--root",
+        "C:/Users/Administrator/projects/di-effect"
+      ],
+      "env": {
+        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src"
+      },
+      "_meta": {
+        "description": "DECP-2 agent coordination bridge.",
+        "priority": "P0"
+      }
+    }
+  }
+}

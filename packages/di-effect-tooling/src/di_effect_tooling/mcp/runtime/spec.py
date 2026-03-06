@@ -186,11 +186,17 @@ def resolve_runtime_config_path(
 
     Returns:
         Optional[Path]: Resolved config path when present.
+
+    Raises:
+        ConfigError: If the environment override is present but empty.
     """
     if path is not None:
         return resolve_config_path(path, base=root)
-    env_value = os.environ.get(env_key)
-    if env_value:
+    env_raw = os.environ.get(env_key)
+    if env_raw is not None:
+        env_value = env_raw.strip()
+        if not env_value:
+            raise ConfigError('Empty MCP runtime config path override', key=env_key)
         return Path(env_value).expanduser().resolve()
     base = root or repo_root()
     candidate = (base / default_rel).resolve()
@@ -508,12 +514,14 @@ def _normalize_smoke_tool_calls(
             raise ConfigError('Expected smoke_tool_calls mapping entries')
         server = _require_str(_require_mapping_key(entry, 'server'), 'smoke_tool_calls.server')
         tool = _require_str(_require_mapping_key(entry, 'tool'), 'smoke_tool_calls.tool')
-        raw_args = entry.get('args', None)
-        if raw_args is None:
+        if 'args' not in entry:
             args = None
-        elif isinstance(raw_args, Mapping):
-            args = dict(raw_args)
         else:
-            raise ConfigError('Expected mapping args in smoke_tool_calls', key='smoke_tool_calls')
+            raw_args = entry['args']
+            if not isinstance(raw_args, Mapping):
+                raise ConfigError(
+                    'Expected mapping args in smoke_tool_calls', key='smoke_tool_calls'
+                )
+            args = dict(raw_args)
         calls.append((server, tool, args))
     return tuple(calls)

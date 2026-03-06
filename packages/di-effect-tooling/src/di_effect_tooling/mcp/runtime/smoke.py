@@ -288,7 +288,9 @@ def _tool_call_for(
     name: str,
     tool_calls: Dict[str, Tuple[str, Optional[Dict[str, object]]]],
 ) -> Optional[Tuple[str, Optional[Dict[str, object]]]]:
-    return tool_calls.get(name)
+    if name not in tool_calls:
+        return None
+    return tool_calls[name]
 
 
 def _build_env(
@@ -349,17 +351,23 @@ def _expand_env_value(value: str) -> str:
 
 
 def _require_str_field(mapping: Dict[str, object], key: str) -> str:
-    value = mapping.get(key)
+    value = _require_mapping_key(mapping, key)
     if not isinstance(value, str) or not value:
         raise SystemExit('MCP server config missing or invalid: %s' % key)
     return value
 
 
 def _require_list_str_field(mapping: Dict[str, object], key: str) -> List[str]:
-    value = mapping.get(key)
+    value = _require_mapping_key(mapping, key)
     if not isinstance(value, list) or not value or not all(isinstance(item, str) for item in value):
         raise SystemExit('MCP server config missing or invalid: %s' % key)
     return value
+
+
+def _require_mapping_key(mapping: Dict[str, object], key: str) -> object:
+    if key not in mapping:
+        raise SystemExit('MCP server config missing required field: %s' % key)
+    return mapping[key]
 
 
 def _ensure_agents_layout(
@@ -394,16 +402,18 @@ async def _check_server(
 ) -> Dict[str, object]:
     command = _require_str_field(server_config, 'command')
     args = _require_list_str_field(server_config, 'args')
-    server_env = _normalize_env(server_config.get('env'))
+    raw_env = server_config.get('env')
+    server_env = _normalize_env(raw_env)
     extra_env = {}
     if name == 'di-effect-agents':
         extra_env['AGENTS_DIR'] = agents_dir
     env = _build_env(repo_root_path, server_env, extra_env, layout=layout)
     if name == 'di-effect-agents':
+        pythonpath = server_env.get('PYTHONPATH')
         _ensure_agents_layout(
             repo_root_path,
             command,
-            server_env.get('PYTHONPATH'),
+            pythonpath,
             agents_dir,
             layout=layout,
         )
@@ -451,13 +461,17 @@ async def _run_smoke(
     layout: Optional[RepoLayout] = None,
     spec: Optional[McpRuntimeSpec] = None,
 ) -> List[Dict[str, object]]:
-    raw_servers = config.get('mcpServers', {})
+    if 'mcpServers' not in config:
+        raise SystemExit('MCP config must define mcpServers as an object.')
+    raw_servers = config['mcpServers']
     if not isinstance(raw_servers, dict):
         raise SystemExit('MCP config must define mcpServers as an object.')
     mcp_servers: Dict[str, Dict[str, object]] = {}
     for name, payload in raw_servers.items():
-        if not isinstance(name, str) or not isinstance(payload, dict):
-            continue
+        if not isinstance(name, str) or not name.strip():
+            raise SystemExit('MCP config server names must be non-empty strings.')
+        if not isinstance(payload, dict):
+            raise SystemExit('MCP config server payloads must be objects.')
         mcp_servers[name] = payload
     if server_names:
         mcp_servers = {k: v for k, v in mcp_servers.items() if k in server_names}
@@ -483,7 +497,9 @@ async def _run_smoke(
                     tool_calls,
                     layout=layout_value,
                 )
-            payload['ok'] = not payload.get('tool_error', False)
+            if 'tool_error' not in payload or not isinstance(payload['tool_error'], bool):
+                raise SystemExit('MCP smoke payload missing boolean tool_error field.')
+            payload['ok'] = not payload['tool_error']
             results_by_name[server_name] = payload
         except Exception as exc:  # noqa: BLE001
             results_by_name[server_name] = {'name': server_name, 'ok': False, 'error': str(exc)}

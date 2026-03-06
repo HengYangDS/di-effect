@@ -89,6 +89,8 @@ allowed_files = [
   "tests/allure_categories.json",
   "tools/likec4/package.json",
   "tools/likec4/package-lock.json",
+  "tools/mcp/mcp.example.json",
+  "tools/mcp/mcp.shared.example.json",
   "tools/mcp/mcp.gitlab.shared.example.json",
   "tools/mcp/mcp.docs-memory.shared.example.json",
   "tools/mcp/mcp.docs.shared.example.json",
@@ -96,6 +98,7 @@ allowed_files = [
   "tools/mcp/mcp.memory.shared.example.json",
   "tools/mcp/mcp.skills.shared.example.json",
   "tools/mcp/mcp.data-platform.shared.example.json",
+  "tools/mcp/mcp.youtrack.shared.example.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json",
@@ -104,6 +107,7 @@ allowed_files = [
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json",
 ]
 # Prefix-level JSON allowances for schema/baseline/report directories.
 allowed_prefixes = [

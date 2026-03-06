@@ -164,7 +164,7 @@ def _validate_all_group(
         if groups:
             errors.append(f'{rel_path}: optional group "all" is required')
         return
-    all_group = groups.get('all') or []
+    all_group = groups['all']
     extras: List[str] = []
     for requirement in all_group:
         extra = _parse_self_extra(requirement, project_name)
@@ -201,7 +201,7 @@ def _run(args) -> int:
 
     for path in _iter_pyprojects(root):
         rel_path = path.relative_to(root).as_posix()
-        project = load_project_table(path)
+        project = load_project_table(path, required=False)
         if project is None:
             continue
         project_name = project.get('name')

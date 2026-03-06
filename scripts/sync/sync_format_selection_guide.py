@@ -65,6 +65,14 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'tests/allure_categories.json': ('Tool-bound', 'Allure configuration.'),
     'tools/likec4/package.json': ('Tool-bound', 'Node package metadata.'),
     'tools/likec4/package-lock.json': ('Tool-bound', 'Node lockfile.'),
+    'tools/mcp/mcp.example.json': (
+        'Generated',
+        'Base MCP template example generated from packaged template source.',
+    ),
+    'tools/mcp/mcp.shared.example.json': (
+        'Generated',
+        'Shared MCP overlay example generated from packaged template source.',
+    ),
     'tools/mcp/mcp.gitlab.shared.example.json': (
         'Tool-bound',
         'Optional GitLab-first MCP shared overlay example.',
@@ -92,6 +100,10 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'tools/mcp/mcp.data-platform.shared.example.json': (
         'Generated',
         'Data-platform MCP segment example generated from packaged overlay.',
+    ),
+    'tools/mcp/mcp.youtrack.shared.example.json': (
+        'Generated',
+        'YouTrack MCP segment example generated from packaged overlay.',
     ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json': (
         'Tool-bound',
@@ -124,6 +136,10 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json': (
         'Tool-bound',
         'Data-platform MCP segment overlay.',
+    ),
+    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json': (
+        'Tool-bound',
+        'YouTrack MCP segment overlay.',
     ),
 }
 

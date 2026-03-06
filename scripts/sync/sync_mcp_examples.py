@@ -36,18 +36,15 @@ DOCS_SHARED_FILE = 'mcp.docs.shared.json'
 MEMORY_BASE_SHARED_FILE = 'mcp.memory-base.shared.json'
 MEMORY_SHARED_FILE = 'mcp.memory.shared.json'
 DOCS_MEMORY_LEGACY_EXAMPLE = 'mcp.docs-memory.shared.example.json'
-EXAMPLE_SOURCE_FILES = (
-    'mcp.gitlab.shared.json',
-    'mcp.docs.shared.json',
-    'mcp.memory-base.shared.json',
-    'mcp.memory.shared.json',
-    'mcp.skills.shared.json',
-    'mcp.data-platform.shared.json',
-    'mcp.youtrack.shared.json',
-)
+EXAMPLE_SOURCE_GLOB = 'mcp*.json'
 PLACEHOLDER_PATTERN = re.compile(r'\$\{([A-Z0-9_]+)\}')
 PLACEHOLDER_SAMPLE_VALUES = {
+    'REPO_ROOT': 'C:/Users/Administrator/projects/di-effect',
+    'MCP_PYTHON': 'C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe',
+    'PATHSEP': ';',
+    'REPO_PYTHONPATH': 'C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src',
     'CONTEXT7_API_KEY': 'replace_with_context7_api_key',
+    'GITHUB_PERSONAL_ACCESS_TOKEN': 'replace_with_github_pat',
     'DATABASE_URL': 'postgresql://localhost:5432/ai_memory',
     'REDIS_URL': 'redis://localhost:6379/0',
     'MEMORY_DB_PATH': 'C:/Users/Administrator/projects/di-effect/var/tools/mcp/memory/memory.db',
@@ -113,7 +110,24 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Run MCP example overlay sync."""
     root = repo_root()
-    return _sync_examples(root, check=bool(args.check), source_files=EXAMPLE_SOURCE_FILES)
+    source_files = _discover_example_source_files(root)
+    return _sync_examples(root, check=bool(args.check), source_files=source_files)
+
+
+def _discover_example_source_files(root: Path) -> Sequence[str]:
+    """Discover all packaged MCP JSON templates that should emit examples.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Sequence[str]: Sorted source template filenames.
+    """
+    source_dir = (root / PKGDATA_MCP_DIR).resolve()
+    names = sorted(path.name for path in source_dir.glob(EXAMPLE_SOURCE_GLOB) if path.is_file())
+    if not names:
+        raise SystemExit(f'No MCP template sources found under {source_dir}')
+    return tuple(names)
 
 
 def _sync_examples(root: Path, *, check: bool, source_files: Sequence[str]) -> int:

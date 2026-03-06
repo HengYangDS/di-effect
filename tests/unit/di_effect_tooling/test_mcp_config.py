@@ -6,7 +6,10 @@
 
 from pathlib import Path
 
+import pytest
+
 from di_effect_tooling.mcp.runtime.config import _build_template_vars
+from di_effect_tooling.mcp.runtime.config import merge_mcp_config
 from di_effect_tooling.mcp.runtime.config import render_template
 from di_effect_tooling.mcp.runtime.config import render_template_text
 
@@ -57,12 +60,12 @@ def test_build_template_vars_honors_memory_db_path_env(monkeypatch):
     assert mapping['MEMORY_DB_PATH'] == 'D:/custom/memory.db'
 
 
-def test_build_template_vars_sets_default_memory_backend_urls(monkeypatch):
+def test_build_template_vars_omits_memory_backend_urls_when_env_missing(monkeypatch):
     monkeypatch.delenv('DATABASE_URL', raising=False)
     monkeypatch.delenv('REDIS_URL', raising=False)
     mapping = _build_template_vars('C:/repo', 'python')
-    assert mapping['DATABASE_URL'] == 'postgresql://localhost:5432/ai_memory'
-    assert mapping['REDIS_URL'] == 'redis://localhost:6379/0'
+    assert 'DATABASE_URL' not in mapping
+    assert 'REDIS_URL' not in mapping
 
 
 def test_build_template_vars_honors_memory_backend_url_envs(monkeypatch):
@@ -71,3 +74,18 @@ def test_build_template_vars_honors_memory_backend_url_envs(monkeypatch):
     mapping = _build_template_vars('C:/repo', 'python')
     assert mapping['DATABASE_URL'] == 'postgresql://localhost:15432/custom'
     assert mapping['REDIS_URL'] == 'redis://localhost:16379/1'
+
+
+def test_merge_mcp_config_requires_overlay_mcpservers():
+    with pytest.raises(TypeError, match='must define object field "mcpServers"'):
+        merge_mcp_config({}, {}, overwrite=True)
+
+
+def test_merge_mcp_config_rejects_invalid_existing_mcpservers():
+    with pytest.raises(TypeError, match='Existing MCP config field "mcpServers" must be an object'):
+        merge_mcp_config({'mcpServers': []}, {'mcpServers': {'x': {'command': 'python'}}})
+
+
+def test_merge_mcp_config_rejects_non_string_server_names():
+    with pytest.raises(TypeError, match='server names must be non-empty strings'):
+        merge_mcp_config({}, {'mcpServers': {1: {'command': 'python'}}})

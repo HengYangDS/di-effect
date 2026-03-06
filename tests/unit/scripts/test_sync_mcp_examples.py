@@ -47,6 +47,33 @@ def _seed_docs_memory_sources(tmp_path: Path) -> None:
 def test_resolve_example_target_path():
     target = sync_mcp_examples._resolve_example_target_path('mcp.docs.shared.json')  # noqa: SLF001
     assert target.as_posix() == 'tools/mcp/mcp.docs.shared.example.json'
+    target = sync_mcp_examples._resolve_example_target_path('mcp.json')  # noqa: SLF001
+    assert target.as_posix() == 'tools/mcp/mcp.example.json'
+
+
+def test_discover_example_source_files(tmp_path: Path):
+    source_dir = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR
+    source_dir.mkdir(parents=True, exist_ok=True)
+    write_text(
+        source_dir / 'mcp.json',
+        json.dumps({'mcpServers': {'a': {'command': 'python'}}}, indent=2),
+        encoding='utf-8',
+        ensure_parent=True,
+    )
+    write_text(
+        source_dir / 'mcp.shared.json',
+        json.dumps({'mcpServers': {'b': {'command': 'python'}}}, indent=2),
+        encoding='utf-8',
+        ensure_parent=True,
+    )
+    write_text(
+        source_dir / 'ignore.txt',
+        'skip',
+        encoding='utf-8',
+        ensure_parent=True,
+    )
+    discovered = sync_mcp_examples._discover_example_source_files(tmp_path)  # noqa: SLF001
+    assert tuple(discovered) == ('mcp.json', 'mcp.shared.json')
 
 
 def test_replace_placeholders_recursively():

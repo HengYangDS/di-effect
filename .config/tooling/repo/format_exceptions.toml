@@ -1,9 +1,23 @@
-# Format exception registry.
-# Every policy-approved txt exception must be listed here with owner and expiry.
+# ============================================================================
+# Format Exceptions Registry
+# ============================================================================
+#
+# Purpose:
+# - Register approved non-default format files (for example plain-text allowlists)
+#   that are intentionally exempted from format-selection enforcement.
+#
+# Rules:
+# - Every entry must declare owner/reason/expiry.
+# - Keep this list small and time-bounded.
 
 [[exceptions]]
+# Repo-relative file path under exception.
 path = "docs/ssot/.size_exemptions.txt"
+# Non-default format type being granted.
 format = "txt"
+# Accountable owner for periodic review.
 owner = "architecture-committee"
+# Why this exception exists.
 reason = "Doc size gate allows explicit exemption list in stable plain-text form."
+# Hard expiry date for renewal/removal.
 expires_on = "2026-12-31"

@@ -75,3 +75,17 @@ def test_validate_payload_ignores_runtime_secret_placeholders():
     }
     issues = check._validate_payload(payload, Path('/repo'))  # noqa: SLF001
     assert issues == []
+
+
+def test_validate_payload_requires_memory_backend_placeholders_to_be_resolved():
+    payload = {
+        'mcpServers': {
+            'memory': {
+                'command': 'npx',
+                'env': {'DATABASE_URL': '${DATABASE_URL}', 'REDIS_URL': '${REDIS_URL}'},
+            }
+        }
+    }
+    issues = check._validate_payload(payload, Path('/repo'))  # noqa: SLF001
+    assert any('DATABASE_URL' in issue for issue in issues)
+    assert any('REDIS_URL' in issue for issue in issues)

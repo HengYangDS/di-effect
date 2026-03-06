@@ -1359,6 +1359,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['mcp', 'config'],
         ),
         _make_step(
+            'Check policy SSOT guard',
+            [sys.executable, 'scripts/checks/check_policy_ssot_guard.py'],
+            requires=['packages', 'config'],
+        ),
+        _make_step(
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
         ),
         _make_step('Check section governance', section_governance_command),

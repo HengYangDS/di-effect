@@ -1071,9 +1071,7 @@ def gate(  # noqa: PLR0913
         stage_name,
         args.require_servers,
     )
-    mcp_servers = merged.get('mcpServers', {})
-    if not isinstance(mcp_servers, dict):
-        mcp_servers = {}
+    mcp_servers = _require_mcp_servers_map(merged, source='gate payload')
     available_servers = sorted(mcp_servers.keys())
     missing_servers = [name for name in required_servers if name not in mcp_servers]
     invalid_servers = (
@@ -1278,8 +1276,13 @@ def _render_profile_overlay(
 
     Returns:
         Optional[Dict[str, object]]: Rendered overlay payload.
+
+    Raises:
+        SystemExit: If profile segment mapping is missing.
     """
-    segments = _PROFILE_SEGMENTS.get(profile, (_PROFILE_SEGMENT_SHARED,))
+    if profile not in _PROFILE_SEGMENTS:
+        raise SystemExit(f'Unknown MCP profile segment map: {profile}.')
+    segments = _PROFILE_SEGMENTS[profile]
     merged: Dict[str, object] = {'mcpServers': {}}
     for segment in segments:
         segment_text = _load_profile_segment_text(segment)
@@ -1287,8 +1290,8 @@ def _render_profile_overlay(
             continue
         segment_overlay = render_template_text(segment_text, repo_root, mcp_python)
         merged = merge_mcp_config(merged, segment_overlay, overwrite=True)
-    servers = merged.get('mcpServers')
-    if not isinstance(servers, dict) or not servers:
+    servers = _require_mcp_servers_map(merged, source='profile overlay')
+    if not servers:
         return None
     return merged
 
@@ -1503,10 +1506,10 @@ def _collect_memory_db_path_hygiene_issues(
     Returns:
         List[str]: Validation issues; empty when compliant or memory-local is absent.
     """
-    servers = payload.get('mcpServers')
-    if not isinstance(servers, dict):
-        return ['Rendered MCP config must define object field "mcpServers".']
-
+    try:
+        servers = _require_mcp_servers_map(payload, source='rendered MCP config')
+    except SystemExit as exc:
+        return [str(exc)]
     memory_local = servers.get('memory-local')
     if memory_local is None:
         return []
@@ -1568,12 +1571,20 @@ def _resolve_gate_required_servers(
 
     Returns:
         List[str]: Ordered unique required servers.
+
+    Raises:
+        SystemExit: If stage/profile keys are unknown.
     """
     canonical_profile = _canonical_shared_profile(profile)
+    if stage not in _GATE_STAGE_REQUIRED:
+        raise SystemExit(f'Unknown MCP gate stage: {stage}.')
+    if canonical_profile not in _GATE_PROFILE_STAGE_REQUIRED:
+        raise SystemExit(f'Unknown MCP gate profile: {canonical_profile}.')
     required: List[str] = []
-    required.extend(list(_GATE_STAGE_REQUIRED.get(stage, ())))
-    profile_required = _GATE_PROFILE_STAGE_REQUIRED.get(canonical_profile, {})
-    required.extend(list(profile_required.get(stage, ())))
+    required.extend(list(_GATE_STAGE_REQUIRED[stage]))
+    profile_required = _GATE_PROFILE_STAGE_REQUIRED[canonical_profile]
+    if stage in profile_required:
+        required.extend(list(profile_required[stage]))
     required.extend(_parse_csv(extra_required))
     deduped: List[str] = []
     seen = set()
@@ -1600,8 +1611,7 @@ def _resolve_gate_invalid_servers(
     """
     invalid: List[str] = []
     for server_name in required_servers:
-        raw_server = server_map.get(server_name)
-        if not _has_gate_endpoint(raw_server):
+        if server_name not in server_map or not _has_gate_endpoint(server_map[server_name]):
             invalid.append(server_name)
     return invalid
 
@@ -1676,12 +1686,22 @@ def _resolve_pycharm_servers(
     """
     if value:
         if value.strip().lower() == 'all':
-            names = set(template.get('mcpServers', {}).keys())
+            names = set(_require_mcp_servers_map(template, source='base template').keys())
             if shared:
-                names.update(shared.get('mcpServers', {}).keys())
+                names.update(_require_mcp_servers_map(shared, source='shared overlay').keys())
             return sorted(names)
         return _parse_csv(value)
     return list(default_names)
+
+
+def _require_mcp_servers_map(payload: Dict[str, object], *, source: str) -> Dict[str, object]:
+    """Require ``mcpServers`` object field from an MCP payload."""
+    if 'mcpServers' not in payload:
+        raise SystemExit(f'Missing "mcpServers" object in {source}.')
+    servers = payload['mcpServers']
+    if not isinstance(servers, dict):
+        raise SystemExit(f'Expected "mcpServers" object in {source}.')
+    return servers
 
 
 def _should_enable_all_pycharm_servers(

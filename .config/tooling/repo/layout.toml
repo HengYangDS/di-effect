@@ -1,17 +1,31 @@
-# Repo layout overrides (optional).
-# Values must be strings; omit keys to use defaults.
+# ============================================================================
+# Repo Layout Overrides
+# ============================================================================
+#
+# Purpose:
+# - Override canonical repo directory names used by tooling path resolvers.
+#
+# Usage:
+# - Uncomment only the keys you need to customize.
+# - Values must be strings.
+# - Omitted keys continue using repo defaults from tooling layout policy.
 
+# Core state roots
 # var_dirname = "var"
 # cache_dirname = "cache"
 # venv_dirname = "venvs"
 # pycache_dirname = "pycache"
 # hypothesis_dirname = "hypothesis"
+
+# Artifact/report/data buckets
 # artifacts_dirname = "artifacts"
 # benchmarks_dirname = "benchmarks"
 # data_dirname = "data"
 # evidence_dirname = "evidence"
 # reports_dirname = "reports"
 # tmp_dirname = "tmp"
+
+# Tooling/config/plugin roots
 # tools_state_dirname = "tools"
 # config_dirname = "config"
 # plugins_dirname = "plugins"

@@ -1,15 +1,23 @@
-# Section governance exception registry.
-# Every exception must include:
+# ============================================================================
+# Section Governance Exceptions
+# ============================================================================
+#
+# Purpose:
+# - Register temporary exemptions for section-header governance checks.
+#
+# Required fields:
 # - path (exact path or glob)
 # - owner
 # - reason
 # - expires_on (YYYY-MM-DD)
-# Optional:
+#
+# Optional fields:
 # - profiles = ["profile-name"]
 # - rules = ["rule_code"]
 #
 # Keep this list intentionally small and time-bounded.
 
+# Example template (commented out)
 # [[exceptions]]
 # path = "tools/generated/example.ini"
 # owner = "architecture-committee"
