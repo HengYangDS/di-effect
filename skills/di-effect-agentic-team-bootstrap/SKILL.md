@@ -1,6 +1,11 @@
 ---
 name: di-effect-agentic-team-bootstrap
-description: Bootstrap and operate a local multi-role agent workspace for di-effect using YouTrack + MCP + local skills with minimal manual setup. Use when setting up or refreshing team-style workflows with a 10-seat model (1 human PM + 9 agents: ARCH/DEV/QA/OPS/SECURITY/DOC/DATA/ANALYST/ML), installing MCP profile agentic-team, starting local YouTrack Docker stack, and generating role matrices/evidence discipline.
+description: >-
+  Bootstrap and operate a local multi-role agent workspace for di-effect using YouTrack + MCP +
+  local skills with minimal manual setup. Use when setting up or refreshing team-style workflows
+  with a 10-seat model (1 human PM + 9 agents: ARCH/DEV/QA/OPS/SECURITY/DOC/DATA/ANALYST/ML),
+  installing MCP profile agentic-team, starting local YouTrack Docker stack, and generating role
+  matrices/evidence discipline.
 ---
 
 # di-effect Agentic Team Bootstrap
@@ -9,7 +14,7 @@ description: Bootstrap and operate a local multi-role agent workspace for di-eff
 
 Use this skill to initialize or refresh a role-based local agent team workflow in one pass.
 
----
+______________________________________________________________________
 
 ## Workflow
 
@@ -34,7 +39,7 @@ Use this skill to initialize or refresh a role-based local agent team workflow i
 1. Agent ANALYST owns KPI/decision analysis.
 1. Agent ML owns model pipeline and model risk controls.
 
----
+______________________________________________________________________
 
 ## Decision Rules
 
@@ -42,7 +47,7 @@ Use this skill to initialize or refresh a role-based local agent team workflow i
 - If task focuses on code edits and validation gates, use `$di-effect-feature-delivery`.
 - If task focuses on DECP-2 task lifecycle, use `$di-effect-decp2-coordination`.
 
----
+______________________________________________________________________
 
 ## References
 

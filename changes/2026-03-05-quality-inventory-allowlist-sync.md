@@ -13,10 +13,15 @@
 
 ## Validation
 
-- `python -m pytest --no-cov -q \
+- `python -m pytest --no-cov -q`:
+
+```bash
+python -m pytest --no-cov -q \
   tests/unit/di_effect_tooling/test_doc_anchors_policy.py \
   tests/unit/di_effect_tooling/test_doc_native_markdown_policy.py \
   tests/unit/di_effect_tooling/test_package_metadata_policy.py \
   tests/unit/scripts/test_check_config_layout.py \
-  tests/unit/scripts/test_generate_quality_tool_inventory.py`
+  tests/unit/scripts/test_generate_quality_tool_inventory.py
+```
+
 - `python -m scripts.run.run_policy --mode full`

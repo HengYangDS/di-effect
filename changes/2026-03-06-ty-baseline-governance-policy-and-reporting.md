@@ -40,14 +40,24 @@
 
 ## Validation
 
-- `just docker-gate-exec ci-gate args="python -m ruff format --check \
+- `just docker-gate-exec ci-gate args="python -m ruff format --check ..."`:
+
+```bash
+just docker-gate-exec ci-gate args="python -m ruff format --check \
   scripts/checks/check_ty_baseline.py \
   scripts/maintenance/generate_ty_baseline_report.py \
-  scripts/run/run_policy.py"`
-- `just docker-gate-exec ci-gate args="python -m ruff check \
+  scripts/run/run_policy.py"
+```
+
+- `just docker-gate-exec ci-gate args="python -m ruff check ..."`:
+
+```bash
+just docker-gate-exec ci-gate args="python -m ruff check \
   scripts/checks/check_ty_baseline.py \
   scripts/maintenance/generate_ty_baseline_report.py \
-  scripts/run/run_policy.py"`
+  scripts/run/run_policy.py"
+```
+
 - `just ty-baseline-check`
 - `just ty-baseline-report`
 - `just ci-strict-fastlocal`

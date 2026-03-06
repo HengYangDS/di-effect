@@ -43,7 +43,7 @@ config:
     - sub
     - sup
   MD035:
-    style: '---'
+    style: consistent
   MD036:
     punctuation: ".,;:!"
   MD040: true

@@ -46,14 +46,24 @@
 ## Validation
 
 - `python -m pytest tests/unit/scripts/test_plan_ty_debt_waves.py`
-- `just docker-gate-exec ci-gate args="python -m ruff format --check \
+- `just docker-gate-exec ci-gate args="python -m ruff format --check ..."`:
+
+```bash
+just docker-gate-exec ci-gate args="python -m ruff format --check \
   scripts/maintenance/plan_ty_debt_waves.py \
   tests/unit/scripts/test_plan_ty_debt_waves.py \
-  scripts/run/run_policy.py"`
-- `just docker-gate-exec ci-gate args="python -m ruff check \
+  scripts/run/run_policy.py"
+```
+
+- `just docker-gate-exec ci-gate args="python -m ruff check ..."`:
+
+```bash
+just docker-gate-exec ci-gate args="python -m ruff check \
   scripts/maintenance/plan_ty_debt_waves.py \
   tests/unit/scripts/test_plan_ty_debt_waves.py \
-  scripts/run/run_policy.py"`
+  scripts/run/run_policy.py"
+```
+
 - `just ty-baseline-check`
 - `just ty-baseline-report`
 - `just ty-baseline-wave-plan`

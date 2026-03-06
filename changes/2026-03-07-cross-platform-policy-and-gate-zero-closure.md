@@ -44,9 +44,14 @@
 - `python scripts/checks/check_markdown_lint.py --no-cache`
 - `python scripts/checks/check_cross_platform_compat.py`
 - `python scripts/checks/check_module_layout.py`
-- `python -m pytest --no-cov -q \
+- `python -m pytest --no-cov -q`:
+
+```bash
+python -m pytest --no-cov -q \
   tests/unit/di_effect_tooling/test_cross_platform_compat_policy.py \
   tests/unit/scripts/test_check_cross_platform_compat.py \
   tests/unit/di_effect_tooling/test_section_governance_policy.py \
-  tests/unit/scripts/test_run_temporal_shadow_worker.py`
+  tests/unit/scripts/test_run_temporal_shadow_worker.py
+```
+
 - `python -m scripts.run.run_policy --mode full`
