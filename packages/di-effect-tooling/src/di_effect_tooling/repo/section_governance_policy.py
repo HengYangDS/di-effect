@@ -92,6 +92,4 @@ _POLICY_PAYLOAD = load_toml_policy(
     env_key=SECTION_GOVERNANCE_POLICY_ENV,
     default_rel=SECTION_GOVERNANCE_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(
-    _POLICY_PAYLOAD if isinstance(_POLICY_PAYLOAD, dict) else {}
-)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD if isinstance(_POLICY_PAYLOAD, dict) else {})

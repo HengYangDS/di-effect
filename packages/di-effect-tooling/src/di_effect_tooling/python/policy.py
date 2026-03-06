@@ -71,7 +71,9 @@ def load_python_config(root: Path) -> Dict[str, str]:
     try:
         python_cfg = di_effect['python']
     except KeyError:
-        raise TypeError('pyproject.toml tool.di_effect.python section is missing or invalid') from None
+        raise TypeError(
+            'pyproject.toml tool.di_effect.python section is missing or invalid'
+        ) from None
     if not isinstance(python_cfg, dict):
         raise TypeError('pyproject.toml tool.di_effect.python section is missing or invalid')
     parsed: Dict[str, str] = {}

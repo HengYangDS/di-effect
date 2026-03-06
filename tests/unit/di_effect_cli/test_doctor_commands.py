@@ -264,6 +264,7 @@ def test_config_command_template_load_error(tmp_path, monkeypatch):
 
 def test_config_command_template_key_subset(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     app = typer.Typer()
 
     @app.command()
@@ -347,6 +348,7 @@ def test_init_requires_config_when_no_script(tmp_path):
 
 def test_init_existing_config_rejected(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     app = typer.Typer()
 
     @app.command()
@@ -376,6 +378,7 @@ def test_init_existing_config_rejected(tmp_path, monkeypatch):
 
 def test_init_existing_config_dry_run(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     app = typer.Typer()
 
     @app.command()
@@ -485,6 +488,7 @@ def test_init_template_requires_script_or_key(tmp_path):
 
 def test_init_template_key_subset(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     app = typer.Typer()
 
     @app.command()
@@ -516,6 +520,7 @@ def test_init_template_key_subset(tmp_path, monkeypatch):
 
 def test_init_default_output_path_dry_run(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     app = typer.Typer()
 
     @app.command()
@@ -536,6 +541,7 @@ def test_init_default_output_path_dry_run(tmp_path, monkeypatch):
 
 def test_init_writes_config_file(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     app = typer.Typer()
 
     @app.command()
@@ -559,6 +565,7 @@ def test_init_writes_config_file(tmp_path, monkeypatch):
 
 def test_init_writes_config_to_stdout(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     app = typer.Typer()
 
     @app.command()

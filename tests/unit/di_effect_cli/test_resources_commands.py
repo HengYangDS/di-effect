@@ -76,6 +76,7 @@ def test_serialize_resolved():
 
 def test_resources_command_resolve_path(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     captured = {}
 
     def fake_emit_line(*values, **kwargs):
@@ -95,6 +96,7 @@ def test_resources_command_resolve_path(tmp_path, monkeypatch):
 
 def test_resources_command_resolve_json(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     captured = {}
 
     def fake_emit_line(*values, **kwargs):
@@ -117,6 +119,7 @@ def test_resources_command_resolve_json(tmp_path, monkeypatch):
 
 def test_resources_command_builds_config(tmp_path, monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     captured = {}
 
     class StubResolver:

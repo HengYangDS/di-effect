@@ -33,8 +33,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _TOKEN_MAP = TIER_DEPENDENCIES_TOKEN_MAP
 _FOUNDATION_ALLOWED = {
-    package: set(deps)
-    for package, deps in TIER_DEPENDENCIES_FOUNDATION_ALLOWED.items()
+    package: set(deps) for package, deps in TIER_DEPENDENCIES_FOUNDATION_ALLOWED.items()
 }
 _CORE_FORBIDDEN_DEPS = set(TIER_DEPENDENCIES_CORE_FORBIDDEN_DEPS)
 

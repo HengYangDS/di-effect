@@ -301,9 +301,7 @@ def _run(args: SimpleNamespace) -> int:
     jobstore_path = _resolve_path(root, args.jobstore_path)
     temporal_shadow_report_path = _resolve_path(
         root,
-        str(
-            getattr(args, 'temporal_shadow_report_path', _DEFAULTS.temporal_shadow_report_path)
-        ),
+        str(getattr(args, 'temporal_shadow_report_path', _DEFAULTS.temporal_shadow_report_path)),
     )
 
     _clear_stop_signal(stop_signal_path)

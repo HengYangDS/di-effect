@@ -32,7 +32,7 @@ config:
     tables: false
     headings: false
   MD035:
-    style: consistent
+    style: '---'
   MD040: true
   MD041: false
   MD046:

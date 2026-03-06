@@ -408,7 +408,9 @@ def _format_authors(authors: object) -> List[str]:
             if 'email' in author:
                 email = author['email']
                 if not isinstance(email, str) or not email.strip():
-                    raise TypeError('project.authors email must be a non-empty string when provided')
+                    raise TypeError(
+                        'project.authors email must be a non-empty string when provided'
+                    )
                 email_val = _toml_str(email.strip())
                 fragments.append(f'{{ name = {name}, email = {email_val} }}')
             else:

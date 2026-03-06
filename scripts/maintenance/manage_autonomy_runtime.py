@@ -226,9 +226,7 @@ def _run(args: SimpleNamespace) -> int:
     ):
         issues.append('exclusive_runtime_conflict_local_and_docker_running')
 
-    host_windows_scheduler_tasks = (
-        manage_autonomy_service._inspect_windows_scheduler_tasks()
-    )  # noqa: SLF001
+    host_windows_scheduler_tasks = manage_autonomy_service._inspect_windows_scheduler_tasks()  # noqa: SLF001
     docker_ci_toolchain = _collect_docker_ci_toolchain_status(
         root=root,
         runtime_selected=runtime_selected,
@@ -808,11 +806,15 @@ def _collect_docker_status(
         }
     )
 
-    missing_required = [name for name, row in service_statuses.items() if not bool(row.get('exists'))]
+    missing_required = [
+        name for name, row in service_statuses.items() if not bool(row.get('exists'))
+    ]
     non_running_required = [
         name for name, row in service_statuses.items() if not bool(row.get('running'))
     ]
-    unhealthy_required = [name for name, row in service_statuses.items() if not bool(row.get('healthy'))]
+    unhealthy_required = [
+        name for name, row in service_statuses.items() if not bool(row.get('healthy'))
+    ]
     status['missing_required_services'] = missing_required
     status['non_running_required_services'] = non_running_required
     status['unhealthy_required_services'] = unhealthy_required
@@ -860,7 +862,9 @@ def _collect_single_docker_service_status(
         return service_status
 
     container_ids = [
-        line.strip() for line in str(container_id_probe.get('stdout') or '').splitlines() if line.strip()
+        line.strip()
+        for line in str(container_id_probe.get('stdout') or '').splitlines()
+        if line.strip()
     ]
     if not container_ids:
         return service_status

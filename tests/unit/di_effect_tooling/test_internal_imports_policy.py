@@ -11,10 +11,7 @@ def test_defaults_are_loaded():
         'di_effect_core.injector.plan_ops'
         in internal_imports_policy.INTERNAL_IMPORTS_LAYER4_INTERNAL_PREFIXES
     )
-    assert (
-        'Result'
-        in internal_imports_policy.INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES
-    )
+    assert 'Result' in internal_imports_policy.INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

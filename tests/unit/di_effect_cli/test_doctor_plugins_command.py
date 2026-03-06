@@ -39,6 +39,7 @@ def test_plugins_command_strict_no_plugins_writes_snapshot(monkeypatch, tmp_path
 
 def test_plugins_command_verbose_output(monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     class DummyDist:
         def __init__(self, name, version):
             self.name = name
@@ -72,6 +73,7 @@ def test_plugins_command_verbose_output(monkeypatch):
 
 def test_plugins_command_verbose_missing_details(monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     class DummyEntryPoint:
         def __init__(self, name, target):
             self.name = name
@@ -111,6 +113,7 @@ def test_plugins_command_strict_failure(monkeypatch, tmp_path):
 
 def test_plugins_command_manifest_errors(monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     class DummyEntryPoint:
         def __init__(self, name, target):
             self.name = name
@@ -131,6 +134,7 @@ def test_plugins_command_manifest_errors(monkeypatch):
 
 def test_plugins_command_json_output(monkeypatch):
     from di_effect_tooling.cli.runtime import typer
+
     class DummyEntryPoint:
         def __init__(self, name, target):
             self.name = name
@@ -186,6 +190,7 @@ def test_plugins_command_strict_cache_hit(monkeypatch, tmp_path):
 
 def test_plugins_command_updates_cache(monkeypatch, tmp_path):
     from di_effect_tooling.cli.runtime import typer
+
     class DummyEntryPoint:
         def __init__(self, name, target):
             self.name = name

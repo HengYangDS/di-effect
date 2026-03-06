@@ -14,7 +14,7 @@ description: >-
 
 Use this skill to initialize or refresh a role-based local agent team workflow in one pass.
 
-______________________________________________________________________
+---
 
 ## Workflow
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 1. Agent ANALYST owns KPI/decision analysis.
 1. Agent ML owns model pipeline and model risk controls.
 
-______________________________________________________________________
+---
 
 ## Decision Rules
 
@@ -47,7 +47,7 @@ ______________________________________________________________________
 - If task focuses on code edits and validation gates, use `$di-effect-feature-delivery`.
 - If task focuses on DECP-2 task lifecycle, use `$di-effect-decp2-coordination`.
 
-______________________________________________________________________
+---
 
 ## References
 

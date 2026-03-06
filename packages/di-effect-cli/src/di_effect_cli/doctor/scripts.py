@@ -145,6 +145,7 @@ def template_values_from_command(  # noqa: C901
     Returns:
         Dict[str, Any]: Mapping of option names to template values.
     """
+
     def _is_unset_default(value: object) -> bool:
         if value is None:
             return True

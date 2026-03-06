@@ -6,7 +6,7 @@
 
 Back: [Guides - Reference](README.md)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Use this document in two modes:
    `Change Protocol for Governance Surfaces`.
 1. **Audit mode**: read `Control Surface Map`, `Risk Model and Detection`, and the appendices.
 
-______________________________________________________________________
+---
 
 ## Non-goals
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - This document does not replace ADR rationale for domain-specific design decisions.
 - This document does not prescribe team process outside repository control surfaces.
 
-______________________________________________________________________
+---
 
 ## First Principles
 
@@ -46,7 +46,7 @@ ______________________________________________________________________
 1. **Evidence before assertion**: checks emit machine-readable reports and logs.
 1. **Progressive strictness**: fast local feedback and stricter scheduled/full lanes coexist.
 
-______________________________________________________________________
+---
 
 ## Governance Decision Procedure
 
@@ -59,7 +59,7 @@ For any proposed governance change, apply this sequence without skipping steps:
 1. Emit one auditable artifact or report.
 1. Add or adjust tests that can fail on regression.
 
-______________________________________________________________________
+---
 
 ## System Model
 
@@ -73,7 +73,7 @@ The governance system is implemented as five control planes.
 | Evidence  | Preserve auditable outputs                 | report/artifact path contracts                      | gate runners and sync scripts                      | `var/reports/*`, `var/artifacts/*`, `var/evidence/*` |
 | Evolution | Keep control surfaces consistent over time | templates, registries, sync policies                | `scripts/sync/*`, `scripts/maintenance/*`          | generated registries, drift checks                   |
 
-______________________________________________________________________
+---
 
 ## Boundary Contract
 
@@ -92,7 +92,7 @@ ______________________________________________________________________
 - **Stability**: reduce environment-dependent variance from host-only execution.
 - **Auditability**: boundary decisions must be machine-checkable, not convention-only.
 
-______________________________________________________________________
+---
 
 ## Control Surface Map
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
 | Resource governance        | `.config/tooling/repo/resource_rules.toml`     | `resource_rules_policy.py`     | resource checks and generators                                 | resource registry artifacts                     |
 | Test and coverage contract | `pyproject.toml`, `tox.ini`                    | test runners                   | `run_tests.py`, tox, CI jobs                                   | junit, coverage, test reports                   |
 
-______________________________________________________________________
+---
 
 ## Lifecycle Flows
 
@@ -122,7 +122,7 @@ scheduled assurance.
 | Hosted CI loop            | PR/MR/push/scheduled job | policy, pre-commit parity, tests, docs/arch tasks                           | job matrix passes                      | reports and CI artifacts         |
 | Scheduled governance loop | periodic schedule        | slower and stricter lanes (for example security and benchmark delta checks) | policy threshold and trend checks pass | longitudinal governance evidence |
 
-______________________________________________________________________
+---
 
 ## Operating Commands
 
@@ -144,7 +144,7 @@ Audit commands (to inspect complete step graphs):
 - `python -m scripts.run.run_tests --help`
 - `python -m scripts.run.run_changed_tests --help`
 
-______________________________________________________________________
+---
 
 ## Snapshot Metrics
 
@@ -160,7 +160,7 @@ ______________________________________________________________________
 - Policy-related tests: 32
 - Runtime policy modules (including loader): 29
 
-______________________________________________________________________
+---
 
 ## Change Protocol for Governance Surfaces
 
@@ -173,7 +173,7 @@ When changing governance behavior, apply this sequence:
 1. Regenerate or sync derived artifacts where required (registries, appendices, templates).
 1. Run policy and test gates to confirm local/CI parity.
 
-______________________________________________________________________
+---
 
 ## Execution Rollout and Closure
 
@@ -186,7 +186,7 @@ hard closure criteria.
 No rollout phase is considered complete until the runbook hard closure gate passes with no open
 drift, assumption revisit flags, or registry mismatch.
 
-______________________________________________________________________
+---
 
 ## Risk Model and Detection
 
@@ -198,7 +198,7 @@ ______________________________________________________________________
 | Artifact drift               | non-canonical outputs in root/tools | root artifact and layout checks          | normalize/clean via maintenance scripts         |
 | Incomplete change validation | only partial gates run              | CI failures or policy diff reports       | run `run_ci_pipeline` full mode                 |
 
-______________________________________________________________________
+---
 
 ## Completeness Appendices
 

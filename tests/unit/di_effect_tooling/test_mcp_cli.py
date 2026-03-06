@@ -579,7 +579,10 @@ def test_gate_succeeds_and_writes_event(monkeypatch, tmp_path):
         lambda *_args, **_kwargs: {
             'mcpServers': {
                 'context7': {'command': 'npx'},
-                'docs-mcp-server': {'command': 'npx', 'args': ['-y', '@arabold/docs-mcp-server@2.0.4']},
+                'docs-mcp-server': {
+                    'command': 'npx',
+                    'args': ['-y', '@arabold/docs-mcp-server@2.0.4'],
+                },
                 'memory': {'command': 'npx'},
                 'local-skills': {'command': 'npx'},
                 'skills-search': {'command': 'npx', 'args': ['-y', 'skills-search-mcp@0.2.0']},

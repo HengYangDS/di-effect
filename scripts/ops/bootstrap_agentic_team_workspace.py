@@ -692,12 +692,15 @@ def run(  # noqa: PLR0913
             compose_path=compose_path,
             subcommand=('up', '-d'),
         )
-        if _run_step(
-            label='youtrack_up',
-            command=compose_up,
-            cwd=root,
-            dry_run=dry_run,
-        ) != 0:
+        if (
+            _run_step(
+                label='youtrack_up',
+                command=compose_up,
+                cwd=root,
+                dry_run=dry_run,
+            )
+            != 0
+        ):
             return 1
 
         if wait_for_youtrack and not dry_run:
@@ -722,12 +725,15 @@ def run(  # noqa: PLR0913
             '--pycharm-servers',
             'all',
         ]
-        if _run_step(
-            label='mcp_install',
-            command=mcp_install,
-            cwd=root,
-            dry_run=dry_run,
-        ) != 0:
+        if (
+            _run_step(
+                label='mcp_install',
+                command=mcp_install,
+                cwd=root,
+                dry_run=dry_run,
+            )
+            != 0
+        ):
             return 1
 
     if run_mcp_gates:
@@ -744,12 +750,15 @@ def run(  # noqa: PLR0913
                 '--strict',
                 '--json',
             ]
-            if _run_step(
-                label=f'mcp_gate_{stage}',
-                command=gate_cmd,
-                cwd=root,
-                dry_run=dry_run,
-            ) != 0:
+            if (
+                _run_step(
+                    label=f'mcp_gate_{stage}',
+                    command=gate_cmd,
+                    cwd=root,
+                    dry_run=dry_run,
+                )
+                != 0
+            ):
                 return 1
 
     if write_role_matrix and not _write_role_matrix(
@@ -781,12 +790,15 @@ def run(  # noqa: PLR0913
                 skill_names=[skill_name],
                 skills_dest=skills_dest.strip() or None,
             )
-            if _run_step(
-                label=f'install_curated_skill_{skill_name}',
-                command=install_cmd,
-                cwd=root,
-                dry_run=dry_run,
-            ) != 0:
+            if (
+                _run_step(
+                    label=f'install_curated_skill_{skill_name}',
+                    command=install_cmd,
+                    cwd=root,
+                    dry_run=dry_run,
+                )
+                != 0
+            ):
                 return 1
         emit_line('Curated skills installation requested. Restart Codex to pick up new skills.')
 
@@ -994,7 +1006,9 @@ def _resolve_skill_installer_script(raw_override: str) -> Optional[Path]:
     base = Path(local_app_data) / 'JetBrains'
     if not base.exists():
         return None
-    pattern = 'PyCharm*/aia/codex/skills/.system/skill-installer/scripts/install-skill-from-github.py'
+    pattern = (
+        'PyCharm*/aia/codex/skills/.system/skill-installer/scripts/install-skill-from-github.py'
+    )
     candidates = [path.resolve() for path in base.glob(pattern) if path.exists()]
     if not candidates:
         return None
@@ -1022,7 +1036,9 @@ def _build_curated_skill_install_command(
     return command
 
 
-def _resolve_skill_install_root(installer_script: Path, skills_dest: Optional[str]) -> Optional[Path]:
+def _resolve_skill_install_root(
+    installer_script: Path, skills_dest: Optional[str]
+) -> Optional[Path]:
     """Resolve destination root used by skill installer."""
     if skills_dest:
         return Path(skills_dest).expanduser().resolve()

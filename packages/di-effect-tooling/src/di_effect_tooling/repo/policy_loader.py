@@ -232,9 +232,7 @@ def _validate_like_template(  # noqa: C901, PLR0911, PLR0912
                     matched = True
                     break
                 if not matched:
-                    raise ValueError(
-                        f'{source} has invalid type at {_dot_path(key_path)}'
-                    )
+                    raise ValueError(f'{source} has invalid type at {_dot_path(key_path)}')
             return
         missing_keys = [key for key in template if key not in value]
         if missing_keys:
@@ -294,16 +292,12 @@ def _merge_override_into_base(
     for key, override_value in override.items():
         key_str = str(key)
         if key not in base:
-            raise ValueError(
-                f'{source} has unknown key at {_dot_path((*path_parts, key_str))}'
-            )
+            raise ValueError(f'{source} has unknown key at {_dot_path((*path_parts, key_str))}')
         current_path = (*path_parts, key_str)
         base_value = base[key]
         if isinstance(base_value, dict):
             if not isinstance(override_value, dict):
-                raise TypeError(
-                    f'{source} must keep table at {_dot_path(current_path)}'
-                )
+                raise TypeError(f'{source} must keep table at {_dot_path(current_path)}')
             if current_path in _OPEN_MAP_PATHS:
                 base[key] = override_value
                 continue

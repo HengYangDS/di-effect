@@ -161,9 +161,7 @@ def test_run_rejects_cross_platform_execution(monkeypatch, tmp_path: Path):
     assert code == 2
 
 
-def test_run_linux_check_in_docker_gate_skips_systemctl_requirement(
-    monkeypatch, tmp_path: Path
-):
+def test_run_linux_check_in_docker_gate_skips_systemctl_requirement(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(startup, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(startup, '_detect_platform', lambda: 'linux')
     monkeypatch.setattr(startup, '_command_available', lambda _cmd: False)

@@ -1162,7 +1162,9 @@ def validate_assembly(
         emit_line('capabilities:', ', '.join(assembly.capability_order))
         emit_line('canonical_profiles:', ', '.join(assembly.profiles.keys()))
         if assembly.aliases:
-            aliases = ', '.join([f'{key}->{value}' for key, value in sorted(assembly.aliases.items())])
+            aliases = ', '.join(
+                [f'{key}->{value}' for key, value in sorted(assembly.aliases.items())]
+            )
             emit_line('aliases:', aliases)
         if issues:
             emit_line('assembly issues:')

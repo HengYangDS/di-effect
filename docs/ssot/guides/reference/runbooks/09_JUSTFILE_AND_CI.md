@@ -6,7 +6,7 @@
 - **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
 - **Up**: [Runbooks Index](README.md)
 
-______________________________________________________________________
+---
 
 ## justfile Shortcuts
 
@@ -44,7 +44,7 @@ default policy (`gate-dev` baseline, with lane-specific routing to `gate-ci`, `g
 | RUN-82  | `just ide-sync`                    | Sync IDE settings                      | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Updates the tracked template.                                                                                                                                                              |
 | RUN-83  | `just ide-apply`                   | Apply IDE template locally             | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Preferred cross-platform: `python -m scripts.run.run_ide_apply` (wraps `sync_ide_settings.py`; supports `--ruff-mode`, `--ruff-path`, `--mypy-path`, `--run-on-save`, `--no-run-on-save`). |
 
-______________________________________________________________________
+---
 
 ## Packaging + CI
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
 | RUN-98A | `just gitleaks`                                                                    | Docker secrets scan              | `var/reports/gitleaks/` | Runs gitleaks lane in `gate-security`; if `.bin/gitleaks` exists, also writes JSON report.                                                                             |
 | RUN-98B | `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`          | Template drift check             | stdout                  | Add `--require-present` when hosted CI files are tracked/enforced.                                                                                                     |
 
-______________________________________________________________________
+---
 
 ## Hosted CI Templates (Optional)
 
@@ -73,7 +73,7 @@ ______________________________________________________________________
 - Keep Docker gate lanes as the baseline even when hosted CI is not enabled.
 - Execution checklist: `docs/CI_EXECUTION_CHECKLIST.md`.
 
-______________________________________________________________________
+---
 
 ## CI Docker Equivalents
 
@@ -98,7 +98,7 @@ reproduce the same baseline locally.
 Break-glass host execution (`DI_EFFECT_ALLOW_HOST_GATES=1`) is emergency-only and should be
 temporary.
 
-______________________________________________________________________
+---
 
 ## Mermaid Fast Gate (Agentic)
 

@@ -239,7 +239,7 @@ def _normalize_step(step: Mapping[str, object]) -> Tuple[str, Tuple[str, ...]]:
         label_value = step['label']
         command_value = step['command']
     except KeyError as exc:
-        raise ValueError(f"Step mapping missing required key: {exc.args[0]}") from None
+        raise ValueError(f'Step mapping missing required key: {exc.args[0]}') from None
     if not isinstance(label_value, str) or not label_value.strip():
         raise ValueError('Step label must be a non-empty string')
     if not isinstance(command_value, (list, tuple)):

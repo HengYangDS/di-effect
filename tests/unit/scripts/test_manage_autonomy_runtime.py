@@ -116,9 +116,7 @@ def test_dispatch_docker_doctor_does_not_require_compose_plugin(
     assert payload['issues'] == []
 
 
-def test_docker_up_marks_failure_when_post_up_prune_fails(
-    monkeypatch, tmp_path: Path
-) -> None:
+def test_docker_up_marks_failure_when_post_up_prune_fails(monkeypatch, tmp_path: Path) -> None:
     responses = [
         {'returncode': 0, 'stdout': 'up-ok', 'stderr': ''},
         {'returncode': 1, 'stdout': '', 'stderr': 'prune-failed'},
@@ -250,9 +248,7 @@ def test_dispatch_docker_doctor_fails_when_required_gate_not_running(
     assert 'docker_required_services_not_running' in payload['issues']
 
 
-def test_wait_for_runtime_exec_ready_polls_until_running(
-    monkeypatch, tmp_path: Path
-) -> None:
+def test_wait_for_runtime_exec_ready_polls_until_running(monkeypatch, tmp_path: Path) -> None:
     statuses = [
         {
             'service_statuses': {'runtime': {'running': False}},
@@ -275,9 +271,7 @@ def test_wait_for_runtime_exec_ready_polls_until_running(
     assert payload['ready'] is True
 
 
-def test_wait_for_required_services_ready_polls_until_healthy(
-    monkeypatch, tmp_path: Path
-) -> None:
+def test_wait_for_required_services_ready_polls_until_healthy(monkeypatch, tmp_path: Path) -> None:
     statuses = [
         {
             'all_required_running': True,

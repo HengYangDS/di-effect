@@ -6,7 +6,7 @@
 - Policies with checks: 0
 - Policies with policy modules: 41
 
-______________________________________________________________________
+---
 
 ## Policy Matrix
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
 | `py36_compat.toml`                   | python 3.6 compatibility policy       |    1 | no    | yes    | review |
 | `ty_baseline.toml`                   | ty baseline policy                    |    1 | no    | yes    | review |
 
-______________________________________________________________________
+---
 
 ## Reference Details
 

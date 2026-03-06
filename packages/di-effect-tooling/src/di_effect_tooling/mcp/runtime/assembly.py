@@ -164,10 +164,7 @@ class McpAssembly(object):
             if canonical_name not in reverse:
                 reverse[canonical_name] = []
             reverse[canonical_name].append(alias_name)
-        self._reverse_aliases = {
-            key: tuple(sorted(values))
-            for key, values in reverse.items()
-        }
+        self._reverse_aliases = {key: tuple(sorted(values)) for key, values in reverse.items()}
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, object]) -> 'McpAssembly':
@@ -392,8 +389,7 @@ class McpAssembly(object):
             for capability_name in self.capability_order:
                 provider_name = providers[capability_name]
                 required = list(
-                    self.gate_provider_stage_required
-                    .get(capability_name, {})
+                    self.gate_provider_stage_required.get(capability_name, {})
                     .get(provider_name, {})
                     .get(stage_name, ())
                 )
@@ -615,7 +611,9 @@ def _normalize_capabilities(value: object) -> Dict[str, Dict[str, object]]:
     for capability_name, raw_capability in payload.items():
         capability = _require_non_empty_str(capability_name, key='capabilities').lower()
         if capability in capabilities:
-            raise ConfigError('Duplicate capability definition', key='capabilities', capability=capability)
+            raise ConfigError(
+                'Duplicate capability definition', key='capabilities', capability=capability
+            )
         capability_mapping = _require_mapping(raw_capability, key='capabilities')
         for key in capability_mapping:
             if key not in ('cardinality', 'description'):
@@ -1074,9 +1072,7 @@ def _resolve_profile_provider_selection(
                 )
             merged[capability_name] = provider_name
         missing_capabilities = [
-            capability_name
-            for capability_name in capability_order
-            if capability_name not in merged
+            capability_name for capability_name in capability_order if capability_name not in merged
         ]
         if missing_capabilities:
             raise ConfigError(

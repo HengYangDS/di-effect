@@ -1424,7 +1424,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.init_missing_sections and not args.fix:
         emit_line('--init-missing-sections requires --fix', file=sys.stderr)
         return 2
-    if args.fail_on_regression and not (args.trend_baseline or SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH):
+    if args.fail_on_regression and not (
+        args.trend_baseline or SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH
+    ):
         emit_line('--fail-on-regression requires --trend-baseline', file=sys.stderr)
         return 2
 

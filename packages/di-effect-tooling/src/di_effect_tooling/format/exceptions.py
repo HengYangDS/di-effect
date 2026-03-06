@@ -97,7 +97,9 @@ def build_format_exception_report(  # noqa: C901, PLR0912, PLR0915
             'issues': issues,
         }
 
-    raw_entries = payload['exceptions'] if isinstance(payload, dict) and 'exceptions' in payload else None
+    raw_entries = (
+        payload['exceptions'] if isinstance(payload, dict) and 'exceptions' in payload else None
+    )
     if not isinstance(raw_entries, list):
         issues.append(
             'Format exception registry must define [[exceptions]] entries: {0}'.format(

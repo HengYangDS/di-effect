@@ -177,6 +177,7 @@ else:
             _ = payload
             raise ImportError('temporalio is required for ShadowCommandWorkflow')
 
+
 def _run(args: SimpleNamespace) -> int:
     """Run worker main loop."""
     try:

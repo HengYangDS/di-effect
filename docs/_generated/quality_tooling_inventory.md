@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-06T20:05:03Z
+- Generated at (UTC): 2026-03-06T21:05:37Z
 - Policy steps: 105
 - Policy tools: 100
 - Pre-commit hooks: 52
@@ -11,7 +11,7 @@
 - uncovered check scripts: 10
 - uncovered run scripts: 21
 
-______________________________________________________________________
+---
 
 ## Policy Mode Summary
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 | full      |          102 |             94 |
 | scheduled |          102 |            101 |
 
-______________________________________________________________________
+---
 
 ## Policy Steps
 
@@ -133,7 +133,7 @@ ______________________________________________________________________
 | Run full doc checks                        | `scripts/run/run_doc_checks.py`                             | `scheduled`            | `docs`                            | `python scripts/run/run_doc_checks.py`                                                                                                                                                                        |
 | Validate policy registry                   | `scripts/checks/validate_policy_registry.py`                | `full,scheduled`       | `policy`                          | `python scripts/checks/validate_policy_registry.py`                                                                                                                                                           |
 
-______________________________________________________________________
+---
 
 ## Pre-commit Hooks
 
@@ -192,7 +192,7 @@ ______________________________________________________________________
 | local                                                               | `ty`                                 | `scripts.run.run_ty`                                     | \`\`     | `python -m scripts.run.run_ty`                                                   |
 | local                                                               | `vale`                               | `scripts.run.run_vale`                                   | \`\`     | `python -m scripts.run.run_vale --include-ssot`                                  |
 
-______________________________________________________________________
+---
 
 ## just Quality Recipes
 
@@ -391,7 +391,7 @@ ______________________________________________________________________
 | `type-check`                            | `just docker-gate-exec args="python -m scripts.run.run_mypy"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `scripts.run.run_mypy`                                   |
 | `type-check`                            | `just docker-gate-exec args="python -m scripts.run.run_ty"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `scripts.run.run_ty`                                     |
 
-______________________________________________________________________
+---
 
 ## Lint Config Files
 
@@ -419,7 +419,7 @@ ______________________________________________________________________
 - `.config/lint/yaml/spectral.yaml`
 - `.config/lint/yaml/yamllint.yaml`
 
-______________________________________________________________________
+---
 
 ## Uncovered Scripts
 

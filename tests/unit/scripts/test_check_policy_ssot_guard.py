@@ -50,12 +50,12 @@ def test_main_returns_zero_when_clean(monkeypatch, tmp_path: Path):
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py',
-        'value = entry[\"args\"] if \"args\" in entry else None\n',
+        'value = entry["args"] if "args" in entry else None\n',
     )
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_io.py',
-        'project = data[\"project\"]\n',
+        'project = data["project"]\n',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'emit_line', lambda *args, **kwargs: None)

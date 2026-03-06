@@ -30,6 +30,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.mdformat import format_markdown
+from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -860,7 +862,12 @@ def _run(args: SimpleNamespace) -> int:
     """Execute inventory generate/check workflow."""
     root = repo_root()
     payload = _build_payload(root)
-    markdown = _render_markdown(payload)
+    output_md = args.output_md if args.output_md.is_absolute() else (root / args.output_md)
+    markdown = format_markdown(
+        output_md,
+        _render_markdown(payload),
+        config_dir=resolve_mdformat_config_dir(root),
+    )
     if bool(args.check):
         return _check_artifacts(
             payload=payload,

@@ -13,7 +13,7 @@
 The registry assigns stable Doc IDs and is the only authoritative index. All indexes reference this
 registry. New documents must be registered here before they are linked elsewhere.
 
-______________________________________________________________________
+---
 
 ## Doc ID Scheme
 
@@ -34,7 +34,7 @@ Rules:
 - File names may change, but Doc IDs remain fixed.
 - Add new entries by appending to the relevant domain section.
 
-______________________________________________________________________
+---
 
 ## Domain Map (Path Prefixes)
 
@@ -54,7 +54,7 @@ Rules:
 - Longest prefix wins when multiple prefixes match.
 - Add new aspects by appending a new row and registering the docs below.
 
-______________________________________________________________________
+---
 
 ## Governance
 
@@ -70,7 +70,7 @@ ______________________________________________________________________
 - Naming rules are enforced by SSOT-02 in
   [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md).
 
-______________________________________________________________________
+---
 
 ## Registry
 
@@ -776,7 +776,7 @@ ______________________________________________________________________
 | DOC-PLAN-035 | planning/01/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING.md               | Plan     | Active |                         |
 | DOC-PLAN-036 | planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md         | Plan     | Active |                         |
 
-______________________________________________________________________
+---
 
 ## Version History
 

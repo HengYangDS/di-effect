@@ -15,7 +15,9 @@ from di_effect_tooling.repo import ty_baseline_policy
 
 def test_defaults_are_loaded():
     assert ty_baseline_policy.TY_BASELINE_DEFAULT_PATH == 'rules/lint/baselines/ty-baseline.json'
-    assert ty_baseline_policy.TY_BASELINE_ALLOW_INCREASE_ENV == 'DI_EFFECT_ALLOW_TY_BASELINE_INCREASE'
+    assert (
+        ty_baseline_policy.TY_BASELINE_ALLOW_INCREASE_ENV == 'DI_EFFECT_ALLOW_TY_BASELINE_INCREASE'
+    )
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

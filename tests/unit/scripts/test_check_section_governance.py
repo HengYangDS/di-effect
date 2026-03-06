@@ -294,7 +294,9 @@ def test_main_fail_on_regression_uses_policy_default_baseline(monkeypatch, tmp_p
     baseline_rel = 'resources/locks/section-governance.baseline.json'
     baseline_path = tmp_path / baseline_rel
     baseline_path.parent.mkdir(parents=True, exist_ok=True)
-    baseline_path.write_text('{"summary": {"violating_files": 0, "violations": 0}}\n', encoding='utf-8')
+    baseline_path.write_text(
+        '{"summary": {"violating_files": 0, "violations": 0}}\n', encoding='utf-8'
+    )
 
     args = SimpleNamespace(
         dry_run=False,
@@ -330,7 +332,9 @@ def test_main_fail_on_regression_uses_policy_default_baseline(monkeypatch, tmp_p
     monkeypatch.setattr(module, '_load_exceptions', lambda _path: ((), ()))
     monkeypatch.setattr(module, '_resolve_candidates', lambda _root, _args: ([], False))
     monkeypatch.setattr(module, '_filter_targets', lambda _root, _cands, _policy: [])
-    monkeypatch.setattr(module, '_apply_exceptions', lambda results, _exceptions: (list(results), 0))
+    monkeypatch.setattr(
+        module, '_apply_exceptions', lambda results, _exceptions: (list(results), 0)
+    )
     monkeypatch.setattr(module, '_compare_baseline', lambda _summary, _payload: ({}, []))
 
     captured = {}
