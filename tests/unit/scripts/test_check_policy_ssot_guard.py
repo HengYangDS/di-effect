@@ -70,3 +70,13 @@ def test_collect_issues_flags_strict_module_get_fallback(tmp_path: Path):
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('implicit default via dict.get' in item for item in issues)
+
+
+def test_collect_issues_flags_hardcoded_mcp_profile_literal(tmp_path: Path):
+    _policy_file(
+        tmp_path,
+        'scripts/run/run_agentic_workflow.py',
+        "profile = 'agentic-memory'\n",
+    )
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('hardcoded MCP profile literal' in item for item in issues)

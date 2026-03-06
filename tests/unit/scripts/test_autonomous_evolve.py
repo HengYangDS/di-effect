@@ -31,6 +31,7 @@ def test_sync_steps_exclude_doc_mutation_when_docs_disabled():
     steps = autonomous_evolve._sync_steps(  # noqa: SLF001
         include_docs=False,
         skill_tune_profile='unattended',
+        mcp_profile='agentic-memory',
     )
     names = {str(step.get('name', '')) for step in steps}
 
@@ -44,6 +45,7 @@ def test_sync_steps_keep_doc_mutation_when_docs_enabled():
     steps = autonomous_evolve._sync_steps(  # noqa: SLF001
         include_docs=True,
         skill_tune_profile='unattended',
+        mcp_profile='agentic-memory',
     )
     names = {str(step.get('name', '')) for step in steps}
 
@@ -57,6 +59,7 @@ def test_sync_steps_pass_tune_profile_into_command():
     steps = autonomous_evolve._sync_steps(  # noqa: SLF001
         include_docs=False,
         skill_tune_profile='supervised',
+        mcp_profile='agentic-memory',
     )
     tune_step = next(
         step for step in steps if str(step.get('name', '')) == 'tune_skill_opportunity_weights'
@@ -71,6 +74,7 @@ def test_sync_steps_include_sync_policy_tuning_step():
     steps = autonomous_evolve._sync_steps(  # noqa: SLF001
         include_docs=False,
         skill_tune_profile='unattended',
+        mcp_profile='agentic-memory',
     )
     names = [str(step.get('name', '')) for step in steps]
     assert 'tune_skill_sync_policy' in names
@@ -80,6 +84,7 @@ def test_sync_steps_unattended_uses_canary_policy_sync_mode():
     steps = autonomous_evolve._sync_steps(  # noqa: SLF001
         include_docs=False,
         skill_tune_profile='unattended',
+        mcp_profile='agentic-memory',
     )
     sync_step = next(
         step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks'
@@ -98,6 +103,7 @@ def test_sync_steps_interactive_uses_full_sync_mode():
     steps = autonomous_evolve._sync_steps(  # noqa: SLF001
         include_docs=False,
         skill_tune_profile='interactive',
+        mcp_profile='agentic-memory',
     )
     sync_step = next(
         step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks'
@@ -107,6 +113,21 @@ def test_sync_steps_interactive_uses_full_sync_mode():
     assert '--apply-mode' in command
     assert 'full' in command
     assert '--canary-create-limit' not in command
+
+
+def test_resolve_sync_mcp_profile_selects_highest_validate_coverage(monkeypatch):
+    class _Assembly:
+        contract_profiles = ('p-fast', 'p-full')
+        profiles = {'p-fast': {}, 'p-full': {}}
+
+        def resolve_gate_required_servers(self, profile, stage):  # noqa: ANN001
+            assert stage == 'validate'
+            if profile == 'p-fast':
+                return ('a',)
+            return ('a', 'b', 'c')
+
+    monkeypatch.setattr(autonomous_evolve, 'load_mcp_assembly', lambda root: _Assembly())
+    assert autonomous_evolve._resolve_sync_mcp_profile(Path('/repo')) == 'p-full'  # noqa: SLF001
 
 
 def test_resolve_skill_tune_profile_uses_run_profile_default():

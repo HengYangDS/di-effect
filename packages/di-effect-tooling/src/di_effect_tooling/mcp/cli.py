@@ -31,6 +31,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.mcp.runtime.assembly import McpAssembly
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.bootstrap import apply_repo_pythonpath
 from di_effect_tooling.mcp.runtime.clients import available_client_names
 from di_effect_tooling.mcp.runtime.clients import default_ai_path
@@ -44,11 +46,9 @@ from di_effect_tooling.mcp.runtime.config import write_json
 from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
 from di_effect_tooling.mcp.runtime.paths import resolve_repo_root
+from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
 from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
 from di_effect_tooling.mcp.runtime.pycharm import update_pycharm_servers
-from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
-from di_effect_tooling.mcp.runtime.assembly import McpAssembly
-from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.smoke import resolve_config
 from di_effect_tooling.mcp.runtime.smoke import run_smoke_sync
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
@@ -80,7 +80,6 @@ __all__ = [
 # ============================================================================
 
 app = typer.Typer(help='Manage di-effect MCP configs.', add_completion=False)
-_SHARED_PROFILE_DEFAULT = 'default'
 _PROFILE_HELP = (
     'Shared overlay profile name (use `explain-profile` or `validate-assembly --json` '
     'to inspect available profiles).'
@@ -152,8 +151,8 @@ def install(  # noqa: PLR0913
         '--shared-config',
         help='Shared MCP config overlay path.',
     ),
-    profile: str = typer.Option(
-        _SHARED_PROFILE_DEFAULT,
+    profile: Optional[str] = typer.Option(
+        None,
         '--profile',
         help=_PROFILE_HELP,
     ),
@@ -481,8 +480,8 @@ def render(  # noqa: PLR0913
         '--shared-config',
         help='Shared MCP config overlay path.',
     ),
-    profile: str = typer.Option(
-        _SHARED_PROFILE_DEFAULT,
+    profile: Optional[str] = typer.Option(
+        None,
         '--profile',
         help=_PROFILE_HELP,
     ),
@@ -616,8 +615,8 @@ def doctor(  # noqa: PLR0913, C901
         '--shared-config',
         help='Shared MCP config overlay path.',
     ),
-    profile: str = typer.Option(
-        _SHARED_PROFILE_DEFAULT,
+    profile: Optional[str] = typer.Option(
+        None,
         '--profile',
         help=_PROFILE_HELP,
     ),
@@ -813,8 +812,8 @@ def gate(  # noqa: PLR0913
         '--shared-config',
         help='Shared MCP config overlay path.',
     ),
-    profile: str = typer.Option(
-        _SHARED_PROFILE_DEFAULT,
+    profile: Optional[str] = typer.Option(
+        None,
         '--profile',
         help=_PROFILE_HELP,
     ),
@@ -992,8 +991,8 @@ def explain_profile(
         '--repo-root',
         help='Repository root (defaults to auto-detected).',
     ),
-    profile: str = typer.Option(
-        _SHARED_PROFILE_DEFAULT,
+    profile: Optional[str] = typer.Option(
+        None,
         '--profile',
         help=_PROFILE_HELP,
     ),
@@ -1125,10 +1124,21 @@ def validate_assembly(
             if missing:
                 missing_env[profile_name] = sorted(missing)
 
+    profile_diagnostics: Dict[str, Dict[str, object]] = {}
+    for profile_name in selected_profiles:
+        explanation = assembly.explain_profile(profile_name)
+        profile_diagnostics[profile_name] = {
+            'inheritance_chain': explanation['inheritance_chain'],
+            'provider_selection_trace': explanation['provider_selection_trace'],
+            'required_env': explanation['required_env'],
+            'gate_trace_by_stage': explanation['gate_trace_by_stage'],
+        }
+
     ok = not issues and not missing_env
     payload = {
         'ok': ok,
         'repo_root': str(root),
+        'schema_version': assembly.schema_version,
         'default_profile': assembly.default_profile,
         'capabilities': list(assembly.capability_order),
         'gate_stages': list(assembly.gate_stages),
@@ -1136,6 +1146,7 @@ def validate_assembly(
         'aliases': dict(assembly.aliases),
         'contract_profiles': list(assembly.contract_profiles),
         'selected_profiles': selected_profiles,
+        'profile_diagnostics': profile_diagnostics,
         'issues': issues,
         'missing_env': missing_env,
     }
@@ -1144,6 +1155,7 @@ def validate_assembly(
         emit_line(json.dumps(payload, indent=2), flush=True)
     else:
         emit_line('MCP assembly status:', 'ok' if ok else 'failed')
+        emit_line('schema_version:', str(assembly.schema_version))
         emit_line('default_profile:', assembly.default_profile)
         emit_line('capabilities:', ', '.join(assembly.capability_order))
         emit_line('canonical_profiles:', ', '.join(assembly.profiles.keys()))
@@ -1256,7 +1268,7 @@ def _resolve_shared_overlay(
     *,
     shared_config: Optional[str],
     skip_shared: bool,
-    profile: str,
+    profile: Optional[str],
     assembly: Optional[McpAssembly] = None,
 ) -> Optional[Dict[str, object]]:
     """Resolve and render a shared MCP overlay from file or profile.
@@ -1266,7 +1278,8 @@ def _resolve_shared_overlay(
         mcp_python (str): MCP python interpreter path.
         shared_config (Optional[str]): Shared config file override.
         skip_shared (bool): Whether to skip shared overlays.
-        profile (str): Shared overlay profile.
+        profile (Optional[str]): Shared overlay profile.
+        assembly (Optional[McpAssembly]): Optional preloaded assembly model.
 
     Returns:
         Optional[Dict[str, object]]: Rendered shared overlay payload.
@@ -1300,30 +1313,33 @@ def _load_mcp_assembly_or_exit(*, root: Path) -> McpAssembly:
         raise SystemExit(str(exc)) from exc
 
 
-def _normalize_shared_profile(profile: str, *, assembly: McpAssembly) -> str:
+def _normalize_shared_profile(profile: Optional[str], *, assembly: McpAssembly) -> str:
     """Normalize a shared profile value.
 
     Args:
-        profile (str): Raw profile value.
+        profile (Optional[str]): Raw profile value.
 
         assembly (McpAssembly): Loaded MCP assembly config.
 
     Returns:
-        str: Lower-cased profile name, defaulting when missing.
+        str: Lower-cased profile name, defaulting from assembly when missing.
     """
     return assembly.normalize_profile(profile)
 
 
-def _canonical_shared_profile(profile: str, *, assembly: McpAssembly) -> str:
+def _canonical_shared_profile(profile: Optional[str], *, assembly: McpAssembly) -> str:
     """Resolve profile aliases to canonical profile names.
 
     Args:
-        profile (str): Raw or aliased shared profile value.
+        profile (Optional[str]): Raw or aliased shared profile value.
 
         assembly (McpAssembly): Loaded MCP assembly config.
 
     Returns:
         str: Canonical shared profile name.
+
+    Raises:
+        SystemExit: If profile cannot be resolved from assembly.
     """
     normalized_profile = _normalize_shared_profile(profile, assembly=assembly)
     try:
@@ -1345,6 +1361,7 @@ def _render_profile_overlay(
         profile (str): Canonical shared profile.
         repo_root (str): Repository root path.
         mcp_python (str): MCP python interpreter.
+        assembly (McpAssembly): Loaded assembly model for profile resolution.
 
     Returns:
         Optional[Dict[str, object]]: Rendered overlay payload.
@@ -1626,7 +1643,7 @@ def _normalize_gate_stage(stage: str, *, assembly: McpAssembly) -> str:
 
 
 def _resolve_gate_required_servers(
-    profile: str,
+    profile: Optional[str],
     stage: str,
     extra_required: Optional[str],
     *,
@@ -1635,7 +1652,7 @@ def _resolve_gate_required_servers(
     """Resolve required server names for a gate run.
 
     Args:
-        profile (str): Shared profile.
+        profile (Optional[str]): Shared profile.
         stage (str): Normalized gate stage.
         extra_required (Optional[str]): Extra comma-separated required servers.
 
@@ -1773,7 +1790,7 @@ def _should_enable_all_pycharm_servers(
     value: Optional[str],
     shared: Optional[Dict[str, object]],
     shared_config: Optional[str],
-    profile: str,
+    profile: Optional[str],
     assembly: McpAssembly,
 ) -> bool:
     """Return whether install should auto-enable all PyCharm MCP servers.
@@ -1782,7 +1799,7 @@ def _should_enable_all_pycharm_servers(
         value (Optional[str]): Explicit --pycharm-servers value.
         shared (Optional[Dict[str, object]]): Resolved shared overlay payload.
         shared_config (Optional[str]): Explicit shared config override path.
-        profile (str): Selected shared profile.
+        profile (Optional[str]): Selected shared profile.
         assembly (McpAssembly): Loaded MCP assembly config.
 
     Returns:

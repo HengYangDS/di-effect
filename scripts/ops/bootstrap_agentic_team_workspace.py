@@ -17,11 +17,13 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -32,7 +34,6 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_MCP_PROFILE = 'agentic-team'
 DEFAULT_ENV_FILE = Path('.config/env/tools/.env.tools.local')
 DEFAULT_COMPOSE_FILE = Path('tools/youtrack/docker-compose.youtrack.yml')
 DEFAULT_ROLE_MATRIX_TEMPLATE = Path('.config/tooling/agents/team/role-matrix.template.json')
@@ -151,10 +152,10 @@ def run(  # noqa: PLR0913
         '--compose-file',
         help='YouTrack docker compose file path.',
     ),
-    mcp_profile: str = typer.Option(
-        DEFAULT_MCP_PROFILE,
+    mcp_profile: Optional[str] = typer.Option(
+        None,
         '--mcp-profile',
-        help='MCP profile to install and validate.',
+        help='MCP profile to install and validate (required; explicit CLI/config only).',
     ),
     start_youtrack: bool = typer.Option(
         True,
@@ -230,6 +231,7 @@ def run(  # noqa: PLR0913
     """Run workspace bootstrap steps."""
     root = _resolve_repo_root(repo_root_path)
     emit_line(f'Repository root: {root}')
+    resolved_mcp_profile = _resolve_mcp_profile(mcp_profile, root=root)
 
     env_file_path = _resolve_relative_path(root, env_file)
     compose_path = _resolve_relative_path(root, compose_file)
@@ -274,7 +276,7 @@ def run(  # noqa: PLR0913
             'di_effect_tooling.mcp',
             'install',
             '--profile',
-            mcp_profile,
+            resolved_mcp_profile,
             '--pycharm-servers',
             'all',
         ]
@@ -294,7 +296,7 @@ def run(  # noqa: PLR0913
                 'di_effect_tooling.mcp',
                 'gate',
                 '--profile',
-                mcp_profile,
+                resolved_mcp_profile,
                 '--stage',
                 stage,
                 '--strict',
@@ -370,6 +372,20 @@ def _resolve_repo_root(raw_path: Optional[str]) -> Path:
     if raw_path:
         return Path(raw_path).expanduser().resolve()
     return Path(repo_root()).resolve()
+
+
+def _resolve_mcp_profile(raw_profile: Optional[str], *, root: Path) -> str:
+    """Resolve explicit MCP profile from assembly and fail fast on missing values."""
+    candidate = str(raw_profile or '').strip()
+    if not candidate:
+        raise typer.BadParameter(
+            '--mcp-profile is required; no implicit default mapping is allowed.'
+        )
+    try:
+        assembly = load_mcp_assembly(root=root)
+        return assembly.canonical_profile(candidate)
+    except ConfigError as exc:
+        raise typer.BadParameter(str(exc)) from exc
 
 
 def _check_executable(name: str) -> bool:

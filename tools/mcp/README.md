@@ -32,6 +32,7 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   Path: `.config/tooling/mcp/runtime.toml`.
 - MCP assembly SSOT (capabilities/providers/components/profiles/gates).
   Path: `.config/tooling/mcp/assembly.toml`.
+  Includes `schema_version` for strict parser compatibility.
 - MCP runtime + servers live under `di_effect_tooling.mcp` (package code).
 
 ---
@@ -41,9 +42,11 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
 - Runtime state belongs under `var/tools/mcp/`.
 - `memory-local` defaults `MEMORY_DB_PATH` to
   `var/tools/mcp/memory/memory.db` when no environment override is provided.
-- Profiles that include `mcp.memory.shared.json` (`docs-memory`, `agentic-memory`,
-  `agentic-team`) require both `DATABASE_URL` and `REDIS_URL` to be set before
-  `install`, `render`, `smoke`, and `check_mcp_render_contract`.
+- Any resolved profile that includes `mcp.memory.shared.json` requires both
+  `DATABASE_URL` and `REDIS_URL` to be set before `install`, `render`, `smoke`,
+  and `check_mcp_render_contract`.
+  Check one profile with:
+  `python -m di_effect_tooling.mcp explain-profile --profile <name> --json`.
 - `python -m di_effect_tooling.mcp install` now fails fast if rendered MCP payloads still contain
   unresolved `${...}` placeholders.
 - Root-memory self-heal:
@@ -67,7 +70,7 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
 - CI-style strict preflight (treat optional checks as required):
   `python -m di_effect_tooling.mcp doctor --strict --json`.
 - Stage gate check (required MCP servers for agent workflow stage):
-  `python -m di_effect_tooling.mcp gate --profile agentic-memory --stage plan --json`.
+  `python -m di_effect_tooling.mcp gate --profile <profile> --stage <stage> --json`.
 - Profile composition explainer (resolved providers/components/gates):
   `python -m di_effect_tooling.mcp explain-profile --profile agentic-memory --json`.
 - Assembly schema/integrity validator:
@@ -90,9 +93,8 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   `--servers di-effect-ssot,di-effect-runbook` or `--ensure-venv`.
 - Validate installed configs:
   `--use-ai-config` or `--use-junie-config`.
-- Agentic profile aliases:
-  `agentic-core` -> `default`,
-  `agentic-verify` -> `data-platform`.
+- Agentic aliases and canonical profile set are assembly-driven.
+  Inspect via `python -m di_effect_tooling.mcp validate-assembly --json`.
 - Agentic memory profile (C option) is now a canonical profile:
   `agentic-memory` -> `shared + docs + memory + skills` segments.
 - Agentic team profile (YouTrack-aware) is a canonical profile:

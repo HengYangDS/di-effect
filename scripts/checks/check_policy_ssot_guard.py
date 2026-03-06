@@ -49,6 +49,29 @@ _STRICT_MODULE_FORBIDDEN_PATTERNS = (
     ('implicit default via dict.get', re.compile(r'\.get\([^)]*,\s*(\{\}|\[\]|None)\)')),
     ('implicit project-table lookup', re.compile(r"\.get\('project'\)")),
 )
+_MCP_STRICT_MODULE_REL_PATHS = (
+    Path('scripts') / 'run' / 'run_agentic_workflow.py',
+    Path('scripts') / 'maintenance' / 'run_destructive_refactor_lane.py',
+    Path('scripts') / 'ops' / 'bootstrap_agentic_team_workspace.py',
+    Path('scripts') / 'maintenance' / 'autonomous_evolve.py',
+    Path('scripts') / 'run' / 'run_mcp_inspector.py',
+)
+_MCP_STRICT_FORBIDDEN_PATTERNS = (
+    (
+        'hardcoded MCP profile literal',
+        re.compile(
+            r"['\"](agentic-core|agentic-verify|agentic-memory|agentic-team|docs-memory|data-platform|gitlab-first)['\"]"
+        ),
+    ),
+    (
+        'hardcoded MCP profile fallback list',
+        re.compile(r'_MCP_ALLOWED_PROFILES_FALLBACK'),
+    ),
+    (
+        'hardcoded default MCP profile constant',
+        re.compile(r'DEFAULT_MCP_PROFILE\s*='),
+    ),
+)
 
 
 # ============================================================================
@@ -95,6 +118,21 @@ def _collect_issues(root: Path) -> List[str]:
                 if not pattern.search(line):
                     continue
                 issues.append(f'{rel}:{line_number}: {label}: {line.strip()}')
+    for rel_path in _MCP_STRICT_MODULE_REL_PATHS:
+        path = (root / rel_path).resolve()
+        if not path.exists():
+            continue
+        try:
+            lines = path.read_text(encoding='utf-8').splitlines()
+        except OSError as exc:
+            issues.append(f'{rel_path.as_posix()}: read error: {exc}')
+            continue
+        rel = rel_path.as_posix()
+        for line_number, line in enumerate(lines, start=1):
+            for label, pattern in _MCP_STRICT_FORBIDDEN_PATTERNS:
+                if not pattern.search(line):
+                    continue
+                issues.append(f'{rel}:{line_number}: {label}: {line.strip()}')
     return issues
 
 
@@ -113,7 +151,7 @@ def main() -> int:
             emit_line(f'- {issue}')
         emit_line('')
         emit_line(
-            'Remove private defaults and fallback reads in policy/config-parse modules; '
+            'Remove private defaults/fallback reads and hardcoded MCP profile literals; '
             'use strict key checks with a single config source.'
         )
         return 1

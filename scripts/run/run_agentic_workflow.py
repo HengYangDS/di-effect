@@ -17,16 +17,17 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
@@ -65,21 +66,6 @@ _POLICY_PROFILE_MAP = {
     'quick': 'interactive',
     'standard': 'supervised',
     'hardening': 'unattended',
-}
-_MCP_PROFILE_MAP = {
-    'quick': 'agentic-core',
-    'standard': 'agentic-memory',
-    'hardening': 'agentic-memory',
-}
-_MCP_ALLOWED_PROFILES_FALLBACK = {
-    'default',
-    'agentic-core',
-    'gitlab-first',
-    'docs-memory',
-    'data-platform',
-    'agentic-verify',
-    'agentic-memory',
-    'agentic-team',
 }
 
 _DEFAULTS = SimpleNamespace(
@@ -221,7 +207,10 @@ def run(  # noqa: PLR0913
     mcp_profile: Optional[str] = typer.Option(
         _DEFAULTS.mcp_profile,
         '--mcp-profile',
-        help='MCP gate profile override (see `di_effect_tooling.mcp validate-assembly --json`).',
+        help=(
+            'MCP gate profile (required; configure explicitly via CLI/config). '
+            'See `di_effect_tooling.mcp validate-assembly --json`.'
+        ),
     ),
     enforce_mcp_gates: bool = typer.Option(
         _DEFAULTS.enforce_mcp_gates,
@@ -302,7 +291,7 @@ def run(  # noqa: PLR0913
     workflow_id = _safe_id(args.evidence_tag or _utc_stamp())
     trace_id = _safe_id('haos-{0}'.format(workflow_id))
     policy_profile = _resolve_policy_profile(args.profile)
-    mcp_profile_value = _resolve_mcp_profile(args.profile, args.mcp_profile)
+    mcp_profile_value = _resolve_mcp_profile(args.mcp_profile, root=root)
     evidence_tag_value = _safe_id(args.evidence_tag or workflow_id)
     env['DECP_TRACE_ID'] = trace_id
     env['DECP_POLICY_PROFILE'] = policy_profile
@@ -483,35 +472,18 @@ def _resolve_policy_profile(profile: str) -> str:
     return _POLICY_PROFILE_MAP.get(profile, 'supervised')
 
 
-def _allowed_mcp_profiles() -> Tuple[str, ...]:
-    """Return allowed MCP profile names from assembly SSOT with fallback."""
-    try:
-        assembly = load_mcp_assembly(root=repo_root())
-        return tuple(assembly.available_profiles())
-    except Exception:
-        return tuple(sorted(_MCP_ALLOWED_PROFILES_FALLBACK))
-
-
-def _resolve_mcp_profile(profile: str, override: Optional[str]) -> str:
-    """Resolve MCP profile for stage gates."""
-    allowed_profiles = _allowed_mcp_profiles()
-    allowed = set(allowed_profiles)
-    if override:
-        candidate = override.strip()
-        if candidate not in allowed:
-            raise typer.BadParameter(
-                'mcp profile must be one of: {0}.'.format(', '.join(sorted(allowed)))
-            )
-        return candidate
-    mapped = _MCP_PROFILE_MAP.get(profile, 'agentic-memory')
-    if mapped not in allowed:
+def _resolve_mcp_profile(override: Optional[str], *, root: Path) -> str:
+    """Resolve MCP profile for stage gates from explicit config/CLI input only."""
+    candidate = str(override or '').strip()
+    if not candidate:
         raise typer.BadParameter(
-            'mapped mcp profile "{0}" is not allowed. Allowed: {1}.'.format(
-                mapped,
-                ', '.join(sorted(allowed)),
-            )
+            '--mcp-profile is required; no implicit default mapping is allowed.'
         )
-    return mapped
+    try:
+        assembly = load_mcp_assembly(root=root)
+        return assembly.canonical_profile(candidate)
+    except ConfigError as exc:
+        raise typer.BadParameter(str(exc)) from exc
 
 
 def _resolve_agent_id(args: SimpleNamespace, evidence: EvidenceSession) -> str:

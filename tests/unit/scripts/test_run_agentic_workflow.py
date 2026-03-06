@@ -11,6 +11,9 @@ from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+from typer import BadParameter
+
 from scripts.run import run_agentic_workflow
 
 # ============================================================================
@@ -25,12 +28,15 @@ def test_resolve_policy_profile_map():
     assert run_agentic_workflow._resolve_policy_profile('unknown') == 'supervised'  # noqa: SLF001
 
 
-def test_resolve_mcp_profile_map():
-    assert run_agentic_workflow._resolve_mcp_profile('quick', None) == 'agentic-core'  # noqa: SLF001
-    assert run_agentic_workflow._resolve_mcp_profile('standard', None) == 'agentic-memory'  # noqa: SLF001
-    assert run_agentic_workflow._resolve_mcp_profile('hardening', None) == 'agentic-memory'  # noqa: SLF001
-    assert run_agentic_workflow._resolve_mcp_profile('quick', 'docs-memory') == 'docs-memory'  # noqa: SLF001
-    assert run_agentic_workflow._resolve_mcp_profile('quick', 'agentic-team') == 'agentic-team'  # noqa: SLF001
+def test_resolve_mcp_profile_requires_explicit_value():
+    with pytest.raises(BadParameter, match='--mcp-profile is required'):
+        run_agentic_workflow._resolve_mcp_profile(None, root=Path('/repo'))  # noqa: SLF001
+
+
+def test_resolve_mcp_profile_accepts_canonical_and_alias():
+    root = Path(__file__).resolve().parents[3]
+    assert run_agentic_workflow._resolve_mcp_profile('docs-memory', root=root) == 'docs-memory'  # noqa: SLF001
+    assert run_agentic_workflow._resolve_mcp_profile('agentic-core', root=root) == 'default'  # noqa: SLF001
 
 
 def test_build_steps_includes_mcp_gates_when_enforced():

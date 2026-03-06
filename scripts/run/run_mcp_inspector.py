@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -29,22 +30,11 @@ from di_effect_tooling.process.commands import run_command
 # Config
 # ============================================================================
 
-DEFAULT_PROFILE = 'default'
 DEFAULT_TIMEOUT = 20
 DEFAULT_INSPECTOR_PACKAGE = '@modelcontextprotocol/inspector'
 DEFAULT_INSPECTOR_TIMEOUT = 60
 
-
-def _build_profile_help() -> str:
-    try:
-        assembly = load_mcp_assembly(root=resolve_repo_root(None))
-        profiles = ', '.join(assembly.available_profiles())
-        return f'Shared overlay profile: {profiles}.'
-    except Exception:
-        return 'Shared overlay profile name.'
-
-
-PROFILE_HELP = _build_profile_help()
+PROFILE_HELP = 'Shared overlay profile (explicit value recommended; resolves aliases via assembly).'
 
 # ============================================================================
 # CLI
@@ -61,8 +51,8 @@ def run(  # noqa: PLR0913
         '--repo-root',
         help='Repository root override.',
     ),
-    profile: str = typer.Option(
-        DEFAULT_PROFILE,
+    profile: Optional[str] = typer.Option(
+        None,
         '--profile',
         help=PROFILE_HELP,
     ),
@@ -204,6 +194,7 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Execute the inspector and contract workflow."""
     root = resolve_repo_root(args.repo_root_path)
+    args.profile = _resolve_profile(args.profile, root=root)
     rendered_path, cleanup = _resolve_render_path(root, args.output_path, args.keep_rendered)
     try:
         render_code = _render_mcp_config(args, root, rendered_path)
@@ -240,6 +231,15 @@ def _run(args: SimpleNamespace) -> int:
     finally:
         if cleanup and rendered_path.exists():
             rendered_path.unlink()
+
+
+def _resolve_profile(raw_profile: Optional[str], *, root: Path) -> str:
+    """Resolve profile via assembly SSOT and fail fast for invalid config/profile."""
+    try:
+        assembly = load_mcp_assembly(root=root)
+        return assembly.canonical_profile(raw_profile)
+    except ConfigError as exc:
+        raise SystemExit(str(exc)) from exc
 
 
 def _resolve_render_path(root: Path, output_path: Optional[str], keep_rendered: bool) -> tuple:

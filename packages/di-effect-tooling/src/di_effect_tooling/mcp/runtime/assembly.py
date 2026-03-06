@@ -30,6 +30,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 __all__ = [
+    'ASSEMBLY_SCHEMA_VERSION',
     'DEFAULT_ASSEMBLY_CONFIG_ENV',
     'DEFAULT_ASSEMBLY_CONFIG_REL',
     'McpAssembly',
@@ -44,6 +45,7 @@ __all__ = [
 
 DEFAULT_ASSEMBLY_CONFIG_ENV = 'DI_EFFECT_MCP_ASSEMBLY_CONFIG'
 DEFAULT_ASSEMBLY_CONFIG_REL = Path('.config') / 'tooling' / 'mcp' / 'assembly.toml'
+ASSEMBLY_SCHEMA_VERSION = 1
 
 _CARDINALITY_ONE = 'one'
 _CARDINALITY_OPTIONAL = 'optional'
@@ -59,6 +61,7 @@ _TOP_LEVEL_KEYS = (
     'gate_stages',
     'profiles',
     'providers',
+    'schema_version',
 )
 _COMPONENT_KEYS = (
     'description',
@@ -96,6 +99,11 @@ class McpAssembly(object):
     """Immutable MCP profile assembly graph loaded from TOML config."""
 
     __slots__ = (
+        '_profile_gate_required',
+        '_profile_provider_selection',
+        '_profile_required_env',
+        '_profile_resources',
+        '_reverse_aliases',
         'aliases',
         'capabilities',
         'capability_order',
@@ -104,20 +112,17 @@ class McpAssembly(object):
         'default_profile',
         'gate_profile_stage_edits',
         'gate_provider_stage_required',
-        'gate_stages',
         'gate_stage_required',
+        'gate_stages',
         'profiles',
         'providers',
-        '_profile_gate_required',
-        '_profile_provider_selection',
-        '_profile_required_env',
-        '_profile_resources',
-        '_reverse_aliases',
+        'schema_version',
     )
 
     def __init__(
         self,
         *,
+        schema_version: int,
         default_profile: str,
         capability_order: Tuple[str, ...],
         gate_stages: Tuple[str, ...],
@@ -136,6 +141,7 @@ class McpAssembly(object):
         contract_profiles: Tuple[str, ...],
     ) -> None:
         """Initialize the assembly with normalized validated structures."""
+        self.schema_version = schema_version
         self.default_profile = default_profile
         self.capability_order = capability_order
         self.gate_stages = gate_stages
@@ -167,6 +173,7 @@ class McpAssembly(object):
     def from_mapping(cls, mapping: Mapping[str, object]) -> 'McpAssembly':
         """Build assembly from a strict mapping payload."""
         _validate_top_level_keys(mapping)
+        schema_version = _normalize_schema_version(_require_mapping_key(mapping, 'schema_version'))
 
         default_profile = _require_non_empty_str(
             _require_mapping_key(mapping, 'default_profile'),
@@ -250,6 +257,7 @@ class McpAssembly(object):
             contract_profiles = tuple(sorted(profiles.keys()))
 
         return cls(
+            schema_version=schema_version,
             default_profile=default_profile,
             capability_order=capability_order,
             gate_stages=gate_stages,
@@ -350,8 +358,19 @@ class McpAssembly(object):
     def explain_profile(self, profile: Optional[str]) -> Dict[str, object]:
         """Build a structured explanation payload for one profile."""
         canonical = self.canonical_profile(profile)
+        inheritance_chain = self._profile_inheritance_chain(canonical)
         providers = self.profile_provider_selection(canonical)
         resources = self.profile_resources(canonical)
+        provider_trace = {
+            capability_name: {
+                'provider': provider_name,
+                'selected_in_profile': self._provider_source_profile(
+                    canonical,
+                    capability_name,
+                ),
+            }
+            for capability_name, provider_name in providers.items()
+        }
         components = []
         for resource_name in resources:
             component_name = _find_component_by_resource(self.components, resource_name)
@@ -366,22 +385,81 @@ class McpAssembly(object):
                     'description': component['description'],
                 }
             )
+        gate_trace = {}
+        profile_stage_edits = self.gate_profile_stage_edits.get(canonical, {})
+        for stage_name in self.gate_stages:
+            provider_stage_required = []
+            for capability_name in self.capability_order:
+                provider_name = providers[capability_name]
+                required = list(
+                    self.gate_provider_stage_required
+                    .get(capability_name, {})
+                    .get(provider_name, {})
+                    .get(stage_name, ())
+                )
+                provider_stage_required.append(
+                    {
+                        'capability': capability_name,
+                        'provider': provider_name,
+                        'required': required,
+                    }
+                )
+            stage_edits = profile_stage_edits.get(stage_name, {})
+            gate_trace[stage_name] = {
+                'base_required': list(self.gate_stage_required[stage_name]),
+                'provider_required': provider_stage_required,
+                'profile_edits': {
+                    'add': list(stage_edits.get('add', ())),
+                    'remove': list(stage_edits.get('remove', ())),
+                },
+                'resolved_required': list(self._profile_gate_required[canonical][stage_name]),
+            }
         gate_required = {
             stage_name: list(self._profile_gate_required[canonical][stage_name])
             for stage_name in self.gate_stages
         }
         return {
+            'schema_version': self.schema_version,
             'input_profile': self.normalize_profile(profile),
             'canonical_profile': canonical,
-            'aliases': list(self._reverse_aliases.get(canonical, tuple())),
+            'aliases': list(self._reverse_aliases.get(canonical, ())),
             'default_profile': self.default_profile,
             'description': self.profiles[canonical]['description'],
+            'inheritance_chain': inheritance_chain,
             'provider_selection': providers,
+            'provider_selection_trace': provider_trace,
             'components': components,
             'required_env': list(self.profile_required_env(canonical)),
             'gate_required_by_stage': gate_required,
+            'gate_trace_by_stage': gate_trace,
             'available_profiles': list(self.available_profiles()),
         }
+
+    def _profile_inheritance_chain(self, profile: str) -> List[str]:
+        """Return profile inheritance chain from root to concrete profile."""
+        chain: List[str] = []
+        current = profile
+        while True:
+            chain.append(current)
+            parent = self.profiles[current].get('extends')
+            if not parent:
+                break
+            current = str(parent)
+        chain.reverse()
+        return chain
+
+    def _provider_source_profile(self, profile: str, capability: str) -> str:
+        """Return profile name where a capability/provider was explicitly selected."""
+        current = profile
+        while True:
+            providers = self.profiles[current].get('providers', {})
+            if capability in providers:
+                return current
+            parent = self.profiles[current].get('extends')
+            if not parent:
+                break
+            current = str(parent)
+        return profile
 
 
 def resolve_assembly_config_path(
@@ -449,6 +527,7 @@ def _validate_top_level_keys(mapping: Mapping[str, object]) -> None:
         'gate_stages',
         'profiles',
         'providers',
+        'schema_version',
     )
     for key in required_keys:
         if key not in mapping:
@@ -473,6 +552,19 @@ def _require_non_empty_str(value: object, *, key: str) -> str:
     return value.strip()
 
 
+def _normalize_schema_version(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ConfigError('schema_version must be an integer', key='schema_version')
+    if value != ASSEMBLY_SCHEMA_VERSION:
+        raise ConfigError(
+            'Unsupported MCP assembly schema_version',
+            key='schema_version',
+            expected=str(ASSEMBLY_SCHEMA_VERSION),
+            received=str(value),
+        )
+    return value
+
+
 def _normalize_name_list(value: object, *, key: str) -> Tuple[str, ...]:
     if not isinstance(value, list):
         raise ConfigError('Expected list of strings', key=key)
@@ -491,7 +583,7 @@ def _normalize_name_list(value: object, *, key: str) -> Tuple[str, ...]:
 
 def _normalize_optional_name_list(value: object, *, key: str) -> Tuple[str, ...]:
     if value is None:
-        return tuple()
+        return ()
     if not isinstance(value, list):
         raise ConfigError('Expected list of strings', key=key)
     names: List[str] = []
@@ -1077,11 +1169,11 @@ def _build_profile_gate_required(
                 provider_name,
                 {},
             )
-            required.extend(list(provider_stage_map.get(stage_name, tuple())))
+            required.extend(list(provider_stage_map.get(stage_name, ())))
         required = _dedupe(required)
         stage_edits = profile_stage_edits.get(stage_name, {})
-        add_servers = list(stage_edits.get('add', tuple()))
-        remove_servers = list(stage_edits.get('remove', tuple()))
+        add_servers = list(stage_edits.get('add', ()))
+        remove_servers = list(stage_edits.get('remove', ()))
         required = _dedupe(required + add_servers)
         missing_remove = [server for server in remove_servers if server not in required]
         if missing_remove:
@@ -1103,7 +1195,7 @@ def _normalize_contract_profiles(
     profiles: Mapping[str, Dict[str, object]],
 ) -> Tuple[str, ...]:
     if value is None:
-        return tuple()
+        return ()
     profile_names = _normalize_optional_name_list(value, key='contract_profiles')
     unknown = [name for name in profile_names if name not in profiles]
     if unknown:

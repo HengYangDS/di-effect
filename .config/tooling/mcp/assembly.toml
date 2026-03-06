@@ -8,6 +8,10 @@
 #   in each resolved profile (explicit "none" providers are used when needed).
 # - Support safe evolution by editing config only (no Python constant changes).
 
+# Schema version for strict parser compatibility.
+# Bump when structure/semantics change in a non-backward-compatible way.
+schema_version = 1
+
 # Default profile used when `--profile` is omitted.
 default_profile = "default"
 

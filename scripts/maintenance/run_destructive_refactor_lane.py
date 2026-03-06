@@ -14,6 +14,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -23,6 +24,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -33,7 +35,6 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_GIT_CONFIG = '.config/tooling/agents/profiles/unattended.toml'
-DEFAULT_MCP_PROFILE = 'agentic-memory'
 
 # ============================================================================
 # CLI
@@ -63,10 +64,10 @@ def run(  # noqa: PLR0913
         '--profile',
         help='run_agentic_workflow profile (recommended: hardening).',
     ),
-    mcp_profile: str = typer.Option(
-        DEFAULT_MCP_PROFILE,
+    mcp_profile: Optional[str] = typer.Option(
+        None,
         '--mcp-profile',
-        help='MCP stage-gate profile.',
+        help='MCP stage-gate profile (required; explicit CLI/config only).',
     ),
     git_config: str = typer.Option(
         DEFAULT_GIT_CONFIG,
@@ -125,6 +126,7 @@ def run(  # noqa: PLR0913
     )
     if not str(args.evidence_tag or '').strip():
         raise typer.BadParameter('--evidence-tag is required for destructive lane.')
+    args.mcp_profile = _resolve_mcp_profile(args.mcp_profile)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     return _run(args)
 
@@ -235,6 +237,20 @@ def _resolve_charter(args: SimpleNamespace, *, evidence: EvidenceSession) -> Opt
         evidence.emit('Create charter first: var/evidence/<tag>/creative_charter.md')
         return None
     return charter
+
+
+def _resolve_mcp_profile(raw_profile: Optional[str]) -> str:
+    """Resolve explicit MCP profile and fail fast for missing/unknown values."""
+    candidate = str(raw_profile or '').strip()
+    if not candidate:
+        raise typer.BadParameter(
+            '--mcp-profile is required; no implicit default mapping is allowed.'
+        )
+    try:
+        assembly = load_mcp_assembly(root=repo_root())
+        return assembly.canonical_profile(candidate)
+    except ConfigError as exc:
+        raise typer.BadParameter(str(exc)) from exc
 
 
 def _workflow_command(args: SimpleNamespace) -> List[str]:

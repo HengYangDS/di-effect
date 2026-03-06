@@ -20,7 +20,10 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/youtrack/d
 ```
 
 UI endpoint:
-`http://127.0.0.1:${DI_EFFECT_YOUTRACK_PORT:-8081}`
+`http://localhost:${DI_EFFECT_YOUTRACK_PORT:-8081}`
+
+OAuth discovery endpoint (required by `mcp-remote` during MCP auth negotiation):
+`http://localhost:${DI_EFFECT_YOUTRACK_OAUTH_PORT:-8080}/hub`
 
 ---
 

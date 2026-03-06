@@ -6,6 +6,9 @@
 
 from pathlib import Path
 
+import pytest
+from typer import BadParameter
+
 from di_effect_stdlib.io.text import write_text
 from scripts.ops import bootstrap_agentic_team_workspace as module
 
@@ -71,3 +74,13 @@ def test_resolve_skill_install_root_prefers_explicit_dest(tmp_path):
         skills_dest=str(tmp_path / 'skills'),
     )
     assert root == (tmp_path / 'skills').resolve()
+
+
+def test_resolve_mcp_profile_requires_explicit_value(tmp_path):
+    with pytest.raises(BadParameter, match='--mcp-profile is required'):
+        module._resolve_mcp_profile(None, root=tmp_path)  # noqa: SLF001
+
+
+def test_resolve_mcp_profile_accepts_alias():
+    root = Path(__file__).resolve().parents[3]
+    assert module._resolve_mcp_profile('agentic-core', root=root) == 'default'  # noqa: SLF001

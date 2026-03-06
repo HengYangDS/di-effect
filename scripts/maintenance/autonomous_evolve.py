@@ -20,6 +20,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -29,6 +30,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
@@ -402,10 +404,29 @@ def _resolve_max_changed_files(args: SimpleNamespace) -> Optional[int]:
     return MAX_CHANGED_FILES_PROFILE_DEFAULTS.get(args.profile)
 
 
+def _resolve_sync_mcp_profile(root: Path) -> str:
+    """Resolve highest-coverage validate gate profile from MCP assembly contract set."""
+    try:
+        assembly = load_mcp_assembly(root=root)
+    except ConfigError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    candidate_profiles = list(assembly.contract_profiles) or list(assembly.profiles.keys())
+    if not candidate_profiles:
+        raise typer.BadParameter('No MCP profiles available in assembly config.')
+
+    ranked: List[Tuple[int, str]] = []
+    for profile_name in candidate_profiles:
+        required = assembly.resolve_gate_required_servers(profile_name, 'validate')
+        ranked.append((len(required), profile_name))
+    ranked.sort(key=lambda item: (-item[0], item[1]))
+    return ranked[0][1]
+
+
 def _emit_profile_settings(
     evidence: EvidenceSession,
     *,
     profile: str,
+    mcp_profile: str,
     policy_mode: str,
     test_mode: str,
     skill_tune_profile: str,
@@ -417,6 +438,7 @@ def _emit_profile_settings(
 ) -> None:
     """Emit profile settings."""
     evidence.emit(f'profile={profile}')
+    evidence.emit(f'mcp_profile={mcp_profile}')
     evidence.emit(f'policy_mode={policy_mode}')
     evidence.emit(f'test_mode={test_mode}')
     evidence.emit(f'skill_tune_profile={skill_tune_profile}')
@@ -510,6 +532,7 @@ def _execute_steps(
             _sync_steps(
                 include_docs=ctx.docs_enabled,
                 skill_tune_profile=ctx.skill_tune_profile,
+                mcp_profile=ctx.mcp_profile,
             ),
             env=ctx.env,
             root=ctx.root,
@@ -617,6 +640,7 @@ class _ExecutionContext(NamedTuple):
     root: Path
     evidence: EvidenceSession
     steps: List[Dict[str, object]]
+    mcp_profile: str
     policy_mode: str
     test_mode: str
     skill_tune_profile: str
@@ -630,6 +654,7 @@ class _SummaryContext(NamedTuple):
 
     run_id: str
     profile: str
+    mcp_profile: str
     policy_mode: str
     test_mode: str
     skill_tune_profile: str
@@ -666,6 +691,7 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
     payload = {
         'run_id': ctx.run_id,
         'profile': ctx.profile,
+        'mcp_profile': ctx.mcp_profile,
         'policy_mode': ctx.policy_mode,
         'test_mode': ctx.test_mode,
         'skill_tune_profile': ctx.skill_tune_profile,
@@ -1256,7 +1282,12 @@ def _load_json(path: Path) -> Dict[str, object]:
     return {}
 
 
-def _sync_steps(*, include_docs: bool, skill_tune_profile: str) -> List[Dict[str, object]]:
+def _sync_steps(
+    *,
+    include_docs: bool,
+    skill_tune_profile: str,
+    mcp_profile: str,
+) -> List[Dict[str, object]]:
     """Return sync steps."""
     apply_mode, canary_create_limit = _sync_apply_mode(skill_tune_profile)
     sync_skill_command: List[str] = [
@@ -1279,7 +1310,7 @@ def _sync_steps(*, include_docs: bool, skill_tune_profile: str) -> List[Dict[str
                 'di_effect_tooling.mcp',
                 'gate',
                 '--profile',
-                'agentic-memory',
+                mcp_profile,
                 '--stage',
                 'validate',
                 '--strict',
@@ -1685,6 +1716,7 @@ def _run_cycle(
 ) -> int:
     """Run cycle."""
     root = repo_root()
+    sync_mcp_profile = _resolve_sync_mcp_profile(root)
     evidence = EvidenceSession.from_args(
         root=root,
         args=args,
@@ -1699,6 +1731,7 @@ def _run_cycle(
             'docs': docs_enabled,
             'maintenance': maintenance_enabled,
             'sync': sync_enabled,
+            'mcp_profile': sync_mcp_profile,
             'commit': args.commit,
             'commit_retries': args.commit_retries,
             'commit_no_verify_fallback': args.commit_no_verify_fallback,
@@ -1725,6 +1758,7 @@ def _run_cycle(
             docs_enabled=docs_enabled,
             maintenance_enabled=maintenance_enabled,
             sync_enabled=sync_enabled,
+            mcp_profile=sync_mcp_profile,
             run_id=run_id,
         )
 
@@ -1749,6 +1783,7 @@ def _run_cycle(
             root=root,
             evidence=evidence,
             steps=steps,
+            mcp_profile=sync_mcp_profile,
             policy_mode=policy_mode,
             test_mode=test_mode,
             skill_tune_profile=skill_tune_profile,
@@ -1788,6 +1823,7 @@ def _run_cycle(
         summary_ctx = _SummaryContext(
             run_id=run_id,
             profile=args.profile,
+            mcp_profile=sync_mcp_profile,
             policy_mode=policy_mode,
             test_mode=test_mode,
             skill_tune_profile=skill_tune_profile,
@@ -1816,6 +1852,7 @@ def _run_cycle(
                 'status': status,
                 'exit_code': exit_code,
                 'profile': args.profile,
+                'mcp_profile': sync_mcp_profile,
                 'max_changed_files': max_changed_files,
                 'introduced_changed_files': change_budget.introduced_changed_files,
                 'change_budget_exceeded': change_budget.exceeded,

@@ -7,6 +7,9 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+from typer import BadParameter
+
 from scripts.maintenance import run_destructive_refactor_lane as lane
 
 # ============================================================================
@@ -42,3 +45,12 @@ def test_resolve_charter_uses_default_evidence_path(tmp_path: Path):
     args = SimpleNamespace(charter_path=None)
     resolved = lane._resolve_charter(args, evidence=evidence)  # noqa: SLF001
     assert resolved == charter.resolve()
+
+
+def test_resolve_mcp_profile_requires_explicit_value():
+    with pytest.raises(BadParameter, match='--mcp-profile is required'):
+        lane._resolve_mcp_profile(None)  # noqa: SLF001
+
+
+def test_resolve_mcp_profile_accepts_alias():
+    assert lane._resolve_mcp_profile('agentic-core') == 'default'  # noqa: SLF001
