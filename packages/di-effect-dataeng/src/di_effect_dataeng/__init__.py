@@ -2,7 +2,7 @@
 
 Responsibility: Implement data engineering helpers for di-effect.
 Usage: Import concrete submodules for actual APIs.
-Boundary: No re-exports or runtime logic here.
+Boundary: No API forwarding or runtime logic here.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No re-exports or runtime logic here.
 # ============================================================================
 
 __all__ = []
+

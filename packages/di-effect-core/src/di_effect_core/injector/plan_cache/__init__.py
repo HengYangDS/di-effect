@@ -2,7 +2,7 @@
 
 Responsibility: Define the plan_cache package boundary so imports stay explicit.
 Usage: Import concrete plan cache modules directly.
-Boundary: No symbol re-exports or runtime logic.
+Boundary: No symbol forwarding or runtime logic.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No symbol re-exports or runtime logic.
 # ============================================================================
 
 __all__ = []
+

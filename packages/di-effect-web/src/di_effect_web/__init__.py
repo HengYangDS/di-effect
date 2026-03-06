@@ -2,7 +2,7 @@
 
 Responsibility: Adapt web integration helpers for request-scoped DI.
 Usage: Import concrete submodules for actual APIs.
-Boundary: No re-exports or runtime logic here.
+Boundary: No API forwarding or runtime logic here.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No re-exports or runtime logic here.
 # ============================================================================
 
 __all__ = []
+

@@ -534,8 +534,8 @@ def _collect_imported_names(tree: ast.Module) -> List[str]:
     return names
 
 
-def _pure_reexport_issue(tree: ast.Module) -> Optional[str]:
-    """Return a pure re-export issue message if detected."""
+def _pure_forwarding_module_issue(tree: ast.Module) -> Optional[str]:
+    """Return a pure forwarding-module issue message if detected."""
     all_entries = _all_entries(tree)
     if not all_entries:
         return None
@@ -543,17 +543,17 @@ def _pure_reexport_issue(tree: ast.Module) -> Optional[str]:
         return None
     imported = _collect_imported_names(tree)
     if all(entry in imported for entry in all_entries):
-        return 'Pure re-export module is not allowed outside compat boundary'
+        return 'Pure forwarding module is not allowed outside compat boundary'
     return None
 
 
-def _pure_reexport_violations(tree: ast.Module, path: Path, context: str) -> List[str]:
-    """Return pure re-export violations."""
+def _pure_forwarding_module_violations(tree: ast.Module, path: Path, context: str) -> List[str]:
+    """Return pure forwarding-module violations."""
     if context != 'library':
         return []
     if 'di_effect_compat' in str(path):
         return []
-    issue = _pure_reexport_issue(tree)
+    issue = _pure_forwarding_module_issue(tree)
     return [issue] if issue else []
 
 
@@ -1680,7 +1680,7 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
     issues.extend(_public_export_violations(tree, context))
     issues.extend(_optional_handle_violations(tree, context))
     issues.extend(_trivial_alias_violations(tree, context))
-    issues.extend(_pure_reexport_violations(tree, path, context))
+    issues.extend(_pure_forwarding_module_violations(tree, path, context))
     issues.extend(_trivial_wrapper_violations(tree, context))
     if context == 'library':
         issues.extend(_public_private_violations(tree))

@@ -2,7 +2,7 @@
 
 Responsibility: Define the perf package boundary and core contracts.
 Usage: Import concrete perf helpers from submodules.
-Boundary: No re-exports or runtime logic here.
+Boundary: No API forwarding or runtime logic here.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No re-exports or runtime logic here.
 # ============================================================================
 
 __all__ = []
+

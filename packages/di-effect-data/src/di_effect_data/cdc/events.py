@@ -216,7 +216,7 @@ def _reject_deprecated_fields(event: Mapping[str, object]) -> None:
         event (Mapping[str, object]): CDC event mapping to validate.
 
     Raises:
-        ValueError: When deprecated aliases are present.
+        ValueError: When obsolete aliases are present.
     """
     deprecated = [key for key in _DEPRECATED_FIELDS if key in event]
     if deprecated:
@@ -243,3 +243,4 @@ def _normalize_hash(value: object, payload: object) -> str:
     if not digest.startswith('sha256:') or len(digest) <= len('sha256:'):
         raise ValueError('hash must be a sha256:<digest> string')
     return digest
+

@@ -11,7 +11,7 @@ build-backend = "hatchling.build"
 [project]
 name = "di-effect-compat"
 version = "0.3.0"
-description = "Compatibility shims for di-effect"
+description = "Cross-version adapters for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
@@ -96,3 +96,4 @@ all = [
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_compat"]
 sources = ["src"]
+

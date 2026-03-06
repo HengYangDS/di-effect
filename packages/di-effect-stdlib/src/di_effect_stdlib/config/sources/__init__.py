@@ -2,7 +2,7 @@
 
 Responsibility: Define the config sources package boundary so imports stay explicit.
 Usage: Import source helpers from submodules.
-Boundary: No re-exports.
+Boundary: No API forwarding.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No re-exports.
 # ============================================================================
 
 __all__ = []
+

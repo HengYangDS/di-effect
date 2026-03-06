@@ -2,7 +2,7 @@
 
 Responsibility: Provide CDC submodules for event handling and zipper tables.
 Usage: Import submodules directly (events, checkpoint, metrics, zipper).
-Boundary: No symbol re-exports; submodules own public APIs.
+Boundary: No symbol forwarding; submodules own public APIs.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No symbol re-exports; submodules own public APIs.
 # ============================================================================
 
 __all__ = []
+

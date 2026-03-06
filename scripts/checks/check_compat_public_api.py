@@ -60,8 +60,8 @@ def _alias_violations(tree: ast.Module) -> List[Tuple[int, str]]:
     return issues
 
 
-def _reexport_violations(tree: ast.Module) -> List[Tuple[int, str]]:
-    """Return reexport violations."""
+def _forwarding_violations(tree: ast.Module) -> List[Tuple[int, str]]:
+    """Return export-forwarding violations."""
     issues: List[Tuple[int, str]] = []
     for node in tree.body:
         if not isinstance(node, ast.Assign):
@@ -73,7 +73,7 @@ def _reexport_violations(tree: ast.Module) -> List[Tuple[int, str]]:
             continue
         for target in node.targets:
             if isinstance(target, ast.Name) and not target.id.startswith('_'):
-                issues.append((node.lineno, f'public re-export from private "{source}"'))
+                issues.append((node.lineno, f'public forwarding import from private "{source}"'))
     return issues
 
 
@@ -83,7 +83,7 @@ def _scan(path: Path) -> List[Tuple[int, str]]:
     tree = ast.parse(content, filename=str(path))
     issues = []
     issues.extend(_alias_violations(tree))
-    issues.extend(_reexport_violations(tree))
+    issues.extend(_forwarding_violations(tree))
     return issues
 
 
@@ -106,7 +106,7 @@ def main() -> int:
         for path, line_no, issue in violations:
             rel = path.relative_to(root)
             emit_line(f'- {rel}:{line_no}: {issue}', file=sys.stderr)
-        emit_line('Export public names directly; avoid private alias re-exports.', file=sys.stderr)
+        emit_line('Export public names directly; avoid private alias forwarding.', file=sys.stderr)
         return 1
 
     emit_line('Compat public export check passed.')

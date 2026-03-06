@@ -2,7 +2,7 @@
 
 Responsibility: Define the scope package boundary so imports stay explicit.
 Usage: Import concrete scope modules directly.
-Boundary: No symbol re-exports or runtime logic.
+Boundary: No symbol forwarding or runtime logic.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No symbol re-exports or runtime logic.
 # ============================================================================
 
 __all__ = []
+

@@ -1,3 +1,4 @@
 """Shared utilities for data platform examples."""
 
-# Boundary: no re-exports; import from submodules directly.
+# Boundary: no API forwarding; import from submodules directly.
+

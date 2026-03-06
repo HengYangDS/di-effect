@@ -2,7 +2,7 @@
 
 Responsibility: Define the transforms subpackage boundary.
 Usage: Import transform modules for concrete APIs.
-Boundary: No re-exports or runtime logic here.
+Boundary: No API forwarding or runtime logic here.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No re-exports or runtime logic here.
 # ============================================================================
 
 __all__ = []
+

@@ -1,6 +1,6 @@
 # di-effect-compat
 
-Compatibility shims for di-effect.
+Cross-version adapters for di-effect.
 
 ## Modules
 
@@ -39,3 +39,4 @@ See pyproject.toml for exact requirements.
 
 - `docs/ssot/README.md`
 - `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`
+

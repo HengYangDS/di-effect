@@ -2,7 +2,7 @@
 
 Responsibility: Define the caching subpackage boundary and scope.
 Usage: Import caching implementations from submodules.
-Boundary: No re-exports or cache logic here.
+Boundary: No API forwarding or cache logic here.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No re-exports or cache logic here.
 # ============================================================================
 
 __all__ = []
+

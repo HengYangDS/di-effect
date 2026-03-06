@@ -2,7 +2,8 @@
 
 Responsibility: Host reusable integration orchestration utilities.
 Usage: Import concrete helpers from submodules.
-Boundary: No package-root API re-exports.
+Boundary: No package-root API forwarding.
 """
 
 __all__ = []
+

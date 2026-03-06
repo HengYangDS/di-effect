@@ -2,7 +2,7 @@
 
 Responsibility: Host internal service objects for injector composition.
 Usage: Import concrete service modules directly.
-Boundary: Internal only; no public re-exports.
+Boundary: Internal only; no public API forwarding.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: Internal only; no public re-exports.
 # ============================================================================
 
 __all__ = []
+

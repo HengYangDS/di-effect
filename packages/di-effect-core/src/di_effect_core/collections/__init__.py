@@ -2,7 +2,7 @@
 
 Responsibility: Define the collections helper boundary so imports stay explicit.
 Usage: Import concrete collection helpers directly.
-Boundary: No re-exports or runtime logic.
+Boundary: No API forwarding or runtime logic.
 """
 
 # ============================================================================
@@ -10,3 +10,4 @@ Boundary: No re-exports or runtime logic.
 # ============================================================================
 
 __all__ = []
+
