@@ -1371,6 +1371,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Generate governance scorecard',
             [sys.executable, 'scripts/maintenance/generate_governance_scorecard.py'],
             requires=['governance_reporting'],
+            modes=[_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED],
         ),
         _make_step(
             'Check CI template consistency',
@@ -1502,6 +1503,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Generate compliance report',
             [sys.executable, 'scripts/run/run_compliance_report.py'],
             requires=['text'],
+            modes=[_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED],
         ),
         _make_step(
             'Check compliance diff',
@@ -1519,6 +1521,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Generate format migration audit',
             [sys.executable, 'scripts/maintenance/format_migration_audit.py'],
             requires=['text'],
+            modes=[_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED],
         ),
         _make_step(
             'Check Mermaid label length',

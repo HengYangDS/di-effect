@@ -389,6 +389,77 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
     )
 
 
+def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
+    ssot_doc = tmp_path / 'docs' / 'ssot' / 'guide.md'
+    ssot_doc.parent.mkdir(parents=True, exist_ok=True)
+    ssot_doc.write_text('# guide\n', encoding='utf-8')
+    changed_files = ['docs/ssot/guide.md']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    by_label = {step['label']: step for step in steps}
+    governance_mapping_step = by_label['Check governance mapping']
+    governance_scorecard_step = by_label['Generate governance scorecard']
+    compliance_report_step = by_label['Generate compliance report']
+    format_migration_audit_step = by_label['Generate format migration audit']
+
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            governance_mapping_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            governance_scorecard_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is False
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            compliance_report_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is False
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            format_migration_audit_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is False
+    )
+
+
 def test_policy_steps_run_ty_baseline_steps_when_ty_baseline_changes(tmp_path):
     baseline = tmp_path / 'rules' / 'lint' / 'baselines' / 'ty-baseline.json'
     baseline.parent.mkdir(parents=True, exist_ok=True)
