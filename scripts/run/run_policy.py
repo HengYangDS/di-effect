@@ -434,6 +434,7 @@ def _build_change_flags(paths: List[str]) -> dict:
                 'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/',
             ],
         ),
+        'ty_baseline': 'rules/lint/baselines/ty-baseline.json' in normalized,
     }
     flags['policy'] = flags['data']
     return flags
@@ -1184,17 +1185,17 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check ty baseline policy',
             ty_baseline_check_command,
-            requires=['text'],
+            requires=['ty_baseline'],
         ),
         _make_step(
             'Generate ty baseline report',
             ty_baseline_report_command,
-            requires=['text'],
+            requires=['ty_baseline'],
         ),
         _make_step(
             'Generate ty baseline debt wave plan',
             ty_wave_plan_command,
-            requires=['text'],
+            requires=['ty_baseline'],
         ),
         _make_step(
             'Audit strict quality profiles',
