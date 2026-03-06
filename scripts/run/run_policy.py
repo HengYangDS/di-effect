@@ -1015,13 +1015,21 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     ty_baseline_report_command = [
         sys.executable,
         'scripts/maintenance/generate_ty_baseline_report.py',
-        '--check',
         '--changed-only',
     ]
     if base:
         ty_baseline_report_command.extend(['--base', base])
     if head:
         ty_baseline_report_command.extend(['--head', head])
+    ty_wave_plan_command = [
+        sys.executable,
+        'scripts/maintenance/plan_ty_debt_waves.py',
+        '--changed-only',
+    ]
+    if base:
+        ty_wave_plan_command.extend(['--base', base])
+    if head:
+        ty_wave_plan_command.extend(['--head', head])
     format_selection_full_strict = get_env_bool(_POLICY_FORMAT_FULL_STRICT_ENV, default=False)
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     py36_step = _build_py36_step(
@@ -1163,8 +1171,13 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['text'],
         ),
         _make_step(
-            'Check ty baseline report',
+            'Generate ty baseline report',
             ty_baseline_report_command,
+            requires=['text'],
+        ),
+        _make_step(
+            'Generate ty baseline debt wave plan',
+            ty_wave_plan_command,
             requires=['text'],
         ),
         _make_step(

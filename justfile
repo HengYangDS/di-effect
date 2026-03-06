@@ -64,7 +64,19 @@ ty-baseline-check:
 
 ty-baseline-report:
     just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.generate_ty_baseline_report"
+
+ty-baseline-report-check:
+    just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.generate_ty_baseline_report --check"
+
+ty-baseline-wave-plan:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.plan_ty_debt_waves"
+
+ty-baseline-wave-plan-check:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.plan_ty_debt_waves --check"
 
 format:
     just docker-gate-up

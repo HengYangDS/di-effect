@@ -13,6 +13,10 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`.
 - `scripts/maintenance/clean_artifacts.py` (RUN-51): clean non-canonical artifacts (root + optional
   `--include-tools` / `--include-var`).
+- `scripts/maintenance/generate_ty_baseline_report.py`: summarize current `ty` baseline diagnostics
+  into `var/reports/quality/ty-baseline-report.{json,md}`.
+- `scripts/maintenance/plan_ty_debt_waves.py`: generate deterministic `ty` debt-remediation wave
+  plans into `var/reports/quality/ty-baseline-wave-plan.{json,md}`.
 - `scripts/maintenance/generate_guidelines_bundle.py`: bundle
   [rules/guidelines/](../rules/guidelines/) into a single markdown artifact under
   `var/artifacts/docs/`.
@@ -215,6 +219,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_package_build_targets.py` (RUN-08): enforce Hatch wheel build target
   consistency.
 - `scripts/checks/check_py36_compat.py` (RUN-06): check Python 3.6 syntax compatibility.
+- `scripts/checks/check_ty_baseline.py`: validate `ty` baseline schema/order and enforce no-growth
+  policy against base ref unless explicitly overridden.
 - `scripts/checks/check_typevar_imports.py` (SSOT-13): ensure canonical TypeVars are imported from
   `types.py`.
 - `scripts/checks/check_tier_dependencies.py` (SSOT-15): enforce tier boundaries.
