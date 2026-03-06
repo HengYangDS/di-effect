@@ -83,6 +83,7 @@ def _apply_payload(payload: dict) -> None:
         _as_optional_name(meta.get('root_critical_profile')) or 'root-critical'
     )
 
+
 # ============================================================================
 # Module State
 # ============================================================================

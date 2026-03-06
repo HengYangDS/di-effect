@@ -145,8 +145,12 @@ Phase T3: Primary cutover
 
 For continued rollout, prefer:
 
-- Temporal native retries/timeouts/schedules for workflow orchestration (instead of custom retry trees).
-- OpenTelemetry + Prometheus + Grafana for runtime/worker latency and failure observability.
-- Temporal UI / `tctl` as first-line replay-debug surface before custom debug scripts.
-- Existing Docker compose lifecycle wrappers (`manage_autonomy_runtime`, `manage_temporal_shadow`) as control facade,
+- Temporal native retries/timeouts/schedules for workflow orchestration
+  (instead of custom retry trees).
+- OpenTelemetry + Prometheus + Grafana for runtime/worker latency and failure
+  observability.
+- Temporal UI / `tctl` as first-line replay-debug surface before custom debug
+  scripts.
+- Existing Docker compose lifecycle wrappers (`manage_autonomy_runtime`,
+  `manage_temporal_shadow`) as control facade,
   with minimal new host-side orchestration code.
