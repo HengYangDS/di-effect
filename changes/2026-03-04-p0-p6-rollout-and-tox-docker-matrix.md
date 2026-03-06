@@ -8,13 +8,13 @@
 
 ## Summary
 
-Add maintenance utilities and documentation for P0-P6 rollout execution, legacy host runtime
+Add maintenance utilities and documentation for P0-P6 rollout execution, host runtime residue
 cleanup, and Docker-based tox matrix validation.
 
 Key outcomes:
 
 - Add rollout orchestration entrypoint for P0-P6 execution flow.
-- Add cleanup utility for legacy host runtime state.
+- Add cleanup utility for host runtime residue state.
 - Add Docker tox matrix runner for multi-version compatibility checks.
 - Add and update unit tests and reference docs for the new maintenance commands.
 
@@ -22,10 +22,10 @@ Key outcomes:
 
 ## Impacted Modules
 
-- `scripts/maintenance/cleanup_legacy_host_runtime.py`
+- `scripts/maintenance/cleanup_host_runtime_residue.py`
 - `scripts/maintenance/run_p0_p6_rollout.py`
 - `scripts/run/run_tox_docker_matrix.py`
-- `tests/unit/scripts/test_cleanup_legacy_host_runtime.py`
+- `tests/unit/scripts/test_cleanup_host_runtime_residue.py`
 - `tests/unit/scripts/test_run_p0_p6_rollout.py`
 - `tests/unit/scripts/test_run_tox_docker_matrix.py`
 - `docs/ssot/guides/reference/16_P0_P6_ROLLOUT.md`

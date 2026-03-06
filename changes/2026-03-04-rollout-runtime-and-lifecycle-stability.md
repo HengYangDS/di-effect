@@ -8,7 +8,7 @@
 
 ## Summary
 
-- Fixed legacy Windows task inspection/disable flows to avoid path resolution side effects
+- Fixed Windows task inspection/disable flows to avoid path resolution side effects
   when platform simulation is used in tests.
 - Hardened P0~P6 rollout P4 CI-emulator command by pinning Docker Compose project name so
   the correct runtime service is targeted.
@@ -47,7 +47,7 @@
 ## Validation
 
 - Targeted container tests:
-  - `tests/unit/scripts/test_manage_autonomy_service.py::test_inspect_legacy_windows_scheduler_tasks_detects_prefixed_entries`
+  - `tests/unit/scripts/test_manage_autonomy_service.py::test_inspect_windows_scheduler_tasks_detects_prefixed_entries`
   - `tests/unit/scripts/test_process_lifecycle.py::test_pid_is_alive_returns_false_after_process_exit`
 - Policy gate rerun after spec-delta note addition.
 - Full `run_p0_p6_rollout --fast --keep-going` rerun.
