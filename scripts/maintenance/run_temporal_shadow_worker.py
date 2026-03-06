@@ -51,11 +51,54 @@ _WORKER_RUNTIME: Dict[str, Any] = {
     'execution_result_char_limit': int(_DEFAULTS.execution_result_char_limit),
 }
 
+# ============================================================================
+# CLI
+# ============================================================================
+
 app = typer.Typer(help='Run Temporal shadow worker.', add_completion=False)
 
 
+@app.command()
+def run(
+    ctx: typer.Context,
+    address: str = typer.Option(_DEFAULTS.address, '--address'),
+    namespace: str = typer.Option(_DEFAULTS.namespace, '--namespace'),
+    task_queue: str = typer.Option(_DEFAULTS.task_queue, '--task-queue'),
+    activity_timeout_seconds: int = typer.Option(
+        _DEFAULTS.activity_timeout_seconds,
+        '--activity-timeout-seconds',
+        min=30,
+    ),
+    execution_result_char_limit: int = typer.Option(
+        _DEFAULTS.execution_result_char_limit,
+        '--execution-result-char-limit',
+        min=200,
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run Temporal shadow worker."""
+    args = SimpleNamespace(
+        address=address,
+        namespace=namespace,
+        task_queue=task_queue,
+        activity_timeout_seconds=activity_timeout_seconds,
+        execution_result_char_limit=execution_result_char_limit,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
 # ============================================================================
-# Worker Definitions
+# Helpers
 # ============================================================================
 
 
@@ -133,56 +176,6 @@ else:
             """Fallback workflow when Temporal SDK is unavailable."""
             _ = payload
             raise ImportError('temporalio is required for ShadowCommandWorkflow')
-
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    address: str = typer.Option(_DEFAULTS.address, '--address'),
-    namespace: str = typer.Option(_DEFAULTS.namespace, '--namespace'),
-    task_queue: str = typer.Option(_DEFAULTS.task_queue, '--task-queue'),
-    activity_timeout_seconds: int = typer.Option(
-        _DEFAULTS.activity_timeout_seconds,
-        '--activity-timeout-seconds',
-        min=30,
-    ),
-    execution_result_char_limit: int = typer.Option(
-        _DEFAULTS.execution_result_char_limit,
-        '--execution-result-char-limit',
-        min=200,
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Run Temporal shadow worker."""
-    args = SimpleNamespace(
-        address=address,
-        namespace=namespace,
-        task_queue=task_queue,
-        activity_timeout_seconds=activity_timeout_seconds,
-        execution_result_char_limit=execution_result_char_limit,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    return _run(args)
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
 
 def _run(args: SimpleNamespace) -> int:
     """Run worker main loop."""
@@ -299,5 +292,15 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Run the CLI app."""
+    return run_app(app)
+
+
 if __name__ == '__main__':
-    raise SystemExit(run_app(app))
+    raise SystemExit(main())

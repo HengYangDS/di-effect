@@ -98,6 +98,10 @@ Phase T1: Shadow execution
 - Implement Temporal workflow/activities for one non-critical lane (recommended: `dirty_poll`).
 - Run Temporal in shadow mode while APScheduler remains source of truth.
 - Compare outputs, latency, and failure signatures.
+- T1 completion gate:
+  - shadow worker `doctor` green (`manage_temporal_shadow doctor --require-running --require-healthy`);
+  - shadow submissions recorded in `var/artifacts/autonomy/temporal_shadow_dispatch.jsonl`;
+  - no persistent `ExecutionStatus='Running'` leak for `di-effect.shadow.command` test workflows.
 
 Phase T2: Dual-run with read-only APScheduler
 
@@ -132,3 +136,17 @@ Phase T3: Primary cutover
 - Reliability parity: failure rate and recovery time meet or beat APScheduler baseline.
 - Operability parity: on-call runbooks validated for replay, cancel, retry, and pause/resume.
 - Cost and complexity are acceptable to architecture committee with signed ADR decision.
+
+---
+
+## Modern Tooling Defaults
+
+> **Section Goal**: Prefer mature ecosystem tools over custom scheduler/control reinvention.
+
+For continued rollout, prefer:
+
+- Temporal native retries/timeouts/schedules for workflow orchestration (instead of custom retry trees).
+- OpenTelemetry + Prometheus + Grafana for runtime/worker latency and failure observability.
+- Temporal UI / `tctl` as first-line replay-debug surface before custom debug scripts.
+- Existing Docker compose lifecycle wrappers (`manage_autonomy_runtime`, `manage_temporal_shadow`) as control facade,
+  with minimal new host-side orchestration code.

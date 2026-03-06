@@ -5,11 +5,19 @@ Usage: Import constants in section-governance related scripts.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Optional
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH',
@@ -22,6 +30,10 @@ __all__ = [
     'SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 SECTION_GOVERNANCE_POLICY_ENV = 'DI_EFFECT_SECTION_GOVERNANCE_POLICY_PATH'
 SECTION_GOVERNANCE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/section_governance.toml')
 SECTION_GOVERNANCE_POLICY_PATH = SECTION_GOVERNANCE_POLICY_DEFAULT_PATH.as_posix()
@@ -29,6 +41,10 @@ SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH = SECTION_GOVERNANCE_POLICY_DEFAULT_PATH.
 SECTION_GOVERNANCE_EXCEPTION_REGISTRY_DEFAULT_PATH = (
     '.config/tooling/repo/section_governance_exceptions.toml'
 )
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_optional_rel_path(raw: object) -> Optional[str]:
@@ -67,9 +83,14 @@ def _apply_payload(payload: dict) -> None:
         _as_optional_name(meta.get('root_critical_profile')) or 'root-critical'
     )
 
+# ============================================================================
+# Module State
+# ============================================================================
 
 _POLICY_PAYLOAD = load_toml_policy(
     env_key=SECTION_GOVERNANCE_POLICY_ENV,
     default_rel=SECTION_GOVERNANCE_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD if isinstance(_POLICY_PAYLOAD, dict) else {})
+_POLICY_APPLY_RESULT = _apply_payload(
+    _POLICY_PAYLOAD if isinstance(_POLICY_PAYLOAD, dict) else {}
+)

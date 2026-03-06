@@ -47,6 +47,13 @@ Runtime process inventory (container):
 
 - PID 1: container init + autonomy entrypoint.
 - PID 7: `python -m scripts.maintenance.run_local_scheduler ...`.
+- Active child lane example (live):
+  - `python -m scripts.maintenance.run_autonomous_if_dirty --once --profile daily --continue-on-failure`
+  - `python -m scripts.maintenance.autonomous_evolve --profile daily --commit ...`
+  - policy/check runners spawned by evolve lanes (for example `scripts/run/run_policy.py --fast`).
+- Temporal shadow worker inventory (container):
+  - PID 1: container init + worker entrypoint.
+  - PID 7: `python -m scripts.maintenance.run_temporal_shadow_worker --address temporal:7233 ...`.
 
 Scheduler jobs (current):
 
@@ -134,6 +141,21 @@ Preferred migration target:
 - `Temporal` first for high-reliability workflow orchestration.
 - `Argo CronWorkflow` as K8s-native option when runtime fully shifts to Kubernetes.
 - Detailed migration gate and phases: `20_TEMPORAL_MIGRATION_PLAYBOOK.md`.
+
+Decision matrix (authoritative):
+
+- Host cron / Windows Task Scheduler:
+  - Use only for bootstrap/recovery triggers and host-control-plane tasks.
+  - Do not use as the primary autonomy scheduler under Docker FIRST.
+- Long-running service loop (container entrypoint):
+  - Use for runtime service lifecycle and health-controlled background loop ownership.
+  - Keep as container process model, not host daemon model.
+- APScheduler in runtime container:
+  - Keep for single-node deterministic cadence with low migration overhead.
+  - Required: persistent jobstore + circuit-breaker + heartbeat + lock governance.
+- Temporal:
+  - Use for multi-worker durable orchestration, replay, compensation, and distributed retries.
+  - Adopt lane-by-lane via shadow/dual-run before primary cutover.
 
 ---
 

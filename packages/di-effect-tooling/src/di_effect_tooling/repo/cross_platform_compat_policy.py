@@ -5,12 +5,20 @@ Usage: Import constants in cross-platform compatibility checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 from di_effect_tooling.repo.policy_loader import resolve_policy_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX',
@@ -33,6 +41,10 @@ __all__ = [
     'CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 CROSS_PLATFORM_COMPAT_POLICY_ENV = 'DI_EFFECT_CROSS_PLATFORM_COMPAT_POLICY_PATH'
 CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH = Path('.config/ci/cross-platform-compat.toml')
 CROSS_PLATFORM_COMPAT_POLICY_PATH = CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH.as_posix()
@@ -41,6 +53,10 @@ CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH = resolve_policy_path(
     default_rel=CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH,
 ).as_posix()
 _FIX_PAIR_SIZE = 2
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
@@ -195,9 +211,12 @@ def _apply_payload(payload: dict) -> None:
         normalize_path=True,
     )
 
+# ============================================================================
+# Module State
+# ============================================================================
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=CROSS_PLATFORM_COMPAT_POLICY_ENV,
     default_rel=CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

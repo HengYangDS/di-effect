@@ -31,6 +31,10 @@ __all__ = [
     'resolve_policy_path',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _OPEN_MAP_PATHS = {
     ('recipes', 'service_map'),
     ('json', 'disallowed'),
@@ -313,7 +317,7 @@ def _merge_override_into_base(
             base[key] = override_value
 
 
-def resolve_policy_path(*, env_key: str, default_rel: Path) -> Path:
+def _resolve_policy_path(*, env_key: str, default_rel: Path) -> Path:
     """Resolve policy path from env override or repository default.
 
     Args:
@@ -333,7 +337,7 @@ def resolve_policy_path(*, env_key: str, default_rel: Path) -> Path:
     return _resolve_default_policy_path(default_rel=default_rel)
 
 
-def load_toml_policy_default(*, default_rel: Path) -> Optional[dict]:
+def _load_toml_policy_default(*, default_rel: Path) -> Optional[dict]:
     """Load default TOML policy payload from repository policy path.
 
     Args:
@@ -346,7 +350,7 @@ def load_toml_policy_default(*, default_rel: Path) -> Optional[dict]:
     return _load_toml_file(path)
 
 
-def load_toml_policy_override(*, env_key: str) -> Optional[dict]:
+def _load_toml_policy_override(*, env_key: str) -> Optional[dict]:
     """Load TOML policy payload only from an environment override path.
 
     Args:
@@ -364,7 +368,7 @@ def load_toml_policy_override(*, env_key: str) -> Optional[dict]:
     return _load_toml_file(configured.resolve())
 
 
-def load_toml_policy_strict(*, env_key: str, default_rel: Path) -> dict:
+def _load_toml_policy_strict(*, env_key: str, default_rel: Path) -> dict:
     """Load strict policy payload from default config and optional env override.
 
     The default policy file is mandatory and acts as the schema template.
@@ -377,6 +381,9 @@ def load_toml_policy_strict(*, env_key: str, default_rel: Path) -> dict:
 
     Returns:
         dict: Fully resolved policy payload.
+
+    Raises:
+        ValueError: If override payload includes invalid value types.
     """
     default_path = _resolve_default_policy_path(default_rel=default_rel)
     try:
@@ -416,7 +423,7 @@ def load_toml_policy_strict(*, env_key: str, default_rel: Path) -> dict:
     return merged_payload
 
 
-def load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:
+def _load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:
     """Load TOML policy payload from resolved path.
 
     Args:
@@ -426,5 +433,16 @@ def load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:
     Returns:
         Optional[dict]: Parsed payload dict, or None when missing/invalid.
     """
-    path = resolve_policy_path(env_key=env_key, default_rel=default_rel)
+    path = _resolve_policy_path(env_key=env_key, default_rel=default_rel)
     return _load_toml_file(path)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+resolve_policy_path = _resolve_policy_path
+load_toml_policy_default = _load_toml_policy_default
+load_toml_policy_override = _load_toml_policy_override
+load_toml_policy_strict = _load_toml_policy_strict
+load_toml_policy = _load_toml_policy
