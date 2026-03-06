@@ -1,3 +1,5 @@
+name: di-effect-datahub
+
 networks:
   default:
     name: di_effect_datahub_network

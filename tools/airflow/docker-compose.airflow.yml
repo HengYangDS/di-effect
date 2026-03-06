@@ -1,3 +1,5 @@
+name: di-effect-airflow
+
 services:
   airflow:
     image: apache/airflow:3.1.6

@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Dict
 from typing import Set
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -56,102 +57,25 @@ FORMAT_SELECTION_POLICY_ENV = 'DI_EFFECT_FORMAT_SELECTION_POLICY_PATH'
 FORMAT_SELECTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/format_selection.toml')
 FORMAT_SELECTION_POLICY_PATH = FORMAT_SELECTION_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_ROOT_ALLOWED_FILES = {
-    '.gitlab-ci.yml',
-    '.pre-commit-config.yaml',
-    '.readthedocs.yml',
-    'tox.ini',
-}
+_DEFAULT_ROOT_ALLOWED_FILES = ()
 
-_DEFAULT_YAML_PREFIXES = {'.config/', '.github/', 'rules/', 'skills/', 'tools/'}
-_DEFAULT_XML_PREFIXES = {'.config/'}
-_DEFAULT_INI_PREFIXES = {'.config/'}
-_DEFAULT_TOOL_PREFIXES = {'.ai/', '.config/', '.github/', 'tools/'}
-_DEFAULT_LOG_PREFIXES = {'var/'}
-_DEFAULT_JSONL_PREFIXES = {'var/'}
-_DEFAULT_TXT_PREFIXES = {
-    '.config/requirements/',
-    'docs/ssot/',
-    'packages/',
-    'tests/snapshots/',
-    'tools/',
-    'var/',
-}
+_DEFAULT_YAML_PREFIXES = ()
+_DEFAULT_XML_PREFIXES = ()
+_DEFAULT_INI_PREFIXES = ()
+_DEFAULT_TOOL_PREFIXES = ()
+_DEFAULT_LOG_PREFIXES = ()
+_DEFAULT_JSONL_PREFIXES = ()
+_DEFAULT_TXT_PREFIXES = ()
 
-_DEFAULT_TXT_ALLOWED_FILES = {
-    'docs/ssot/.size_exemptions.txt',
-}
+_DEFAULT_TXT_ALLOWED_FILES = ()
 
-_DEFAULT_DISALLOWED_JSON = {
-    '.config/ci/test-impact-map.json': 'Use .config/ci/test-impact-map.toml instead.',
-    'examples/governance_and_quality/data_map_health_overrides.sample.json': (
-        'Use examples/governance_and_quality/data_map_health_overrides.sample.toml instead.'
-    ),
-}
+_DEFAULT_DISALLOWED_JSON = {}
 
-_DEFAULT_JSON_ALLOWED_FILES = {
-    '.ai/mcp/mcp.json',
-    '.config/lint/markdown/mermaid.json',
-    'packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json',
-    'resources/locks/format-compliance.baseline.json',
-    'resources/locks/release.lock.json',
-    'resources/locks/section-governance.baseline.json',
-    'resources/packs/examples/manifest.json',
-    'resources/registry/resources.json',
-    'rules/lint/baselines/pydoclint-baseline.json',
-    'rules/lint/baselines/vale-baseline.json',
-    'rules/lint/module_layout.schema.json',
-    'tests/allure_categories.json',
-    'tools/likec4/package.json',
-    'tools/likec4/package-lock.json',
-    'tools/mcp/mcp.gitlab.shared.example.json',
-    'tools/mcp/mcp.docs-memory.shared.example.json',
-    'tools/mcp/mcp.docs.shared.example.json',
-    'tools/mcp/mcp.memory-base.shared.example.json',
-    'tools/mcp/mcp.memory.shared.example.json',
-    'tools/mcp/mcp.skills.shared.example.json',
-    'tools/mcp/mcp.data-platform.shared.example.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json',
-    'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json',
-}
+_DEFAULT_JSON_ALLOWED_FILES = ()
 
-_DEFAULT_JSON_ALLOWED_PREFIXES = {
-    'resources/schema/',
-    'rules/lint/',
-    'tests/snapshots/',
-    'tools/likec4/',
-    'tools/monitoring/grafana/dashboards/',
-}
+_DEFAULT_JSON_ALLOWED_PREFIXES = ()
 
-_DEFAULT_EXT_ALLOWLIST: Dict[str, Set[str]] = {
-    '.yaml': set(_DEFAULT_YAML_PREFIXES),
-    '.yml': set(_DEFAULT_YAML_PREFIXES),
-    '.xml': set(_DEFAULT_XML_PREFIXES),
-    '.ini': set(_DEFAULT_INI_PREFIXES),
-    '.cfg': set(_DEFAULT_INI_PREFIXES),
-    '.txt': set(_DEFAULT_TXT_PREFIXES),
-    '.log': set(_DEFAULT_LOG_PREFIXES),
-    '.jsonl': set(_DEFAULT_JSONL_PREFIXES),
-    '.json5': set(_DEFAULT_TOOL_PREFIXES),
-    '.jsonc': set(_DEFAULT_TOOL_PREFIXES),
-    '.hcl': set(_DEFAULT_TOOL_PREFIXES),
-    '.cue': set(_DEFAULT_TOOL_PREFIXES),
-    '.dhall': set(_DEFAULT_TOOL_PREFIXES),
-    '.jsonnet': set(_DEFAULT_TOOL_PREFIXES),
-    '.nickel': set(_DEFAULT_TOOL_PREFIXES),
-    '.star': set(_DEFAULT_TOOL_PREFIXES),
-    '.proto': set(_DEFAULT_TOOL_PREFIXES),
-    '.avsc': set(_DEFAULT_TOOL_PREFIXES),
-    '.avdl': set(_DEFAULT_TOOL_PREFIXES),
-    '.fbs': set(_DEFAULT_TOOL_PREFIXES),
-    '.capnp': set(_DEFAULT_TOOL_PREFIXES),
-}
+_DEFAULT_EXT_ALLOWLIST: Dict[str, Set[str]] = {}
 
 ROOT_ALLOWED_FILES = set(_DEFAULT_ROOT_ALLOWED_FILES)
 YAML_PREFIXES = set(_DEFAULT_YAML_PREFIXES)
@@ -492,9 +416,27 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=FORMAT_SELECTION_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=FORMAT_SELECTION_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_ROOT_ALLOWED_FILES = ROOT_ALLOWED_FILES
+_DEFAULT_YAML_PREFIXES = YAML_PREFIXES
+_DEFAULT_XML_PREFIXES = XML_PREFIXES
+_DEFAULT_INI_PREFIXES = INI_PREFIXES
+_DEFAULT_TOOL_PREFIXES = TOOL_PREFIXES
+_DEFAULT_LOG_PREFIXES = LOG_PREFIXES
+_DEFAULT_JSONL_PREFIXES = JSONL_PREFIXES
+_DEFAULT_TXT_PREFIXES = TXT_PREFIXES
+_DEFAULT_TXT_ALLOWED_FILES = TXT_ALLOWED_FILES
+_DEFAULT_DISALLOWED_JSON = DISALLOWED_JSON
+_DEFAULT_JSON_ALLOWED_FILES = JSON_ALLOWED_FILES
+_DEFAULT_JSON_ALLOWED_PREFIXES = JSON_ALLOWED_PREFIXES
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=FORMAT_SELECTION_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

@@ -16,8 +16,8 @@ from typing import Pattern
 from typing import Tuple
 from typing import cast
 
-from di_effect_tooling.repo.layout import COMPAT_PACKAGE
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 
 # ============================================================================
 # Exports
@@ -40,8 +40,8 @@ OPTIONAL_DEPENDENCIES_POLICY_ENV = 'DI_EFFECT_OPTIONAL_DEPENDENCIES_POLICY_PATH'
 OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/optional_dependencies.toml')
 OPTIONAL_DEPENDENCIES_POLICY_PATH = OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_USAGE_REGEX = r"(?:optional|require_optional)\(\s*['\"]([^'\"]+)['\"]"
-_DEFAULT_IGNORE_UNUSED: Dict[str, Tuple[str, ...]] = {COMPAT_PACKAGE: ('immutables',)}
+_DEFAULT_USAGE_REGEX = ''
+_DEFAULT_IGNORE_UNUSED: Dict[str, Tuple[str, ...]] = {}
 
 # ============================================================================
 # Private Helpers
@@ -128,9 +128,17 @@ OPTIONAL_DEPENDENCIES_USAGE_REGEX = _DEFAULT_USAGE_REGEX
 OPTIONAL_DEPENDENCIES_USAGE_PATTERN = re.compile(OPTIONAL_DEPENDENCIES_USAGE_REGEX)
 OPTIONAL_DEPENDENCIES_IGNORE_UNUSED: Dict[str, Tuple[str, ...]] = dict(_DEFAULT_IGNORE_UNUSED)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=OPTIONAL_DEPENDENCIES_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_USAGE_REGEX = OPTIONAL_DEPENDENCIES_USAGE_REGEX
+_DEFAULT_IGNORE_UNUSED = OPTIONAL_DEPENDENCIES_IGNORE_UNUSED
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=OPTIONAL_DEPENDENCIES_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

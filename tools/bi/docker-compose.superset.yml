@@ -1,3 +1,5 @@
+name: di-effect-superset
+
 services:
   superset:
     image: dockerproxy.com/apache/superset:latest

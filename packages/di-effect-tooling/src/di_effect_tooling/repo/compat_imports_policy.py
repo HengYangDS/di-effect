@@ -15,7 +15,8 @@ from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 
 # ============================================================================
 # Exports
@@ -45,21 +46,11 @@ COMPAT_IMPORTS_POLICY_ENV = 'DI_EFFECT_COMPAT_IMPORTS_POLICY_PATH'
 COMPAT_IMPORTS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/compat_imports.toml')
 COMPAT_IMPORTS_POLICY_PATH = COMPAT_IMPORTS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_EXTRA_PATHS = ('tests', 'scripts', 'examples', 'tools')
-_DEFAULT_DISALLOWED_MODULES = ('patches',)
-_DEFAULT_DISALLOWED_BACKPORTS = (
-    'async_generator',
-    'backports',
-    'backports.cached_property',
-    'backports.zoneinfo',
-    'graphlib_backport',
-    'importlib_metadata',
-    'importlib_resources',
-    'singledispatchmethod',
-    'tomli',
-)
-_DEFAULT_DISALLOWED_STDLIB = ('dataclasses',)
-_DEFAULT_SCRIPT_TOML_MODULES = ('toml', 'tomli', 'tomllib')
+_DEFAULT_EXTRA_PATHS = ()
+_DEFAULT_DISALLOWED_MODULES = ()
+_DEFAULT_DISALLOWED_BACKPORTS = ()
+_DEFAULT_DISALLOWED_STDLIB = ()
+_DEFAULT_SCRIPT_TOML_MODULES = ()
 
 _IMPORT_LINE_PATTERN_SRC = r'^\s*from\s+di_effect_compat\s+import\s+(.+)$'
 
@@ -196,9 +187,20 @@ COMPAT_IMPORTS_SCRIPT_TOML_IMPORT_PATTERN = _compile_import_module_pattern(
     COMPAT_IMPORTS_SCRIPT_TOML_MODULES
 )
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=COMPAT_IMPORTS_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=COMPAT_IMPORTS_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_EXTRA_PATHS = COMPAT_IMPORTS_EXTRA_PATHS
+_DEFAULT_DISALLOWED_MODULES = COMPAT_IMPORTS_DISALLOWED_MODULES
+_DEFAULT_DISALLOWED_BACKPORTS = COMPAT_IMPORTS_DISALLOWED_BACKPORTS
+_DEFAULT_DISALLOWED_STDLIB = COMPAT_IMPORTS_DISALLOWED_STDLIB
+_DEFAULT_SCRIPT_TOML_MODULES = COMPAT_IMPORTS_SCRIPT_TOML_MODULES
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=COMPAT_IMPORTS_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

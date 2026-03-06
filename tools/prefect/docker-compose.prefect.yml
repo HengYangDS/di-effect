@@ -1,3 +1,5 @@
+name: di-effect-prefect
+
 services:
   prefect-server:
     image: prefecthq/prefect:2-latest

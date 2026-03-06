@@ -1,3 +1,5 @@
+name: di-effect-monitoring
+
 services:
   prometheus:
     image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/prom/prometheus:latest

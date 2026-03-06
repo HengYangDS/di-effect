@@ -1,3 +1,5 @@
+name: di-effect-metabase
+
 services:
   metabase:
     image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/metabase/metabase:latest

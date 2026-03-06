@@ -165,7 +165,7 @@ stages:
 
 benchmark:
   stage: benchmark
-  image: python:3.12
+  image: python:3.12-slim
   timeout: 30 minutes
 
   before_script:
@@ -198,7 +198,7 @@ benchmark:
 ```yaml
 update_baseline:
   stage: benchmark
-  image: python:3.12
+  image: python:3.12-slim
 
   script:
     - |

@@ -15,7 +15,8 @@ from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -40,28 +41,10 @@ SCRIPT_LITERALS_POLICY_ENV = 'DI_EFFECT_SCRIPT_LITERALS_POLICY_PATH'
 SCRIPT_LITERALS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/script_literals.toml')
 SCRIPT_LITERALS_POLICY_PATH = SCRIPT_LITERALS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_SCAN_SUFFIXES = (
-    '.py',
-    '.pyi',
-    '.md',
-    '.rst',
-    '.toml',
-    '.json',
-    '.yml',
-    '.yaml',
-)
-_DEFAULT_ALLOWED_PATHS = (
-    'resources/registry/resources.json',
-    'scripts/checks/check_script_literals.py',
-)
-_DEFAULT_KEY_PATTERNS = (
-    ('sql dot path key', r'\bsql\.path\b'),
-    ('ddb script dot path key', r'\bddb\.script\.path\b'),
-)
-_DEFAULT_PATH_PATTERNS = (
-    ('sql script path', r'(?<![A-Za-z0-9_])sql[\\/][^\s"\'`]+\.sql'),
-    ('ddb script path', r'(?<![A-Za-z0-9_])ddb[\\/][^\s"\'`]+\.dos'),
-)
+_DEFAULT_SCAN_SUFFIXES = ()
+_DEFAULT_ALLOWED_PATHS = ()
+_DEFAULT_KEY_PATTERNS = ()
+_DEFAULT_PATH_PATTERNS = ()
 
 # ============================================================================
 # Private Helpers
@@ -178,9 +161,17 @@ SCRIPT_LITERALS_PATH_PATTERNS = tuple(
     (label, re.compile(pattern)) for label, pattern in _DEFAULT_PATH_PATTERNS
 )
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=SCRIPT_LITERALS_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=SCRIPT_LITERALS_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_SCAN_SUFFIXES = SCRIPT_LITERALS_SCAN_SUFFIXES
+_DEFAULT_ALLOWED_PATHS = SCRIPT_LITERALS_ALLOWED_PATHS
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=SCRIPT_LITERALS_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

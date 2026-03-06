@@ -14,7 +14,8 @@ from typing import Dict
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -48,153 +49,24 @@ EXECUTION_BOUNDARY_POLICY_ENV = 'DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH'
 EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/execution_boundary.toml')
 EXECUTION_BOUNDARY_POLICY_PATH = EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_JUSTFILE_PATH = Path('justfile')
-_DEFAULT_PRE_COMMIT_HOOK_PATH = Path('.githooks/pre-commit')
-_DEFAULT_PRE_PUSH_HOOK_PATH = Path('.githooks/pre-push')
-_DEFAULT_CI_PIPELINE_PATH = Path('scripts/run/run_ci_pipeline.py')
-_DEFAULT_UNATTENDED_GIT_POLICY_PATH = Path('.config/tooling/agents/git.unattended.toml')
+_DEFAULT_JUSTFILE_PATH = Path('.')
+_DEFAULT_PRE_COMMIT_HOOK_PATH = Path('.')
+_DEFAULT_PRE_PUSH_HOOK_PATH = Path('.')
+_DEFAULT_CI_PIPELINE_PATH = Path('.')
+_DEFAULT_UNATTENDED_GIT_POLICY_PATH = Path('.')
 
-_DEFAULT_DOCKER_REQUIRED_RECIPES = (
-    'policy',
-    'lint',
-    'type-check',
-    'ty-check',
-    'format',
-    'format-check',
-    'precommit-fast',
-    'precommit-all',
-    'ci',
-    'ci-fast',
-    'ci-strict',
-    'ci-autofix',
-    'ci-autopilot-detect',
-    'ci-autopilot-sync',
-    'gitleaks',
-    'cross-platform-check',
-    'cross-platform-fix',
-    'ci-prepare-github',
-    'ci-prepare-gitlab',
-    'ci-templates-check',
-    'ci-templates-consistency',
-    'collab-health',
-    'collab-autofix',
-    'autonomous-daily',
-    'autonomous-weekly',
-    'refactor-opportunities',
-    'refactor-opportunities-sync',
-    'test',
-    'test-fast',
-    'test-changed',
-    'test-changed-fast',
-    'test-unit',
-    'test-integration',
-    'test-e2e',
-    'test-property',
-    'test-allure',
-    'matrix',
-    'tox-matrix-docker',
-    'tox-matrix-docker-args',
-    'test-benchmark',
-    'benchmark-baseline',
-    'benchmark-compare',
-    'docs',
-    'doc-checks-fast',
-    'examples',
-    'data-platform',
-    'agentic-quick',
-    'agentic-standard',
-    'agentic-hardening',
-    'markdown-compact-metrics-check',
-    'markdown-compact-metrics-fix',
-    'style-opportunities',
-    'style-opportunities-apply',
-    'ci-emulators-check',
-    'ci-emulators',
-    'ci-emulators-github',
-    'ci-emulators-gitlab',
-    'ci-emulators-matrix',
-    'ci-emulators-github-matrix',
-    'ci-emulators-gitlab-matrix',
-    'act',
-    'act-args',
-    'gitlab-ci-local',
-    'gitlab-ci-local-args',
-)
-_DEFAULT_DOCKER_GATE_DEFAULT_SERVICE = 'dev-gate'
-_DEFAULT_DOCKER_GATE_SERVICES = (
-    'dev-gate',
-    'ci-gate',
-    'docs-gate',
-    'security-gate',
-)
-_DEFAULT_RECIPE_DOCKER_SERVICE_MAP: Dict[str, str] = {
-    'ci': 'ci-gate',
-    'ci-fast': 'ci-gate',
-    'ci-strict': 'ci-gate',
-    'ci-autofix': 'ci-gate',
-    'ci-autopilot-detect': 'ci-gate',
-    'ci-autopilot-sync': 'ci-gate',
-    'test': 'ci-gate',
-    'test-fast': 'ci-gate',
-    'test-changed': 'ci-gate',
-    'test-changed-fast': 'ci-gate',
-    'test-unit': 'ci-gate',
-    'test-integration': 'ci-gate',
-    'test-e2e': 'ci-gate',
-    'test-property': 'ci-gate',
-    'test-allure': 'ci-gate',
-    'matrix': 'ci-gate',
-    'tox-matrix-docker': 'ci-gate',
-    'tox-matrix-docker-args': 'ci-gate',
-    'test-benchmark': 'ci-gate',
-    'benchmark-baseline': 'ci-gate',
-    'benchmark-compare': 'ci-gate',
-    'ci-emulators-check': 'ci-gate',
-    'ci-emulators': 'ci-gate',
-    'ci-emulators-github': 'ci-gate',
-    'ci-emulators-gitlab': 'ci-gate',
-    'ci-emulators-matrix': 'ci-gate',
-    'ci-emulators-github-matrix': 'ci-gate',
-    'ci-emulators-gitlab-matrix': 'ci-gate',
-    'act': 'ci-gate',
-    'act-args': 'ci-gate',
-    'gitlab-ci-local': 'ci-gate',
-    'gitlab-ci-local-args': 'ci-gate',
-    'gitleaks': 'security-gate',
-    'docs': 'docs-gate',
-    'doc-checks-fast': 'docs-gate',
-    'examples': 'docs-gate',
-    'data-platform': 'docs-gate',
-}
+_DEFAULT_DOCKER_REQUIRED_RECIPES = ()
+_DEFAULT_DOCKER_GATE_DEFAULT_SERVICE = ''
+_DEFAULT_DOCKER_GATE_SERVICES = ()
+_DEFAULT_RECIPE_DOCKER_SERVICE_MAP: Dict[str, str] = {}
 
-_DEFAULT_PRE_COMMIT_REQUIRED_MARKERS = (
-    'DOCKER_GATE_SERVICE',
-    '_ensure_docker_gate',
-    'DI_EFFECT_ALLOW_HOST_GATES',
-    '_run_with_index_lock_retry',
-)
+_DEFAULT_PRE_COMMIT_REQUIRED_MARKERS = ()
 
-_DEFAULT_PRE_PUSH_REQUIRED_MARKERS = (
-    'DOCKER_GATE_SERVICE',
-    '_ensure_docker_gate',
-    'DI_EFFECT_PRE_PUSH_STRICT',
-    '--check-hosted-templates',
-)
+_DEFAULT_PRE_PUSH_REQUIRED_MARKERS = ()
 
-_DEFAULT_CI_PIPELINE_REQUIRED_MARKERS = (
-    '_enforce_docker_gate_policy',
-    'DI_EFFECT_ALLOW_HOST_GATES',
-    'DI_EFFECT_IN_DOCKER_GATE',
-    'Local CI pipeline must run inside Docker gate.',
-)
+_DEFAULT_CI_PIPELINE_REQUIRED_MARKERS = ()
 
-_DEFAULT_UNATTENDED_POLICY_EXPECTED = {
-    'branch_strategy': 'task',
-    'auto_include_unrelated': True,
-    'auto_include_untracked': True,
-    'auto_commit': True,
-    'auto_push': False,
-}
+_DEFAULT_UNATTENDED_POLICY_EXPECTED = {}
 
 # ============================================================================
 # Private Helpers
@@ -380,9 +252,28 @@ PRE_PUSH_REQUIRED_MARKERS = tuple(_DEFAULT_PRE_PUSH_REQUIRED_MARKERS)
 CI_PIPELINE_REQUIRED_MARKERS = tuple(_DEFAULT_CI_PIPELINE_REQUIRED_MARKERS)
 UNATTENDED_POLICY_EXPECTED = dict(_DEFAULT_UNATTENDED_POLICY_EXPECTED)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=EXECUTION_BOUNDARY_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_JUSTFILE_PATH = JUSTFILE_PATH
+_DEFAULT_PRE_COMMIT_HOOK_PATH = PRE_COMMIT_HOOK_PATH
+_DEFAULT_PRE_PUSH_HOOK_PATH = PRE_PUSH_HOOK_PATH
+_DEFAULT_CI_PIPELINE_PATH = CI_PIPELINE_PATH
+_DEFAULT_UNATTENDED_GIT_POLICY_PATH = UNATTENDED_GIT_POLICY_PATH
+_DEFAULT_DOCKER_REQUIRED_RECIPES = DOCKER_REQUIRED_RECIPES
+_DEFAULT_DOCKER_GATE_DEFAULT_SERVICE = DOCKER_GATE_DEFAULT_SERVICE
+_DEFAULT_DOCKER_GATE_SERVICES = DOCKER_GATE_SERVICES
+_DEFAULT_RECIPE_DOCKER_SERVICE_MAP = RECIPE_DOCKER_SERVICE_MAP
+_DEFAULT_PRE_COMMIT_REQUIRED_MARKERS = PRE_COMMIT_REQUIRED_MARKERS
+_DEFAULT_PRE_PUSH_REQUIRED_MARKERS = PRE_PUSH_REQUIRED_MARKERS
+_DEFAULT_CI_PIPELINE_REQUIRED_MARKERS = CI_PIPELINE_REQUIRED_MARKERS
+_DEFAULT_UNATTENDED_POLICY_EXPECTED = UNATTENDED_POLICY_EXPECTED
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=EXECUTION_BOUNDARY_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

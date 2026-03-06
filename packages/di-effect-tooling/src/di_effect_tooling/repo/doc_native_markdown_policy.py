@@ -13,7 +13,8 @@ import re
 from pathlib import Path
 from typing import Pattern
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 
 # ============================================================================
 # Exports
@@ -39,12 +40,12 @@ DOC_NATIVE_MARKDOWN_POLICY_ENV = 'DI_EFFECT_DOC_NATIVE_MARKDOWN_POLICY_PATH'
 DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_native_markdown.toml')
 DOC_NATIVE_MARKDOWN_POLICY_PATH = DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_FENCE_PATTERN = r'^\s*([`~]{3,})(.*)$'
-_DEFAULT_MYST_FENCE_PATTERN = r'^\s*([`~]{3,})\{'
-_DEFAULT_RST_DIRECTIVE_PATTERN = r'^\s*\.\.\s+[A-Za-z0-9_-]+::'
-_DEFAULT_MYST_DIRECTIVE_PATTERN = r'^\s*:::{'
-_DEFAULT_ROLE_PATTERN = r':(ref|doc|class|func|mod|attr|term|option|command|envvar):`'
-_DEFAULT_MYST_ROLE_PATTERN = r'\{(ref|doc|download|numref|cite)\}'
+_DEFAULT_FENCE_PATTERN = ''
+_DEFAULT_MYST_FENCE_PATTERN = ''
+_DEFAULT_RST_DIRECTIVE_PATTERN = ''
+_DEFAULT_MYST_DIRECTIVE_PATTERN = ''
+_DEFAULT_ROLE_PATTERN = ''
+_DEFAULT_MYST_ROLE_PATTERN = ''
 
 # ============================================================================
 # Private Helpers
@@ -123,9 +124,21 @@ DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE = re.compile(_DEFAULT_MYST_DIRECTIVE_PATTE
 DOC_NATIVE_MARKDOWN_ROLE_RE = re.compile(_DEFAULT_ROLE_PATTERN)
 DOC_NATIVE_MARKDOWN_MYST_ROLE_RE = re.compile(_DEFAULT_MYST_ROLE_PATTERN)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=DOC_NATIVE_MARKDOWN_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_FENCE_PATTERN = DOC_NATIVE_MARKDOWN_FENCE_RE
+_DEFAULT_MYST_FENCE_PATTERN = DOC_NATIVE_MARKDOWN_MYST_FENCE_RE
+_DEFAULT_RST_DIRECTIVE_PATTERN = DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE
+_DEFAULT_MYST_DIRECTIVE_PATTERN = DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE
+_DEFAULT_ROLE_PATTERN = DOC_NATIVE_MARKDOWN_ROLE_RE
+_DEFAULT_MYST_ROLE_PATTERN = DOC_NATIVE_MARKDOWN_MYST_ROLE_RE
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=DOC_NATIVE_MARKDOWN_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

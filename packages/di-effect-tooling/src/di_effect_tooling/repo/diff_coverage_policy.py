@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -39,21 +40,11 @@ DIFF_COVERAGE_POLICY_ENV = 'DI_EFFECT_DIFF_COVERAGE_POLICY_PATH'
 DIFF_COVERAGE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/diff_coverage.toml')
 DIFF_COVERAGE_POLICY_PATH = DIFF_COVERAGE_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_COVERAGE_JSON = 'coverage.json'
-_DEFAULT_HEAD = 'HEAD'
-_DEFAULT_FAIL_UNDER = 95.0
+_DEFAULT_COVERAGE_JSON = ''
+_DEFAULT_HEAD = ''
+_DEFAULT_FAIL_UNDER = 1.0
 _DEFAULT_SHOW_MISSING = False
-_DEFAULT_IGNORED_PREFIXES = (
-    'tests/',
-    'docs/',
-    'examples/',
-    'scripts/',
-    'tools/',
-    '.config/ci/',
-    '.config/',
-    '.idea/',
-    'var/',
-)
+_DEFAULT_IGNORED_PREFIXES = ()
 
 # ============================================================================
 # Private Helpers
@@ -184,9 +175,20 @@ DIFF_COVERAGE_DEFAULT_FAIL_UNDER = _DEFAULT_FAIL_UNDER
 DIFF_COVERAGE_DEFAULT_SHOW_MISSING = _DEFAULT_SHOW_MISSING
 DIFF_COVERAGE_IGNORED_PREFIXES = tuple(_DEFAULT_IGNORED_PREFIXES)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=DIFF_COVERAGE_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=DIFF_COVERAGE_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_COVERAGE_JSON = DIFF_COVERAGE_DEFAULT_COVERAGE_JSON
+_DEFAULT_HEAD = DIFF_COVERAGE_DEFAULT_HEAD
+_DEFAULT_FAIL_UNDER = DIFF_COVERAGE_DEFAULT_FAIL_UNDER
+_DEFAULT_SHOW_MISSING = DIFF_COVERAGE_DEFAULT_SHOW_MISSING
+_DEFAULT_IGNORED_PREFIXES = DIFF_COVERAGE_IGNORED_PREFIXES
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=DIFF_COVERAGE_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

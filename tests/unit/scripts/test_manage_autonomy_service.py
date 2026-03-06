@@ -152,7 +152,7 @@ def test_run_doctor_flags_orphans_when_required(monkeypatch):
     assert 'scheduler_orphan_processes_detected' in doctor['issues']
 
 
-def test_inspect_legacy_windows_scheduler_tasks_detects_prefixed_entries(monkeypatch):
+def test_inspect_windows_scheduler_tasks_detects_prefixed_entries(monkeypatch):
     monkeypatch.setattr(service.os, 'name', 'nt', raising=False)
 
     class _Result:
@@ -161,13 +161,13 @@ def test_inspect_legacy_windows_scheduler_tasks_detects_prefixed_entries(monkeyp
         stderr = ''
 
     monkeypatch.setattr(service, 'run_command', lambda *args, **kwargs: _Result())  # noqa: ARG005
-    snapshot = service._inspect_legacy_windows_scheduler_tasks()  # noqa: SLF001
+    snapshot = service._inspect_windows_scheduler_tasks()  # noqa: SLF001
     assert snapshot['supported'] is True
     assert snapshot['query_exit_code'] == 0
     assert 'di-effect-autonomous-poll' in snapshot['detected']
 
 
-def test_run_doctor_flags_legacy_windows_scheduler_tasks(monkeypatch):
+def test_run_doctor_flags_windows_scheduler_tasks(monkeypatch):
     monkeypatch.setattr(
         service,
         '_scheduler_status',
@@ -183,7 +183,7 @@ def test_run_doctor_flags_legacy_windows_scheduler_tasks(monkeypatch):
     )
     monkeypatch.setattr(
         service,
-        '_inspect_legacy_windows_scheduler_tasks',
+        '_inspect_windows_scheduler_tasks',
         lambda: {
             'supported': True,
             'prefix': 'di-effect-autonomous-',
@@ -205,15 +205,15 @@ def test_run_doctor_flags_legacy_windows_scheduler_tasks(monkeypatch):
         cleanup_mcp=False,
     )
     assert doctor['exit_code'] == 1
-    assert 'legacy_windows_scheduler_tasks_detected' in doctor['issues']
+    assert 'windows_scheduler_tasks_detected' in doctor['issues']
 
 
-def test_run_recover_fails_when_legacy_scheduler_cleanup_fails(monkeypatch):
+def test_run_recover_fails_when_windows_scheduler_cleanup_fails(monkeypatch):
     monkeypatch.setattr(service, '_run_scheduler_action', lambda **_kwargs: 0)
     monkeypatch.setattr(service, '_mcp_cleanup', lambda clean: {'exit_code': 0, 'cleaned': clean})  # noqa: ARG005
     monkeypatch.setattr(
         service,
-        '_disable_legacy_windows_scheduler_tasks',
+        '_disable_windows_scheduler_tasks',
         lambda: {'exit_code': 1, 'failed': ['di-effect-autonomous-poll']},
     )
     recover = service._run_recover(  # noqa: SLF001
@@ -229,4 +229,4 @@ def test_run_recover_fails_when_legacy_scheduler_cleanup_fails(monkeypatch):
         force=True,
     )
     assert recover['exit_code'] == 1
-    assert 'legacy_windows_scheduler_task_disable_failed' in recover['issues']
+    assert 'windows_scheduler_task_disable_failed' in recover['issues']

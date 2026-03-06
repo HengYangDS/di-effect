@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 
 # ============================================================================
 # Exports
@@ -39,20 +40,12 @@ DOC_NAMING_POLICY_ENV = 'DI_EFFECT_DOC_NAMING_POLICY_PATH'
 DOC_NAMING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_naming.toml')
 DOC_NAMING_POLICY_PATH = DOC_NAMING_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_DOC_NAMING_NAME_PATTERN = r'^\d{2}_[A-Z0-9][A-Z0-9_]*\.md$'
-_DEFAULT_DOC_NAMING_ADR_PATTERN = r'^ADR-\d{3}-[A-Z0-9_-]+\.md$'
-_DEFAULT_DOC_NAMING_DOUBLE_PREFIX_PATTERN = r'^\d{2}_\d{2}_'
+_DEFAULT_DOC_NAMING_NAME_PATTERN = ''
+_DEFAULT_DOC_NAMING_ADR_PATTERN = ''
+_DEFAULT_DOC_NAMING_DOUBLE_PREFIX_PATTERN = ''
 
-_DEFAULT_DOC_NAMING_ROOT_ALLOW_FILES = ('README.md', 'NOTICE.md', 'REGISTRY.md')
-_DEFAULT_DOC_NAMING_ADR_ALLOW_FILES = (
-    'README.md',
-    'ADR_TEMPLATE.md',
-    'ADR_INDEX.md',
-    'ADR_DEPENDENCY_MAP.md',
-    'ADR_AUDIT_REPORT.md',
-    'ADR_CODE_LINKS.md',
-    'APPENDIX.md',
-)
+_DEFAULT_DOC_NAMING_ROOT_ALLOW_FILES = ()
+_DEFAULT_DOC_NAMING_ADR_ALLOW_FILES = ()
 
 # ============================================================================
 # Private Helpers
@@ -152,9 +145,20 @@ DOC_NAMING_DOUBLE_PREFIX_PATTERN = _DEFAULT_DOC_NAMING_DOUBLE_PREFIX_PATTERN
 DOC_NAMING_ROOT_ALLOW_FILES = tuple(_DEFAULT_DOC_NAMING_ROOT_ALLOW_FILES)
 DOC_NAMING_ADR_ALLOW_FILES = tuple(_DEFAULT_DOC_NAMING_ADR_ALLOW_FILES)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=DOC_NAMING_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=DOC_NAMING_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_DOC_NAMING_NAME_PATTERN = DOC_NAMING_NAME_PATTERN
+_DEFAULT_DOC_NAMING_ADR_PATTERN = DOC_NAMING_ADR_PATTERN
+_DEFAULT_DOC_NAMING_DOUBLE_PREFIX_PATTERN = DOC_NAMING_DOUBLE_PREFIX_PATTERN
+_DEFAULT_DOC_NAMING_ROOT_ALLOW_FILES = DOC_NAMING_ROOT_ALLOW_FILES
+_DEFAULT_DOC_NAMING_ADR_ALLOW_FILES = DOC_NAMING_ADR_ALLOW_FILES
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=DOC_NAMING_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

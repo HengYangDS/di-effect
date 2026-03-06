@@ -62,7 +62,7 @@ _DEFAULTS = SimpleNamespace(
     cleanup_mcp=False,
     force=True,
 )
-LEGACY_WINDOWS_TASK_PREFIX = 'di-effect-autonomous-'
+WINDOWS_TASK_PREFIX = 'di-effect-autonomous-'
 
 # ============================================================================
 # CLI
@@ -195,7 +195,7 @@ def _run(args: SimpleNamespace) -> int:
             force=bool(args.force),
         )
         status = _scheduler_status(max_heartbeat_age_seconds=int(args.max_heartbeat_age_seconds))
-        legacy_windows_scheduler = _inspect_legacy_windows_scheduler_tasks()
+        windows_scheduler_tasks = _inspect_windows_scheduler_tasks()
         _write_report(
             report_path,
             {
@@ -203,7 +203,7 @@ def _run(args: SimpleNamespace) -> int:
                 'action': action,
                 'exit_code': code,
                 'status': status,
-                'legacy_windows_scheduler_tasks': legacy_windows_scheduler,
+                'windows_scheduler_tasks': windows_scheduler_tasks,
                 'services': _list_services(),
             },
         )
@@ -365,7 +365,7 @@ def _run_doctor(  # noqa: PLR0913
     audit_snapshot = _read_audit_snapshot(audit_args)
 
     cleanup = _mcp_cleanup(clean=cleanup_mcp)
-    legacy_windows_scheduler = _inspect_legacy_windows_scheduler_tasks()
+    windows_scheduler_tasks = _inspect_windows_scheduler_tasks()
     issues = []
     if bool(require_running) and not bool(scheduler_status.get('running')):
         issues.append('scheduler_not_running')
@@ -379,11 +379,11 @@ def _run_doctor(  # noqa: PLR0913
         issues.append('process_lifecycle_audit_failed')
     if int(cleanup.get('exit_code', 0)) != 0:
         issues.append('mcp_cleanup_failed')
-    if bool(legacy_windows_scheduler.get('supported', False)):
-        if int(legacy_windows_scheduler.get('query_exit_code', 0)) != 0:
-            issues.append('legacy_windows_scheduler_task_query_failed')
-        elif bool(legacy_windows_scheduler.get('detected')):
-            issues.append('legacy_windows_scheduler_tasks_detected')
+    if bool(windows_scheduler_tasks.get('supported', False)):
+        if int(windows_scheduler_tasks.get('query_exit_code', 0)) != 0:
+            issues.append('windows_scheduler_task_query_failed')
+        elif bool(windows_scheduler_tasks.get('detected')):
+            issues.append('windows_scheduler_tasks_detected')
     exit_code = 0 if not issues else 1
     emit_line(
         'Autonomy doctor: scheduler_running={0} healthy={1} orphans={2} startup_ok={3} audit_ok={4} mcp_targets={5}'.format(
@@ -404,7 +404,7 @@ def _run_doctor(  # noqa: PLR0913
         'audit_exit_code': audit_code,
         'audit_snapshot': audit_snapshot,
         'mcp_cleanup': cleanup,
-        'legacy_windows_scheduler_tasks': legacy_windows_scheduler,
+        'windows_scheduler_tasks': windows_scheduler_tasks,
     }
 
 
@@ -440,12 +440,12 @@ def _run_recover(  # noqa: PLR0913
     if int(steps['mcp_cleanup'].get('exit_code', 0)) != 0:
         return {'exit_code': 1, 'steps': steps, 'issues': ['mcp_cleanup_failed']}
 
-    steps['legacy_windows_scheduler_cleanup'] = _disable_legacy_windows_scheduler_tasks()
-    if int(steps['legacy_windows_scheduler_cleanup'].get('exit_code', 0)) != 0:
+    steps['windows_scheduler_cleanup'] = _disable_windows_scheduler_tasks()
+    if int(steps['windows_scheduler_cleanup'].get('exit_code', 0)) != 0:
         return {
             'exit_code': 1,
             'steps': steps,
-            'issues': ['legacy_windows_scheduler_task_disable_failed'],
+            'issues': ['windows_scheduler_task_disable_failed'],
         }
 
     start_code = _run_scheduler_action(
@@ -502,11 +502,11 @@ def _mcp_cleanup(*, clean: bool) -> Dict[str, object]:
     }
 
 
-def _inspect_legacy_windows_scheduler_tasks() -> Dict[str, object]:
-    """Inspect legacy Windows scheduled tasks outside local scheduler control-plane."""
+def _inspect_windows_scheduler_tasks() -> Dict[str, object]:
+    """Inspect Windows scheduled tasks outside local scheduler control-plane."""
     snapshot: Dict[str, object] = {
         'supported': os.name == 'nt',
-        'prefix': LEGACY_WINDOWS_TASK_PREFIX,
+        'prefix': WINDOWS_TASK_PREFIX,
         'query_exit_code': 0,
         'query_error': '',
         'detected': [],
@@ -524,7 +524,7 @@ def _inspect_legacy_windows_scheduler_tasks() -> Dict[str, object]:
         snapshot['query_error'] = str(result.stderr or result.stdout or '').strip()
         return snapshot
 
-    prefix = str(LEGACY_WINDOWS_TASK_PREFIX).lower()
+    prefix = str(WINDOWS_TASK_PREFIX).lower()
     detected = []
     for row in csv_reader((result.stdout or '').splitlines()):
         if not row:
@@ -540,9 +540,9 @@ def _inspect_legacy_windows_scheduler_tasks() -> Dict[str, object]:
     return snapshot
 
 
-def _disable_legacy_windows_scheduler_tasks() -> Dict[str, object]:
-    """Disable detected legacy Windows scheduler tasks to prevent unmanaged triggers."""
-    snapshot = _inspect_legacy_windows_scheduler_tasks()
+def _disable_windows_scheduler_tasks() -> Dict[str, object]:
+    """Disable detected Windows scheduler tasks to prevent unmanaged triggers."""
+    snapshot = _inspect_windows_scheduler_tasks()
     if not bool(snapshot.get('supported', False)):
         return {'exit_code': 0, 'records': [], 'detected': [], 'disabled': [], 'failed': []}
     if int(snapshot.get('query_exit_code', 0)) != 0:
@@ -657,3 +657,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

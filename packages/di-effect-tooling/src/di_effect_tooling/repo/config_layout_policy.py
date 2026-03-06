@@ -15,7 +15,8 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -47,133 +48,21 @@ CONFIG_LAYOUT_POLICY_ENV = 'DI_EFFECT_CONFIG_LAYOUT_POLICY_PATH'
 CONFIG_LAYOUT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/config_layout.toml')
 CONFIG_LAYOUT_POLICY_PATH = CONFIG_LAYOUT_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_CONFIG_ALLOWED_DIRS = (
-    'ci',
-    'env',
-    'ide',
-    'lint',
-    'requirements',
-    'tooling',
-)
-_DEFAULT_CONFIG_ALLOWED_FILES = ('README.md',)
+_DEFAULT_CONFIG_ALLOWED_DIRS = ()
+_DEFAULT_CONFIG_ALLOWED_FILES = ()
 
-_DEFAULT_LINT_BASELINE_PATTERN = '*-baseline.json'
-_DEFAULT_LINT_ALLOWED_FILES = ('README.md',)
-_DEFAULT_LINT_ALLOWED_DIRS = ('markdown', 'prose', 'python', 'yaml', 'toml')
-_DEFAULT_LINT_ALLOWED_SUBDIR_FILES: Dict[str, Tuple[str, ...]] = {
-    'python': (
-        'README.md',
-        'bandit.toml',
-        'import-linter.ini',
-        'docstr-coverage.yaml',
-        'docstr-coverage-strict.yaml',
-        'ruff-strict.toml',
-    ),
-    'markdown': (
-        'README.md',
-        '.markdownlint-cli2.yaml',
-        '.markdownlint-cli2-strict.yaml',
-        'mdformat.toml',
-        'mdformat-strict.toml',
-        'mermaid.json',
-    ),
-    'prose': (
-        'README.md',
-        'codespell.ini',
-        'vale.ini',
-        'vale-strict.ini',
-    ),
-    'yaml': (
-        'README.md',
-        'yamllint.yaml',
-        'spectral.yaml',
-    ),
-    'toml': (
-        'README.md',
-        'taplo.toml',
-        'format-style.toml',
-    ),
-}
+_DEFAULT_LINT_BASELINE_PATTERN = ''
+_DEFAULT_LINT_ALLOWED_FILES = ()
+_DEFAULT_LINT_ALLOWED_DIRS = ()
+_DEFAULT_LINT_ALLOWED_SUBDIR_FILES: Dict[str, Tuple[str, ...]] = {}
 
-_DEFAULT_LINT_REQUIRED_FILES = (
-    '.config/lint/python/bandit.toml',
-    '.config/lint/python/import-linter.ini',
-    '.config/lint/python/docstr-coverage.yaml',
-    '.config/lint/python/docstr-coverage-strict.yaml',
-    '.config/lint/python/ruff-strict.toml',
-    '.config/lint/prose/vale.ini',
-    '.config/lint/prose/codespell.ini',
-    '.config/lint/prose/vale-strict.ini',
-    '.config/lint/markdown/.markdownlint-cli2.yaml',
-    '.config/lint/markdown/.markdownlint-cli2-strict.yaml',
-    '.config/lint/markdown/mermaid.json',
-    '.config/lint/markdown/mdformat.toml',
-    '.config/lint/markdown/mdformat-strict.toml',
-    '.config/lint/toml/format-style.toml',
-)
+_DEFAULT_LINT_REQUIRED_FILES = ()
 
-_DEFAULT_LINT_FORBIDDEN_PATHS = (
-    '.config/lint/markdown.markdownlint-cli2.yaml',
-    '.config/lint/markdownlint-cli2.yaml',
-    '.config/lint/md.markdownlint-cli2.yaml',
-    '.config/lint/.markdownlint-cli2.yaml',
-    '.config/lint/.markdownlint-cli2.jsonc',
-    '.config/lint/markdownlint-cli2.jsonc',
-    '.config/lint/md.markdownlint-cli2.jsonc',
-    '.config/lint/markdown.markdownlint-cli2.jsonc',
-    '.config/lint/.mdformat.toml',
-    '.config/lint/mdformat.toml',
-    '.config/lint/mermaid.json',
-    '.config/lint/markdown.md',
-    '.config/lint/prose.md',
-    '.config/lint/python.md',
-    '.config/lint/prose-codespell.ini',
-    '.config/lint/prose-vale.ini',
-    '.config/lint/python-bandit.toml',
-    '.config/lint/python-import-linter.ini',
-    '.config/lint/python-docstr-coverage.yaml',
-    '.config/lint/python-docstr-coverage-strict.yaml',
-)
+_DEFAULT_LINT_FORBIDDEN_PATHS = ()
 
-_DEFAULT_AGENT_AUTOMATION_ALLOWED_SUFFIXES = ('.toml', '.yaml', '.yml', '.json', '.md')
-_DEFAULT_TOOLING_REPO_DIR = Path('.config/tooling/repo')
-_DEFAULT_TOOLING_REPO_REQUIRED_FILES = (
-    ('section_governance.toml', 'section governance policy'),
-    ('format_selection.toml', 'format selection policy'),
-    ('format_exceptions.toml', 'format exception registry'),
-    ('section_governance_exceptions.toml', 'section governance exception registry'),
-    ('owners.toml', 'owner mapping registry'),
-    ('lint_gates.toml', 'lint/doc gates policy'),
-    ('execution_boundary.toml', 'execution boundary policy'),
-    ('config_layout.toml', 'config layout policy'),
-    ('commit_message.toml', 'commit message policy'),
-    ('doc_naming.toml', 'doc naming policy'),
-    ('root_artifacts.toml', 'root artifacts policy'),
-    ('spec_deltas.toml', 'spec deltas policy'),
-    ('layout.toml', 'repo layout policy'),
-    ('resource_rules.toml', 'resource rules policy'),
-    ('script_literals.toml', 'script literals policy'),
-    ('cli_framework.toml', 'cli framework policy'),
-    ('diff_coverage.toml', 'diff coverage policy'),
-    ('doc_format.toml', 'doc format policy'),
-    ('compat_imports.toml', 'compat imports policy'),
-    ('doc_registry.toml', 'doc registry policy'),
-    ('optional_dependencies.toml', 'optional dependencies policy'),
-    ('artifacts.toml', 'artifacts policy'),
-    ('doc_freshness.toml', 'doc freshness policy'),
-    ('pipeline_specs.toml', 'pipeline specs policy'),
-    ('doc_size.toml', 'doc size policy'),
-    ('doc_metrics.toml', 'doc metrics policy'),
-    ('doc_uniqueness.toml', 'doc uniqueness policy'),
-    ('doc_anchors.toml', 'doc anchors policy'),
-    ('doc_native_markdown.toml', 'doc native markdown policy'),
-    ('package_build_targets.toml', 'package build targets policy'),
-    ('package_data_layout.toml', 'package data layout policy'),
-    ('package_metadata.toml', 'package metadata policy'),
-    ('noncanonical_artifact_paths.toml', 'noncanonical artifact paths policy'),
-    ('governance_reporting.toml', 'governance reporting policy'),
-    ('py36_compat.toml', 'python 3.6 compatibility policy'),
-)
+_DEFAULT_AGENT_AUTOMATION_ALLOWED_SUFFIXES = ()
+_DEFAULT_TOOLING_REPO_DIR = Path('.')
+_DEFAULT_TOOLING_REPO_REQUIRED_FILES = ()
 
 # ============================================================================
 # Private Helpers
@@ -351,9 +240,26 @@ AGENT_AUTOMATION_ALLOWED_SUFFIXES = tuple(_DEFAULT_AGENT_AUTOMATION_ALLOWED_SUFF
 TOOLING_REPO_DIR = Path(_DEFAULT_TOOLING_REPO_DIR)
 TOOLING_REPO_REQUIRED_FILES = tuple(_DEFAULT_TOOLING_REPO_REQUIRED_FILES)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=CONFIG_LAYOUT_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=CONFIG_LAYOUT_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_CONFIG_ALLOWED_DIRS = CONFIG_ALLOWED_DIRS
+_DEFAULT_CONFIG_ALLOWED_FILES = CONFIG_ALLOWED_FILES
+_DEFAULT_LINT_BASELINE_PATTERN = LINT_BASELINE_PATTERN
+_DEFAULT_LINT_ALLOWED_FILES = LINT_ALLOWED_FILES
+_DEFAULT_LINT_ALLOWED_DIRS = LINT_ALLOWED_DIRS
+_DEFAULT_LINT_ALLOWED_SUBDIR_FILES = LINT_ALLOWED_SUBDIR_FILES
+_DEFAULT_LINT_REQUIRED_FILES = LINT_REQUIRED_FILES
+_DEFAULT_LINT_FORBIDDEN_PATHS = LINT_FORBIDDEN_PATHS
+_DEFAULT_AGENT_AUTOMATION_ALLOWED_SUFFIXES = AGENT_AUTOMATION_ALLOWED_SUFFIXES
+_DEFAULT_TOOLING_REPO_DIR = TOOLING_REPO_DIR
+_DEFAULT_TOOLING_REPO_REQUIRED_FILES = TOOLING_REPO_REQUIRED_FILES
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=CONFIG_LAYOUT_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

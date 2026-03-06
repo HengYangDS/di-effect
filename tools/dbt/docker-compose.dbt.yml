@@ -1,3 +1,5 @@
+name: di-effect-dbt
+
 services:
   dbt:
     image: ghcr.io/dbt-labs/dbt-postgres:1.9.latest

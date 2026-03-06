@@ -15,7 +15,8 @@ from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -44,27 +45,14 @@ DOC_ANCHORS_POLICY_ENV = 'DI_EFFECT_DOC_ANCHORS_POLICY_PATH'
 DOC_ANCHORS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_anchors.toml')
 DOC_ANCHORS_POLICY_PATH = DOC_ANCHORS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_ROOT = 'docs/ssot'
+_DEFAULT_ROOT = ''
 _DEFAULT_INCLUDE_ARCHIVES = False
 _DEFAULT_INCLUDE_TRANSLATION_BACKUP = False
 _DEFAULT_ONLY_READMES = False
-_DEFAULT_EXCLUDE_DIRS = (
-    '.git',
-    '.venv',
-    '.backups',
-    '.idea',
-    '.tox',
-    '.mypy_cache',
-    '.pytest_cache',
-    '.ruff_cache',
-    '__pycache__',
-    'node_modules',
-    '.cache',
-    '.eggs',
-)
-_DEFAULT_HEADING_PATTERN = r'^(#{1,6})\s+(.*)$'
-_DEFAULT_LINK_PATTERN = r'\[[^\]]+\]\(([^)]+)\)'
-_DEFAULT_CODE_FENCE_PATTERN = r'```.*?```'
+_DEFAULT_EXCLUDE_DIRS = ()
+_DEFAULT_HEADING_PATTERN = ''
+_DEFAULT_LINK_PATTERN = ''
+_DEFAULT_CODE_FENCE_PATTERN = ''
 
 # ============================================================================
 # Private Helpers
@@ -209,9 +197,23 @@ DOC_ANCHORS_HEADING_RE = re.compile(_DEFAULT_HEADING_PATTERN)
 DOC_ANCHORS_LINK_RE = re.compile(_DEFAULT_LINK_PATTERN)
 DOC_ANCHORS_CODE_FENCE_RE = re.compile(_DEFAULT_CODE_FENCE_PATTERN, re.DOTALL)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=DOC_ANCHORS_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=DOC_ANCHORS_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_ROOT = DOC_ANCHORS_DEFAULT_ROOT
+_DEFAULT_INCLUDE_ARCHIVES = DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES
+_DEFAULT_INCLUDE_TRANSLATION_BACKUP = DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP
+_DEFAULT_ONLY_READMES = DOC_ANCHORS_DEFAULT_ONLY_READMES
+_DEFAULT_EXCLUDE_DIRS = DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS
+_DEFAULT_HEADING_PATTERN = DOC_ANCHORS_HEADING_RE
+_DEFAULT_LINK_PATTERN = DOC_ANCHORS_LINK_RE
+_DEFAULT_CODE_FENCE_PATTERN = DOC_ANCHORS_CODE_FENCE_RE
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=DOC_ANCHORS_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

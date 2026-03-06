@@ -9,6 +9,12 @@ under `var/tools/<tool>/`.
 - Route tool state to `var/tools/<tool>/` (compose mounts should follow this).
 - Ensure `PYTHONPYCACHEPREFIX=var/cache/pycache` so bytecode does not land in `tools/`.
 - If state appears under `tools/`, move it with RUN-52; remove caches with RUN-51.
+- Compose naming convention:
+  `name: di-effect-<stack>` for each compose file (stable Docker Desktop grouping, no cross-stack
+  collision).
+- Container naming convention:
+  keep deterministic `container_name: di-effect-...` only when scripts/docs depend on direct
+  `docker exec <container>` usage; otherwise prefer service names via `docker compose exec`.
 
 ---
 

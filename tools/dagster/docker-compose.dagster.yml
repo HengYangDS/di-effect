@@ -1,3 +1,5 @@
+name: di-effect-dagster
+
 services:
   dagster-webserver:
     build:

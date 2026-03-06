@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -37,18 +38,9 @@ PY36_COMPAT_POLICY_ENV = 'DI_EFFECT_PY36_COMPAT_POLICY_PATH'
 PY36_COMPAT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/py36_compat.toml')
 PY36_COMPAT_POLICY_PATH = PY36_COMPAT_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_EXTRA_ROOTS = ('examples', 'tests', 'scripts')
-_DEFAULT_EXCLUDE_GLOBS = (
-    '**/__pycache__/**',
-    '.venv/**',
-    'venv/**',
-    '.tox/**',
-    'build/**',
-    'dist/**',
-    'var/**',
-    'docs/**',
-)
-_DEFAULT_DIFF_BASE = 'origin/main'
+_DEFAULT_EXTRA_ROOTS = ()
+_DEFAULT_EXCLUDE_GLOBS = ()
+_DEFAULT_DIFF_BASE = ''
 
 # ============================================================================
 # Private Helpers
@@ -121,9 +113,18 @@ PY36_COMPAT_EXTRA_ROOTS = tuple(_DEFAULT_EXTRA_ROOTS)
 PY36_COMPAT_EXCLUDE_GLOBS = tuple(_DEFAULT_EXCLUDE_GLOBS)
 PY36_COMPAT_DEFAULT_BASE = _DEFAULT_DIFF_BASE
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=PY36_COMPAT_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=PY36_COMPAT_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_EXTRA_ROOTS = PY36_COMPAT_EXTRA_ROOTS
+_DEFAULT_EXCLUDE_GLOBS = PY36_COMPAT_EXCLUDE_GLOBS
+_DEFAULT_DIFF_BASE = PY36_COMPAT_DEFAULT_BASE
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=PY36_COMPAT_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

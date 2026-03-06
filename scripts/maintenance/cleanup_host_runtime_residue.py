@@ -1,4 +1,4 @@
-"""Check and clean legacy host runtime residues (Windows/local scheduler/startup)."""
+"""Check and clean host runtime residues (Windows/local scheduler/startup)."""
 
 # ============================================================================
 # Imports
@@ -35,7 +35,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     apply=False,
     strict=True,
-    report_path='var/artifacts/autonomy/legacy_host_runtime_cleanup.json',
+    report_path='var/artifacts/autonomy/host_runtime_residue_cleanup.json',
 )
 
 # ============================================================================
@@ -43,7 +43,7 @@ _DEFAULTS = SimpleNamespace(
 # ============================================================================
 
 app = typer.Typer(
-    help='Check and optionally clean legacy host runtime residues.',
+    help='Check and optionally clean host runtime residues.',
     add_completion=False,
 )
 
@@ -70,7 +70,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    """Run legacy host runtime cleanup flow."""
+    """Run host runtime residue cleanup flow."""
     args = SimpleNamespace(
         apply=apply,
         strict=strict,
@@ -101,7 +101,7 @@ def _run(args: SimpleNamespace) -> int:
     if mode == 'apply':
         actions.append(_run_manage_local_scheduler_action('stop'))
         actions.append(_run_manage_local_scheduler_action('reap-orphans'))
-        actions.append(_run_schedule_legacy_remove())
+        actions.append(_run_schedule_remove())
         actions.append(_run_startup_remove())
     after = _collect_state()
     has_residue = _has_residue(after)
@@ -117,7 +117,7 @@ def _run(args: SimpleNamespace) -> int:
     report_path = _resolve_path(root, str(args.report_path))
     _write_json(report_path, payload)
     emit_line(
-        'Legacy host runtime cleanup mode={0} residue={1} report={2}'.format(
+        'Host runtime residue cleanup mode={0} residue={1} report={2}'.format(
             mode,
             has_residue,
             report_path,
@@ -152,11 +152,11 @@ def _collect_state() -> Dict[str, object]:
         scheduler_module=str(manage_local_scheduler._DEFAULTS.scheduler_module),  # noqa: SLF001
         max_heartbeat_age_seconds=int(manage_local_scheduler._DEFAULTS.max_heartbeat_age_seconds),  # noqa: SLF001
     )
-    legacy_tasks = manage_autonomy_service._inspect_legacy_windows_scheduler_tasks()  # noqa: SLF001
+    windows_tasks = manage_autonomy_service._inspect_windows_scheduler_tasks()  # noqa: SLF001
     startup = _run_startup_check()
     return {
         'local_scheduler': status,
-        'legacy_windows_scheduler_tasks': legacy_tasks,
+        'windows_scheduler_tasks': windows_tasks,
         'startup_registration': startup,
     }
 
@@ -164,13 +164,13 @@ def _collect_state() -> Dict[str, object]:
 def _has_residue(state: Dict[str, object]) -> bool:
     """Return true when host residues are still detected."""
     scheduler = state.get('local_scheduler', {}) if isinstance(state, dict) else {}
-    legacy = state.get('legacy_windows_scheduler_tasks', {}) if isinstance(state, dict) else {}
+    windows_tasks = state.get('windows_scheduler_tasks', {}) if isinstance(state, dict) else {}
     startup = state.get('startup_registration', {}) if isinstance(state, dict) else {}
-    legacy_detected = bool(legacy.get('detected'))
+    windows_tasks_detected = bool(windows_tasks.get('detected'))
     startup_registered = bool(startup.get('registered'))
     running = bool(scheduler.get('running'))
     orphan_count = int(scheduler.get('orphan_count') or 0)
-    return bool(legacy_detected or startup_registered or running or orphan_count > 0)
+    return bool(windows_tasks_detected or startup_registered or running or orphan_count > 0)
 
 
 def _run_manage_local_scheduler_action(action: str) -> Dict[str, object]:
@@ -183,7 +183,7 @@ def _run_manage_local_scheduler_action(action: str) -> Dict[str, object]:
     return {'action': f'manage_local_scheduler:{action}', 'exit_code': code}
 
 
-def _run_schedule_legacy_remove() -> Dict[str, object]:
+def _run_schedule_remove() -> Dict[str, object]:
     """Run schedule_autonomous_evolve --remove."""
     args = SimpleNamespace(
         apply=False,

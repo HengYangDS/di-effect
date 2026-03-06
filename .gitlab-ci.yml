@@ -1,7 +1,7 @@
 # ==============================================================================
 # GitLab CI Template
 # ==============================================================================
-image: python:3.12
+image: python:3.12-slim
 # NOTE: This template targets Linux container runners.
 # Use custom runners for Windows/macOS, or mirror cross-platform smoke in another CI system.
 

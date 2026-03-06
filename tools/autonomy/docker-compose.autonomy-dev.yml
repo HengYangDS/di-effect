@@ -1,3 +1,5 @@
+name: di-effect-autonomy
+
 services:
   autonomy-runtime:
     build:

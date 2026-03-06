@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 # ============================================================================
@@ -44,21 +45,14 @@ DOC_REGISTRY_POLICY_ENV = 'DI_EFFECT_DOC_REGISTRY_POLICY_PATH'
 DOC_REGISTRY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_registry.toml')
 DOC_REGISTRY_POLICY_PATH = DOC_REGISTRY_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_ROOT = 'docs/ssot'
-_DEFAULT_REGISTRY = 'docs/ssot/REGISTRY.md'
-_DEFAULT_DOC_ID_PATTERN = r'^DOC-[A-Z]+-\d{3}$'
-_DEFAULT_ALLOWED_STATUS = ('Accepted', 'Active', 'Complete', 'Draft', 'Superseded')
-_DEFAULT_DOMAIN_MAP_COLS = 3
-_DEFAULT_REGISTRY_COLS = 5
-_DEFAULT_COVERAGE_EXCLUDE_DIRS = ('archives',)
-_DEFAULT_DOMAIN_MAP = (
-    ('guides/data-platform/', 'DATA'),
-    ('guides/', 'GUIDE'),
-    ('core/', 'CORE'),
-    ('adr/', 'ADR'),
-    ('planning/', 'PLAN'),
-    ('', 'ROOT'),
-)
+_DEFAULT_ROOT = ''
+_DEFAULT_REGISTRY = ''
+_DEFAULT_DOC_ID_PATTERN = ''
+_DEFAULT_ALLOWED_STATUS = ()
+_DEFAULT_DOMAIN_MAP_COLS = 1
+_DEFAULT_REGISTRY_COLS = 1
+_DEFAULT_COVERAGE_EXCLUDE_DIRS = ()
+_DEFAULT_DOMAIN_MAP = ()
 
 # ============================================================================
 # Private Helpers
@@ -221,9 +215,23 @@ DOC_REGISTRY_REGISTRY_COLS = _DEFAULT_REGISTRY_COLS
 DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS = tuple(_DEFAULT_COVERAGE_EXCLUDE_DIRS)
 DOC_REGISTRY_DEFAULT_DOMAIN_MAP = tuple(_DEFAULT_DOMAIN_MAP)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=DOC_REGISTRY_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=DOC_REGISTRY_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_ROOT = DOC_REGISTRY_DEFAULT_ROOT
+_DEFAULT_REGISTRY = DOC_REGISTRY_DEFAULT_REGISTRY
+_DEFAULT_DOC_ID_PATTERN = DOC_REGISTRY_DOC_ID_PATTERN
+_DEFAULT_ALLOWED_STATUS = DOC_REGISTRY_ALLOWED_STATUS
+_DEFAULT_DOMAIN_MAP_COLS = DOC_REGISTRY_DOMAIN_MAP_COLS
+_DEFAULT_REGISTRY_COLS = DOC_REGISTRY_REGISTRY_COLS
+_DEFAULT_COVERAGE_EXCLUDE_DIRS = DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS
+_DEFAULT_DOMAIN_MAP = DOC_REGISTRY_DEFAULT_DOMAIN_MAP
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=DOC_REGISTRY_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

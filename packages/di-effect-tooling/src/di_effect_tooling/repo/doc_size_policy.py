@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 
 # ============================================================================
 # Exports
@@ -38,30 +39,11 @@ DOC_SIZE_POLICY_ENV = 'DI_EFFECT_DOC_SIZE_POLICY_PATH'
 DOC_SIZE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_size.toml')
 DOC_SIZE_POLICY_PATH = DOC_SIZE_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_SOFT_THRESHOLD = 500
-_DEFAULT_HARD_THRESHOLD = 750
-_DEFAULT_MAX_JOBS = 8
-_DEFAULT_PATH_EXEMPTIONS_FILENAME = '.size_exemptions.txt'
-_DEFAULT_EXEMPT_FILENAMES = (
-    '03_GLOSSARY.md',
-    '02_DEVELOPER_CHEATSHEET.md',
-    '01_QUICK_REFERENCE.md',
-    'ADR_AUDIT_REPORT.md',
-    '00_AUDIT_REPORT.md',
-    '01_QUICK_START.md',
-    '02_LIFECYCLE_DIAGNOSTICS.md',
-    '16_QUANT_PLATFORM_BLUEPRINT.md',
-    '02_OVERVIEW.md',
-    '90_APPENDIX.md',
-    '04_RELIABILITY_INTEGRATION.md',
-    '02_MIGRATION_GUIDE.md',
-    '02_DI_SYSTEM.md',
-    '01_LAYERS_DSL.md',
-    '08_APPLICATION_PATTERNS.md',
-    '01_CORE_TYPES_SPEC.md',
-    '03_SQL_DOLPHINDB.md',
-    '06_GOVERNANCE_OBSERVABILITY.md',
-)
+_DEFAULT_SOFT_THRESHOLD = 1
+_DEFAULT_HARD_THRESHOLD = 1
+_DEFAULT_MAX_JOBS = 1
+_DEFAULT_PATH_EXEMPTIONS_FILENAME = ''
+_DEFAULT_EXEMPT_FILENAMES = ()
 
 # ============================================================================
 # Private Helpers
@@ -159,9 +141,20 @@ DOC_SIZE_DEFAULT_MAX_JOBS = _DEFAULT_MAX_JOBS
 DOC_SIZE_PATH_EXEMPTIONS_FILENAME = _DEFAULT_PATH_EXEMPTIONS_FILENAME
 DOC_SIZE_EXEMPT_FILENAMES = tuple(_DEFAULT_EXEMPT_FILENAMES)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=DOC_SIZE_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=DOC_SIZE_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_SOFT_THRESHOLD = DOC_SIZE_SOFT_THRESHOLD
+_DEFAULT_HARD_THRESHOLD = DOC_SIZE_HARD_THRESHOLD
+_DEFAULT_MAX_JOBS = DOC_SIZE_DEFAULT_MAX_JOBS
+_DEFAULT_PATH_EXEMPTIONS_FILENAME = DOC_SIZE_PATH_EXEMPTIONS_FILENAME
+_DEFAULT_EXEMPT_FILENAMES = DOC_SIZE_EXEMPT_FILENAMES
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=DOC_SIZE_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

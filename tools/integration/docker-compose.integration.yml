@@ -1,3 +1,5 @@
+name: di-effect-integration
+
 services:
   postgres:
     image: postgres:15

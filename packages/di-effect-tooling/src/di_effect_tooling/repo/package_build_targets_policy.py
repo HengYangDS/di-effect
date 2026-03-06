@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 
 # ============================================================================
 # Exports
@@ -35,8 +36,8 @@ PACKAGE_BUILD_TARGETS_POLICY_ENV = 'DI_EFFECT_PACKAGE_BUILD_TARGETS_POLICY_PATH'
 PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/package_build_targets.toml')
 PACKAGE_BUILD_TARGETS_POLICY_PATH = PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_EXPECTED_SOURCES = ('src',)
-_DEFAULT_INCLUDE_PREFIX = '/src/'
+_DEFAULT_EXPECTED_SOURCES = ()
+_DEFAULT_INCLUDE_PREFIX = ''
 
 # ============================================================================
 # Private Helpers
@@ -93,9 +94,17 @@ def _apply_payload(payload: dict) -> None:
 PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES = tuple(_DEFAULT_EXPECTED_SOURCES)
 PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX = _DEFAULT_INCLUDE_PREFIX
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=PACKAGE_BUILD_TARGETS_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_EXPECTED_SOURCES = PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES
+_DEFAULT_INCLUDE_PREFIX = PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=PACKAGE_BUILD_TARGETS_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

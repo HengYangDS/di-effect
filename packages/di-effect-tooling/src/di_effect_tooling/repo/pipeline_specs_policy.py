@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 
 # ============================================================================
 # Exports
@@ -37,96 +38,11 @@ PIPELINE_SPECS_POLICY_ENV = 'DI_EFFECT_PIPELINE_SPECS_POLICY_PATH'
 PIPELINE_SPECS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/pipeline_specs.toml')
 PIPELINE_SPECS_POLICY_PATH = PIPELINE_SPECS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_VALIDATION_STRICT = True
-_DEFAULT_VALIDATION_PROFILE = 'base'
-_DEFAULT_IGNORED_ISSUE_KEYS = ('edges.redundant',)
+_DEFAULT_VALIDATION_STRICT = False
+_DEFAULT_VALIDATION_PROFILE = ''
+_DEFAULT_IGNORED_ISSUE_KEYS = ()
 _ALLOWED_BUILDER_MODES = ('base_dir', 'base_dir_db_csv', 'no_args')
-_DEFAULT_BUILDERS = (
-    (
-        'multi_sink_poc',
-        'examples.data_fusion.multi_sink',
-        'build_multi_sink_poc',
-        'base_dir',
-    ),
-    (
-        'object_store_to_db_poc',
-        'examples.data_ingestion.hybrid_storage',
-        'build_object_store_to_db_poc',
-        'base_dir',
-    ),
-    (
-        'db_to_object_store_poc',
-        'examples.data_ingestion.hybrid_storage',
-        'build_db_to_object_store_poc',
-        'base_dir',
-    ),
-    (
-        'rdbms_poc',
-        'examples.data_ingestion.rdbms_connector',
-        'build_rdbms_poc',
-        'base_dir',
-    ),
-    (
-        'multi_source_fusion_poc',
-        'examples.data_fusion.multi_source_fusion',
-        'build_multi_source_poc',
-        'base_dir_db_csv',
-    ),
-    (
-        'multi_source_pit_poc',
-        'examples.data_fusion.multi_source_pit',
-        'build_multi_source_pit_poc',
-        'base_dir',
-    ),
-    (
-        'cdc_pit_poc',
-        'examples.cdc_and_pit.cdc_to_pit',
-        'build_cdc_pit_poc',
-        'base_dir',
-    ),
-    (
-        'binlog_cdc_pit_poc',
-        'examples.cdc_and_pit.binlog_realtime',
-        'build_binlog_cdc_poc',
-        'base_dir',
-    ),
-    (
-        'quant_daily_airflow_pipeline',
-        'examples.quant_scenarios._daily_factor_pipeline.airflow',
-        '_build_quant_daily_airflow_pipeline',
-        'no_args',
-    ),
-    (
-        'stage1_monitoring_spec',
-        'examples.advanced_production.monitoring',
-        'build_stage1_monitoring_spec',
-        'no_args',
-    ),
-    (
-        'stage2_governance_spec',
-        'examples.advanced_production.governance',
-        'build_stage2_governance_spec',
-        'no_args',
-    ),
-    (
-        'stage3_streaming_spec',
-        'examples.advanced_production.streaming',
-        'build_stage3_streaming_spec',
-        'no_args',
-    ),
-    (
-        'stage5_feature_store_spec',
-        'examples.advanced_production.feature_store',
-        'build_stage5_feature_store_spec',
-        'no_args',
-    ),
-    (
-        'orchestration_minimal',
-        'examples.dsl_and_pipelines.pipeline',
-        'build_spec',
-        'no_args',
-    ),
-)
+_DEFAULT_BUILDERS = ()
 
 # ============================================================================
 # Private Helpers
@@ -251,9 +167,19 @@ PIPELINE_SPECS_VALIDATION_PROFILE = _DEFAULT_VALIDATION_PROFILE
 PIPELINE_SPECS_IGNORED_ISSUE_KEYS = tuple(_DEFAULT_IGNORED_ISSUE_KEYS)
 PIPELINE_SPECS_BUILDERS = tuple(_DEFAULT_BUILDERS)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=PIPELINE_SPECS_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=PIPELINE_SPECS_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_VALIDATION_STRICT = PIPELINE_SPECS_VALIDATION_STRICT
+_DEFAULT_VALIDATION_PROFILE = PIPELINE_SPECS_VALIDATION_PROFILE
+_DEFAULT_IGNORED_ISSUE_KEYS = PIPELINE_SPECS_IGNORED_ISSUE_KEYS
+_DEFAULT_BUILDERS = PIPELINE_SPECS_BUILDERS
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=PIPELINE_SPECS_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)

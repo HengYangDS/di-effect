@@ -1,3 +1,5 @@
+name: di-effect-dolphinscheduler
+
 services:
   dolphinscheduler:
     image: apache/dolphinscheduler-standalone-server:3.2.2

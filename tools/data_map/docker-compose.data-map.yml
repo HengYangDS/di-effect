@@ -1,3 +1,5 @@
+name: di-effect-data-map
+
 services:
   data-map:
     image: python:3.12-slim

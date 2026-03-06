@@ -211,8 +211,8 @@ def _run(args: SimpleNamespace) -> int:
     ):
         issues.append('exclusive_runtime_conflict_local_and_docker_running')
 
-    host_legacy_windows_scheduler = (
-        manage_autonomy_service._inspect_legacy_windows_scheduler_tasks()
+    host_windows_scheduler_tasks = (
+        manage_autonomy_service._inspect_windows_scheduler_tasks()
     )  # noqa: SLF001
     docker_ci_toolchain = _collect_docker_ci_toolchain_status(
         root=root,
@@ -224,13 +224,13 @@ def _run(args: SimpleNamespace) -> int:
     if (
         action == 'doctor'
         and bool(args.require_orphan_free)
-        and bool(host_legacy_windows_scheduler.get('supported', False))
+        and bool(host_windows_scheduler_tasks.get('supported', False))
     ):
-        if int(host_legacy_windows_scheduler.get('query_exit_code', 0)) != 0:
-            issues.append('host_legacy_windows_scheduler_task_query_failed')
+        if int(host_windows_scheduler_tasks.get('query_exit_code', 0)) != 0:
+            issues.append('host_windows_scheduler_task_query_failed')
             exit_code = max(exit_code, 1)
-        elif bool(host_legacy_windows_scheduler.get('detected')):
-            issues.append('host_legacy_windows_scheduler_tasks_detected')
+        elif bool(host_windows_scheduler_tasks.get('detected')):
+            issues.append('host_windows_scheduler_tasks_detected')
             exit_code = max(exit_code, 1)
     if (
         action == 'doctor'
@@ -266,7 +266,7 @@ def _run(args: SimpleNamespace) -> int:
         'local_status': local_status,
         'docker_status': docker_status,
         'docker_ci_toolchain': docker_ci_toolchain,
-        'host_legacy_windows_scheduler_tasks': host_legacy_windows_scheduler,
+        'host_windows_scheduler_tasks': host_windows_scheduler_tasks,
     }
     _write_json(report_path, payload)
     _write_json(

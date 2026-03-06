@@ -22,7 +22,8 @@ from di_effect_tooling.repo.layout import REPORTS_DIRNAME
 from di_effect_tooling.repo.layout import TMP_DIRNAME
 from di_effect_tooling.repo.layout import TOOLS_STATE_DIRNAME
 from di_effect_tooling.repo.layout import VENV_DIRNAME
-from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import load_toml_policy_default
+from di_effect_tooling.repo.policy_loader import load_toml_policy_override
 
 # ============================================================================
 # Exports
@@ -58,29 +59,11 @@ VAR_CANONICAL_DIRS = (
     VENV_DIRNAME,
 )
 
-_DEFAULT_VAR_ARTIFACT_SUBDIRS = (
-    'docs',
-    'e2e',
-)
+_DEFAULT_VAR_ARTIFACT_SUBDIRS = ()
 
-_DEFAULT_TOOLS_STATE_PATTERNS = (
-    'tools/airflow/logs',
-    'tools/airflow/airflow.db',
-    'tools/bi/metabase-data',
-    'tools/bi/superset_home',
-    'tools/datahub/.datahub',
-    'tools/dbt/target',
-    'tools/dbt/.user.yml',
-    'tools/dbt/var',
-    'tools/dagster/dagster_home/.nux',
-    'tools/dagster/dagster_home/.telemetry',
-    'tools/dagster/dagster_home/artifacts',
-    'tools/dagster/dagster_home/compute_logs',
-    'tools/dagster/dagster_home/logs',
-    'tools/dagster/dagster_home/storage',
-)
+_DEFAULT_TOOLS_STATE_PATTERNS = ()
 
-_DEFAULT_TOOLS_CACHE_PATTERNS = ('tools/**/__pycache__',)
+_DEFAULT_TOOLS_CACHE_PATTERNS = ()
 
 # ============================================================================
 # Private Helpers
@@ -146,9 +129,18 @@ VAR_ARTIFACT_SUBDIRS = tuple(_DEFAULT_VAR_ARTIFACT_SUBDIRS)
 TOOLS_STATE_PATTERNS = tuple(_DEFAULT_TOOLS_STATE_PATTERNS)
 TOOLS_CACHE_PATTERNS = tuple(_DEFAULT_TOOLS_CACHE_PATTERNS)
 
-_POLICY_PAYLOAD = load_toml_policy(
-    env_key=ARTIFACT_POLICY_ENV,
+_DEFAULT_POLICY_PAYLOAD = load_toml_policy_default(
     default_rel=ARTIFACT_POLICY_DEFAULT_PATH,
 )
-if _POLICY_PAYLOAD is not None:
-    _apply_payload(_POLICY_PAYLOAD)
+if _DEFAULT_POLICY_PAYLOAD is not None:
+    _apply_payload(_DEFAULT_POLICY_PAYLOAD)
+
+_DEFAULT_VAR_ARTIFACT_SUBDIRS = VAR_ARTIFACT_SUBDIRS
+_DEFAULT_TOOLS_STATE_PATTERNS = TOOLS_STATE_PATTERNS
+_DEFAULT_TOOLS_CACHE_PATTERNS = TOOLS_CACHE_PATTERNS
+
+_OVERRIDE_POLICY_PAYLOAD = load_toml_policy_override(
+    env_key=ARTIFACT_POLICY_ENV,
+)
+if _OVERRIDE_POLICY_PAYLOAD is not None:
+    _apply_payload(_OVERRIDE_POLICY_PAYLOAD)
