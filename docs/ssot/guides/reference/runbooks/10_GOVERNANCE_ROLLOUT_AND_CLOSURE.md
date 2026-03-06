@@ -58,7 +58,7 @@ defines an execution-first closure path with no open technical residuals.
 | A1   | `just ci-strict-fastlocal`                                           | deterministic fast convergence gate remains green |
 | A2   | `python -m scripts.sync.sync_ci_templates --check --require-present` | hosted CI template parity is preserved            |
 | A3   | `python -m scripts.docs.generate_ssot_views --check`                 | SSOT control-plane registry remains synchronized  |
-| A4   | `just ty-baseline-check`                                              | ty baseline debt cannot silently regress          |
+| A4   | `just ty-baseline-check`                                             | ty baseline debt cannot silently regress          |
 
 Rules:
 
@@ -68,12 +68,12 @@ Rules:
 
 ### B. Parallel remediation streams (run concurrently)
 
-| Stream | Scope                              | Primary Command Surface                                            | Exit Gate                                                 |
-| ------ | ---------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
+| Stream | Scope                              | Primary Command Surface                                                                                                   | Exit Gate                                                 |
+| ------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | S1     | type-system baseline debt          | `python -m scripts.run.run_mypy`, `python -m scripts.run.run_ty`, `just ty-baseline-report`, `just ty-baseline-wave-plan` | full strict lane can run without skip flags               |
-| S2     | prose/doc strictness baseline debt | `python -m pre_commit run vale --all-files`, doc auto-block checks | prose/doc checks pass without baseline-only noise         |
-| S3     | generated artifact freshness       | inventory/scorecard/weekly generators                              | generated docs and reports are stable under repeated runs |
-| S4     | release lane parity                | `just ci-strict`                                                   | full strict local release gate passes end-to-end          |
+| S2     | prose/doc strictness baseline debt | `python -m pre_commit run vale --all-files`, doc auto-block checks                                                        | prose/doc checks pass without baseline-only noise         |
+| S3     | generated artifact freshness       | inventory/scorecard/weekly generators                                                                                     | generated docs and reports are stable under repeated runs |
+| S4     | release lane parity                | `just ci-strict`                                                                                                          | full strict local release gate passes end-to-end          |
 
 Execution policy:
 
