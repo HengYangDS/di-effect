@@ -36,6 +36,8 @@
   consumed via policy constants.
 - Changed-file module layout and Python 3.6 compatibility are enforced with the
   same structural rules used by the full policy lane.
+- Policy modules now bind loader application through `_POLICY_APPLY_RESULT`
+  assignments so import-time initialization remains explicit and layout-safe.
 
 ---
 

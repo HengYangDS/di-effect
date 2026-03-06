@@ -5,11 +5,19 @@ Usage: Import constants in scripts to avoid duplicated hardcoded defaults.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'DOC_CHECKS_CODESPELL_SCOPE',
@@ -60,9 +68,17 @@ __all__ = [
     'VALE_INCLUDE_SSOT_DEFAULT',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 LINT_GATES_POLICY_ENV = 'DI_EFFECT_LINT_GATES_POLICY_PATH'
 LINT_GATES_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/lint_gates.toml')
 LINT_GATES_POLICY_PATH = LINT_GATES_POLICY_DEFAULT_PATH.as_posix()
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _normalize_prefix(value: str) -> str:
@@ -211,7 +227,9 @@ def _apply_payload(payload: dict) -> None:  # noqa: PLR0912, PLR0915, C901
     DOC_MODULES_PLACEHOLDER_TOKENS = _as_string_tuple(doc_modules['placeholder_tokens'])
     raw_wrappers = doc_modules['token_wrappers']
     if not isinstance(raw_wrappers, str):
-        raise TypeError(f'Expected doc_modules.token_wrappers str, got {type(raw_wrappers).__name__}')
+        raise TypeError(
+            f'Expected doc_modules.token_wrappers str, got {type(raw_wrappers).__name__}'
+        )
     DOC_MODULES_TOKEN_WRAPPERS = raw_wrappers.strip()
 
     vale = payload['vale']
@@ -319,10 +337,14 @@ def _apply_payload(payload: dict) -> None:  # noqa: PLR0912, PLR0915, C901
     )
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=LINT_GATES_POLICY_ENV,
     default_rel=LINT_GATES_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
 
 _LINT_POLICY_LOADED = True

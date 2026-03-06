@@ -106,9 +106,7 @@ def _apply_payload(payload: dict) -> None:
     )
 
     rules = payload['rules']
-    TIER_DEPENDENCIES_CORE_FORBIDDEN_DEPS = _as_string_tuple(
-        rules['core_forbidden_dependencies']
-    )
+    TIER_DEPENDENCIES_CORE_FORBIDDEN_DEPS = _as_string_tuple(rules['core_forbidden_dependencies'])
 
     TIER_DEPENDENCIES_TOKEN_MAP = _parse_token_map(payload['token_map'])
     TIER_DEPENDENCIES_FOUNDATION_ALLOWED = _parse_foundation_allowed(payload['foundation_allowed'])
@@ -122,4 +120,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=TIER_DEPENDENCIES_POLICY_ENV,
     default_rel=TIER_DEPENDENCIES_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

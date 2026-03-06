@@ -40,6 +40,7 @@ NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH = Path(
 )
 NONCANONICAL_ARTIFACT_PATHS_POLICY_PATH = NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH.as_posix()
 
+
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
 
@@ -114,8 +115,9 @@ def _apply_payload(payload: dict) -> None:
         raise TypeError(f'Expected default_path str, got {type(raw_default_path).__name__}')
     NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH = normalize_rel_path(raw_default_path)
 
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=NONCANONICAL_ARTIFACT_PATHS_POLICY_ENV,
     default_rel=NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

@@ -38,6 +38,7 @@ DIFF_COVERAGE_POLICY_ENV = 'DI_EFFECT_DIFF_COVERAGE_POLICY_PATH'
 DIFF_COVERAGE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/diff_coverage.toml')
 DIFF_COVERAGE_POLICY_PATH = DIFF_COVERAGE_POLICY_DEFAULT_PATH.as_posix()
 
+
 def _as_string(raw: object) -> str:
     """Return non-empty string value with fallback.
 
@@ -123,8 +124,9 @@ def _apply_payload(payload: dict) -> None:
     coverage = payload['coverage']
     DIFF_COVERAGE_IGNORED_PREFIXES = _as_prefix_tuple(coverage['ignored_prefixes'])
 
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DIFF_COVERAGE_POLICY_ENV,
     default_rel=DIFF_COVERAGE_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

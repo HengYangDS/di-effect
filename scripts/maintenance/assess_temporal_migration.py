@@ -47,15 +47,14 @@ _DEFAULTS = SimpleNamespace(
     minimum_positive_signals=2,
 )
 
+# ============================================================================
+# CLI
+# ============================================================================
+
 app = typer.Typer(
     help='Assess Temporal migration suitability using runtime health and capability signals.',
     add_completion=False,
 )
-
-
-# ============================================================================
-# CLI
-# ============================================================================
 
 
 @app.command()
@@ -172,7 +171,9 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     report_path = _resolve_path(root, str(args.report_path))
     doctor_report_path = _resolve_optional_path(root, str(args.doctor_report_path))
-    scheduler_runs_path = _resolve_optional_path(root, str(getattr(args, 'scheduler_runs_path', '')))
+    scheduler_runs_path = _resolve_optional_path(
+        root, str(getattr(args, 'scheduler_runs_path', ''))
+    )
     doctor_state = _load_doctor_state(doctor_report_path)
     scheduler_metrics = _load_scheduler_metrics(
         scheduler_runs_path,
@@ -189,7 +190,9 @@ def _run(args: SimpleNamespace) -> int:
     auto_signals = _detect_auto_signals(
         metrics=scheduler_metrics,
         minimum_events=int(
-            getattr(args, 'minimum_events_for_auto_signal', _DEFAULTS.minimum_events_for_auto_signal)
+            getattr(
+                args, 'minimum_events_for_auto_signal', _DEFAULTS.minimum_events_for_auto_signal
+            )
         ),
         failure_rate_threshold=float(
             getattr(args, 'failure_rate_threshold', _DEFAULTS.failure_rate_threshold)
@@ -237,9 +240,7 @@ def _run(args: SimpleNamespace) -> int:
     doctor_ready = bool(doctor_state.get('ready'))
 
     recommendation = (
-        'migrate_to_temporal_shadow'
-        if doctor_ready and threshold_met
-        else 'remain_on_apscheduler'
+        'migrate_to_temporal_shadow' if doctor_ready and threshold_met else 'remain_on_apscheduler'
     )
     reasons = []
     if not doctor_ready:
@@ -265,7 +266,9 @@ def _run(args: SimpleNamespace) -> int:
         'recommendation': recommendation,
         'migrate_now': bool(recommendation == 'migrate_to_temporal_shadow'),
         'reasons': reasons,
-        'next_phase': 'T1_shadow' if recommendation == 'migrate_to_temporal_shadow' else 'P0_hardening',
+        'next_phase': 'T1_shadow'
+        if recommendation == 'migrate_to_temporal_shadow'
+        else 'P0_hardening',
     }
     _write_json(report_path, payload)
     emit_line(
@@ -376,9 +379,7 @@ def _load_scheduler_metrics(path: Optional[Path], *, max_samples: int) -> Dict[s
         if str(row.get('name') or '').strip()
     }
     failing_job_names = {
-        str(row.get('name') or '').strip()
-        for row in failures
-        if str(row.get('name') or '').strip()
+        str(row.get('name') or '').strip() for row in failures if str(row.get('name') or '').strip()
     }
     durations = _extract_durations(considered)
     return {
@@ -524,5 +525,15 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
 if __name__ == '__main__':
-    raise SystemExit(run_app(app))
+    raise SystemExit(main())

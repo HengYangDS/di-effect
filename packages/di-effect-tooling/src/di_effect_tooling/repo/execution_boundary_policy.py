@@ -154,7 +154,10 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
     raw_pre_push = paths['pre_push_hook']
     raw_ci_pipeline = paths['ci_pipeline']
     raw_unattended = paths['unattended_git_policy']
-    if not all(isinstance(item, str) for item in [raw_justfile, raw_pre_commit, raw_pre_push, raw_ci_pipeline, raw_unattended]):
+    if not all(
+        isinstance(item, str)
+        for item in [raw_justfile, raw_pre_commit, raw_pre_push, raw_ci_pipeline, raw_unattended]
+    ):
         raise TypeError('paths values must be strings')
     JUSTFILE_PATH = Path(normalize_rel_path(raw_justfile))
     PRE_COMMIT_HOOK_PATH = Path(normalize_rel_path(raw_pre_commit))
@@ -168,7 +171,9 @@ def _apply_payload(payload: dict) -> None:  # noqa: C901
     )
     raw_default_service = recipes['gate_default_service']
     if not isinstance(raw_default_service, str):
-        raise TypeError(f'Expected recipes.gate_default_service str, got {type(raw_default_service).__name__}')
+        raise TypeError(
+            f'Expected recipes.gate_default_service str, got {type(raw_default_service).__name__}'
+        )
     DOCKER_GATE_DEFAULT_SERVICE = raw_default_service.strip()
     DOCKER_GATE_SERVICES = _as_string_tuple(
         recipes['gate_services'],
@@ -201,4 +206,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=EXECUTION_BOUNDARY_POLICY_ENV,
     default_rel=EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

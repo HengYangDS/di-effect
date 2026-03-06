@@ -110,7 +110,9 @@ def _apply_payload(payload: dict) -> None:
     exemptions = payload['exemptions']
     raw_file = exemptions['path_exemptions_filename']
     if not isinstance(raw_file, str):
-        raise TypeError(f'Expected exemptions.path_exemptions_filename str, got {type(raw_file).__name__}')
+        raise TypeError(
+            f'Expected exemptions.path_exemptions_filename str, got {type(raw_file).__name__}'
+        )
     DOC_SIZE_PATH_EXEMPTIONS_FILENAME = raw_file.strip()
     DOC_SIZE_EXEMPT_FILENAMES = _as_string_tuple(
         exemptions['file_names'],
@@ -125,4 +127,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_SIZE_POLICY_ENV,
     default_rel=DOC_SIZE_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

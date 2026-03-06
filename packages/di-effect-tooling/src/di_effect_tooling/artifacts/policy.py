@@ -57,6 +57,7 @@ VAR_CANONICAL_DIRS = (
     VENV_DIRNAME,
 )
 
+
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
 
@@ -94,8 +95,9 @@ def _apply_payload(payload: dict) -> None:
     TOOLS_STATE_PATTERNS = _as_string_tuple(tools['state_patterns'])
     TOOLS_CACHE_PATTERNS = _as_string_tuple(tools['cache_patterns'])
 
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=ARTIFACT_POLICY_ENV,
     default_rel=ARTIFACT_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

@@ -5,6 +5,10 @@ Usage: Import constants in optional dependency checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 from pathlib import Path
 from typing import Dict
@@ -13,6 +17,10 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'OPTIONAL_DEPENDENCIES_IGNORE_UNUSED',
@@ -23,9 +31,17 @@ __all__ = [
     'OPTIONAL_DEPENDENCIES_USAGE_REGEX',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 OPTIONAL_DEPENDENCIES_POLICY_ENV = 'DI_EFFECT_OPTIONAL_DEPENDENCIES_POLICY_PATH'
 OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/optional_dependencies.toml')
 OPTIONAL_DEPENDENCIES_POLICY_PATH = OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH.as_posix()
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _parse_ignore_unused(raw: object) -> Dict[str, Tuple[str, ...]]:
@@ -68,15 +84,17 @@ def _apply_payload(payload: dict) -> None:
     if not isinstance(raw_regex, str):
         raise TypeError(f'Expected optional_usage_regex str, got {type(raw_regex).__name__}')
     OPTIONAL_DEPENDENCIES_USAGE_REGEX = raw_regex.strip()
-    OPTIONAL_DEPENDENCIES_USAGE_PATTERN = _compile_usage_pattern(
-        OPTIONAL_DEPENDENCIES_USAGE_REGEX
-    )
+    OPTIONAL_DEPENDENCIES_USAGE_PATTERN = _compile_usage_pattern(OPTIONAL_DEPENDENCIES_USAGE_REGEX)
 
     OPTIONAL_DEPENDENCIES_IGNORE_UNUSED = _parse_ignore_unused(payload['ignore_unused'])
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=OPTIONAL_DEPENDENCIES_POLICY_ENV,
     default_rel=OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

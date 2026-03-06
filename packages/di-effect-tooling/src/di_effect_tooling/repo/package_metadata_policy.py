@@ -48,16 +48,15 @@ def _apply_payload(payload: dict) -> None:
     defaults = payload['defaults']
     canonical = defaults['canonical_package']
     if not isinstance(canonical, str):
-        raise TypeError(
-            f'Expected defaults.canonical_package str, got {type(canonical).__name__}'
-        )
+        raise TypeError(f'Expected defaults.canonical_package str, got {type(canonical).__name__}')
     token = canonical.strip()
     if not token:
         raise ValueError('defaults.canonical_package must be non-empty')
     PACKAGE_METADATA_CANONICAL_PACKAGE = token
 
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PACKAGE_METADATA_POLICY_ENV,
     default_rel=PACKAGE_METADATA_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

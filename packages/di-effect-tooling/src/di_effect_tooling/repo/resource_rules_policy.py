@@ -41,6 +41,7 @@ RESOURCE_RULES_POLICY_ENV = 'DI_EFFECT_RESOURCE_RULES_POLICY_PATH'
 RESOURCE_RULES_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/resource_rules.toml')
 RESOURCE_RULES_POLICY_PATH = RESOURCE_RULES_POLICY_DEFAULT_PATH.as_posix()
 
+
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
 
@@ -125,8 +126,9 @@ def _apply_payload(payload: dict) -> None:
     RESOURCE_URI_ALLOWED_TEST_ORGS = _as_string_tuple(uris['allowed_test_orgs'])
     RESOURCE_URI_REGISTRY_PATH = _as_rel_path(uris['registry_path'])
 
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=RESOURCE_RULES_POLICY_ENV,
     default_rel=RESOURCE_RULES_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

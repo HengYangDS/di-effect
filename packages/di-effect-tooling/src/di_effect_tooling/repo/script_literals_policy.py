@@ -40,9 +40,7 @@ SCRIPT_LITERALS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/script_literals
 SCRIPT_LITERALS_POLICY_PATH = SCRIPT_LITERALS_POLICY_DEFAULT_PATH.as_posix()
 
 
-def _as_string_tuple(
-    raw: object, *, normalize_paths: bool = False
-) -> Tuple[str, ...]:
+def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
 
     Args:
@@ -123,8 +121,9 @@ def _apply_payload(payload: dict) -> None:
     SCRIPT_LITERALS_KEY_PATTERNS = _compile_patterns(patterns['key'])
     SCRIPT_LITERALS_PATH_PATTERNS = _compile_patterns(patterns['path'])
 
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=SCRIPT_LITERALS_POLICY_ENV,
     default_rel=SCRIPT_LITERALS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
