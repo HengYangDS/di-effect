@@ -5,6 +5,7 @@
 - Added strict governance checks for the tracked `ty` baseline artifact.
 - Added reproducible baseline analytics reports for debt triage planning.
 - Wired the new checks into policy and local `just` entrypoints.
+- Aligned both new scripts with repository CLI config wiring and module-layout section naming rules.
 
 ---
 

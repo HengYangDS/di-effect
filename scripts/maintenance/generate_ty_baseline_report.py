@@ -32,7 +32,7 @@ from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
-# Constants
+# Config
 # ============================================================================
 
 DEFAULT_BASELINE = Path('rules/lint/baselines/ty-baseline.json')

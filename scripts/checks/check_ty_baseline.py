@@ -35,7 +35,7 @@ from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
-# Constants
+# Config
 # ============================================================================
 
 DEFAULT_BASELINE = Path('rules/lint/baselines/ty-baseline.json')
