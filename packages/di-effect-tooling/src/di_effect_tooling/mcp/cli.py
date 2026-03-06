@@ -23,6 +23,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -45,18 +46,13 @@ from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
 from di_effect_tooling.mcp.runtime.paths import resolve_repo_root
 from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
 from di_effect_tooling.mcp.runtime.pycharm import update_pycharm_servers
+from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
+from di_effect_tooling.mcp.runtime.assembly import McpAssembly
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.smoke import resolve_config
 from di_effect_tooling.mcp.runtime.smoke import run_smoke_sync
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
-from di_effect_tooling.mcp.runtime.templates import load_data_platform_shared_template_text
-from di_effect_tooling.mcp.runtime.templates import load_docs_shared_template_text
-from di_effect_tooling.mcp.runtime.templates import load_gitlab_shared_template_text
-from di_effect_tooling.mcp.runtime.templates import load_memory_base_shared_template_text
-from di_effect_tooling.mcp.runtime.templates import load_memory_shared_template_text
-from di_effect_tooling.mcp.runtime.templates import load_shared_template_text
-from di_effect_tooling.mcp.runtime.templates import load_skills_shared_template_text
 from di_effect_tooling.mcp.runtime.templates import load_template_text
-from di_effect_tooling.mcp.runtime.templates import load_youtrack_shared_template_text
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
@@ -72,6 +68,8 @@ __all__ = [
     'render',
     'doctor',
     'gate',
+    'explain_profile',
+    'validate_assembly',
     'paths',
     'list_clients',
     'main',
@@ -83,149 +81,14 @@ __all__ = [
 
 app = typer.Typer(help='Manage di-effect MCP configs.', add_completion=False)
 _SHARED_PROFILE_DEFAULT = 'default'
-_SHARED_PROFILE_GITLAB = 'gitlab-first'
-_SHARED_PROFILE_DOCS_MEMORY = 'docs-memory'
-_SHARED_PROFILE_DATA_PLATFORM = 'data-platform'
-_SHARED_PROFILE_AGENTIC_MEMORY = 'agentic-memory'
-_SHARED_PROFILE_AGENTIC_TEAM = 'agentic-team'
-_SHARED_PROFILE_AGENTIC_CORE = 'agentic-core'
-_SHARED_PROFILE_AGENTIC_VERIFY = 'agentic-verify'
-_SHARED_PROFILE_ALIASES = {
-    _SHARED_PROFILE_AGENTIC_CORE: _SHARED_PROFILE_DEFAULT,
-    _SHARED_PROFILE_AGENTIC_VERIFY: _SHARED_PROFILE_DATA_PLATFORM,
-}
-_SHARED_CANONICAL_PROFILES = (
-    _SHARED_PROFILE_DEFAULT,
-    _SHARED_PROFILE_GITLAB,
-    _SHARED_PROFILE_DOCS_MEMORY,
-    _SHARED_PROFILE_DATA_PLATFORM,
-    _SHARED_PROFILE_AGENTIC_MEMORY,
-    _SHARED_PROFILE_AGENTIC_TEAM,
-)
-_SHARED_PROFILES = _SHARED_CANONICAL_PROFILES + tuple(_SHARED_PROFILE_ALIASES.keys())
 _PROFILE_HELP = (
-    'Shared overlay profile: default/agentic-core, gitlab-first, '
-    'docs-memory, data-platform/agentic-verify, agentic-memory, or agentic-team.'
+    'Shared overlay profile name (use `explain-profile` or `validate-assembly --json` '
+    'to inspect available profiles).'
 )
-_PROFILE_SEGMENT_SHARED = 'shared'
-_PROFILE_SEGMENT_GITLAB = 'gitlab'
-_PROFILE_SEGMENT_DOCS = 'docs'
-_PROFILE_SEGMENT_MEMORY_BASE = 'memory-base'
-_PROFILE_SEGMENT_MEMORY = 'memory'
-_PROFILE_SEGMENT_SKILLS = 'skills'
-_PROFILE_SEGMENT_DATA_PLATFORM = 'data-platform'
-_PROFILE_SEGMENT_YOUTRACK = 'youtrack'
-_PROFILE_SEGMENTS = {
-    _SHARED_PROFILE_DEFAULT: (
-        _PROFILE_SEGMENT_SHARED,
-        _PROFILE_SEGMENT_MEMORY_BASE,
-    ),
-    _SHARED_PROFILE_GITLAB: (_PROFILE_SEGMENT_GITLAB,),
-    _SHARED_PROFILE_DOCS_MEMORY: (
-        _PROFILE_SEGMENT_SHARED,
-        _PROFILE_SEGMENT_DOCS,
-        _PROFILE_SEGMENT_MEMORY_BASE,
-        _PROFILE_SEGMENT_MEMORY,
-    ),
-    _SHARED_PROFILE_DATA_PLATFORM: (
-        _PROFILE_SEGMENT_SHARED,
-        _PROFILE_SEGMENT_MEMORY_BASE,
-        _PROFILE_SEGMENT_DATA_PLATFORM,
-    ),
-    _SHARED_PROFILE_AGENTIC_MEMORY: (
-        _PROFILE_SEGMENT_SHARED,
-        _PROFILE_SEGMENT_DOCS,
-        _PROFILE_SEGMENT_MEMORY_BASE,
-        _PROFILE_SEGMENT_MEMORY,
-        _PROFILE_SEGMENT_SKILLS,
-    ),
-    _SHARED_PROFILE_AGENTIC_TEAM: (
-        _PROFILE_SEGMENT_SHARED,
-        _PROFILE_SEGMENT_DOCS,
-        _PROFILE_SEGMENT_MEMORY_BASE,
-        _PROFILE_SEGMENT_MEMORY,
-        _PROFILE_SEGMENT_SKILLS,
-        _PROFILE_SEGMENT_YOUTRACK,
-    ),
-}
 _GATE_STAGE_PLAN = 'plan'
 _GATE_STAGE_EDIT = 'edit'
 _GATE_STAGE_VALIDATE = 'validate'
 _GATE_STAGE_RELEASE = 'release'
-_GATE_STAGES = (
-    _GATE_STAGE_PLAN,
-    _GATE_STAGE_EDIT,
-    _GATE_STAGE_VALIDATE,
-    _GATE_STAGE_RELEASE,
-)
-_GATE_STAGE_REQUIRED = {
-    _GATE_STAGE_PLAN: (
-        'di-effect-ssot',
-        'di-effect-runbook',
-    ),
-    _GATE_STAGE_EDIT: (
-        'di-effect-ssot',
-        'filesystem',
-    ),
-    _GATE_STAGE_VALIDATE: (
-        'di-effect-ssot',
-        'di-effect-agents',
-    ),
-    _GATE_STAGE_RELEASE: (
-        'di-effect-agents',
-        'di-effect-runbook',
-    ),
-}
-_GATE_PROFILE_STAGE_REQUIRED = {
-    _SHARED_PROFILE_DEFAULT: {},
-    _SHARED_PROFILE_GITLAB: {
-        _GATE_STAGE_PLAN: ('gitlab',),
-        _GATE_STAGE_RELEASE: ('gitlab',),
-    },
-    _SHARED_PROFILE_DOCS_MEMORY: {
-        _GATE_STAGE_PLAN: ('context7', 'docs-mcp-server', 'memory'),
-        _GATE_STAGE_EDIT: ('context7', 'docs-mcp-server', 'memory'),
-    },
-    _SHARED_PROFILE_DATA_PLATFORM: {
-        _GATE_STAGE_VALIDATE: ('mysql', 'mssql-reader', 'duckdb'),
-    },
-    _SHARED_PROFILE_AGENTIC_MEMORY: {
-        _GATE_STAGE_PLAN: (
-            'context7',
-            'docs-mcp-server',
-            'memory',
-            'local-skills',
-            'skills-search',
-        ),
-        _GATE_STAGE_EDIT: (
-            'context7',
-            'memory',
-            'local-skills',
-        ),
-        _GATE_STAGE_VALIDATE: ('memory-local',),
-    },
-    _SHARED_PROFILE_AGENTIC_TEAM: {
-        _GATE_STAGE_PLAN: (
-            'context7',
-            'docs-mcp-server',
-            'memory',
-            'local-skills',
-            'skills-search',
-            'youtrack',
-        ),
-        _GATE_STAGE_EDIT: (
-            'context7',
-            'memory',
-            'local-skills',
-            'youtrack',
-        ),
-        _GATE_STAGE_VALIDATE: (
-            'memory-local',
-            'youtrack',
-        ),
-        _GATE_STAGE_RELEASE: ('youtrack',),
-    },
-}
 _UNRESOLVED_TEMPLATE_VAR_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
 _REQUIRED_RESOLVED_TEMPLATE_VARS = frozenset(
     (
@@ -372,6 +235,7 @@ def install(  # noqa: PLR0913
     )
 
     root = resolve_repo_root(args.repo_root_path)
+    assembly = _load_mcp_assembly_or_exit(root=root)
     runtime_spec = load_mcp_runtime_spec(root=root)
     root_str = str(root)
     resolved_python = resolve_mcp_python(
@@ -393,6 +257,7 @@ def install(  # noqa: PLR0913
         shared_config=args.shared_config,
         skip_shared=args.skip_shared,
         profile=args.profile,
+        assembly=assembly,
     )
     _validate_install_payloads(template, shared, root=root)
 
@@ -427,6 +292,7 @@ def install(  # noqa: PLR0913
             shared=shared,
             shared_config=args.shared_config,
             profile=args.profile,
+            assembly=assembly,
         ):
             pycharm_servers_value = 'all'
         server_names = _resolve_pycharm_servers(
@@ -676,6 +542,7 @@ def render(  # noqa: PLR0913
     )
 
     root = resolve_repo_root(args.repo_root_path)
+    assembly = _load_mcp_assembly_or_exit(root=root)
     root_str = str(root)
     resolved_python = resolve_mcp_python(
         root_str,
@@ -696,6 +563,7 @@ def render(  # noqa: PLR0913
         shared_config=args.shared_config,
         skip_shared=args.skip_shared,
         profile=args.profile,
+        assembly=assembly,
     )
     if shared:
         merged = merge_mcp_config(merged, shared, overwrite=False)
@@ -861,12 +729,14 @@ def doctor(  # noqa: PLR0913, C901
         _record('base_template', False, str(exc))
 
     try:
+        assembly = _load_mcp_assembly_or_exit(root=root)
         _resolve_shared_overlay(
             str(root),
             resolved_python,
             shared_config=args.shared_config,
             skip_shared=args.skip_shared,
             profile=args.profile,
+            assembly=assembly,
         )
         _record('shared_overlay', True, 'Shared overlay resolved.')
     except SystemExit as exc:
@@ -1038,8 +908,9 @@ def gate(  # noqa: PLR0913
         script_path=Path(__file__),
     )
 
-    stage_name = _normalize_gate_stage(args.stage)
     root = resolve_repo_root(args.repo_root_path)
+    assembly = _load_mcp_assembly_or_exit(root=root)
+    stage_name = _normalize_gate_stage(args.stage, assembly=assembly)
     root_str = str(root)
     resolved_python = resolve_mcp_python(
         root_str,
@@ -1058,6 +929,7 @@ def gate(  # noqa: PLR0913
         shared_config=args.shared_config,
         skip_shared=args.skip_shared,
         profile=args.profile,
+        assembly=assembly,
     )
     merged: Dict[str, object] = {}
     if shared:
@@ -1065,11 +937,12 @@ def gate(  # noqa: PLR0913
     merged = merge_mcp_config(merged, template, overwrite=True)
     memory_db_issues = _collect_memory_db_path_hygiene_issues(merged, root=root)
 
-    canonical_profile = _canonical_shared_profile(args.profile)
+    canonical_profile = _canonical_shared_profile(args.profile, assembly=assembly)
     required_servers = _resolve_gate_required_servers(
         canonical_profile,
         stage_name,
         args.require_servers,
+        assembly=assembly,
     )
     mcp_servers = _require_mcp_servers_map(merged, source='gate payload')
     available_servers = sorted(mcp_servers.keys())
@@ -1206,6 +1079,7 @@ def _resolve_shared_overlay(
     shared_config: Optional[str],
     skip_shared: bool,
     profile: str,
+    assembly: Optional[McpAssembly] = None,
 ) -> Optional[Dict[str, object]]:
     """Resolve and render a shared MCP overlay from file or profile.
 
@@ -1220,52 +1094,69 @@ def _resolve_shared_overlay(
         Optional[Dict[str, object]]: Rendered shared overlay payload.
 
     Raises:
-        SystemExit: If profile is unknown or shared_config does not exist.
+        SystemExit: If profile is unknown, assembly config is invalid, or shared_config is missing.
     """
     if skip_shared:
         return None
-    normalized_profile = _normalize_shared_profile(profile)
-    if normalized_profile not in _SHARED_PROFILES:
-        allowed = ', '.join(_SHARED_PROFILES)
-        raise SystemExit(f'Unknown MCP profile: {profile}. Allowed: {allowed}.')
+    repo_root_path = Path(repo_root)
+    model = assembly or _load_mcp_assembly_or_exit(root=repo_root_path)
+    normalized_profile = _normalize_shared_profile(profile, assembly=model)
+    model.canonical_profile(normalized_profile)
     if shared_config:
         overlay_path = Path(shared_config).expanduser().resolve()
         if not overlay_path.exists():
             raise SystemExit(f'Shared MCP config not found: {overlay_path}')
         return render_template(overlay_path, repo_root, mcp_python)
-    canonical_profile = _canonical_shared_profile(normalized_profile)
-    return _render_profile_overlay(canonical_profile, repo_root, mcp_python)
+    canonical_profile = _canonical_shared_profile(normalized_profile, assembly=model)
+    return _render_profile_overlay(canonical_profile, repo_root, mcp_python, assembly=model)
 
 
-def _normalize_shared_profile(profile: str) -> str:
+def _load_mcp_assembly_or_exit(*, root: Path) -> McpAssembly:
+    """Load MCP assembly config and translate ConfigError into CLI SystemExit."""
+    try:
+        return load_mcp_assembly(root=root)
+    except ConfigError as exc:
+        raise SystemExit(str(exc)) from exc
+
+
+def _normalize_shared_profile(profile: str, *, assembly: McpAssembly) -> str:
     """Normalize a shared profile value.
 
     Args:
         profile (str): Raw profile value.
 
+        assembly (McpAssembly): Loaded MCP assembly config.
+
     Returns:
         str: Lower-cased profile name, defaulting when missing.
     """
-    return (profile or _SHARED_PROFILE_DEFAULT).strip().lower()
+    return assembly.normalize_profile(profile)
 
 
-def _canonical_shared_profile(profile: str) -> str:
+def _canonical_shared_profile(profile: str, *, assembly: McpAssembly) -> str:
     """Resolve profile aliases to canonical profile names.
 
     Args:
         profile (str): Raw or aliased shared profile value.
 
+        assembly (McpAssembly): Loaded MCP assembly config.
+
     Returns:
         str: Canonical shared profile name.
     """
-    normalized_profile = _normalize_shared_profile(profile)
-    return _SHARED_PROFILE_ALIASES.get(normalized_profile, normalized_profile)
+    normalized_profile = _normalize_shared_profile(profile, assembly=assembly)
+    try:
+        return assembly.canonical_profile(normalized_profile)
+    except ConfigError as exc:
+        raise SystemExit(str(exc)) from exc
 
 
 def _render_profile_overlay(
     profile: str,
     repo_root: str,
     mcp_python: str,
+    *,
+    assembly: McpAssembly,
 ) -> Optional[Dict[str, object]]:
     """Render a canonical shared profile overlay.
 
@@ -1278,17 +1169,16 @@ def _render_profile_overlay(
         Optional[Dict[str, object]]: Rendered overlay payload.
 
     Raises:
-        SystemExit: If profile segment mapping is missing.
+        SystemExit: If profile assembly mapping is invalid.
     """
-    if profile not in _PROFILE_SEGMENTS:
-        raise SystemExit(f'Unknown MCP profile segment map: {profile}.')
-    segments = _PROFILE_SEGMENTS[profile]
+    try:
+        resources = assembly.profile_resources(profile)
+    except ConfigError as exc:
+        raise SystemExit(str(exc)) from exc
     merged: Dict[str, object] = {'mcpServers': {}}
-    for segment in segments:
-        segment_text = _load_profile_segment_text(segment)
-        if not segment_text:
-            continue
-        segment_overlay = render_template_text(segment_text, repo_root, mcp_python)
+    for resource_name in resources:
+        resource_text = _load_component_template_text(resource_name)
+        segment_overlay = render_template_text(resource_text, repo_root, mcp_python)
         merged = merge_mcp_config(merged, segment_overlay, overwrite=True)
     servers = _require_mcp_servers_map(merged, source='profile overlay')
     if not servers:
@@ -1296,32 +1186,27 @@ def _render_profile_overlay(
     return merged
 
 
-def _load_profile_segment_text(segment: str) -> Optional[str]:
-    """Load profile segment template text.
+def _load_component_template_text(resource_name: str) -> str:
+    """Load MCP component template text from pkgdata.
 
     Args:
-        segment (str): Profile segment identifier.
+        resource_name (str): MCP pkgdata template filename.
 
     Returns:
-        Optional[str]: Segment template text when available.
+        str: Template text.
+
+    Raises:
+        SystemExit: If template resource is missing.
     """
-    if segment == _PROFILE_SEGMENT_SHARED:
-        return load_shared_template_text()
-    if segment == _PROFILE_SEGMENT_GITLAB:
-        return load_gitlab_shared_template_text()
-    if segment == _PROFILE_SEGMENT_DOCS:
-        return load_docs_shared_template_text()
-    if segment == _PROFILE_SEGMENT_MEMORY_BASE:
-        return load_memory_base_shared_template_text()
-    if segment == _PROFILE_SEGMENT_MEMORY:
-        return load_memory_shared_template_text()
-    if segment == _PROFILE_SEGMENT_SKILLS:
-        return load_skills_shared_template_text()
-    if segment == _PROFILE_SEGMENT_DATA_PLATFORM:
-        return load_data_platform_shared_template_text()
-    if segment == _PROFILE_SEGMENT_YOUTRACK:
-        return load_youtrack_shared_template_text()
-    return None
+    try:
+        payload = read_mcp_pkgdata_text(
+            resource_name,
+            required=True,
+            missing_prefix='Missing MCP template resource',
+        )
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc
+    return payload or ''
 
 
 def _mcp_available() -> bool:

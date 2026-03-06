@@ -90,7 +90,7 @@ def test_replace_placeholders_recursively():
     assert rendered['env']['UNKNOWN'] == '${UNMAPPED_PLACEHOLDER}'
     assert rendered['env']['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer replace_with_youtrack_token'
     assert rendered['args'][0] == 'localhost:3306/analytics'
-    assert rendered['args'][1] == 'http://127.0.0.1:8081/api/mcp'
+    assert rendered['args'][1] == 'http://127.0.0.1:8081/mcp'
 
 
 def test_sync_examples_writes_and_check_passes(tmp_path: Path):

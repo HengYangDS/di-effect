@@ -36,7 +36,7 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/youtrack/d
 
 1. Create a permanent token in YouTrack (Hub token).
 1. Export:
-   `YOUTRACK_MCP_URL=http://127.0.0.1:8081/api/mcp`
+   `YOUTRACK_MCP_URL=http://127.0.0.1:8081/mcp`
 1. Export:
    `YOUTRACK_MCP_AUTH_HEADER=Bearer <token>`
 1. Install profile:

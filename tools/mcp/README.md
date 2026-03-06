@@ -245,7 +245,7 @@ For role-oriented multi-agent workflows that need issue lifecycle control in You
 - Includes all `agentic-memory` servers plus:
   `youtrack` (remote bridge via `mcp-remote`).
 - Set environment variables before install/smoke:
-  `YOUTRACK_MCP_URL` (for example `http://127.0.0.1:8081/api/mcp`) and
+  `YOUTRACK_MCP_URL` (for example `http://127.0.0.1:8081/mcp`) and
   `YOUTRACK_MCP_AUTH_HEADER` (for example `Bearer <token>`).
 
 ---

@@ -1,0 +1,272 @@
+# ============================================================================
+# MCP Assembly SSOT
+# ============================================================================
+#
+# Goals:
+# - Keep one source of truth for profile composition and stage gate requirements.
+# - Enforce MECE composition: every capability has exactly one selected provider
+#   in each resolved profile (explicit "none" providers are used when needed).
+# - Support safe evolution by editing config only (no Python constant changes).
+
+# Default profile used when `--profile` is omitted.
+default_profile = "default"
+
+# Capability merge order. This defines provider resolution order and override semantics.
+capability_order = [
+  "foundation",
+  "docs",
+  "memory",
+  "skills",
+  "work_tracking",
+  "data_platform",
+]
+
+# Gate stages. Keep in workflow order.
+gate_stages = ["plan", "edit", "validate", "release"]
+
+# Profiles checked by contract scripts by default.
+contract_profiles = [
+  "default",
+  "docs-memory",
+  "agentic-memory",
+  "agentic-team",
+  "data-platform",
+]
+
+# ---------------------------------------------------------------------------
+# Profile Aliases
+# ---------------------------------------------------------------------------
+[aliases]
+agentic-core = "default"
+agentic-verify = "data-platform"
+
+# ---------------------------------------------------------------------------
+# Capabilities (MECE axes)
+# ---------------------------------------------------------------------------
+[capabilities.foundation]
+cardinality = "one"
+description = "Core shared toolchain baseline."
+
+[capabilities.docs]
+cardinality = "optional"
+description = "Documentation retrieval channels."
+
+[capabilities.memory]
+cardinality = "optional"
+description = "Semantic/local memory stack."
+
+[capabilities.skills]
+cardinality = "optional"
+description = "Local skills and curated skills discovery."
+
+[capabilities.work_tracking]
+cardinality = "optional"
+description = "Issue lifecycle and team coordination integrations."
+
+[capabilities.data_platform]
+cardinality = "optional"
+description = "Data-platform connectors for validation workflows."
+
+# ---------------------------------------------------------------------------
+# Components (renderable overlay units)
+# ---------------------------------------------------------------------------
+[components.shared_core]
+resource = "mcp.shared.json"
+servers = [
+  "filesystem",
+  "fetch",
+  "github",
+  "puppeteer",
+  "docker",
+  "sequential-thinking",
+  "everything",
+  "echarts",
+  "desktop-commander",
+]
+description = "Core shared MCP servers."
+
+[components.memory_base]
+resource = "mcp.memory-base.shared.json"
+servers = ["memory", "memory-lite"]
+description = "Fallback memory endpoints shared by baseline profiles."
+
+[components.docs_shared]
+resource = "mcp.docs.shared.json"
+servers = ["context7", "docs-mcp-server"]
+description = "Version-aware docs + local docs endpoint."
+
+[components.memory_semantic]
+resource = "mcp.memory.shared.json"
+servers = ["memory", "memory-local"]
+overrides = ["memory"]
+required_env = ["DATABASE_URL", "REDIS_URL"]
+description = "Semantic memory overlay overriding baseline `memory`."
+
+[components.skills_shared]
+resource = "mcp.skills.shared.json"
+servers = ["local-skills", "skills-search"]
+description = "Local skills loading + curated registry discovery."
+
+[components.data_platform_shared]
+resource = "mcp.data-platform.shared.json"
+servers = ["mysql", "mssql-reader", "duckdb"]
+description = "Data-platform validation connectors."
+
+[components.gitlab_shared]
+resource = "mcp.gitlab.shared.json"
+servers = ["gitlab", "github-official"]
+description = "GitLab-first overlay (optionally with official GitHub MCP server)."
+
+[components.youtrack_shared]
+resource = "mcp.youtrack.shared.json"
+servers = ["youtrack"]
+description = "YouTrack issue lifecycle integration."
+
+# ---------------------------------------------------------------------------
+# Providers (one provider selected per capability)
+# ---------------------------------------------------------------------------
+[providers.foundation.standard]
+components = ["shared_core", "memory_base"]
+description = "Default foundation stack."
+
+[providers.foundation.gitlab_first]
+components = ["gitlab_shared"]
+description = "GitLab-first foundation stack."
+
+[providers.docs.none]
+components = []
+description = "No docs overlay."
+
+[providers.docs.context_local]
+components = ["docs_shared"]
+description = "Context7 + docs-mcp-server overlay."
+
+[providers.memory.none]
+components = []
+description = "No semantic memory overlay."
+
+[providers.memory.semantic_local]
+components = ["memory_semantic"]
+required_env = ["DATABASE_URL", "REDIS_URL"]
+description = "Semantic memory + local persistent memory overlay."
+
+[providers.skills.none]
+components = []
+description = "No skills overlays."
+
+[providers.skills.local]
+components = ["skills_shared"]
+description = "Local skills + skills-search overlays."
+
+[providers.work_tracking.none]
+components = []
+description = "No work tracking overlays."
+
+[providers.work_tracking.youtrack]
+components = ["youtrack_shared"]
+description = "YouTrack overlay."
+
+[providers.data_platform.none]
+components = []
+description = "No data-platform overlays."
+
+[providers.data_platform.db_validation]
+components = ["data_platform_shared"]
+description = "Data-platform validation overlay."
+
+# ---------------------------------------------------------------------------
+# Profiles (canonical composition plans)
+# ---------------------------------------------------------------------------
+[profiles.default]
+description = "Baseline core profile."
+[profiles.default.providers]
+foundation = "standard"
+docs = "none"
+memory = "none"
+skills = "none"
+work_tracking = "none"
+data_platform = "none"
+
+[profiles."gitlab-first"]
+description = "GitLab-first profile."
+[profiles."gitlab-first".providers]
+foundation = "gitlab_first"
+docs = "none"
+memory = "none"
+skills = "none"
+work_tracking = "none"
+data_platform = "none"
+
+[profiles."docs-memory"]
+description = "Docs + semantic memory profile."
+[profiles."docs-memory".providers]
+foundation = "standard"
+docs = "context_local"
+memory = "semantic_local"
+skills = "none"
+work_tracking = "none"
+data_platform = "none"
+
+[profiles."data-platform"]
+description = "Data-platform verification profile."
+[profiles."data-platform".providers]
+foundation = "standard"
+docs = "none"
+memory = "none"
+skills = "none"
+work_tracking = "none"
+data_platform = "db_validation"
+
+[profiles."agentic-memory"]
+extends = "docs-memory"
+description = "Agentic memory profile (docs + semantic memory + skills)."
+[profiles."agentic-memory".providers]
+skills = "local"
+
+[profiles."agentic-team"]
+extends = "agentic-memory"
+description = "Agentic team profile (agentic-memory + YouTrack)."
+[profiles."agentic-team".providers]
+work_tracking = "youtrack"
+
+# ---------------------------------------------------------------------------
+# Gate Requirements
+# ---------------------------------------------------------------------------
+[gate.base]
+plan = ["di-effect-ssot", "di-effect-runbook"]
+edit = ["di-effect-ssot", "filesystem"]
+validate = ["di-effect-ssot", "di-effect-agents"]
+release = ["di-effect-agents", "di-effect-runbook"]
+
+[gate.provider.foundation.gitlab_first]
+plan = ["gitlab"]
+release = ["gitlab"]
+
+[gate.provider.docs.context_local]
+plan = ["context7", "docs-mcp-server"]
+edit = ["context7", "docs-mcp-server"]
+
+[gate.provider.memory.semantic_local]
+plan = ["memory"]
+edit = ["memory"]
+validate = ["memory-local"]
+
+[gate.provider.skills.local]
+plan = ["local-skills", "skills-search"]
+edit = ["local-skills"]
+
+[gate.provider.data_platform.db_validation]
+validate = ["mysql", "mssql-reader", "duckdb"]
+
+[gate.provider.work_tracking.youtrack]
+plan = ["youtrack"]
+edit = ["youtrack"]
+validate = ["youtrack"]
+release = ["youtrack"]
+
+# agentic-memory/team intentionally do not hard-require docs-mcp-server in edit stage.
+[gate.profile."agentic-memory".edit]
+remove = ["docs-mcp-server"]
+
+[gate.profile."agentic-team".edit]
+remove = ["docs-mcp-server"]
