@@ -5,7 +5,6 @@
 # ============================================================================
 
 import asyncio
-import json
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -14,7 +13,6 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION

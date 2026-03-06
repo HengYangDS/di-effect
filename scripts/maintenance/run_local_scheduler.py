@@ -8,8 +8,6 @@ import json
 import os
 import subprocess
 import sys
-import uuid
-import asyncio
 from contextlib import suppress
 from datetime import datetime
 from datetime import timedelta
@@ -913,11 +911,7 @@ def _pid_matches_scheduler_process(pid: int) -> bool:
     module_flag = '-m scripts.maintenance.run_local_scheduler'
     path_posix = 'scripts/maintenance/run_local_scheduler.py'
     path_windows = 'scripts\\maintenance\\run_local_scheduler.py'
-    return (
-        module_flag in command_line
-        or path_posix in command_line
-        or path_windows in command_line
-    )
+    return module_flag in command_line or path_posix in command_line or path_windows in command_line
 
 
 def _read_pid_command_line(pid: int) -> str:

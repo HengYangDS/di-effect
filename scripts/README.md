@@ -82,7 +82,10 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   memory retention maintenance.
 - `scripts/maintenance/run_local_scheduler.py`: run cross-platform local APScheduler loop with
   SQLite jobstore, file lock, heartbeat, and periodic jobs (single-agent cycle, dirty poll,
-  learning tune/ingest/memory maintenance).
+  learning tune/ingest/memory maintenance) plus optional Temporal shadow dispatch for selected
+  jobs.
+- `scripts/maintenance/run_temporal_shadow_worker.py`: run Temporal shadow worker that executes
+  submitted command workflows (`di-effect.shadow.command`) for APScheduler dual-run parity checks.
 - `scripts/maintenance/manage_local_scheduler.py`: explicit local scheduler lifecycle controls
   (`start|stop|status|restart|reap-orphans`) with graceful stop signal, orphan reaping, and
   force-kill fallback.

@@ -12,6 +12,7 @@ import time
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -20,6 +21,10 @@ from typing import Sequence
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -523,6 +528,7 @@ app = typer.Typer(
 
 @app.command()
 def run(  # noqa: PLR0913
+    ctx: typer.Context,
     repo_root_path: Optional[str] = typer.Option(
         None,
         '--repo-root',
@@ -613,8 +619,58 @@ def run(  # noqa: PLR0913
         '--dry-run',
         help='Print planned commands without executing them.',
     ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run workspace bootstrap steps."""
+    args = SimpleNamespace(
+        repo_root_path=repo_root_path,
+        env_file=env_file,
+        compose_file=compose_file,
+        mcp_profile=mcp_profile,
+        start_youtrack=start_youtrack,
+        wait_for_youtrack=wait_for_youtrack,
+        youtrack_wait_seconds=youtrack_wait_seconds,
+        install_mcp=install_mcp,
+        run_mcp_gates=run_mcp_gates,
+        write_role_matrix=write_role_matrix,
+        role_matrix_template=role_matrix_template,
+        role_matrix_output=role_matrix_output,
+        install_curated_skills=install_curated_skills,
+        curated_skills=curated_skills,
+        curated_skill_list_file=curated_skill_list_file,
+        skill_installer_script=skill_installer_script,
+        skills_dest=skills_dest,
+        dry_run=dry_run,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    repo_root_path = args.repo_root_path
+    env_file = args.env_file
+    compose_file = args.compose_file
+    mcp_profile = args.mcp_profile
+    start_youtrack = args.start_youtrack
+    wait_for_youtrack = args.wait_for_youtrack
+    youtrack_wait_seconds = args.youtrack_wait_seconds
+    install_mcp = args.install_mcp
+    run_mcp_gates = args.run_mcp_gates
+    write_role_matrix = args.write_role_matrix
+    role_matrix_template = args.role_matrix_template
+    role_matrix_output = args.role_matrix_output
+    install_curated_skills = args.install_curated_skills
+    curated_skills = args.curated_skills
+    curated_skill_list_file = args.curated_skill_list_file
+    skill_installer_script = args.skill_installer_script
+    skills_dest = args.skills_dest
+    dry_run = args.dry_run
+
     root = _resolve_repo_root(repo_root_path)
     emit_line(f'Repository root: {root}')
     resolved_mcp_profile = _resolve_mcp_profile(mcp_profile, root=root)

@@ -55,6 +55,8 @@ Scheduler jobs (current):
 - `single_agent_cycle`
 - `dirty_poll`
 - `learning_tune`
+- Temporal shadow dispatch lane (default scoped to `dirty_poll`) writes
+  `var/artifacts/autonomy/temporal_shadow_dispatch.jsonl`.
 
 ---
 

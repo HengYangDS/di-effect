@@ -78,6 +78,7 @@ Shadow stack control:
 
 - Compose stack: `tools/autonomy/docker-compose.temporal-shadow.yml`.
 - Lifecycle CLI: `python -m scripts.maintenance.manage_temporal_shadow start|stop|status|doctor|recover`.
+- Worker lane: `python -m scripts.maintenance.run_temporal_shadow_worker` (`di-effect.shadow.command` queue).
 - Convenience commands: `just temporal-shadow-start`, `just temporal-shadow-doctor`.
 
 ---

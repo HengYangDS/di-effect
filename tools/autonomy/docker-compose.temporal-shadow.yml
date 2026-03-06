@@ -1,5 +1,29 @@
 name: di-effect-temporal-shadow
 
+x-autonomy-build: &autonomy-build
+  image: di-effect-autonomy-gate:local
+  build:
+    context: ../..
+    dockerfile: tools/autonomy/Dockerfile
+
+x-autonomy-common: &autonomy-common
+  <<: *autonomy-build
+  init: true
+  restart: unless-stopped
+  working_dir: /workspace
+  environment:
+    AUTONOMY_REPO_ROOT: /workspace
+    PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+    DI_EFFECT_RUNTIME_SCOPE: docker
+    DI_EFFECT_IN_DOCKER_GATE: "1"
+  volumes:
+  - ../../:/workspace
+
+x-temporal-worker-resources: &temporal-worker-resources
+  cpus: ${TEMPORAL_SHADOW_WORKER_CPUS:-1.00}
+  mem_limit: ${TEMPORAL_SHADOW_WORKER_MEM_LIMIT:-1g}
+  mem_reservation: ${TEMPORAL_SHADOW_WORKER_MEM_RESERVATION:-256m}
+
 services:
   temporal-postgres:
     image: postgres:16-alpine
@@ -46,6 +70,23 @@ services:
       TEMPORAL_CORS_ORIGINS: ${TEMPORAL_SHADOW_UI_CORS_ORIGINS:-http://localhost:8233}
     ports:
     - ${TEMPORAL_SHADOW_UI_PORT:-8233}:8080
+
+  temporal-shadow-worker:
+    <<: [*autonomy-common, *temporal-worker-resources]
+    depends_on:
+      temporal:
+        condition: service_started
+    command:
+    - /bin/bash
+    - -lc
+    - >-
+      python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('temporalio') else 1)"
+      || pip install --user "temporalio>=1.8,<2";
+      python -m scripts.maintenance.run_temporal_shadow_worker
+      --address "${TEMPORAL_SHADOW_WORKER_ADDRESS:-temporal:7233}"
+      --namespace "${TEMPORAL_SHADOW_NAMESPACE:-default}"
+      --task-queue "${TEMPORAL_SHADOW_TASK_QUEUE:-di-effect-shadow}"
+      --activity-timeout-seconds "${TEMPORAL_SHADOW_ACTIVITY_TIMEOUT_SECONDS:-1800}"
 
 volumes:
   temporal_shadow_postgres_data: {}

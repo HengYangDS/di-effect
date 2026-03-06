@@ -737,4 +737,5 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
-if __name__ == '_
+if __name__ == '__main__':
+    raise SystemExit(run_app(app))

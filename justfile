@@ -534,6 +534,9 @@ temporal-shadow-status:
 temporal-shadow-doctor:
     python -m scripts.maintenance.manage_temporal_shadow doctor --require-running --require-healthy
 
+temporal-shadow-recover:
+    python -m scripts.maintenance.manage_temporal_shadow recover
+
 # ==============================================================================
 # Container CI Parity
 # ==============================================================================

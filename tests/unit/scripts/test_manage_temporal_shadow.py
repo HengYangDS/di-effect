@@ -9,7 +9,6 @@ from types import SimpleNamespace
 
 from scripts.maintenance import manage_temporal_shadow as module
 
-
 # ============================================================================
 # Tests
 # ============================================================================
@@ -21,6 +20,7 @@ def test_resolve_required_services_includes_defaults() -> None:
     assert 'custom' in services
     assert 'temporal-postgres' in services
     assert 'temporal-ui' in services
+    assert 'temporal-shadow-worker' in services
 
 
 def test_collect_status_aggregates_running_and_healthy(monkeypatch) -> None:
@@ -37,7 +37,12 @@ def test_collect_status_aggregates_running_and_healthy(monkeypatch) -> None:
         compose_file=Path('docker-compose.yml'),
         env_file=None,
         project_name='demo',
-        required_services=['temporal-postgres', 'temporal', 'temporal-ui'],
+        required_services=[
+            'temporal-postgres',
+            'temporal',
+            'temporal-ui',
+            'temporal-shadow-worker',
+        ],
         timeout_seconds=10,
     )
     assert status['all_required_running'] is True
@@ -99,7 +104,12 @@ def test_dispatch_start_fails_when_required_services_not_ready(monkeypatch, tmp_
         compose_file=compose_file,
         env_file=None,
         project_name='demo',
-        required_services=['temporal-postgres', 'temporal', 'temporal-ui'],
+        required_services=[
+            'temporal-postgres',
+            'temporal',
+            'temporal-ui',
+            'temporal-shadow-worker',
+        ],
         timeout_seconds=5,
     )
     assert payload['exit_code'] == 1
@@ -138,7 +148,7 @@ def test_run_returns_nonzero_when_doctor_report_unhealthy(monkeypatch, tmp_path:
         compose_file='docker-compose.yml',
         env_file='',
         project_name='demo',
-        required_services='temporal-postgres,temporal,temporal-ui',
+        required_services='temporal-postgres,temporal,temporal-ui,temporal-shadow-worker',
         report_path='temporal-shadow-report.json',
         docker_timeout_seconds=10,
         require_running=True,

@@ -8,6 +8,20 @@ INTERVAL_MINUTES="${AUTONOMY_INTERVAL_MINUTES:-30}"
 HEARTBEAT_SECONDS="${AUTONOMY_HEARTBEAT_SECONDS:-45}"
 DIRTY_POLL_MINUTES="${AUTONOMY_DIRTY_POLL_MINUTES:-10}"
 LEARNING_MINUTES="${AUTONOMY_LEARNING_MINUTES:-180}"
+TEMPORAL_SHADOW_ENABLED="${AUTONOMY_TEMPORAL_SHADOW_ENABLED:-true}"
+TEMPORAL_SHADOW_JOBS="${AUTONOMY_TEMPORAL_SHADOW_JOBS:-dirty_poll}"
+TEMPORAL_SHADOW_ADDRESS="${AUTONOMY_TEMPORAL_SHADOW_ADDRESS:-host.docker.internal:7233}"
+TEMPORAL_SHADOW_NAMESPACE="${AUTONOMY_TEMPORAL_SHADOW_NAMESPACE:-default}"
+TEMPORAL_SHADOW_TASK_QUEUE="${AUTONOMY_TEMPORAL_SHADOW_TASK_QUEUE:-di-effect-shadow}"
+TEMPORAL_SHADOW_EXECUTION_TIMEOUT_SECONDS="${AUTONOMY_TEMPORAL_SHADOW_EXECUTION_TIMEOUT_SECONDS:-1800}"
+TEMPORAL_SHADOW_START_TIMEOUT_SECONDS="${AUTONOMY_TEMPORAL_SHADOW_START_TIMEOUT_SECONDS:-10}"
+
+TEMPORAL_SHADOW_FLAG="--no-temporal-shadow-enabled"
+case "$(printf '%s' "${TEMPORAL_SHADOW_ENABLED}" | tr '[:upper:]' '[:lower:]')" in
+  1|true|yes|on)
+    TEMPORAL_SHADOW_FLAG="--temporal-shadow-enabled"
+    ;;
+esac
 
 exec python -m scripts.maintenance.run_local_scheduler \
   --profile "${PROFILE}" \
@@ -16,4 +30,11 @@ exec python -m scripts.maintenance.run_local_scheduler \
   --interval-minutes "${INTERVAL_MINUTES}" \
   --heartbeat-seconds "${HEARTBEAT_SECONDS}" \
   --dirty-poll-minutes "${DIRTY_POLL_MINUTES}" \
-  --learning-minutes "${LEARNING_MINUTES}"
+  --learning-minutes "${LEARNING_MINUTES}" \
+  "${TEMPORAL_SHADOW_FLAG}" \
+  --temporal-shadow-jobs "${TEMPORAL_SHADOW_JOBS}" \
+  --temporal-shadow-address "${TEMPORAL_SHADOW_ADDRESS}" \
+  --temporal-shadow-namespace "${TEMPORAL_SHADOW_NAMESPACE}" \
+  --temporal-shadow-task-queue "${TEMPORAL_SHADOW_TASK_QUEUE}" \
+  --temporal-shadow-execution-timeout-seconds "${TEMPORAL_SHADOW_EXECUTION_TIMEOUT_SECONDS}" \
+  --temporal-shadow-start-timeout-seconds "${TEMPORAL_SHADOW_START_TIMEOUT_SECONDS}"
