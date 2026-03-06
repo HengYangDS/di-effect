@@ -20,6 +20,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.paths import resolve_repo_root
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
@@ -32,10 +33,18 @@ DEFAULT_PROFILE = 'default'
 DEFAULT_TIMEOUT = 20
 DEFAULT_INSPECTOR_PACKAGE = '@modelcontextprotocol/inspector'
 DEFAULT_INSPECTOR_TIMEOUT = 60
-PROFILE_HELP = (
-    'Shared overlay profile: default/agentic-core, gitlab-first, '
-    'docs-memory, data-platform/agentic-verify, agentic-memory, or agentic-team.'
-)
+
+
+def _build_profile_help() -> str:
+    try:
+        assembly = load_mcp_assembly(root=resolve_repo_root(None))
+        profiles = ', '.join(assembly.available_profiles())
+        return f'Shared overlay profile: {profiles}.'
+    except Exception:
+        return 'Shared overlay profile name.'
+
+
+PROFILE_HELP = _build_profile_help()
 
 # ============================================================================
 # CLI

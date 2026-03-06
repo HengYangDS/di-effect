@@ -935,6 +935,7 @@ def gate(  # noqa: PLR0913
     if shared:
         merged = merge_mcp_config(merged, shared, overwrite=False)
     merged = merge_mcp_config(merged, template, overwrite=True)
+    _assert_no_unresolved_template_vars(merged, source='gate payload')
     memory_db_issues = _collect_memory_db_path_hygiene_issues(merged, root=root)
 
     canonical_profile = _canonical_shared_profile(args.profile, assembly=assembly)
@@ -980,6 +981,183 @@ def gate(  # noqa: PLR0913
             emit_line('MCP gate invalid servers:', ', '.join(invalid_servers))
         if memory_db_issues:
             emit_line('MCP gate memory db issues:', '; '.join(memory_db_issues))
+    return 0 if ok else 1
+
+
+@app.command('explain-profile')
+def explain_profile(
+    ctx: typer.Context,
+    repo_root_path: Optional[str] = typer.Option(
+        None,
+        '--repo-root',
+        help='Repository root (defaults to auto-detected).',
+    ),
+    profile: str = typer.Option(
+        _SHARED_PROFILE_DEFAULT,
+        '--profile',
+        help=_PROFILE_HELP,
+    ),
+    json_output: bool = typer.Option(
+        False,
+        '--json',
+        help='Emit profile explanation as JSON.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Explain MCP profile composition from assembly config."""
+    args = SimpleNamespace(
+        repo_root_path=repo_root_path,
+        profile=profile,
+        json_output=json_output,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = resolve_repo_root(args.repo_root_path)
+    assembly = _load_mcp_assembly_or_exit(root=root)
+    try:
+        payload = assembly.explain_profile(args.profile)
+    except ConfigError as exc:
+        raise SystemExit(str(exc)) from exc
+
+    if args.json_output:
+        emit_line(json.dumps(payload, indent=2), flush=True)
+        return 0
+
+    emit_line('MCP profile:', payload['canonical_profile'])
+    aliases = payload['aliases']
+    emit_line('aliases:', ', '.join(aliases) if aliases else '(none)')
+    emit_line('description:', payload['description'] or '(none)')
+    emit_line('providers:')
+    for capability_name, provider_name in payload['provider_selection'].items():
+        emit_line(f'- {capability_name}: {provider_name}')
+    emit_line('components:')
+    for component in payload['components']:
+        servers = ', '.join(component['servers']) if component['servers'] else '(none)'
+        emit_line(f'- {component["name"]}: {component["resource"]} -> {servers}')
+    required_env = payload['required_env']
+    emit_line('required_env:', ', '.join(required_env) if required_env else '(none)')
+    emit_line('gate_required:')
+    for stage_name, names in payload['gate_required_by_stage'].items():
+        emit_line(f'- {stage_name}: {", ".join(names)}')
+    return 0
+
+
+@app.command('validate-assembly')
+def validate_assembly(
+    ctx: typer.Context,
+    repo_root_path: Optional[str] = typer.Option(
+        None,
+        '--repo-root',
+        help='Repository root (defaults to auto-detected).',
+    ),
+    profile: Optional[str] = typer.Option(
+        None,
+        '--profile',
+        help='Optional profile to validate (default: validate all canonical profiles).',
+    ),
+    check_env: bool = typer.Option(
+        False,
+        '--check-env',
+        help='Validate required environment variables for selected profile(s).',
+    ),
+    json_output: bool = typer.Option(
+        False,
+        '--json',
+        help='Emit assembly diagnostics as JSON.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Validate MCP assembly schema and profile resolution integrity."""
+    args = SimpleNamespace(
+        repo_root_path=repo_root_path,
+        profile=profile,
+        check_env=check_env,
+        json_output=json_output,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = resolve_repo_root(args.repo_root_path)
+    assembly = _load_mcp_assembly_or_exit(root=root)
+    issues: List[str] = []
+    missing_env: Dict[str, List[str]] = {}
+
+    for component_name, component in sorted(assembly.components.items()):
+        try:
+            read_mcp_pkgdata_text(
+                str(component['resource']),
+                required=True,
+                missing_prefix='Missing MCP template resource',
+            )
+        except FileNotFoundError as exc:
+            issues.append(f'{component_name}: {exc}')
+
+    if args.profile:
+        try:
+            selected_profiles = [assembly.canonical_profile(args.profile)]
+        except ConfigError as exc:
+            raise SystemExit(str(exc)) from exc
+    else:
+        selected_profiles = list(assembly.profiles.keys())
+
+    if args.check_env:
+        for profile_name in selected_profiles:
+            missing = []
+            for env_name in assembly.profile_required_env(profile_name):
+                raw = os.environ.get(env_name)
+                if raw is None or not raw.strip():
+                    missing.append(env_name)
+            if missing:
+                missing_env[profile_name] = sorted(missing)
+
+    ok = not issues and not missing_env
+    payload = {
+        'ok': ok,
+        'repo_root': str(root),
+        'default_profile': assembly.default_profile,
+        'capabilities': list(assembly.capability_order),
+        'gate_stages': list(assembly.gate_stages),
+        'canonical_profiles': list(assembly.profiles.keys()),
+        'aliases': dict(assembly.aliases),
+        'contract_profiles': list(assembly.contract_profiles),
+        'selected_profiles': selected_profiles,
+        'issues': issues,
+        'missing_env': missing_env,
+    }
+
+    if args.json_output:
+        emit_line(json.dumps(payload, indent=2), flush=True)
+    else:
+        emit_line('MCP assembly status:', 'ok' if ok else 'failed')
+        emit_line('default_profile:', assembly.default_profile)
+        emit_line('capabilities:', ', '.join(assembly.capability_order))
+        emit_line('canonical_profiles:', ', '.join(assembly.profiles.keys()))
+        if assembly.aliases:
+            aliases = ', '.join([f'{key}->{value}' for key, value in sorted(assembly.aliases.items())])
+            emit_line('aliases:', aliases)
+        if issues:
+            emit_line('assembly issues:')
+            for item in issues:
+                emit_line(f'- {item}')
+        if missing_env:
+            emit_line('missing required env:')
+            for profile_name, names in sorted(missing_env.items()):
+                emit_line(f'- {profile_name}: {", ".join(names)}')
     return 0 if ok else 1
 
 
@@ -1101,7 +1279,10 @@ def _resolve_shared_overlay(
     repo_root_path = Path(repo_root)
     model = assembly or _load_mcp_assembly_or_exit(root=repo_root_path)
     normalized_profile = _normalize_shared_profile(profile, assembly=model)
-    model.canonical_profile(normalized_profile)
+    try:
+        model.canonical_profile(normalized_profile)
+    except ConfigError as exc:
+        raise SystemExit(str(exc)) from exc
     if shared_config:
         overlay_path = Path(shared_config).expanduser().resolve()
         if not overlay_path.exists():
@@ -1423,11 +1604,13 @@ def _collect_memory_db_path_hygiene_issues(
     return []
 
 
-def _normalize_gate_stage(stage: str) -> str:
+def _normalize_gate_stage(stage: str, *, assembly: McpAssembly) -> str:
     """Normalize and validate MCP gate stage values.
 
     Args:
         stage (str): Raw gate stage value.
+
+        assembly (McpAssembly): Loaded MCP assembly config.
 
     Returns:
         str: Normalized gate stage.
@@ -1436,8 +1619,8 @@ def _normalize_gate_stage(stage: str) -> str:
         SystemExit: If stage is not recognized.
     """
     normalized_stage = (stage or _GATE_STAGE_VALIDATE).strip().lower()
-    if normalized_stage not in _GATE_STAGES:
-        allowed = ', '.join(_GATE_STAGES)
+    if normalized_stage not in assembly.gate_stages:
+        allowed = ', '.join(assembly.gate_stages)
         raise SystemExit(f'Unknown MCP gate stage: {stage}. Allowed: {allowed}.')
     return normalized_stage
 
@@ -1446,6 +1629,8 @@ def _resolve_gate_required_servers(
     profile: str,
     stage: str,
     extra_required: Optional[str],
+    *,
+    assembly: Optional[McpAssembly] = None,
 ) -> List[str]:
     """Resolve required server names for a gate run.
 
@@ -1454,31 +1639,25 @@ def _resolve_gate_required_servers(
         stage (str): Normalized gate stage.
         extra_required (Optional[str]): Extra comma-separated required servers.
 
+        assembly (Optional[McpAssembly]): Loaded MCP assembly config.
+
     Returns:
         List[str]: Ordered unique required servers.
 
     Raises:
         SystemExit: If stage/profile keys are unknown.
     """
-    canonical_profile = _canonical_shared_profile(profile)
-    if stage not in _GATE_STAGE_REQUIRED:
-        raise SystemExit(f'Unknown MCP gate stage: {stage}.')
-    if canonical_profile not in _GATE_PROFILE_STAGE_REQUIRED:
-        raise SystemExit(f'Unknown MCP gate profile: {canonical_profile}.')
-    required: List[str] = []
-    required.extend(list(_GATE_STAGE_REQUIRED[stage]))
-    profile_required = _GATE_PROFILE_STAGE_REQUIRED[canonical_profile]
-    if stage in profile_required:
-        required.extend(list(profile_required[stage]))
-    required.extend(_parse_csv(extra_required))
-    deduped: List[str] = []
-    seen = set()
-    for server_name in required:
-        if server_name in seen:
-            continue
-        seen.add(server_name)
-        deduped.append(server_name)
-    return deduped
+    model = assembly or _load_mcp_assembly_or_exit(root=resolve_repo_root(None))
+    canonical_profile = _canonical_shared_profile(profile, assembly=model)
+    try:
+        required = model.resolve_gate_required_servers(
+            canonical_profile,
+            stage,
+            extra_required=_parse_csv(extra_required),
+        )
+    except ConfigError as exc:
+        raise SystemExit(str(exc)) from exc
+    return list(required)
 
 
 def _resolve_gate_invalid_servers(
@@ -1595,6 +1774,7 @@ def _should_enable_all_pycharm_servers(
     shared: Optional[Dict[str, object]],
     shared_config: Optional[str],
     profile: str,
+    assembly: McpAssembly,
 ) -> bool:
     """Return whether install should auto-enable all PyCharm MCP servers.
 
@@ -1603,6 +1783,7 @@ def _should_enable_all_pycharm_servers(
         shared (Optional[Dict[str, object]]): Resolved shared overlay payload.
         shared_config (Optional[str]): Explicit shared config override path.
         profile (str): Selected shared profile.
+        assembly (McpAssembly): Loaded MCP assembly config.
 
     Returns:
         bool: True when all merged servers should be enabled in PyCharm by default.
@@ -1613,8 +1794,8 @@ def _should_enable_all_pycharm_servers(
         return False
     if shared_config:
         return True
-    canonical_profile = _canonical_shared_profile(profile)
-    return canonical_profile != _SHARED_PROFILE_DEFAULT
+    canonical_profile = _canonical_shared_profile(profile, assembly=assembly)
+    return not assembly.is_default_profile(canonical_profile)
 
 
 def _run_cli(argv: Optional[List[str]] = None, *, prog_name: Optional[str] = None) -> int:

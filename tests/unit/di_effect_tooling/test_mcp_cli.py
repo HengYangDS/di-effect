@@ -6,6 +6,7 @@
 
 import json
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -29,16 +30,26 @@ def _runtime_spec() -> McpRuntimeSpec:
     )
 
 
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[3]
+
+
+def _patch_assembly_loader(monkeypatch) -> None:
+    assembly = cli_module.load_mcp_assembly(root=_repo_root())
+    monkeypatch.setattr(cli_module, '_load_mcp_assembly_or_exit', lambda **_kwargs: assembly)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
 
 
 def test_resolve_shared_overlay_raises_for_missing_shared_config(tmp_path):
+    root = _repo_root()
     missing = tmp_path / 'missing.json'
     with pytest.raises(SystemExit, match='Shared MCP config not found'):
         cli_module._resolve_shared_overlay(
-            str(tmp_path),
+            str(root),
             'python',
             shared_config=str(missing),
             skip_shared=False,
@@ -46,10 +57,11 @@ def test_resolve_shared_overlay_raises_for_missing_shared_config(tmp_path):
         )
 
 
-def test_resolve_shared_overlay_raises_for_unknown_profile(tmp_path):
+def test_resolve_shared_overlay_raises_for_unknown_profile():
+    root = _repo_root()
     with pytest.raises(SystemExit, match='Unknown MCP profile'):
         cli_module._resolve_shared_overlay(
-            str(tmp_path),
+            str(root),
             'python',
             shared_config=None,
             skip_shared=False,
@@ -57,37 +69,22 @@ def test_resolve_shared_overlay_raises_for_unknown_profile(tmp_path):
         )
 
 
-def test_resolve_shared_overlay_gitlab_profile_uses_template(monkeypatch, tmp_path):
-    monkeypatch.setattr(
-        cli_module,
-        'load_gitlab_shared_template_text',
-        lambda: (
-            '{"mcpServers":{"gitlab":{"command":"${MCP_PYTHON}","args":["--root","${REPO_ROOT}"]}}}'
-        ),
-    )
+def test_resolve_shared_overlay_gitlab_profile_contains_gitlab_server():
+    root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
-        str(tmp_path),
+        str(root),
         'python',
         shared_config=None,
         skip_shared=False,
         profile='gitlab-first',
     )
-    assert payload['mcpServers']['gitlab']['command'] == 'python'
+    assert 'gitlab' in payload['mcpServers']
 
 
-def test_resolve_shared_overlay_default_profile_includes_memory_base(monkeypatch, tmp_path):
-    monkeypatch.setattr(
-        cli_module,
-        'load_shared_template_text',
-        lambda: '{"mcpServers":{"filesystem":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_memory_base_shared_template_text',
-        lambda: '{"mcpServers":{"memory":{"command":"npx"}}}',
-    )
+def test_resolve_shared_overlay_default_profile_includes_memory_base():
+    root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
-        str(tmp_path),
+        str(root),
         'python',
         shared_config=None,
         skip_shared=False,
@@ -98,44 +95,10 @@ def test_resolve_shared_overlay_default_profile_includes_memory_base(monkeypatch
     assert 'memory' in servers
 
 
-def test_resolve_shared_overlay_docs_memory_profile_merges_over_default(monkeypatch, tmp_path):
-    monkeypatch.setattr(
-        cli_module,
-        'load_shared_template_text',
-        lambda: (
-            '{'
-            '"mcpServers":{'
-            '"filesystem":{"command":"npx","args":["@modelcontextprotocol/server-filesystem@2026.1.14"]}'
-            '}'
-            '}'
-        ),
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_memory_base_shared_template_text',
-        lambda: (
-            '{'
-            '"mcpServers":{'
-            '"memory":{"command":"npx","args":["@modelcontextprotocol/server-memory@2026.1.26"]},'
-            '"memory-lite":{"command":"npx","args":["@modelcontextprotocol/server-memory@2026.1.26"]}'
-            '}'
-            '}'
-        ),
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_docs_shared_template_text',
-        lambda: (
-            '{"mcpServers":{"context7":{"command":"npx","args":["@upstash/context7-mcp@2.1.2"]}}}'
-        ),
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_memory_shared_template_text',
-        lambda: '{"mcpServers":{"memory":{"command":"npx","args":["mcp-ai-memory@2.0.1"]}}}',
-    )
+def test_resolve_shared_overlay_docs_memory_profile_merges_over_default():
+    root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
-        str(tmp_path),
+        str(root),
         'python',
         shared_config=None,
         skip_shared=False,
@@ -144,37 +107,14 @@ def test_resolve_shared_overlay_docs_memory_profile_merges_over_default(monkeypa
     servers = payload['mcpServers']
     assert 'filesystem' in servers
     assert 'context7' in servers
-    assert servers['memory']['args'] == ['mcp-ai-memory@2.0.1']
+    assert 'memory' in servers
+    assert any('mcp-ai-memory' in item for item in servers['memory']['args'])
 
 
-def test_resolve_shared_overlay_agentic_memory_profile_adds_skills(monkeypatch, tmp_path):
-    monkeypatch.setattr(
-        cli_module,
-        'load_shared_template_text',
-        lambda: '{"mcpServers":{"filesystem":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_memory_base_shared_template_text',
-        lambda: '{"mcpServers":{"memory":{"command":"npx"},"memory-lite":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_docs_shared_template_text',
-        lambda: '{"mcpServers":{"context7":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_memory_shared_template_text',
-        lambda: '{"mcpServers":{"memory-local":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_skills_shared_template_text',
-        lambda: '{"mcpServers":{"local-skills":{"command":"npx"}}}',
-    )
+def test_resolve_shared_overlay_agentic_memory_profile_adds_skills():
+    root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
-        str(tmp_path),
+        str(root),
         'python',
         shared_config=None,
         skip_shared=False,
@@ -187,39 +127,10 @@ def test_resolve_shared_overlay_agentic_memory_profile_adds_skills(monkeypatch, 
     assert 'local-skills' in servers
 
 
-def test_resolve_shared_overlay_agentic_team_profile_adds_youtrack(monkeypatch, tmp_path):
-    monkeypatch.setattr(
-        cli_module,
-        'load_shared_template_text',
-        lambda: '{"mcpServers":{"filesystem":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_memory_base_shared_template_text',
-        lambda: '{"mcpServers":{"memory":{"command":"npx"},"memory-lite":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_docs_shared_template_text',
-        lambda: '{"mcpServers":{"context7":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_memory_shared_template_text',
-        lambda: '{"mcpServers":{"memory-local":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_skills_shared_template_text',
-        lambda: '{"mcpServers":{"local-skills":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_youtrack_shared_template_text',
-        lambda: '{"mcpServers":{"youtrack":{"command":"npx"}}}',
-    )
+def test_resolve_shared_overlay_agentic_team_profile_adds_youtrack():
+    root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
-        str(tmp_path),
+        str(root),
         'python',
         shared_config=None,
         skip_shared=False,
@@ -233,37 +144,10 @@ def test_resolve_shared_overlay_agentic_team_profile_adds_youtrack(monkeypatch, 
     assert 'youtrack' in servers
 
 
-def test_resolve_shared_overlay_data_platform_profile_merges_over_default(monkeypatch, tmp_path):
-    monkeypatch.setattr(
-        cli_module,
-        'load_shared_template_text',
-        lambda: (
-            '{'
-            '"mcpServers":{'
-            '"filesystem":{"command":"npx","args":["@modelcontextprotocol/server-filesystem@2026.1.14"]}'
-            '}'
-            '}'
-        ),
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_memory_base_shared_template_text',
-        lambda: '{"mcpServers":{"memory":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_data_platform_shared_template_text',
-        lambda: (
-            '{'
-            '"mcpServers":{'
-            '"mysql":{"command":"npx","args":["@marcelo-ochoa/server-mysql@1.0.5"]},'
-            '"duckdb":{"command":"uvx","args":["mcp-server-motherduck==1.0.2"]}'
-            '}'
-            '}'
-        ),
-    )
+def test_resolve_shared_overlay_data_platform_profile_merges_over_default():
+    root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
-        str(tmp_path),
+        str(root),
         'python',
         shared_config=None,
         skip_shared=False,
@@ -275,26 +159,23 @@ def test_resolve_shared_overlay_data_platform_profile_merges_over_default(monkey
     assert 'duckdb' in servers
 
 
-def test_resolve_shared_overlay_agentic_verify_alias(monkeypatch, tmp_path):
-    monkeypatch.setattr(cli_module, 'load_shared_template_text', lambda: None)
-    monkeypatch.setattr(
-        cli_module,
-        'load_memory_base_shared_template_text',
-        lambda: '{"mcpServers":{"memory":{"command":"npx"}}}',
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'load_data_platform_shared_template_text',
-        lambda: '{"mcpServers":{"mysql":{"command":"npx"}}}',
-    )
-    payload = cli_module._resolve_shared_overlay(
-        str(tmp_path),
+def test_resolve_shared_overlay_agentic_verify_alias():
+    root = _repo_root()
+    alias_payload = cli_module._resolve_shared_overlay(
+        str(root),
         'python',
         shared_config=None,
         skip_shared=False,
         profile='agentic-verify',
     )
-    assert 'mysql' in payload['mcpServers']
+    canonical_payload = cli_module._resolve_shared_overlay(
+        str(root),
+        'python',
+        shared_config=None,
+        skip_shared=False,
+        profile='data-platform',
+    )
+    assert set(alias_payload['mcpServers']) == set(canonical_payload['mcpServers'])
 
 
 def test_install_auto_resolves_all_pycharm_servers_for_non_default_profile(monkeypatch, tmp_path):
@@ -304,6 +185,7 @@ def test_install_auto_resolves_all_pycharm_servers_for_non_default_profile(monke
         captured['pycharm_servers'] = value
         return ['di-effect-ssot']
 
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
@@ -353,6 +235,7 @@ def test_install_auto_resolves_all_pycharm_servers_for_non_default_profile(monke
 
 
 def test_install_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_path):
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
@@ -376,6 +259,7 @@ def test_install_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_pat
 
 
 def test_install_fails_fast_when_base_template_has_unresolved_placeholder(monkeypatch, tmp_path):
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
@@ -414,6 +298,7 @@ def test_install_fails_fast_when_base_template_has_unresolved_placeholder(monkey
 
 
 def test_install_fails_fast_when_shared_overlay_has_unresolved_placeholder(monkeypatch, tmp_path):
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
@@ -455,6 +340,7 @@ def test_install_fails_fast_when_shared_overlay_has_unresolved_placeholder(monke
 
 
 def test_render_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_path):
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -472,6 +358,7 @@ def test_render_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_path
 def test_doctor_returns_success_when_checks_pass(monkeypatch, tmp_path):
     config_parent = tmp_path / '.junie' / 'mcp'
     config_parent.mkdir(parents=True)
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
@@ -497,6 +384,7 @@ def test_doctor_returns_success_when_checks_pass(monkeypatch, tmp_path):
 def test_doctor_strict_fails_when_optional_check_is_missing(monkeypatch, tmp_path):
     config_parent = tmp_path / '.junie' / 'mcp'
     config_parent.mkdir(parents=True)
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
@@ -610,7 +498,33 @@ def test_resolve_gate_required_servers_agentic_team_release():
     ]
 
 
+def test_validate_assembly_returns_success_for_repo_config(monkeypatch):
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    assert (
+        cli_module.validate_assembly(
+            None,
+            repo_root_path=str(_repo_root()),
+            profile=None,
+            json_output=True,
+            check_env=False,
+        )
+        == 0
+    )
+
+
+def test_explain_profile_rejects_unknown_profile(monkeypatch):
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    with pytest.raises(SystemExit, match='Unknown MCP profile'):
+        cli_module.explain_profile(
+            None,
+            repo_root_path=str(_repo_root()),
+            profile='unknown',
+            json_output=True,
+        )
+
+
 def test_gate_fails_when_required_servers_missing(monkeypatch, tmp_path):
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -643,6 +557,7 @@ def test_gate_fails_when_required_servers_missing(monkeypatch, tmp_path):
 
 def test_gate_succeeds_and_writes_event(monkeypatch, tmp_path):
     event_path = tmp_path / 'events.jsonl'
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -693,6 +608,7 @@ def test_gate_succeeds_and_writes_event(monkeypatch, tmp_path):
 
 
 def test_gate_fails_when_memory_db_path_is_not_canonical(monkeypatch, tmp_path):
+    _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')

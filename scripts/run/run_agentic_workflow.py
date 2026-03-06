@@ -23,6 +23,7 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
@@ -70,7 +71,7 @@ _MCP_PROFILE_MAP = {
     'standard': 'agentic-memory',
     'hardening': 'agentic-memory',
 }
-_MCP_ALLOWED_PROFILES = {
+_MCP_ALLOWED_PROFILES_FALLBACK = {
     'default',
     'agentic-core',
     'gitlab-first',
@@ -220,10 +221,7 @@ def run(  # noqa: PLR0913
     mcp_profile: Optional[str] = typer.Option(
         _DEFAULTS.mcp_profile,
         '--mcp-profile',
-        help=(
-            'MCP gate profile override: default/agentic-core, gitlab-first, docs-memory, '
-            'data-platform/agentic-verify, agentic-memory, or agentic-team.'
-        ),
+        help='MCP gate profile override (see `di_effect_tooling.mcp validate-assembly --json`).',
     ),
     enforce_mcp_gates: bool = typer.Option(
         _DEFAULTS.enforce_mcp_gates,
@@ -485,19 +483,35 @@ def _resolve_policy_profile(profile: str) -> str:
     return _POLICY_PROFILE_MAP.get(profile, 'supervised')
 
 
+def _allowed_mcp_profiles() -> Tuple[str, ...]:
+    """Return allowed MCP profile names from assembly SSOT with fallback."""
+    try:
+        assembly = load_mcp_assembly(root=repo_root())
+        return tuple(assembly.available_profiles())
+    except Exception:
+        return tuple(sorted(_MCP_ALLOWED_PROFILES_FALLBACK))
+
+
 def _resolve_mcp_profile(profile: str, override: Optional[str]) -> str:
     """Resolve MCP profile for stage gates."""
+    allowed_profiles = _allowed_mcp_profiles()
+    allowed = set(allowed_profiles)
     if override:
         candidate = override.strip()
-        if candidate not in _MCP_ALLOWED_PROFILES:
+        if candidate not in allowed:
             raise typer.BadParameter(
-                (
-                    'mcp profile must be one of: default, agentic-core, gitlab-first, '
-                    'docs-memory, data-platform, agentic-verify, agentic-memory, agentic-team.'
-                )
+                'mcp profile must be one of: {0}.'.format(', '.join(sorted(allowed)))
             )
         return candidate
-    return _MCP_PROFILE_MAP.get(profile, 'agentic-memory')
+    mapped = _MCP_PROFILE_MAP.get(profile, 'agentic-memory')
+    if mapped not in allowed:
+        raise typer.BadParameter(
+            'mapped mcp profile "{0}" is not allowed. Allowed: {1}.'.format(
+                mapped,
+                ', '.join(sorted(allowed)),
+            )
+        )
+    return mapped
 
 
 def _resolve_agent_id(args: SimpleNamespace, evidence: EvidenceSession) -> str:

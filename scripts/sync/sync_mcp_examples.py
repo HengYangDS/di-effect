@@ -59,7 +59,7 @@ PLACEHOLDER_SAMPLE_VALUES = {
     'MSSQL_PASSWORD': 'readonly_password',
     'DUCKDB_PATH': 'C:/data/analytics.duckdb',
     'MOTHERDUCK_TOKEN': 'replace_with_motherduck_token',
-    'YOUTRACK_MCP_URL': 'http://127.0.0.1:8081/mcp',
+    'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',
     'YOUTRACK_MCP_AUTH_HEADER': 'Bearer replace_with_youtrack_token',
 }
 

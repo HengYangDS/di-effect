@@ -30,6 +30,8 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml`.
 - Repo overrides (server names + repo package list).
   Path: `.config/tooling/mcp/runtime.toml`.
+- MCP assembly SSOT (capabilities/providers/components/profiles/gates).
+  Path: `.config/tooling/mcp/assembly.toml`.
 - MCP runtime + servers live under `di_effect_tooling.mcp` (package code).
 
 ---
@@ -66,6 +68,10 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordinat
   `python -m di_effect_tooling.mcp doctor --strict --json`.
 - Stage gate check (required MCP servers for agent workflow stage):
   `python -m di_effect_tooling.mcp gate --profile agentic-memory --stage plan --json`.
+- Profile composition explainer (resolved providers/components/gates):
+  `python -m di_effect_tooling.mcp explain-profile --profile agentic-memory --json`.
+- Assembly schema/integrity validator:
+  `python -m di_effect_tooling.mcp validate-assembly --json`.
 - Inspector + contract check (CI-friendly):
   `python -m scripts.run.run_mcp_inspector --strict --smoke --profile docs-memory`.
 - Agentic memory + skills contract check:
@@ -109,55 +115,35 @@ is actually present in the merged config.
   `var/tools/mcp/events.jsonl`
   (override with `--event-log-path`, disable with `--no-event-log`).
 
-Default stage requirements:
+All stage requirements and profile-specific additions/removals are config-driven from:
+`.config/tooling/mcp/assembly.toml`.
 
-- `plan`:
-  `di-effect-ssot`, `di-effect-runbook`
-- `edit`:
-  `di-effect-ssot`, `filesystem`
-- `validate`:
-  `di-effect-ssot`, `di-effect-agents`
-- `release`:
-  `di-effect-agents`, `di-effect-runbook`
+To inspect resolved requirements for one profile:
 
-Profile stage additions:
+`python -m di_effect_tooling.mcp explain-profile --profile <profile> --json`
 
-- `docs-memory`:
-  `plan/edit` add `context7`, `docs-mcp-server`, `memory`
-- `agentic-memory`:
-  `plan` add `context7`, `docs-mcp-server`, `memory`, `local-skills`, `skills-search`;
-  `edit` add `context7`, `memory`, `local-skills`;
-  `validate` add `memory-local`
-- `agentic-team`:
-  `plan` add `context7`, `docs-mcp-server`, `memory`, `local-skills`, `skills-search`, `youtrack`;
-  `edit` add `context7`, `memory`, `local-skills`, `youtrack`;
-  `validate` add `memory-local`, `youtrack`;
-  `release` add `youtrack`
-- `data-platform`:
-  `validate` add `mysql`, `mssql-reader`, `duckdb`
-- `gitlab-first`:
-  `plan/release` add `gitlab`
+To validate assembly integrity (schema, references, resources, env checks):
+
+`python -m di_effect_tooling.mcp validate-assembly --json`
 
 ---
 
 ## Profile Composition
 
-- `default`:
-  `shared + memory-base`
-- `agentic-core` (alias):
-  `default`
-- `gitlab-first`:
-  `gitlab`
-- `docs-memory`:
-  `shared + docs + memory-base + memory`
-- `agentic-memory`:
-  `shared + docs + memory-base + memory + skills`
-- `agentic-team`:
-  `shared + docs + memory-base + memory + skills + youtrack`
-- `data-platform`:
-  `shared + memory-base + data-platform`
-- `agentic-verify` (alias):
-  `data-platform`
+Profile composition is now fully driven by `.config/tooling/mcp/assembly.toml`.
+That file defines:
+
+- Capability axes (`foundation/docs/memory/skills/work_tracking/data_platform`)
+- Providers per capability (including explicit `none` providers)
+- Components and explicit server override ownership
+- Canonical profiles + aliases
+- Stage-gate requirements (base + provider-derived + profile edits)
+
+Use:
+
+`python -m di_effect_tooling.mcp explain-profile --profile <name>`
+
+to view the concrete resolved provider/component/gate graph for any profile.
 
 ---
 
@@ -245,7 +231,7 @@ For role-oriented multi-agent workflows that need issue lifecycle control in You
 - Includes all `agentic-memory` servers plus:
   `youtrack` (remote bridge via `mcp-remote`).
 - Set environment variables before install/smoke:
-  `YOUTRACK_MCP_URL` (for example `http://127.0.0.1:8081/mcp`) and
+  `YOUTRACK_MCP_URL` (for example `http://localhost:8081/mcp`) and
   `YOUTRACK_MCP_AUTH_HEADER` (for example `Bearer <token>`).
 
 ---

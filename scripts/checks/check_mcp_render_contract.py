@@ -13,6 +13,7 @@ from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.mcp import cli as mcp_cli
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.config import merge_mcp_config
 from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
@@ -26,13 +27,6 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-_DEFAULT_PROFILES = (
-    'default',
-    'docs-memory',
-    'agentic-memory',
-    'agentic-team',
-    'data-platform',
-)
 _UNRESOLVED_VAR_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
 _STRICT_RENDER_VARS = frozenset(
     (
@@ -165,7 +159,8 @@ def _check_profiles(root: Path, profiles: List[str]) -> List[str]:
 def main() -> int:
     """CLI entrypoint."""
     root = repo_root()
-    issues = _check_profiles(root, list(_DEFAULT_PROFILES))
+    assembly = load_mcp_assembly(root=root)
+    issues = _check_profiles(root, list(assembly.contract_profiles))
     if issues:
         emit_line('MCP render contract check failed:')
         for issue in issues:
