@@ -75,6 +75,93 @@ def test_acquire_lock_reaps_stale_when_owner_pid_is_dead(tmp_path: Path):
     scheduler._release_lock(lock_path, int(fd))  # noqa: SLF001
 
 
+def test_acquire_lock_records_runtime_scope(tmp_path: Path):
+    lock_path = tmp_path / 'var' / 'tools' / 'autonomy' / 'locks' / 'scoped.lock'
+    fd = scheduler._acquire_lock(lock_path, runtime_scope='docker')  # noqa: SLF001
+    assert fd is not None
+    payload = json.loads(lock_path.read_text(encoding='utf-8'))
+    assert str(payload.get('runtime_scope')) == 'docker'
+    scheduler._release_lock(lock_path, int(fd))  # noqa: SLF001
+
+
+def test_acquire_lock_does_not_reap_foreign_scope(tmp_path: Path):
+    lock_path = tmp_path / 'var' / 'tools' / 'autonomy' / 'locks' / 'foreign.lock'
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text(
+        json.dumps(
+            {
+                'pid': 99999999,
+                'acquired_at': '2000-01-01T00:00:00Z',
+                'runtime_scope': 'docker',
+            },
+            ensure_ascii=True,
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    fd = scheduler._acquire_lock(  # noqa: SLF001
+        lock_path,
+        stale_after_seconds=1,
+        runtime_scope='host',
+    )
+    assert fd is None
+    assert lock_path.exists()
+
+
+def test_acquire_lock_reaps_stale_pid_reuse_even_when_age_not_stale(tmp_path: Path):
+    lock_path = tmp_path / 'var' / 'tools' / 'autonomy' / 'locks' / 'pid-reuse.lock'
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text(
+        json.dumps(
+            {
+                'pid': os.getpid(),
+                'acquired_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                'runtime_scope': 'host',
+            },
+            ensure_ascii=True,
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    fd = scheduler._acquire_lock(  # noqa: SLF001
+        lock_path,
+        stale_after_seconds=999999,
+        runtime_scope='host',
+    )
+    assert fd is not None
+    payload = json.loads(lock_path.read_text(encoding='utf-8'))
+    assert int(payload['pid']) == os.getpid()
+    scheduler._release_lock(lock_path, int(fd))  # noqa: SLF001
+
+
+def test_acquire_lock_reaps_non_scheduler_live_owner_without_age_gate(monkeypatch, tmp_path: Path):
+    lock_path = tmp_path / 'var' / 'tools' / 'autonomy' / 'locks' / 'nonscheduler.lock'
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text(
+        json.dumps(
+            {
+                'pid': 424242,
+                'acquired_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                'runtime_scope': 'host',
+            },
+            ensure_ascii=True,
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(scheduler, '_pid_is_alive', lambda _pid: True)
+    monkeypatch.setattr(scheduler, '_pid_matches_scheduler_process', lambda _pid: False)
+    fd = scheduler._acquire_lock(  # noqa: SLF001
+        lock_path,
+        stale_after_seconds=999999,
+        runtime_scope='host',
+    )
+    assert fd is not None
+    payload = json.loads(lock_path.read_text(encoding='utf-8'))
+    assert int(payload['pid']) == os.getpid()
+    scheduler._release_lock(lock_path, int(fd))  # noqa: SLF001
+
+
 def test_run_cycle_once_writes_report(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(
         scheduler,

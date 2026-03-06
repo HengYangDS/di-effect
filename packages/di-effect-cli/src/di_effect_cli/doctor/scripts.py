@@ -22,6 +22,8 @@ from typing import Optional
 from di_effect_cli.doctor.serializers import safe_json
 from di_effect_core.injector.core import Injector
 from di_effect_core.injector.protocols import InjectorLike
+from di_effect_tooling.cli.runtime import click
+from di_effect_tooling.cli.runtime import get_typer_command
 
 # ============================================================================
 # Exports
@@ -116,10 +118,7 @@ def select_command(app: object, command_name: Optional[str]) -> object:
     Raises:
         ValueError: When command selection is ambiguous or invalid.
     """
-    import click
-    from typer.main import get_command
-
-    command = get_command(app)
+    command = get_typer_command(app)
     if isinstance(command, click.core.Group):
         if command_name:
             selected = command.commands.get(command_name)
@@ -146,8 +145,6 @@ def template_values_from_command(  # noqa: C901
     Returns:
         Dict[str, Any]: Mapping of option names to template values.
     """
-    import click
-
     def _is_unset_default(value: object) -> bool:
         if value is None:
             return True
@@ -198,8 +195,6 @@ def option_names_from_command(command: object, *, ignore_keys: Iterable[str]) ->
     Returns:
         List[str]: Sorted list of option names.
     """
-    import click
-
     ignored = set(ignore_keys)
     names: List[str] = []
     for param in getattr(command, 'params', []):

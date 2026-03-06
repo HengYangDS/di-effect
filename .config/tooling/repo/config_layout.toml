@@ -159,12 +159,20 @@ path = "execution_boundary.toml"
 label = "execution boundary policy"
 
 [[tooling_repo.required]]
+path = "bom.toml"
+label = "bom check policy"
+
+[[tooling_repo.required]]
 path = "config_layout.toml"
 label = "config layout policy"
 
 [[tooling_repo.required]]
 path = "commit_message.toml"
 label = "commit message policy"
+
+[[tooling_repo.required]]
+path = "ci_template_consistency.toml"
+label = "ci template consistency policy"
 
 [[tooling_repo.required]]
 path = "doc_naming.toml"
@@ -195,6 +203,10 @@ path = "cli_framework.toml"
 label = "cli framework policy"
 
 [[tooling_repo.required]]
+path = "cli_config.toml"
+label = "cli config policy"
+
+[[tooling_repo.required]]
 path = "diff_coverage.toml"
 label = "diff coverage policy"
 
@@ -205,6 +217,22 @@ label = "doc format policy"
 [[tooling_repo.required]]
 path = "compat_imports.toml"
 label = "compat imports policy"
+
+[[tooling_repo.required]]
+path = "compat_public_api.toml"
+label = "compat public api policy"
+
+[[tooling_repo.required]]
+path = "markdown_lint.toml"
+label = "markdown lint policy"
+
+[[tooling_repo.required]]
+path = "internal_imports.toml"
+label = "internal imports policy"
+
+[[tooling_repo.required]]
+path = "tier_dependencies.toml"
+label = "tier dependencies policy"
 
 [[tooling_repo.required]]
 path = "doc_registry.toml"
@@ -269,3 +297,7 @@ label = "governance reporting policy"
 [[tooling_repo.required]]
 path = "py36_compat.toml"
 label = "python 3.6 compatibility policy"
+
+[[tooling_repo.required]]
+path = "ty_baseline.toml"
+label = "ty baseline policy"

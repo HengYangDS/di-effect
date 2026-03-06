@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.maintenance import schedule_autonomous_evolve as schedule
 
@@ -40,7 +40,7 @@ def test_normalize_time_accepts_valid_value():
 
 
 def test_normalize_time_rejects_invalid_value():
-    with pytest.raises(BadParameter):
+    with pytest.raises(typer.BadParameter):
         schedule._normalize_time('25:00', option='daily-time')  # noqa: SLF001
 
 

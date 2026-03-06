@@ -7,7 +7,7 @@
 from pathlib import Path
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from di_effect_stdlib.io.text import write_text
 from scripts.ops import bootstrap_agentic_team_workspace as module
@@ -77,7 +77,7 @@ def test_resolve_skill_install_root_prefers_explicit_dest(tmp_path):
 
 
 def test_resolve_mcp_profile_requires_explicit_value(tmp_path):
-    with pytest.raises(BadParameter, match='--mcp-profile is required'):
+    with pytest.raises(typer.BadParameter, match='--mcp-profile is required'):
         module._resolve_mcp_profile(None, root=tmp_path)  # noqa: SLF001
 
 

@@ -16,14 +16,13 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from typer import BadParameter
-
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.models import ConfigValue
 from di_effect_cli.doctor.serializers import emit_json
 from di_effect_cli.doctor.serializers import format_value
 from di_effect_cli.doctor.serializers import json_line
 from di_effect_cli.doctor.serializers import safe_json
+from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.config.env import parse_env_value
 
 # ============================================================================
@@ -56,18 +55,18 @@ def parse_overrides(values: Optional[List[str]]) -> Dict[str, Any]:
         Dict[str, Any]: Parsed overrides mapping.
 
     Raises:
-        BadParameter: When an override is not in key=value form.
+        typer.BadParameter: When an override is not in key=value form.
     """
     overrides: Dict[str, Any] = {}
     if not values:
         return overrides
     for raw in values:
         if '=' not in raw:
-            raise BadParameter(f'Invalid --set value: {raw}')
+            raise typer.BadParameter(f'Invalid --set value: {raw}')
         key, value = raw.split('=', 1)
         key = key.strip()
         if not key:
-            raise BadParameter(f'Invalid --set value: {raw}')
+            raise typer.BadParameter(f'Invalid --set value: {raw}')
         overrides[key] = parse_env_value(value)
     return overrides
 

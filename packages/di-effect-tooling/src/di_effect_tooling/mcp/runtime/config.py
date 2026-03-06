@@ -242,14 +242,40 @@ def _resolve_env_value(name: str, *, fallback: Optional[Dict[str, str]] = None) 
 
 
 def _load_repo_env_vars(root: Path) -> Dict[str, str]:
-    """Load repository env defaults (for example .config/env/tools/.env.tools.local)."""
+    """Load repository env defaults from tool/integration env files.
+
+    Priority order is first-match-wins, where earlier files override later files:
+    1. `.config/env/tools/.env.tools.local`
+    2. `.config/env/tools/.env.tools.example`
+    3. `resolve_env_file(root)` integration fallback
+    """
+    values: Dict[str, str] = {}
+    candidates = _resolve_repo_env_candidates(root)
+    for env_path in candidates:
+        if not env_path.exists():
+            continue
+        try:
+            loaded = load_env_file(env_path)
+        except Exception:  # noqa: BLE001
+            continue
+        for key, value in loaded.items():
+            if key not in values:
+                values[key] = value
+    return values
+
+
+def _resolve_repo_env_candidates(root: Path) -> list[Path]:
+    """Return candidate env files in precedence order for MCP rendering."""
+    candidates: list[Path] = []
+    tools_local = (root / '.config' / 'env' / 'tools' / '.env.tools.local').resolve()
+    tools_example = (root / '.config' / 'env' / 'tools' / '.env.tools.example').resolve()
+    candidates.extend([tools_local, tools_example])
     try:
-        env_path = resolve_env_file(root)
+        integration_env = resolve_env_file(root)
     except Exception:  # noqa: BLE001
-        return {}
-    if env_path is None or not env_path.exists():
-        return {}
-    try:
-        return load_env_file(env_path)
-    except Exception:  # noqa: BLE001
-        return {}
+        integration_env = None
+    if integration_env is not None:
+        resolved_integration = integration_env.resolve()
+        if resolved_integration not in candidates:
+            candidates.append(resolved_integration)
+    return candidates

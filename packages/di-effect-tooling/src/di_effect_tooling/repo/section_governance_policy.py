@@ -1,0 +1,71 @@
+"""Section-governance policy defaults.
+
+Responsibility: Load section-governance default paths and profile names from TOML.
+Usage: Import constants in section-governance related scripts.
+Boundary: Parse policy file with strict validation.
+"""
+
+from pathlib import Path
+from typing import Optional
+
+from di_effect_tooling.repo.policy_loader import load_toml_policy
+from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+__all__ = [
+    'SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH',
+    'SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH',
+    'SECTION_GOVERNANCE_POLICY_DEFAULT_PATH',
+    'SECTION_GOVERNANCE_POLICY_ENV',
+    'SECTION_GOVERNANCE_POLICY_PATH',
+    'SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE',
+    'SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH',
+]
+
+SECTION_GOVERNANCE_POLICY_ENV = 'DI_EFFECT_SECTION_GOVERNANCE_POLICY_PATH'
+SECTION_GOVERNANCE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/section_governance.toml')
+SECTION_GOVERNANCE_POLICY_PATH = SECTION_GOVERNANCE_POLICY_DEFAULT_PATH.as_posix()
+SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH = SECTION_GOVERNANCE_POLICY_DEFAULT_PATH.as_posix()
+_DEFAULT_EXCEPTION_REGISTRY = '.config/tooling/repo/section_governance_exceptions.toml'
+
+
+def _as_optional_rel_path(raw: object) -> Optional[str]:
+    """Return normalized optional relative path token."""
+    if not isinstance(raw, str):
+        return None
+    token = normalize_rel_path(raw)
+    return token or None
+
+
+def _as_optional_name(raw: object) -> Optional[str]:
+    """Return normalized optional profile name."""
+    if not isinstance(raw, str):
+        return None
+    token = raw.strip()
+    return token or None
+
+
+def _apply_payload(payload: dict) -> None:
+    """Apply payload values into module state."""
+    global SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH  # noqa: PLW0603
+    global SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH  # noqa: PLW0603
+    global SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE  # noqa: PLW0603
+
+    meta = payload.get('meta')
+    if not isinstance(meta, dict):
+        meta = {}
+    SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH = (
+        _as_optional_rel_path(meta.get('exception_registry')) or _DEFAULT_EXCEPTION_REGISTRY
+    )
+    SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH = _as_optional_rel_path(
+        meta.get('trend_baseline')
+    )
+    SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE = (
+        _as_optional_name(meta.get('root_critical_profile')) or 'root-critical'
+    )
+
+
+_POLICY_PAYLOAD = load_toml_policy(
+    env_key=SECTION_GOVERNANCE_POLICY_ENV,
+    default_rel=SECTION_GOVERNANCE_POLICY_DEFAULT_PATH,
+)
+_apply_payload(_POLICY_PAYLOAD if isinstance(_POLICY_PAYLOAD, dict) else {})

@@ -6,6 +6,7 @@
 
 import json
 import sys
+import time
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -13,6 +14,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -37,6 +39,8 @@ _CORE_ACTIONS = {'start', 'stop', 'restart', 'status', 'doctor', 'recover', 'rea
 _STARTUP_ACTIONS = {'enable-startup', 'disable-startup', 'startup-status'}
 VALID_ACTIONS = frozenset(_CORE_ACTIONS | _STARTUP_ACTIONS)
 VALID_RUNTIMES = frozenset({'auto', 'docker'})
+_DEFAULT_GATE_SERVICES = ('gate-dev', 'gate-ci', 'gate-docs', 'gate-security')
+_DEFAULT_REQUIRED_SERVICES = ('runtime', *_DEFAULT_GATE_SERVICES)
 
 _DEFAULTS = SimpleNamespace(
     action='status',
@@ -45,6 +49,7 @@ _DEFAULTS = SimpleNamespace(
     env_file='.config/env/tools/.env.tools.local',
     project_name='di-effect-autonomy',
     service_name='runtime',
+    required_services=','.join(_DEFAULT_REQUIRED_SERVICES),
     report_path='var/artifacts/autonomy/autonomy_runtime_report.json',
     state_path='var/tools/autonomy/runtime/runtime_state.json',
     max_heartbeat_age_seconds=300,
@@ -80,6 +85,11 @@ def run(  # noqa: PLR0913
     env_file: str = typer.Option(_DEFAULTS.env_file, '--env-file'),
     project_name: str = typer.Option(_DEFAULTS.project_name, '--project-name'),
     service_name: str = typer.Option(_DEFAULTS.service_name, '--service-name'),
+    required_services: str = typer.Option(
+        _DEFAULTS.required_services,
+        '--required-services',
+        help='Comma-separated docker services that must be running/healthy under Docker FIRST governance.',
+    ),
     report_path: str = typer.Option(_DEFAULTS.report_path, '--report-path'),
     state_path: str = typer.Option(_DEFAULTS.state_path, '--state-path'),
     max_heartbeat_age_seconds: int = typer.Option(
@@ -123,6 +133,7 @@ def run(  # noqa: PLR0913
         env_file=env_file,
         project_name=project_name,
         service_name=service_name,
+        required_services=required_services,
         report_path=report_path,
         state_path=state_path,
         max_heartbeat_age_seconds=max_heartbeat_age_seconds,
@@ -173,6 +184,10 @@ def _run(args: SimpleNamespace) -> int:
     env_file = _resolve_optional_path(root, str(args.env_file))
     report_path = _resolve_path(root, str(args.report_path))
     state_path = _resolve_path(root, str(args.state_path))
+    required_services = _resolve_required_services(
+        primary_service=str(args.service_name),
+        raw=getattr(args, 'required_services', ''),
+    )
     docker_probe = _probe_docker(timeout_seconds=int(args.docker_timeout_seconds))
     runtime_selected, fallback_reason = _resolve_runtime(
         action=action,
@@ -186,6 +201,7 @@ def _run(args: SimpleNamespace) -> int:
         runtime_requested=runtime_requested,
         compose_file=compose_file,
         env_file=env_file,
+        required_services=required_services,
         docker_probe=docker_probe,
         args=args,
     )
@@ -195,6 +211,7 @@ def _run(args: SimpleNamespace) -> int:
     )
     docker_status = _collect_docker_status(
         service_name=str(args.service_name),
+        required_services=required_services,
         compose_file=compose_file,
         env_file=env_file,
         project_name=str(args.project_name),
@@ -253,12 +270,14 @@ def _run(args: SimpleNamespace) -> int:
         if bool(args.require_healthy) and not bool(selected.get('healthy')):
             issues.append('require_healthy_failed')
             exit_code = max(exit_code, 2)
+    issues = _dedupe_items(issues)
 
     payload = {
         'generated_at': _utc_now(),
         'action': action,
         'requested_runtime': runtime_requested,
         'selected_runtime': runtime_selected,
+        'required_services': required_services,
         'fallback_reason': fallback_reason,
         'exit_code': exit_code,
         'issues': issues,
@@ -317,6 +336,7 @@ def _dispatch_action(  # noqa: PLR0913
     runtime_requested: str,
     compose_file: Path,
     env_file: Optional[Path],
+    required_services: Sequence[str],
     docker_probe: Dict[str, object],
     args: SimpleNamespace,
 ) -> Dict[str, object]:
@@ -357,15 +377,12 @@ def _dispatch_action(  # noqa: PLR0913
             )
         return _dispatch_local(action=action, args=args)
 
-    if bool(args.exclusive) and action in {'start', 'restart'}:
-        _dispatch_local(action='stop', args=args)
-        _dispatch_local(action='reap-orphans', args=args)
-
     return _dispatch_docker(
         root=root,
         action=action,
         compose_file=compose_file,
         env_file=env_file,
+        required_services=required_services,
         project_name=str(args.project_name),
         service_name=str(args.service_name),
         timeout_seconds=int(args.docker_timeout_seconds),
@@ -402,6 +419,7 @@ def _dispatch_docker(  # noqa: PLR0913
     action: str,
     compose_file: Path,
     env_file: Optional[Path],
+    required_services: Sequence[str],
     project_name: str,
     service_name: str,
     timeout_seconds: int,
@@ -430,15 +448,33 @@ def _dispatch_docker(  # noqa: PLR0913
         }
 
     if action == 'start':
-        return _docker_up(
+        up = _docker_up(
             root=root,
             compose_file=compose_file,
             env_file=env_file,
             project_name=project_name,
-            service_name=service_name,
+            service_names=required_services,
             build=build,
             timeout_seconds=timeout_seconds,
         )
+        if int(up.get('exit_code', 1)) != 0:
+            return up
+        ready = _wait_for_required_services_ready(
+            service_name=service_name,
+            required_services=required_services,
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            timeout_seconds=timeout_seconds,
+            require_healthy=True,
+        )
+        if not bool(ready.get('ready')):
+            return {
+                'exit_code': 1,
+                'issues': ['docker_start_required_services_not_ready'],
+                'details': {'up': up, 'ready': ready},
+            }
+        return {'exit_code': 0, 'issues': [], 'details': {'up': up, 'ready': ready}}
 
     if action == 'stop':
         return _docker_down(
@@ -463,19 +499,38 @@ def _dispatch_docker(  # noqa: PLR0913
                 'issues': ['docker_down_failed_during_restart'],
                 'details': {'down': down},
             }
-        return _docker_up(
+        up = _docker_up(
             root=root,
             compose_file=compose_file,
             env_file=env_file,
             project_name=project_name,
-            service_name=service_name,
+            service_names=required_services,
             build=build,
             timeout_seconds=timeout_seconds,
         )
+        if int(up.get('exit_code', 1)) != 0:
+            return up
+        ready = _wait_for_required_services_ready(
+            service_name=service_name,
+            required_services=required_services,
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            timeout_seconds=timeout_seconds,
+            require_healthy=True,
+        )
+        if not bool(ready.get('ready')):
+            return {
+                'exit_code': 1,
+                'issues': ['docker_restart_required_services_not_ready'],
+                'details': {'down': down, 'up': up, 'ready': ready},
+            }
+        return {'exit_code': 0, 'issues': [], 'details': {'down': down, 'up': up, 'ready': ready}}
 
     if action == 'status':
         status = _collect_docker_status(
             service_name=service_name,
+            required_services=required_services,
             compose_file=compose_file,
             env_file=env_file,
             project_name=project_name,
@@ -495,12 +550,13 @@ def _dispatch_docker(  # noqa: PLR0913
     if action == 'reap-orphans':
         status = _collect_docker_status(
             service_name=service_name,
+            required_services=required_services,
             compose_file=compose_file,
             env_file=env_file,
             project_name=project_name,
             timeout_seconds=timeout_seconds,
         )
-        if not bool(status.get('running')):
+        if not _docker_service_running(status, service_name):
             return {'exit_code': 0, 'issues': [], 'details': {'message': 'container_not_running'}}
         result = _docker_exec_autonomy_service(
             root=root,
@@ -519,18 +575,23 @@ def _dispatch_docker(  # noqa: PLR0913
     if action == 'doctor':
         status = _collect_docker_status(
             service_name=service_name,
+            required_services=required_services,
             compose_file=compose_file,
             env_file=env_file,
             project_name=project_name,
             timeout_seconds=timeout_seconds,
         )
         issues: List[str] = []
-        if bool(args.require_running) and not bool(status.get('running')):
-            issues.append('docker_runtime_not_running')
-        if bool(args.require_healthy) and not bool(status.get('healthy')):
-            issues.append('docker_runtime_unhealthy')
+        if bool(args.require_running) and not bool(status.get('all_required_running')):
+            issues.append('docker_required_services_not_running')
+        if bool(args.require_healthy) and not bool(status.get('all_required_healthy')):
+            issues.append('docker_required_services_unhealthy')
+        if bool(status.get('non_running_required_services')):
+            issues.append('docker_required_services_not_running')
+        if bool(status.get('unhealthy_required_services')):
+            issues.append('docker_required_services_unhealthy')
         inner = {'exit_code': 0, 'stdout': '', 'stderr': ''}
-        if bool(status.get('running')):
+        if _docker_service_running(status, service_name):
             inner = _docker_exec_autonomy_service(
                 root=root,
                 compose_file=compose_file,
@@ -543,8 +604,11 @@ def _dispatch_docker(  # noqa: PLR0913
             )
             if int(inner.get('exit_code', 1)) != 0:
                 issues.append('docker_runtime_inner_doctor_failed')
+        else:
+            issues.append('docker_runtime_service_not_running')
         if bool(args.require_orphan_free) and bool(status.get('orphan_containers')):
             issues.append('docker_runtime_orphan_containers_detected')
+        issues = _dedupe_items(issues)
         return {
             'exit_code': 0 if not issues else 1,
             'issues': issues,
@@ -565,12 +629,40 @@ def _dispatch_docker(  # noqa: PLR0913
         compose_file=compose_file,
         env_file=env_file,
         project_name=project_name,
-        service_name=service_name,
+        service_names=required_services,
         build=build,
         timeout_seconds=timeout_seconds,
     )
     if int(up.get('exit_code', 1)) != 0:
         return {'exit_code': 1, 'issues': ['docker_recover_up_failed'], 'details': {'up': up}}
+    required_ready = _wait_for_required_services_ready(
+        service_name=service_name,
+        required_services=required_services,
+        compose_file=compose_file,
+        env_file=env_file,
+        project_name=project_name,
+        timeout_seconds=timeout_seconds,
+        require_healthy=True,
+    )
+    if not bool(required_ready.get('ready')):
+        return {
+            'exit_code': 1,
+            'issues': ['docker_recover_required_services_not_ready'],
+            'details': {'down': down, 'up': up, 'required_ready': required_ready},
+        }
+    ready = _wait_for_runtime_exec_ready(
+        service_name=service_name,
+        compose_file=compose_file,
+        env_file=env_file,
+        project_name=project_name,
+        timeout_seconds=timeout_seconds,
+    )
+    if not bool(ready.get('ready')):
+        return {
+            'exit_code': 1,
+            'issues': ['docker_recover_runtime_exec_not_ready'],
+            'details': {'down': down, 'up': up, 'ready': ready},
+        }
     doctor = _docker_exec_autonomy_service(
         root=root,
         compose_file=compose_file,
@@ -585,7 +677,13 @@ def _dispatch_docker(  # noqa: PLR0913
     return {
         'exit_code': code,
         'issues': [] if code == 0 else ['docker_recover_doctor_failed'],
-        'details': {'down': down, 'up': up, 'doctor': doctor},
+        'details': {
+            'down': down,
+            'up': up,
+            'required_ready': required_ready,
+            'ready': ready,
+            'doctor': doctor,
+        },
     }
 
 
@@ -634,12 +732,17 @@ def _probe_docker(*, timeout_seconds: int) -> Dict[str, object]:
 def _collect_docker_status(
     *,
     service_name: str,
+    required_services: Sequence[str],
     compose_file: Path,
     env_file: Optional[Path],
     project_name: str,
     timeout_seconds: int,
 ) -> Dict[str, object]:
     """Collect docker runtime status by compose service + inspect."""
+    normalized_required_services = _resolve_required_services(
+        primary_service=service_name,
+        raw=required_services,
+    )
     status = {
         'service_name': service_name,
         'container_name': '',
@@ -652,6 +755,13 @@ def _collect_docker_status(
         'health_status': 'unknown',
         'orphan_containers': [],
         'compose_ps': '',
+        'required_services': list(normalized_required_services),
+        'service_statuses': {},
+        'all_required_running': False,
+        'all_required_healthy': False,
+        'missing_required_services': [],
+        'non_running_required_services': [],
+        'unhealthy_required_services': [],
     }
     compose_ps = _safe_run_command(
         [
@@ -670,6 +780,68 @@ def _collect_docker_status(
     if int(compose_ps.get('returncode', 1)) == 0:
         status['orphan_containers'] = _parse_orphans(output)
 
+    service_statuses: Dict[str, Dict[str, object]] = {}
+    for required_service in normalized_required_services:
+        service_statuses[required_service] = _collect_single_docker_service_status(
+            service_name=required_service,
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            timeout_seconds=timeout_seconds,
+        )
+
+    primary_status = service_statuses.get(service_name) or _collect_single_docker_service_status(
+        service_name=service_name,
+        compose_file=compose_file,
+        env_file=env_file,
+        project_name=project_name,
+        timeout_seconds=timeout_seconds,
+    )
+    status.update(
+        {
+            'container_name': str(primary_status.get('container_name') or ''),
+            'container_id': str(primary_status.get('container_id') or ''),
+            'exists': bool(primary_status.get('exists')),
+            'state_status': str(primary_status.get('state_status') or 'missing'),
+            'health_status': str(primary_status.get('health_status') or 'unknown'),
+            'service_statuses': service_statuses,
+        }
+    )
+
+    missing_required = [name for name, row in service_statuses.items() if not bool(row.get('exists'))]
+    non_running_required = [
+        name for name, row in service_statuses.items() if not bool(row.get('running'))
+    ]
+    unhealthy_required = [name for name, row in service_statuses.items() if not bool(row.get('healthy'))]
+    status['missing_required_services'] = missing_required
+    status['non_running_required_services'] = non_running_required
+    status['unhealthy_required_services'] = unhealthy_required
+    status['all_required_running'] = bool(service_statuses) and not non_running_required
+    status['all_required_healthy'] = bool(service_statuses) and not unhealthy_required
+    status['running'] = bool(status['all_required_running'])
+    status['healthy'] = bool(status['all_required_healthy'])
+    return status
+
+
+def _collect_single_docker_service_status(
+    *,
+    service_name: str,
+    compose_file: Path,
+    env_file: Optional[Path],
+    project_name: str,
+    timeout_seconds: int,
+) -> Dict[str, object]:
+    """Collect docker runtime status for one compose service."""
+    service_status = {
+        'service_name': service_name,
+        'container_name': '',
+        'container_id': '',
+        'exists': False,
+        'running': False,
+        'healthy': False,
+        'state_status': 'missing',
+        'health_status': 'unknown',
+    }
     container_id_probe = _safe_run_command(
         [
             *_compose_base_args(
@@ -685,30 +857,30 @@ def _collect_docker_status(
         timeout_seconds=timeout_seconds,
     )
     if int(container_id_probe.get('returncode', 1)) != 0:
-        return status
+        return service_status
 
     container_ids = [
         line.strip() for line in str(container_id_probe.get('stdout') or '').splitlines() if line.strip()
     ]
     if not container_ids:
-        return status
+        return service_status
 
     container_id = container_ids[0]
-    status['container_id'] = container_id
+    service_status['container_id'] = container_id
 
     name_probe = _safe_run_command(
         ['docker', 'inspect', container_id, '--format', '{{.Name}}'],
         timeout_seconds=timeout_seconds,
     )
     if int(name_probe.get('returncode', 1)) == 0:
-        status['container_name'] = str(name_probe.get('stdout') or '').strip().lstrip('/')
+        service_status['container_name'] = str(name_probe.get('stdout') or '').strip().lstrip('/')
 
     inspect = _safe_run_command(
         ['docker', 'inspect', container_id, '--format', '{{json .State}}'],
         timeout_seconds=timeout_seconds,
     )
     if int(inspect.get('returncode', 1)) != 0:
-        return status
+        return service_status
 
     raw = str(inspect.get('stdout') or '').strip()
     try:
@@ -718,7 +890,7 @@ def _collect_docker_status(
     running = bool(payload.get('Running'))
     health = payload.get('Health') or {}
     health_status = str(health.get('Status') or 'none')
-    status.update(
+    service_status.update(
         {
             'exists': True,
             'running': running,
@@ -727,7 +899,7 @@ def _collect_docker_status(
             'health_status': health_status,
         }
     )
-    return status
+    return service_status
 
 
 def _collect_docker_ci_toolchain_status(
@@ -749,10 +921,15 @@ def _collect_docker_ci_toolchain_status(
             'ci_emulation_ready': False,
             'availability': {},
         }
-    if not bool(docker_status.get('running')):
+    runtime_service = {}
+    service_statuses = docker_status.get('service_statuses')
+    if isinstance(service_statuses, dict):
+        runtime_service = service_statuses.get(service_name) or {}
+    runtime_running = bool(runtime_service.get('running')) or bool(docker_status.get('running'))
+    if not runtime_running:
         return {
             'checked': False,
-            'reason': 'container_not_running',
+            'reason': 'runtime_container_not_running',
             'ci_emulation_ready': False,
             'availability': {},
         }
@@ -843,11 +1020,20 @@ def _docker_up(  # noqa: PLR0913
     compose_file: Path,
     env_file: Optional[Path],
     project_name: str,
-    service_name: str,
+    service_names: Sequence[str],
     build: bool,
     timeout_seconds: int,
 ) -> Dict[str, object]:
     """Start docker runtime."""
+    normalized_services = [str(name).strip() for name in service_names if str(name).strip()]
+    if not normalized_services:
+        return {
+            'exit_code': 1,
+            'issues': ['docker_services_missing'],
+            'command': [],
+            'stdout': '',
+            'stderr': 'No docker services provided for startup.',
+        }
     command = [
         *_compose_base_args(
             compose_file=compose_file, env_file=env_file, project_name=project_name
@@ -858,7 +1044,7 @@ def _docker_up(  # noqa: PLR0913
     ]
     if build:
         command.append('--build')
-    command.append(service_name)
+    command.extend(normalized_services)
     result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
     code = int(result.get('returncode', 1))
     payload = {
@@ -977,6 +1163,123 @@ def _compose_base_args(
     if env_file is not None and env_file.exists():
         args.extend(['--env-file', str(env_file)])
     return args
+
+
+def _resolve_required_services(*, primary_service: str, raw: object) -> List[str]:
+    """Resolve Docker FIRST required services list."""
+    candidates: List[str] = []
+    if isinstance(raw, str):
+        candidates.extend(token.strip() for token in raw.split(','))
+    elif isinstance(raw, (list, tuple, set)):
+        for item in raw:
+            candidates.extend(str(item).strip().split(','))
+    if not candidates:
+        candidates = list(_DEFAULT_REQUIRED_SERVICES)
+
+    ordered: List[str] = []
+
+    def _append(name: str) -> None:
+        normalized = str(name).strip()
+        if not normalized:
+            return
+        if normalized not in ordered:
+            ordered.append(normalized)
+
+    _append(primary_service)
+    for item in candidates:
+        _append(item)
+    for gate_service in _DEFAULT_GATE_SERVICES:
+        _append(gate_service)
+    return ordered
+
+
+def _docker_service_running(status: Dict[str, object], service_name: str) -> bool:
+    """Return True when one compose service is running."""
+    services = status.get('service_statuses')
+    if not isinstance(services, dict):
+        return bool(status.get('running'))
+    payload = services.get(service_name)
+    if not isinstance(payload, dict):
+        return False
+    return bool(payload.get('running'))
+
+
+def _dedupe_items(items: Sequence[str]) -> List[str]:
+    """Return a stable de-duplicated list."""
+    deduped: List[str] = []
+    for item in items:
+        if item not in deduped:
+            deduped.append(item)
+    return deduped
+
+
+def _wait_for_runtime_exec_ready(
+    *,
+    service_name: str,
+    compose_file: Path,
+    env_file: Optional[Path],
+    project_name: str,
+    timeout_seconds: int,
+) -> Dict[str, object]:
+    """Poll until runtime service is running so docker compose exec is reliable."""
+    timeout = max(1, int(timeout_seconds))
+    deadline = time.monotonic() + float(timeout)
+    last_status: Dict[str, object] = {}
+    while True:
+        last_status = _collect_docker_status(
+            service_name=service_name,
+            required_services=[service_name],
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            timeout_seconds=timeout,
+        )
+        if _docker_service_running(last_status, service_name):
+            return {'ready': True, 'status': last_status}
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(2.0)
+    return {'ready': False, 'status': last_status}
+
+
+def _required_services_ready(*, status: Dict[str, object], require_healthy: bool) -> bool:
+    """Return True when required services satisfy running/healthy constraints."""
+    if not bool(status.get('all_required_running')):
+        return False
+    if require_healthy and not bool(status.get('all_required_healthy')):
+        return False
+    return True
+
+
+def _wait_for_required_services_ready(
+    *,
+    service_name: str,
+    required_services: Sequence[str],
+    compose_file: Path,
+    env_file: Optional[Path],
+    project_name: str,
+    timeout_seconds: int,
+    require_healthy: bool,
+) -> Dict[str, object]:
+    """Poll until required services are running (and healthy when required)."""
+    timeout = max(1, int(timeout_seconds))
+    deadline = time.monotonic() + float(timeout)
+    last_status: Dict[str, object] = {}
+    while True:
+        last_status = _collect_docker_status(
+            service_name=service_name,
+            required_services=required_services,
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            timeout_seconds=timeout,
+        )
+        if _required_services_ready(status=last_status, require_healthy=require_healthy):
+            return {'ready': True, 'status': last_status}
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(2.0)
+    return {'ready': False, 'status': last_status}
 
 
 def _safe_run_command(

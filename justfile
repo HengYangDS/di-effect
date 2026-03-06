@@ -510,6 +510,30 @@ autonomy-status:
 autonomy-doctor:
     python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
 
+autonomy-up-all:
+    just autonomy-start
+    just autonomy-doctor
+
+temporal-assess:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.assess_temporal_migration --doctor-report-path var/artifacts/autonomy/runtime-doctor-all-gates-live.json --scheduler-runs-path var/artifacts/autonomy/scheduler_runs.jsonl --max-scheduler-samples 200 --minimum-events-for-auto-signal 20"
+
+temporal-assess-manual:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.assess_temporal_migration --doctor-report-path var/artifacts/autonomy/runtime-doctor-all-gates-live.json --manual-signals-only --require-multi-worker --require-workflow-replay --minimum-positive-signals 2"
+
+temporal-shadow-start:
+    python -m scripts.maintenance.manage_temporal_shadow start
+
+temporal-shadow-stop:
+    python -m scripts.maintenance.manage_temporal_shadow stop
+
+temporal-shadow-status:
+    python -m scripts.maintenance.manage_temporal_shadow status --require-running --require-healthy
+
+temporal-shadow-doctor:
+    python -m scripts.maintenance.manage_temporal_shadow doctor --require-running --require-healthy
+
 # ==============================================================================
 # Container CI Parity
 # ==============================================================================

@@ -49,11 +49,11 @@ def test_main_delegates_to_governance_checker(monkeypatch, tmp_path: Path):
     captured = {}
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
-    def _fake_main(argv):  # noqa: ANN001
+    def _fake_run(argv):  # noqa: ANN001
         captured['argv'] = list(argv)
         return 7
 
-    monkeypatch.setattr(module.check_section_governance, 'main', _fake_main)
+    monkeypatch.setattr(module, '_run_governance', _fake_run)  # noqa: SLF001
     code = module.main(['--fix', 'justfile'])
     assert code == 7
     assert captured['argv'] == [
@@ -63,4 +63,23 @@ def test_main_delegates_to_governance_checker(monkeypatch, tmp_path: Path):
         '--profile',
         'root-critical',
         'justfile',
+    ]
+
+
+def test_build_governance_args_uses_policy_constants(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(
+        module,
+        'SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH',
+        '.config/tooling/repo/custom_governance.toml',
+    )
+    monkeypatch.setattr(module, 'SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE', 'root-strict')
+
+    args = module._build_governance_args(tmp_path, fix=True, paths=[])  # noqa: SLF001
+
+    assert args == [
+        '--fix',
+        '--config',
+        (tmp_path / '.config/tooling/repo/custom_governance.toml').as_posix(),
+        '--profile',
+        'root-strict',
     ]

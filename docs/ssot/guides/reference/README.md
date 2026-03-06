@@ -37,3 +37,7 @@ the parent file as the entry point.
   governance model and complete control-surface inventory.
 - [Repository Governance Executive Brief](18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md): condensed review
   version for architecture and release decisions.
+- [Docker FIRST Runtime Governance Roadmap](19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md): full
+  roadmap for runtime boundary, scheduler strategy, and performance modernization.
+- [Temporal Migration Playbook](20_TEMPORAL_MIGRATION_PLAYBOOK.md): go/no-go criteria and phased
+  migration path from APScheduler to Temporal.

@@ -21,6 +21,10 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.bom_policy import BOM_CACHE_ENABLE_ENV
+from di_effect_tooling.repo.bom_policy import BOM_CACHE_PATH_ENV
+from di_effect_tooling.repo.bom_policy import BOM_CACHE_VERSION
+from di_effect_tooling.repo.bom_policy import BOM_DEFAULT_CACHE_PATH
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -32,10 +36,10 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 EXCLUDED_PARTS = DEFAULT_SKIP_PARTS
 
-CACHE_ENV = 'DI_EFFECT_BOM_CACHE'
-CACHE_PATH_ENV = 'DI_EFFECT_BOM_CACHE_PATH'
-CACHE_VERSION = 1
-DEFAULT_CACHE_PATH = Path('var/cache/bom.json')
+CACHE_ENV = BOM_CACHE_ENABLE_ENV
+CACHE_PATH_ENV = BOM_CACHE_PATH_ENV
+CACHE_VERSION = BOM_CACHE_VERSION
+DEFAULT_CACHE_PATH = Path(BOM_DEFAULT_CACHE_PATH)
 
 # ============================================================================
 # Helpers

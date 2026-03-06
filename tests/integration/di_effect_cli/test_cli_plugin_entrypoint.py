@@ -8,8 +8,7 @@ import importlib
 import sys
 from pathlib import Path
 
-import typer
-
+from di_effect_tooling.cli.runtime import typer
 from di_effect_cli.doctor import plugins as doctor_plugins
 from di_effect_cli.doctor import scaffold as doctor_scaffold
 

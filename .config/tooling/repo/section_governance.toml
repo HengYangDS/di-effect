@@ -8,6 +8,7 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 exception_registry = ".config/tooling/repo/section_governance_exceptions.toml"
 trend_baseline = "resources/locks/section-governance.baseline.json"
+root_critical_profile = "root-critical"
 
 [scan]
 include_globs = [

@@ -17,18 +17,54 @@ x-autonomy-common: &autonomy-common
     AUTONOMY_REPO_ROOT: /workspace
     DOCKER_HOST: unix:///var/run/docker.sock
     PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+    DI_EFFECT_RUNTIME_SCOPE: docker
     DI_EFFECT_IN_DOCKER_GATE: "1"
   volumes:
   - ../../:/workspace
   - /var/run/docker.sock:/var/run/docker.sock
 
+x-autonomy-runtime-resources: &autonomy-runtime-resources
+  cpus: ${AUTONOMY_RUNTIME_CPUS:-4.00}
+  mem_limit: ${AUTONOMY_RUNTIME_MEM_LIMIT:-4g}
+  mem_reservation: ${AUTONOMY_RUNTIME_MEM_RESERVATION:-1g}
+
+x-autonomy-gate-resources: &autonomy-gate-resources
+  cpus: ${AUTONOMY_GATE_CPUS:-1.00}
+  mem_limit: ${AUTONOMY_GATE_MEM_LIMIT:-1g}
+  mem_reservation: ${AUTONOMY_GATE_MEM_RESERVATION:-256m}
+
+x-autonomy-gate-healthcheck-default: &autonomy-gate-healthcheck-default
+  test:
+  - CMD-SHELL
+  - >-
+    /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
+    "import shutil,sys; tools=['python','just']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
+    || exit 1
+  interval: 30s
+  timeout: 15s
+  retries: 3
+  start_period: 30s
+
+x-autonomy-gate-healthcheck-ci: &autonomy-gate-healthcheck-ci
+  test:
+  - CMD-SHELL
+  - >-
+    /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
+    "import shutil,sys; tools=['python','just','act','gitlab-ci-local','mypy','ty']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
+    || exit 1
+  interval: 30s
+  timeout: 15s
+  retries: 3
+  start_period: 30s
+
 services:
   runtime:
-    <<: *autonomy-common
+    <<: [*autonomy-common, *autonomy-runtime-resources]
     environment:
       AUTONOMY_REPO_ROOT: /workspace
       DOCKER_HOST: unix:///var/run/docker.sock
       PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+      DI_EFFECT_RUNTIME_SCOPE: docker
       DI_EFFECT_IN_DOCKER_GATE: "1"
       AUTONOMY_PROFILE: ${AUTONOMY_PROFILE:-daily}
       AUTONOMY_CYCLE_PHASE: ${AUTONOMY_CYCLE_PHASE:-full}
@@ -40,7 +76,7 @@ services:
     healthcheck:
       test:
       - CMD-SHELL
-      - python -m scripts.maintenance.manage_local_scheduler status --require-running --require-healthy || exit 1
+      - /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m scripts.maintenance.manage_local_scheduler status --require-running --require-healthy || exit 1
       interval: 30s
       timeout: 15s
       retries: 3
@@ -49,25 +85,29 @@ services:
     - /opt/di-effect/tools/autonomy/scripts/run_scheduler.sh
 
   gate-dev:
-    <<: *autonomy-common
+    <<: [*autonomy-common, *autonomy-gate-resources]
+    healthcheck: *autonomy-gate-healthcheck-default
     command:
     - sleep
     - infinity
 
   gate-ci:
-    <<: *autonomy-common
+    <<: [*autonomy-common, *autonomy-gate-resources]
+    healthcheck: *autonomy-gate-healthcheck-ci
     command:
     - sleep
     - infinity
 
   gate-docs:
-    <<: *autonomy-common
+    <<: [*autonomy-common, *autonomy-gate-resources]
+    healthcheck: *autonomy-gate-healthcheck-default
     command:
     - sleep
     - infinity
 
   gate-security:
-    <<: *autonomy-common
+    <<: [*autonomy-common, *autonomy-gate-resources]
+    healthcheck: *autonomy-gate-healthcheck-default
     command:
     - sleep
     - infinity

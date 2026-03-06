@@ -1,0 +1,14 @@
+# ============================================================================
+# BOM Check Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-07"
+
+[cache]
+enable_env = "DI_EFFECT_BOM_CACHE"
+path_env = "DI_EFFECT_BOM_CACHE_PATH"
+default_path = "var/cache/bom.json"
+version = 1

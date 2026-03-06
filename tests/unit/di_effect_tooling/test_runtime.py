@@ -6,7 +6,7 @@
 
 import json
 
-import click
+from di_effect_tooling.cli.runtime import click
 import pytest
 
 import di_effect_tooling.cli.output as output_module

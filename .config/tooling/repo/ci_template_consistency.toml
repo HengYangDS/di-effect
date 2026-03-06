@@ -1,0 +1,32 @@
+# ============================================================================
+# CI Template Consistency Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-07"
+
+[scan]
+github_template = ".config/ci/github-actions.yml.template"
+gitlab_template = ".config/ci/gitlab-ci.yml.template"
+
+[rules]
+shared_required_tokens = [
+  "DI_EFFECT_POLICY_MODE",
+  "DI_EFFECT_POLICY_CHANGED_ONLY",
+  "DI_EFFECT_POLICY_DOCS_CHANGED_ONLY",
+  "python -m scripts.run.run_policy --mode",
+  "python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json",
+  "python -m scripts.maintenance.discover_refactor_opportunities",
+  "python -m scripts.maintenance.discover_skill_opportunities",
+  "var/artifacts/refactor",
+  "var/artifacts/skills",
+  "python -m pre_commit run --all-files --hook-stage manual --color always",
+  "python -m pre_commit run gitleaks --all-files --hook-stage manual --color always",
+  "python -m scripts.run.run_doc_checks",
+  "python -m scripts.run.run_architecture_graphs",
+  "python -m scripts.run.run_tests",
+  "python -m scripts.run.run_benchmarks",
+  "python -m scripts.benchmarks.compare --fail",
+]

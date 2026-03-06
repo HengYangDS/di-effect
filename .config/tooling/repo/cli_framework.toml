@@ -13,6 +13,11 @@ default_paths = [
   "tools",
   "packages/di-effect-cli",
 ]
+adapter_enforced_prefixes = [
+  "scripts",
+  "tools",
+  "packages/di-effect-cli",
+]
 excluded_dirs = [
   ".git",
   ".hg",

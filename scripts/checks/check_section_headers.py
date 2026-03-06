@@ -14,16 +14,18 @@ from typing import Tuple
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from scripts.checks import check_section_governance
+from di_effect_tooling.repo.section_governance_policy import (
+    SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH,
+)
+from di_effect_tooling.repo.section_governance_policy import (
+    SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE,
+)
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-
-SECTION_GOVERNANCE_CONFIG = Path('.config/tooling/repo/section_governance.toml')
-ROOT_CRITICAL_PROFILE = 'root-critical'
 
 # ============================================================================
 # Helpers
@@ -66,12 +68,19 @@ def _build_governance_args(root: Path, *, fix: bool, paths: Sequence[str]) -> Li
     args = [
         '--fix' if fix else '--check',
         '--config',
-        (root / SECTION_GOVERNANCE_CONFIG).as_posix(),
+        (root / SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH).as_posix(),
         '--profile',
-        ROOT_CRITICAL_PROFILE,
+        SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE,
     ]
     args.extend(paths)
     return args
+
+
+def _run_governance(argv: Sequence[str]) -> int:
+    """Run delegated section governance checker."""
+    from scripts.checks import check_section_governance
+
+    return check_section_governance.main(argv)
 
 
 # ============================================================================
@@ -89,7 +98,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
     root = repo_root()
     delegated_args = _build_governance_args(root, fix=fix, paths=paths)
-    return check_section_governance.main(delegated_args)
+    return _run_governance(delegated_args)
 
 
 if __name__ == '__main__':

@@ -6,6 +6,7 @@
 
 import json
 import os
+import shutil
 import shlex
 import sys
 from datetime import datetime
@@ -432,6 +433,21 @@ def _run_linux(
     unit_path = _resolve_host_path(str(args.systemd_unit_path), root=root)
     unit_name = unit_path.name
     records: List[Dict[str, object]] = []
+    systemctl_available = _command_available('systemctl')
+    containerized = _running_in_docker_gate()
+    if mode != 'plan' and not systemctl_available:
+        records.append(
+            {
+                'action': 'linux_systemctl_unavailable',
+                'mode': mode,
+                'unit_name': unit_name,
+                'containerized': containerized,
+                'not_applicable': containerized,
+                'reason': 'systemctl_not_found',
+                'exit_code': 0 if containerized else 1,
+            }
+        )
+        return records
     if mode == 'plan':
         records.append(
             {
@@ -665,6 +681,19 @@ def _exec_command(command: Sequence[str], *, cwd: Path) -> Dict[str, object]:
         'stdout': str(result.stdout or '').strip(),
         'stderr': str(result.stderr or '').strip(),
     }
+
+
+def _command_available(command_name: str) -> bool:
+    """Return True when one command is available on PATH."""
+    return bool(shutil.which(str(command_name).strip()))
+
+
+def _running_in_docker_gate() -> bool:
+    """Return True when running inside Docker gate/runtime container."""
+    marker = str(os.environ.get('DI_EFFECT_IN_DOCKER_GATE') or '').strip().lower()
+    if marker in {'1', 'true', 'yes', 'y', 'on'}:
+        return True
+    return Path('/.dockerenv').exists()
 
 
 def _build_report(

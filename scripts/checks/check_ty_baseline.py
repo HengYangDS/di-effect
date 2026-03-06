@@ -33,13 +33,15 @@ from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.ty_baseline_policy import TY_BASELINE_ALLOW_INCREASE_ENV
+from di_effect_tooling.repo.ty_baseline_policy import TY_BASELINE_DEFAULT_PATH
 
 # ============================================================================
 # Config
 # ============================================================================
 
-DEFAULT_BASELINE = Path('rules/lint/baselines/ty-baseline.json')
-ALLOW_INCREASE_ENV = 'DI_EFFECT_ALLOW_TY_BASELINE_INCREASE'
+DEFAULT_BASELINE = Path(TY_BASELINE_DEFAULT_PATH)
+ALLOW_INCREASE_ENV = TY_BASELINE_ALLOW_INCREASE_ENV
 
 # ============================================================================
 # CLI

@@ -224,7 +224,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_typevar_imports.py` (SSOT-13): ensure canonical TypeVars are imported from
   `types.py`.
 - `scripts/checks/check_tier_dependencies.py` (SSOT-15): enforce tier boundaries.
-- `scripts/checks/check_internal_imports.py` (SSOT-16): ensure internal deps are declared.
+- `scripts/checks/check_internal_imports.py` (SSOT-16): ensure internal deps are declared and
+  enforce five-layer boundary imports/shadowing guardrails.
 - `scripts/checks/check_doc_anchors.py` (SSOT-01): validate doc anchors.
 - `scripts/checks/check_doc_naming.py` (SSOT-02): enforce SSOT doc naming rules.
 - `scripts/checks/check_doc_registry.py` (SSOT-03): validate REGISTRY coverage and consistency.

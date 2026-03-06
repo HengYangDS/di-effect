@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.run import run_mermaid_layout_compare
 
@@ -64,7 +64,7 @@ def test_run_rejects_same_renderer():
         strip_default_renderer=True,
         paths=[],
     )
-    with pytest.raises(BadParameter) as excinfo:
+    with pytest.raises(typer.BadParameter) as excinfo:
         run_mermaid_layout_compare._run(args)  # noqa: SLF001
     assert 'must be different' in str(excinfo.value)
 

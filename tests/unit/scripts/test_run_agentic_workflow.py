@@ -12,7 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.run import run_agentic_workflow
 
@@ -29,7 +29,7 @@ def test_resolve_policy_profile_map():
 
 
 def test_resolve_mcp_profile_requires_explicit_value():
-    with pytest.raises(BadParameter, match='--mcp-profile is required'):
+    with pytest.raises(typer.BadParameter, match='--mcp-profile is required'):
         run_agentic_workflow._resolve_mcp_profile(None, root=Path('/repo'))  # noqa: SLF001
 
 

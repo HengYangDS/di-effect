@@ -20,8 +20,6 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-import click
-
 from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_delete_all_sql
 from di_effect_db.sql_builder import build_select_sql
@@ -37,6 +35,7 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import click
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command

@@ -1,0 +1,62 @@
+# ============================================================================
+# Tier Dependencies Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-07"
+
+[plan]
+candidates = [
+  "docs/ssot/planning/00/01_ECOSYSTEM_PLAN/09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md",
+  "docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md",
+]
+
+[rules]
+core_forbidden_dependencies = ["attrs"]
+
+[token_map]
+core = "di-effect-core"
+compat = "di-effect-compat"
+stdlib = "di-effect-stdlib"
+fp = "di-effect-fp"
+data = "di-effect-data"
+validators = "di-effect-validators"
+perf = "di-effect-perf"
+async = "di-effect-async"
+test = "di-effect-test"
+cli = "di-effect-cli"
+text = "di-effect-text"
+security = "di-effect-security"
+serialization = "di-effect-serialization"
+system = "di-effect-system"
+collections = "di-effect-collections"
+web = "di-effect-web"
+db = "di-effect-db"
+cloud = "di-effect-cloud"
+stream = "di-effect-stream"
+distributed = "di-effect-distributed"
+dataframe = "di-effect-dataframe"
+reactive = "di-effect-reactive"
+observability = "di-effect-observability"
+events = "di-effect-events"
+saga = "di-effect-saga"
+orchestration = "di-effect-orchestration"
+dataeng = "di-effect-dataeng"
+governance = "di-effect-governance"
+ai = "di-effect-ai"
+api = "di-effect-api"
+tooling = "di-effect-tooling"
+
+[[foundation_allowed]]
+package = "di-effect-compat"
+dependencies = []
+
+[[foundation_allowed]]
+package = "di-effect-core"
+dependencies = ["di-effect-compat"]
+
+[[foundation_allowed]]
+package = "di-effect-stdlib"
+dependencies = ["di-effect-core", "di-effect-compat"]

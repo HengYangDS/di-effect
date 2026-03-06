@@ -14,10 +14,9 @@ from typing import Any
 from typing import Iterable
 from typing import cast
 
-import typer
-
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
+from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
 # Exports

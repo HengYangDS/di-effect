@@ -52,29 +52,140 @@ DEFAULT_YOUTRACK_PORT = 8081
 DEFAULT_YOUTRACK_WAIT_SECONDS = 180
 
 DEFAULT_ROLE_MATRIX = {
+    '_meta': {
+        'design_principles': [
+            'MECE',
+            'SSOT',
+            'DRY',
+        ],
+        'seat_plan': {
+            'free_seats_total': 10,
+            'human_seat_count': 1,
+            'agent_seat_count': 9,
+            'human_login': 'yheng',
+            'human_roles': [
+                'pm',
+            ],
+        },
+        'notes': [
+            'PM is intentionally allocated to the human owner seat.',
+            'Nine agent seats are mutually exclusive by primary scope ownership.',
+            'Role profile here is the SSOT and should be reused by bootstrap/automation.',
+        ],
+    },
+    'defaults': {
+        'done_requires_common': [
+            'owner',
+            'scope_statement',
+            'evidence_link',
+            'review_status',
+        ],
+        'mcp_server_sets': {
+            'coordination': [
+                'youtrack',
+                'di-effect-runbook',
+                'memory',
+            ],
+            'engineering_core': [
+                'di-effect-ssot',
+                'filesystem',
+                'local-skills',
+                'memory-local',
+            ],
+            'quality_release': [
+                'di-effect-agents',
+                'di-effect-runbook',
+                'memory-local',
+            ],
+            'knowledge': [
+                'docs-mcp-server',
+                'context7',
+                'memory',
+            ],
+            'data_stack': [
+                'duckdb',
+                'mysql',
+                'mssql-reader',
+            ],
+        },
+        'skill_sets': {
+            'planning': [
+                'di-effect-decp2-coordination',
+                'di-effect-runbook',
+            ],
+            'delivery': [
+                'di-effect-feature-delivery',
+                'di-effect-quality-gate-triage',
+            ],
+            'governance': [
+                'di-effect-ssot-doc-governance',
+                'di-effect-skill-evolution-ops',
+            ],
+            'docs': [
+                'notion-knowledge-capture',
+                'notion-spec-to-implementation',
+            ],
+            'security': [
+                'security-best-practices',
+            ],
+        },
+    },
     'roles': {
         'pm': {
-            'responsibilities': [
-                'Define scope, milestones, and acceptance rules.',
-                'Maintain issue lifecycle in YouTrack (todo/in_progress/blocked/done).',
-                'Audit done-evidence and reopen low-confidence closures.',
+            'seat_type': 'human',
+            'login': 'yheng',
+            'persona': 'Product owner and delivery controller',
+            'primary_scope': 'Scope, priority, milestones, acceptance',
+            'scope_in': [
+                'Define roadmap and release goals',
+                'Prioritize backlog and approve scope changes',
+                'Decide final business acceptance',
+            ],
+            'scope_out': [
+                'No direct code implementation',
+                'No direct test execution ownership',
+            ],
+            'handoff_to': [
+                'arch',
+                'dev',
+                'qa',
+                'doc',
             ],
             'required_mcp_servers': [
                 'youtrack',
                 'di-effect-runbook',
                 'memory',
             ],
+            'preferred_skills': [
+                'di-effect-decp2-coordination',
+            ],
             'done_requires': [
-                'evidence_link',
                 'owner',
+                'scope_statement',
+                'evidence_link',
                 'review_status',
+                'acceptance_criteria',
+                'priority_decision',
             ],
         },
-        'techlead': {
-            'responsibilities': [
-                'Split epics into implementation-ready tasks.',
-                'Own technical decisions and dependency graph.',
-                'Validate architecture impact before merge/release.',
+        'arch': {
+            'seat_type': 'agent',
+            'login': 'agent-arch',
+            'persona': 'System architect and boundary guardian',
+            'primary_scope': 'Architecture decisions and dependency boundaries',
+            'scope_in': [
+                'Design module boundaries and integration contracts',
+                'Maintain ADRs and technical decision records',
+                'Own migration and compatibility strategy',
+            ],
+            'scope_out': [
+                'No backlog prioritization authority',
+                'No final QA release sign-off',
+            ],
+            'handoff_to': [
+                'dev',
+                'qa',
+                'doc',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -83,16 +194,37 @@ DEFAULT_ROLE_MATRIX = {
                 'local-skills',
                 'memory',
             ],
+            'preferred_skills': [
+                'di-effect-feature-delivery',
+                'di-effect-ssot-doc-governance',
+            ],
             'done_requires': [
+                'owner',
+                'scope_statement',
+                'evidence_link',
+                'review_status',
                 'decision_record',
-                'risk_review',
+                'boundary_check',
             ],
         },
         'dev': {
-            'responsibilities': [
-                'Implement code changes with package-boundary discipline.',
-                'Attach test and lint evidence to task updates.',
-                'Escalate blockers with concrete repro artifacts.',
+            'seat_type': 'agent',
+            'login': 'agent-dev',
+            'persona': 'Implementation engineer',
+            'primary_scope': 'Code changes and unit/integration execution',
+            'scope_in': [
+                'Implement approved design changes',
+                'Attach test evidence and failure analysis',
+                'Resolve defects assigned by QA/security',
+            ],
+            'scope_out': [
+                'No architecture authority beyond approved design',
+                'No production release approval',
+            ],
+            'handoff_to': [
+                'qa',
+                'doc',
+                'ops',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -100,16 +232,37 @@ DEFAULT_ROLE_MATRIX = {
                 'di-effect-ssot',
                 'memory-local',
             ],
+            'preferred_skills': [
+                'di-effect-feature-delivery',
+                'di-effect-quality-gate-triage',
+            ],
             'done_requires': [
+                'owner',
+                'scope_statement',
+                'evidence_link',
+                'review_status',
                 'commit_or_patch_ref',
                 'validation_result',
             ],
         },
         'qa': {
-            'responsibilities': [
-                'Verify behavior against acceptance criteria and regression scope.',
-                'Own final close signal for release-ready tasks.',
-                'Track reopen causes for quality feedback loop.',
+            'seat_type': 'agent',
+            'login': 'agent-qa',
+            'persona': 'Quality gate owner',
+            'primary_scope': 'Verification, regression, release readiness',
+            'scope_in': [
+                'Validate acceptance criteria against artifacts',
+                'Own regression matrix and reopen policy',
+                'Approve or block release readiness',
+            ],
+            'scope_out': [
+                'No feature prioritization authority',
+                'No long-term architecture design ownership',
+            ],
+            'handoff_to': [
+                'pm',
+                'ops',
+                'doc',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -117,12 +270,245 @@ DEFAULT_ROLE_MATRIX = {
                 'di-effect-runbook',
                 'memory-local',
             ],
+            'preferred_skills': [
+                'di-effect-quality-gate-triage',
+            ],
             'done_requires': [
+                'owner',
+                'scope_statement',
+                'evidence_link',
+                'review_status',
                 'verification_notes',
                 'release_readiness',
             ],
         },
-    }
+        'ops': {
+            'seat_type': 'agent',
+            'login': 'agent-ops',
+            'persona': 'Runtime and delivery reliability owner',
+            'primary_scope': 'Environments, deploy flow, operational runbooks',
+            'scope_in': [
+                'Maintain local and CI runtime health',
+                'Own deploy/recover runbooks and SLO checks',
+                'Track incident actions and postmortems',
+            ],
+            'scope_out': [
+                'No product scope prioritization',
+                'No feature correctness sign-off',
+            ],
+            'handoff_to': [
+                'qa',
+                'security',
+                'pm',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'docker',
+                'di-effect-runbook',
+                'memory-local',
+            ],
+            'preferred_skills': [
+                'di-effect-quality-gate-triage',
+            ],
+            'done_requires': [
+                'owner',
+                'scope_statement',
+                'evidence_link',
+                'review_status',
+                'runbook_update',
+                'runtime_health_report',
+            ],
+        },
+        'security': {
+            'seat_type': 'agent',
+            'login': 'agent-security',
+            'persona': 'Security and compliance gatekeeper',
+            'primary_scope': 'Threat, vuln, and least-privilege controls',
+            'scope_in': [
+                'Own threat modeling and security risk triage',
+                'Review dependency and supply-chain exposure',
+                'Validate least-privilege and secret hygiene',
+            ],
+            'scope_out': [
+                'No feature scope decisions',
+                'No non-security test closure authority',
+            ],
+            'handoff_to': [
+                'dev',
+                'ops',
+                'pm',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'di-effect-ssot',
+                'memory-local',
+                'github',
+            ],
+            'preferred_skills': [
+                'security-best-practices',
+            ],
+            'done_requires': [
+                'owner',
+                'scope_statement',
+                'evidence_link',
+                'review_status',
+                'risk_register_update',
+                'mitigation_status',
+            ],
+        },
+        'doc': {
+            'seat_type': 'agent',
+            'login': 'agent-doc',
+            'persona': 'Documentation and knowledge curator',
+            'primary_scope': 'Knowledge capture, SSOT sync, onboarding clarity',
+            'scope_in': [
+                'Capture decisions and process updates to docs',
+                'Maintain SSOT links and cross-reference integrity',
+                'Own release notes and change summaries',
+            ],
+            'scope_out': [
+                'No implementation ownership',
+                'No security risk approval authority',
+            ],
+            'handoff_to': [
+                'pm',
+                'dev',
+                'qa',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'di-effect-ssot',
+                'docs-mcp-server',
+                'memory',
+            ],
+            'preferred_skills': [
+                'di-effect-ssot-doc-governance',
+                'notion-knowledge-capture',
+            ],
+            'done_requires': [
+                'owner',
+                'scope_statement',
+                'evidence_link',
+                'review_status',
+                'doc_diff_link',
+                'ssot_reference_check',
+            ],
+        },
+        'data': {
+            'seat_type': 'agent',
+            'login': 'agent-data',
+            'persona': 'Data platform and pipeline specialist',
+            'primary_scope': 'Schemas, pipelines, and data quality contracts',
+            'scope_in': [
+                'Design and evolve data models and contracts',
+                'Own ETL/ELT pipeline integrity and lineage checks',
+                'Track data quality SLAs and incident causes',
+            ],
+            'scope_out': [
+                'No ML model selection authority',
+                'No product scope prioritization',
+            ],
+            'handoff_to': [
+                'analyst',
+                'ml',
+                'qa',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'duckdb',
+                'mysql',
+                'mssql-reader',
+                'di-effect-ssot',
+            ],
+            'preferred_skills': [
+                'di-effect-feature-delivery',
+            ],
+            'done_requires': [
+                'owner',
+                'scope_statement',
+                'evidence_link',
+                'review_status',
+                'schema_change_record',
+                'data_quality_report',
+            ],
+        },
+        'analyst': {
+            'seat_type': 'agent',
+            'login': 'agent-analyst',
+            'persona': 'Metrics and decision intelligence analyst',
+            'primary_scope': 'KPI definition, experiment analysis, decision insights',
+            'scope_in': [
+                'Define measurable KPIs and acceptance metrics',
+                'Analyze experiment outcomes and usage signals',
+                'Produce decision briefs for PM and ARCH',
+            ],
+            'scope_out': [
+                'No raw pipeline implementation ownership',
+                'No ML model training ownership',
+            ],
+            'handoff_to': [
+                'pm',
+                'arch',
+                'ml',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'duckdb',
+                'docs-mcp-server',
+                'memory',
+            ],
+            'preferred_skills': [
+                'notion-spec-to-implementation',
+                'notion-knowledge-capture',
+            ],
+            'done_requires': [
+                'owner',
+                'scope_statement',
+                'evidence_link',
+                'review_status',
+                'kpi_definition',
+                'analysis_brief',
+            ],
+        },
+        'ml': {
+            'seat_type': 'agent',
+            'login': 'agent-ml',
+            'persona': 'Modeling and AI capability engineer',
+            'primary_scope': 'Model pipeline, evaluation, and serving strategy',
+            'scope_in': [
+                'Own model selection, training, and evaluation protocol',
+                'Define model quality and drift monitoring thresholds',
+                'Coordinate deployment constraints with OPS and SECURITY',
+            ],
+            'scope_out': [
+                'No product prioritization authority',
+                'No source data contract ownership',
+            ],
+            'handoff_to': [
+                'ops',
+                'security',
+                'qa',
+            ],
+            'required_mcp_servers': [
+                'youtrack',
+                'di-effect-ssot',
+                'context7',
+                'memory-local',
+            ],
+            'preferred_skills': [
+                'di-effect-feature-delivery',
+                'security-best-practices',
+            ],
+            'done_requires': [
+                'owner',
+                'scope_statement',
+                'evidence_link',
+                'review_status',
+                'evaluation_report',
+                'model_risk_note',
+            ],
+        },
+    },
 }
 
 # ============================================================================

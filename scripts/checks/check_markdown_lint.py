@@ -28,6 +28,13 @@ from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
 from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.markdown_lint_policy import MARKDOWN_LINT_CACHE_ENABLE_ENV
+from di_effect_tooling.repo.markdown_lint_policy import MARKDOWN_LINT_CACHE_PATH_ENV
+from di_effect_tooling.repo.markdown_lint_policy import MARKDOWN_LINT_CACHE_VERSION
+from di_effect_tooling.repo.markdown_lint_policy import MARKDOWN_LINT_DEFAULT_CACHE_PATH
+from di_effect_tooling.repo.markdown_lint_policy import MARKDOWN_LINT_LEGACY_CONFIGS
+from di_effect_tooling.repo.markdown_lint_policy import MARKDOWN_LINT_NPX_PACKAGE
+from di_effect_tooling.repo.markdown_lint_policy import MARKDOWN_LINT_SCOPED_OUTPUT_PATH
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -38,22 +45,13 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_CONFIG = MARKDOWNLINT_CONFIG
-MARKDOWNLINT_NPX_PACKAGE = 'markdownlint-cli2@0.16.0'
-CACHE_ENV = 'DI_EFFECT_MARKDOWN_LINT_CACHE'
-CACHE_PATH_ENV = 'DI_EFFECT_MARKDOWN_LINT_CACHE_PATH'
-CACHE_VERSION = 1
-DEFAULT_CACHE_PATH = Path('var/cache/markdownlint.json')
+MARKDOWNLINT_NPX_PACKAGE = MARKDOWN_LINT_NPX_PACKAGE
+CACHE_ENV = MARKDOWN_LINT_CACHE_ENABLE_ENV
+CACHE_PATH_ENV = MARKDOWN_LINT_CACHE_PATH_ENV
+CACHE_VERSION = MARKDOWN_LINT_CACHE_VERSION
+DEFAULT_CACHE_PATH = Path(MARKDOWN_LINT_DEFAULT_CACHE_PATH)
 _WINDOWS_LONG_PATH_THRESHOLD = 248
-LEGACY_CONFIGS = [
-    Path('.config/lint/markdown.markdownlint-cli2.yaml'),
-    Path('.config/lint/.markdownlint-cli2.yaml'),
-    Path('.config/lint/.markdownlint-cli2.jsonc'),
-    Path('.config/lint/markdownlint-cli2.yaml'),
-    Path('.config/lint/md.markdownlint-cli2.yaml'),
-    Path('.config/lint/markdownlint-cli2.jsonc'),
-    Path('.config/lint/markdown.markdownlint-cli2.jsonc'),
-    Path('.config/lint/md.markdownlint-cli2.jsonc'),
-]
+LEGACY_CONFIGS = [Path(item) for item in MARKDOWN_LINT_LEGACY_CONFIGS]
 
 # ============================================================================
 # CLI
@@ -520,9 +518,8 @@ def _write_scoped_config(config_path: Path, md_paths: List[Path], root: Path) ->
     Returns:
         Path: Scoped config path.
     """
-    scoped_dir = root / 'var' / 'tmp' / 'markdownlint'
-    scoped_dir.mkdir(parents=True, exist_ok=True)
-    scoped_config = scoped_dir / 'scoped.markdownlint-cli2.yaml'
+    scoped_config = root / Path(MARKDOWN_LINT_SCOPED_OUTPUT_PATH)
+    scoped_config.parent.mkdir(parents=True, exist_ok=True)
     config_text = read_text(config_path, encoding='utf-8')
     globs = _normalize_scoped_paths(md_paths, root)
     scoped_text = _replace_globs_section(config_text, globs)

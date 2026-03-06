@@ -1,0 +1,39 @@
+# ============================================================================
+# Internal Imports Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-07"
+
+[scan]
+roots = [
+  "packages",
+  "tests",
+  "examples",
+  "scripts",
+  "tools",
+]
+layering_exempt_path_prefixes = [
+  "packages/di-effect-core/",
+  "tests/unit/di_effect_core/",
+]
+
+[rules]
+layer4_internal_prefixes = [
+  "di_effect_core.compiler._shared",
+  "di_effect_core.injector.plan_cache",
+  "di_effect_core.injector.plan_ops",
+  "di_effect_core.injector.resolve_ops",
+  "di_effect_core.injector.resolution",
+  "di_effect_core.injector.services",
+]
+forbidden_core_primitive_class_names = [
+  "Effect",
+  "Computation",
+  "Injector",
+  "AsyncInjector",
+  "ThreadSafeInjector",
+  "Result",
+]

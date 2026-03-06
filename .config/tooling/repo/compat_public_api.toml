@@ -1,0 +1,19 @@
+# ============================================================================
+# Compat Public API Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-07"
+
+[scan]
+target_modules = [
+  "cache.py",
+  "contextlib.py",
+  "dispatch.py",
+  "metadata.py",
+  "resources.py",
+  "toml.py",
+  "zoneinfo.py",
+]

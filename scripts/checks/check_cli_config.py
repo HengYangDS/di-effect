@@ -24,6 +24,13 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_CACHE_ENABLE_ENV
+from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_CACHE_PATH_ENV
+from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_CACHE_VERSION
+from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_DEFAULT_CACHE_PATH
+from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_DOC_PATH
+from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_REQUIRED_TOKENS
+from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_SCRIPT_PATH_TOKEN
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -33,18 +40,13 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-REQUIRED_TOKENS = (
-    'CONFIG_OPTION',
-    'CONFIG_SECTION_OPTION',
-    'LOG_JSON_OPTION',
-    'apply_cli_options',
-)
-SCRIPT_PATH_TOKEN = 'script_path=Path(__file__)'
-DOC_PATH = Path('docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md')
-CACHE_ENV = 'DI_EFFECT_CLI_CONFIG_CACHE'
-CACHE_PATH_ENV = 'DI_EFFECT_CLI_CONFIG_CACHE_PATH'
-CACHE_VERSION = 1
-DEFAULT_CACHE_PATH = Path('var/cache/cli_config.json')
+REQUIRED_TOKENS = CLI_CONFIG_REQUIRED_TOKENS
+SCRIPT_PATH_TOKEN = CLI_CONFIG_SCRIPT_PATH_TOKEN
+DOC_PATH = Path(CLI_CONFIG_DOC_PATH)
+CACHE_ENV = CLI_CONFIG_CACHE_ENABLE_ENV
+CACHE_PATH_ENV = CLI_CONFIG_CACHE_PATH_ENV
+CACHE_VERSION = CLI_CONFIG_CACHE_VERSION
+DEFAULT_CACHE_PATH = Path(CLI_CONFIG_DEFAULT_CACHE_PATH)
 
 # ============================================================================
 # CLI

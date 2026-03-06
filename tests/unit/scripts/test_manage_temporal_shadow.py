@@ -1,0 +1,149 @@
+"""Tests for scripts.maintenance.manage_temporal_shadow."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from types import SimpleNamespace
+
+from scripts.maintenance import manage_temporal_shadow as module
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_resolve_required_services_includes_defaults() -> None:
+    services = module._resolve_required_services(raw='temporal,custom')  # noqa: SLF001
+    assert services[0] == 'temporal'
+    assert 'custom' in services
+    assert 'temporal-postgres' in services
+    assert 'temporal-ui' in services
+
+
+def test_collect_status_aggregates_running_and_healthy(monkeypatch) -> None:
+    monkeypatch.setattr(
+        module,
+        '_collect_service_status',
+        lambda **kwargs: {  # noqa: ARG005
+            'exists': True,
+            'running': True,
+            'healthy': True,
+        },
+    )
+    status = module._collect_status(  # noqa: SLF001
+        compose_file=Path('docker-compose.yml'),
+        env_file=None,
+        project_name='demo',
+        required_services=['temporal-postgres', 'temporal', 'temporal-ui'],
+        timeout_seconds=10,
+    )
+    assert status['all_required_running'] is True
+    assert status['all_required_healthy'] is True
+    assert status['non_running_required_services'] == []
+    assert status['unhealthy_required_services'] == []
+
+
+def test_probe_cluster_health_success(monkeypatch) -> None:
+    monkeypatch.setattr(
+        module,
+        '_safe_run_command',
+        lambda *args, **kwargs: {  # noqa: ARG005
+            'returncode': 0,
+            'stdout': 'temporal.api.workflowservice.v1.WorkflowService: SERVING\n',
+            'stderr': '',
+        },
+    )
+    payload = module._probe_cluster_health(  # noqa: SLF001
+        compose_file=Path('docker-compose.yml'),
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+    )
+    assert payload['checked'] is True
+    assert payload['healthy'] is True
+    assert payload['not_applicable'] is False
+
+
+def test_probe_cluster_health_cli_missing_is_not_applicable(monkeypatch) -> None:
+    monkeypatch.setattr(
+        module,
+        '_safe_run_command',
+        lambda *args, **kwargs: {  # noqa: ARG005
+            'returncode': 127,
+            'stdout': '',
+            'stderr': 'tctl: not found',
+        },
+    )
+    payload = module._probe_cluster_health(  # noqa: SLF001
+        compose_file=Path('docker-compose.yml'),
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+    )
+    assert payload['checked'] is False
+    assert payload['not_applicable'] is True
+    assert payload['reason'] == 'tctl_unavailable'
+
+
+def test_dispatch_start_fails_when_required_services_not_ready(monkeypatch, tmp_path: Path) -> None:
+    compose_file = tmp_path / 'docker-compose.yml'
+    compose_file.write_text('services: {}\n', encoding='utf-8')
+    monkeypatch.setattr(module, '_docker_up', lambda **kwargs: {'exit_code': 0, 'issues': []})  # noqa: ARG005
+    monkeypatch.setattr(module, '_wait_for_ready', lambda **kwargs: {'ready': False})  # noqa: ARG005
+    payload = module._dispatch_action(  # noqa: SLF001
+        root=tmp_path,
+        action='start',
+        compose_file=compose_file,
+        env_file=None,
+        project_name='demo',
+        required_services=['temporal-postgres', 'temporal', 'temporal-ui'],
+        timeout_seconds=5,
+    )
+    assert payload['exit_code'] == 1
+    assert payload['issues'] == ['temporal_shadow_start_not_ready']
+
+
+def test_run_returns_nonzero_when_doctor_report_unhealthy(monkeypatch, tmp_path: Path) -> None:
+    compose_file = tmp_path / 'docker-compose.yml'
+    compose_file.write_text('services: {}\n', encoding='utf-8')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_probe_docker', lambda **kwargs: {'available': True})  # noqa: ARG005
+    monkeypatch.setattr(
+        module,
+        '_dispatch_action',
+        lambda **kwargs: {'exit_code': 0, 'issues': []},  # noqa: ARG005
+    )
+    monkeypatch.setattr(
+        module,
+        '_collect_status',
+        lambda **kwargs: {  # noqa: ARG005
+            'all_required_running': True,
+            'all_required_healthy': False,
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_probe_cluster_health',
+        lambda **kwargs: {  # noqa: ARG005
+            'checked': True,
+            'healthy': True,
+            'not_applicable': False,
+        },
+    )
+    args = SimpleNamespace(
+        action='doctor',
+        compose_file='docker-compose.yml',
+        env_file='',
+        project_name='demo',
+        required_services='temporal-postgres,temporal,temporal-ui',
+        report_path='temporal-shadow-report.json',
+        docker_timeout_seconds=10,
+        require_running=True,
+        require_healthy=True,
+        probe_cluster_health=True,
+    )
+    code = module._run(args)  # noqa: SLF001
+    assert code == 1

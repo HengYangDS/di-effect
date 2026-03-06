@@ -23,3 +23,24 @@ python -m scripts.ops.bootstrap_agentic_team_workspace
 
 The script writes runtime output to:
 `var/tools/agents/team/role-matrix.json`
+
+---
+
+## Seat Model
+
+- Target free-tier plan:
+  `10 seats = 1 human (yheng as PM) + 9 agents`.
+- Agent roles (MECE):
+  `arch`, `dev`, `qa`, `ops`, `security`, `doc`, `data`, `analyst`, `ml`.
+
+---
+
+## First Principles
+
+- Decomposition basis:
+  split delivery into irreducible control loops:
+  `scope`, `architecture`, `implementation`, `quality`, `operations`, `security`, `knowledge`, `data`, `intelligence`.
+- Ownership rule:
+  each loop has one primary owner and one closure artifact.
+- Validity check:
+  if two roles can close the same artifact, design is not MECE.

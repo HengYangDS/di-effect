@@ -7,7 +7,7 @@
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.maintenance import tune_skill_opportunity_weights as tune
 
@@ -157,7 +157,7 @@ def test_resolve_tuning_profile_rejects_invalid_profile():
         max_global_delta=None,
         max_domain_delta=None,
     )
-    with pytest.raises(BadParameter):
+    with pytest.raises(typer.BadParameter):
         tune._resolve_tuning_profile(args)  # noqa: SLF001
 
 

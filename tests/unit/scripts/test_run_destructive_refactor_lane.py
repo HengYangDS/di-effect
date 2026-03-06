@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.maintenance import run_destructive_refactor_lane as lane
 
@@ -48,7 +48,7 @@ def test_resolve_charter_uses_default_evidence_path(tmp_path: Path):
 
 
 def test_resolve_mcp_profile_requires_explicit_value():
-    with pytest.raises(BadParameter, match='--mcp-profile is required'):
+    with pytest.raises(typer.BadParameter, match='--mcp-profile is required'):
         lane._resolve_mcp_profile(None)  # noqa: SLF001
 
 

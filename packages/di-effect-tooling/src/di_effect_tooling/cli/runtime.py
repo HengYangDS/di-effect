@@ -26,8 +26,10 @@ from di_effect_tooling.cli.output import is_log_json
 
 __all__ = [
     'CLIError',
+    'click',
     'debug_enabled',
     'evidence_pointer',
+    'get_typer_command',
     'report_cli_error',
     'run_app',
     'typer',
@@ -162,6 +164,13 @@ def run_app(app: Callable[..., Optional[int]]) -> int:
         if debug_enabled():
             raise
         return report_cli_error(str(exc))
+
+
+def get_typer_command(app: Callable[..., Optional[int]]) -> click.Command:
+    """Return the Click command object generated from a Typer app."""
+    from typer.main import get_command
+
+    return get_command(app)
 
 
 # ============================================================================

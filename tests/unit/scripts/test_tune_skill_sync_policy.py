@@ -7,7 +7,7 @@
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.maintenance import tune_skill_sync_policy as tune
 
@@ -150,5 +150,5 @@ def test_resolve_profile_uses_defaults_and_rejects_invalid_profile():
     assert resolved.min_samples == 12
 
     args.profile = 'weekly'
-    with pytest.raises(BadParameter):
+    with pytest.raises(typer.BadParameter):
         tune._resolve_profile(args)  # noqa: SLF001

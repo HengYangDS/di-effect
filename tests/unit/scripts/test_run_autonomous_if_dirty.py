@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.maintenance import run_autonomous_if_dirty as poller
 
@@ -19,7 +19,7 @@ from scripts.maintenance import run_autonomous_if_dirty as poller
 
 def test_validate_args_rejects_invalid_profile():
     args = SimpleNamespace(profile='invalid', max_cycles=0, max_triggers=0, interval=60)
-    with pytest.raises(BadParameter):
+    with pytest.raises(typer.BadParameter):
         poller._validate_args(args)  # noqa: SLF001
 
 

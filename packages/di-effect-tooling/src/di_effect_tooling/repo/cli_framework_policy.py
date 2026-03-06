@@ -20,6 +20,7 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 # ============================================================================
 
 __all__ = [
+    'CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES',
     'CLI_FRAMEWORK_DEFAULT_PATHS',
     'CLI_FRAMEWORK_EXCLUDED_DIRS',
     'CLI_FRAMEWORK_POLICY_DEFAULT_PATH',
@@ -73,11 +74,16 @@ def _apply_payload(payload: dict) -> None:
         payload (dict): Parsed policy payload.
     """
     global CLI_FRAMEWORK_DEFAULT_PATHS  # noqa: PLW0603
+    global CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES  # noqa: PLW0603
     global CLI_FRAMEWORK_EXCLUDED_DIRS  # noqa: PLW0603
 
     scan = payload['scan']
     CLI_FRAMEWORK_DEFAULT_PATHS = _as_string_tuple(
         scan['default_paths'],
+        normalize_paths=True,
+    )
+    CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES = _as_string_tuple(
+        scan['adapter_enforced_prefixes'],
         normalize_paths=True,
     )
     CLI_FRAMEWORK_EXCLUDED_DIRS = _as_string_tuple(

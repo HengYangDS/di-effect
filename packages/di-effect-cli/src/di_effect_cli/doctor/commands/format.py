@@ -15,8 +15,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from typer import Exit
-
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor import scaffold
 from di_effect_cli.doctor.serializers import emit_json
@@ -33,6 +31,7 @@ from di_effect_tooling.format.policy import is_runtime_artifact_path
 from di_effect_tooling.format.policy import is_schema_path
 from di_effect_tooling.format.policy import is_test_path
 from di_effect_tooling.format.policy import is_txt_allowed
+from di_effect_tooling.cli.runtime import typer as runtime_typer
 
 # ============================================================================
 # Exports
@@ -77,7 +76,7 @@ def register_format_command(doctor: Any, typer: Any) -> None:
             strict (bool): Exit non-zero when violations are detected.
 
         Raises:
-            Exit: Raised when strict is enabled and violations are detected.
+            runtime_typer.Exit: Raised when strict is enabled and violations are detected.
         """
         root = scaffold.find_repo_root()
         target = Path(path).expanduser()
@@ -109,7 +108,7 @@ def register_format_command(doctor: Any, typer: Any) -> None:
         if json_output:
             emit_json(payload)
             if strict and violations:
-                raise Exit(code=1)
+                raise runtime_typer.Exit(code=1)
             return
         rich_print(f'Path: {payload["path"]}')
         rich_print(f'Exists: {payload["exists"]}')
@@ -129,7 +128,7 @@ def register_format_command(doctor: Any, typer: Any) -> None:
         for item in steps:
             rich_print(f'- {item}')
         if strict and violations:
-            raise Exit(code=1)
+            raise runtime_typer.Exit(code=1)
 
 
 # ============================================================================

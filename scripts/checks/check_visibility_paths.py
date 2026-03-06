@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 
@@ -27,6 +26,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import iter_package_dirs
 from di_effect_tooling.repo.packages import package_module_name
 from di_effect_tooling.repo.packages import package_module_path
+from di_effect_tooling.repo.python_ast_scan import iter_import_targets
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -130,23 +130,6 @@ def _resolve_target_files(
     return target_files or []
 
 
-def _iter_import_targets(node: ast.AST) -> Iterable[str]:
-    """Yield module targets for an import node."""
-    if isinstance(node, ast.Import):
-        for alias in node.names:
-            yield alias.name
-    elif isinstance(node, ast.ImportFrom):
-        if node.level and node.level > 0:
-            return
-        if not node.module:
-            return
-        module = node.module
-        yield module
-        for alias in node.names:
-            if alias.name.startswith('_'):
-                yield f'{module}.{alias.name}'
-
-
 def _has_private_segment(module: str) -> bool:
     """Return whether module path includes a private segment."""
     parts = module.split('.')
@@ -202,20 +185,21 @@ def _collect_violations(
             offenders.append((path, [f'Parse error: {exc.msg} (line {exc.lineno})']))
             continue
         issues: List[str] = []
-        for node in ast.walk(tree):
-            if not isinstance(node, (ast.Import, ast.ImportFrom)):
+        for target in iter_import_targets(tree, include_private_from_aliases=True):
+            if not _has_private_segment(target.module):
                 continue
-            for target in _iter_import_targets(node):
-                if not _has_private_segment(target):
-                    continue
-                target_root = _import_target_root(target, module_roots)
-                if not target_root:
-                    continue
-                if target_root == importer_root:
-                    continue
-                line = getattr(node, 'lineno', None)
-                prefix = f'line {line}: ' if line else ''
-                issues.append(f'{prefix}private import from {target_root}: {target}')
+            target_root = _import_target_root(target.module, module_roots)
+            if not target_root:
+                continue
+            if target_root == importer_root:
+                continue
+            issues.append(
+                'line {0}: private import from {1}: {2}'.format(
+                    target.lineno,
+                    target_root,
+                    target.module,
+                )
+            )
         if issues:
             offenders.append((path, issues))
     return offenders

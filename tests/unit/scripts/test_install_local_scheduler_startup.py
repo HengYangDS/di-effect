@@ -4,11 +4,12 @@
 # Imports
 # ============================================================================
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.maintenance import install_local_scheduler_startup as startup
 
@@ -19,7 +20,7 @@ from scripts.maintenance import install_local_scheduler_startup as startup
 
 def test_resolve_mode_rejects_multiple_flags():
     args = SimpleNamespace(check=True, apply=True, remove=False)
-    with pytest.raises(BadParameter):
+    with pytest.raises(typer.BadParameter):
         startup._resolve_mode(args)  # noqa: SLF001
 
 
@@ -158,3 +159,64 @@ def test_run_rejects_cross_platform_execution(monkeypatch, tmp_path: Path):
     )
     code = startup._run(args)  # noqa: SLF001
     assert code == 2
+
+
+def test_run_linux_check_in_docker_gate_skips_systemctl_requirement(
+    monkeypatch, tmp_path: Path
+):
+    monkeypatch.setattr(startup, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(startup, '_detect_platform', lambda: 'linux')
+    monkeypatch.setattr(startup, '_command_available', lambda _cmd: False)
+    monkeypatch.setattr(startup, '_running_in_docker_gate', lambda: True)
+    args = SimpleNamespace(
+        apply=False,
+        check=True,
+        remove=False,
+        platform='linux',
+        scheduler_module='scripts.maintenance.run_local_scheduler',
+        scheduler_args='--profile daily --cycle-phase full --verify-mode fast',
+        python_executable='python',
+        windows_task_name='di-effect-local-scheduler',
+        windows_wrapper_path='var/tools/autonomy/startup/run_local_scheduler.cmd',
+        windows_stdout_log='var/tools/autonomy/logs/scheduler.stdout.log',
+        windows_stderr_log='var/tools/autonomy/logs/scheduler.stderr.log',
+        systemd_unit_path='~/.config/systemd/user/di-effect-local-scheduler.service',
+        launchd_plist_path='~/Library/LaunchAgents/com.di_effect.local_scheduler.plist',
+        launchd_label='com.di_effect.local_scheduler',
+        report_path='var/artifacts/autonomy/local_scheduler_startup.json',
+    )
+    code = startup._run(args)  # noqa: SLF001
+    assert code == 0
+    report = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'local_scheduler_startup.json'
+    payload = json.loads(report.read_text(encoding='utf-8'))
+    assert payload['ok'] is True
+    assert payload['records'][0]['action'] == 'linux_systemctl_unavailable'
+    assert payload['records'][0]['not_applicable'] is True
+
+
+def test_run_linux_check_outside_container_fails_when_systemctl_missing(
+    monkeypatch, tmp_path: Path
+):
+    monkeypatch.setattr(startup, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(startup, '_detect_platform', lambda: 'linux')
+    monkeypatch.setattr(startup, '_command_available', lambda _cmd: False)
+    monkeypatch.setattr(startup, '_running_in_docker_gate', lambda: False)
+    args = SimpleNamespace(
+        apply=False,
+        check=True,
+        remove=False,
+        platform='linux',
+        scheduler_module='scripts.maintenance.run_local_scheduler',
+        scheduler_args='--profile daily --cycle-phase full --verify-mode fast',
+        python_executable='python',
+        windows_task_name='di-effect-local-scheduler',
+        windows_wrapper_path='var/tools/autonomy/startup/run_local_scheduler.cmd',
+        windows_stdout_log='var/tools/autonomy/logs/scheduler.stdout.log',
+        windows_stderr_log='var/tools/autonomy/logs/scheduler.stderr.log',
+        systemd_unit_path='~/.config/systemd/user/di-effect-local-scheduler.service',
+        launchd_plist_path='~/Library/LaunchAgents/com.di_effect.local_scheduler.plist',
+        launchd_label='com.di_effect.local_scheduler',
+        report_path='var/artifacts/autonomy/local_scheduler_startup.json',
+    )
+    code = startup._run(args)  # noqa: SLF001
+    assert code == 1

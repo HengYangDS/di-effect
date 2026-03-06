@@ -32,6 +32,15 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.section_governance_policy import (
+    SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH,
+)
+from di_effect_tooling.repo.section_governance_policy import (
+    SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH,
+)
+from di_effect_tooling.repo.section_governance_policy import (
+    SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH,
+)
 
 # ============================================================================
 # Config
@@ -39,8 +48,6 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_CONFIG_PATH = Path('.config/tooling/repo/section_governance.toml')
-DEFAULT_EXCEPTIONS_PATH = Path('.config/tooling/repo/section_governance_exceptions.toml')
 DEFAULT_MARKDOWN_SUFFIXES = ('.md', '.markdown', '.mdx')
 KNOWN_RULE_CODES = frozenset(
     {
@@ -200,8 +207,8 @@ def _parse_args(argv: Sequence[str]) -> Tuple[SimpleNamespace, int]:
         changed_only=False,
         base=None,
         head=None,
-        config=str(DEFAULT_CONFIG_PATH),
-        exceptions=str(DEFAULT_EXCEPTIONS_PATH),
+        config=SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH,
+        exceptions=SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH,
         atlas_out=None,
         profile=[],
         warn_only=False,
@@ -1417,7 +1424,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.init_missing_sections and not args.fix:
         emit_line('--init-missing-sections requires --fix', file=sys.stderr)
         return 2
-    if args.fail_on_regression and not args.trend_baseline:
+    if args.fail_on_regression and not (args.trend_baseline or SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH):
         emit_line('--fail-on-regression requires --trend-baseline', file=sys.stderr)
         return 2
 
@@ -1469,8 +1476,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     supplemental_issues: List[str] = [f'exceptions:{message}' for message in exception_issues]
     trend_baseline_path: Optional[Path] = None
     trend_compare: Optional[dict] = None
-    if args.trend_baseline:
-        trend_baseline_path = Path(args.trend_baseline)
+    trend_baseline_token = args.trend_baseline
+    if not trend_baseline_token and args.fail_on_regression:
+        trend_baseline_token = SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH
+    if trend_baseline_token:
+        trend_baseline_path = Path(trend_baseline_token)
         if not trend_baseline_path.is_absolute():
             trend_baseline_path = root / trend_baseline_path
         baseline_payload, baseline_issues = _load_trend_baseline(trend_baseline_path)

@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.maintenance import run_single_agent_orchestrator as orchestrator
 
@@ -20,7 +20,7 @@ from scripts.maintenance import run_single_agent_orchestrator as orchestrator
 
 def test_validate_args_rejects_invalid_phase():
     args = SimpleNamespace(profile='daily', phase='invalid', verify_mode='fast')
-    with pytest.raises(BadParameter):
+    with pytest.raises(typer.BadParameter):
         orchestrator._validate_args(args)  # noqa: SLF001
 
 

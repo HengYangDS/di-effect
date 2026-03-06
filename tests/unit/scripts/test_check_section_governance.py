@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Optional
 from typing import Tuple
 
@@ -259,3 +260,86 @@ def test_compare_baseline_detects_regression():
     compare, issues = module._compare_baseline(summary, baseline)  # noqa: SLF001
     assert compare['has_regression'] is True
     assert any('violating_files' in issue for issue in issues)
+
+
+def test_parse_args_defaults_use_policy_paths():
+    args, code = module._parse_args([])  # noqa: SLF001
+    assert code == 0
+    assert args.config == module.SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
+    assert args.exceptions == module.SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH
+    assert args.trend_baseline is None
+
+
+def test_main_fail_on_regression_requires_baseline_without_policy_default(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        '_parse_args',
+        lambda _argv: (
+            SimpleNamespace(
+                dry_run=False,
+                fix=False,
+                init_missing_sections=False,
+                fail_on_regression=True,
+                trend_baseline=None,
+            ),
+            0,
+        ),
+    )
+    monkeypatch.setattr(module, 'SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH', None)
+
+    assert module.main([]) == 2
+
+
+def test_main_fail_on_regression_uses_policy_default_baseline(monkeypatch, tmp_path: Path):
+    baseline_rel = 'resources/locks/section-governance.baseline.json'
+    baseline_path = tmp_path / baseline_rel
+    baseline_path.parent.mkdir(parents=True, exist_ok=True)
+    baseline_path.write_text('{"summary": {"violating_files": 0, "violations": 0}}\n', encoding='utf-8')
+
+    args = SimpleNamespace(
+        dry_run=False,
+        fix=False,
+        init_missing_sections=False,
+        fail_on_regression=True,
+        trend_baseline=None,
+        changed_only=False,
+        base=None,
+        head=None,
+        config='dummy.toml',
+        exceptions='dummy-exceptions.toml',
+        atlas_out=None,
+        profile=[],
+        warn_only=False,
+        paths=[],
+    )
+    monkeypatch.setattr(module, '_parse_args', lambda _argv: (args, 0))
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH', baseline_rel)
+    monkeypatch.setattr(
+        module,
+        '_load_policy',
+        lambda _path: module.Policy(
+            include_globs=('**/*',),
+            exclude_globs=(),
+            markdown_suffixes=('.md',),
+            rules=_rules(),
+            profiles=(),
+            fallback_profile=module._FALLBACK_PROFILE,  # noqa: SLF001
+        ),
+    )
+    monkeypatch.setattr(module, '_load_exceptions', lambda _path: ((), ()))
+    monkeypatch.setattr(module, '_resolve_candidates', lambda _root, _args: ([], False))
+    monkeypatch.setattr(module, '_filter_targets', lambda _root, _cands, _policy: [])
+    monkeypatch.setattr(module, '_apply_exceptions', lambda results, _exceptions: (list(results), 0))
+    monkeypatch.setattr(module, '_compare_baseline', lambda _summary, _payload: ({}, []))
+
+    captured = {}
+
+    def _fake_load_trend_baseline(path: Path):  # noqa: ANN001
+        captured['path'] = path
+        return {'summary': {'violating_files': 0, 'violations': 0}}, ()
+
+    monkeypatch.setattr(module, '_load_trend_baseline', _fake_load_trend_baseline)
+
+    assert module.main([]) == 0
+    assert captured['path'] == baseline_path

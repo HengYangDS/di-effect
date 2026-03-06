@@ -263,8 +263,7 @@ def test_config_command_template_load_error(tmp_path, monkeypatch):
 
 
 def test_config_command_template_key_subset(tmp_path, monkeypatch):
-    import typer
-
+    from di_effect_tooling.cli.runtime import typer
     app = typer.Typer()
 
     @app.command()
@@ -347,8 +346,7 @@ def test_init_requires_config_when_no_script(tmp_path):
 
 
 def test_init_existing_config_rejected(tmp_path, monkeypatch):
-    import typer
-
+    from di_effect_tooling.cli.runtime import typer
     app = typer.Typer()
 
     @app.command()
@@ -377,8 +375,7 @@ def test_init_existing_config_rejected(tmp_path, monkeypatch):
 
 
 def test_init_existing_config_dry_run(tmp_path, monkeypatch):
-    import typer
-
+    from di_effect_tooling.cli.runtime import typer
     app = typer.Typer()
 
     @app.command()
@@ -447,14 +444,14 @@ def test_init_completions_repo_root_missing(monkeypatch):
 
 
 def test_init_completions_subprocess_failure(tmp_path, monkeypatch):
-    class Result:
+    class FakeResult:
         def __init__(self, returncode):
             self.returncode = returncode
 
     monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: tmp_path)
     monkeypatch.setattr(
         'di_effect_cli.doctor.commands.init_command.subprocess.run',
-        lambda *_args, **_kwargs: Result(5),
+        lambda *_args, **_kwargs: FakeResult(5),
     )
     cli = doctor_app.build_app()
     result = CliRunner().invoke(cli, ['init', '--completions'])
@@ -487,8 +484,7 @@ def test_init_template_requires_script_or_key(tmp_path):
 
 
 def test_init_template_key_subset(tmp_path, monkeypatch):
-    import typer
-
+    from di_effect_tooling.cli.runtime import typer
     app = typer.Typer()
 
     @app.command()
@@ -519,8 +515,7 @@ def test_init_template_key_subset(tmp_path, monkeypatch):
 
 
 def test_init_default_output_path_dry_run(tmp_path, monkeypatch):
-    import typer
-
+    from di_effect_tooling.cli.runtime import typer
     app = typer.Typer()
 
     @app.command()
@@ -540,8 +535,7 @@ def test_init_default_output_path_dry_run(tmp_path, monkeypatch):
 
 
 def test_init_writes_config_file(tmp_path, monkeypatch):
-    import typer
-
+    from di_effect_tooling.cli.runtime import typer
     app = typer.Typer()
 
     @app.command()
@@ -564,8 +558,7 @@ def test_init_writes_config_file(tmp_path, monkeypatch):
 
 
 def test_init_writes_config_to_stdout(tmp_path, monkeypatch):
-    import typer
-
+    from di_effect_tooling.cli.runtime import typer
     app = typer.Typer()
 
     @app.command()
@@ -868,14 +861,14 @@ def test_graph_command_edges_summary_defaults(monkeypatch):
 
 
 def test_init_completions_success(tmp_path, monkeypatch):
-    class Result:
+    class FakeResult:
         def __init__(self, returncode):
             self.returncode = returncode
 
     monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: tmp_path)
     monkeypatch.setattr(
         'di_effect_cli.doctor.commands.init_command.subprocess.run',
-        lambda *_args, **_kwargs: Result(0),
+        lambda *_args, **_kwargs: FakeResult(0),
     )
     app = doctor_app.build_app()
     result = CliRunner().invoke(

@@ -6,7 +6,10 @@
 
 import json
 import os
+import subprocess
 import sys
+import uuid
+import asyncio
 from contextlib import suppress
 from datetime import datetime
 from datetime import timedelta
@@ -59,6 +62,14 @@ _DEFAULTS = SimpleNamespace(
     scheduler_state_path='var/artifacts/autonomy/scheduler_state.json',
     jobstore_path='var/tools/autonomy/scheduler/jobs.sqlite',
     cycle_command_module='scripts.maintenance.run_single_agent_orchestrator',
+    temporal_shadow_enabled=False,
+    temporal_shadow_jobs='dirty_poll',
+    temporal_shadow_address='host.docker.internal:7233',
+    temporal_shadow_namespace='default',
+    temporal_shadow_task_queue='di-effect-shadow',
+    temporal_shadow_execution_timeout_seconds=1800,
+    temporal_shadow_start_timeout_seconds=10,
+    temporal_shadow_report_path='var/artifacts/autonomy/temporal_shadow_dispatch.jsonl',
 )
 _SCHEDULER_RUNTIME_STATE: Dict[str, Optional[Dict[str, object]]] = {'runtime': None}
 
@@ -231,6 +242,7 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Run once or start scheduler loop."""
     root = repo_root()
+    runtime_scope = _runtime_scope()
     lock_path = _resolve_path(root, args.lock_path)
     stop_signal_path = _resolve_path(root, args.stop_signal_path)
     heartbeat_path = _resolve_path(root, args.heartbeat_path)
@@ -242,6 +254,7 @@ def _run(args: SimpleNamespace) -> int:
     lock_fd = _acquire_lock(
         lock_path,
         stale_after_seconds=int(args.lock_stale_minutes) * 60,
+        runtime_scope=runtime_scope,
     )
     if lock_fd is None:
         emit_line('Local scheduler lock is already held: {0}'.format(lock_path))
@@ -255,6 +268,7 @@ def _run(args: SimpleNamespace) -> int:
                 'profile': str(args.profile).strip().lower(),
                 'verify_mode': str(args.verify_mode).strip().lower(),
                 'pid': os.getpid(),
+                'runtime_scope': runtime_scope,
             },
         )
         if bool(args.once):
@@ -299,6 +313,7 @@ def _run_cycle_once(
             'updated_at': _utc_now(),
             'last_job': result,
             'pid': os.getpid(),
+            'runtime_scope': _runtime_scope(),
         },
     )
     return int(result.get('exit_code', 1))
@@ -415,6 +430,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
             'status': 'running',
             'health': dict(health),
             'pid': os.getpid(),
+            'runtime_scope': _runtime_scope(),
         },
     )
     _write_heartbeat(
@@ -425,6 +441,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
             'pid': os.getpid(),
             'note': 'scheduler_started',
             'health': dict(health),
+            'runtime_scope': _runtime_scope(),
         },
     )
     emit_line('Local scheduler started. Press Ctrl+C to stop.')
@@ -441,6 +458,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
                 'updated_at': _utc_now(),
                 'status': 'stopped',
                 'pid': os.getpid(),
+                'runtime_scope': _runtime_scope(),
             },
         )
         _write_heartbeat(
@@ -449,6 +467,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
                 'status': 'stopped',
                 'updated_at': _utc_now(),
                 'pid': os.getpid(),
+                'runtime_scope': _runtime_scope(),
             },
         )
     return 0
@@ -551,6 +570,7 @@ def _scheduler_job_cycle() -> None:
             'last_job': result,
             'health': _scheduler_health_snapshot(),
             'pid': os.getpid(),
+            'runtime_scope': _runtime_scope(),
         },
     )
 
@@ -568,6 +588,7 @@ def _scheduler_job_heartbeat() -> None:
             'updated_at': _utc_now(),
             'pid': os.getpid(),
             'health': _scheduler_health_snapshot(),
+            'runtime_scope': _runtime_scope(),
         },
     )
 
@@ -600,6 +621,7 @@ def _scheduler_job_stop_signal() -> None:
             'pid': os.getpid(),
             'reason': 'stop_signal',
             'health': _scheduler_health_snapshot(),
+            'runtime_scope': _runtime_scope(),
         },
     )
     _write_heartbeat(
@@ -610,6 +632,7 @@ def _scheduler_job_stop_signal() -> None:
             'pid': os.getpid(),
             'reason': 'stop_signal',
             'health': _scheduler_health_snapshot(),
+            'runtime_scope': _runtime_scope(),
         },
     )
     emit_line('Stop signal detected; shutting down local scheduler.')
@@ -764,22 +787,38 @@ def _load_apscheduler() -> Tuple[Optional[Callable], Optional[Callable], Optiona
     return BlockingScheduler, SQLAlchemyJobStore, None
 
 
-def _acquire_lock(lock_path: Path, *, stale_after_seconds: int = 0) -> Optional[int]:
+def _acquire_lock(
+    lock_path: Path,
+    *,
+    stale_after_seconds: int = 0,
+    runtime_scope: str = '',
+) -> Optional[int]:
     """Acquire process lock by creating lock file atomically."""
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
+    normalized_runtime_scope = _normalize_runtime_scope(runtime_scope)
     try:
         fd = os.open(str(lock_path), flags)
     except FileExistsError:
-        if _reap_stale_lock(lock_path, stale_after_seconds=stale_after_seconds):
+        if _reap_stale_lock(
+            lock_path,
+            stale_after_seconds=stale_after_seconds,
+            runtime_scope=normalized_runtime_scope,
+        ):
             try:
                 fd = os.open(str(lock_path), flags)
             except FileExistsError:
                 return None
         else:
             return None
-    payload = json.dumps({'pid': os.getpid(), 'acquired_at': _utc_now()}, ensure_ascii=True) + '\n'
-    os.write(fd, payload.encode('utf-8'))
+    payload = {
+        'pid': os.getpid(),
+        'acquired_at': _utc_now(),
+    }
+    if normalized_runtime_scope:
+        payload['runtime_scope'] = normalized_runtime_scope
+    serialized = json.dumps(payload, ensure_ascii=True) + '\n'
+    os.write(fd, serialized.encode('utf-8'))
     return fd
 
 
@@ -791,16 +830,48 @@ def _release_lock(lock_path: Path, fd: int) -> None:
         lock_path.unlink()
 
 
-def _reap_stale_lock(lock_path: Path, *, stale_after_seconds: int) -> bool:
+def _reap_stale_lock(lock_path: Path, *, stale_after_seconds: int, runtime_scope: str) -> bool:
     """Reap stale lock when owner PID is gone and lock age exceeds threshold."""
     payload = _read_lock_payload(lock_path)
+    owner_runtime_scope = _normalize_runtime_scope(payload.get('runtime_scope'))
+    current_runtime_scope = _normalize_runtime_scope(runtime_scope)
+    if (
+        owner_runtime_scope
+        and current_runtime_scope
+        and owner_runtime_scope != current_runtime_scope
+    ):
+        emit_line(
+            'Detected foreign scheduler lock scope; skip stale reap: owner={0} current={1}'.format(
+                owner_runtime_scope,
+                current_runtime_scope,
+            )
+        )
+        return False
     pid = _int_value(payload.get('pid'))
     acquired_at = _parse_utc(str(payload.get('acquired_at') or ''))
     now = datetime.now(timezone.utc)
     age_seconds = None
     if acquired_at is not None:
         age_seconds = max(0, int((now - acquired_at).total_seconds()))
-    pid_dead = pid is not None and not _pid_is_alive(pid)
+    if pid is not None and int(pid) == int(os.getpid()):
+        with suppress(OSError):
+            lock_path.unlink()
+        emit_line('Reaped stale scheduler lock from PID reuse: {0}'.format(lock_path))
+        return True
+
+    pid_alive = pid is not None and _pid_is_alive(pid)
+    if pid_alive and pid is not None and not _pid_matches_scheduler_process(pid):
+        with suppress(OSError):
+            lock_path.unlink()
+        emit_line(
+            'Reaped stale scheduler lock held by non-scheduler process: pid={0} path={1}'.format(
+                pid,
+                lock_path,
+            )
+        )
+        return True
+
+    pid_dead = pid is not None and not pid_alive
     age_stale = age_seconds is None or age_seconds >= max(0, int(stale_after_seconds))
     if not pid_dead:
         return False
@@ -834,6 +905,69 @@ def _pid_is_alive(pid: int) -> bool:
     return _process_pid_is_alive(pid)
 
 
+def _pid_matches_scheduler_process(pid: int) -> bool:
+    """Return True when PID command line appears to be this scheduler process."""
+    command_line = _read_pid_command_line(pid).strip().lower()
+    if not command_line:
+        return True
+    module_flag = '-m scripts.maintenance.run_local_scheduler'
+    path_posix = 'scripts/maintenance/run_local_scheduler.py'
+    path_windows = 'scripts\\maintenance\\run_local_scheduler.py'
+    return (
+        module_flag in command_line
+        or path_posix in command_line
+        or path_windows in command_line
+    )
+
+
+def _read_pid_command_line(pid: int) -> str:
+    """Read process command line in a cross-platform best-effort way."""
+    if pid <= 0:
+        return ''
+    if os.name == 'nt':
+        return _read_pid_command_line_windows(pid)
+    return _read_pid_command_line_posix(pid)
+
+
+def _read_pid_command_line_posix(pid: int) -> str:
+    """Read process command line for POSIX hosts."""
+    proc_cmdline = Path('/proc/{0}/cmdline'.format(pid))
+    if proc_cmdline.exists():
+        try:
+            raw = proc_cmdline.read_bytes()
+        except OSError:
+            raw = b''
+        if raw:
+            return raw.replace(b'\x00', b' ').decode('utf-8', errors='replace').strip()
+    result = subprocess.run(  # noqa: S603
+        ['ps', '-p', str(pid), '-o', 'args='],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return ''
+    return str(result.stdout or '').strip()
+
+
+def _read_pid_command_line_windows(pid: int) -> str:
+    """Read process command line for Windows hosts."""
+    command = (
+        '[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;'
+        '$p=Get-CimInstance Win32_Process -Filter "ProcessId={0}";'
+        'if ($null -eq $p) {{ "" }} else {{ $p.CommandLine }}'
+    ).format(int(pid))
+    result = subprocess.run(  # noqa: S603
+        ['powershell', '-NoProfile', '-Command', command],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return ''
+    return str(result.stdout or '').strip()
+
+
 def _clear_stop_signal(path: Path) -> None:
     """Clear stop signal file when present."""
     with suppress(OSError):
@@ -846,6 +980,26 @@ def _int_value(raw: object) -> Optional[int]:
         return int(raw)
     except (TypeError, ValueError):
         return None
+
+
+def _normalize_runtime_scope(raw: object) -> str:
+    """Normalize runtime-scope marker for cross-runtime lock safety."""
+    text = str(raw or '').strip().lower()
+    if not text:
+        return ''
+    return ''.join(
+        char for char in text if char.isascii() and (char.isalnum() or char in {'-', '_'})
+    )
+
+
+def _runtime_scope() -> str:
+    """Return current runtime scope used for lock ownership tagging."""
+    scope = _normalize_runtime_scope(
+        os.environ.get('DI_EFFECT_RUNTIME_SCOPE')
+        or os.environ.get('AUTONOMY_RUNTIME_SCOPE')
+        or 'host'
+    )
+    return scope or 'host'
 
 
 def _write_heartbeat(path: Path, payload: Dict[str, object]) -> None:

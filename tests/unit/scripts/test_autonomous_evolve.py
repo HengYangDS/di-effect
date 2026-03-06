@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from typer import BadParameter
+from di_effect_tooling.cli.runtime import typer
 
 from scripts.maintenance import autonomous_evolve
 
@@ -142,7 +142,7 @@ def test_resolve_skill_tune_profile_honors_explicit_override():
 
 def test_resolve_skill_tune_profile_rejects_invalid_value():
     args = SimpleNamespace(profile='daily', skill_tune_profile='invalid')
-    with pytest.raises(BadParameter):
+    with pytest.raises(typer.BadParameter):
         autonomous_evolve._resolve_skill_tune_profile(args)  # noqa: SLF001
 
 

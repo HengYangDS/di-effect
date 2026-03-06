@@ -338,6 +338,7 @@ def _action_start(  # noqa: PLR0913
     start_timeout_seconds: int,
 ) -> int:
     """Start scheduler process when not already running."""
+    runtime_scope = _runtime_scope()
     current_pid = _scheduler_pid(lock_path)
     discovered = _discover_scheduler_pids(
         scheduler_module=scheduler_module,
@@ -358,7 +359,7 @@ def _action_start(  # noqa: PLR0913
         emit_line(
             'Reaped scheduler orphan processes before start: count={0}'.format(len(discovered))
         )
-    _remove_stale_lock(lock_path)
+    _remove_stale_lock(lock_path, runtime_scope=runtime_scope)
     _clear_stop_signal(stop_signal_path)
 
     command = _build_scheduler_command(
@@ -396,9 +397,10 @@ def _action_stop(
     force: bool,
 ) -> int:
     """Request scheduler stop and optionally force-kill when needed."""
+    runtime_scope = _runtime_scope()
     pid = _scheduler_pid(lock_path)
     if pid is None or not _pid_is_alive(pid):
-        _remove_stale_lock(lock_path)
+        _remove_stale_lock(lock_path, runtime_scope=runtime_scope)
         _clear_stop_signal(stop_signal_path)
         emit_line('Local scheduler is not running.')
         orphan_pids = _discover_scheduler_pids(
@@ -428,7 +430,7 @@ def _action_stop(
         _force_terminate_pid(root=root, pid=pid)
         stopped = _wait_for_pid_exit(pid, timeout_seconds=5)
     if stopped:
-        _remove_stale_lock(lock_path)
+        _remove_stale_lock(lock_path, runtime_scope=runtime_scope)
         _clear_stop_signal(stop_signal_path)
         orphan_pids = _discover_scheduler_pids(
             scheduler_module=scheduler_module,
@@ -506,17 +508,22 @@ def _collect_status(  # noqa: PLR0913
     max_heartbeat_age_seconds: int,
 ) -> Dict[str, object]:
     """Collect scheduler process/heartbeat status."""
+    runtime_scope = _runtime_scope()
     lock_payload = _read_json(lock_path)
     state_payload = _read_json(state_path)
     heartbeat_payload = _read_json(heartbeat_path)
     lock_pid = _int_value(lock_payload.get('pid'))
+    lock_runtime_scope = _normalize_runtime_scope(lock_payload.get('runtime_scope'))
+    lock_scope_matches = not lock_runtime_scope or lock_runtime_scope == _normalize_runtime_scope(
+        runtime_scope
+    )
     lock_running = lock_pid is not None and _pid_is_alive(lock_pid)
     scheduler_pids = _discover_scheduler_pids(
         scheduler_module=scheduler_module,
         exclude_pid=os.getpid(),
     )
     orphan_pids = [pid for pid in scheduler_pids if lock_pid is None or int(pid) != int(lock_pid)]
-    running = bool(lock_running) or bool(scheduler_pids)
+    running = (bool(lock_running) and bool(lock_scope_matches)) or bool(scheduler_pids)
 
     heartbeat_age_seconds = None
     heartbeat_updated_at = str(heartbeat_payload.get('updated_at') or '')
@@ -531,6 +538,9 @@ def _collect_status(  # noqa: PLR0913
         'lock_path': str(lock_path),
         'lock_exists': lock_path.exists(),
         'lock_pid': lock_pid,
+        'lock_runtime_scope': lock_runtime_scope,
+        'runtime_scope': runtime_scope,
+        'lock_scope_matches': lock_scope_matches,
         'lock_running': bool(lock_running),
         'scheduler_pids': scheduler_pids,
         'orphan_pids': orphan_pids,
@@ -545,7 +555,10 @@ def _collect_status(  # noqa: PLR0913
         'heartbeat_stale': heartbeat_stale,
         'state_path': str(state_path),
         'state_status': str(state_payload.get('status') or ''),
-        'healthy': bool(lock_running) and not bool(heartbeat_stale) and len(orphan_pids) == 0,
+        'healthy': bool(lock_running)
+        and not bool(heartbeat_stale)
+        and len(orphan_pids) == 0
+        and bool(lock_scope_matches),
     }
 
 
@@ -772,9 +785,24 @@ def _scheduler_pid(lock_path: Path) -> Optional[int]:
     return _int_value(payload.get('pid'))
 
 
-def _remove_stale_lock(lock_path: Path) -> None:
+def _remove_stale_lock(lock_path: Path, *, runtime_scope: str) -> None:
     """Remove lock file when owner PID is not alive."""
-    pid = _scheduler_pid(lock_path)
+    payload = _read_json(lock_path)
+    owner_runtime_scope = _normalize_runtime_scope(payload.get('runtime_scope'))
+    current_runtime_scope = _normalize_runtime_scope(runtime_scope)
+    if (
+        owner_runtime_scope
+        and current_runtime_scope
+        and owner_runtime_scope != current_runtime_scope
+    ):
+        emit_line(
+            'Local scheduler lock belongs to foreign scope; skip stale lock removal: owner={0} current={1}'.format(
+                owner_runtime_scope,
+                current_runtime_scope,
+            )
+        )
+        return
+    pid = _int_value(payload.get('pid'))
     if pid is not None and _pid_is_alive(pid):
         return
     with suppress(OSError):
@@ -823,6 +851,26 @@ def _int_value(raw: object) -> Optional[int]:
         return int(raw)
     except (TypeError, ValueError):
         return None
+
+
+def _normalize_runtime_scope(raw: object) -> str:
+    """Normalize runtime-scope marker for cross-runtime lock safety."""
+    text = str(raw or '').strip().lower()
+    if not text:
+        return ''
+    return ''.join(
+        char for char in text if char.isascii() and (char.isalnum() or char in {'-', '_'})
+    )
+
+
+def _runtime_scope() -> str:
+    """Return current runtime scope used for lock ownership checks."""
+    scope = _normalize_runtime_scope(
+        os.environ.get('DI_EFFECT_RUNTIME_SCOPE')
+        or os.environ.get('AUTONOMY_RUNTIME_SCOPE')
+        or 'host'
+    )
+    return scope or 'host'
 
 
 def _parse_utc(value: str) -> Optional[datetime]:

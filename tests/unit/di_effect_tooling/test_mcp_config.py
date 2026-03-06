@@ -76,6 +76,28 @@ def test_build_template_vars_honors_memory_backend_url_envs(monkeypatch):
     assert mapping['REDIS_URL'] == 'redis://localhost:16379/1'
 
 
+def test_build_template_vars_loads_memory_backend_urls_from_tools_env_file(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.delenv('DATABASE_URL', raising=False)
+    monkeypatch.delenv('REDIS_URL', raising=False)
+    tools_env = tmp_path / '.config' / 'env' / 'tools'
+    tools_env.mkdir(parents=True)
+    (tools_env / '.env.tools.local').write_text(
+        '\n'.join(
+            (
+                'DATABASE_URL=sqlite:///tmp/memory.db',
+                'REDIS_URL=redis://127.0.0.1:6379/0',
+            )
+        ),
+        encoding='utf-8',
+    )
+    mapping = _build_template_vars(str(tmp_path), 'python')
+    assert mapping['DATABASE_URL'] == 'sqlite:///tmp/memory.db'
+    assert mapping['REDIS_URL'] == 'redis://127.0.0.1:6379/0'
+
+
 def test_merge_mcp_config_requires_overlay_mcpservers():
     with pytest.raises(TypeError, match='must define object field "mcpServers"'):
         merge_mcp_config({}, {}, overwrite=True)

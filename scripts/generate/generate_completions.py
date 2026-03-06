@@ -18,9 +18,6 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-import click
-from typer.main import get_command
-
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -30,6 +27,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.inventory import CliEntry
 from di_effect_tooling.cli.inventory import iter_cli_scripts
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import click
+from di_effect_tooling.cli.runtime import get_typer_command
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
@@ -210,7 +209,7 @@ def _load_app(root: Path, command: str, source: str) -> object:
 
 def _render_completion(app: object, shell: str, prog_name: str) -> str:
     """Render completion."""
-    command = get_command(app)
+    command = get_typer_command(app)
     complete_var = _complete_var(prog_name)
     with COMPLETION_RENDER_LOCK:
         buf = io.StringIO()

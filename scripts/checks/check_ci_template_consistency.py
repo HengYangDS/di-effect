@@ -13,6 +13,15 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.ci_template_consistency_policy import (
+    CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH,
+)
+from di_effect_tooling.repo.ci_template_consistency_policy import (
+    CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH,
+)
+from di_effect_tooling.repo.ci_template_consistency_policy import (
+    CI_TEMPLATE_CONSISTENCY_SHARED_REQUIRED_TOKENS,
+)
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -21,27 +30,10 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 TEMPLATE_PATHS: Dict[str, Path] = {
-    'github': Path('.config/ci/github-actions.yml.template'),
-    'gitlab': Path('.config/ci/gitlab-ci.yml.template'),
+    'github': Path(CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH),
+    'gitlab': Path(CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH),
 }
-SHARED_REQUIRED_TOKENS = (
-    'DI_EFFECT_POLICY_MODE',
-    'DI_EFFECT_POLICY_CHANGED_ONLY',
-    'DI_EFFECT_POLICY_DOCS_CHANGED_ONLY',
-    'python -m scripts.run.run_policy --mode',
-    'python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json',
-    'python -m scripts.maintenance.discover_refactor_opportunities',
-    'python -m scripts.maintenance.discover_skill_opportunities',
-    'var/artifacts/refactor',
-    'var/artifacts/skills',
-    'python -m pre_commit run --all-files --hook-stage manual --color always',
-    'python -m pre_commit run gitleaks --all-files --hook-stage manual --color always',
-    'python -m scripts.run.run_doc_checks',
-    'python -m scripts.run.run_architecture_graphs',
-    'python -m scripts.run.run_tests',
-    'python -m scripts.run.run_benchmarks',
-    'python -m scripts.benchmarks.compare --fail',
-)
+SHARED_REQUIRED_TOKENS = CI_TEMPLATE_CONSISTENCY_SHARED_REQUIRED_TOKENS
 
 # ============================================================================
 # Helpers

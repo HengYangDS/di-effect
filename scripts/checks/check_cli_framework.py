@@ -1,4 +1,4 @@
-"""Ensure repo CLI scripts do not use argparse."""
+"""Ensure CLI modules use framework CLI adapters instead of direct parser imports."""
 
 # ============================================================================
 # Imports
@@ -28,6 +28,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.cli_framework_policy import CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES
 from di_effect_tooling.repo.cli_framework_policy import CLI_FRAMEWORK_DEFAULT_PATHS
 from di_effect_tooling.repo.cli_framework_policy import CLI_FRAMEWORK_EXCLUDED_DIRS
 from di_effect_tooling.repo.root import repo_root
@@ -40,6 +41,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 ARGPARSE_RE = re.compile(r'^\s*(import argparse|from argparse import)\b')
+CLICK_IMPORT_RE = re.compile(r'^\s*(import click|from click import)\b')
+TYPER_IMPORT_RE = re.compile(r'^\s*(import typer|from typer import|from typer\.main import)\b')
 DEFAULT_PATHS = CLI_FRAMEWORK_DEFAULT_PATHS
 EXCLUDED_DIRS = CLI_FRAMEWORK_EXCLUDED_DIRS
 CACHE_ENV = 'DI_EFFECT_CLI_FRAMEWORK_CACHE'
@@ -51,7 +54,10 @@ DEFAULT_CACHE_PATH = Path('var/cache/cli_framework.json')
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Ensure CLI scripts use Typer instead of argparse.', add_completion=False)
+app = typer.Typer(
+    help='Ensure CLI modules avoid argparse and direct click/typer imports.',
+    add_completion=False,
+)
 
 ROOT_OPT = typer.Option(None, '--root', help='Repo root to scan (default: auto-detect).')
 
@@ -107,21 +113,34 @@ def _collect_candidates(root: Path, pathspecs: Sequence[str]) -> List[Path]:
     return list(_walk_paths(root, pathspecs))
 
 
+def _path_matches_prefix(rel_path: str, prefix: str) -> bool:
+    """Return whether rel_path is inside prefix."""
+    return rel_path == prefix or rel_path.startswith(prefix + '/')
+
+
 def _scan_files(root: Path, files: Iterable[Path]) -> List[Tuple[str, int, str]]:
     """Return scan files."""
     violations: List[Tuple[str, int, str]] = []
     for path in files:
         try:
+            rel_path = path.relative_to(root).as_posix()
+        except ValueError:
+            rel_path = str(path)
+        try:
             content = read_text(path, encoding='utf-8-sig')
         except (OSError, UnicodeError):
             continue
+        adapter_enforced = any(
+            _path_matches_prefix(rel_path, prefix)
+            for prefix in CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES
+        )
         for idx, line in enumerate(content.splitlines(), start=1):
             if ARGPARSE_RE.match(line):
-                try:
-                    rel_path = path.relative_to(root).as_posix()
-                except ValueError:
-                    rel_path = str(path)
                 violations.append((rel_path, idx, line.strip()))
+            if adapter_enforced and CLICK_IMPORT_RE.match(line):
+                violations.append((rel_path, idx, 'direct click import: ' + line.strip()))
+            if adapter_enforced and TYPER_IMPORT_RE.match(line):
+                violations.append((rel_path, idx, 'direct typer import: ' + line.strip()))
     return violations
 
 
@@ -217,7 +236,7 @@ def _run(args) -> int:
                 return 0
     violations = _scan_files(root, candidates)
     if violations:
-        emit_line('argparse imports found in CLI paths:')
+        emit_line('CLI framework import violations found:')
         for rel_path, lineno, line in violations:
             emit_line(f'- {rel_path}:{lineno}: {line}')
         return 1

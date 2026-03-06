@@ -1,4 +1,4 @@
-"""Ensure internal di-effect imports match declared pyproject dependencies."""
+"""Validate internal dependency declarations and five-layer import boundaries."""
 
 # ============================================================================
 # Imports
@@ -20,7 +20,17 @@ from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.internal_imports_policy import (
+    INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES,
+)
+from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_LAYER4_INTERNAL_PREFIXES
+from di_effect_tooling.repo.internal_imports_policy import (
+    INTERNAL_IMPORTS_LAYERING_ALLOWED_PATH_PREFIXES,
+)
+from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_SCAN_ROOTS
 from di_effect_tooling.repo.packages import iter_package_dirs as _iter_package_dirs
+from di_effect_tooling.repo.python_ast_scan import iter_import_targets
+from di_effect_tooling.repo.python_ast_scan import iter_top_level_symbol_definitions
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -28,6 +38,11 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+_LAYERING_SCAN_ROOTS = INTERNAL_IMPORTS_SCAN_ROOTS
+_LAYERING_ALLOWED_PATH_PREFIXES = INTERNAL_IMPORTS_LAYERING_ALLOWED_PATH_PREFIXES
+_LAYER4_INTERNAL_PREFIXES = INTERNAL_IMPORTS_LAYER4_INTERNAL_PREFIXES
+_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES = INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES
 
 # ============================================================================
 # Helpers
@@ -83,20 +98,10 @@ def _collect_imports_from_text(text: str, pattern: re.Pattern) -> Set[str]:
         tree = ast.parse(text)
     except SyntaxError:
         return imported
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                package = _module_to_package(alias.name)
-                if package:
-                    imported.add(package)
-        elif isinstance(node, ast.ImportFrom):
-            if node.level and node.level > 0:
-                continue
-            if not node.module:
-                continue
-            package = _module_to_package(node.module)
-            if package:
-                imported.add(package)
+    for target in iter_import_targets(tree):
+        package = _module_to_package(target.module)
+        if package:
+            imported.add(package)
     return imported
 
 
@@ -151,6 +156,79 @@ def _print_violations(violations: List[Tuple[str, List[str]]]) -> None:
             emit_line(f'  missing in pyproject: {", ".join(missing)}', file=sys.stderr)
 
 
+def _iter_layering_files(root: Path):
+    """Iterate files scanned by layering guardrails."""
+    for rel in _LAYERING_SCAN_ROOTS:
+        base = root / rel
+        if not base.exists():
+            continue
+        for path in iter_repo_paths_by_suffix(base, suffixes=['.py']):
+            yield path
+
+
+def _module_internal_prefix(module: str) -> Optional[str]:
+    """Return matched internal module prefix."""
+    for prefix in _LAYER4_INTERNAL_PREFIXES:
+        if module == prefix or module.startswith(prefix + '.'):
+            return prefix
+    return None
+
+
+def _is_layering_allowed(path: Path, root: Path) -> bool:
+    """Return whether path is exempt from layering guardrails."""
+    try:
+        rel = path.relative_to(root).as_posix()
+    except ValueError:
+        return False
+    return any(rel.startswith(prefix) for prefix in _LAYERING_ALLOWED_PATH_PREFIXES)
+
+
+def _collect_layering_violations(root: Path) -> List[str]:
+    """Collect five-layer architecture violations outside core internals."""
+    violations: List[str] = []
+    for path in _iter_layering_files(root):
+        if _is_layering_allowed(path, root):
+            continue
+        rel = path.relative_to(root).as_posix()
+        text = read_text(path, encoding='utf-8', errors='ignore')
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+        for target in iter_import_targets(tree):
+            matched = _module_internal_prefix(target.module)
+            if matched is None:
+                continue
+            violations.append(
+                '{0}:{1}: import of Layer-4 internal module is forbidden outside core: {2}'.format(
+                    rel,
+                    target.lineno,
+                    target.module,
+                )
+            )
+        for symbol in iter_top_level_symbol_definitions(tree):
+            if symbol.name not in _FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES:
+                continue
+            violations.append(
+                '{0}:{1}: {2} "{3}" shadows core primitive; reuse di_effect_core abstraction'.format(
+                    rel,
+                    symbol.lineno,
+                    symbol.kind,
+                    symbol.name,
+                )
+            )
+    return violations
+
+
+def _print_layering_violations(violations: List[str]) -> None:
+    """Print layering violations."""
+    if not violations:
+        return
+    emit_line('Five-layer architecture boundary violations detected:', file=sys.stderr)
+    for entry in violations:
+        emit_line(f'- {entry}', file=sys.stderr)
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -161,6 +239,7 @@ def main() -> int:
     root = repo_root()
     violations: List[Tuple[str, List[str]]] = []
     unused_deps: List[Tuple[str, List[str]]] = []
+    layering_violations = _collect_layering_violations(root)
 
     for package_dir in _iter_package_dirs(root):
         package_name, missing, unused = _package_import_mismatches(package_dir)
@@ -171,12 +250,14 @@ def main() -> int:
         if unused:
             unused_deps.append((package_name, unused))
 
-    if not violations:
+    if not violations and not layering_violations:
         _print_unused_deps(unused_deps)
         emit_line('Internal import check passed.')
         return 0
 
-    _print_violations(violations)
+    if violations:
+        _print_violations(violations)
+    _print_layering_violations(layering_violations)
     return 1
 
 

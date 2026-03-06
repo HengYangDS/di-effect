@@ -34,6 +34,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.python_ast_scan import iter_typevar_definitions
 
 # ============================================================================
 # Config
@@ -85,16 +86,6 @@ class _Violation(NamedTuple):
     message: str
 
 
-def _is_typevar_call(node: ast.AST) -> bool:
-    """Return whether typevar call."""
-    if not isinstance(node, ast.Call):
-        return False
-    func = node.func
-    return (isinstance(func, ast.Name) and func.id == 'TypeVar') or (
-        isinstance(func, ast.Attribute) and func.attr == 'TypeVar'
-    )
-
-
 def _extract_typevar_names(types_path: Path) -> Set[str]:
     """Return extract typevar names."""
     try:
@@ -104,17 +95,8 @@ def _extract_typevar_names(types_path: Path) -> Set[str]:
         return set()
 
     names: Set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign) and _is_typevar_call(node.value):
-            for target in node.targets:
-                if isinstance(target, ast.Name):
-                    names.add(target.id)
-        elif (
-            isinstance(node, ast.AnnAssign)
-            and _is_typevar_call(node.value)
-            and isinstance(node.target, ast.Name)
-        ):
-            names.add(node.target.id)
+    for definition in iter_typevar_definitions(tree):
+        names.add(definition.name)
     return names
 
 
@@ -149,32 +131,16 @@ def _find_local_typevars(
     except (SyntaxError, UnicodeDecodeError, OSError):
         return
 
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign) and _is_typevar_call(node.value):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id in canonical:
-                    yield _Violation(
-                        file=file_path,
-                        line=node.lineno,
-                        name=target.id,
-                        message=(
-                            "Canonical TypeVar '{}' should be imported from types.py".format(
-                                target.id
-                            )
-                        ),
-                    )
-        elif (
-            isinstance(node, ast.AnnAssign)
-            and _is_typevar_call(node.value)
-            and isinstance(node.target, ast.Name)
-            and node.target.id in canonical
-        ):
+    for definition in iter_typevar_definitions(tree):
+        if definition.name in canonical:
             yield _Violation(
                 file=file_path,
-                line=node.lineno,
-                name=node.target.id,
+                line=definition.lineno,
+                name=definition.name,
                 message=(
-                    "Canonical TypeVar '{}' should be imported from types.py".format(node.target.id)
+                    "Canonical TypeVar '{}' should be imported from types.py".format(
+                        definition.name
+                    )
                 ),
             )
 

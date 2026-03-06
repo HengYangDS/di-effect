@@ -1,0 +1,32 @@
+# ============================================================================
+# Markdown Lint Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-07"
+
+[tool]
+npx_package = "markdownlint-cli2@0.16.0"
+
+[cache]
+enable_env = "DI_EFFECT_MARKDOWN_LINT_CACHE"
+path_env = "DI_EFFECT_MARKDOWN_LINT_CACHE_PATH"
+default_path = "var/cache/markdownlint.json"
+version = 1
+
+[scan]
+legacy_config_paths = [
+  ".config/lint/markdown.markdownlint-cli2.yaml",
+  ".config/lint/.markdownlint-cli2.yaml",
+  ".config/lint/.markdownlint-cli2.jsonc",
+  ".config/lint/markdownlint-cli2.yaml",
+  ".config/lint/md.markdownlint-cli2.yaml",
+  ".config/lint/markdownlint-cli2.jsonc",
+  ".config/lint/markdown.markdownlint-cli2.jsonc",
+  ".config/lint/md.markdownlint-cli2.jsonc",
+]
+
+[scoped]
+output_path = "var/tmp/markdownlint/scoped.markdownlint-cli2.yaml"

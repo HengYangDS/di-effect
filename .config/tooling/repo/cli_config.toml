@@ -1,0 +1,24 @@
+# ============================================================================
+# CLI Config Check Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-07"
+
+[rules]
+required_tokens = [
+  "CONFIG_OPTION",
+  "CONFIG_SECTION_OPTION",
+  "LOG_JSON_OPTION",
+  "apply_cli_options",
+]
+script_path_token = "script_path=Path(__file__)"
+doc_path = "docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md"
+
+[cache]
+enable_env = "DI_EFFECT_CLI_CONFIG_CACHE"
+path_env = "DI_EFFECT_CLI_CONFIG_CACHE_PATH"
+default_path = "var/cache/cli_config.json"
+version = 1

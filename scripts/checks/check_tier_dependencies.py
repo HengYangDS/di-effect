@@ -17,11 +17,12 @@ from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import CLI_PACKAGE
-from di_effect_tooling.repo.layout import COMPAT_PACKAGE
 from di_effect_tooling.repo.layout import CORE_PACKAGE
-from di_effect_tooling.repo.layout import DATA_PACKAGE
 from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.tier_dependencies_policy import TIER_DEPENDENCIES_CORE_FORBIDDEN_DEPS
+from di_effect_tooling.repo.tier_dependencies_policy import TIER_DEPENDENCIES_FOUNDATION_ALLOWED
+from di_effect_tooling.repo.tier_dependencies_policy import TIER_DEPENDENCIES_PLAN_CANDIDATES
+from di_effect_tooling.repo.tier_dependencies_policy import TIER_DEPENDENCIES_TOKEN_MAP
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -30,50 +31,12 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-
-_TOKEN_MAP = {
-    'core': CORE_PACKAGE,
-    'compat': COMPAT_PACKAGE,
-    'stdlib': 'di-effect-stdlib',
-    'fp': 'di-effect-fp',
-    'data': DATA_PACKAGE,
-    'validators': 'di-effect-validators',
-    'perf': 'di-effect-perf',
-    'async': 'di-effect-async',
-    'test': 'di-effect-test',
-    'cli': CLI_PACKAGE,
-    'text': 'di-effect-text',
-    'security': 'di-effect-security',
-    'serialization': 'di-effect-serialization',
-    'system': 'di-effect-system',
-    'collections': 'di-effect-collections',
-    'web': 'di-effect-web',
-    'db': 'di-effect-db',
-    'cloud': 'di-effect-cloud',
-    'stream': 'di-effect-stream',
-    'distributed': 'di-effect-distributed',
-    'dataframe': 'di-effect-dataframe',
-    'reactive': 'di-effect-reactive',
-    'observability': 'di-effect-observability',
-    'events': 'di-effect-events',
-    'saga': 'di-effect-saga',
-    'orchestration': 'di-effect-orchestration',
-    'dataeng': 'di-effect-dataeng',
-    'governance': 'di-effect-governance',
-    'ai': 'di-effect-ai',
-    'api': 'di-effect-api',
-    'tooling': 'di-effect-tooling',
-}
-
+_TOKEN_MAP = TIER_DEPENDENCIES_TOKEN_MAP
 _FOUNDATION_ALLOWED = {
-    COMPAT_PACKAGE: set(),
-    CORE_PACKAGE: {COMPAT_PACKAGE},
-    'di-effect-stdlib': {CORE_PACKAGE, COMPAT_PACKAGE},
+    package: set(deps)
+    for package, deps in TIER_DEPENDENCIES_FOUNDATION_ALLOWED.items()
 }
-
-_CORE_FORBIDDEN_DEPS = {
-    'attrs',
-}
+_CORE_FORBIDDEN_DEPS = set(TIER_DEPENDENCIES_CORE_FORBIDDEN_DEPS)
 
 # ============================================================================
 # Helpers
@@ -87,21 +50,12 @@ def _iter_pyproject_paths(root: Path) -> Iterable[Path]:
 
 def _plan_path(root: Path) -> Path:
     """Return plan path."""
-    split_path = (
-        root
-        / 'docs'
-        / 'ssot'
-        / 'planning'
-        / '00'
-        / '01_ECOSYSTEM_PLAN'
-        / '09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md'
-    )
-    if split_path.exists():
-        return split_path
-    plan_path = root / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
-    if not plan_path.exists():
-        raise FileNotFoundError(f'Plan document not found: {plan_path}')
-    return plan_path
+    for rel in TIER_DEPENDENCIES_PLAN_CANDIDATES:
+        candidate = root / rel
+        if candidate.exists():
+            return candidate
+    candidates = ', '.join(TIER_DEPENDENCIES_PLAN_CANDIDATES)
+    raise FileNotFoundError(f'Plan document not found in policy candidates: {candidates}')
 
 
 def _is_table_separator(line: str) -> bool:

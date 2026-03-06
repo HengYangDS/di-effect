@@ -15,6 +15,7 @@ from di_effect_tooling.repo import cli_framework_policy
 
 def test_defaults_are_loaded():
     assert 'scripts' in cli_framework_policy.CLI_FRAMEWORK_DEFAULT_PATHS
+    assert 'packages/di-effect-cli' in cli_framework_policy.CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES
     assert cli_framework_policy.CLI_FRAMEWORK_EXCLUDED_DIRS
 
 
@@ -25,6 +26,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             [
                 '[scan]',
                 'default_paths = ["./alpha", "beta"]',
+                'adapter_enforced_prefixes = ["alpha", "beta"]',
                 'excluded_dirs = ["cache", "tmp"]',
             ]
         )
@@ -35,6 +37,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     module = importlib.reload(cli_framework_policy)
     try:
         assert module.CLI_FRAMEWORK_DEFAULT_PATHS == ('alpha', 'beta')
+        assert module.CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES == ('alpha', 'beta')
         assert module.CLI_FRAMEWORK_EXCLUDED_DIRS == ('cache', 'tmp')
     finally:
         monkeypatch.delenv('DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH', raising=False)
