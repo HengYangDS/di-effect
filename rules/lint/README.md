@@ -5,6 +5,7 @@ configs.
 
 ## Layout
 
+- `baselines/ty-baseline.json`: ty static type-check baseline for fail-on-new governance.
 - `baselines/pydoclint-baseline.json`: pydoclint baseline for docstring signature checks.
 - `baselines/vale-baseline.json`: Vale baseline for prose lint.
 - `module_layout.schema.json`: Section ordering schema for module layout checks.
