@@ -54,6 +54,18 @@ ty-check:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.run.run_ty"
 
+ty-baseline-refresh:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_ty --refresh-baseline packages"
+
+ty-baseline-check:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.checks.check_ty_baseline"
+
+ty-baseline-report:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.maintenance.generate_ty_baseline_report --check"
+
 format:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.checks.check_section_governance --fix"

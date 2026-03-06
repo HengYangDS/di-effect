@@ -1003,6 +1003,25 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         'scripts/checks/check_format_selection.py',
         '--warn-only',
     ]
+    ty_baseline_check_command = [
+        sys.executable,
+        'scripts/checks/check_ty_baseline.py',
+        '--changed-only',
+    ]
+    if base:
+        ty_baseline_check_command.extend(['--base', base])
+    if head:
+        ty_baseline_check_command.extend(['--head', head])
+    ty_baseline_report_command = [
+        sys.executable,
+        'scripts/maintenance/generate_ty_baseline_report.py',
+        '--check',
+        '--changed-only',
+    ]
+    if base:
+        ty_baseline_report_command.extend(['--base', base])
+    if head:
+        ty_baseline_report_command.extend(['--head', head])
     format_selection_full_strict = get_env_bool(_POLICY_FORMAT_FULL_STRICT_ENV, default=False)
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     py36_step = _build_py36_step(
@@ -1137,6 +1156,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_quality_tooling_inventory.py'],
             requires=['policy', 'text'],
             modes=list(QUALITY_INVENTORY_COVERAGE_MODES),
+        ),
+        _make_step(
+            'Check ty baseline policy',
+            ty_baseline_check_command,
+            requires=['text'],
+        ),
+        _make_step(
+            'Check ty baseline report',
+            ty_baseline_report_command,
+            requires=['text'],
         ),
         _make_step(
             'Audit strict quality profiles',
