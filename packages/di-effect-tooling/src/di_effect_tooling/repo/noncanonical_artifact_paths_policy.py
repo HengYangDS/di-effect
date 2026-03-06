@@ -2,7 +2,7 @@
 
 Responsibility: Load noncanonical artifact markers and cache settings from policy TOML.
 Usage: Import constants in noncanonical artifact path checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
 
 # ============================================================================
@@ -10,7 +10,6 @@ Boundary: Parse policy file with safe fallbacks.
 # ============================================================================
 
 from pathlib import Path
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -41,58 +40,46 @@ NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH = Path(
 )
 NONCANONICAL_ARTIFACT_PATHS_POLICY_PATH = NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_MARKERS = ()
-_DEFAULT_CACHE_ENV = ''
-_DEFAULT_CACHE_PATH_ENV = ''
-_DEFAULT_CACHE_VERSION = 1
-_DEFAULT_CACHE_PATH = ''
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _as_string_tuple(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
+def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
 
     Args:
         raw (object): Candidate list payload.
-        fallback (Sequence[str]): Fallback tuple source.
-
     Returns:
         Tuple[str, ...]: Normalized string tuple.
     """
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = normalize_rel_path(item)
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
-def _as_positive_int(raw: object, *, fallback: int) -> int:
+def _as_positive_int(raw: object) -> int:
     """Convert integer-like input into positive integer.
 
     Args:
         raw (object): Candidate integer-like value.
-        fallback (int): Fallback integer value.
-
     Returns:
-        int: Parsed positive integer, or fallback.
+        int: Parsed positive integer.
     """
     if isinstance(raw, int):
-        return raw if raw >= 1 else fallback
+        value = raw
     if isinstance(raw, str):
         try:
-            parsed = int(raw.strip())
+            value = int(raw.strip())
         except ValueError:
-            return fallback
-        return parsed if parsed >= 1 else fallback
-    return fallback
+            raise ValueError(f'Expected int-like value, got {raw!r}') from None
+    elif not isinstance(raw, int):
+        raise TypeError(f'Expected int-like value, got {type(raw).__name__}')
+    if value < 1:
+        raise ValueError(f'Expected positive int, got {value}')
+    return value
 
 
 def _apply_payload(payload: dict) -> None:
@@ -107,41 +94,25 @@ def _apply_payload(payload: dict) -> None:
     global NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION  # noqa: PLW0603
     global NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH  # noqa: PLW0603
 
-    markers = payload.get('markers')
-    if isinstance(markers, dict):
-        NONCANONICAL_ARTIFACT_PATHS_MARKERS = _as_string_tuple(
-            markers.get('paths'),
-            fallback=_DEFAULT_MARKERS,
-        )
+    markers = payload['markers']
+    NONCANONICAL_ARTIFACT_PATHS_MARKERS = _as_string_tuple(markers['paths'])
 
-    cache = payload.get('cache')
-    if isinstance(cache, dict):
-        raw_env = cache.get('env_enable')
-        if isinstance(raw_env, str) and raw_env.strip():
-            NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV = raw_env.strip()
-        raw_path_env = cache.get('env_path')
-        if isinstance(raw_path_env, str) and raw_path_env.strip():
-            NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV = raw_path_env.strip()
-        NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION = _as_positive_int(
-            cache.get('version'),
-            fallback=_DEFAULT_CACHE_VERSION,
-        )
-        raw_default_path = cache.get('default_path')
-        if isinstance(raw_default_path, str):
-            token = normalize_rel_path(raw_default_path)
-            if token:
-                NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH = token
+    cache = payload['cache']
+    raw_env = cache['env_enable']
+    if not isinstance(raw_env, str):
+        raise TypeError(f'Expected env_enable str, got {type(raw_env).__name__}')
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV = raw_env.strip()
 
+    raw_path_env = cache['env_path']
+    if not isinstance(raw_path_env, str):
+        raise TypeError(f'Expected env_path str, got {type(raw_path_env).__name__}')
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV = raw_path_env.strip()
 
-# ============================================================================
-# Module State
-# ============================================================================
-
-NONCANONICAL_ARTIFACT_PATHS_MARKERS = tuple(_DEFAULT_MARKERS)
-NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV = _DEFAULT_CACHE_ENV
-NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV = _DEFAULT_CACHE_PATH_ENV
-NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION = _DEFAULT_CACHE_VERSION
-NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH = _DEFAULT_CACHE_PATH
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION = _as_positive_int(cache['version'])
+    raw_default_path = cache['default_path']
+    if not isinstance(raw_default_path, str):
+        raise TypeError(f'Expected default_path str, got {type(raw_default_path).__name__}')
+    NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH = normalize_rel_path(raw_default_path)
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=NONCANONICAL_ARTIFACT_PATHS_POLICY_ENV,

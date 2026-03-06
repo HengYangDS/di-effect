@@ -10,7 +10,6 @@ Boundary: No filesystem mutation or policy enforcement.
 # ============================================================================
 
 from pathlib import Path
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.layout import ARTIFACTS_DIRNAME
@@ -58,37 +57,24 @@ VAR_CANONICAL_DIRS = (
     VENV_DIRNAME,
 )
 
-_DEFAULT_VAR_ARTIFACT_SUBDIRS = ()
-
-_DEFAULT_TOOLS_STATE_PATTERNS = ()
-
-_DEFAULT_TOOLS_CACHE_PATTERNS = ()
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _as_string_tuple(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
+def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
 
     Args:
         raw (object): Candidate list payload.
-        fallback (Sequence[str]): Fallback tuple source.
-
     Returns:
         Tuple[str, ...]: Normalized string tuple.
     """
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = item.strip()
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
 def _apply_payload(payload: dict) -> None:
@@ -101,32 +87,12 @@ def _apply_payload(payload: dict) -> None:
     global TOOLS_STATE_PATTERNS  # noqa: PLW0603
     global TOOLS_CACHE_PATTERNS  # noqa: PLW0603
 
-    var = payload.get('var')
-    if isinstance(var, dict):
-        VAR_ARTIFACT_SUBDIRS = _as_string_tuple(
-            var.get('artifact_subdirs'),
-            fallback=_DEFAULT_VAR_ARTIFACT_SUBDIRS,
-        )
+    var = payload['var']
+    VAR_ARTIFACT_SUBDIRS = _as_string_tuple(var['artifact_subdirs'])
 
-    tools = payload.get('tools')
-    if isinstance(tools, dict):
-        TOOLS_STATE_PATTERNS = _as_string_tuple(
-            tools.get('state_patterns'),
-            fallback=_DEFAULT_TOOLS_STATE_PATTERNS,
-        )
-        TOOLS_CACHE_PATTERNS = _as_string_tuple(
-            tools.get('cache_patterns'),
-            fallback=_DEFAULT_TOOLS_CACHE_PATTERNS,
-        )
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-VAR_ARTIFACT_SUBDIRS = tuple(_DEFAULT_VAR_ARTIFACT_SUBDIRS)
-TOOLS_STATE_PATTERNS = tuple(_DEFAULT_TOOLS_STATE_PATTERNS)
-TOOLS_CACHE_PATTERNS = tuple(_DEFAULT_TOOLS_CACHE_PATTERNS)
+    tools = payload['tools']
+    TOOLS_STATE_PATTERNS = _as_string_tuple(tools['state_patterns'])
+    TOOLS_CACHE_PATTERNS = _as_string_tuple(tools['cache_patterns'])
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=ARTIFACT_POLICY_ENV,

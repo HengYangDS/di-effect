@@ -2,22 +2,13 @@
 
 Responsibility: Load pipeline spec validation defaults from policy TOML.
 Usage: Import constants in pipeline spec checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
 
-# ============================================================================
-# Imports
-# ============================================================================
-
 from pathlib import Path
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
-
-# ============================================================================
-# Exports
-# ============================================================================
 
 __all__ = [
     'PIPELINE_SPECS_BUILDERS',
@@ -29,57 +20,27 @@ __all__ = [
     'PIPELINE_SPECS_VALIDATION_STRICT',
 ]
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
 PIPELINE_SPECS_POLICY_ENV = 'DI_EFFECT_PIPELINE_SPECS_POLICY_PATH'
 PIPELINE_SPECS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/pipeline_specs.toml')
 PIPELINE_SPECS_POLICY_PATH = PIPELINE_SPECS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_VALIDATION_STRICT = False
-_DEFAULT_VALIDATION_PROFILE = ''
-_DEFAULT_IGNORED_ISSUE_KEYS = ()
 _ALLOWED_BUILDER_MODES = ('base_dir', 'base_dir_db_csv', 'no_args')
-_DEFAULT_BUILDERS = ()
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
-def _as_string_tuple(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
-    """Convert a raw list into normalized tuple of strings.
-
-    Args:
-        raw (object): Candidate list payload.
-        fallback (Sequence[str]): Fallback tuple source.
-
-    Returns:
-        Tuple[str, ...]: Normalized string tuple.
-    """
+def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = item.strip()
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
-def _as_bool(raw: object, *, fallback: bool) -> bool:
-    """Convert boolean-like input to bool.
-
-    Args:
-        raw (object): Candidate boolean value.
-        fallback (bool): Fallback boolean value.
-
-    Returns:
-        bool: Parsed boolean value.
-    """
+def _as_bool(raw: object) -> bool:
     if isinstance(raw, bool):
         return raw
     if isinstance(raw, str):
@@ -88,24 +49,16 @@ def _as_bool(raw: object, *, fallback: bool) -> bool:
             return True
         if token in {'0', 'false', 'no', 'n', 'off'}:
             return False
-    return fallback
+    raise TypeError(f'Expected bool-like value, got {raw!r}')
 
 
 def _parse_builders(raw: object) -> Tuple[Tuple[str, str, str, str], ...]:
-    """Parse spec builder rows.
-
-    Args:
-        raw (object): Raw ``[[spec_builders]]`` payload.
-
-    Returns:
-        Tuple[Tuple[str, str, str, str], ...]: Parsed builder rows.
-    """
     if not isinstance(raw, list):
-        return tuple(_DEFAULT_BUILDERS)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     rows = []
     for item in raw:
         if not isinstance(item, dict):
-            continue
+            raise TypeError(f'Expected list[dict], got {type(item).__name__}')
         label = item.get('label')
         module = item.get('module')
         callable_name = item.get('callable')
@@ -116,55 +69,36 @@ def _parse_builders(raw: object) -> Tuple[Tuple[str, str, str, str], ...]:
             or not isinstance(callable_name, str)
             or not isinstance(mode, str)
         ):
-            continue
+            raise TypeError('spec_builders rows require str fields: label, module, callable, mode')
         label_token = label.strip()
         module_token = module.strip()
         callable_token = callable_name.strip()
         mode_token = mode.strip()
         if not label_token or not module_token or not callable_token:
-            continue
+            raise ValueError('spec_builders label/module/callable must be non-empty')
         if mode_token not in _ALLOWED_BUILDER_MODES:
-            continue
+            raise ValueError(
+                f'spec_builders.mode must be one of {_ALLOWED_BUILDER_MODES}, got {mode_token!r}'
+            )
         rows.append((label_token, module_token, callable_token, mode_token))
-    return tuple(rows) if rows else tuple(_DEFAULT_BUILDERS)
+    return tuple(rows)
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply loaded policy payload to module globals.
-
-    Args:
-        payload (dict): Parsed policy payload.
-    """
     global PIPELINE_SPECS_VALIDATION_STRICT  # noqa: PLW0603
     global PIPELINE_SPECS_VALIDATION_PROFILE  # noqa: PLW0603
     global PIPELINE_SPECS_IGNORED_ISSUE_KEYS  # noqa: PLW0603
     global PIPELINE_SPECS_BUILDERS  # noqa: PLW0603
 
-    validation = payload.get('validation')
-    if isinstance(validation, dict):
-        PIPELINE_SPECS_VALIDATION_STRICT = _as_bool(
-            validation.get('strict'),
-            fallback=_DEFAULT_VALIDATION_STRICT,
-        )
-        raw_profile = validation.get('profile')
-        if isinstance(raw_profile, str) and raw_profile.strip():
-            PIPELINE_SPECS_VALIDATION_PROFILE = raw_profile.strip()
-        PIPELINE_SPECS_IGNORED_ISSUE_KEYS = _as_string_tuple(
-            validation.get('ignored_issue_keys'),
-            fallback=_DEFAULT_IGNORED_ISSUE_KEYS,
-        )
+    validation = payload['validation']
+    PIPELINE_SPECS_VALIDATION_STRICT = _as_bool(validation['strict'])
+    raw_profile = validation['profile']
+    if not isinstance(raw_profile, str):
+        raise TypeError(f'Expected validation.profile str, got {type(raw_profile).__name__}')
+    PIPELINE_SPECS_VALIDATION_PROFILE = raw_profile.strip()
+    PIPELINE_SPECS_IGNORED_ISSUE_KEYS = _as_string_tuple(validation['ignored_issue_keys'])
+    PIPELINE_SPECS_BUILDERS = _parse_builders(payload['spec_builders'])
 
-    PIPELINE_SPECS_BUILDERS = _parse_builders(payload.get('spec_builders'))
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-PIPELINE_SPECS_VALIDATION_STRICT = _DEFAULT_VALIDATION_STRICT
-PIPELINE_SPECS_VALIDATION_PROFILE = _DEFAULT_VALIDATION_PROFILE
-PIPELINE_SPECS_IGNORED_ISSUE_KEYS = tuple(_DEFAULT_IGNORED_ISSUE_KEYS)
-PIPELINE_SPECS_BUILDERS = tuple(_DEFAULT_BUILDERS)
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PIPELINE_SPECS_POLICY_ENV,

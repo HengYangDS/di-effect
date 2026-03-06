@@ -1,23 +1,15 @@
-"""Doc native markdown policy helpers.
+﻿"""Doc native markdown policy helpers.
 
 Responsibility: Load forbidden MyST/Sphinx pattern rules from policy TOML.
 Usage: Import constants in native markdown checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
-
-# ============================================================================
-# Imports
-# ============================================================================
 
 import re
 from pathlib import Path
 from typing import Pattern
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
-
-# ============================================================================
-# Exports
-# ============================================================================
 
 __all__ = [
     'DOC_NATIVE_MARKDOWN_FENCE_RE',
@@ -31,51 +23,21 @@ __all__ = [
     'DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE',
 ]
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
 DOC_NATIVE_MARKDOWN_POLICY_ENV = 'DI_EFFECT_DOC_NATIVE_MARKDOWN_POLICY_PATH'
 DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_native_markdown.toml')
 DOC_NATIVE_MARKDOWN_POLICY_PATH = DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_FENCE_PATTERN = ''
-_DEFAULT_MYST_FENCE_PATTERN = ''
-_DEFAULT_RST_DIRECTIVE_PATTERN = ''
-_DEFAULT_MYST_DIRECTIVE_PATTERN = ''
-_DEFAULT_ROLE_PATTERN = ''
-_DEFAULT_MYST_ROLE_PATTERN = ''
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _compile_pattern(raw: object, *, fallback: str) -> Pattern[str]:
-    """Compile regex pattern with fallback.
-
-    Args:
-        raw (object): Candidate regex value.
-        fallback (str): Fallback regex value.
-
-    Returns:
-        Pattern[str]: Compiled regex.
-    """
-    pattern = fallback
-    if isinstance(raw, str) and raw.strip():
-        pattern = raw.strip()
-    try:
-        return re.compile(pattern)
-    except re.error:
-        return re.compile(fallback)
+def _compile_pattern(raw: object) -> Pattern[str]:
+    if not isinstance(raw, str):
+        raise TypeError(f'Expected regex pattern str, got {type(raw).__name__}')
+    pattern = raw.strip()
+    if not pattern:
+        raise ValueError('Regex pattern must be non-empty')
+    return re.compile(pattern)
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply loaded policy payload to module globals.
-
-    Args:
-        payload (dict): Parsed policy payload.
-    """
     global DOC_NATIVE_MARKDOWN_FENCE_RE  # noqa: PLW0603
     global DOC_NATIVE_MARKDOWN_MYST_FENCE_RE  # noqa: PLW0603
     global DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE  # noqa: PLW0603
@@ -83,45 +45,14 @@ def _apply_payload(payload: dict) -> None:
     global DOC_NATIVE_MARKDOWN_ROLE_RE  # noqa: PLW0603
     global DOC_NATIVE_MARKDOWN_MYST_ROLE_RE  # noqa: PLW0603
 
-    patterns = payload.get('patterns')
-    if not isinstance(patterns, dict):
-        return
-    DOC_NATIVE_MARKDOWN_FENCE_RE = _compile_pattern(
-        patterns.get('fence'),
-        fallback=_DEFAULT_FENCE_PATTERN,
-    )
-    DOC_NATIVE_MARKDOWN_MYST_FENCE_RE = _compile_pattern(
-        patterns.get('myst_fence'),
-        fallback=_DEFAULT_MYST_FENCE_PATTERN,
-    )
-    DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE = _compile_pattern(
-        patterns.get('rst_directive'),
-        fallback=_DEFAULT_RST_DIRECTIVE_PATTERN,
-    )
-    DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE = _compile_pattern(
-        patterns.get('myst_directive'),
-        fallback=_DEFAULT_MYST_DIRECTIVE_PATTERN,
-    )
-    DOC_NATIVE_MARKDOWN_ROLE_RE = _compile_pattern(
-        patterns.get('role'),
-        fallback=_DEFAULT_ROLE_PATTERN,
-    )
-    DOC_NATIVE_MARKDOWN_MYST_ROLE_RE = _compile_pattern(
-        patterns.get('myst_role'),
-        fallback=_DEFAULT_MYST_ROLE_PATTERN,
-    )
+    patterns = payload['patterns']
+    DOC_NATIVE_MARKDOWN_FENCE_RE = _compile_pattern(patterns['fence'])
+    DOC_NATIVE_MARKDOWN_MYST_FENCE_RE = _compile_pattern(patterns['myst_fence'])
+    DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE = _compile_pattern(patterns['rst_directive'])
+    DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE = _compile_pattern(patterns['myst_directive'])
+    DOC_NATIVE_MARKDOWN_ROLE_RE = _compile_pattern(patterns['role'])
+    DOC_NATIVE_MARKDOWN_MYST_ROLE_RE = _compile_pattern(patterns['myst_role'])
 
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-DOC_NATIVE_MARKDOWN_FENCE_RE = re.compile(_DEFAULT_FENCE_PATTERN)
-DOC_NATIVE_MARKDOWN_MYST_FENCE_RE = re.compile(_DEFAULT_MYST_FENCE_PATTERN)
-DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE = re.compile(_DEFAULT_RST_DIRECTIVE_PATTERN)
-DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE = re.compile(_DEFAULT_MYST_DIRECTIVE_PATTERN)
-DOC_NATIVE_MARKDOWN_ROLE_RE = re.compile(_DEFAULT_ROLE_PATTERN)
-DOC_NATIVE_MARKDOWN_MYST_ROLE_RE = re.compile(_DEFAULT_MYST_ROLE_PATTERN)
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_NATIVE_MARKDOWN_POLICY_ENV,

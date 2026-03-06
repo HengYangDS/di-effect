@@ -1,22 +1,14 @@
-"""Doc freshness policy helpers.
+﻿"""Doc freshness policy helpers.
 
 Responsibility: Load doc freshness defaults from policy TOML.
 Usage: Import defaults in doc freshness checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
-
-# ============================================================================
-# Imports
-# ============================================================================
 
 from pathlib import Path
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
-
-# ============================================================================
-# Exports
-# ============================================================================
 
 __all__ = [
     'DOC_FRESHNESS_DATE_PREFIX_LEN',
@@ -27,54 +19,24 @@ __all__ = [
     'DOC_FRESHNESS_POLICY_PATH',
 ]
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
 DOC_FRESHNESS_POLICY_ENV = 'DI_EFFECT_DOC_FRESHNESS_POLICY_PATH'
 DOC_FRESHNESS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_freshness.toml')
 DOC_FRESHNESS_POLICY_PATH = DOC_FRESHNESS_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_GOVERNANCE_CONFIG = ''
-_DEFAULT_CHANGED_ONLY = False
-_DEFAULT_DATE_PREFIX_LEN = 1
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _as_positive_int(raw: object, *, fallback: int) -> int:
-    """Convert integer-like input into positive integer.
-
-    Args:
-        raw (object): Candidate integer-like value.
-        fallback (int): Fallback integer value.
-
-    Returns:
-        int: Parsed positive integer, or fallback.
-    """
+def _as_positive_int(raw: object) -> int:
     if isinstance(raw, int):
-        return raw if raw >= 1 else fallback
-    if isinstance(raw, str):
-        try:
-            parsed = int(raw.strip())
-        except ValueError:
-            return fallback
-        return parsed if parsed >= 1 else fallback
-    return fallback
+        value = raw
+    elif isinstance(raw, str):
+        value = int(raw.strip())
+    else:
+        raise TypeError(f'Expected int-like value, got {type(raw).__name__}')
+    if value < 1:
+        raise ValueError(f'Expected positive int, got {value}')
+    return value
 
 
-def _as_bool(raw: object, *, fallback: bool) -> bool:
-    """Convert boolean-like input.
-
-    Args:
-        raw (object): Candidate boolean-like value.
-        fallback (bool): Fallback boolean value.
-
-    Returns:
-        bool: Parsed boolean value.
-    """
+def _as_bool(raw: object) -> bool:
     if isinstance(raw, bool):
         return raw
     if isinstance(raw, str):
@@ -83,46 +45,24 @@ def _as_bool(raw: object, *, fallback: bool) -> bool:
             return True
         if token in {'0', 'false', 'no', 'n', 'off'}:
             return False
-    return fallback
+    raise TypeError(f'Expected bool-like value, got {raw!r}')
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply loaded policy payload to module globals.
-
-    Args:
-        payload (dict): Parsed policy payload.
-    """
     global DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG  # noqa: PLW0603
     global DOC_FRESHNESS_DEFAULT_CHANGED_ONLY  # noqa: PLW0603
     global DOC_FRESHNESS_DATE_PREFIX_LEN  # noqa: PLW0603
 
-    defaults = payload.get('defaults')
-    if not isinstance(defaults, dict):
-        return
+    defaults = payload['defaults']
 
-    raw_governance = defaults.get('governance_config')
-    if isinstance(raw_governance, str):
-        token = normalize_rel_path(raw_governance)
-        if token:
-            DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG = token
+    raw_governance = defaults['governance_config']
+    if not isinstance(raw_governance, str):
+        raise TypeError(f'Expected governance_config str, got {type(raw_governance).__name__}')
+    DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG = normalize_rel_path(raw_governance)
 
-    DOC_FRESHNESS_DEFAULT_CHANGED_ONLY = _as_bool(
-        defaults.get('changed_only'),
-        fallback=_DEFAULT_CHANGED_ONLY,
-    )
-    DOC_FRESHNESS_DATE_PREFIX_LEN = _as_positive_int(
-        defaults.get('date_prefix_len'),
-        fallback=_DEFAULT_DATE_PREFIX_LEN,
-    )
+    DOC_FRESHNESS_DEFAULT_CHANGED_ONLY = _as_bool(defaults['changed_only'])
+    DOC_FRESHNESS_DATE_PREFIX_LEN = _as_positive_int(defaults['date_prefix_len'])
 
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG = _DEFAULT_GOVERNANCE_CONFIG
-DOC_FRESHNESS_DEFAULT_CHANGED_ONLY = _DEFAULT_CHANGED_ONLY
-DOC_FRESHNESS_DATE_PREFIX_LEN = _DEFAULT_DATE_PREFIX_LEN
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_FRESHNESS_POLICY_ENV,

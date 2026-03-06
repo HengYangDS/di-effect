@@ -2,23 +2,14 @@
 
 Responsibility: Load Python 3.6 compatibility scan defaults from policy TOML.
 Usage: Import constants in py36 compatibility checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
 
-# ============================================================================
-# Imports
-# ============================================================================
-
 from pathlib import Path
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
-
-# ============================================================================
-# Exports
-# ============================================================================
 
 __all__ = [
     'PY36_COMPAT_DEFAULT_BASE',
@@ -29,88 +20,45 @@ __all__ = [
     'PY36_COMPAT_POLICY_PATH',
 ]
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
 PY36_COMPAT_POLICY_ENV = 'DI_EFFECT_PY36_COMPAT_POLICY_PATH'
 PY36_COMPAT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/py36_compat.toml')
 PY36_COMPAT_POLICY_PATH = PY36_COMPAT_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_EXTRA_ROOTS = ()
-_DEFAULT_EXCLUDE_GLOBS = ()
-_DEFAULT_DIFF_BASE = ''
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _as_string_tuple(
-    raw: object,
-    *,
-    fallback: Sequence[str],
-    normalize_paths: bool = False,
-) -> Tuple[str, ...]:
-    """Convert raw list payload into normalized string tuple.
-
-    Args:
-        raw (object): Candidate list payload.
-        fallback (Sequence[str]): Fallback tuple source.
-        normalize_paths (bool): Whether to normalize entries as relative paths.
-
-    Returns:
-        Tuple[str, ...]: Parsed tuple.
-    """
+def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str, ...]:
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = normalize_rel_path(item) if normalize_paths else item.strip()
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply loaded policy payload to module globals.
-
-    Args:
-        payload (dict): Parsed policy payload.
-    """
     global PY36_COMPAT_EXTRA_ROOTS  # noqa: PLW0603
     global PY36_COMPAT_EXCLUDE_GLOBS  # noqa: PLW0603
     global PY36_COMPAT_DEFAULT_BASE  # noqa: PLW0603
 
-    scan = payload.get('scan')
-    if isinstance(scan, dict):
-        PY36_COMPAT_EXTRA_ROOTS = _as_string_tuple(
-            scan.get('extra_roots'),
-            fallback=_DEFAULT_EXTRA_ROOTS,
-            normalize_paths=True,
-        )
-        PY36_COMPAT_EXCLUDE_GLOBS = _as_string_tuple(
-            scan.get('exclude_globs'),
-            fallback=_DEFAULT_EXCLUDE_GLOBS,
-            normalize_paths=True,
-        )
+    scan = payload['scan']
+    PY36_COMPAT_EXTRA_ROOTS = _as_string_tuple(
+        scan['extra_roots'],
+        normalize_paths=True,
+    )
+    PY36_COMPAT_EXCLUDE_GLOBS = _as_string_tuple(
+        scan['exclude_globs'],
+        normalize_paths=True,
+    )
 
-    diff = payload.get('diff')
-    if isinstance(diff, dict):
-        raw_base = diff.get('default_base')
-        if isinstance(raw_base, str) and raw_base.strip():
-            PY36_COMPAT_DEFAULT_BASE = raw_base.strip()
+    diff = payload['diff']
+    raw_base = diff['default_base']
+    if not isinstance(raw_base, str):
+        raise TypeError(f'Expected default_base str, got {type(raw_base).__name__}')
+    PY36_COMPAT_DEFAULT_BASE = raw_base.strip()
 
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-PY36_COMPAT_EXTRA_ROOTS = tuple(_DEFAULT_EXTRA_ROOTS)
-PY36_COMPAT_EXCLUDE_GLOBS = tuple(_DEFAULT_EXCLUDE_GLOBS)
-PY36_COMPAT_DEFAULT_BASE = _DEFAULT_DIFF_BASE
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PY36_COMPAT_POLICY_ENV,

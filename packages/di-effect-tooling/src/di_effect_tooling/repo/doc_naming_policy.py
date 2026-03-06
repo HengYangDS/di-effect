@@ -1,24 +1,15 @@
-"""Doc naming policy helpers.
+﻿"""Doc naming policy helpers.
 
 Responsibility: Load SSOT naming patterns and allowlists from policy TOML.
 Usage: Import constants in doc naming checks.
-Boundary: Parse policy file with safe fallbacks.
+Boundary: Parse policy file with strict validation.
 """
-
-# ============================================================================
-# Imports
-# ============================================================================
 
 import re
 from pathlib import Path
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
-
-# ============================================================================
-# Exports
-# ============================================================================
 
 __all__ = [
     'DOC_NAMING_POLICY_DEFAULT_PATH',
@@ -31,118 +22,50 @@ __all__ = [
     'DOC_NAMING_ROOT_ALLOW_FILES',
 ]
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
 DOC_NAMING_POLICY_ENV = 'DI_EFFECT_DOC_NAMING_POLICY_PATH'
 DOC_NAMING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_naming.toml')
 DOC_NAMING_POLICY_PATH = DOC_NAMING_POLICY_DEFAULT_PATH.as_posix()
 
-_DEFAULT_DOC_NAMING_NAME_PATTERN = ''
-_DEFAULT_DOC_NAMING_ADR_PATTERN = ''
-_DEFAULT_DOC_NAMING_DOUBLE_PREFIX_PATTERN = ''
 
-_DEFAULT_DOC_NAMING_ROOT_ALLOW_FILES = ()
-_DEFAULT_DOC_NAMING_ADR_ALLOW_FILES = ()
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _as_string_tuple(raw: object, *, fallback: Sequence[str]) -> Tuple[str, ...]:
-    """Convert a raw list into a normalized tuple of strings.
-
-    Args:
-        raw (object): Candidate list value.
-        fallback (Sequence[str]): Fallback tuple source.
-
-    Returns:
-        Tuple[str, ...]: Normalized string tuple.
-    """
+def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     if not isinstance(raw, list):
-        return tuple(fallback)
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
     for item in raw:
         if not isinstance(item, str):
-            continue
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
         token = item.strip()
         if token:
             values.append(token)
-    return tuple(values) if values else tuple(fallback)
+    return tuple(values)
 
 
-def _as_pattern(raw: object, *, fallback: str) -> str:
-    """Return a non-empty regex pattern string.
-
-    Args:
-        raw (object): Candidate regex pattern.
-        fallback (str): Fallback regex pattern.
-
-    Returns:
-        str: Valid regex pattern.
-    """
+def _as_pattern(raw: object) -> str:
     if not isinstance(raw, str):
-        return fallback
+        raise TypeError(f'Expected pattern str, got {type(raw).__name__}')
     token = raw.strip()
     if not token:
-        return fallback
-    try:
-        re.compile(token)
-    except re.error:
-        return fallback
+        raise ValueError('Pattern must be non-empty')
+    re.compile(token)
     return token
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply loaded policy payload to module globals.
-
-    Args:
-        payload (dict): Parsed policy payload.
-    """
     global DOC_NAMING_NAME_PATTERN  # noqa: PLW0603
     global DOC_NAMING_ADR_PATTERN  # noqa: PLW0603
     global DOC_NAMING_DOUBLE_PREFIX_PATTERN  # noqa: PLW0603
     global DOC_NAMING_ROOT_ALLOW_FILES  # noqa: PLW0603
     global DOC_NAMING_ADR_ALLOW_FILES  # noqa: PLW0603
 
-    patterns = payload.get('patterns')
-    if isinstance(patterns, dict):
-        DOC_NAMING_NAME_PATTERN = _as_pattern(
-            patterns.get('name'),
-            fallback=_DEFAULT_DOC_NAMING_NAME_PATTERN,
-        )
-        DOC_NAMING_ADR_PATTERN = _as_pattern(
-            patterns.get('adr'),
-            fallback=_DEFAULT_DOC_NAMING_ADR_PATTERN,
-        )
-        DOC_NAMING_DOUBLE_PREFIX_PATTERN = _as_pattern(
-            patterns.get('double_prefix'),
-            fallback=_DEFAULT_DOC_NAMING_DOUBLE_PREFIX_PATTERN,
-        )
+    patterns = payload['patterns']
+    DOC_NAMING_NAME_PATTERN = _as_pattern(patterns['name'])
+    DOC_NAMING_ADR_PATTERN = _as_pattern(patterns['adr'])
+    DOC_NAMING_DOUBLE_PREFIX_PATTERN = _as_pattern(patterns['double_prefix'])
 
-    allow = payload.get('allow')
-    if isinstance(allow, dict):
-        DOC_NAMING_ROOT_ALLOW_FILES = _as_string_tuple(
-            allow.get('root'),
-            fallback=_DEFAULT_DOC_NAMING_ROOT_ALLOW_FILES,
-        )
-        DOC_NAMING_ADR_ALLOW_FILES = _as_string_tuple(
-            allow.get('adr'),
-            fallback=_DEFAULT_DOC_NAMING_ADR_ALLOW_FILES,
-        )
+    allow = payload['allow']
+    DOC_NAMING_ROOT_ALLOW_FILES = _as_string_tuple(allow['root'])
+    DOC_NAMING_ADR_ALLOW_FILES = _as_string_tuple(allow['adr'])
 
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-DOC_NAMING_NAME_PATTERN = _DEFAULT_DOC_NAMING_NAME_PATTERN
-DOC_NAMING_ADR_PATTERN = _DEFAULT_DOC_NAMING_ADR_PATTERN
-DOC_NAMING_DOUBLE_PREFIX_PATTERN = _DEFAULT_DOC_NAMING_DOUBLE_PREFIX_PATTERN
-DOC_NAMING_ROOT_ALLOW_FILES = tuple(_DEFAULT_DOC_NAMING_ROOT_ALLOW_FILES)
-DOC_NAMING_ADR_ALLOW_FILES = tuple(_DEFAULT_DOC_NAMING_ADR_ALLOW_FILES)
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_NAMING_POLICY_ENV,
