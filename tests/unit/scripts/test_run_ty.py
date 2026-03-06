@@ -43,7 +43,6 @@ def test_run_skips_without_explicit_targets(monkeypatch, tmp_path):
 
 
 def test_run_executes_ty_command(monkeypatch, tmp_path):
-    captured = {}
     monkeypatch.setattr(run_ty.sys, 'version_info', (3, 12, 0))
     monkeypatch.setattr(run_ty, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_ty, '_load_min_supported_python', lambda _root: (3, 8))
@@ -55,27 +54,12 @@ def test_run_executes_ty_command(monkeypatch, tmp_path):
         '_build_command',
         lambda **_kwargs: ['/usr/bin/ty', 'check', '--project', str(tmp_path), 'packages/demo.py'],
     )
-
-    def _fake_run(label, command, **_kwargs):  # noqa: ANN001
-        captured['label'] = label
-        captured['command'] = list(command)
-        return 7
-
-    monkeypatch.setattr(run_ty, 'run_labeled_command', _fake_run)
-    code = run_ty._run(SimpleNamespace(paths=[Path('packages')]))  # noqa: SLF001
+    monkeypatch.setattr(run_ty, '_run_ty_command', lambda *_args, **_kwargs: (7, []))
+    code = run_ty._run(SimpleNamespace(paths=[Path('packages')], fail_on_new=False))  # noqa: SLF001
     assert code == 7
-    assert captured['label'] == 'Running ty'
-    assert captured['command'] == [
-        '/usr/bin/ty',
-        'check',
-        '--project',
-        str(tmp_path),
-        'packages/demo.py',
-    ]
 
 
 def test_run_uses_default_targets_when_paths_missing(monkeypatch, tmp_path):
-    captured = {}
     monkeypatch.setattr(run_ty.sys, 'version_info', (3, 12, 0))
     monkeypatch.setattr(run_ty, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_ty, '_load_min_supported_python', lambda _root: (3, 8))
@@ -93,17 +77,75 @@ def test_run_uses_default_targets_when_paths_missing(monkeypatch, tmp_path):
             'scripts/run/run_ty.py',
         ],
     )
-
-    def _fake_run(label, command, **_kwargs):  # noqa: ANN001
-        captured['label'] = label
-        captured['command'] = list(command)
-        return 0
-
-    monkeypatch.setattr(run_ty, 'run_labeled_command', _fake_run)
+    monkeypatch.setattr(run_ty, '_run_ty_command', lambda *_args, **_kwargs: (0, []))
     code = run_ty._run(SimpleNamespace(paths=[]))  # noqa: SLF001
     assert code == 0
-    assert captured['label'] == 'Running ty'
-    assert captured['command'][-1] == 'scripts/run/run_ty.py'
+
+
+def test_run_passes_when_ty_diagnostics_match_baseline(monkeypatch, tmp_path):
+    monkeypatch.setattr(run_ty.sys, 'version_info', (3, 12, 0))
+    monkeypatch.setattr(run_ty, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_ty, '_load_min_supported_python', lambda _root: (3, 8))
+    monkeypatch.setattr(run_ty, '_resolve_default_targets', lambda _root: ['packages/demo.py'])
+    monkeypatch.setattr(run_ty, 'require_executable', lambda *_args, **_kwargs: '/usr/bin/ty')
+    monkeypatch.setattr(run_ty, 'apply_pythonpath', lambda: {'PYTHONPATH': 'repo'})
+    monkeypatch.setattr(
+        run_ty,
+        '_build_command',
+        lambda **_kwargs: ['/usr/bin/ty', 'check', '--project', str(tmp_path), 'packages/demo.py'],
+    )
+    diagnostics = [
+        {
+            'path': 'packages/demo.py',
+            'line': 1,
+            'column': 1,
+            'severity': 'error',
+            'rule': 'unknown-argument',
+            'message': 'sample',
+        }
+    ]
+    baseline_path = tmp_path / 'rules' / 'lint' / 'baselines' / 'ty-baseline.json'
+    baseline_path.parent.mkdir(parents=True, exist_ok=True)
+    baseline_path.write_text('{}\n', encoding='utf-8')
+    monkeypatch.setattr(run_ty, '_run_ty_command', lambda *_args, **_kwargs: (1, diagnostics))
+    monkeypatch.setattr(
+        run_ty,
+        '_load_baseline',
+        lambda _path: {('packages/demo.py', 1, 1, 'error', 'unknown-argument')},
+    )
+    code = run_ty._run(SimpleNamespace(paths=[], baseline=baseline_path.as_posix()))  # noqa: SLF001
+    assert code == 0
+
+
+def test_run_fails_when_ty_diagnostics_are_new(monkeypatch, tmp_path):
+    monkeypatch.setattr(run_ty.sys, 'version_info', (3, 12, 0))
+    monkeypatch.setattr(run_ty, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_ty, '_load_min_supported_python', lambda _root: (3, 8))
+    monkeypatch.setattr(run_ty, '_resolve_default_targets', lambda _root: ['packages/demo.py'])
+    monkeypatch.setattr(run_ty, 'require_executable', lambda *_args, **_kwargs: '/usr/bin/ty')
+    monkeypatch.setattr(run_ty, 'apply_pythonpath', lambda: {'PYTHONPATH': 'repo'})
+    monkeypatch.setattr(
+        run_ty,
+        '_build_command',
+        lambda **_kwargs: ['/usr/bin/ty', 'check', '--project', str(tmp_path), 'packages/demo.py'],
+    )
+    diagnostics = [
+        {
+            'path': 'packages/demo.py',
+            'line': 1,
+            'column': 1,
+            'severity': 'error',
+            'rule': 'unknown-argument',
+            'message': 'sample',
+        }
+    ]
+    baseline_path = tmp_path / 'rules' / 'lint' / 'baselines' / 'ty-baseline.json'
+    baseline_path.parent.mkdir(parents=True, exist_ok=True)
+    baseline_path.write_text('{}\n', encoding='utf-8')
+    monkeypatch.setattr(run_ty, '_run_ty_command', lambda *_args, **_kwargs: (1, diagnostics))
+    monkeypatch.setattr(run_ty, '_load_baseline', lambda _path: set())
+    code = run_ty._run(SimpleNamespace(paths=[], baseline=baseline_path.as_posix()))  # noqa: SLF001
+    assert code == 1
 
 
 def test_resolve_targets_expands_python_sources(tmp_path):
@@ -132,6 +174,8 @@ def test_build_command_includes_project_and_extra_paths(monkeypatch, tmp_path):
         'check',
         '--project',
         str(tmp_path),
+        '--output-format',
+        'concise',
         '--extra-search-path',
         '/tmp/a',
         '--extra-search-path',
