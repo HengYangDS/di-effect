@@ -7,9 +7,9 @@
 from pathlib import Path
 
 import pytest
-from di_effect_tooling.cli.runtime import typer
 
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.runtime import typer
 from scripts.ops import bootstrap_agentic_team_workspace as module
 
 # ============================================================================

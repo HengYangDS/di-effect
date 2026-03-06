@@ -220,7 +220,7 @@ def _run(args: SimpleNamespace) -> int:
         ),
     )
     if not auto_signal_detection:
-        auto_signals = {name: False for name in manual_signals}
+        auto_signals = dict.fromkeys(manual_signals, False)
 
     signals = {
         name: bool(manual_signals.get(name)) or bool(auto_signals.get(name))
@@ -435,7 +435,7 @@ def _percentile(values: List[float], *, percentile: float) -> float:
     if not values:
         return 0.0
     ordered = sorted(float(value) for value in values)
-    rank = max(1, int(math.ceil((float(percentile) / 100.0) * len(ordered))))
+    rank = max(1, math.ceil((float(percentile) / 100.0) * len(ordered)))
     return float(ordered[rank - 1])
 
 

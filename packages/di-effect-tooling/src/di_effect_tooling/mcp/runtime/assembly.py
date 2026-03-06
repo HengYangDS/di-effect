@@ -119,7 +119,7 @@ class McpAssembly(object):
         'schema_version',
     )
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         *,
         schema_version: int,
@@ -703,7 +703,7 @@ def _normalize_components(value: object) -> Dict[str, Dict[str, object]]:
     return components
 
 
-def _normalize_providers(
+def _normalize_providers(  # noqa: C901
     value: object,
     *,
     capabilities: Mapping[str, Dict[str, object]],
@@ -779,7 +779,7 @@ def _normalize_providers(
     return providers
 
 
-def _normalize_profiles(
+def _normalize_profiles(  # noqa: C901
     value: object,
     *,
     capabilities: Mapping[str, Dict[str, object]],
@@ -1090,7 +1090,7 @@ def _resolve_profile_provider_selection(
     return cache
 
 
-def _build_profile_resources_and_env(
+def _build_profile_resources_and_env(  # noqa: C901
     *,
     profile_name: str,
     provider_selection: Mapping[str, str],

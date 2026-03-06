@@ -18,6 +18,7 @@ from typing import Optional
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor import scaffold
 from di_effect_cli.doctor.serializers import emit_json
+from di_effect_tooling.cli.runtime import typer as runtime_typer
 from di_effect_tooling.format.policy import DISALLOWED_JSON
 from di_effect_tooling.format.policy import EXT_ALLOWLIST
 from di_effect_tooling.format.policy import JSON_ALLOWED_FILES
@@ -31,7 +32,6 @@ from di_effect_tooling.format.policy import is_runtime_artifact_path
 from di_effect_tooling.format.policy import is_schema_path
 from di_effect_tooling.format.policy import is_test_path
 from di_effect_tooling.format.policy import is_txt_allowed
-from di_effect_tooling.cli.runtime import typer as runtime_typer
 
 # ============================================================================
 # Exports

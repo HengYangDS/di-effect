@@ -19,11 +19,11 @@ from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.layout import CORE_PACKAGE
 from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tier_dependencies_policy import TIER_DEPENDENCIES_CORE_FORBIDDEN_DEPS
 from di_effect_tooling.repo.tier_dependencies_policy import TIER_DEPENDENCIES_FOUNDATION_ALLOWED
 from di_effect_tooling.repo.tier_dependencies_policy import TIER_DEPENDENCIES_PLAN_CANDIDATES
 from di_effect_tooling.repo.tier_dependencies_policy import TIER_DEPENDENCIES_TOKEN_MAP
-from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config

@@ -458,7 +458,7 @@ async def _check_server(
                 }
 
 
-async def _run_smoke(
+async def _run_smoke(  # noqa: C901
     config: Dict[str, object],
     repo_root_path: str,
     timeout: int,

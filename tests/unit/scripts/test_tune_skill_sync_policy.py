@@ -7,8 +7,8 @@
 from types import SimpleNamespace
 
 import pytest
-from di_effect_tooling.cli.runtime import typer
 
+from di_effect_tooling.cli.runtime import typer
 from scripts.maintenance import tune_skill_sync_policy as tune
 
 # ============================================================================

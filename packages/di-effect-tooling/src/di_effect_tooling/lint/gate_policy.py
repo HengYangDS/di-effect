@@ -157,7 +157,7 @@ def _as_rel_path(raw: object, *, field: str) -> str:
     return normalize_rel_path(raw)
 
 
-def _apply_payload(payload: dict) -> None:  # noqa: PLR0912, PLR0915, C901
+def _apply_payload(payload: dict) -> None:  # noqa: PLR0915
     global DOC_CHECKS_CODESPELL_SCOPE  # noqa: PLW0603
     global DOC_CHECKS_LYCHEE_SCOPE  # noqa: PLW0603
     global DOC_CHECKS_LOCAL_ANCHORS_ENABLED  # noqa: PLW0603

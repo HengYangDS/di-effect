@@ -46,6 +46,7 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
 
     Args:
         raw (object): Candidate list payload.
+
     Returns:
         Tuple[str, ...]: Normalized string tuple.
     """
@@ -66,6 +67,7 @@ def _as_positive_int(raw: object) -> int:
 
     Args:
         raw (object): Candidate integer-like value.
+
     Returns:
         int: Parsed positive integer.
     """

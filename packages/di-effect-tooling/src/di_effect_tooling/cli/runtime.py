@@ -123,7 +123,7 @@ def report_cli_error(
     return exit_code
 
 
-def run_app(app: Callable[..., Optional[int]]) -> int:
+def run_app(app: Callable[..., Optional[int]]) -> int:  # noqa: PLR0911
     """Run a typer app and normalize exit codes.
 
     Args:

@@ -44,13 +44,13 @@ def _as_string(raw: object) -> str:
 
     Args:
         raw (object): Raw string-like payload.
+
     Returns:
         str: Parsed non-empty string.
     """
     if not isinstance(raw, str):
         raise TypeError(f'Expected str, got {type(raw).__name__}')
-    token = raw.strip()
-    return token
+    return raw.strip()
 
 
 def _as_float(raw: object) -> float:
@@ -58,6 +58,7 @@ def _as_float(raw: object) -> float:
 
     Args:
         raw (object): Raw numeric payload.
+
     Returns:
         float: Parsed float.
     """
@@ -73,6 +74,7 @@ def _as_bool(raw: object) -> bool:
 
     Args:
         raw (object): Raw boolean payload.
+
     Returns:
         bool: Parsed boolean.
     """
@@ -86,6 +88,7 @@ def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
 
     Args:
         raw (object): Raw list-like payload.
+
     Returns:
         Tuple[str, ...]: Normalized prefix tuple with trailing slashes.
     """

@@ -47,6 +47,7 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
 
     Args:
         raw (object): Candidate list value.
+
     Returns:
         Tuple[str, ...]: Normalized string tuple.
     """
@@ -67,6 +68,7 @@ def _as_positive_int(raw: object) -> int:
 
     Args:
         raw (object): Candidate integer-like value.
+
     Returns:
         int: Positive integer result.
     """
@@ -89,6 +91,7 @@ def _as_rel_path(raw: object) -> Path:
 
     Args:
         raw (object): Candidate relative path token.
+
     Returns:
         Path: Normalized relative path.
     """

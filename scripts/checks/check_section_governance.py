@@ -32,9 +32,7 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.section_governance_policy import (
-    SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH,
-)
+from di_effect_tooling.repo.section_governance_policy import SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
 from di_effect_tooling.repo.section_governance_policy import (
     SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH,
 )

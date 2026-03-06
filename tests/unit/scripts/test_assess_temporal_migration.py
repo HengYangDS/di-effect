@@ -10,7 +10,6 @@ from types import SimpleNamespace
 
 from scripts.maintenance import assess_temporal_migration as module
 
-
 # ============================================================================
 # Tests
 # ============================================================================

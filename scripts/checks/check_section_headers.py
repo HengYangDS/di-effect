@@ -14,9 +14,7 @@ from typing import Tuple
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.section_governance_policy import (
-    SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH,
-)
+from di_effect_tooling.repo.section_governance_policy import SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
 from di_effect_tooling.repo.section_governance_policy import (
     SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE,
 )

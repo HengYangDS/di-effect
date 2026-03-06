@@ -63,6 +63,7 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
 
     Args:
         raw (object): Candidate list payload.
+
     Returns:
         Tuple[str, ...]: Normalized string tuple.
     """

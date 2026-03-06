@@ -258,6 +258,8 @@ def _load_repo_env_vars(root: Path) -> Dict[str, str]:
         try:
             loaded = load_env_file(env_path)
         except Exception:  # noqa: BLE001
+            loaded = {}
+        if not loaded:
             continue
         for key, value in loaded.items():
             if key not in values:

@@ -20,11 +20,11 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
-from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.bom_policy import BOM_CACHE_ENABLE_ENV
 from di_effect_tooling.repo.bom_policy import BOM_CACHE_PATH_ENV
 from di_effect_tooling.repo.bom_policy import BOM_CACHE_VERSION
 from di_effect_tooling.repo.bom_policy import BOM_DEFAULT_CACHE_PATH
+from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

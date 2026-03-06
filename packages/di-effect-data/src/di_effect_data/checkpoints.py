@@ -114,7 +114,7 @@ class MemoryCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When checkpoint is not a mapping.
-        """  # noqa: DOC502
+        """
         payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         self._items[normalize_non_empty_str(key, field='key')] = dict(payload)
 
@@ -153,7 +153,7 @@ class FileCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When the checkpoint payload is not a mapping.
-        """  # noqa: DOC502
+        """
         path = self._resolve_path(key)
         if not path.exists():
             return None
@@ -169,7 +169,7 @@ class FileCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When checkpoint is not a mapping.
-        """  # noqa: DOC502
+        """
         payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         path = self._resolve_path(key)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -219,7 +219,7 @@ class RedisCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When the checkpoint payload is not a mapping.
-        """  # noqa: DOC502
+        """
         key = normalize_non_empty_str(key, field='key')
         raw = self._client.get(key)
         if raw is None:
@@ -238,7 +238,7 @@ class RedisCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When checkpoint is not a mapping.
-        """  # noqa: DOC502
+        """
         payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')
         self._client.set(key, json.dumps(payload, sort_keys=True))
@@ -301,7 +301,7 @@ class PostgresCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When the stored payload is not a mapping.
-        """  # noqa: DOC502
+        """
         key = normalize_non_empty_str(key, field='key')
         cursor = self._connection.cursor()
         try:
@@ -341,7 +341,7 @@ class PostgresCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When checkpoint is not a mapping.
-        """  # noqa: DOC502
+        """
         payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')
         payload_json = json.dumps(payload, sort_keys=True)

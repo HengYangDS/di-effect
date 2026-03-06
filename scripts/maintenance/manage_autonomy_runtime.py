@@ -1250,9 +1250,7 @@ def _required_services_ready(*, status: Dict[str, object], require_healthy: bool
     """Return True when required services satisfy running/healthy constraints."""
     if not bool(status.get('all_required_running')):
         return False
-    if require_healthy and not bool(status.get('all_required_healthy')):
-        return False
-    return True
+    return not (require_healthy and not bool(status.get('all_required_healthy')))
 
 
 def _wait_for_required_services_ready(

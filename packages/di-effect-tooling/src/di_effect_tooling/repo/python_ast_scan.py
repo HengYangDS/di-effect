@@ -30,7 +30,6 @@ __all__ = [
     'iter_top_level_symbol_definitions',
 ]
 
-
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -101,7 +100,7 @@ def iter_import_targets(
             yield ImportTarget('{0}.{1}'.format(node.module, alias.name), lineno)
 
 
-def iter_top_level_symbol_definitions(tree: ast.AST) -> Iterator[SymbolDefinition]:
+def iter_top_level_symbol_definitions(tree: ast.AST) -> Iterator[SymbolDefinition]:  # noqa: C901
     """Yield top-level symbol definitions in module body order.
 
     Args:

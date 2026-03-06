@@ -128,7 +128,7 @@ def _parse_recipe_service_map(raw: object) -> Dict[str, str]:
     return parsed
 
 
-def _apply_payload(payload: dict) -> None:  # noqa: C901
+def _apply_payload(payload: dict) -> None:
     """Apply loaded policy payload to module globals.
 
     Args:

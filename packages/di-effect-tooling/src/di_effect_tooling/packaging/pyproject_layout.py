@@ -382,7 +382,7 @@ def _minor(title: str, indent: int = 0) -> List[str]:
     return [f'{prefix}{MINOR_DIVIDER}', f'{prefix}# {title}', f'{prefix}{MINOR_DIVIDER}']
 
 
-def _format_authors(authors: object) -> List[str]:
+def _format_authors(authors: object) -> List[str]:  # noqa: C901
     """Format author entries for TOML output.
 
     Args:

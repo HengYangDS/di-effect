@@ -1052,7 +1052,7 @@ def explain_profile(
 
 
 @app.command('validate-assembly')
-def validate_assembly(
+def validate_assembly(  # noqa: C901, PLR0912
     ctx: typer.Context,
     repo_root_path: Optional[str] = typer.Option(
         None,

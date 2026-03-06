@@ -10,13 +10,14 @@ import sys
 import types
 from pathlib import Path
 
-from di_effect_tooling.cli.runtime import click
 import pytest
-from di_effect_tooling.cli.runtime import typer
+
 import di_effect_cli.doctor as doctor_pkg
 from di_effect_cli.doctor import app as doctor_app
 from di_effect_cli.doctor import scripts
 from di_effect_core.injector.core import Injector
+from di_effect_tooling.cli.runtime import click
+from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
 # Helpers

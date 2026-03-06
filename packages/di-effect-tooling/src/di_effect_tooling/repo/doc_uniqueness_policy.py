@@ -80,6 +80,7 @@ def _as_float(raw: object) -> float:
 
     Args:
         raw (object): Candidate ratio value.
+
     Returns:
         float: Parsed ratio within [0.0, 1.0].
     """
@@ -102,6 +103,7 @@ def _as_positive_int(raw: object) -> int:
 
     Args:
         raw (object): Candidate integer-like value.
+
     Returns:
         int: Parsed positive integer.
     """
@@ -197,4 +199,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_UNIQUENESS_POLICY_ENV,
     default_rel=DOC_UNIQUENESS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

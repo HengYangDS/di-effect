@@ -6,11 +6,11 @@
 
 import json
 
-from di_effect_tooling.cli.runtime import click
 import pytest
 
 import di_effect_tooling.cli.output as output_module
 import di_effect_tooling.cli.runtime as runtime_module
+from di_effect_tooling.cli.runtime import click
 
 # ============================================================================
 # Tests

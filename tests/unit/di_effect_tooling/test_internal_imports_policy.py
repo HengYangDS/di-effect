@@ -41,10 +41,10 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.INTERNAL_IMPORTS_LAYER4_INTERNAL_PREFIXES == (
             'di_effect_core.injector.plan_ops',
         )
-        assert module.INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES == {
+        assert {
             'Result',
             'Injector',
-        }
+        } == module.INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES
     finally:
         monkeypatch.delenv('DI_EFFECT_INTERNAL_IMPORTS_POLICY_PATH', raising=False)
         importlib.reload(module)

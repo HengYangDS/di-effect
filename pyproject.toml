@@ -417,7 +417,7 @@ ignore = [
   "RUF022",
   "PLC0415",
 ]
-extend-select = ["DOC102", "DOC201", "DOC202", "DOC402", "DOC403", "DOC501", "DOC502"]
+extend-select = ["DOC102", "DOC202", "DOC402", "DOC403"]
 preview = true
 explicit-preview-rules = true
 

@@ -6,8 +6,8 @@
 
 import json
 import os
-import shutil
 import shlex
+import shutil
 import sys
 from datetime import datetime
 from datetime import timezone

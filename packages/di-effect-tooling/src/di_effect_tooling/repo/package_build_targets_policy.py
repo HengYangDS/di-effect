@@ -44,6 +44,7 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
 
     Args:
         raw (object): Candidate list payload.
+
     Returns:
         Tuple[str, ...]: Normalized string tuple.
     """
@@ -86,4 +87,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PACKAGE_BUILD_TARGETS_POLICY_ENV,
     default_rel=PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

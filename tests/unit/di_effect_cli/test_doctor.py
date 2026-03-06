@@ -178,8 +178,9 @@ def test_doctor_graph_mermaid_file(tmp_path, monkeypatch):
 
 
 def test_doctor_plugins_json(monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
     from typer.testing import CliRunner
+
+    from di_effect_tooling.cli.runtime import typer
 
     class DummyEntryPoint:
         def __init__(self, name, target, value=None, dist=None):
@@ -217,8 +218,9 @@ def test_doctor_plugins_json(monkeypatch):
 
 
 def test_doctor_plugins_verbose(monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
     from typer.testing import CliRunner
+
+    from di_effect_tooling.cli.runtime import typer
 
     class DummyDist:
         def __init__(self, name, version):
@@ -255,8 +257,9 @@ def test_doctor_plugins_verbose(monkeypatch):
 
 
 def test_doctor_plugins_manifest(monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
     from typer.testing import CliRunner
+
+    from di_effect_tooling.cli.runtime import typer
 
     class DummyManifest:
         def __init__(self):
@@ -290,8 +293,9 @@ def test_doctor_plugins_manifest(monkeypatch):
 
 
 def test_doctor_plugins_manifest_invalid(monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
     from typer.testing import CliRunner
+
+    from di_effect_tooling.cli.runtime import typer
 
     class DummyEntryPoint:
         def __init__(self, name, target):
@@ -361,8 +365,9 @@ def test_doctor_plan_filter_and_import_export(tmp_path, monkeypatch):
 
 
 def test_doctor_plugins_check(monkeypatch, tmp_path):
-    from di_effect_tooling.cli.runtime import typer
     from typer.testing import CliRunner
+
+    from di_effect_tooling.cli.runtime import typer
 
     class DummyEntryPoint:
         def __init__(self, name, target, value=None, dist=None):
@@ -479,8 +484,9 @@ def test_doctor_config_strict(tmp_path):
 
 
 def test_doctor_config_template_toml(tmp_path, monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
     from typer.testing import CliRunner
+
+    from di_effect_tooling.cli.runtime import typer
 
     app = typer.Typer()
 
@@ -502,8 +508,9 @@ def test_doctor_config_template_toml(tmp_path, monkeypatch):
 
 
 def test_doctor_config_template_json(tmp_path, monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
     from typer.testing import CliRunner
+
+    from di_effect_tooling.cli.runtime import typer
 
     app = typer.Typer()
 
@@ -560,8 +567,9 @@ def test_doctor_config_export_json():
 
 
 def test_doctor_config_export_discovers_keys(tmp_path, monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
     from typer.testing import CliRunner
+
+    from di_effect_tooling.cli.runtime import typer
 
     app = typer.Typer()
 
@@ -584,8 +592,9 @@ def test_doctor_config_export_discovers_keys(tmp_path, monkeypatch):
 
 
 def test_doctor_init_dry_run(tmp_path, monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
     from typer.testing import CliRunner
+
+    from di_effect_tooling.cli.runtime import typer
 
     app = typer.Typer()
 

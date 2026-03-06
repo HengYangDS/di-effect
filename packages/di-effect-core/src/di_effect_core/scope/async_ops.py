@@ -57,7 +57,7 @@ async def _get_or_create_singleton_async(  # noqa: C901, PLR0912 - explicit life
         ContractError: If the waiter lifecycle is inconsistent.
         asyncio.CancelledError: If creation is cancelled.
         Exception: Propagated from ``create_instance``.
-    """  # noqa: DOC502
+    """
     singletons = get_singletons()
     cached = singletons.get(key, SCOPE_MISSING)
     if cached is not SCOPE_MISSING:
@@ -137,7 +137,7 @@ async def _get_or_create_scoped_async(  # noqa: C901, PLR0912 - explicit lifecyc
         ContractError: If the waiter lifecycle or scope token is inconsistent.
         asyncio.CancelledError: If creation is cancelled.
         Exception: Propagated from ``create_instance``.
-    """  # noqa: DOC502
+    """
     instance = getter(key)
     if instance is not SCOPE_MISSING:
         return instance

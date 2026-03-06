@@ -6,11 +6,11 @@
 
 import ast
 
-from di_effect_tooling.repo.python_ast_scan import iter_import_targets
-from di_effect_tooling.repo.python_ast_scan import iter_annotation_nodes
-from di_effect_tooling.repo.python_ast_scan import iter_typevar_definitions
-from di_effect_tooling.repo.python_ast_scan import iter_top_level_symbol_definitions
 from di_effect_tooling.repo.python_ast_scan import has_future_annotations_import
+from di_effect_tooling.repo.python_ast_scan import iter_annotation_nodes
+from di_effect_tooling.repo.python_ast_scan import iter_import_targets
+from di_effect_tooling.repo.python_ast_scan import iter_top_level_symbol_definitions
+from di_effect_tooling.repo.python_ast_scan import iter_typevar_definitions
 
 # ============================================================================
 # Tests

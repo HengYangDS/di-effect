@@ -79,6 +79,7 @@ def _as_positive_int(raw: object) -> int:
 
     Args:
         raw (object): Candidate value.
+
     Returns:
         int: Parsed integer.
     """
@@ -101,13 +102,13 @@ def _as_rel_path(raw: object) -> str:
 
     Args:
         raw (object): Candidate path token.
+
     Returns:
         str: Normalized path token.
     """
     if not isinstance(raw, str):
         raise TypeError(f'Expected str path, got {type(raw).__name__}')
-    token = normalize_rel_path(raw)
-    return token
+    return normalize_rel_path(raw)
 
 
 def _parse_domain_map(raw: object) -> Tuple[Tuple[str, str], ...]:
@@ -188,4 +189,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_REGISTRY_POLICY_ENV,
     default_rel=DOC_REGISTRY_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

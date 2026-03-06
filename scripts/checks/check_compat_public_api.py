@@ -13,8 +13,8 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
-from di_effect_tooling.repo.compat_public_api_policy import COMPAT_PUBLIC_API_TARGET_MODULES
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.compat_public_api_policy import COMPAT_PUBLIC_API_TARGET_MODULES
 from di_effect_tooling.repo.layout import COMPAT_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.root import repo_root

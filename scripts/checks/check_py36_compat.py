@@ -27,11 +27,11 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import package_src_paths
-from di_effect_tooling.repo.python_ast_scan import has_future_annotations_import
-from di_effect_tooling.repo.python_ast_scan import iter_annotation_nodes
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_DEFAULT_BASE
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXCLUDE_GLOBS
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXTRA_ROOTS
+from di_effect_tooling.repo.python_ast_scan import has_future_annotations_import
+from di_effect_tooling.repo.python_ast_scan import iter_annotation_nodes
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

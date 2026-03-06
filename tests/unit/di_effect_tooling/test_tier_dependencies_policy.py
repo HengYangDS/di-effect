@@ -15,7 +15,7 @@ from di_effect_tooling.repo import tier_dependencies_policy
 
 def test_defaults_are_loaded():
     assert tier_dependencies_policy.TIER_DEPENDENCIES_PLAN_CANDIDATES
-    assert 'di-effect-core' == tier_dependencies_policy.TIER_DEPENDENCIES_TOKEN_MAP['core']
+    assert tier_dependencies_policy.TIER_DEPENDENCIES_TOKEN_MAP['core'] == 'di-effect-core'
     assert 'di-effect-core' in tier_dependencies_policy.TIER_DEPENDENCIES_FOUNDATION_ALLOWED
 
 

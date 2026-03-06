@@ -46,6 +46,7 @@ def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
 
     Args:
         raw (object): Candidate list value.
+
     Returns:
         Tuple[str, ...]: Normalized prefix tuple.
     """
@@ -93,4 +94,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=SPEC_DELTAS_POLICY_ENV,
     default_rel=SPEC_DELTAS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
