@@ -26,6 +26,10 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.jsonio import load_json_object
+from di_effect_tooling.workflow.jsonio import load_jsonl_objects
+from di_effect_tooling.workflow.jsonio import utc_now_timestamp
+from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -1200,49 +1204,17 @@ def _slug(value: str) -> str:
 
 def _load_jsonl(path: Path) -> List[Dict[str, object]]:
     """Load JSONL rows from path."""
-    if not path.exists():
-        return []
-    rows: List[Dict[str, object]] = []
-    for raw_line in path.read_text(encoding='utf-8').splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        try:
-            payload = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(payload, dict):
-            rows.append(payload)
-    return rows
+    return load_jsonl_objects(path)
 
 
 def _load_json(path: Path) -> Dict[str, object]:
     """Load JSON object from path."""
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
+    return load_json_object(path)
 
 
 def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse UTC timestamp."""
-    value = raw.strip()
-    if not value:
-        return None
-    try:
-        if value.endswith('Z'):
-            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-        parsed = datetime.fromisoformat(value)
-        if parsed.tzinfo is None:
-            return parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
-    except ValueError:
-        return None
+    return parse_utc_timestamp(raw)
 
 
 def _write_json(path: Path, payload: Dict[str, object]) -> None:
@@ -1268,7 +1240,7 @@ def _write_history(output_path: Path, payload: Dict[str, object]) -> None:
 
 def _utc_now() -> str:
     """Return current UTC timestamp."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return utc_now_timestamp()
 
 
 # ============================================================================

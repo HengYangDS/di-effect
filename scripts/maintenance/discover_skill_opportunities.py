@@ -27,6 +27,14 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.jsonio import load_json_object
+from di_effect_tooling.workflow.jsonio import load_jsonl_objects
+from di_effect_tooling.workflow.jsonio import utc_now_timestamp
+from di_effect_tooling.workflow.opportunity_trends import apply_score_trends
+from di_effect_tooling.workflow.opportunity_trends import build_previous_item_map
+from di_effect_tooling.workflow.telemetry import clamp_float
+from di_effect_tooling.workflow.telemetry import parse_float
+from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -419,20 +427,7 @@ def _parse_frontmatter(path: Path) -> Dict[str, str]:
 
 def _load_jsonl(path: Path) -> List[Dict[str, object]]:
     """Load JSONL rows from path."""
-    if not path.exists():
-        return []
-    rows: List[Dict[str, object]] = []
-    for raw_line in path.read_text(encoding='utf-8').splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        try:
-            payload = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(payload, dict):
-            rows.append(payload)
-    return rows
+    return load_jsonl_objects(path)
 
 
 def _load_assumptions(evidence_root: Path) -> List[Dict[str, object]]:
@@ -1131,32 +1126,12 @@ def _apply_trends(
     previous_payload: Dict[str, object],
 ) -> None:
     """Attach trend labels based on previous report snapshot."""
-    prev_map: Dict[str, int] = {}
-    previous = previous_payload.get('opportunities')
-    if isinstance(previous, list):
-        for item in previous:
-            if not isinstance(item, dict):
-                continue
-            prev_id = str(item.get('id') or '')
-            if not prev_id:
-                continue
-            prev_map[prev_id] = int(item.get('score') or 0)
-    for item in opportunities:
-        item_id = str(item.get('id') or '')
-        score = int(item.get('score') or 0)
-        previous_score = prev_map.get(item_id)
-        if previous_score is None:
-            item['trend'] = 'new'
-            item['delta'] = None
-            continue
-        delta = score - previous_score
-        item['delta'] = delta
-        if delta > 0:
-            item['trend'] = 'up'
-        elif delta < 0:
-            item['trend'] = 'down'
-        else:
-            item['trend'] = 'flat'
+    apply_score_trends(
+        opportunities,
+        previous_payload=previous_payload,
+        key_field='id',
+        delta_field='delta',
+    )
 
 
 def _apply_stability(
@@ -1820,17 +1795,7 @@ def _domain_adaptive_multiplier(adaptive_weights: Dict[str, float], domain: str)
 
 def _previous_opportunity_map(previous_payload: Dict[str, object]) -> Dict[str, Dict[str, object]]:
     """Build previous opportunity id -> payload map."""
-    previous_rows = previous_payload.get('opportunities')
-    if not isinstance(previous_rows, list):
-        return {}
-    mapping: Dict[str, Dict[str, object]] = {}
-    for row in previous_rows:
-        if not isinstance(row, dict):
-            continue
-        row_id = str(row.get('id') or '')
-        if row_id:
-            mapping[row_id] = row
-    return mapping
+    return build_previous_item_map(previous_payload, key_field='id')
 
 
 def _novelty_decay_factor(*, action: str, previous_item: Optional[Dict[str, object]]) -> float:
@@ -1934,53 +1899,27 @@ def _add_sample(bucket: Dict[str, object], sample: str) -> None:
 
 def _load_json(*, output_path: Path) -> Dict[str, object]:
     """Load JSON object from path."""
-    if not output_path.exists():
-        return {}
-    try:
-        payload = json.loads(output_path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
+    return load_json_object(output_path)
 
 
 def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse an event timestamp."""
-    value = raw.strip()
-    if not value:
-        return None
-    try:
-        if value.endswith('Z'):
-            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-        parsed = datetime.fromisoformat(value)
-        if parsed.tzinfo is None:
-            return parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
-    except ValueError:
-        return None
+    return parse_utc_timestamp(raw)
 
 
 def _safe_float(raw: object) -> Optional[float]:
     """Parse a float value safely."""
-    try:
-        return float(raw)
-    except (TypeError, ValueError):
-        return None
+    return parse_float(raw)
 
 
 def _clamp(value: float, minimum: float, maximum: float) -> float:
     """Clamp a numeric value to [minimum, maximum]."""
-    if value < minimum:
-        return minimum
-    if value > maximum:
-        return maximum
-    return value
+    return clamp_float(value, minimum, maximum)
 
 
 def _utc_now() -> str:
     """Return current UTC timestamp."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return utc_now_timestamp()
 
 
 # ============================================================================

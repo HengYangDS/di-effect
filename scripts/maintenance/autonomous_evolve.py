@@ -35,6 +35,9 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.telemetry import parse_float
+from di_effect_tooling.workflow.telemetry import parse_int
+from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -1239,34 +1242,17 @@ def _write_skill_causality_report(
 
 def _safe_int(raw: object) -> Optional[int]:
     """Parse int safely."""
-    try:
-        return int(raw)
-    except (TypeError, ValueError):
-        return None
+    return parse_int(raw)
 
 
 def _safe_float(raw: object) -> Optional[float]:
     """Parse float safely."""
-    try:
-        return float(raw)
-    except (TypeError, ValueError):
-        return None
+    return parse_float(raw)
 
 
 def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse timestamp in ISO8601 / UTC formats."""
-    value = raw.strip()
-    if not value:
-        return None
-    try:
-        if value.endswith('Z'):
-            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-        parsed = datetime.fromisoformat(value)
-        if parsed.tzinfo is None:
-            return parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
-    except ValueError:
-        return None
+    return parse_utc_timestamp(raw)
 
 
 def _load_json(path: Path) -> Dict[str, object]:

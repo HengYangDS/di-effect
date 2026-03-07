@@ -26,6 +26,13 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.jsonio import load_json_object
+from di_effect_tooling.workflow.jsonio import load_jsonl_objects
+from di_effect_tooling.workflow.jsonio import utc_now_timestamp
+from di_effect_tooling.workflow.telemetry import clamp_float
+from di_effect_tooling.workflow.telemetry import parse_float
+from di_effect_tooling.workflow.telemetry import parse_int
+from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -826,33 +833,12 @@ def _normalize_thresholds(raw: object) -> Dict[str, object]:
 
 def _load_json(path: Path) -> Dict[str, object]:
     """Load JSON object safely."""
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
+    return load_json_object(path)
 
 
 def _load_jsonl(path: Path) -> List[Dict[str, object]]:
     """Load JSONL rows from path."""
-    if not path.exists():
-        return []
-    rows: List[Dict[str, object]] = []
-    for raw_line in path.read_text(encoding='utf-8').splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        try:
-            payload = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(payload, dict):
-            rows.append(payload)
-    return rows
+    return load_jsonl_objects(path)
 
 
 def _write_json(path: Path, payload: Dict[str, object]) -> None:
@@ -878,18 +864,12 @@ def _write_history(path: Path, payload: Dict[str, object]) -> None:
 
 def _safe_int(raw: object) -> Optional[int]:
     """Parse integer safely."""
-    try:
-        return int(raw)
-    except (TypeError, ValueError):
-        return None
+    return parse_int(raw)
 
 
 def _safe_float(raw: object) -> Optional[float]:
     """Parse float safely."""
-    try:
-        return float(raw)
-    except (TypeError, ValueError):
-        return None
+    return parse_float(raw)
 
 
 def _fallback_confidence(score: int) -> float:
@@ -904,22 +884,17 @@ def _fallback_expected_roi(score: int) -> float:
 
 def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse UTC timestamp or return None."""
-    if not raw:
-        return None
-    try:
-        return datetime.fromisoformat(raw.replace('Z', '+00:00')).astimezone(timezone.utc)
-    except ValueError:
-        return None
+    return parse_utc_timestamp(raw)
 
 
 def _clamp(value: float, minimum: float, maximum: float) -> float:
     """Clamp numeric value into [minimum, maximum]."""
-    return max(minimum, min(maximum, value))
+    return clamp_float(value, minimum, maximum)
 
 
 def _utc_now() -> str:
     """Return current UTC timestamp."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return utc_now_timestamp()
 
 
 # ============================================================================

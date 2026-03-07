@@ -59,6 +59,10 @@ from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.policy_runtime import DEFAULT_FAST_STEP_ENV_OVERRIDES
+from di_effect_tooling.workflow.policy_runtime import build_step as build_policy_step
+from di_effect_tooling.workflow.policy_runtime import resolve_step_env
+from di_effect_tooling.workflow.policy_runtime import should_run_step as should_run_policy_step
 from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
@@ -98,6 +102,9 @@ _CLI_TOOLING_PATHS = {
     'scripts/_shared/_cli_inventory.py',
 }
 _TEXT_SUFFIXES = TEXT_SUFFIXES
+_FAST_POLICY_MODES = {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}
+_CLEAR_PYTHONPATH_LABELS = {'Check pipeline specs'}
+_FAST_STEP_ENV_OVERRIDES = DEFAULT_FAST_STEP_ENV_OVERRIDES
 
 # ============================================================================
 # CLI
@@ -887,12 +894,12 @@ def _make_step(
     modes: Optional[List[str]] = None,
 ) -> dict:
     """Build step."""
-    return {
-        'label': label,
-        'command': command,
-        'requires': list(requires or []),
-        'modes': list(modes or []),
-    }
+    return build_policy_step(
+        label=label,
+        command=command,
+        requires=requires,
+        modes=modes,
+    )
 
 
 def _should_run_step(
@@ -904,17 +911,13 @@ def _should_run_step(
     policy_mode: str,
 ) -> bool:
     """Return whether run step."""
-    if step.get('disabled'):
-        return False
-    modes = step.get('modes') or []
-    if modes and policy_mode not in modes:
-        return False
-    if not changed_only or changed_files is None:
-        return True
-    requires = step.get('requires') or []
-    if not requires:
-        return True
-    return any(flags.get(requirement, False) for requirement in requires)
+    return should_run_policy_step(
+        step,
+        changed_only=changed_only,
+        flags=flags,
+        changed_files=changed_files,
+        policy_mode=policy_mode,
+    )
 
 
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
@@ -2065,74 +2068,14 @@ def _emit_gate_list(
 
 def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
     """Return step env."""
-    step_env = env
-    if label == 'Check pipeline specs':
-        step_env = dict(env)
-        step_env.pop('PYTHONPATH', None)
-    if policy_mode not in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}:
-        return step_env
-    fast_env_overrides = {
-        'Check CLI smoke': {
-            'DI_EFFECT_CLI_SMOKE_VERSION': '0',
-            'DI_EFFECT_CLI_SMOKE_CACHE': '1',
-            'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
-        },
-        'Check CLI config wiring': {
-            'DI_EFFECT_CLI_CONFIG_CACHE': '1',
-            'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
-        },
-        'Check CLI framework': {
-            'DI_EFFECT_CLI_FRAMEWORK_CACHE': '1',
-        },
-        'Check CLI completions': {
-            'DI_EFFECT_CLI_COMPLETIONS_CACHE': '1',
-            'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
-        },
-        'Check CLI inventory': {
-            'DI_EFFECT_CLI_INVENTORY_CACHE': '1',
-            'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
-            'DI_EFFECT_CLI_DOCSTRING_CACHE': '1',
-            'DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED': '1',
-        },
-        'Check CLI plugins': {
-            'DI_EFFECT_CLI_PLUGINS_CACHE': '1',
-        },
-        'Check markdown lint': {
-            'DI_EFFECT_MARKDOWN_LINT_CACHE': '1',
-        },
-        'Check markdown format': {
-            'DI_EFFECT_MARKDOWN_FORMAT_CACHE': '1',
-        },
-        'Check markdown format (mdformat)': {
-            'DI_EFFECT_MDFORMAT_CACHE': '1',
-        },
-        'Check markdown line breaks': {
-            'DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE': '1',
-        },
-        'Check markdown structure': {
-            'DI_EFFECT_MARKDOWN_STRUCTURE_CACHE': '1',
-        },
-        'Check module layout': {
-            'DI_EFFECT_MODULE_LAYOUT_CACHE': '0',
-        },
-        'Check BOM markers and line endings': {
-            'DI_EFFECT_BOM_CACHE': '1',
-        },
-        'Check non-canonical artifact paths': {
-            'DI_EFFECT_ARTIFACT_PATHS_CACHE': '1',
-        },
-        'Check plugin manifest schema': {
-            'DI_EFFECT_PLUGIN_MANIFEST_CACHE': '1',
-        },
-    }
-    updates = fast_env_overrides.get(label)
-    if not updates:
-        return step_env
-    if step_env is env:
-        step_env = dict(env)
-    for key, value in updates.items():
-        step_env.setdefault(key, value)
-    return step_env
+    return resolve_step_env(
+        label=label,
+        env=env,
+        policy_mode=policy_mode,
+        fast_modes=_FAST_POLICY_MODES,
+        fast_env_overrides=_FAST_STEP_ENV_OVERRIDES,
+        clear_pythonpath_labels=_CLEAR_PYTHONPATH_LABELS,
+    )
 
 
 def _run_steps(

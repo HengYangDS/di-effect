@@ -35,6 +35,13 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.jsonio import load_json_object
+from di_effect_tooling.workflow.jsonio import load_jsonl_objects
+from di_effect_tooling.workflow.jsonio import utc_now_timestamp
+from di_effect_tooling.workflow.opportunity_trends import apply_score_trends
+from di_effect_tooling.workflow.telemetry import parse_float_or_default
+from di_effect_tooling.workflow.telemetry import parse_int_or_default
+from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 from scripts.maintenance import refactor_ssot_signals as ssot_signals
 from scripts.maintenance import refactor_structural_signals as structural_signals
 
@@ -1457,31 +1464,11 @@ def _apply_trends(
     opportunities: List[Dict[str, object]], previous_payload: Dict[str, object]
 ) -> None:
     """Apply trend labels by comparing with previous report."""
-    previous = previous_payload.get('opportunities', [])
-    if not isinstance(previous, list):
-        previous = []
-    previous_scores: Dict[str, int] = {}
-    for item in previous:
-        if not isinstance(item, dict):
-            continue
-        key = str(item.get('key') or '')
-        if not key:
-            continue
-        previous_scores[key] = int(item.get('score') or 0)
-    for item in opportunities:
-        key = str(item.get('key') or '')
-        current = int(item.get('score') or 0)
-        old = previous_scores.get(key)
-        if old is None:
-            item['trend'] = 'new'
-            continue
-        if current > old:
-            item['trend'] = 'up'
-            continue
-        if current < old:
-            item['trend'] = 'down'
-            continue
-        item['trend'] = 'flat'
+    apply_score_trends(
+        opportunities,
+        previous_payload=previous_payload,
+        key_field='key',
+    )
 
 
 def _build_metrics(
@@ -1813,70 +1800,32 @@ def _acceptance_for_opportunity(
 
 def _load_json(path: Path) -> Dict[str, object]:
     """Load JSON file with safe fallback."""
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
+    return load_json_object(path)
 
 
 def _load_jsonl(path: Path) -> List[Dict[str, object]]:
     """Load JSONL rows from disk."""
-    if not path.exists():
-        return []
-    rows: List[Dict[str, object]] = []
-    for raw_line in path.read_text(encoding='utf-8').splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        try:
-            payload = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(payload, dict):
-            rows.append(payload)
-    return rows
+    return load_jsonl_objects(path)
 
 
 def _parse_ts(value: str) -> Optional[datetime]:
     """Parse UTC timestamp value."""
-    raw = value.strip()
-    if not raw:
-        return None
-    try:
-        if raw.endswith('Z'):
-            return datetime.strptime(raw, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-        parsed = datetime.fromisoformat(raw)
-        if parsed.tzinfo is None:
-            return parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
-    except ValueError:
-        return None
+    return parse_utc_timestamp(value)
 
 
 def _safe_float(value: object, *, default: float) -> float:
     """Parse float value with fallback."""
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return default
+    return parse_float_or_default(value, default=default)
 
 
 def _safe_int(value: object, *, default: int) -> int:
     """Parse int value with fallback."""
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return default
+    return parse_int_or_default(value, default=default)
 
 
 def _utc_now() -> str:
     """Return current UTC timestamp."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return utc_now_timestamp()
 
 
 # ============================================================================

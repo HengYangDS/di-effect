@@ -34,6 +34,7 @@ from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
+from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -1120,18 +1121,7 @@ def _count_revisit_assumptions(path: Path) -> int:
 
 def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse a UTC timestamp from event logs."""
-    value = raw.strip()
-    if not value:
-        return None
-    try:
-        if value.endswith('Z'):
-            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-        parsed = datetime.fromisoformat(value)
-        if parsed.tzinfo is None:
-            return parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
-    except ValueError:
-        return None
+    return parse_utc_timestamp(raw)
 
 
 def _to_rel_path(base: object, path: Optional[Path]) -> Optional[str]:

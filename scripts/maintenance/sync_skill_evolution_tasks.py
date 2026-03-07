@@ -38,6 +38,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.telemetry import parse_float
+from di_effect_tooling.workflow.telemetry import parse_int
 
 # ============================================================================
 # Config
@@ -770,18 +772,12 @@ def _slug(value: str) -> str:
 
 def _safe_float(raw: object) -> Optional[float]:
     """Parse float safely."""
-    try:
-        return float(raw)
-    except (TypeError, ValueError):
-        return None
+    return parse_float(raw)
 
 
 def _safe_int(raw: object) -> Optional[int]:
     """Parse int safely."""
-    try:
-        return int(raw)
-    except (TypeError, ValueError):
-        return None
+    return parse_int(raw)
 
 
 def _fallback_confidence_from_score(score: int) -> float:
