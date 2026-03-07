@@ -71,27 +71,19 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   `autonomous-evolve.json` summary and `skill-opportunity-causality.json` in evidence directory to
   trace weight-delta vs ranking-delta causality for skill evolution, including persistent
   divergence alerts and auto-denoise recommendations.
-- `scripts/maintenance/schedule_autonomous_evolve.py`: inspect/remove legacy Windows Task Scheduler
-  entries from pre-Docker runtime; `--apply` is permanently blocked by Docker FIRST policy.
 - `scripts/maintenance/run_single_agent_orchestrator.py`: execute a role-based single-agent cycle
   (`scout -> architect -> executor -> verifier -> governor -> curator`) and emit structured
   artifacts (`decision_specs.json`, `verify_report.json`, cycle report, SQLite/JSONL memory log).
   `scout` now runs refactor discovery + graph index + abstraction recommendations; `verifier`
   includes differential validation (`run_diff_validation`) before CI pipeline; `curator` includes
   memory retention maintenance.
-- `scripts/maintenance/run_local_scheduler.py`: run cross-platform local APScheduler loop with
-  SQLite jobstore, file lock, heartbeat, and periodic jobs (single-agent cycle, dirty poll,
-  learning tune/ingest/memory maintenance) plus Temporal primary offload
-  (`--temporal-primary-enabled --temporal-primary-jobs`) and optional read-only shadow dispatch for
-  selected jobs.
+- `scripts/maintenance/manage_temporal_schedules.py`: reconcile Temporal schedules (`apply|status|
+  doctor|remove`) as the sole unattended scheduling ownership path.
 - `scripts/maintenance/run_temporal_worker.py`: run Temporal command worker that executes
-  submitted command workflows (`di-effect.command`) for primary/shadow command dispatch.
-- `scripts/maintenance/manage_local_scheduler.py`: explicit local scheduler lifecycle controls
-  (`start|stop|status|restart|reap-orphans`) with graceful stop signal, orphan reaping, and
-  force-kill fallback.
+  submitted command workflows (`di-effect.command`) for primary command dispatch.
 - `scripts/maintenance/manage_autonomy_service.py`: unified autonomy service control-plane for
-  scheduler lifecycle + startup enable/disable/check + doctor/recover flows with consolidated
-  runtime status report; doctor defaults to orphan-free enforcement (`--require-orphan-free`).
+  Temporal schedule lifecycle + host residue doctor/recover flows with consolidated runtime status
+  report.
 - `scripts/maintenance/manage_autonomy_runtime.py`: unified runtime control-plane with
   `--runtime auto|docker` (Docker-only runtime policy), explicit runtime state/report emission,
   host-residue doctor gates, and optional CI-emulation readiness gating (`--require-ci-emulation`)
@@ -99,9 +91,6 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/autonomy_service_registry.py`: SSOT registry for autonomy service metadata,
   managed lifecycle-governed files, and canonical state/report paths used by control-plane and
   audit tooling.
-- `scripts/maintenance/install_local_scheduler_startup.py`: check/remove platform startup
-  registration residue for `run_local_scheduler` (Windows Task Scheduler / Linux systemd user /
-  macOS launchd). `--apply` is policy-blocked.
 - `scripts/maintenance/process_lifecycle.py`: shared cross-platform PID liveness probe used by
   scheduler runtime and lifecycle manager to avoid stale-process false positives.
 - `scripts/maintenance/run_diff_validation.py`: run changed-scope policy + changed-tests validation

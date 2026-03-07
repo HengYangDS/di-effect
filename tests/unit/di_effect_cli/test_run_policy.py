@@ -58,7 +58,7 @@ def test_policy_steps_include_process_lifecycle_audit(tmp_path):
         base='origin/main',
         head='HEAD',
         root=tmp_path,
-        changed_files=['scripts/maintenance/manage_local_scheduler.py'],
+        changed_files=['scripts/maintenance/manage_temporal_schedules.py'],
         docs_scoped_files=[],
         docs_changed_only=True,
         mypy_changed_only=True,

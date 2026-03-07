@@ -45,11 +45,11 @@ def test_run_recommends_temporal_when_doctor_ready_and_signals_met(
     code = module._run(args)  # noqa: SLF001
     assert code == 0
     report = json.loads((tmp_path / 'temporal-assessment.json').read_text(encoding='utf-8'))
-    assert report['recommendation'] == 'migrate_to_temporal'
+    assert report['recommendation'] == 'temporal_ready'
     assert report['migrate_now'] is True
 
 
-def test_run_keeps_apscheduler_when_signals_not_met(monkeypatch, tmp_path: Path) -> None:
+def test_run_requires_hardening_when_signals_not_met(monkeypatch, tmp_path: Path) -> None:
     doctor_path = tmp_path / 'runtime-doctor.json'
     doctor_path.write_text(
         json.dumps(
@@ -77,7 +77,7 @@ def test_run_keeps_apscheduler_when_signals_not_met(monkeypatch, tmp_path: Path)
     code = module._run(args)  # noqa: SLF001
     assert code == 0
     report = json.loads((tmp_path / 'temporal-assessment.json').read_text(encoding='utf-8'))
-    assert report['recommendation'] == 'remain_on_apscheduler'
+    assert report['recommendation'] == 'temporal_hardening_required'
     assert report['migrate_now'] is False
     assert 'insufficient_temporal_signals' in report['reasons']
 
@@ -96,7 +96,7 @@ def test_run_returns_nonzero_when_doctor_report_not_ready(monkeypatch, tmp_path:
     code = module._run(args)  # noqa: SLF001
     assert code == 2
     report = json.loads((tmp_path / 'temporal-assessment.json').read_text(encoding='utf-8'))
-    assert report['recommendation'] == 'remain_on_apscheduler'
+    assert report['recommendation'] == 'temporal_hardening_required'
     assert report['doctor_state']['reason'] == 'doctor_report_missing'
 
 
@@ -169,7 +169,7 @@ def test_run_auto_signals_can_recommend_temporal(monkeypatch, tmp_path: Path) ->
     code = module._run(args)  # noqa: SLF001
     assert code == 0
     report = json.loads((tmp_path / 'temporal-assessment.json').read_text(encoding='utf-8'))
-    assert report['recommendation'] == 'migrate_to_temporal'
+    assert report['recommendation'] == 'temporal_ready'
     assert report['auto_signals']['require_multi_worker'] is True
     assert report['auto_signals']['require_workflow_replay'] is True
 

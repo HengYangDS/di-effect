@@ -82,8 +82,7 @@ just docker-gate-prune
   readiness (`act`, `gitlab-ci-local`, docker socket access) when docker runtime is running.
 - Doctor report also exposes `docker_ci_toolchain.type_gates_ready` (`mypy` + `ty`) for runtime
   toolchain observability.
-- Host startup registration apply paths are blocked by Docker FIRST policy
-  (`install_local_scheduler_startup --apply` forbidden).
+- Host startup registration is not a runtime ownership surface under Docker FIRST policy.
 - Windows scheduled tasks (`di-effect-autonomous-*`) are outside the canonical runtime path.
   `manage_autonomy_service doctor` and `manage_autonomy_runtime doctor --require-orphan-free` flag
   them. Use `python -m scripts.maintenance.cleanup_host_runtime_residue --apply` for centralized

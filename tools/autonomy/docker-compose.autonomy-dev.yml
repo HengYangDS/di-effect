@@ -74,7 +74,7 @@ services:
       AUTONOMY_DIRTY_POLL_MINUTES: ${AUTONOMY_DIRTY_POLL_MINUTES:-10}
       AUTONOMY_LEARNING_MINUTES: ${AUTONOMY_LEARNING_MINUTES:-180}
       AUTONOMY_TEMPORAL_ENABLED: ${AUTONOMY_TEMPORAL_ENABLED:-true}
-      AUTONOMY_TEMPORAL_JOBS: ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,single_agent_cycle_once,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance}
+      AUTONOMY_TEMPORAL_JOBS: ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance}
       AUTONOMY_TEMPORAL_ADDRESS: ${AUTONOMY_TEMPORAL_ADDRESS:-host.docker.internal:7233}
       AUTONOMY_TEMPORAL_NAMESPACE: ${AUTONOMY_TEMPORAL_NAMESPACE:-default}
       AUTONOMY_TEMPORAL_TASK_QUEUE: ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command}
@@ -83,7 +83,21 @@ services:
     healthcheck:
       test:
       - CMD-SHELL
-      - /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m scripts.maintenance.manage_local_scheduler status --require-running --require-healthy || exit 1
+      - >-
+        /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m
+        scripts.maintenance.manage_temporal_schedules doctor --address
+        ${AUTONOMY_TEMPORAL_ADDRESS:-host.docker.internal:7233} --namespace
+        ${AUTONOMY_TEMPORAL_NAMESPACE:-default} --task-queue
+        ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command} --workflow-name
+        ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.command} --temporal-jobs
+        ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance}
+        --profile ${AUTONOMY_PROFILE:-daily} --cycle-phase
+        ${AUTONOMY_CYCLE_PHASE:-full} --verify-mode ${AUTONOMY_VERIFY_MODE:-fast}
+        --interval-minutes ${AUTONOMY_INTERVAL_MINUTES:-30} --dirty-poll-minutes
+        ${AUTONOMY_DIRTY_POLL_MINUTES:-10} --learning-minutes
+        ${AUTONOMY_LEARNING_MINUTES:-180} --execution-timeout-seconds
+        ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS:-1800} --start-timeout-seconds
+        ${AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS:-10} || exit 1
       interval: 30s
       timeout: 15s
       retries: 3
@@ -118,7 +132,5 @@ services:
     command:
     - sleep
     - infinity
-
-
 
 

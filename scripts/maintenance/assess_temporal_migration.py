@@ -1,4 +1,4 @@
-"""Assess whether autonomy runtime is ready to migrate from APScheduler to Temporal."""
+"""Assess Temporal runtime readiness posture for Docker-first autonomy."""
 
 # ============================================================================
 # Imports
@@ -242,7 +242,7 @@ def _run(args: SimpleNamespace) -> int:
     doctor_ready = bool(doctor_state.get('ready'))
 
     recommendation = (
-        'migrate_to_temporal' if doctor_ready and threshold_met else 'remain_on_apscheduler'
+        'temporal_ready' if doctor_ready and threshold_met else 'temporal_hardening_required'
     )
     reasons = []
     if not doctor_ready:
@@ -266,9 +266,12 @@ def _run(args: SimpleNamespace) -> int:
         'minimum_positive_signals': threshold,
         'threshold_met': threshold_met,
         'recommendation': recommendation,
-        'migrate_now': bool(recommendation == 'migrate_to_temporal'),
+        'ready_for_temporal_scale': bool(recommendation == 'temporal_ready'),
+        'migrate_now': bool(recommendation == 'temporal_ready'),
         'reasons': reasons,
-        'next_phase': 'T1_shadow' if recommendation == 'migrate_to_temporal' else 'P0_hardening',
+        'next_phase': (
+            'operate_temporal' if recommendation == 'temporal_ready' else 'temporal_hardening'
+        ),
     }
     _write_json(report_path, payload)
     emit_line(

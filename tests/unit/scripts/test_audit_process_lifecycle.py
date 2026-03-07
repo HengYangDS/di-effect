@@ -27,7 +27,7 @@ def test_scan_line_marks_unmanaged_detached_spawn_high():
 
 def test_scan_line_marks_managed_detached_spawn_info():
     rows = audit._scan_line(  # noqa: SLF001
-        rel_path='scripts/maintenance/manage_local_scheduler.py',
+        rel_path='scripts/maintenance/manage_temporal_schedules.py',
         line_no=88,
         line='kwargs["creationflags"] = DETACHED_PROCESS',
         managed=True,

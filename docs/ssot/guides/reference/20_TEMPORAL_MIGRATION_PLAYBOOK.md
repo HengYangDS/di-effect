@@ -1,4 +1,4 @@
-# Temporal Migration Playbook
+# Temporal Runtime Playbook
 
 - **Doc ID**: DOC-GUIDE-032
 - **Status**: Active
@@ -12,150 +12,135 @@
 
 ## Purpose
 
-> **Section Goal**: Define when and how autonomy scheduling should migrate from APScheduler to Temporal.
+> **Section Goal**: Define the canonical Temporal-first operating model for autonomy scheduling.
 
-This playbook prevents blind migration by enforcing measurable suitability checks and a staged
-cutover path.
-
----
-
-## Suitability Gate (Go/No-Go)
-
-> **Section Goal**: Make migration decision objective.
-
-Migrate to Temporal only when at least two of the following are true:
-
-- Multi-worker or multi-node scheduling is required for production.
-- Durable workflow history and replay are required for incident recovery.
-- Native compensation/retry policy orchestration is needed across steps.
-- Backfill and long-running flow recovery complexity exceeds current APScheduler operations.
-
-Stay on APScheduler when:
-
-- Runtime remains single-node and failure domains are limited.
-- Existing heartbeat/lock/circuit-breaker behavior is stable and meets SLO.
-- Team cannot yet absorb Temporal operational overhead.
+This playbook defines how runtime scheduling, worker execution, recovery, and scaling operate after
+cutover to Temporal as the single scheduler ownership path.
 
 ---
 
-## Prerequisites
+## Canonical Runtime Model
 
-> **Section Goal**: Ensure migration readiness before coding.
+> **Section Goal**: Remove ambiguity about the only supported scheduling architecture.
 
-- Baseline runtime doctor is green for required services:
-  `runtime`, `gate-dev`, `gate-ci`, `gate-docs`, `gate-security`.
-- Job inventory and ownership are explicit (`single_agent_cycle`, `dirty_poll`, `learning_tune`,
-  heartbeat, stop-signal watch).
-- Idempotency keys and retry safety are defined for all external side effects.
-- Observability baseline exists for duration, failure rate, and queue lag.
+- Scheduling ownership: `scripts.maintenance.manage_temporal_schedules`.
+- Runtime ownership: Docker compose services (`runtime`, gate services, Temporal stack).
+- Worker ownership: `scripts.maintenance.run_temporal_worker` consuming `di-effect.command`.
+- Host startup tasks, host schedulers, and local daemon loops are non-canonical and treated as
+  residue only.
 
-Assessment command:
+---
+
+## Required Services
+
+> **Section Goal**: Define minimum live topology for healthy operation.
+
+Autonomy runtime stack:
+
+- `runtime`
+- `gate-dev`
+- `gate-ci`
+- `gate-docs`
+- `gate-security`
+
+Temporal stack:
+
+- `temporal-postgres`
+- `temporal`
+- `temporal-ui`
+- `temporal-worker`
+
+---
+
+## Control Commands
+
+> **Section Goal**: Provide operator-safe, deterministic command surface.
+
+Runtime lifecycle:
 
 ```bash
-python -m scripts.maintenance.assess_temporal_migration \
-  --doctor-report-path var/artifacts/autonomy/runtime-doctor-all-gates-live.json
+python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
+python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
+python -m scripts.maintenance.manage_autonomy_runtime recover --runtime auto --require-running --require-healthy --require-orphan-free
+python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
 ```
 
-Auto-signal mode (recommended baseline):
+Temporal lifecycle:
 
-- Reads `var/artifacts/autonomy/scheduler_runs.jsonl`.
-- Derives migration signals from failure rate, p95 duration, and failing-job spread.
-- Falls back to manual-only mode with `--manual-signals-only`.
+```bash
+python -m scripts.maintenance.manage_temporal_runtime start
+python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status
+python -m scripts.maintenance.manage_temporal_runtime recover --require-running --require-healthy
+python -m scripts.maintenance.manage_temporal_runtime stop
+```
 
----
+Temporal schedules:
 
-## Target Architecture
+```bash
+python -m scripts.maintenance.manage_temporal_schedules apply
+python -m scripts.maintenance.manage_temporal_schedules doctor --require-present --require-active
+python -m scripts.maintenance.manage_temporal_schedules remove
+```
 
-> **Section Goal**: Define the post-migration control-plane.
+Host residue cleanup (non-runtime ownership):
 
-- Temporal Server + UI as orchestration control-plane.
-- Runtime scheduler role replaced by Temporal worker(s) running in Docker services.
-- Existing maintenance commands remain operator facade (`manage_autonomy_runtime`), with backend
-  engine switch hidden behind the control-plane interface.
-- APScheduler retained in compatibility mode until parity is validated.
-
-Shadow stack control:
-
-- Compose stack: `tools/autonomy/docker-compose.temporal.yml`.
-- Lifecycle CLI: `python -m scripts.maintenance.manage_temporal_runtime start|stop|status|doctor|recover`.
-- Worker lane: `python -m scripts.maintenance.run_temporal_worker`
-  (`di-effect.command` queue).
-- `doctor` includes recent dispatch/workflow status summary from
-  `var/artifacts/autonomy/temporal_dispatch.jsonl` when
-  `--probe-workflow-status` is enabled.
-- Convenience commands: `just temporal-start`, `just temporal-doctor`.
+```bash
+python -m scripts.maintenance.cleanup_host_runtime_residue --strict
+python -m scripts.maintenance.cleanup_host_runtime_residue --apply
+```
 
 ---
 
-## Migration Phases
+## Recovery Protocol
 
-> **Section Goal**: Provide a low-risk execution sequence.
+> **Section Goal**: Standardize incident response and avoid ad-hoc rollback logic.
 
-Phase T0: Inventory and contract freeze
-
-- Freeze current job contracts, cadence, timeout, retry expectations.
-- Add explicit workflow input/output schema and idempotency boundaries.
-
-Phase T1: Shadow execution
-
-- Implement Temporal workflow/activities for one non-critical lane (recommended: `dirty_poll`).
-- Run Temporal in shadow mode while APScheduler remains source of truth.
-- Compare outputs, latency, and failure signatures.
-- Keep T1 shadow lane read-only by default (`--temporal-read-only`) to avoid duplicate
-  side effects while parity data is gathered.
-- T1 completion gate:
-  - Temporal worker `doctor` green (`manage_temporal_runtime doctor --require-running --require-healthy`);
-  - shadow submissions recorded in `var/artifacts/autonomy/temporal_dispatch.jsonl`;
-  - no persistent `ExecutionStatus='Running'` leak for `di-effect.command` test workflows.
-
-Phase T2: Dual-run with read-only APScheduler
-
-- Route selected lane triggers to Temporal primary.
-- Keep APScheduler job definitions as disabled fallback.
-- Validate incident recovery, replay, and operational runbooks.
-
-Phase T3: Primary cutover
-
-- Promote Temporal for all eligible autonomy lanes.
-- Keep APScheduler compatibility fallback for one release window.
-- Remove legacy APScheduler ownership only after rollback window expires.
+1. Run `manage_autonomy_runtime doctor`.
+2. If host residue is reported, run `cleanup_host_runtime_residue --apply`.
+3. Run `manage_temporal_schedules doctor`; if not healthy, run `manage_temporal_schedules apply`.
+4. Run `manage_temporal_runtime doctor --probe-workflow-status`.
+5. If still unhealthy, run `manage_autonomy_runtime recover` and re-run doctor.
 
 ---
 
-## Rollback Strategy
+## Observability Baseline
 
-> **Section Goal**: Guarantee reversible cutover.
+> **Section Goal**: Define required evidence outputs for unattended governance.
 
-- Keep APScheduler code path runnable behind feature flag until T3 is proven stable.
-- Store migration checkpoints with versioned workflow IDs and cutover timestamps.
-- Roll back by re-enabling APScheduler lane schedules and disabling Temporal schedules.
-- Require post-rollback doctor + replay sanity checks before closing incident.
+- `var/artifacts/autonomy/autonomy_runtime_report.json`
+- `var/artifacts/autonomy/temporal_runtime_report.json`
+- `var/artifacts/autonomy/temporal_schedules_report.json`
+- `var/artifacts/autonomy/temporal_dispatch.jsonl`
+- `var/tools/autonomy/runtime/runtime_state.json`
 
----
-
-## Acceptance Criteria
-
-> **Section Goal**: Define exit conditions for migration.
-
-- Functional parity: all migrated lanes produce equivalent outputs.
-- Reliability parity: failure rate and recovery time meet or beat APScheduler baseline.
-- Operability parity: on-call runbooks validated for replay, cancel, retry, and pause/resume.
-- Cost and complexity are acceptable to architecture committee with signed ADR decision.
+Use these artifacts as the primary source for runtime health, schedule status, and workflow state.
 
 ---
 
-## Modern Tooling Defaults
+## Scaling and Performance
 
-> **Section Goal**: Prefer mature ecosystem tools over custom scheduler/control reinvention.
+> **Section Goal**: Define practical scale-up knobs before code-level optimization.
 
-For continued rollout, prefer:
+Primary scaling knobs:
 
-- Temporal native retries/timeouts/schedules for workflow orchestration
-  (instead of custom retry trees).
-- OpenTelemetry + Prometheus + Grafana for runtime/worker latency and failure
-  observability.
-- Temporal UI / `tctl` as first-line replay-debug surface before custom debug
-  scripts.
-- Existing Docker compose lifecycle wrappers (`manage_autonomy_runtime`,
-  `manage_temporal_runtime`) as control facade,
-  with minimal new host-side orchestration code.
+- Increase worker replica count (`temporal-worker`) for queue throughput.
+- Separate heavy lanes into dedicated task queues when contention appears.
+- Tune schedule intervals per lane (`dirty_poll`, `learning_*`) rather than adding host timers.
+- Enforce failure-rate and running-workflow thresholds via `manage_temporal_runtime doctor`.
+
+Preferred modernization path:
+
+- Keep orchestration in Temporal schedules/workflows.
+- Keep execution boundary in Docker gate/runtime services.
+- Prefer mature observability stack (OpenTelemetry + Prometheus + Grafana) over ad-hoc probes.
+
+---
+
+## Governance Rule
+
+> **Section Goal**: Capture hard constraints for future changes.
+
+- Any new unattended scheduling requirement must be implemented as Temporal schedule/workflow.
+- Host cron/Task Scheduler/systemd/launchd ownership must not be introduced.
+- New control scripts must integrate with existing runtime control-plane (`manage_autonomy_runtime`,
+  `manage_temporal_runtime`, `manage_temporal_schedules`) rather than creating parallel schedulers.

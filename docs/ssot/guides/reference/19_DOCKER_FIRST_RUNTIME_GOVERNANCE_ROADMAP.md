@@ -34,19 +34,20 @@ Live evidence snapshot:
 
 - `var/artifacts/autonomy/runtime-status-all-gates-live.json`.
 - `var/artifacts/autonomy/runtime-doctor-all-gates-live.json`.
-- `var/artifacts/autonomy/scheduler_state.json`.
-- `var/artifacts/autonomy/heartbeat.json`.
+- `var/artifacts/autonomy/temporal_schedules_report.json`.
+- `var/artifacts/autonomy/temporal_runtime_report.json`.
+- `var/artifacts/autonomy/temporal_dispatch.jsonl`.
 
 Operator shortcuts:
 
 - `just autonomy-up-all` (start + doctor for all required services).
-- `just temporal-assess` (auto-signal migration assessment).
-- `just temporal-start` / `just temporal-doctor` (T1 shadow stack lifecycle).
+- `just temporal-assess` (Temporal readiness posture assessment).
+- `just temporal-start` / `just temporal-doctor` (Temporal stack lifecycle).
 
 Runtime process inventory (container):
 
 - PID 1: container init + autonomy entrypoint.
-- PID 7: `python -m scripts.maintenance.run_local_scheduler ...`.
+- PID 7: `python -m scripts.maintenance.manage_temporal_schedules apply ...` (reconcile loop).
 - Active child lane example (live):
   - `python -m scripts.maintenance.run_autonomous_if_dirty --once --profile daily --continue-on-failure`
   - `python -m scripts.maintenance.autonomous_evolve --profile daily --commit ...`
@@ -57,16 +58,15 @@ Runtime process inventory (container):
 
 Scheduler jobs (current):
 
-- `heartbeat`
-- `stop_signal_watch`
 - `single_agent_cycle`
 - `dirty_poll`
 - `learning_tune`
-- Temporal primary offload lane scope:
-  `single_agent_cycle,single_agent_cycle_once,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance`.
+- `learning_ingest`
+- `learning_memory_maintenance`
+- Managed Temporal schedule scope:
+  `single_agent_cycle,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance`.
 - Temporal dispatch evidence path:
   `var/artifacts/autonomy/temporal_dispatch.jsonl`.
-- Read-only shadow mode remains available only for parity/debug sampling.
 
 ---
 
@@ -105,7 +105,7 @@ Policy SSOT:
 
 Service ownership:
 
-- `runtime`: autonomy scheduler, doctor/recover control, heartbeat/state outputs.
+- `runtime`: Temporal schedule reconcile loop, doctor/recover control, schedule report outputs.
 - `gate-dev`: default developer gates and policy/lint helpers.
 - `gate-ci`: CI, tests, matrix, emulator lanes.
 - `gate-docs`: docs and examples lanes.
