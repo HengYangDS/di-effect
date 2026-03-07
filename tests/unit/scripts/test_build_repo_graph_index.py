@@ -29,3 +29,7 @@ def test_build_edges_resolves_local_imports():
     assert edge['source'] == 'packages/a.py'
     assert edge['target'] == 'packages/b.py'
     assert edge['symbol'] == 'pkg.b'
+
+
+def test_defaults_include_tests_for_full_framework_scope():
+    assert graph_index._DEFAULTS.include_tests is True  # noqa: SLF001

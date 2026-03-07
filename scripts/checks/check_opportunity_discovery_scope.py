@@ -18,6 +18,9 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
+from scripts.checks import check_no_shims_or_deprecated as check_no_shims
+from scripts.maintenance import audit_process_lifecycle as audit_process
+from scripts.maintenance import build_repo_graph_index as graph_index
 from scripts.maintenance import discover_refactor_opportunities as discover_refactor
 from scripts.maintenance import discover_skill_opportunities as discover_skill
 
@@ -31,6 +34,11 @@ REQUIRED_SURFACES: Tuple[str, ...] = (
     'tools/',
     'examples/',
     'tests/',
+)
+FULL_SCOPE_DEFAULTS: Tuple[Tuple[str, bool], ...] = (
+    ('scripts.maintenance.build_repo_graph_index._DEFAULTS.include_tests', True),
+    ('scripts.maintenance.audit_process_lifecycle._DEFAULTS.include_tests', True),
+    ('scripts.checks.check_no_shims_or_deprecated._DEFAULTS.include_tests', True),
 )
 
 # ============================================================================
@@ -102,14 +110,42 @@ def _collect_issues(
             issues.append(
                 'discover_skill_opportunities.PATH_DOMAIN_RULES missing `{0}`'.format(required)
             )
+    include_tests_defaults = (
+        (
+            'scripts.maintenance.build_repo_graph_index._DEFAULTS.include_tests',
+            bool(getattr(graph_index._DEFAULTS, 'include_tests', False)),  # noqa: SLF001
+        ),
+        (
+            'scripts.maintenance.audit_process_lifecycle._DEFAULTS.include_tests',
+            bool(getattr(audit_process._DEFAULTS, 'include_tests', False)),  # noqa: SLF001
+        ),
+        (
+            'scripts.checks.check_no_shims_or_deprecated._DEFAULTS.include_tests',
+            bool(getattr(check_no_shims._DEFAULTS, 'include_tests', False)),  # noqa: SLF001
+        ),
+    )
+    expected_map = dict(FULL_SCOPE_DEFAULTS)
+    for key, value in include_tests_defaults:
+        expected = bool(expected_map.get(key, True))
+        if value is not expected:
+            issues.append('{0} must be {1} for full framework scope'.format(key, expected))
     return issues
 
 
-def _format_scope_snapshot() -> Dict[str, List[str]]:
+def _format_scope_snapshot() -> Dict[str, object]:
     """Return normalized current scope snapshots for diagnostics output."""
     return {
         'refactor_prefixes': list(_normalize_prefixes(discover_refactor.PYTHON_PROFILE_PREFIXES)),
         'skill_rule_prefixes': list(_extract_skill_rule_prefixes(discover_skill.PATH_DOMAIN_RULES)),
+        'include_tests_defaults': {
+            'build_repo_graph_index': bool(getattr(graph_index._DEFAULTS, 'include_tests', False)),  # noqa: SLF001
+            'audit_process_lifecycle': bool(
+                getattr(audit_process._DEFAULTS, 'include_tests', False)  # noqa: SLF001
+            ),
+            'check_no_shims_or_deprecated': bool(
+                getattr(check_no_shims._DEFAULTS, 'include_tests', False)  # noqa: SLF001
+            ),
+        },
     }
 
 
@@ -130,6 +166,11 @@ def main() -> int:
         emit_line(
             'Current skill rule prefixes: {0}'.format(', '.join(snapshot['skill_rule_prefixes']))
         )
+        defaults = snapshot.get('include_tests_defaults')
+        if isinstance(defaults, dict):
+            emit_line('Current include_tests defaults:')
+            for key in sorted(defaults):
+                emit_line('- {0}: {1}'.format(key, bool(defaults.get(key))))
         return 1
     emit_line('Opportunity discovery scope check passed.')
     return 0

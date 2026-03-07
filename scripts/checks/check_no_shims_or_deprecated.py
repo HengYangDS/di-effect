@@ -38,7 +38,7 @@ _DEFAULTS = SimpleNamespace(
     changed_only=True,
     base=None,
     head='HEAD',
-    include_tests=False,
+    include_tests=True,
 )
 
 _SCAN_SUFFIXES: Sequence[str] = ('.py', '.pyi', '.md', '.toml', '.json', '.yaml', '.yml')

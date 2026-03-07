@@ -36,7 +36,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     output_path='var/artifacts/refactor/graph_index.json',
-    include_tests=False,
+    include_tests=True,
 )
 
 _INCLUDE_PREFIXES: Sequence[str] = (

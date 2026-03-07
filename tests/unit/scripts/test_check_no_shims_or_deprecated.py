@@ -45,3 +45,7 @@ def test_run_changed_only_passes_when_no_markers(monkeypatch, tmp_path):
     )
     args = SimpleNamespace(changed_only=True, base='origin/main', head='HEAD', include_tests=False)
     assert check_no_shims._run(args) == 0  # noqa: SLF001
+
+
+def test_defaults_include_tests_for_full_framework_scope():
+    assert check_no_shims._DEFAULTS.include_tests is True  # noqa: SLF001

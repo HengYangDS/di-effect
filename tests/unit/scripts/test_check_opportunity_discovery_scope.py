@@ -37,3 +37,12 @@ def test_collect_issues_detects_missing_required_surfaces():
         'discover_skill_opportunities.PATH_DOMAIN_RULES missing `examples/`' in issue
         for issue in issues
     )
+
+
+def test_collect_issues_detects_include_tests_default_regression(monkeypatch):
+    monkeypatch.setattr(check_scope.graph_index._DEFAULTS, 'include_tests', False)  # noqa: SLF001
+    issues = check_scope._collect_issues()  # noqa: SLF001
+    assert any(
+        'scripts.maintenance.build_repo_graph_index._DEFAULTS.include_tests must be True' in issue
+        for issue in issues
+    )

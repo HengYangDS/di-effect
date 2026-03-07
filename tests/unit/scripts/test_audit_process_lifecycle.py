@@ -37,6 +37,18 @@ def test_scan_line_marks_managed_detached_spawn_info():
     assert rows[0]['severity'] == 'info'
 
 
+def test_scan_line_downgrades_detached_spawn_for_tests_scope():
+    rows = audit._scan_line(  # noqa: SLF001
+        rel_path='tests/unit/scripts/test_audit_process_lifecycle.py',
+        line_no=20,
+        line='line = "DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP"',
+        managed=False,
+    )
+    assert rows
+    assert rows[0]['signal'] == 'detached_spawn'
+    assert rows[0]['severity'] == 'medium'
+
+
 def test_run_strict_fails_when_unmanaged_high(monkeypatch, tmp_path):
     monkeypatch.setattr(audit, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -62,3 +74,7 @@ def test_run_strict_fails_when_unmanaged_high(monkeypatch, tmp_path):
     )
     code = audit._run(args)  # noqa: SLF001
     assert code == 1
+
+
+def test_defaults_include_tests_for_full_framework_scope():
+    assert audit._DEFAULTS.include_tests is True  # noqa: SLF001

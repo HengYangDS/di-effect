@@ -37,7 +37,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     output_json_path='var/artifacts/autonomy/process_lifecycle_audit.json',
     output_markdown_path='var/artifacts/autonomy/process_lifecycle_audit.md',
-    include_tests=False,
+    include_tests=True,
     strict=False,
 )
 
@@ -238,9 +238,12 @@ def _scan_line(
             continue
         if not pattern.search(line):
             continue
-        severity = str(spec['severity'])
-        if signal == 'detached_spawn' and managed:
-            severity = 'info'
+        severity = _resolve_severity(
+            rel_path=rel_path,
+            signal=signal,
+            managed=managed,
+            default=str(spec['severity']),
+        )
         out.append(
             _finding(
                 path=rel_path,
@@ -252,6 +255,16 @@ def _scan_line(
             )
         )
     return out
+
+
+def _resolve_severity(*, rel_path: str, signal: str, managed: bool, default: str) -> str:
+    """Resolve effective severity for one matched signal."""
+    if signal == 'detached_spawn' and managed:
+        return 'info'
+    if signal == 'detached_spawn' and rel_path.startswith('tests/'):
+        # Tests frequently include fixture literals for dangerous primitives.
+        return 'medium'
+    return str(default)
 
 
 def _finding(
