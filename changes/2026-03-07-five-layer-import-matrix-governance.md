@@ -12,6 +12,8 @@
 - package-to-layer mapping for all internal packages;
 - path-to-layer mapping for `tests/examples/scripts/tools`;
 - source-layer -> target-layer allowed import matrix.
+- tightened layer matrix to remove same-layer coupling for `tier2`, `tier4`, and `tier5`.
+- added `scripts/examples/tools` path-level target package allowlists for stricter boundaries.
 - Upgraded `check_internal_imports` from Layer-4 internal-only checks to full matrix enforcement
   across configured scan roots.
 - Kept existing Layer-4 core internal-prefix and primitive-shadow guardrails as mandatory checks.
@@ -40,6 +42,7 @@
 - `[[package_layers]]`
 - `[[path_layers]]`
 - `[[allowed_layer_imports]]`
+- `[[path_allowed_packages]]`
 
 ---
 

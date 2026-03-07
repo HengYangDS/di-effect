@@ -104,12 +104,41 @@ def test_collect_layer_matrix_violations_applies_path_layer_policy(tmp_path: Pat
     )
     monkeypatch.setattr(module, '_PATH_LAYERS', {'scripts/': 'scripts'})
     monkeypatch.setattr(module, '_ORDERED_PATH_LAYERS', [('scripts/', 'scripts')])
+    monkeypatch.setattr(module, '_PATH_ALLOWED_PACKAGES', {})
     monkeypatch.setattr(module, '_ALLOWED_LAYER_IMPORTS', {'scripts': {'tooling'}})
     monkeypatch.setattr(module, '_LAYERING_SCAN_ROOTS', ('scripts',))
 
     violations = module._collect_layer_matrix_violations(tmp_path)  # noqa: SLF001
     assert len(violations) == 1
     assert 'di-effect-governance' in violations[0]
+
+
+def test_collect_layer_matrix_violations_applies_path_package_allowlist(
+    tmp_path: Path, monkeypatch
+):
+    _write(
+        tmp_path / 'scripts' / 'runner.py',
+        'import di_effect_data\nimport di_effect_cli\n',
+    )
+    monkeypatch.setattr(module, '_LAYER_MATRIX_ENABLED', True)
+    monkeypatch.setattr(
+        module,
+        '_PACKAGE_LAYERS',
+        {
+            'di-effect-data': 'tier2',
+            'di-effect-cli': 'tier2',
+        },
+    )
+    monkeypatch.setattr(module, '_PATH_LAYERS', {'scripts/': 'scripts'})
+    monkeypatch.setattr(module, '_ORDERED_PATH_LAYERS', [('scripts/', 'scripts')])
+    monkeypatch.setattr(module, '_PATH_ALLOWED_PACKAGES', {'scripts/': {'di-effect-data'}})
+    monkeypatch.setattr(module, '_ALLOWED_LAYER_IMPORTS', {'scripts': {'tier2'}})
+    monkeypatch.setattr(module, '_LAYERING_SCAN_ROOTS', ('scripts',))
+
+    violations = module._collect_layer_matrix_violations(tmp_path)  # noqa: SLF001
+    assert len(violations) == 1
+    assert 'path package-allowlist violation' in violations[0]
+    assert 'di-effect-cli' in violations[0]
 
 
 def test_collect_layer_matrix_violations_skips_when_disabled(tmp_path: Path, monkeypatch):

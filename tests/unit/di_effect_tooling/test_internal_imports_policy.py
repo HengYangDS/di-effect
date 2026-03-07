@@ -16,6 +16,10 @@ def test_defaults_are_loaded():
     assert internal_imports_policy.INTERNAL_IMPORTS_PACKAGE_LAYERS['di-effect-core'] == 'foundation'
     assert internal_imports_policy.INTERNAL_IMPORTS_PATH_LAYERS['tests/'] == 'tests'
     assert 'tooling' in internal_imports_policy.INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS['tier2']
+    assert (
+        'di-effect-tooling'
+        in internal_imports_policy.INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES['scripts/']
+    )
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
@@ -45,6 +49,10 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '[[layers.allowed_layer_imports]]',
                 'source_layer = "tests"',
                 'target_layers = ["foundation"]',
+                '',
+                '[[layers.path_allowed_packages]]',
+                'path_prefix = "scripts/"',
+                'packages = ["di-effect-tooling"]',
             ]
         )
         + '\n',
@@ -68,6 +76,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.INTERNAL_IMPORTS_PACKAGE_LAYERS['di-effect-core'] == 'foundation'
         assert module.INTERNAL_IMPORTS_PATH_LAYERS['tests/'] == 'tests'
         assert module.INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS['tests'] == ('foundation',)
+        assert module.INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES['scripts/'] == ('di-effect-tooling',)
     finally:
         monkeypatch.delenv('DI_EFFECT_INTERNAL_IMPORTS_POLICY_PATH', raising=False)
         importlib.reload(module)

@@ -28,6 +28,7 @@ __all__ = [
     'INTERNAL_IMPORTS_LAYER_MATRIX_ENABLED',
     'INTERNAL_IMPORTS_PACKAGE_LAYERS',
     'INTERNAL_IMPORTS_PATH_LAYERS',
+    'INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES',
     'INTERNAL_IMPORTS_POLICY_DEFAULT_PATH',
     'INTERNAL_IMPORTS_POLICY_ENV',
     'INTERNAL_IMPORTS_POLICY_PATH',
@@ -49,6 +50,7 @@ INTERNAL_IMPORTS_LAYER_MATRIX_ENABLED = False
 INTERNAL_IMPORTS_PACKAGE_LAYERS: Dict[str, str] = {}
 INTERNAL_IMPORTS_PATH_LAYERS: Dict[str, str] = {}
 INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS: Dict[str, Tuple[str, ...]] = {}
+INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES: Dict[str, Tuple[str, ...]] = {}
 
 # ============================================================================
 # Private Helpers
@@ -120,6 +122,26 @@ def _parse_allowed_layer_imports(raw: object) -> Dict[str, Tuple[str, ...]]:
     return parsed
 
 
+def _parse_path_allowed_packages(raw: object) -> Dict[str, Tuple[str, ...]]:
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
+    parsed: Dict[str, Tuple[str, ...]] = {}
+    for row in raw:
+        if not isinstance(row, dict):
+            raise TypeError(f'Expected list[dict], got {type(row).__name__}')
+        path_prefix = row.get('path_prefix')
+        target_packages = row.get('packages')
+        if target_packages is None:
+            target_packages = row.get('target_packages')
+        if not isinstance(path_prefix, str):
+            raise TypeError('path_allowed_packages rows require path_prefix:str')
+        prefix = _normalize_path_prefix(path_prefix)
+        if not prefix:
+            raise ValueError('path_allowed_packages path_prefix must be non-empty')
+        parsed[prefix] = _as_string_tuple(target_packages)
+    return parsed
+
+
 def _apply_payload(payload: dict) -> bool:
     global INTERNAL_IMPORTS_SCAN_ROOTS  # noqa: PLW0603
     global INTERNAL_IMPORTS_LAYERING_ALLOWED_PATH_PREFIXES  # noqa: PLW0603
@@ -129,6 +151,7 @@ def _apply_payload(payload: dict) -> bool:
     global INTERNAL_IMPORTS_PACKAGE_LAYERS  # noqa: PLW0603
     global INTERNAL_IMPORTS_PATH_LAYERS  # noqa: PLW0603
     global INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS  # noqa: PLW0603
+    global INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES  # noqa: PLW0603
 
     scan = payload['scan']
     INTERNAL_IMPORTS_SCAN_ROOTS = _as_string_tuple(
@@ -163,6 +186,9 @@ def _apply_payload(payload: dict) -> bool:
     )
     INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS = _parse_allowed_layer_imports(
         layers['allowed_layer_imports']
+    )
+    INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES = _parse_path_allowed_packages(
+        layers.get('path_allowed_packages', [])
     )
     return True
 

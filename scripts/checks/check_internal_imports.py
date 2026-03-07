@@ -30,6 +30,7 @@ from di_effect_tooling.repo.internal_imports_policy import (
     INTERNAL_IMPORTS_LAYERING_ALLOWED_PATH_PREFIXES,
 )
 from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_PACKAGE_LAYERS
+from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES
 from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_PATH_LAYERS
 from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_SCAN_ROOTS
 from di_effect_tooling.repo.packages import iter_package_dirs as _iter_package_dirs
@@ -50,6 +51,10 @@ _FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES = INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIV
 _LAYER_MATRIX_ENABLED = INTERNAL_IMPORTS_LAYER_MATRIX_ENABLED
 _PACKAGE_LAYERS = dict(INTERNAL_IMPORTS_PACKAGE_LAYERS)
 _PATH_LAYERS = dict(INTERNAL_IMPORTS_PATH_LAYERS)
+_PATH_ALLOWED_PACKAGES = {
+    path_prefix: set(target_packages)
+    for path_prefix, target_packages in INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES.items()
+}
 _ALLOWED_LAYER_IMPORTS = {
     source_layer: set(target_layers)
     for source_layer, target_layers in INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS.items()
@@ -206,15 +211,15 @@ def _source_package_for_relpath(rel_path: str) -> Optional[str]:
     return package_name
 
 
-def _source_layer_for_relpath(rel_path: str) -> Optional[str]:
-    """Return source layer name for a repository-relative path."""
+def _source_layer_for_relpath(rel_path: str) -> Tuple[Optional[str], Optional[str]]:
+    """Return source layer and matched path-prefix for a repository-relative path."""
     package_name = _source_package_for_relpath(rel_path)
     if package_name is not None:
-        return _PACKAGE_LAYERS.get(package_name)
+        return _PACKAGE_LAYERS.get(package_name), None
     for path_prefix, layer_name in _ORDERED_PATH_LAYERS:
         if rel_path.startswith(path_prefix):
-            return layer_name
-    return None
+            return layer_name, path_prefix
+    return None, None
 
 
 def _collect_layer_matrix_violations(root: Path) -> List[str]:
@@ -225,7 +230,7 @@ def _collect_layer_matrix_violations(root: Path) -> List[str]:
     violations: List[str] = []
     for path in _iter_layering_files(root):
         rel = path.relative_to(root).as_posix()
-        source_layer = _source_layer_for_relpath(rel)
+        source_layer, source_path_prefix = _source_layer_for_relpath(rel)
         source_package = _source_package_for_relpath(rel)
         if source_layer is None:
             violations.append(
@@ -264,6 +269,22 @@ def _collect_layer_matrix_violations(root: Path) -> List[str]:
                 )
                 continue
             if target_layer in allowed_target_layers:
+                if source_path_prefix is None:
+                    continue
+                allowed_packages = _PATH_ALLOWED_PACKAGES.get(source_path_prefix)
+                if allowed_packages is None or target_package in allowed_packages:
+                    continue
+                violations.append(
+                    (
+                        '{0}:{1}: path package-allowlist violation for "{2}": {3} (layer "{4}")'
+                    ).format(
+                        rel,
+                        target.lineno,
+                        source_path_prefix,
+                        target_package,
+                        target_layer,
+                    )
+                )
                 continue
             violations.append(
                 '{0}:{1}: layer import violation: "{2}" -> "{3}" (layer "{4}") via {5}'.format(

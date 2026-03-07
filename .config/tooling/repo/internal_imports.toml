@@ -187,7 +187,7 @@ target_layers = ["foundation"]
 
 [[layers.allowed_layer_imports]]
 source_layer = "tier2"
-target_layers = ["foundation", "tier2", "tier3", "tooling"]
+target_layers = ["foundation", "tier3", "tooling"]
 
 [[layers.allowed_layer_imports]]
 source_layer = "tier3"
@@ -195,11 +195,11 @@ target_layers = ["foundation", "tier3"]
 
 [[layers.allowed_layer_imports]]
 source_layer = "tier4"
-target_layers = ["foundation", "tier3", "tier4"]
+target_layers = ["foundation", "tier3"]
 
 [[layers.allowed_layer_imports]]
 source_layer = "tier5"
-target_layers = ["foundation", "tier2", "tier3", "tier4", "tier5"]
+target_layers = ["foundation", "tier2", "tier3", "tier4"]
 
 [[layers.allowed_layer_imports]]
 source_layer = "tooling"
@@ -220,3 +220,43 @@ target_layers = ["foundation", "tier2", "tier3", "tier4", "tooling"]
 [[layers.allowed_layer_imports]]
 source_layer = "tools"
 target_layers = ["foundation", "tier2", "tier5", "tooling"]
+
+[[layers.path_allowed_packages]]
+path_prefix = "examples/"
+packages = [
+  "di-effect-compat",
+  "di-effect-core",
+  "di-effect-data",
+  "di-effect-dataeng",
+  "di-effect-dataframe",
+  "di-effect-db",
+  "di-effect-governance",
+  "di-effect-orchestration",
+  "di-effect-stdlib",
+  "di-effect-stream",
+]
+
+[[layers.path_allowed_packages]]
+path_prefix = "scripts/"
+packages = [
+  "di-effect-cli",
+  "di-effect-compat",
+  "di-effect-core",
+  "di-effect-data",
+  "di-effect-dataframe",
+  "di-effect-db",
+  "di-effect-stdlib",
+  "di-effect-stream",
+  "di-effect-tooling",
+]
+
+[[layers.path_allowed_packages]]
+path_prefix = "tools/"
+packages = [
+  "di-effect-compat",
+  "di-effect-data",
+  "di-effect-governance",
+  "di-effect-orchestration",
+  "di-effect-stdlib",
+  "di-effect-tooling",
+]
