@@ -16,6 +16,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -398,7 +399,13 @@ async def _status_schedules(
             continue
         if await _schedule_exists(client=client, schedule_id=schedule_id):
             extra_present.append(schedule_id)
-    return {'exit_code': 0, 'issues': [], 'errors': [], 'records': records, 'extra_present': extra_present}
+    return {
+        'exit_code': 0,
+        'issues': [],
+        'errors': [],
+        'records': records,
+        'extra_present': extra_present,
+    }
 
 
 async def _describe_schedule(*, client, schedule_id: str) -> Dict[str, object]:
@@ -460,14 +467,14 @@ def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
             task_queue=str(args.task_queue).strip(),
             execution_timeout=timedelta(seconds=max(30, int(args.execution_timeout_seconds))),
         ),
-        spec=ScheduleSpec(
-            intervals=[ScheduleIntervalSpec(every=timedelta(minutes=every_minutes))]
-        ),
+        spec=ScheduleSpec(intervals=[ScheduleIntervalSpec(every=timedelta(minutes=every_minutes))]),
         state=ScheduleState(paused=False),
     )
 
 
-def _resolve_schedule_specs(args: SimpleNamespace) -> tuple[List[Dict[str, object]], List[Dict[str, str]]]:
+def _resolve_schedule_specs(
+    args: SimpleNamespace,
+) -> Tuple[List[Dict[str, object]], List[Dict[str, str]]]:
     """Resolve desired schedule specs from runtime settings."""
     selected_jobs = _parse_csv(str(args.temporal_jobs))
     if not selected_jobs:

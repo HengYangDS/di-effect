@@ -17,6 +17,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -39,15 +40,14 @@ from scripts.ops import cleanup_mcp_memory_processes
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-VALID_ACTIONS = frozenset({'start', 'stop', 'restart', 'status', 'reap-orphans', 'doctor', 'recover'})
+VALID_ACTIONS = frozenset(
+    {'start', 'stop', 'restart', 'status', 'reap-orphans', 'doctor', 'recover'}
+)
 WINDOWS_TASK_SIGNATURES = (
     'di-effect-autonomous-',
     'di-effect-local-scheduler',
 )
-LEGACY_PROCESS_SIGNATURES = (
-    'scripts.maintenance.run_local_scheduler',
-    'run_local_scheduler.py',
-)
+LEGACY_PROCESS_SIGNATURES = ('local_scheduler',)
 LEGACY_RESIDUE_PATHS = (
     'var/tools/autonomy/locks/local_scheduler.lock',
     'var/tools/autonomy/locks/local_scheduler.stop',
@@ -56,8 +56,8 @@ LEGACY_RESIDUE_PATHS = (
     'var/artifacts/autonomy/scheduler_runs.jsonl',
     'var/artifacts/autonomy/local_scheduler_manager.json',
     'var/artifacts/autonomy/local_scheduler_startup.json',
-    'var/tools/autonomy/startup/run_local_scheduler.cmd',
 )
+LEGACY_RESIDUE_GLOBS = ('var/tools/autonomy/startup/*local_scheduler*.cmd',)
 EXTERNAL_STARTUP_RESIDUE_PATHS = (
     '~/.config/systemd/user/di-effect-local-scheduler.service',
     '~/Library/LaunchAgents/com.di_effect.local_scheduler.plist',
@@ -147,7 +147,9 @@ def run(  # noqa: PLR0913
         '--start-timeout-seconds',
         min=1,
     ),
-    temporal_report_path: str = typer.Option(_DEFAULTS.temporal_report_path, '--temporal-report-path'),
+    temporal_report_path: str = typer.Option(
+        _DEFAULTS.temporal_report_path, '--temporal-report-path'
+    ),
     report_path: str = typer.Option(_DEFAULTS.report_path, '--report-path'),
     max_heartbeat_age_seconds: int = typer.Option(
         _DEFAULTS.max_heartbeat_age_seconds,
@@ -435,7 +437,10 @@ def _run_doctor(  # noqa: PLR0913
     if int(temporal.get('exit_code', 1)) != 0:
         issues.append('temporal_schedule_doctor_failed')
     if bool(require_orphan_free):
-        if bool(scheduler_status.get('running')) or int(scheduler_status.get('orphan_count', 0)) > 0:
+        if (
+            bool(scheduler_status.get('running'))
+            or int(scheduler_status.get('orphan_count', 0)) > 0
+        ):
             issues.append('host_local_scheduler_residue_detected')
         if bool(windows_scheduler_tasks.get('supported', False)):
             if int(windows_scheduler_tasks.get('query_exit_code', 0)) != 0:
@@ -549,11 +554,7 @@ def _run_reap_orphans(*, force: bool, max_heartbeat_age_seconds: int) -> Dict[st
 def _scheduler_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
     """Collect host-local legacy scheduler residue status."""
     root = repo_root()
-    residue_paths: List[str] = []
-    for rel in LEGACY_RESIDUE_PATHS:
-        candidate = resolve_repo_path(root, rel)
-        if candidate.exists():
-            residue_paths.append(str(candidate))
+    residue_paths = [str(path) for path in _collect_legacy_residue_paths(root)]
 
     external_paths: List[str] = []
     for raw in EXTERNAL_STARTUP_RESIDUE_PATHS:
@@ -568,7 +569,9 @@ def _scheduler_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
     running = bool(processes)
     orphan_count = len(processes)
     if running:
-        healthy = heartbeat_age is not None and float(heartbeat_age) <= float(max_heartbeat_age_seconds)
+        healthy = heartbeat_age is not None and float(heartbeat_age) <= float(
+            max_heartbeat_age_seconds
+        )
     else:
         healthy = not residue_paths and not external_paths
 
@@ -602,7 +605,7 @@ def _detect_legacy_processes() -> List[Dict[str, object]]:
     return out
 
 
-def _list_process_rows() -> List[tuple[int, str]]:
+def _list_process_rows() -> List[Tuple[int, str]]:
     """Return (pid, command-line) rows for current platform."""
     if os.name == 'nt':
         result = run_command(
@@ -624,7 +627,7 @@ def _list_process_rows() -> List[tuple[int, str]]:
         payload = _parse_json(result.stdout or '')
         if isinstance(payload, dict):
             payload = [payload]
-        rows: List[tuple[int, str]] = []
+        rows: List[Tuple[int, str]] = []
         if isinstance(payload, list):
             for item in payload:
                 if not isinstance(item, dict):
@@ -822,7 +825,7 @@ def _disable_windows_scheduler_tasks() -> Dict[str, object]:
 def _remove_host_residue_files() -> Dict[str, object]:
     """Remove known host-local scheduler residue files."""
     root = repo_root()
-    targets = [resolve_repo_path(root, rel) for rel in LEGACY_RESIDUE_PATHS]
+    targets = list(_collect_legacy_residue_paths(root))
     targets.extend(Path(raw).expanduser() for raw in EXTERNAL_STARTUP_RESIDUE_PATHS)
 
     removed: List[str] = []
@@ -839,6 +842,20 @@ def _remove_host_residue_files() -> Dict[str, object]:
         except OSError:
             failed.append(str(path))
     return {'exit_code': 0 if not failed else 1, 'removed': removed, 'failed': failed}
+
+
+def _collect_legacy_residue_paths(root: Path) -> List[Path]:
+    """Collect known and pattern-matched host residue paths for local scheduler cleanup."""
+    paths: List[Path] = []
+    for rel in LEGACY_RESIDUE_PATHS:
+        candidate = resolve_repo_path(root, rel)
+        if candidate.exists() and candidate not in paths:
+            paths.append(candidate)
+    for pattern in LEGACY_RESIDUE_GLOBS:
+        for candidate in root.glob(pattern):
+            if candidate.exists() and candidate not in paths:
+                paths.append(candidate)
+    return paths
 
 
 def _mcp_cleanup(*, clean: bool) -> Dict[str, object]:

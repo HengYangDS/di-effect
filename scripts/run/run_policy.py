@@ -1463,6 +1463,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['text'],
         ),
         _make_step(
+            'Check path-resolution wrappers',
+            [sys.executable, 'scripts/checks/check_path_resolution_wrappers.py'],
+            requires=['scripts'],
+        ),
+        _make_step(
+            'Check script private-access',
+            [sys.executable, 'scripts/checks/check_script_private_access.py'],
+            requires=['scripts'],
+        ),
+        _make_step(
             'Check Bandit security',
             [sys.executable, '-m', 'scripts.run.run_bandit'],
             requires=['packages'],
@@ -1473,6 +1483,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, '-m', 'scripts.run.run_pip_audit'],
             requires=['requirements', 'pyproject'],
             modes=list(POLICY_GATE_PIP_AUDIT_MODES),
+        ),
+        _make_step(
+            'Check Temporal runtime governance',
+            [sys.executable, 'scripts/checks/check_temporal_runtime_governance.py'],
+            requires=['text'],
         ),
         _make_step(
             'Audit process lifecycle governance',

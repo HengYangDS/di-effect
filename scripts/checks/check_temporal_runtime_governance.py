@@ -30,6 +30,8 @@ _SCAN_EXCLUDE_PATHS: Sequence[str] = (
     'docs/_generated/quality_tooling_inventory.md',
     'docs/_generated/quality_tooling_inventory.host.md',
     'docs/_generated/quality_tooling_inventory.json',
+    'scripts/checks/check_temporal_runtime_governance.py',
+    'tests/unit/scripts/test_check_temporal_runtime_governance.py',
 )
 
 _FORBIDDEN_FILES: Sequence[str] = (
@@ -53,9 +55,7 @@ _FORBIDDEN_TOKENS: Sequence[str] = (
     'T1_shadow',
 )
 
-_TOKEN_ALLOWLIST: Dict[str, Set[str]] = {
-    'run_local_scheduler': {'scripts/maintenance/manage_autonomy_service.py'},
-}
+_TOKEN_ALLOWLIST: Dict[str, Set[str]] = {}
 
 _AUTONOMY_COMPOSE_PATH = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 _AUTONOMY_HEALTHCHECK_REQUIRED = 'scripts.maintenance.manage_temporal_schedules doctor'

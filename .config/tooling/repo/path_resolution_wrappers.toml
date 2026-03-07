@@ -1,0 +1,18 @@
+# ============================================================================
+# Path Resolution Wrapper Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-07"
+
+[scan]
+roots = ["scripts"]
+suffixes = [".py"]
+exclude_paths = ["scripts/checks/check_path_resolution_wrappers.py"]
+
+[rules]
+resolver_function_names = ["resolve_repo_path", "resolve_optional_repo_path"]
+fail_on_stale_allowlist = true
+allowed_wrappers = []

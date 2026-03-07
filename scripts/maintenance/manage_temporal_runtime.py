@@ -166,10 +166,10 @@ def _run(args: SimpleNamespace) -> int:
         )
 
     root = repo_root()
-    compose_file = _resolve_path(root, str(args.compose_file))
-    env_file = _resolve_optional_path(root, str(args.env_file))
-    report_path = _resolve_path(root, str(args.report_path))
-    dispatch_report_path = _resolve_path(
+    compose_file = resolve_repo_path(root, str(args.compose_file))
+    env_file = resolve_optional_repo_path(root, str(args.env_file))
+    report_path = resolve_repo_path(root, str(args.report_path))
+    dispatch_report_path = resolve_repo_path(
         root,
         str(getattr(args, 'dispatch_report_path', _DEFAULTS.dispatch_report_path)),
     )
@@ -939,16 +939,6 @@ def _safe_run_command(
         'stdout': str(result.stdout or ''),
         'stderr': str(result.stderr or ''),
     }
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    return resolve_repo_path(root, value)
-
-
-def _resolve_optional_path(root: Path, value: str) -> Optional[Path]:
-    """Resolve optional path."""
-    return resolve_optional_repo_path(root, value)
 
 
 def _dedupe_items(items: Sequence[str]) -> List[str]:

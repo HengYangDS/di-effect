@@ -15,6 +15,11 @@
 - Aligned DocOS control-plane `resolve_repo_path` helper with the shared substrate.
 - Removed local fallback cache shim in `scripts/run/run_matrix_tests.py` and now directly reuses
   `di_effect_compat.cache`.
+- Added executable governance checks to block regressions:
+  - `check_path_resolution_wrappers.py` prevents reintroduction of passthrough resolver wrappers.
+  - `check_script_private_access.py` enforces script private-symbol access allowlist discipline.
+- Integrated Temporal runtime governance into `run_policy` and tightened host-residue cleanup for
+  wildcard startup script paths.
 - Added unit tests for the new shared path resolution substrate.
 
 ---
@@ -40,6 +45,7 @@
 - `scripts/maintenance/manage_autonomy_service.py`
 - `scripts/maintenance/manage_local_scheduler.py`
 - `scripts/maintenance/manage_temporal_runtime.py`
+- `scripts/maintenance/manage_temporal_runtime.py`
 - `scripts/maintenance/plan_ty_debt_waves.py`
 - `scripts/maintenance/run_diff_validation.py`
 - `scripts/maintenance/run_local_scheduler.py`
@@ -51,7 +57,17 @@
 - `scripts/run/run_matrix_tests.py`
 - `scripts/run/run_mypy.py`
 - `scripts/run/run_tox_docker_matrix.py`
+- `scripts/checks/check_path_resolution_wrappers.py`
+- `scripts/checks/check_script_private_access.py`
+- `.config/tooling/repo/path_resolution_wrappers.toml`
+- `.config/tooling/repo/script_private_access.toml`
+- `.config/tooling/repo/config_layout.toml`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/path_resolution_wrappers_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/script_private_access_policy.py`
 - `tests/unit/di_effect_tooling/test_repo_paths_resolution.py`
+- `tests/unit/scripts/test_check_path_resolution_wrappers.py`
+- `tests/unit/scripts/test_check_script_private_access.py`
+- `tests/unit/scripts/test_check_temporal_runtime_governance.py`
 
 ---
 
@@ -60,6 +76,9 @@
 - Script orchestration layers now consume a single path-resolution substrate to reduce duplicate
   imperative logic and keep behavior consistent across maintenance/generation/runtime entrypoints.
 - Compat/cache policy is applied directly in matrix test runner, removing local fallback behavior.
+- Policy gates now codify two script-governance baselines:
+  - no redundant passthrough resolver wrappers;
+  - no unapproved cross-module private symbol access in scripts.
 
 ---
 
@@ -70,5 +89,10 @@
   - `test_generate_completions::test_render_completion_executes_shell_complete_under_lock`
   - `test_run_mypy::test_run_mypy_includes_python_version_flag`
 - `python -m pytest --no-cov -q` for impacted script test modules (maintenance/generate/run suite).
+- `python -m pytest -q -o addopts=""` for:
+  - `tests/unit/scripts/test_check_path_resolution_wrappers.py`
+  - `tests/unit/scripts/test_check_script_private_access.py`
+  - `tests/unit/scripts/test_check_temporal_runtime_governance.py`
+  - `tests/unit/di_effect_cli/test_run_policy.py`
 - `python -m ruff format` over touched maintenance/run scripts and temporal-runtime tests.
 - `python -m scripts.run.run_policy --mode full`

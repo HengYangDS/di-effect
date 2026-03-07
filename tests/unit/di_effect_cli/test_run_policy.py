@@ -77,6 +77,81 @@ def test_policy_steps_include_process_lifecycle_audit(tmp_path):
     assert '--strict' in command
 
 
+def test_policy_steps_include_temporal_runtime_governance_check(tmp_path):
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=['scripts/maintenance/manage_temporal_schedules.py'],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={'text': True},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    target = next(
+        step for step in steps if step.get('label') == 'Check Temporal runtime governance'
+    )
+    command = target['command']
+    assert command == [
+        run_policy_module.sys.executable,
+        'scripts/checks/check_temporal_runtime_governance.py',
+    ]
+
+
+def test_policy_steps_include_path_resolution_wrapper_check(tmp_path):
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=['scripts/maintenance/manage_temporal_schedules.py'],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={'scripts': True},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    target = next(step for step in steps if step.get('label') == 'Check path-resolution wrappers')
+    assert target['command'] == [
+        run_policy_module.sys.executable,
+        'scripts/checks/check_path_resolution_wrappers.py',
+    ]
+
+
+def test_policy_steps_include_script_private_access_check(tmp_path):
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=['scripts/maintenance/manage_temporal_schedules.py'],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={'scripts': True},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    target = next(step for step in steps if step.get('label') == 'Check script private-access')
+    assert target['command'] == [
+        run_policy_module.sys.executable,
+        'scripts/checks/check_script_private_access.py',
+    ]
+
+
 def test_policy_steps_include_quality_inventory_check(tmp_path):
     steps = run_policy_module._policy_steps(  # noqa: SLF001
         changed_only=False,

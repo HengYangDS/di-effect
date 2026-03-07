@@ -1,8 +1,8 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-07T05:06:56Z
-- Policy steps: 106
-- Policy tools: 101
+- Generated at (UTC): 2026-03-07T06:30:17Z
+- Policy steps: 109
+- Policy tools: 104
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
 - just recipes (quality): 89
@@ -17,9 +17,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |           97 |              5 |
-| full      |          102 |             94 |
-| scheduled |          103 |            102 |
+| local     |          100 |              5 |
+| full      |          105 |             97 |
+| scheduled |          106 |            105 |
 
 ---
 
@@ -49,6 +49,7 @@
 | Check Mermaid render                       | `scripts/checks/check_mermaid_render.py`                    | `full,scheduled`       | `docs,lint_config`                             | `python scripts/checks/check_mermaid_render.py --root docs`                                                                                                                                                   |
 | Check Python 3.6 compatibility             | `scripts/checks/check_py36_compat.py`                       | `full,scheduled`       | `python`                                       | `python scripts/checks/check_py36_compat.py`                                                                                                                                                                  |
 | Check SSOT metadata                        | `scripts/checks/check_ssot_metadata.py`                     | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_ssot_metadata.py`                                                                                                                                                                |
+| Check Temporal runtime governance          | `scripts/checks/check_temporal_runtime_governance.py`       | `full,scheduled`       | `text`                                         | `python scripts/checks/check_temporal_runtime_governance.py`                                                                                                                                                  |
 | Check TypeVar imports                      | `scripts/checks/check_typevar_imports.py`                   | `full,scheduled`       | `core`                                         | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core`                                                                                                                   |
 | Check compact metric lines                 | `scripts/maintenance/normalize_markdown_compact_metrics.py` | `full,scheduled`       | `markdown`                                     | `python scripts/maintenance/normalize_markdown_compact_metrics.py --check`                                                                                                                                    |
 | Check compat imports                       | `scripts/checks/check_compat_imports.py`                    | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_compat_imports.py`                                                                                                                                                               |
@@ -93,6 +94,7 @@
 | Check package data layout                  | `scripts/checks/check_package_data_layout.py`               | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_package_data_layout.py`                                                                                                                                                          |
 | Check package metadata                     | `scripts/checks/check_package_metadata.py`                  | `full,scheduled`       | `packages,pyproject`                           | `python scripts/checks/check_package_metadata.py`                                                                                                                                                             |
 | Check package metadata policy tables       | `scripts/sync/sync_package_metadata_policy.py`              | `full,scheduled`       | `docs_ssot,packages`                           | `python scripts/sync/sync_package_metadata_policy.py --check`                                                                                                                                                 |
+| Check path-resolution wrappers             | `scripts/checks/check_path_resolution_wrappers.py`          | `full,scheduled`       | `scripts`                                      | `python scripts/checks/check_path_resolution_wrappers.py`                                                                                                                                                     |
 | Check pip-audit security                   | `scripts.run.run_pip_audit`                                 | `scheduled`            | `pyproject,requirements`                       | `python -m scripts.run.run_pip_audit`                                                                                                                                                                         |
 | Check pipeline specs                       | `scripts/checks/check_pipeline_specs.py`                    | `full,scheduled`       | `examples,packages`                            | `python scripts/checks/check_pipeline_specs.py`                                                                                                                                                               |
 | Check plugin manifest schema               | `scripts/checks/check_plugin_manifest_schema.py`            | `full,scheduled`       | `core`                                         | `python scripts/checks/check_plugin_manifest_schema.py`                                                                                                                                                       |
@@ -112,6 +114,7 @@
 | Check ruff format                          | `ruff`                                                      | `full,scheduled`       | `pyproject,python`                             | `python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py`                                                                                                       |
 | Check ruff lint                            | `ruff`                                                      | `full,scheduled`       | `pyproject,python`                             | `python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py`                                                                                                                |
 | Check script literals                      | `scripts/checks/check_script_literals.py`                   | `full,scheduled`       | `text`                                         | `python scripts/checks/check_script_literals.py`                                                                                                                                                              |
+| Check script private-access                | `scripts/checks/check_script_private_access.py`             | `full,scheduled`       | `scripts`                                      | `python scripts/checks/check_script_private_access.py`                                                                                                                                                        |
 | Check section governance                   | `scripts/checks/check_section_governance.py`                | `local`                | \`\`                                           | `python scripts/checks/check_section_governance.py --check --atlas-out var/reports/compliance/section-governance.json --changed-only --base HEAD --head HEAD`                                                 |
 | Check section governance                   | `scripts/checks/check_section_governance.py`                | `full,scheduled`       | \`\`                                           | `python scripts/checks/check_section_governance.py --check --atlas-out var/reports/compliance/section-governance.json --trend-baseline resources/locks/section-governance.baseline.json --fail-on-regression` |
 | Check spec deltas                          | `scripts/checks/check_spec_deltas.py`                       | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_spec_deltas.py`                                                                                                                                                                  |

@@ -199,6 +199,14 @@ path = "script_literals.toml"
 label = "script literals policy"
 
 [[tooling_repo.required]]
+path = "path_resolution_wrappers.toml"
+label = "path resolution wrapper policy"
+
+[[tooling_repo.required]]
+path = "script_private_access.toml"
+label = "script private access policy"
+
+[[tooling_repo.required]]
 path = "cli_framework.toml"
 label = "cli framework policy"
 
