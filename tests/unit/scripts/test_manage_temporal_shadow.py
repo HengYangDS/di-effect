@@ -150,10 +150,70 @@ def test_run_returns_nonzero_when_doctor_report_unhealthy(monkeypatch, tmp_path:
         project_name='demo',
         required_services='temporal-postgres,temporal,temporal-ui,temporal-shadow-worker',
         report_path='temporal-shadow-report.json',
+        dispatch_report_path='temporal-shadow-dispatch.jsonl',
+        max_dispatch_rows=50,
         docker_timeout_seconds=10,
         require_running=True,
         require_healthy=True,
         probe_cluster_health=True,
+        probe_workflow_status=True,
     )
     code = module._run(args)  # noqa: SLF001
     assert code == 1
+
+
+def test_collect_dispatch_summary_handles_missing_report(tmp_path: Path) -> None:
+    summary = module._collect_dispatch_summary(  # noqa: SLF001
+        compose_file=tmp_path / 'docker-compose.yml',
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+        dispatch_report_path=tmp_path / 'missing.jsonl',
+        max_rows=20,
+    )
+    assert summary['available'] is False
+    assert int(summary['rows_analyzed']) == 0
+    assert summary['workflow_status_counts'] == {}
+
+
+def test_collect_dispatch_summary_counts_submission_and_status(monkeypatch, tmp_path: Path) -> None:
+    report = tmp_path / 'dispatch.jsonl'
+    report.write_text(
+        '\n'.join(
+            [
+                '{"dispatch":{"submitted":true,"workflow_id":"wf-1"}}',
+                '{"dispatch":{"submitted":false,"reason":"temporalio_unavailable"}}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        module,
+        '_probe_workflow_execution',
+        lambda **kwargs: {  # noqa: ARG005
+            'workflow_id': 'wf-1',
+            'run_id': 'run-1',
+            'status': 'Completed',
+            'start_time': '',
+            'close_time': '',
+            'history_length': '11',
+            'error': '',
+        },
+    )
+
+    summary = module._collect_dispatch_summary(  # noqa: SLF001
+        compose_file=tmp_path / 'docker-compose.yml',
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+        dispatch_report_path=report,
+        max_rows=20,
+    )
+    assert summary['available'] is True
+    assert int(summary['rows_analyzed']) == 2
+    assert int(summary['submitted_count']) == 1
+    assert int(summary['submission_failure_count']) == 1
+    assert summary['submission_failure_reasons'] == {'temporalio_unavailable': 1}
+    assert summary['workflow_status_counts'] == {'Completed': 1}

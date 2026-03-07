@@ -384,3 +384,20 @@ def test_rewrite_temporal_shadow_command_can_disable_read_only():
     )
     assert command == original
     assert rewrites == []
+
+
+def test_rewrite_temporal_shadow_command_sets_shadow_output_for_learning_tune():
+    command, rewrites = scheduler._rewrite_temporal_shadow_command(  # noqa: SLF001
+        job_name='learning_tune',
+        command=[
+            'python',
+            '-m',
+            'scripts.maintenance.tune_skill_opportunity_weights',
+            '--profile',
+            'unattended',
+        ],
+        read_only=True,
+    )
+    assert '--output-json' in command
+    assert 'var/artifacts/skills/opportunity_weights.shadow.json' in command
+    assert 'append:--output-json' in rewrites

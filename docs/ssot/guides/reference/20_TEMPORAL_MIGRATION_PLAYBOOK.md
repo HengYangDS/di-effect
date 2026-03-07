@@ -80,6 +80,9 @@ Shadow stack control:
 - Lifecycle CLI: `python -m scripts.maintenance.manage_temporal_shadow start|stop|status|doctor|recover`.
 - Worker lane: `python -m scripts.maintenance.run_temporal_shadow_worker`
   (`di-effect.shadow.command` queue).
+- `doctor` includes recent dispatch/workflow status summary from
+  `var/artifacts/autonomy/temporal_shadow_dispatch.jsonl` when
+  `--probe-workflow-status` is enabled.
 - Convenience commands: `just temporal-shadow-start`, `just temporal-shadow-doctor`.
 
 ---

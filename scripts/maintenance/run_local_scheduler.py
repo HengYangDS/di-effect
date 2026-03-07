@@ -63,7 +63,7 @@ _DEFAULTS = SimpleNamespace(
     jobstore_path='var/tools/autonomy/scheduler/jobs.sqlite',
     cycle_command_module='scripts.maintenance.run_single_agent_orchestrator',
     temporal_shadow_enabled=False,
-    temporal_shadow_jobs='dirty_poll',
+    temporal_shadow_jobs='dirty_poll,learning_tune',
     temporal_shadow_read_only=True,
     temporal_shadow_address='host.docker.internal:7233',
     temporal_shadow_namespace='default',
@@ -73,6 +73,7 @@ _DEFAULTS = SimpleNamespace(
     temporal_shadow_report_path='var/artifacts/autonomy/temporal_shadow_dispatch.jsonl',
 )
 _SCHEDULER_RUNTIME_STATE: Dict[str, Optional[Dict[str, object]]] = {'runtime': None}
+_TEMPORAL_SHADOW_TUNE_OUTPUT_JSON = 'var/artifacts/skills/opportunity_weights.shadow.json'
 
 # ============================================================================
 # CLI
@@ -1006,6 +1007,12 @@ def _rewrite_temporal_shadow_command(
         while '--commit' in rewritten:
             rewritten.remove('--commit')
             rewrites.append('remove:--commit')
+    if (
+        module_name == 'scripts.maintenance.tune_skill_opportunity_weights'
+        and '--output-json' not in rewritten
+    ):
+        rewritten.extend(['--output-json', _TEMPORAL_SHADOW_TUNE_OUTPUT_JSON])
+        rewrites.append('append:--output-json')
     return rewritten, rewrites
 
 
