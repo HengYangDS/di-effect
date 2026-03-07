@@ -5,8 +5,6 @@
 # ============================================================================
 
 import hashlib
-import json
-import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -14,7 +12,6 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -32,6 +29,10 @@ from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_DOC_PATH
 from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_REQUIRED_TOKENS
 from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_SCRIPT_PATH_TOKEN
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.cache import load_cache_entries
+from di_effect_tooling.workflow.cache import resolve_cache_enabled
+from di_effect_tooling.workflow.cache import resolve_cache_path
+from di_effect_tooling.workflow.cache import save_cache_entries
 
 # ============================================================================
 # Config
@@ -90,18 +91,17 @@ def _missing_tokens(text: str) -> List[str]:
 
 def _resolve_cache_enabled() -> bool:
     """Return True when cache is enabled via env."""
-    raw = os.environ.get(CACHE_ENV)
-    if raw is None:
-        return False
-    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+    return resolve_cache_enabled(value=None, env_name=CACHE_ENV, default=False)
 
 
 def _resolve_cache_path(root: Path) -> Path:
     """Resolve the cache path from env or default."""
-    raw = os.environ.get(CACHE_PATH_ENV)
-    if raw:
-        return Path(raw).expanduser().resolve()
-    return (root / DEFAULT_CACHE_PATH).resolve()
+    return resolve_cache_path(
+        root=root,
+        value=None,
+        env_name=CACHE_PATH_ENV,
+        default_path=DEFAULT_CACHE_PATH,
+    )
 
 
 def _cache_key() -> str:
@@ -111,30 +111,12 @@ def _cache_key() -> str:
 
 def _load_cache(path: Path) -> dict:
     """Load cache entries from disk."""
-    try:
-        content = read_text(path, encoding='utf-8')
-    except OSError:
-        return {}
-    try:
-        payload = json.loads(content)
-    except json.JSONDecodeError:
-        return {}
-    if payload.get('version') != CACHE_VERSION:
-        return {}
-    entries = payload.get('entries', {})
-    return entries if isinstance(entries, dict) else {}
+    return load_cache_entries(path, expected_version=CACHE_VERSION)
 
 
 def _save_cache(path: Path, entries: dict) -> None:
     """Persist cache entries to disk."""
-    payload = {'version': CACHE_VERSION, 'entries': entries}
-    write_text(
-        path,
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
-        encoding='utf-8',
-        newline='\n',
-        ensure_parent=True,
-    )
+    save_cache_entries(path=path, entries=entries, version=CACHE_VERSION)
 
 
 def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:

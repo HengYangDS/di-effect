@@ -5,8 +5,6 @@
 # ============================================================================
 
 import hashlib
-import json
-import os
 import sys
 from pathlib import Path
 from typing import Iterable
@@ -16,8 +14,6 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
-from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
 from di_effect_tooling.repo.bom_policy import BOM_CACHE_ENABLE_ENV
@@ -26,6 +22,10 @@ from di_effect_tooling.repo.bom_policy import BOM_CACHE_VERSION
 from di_effect_tooling.repo.bom_policy import BOM_DEFAULT_CACHE_PATH
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.cache import load_cache_entries
+from di_effect_tooling.workflow.cache import resolve_cache_enabled
+from di_effect_tooling.workflow.cache import resolve_cache_path
+from di_effect_tooling.workflow.cache import save_cache_entries
 
 # ============================================================================
 # Config
@@ -70,44 +70,27 @@ def _scan_file(path: Path) -> Tuple[bool, bool]:
 
 def _resolve_cache_enabled() -> bool:
     """Return True when BOM cache is enabled via env."""
-    raw = os.environ.get(CACHE_ENV)
-    if raw is None:
-        return False
-    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+    return resolve_cache_enabled(value=None, env_name=CACHE_ENV, default=False)
 
 
 def _resolve_cache_path(root: Path) -> Path:
     """Return the cache path from env or default."""
-    raw = os.environ.get(CACHE_PATH_ENV)
-    if raw:
-        return Path(raw).expanduser().resolve()
-    return (root / DEFAULT_CACHE_PATH).resolve()
+    return resolve_cache_path(
+        root=root,
+        value=None,
+        env_name=CACHE_PATH_ENV,
+        default_path=DEFAULT_CACHE_PATH,
+    )
 
 
 def _load_cache(path: Path) -> dict:
     """Load cache entries from disk."""
-    try:
-        content = read_text(path, encoding='utf-8')
-    except OSError:
-        return {}
-    try:
-        payload = json.loads(content)
-    except json.JSONDecodeError:
-        return {}
-    entries = payload.get('entries', {})
-    return entries if isinstance(entries, dict) else {}
+    return load_cache_entries(path)
 
 
 def _save_cache(path: Path, entries: dict) -> None:
     """Persist cache entries to disk."""
-    payload = {'version': CACHE_VERSION, 'entries': entries}
-    write_text(
-        path,
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
-        encoding='utf-8',
-        newline='\n',
-        ensure_parent=True,
-    )
+    save_cache_entries(path=path, entries=entries, version=CACHE_VERSION)
 
 
 def _compute_fingerprint(paths: Iterable[Path]) -> str:

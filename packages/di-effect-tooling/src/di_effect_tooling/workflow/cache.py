@@ -85,11 +85,14 @@ def resolve_cache_path(
     return (root / default_path).resolve()
 
 
-def load_cache_entries(path: Optional[Path]) -> Dict[str, object]:
+def load_cache_entries(
+    path: Optional[Path], *, expected_version: Optional[int] = None
+) -> Dict[str, object]:
     """Load cache entries from a cache payload.
 
     Args:
         path (Optional[Path]): Cache file path.
+        expected_version (Optional[int]): Required payload version.
 
     Returns:
         Dict[str, object]: Entry mapping from the payload.
@@ -105,6 +108,8 @@ def load_cache_entries(path: Optional[Path]) -> Dict[str, object]:
     except json.JSONDecodeError:
         return {}
     if not isinstance(payload, dict):
+        return {}
+    if expected_version is not None and payload.get('version') != int(expected_version):
         return {}
     entries = payload.get('entries', {})
     return entries if isinstance(entries, dict) else {}
