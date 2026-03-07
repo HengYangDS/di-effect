@@ -1,4 +1,4 @@
-"""Tests for scripts.maintenance.harden_collaboration."""
+﻿"""Tests for scripts.maintenance.harden_collaboration."""
 
 # ============================================================================
 # Imports
@@ -102,73 +102,7 @@ def test_ensure_pre_push_hook_applies_template(tmp_path: Path):
 
 
 def test_ensure_opportunity_engine_contract_reports_open_without_apply(tmp_path: Path):
-    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
-    docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
-    engine.parent.mkdir(parents=True, exist_ok=True)
-    docs.parent.mkdir(parents=True, exist_ok=True)
-    engine.write_text(
-        'def run_command_specs():\n'
-        '    return []\n'
-        '\n'
-        'def execute_opportunity_cycle():\n'
-        '    return {}\n',
-        encoding='utf-8',
-    )
-    docs.write_text(
-        'from scripts._internal.opportunity_engine import execute_opportunity_cycle\n'
-        '\n'
-        'def run():\n'
-        '    return execute_opportunity_cycle()\n',
-        encoding='utf-8',
-    )
-
-    finding = harden_collaboration._ensure_opportunity_engine_contract(  # noqa: SLF001
-        root=tmp_path, apply=False
-    )
-
-    assert finding['status'] == 'open'
-    assert finding['fixable'] is True
-    assert 'public def execute_opportunity_cycle() detected' in str(finding['details'])
-
-
-def test_ensure_opportunity_engine_contract_applies_fix(tmp_path: Path):
-    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
-    docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
-    engine.parent.mkdir(parents=True, exist_ok=True)
-    docs.parent.mkdir(parents=True, exist_ok=True)
-    engine.write_text(
-        'def run_command_specs():\n'
-        '    return []\n'
-        '\n'
-        'def execute_opportunity_cycle():\n'
-        '    return {}\n',
-        encoding='utf-8',
-    )
-    docs.write_text(
-        'from scripts._internal.opportunity_engine import execute_opportunity_cycle\n'
-        '\n'
-        'def run():\n'
-        '    return execute_opportunity_cycle()\n',
-        encoding='utf-8',
-    )
-
-    finding = harden_collaboration._ensure_opportunity_engine_contract(  # noqa: SLF001
-        root=tmp_path, apply=True
-    )
-
-    engine_text = engine.read_text(encoding='utf-8')
-    docs_text = docs.read_text(encoding='utf-8')
-    assert finding['status'] == 'fixed'
-    assert 'def _run_command_specs(' in engine_text
-    assert 'def _execute_opportunity_cycle(' in engine_text
-    assert 'def execute_opportunity_cycle(' not in engine_text
-    assert 'import _execute_opportunity_cycle' in docs_text
-    assert 'import execute_opportunity_cycle' not in docs_text
-    assert 'return _execute_opportunity_cycle()' in docs_text
-
-
-def test_probe_opportunity_engine_rewrites_passes_when_stable(monkeypatch, tmp_path: Path):
-    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
+    engine = tmp_path / 'scripts' / 'maintenance' / 'opportunity_engine.py'
     docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
     engine.parent.mkdir(parents=True, exist_ok=True)
     docs.parent.mkdir(parents=True, exist_ok=True)
@@ -181,7 +115,74 @@ def test_probe_opportunity_engine_rewrites_passes_when_stable(monkeypatch, tmp_p
         encoding='utf-8',
     )
     docs.write_text(
-        'from scripts._internal.opportunity_engine import _execute_opportunity_cycle\n',
+        'from scripts._internal.opportunity_engine import _execute_opportunity_cycle\n'
+        '\n'
+        'def run():\n'
+        '    return _execute_opportunity_cycle()\n',
+        encoding='utf-8',
+    )
+
+    finding = harden_collaboration._ensure_opportunity_engine_contract(  # noqa: SLF001
+        root=tmp_path, apply=False
+    )
+
+    assert finding['status'] == 'open'
+    assert finding['fixable'] is True
+    assert 'private def _execute_opportunity_cycle() detected' in str(finding['details'])
+
+
+def test_ensure_opportunity_engine_contract_applies_fix(tmp_path: Path):
+    engine = tmp_path / 'scripts' / 'maintenance' / 'opportunity_engine.py'
+    docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
+    engine.parent.mkdir(parents=True, exist_ok=True)
+    docs.parent.mkdir(parents=True, exist_ok=True)
+    engine.write_text(
+        'def _run_command_specs():\n'
+        '    return []\n'
+        '\n'
+        'def _execute_opportunity_cycle():\n'
+        '    return {}\n',
+        encoding='utf-8',
+    )
+    docs.write_text(
+        'from scripts._internal.opportunity_engine import _execute_opportunity_cycle\n'
+        '\n'
+        'def run():\n'
+        '    return _execute_opportunity_cycle()\n',
+        encoding='utf-8',
+    )
+
+    finding = harden_collaboration._ensure_opportunity_engine_contract(  # noqa: SLF001
+        root=tmp_path, apply=True
+    )
+
+    engine_text = engine.read_text(encoding='utf-8')
+    docs_text = docs.read_text(encoding='utf-8')
+    assert finding['status'] == 'fixed'
+    assert 'def run_command_specs(' in engine_text
+    assert 'def execute_opportunity_cycle(' in engine_text
+    assert 'def _run_command_specs(' not in engine_text
+    assert 'def _execute_opportunity_cycle(' not in engine_text
+    assert 'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle' in docs_text
+    assert 'scripts._internal.opportunity_engine' not in docs_text
+    assert 'return execute_opportunity_cycle()' in docs_text
+
+
+def test_probe_opportunity_engine_rewrites_passes_when_stable(monkeypatch, tmp_path: Path):
+    engine = tmp_path / 'scripts' / 'maintenance' / 'opportunity_engine.py'
+    docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
+    engine.parent.mkdir(parents=True, exist_ok=True)
+    docs.parent.mkdir(parents=True, exist_ok=True)
+    engine.write_text(
+        'def run_command_specs():\n'
+        '    return []\n'
+        '\n'
+        'def execute_opportunity_cycle():\n'
+        '    return {}\n',
+        encoding='utf-8',
+    )
+    docs.write_text(
+        'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle\n',
         encoding='utf-8',
     )
     monkeypatch.setattr(
@@ -204,20 +205,20 @@ def test_probe_opportunity_engine_rewrites_passes_when_stable(monkeypatch, tmp_p
 
 
 def test_probe_opportunity_engine_rewrites_reports_open_without_apply(monkeypatch, tmp_path: Path):
-    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
+    engine = tmp_path / 'scripts' / 'maintenance' / 'opportunity_engine.py'
     docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
     engine.parent.mkdir(parents=True, exist_ok=True)
     docs.parent.mkdir(parents=True, exist_ok=True)
     engine.write_text(
-        'def _run_command_specs():\n'
+        'def run_command_specs():\n'
         '    return []\n'
         '\n'
-        'def _execute_opportunity_cycle():\n'
+        'def execute_opportunity_cycle():\n'
         '    return {}\n',
         encoding='utf-8',
     )
     docs.write_text(
-        'from scripts._internal.opportunity_engine import _execute_opportunity_cycle\n',
+        'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle\n',
         encoding='utf-8',
     )
     monkeypatch.setattr(
@@ -230,7 +231,7 @@ def test_probe_opportunity_engine_rewrites_reports_open_without_apply(monkeypatc
         _ = root, command
         engine.write_text(
             engine.read_text(encoding='utf-8')
-            + '\n\ndef execute_opportunity_cycle():\n    return {}\n',
+            + '\n\ndef _execute_opportunity_cycle():\n    return {}\n',
             encoding='utf-8',
         )
         return 0, '', ''
@@ -247,20 +248,20 @@ def test_probe_opportunity_engine_rewrites_reports_open_without_apply(monkeypatc
 
 
 def test_probe_opportunity_engine_rewrites_applies_contract_fix(monkeypatch, tmp_path: Path):
-    engine = tmp_path / 'scripts' / '_internal' / 'opportunity_engine.py'
+    engine = tmp_path / 'scripts' / 'maintenance' / 'opportunity_engine.py'
     docs = tmp_path / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
     engine.parent.mkdir(parents=True, exist_ok=True)
     docs.parent.mkdir(parents=True, exist_ok=True)
     engine.write_text(
-        'def _run_command_specs():\n'
+        'def run_command_specs():\n'
         '    return []\n'
         '\n'
-        'def _execute_opportunity_cycle():\n'
+        'def execute_opportunity_cycle():\n'
         '    return {}\n',
         encoding='utf-8',
     )
     docs.write_text(
-        'from scripts._internal.opportunity_engine import _execute_opportunity_cycle\n',
+        'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle\n',
         encoding='utf-8',
     )
     monkeypatch.setattr(
@@ -273,7 +274,7 @@ def test_probe_opportunity_engine_rewrites_applies_contract_fix(monkeypatch, tmp
         _ = root, command
         engine.write_text(
             engine.read_text(encoding='utf-8')
-            + '\n\ndef execute_opportunity_cycle():\n    return {}\n',
+            + '\n\ndef _execute_opportunity_cycle():\n    return {}\n',
             encoding='utf-8',
         )
         return 0, '', ''
@@ -285,4 +286,8 @@ def test_probe_opportunity_engine_rewrites_applies_contract_fix(monkeypatch, tmp
     )
 
     assert finding['status'] == 'fixed'
-    assert 'def execute_opportunity_cycle(' not in engine.read_text(encoding='utf-8')
+    assert 'def _execute_opportunity_cycle(' not in engine.read_text(encoding='utf-8')
+    assert (
+        'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle'
+        in docs.read_text(encoding='utf-8')
+    )

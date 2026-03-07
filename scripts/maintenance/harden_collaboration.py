@@ -52,7 +52,7 @@ HOSTED_CI_IGNORE_HEADER = [
 DEFAULT_OUTPUT_JSON = 'var/artifacts/compliance/collaboration-hardening.json'
 DEFAULT_OUTPUT_MARKDOWN = 'var/artifacts/compliance/collaboration-hardening.md'
 OPPORTUNITY_ENGINE_TARGETS = (
-    'scripts/_internal/opportunity_engine.py',
+    'scripts/maintenance/opportunity_engine.py',
     'scripts/maintenance/auto_optimize_docs.py',
 )
 OPPORTUNITY_ENGINE_REWRITE_PROBES = (
@@ -564,14 +564,14 @@ def _ensure_pre_push_hook(*, root: Path, apply: bool) -> Dict[str, object]:
 
 
 def _ensure_opportunity_engine_contract(*, root: Path, apply: bool) -> Dict[str, object]:
-    """Ensure docs opportunity engine uses only the internal private contract."""
-    engine_path = root / 'scripts' / '_internal' / 'opportunity_engine.py'
+    """Ensure docs opportunity engine stays on the public contract surface."""
+    engine_path = root / 'scripts' / 'maintenance' / 'opportunity_engine.py'
     docs_path = root / 'scripts' / 'maintenance' / 'auto_optimize_docs.py'
     missing_paths = [str(path) for path in (engine_path, docs_path) if not path.exists()]
     if missing_paths:
         return _finding(
             rule_id='opportunity_engine_contract',
-            title='Opportunity engine private contract is enforced',
+            title='Opportunity engine public contract is enforced',
             status='open',
             fixable=False,
             details='missing path(s): {0}'.format(', '.join(missing_paths)),
@@ -582,39 +582,45 @@ def _ensure_opportunity_engine_contract(*, root: Path, apply: bool) -> Dict[str,
     if not issues:
         return _finding(
             rule_id='opportunity_engine_contract',
-            title='Opportunity engine private contract is enforced',
+            title='Opportunity engine public contract is enforced',
             status='pass',
-            details='private contract is intact',
+            details='public contract is intact',
         )
     if not apply:
         return _finding(
             rule_id='opportunity_engine_contract',
-            title='Opportunity engine private contract is enforced',
+            title='Opportunity engine public contract is enforced',
             status='open',
             fixable=True,
             details='; '.join(issues),
         )
     updated_engine = re.sub(
-        r'^(\s*)def run_command_specs\(',
-        r'\1def _run_command_specs(',
+        r'^(\s*)def _run_command_specs\(',
+        r'\1def run_command_specs(',
         engine_text,
         flags=re.MULTILINE,
     )
     updated_engine = re.sub(
-        r'^(\s*)def execute_opportunity_cycle\(',
-        r'\1def _execute_opportunity_cycle(',
+        r'^(\s*)def _execute_opportunity_cycle\(',
+        r'\1def execute_opportunity_cycle(',
         updated_engine,
         flags=re.MULTILINE,
     )
     updated_docs = re.sub(
-        r'^(\s*from scripts\._internal\.opportunity_engine import )execute_opportunity_cycle(\s*)$',
-        r'\1_execute_opportunity_cycle\2',
+        r'^\s*from scripts\._internal\.opportunity_engine import _?execute_opportunity_cycle\s*$',
+        'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle',
         docs_text,
         flags=re.MULTILINE,
     )
     updated_docs = re.sub(
-        r'(?<!_)execute_opportunity_cycle\(',
-        '_execute_opportunity_cycle(',
+        r'^\s*from scripts\.maintenance\.opportunity_engine import _execute_opportunity_cycle\s*$',
+        'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle',
+        updated_docs,
+        flags=re.MULTILINE,
+    )
+    updated_docs = re.sub(
+        r'\b_execute_opportunity_cycle\(',
+        'execute_opportunity_cycle(',
         updated_docs,
     )
     if updated_engine != engine_text:
@@ -630,45 +636,51 @@ def _ensure_opportunity_engine_contract(*, root: Path, apply: bool) -> Dict[str,
     if final_issues:
         return _finding(
             rule_id='opportunity_engine_contract',
-            title='Opportunity engine private contract is enforced',
+            title='Opportunity engine public contract is enforced',
             status='error',
             fixable=True,
             details='; '.join(final_issues),
         )
     return _finding(
         rule_id='opportunity_engine_contract',
-        title='Opportunity engine private contract is enforced',
+        title='Opportunity engine public contract is enforced',
         status='fixed',
         fixable=True,
-        details='rewrote opportunity engine/doc consumer to private contract',
+        details='rewrote opportunity engine/doc consumer to public contract',
     )
 
 
 def _opportunity_engine_contract_issues(*, engine_text: str, docs_text: str) -> List[str]:
-    """Collect private-contract drift issues for opportunity engine integration."""
+    """Collect public-contract drift issues for opportunity engine integration."""
     issues: List[str] = []
-    if re.search(r'^\s*def run_command_specs\(', engine_text, flags=re.MULTILINE):
-        issues.append('public def run_command_specs() detected')
-    if re.search(r'^\s*def execute_opportunity_cycle\(', engine_text, flags=re.MULTILINE):
-        issues.append('public def execute_opportunity_cycle() detected')
-    if not re.search(r'^\s*def _run_command_specs\(', engine_text, flags=re.MULTILINE):
-        issues.append('missing private def _run_command_specs()')
-    if not re.search(r'^\s*def _execute_opportunity_cycle\(', engine_text, flags=re.MULTILINE):
-        issues.append('missing private def _execute_opportunity_cycle()')
+    if re.search(r'^\s*def _run_command_specs\(', engine_text, flags=re.MULTILINE):
+        issues.append('private def _run_command_specs() detected')
+    if re.search(r'^\s*def _execute_opportunity_cycle\(', engine_text, flags=re.MULTILINE):
+        issues.append('private def _execute_opportunity_cycle() detected')
+    if not re.search(r'^\s*def run_command_specs\(', engine_text, flags=re.MULTILINE):
+        issues.append('missing public def run_command_specs()')
+    if not re.search(r'^\s*def execute_opportunity_cycle\(', engine_text, flags=re.MULTILINE):
+        issues.append('missing public def execute_opportunity_cycle()')
     if re.search(
-        r'^\s*from scripts\._internal\.opportunity_engine import execute_opportunity_cycle\s*$',
+        r'^\s*from scripts\._internal\.opportunity_engine import _?execute_opportunity_cycle\s*$',
         docs_text,
         flags=re.MULTILINE,
     ):
-        issues.append('auto_optimize_docs imports public execute_opportunity_cycle')
+        issues.append('auto_optimize_docs imports internal opportunity_engine')
+    if re.search(
+        r'^\s*from scripts\.maintenance\.opportunity_engine import _execute_opportunity_cycle\s*$',
+        docs_text,
+        flags=re.MULTILINE,
+    ):
+        issues.append('auto_optimize_docs imports private _execute_opportunity_cycle')
     if not re.search(
-        r'^\s*from scripts\._internal\.opportunity_engine import _execute_opportunity_cycle\s*$',
+        r'^\s*from scripts\.maintenance\.opportunity_engine import execute_opportunity_cycle\s*$',
         docs_text,
         flags=re.MULTILINE,
     ):
-        issues.append('auto_optimize_docs missing _execute_opportunity_cycle import')
-    if re.search(r'(?<!_)execute_opportunity_cycle\(', docs_text):
-        issues.append('auto_optimize_docs calls public execute_opportunity_cycle()')
+        issues.append('auto_optimize_docs missing execute_opportunity_cycle import')
+    if re.search(r'\b_execute_opportunity_cycle\(', docs_text):
+        issues.append('auto_optimize_docs calls private _execute_opportunity_cycle()')
     return issues
 
 
