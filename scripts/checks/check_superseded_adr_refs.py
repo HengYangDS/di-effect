@@ -22,6 +22,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -72,14 +73,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _resolve_path(value: str, base: Path) -> Path:
-    """Resolve path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (base / path).resolve()
 
 
 def _load_superseded_ids(index_path: Path) -> list:
@@ -133,8 +126,8 @@ def _collect_issues(scan_root: Path, superseded_ids: list, paths: Optional[List[
 def _run(args) -> int:
     """Run."""
     root = repo_root()
-    scan_root = _resolve_path(args.root, root)
-    index_path = _resolve_path(args.index, root)
+    scan_root = resolve_repo_path(root, args.root)
+    index_path = resolve_repo_path(root, args.index)
 
     try:
         superseded_ids = _load_superseded_ids(index_path)

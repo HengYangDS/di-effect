@@ -22,6 +22,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from scripts.run import run_act
 from scripts.run import run_gitlab_ci_local
 
@@ -150,7 +151,9 @@ def _run(args: SimpleNamespace) -> int:
         return 0 if bool(readiness.get('both_ready')) else 1
 
     if mode in {'github', 'both'}:
-        workflow_path = _resolve_repo_path(str(args.act_workflow).strip() or _DEFAULTS.act_workflow)
+        workflow_path = resolve_repo_path(
+            SCRIPT_ROOT, str(args.act_workflow).strip() or _DEFAULTS.act_workflow
+        )
         if (
             not workflow_path.exists()
             and str(args.act_workflow).strip() in {'', _DEFAULTS.act_workflow}
@@ -158,8 +161,8 @@ def _run(args: SimpleNamespace) -> int:
         ):
             return 1
     if mode in {'gitlab', 'both'}:
-        pipeline_path = _resolve_repo_path(
-            str(args.gitlab_pipeline_file).strip() or _DEFAULTS.gitlab_pipeline_file
+        pipeline_path = resolve_repo_path(
+            SCRIPT_ROOT, str(args.gitlab_pipeline_file).strip() or _DEFAULTS.gitlab_pipeline_file
         )
         if (
             not pipeline_path.exists()
@@ -270,14 +273,6 @@ def _enforce_docker_gate_policy() -> None:
         f'Start gate with: {compose_hint} ; then execute: {exec_hint} . '
         f'Break-glass: set {ALLOW_HOST_GATES_ENV}=1 for this invocation.'
     )
-
-
-def _resolve_repo_path(value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (SCRIPT_ROOT / path).resolve()
 
 
 def _sync_hosted_ci_templates(*, target: str) -> bool:

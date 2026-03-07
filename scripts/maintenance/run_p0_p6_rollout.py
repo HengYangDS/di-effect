@@ -23,6 +23,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -128,7 +129,7 @@ def _run(args: SimpleNamespace) -> int:
         'records': records,
         'failed': failed,
     }
-    report_path = _resolve_path(root, str(args.report_path))
+    report_path = resolve_repo_path(root, str(args.report_path))
     _write_json(report_path, payload)
     emit_line(
         'P0-P6 rollout finished: total={0} failed={1} report={2}'.format(
@@ -259,14 +260,6 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
             'command': [python, '-m', 'scripts.run.run_policy'],
         },
     ]
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _write_json(path: Path, payload: Dict[str, object]) -> None:

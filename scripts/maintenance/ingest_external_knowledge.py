@@ -30,6 +30,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -136,12 +137,12 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Execute ingestion flow."""
     root = repo_root()
-    sources_path = _resolve_path(root, args.sources_path)
-    allowlist_path = _resolve_path(root, args.allowlist_path)
-    output_dir = _resolve_path(root, args.output_dir)
-    report_path = _resolve_path(root, args.report_path)
-    events_path = _resolve_path(root, args.events_path)
-    memory_db_path = _resolve_path(root, args.memory_db_path)
+    sources_path = resolve_repo_path(root, args.sources_path)
+    allowlist_path = resolve_repo_path(root, args.allowlist_path)
+    output_dir = resolve_repo_path(root, args.output_dir)
+    report_path = resolve_repo_path(root, args.report_path)
+    events_path = resolve_repo_path(root, args.events_path)
+    memory_db_path = resolve_repo_path(root, args.memory_db_path)
 
     urls = _load_sources(sources_path)[: int(args.max_sources)]
     allowlist = _load_allowlist(allowlist_path)
@@ -398,14 +399,6 @@ def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('a', encoding='utf-8') as handle:
         handle.write(json.dumps(payload, ensure_ascii=True) + '\n')
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _safe_name(value: str) -> str:

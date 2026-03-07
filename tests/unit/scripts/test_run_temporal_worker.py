@@ -1,10 +1,10 @@
-"""Tests for scripts.maintenance.run_temporal_shadow_worker."""
+"""Tests for scripts.maintenance.run_temporal_worker."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from scripts.maintenance import run_temporal_shadow_worker as module
+from scripts.maintenance import run_temporal_worker as module
 
 # ============================================================================
 # Tests

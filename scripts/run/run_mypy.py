@@ -307,6 +307,7 @@ def _run_mypy(
     python_version: Tuple[int, int],
 ) -> int:
     """Run mypy."""
+    python_exe_arg = python_exe.as_posix()
     if use_daemon:
         if not targets:
             emit_line(
@@ -321,7 +322,7 @@ def _run_mypy(
             emit_line('dmypy not available; falling back to mypy.', file=sys.stderr)
     result = run_command(
         [
-            str(python_exe),
+            python_exe_arg,
             '-m',
             'mypy',
             '--python-version',

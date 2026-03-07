@@ -28,6 +28,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -192,7 +193,7 @@ def _run(args: SimpleNamespace) -> int:
         scheduler_args=str(args.scheduler_args),
     )
     if mode == 'apply':
-        report_path = _resolve_repo_path(root, str(args.report_path))
+        report_path = resolve_repo_path(root, str(args.report_path))
         records = [
             {
                 'action': 'startup_apply_blocked',
@@ -241,7 +242,7 @@ def _run(args: SimpleNamespace) -> int:
         scheduler_argv=scheduler_argv,
         records=records,
     )
-    report_path = _resolve_repo_path(root, str(args.report_path))
+    report_path = resolve_repo_path(root, str(args.report_path))
     _write_json(report_path, report)
     failures = [row for row in records if int(row.get('exit_code', 0)) != 0]
     emit_line(
@@ -326,9 +327,9 @@ def _run_windows(
     scheduler_argv: Sequence[str],
 ) -> List[Dict[str, object]]:
     """Run Windows startup registration flow."""
-    wrapper_path = _resolve_repo_path(root, str(args.windows_wrapper_path))
-    stdout_log = _resolve_repo_path(root, str(args.windows_stdout_log))
-    stderr_log = _resolve_repo_path(root, str(args.windows_stderr_log))
+    wrapper_path = resolve_repo_path(root, str(args.windows_wrapper_path))
+    stdout_log = resolve_repo_path(root, str(args.windows_stdout_log))
+    stderr_log = resolve_repo_path(root, str(args.windows_stderr_log))
     task_name = str(args.windows_task_name).strip()
     if not task_name:
         raise typer.BadParameter('windows-task-name must not be empty.')
@@ -670,14 +671,6 @@ def _build_launchd_plist_payload(*, label: str, scheduler_argv: Sequence[str]) -
             '',
         ]
     )
-
-
-def _resolve_repo_path(root: Path, raw: str) -> Path:
-    """Resolve repo-relative path."""
-    path = Path(str(raw).strip())
-    if path.is_absolute():
-        return path
-    return root / path
 
 
 def _resolve_host_path(raw: str, *, root: Path) -> Path:

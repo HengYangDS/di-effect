@@ -31,6 +31,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance.process_lifecycle import _pid_is_alive as _process_pid_is_alive
 
@@ -206,13 +207,13 @@ def _run(args: SimpleNamespace) -> int:
         )
 
     root = repo_root()
-    lock_path = _resolve_path(root, str(args.lock_path))
-    stop_signal_path = _resolve_path(root, str(args.stop_signal_path))
-    heartbeat_path = _resolve_path(root, str(args.heartbeat_path))
-    state_path = _resolve_path(root, str(args.state_path))
-    stdout_log_path = _resolve_path(root, str(args.stdout_log_path))
-    stderr_log_path = _resolve_path(root, str(args.stderr_log_path))
-    report_path = _resolve_path(root, str(args.report_path))
+    lock_path = resolve_repo_path(root, str(args.lock_path))
+    stop_signal_path = resolve_repo_path(root, str(args.stop_signal_path))
+    heartbeat_path = resolve_repo_path(root, str(args.heartbeat_path))
+    state_path = resolve_repo_path(root, str(args.state_path))
+    stdout_log_path = resolve_repo_path(root, str(args.stdout_log_path))
+    stderr_log_path = resolve_repo_path(root, str(args.stderr_log_path))
+    report_path = resolve_repo_path(root, str(args.report_path))
 
     if action == 'start':
         code = _action_start(
@@ -835,14 +836,6 @@ def _read_json(path: Path) -> Dict[str, object]:
 def _pid_is_alive(pid: int) -> bool:
     """Return True when PID appears alive."""
     return _process_pid_is_alive(pid)
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _int_value(raw: object) -> Optional[int]:

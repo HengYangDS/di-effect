@@ -22,6 +22,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -112,9 +113,9 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Execute retention + compaction maintenance."""
     root = repo_root()
-    autonomy_path = _resolve_path(root, str(args.autonomy_db_path))
-    learning_path = _resolve_path(root, str(args.learning_db_path))
-    report_path = _resolve_path(root, str(args.report_path))
+    autonomy_path = resolve_repo_path(root, str(args.autonomy_db_path))
+    learning_path = resolve_repo_path(root, str(args.learning_db_path))
+    report_path = resolve_repo_path(root, str(args.report_path))
     autonomy_result = _maintain_db(
         db_path=autonomy_path,
         table='autonomy_memory',
@@ -231,14 +232,6 @@ def _vacuum_db(db_path: Path) -> None:
     with sqlite3.connect(db_path) as conn:
         conn.execute('VACUUM')
         conn.commit()
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _utc_now() -> str:

@@ -13,6 +13,8 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 - CI emulation helper inside container: `autonomy-ci-emulators [check|github|gitlab|both]`.
 - Installed CI tools in image: `act`, `gitlab-ci-local`, `actionlint`, `bun`.
 - Installed type gates in image (via dev requirements): `mypy` + `ty`.
+- Runtime entrypoint can auto-start Temporal stack and enforce Temporal doctor before scheduler
+  loop when temporal primary dispatch is enabled.
 
 ---
 
@@ -80,8 +82,8 @@ just docker-gate-prune
   readiness (`act`, `gitlab-ci-local`, docker socket access) when docker runtime is running.
 - Doctor report also exposes `docker_ci_toolchain.type_gates_ready` (`mypy` + `ty`) for runtime
   toolchain observability.
-- Startup registration actions (`enable-startup`, `disable-startup`, `startup-status`) are host
-  local controls and are delegated to `manage_autonomy_service`.
+- Host startup registration apply paths are blocked by Docker FIRST policy
+  (`install_local_scheduler_startup --apply` forbidden).
 - Windows scheduled tasks (`di-effect-autonomous-*`) are outside the canonical runtime path.
   `manage_autonomy_service doctor` and `manage_autonomy_runtime doctor --require-orphan-free` flag
   them. Use `python -m scripts.maintenance.cleanup_host_runtime_residue --apply` for centralized

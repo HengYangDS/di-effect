@@ -35,6 +35,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -132,14 +133,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve a path value relative to the repo root."""
-    candidate = Path(value)
-    if candidate.is_absolute():
-        return candidate
-    return (root / candidate).resolve()
 
 
 def _relpath(root: Path, value: Path) -> str:
@@ -810,9 +803,9 @@ def _collect_registry_data(
 def _run(args: SimpleNamespace) -> int:
     """Execute the registry generation workflow."""
     root = repo_root()
-    packs_root = _resolve_path(root, args.packs_root)
-    registry_path = _resolve_path(root, args.registry)
-    lock_path = _resolve_path(root, args.lock)
+    packs_root = resolve_repo_path(root, args.packs_root)
+    registry_path = resolve_repo_path(root, args.registry)
+    lock_path = resolve_repo_path(root, args.lock)
 
     packs, pack_errors = _load_pack_specs(packs_root)
     if pack_errors:

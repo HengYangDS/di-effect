@@ -21,6 +21,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import install_local_scheduler_startup
 from scripts.maintenance import manage_autonomy_service
@@ -114,7 +115,7 @@ def _run(args: SimpleNamespace) -> int:
         'after': after,
         'has_residue': has_residue,
     }
-    report_path = _resolve_path(root, str(args.report_path))
+    report_path = resolve_repo_path(root, str(args.report_path))
     _write_json(report_path, payload)
     emit_line(
         'Host runtime residue cleanup mode={0} residue={1} report={2}'.format(
@@ -132,21 +133,22 @@ def _run(args: SimpleNamespace) -> int:
 
 def _collect_state() -> Dict[str, object]:
     """Collect host runtime residue state."""
+    root = repo_root()
     status = manage_local_scheduler._collect_status(  # noqa: SLF001
-        lock_path=manage_local_scheduler._resolve_path(  # noqa: SLF001
-            repo_root(),
+        lock_path=resolve_repo_path(
+            root,
             str(manage_local_scheduler._DEFAULTS.lock_path),  # noqa: SLF001
         ),
-        stop_signal_path=manage_local_scheduler._resolve_path(  # noqa: SLF001
-            repo_root(),
+        stop_signal_path=resolve_repo_path(
+            root,
             str(manage_local_scheduler._DEFAULTS.stop_signal_path),  # noqa: SLF001
         ),
-        heartbeat_path=manage_local_scheduler._resolve_path(  # noqa: SLF001
-            repo_root(),
+        heartbeat_path=resolve_repo_path(
+            root,
             str(manage_local_scheduler._DEFAULTS.heartbeat_path),  # noqa: SLF001
         ),
-        state_path=manage_local_scheduler._resolve_path(  # noqa: SLF001
-            repo_root(),
+        state_path=resolve_repo_path(
+            root,
             str(manage_local_scheduler._DEFAULTS.state_path),  # noqa: SLF001
         ),
         scheduler_module=str(manage_local_scheduler._DEFAULTS.scheduler_module),  # noqa: SLF001
@@ -218,7 +220,7 @@ def _run_startup_check() -> Dict[str, object]:
     args.check = True
     args.remove = False
     code = int(install_local_scheduler_startup._run(args))  # noqa: SLF001
-    report_path = _resolve_path(repo_root(), str(args.report_path))
+    report_path = resolve_repo_path(repo_root(), str(args.report_path))
     payload: Dict[str, object] = {
         'exit_code': code,
         'registered': False,
@@ -245,14 +247,6 @@ def _run_startup_remove() -> Dict[str, object]:
     args.remove = True
     code = int(install_local_scheduler_startup._run(args))  # noqa: SLF001
     return {'action': 'install_local_scheduler_startup:remove', 'exit_code': code}
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _write_json(path: Path, payload: Dict[str, object]) -> None:

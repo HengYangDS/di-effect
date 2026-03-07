@@ -27,6 +27,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -275,14 +276,14 @@ def _run_cycle(args: SimpleNamespace) -> int:
     baseline_changed = _git_status_paths(root)
     baseline_diff_stats = _git_diff_numstat(root)
     selected_roles = _resolve_roles(str(args.phase).strip().lower())
-    artifact_root = _resolve_path(root, args.artifact_root)
+    artifact_root = resolve_repo_path(root, args.artifact_root)
     artifact_root.mkdir(parents=True, exist_ok=True)
-    decision_specs_path = _resolve_path(root, args.decision_specs_path)
-    verify_report_path = _resolve_path(root, args.verify_report_path)
-    cycle_report_path = _resolve_path(root, args.cycle_report_path)
-    events_log_path = _resolve_path(root, args.events_log_path)
-    memory_db_path = _resolve_path(root, args.memory_db_path)
-    memory_log_path = _resolve_path(root, args.memory_log_path)
+    decision_specs_path = resolve_repo_path(root, args.decision_specs_path)
+    verify_report_path = resolve_repo_path(root, args.verify_report_path)
+    cycle_report_path = resolve_repo_path(root, args.cycle_report_path)
+    events_log_path = resolve_repo_path(root, args.events_log_path)
+    memory_db_path = resolve_repo_path(root, args.memory_db_path)
+    memory_log_path = resolve_repo_path(root, args.memory_log_path)
 
     context = {
         'root': root,
@@ -924,14 +925,6 @@ def _truncate_text(value: str) -> str:
     if len(value) <= MAX_OUTPUT_CHARS:
         return value
     return value[:MAX_OUTPUT_CHARS] + '\n...[truncated]...'
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve repo-relative or absolute path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _utc_now() -> str:

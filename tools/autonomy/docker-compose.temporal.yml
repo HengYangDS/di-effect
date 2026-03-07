@@ -1,4 +1,4 @@
-name: di-effect-temporal-shadow
+name: di-effect-temporal
 
 x-autonomy-build: &autonomy-build
   image: di-effect-autonomy-gate:local
@@ -20,28 +20,28 @@ x-autonomy-common: &autonomy-common
   - ../../:/workspace
 
 x-temporal-worker-resources: &temporal-worker-resources
-  cpus: ${TEMPORAL_SHADOW_WORKER_CPUS:-1.00}
-  mem_limit: ${TEMPORAL_SHADOW_WORKER_MEM_LIMIT:-1g}
-  mem_reservation: ${TEMPORAL_SHADOW_WORKER_MEM_RESERVATION:-256m}
+  cpus: ${TEMPORAL_WORKER_CPUS:-1.00}
+  mem_limit: ${TEMPORAL_WORKER_MEM_LIMIT:-1g}
+  mem_reservation: ${TEMPORAL_WORKER_MEM_RESERVATION:-256m}
 
 services:
   temporal-postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${TEMPORAL_SHADOW_POSTGRES_USER:-temporal}
-      POSTGRES_PASSWORD: ${TEMPORAL_SHADOW_POSTGRES_PASSWORD:-temporal}
-      POSTGRES_DB: ${TEMPORAL_SHADOW_POSTGRES_DB:-temporal}
+      POSTGRES_USER: ${TEMPORAL_POSTGRES_USER:-temporal}
+      POSTGRES_PASSWORD: ${TEMPORAL_POSTGRES_PASSWORD:-temporal}
+      POSTGRES_DB: ${TEMPORAL_POSTGRES_DB:-temporal}
     healthcheck:
       test:
       - CMD-SHELL
-      - pg_isready -U ${TEMPORAL_SHADOW_POSTGRES_USER:-temporal}
+      - pg_isready -U ${TEMPORAL_POSTGRES_USER:-temporal}
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 10s
     volumes:
-    - temporal_shadow_postgres_data:/var/lib/postgresql/data
+    - temporal_postgres_data:/var/lib/postgresql/data
 
   temporal:
     image: temporalio/auto-setup:1.25.2
@@ -52,12 +52,12 @@ services:
     environment:
       DB: postgres12
       DB_PORT: 5432
-      POSTGRES_USER: ${TEMPORAL_SHADOW_POSTGRES_USER:-temporal}
-      POSTGRES_PWD: ${TEMPORAL_SHADOW_POSTGRES_PASSWORD:-temporal}
+      POSTGRES_USER: ${TEMPORAL_POSTGRES_USER:-temporal}
+      POSTGRES_PWD: ${TEMPORAL_POSTGRES_PASSWORD:-temporal}
       POSTGRES_SEEDS: temporal-postgres
       DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/docker.yaml
     ports:
-    - ${TEMPORAL_SHADOW_GRPC_PORT:-7233}:7233
+    - ${TEMPORAL_GRPC_PORT:-7233}:7233
 
   temporal-ui:
     image: temporalio/ui:2.30.3
@@ -67,11 +67,11 @@ services:
         condition: service_started
     environment:
       TEMPORAL_ADDRESS: temporal:7233
-      TEMPORAL_CORS_ORIGINS: ${TEMPORAL_SHADOW_UI_CORS_ORIGINS:-http://localhost:8233}
+      TEMPORAL_CORS_ORIGINS: ${TEMPORAL_UI_CORS_ORIGINS:-http://localhost:8233}
     ports:
-    - ${TEMPORAL_SHADOW_UI_PORT:-8233}:8080
+    - ${TEMPORAL_UI_PORT:-8233}:8080
 
-  temporal-shadow-worker:
+  temporal-worker:
     <<: [*autonomy-common, *temporal-worker-resources]
     depends_on:
       temporal:
@@ -82,11 +82,13 @@ services:
     - >-
       python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('temporalio') else 1)" ||
       pip install --user "temporalio>=1.8,<2";
-      python -m scripts.maintenance.run_temporal_shadow_worker
-      --address "${TEMPORAL_SHADOW_WORKER_ADDRESS:-temporal:7233}"
-      --namespace "${TEMPORAL_SHADOW_NAMESPACE:-default}"
-      --task-queue "${TEMPORAL_SHADOW_TASK_QUEUE:-di-effect-shadow}"
-      --activity-timeout-seconds "${TEMPORAL_SHADOW_ACTIVITY_TIMEOUT_SECONDS:-1800}"
+      python -m scripts.maintenance.run_temporal_worker
+      --address "${TEMPORAL_WORKER_ADDRESS:-temporal:7233}"
+      --namespace "${TEMPORAL_NAMESPACE:-default}"
+      --task-queue "${TEMPORAL_TASK_QUEUE:-di-effect-command}"
+      --activity-timeout-seconds "${TEMPORAL_ACTIVITY_TIMEOUT_SECONDS:-1800}"
 
 volumes:
-  temporal_shadow_postgres_data: {}
+  temporal_postgres_data: {}
+
+

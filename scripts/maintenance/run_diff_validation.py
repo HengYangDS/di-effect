@@ -23,6 +23,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -104,7 +105,7 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Run diff validation commands and emit report."""
     root = repo_root()
-    report_path = _resolve_path(root, str(args.report_path))
+    report_path = resolve_repo_path(root, str(args.report_path))
     steps: List[Dict[str, object]] = []
     if bool(args.run_policy):
         command = [sys.executable, '-m', 'scripts.run.run_policy']
@@ -150,14 +151,6 @@ def _exec_step(*, root: Path, name: str, command: List[str]) -> Dict[str, object
         'stdout': _truncate(result.stdout or ''),
         'stderr': _truncate(result.stderr or ''),
     }
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _truncate(value: str, *, limit: int = 3000) -> str:

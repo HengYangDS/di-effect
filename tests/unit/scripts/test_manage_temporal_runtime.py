@@ -1,4 +1,4 @@
-"""Tests for scripts.maintenance.manage_temporal_shadow."""
+"""Tests for scripts.maintenance.manage_temporal_runtime."""
 
 # ============================================================================
 # Imports
@@ -7,7 +7,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from scripts.maintenance import manage_temporal_shadow as module
+from scripts.maintenance import manage_temporal_runtime as module
 
 # ============================================================================
 # Tests
@@ -20,7 +20,7 @@ def test_resolve_required_services_includes_defaults() -> None:
     assert 'custom' in services
     assert 'temporal-postgres' in services
     assert 'temporal-ui' in services
-    assert 'temporal-shadow-worker' in services
+    assert 'temporal-worker' in services
 
 
 def test_collect_status_aggregates_running_and_healthy(monkeypatch) -> None:
@@ -41,7 +41,7 @@ def test_collect_status_aggregates_running_and_healthy(monkeypatch) -> None:
             'temporal-postgres',
             'temporal',
             'temporal-ui',
-            'temporal-shadow-worker',
+            'temporal-worker',
         ],
         timeout_seconds=10,
     )
@@ -108,12 +108,12 @@ def test_dispatch_start_fails_when_required_services_not_ready(monkeypatch, tmp_
             'temporal-postgres',
             'temporal',
             'temporal-ui',
-            'temporal-shadow-worker',
+            'temporal-worker',
         ],
         timeout_seconds=5,
     )
     assert payload['exit_code'] == 1
-    assert payload['issues'] == ['temporal_shadow_start_not_ready']
+    assert payload['issues'] == ['temporal_start_not_ready']
 
 
 def test_run_returns_nonzero_when_doctor_report_unhealthy(monkeypatch, tmp_path: Path) -> None:
@@ -148,9 +148,9 @@ def test_run_returns_nonzero_when_doctor_report_unhealthy(monkeypatch, tmp_path:
         compose_file='docker-compose.yml',
         env_file='',
         project_name='demo',
-        required_services='temporal-postgres,temporal,temporal-ui,temporal-shadow-worker',
-        report_path='temporal-shadow-report.json',
-        dispatch_report_path='temporal-shadow-dispatch.jsonl',
+        required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
+        report_path='temporal-report.json',
+        dispatch_report_path='temporal-dispatch.jsonl',
         max_dispatch_rows=50,
         docker_timeout_seconds=10,
         require_running=True,
@@ -219,7 +219,9 @@ def test_collect_dispatch_summary_counts_submission_and_status(monkeypatch, tmp_
     assert summary['workflow_status_counts'] == {'Completed': 1}
 
 
-def test_run_doctor_fails_when_running_workflow_threshold_exceeded(monkeypatch, tmp_path: Path) -> None:
+def test_run_doctor_fails_when_running_workflow_threshold_exceeded(
+    monkeypatch, tmp_path: Path
+) -> None:
     compose_file = tmp_path / 'docker-compose.yml'
     compose_file.write_text('services: {}\n', encoding='utf-8')
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -258,9 +260,9 @@ def test_run_doctor_fails_when_running_workflow_threshold_exceeded(monkeypatch, 
         compose_file='docker-compose.yml',
         env_file='',
         project_name='demo',
-        required_services='temporal-postgres,temporal,temporal-ui,temporal-shadow-worker',
-        report_path='temporal-shadow-report.json',
-        dispatch_report_path='temporal-shadow-dispatch.jsonl',
+        required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
+        report_path='temporal-report.json',
+        dispatch_report_path='temporal-dispatch.jsonl',
         max_dispatch_rows=50,
         max_running_workflows=1,
         max_submission_failure_rate=0.5,
@@ -297,7 +299,7 @@ def test_run_doctor_fails_when_submission_failure_rate_exceeded(
             'rows_analyzed': 3,
             'submitted_count': 1,
             'submission_failure_count': 2,
-            'submission_failure_reasons': {'temporal_shadow_submit_failed': 2},
+            'submission_failure_reasons': {'temporal_submit_failed': 2},
             'workflow_status_counts': {'Completed': 1},
         },
     )
@@ -315,9 +317,9 @@ def test_run_doctor_fails_when_submission_failure_rate_exceeded(
         compose_file='docker-compose.yml',
         env_file='',
         project_name='demo',
-        required_services='temporal-postgres,temporal,temporal-ui,temporal-shadow-worker',
-        report_path='temporal-shadow-report.json',
-        dispatch_report_path='temporal-shadow-dispatch.jsonl',
+        required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
+        report_path='temporal-report.json',
+        dispatch_report_path='temporal-dispatch.jsonl',
         max_dispatch_rows=50,
         max_running_workflows=10,
         max_submission_failure_rate=0.4,

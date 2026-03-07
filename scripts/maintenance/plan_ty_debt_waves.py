@@ -29,6 +29,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -135,7 +136,7 @@ def _run(args: SimpleNamespace) -> int:
         return 1
 
     root = repo_root()
-    baseline_path = _resolve_path(root, str(args.baseline))
+    baseline_path = resolve_repo_path(root, str(args.baseline))
     if not baseline_path.exists():
         emit_line(f'Ty baseline not found: {baseline_path.as_posix()}')
         return 1
@@ -163,8 +164,8 @@ def _run(args: SimpleNamespace) -> int:
     rendered_json = json.dumps(report, indent=2, ensure_ascii=False) + '\n'
     rendered_md = _render_markdown(report)
 
-    json_path = _resolve_path(root, str(args.output_json))
-    md_path = _resolve_path(root, str(args.output_md))
+    json_path = resolve_repo_path(root, str(args.output_json))
+    md_path = resolve_repo_path(root, str(args.output_md))
     if args.check:
         return _check_outputs(
             json_path=json_path,
@@ -180,12 +181,6 @@ def _run(args: SimpleNamespace) -> int:
     emit_line(f'Ty baseline wave plan JSON: {json_path.as_posix()}')
     emit_line(f'Ty baseline wave plan MD: {md_path.as_posix()}')
     return 0
-
-
-def _resolve_path(root: Path, raw: str) -> Path:
-    """Resolve path against repository root."""
-    candidate = Path(raw)
-    return candidate if candidate.is_absolute() else (root / candidate).resolve()
 
 
 def _load_diagnostics(path: Path) -> Optional[List[Dict[str, Any]]]:

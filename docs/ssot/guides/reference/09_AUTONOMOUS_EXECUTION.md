@@ -124,37 +124,11 @@ Canonical scheduler command:
 python -m scripts.maintenance.run_local_scheduler --profile daily --cycle-phase full --verify-mode fast
 ```
 
-Canonical startup installer command:
+Policy note:
 
-```bash
-python -m scripts.maintenance.install_local_scheduler_startup --apply
-```
-
-Canonical runtime lifecycle commands:
-
-```bash
-# explicit start
-python -m scripts.maintenance.manage_local_scheduler start
-
-# explicit stop (graceful stop signal, then force-kill fallback)
-python -m scripts.maintenance.manage_local_scheduler stop
-
-# runtime health/status
-python -m scripts.maintenance.manage_local_scheduler status --require-running --require-healthy
-
-# explicit orphan reaping for scheduler-signature processes
-python -m scripts.maintenance.manage_local_scheduler reap-orphans --force
-```
-
-Unified control-plane command (recommended):
-
-```bash
-# one command for lifecycle/startup/doctor/recover
-python -m scripts.maintenance.manage_autonomy_service doctor --require-running --require-healthy --strict-audit
-
-# orphan-free governance (enabled by default)
-python -m scripts.maintenance.manage_autonomy_service doctor --require-orphan-free --strict-audit
-```
+- `install_local_scheduler_startup --apply` is blocked by Docker FIRST policy.
+- `schedule_autonomous_evolve --apply` is blocked permanently.
+- Host scheduler ownership is cleanup-only (`--check`/`--remove`).
 
 Unified runtime control-plane (docker-only, required for unattended service mode):
 
@@ -164,6 +138,13 @@ python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
 python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
 python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
 python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
+```
+
+Temporal runtime control-plane (required when temporal primary is enabled):
+
+```bash
+python -m scripts.maintenance.manage_temporal_runtime start
+python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-dispatch-rows 100
 ```
 
 Docker runtime substrate:
@@ -215,11 +196,12 @@ Unified governance baseline (explicit service semantics):
 - `audit_process_lifecycle --strict` is the repository-wide gate for unmanaged high-severity
   detached-background process risks.
 - Recommended operator surface:
-  `manage_autonomy_service start|stop|status|reap-orphans|enable-startup|disable-startup|doctor|recover`.
+  `manage_autonomy_service start|stop|status|reap-orphans|doctor|recover`
+  (startup enable paths are blocked by Docker FIRST policy).
 - Legacy Windows autonomous tasks (`di-effect-autonomous-*`) are not a runtime service. They are
   treated as migration residue only; `doctor` flags them and `recover` attempts disable cleanup.
-  `schedule_autonomous_evolve` is reserved for `--check/--remove` cleanup, and `--apply` is blocked
-  unless explicitly opted in with `--allow-legacy-apply`.
+  `schedule_autonomous_evolve` is reserved for `--check/--remove` cleanup; `--apply` is
+  permanently blocked.
 
 Windows (Task Scheduler at logon):
 

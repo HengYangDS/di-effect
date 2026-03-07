@@ -22,6 +22,8 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -169,9 +171,9 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Assess Temporal migration suitability and write report."""
     root = repo_root()
-    report_path = _resolve_path(root, str(args.report_path))
-    doctor_report_path = _resolve_optional_path(root, str(args.doctor_report_path))
-    scheduler_runs_path = _resolve_optional_path(
+    report_path = resolve_repo_path(root, str(args.report_path))
+    doctor_report_path = resolve_optional_repo_path(root, str(args.doctor_report_path))
+    scheduler_runs_path = resolve_optional_repo_path(
         root, str(getattr(args, 'scheduler_runs_path', ''))
     )
     doctor_state = _load_doctor_state(doctor_report_path)
@@ -240,7 +242,7 @@ def _run(args: SimpleNamespace) -> int:
     doctor_ready = bool(doctor_state.get('ready'))
 
     recommendation = (
-        'migrate_to_temporal_shadow' if doctor_ready and threshold_met else 'remain_on_apscheduler'
+        'migrate_to_temporal' if doctor_ready and threshold_met else 'remain_on_apscheduler'
     )
     reasons = []
     if not doctor_ready:
@@ -264,11 +266,9 @@ def _run(args: SimpleNamespace) -> int:
         'minimum_positive_signals': threshold,
         'threshold_met': threshold_met,
         'recommendation': recommendation,
-        'migrate_now': bool(recommendation == 'migrate_to_temporal_shadow'),
+        'migrate_now': bool(recommendation == 'migrate_to_temporal'),
         'reasons': reasons,
-        'next_phase': 'T1_shadow'
-        if recommendation == 'migrate_to_temporal_shadow'
-        else 'P0_hardening',
+        'next_phase': 'T1_shadow' if recommendation == 'migrate_to_temporal' else 'P0_hardening',
     }
     _write_json(report_path, payload)
     emit_line(
@@ -488,22 +488,6 @@ def _signal_sources(*, manual: bool, auto: bool) -> List[str]:
     if auto:
         sources.append('auto')
     return sources
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
-
-
-def _resolve_optional_path(root: Path, value: str) -> Optional[Path]:
-    """Resolve optional path value."""
-    text = str(value).strip()
-    if not text:
-        return None
-    return _resolve_path(root, text)
 
 
 def _read_json(path: Path) -> object:

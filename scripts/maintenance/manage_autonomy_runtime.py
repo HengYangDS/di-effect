@@ -27,6 +27,8 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import manage_autonomy_service
 
@@ -36,8 +38,7 @@ from scripts.maintenance import manage_autonomy_service
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _CORE_ACTIONS = {'start', 'stop', 'restart', 'status', 'doctor', 'recover', 'reap-orphans'}
-_STARTUP_ACTIONS = {'enable-startup', 'disable-startup', 'startup-status'}
-VALID_ACTIONS = frozenset(_CORE_ACTIONS | _STARTUP_ACTIONS)
+VALID_ACTIONS = frozenset(_CORE_ACTIONS)
 VALID_RUNTIMES = frozenset({'auto', 'docker'})
 _DEFAULT_GATE_SERVICES = ('gate-dev', 'gate-ci', 'gate-docs', 'gate-security')
 _DEFAULT_REQUIRED_SERVICES = ('runtime', *_DEFAULT_GATE_SERVICES)
@@ -174,25 +175,22 @@ def _run(args: SimpleNamespace) -> int:
     runtime_requested = str(args.runtime).strip().lower()
     if action not in VALID_ACTIONS:
         raise typer.BadParameter(
-            'action must be one of: start, stop, restart, status, doctor, recover, reap-orphans, enable-startup, disable-startup, startup-status'
+            'action must be one of: start, stop, restart, status, doctor, recover, reap-orphans'
         )
     if runtime_requested not in VALID_RUNTIMES:
         raise typer.BadParameter('runtime must be one of: auto, docker')
 
     root = repo_root()
-    compose_file = _resolve_path(root, str(args.compose_file))
-    env_file = _resolve_optional_path(root, str(args.env_file))
-    report_path = _resolve_path(root, str(args.report_path))
-    state_path = _resolve_path(root, str(args.state_path))
+    compose_file = resolve_repo_path(root, str(args.compose_file))
+    env_file = resolve_optional_repo_path(root, str(args.env_file))
+    report_path = resolve_repo_path(root, str(args.report_path))
+    state_path = resolve_repo_path(root, str(args.state_path))
     required_services = _resolve_required_services(
         primary_service=str(args.service_name),
         raw=getattr(args, 'required_services', ''),
     )
     docker_probe = _probe_docker(timeout_seconds=int(args.docker_timeout_seconds))
-    runtime_selected, fallback_reason = _resolve_runtime(
-        action=action,
-        docker_probe=docker_probe,
-    )
+    runtime_selected, fallback_reason = _resolve_runtime(docker_probe=docker_probe)
 
     result = _dispatch_action(
         root=root,
@@ -250,6 +248,16 @@ def _run(args: SimpleNamespace) -> int:
             exit_code = max(exit_code, 1)
     if (
         action == 'doctor'
+        and bool(args.require_orphan_free)
+        and (bool(local_status.get('running')) or int(local_status.get('orphan_count') or 0) > 0)
+    ):
+        issues.append('host_local_scheduler_residue_detected')
+        exit_code = max(exit_code, 1)
+    if action == 'doctor' and bool(args.require_startup):
+        issues.append('host_startup_registration_forbidden_docker_only_policy')
+        exit_code = max(exit_code, 1)
+    if (
+        action == 'doctor'
         and runtime_selected == 'docker'
         and bool(args.require_ci_emulation)
         and bool(docker_status.get('running'))
@@ -285,6 +293,7 @@ def _run(args: SimpleNamespace) -> int:
         'docker_status': docker_status,
         'docker_ci_toolchain': docker_ci_toolchain,
         'host_windows_scheduler_tasks': host_windows_scheduler_tasks,
+        'docker_only_policy_enforced': True,
     }
     _write_json(report_path, payload)
     _write_json(
@@ -314,13 +323,9 @@ def _run(args: SimpleNamespace) -> int:
 
 def _resolve_runtime(
     *,
-    action: str,
     docker_probe: Dict[str, object],
 ) -> Tuple[str, str]:
-    """Resolve selected runtime and fallback reason."""
-    if action in _STARTUP_ACTIONS:
-        return 'local', 'startup_actions_are_host_local_only'
-
+    """Resolve selected runtime and fallback reason under Docker-only policy."""
     if bool(docker_probe.get('available')):
         return 'docker', ''
     return 'docker', str(docker_probe.get('reason') or 'docker_unavailable')
@@ -350,31 +355,6 @@ def _dispatch_action(  # noqa: PLR0913
             'details': {'docker_probe': docker_probe},
         }
 
-    if runtime_selected == 'local':
-        if action not in _STARTUP_ACTIONS:
-            return {
-                'exit_code': 1,
-                'issues': ['local_runtime_forbidden_docker_only_policy'],
-                'details': {
-                    'action': action,
-                    'runtime_selected': runtime_selected,
-                    'runtime_requested': runtime_requested,
-                },
-            }
-        if (
-            bool(args.exclusive)
-            and action in {'start', 'restart'}
-            and bool(docker_probe.get('available'))
-        ):
-            _docker_down(
-                root=root,
-                compose_file=compose_file,
-                env_file=env_file,
-                project_name=str(args.project_name),
-                timeout_seconds=int(args.docker_timeout_seconds),
-            )
-        return _dispatch_local(action=action, args=args)
-
     return _dispatch_docker(
         root=root,
         action=action,
@@ -389,26 +369,6 @@ def _dispatch_action(  # noqa: PLR0913
         args=args,
         runtime_requested=runtime_requested,
     )
-
-
-def _dispatch_local(*, action: str, args: SimpleNamespace) -> Dict[str, object]:
-    """Dispatch action to existing local autonomy control-plane."""
-    defaults = dict(vars(manage_autonomy_service._DEFAULTS))  # noqa: SLF001
-    local_args = SimpleNamespace(**defaults)
-    local_args.action = action
-    local_args.scheduler_args = str(args.scheduler_args)
-    local_args.python_executable = str(args.python_executable)
-    local_args.platform = str(args.platform)
-    local_args.max_heartbeat_age_seconds = int(args.max_heartbeat_age_seconds)
-    local_args.require_running = bool(args.require_running)
-    local_args.require_healthy = bool(args.require_healthy)
-    local_args.require_orphan_free = bool(args.require_orphan_free)
-    local_args.require_startup = bool(args.require_startup)
-    local_args.strict_audit = bool(args.strict_audit)
-    local_args.cleanup_mcp = bool(args.cleanup_mcp)
-    local_args.force = bool(args.force)
-    code = int(manage_autonomy_service._run(local_args))  # noqa: SLF001
-    return {'exit_code': code, 'issues': [] if code == 0 else ['local_control_plane_failed']}
 
 
 def _dispatch_docker(  # noqa: PLR0913
@@ -433,9 +393,6 @@ def _dispatch_docker(  # noqa: PLR0913
             'issues': ['compose_file_missing'],
             'details': {'compose_file': str(compose_file), 'requested_runtime': runtime_requested},
         }
-
-    if action in _STARTUP_ACTIONS:
-        return _dispatch_local(action=action, args=args)
 
     lifecycle_actions = {'start', 'stop', 'restart', 'recover'}
     if action in lifecycle_actions and not compose_available:
@@ -1308,22 +1265,6 @@ def _safe_run_command(
         'stdout': str(result.stdout or ''),
         'stderr': str(result.stderr or ''),
     }
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
-
-
-def _resolve_optional_path(root: Path, value: str) -> Optional[Path]:
-    """Resolve optional path."""
-    text = str(value).strip()
-    if not text:
-        return None
-    return _resolve_path(root, text)
 
 
 def _write_json(path: Path, payload: Dict[str, object]) -> None:

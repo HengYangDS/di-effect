@@ -23,6 +23,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -107,10 +108,10 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Execute recommendation generation."""
     root = repo_root()
-    opportunities = _load_json(_resolve_path(root, str(args.opportunities_path))).get(
+    opportunities = _load_json(resolve_repo_path(root, str(args.opportunities_path))).get(
         'opportunities'
     )
-    graph = _load_json(_resolve_path(root, str(args.graph_index_path)))
+    graph = _load_json(resolve_repo_path(root, str(args.graph_index_path)))
     rows = _build_recommendations(
         opportunities=opportunities if isinstance(opportunities, list) else [],
         graph=graph,
@@ -119,14 +120,14 @@ def _run(args: SimpleNamespace) -> int:
     payload = {
         'generated_at': _utc_now(),
         'inputs': {
-            'opportunities_path': str(_resolve_path(root, str(args.opportunities_path))),
-            'graph_index_path': str(_resolve_path(root, str(args.graph_index_path))),
+            'opportunities_path': str(resolve_repo_path(root, str(args.opportunities_path))),
+            'graph_index_path': str(resolve_repo_path(root, str(args.graph_index_path))),
         },
         'total': len(rows),
         'items': rows,
     }
-    output_json = _resolve_path(root, str(args.output_json_path))
-    output_markdown = _resolve_path(root, str(args.output_markdown_path))
+    output_json = resolve_repo_path(root, str(args.output_json_path))
+    output_markdown = resolve_repo_path(root, str(args.output_markdown_path))
     output_json.parent.mkdir(parents=True, exist_ok=True)
     output_markdown.parent.mkdir(parents=True, exist_ok=True)
     output_json.write_text(
@@ -311,14 +312,6 @@ def _load_json(path: Path) -> Dict[str, object]:
     if isinstance(payload, dict):
         return payload
     return {}
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _utc_now() -> str:

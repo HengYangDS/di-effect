@@ -33,6 +33,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from scripts.generate import generate_resource_registry as registry_tool
 
@@ -596,14 +597,6 @@ def health(
 # ============================================================================
 
 
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve a path value relative to the repo root."""
-    candidate = Path(value)
-    if candidate.is_absolute():
-        return candidate
-    return (root / candidate).resolve()
-
-
 def _load_manifest(pack_dir: Path) -> dict:
     """Load a pack manifest from TOML or JSON.
 
@@ -757,7 +750,7 @@ def _write_payload(path: Path, payload: dict, *, kind: str) -> None:
 def _resolve_pack_sources_path(root: Path, value: Optional[str]) -> Path:
     """Resolve the pack sources file path."""
     if value:
-        return _resolve_path(root, value)
+        return resolve_repo_path(root, value)
     return (root / PACK_SOURCES_DEFAULT).resolve()
 
 
@@ -846,7 +839,7 @@ def _build_relpath(args: SimpleNamespace, scripts_root: str) -> str:
 def _run_add(args: SimpleNamespace) -> int:
     """Execute the resource add workflow."""
     root = repo_root()
-    packs_root = _resolve_path(root, args.packs_root)
+    packs_root = resolve_repo_path(root, args.packs_root)
     pack_dir = packs_root / args.pack
     if not pack_dir.exists():
         emit_line(f'Pack not found: {pack_dir}')
@@ -883,7 +876,7 @@ def _run_add(args: SimpleNamespace) -> int:
 def _run_init_pack(args: SimpleNamespace) -> int:
     """Execute the pack initialization workflow."""
     root = repo_root()
-    packs_root = _resolve_path(root, args.packs_root)
+    packs_root = resolve_repo_path(root, args.packs_root)
     pack_dir = packs_root / args.name
     if pack_dir.exists() and not args.overwrite:
         emit_line(f'Pack already exists: {pack_dir}')
@@ -893,7 +886,7 @@ def _run_init_pack(args: SimpleNamespace) -> int:
     (pack_dir / scripts_root).mkdir(parents=True, exist_ok=True)
 
     types = args.types or [SQL_RESOURCE_TYPE, DDB_RESOURCE_TYPE, 'data', 'schema', 'template']
-    registry_path = _resolve_path(root, args.registry)
+    registry_path = resolve_repo_path(root, args.registry)
     registry_rel = Path(os.path.relpath(registry_path, pack_dir)).as_posix()
     manifest_payload = {
         'schema_version': 1,
@@ -932,7 +925,7 @@ def _run_init_pack(args: SimpleNamespace) -> int:
 def _resolve_metadata_path(root: Path, packs_root: Path, args: SimpleNamespace) -> Optional[Path]:
     """Resolve the metadata file path for a pack."""
     if args.path:
-        return _resolve_path(root, args.path)
+        return resolve_repo_path(root, args.path)
     pack_dir = packs_root / args.pack
     if not pack_dir.exists():
         emit_line(f'Pack not found: {pack_dir}')
@@ -994,7 +987,7 @@ def _apply_metadata_updates(override: dict, args: SimpleNamespace) -> Optional[s
 def _run_metadata(args: SimpleNamespace) -> int:
     """Execute the metadata update workflow."""
     root = repo_root()
-    packs_root = _resolve_path(root, args.packs_root)
+    packs_root = resolve_repo_path(root, args.packs_root)
     metadata_path = _resolve_metadata_path(root, packs_root, args)
     if metadata_path is None:
         return 1
@@ -1137,7 +1130,7 @@ def _run_audit(args: SimpleNamespace) -> int:
     if not path_value:
         emit_line('ERROR: audit path not provided and DI_EFFECT_RESOURCE_AUDIT_PATH not set.')
         return 1
-    path = _resolve_path(root, path_value)
+    path = resolve_repo_path(root, path_value)
     if not path.exists():
         emit_line(f'ERROR: audit file not found: {path}')
         return 1

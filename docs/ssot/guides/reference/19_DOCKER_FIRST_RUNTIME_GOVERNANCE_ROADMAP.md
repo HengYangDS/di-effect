@@ -41,7 +41,7 @@ Operator shortcuts:
 
 - `just autonomy-up-all` (start + doctor for all required services).
 - `just temporal-assess` (auto-signal migration assessment).
-- `just temporal-shadow-start` / `just temporal-shadow-doctor` (T1 shadow stack lifecycle).
+- `just temporal-start` / `just temporal-doctor` (T1 shadow stack lifecycle).
 
 Runtime process inventory (container):
 
@@ -51,9 +51,9 @@ Runtime process inventory (container):
   - `python -m scripts.maintenance.run_autonomous_if_dirty --once --profile daily --continue-on-failure`
   - `python -m scripts.maintenance.autonomous_evolve --profile daily --commit ...`
   - policy/check runners spawned by evolve lanes (for example `scripts/run/run_policy.py --fast`).
-- Temporal shadow worker inventory (container):
+- Temporal worker inventory (container):
   - PID 1: container init + worker entrypoint.
-  - PID 7: `python -m scripts.maintenance.run_temporal_shadow_worker --address temporal:7233 ...`.
+  - PID 7: `python -m scripts.maintenance.run_temporal_worker --address temporal:7233 ...`.
 
 Scheduler jobs (current):
 
@@ -65,7 +65,7 @@ Scheduler jobs (current):
 - Temporal primary offload lane scope:
   `single_agent_cycle,single_agent_cycle_once,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance`.
 - Temporal dispatch evidence path:
-  `var/artifacts/autonomy/temporal_shadow_dispatch.jsonl`.
+  `var/artifacts/autonomy/temporal_dispatch.jsonl`.
 - Read-only shadow mode remains available only for parity/debug sampling.
 
 ---

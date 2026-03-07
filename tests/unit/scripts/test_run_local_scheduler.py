@@ -182,7 +182,7 @@ def test_run_cycle_once_writes_report(monkeypatch, tmp_path: Path):
         args=args,
         report_path=report_path,
         heartbeat_path=heartbeat_path,
-        temporal_shadow_report_path=tmp_path / 'var' / 'artifacts' / 'autonomy' / 'shadow.jsonl',
+        temporal_report_path=tmp_path / 'var' / 'artifacts' / 'autonomy' / 'temporal.jsonl',
     )
     assert code == 0
     assert report_path.exists()
@@ -315,7 +315,7 @@ def test_scheduler_learning_job_runs_memory_maintenance(monkeypatch, tmp_path: P
         report_path=tmp_path / 'report.jsonl',
         state_path=tmp_path / 'state.json',
         jobstore_path=tmp_path / 'jobs.sqlite',
-        temporal_shadow_report_path=tmp_path / 'shadow.jsonl',
+        temporal_report_path=tmp_path / 'temporal.jsonl',
     )
     assert exit_code == 0
     assert scheduled_jobs
@@ -323,28 +323,28 @@ def test_scheduler_learning_job_runs_memory_maintenance(monkeypatch, tmp_path: P
     assert any(item['name'] == 'learning_memory_maintenance' for item in captured)
 
 
-def test_should_dispatch_temporal_shadow_uses_enabled_job_set():
+def test_should_dispatch_temporal_uses_enabled_job_set():
     args = SimpleNamespace(
-        temporal_shadow_enabled=True,
-        temporal_shadow_jobs='dirty_poll,learning_tune',
+        temporal_enabled=True,
+        temporal_jobs='dirty_poll,learning_tune',
     )
-    assert scheduler._should_dispatch_temporal_shadow(args=args, job_name='dirty_poll')  # noqa: SLF001
-    assert not scheduler._should_dispatch_temporal_shadow(  # noqa: SLF001
+    assert scheduler._should_dispatch_temporal(args=args, job_name='dirty_poll')  # noqa: SLF001
+    assert not scheduler._should_dispatch_temporal(  # noqa: SLF001
         args=args,
         job_name='single_agent_cycle',
     )
 
 
-def test_submit_temporal_shadow_workflow_handles_missing_temporalio(monkeypatch):
+def test_submit_temporal_workflow_handles_missing_temporalio(monkeypatch):
     def _raise_import(coro):  # noqa: ANN001
         coro.close()
         raise ImportError('temporalio missing')
 
     monkeypatch.setattr(scheduler, '_run_async', _raise_import)
-    payload = scheduler._submit_temporal_shadow_workflow(  # noqa: SLF001
+    payload = scheduler._submit_temporal_workflow(  # noqa: SLF001
         address='host.docker.internal:7233',
         namespace='default',
-        task_queue='di-effect-shadow',
+        task_queue='di-effect-command',
         job_name='dirty_poll',
         command=['python', '-m', 'scripts.maintenance.run_autonomous_if_dirty', '--once'],
         execution_timeout_seconds=300,
@@ -355,71 +355,20 @@ def test_submit_temporal_shadow_workflow_handles_missing_temporalio(monkeypatch)
     assert payload['reason'] == 'temporalio_unavailable'
 
 
-def test_rewrite_temporal_shadow_command_adds_dry_run_for_dirty_poll():
-    command, rewrites = scheduler._rewrite_temporal_shadow_command(  # noqa: SLF001
-        job_name='dirty_poll',
-        command=[
-            'python',
-            '-m',
-            'scripts.maintenance.run_autonomous_if_dirty',
-            '--once',
-        ],
-        read_only=True,
-    )
-    assert '--dry-run' in command
-    assert 'append:--dry-run' in rewrites
-
-
-def test_rewrite_temporal_shadow_command_can_disable_read_only():
-    original = [
-        'python',
-        '-m',
-        'scripts.maintenance.run_autonomous_if_dirty',
-        '--once',
-    ]
-    command, rewrites = scheduler._rewrite_temporal_shadow_command(  # noqa: SLF001
-        job_name='dirty_poll',
-        command=original,
-        read_only=False,
-    )
-    assert command == original
-    assert rewrites == []
-
-
-def test_rewrite_temporal_shadow_command_sets_shadow_output_for_learning_tune():
-    command, rewrites = scheduler._rewrite_temporal_shadow_command(  # noqa: SLF001
-        job_name='learning_tune',
-        command=[
-            'python',
-            '-m',
-            'scripts.maintenance.tune_skill_opportunity_weights',
-            '--profile',
-            'unattended',
-        ],
-        read_only=True,
-    )
-    assert '--output-json' in command
-    assert 'var/artifacts/skills/opportunity_weights.shadow.json' in command
-    assert 'append:--output-json' in rewrites
-
-
-def test_guarded_runtime_run_offloads_temporal_primary_and_skips_local_execution(
+def test_guarded_runtime_run_offloads_temporal_and_skips_local_execution(
     monkeypatch, tmp_path: Path
 ):
     report_path = tmp_path / 'scheduler_runs.jsonl'
     state_path = tmp_path / 'scheduler_state.json'
-    shadow_path = tmp_path / 'temporal_shadow_dispatch.jsonl'
+    temporal_path = tmp_path / 'temporal_dispatch.jsonl'
     args = SimpleNamespace(
-        temporal_primary_enabled=True,
-        temporal_primary_jobs='dirty_poll',
-        temporal_shadow_enabled=False,
-        temporal_shadow_jobs='',
-        temporal_shadow_read_only=True,
-        temporal_shadow_address='host.docker.internal:7233',
-        temporal_shadow_namespace='default',
-        temporal_shadow_task_queue='di-effect-shadow',
-        temporal_shadow_execution_timeout_seconds=600,
-        temporal_shadow_start_timeout_seconds=5,
+        temporal_enabled=True,
+        temporal_jobs='dirty_poll',
+        temporal_address='host.docker.internal:7233',
+        temporal_namespace='default',
+        temporal_task_queue='di-effect-command',
+        temporal_execution_timeout_seconds=600,
+        temporal_start_timeout_seconds=5,
     )
     health = {
         'consecutive_failures': 0,
@@ -439,16 +388,18 @@ def test_guarded_runtime_run_offloads_temporal_primary_and_skips_local_execution
         health=health,
         control={'stop_requested': False},
         scheduler=None,
-        temporal_shadow_report_path=shadow_path,
+        temporal_report_path=temporal_path,
     )
     monkeypatch.setattr(
         scheduler,
         '_run_job_command',
-        lambda **_kwargs: (_ for _ in ()).throw(AssertionError('local execution should be skipped')),
+        lambda **_kwargs: (_ for _ in ()).throw(
+            AssertionError('local execution should be skipped')
+        ),
     )
     monkeypatch.setattr(
         scheduler,
-        '_submit_temporal_shadow_workflow',
+        '_submit_temporal_workflow',
         lambda **_kwargs: {'submitted': True, 'workflow_id': 'wf-primary-1'},
     )
     result = scheduler._guarded_runtime_run(  # noqa: SLF001
@@ -456,7 +407,9 @@ def test_guarded_runtime_run_offloads_temporal_primary_and_skips_local_execution
         command=['python', '-m', 'scripts.maintenance.run_autonomous_if_dirty', '--once'],
     )
     scheduler._clear_scheduler_runtime()  # noqa: SLF001
-    assert result['status'] == 'offloaded_temporal_primary'
+    assert result['status'] == 'offloaded_temporal'
     assert int(result['exit_code']) == 0
-    rows = [json.loads(line) for line in report_path.read_text(encoding='utf-8').splitlines() if line]
-    assert rows[0]['status'] == 'offloaded_temporal_primary'
+    rows = [
+        json.loads(line) for line in report_path.read_text(encoding='utf-8').splitlines() if line
+    ]
+    assert rows[0]['status'] == 'offloaded_temporal'

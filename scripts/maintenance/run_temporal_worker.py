@@ -1,4 +1,4 @@
-"""Run Temporal shadow worker for APScheduler-to-Temporal dual-run."""
+"""Run Temporal command worker for autonomous scheduler dispatch."""
 
 # ============================================================================
 # Imports
@@ -41,7 +41,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     address='temporal:7233',
     namespace='default',
-    task_queue='di-effect-shadow',
+    task_queue='di-effect-command',
     activity_timeout_seconds=1800,
     execution_result_char_limit=3000,
 )
@@ -55,7 +55,7 @@ _WORKER_RUNTIME: Dict[str, Any] = {
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run Temporal shadow worker.', add_completion=False)
+app = typer.Typer(help='Run Temporal worker.', add_completion=False)
 
 
 @app.command()
@@ -78,7 +78,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    """Run Temporal shadow worker."""
+    """Run Temporal worker."""
     args = SimpleNamespace(
         address=address,
         namespace=namespace,
@@ -103,7 +103,7 @@ def run(
 
 
 def _run_shell_command_activity_impl(payload: Dict[str, Any]) -> Dict[str, Any]:
-    """Execute submitted shell command for shadow parity."""
+    """Execute submitted shell command payload."""
     command = _normalize_command(payload.get('command'))
     started_at = _utc_now()
     if not command:
@@ -135,9 +135,9 @@ def _run_shell_command_activity_impl(payload: Dict[str, Any]) -> Dict[str, Any]:
 
 if _temporal_activity is not None:  # pragma: no branch - availability switch
 
-    @_temporal_activity.defn(name='di-effect.shadow.run_shell_command')
+    @_temporal_activity.defn(name='di-effect.run_shell_command')
     async def run_shell_command_activity(payload: Dict[str, Any]) -> Dict[str, Any]:
-        """Temporal activity wrapper for shadow command execution."""
+        """Temporal activity wrapper for command execution."""
         return await _run_in_thread(_run_shell_command_activity_impl, payload)
 
 else:
@@ -150,13 +150,13 @@ else:
 
 if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
-    @_temporal_workflow.defn(name='di-effect.shadow.command')
-    class ShadowCommandWorkflow:
-        """Temporal workflow for shadow command execution."""
+    @_temporal_workflow.defn(name='di-effect.command')
+    class CommandWorkflow:
+        """Temporal workflow for command execution."""
 
         @_temporal_workflow.run
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-            """Execute one shadow command activity."""
+            """Execute one command activity."""
             configured = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 1800
             requested = _int_value(payload.get('activity_timeout_seconds'))
             timeout_seconds = max(30, int(requested if requested is not None else configured))
@@ -169,13 +169,13 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
 else:
 
-    class ShadowCommandWorkflow:
+    class CommandWorkflow:
         """Fallback workflow when Temporal SDK is unavailable."""
 
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
             """Fallback workflow when Temporal SDK is unavailable."""
             _ = payload
-            raise ImportError('temporalio is required for ShadowCommandWorkflow')
+            raise ImportError('temporalio is required for CommandWorkflow')
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -191,10 +191,10 @@ def _run(args: SimpleNamespace) -> int:
             )
         )
     except ImportError as exc:
-        emit_line('Temporal shadow worker unavailable: {0}'.format(exc))
+        emit_line('Temporal worker unavailable: {0}'.format(exc))
         return 2
     except Exception as exc:  # pragma: no cover - defensive
-        emit_line('Temporal shadow worker failed: {0}'.format(exc))
+        emit_line('Temporal worker failed: {0}'.format(exc))
         return 1
     return 0
 
@@ -209,7 +209,7 @@ async def _run_worker_async(  # noqa: PLR0913
 ) -> None:
     """Run Temporal worker event loop."""
     if _temporal_activity is None or _temporal_workflow is None:
-        raise ImportError('temporalio is required to run Temporal shadow worker')
+        raise ImportError('temporalio is required to run Temporal worker')
 
     from temporalio.client import Client
     from temporalio.worker import UnsandboxedWorkflowRunner
@@ -221,7 +221,7 @@ async def _run_worker_async(  # noqa: PLR0913
 
     client = await Client.connect(address, namespace=namespace)
     emit_line(
-        'Temporal shadow worker running address={0} namespace={1} task_queue={2}'.format(
+        'Temporal worker running address={0} namespace={1} task_queue={2}'.format(
             address,
             namespace,
             task_queue,
@@ -230,7 +230,7 @@ async def _run_worker_async(  # noqa: PLR0913
     worker = Worker(
         client,
         task_queue=task_queue,
-        workflows=[ShadowCommandWorkflow],
+        workflows=[CommandWorkflow],
         activities=[run_shell_command_activity],
         workflow_runner=UnsandboxedWorkflowRunner(),
     )

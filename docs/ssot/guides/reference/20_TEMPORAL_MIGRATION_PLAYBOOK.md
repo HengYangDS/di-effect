@@ -76,14 +76,14 @@ Auto-signal mode (recommended baseline):
 
 Shadow stack control:
 
-- Compose stack: `tools/autonomy/docker-compose.temporal-shadow.yml`.
-- Lifecycle CLI: `python -m scripts.maintenance.manage_temporal_shadow start|stop|status|doctor|recover`.
-- Worker lane: `python -m scripts.maintenance.run_temporal_shadow_worker`
-  (`di-effect.shadow.command` queue).
+- Compose stack: `tools/autonomy/docker-compose.temporal.yml`.
+- Lifecycle CLI: `python -m scripts.maintenance.manage_temporal_runtime start|stop|status|doctor|recover`.
+- Worker lane: `python -m scripts.maintenance.run_temporal_worker`
+  (`di-effect.command` queue).
 - `doctor` includes recent dispatch/workflow status summary from
-  `var/artifacts/autonomy/temporal_shadow_dispatch.jsonl` when
+  `var/artifacts/autonomy/temporal_dispatch.jsonl` when
   `--probe-workflow-status` is enabled.
-- Convenience commands: `just temporal-shadow-start`, `just temporal-shadow-doctor`.
+- Convenience commands: `just temporal-start`, `just temporal-doctor`.
 
 ---
 
@@ -101,12 +101,12 @@ Phase T1: Shadow execution
 - Implement Temporal workflow/activities for one non-critical lane (recommended: `dirty_poll`).
 - Run Temporal in shadow mode while APScheduler remains source of truth.
 - Compare outputs, latency, and failure signatures.
-- Keep T1 shadow lane read-only by default (`--temporal-shadow-read-only`) to avoid duplicate
+- Keep T1 shadow lane read-only by default (`--temporal-read-only`) to avoid duplicate
   side effects while parity data is gathered.
 - T1 completion gate:
-  - shadow worker `doctor` green (`manage_temporal_shadow doctor --require-running --require-healthy`);
-  - shadow submissions recorded in `var/artifacts/autonomy/temporal_shadow_dispatch.jsonl`;
-  - no persistent `ExecutionStatus='Running'` leak for `di-effect.shadow.command` test workflows.
+  - Temporal worker `doctor` green (`manage_temporal_runtime doctor --require-running --require-healthy`);
+  - shadow submissions recorded in `var/artifacts/autonomy/temporal_dispatch.jsonl`;
+  - no persistent `ExecutionStatus='Running'` leak for `di-effect.command` test workflows.
 
 Phase T2: Dual-run with read-only APScheduler
 
@@ -157,5 +157,5 @@ For continued rollout, prefer:
 - Temporal UI / `tctl` as first-line replay-debug surface before custom debug
   scripts.
 - Existing Docker compose lifecycle wrappers (`manage_autonomy_runtime`,
-  `manage_temporal_shadow`) as control facade,
+  `manage_temporal_runtime`) as control facade,
   with minimal new host-side orchestration code.

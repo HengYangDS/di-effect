@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # Justfile
 # ==============================================================================
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
@@ -503,7 +503,7 @@ autonomy-start:
 
 autonomy-stop:
     python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
-    python -m scripts.maintenance.manage_temporal_shadow stop
+    python -m scripts.maintenance.manage_temporal_runtime stop
 
 autonomy-status:
     python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
@@ -512,8 +512,8 @@ autonomy-doctor:
     python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
 
 autonomy-up-all:
-    just temporal-shadow-start
-    just temporal-shadow-doctor
+    just temporal-start
+    just temporal-doctor
     just autonomy-start
     just autonomy-doctor
 
@@ -525,23 +525,23 @@ temporal-assess-manual:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.assess_temporal_migration --doctor-report-path var/artifacts/autonomy/runtime-doctor-all-gates-live.json --manual-signals-only --require-multi-worker --require-workflow-replay --minimum-positive-signals 2"
 
-temporal-shadow-start:
-    python -m scripts.maintenance.manage_temporal_shadow start
+temporal-start:
+    python -m scripts.maintenance.manage_temporal_runtime start
 
-temporal-shadow-stop:
-    python -m scripts.maintenance.manage_temporal_shadow stop
+temporal-stop:
+    python -m scripts.maintenance.manage_temporal_runtime stop
 
-temporal-shadow-status:
-    python -m scripts.maintenance.manage_temporal_shadow status --require-running --require-healthy
+temporal-status:
+    python -m scripts.maintenance.manage_temporal_runtime status --require-running --require-healthy
 
-temporal-shadow-doctor:
-    python -m scripts.maintenance.manage_temporal_shadow doctor --require-running --require-healthy
+temporal-doctor:
+    python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy
 
-temporal-shadow-report:
-    python -m scripts.maintenance.manage_temporal_shadow doctor --require-running --require-healthy --probe-workflow-status --max-dispatch-rows 100
+temporal-report:
+    python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-dispatch-rows 100
 
-temporal-shadow-recover:
-    python -m scripts.maintenance.manage_temporal_shadow recover
+temporal-recover:
+    python -m scripts.maintenance.manage_temporal_runtime recover
 
 # ==============================================================================
 # Container CI Parity
@@ -673,3 +673,4 @@ p0-p13-rollout-script:
 p0-p13-rollout-script-fast:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.run_p0_p13_rollout --fast"
+

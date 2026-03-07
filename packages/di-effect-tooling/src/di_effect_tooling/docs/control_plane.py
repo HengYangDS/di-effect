@@ -14,6 +14,8 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path as _resolve_repo_path
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -40,10 +42,7 @@ def resolve_repo_path(root: Path, value: str) -> Path:
     Returns:
         Path: Absolute resolved path.
     """
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
+    return _resolve_repo_path(root, value)
 
 
 def utc_today() -> date:

@@ -12,7 +12,6 @@ import shutil
 import subprocess
 import sys
 import time
-from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -23,6 +22,7 @@ from typing import Optional
 from typing import TextIO
 from typing import Tuple
 
+from di_effect_compat.cache import cache
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -47,11 +47,6 @@ from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.tests.run_args import append_run_tests_args
-
-try:
-    from di_effect_compat.cache import cache
-except ImportError:
-    cache = lru_cache(maxsize=None)
 
 # ============================================================================
 # Config

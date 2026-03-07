@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -124,7 +125,7 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Run tox matrix in Docker."""
     versions = _parse_versions(str(args.versions))
-    report_path = _resolve_path(repo_root(), str(args.report_path))
+    report_path = resolve_repo_path(repo_root(), str(args.report_path))
     if bool(args.require_full_supported_set) and tuple(versions) != tuple(SUPPORTED_VERSIONS):
         emit_line(
             'Version set mismatch: expected={0} actual={1}'.format(
@@ -289,14 +290,6 @@ def _build_docker_command(
 def _shell_join(values: Sequence[str]) -> str:
     """Join argv for shell execution."""
     return ' '.join(shlex.quote(str(value)) for value in values)
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _write_report(path: Path, payload: Dict[str, object]) -> None:

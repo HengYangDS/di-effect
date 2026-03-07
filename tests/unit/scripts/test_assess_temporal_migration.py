@@ -45,7 +45,7 @@ def test_run_recommends_temporal_when_doctor_ready_and_signals_met(
     code = module._run(args)  # noqa: SLF001
     assert code == 0
     report = json.loads((tmp_path / 'temporal-assessment.json').read_text(encoding='utf-8'))
-    assert report['recommendation'] == 'migrate_to_temporal_shadow'
+    assert report['recommendation'] == 'migrate_to_temporal'
     assert report['migrate_now'] is True
 
 
@@ -169,7 +169,7 @@ def test_run_auto_signals_can_recommend_temporal(monkeypatch, tmp_path: Path) ->
     code = module._run(args)  # noqa: SLF001
     assert code == 0
     report = json.loads((tmp_path / 'temporal-assessment.json').read_text(encoding='utf-8'))
-    assert report['recommendation'] == 'migrate_to_temporal_shadow'
+    assert report['recommendation'] == 'migrate_to_temporal'
     assert report['auto_signals']['require_multi_worker'] is True
     assert report['auto_signals']['require_workflow_replay'] is True
 

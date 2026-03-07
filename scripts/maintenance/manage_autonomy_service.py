@@ -23,6 +23,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import audit_process_lifecycle
 from scripts.maintenance import install_local_scheduler_startup
@@ -182,7 +183,7 @@ def _run(args: SimpleNamespace) -> int:
         message = 'Unsupported action: {0}'.format(action)
         raise typer.BadParameter(message)
     root = repo_root()
-    report_path = _resolve_path(root, str(args.report_path))
+    report_path = resolve_repo_path(root, str(args.report_path))
 
     if action in {'start', 'stop', 'restart', 'status', 'reap-orphans'}:
         code = _run_scheduler_action(
@@ -308,10 +309,10 @@ def _scheduler_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
     root = repo_root()
     defaults = manage_local_scheduler._DEFAULTS
     return manage_local_scheduler._collect_status(  # noqa: SLF001
-        lock_path=manage_local_scheduler._resolve_path(root, str(defaults.lock_path)),  # noqa: SLF001
-        stop_signal_path=manage_local_scheduler._resolve_path(root, str(defaults.stop_signal_path)),  # noqa: SLF001
-        heartbeat_path=manage_local_scheduler._resolve_path(root, str(defaults.heartbeat_path)),  # noqa: SLF001
-        state_path=manage_local_scheduler._resolve_path(root, str(defaults.state_path)),  # noqa: SLF001
+        lock_path=resolve_repo_path(root, str(defaults.lock_path)),
+        stop_signal_path=resolve_repo_path(root, str(defaults.stop_signal_path)),
+        heartbeat_path=resolve_repo_path(root, str(defaults.heartbeat_path)),
+        state_path=resolve_repo_path(root, str(defaults.state_path)),
         scheduler_module=str(defaults.scheduler_module),
         max_heartbeat_age_seconds=int(max_heartbeat_age_seconds),
     )
@@ -592,7 +593,7 @@ def _disable_windows_scheduler_tasks() -> Dict[str, object]:
 def _read_audit_snapshot(args: SimpleNamespace) -> Dict[str, object]:
     """Read condensed process-lifecycle audit snapshot for doctor reports."""
     root = repo_root()
-    report_path = _resolve_path(root, str(args.output_json_path))
+    report_path = resolve_repo_path(root, str(args.output_json_path))
     if not report_path.exists():
         return {'report_path': str(report_path), 'available': False}
     try:
@@ -624,14 +625,6 @@ def _read_audit_snapshot(args: SimpleNamespace) -> Dict[str, object]:
         'metrics': payload.get('metrics'),
         'unmanaged_findings': unmanaged[:20],
     }
-
-
-def _resolve_path(root: Path, value: str) -> Path:
-    """Resolve absolute or repo-relative path."""
-    path = Path(value)
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
 
 
 def _write_report(path: Path, payload: Dict[str, object]) -> None:

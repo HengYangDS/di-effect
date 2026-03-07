@@ -35,6 +35,7 @@ from di_effect_tooling.format.policy import is_test_path
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_file
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -138,13 +139,11 @@ def _priority_for(path: str) -> int:
 
 def _normalize_path_filter(value: str, root: Path) -> str:
     """Normalize a path filter to repo-relative form."""
-    candidate = Path(value)
-    if candidate.is_absolute():
-        try:
-            candidate = candidate.relative_to(root)
-        except ValueError:
-            return candidate.as_posix()
-    return candidate.as_posix().lstrip('./')
+    candidate = resolve_repo_path(root, value)
+    try:
+        return candidate.relative_to(root).as_posix().lstrip('./')
+    except ValueError:
+        return candidate.as_posix()
 
 
 def _normalize_path_filters(values: Sequence[str], root: Path) -> List[str]:

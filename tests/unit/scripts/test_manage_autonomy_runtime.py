@@ -145,17 +145,13 @@ def test_docker_up_marks_failure_when_post_up_prune_fails(monkeypatch, tmp_path:
 def test_dispatch_action_docker_start_does_not_mutate_local_scheduler_state(
     monkeypatch, tmp_path: Path
 ) -> None:
-    local_calls = []
-
-    monkeypatch.setattr(
-        module,
-        '_dispatch_local',
-        lambda **kwargs: local_calls.append(kwargs) or {'exit_code': 0, 'issues': []},
-    )
+    docker_calls = []
     monkeypatch.setattr(
         module,
         '_dispatch_docker',
-        lambda **kwargs: {'exit_code': 0, 'issues': [], 'details': kwargs},  # noqa: ARG005
+        lambda **kwargs: (
+            docker_calls.append(kwargs) or {'exit_code': 0, 'issues': [], 'details': kwargs}
+        ),
     )
 
     args = SimpleNamespace(
@@ -178,7 +174,7 @@ def test_dispatch_action_docker_start_does_not_mutate_local_scheduler_state(
         args=args,
     )
     assert payload['exit_code'] == 0
-    assert local_calls == []
+    assert len(docker_calls) == 1
 
 
 def test_resolve_required_services_always_includes_gate_set() -> None:

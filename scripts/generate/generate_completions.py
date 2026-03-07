@@ -56,6 +56,8 @@ SHELL_SUFFIXES = {
 # click.shell_completion.shell_complete writes to process-global sys.stdout.
 # Guard rendering so parallel workers cannot interleave captured output.
 COMPLETION_RENDER_LOCK = threading.Lock()
+# Backward-compatible alias used by tests and legacy monkeypatch points.
+get_command = get_typer_command
 
 # ============================================================================
 # CLI
@@ -209,7 +211,7 @@ def _load_app(root: Path, command: str, source: str) -> object:
 
 def _render_completion(app: object, shell: str, prog_name: str) -> str:
     """Render completion."""
-    command = get_typer_command(app)
+    command = get_command(app)
     complete_var = _complete_var(prog_name)
     with COMPLETION_RENDER_LOCK:
         buf = io.StringIO()

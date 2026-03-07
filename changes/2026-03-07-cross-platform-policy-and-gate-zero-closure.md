@@ -23,7 +23,7 @@
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_policy.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
-  - `scripts/maintenance/run_temporal_shadow_worker.py`
+  - `scripts/maintenance/run_temporal_worker.py`
   - Markdown docs/changelog files with MD013 line wrapping.
 
 ---
@@ -53,7 +53,7 @@ python -m pytest --no-cov -q \
   tests/unit/di_effect_tooling/test_cross_platform_compat_policy.py \
   tests/unit/scripts/test_check_cross_platform_compat.py \
   tests/unit/di_effect_tooling/test_section_governance_policy.py \
-  tests/unit/scripts/test_run_temporal_shadow_worker.py
+  tests/unit/scripts/test_run_temporal_worker.py
 ```
 
 - `python -m scripts.run.run_policy --mode full`
