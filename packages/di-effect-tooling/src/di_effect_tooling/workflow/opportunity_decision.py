@@ -37,8 +37,13 @@ def build_linear_utility(
 ) -> Dict[str, object]:
     """Build a deterministic linear utility payload.
 
-    Utility equation:
-    utility = (sum(positive_terms) - sum(penalty_terms)) * scale
+    Args:
+        positive_terms (Optional[Mapping[str, float]]): Positive utility terms.
+        penalty_terms (Optional[Mapping[str, float]]): Penalty utility terms.
+        scale (float): Output scale multiplier.
+
+    Returns:
+        Dict[str, object]: Utility payload with normalized terms and `utility_score`.
     """
     positives = _normalized_terms(positive_terms)
     penalties = _normalized_terms(penalty_terms)
@@ -63,7 +68,16 @@ def build_selection_trace(
     utility: Mapping[str, object],
     details: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
-    """Build selection trace payload for selected opportunities."""
+    """Build selection trace payload for selected opportunities.
+
+    Args:
+        selected_by (Sequence[str]): Ordered deterministic selection reasons.
+        utility (Mapping[str, object]): Utility payload with `utility_score`.
+        details (Optional[Mapping[str, object]]): Optional trace metadata.
+
+    Returns:
+        Dict[str, object]: Stable selection trace payload.
+    """
     reasons = [str(reason) for reason in selected_by if str(reason).strip()]
     payload: Dict[str, object] = {
         'selected_by': reasons,
@@ -80,7 +94,16 @@ def build_filter_trace(
     utility: Mapping[str, object],
     details: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
-    """Build filter trace payload for filtered opportunities."""
+    """Build filter trace payload for filtered opportunities.
+
+    Args:
+        reason (str): Primary filter reason key.
+        utility (Mapping[str, object]): Utility payload with `utility_score`.
+        details (Optional[Mapping[str, object]]): Optional filter metadata.
+
+    Returns:
+        Dict[str, object]: Stable filter trace payload.
+    """
     payload: Dict[str, object] = {
         'reason': str(reason),
         'utility_score': float(utility.get('utility_score') or 0.0),
@@ -96,7 +119,14 @@ def build_filter_trace(
 
 
 def _normalized_terms(terms: Optional[Mapping[str, float]]) -> Dict[str, float]:
-    """Return normalized non-negative term map."""
+    """Return normalized non-negative term map.
+
+    Args:
+        terms (Optional[Mapping[str, float]]): Raw term map.
+
+    Returns:
+        Dict[str, float]: Normalized non-negative term values keyed by name.
+    """
     if not isinstance(terms, Mapping):
         return {}
     normalized: Dict[str, float] = {}

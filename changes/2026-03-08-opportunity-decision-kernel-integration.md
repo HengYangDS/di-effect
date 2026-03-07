@@ -56,6 +56,7 @@
 
 - Low-to-medium risk: payload shape gains additive fields used by downstream tools.
 - Ranking semantics remain stable; traces are explanatory and deterministic.
+- Shared kernel docstrings are aligned with repo pydoclint policy to keep gate stability.
 
 ---
 
