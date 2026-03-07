@@ -21,6 +21,7 @@ from typing import Sequence
 __all__ = [
     'build_filter_trace',
     'build_linear_utility',
+    'resolve_utility_payload',
     'build_selection_trace',
 ]
 
@@ -113,6 +114,50 @@ def build_filter_trace(
     return payload
 
 
+def resolve_utility_payload(
+    *,
+    utility: object,
+    utility_score: object = None,
+    fallback_positive_terms: Optional[Mapping[str, float]] = None,
+    fallback_penalty_terms: Optional[Mapping[str, float]] = None,
+    fallback_scale: float = 1.0,
+    fallback_score: float = 0.0,
+) -> Dict[str, object]:
+    """Resolve utility payload and stable utility score from mixed sources.
+
+    Args:
+        utility (object): Raw utility payload (dict preferred).
+        utility_score (object): Optional explicit utility-score override.
+        fallback_positive_terms (Optional[Mapping[str, float]]): Fallback positive terms.
+        fallback_penalty_terms (Optional[Mapping[str, float]]): Fallback penalty terms.
+        fallback_scale (float): Scale for fallback utility builder.
+        fallback_score (float): Score when neither explicit nor payload score exists.
+
+    Returns:
+        Dict[str, object]: Mapping with normalized `utility` payload and `utility_score`.
+    """
+    normalized: Dict[str, object]
+    if isinstance(utility, Mapping):
+        normalized = dict(utility)
+    else:
+        normalized = build_linear_utility(
+            positive_terms=fallback_positive_terms,
+            penalty_terms=fallback_penalty_terms,
+            scale=fallback_scale,
+        )
+    explicit = _parse_float_optional(utility_score)
+    payload_score = _parse_float_optional(normalized.get('utility_score'))
+    resolved = explicit if explicit is not None else payload_score
+    if resolved is None:
+        resolved = float(fallback_score)
+    score = round(float(resolved), 3)
+    normalized['utility_score'] = score
+    return {
+        'utility': normalized,
+        'utility_score': score,
+    }
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -158,3 +203,20 @@ def _coerce_float(value: object, *, default: float = 0.0) -> float:
         except (TypeError, ValueError):
             return float(default)
     return float(default)
+
+
+def _parse_float_optional(value: object) -> Optional[float]:
+    """Parse float when possible, otherwise return None.
+
+    Args:
+        value (object): Raw value to parse.
+
+    Returns:
+        Optional[float]: Parsed float when valid, otherwise None.
+    """
+    if isinstance(value, (int, float, str, bytes, bytearray)):
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+    return None

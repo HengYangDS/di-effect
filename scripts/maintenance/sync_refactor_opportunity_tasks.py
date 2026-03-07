@@ -31,9 +31,8 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
-from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
-from di_effect_tooling.workflow.telemetry import parse_float
+from di_effect_tooling.workflow.opportunity_decision import resolve_utility_payload
 
 # ============================================================================
 # Config
@@ -245,10 +244,9 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             continue
         considered += 1
         score = int(item.get('score') or 0)
-        utility = _build_opportunity_utility(item=item, score=score)
-        utility_score = parse_float(utility.get('utility_score'))
-        if utility_score is None:
-            utility_score = float(score)
+        resolved_utility = _resolve_opportunity_utility(item=item, score=score)
+        utility = resolved_utility['utility']
+        utility_score = float(resolved_utility['utility_score'])
         if score < score_threshold:
             _append_skip(
                 skipped=skipped,
@@ -426,13 +424,8 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         normalized_files = [str(opportunity.get('path'))]
     risk_budget = 'high' if destructive else ('medium' if score >= 30 else 'low')
     priority = int(opportunity.get('priority') or _priority_from_score(score))
-    utility_score = parse_float(opportunity.get('utility_score'))
-    if utility_score is None:
-        utility = opportunity.get('utility')
-        if isinstance(utility, dict):
-            utility_score = parse_float(utility.get('utility_score'))
-    if utility_score is None:
-        utility_score = float(score)
+    resolved_utility = _resolve_opportunity_utility(item=opportunity, score=score)
+    utility_score = float(resolved_utility['utility_score'])
     goal = str(
         opportunity.get('goal')
         or 'Improve maintainability and reuse for {0} via {1}.'.format(target, action)
@@ -512,25 +505,21 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
-def _build_opportunity_utility(*, item: Dict[str, object], score: int) -> Dict[str, object]:
-    """Build deterministic utility payload for refactor opportunity planning."""
-    raw_utility = item.get('utility')
-    if isinstance(raw_utility, dict):
-        normalized = dict(raw_utility)
-        utility_score = parse_float(normalized.get('utility_score'))
-        if utility_score is not None:
-            normalized['utility_score'] = round(float(utility_score), 3)
-            return normalized
+def _resolve_opportunity_utility(*, item: Dict[str, object], score: int) -> Dict[str, object]:
+    """Resolve normalized utility payload for refactor opportunity planning."""
     trend = str(item.get('trend') or '')
     trend_bonus = 2.0 if trend in {'new', 'up'} else 0.0
     destructive_penalty = 1.0 if bool(item.get('destructive_candidate', False)) else 0.0
-    return build_linear_utility(
-        positive_terms={
+    return resolve_utility_payload(
+        utility=item.get('utility'),
+        utility_score=item.get('utility_score'),
+        fallback_positive_terms={
             'score': float(score),
             'trend_bonus': trend_bonus,
         },
-        penalty_terms={'destructive_candidate': destructive_penalty},
-        scale=1.0,
+        fallback_penalty_terms={'destructive_candidate': destructive_penalty},
+        fallback_scale=1.0,
+        fallback_score=float(score),
     )
 
 
@@ -553,7 +542,7 @@ def _append_skip(
         'score': int(opportunity.get('score') or 0),
         'trend': str(opportunity.get('trend') or ''),
         'reason': key,
-        'utility_score': float(parse_float(utility.get('utility_score')) or 0.0),
+        'utility_score': float(utility.get('utility_score') or 0.0),
     }
     item['filter_trace'] = build_filter_trace(reason=key, utility=utility, details=details)
     skipped.append(item)

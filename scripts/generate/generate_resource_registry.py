@@ -35,6 +35,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -133,15 +134,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _relpath(root: Path, value: Path) -> str:
-    """Render a path relative to the repo root when possible."""
-    try:
-        return value.relative_to(root).as_posix()
-    except ValueError:
-        return value.as_posix()
-
 
 def _require_str(value: object, field: str) -> str:
     """Require a non-empty string value.
@@ -720,14 +712,14 @@ def _build_sources_payload(
 ) -> dict:
     """Build the sources payload for the lock file."""
     payload = {
-        'packs_root': _relpath(root, packs_root),
+        'packs_root': format_path(packs_root, root),
     }
     entries: List[dict] = []
     for pack in packs:
         entry = {
             'pack': pack.name,
-            'root': _relpath(root, pack.root_path),
-            'manifest': _relpath(root, pack.manifest_path),
+            'root': format_path(pack.root_path, root),
+            'manifest': format_path(pack.manifest_path, root),
             'version': pack.version,
             'org': pack.org,
         }

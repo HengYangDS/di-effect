@@ -30,6 +30,7 @@ from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.packages import package_src_paths
+from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.cache import cache_file_path
 
 # ============================================================================
@@ -469,22 +470,6 @@ def _save_cli_docstring_cache(path: Optional[Path], entries: Dict[str, dict]) ->
     )
 
 
-def _docstring_cache_key(path: Path, root: Path) -> str:
-    """Build the cache key for a path.
-
-    Args:
-        path (Path): Script path.
-        root (Path): Repo root.
-
-    Returns:
-        str: Cache key string.
-    """
-    try:
-        return path.relative_to(root).as_posix()
-    except ValueError:
-        return path.as_posix()
-
-
 def _docstring_cache_get(path: Path, cache_ctx: Optional[dict]) -> Optional[str]:
     """Retrieve a cached docstring when available.
 
@@ -499,7 +484,7 @@ def _docstring_cache_get(path: Path, cache_ctx: Optional[dict]) -> Optional[str]
         return None
     root = cache_ctx['root']
     entries = cache_ctx['entries']
-    cache_key = _docstring_cache_key(path, root)
+    cache_key = format_path(path, root)
     cache_ctx['keys'].add(cache_key)
     token = _stat_token(path)
     if token is None:
@@ -525,7 +510,7 @@ def _docstring_cache_set(path: Path, docstring: str, cache_ctx: Optional[dict]) 
         return
     root = cache_ctx['root']
     entries = cache_ctx['entries']
-    cache_key = _docstring_cache_key(path, root)
+    cache_key = format_path(path, root)
     cache_ctx['keys'].add(cache_key)
     token = _stat_token(path)
     if token is None:
@@ -791,7 +776,7 @@ def _entry_from_module(
     if doc_path is None:
         return None
     purpose = _module_docstring(doc_path, cache_ctx=cache_ctx)
-    source = _format_source_path(doc_path, root)
+    source = format_path(doc_path, root)
     return CliEntry(command='python -m {0}'.format(module), purpose=purpose, source=source)
 
 
@@ -811,22 +796,6 @@ def _resolve_module_path(root: Path, module: str) -> Optional[Path]:
         if candidate.exists():
             return candidate
     return None
-
-
-def _format_source_path(path: Path, root: Path) -> str:
-    """Return a repo-relative path when possible.
-
-    Args:
-        path (Path): Path to format.
-        root (Path): Repo root path.
-
-    Returns:
-        str: Repo-relative path when possible.
-    """
-    try:
-        return path.relative_to(root).as_posix()
-    except ValueError:
-        return path.as_posix()
 
 
 def _resolve_jobs(entry_count: int) -> int:

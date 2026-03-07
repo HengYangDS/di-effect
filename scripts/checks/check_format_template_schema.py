@@ -83,14 +83,6 @@ def _is_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _format_rel(path: Path, root: Path) -> str:
-    """Return a path relative to root when possible."""
-    try:
-        return path.relative_to(root).as_posix()
-    except ValueError:
-        return path.as_posix()
-
-
 def _load_schema(path: Path, errors: List[str]) -> Optional[dict]:
     """Load and validate the JSON schema payload."""
     try:
@@ -256,7 +248,7 @@ def _build_report(root: Path) -> Dict[str, object]:
         error_count += len(entry_errors)
         entries.append(
             {
-                'path': _format_rel(path, root),
+                'path': format_path(path, root),
                 'status': status,
                 'errors': entry_errors,
             }
@@ -264,7 +256,7 @@ def _build_report(root: Path) -> Dict[str, object]:
 
     return {
         'generated_at': utc_now(),
-        'schema_path': _format_rel(schema_path, root),
+        'schema_path': format_path(schema_path, root),
         'schema_errors': schema_errors,
         'templates': entries,
         'total_templates': len(entries),

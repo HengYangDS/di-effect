@@ -41,6 +41,9 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
+from di_effect_tooling.workflow.opportunity_decision import (
+    resolve_utility_payload as resolve_utility_payload_shared,
+)
 from di_effect_tooling.workflow.telemetry import parse_float
 from di_effect_tooling.workflow.telemetry import parse_int
 
@@ -826,14 +829,19 @@ def _resolve_utility_payload(
     priority_score: int,
 ) -> Tuple[Dict[str, object], float]:
     """Resolve normalized utility payload and utility score."""
-    utility = item.get('utility')
-    if not isinstance(utility, dict):
-        utility = build_linear_utility(positive_terms={'priority_score': priority_score}, scale=1.0)
-    utility_score = _safe_float(item.get('utility_score'))
-    utility_score = _safe_float(utility.get('utility_score')) or utility_score
-    if utility_score is None:
-        utility_score = float(priority_score if priority_score > 0 else score)
-    return utility, float(utility_score)
+    resolved = resolve_utility_payload_shared(
+        utility=item.get('utility'),
+        utility_score=item.get('utility_score'),
+        fallback_positive_terms={'priority_score': float(priority_score)},
+        fallback_scale=1.0,
+        fallback_score=float(priority_score if priority_score > 0 else score),
+    )
+    utility = resolved['utility']
+    if isinstance(utility, dict):
+        return utility, float(resolved['utility_score'])
+    return build_linear_utility(
+        positive_terms={'priority_score': float(priority_score)}, scale=1.0
+    ), float(priority_score if priority_score > 0 else score)
 
 
 def _safe_float(raw: object) -> Optional[float]:

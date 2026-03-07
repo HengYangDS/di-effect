@@ -19,8 +19,10 @@
 
 ## Impacted Modules
 
+- `packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_decision.py`
 - `scripts/maintenance/sync_skill_evolution_tasks.py`
 - `scripts/maintenance/sync_refactor_opportunity_tasks.py`
+- `tests/unit/di_effect_tooling/test_workflow_opportunity_decision.py`
 - `tests/unit/scripts/test_sync_skill_evolution_tasks.py`
 
 ---
