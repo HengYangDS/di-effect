@@ -146,9 +146,7 @@ def should_run_step(
         return True
     raw_requires = step.get('requires') or ()
     requires = (
-        [str(item) for item in raw_requires]
-        if isinstance(raw_requires, (list, tuple, set))
-        else ()
+        [str(item) for item in raw_requires] if isinstance(raw_requires, (list, tuple, set)) else ()
     )
     if not requires:
         return True
