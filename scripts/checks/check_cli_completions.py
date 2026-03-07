@@ -31,7 +31,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
-from scripts.generate.generate_completions import _normalize_targets
+from scripts.generate.generate_completions import normalize_targets
 
 # ============================================================================
 # Config
@@ -236,7 +236,7 @@ def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
 def _collect_cli_files_for_paths(root: Path, paths: List[Path]) -> List[Path]:
     """Collect CLI scripts within provided paths."""
     resolved_paths = [normalize_path(Path(raw), root) for raw in paths]
-    targets, include_cli_package = _normalize_targets(root, resolved_paths)
+    targets, include_cli_package = normalize_targets(root, resolved_paths)
     files: List[Path] = []
     seen = set()
     cli_package_root = package_module_path('di-effect-cli', root)

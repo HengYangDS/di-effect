@@ -31,8 +31,8 @@ from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
-from scripts._internal.opportunity_engine import CommandSpec
-from scripts._internal.opportunity_engine import _execute_opportunity_cycle
+from scripts.maintenance.opportunity_engine import CommandSpec
+from scripts.maintenance.opportunity_engine import execute_opportunity_cycle
 
 # ============================================================================
 # Config
@@ -244,7 +244,7 @@ def _run(args: SimpleNamespace) -> int:
     rel_scope = [path.relative_to(root).as_posix() for path in scope]
     emit_line('Docs auto optimization scope: {0} file(s).'.format(len(rel_scope)))
 
-    payload = _execute_opportunity_cycle(
+    payload = execute_opportunity_cycle(
         root=root,
         scope=scope,
         detector=_analyze_scope,

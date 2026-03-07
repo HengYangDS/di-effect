@@ -26,7 +26,7 @@ from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.steps import run_labeled_command
 from di_effect_tooling.workflow.steps import run_labeled_steps_partitioned
-from scripts._internal.doc_checks import _build_doc_check_steps
+from scripts.run.doc_checks_plan import build_doc_check_steps
 
 # ============================================================================
 # Config
@@ -170,7 +170,7 @@ def run(  # noqa: PLR0913 - CLI options surface
             return optimize_exit
 
     docs_paths, ssot_paths = partition_docs(root, md_paths)
-    steps = _build_doc_check_steps(
+    steps = build_doc_check_steps(
         rel_all=rel_md_paths,
         rel_docs=rel_paths(root, docs_paths) if docs_paths else [],
         rel_ssot=rel_paths(root, ssot_paths) if ssot_paths else [],

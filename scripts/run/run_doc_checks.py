@@ -27,7 +27,7 @@ from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_steps_serial
-from scripts._internal.doc_checks import _build_doc_check_steps
+from scripts.run.doc_checks_plan import build_doc_check_steps
 
 # ============================================================================
 # Config
@@ -208,7 +208,7 @@ def _build_steps(args: SimpleNamespace) -> List[dict]:
     rel_all = rel_paths(root, md_paths) if md_paths is not None else []
     rel_docs = rel_paths(root, docs_paths) if docs_paths is not None else []
     rel_ssot = rel_paths(root, ssot_paths) if ssot_paths is not None else []
-    return _build_doc_check_steps(
+    return build_doc_check_steps(
         rel_all=rel_all,
         rel_docs=rel_docs,
         rel_ssot=rel_ssot,

@@ -32,7 +32,7 @@ from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import audit_process_lifecycle
 from scripts.maintenance import manage_temporal_schedules
-from scripts.maintenance.autonomy_service_registry import _list_services
+from scripts.maintenance.autonomy_service_registry import list_services
 from scripts.ops import cleanup_mcp_memory_processes
 
 # ============================================================================
@@ -283,7 +283,7 @@ def _run(args: SimpleNamespace) -> int:
         {
             'generated_at': _utc_now(),
             'action': action,
-            'services': _list_services(),
+            'services': list_services(),
             **payload,
         },
     )
