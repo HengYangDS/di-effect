@@ -84,3 +84,4 @@
 
 - Downstream consumers can continue using legacy fields.
 - New trace and utility fields can be adopted incrementally for diagnostics and policy tuning.
+- Verification refresh: 2026-03-08 policy gate iteration for spec-delta alignment.

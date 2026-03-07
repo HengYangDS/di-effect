@@ -81,7 +81,7 @@ def build_selection_trace(
     reasons = [str(reason) for reason in selected_by if str(reason).strip()]
     payload: Dict[str, object] = {
         'selected_by': reasons,
-        'utility_score': float(utility.get('utility_score') or 0.0),
+        'utility_score': _coerce_float(utility.get('utility_score')),
     }
     if isinstance(details, Mapping) and details:
         payload['details'] = dict(details)
@@ -106,7 +106,7 @@ def build_filter_trace(
     """
     payload: Dict[str, object] = {
         'reason': str(reason),
-        'utility_score': float(utility.get('utility_score') or 0.0),
+        'utility_score': _coerce_float(utility.get('utility_score')),
     }
     if isinstance(details, Mapping) and details:
         payload['details'] = dict(details)
@@ -140,3 +140,21 @@ def _normalized_terms(terms: Optional[Mapping[str, float]]) -> Dict[str, float]:
             continue
         normalized[name] = max(0.0, value)
     return normalized
+
+
+def _coerce_float(value: object, *, default: float = 0.0) -> float:
+    """Coerce value to float with safe fallback.
+
+    Args:
+        value (object): Raw value to parse.
+        default (float): Fallback value when parsing fails.
+
+    Returns:
+        float: Parsed float or fallback.
+    """
+    if isinstance(value, (int, float, str, bytes, bytearray)):
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return float(default)
+    return float(default)
