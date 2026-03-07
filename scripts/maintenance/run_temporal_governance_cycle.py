@@ -135,7 +135,6 @@ def _run(args: SimpleNamespace) -> int:
 def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
     """Return P1-P5 command sequence."""
     python = sys.executable
-    policy_mode = _policy_mode_for_profile(profile)
     commands: List[Dict[str, object]] = [
         {
             'phase': 'P1',
@@ -158,9 +157,16 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
         },
         {
             'phase': 'P1',
-            'label': 'run policy gate',
+            'label': 'check execution boundary',
             'command': _gate_ci_exec(
-                ['python', '-m', 'scripts.run.run_policy', '--mode', policy_mode]
+                ['python', '-m', 'scripts.checks.check_execution_boundary']
+            ),
+        },
+        {
+            'phase': 'P1',
+            'label': 'check spec delta',
+            'command': _gate_ci_exec(
+                ['python', '-m', 'scripts.checks.check_spec_deltas']
             ),
         },
         {
@@ -280,13 +286,6 @@ def _gate_ci_exec(inner_command: Sequence[str]) -> List[str]:
         'gate-ci',
         *list(inner_command),
     ]
-
-
-def _policy_mode_for_profile(profile: str) -> str:
-    """Return policy mode for profile."""
-    if profile == 'monthly':
-        return 'full'
-    return 'fast'
 
 
 def _normalize_profile(raw: str) -> str:

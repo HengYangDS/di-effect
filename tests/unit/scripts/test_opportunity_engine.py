@@ -1,4 +1,4 @@
-"""Tests for scripts._internal.opportunity_engine."""
+"""Tests for scripts.maintenance.opportunity_engine."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from scripts._internal import opportunity_engine
+from scripts.maintenance import opportunity_engine
 
 # ============================================================================
 # Tests
@@ -26,7 +26,7 @@ def test_run_command_specs_records_and_returns_first_required_failure(monkeypatc
         opportunity_engine.CommandSpec('b', ['b'], True),
         opportunity_engine.CommandSpec('c', ['c'], False),
     ]
-    records, code = opportunity_engine._run_command_specs(root=tmp_path, specs=specs)  # noqa: SLF001
+    records, code = opportunity_engine.run_command_specs(root=tmp_path, specs=specs)
     assert len(records) == 3
     assert code == 3
     assert records[1]['exit_code'] == 3
@@ -45,7 +45,7 @@ def test_execute_opportunity_cycle_applies_checks_and_fail_on_unfixed(monkeypatc
     def _checks(_detected):  # noqa: ANN001
         return [opportunity_engine.CommandSpec('check', ['check'])]
 
-    payload = opportunity_engine._execute_opportunity_cycle(  # noqa: SLF001
+    payload = opportunity_engine.execute_opportunity_cycle(
         root=tmp_path,
         scope=[Path('README.md')],
         detector=_detector,

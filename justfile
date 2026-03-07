@@ -579,7 +579,8 @@ temporal-capacity-report:
 p1-temporal-governance:
     just docker-gate-up gate-ci
     just docker-gate-exec gate-ci args="python -m scripts.checks.check_temporal_runtime_governance"
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_policy --mode fast"
+    just docker-gate-exec gate-ci args="python -m scripts.checks.check_execution_boundary"
+    just docker-gate-exec gate-ci args="python -m scripts.checks.check_spec_deltas"
 
 p2-temporal-resilience:
     python -m scripts.maintenance.manage_autonomy_runtime recover --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --no-exclusive

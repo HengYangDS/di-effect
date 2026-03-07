@@ -1,4 +1,4 @@
-﻿"""Tests for scripts.maintenance.harden_collaboration."""
+"""Tests for scripts.maintenance.harden_collaboration."""
 
 # ============================================================================
 # Imports

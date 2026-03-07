@@ -114,8 +114,3 @@ def execute_opportunity_cycle(
             'status': 'ok' if exit_code == 0 else 'failed',
         },
     }
-
-
-# Backward-compatible aliases for legacy imports.
-_run_command_specs = run_command_specs
-_execute_opportunity_cycle = execute_opportunity_cycle

@@ -65,7 +65,3 @@ def list_services() -> List[Dict[str, object]]:
         row['managed_files'] = list(managed_files) if isinstance(managed_files, tuple) else []
         out.append(row)
     return out
-
-
-# Backward-compatible alias for legacy imports.
-_list_services = list_services

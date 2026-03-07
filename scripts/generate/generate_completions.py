@@ -312,11 +312,6 @@ def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
                 break
     return filtered
 
-
-# Backward-compatible alias for legacy imports.
-_normalize_targets = normalize_targets
-
-
 def _build_completion_entries(root: Path) -> List[CliEntry]:
     """Build completion entries."""
     entries: List[CliEntry] = []

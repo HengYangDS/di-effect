@@ -49,7 +49,7 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
     )
     monkeypatch.setattr(
         run_doc_checks_fast,
-        '_build_doc_check_steps',
+        'build_doc_check_steps',
         lambda **_kwargs: [{'label': 'fake-step', 'command': ['echo', 'ok']}],
     )
     monkeypatch.setattr(run_doc_checks_fast, 'apply_pythonpath', lambda **_kwargs: {})

@@ -20,13 +20,14 @@ def test_phase_commands_cover_p1_to_p5_for_unattended_profile():
     assert any(row['label'] == 'capture runtime process inventory' for row in commands)
 
 
-def test_phase_commands_monthly_includes_process_audit_and_full_policy():
+def test_phase_commands_monthly_includes_process_audit_and_boundary_checks():
     commands = module._phase_commands(profile='monthly')  # noqa: SLF001
     audit_row = next(row for row in commands if row['label'] == 'audit process lifecycle strict')
-    policy_row = next(row for row in commands if row['label'] == 'run policy gate')
+    boundary_row = next(row for row in commands if row['label'] == 'check execution boundary')
+    spec_row = next(row for row in commands if row['label'] == 'check spec delta')
     assert '--strict' in audit_row['command']
-    assert '--mode' in policy_row['command']
-    assert 'full' in policy_row['command']
+    assert 'scripts.checks.check_execution_boundary' in ' '.join(boundary_row['command'])
+    assert 'scripts.checks.check_spec_deltas' in ' '.join(spec_row['command'])
 
 
 def test_normalize_profile_aliases_and_validation():

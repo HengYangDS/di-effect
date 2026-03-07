@@ -1,10 +1,10 @@
-"""Tests for Mermaid command wiring in scripts._internal.doc_checks."""
+"""Tests for Mermaid command wiring in scripts.run.doc_checks_plan."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from scripts._internal import doc_checks
+from scripts.run import doc_checks_plan
 
 # ============================================================================
 # Tests
@@ -12,7 +12,7 @@ from scripts._internal import doc_checks
 
 
 def test_build_mermaid_command_adds_legacy_gate_for_path_limited_scan():
-    command = doc_checks._build_mermaid_command(  # noqa: SLF001
+    command = doc_checks_plan._build_mermaid_command(  # noqa: SLF001
         rel_docs=['docs/README.md'],
         rel_all=['examples/README.md'],
         mermaid_jobs=None,
@@ -27,7 +27,7 @@ def test_build_mermaid_command_adds_legacy_gate_for_path_limited_scan():
 
 
 def test_build_mermaid_command_skips_legacy_gate_for_full_scan():
-    command = doc_checks._build_mermaid_command(  # noqa: SLF001
+    command = doc_checks_plan._build_mermaid_command(  # noqa: SLF001
         rel_docs=['docs/README.md'],
         rel_all=['examples/README.md'],
         mermaid_jobs=None,
@@ -40,7 +40,7 @@ def test_build_mermaid_command_skips_legacy_gate_for_full_scan():
 
 
 def test_build_doc_check_steps_includes_mermaid_for_path_limited_examples():
-    steps = doc_checks._build_doc_check_steps(  # noqa: SLF001
+    steps = doc_checks_plan.build_doc_check_steps(
         rel_all=['examples/README.md'],
         rel_docs=[],
         rel_ssot=[],
