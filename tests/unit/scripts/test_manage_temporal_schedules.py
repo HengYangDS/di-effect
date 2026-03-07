@@ -74,3 +74,9 @@ def test_execute_returns_temporalio_unavailable(monkeypatch):
     assert payload['exit_code'] == 2
     assert 'temporalio_unavailable' in payload['issues']
 
+
+def test_build_temporal_schedule_sets_workflow_id():
+    args = _args()
+    spec = {'job_name': 'dirty_poll', 'every_minutes': 10, 'command': ['python', '-m', 'x']}
+    schedule = module._build_temporal_schedule(args=args, spec=spec)  # noqa: SLF001
+    assert schedule.action.id == 'di-effect-autonomy-dirty-poll-workflow'

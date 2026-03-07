@@ -442,8 +442,10 @@ async def _describe_schedule(*, client, schedule_id: str) -> Dict[str, object]:
 def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
     """Build Temporal schedule payload for one managed job."""
     every_minutes = max(1, int(spec.get('every_minutes', 1)))
+    job_name = str(spec.get('job_name') or '').strip()
+    workflow_id = '{0}-workflow'.format(_schedule_id(args, job_name))
     payload = {
-        'job_name': str(spec.get('job_name') or ''),
+        'job_name': job_name,
         'command': list(spec.get('command') or []),
         'source_command': list(spec.get('command') or []),
         'source_status': 'scheduled_dispatch',
@@ -454,6 +456,7 @@ def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
         action=ScheduleActionStartWorkflow(
             str(args.workflow_name).strip(),
             payload,
+            id=workflow_id,
             task_queue=str(args.task_queue).strip(),
             execution_timeout=timedelta(seconds=max(30, int(args.execution_timeout_seconds))),
         ),

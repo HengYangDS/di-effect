@@ -275,7 +275,7 @@ def _run(args: SimpleNamespace) -> int:
     }
     _write_json(report_path, payload)
     emit_line(
-        'Temporal migration assessment: recommendation={0} score={1}/{2} doctor_ready={3}'.format(
+        'Temporal readiness assessment: recommendation={0} score={1}/{2} doctor_ready={3}'.format(
             recommendation,
             score,
             threshold,
