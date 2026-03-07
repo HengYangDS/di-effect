@@ -1,4 +1,4 @@
-"""SSOT registry for managed autonomy services and lifecycle-governed files."""
+"""SSOT registry for Temporal-first autonomy services and lifecycle-governed files."""
 
 # ============================================================================
 # Imports
@@ -14,29 +14,28 @@ from typing import Sequence
 
 _SERVICES: Sequence[Dict[str, object]] = (
     {
-        'service_id': 'local_scheduler',
-        'service_name': 'Local Scheduler',
-        'runtime_module': 'scripts.maintenance.run_local_scheduler',
-        'manager_module': 'scripts.maintenance.manage_local_scheduler',
+        'service_id': 'temporal_scheduler',
+        'service_name': 'Temporal Scheduler',
+        'schedule_manager_module': 'scripts.maintenance.manage_temporal_schedules',
+        'runtime_control_module': 'scripts.maintenance.manage_autonomy_runtime',
+        'temporal_runtime_module': 'scripts.maintenance.manage_temporal_runtime',
         'control_plane_module': 'scripts.maintenance.manage_autonomy_service',
-        'startup_module': 'scripts.maintenance.install_local_scheduler_startup',
         'paths': {
-            'lock_path': 'var/tools/autonomy/locks/local_scheduler.lock',
-            'stop_signal_path': 'var/tools/autonomy/locks/local_scheduler.stop',
-            'heartbeat_path': 'var/artifacts/autonomy/heartbeat.json',
-            'scheduler_state_path': 'var/artifacts/autonomy/scheduler_state.json',
-            'scheduler_report_path': 'var/artifacts/autonomy/scheduler_runs.jsonl',
-            'manager_report_path': 'var/artifacts/autonomy/local_scheduler_manager.json',
+            'schedule_report_path': 'var/artifacts/autonomy/temporal_schedules_report.json',
+            'runtime_report_path': 'var/artifacts/autonomy/autonomy_runtime_report.json',
+            'runtime_state_path': 'var/tools/autonomy/runtime/runtime_state.json',
+            'temporal_runtime_report_path': 'var/artifacts/autonomy/temporal_runtime_report.json',
+            'temporal_dispatch_path': 'var/artifacts/autonomy/temporal_dispatch.jsonl',
             'control_plane_report_path': 'var/artifacts/autonomy/autonomy_service_report.json',
-            'startup_report_path': 'var/artifacts/autonomy/local_scheduler_startup.json',
+            'host_residue_report_path': 'var/artifacts/autonomy/host_runtime_residue_cleanup.json',
         },
         'managed_files': (
             'scripts/maintenance/audit_process_lifecycle.py',
-            'scripts/maintenance/manage_local_scheduler.py',
-            'scripts/maintenance/run_local_scheduler.py',
-            'scripts/maintenance/install_local_scheduler_startup.py',
+            'scripts/maintenance/manage_temporal_schedules.py',
+            'scripts/maintenance/manage_temporal_runtime.py',
             'scripts/maintenance/manage_autonomy_service.py',
             'scripts/maintenance/manage_autonomy_runtime.py',
+            'scripts/maintenance/cleanup_host_runtime_residue.py',
             'scripts/maintenance/process_lifecycle.py',
             'scripts/ops/cleanup_mcp_memory_processes.py',
         ),
