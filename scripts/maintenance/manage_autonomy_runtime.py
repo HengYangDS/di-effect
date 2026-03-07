@@ -643,7 +643,7 @@ def _dispatch_docker(  # noqa: PLR0913
 
 
 def _collect_local_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
-    """Collect local scheduler status snapshot."""
+    """Collect host residue status snapshot for legacy scheduler artifacts."""
     try:
         return manage_autonomy_service._scheduler_status(  # noqa: SLF001
             max_heartbeat_age_seconds=max_heartbeat_age_seconds

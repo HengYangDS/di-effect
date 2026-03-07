@@ -22,7 +22,7 @@ For system-level governance and rollout sequencing, see
 `docs/ssot/guides/reference/15_HAOS_DECP_UNIFIED.md`.
 For Docker FIRST runtime boundary and modernization sequencing, see
 `docs/ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md`.
-For Temporal migration suitability and cutover phases, see
+For Temporal runtime operating model and recovery guidance, see
 `docs/ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK.md`.
 
 ---
