@@ -30,8 +30,8 @@ from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.packages import package_src_paths
-from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.cache import cache_file_path
+from di_effect_tooling.repo.paths.formatting import format_path
 
 # ============================================================================
 # Exports

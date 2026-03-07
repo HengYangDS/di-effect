@@ -135,6 +135,7 @@ def run(
 # Helpers
 # ============================================================================
 
+
 def _require_str(value: object, field: str) -> str:
     """Require a non-empty string value.
 
