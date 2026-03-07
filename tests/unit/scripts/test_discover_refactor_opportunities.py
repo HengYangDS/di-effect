@@ -200,6 +200,69 @@ def test_collect_shim_reexport_signals_flags_thin_export_surface(tmp_path: Path)
     assert details.get('import_only') is False
 
 
+def test_collect_shim_reexport_signals_ignores_type_checking_outcome_module(tmp_path: Path):
+    module = tmp_path / 'packages' / 'result_surface.py'
+    module.parent.mkdir(parents=True, exist_ok=True)
+    module.write_text(
+        '\n'.join(
+            [
+                'from typing import TYPE_CHECKING',
+                'from package.base import Result',
+                'from package.types import E, T',
+                '__all__ = ["Success", "Failure"]',
+                '',
+                'if TYPE_CHECKING:',
+                '    class Success(Result[E, T]):',
+                '        pass',
+                '    class Failure(Result[E, T]):',
+                '        pass',
+                'else:',
+                '    class Success(Result[E, T]):',
+                '        pass',
+                '    class Failure(Result[E, T]):',
+                '        pass',
+                '',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    assert not any(
+        str(item.get('path')) == 'packages/result_surface.py'
+        and str(item.get('signal')) == 'reexport_shim_surface'
+        for item in signals
+    )
+
+
+def test_collect_shim_reexport_signals_ignores_try_wrapped_cache_module(tmp_path: Path):
+    module = tmp_path / 'packages' / 'cache_surface.py'
+    module.parent.mkdir(parents=True, exist_ok=True)
+    module.write_text(
+        '\n'.join(
+            [
+                'from package.functools import lru_cache',
+                '__all__ = ["cache"]',
+                '',
+                'try:',
+                '    from package.functools import cache',
+                'except ImportError:',
+                '    def cache(fn):',
+                '        return lru_cache(maxsize=None)(fn)',
+                '',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    assert not any(
+        str(item.get('path')) == 'packages/cache_surface.py'
+        and str(item.get('signal')) == 'reexport_shim_surface'
+        for item in signals
+    )
+
+
 def test_collect_dry_duplicate_signals_detects_shared_kernel(tmp_path: Path):
     file_a = tmp_path / 'packages' / 'alpha.py'
     file_b = tmp_path / 'scripts' / 'beta.py'

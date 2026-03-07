@@ -636,27 +636,28 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
                 profile['has_all'] = True
                 continue
             import_only = False
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                profile['functions'] = int(profile['functions']) + 1
-                if not str(node.name).startswith('_'):
-                    profile['public_defs'] = int(profile['public_defs']) + 1
-                    public_names.append(str(node.name))
-                payload = _function_body_payload(node=node, lines=lines)
-                if payload is not None:
-                    body_payloads.append(payload)
-                    profile['max_function_branches'] = max(
-                        int(profile['max_function_branches'] or 0),
-                        int(payload.get('branch_count') or 0),
-                    )
-                semantic_payload = _function_semantic_payload(node=node, lines=lines)
-                if semantic_payload is not None:
-                    semantic_payloads.append(semantic_payload)
-                continue
-            if isinstance(node, ast.ClassDef):
-                profile['classes'] = int(profile['classes']) + 1
-                if not str(node.name).startswith('_'):
-                    profile['public_defs'] = int(profile['public_defs']) + 1
-                    public_names.append(str(node.name))
+            for definition in _iter_module_level_definitions(node):
+                if isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    profile['functions'] = int(profile['functions']) + 1
+                    if not str(definition.name).startswith('_'):
+                        profile['public_defs'] = int(profile['public_defs']) + 1
+                        public_names.append(str(definition.name))
+                    payload = _function_body_payload(node=definition, lines=lines)
+                    if payload is not None:
+                        body_payloads.append(payload)
+                        profile['max_function_branches'] = max(
+                            int(profile['max_function_branches'] or 0),
+                            int(payload.get('branch_count') or 0),
+                        )
+                    semantic_payload = _function_semantic_payload(node=definition, lines=lines)
+                    if semantic_payload is not None:
+                        semantic_payloads.append(semantic_payload)
+                    continue
+                if isinstance(definition, ast.ClassDef):
+                    profile['classes'] = int(profile['classes']) + 1
+                    if not str(definition.name).startswith('_'):
+                        profile['public_defs'] = int(profile['public_defs']) + 1
+                        public_names.append(str(definition.name))
         profile['import_only'] = import_only and int(profile['imports']) > 0
         profile['function_bodies'] = body_payloads
         profile['semantic_signatures'] = semantic_payloads
@@ -664,6 +665,39 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
         profile['public_names'] = sorted(set(public_names))
         profiles.append(profile)
     return profiles
+
+
+def _iter_module_level_definitions(node: ast.AST) -> Iterable[ast.AST]:
+    """Yield module-level defs, including defs nested in top-level control wrappers."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        yield node
+        return
+
+    child_nodes: List[ast.AST] = []
+    if isinstance(node, ast.If):
+        child_nodes.extend(node.body)
+        child_nodes.extend(node.orelse)
+    elif isinstance(node, ast.Try):
+        child_nodes.extend(node.body)
+        child_nodes.extend(node.orelse)
+        child_nodes.extend(node.finalbody)
+        for handler in node.handlers:
+            child_nodes.extend(handler.body)
+    elif isinstance(node, ast.With):
+        child_nodes.extend(node.body)
+    else:
+        async_with_type = getattr(ast, 'AsyncWith', None)
+        if async_with_type is not None and isinstance(node, async_with_type):
+            child_nodes.extend(node.body)
+        else:
+            match_type = getattr(ast, 'Match', None)
+            if match_type is not None and isinstance(node, match_type):
+                for case in node.cases:
+                    child_nodes.extend(case.body)
+
+    for child in child_nodes:
+        for nested in _iter_module_level_definitions(child):
+            yield nested
 
 
 def _is_docstring_expr(node: ast.AST) -> bool:
