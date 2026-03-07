@@ -44,10 +44,10 @@ Out of scope:
 
 Scheduling note:
 
-- Unattended scheduling is supported inside the Docker runtime container via
-  `python -m scripts.maintenance.run_local_scheduler`.
+- Unattended scheduling is owned by Temporal schedules managed inside Docker runtime:
+  `python -m scripts.maintenance.manage_temporal_schedules`.
 - Host platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is
-  migration-only and not part of canonical runtime.
+  forbidden for runtime ownership and treated as residue cleanup only.
 - Scheduler learning lane includes skill-weight tuning, external-knowledge ingest, and memory
   retention maintenance.
 
@@ -121,14 +121,14 @@ Break-glass:
 Canonical scheduler command:
 
 ```bash
-python -m scripts.maintenance.run_local_scheduler --profile daily --cycle-phase full --verify-mode fast
+python -m scripts.maintenance.manage_temporal_schedules apply \
+  --profile daily --cycle-phase full --verify-mode fast
 ```
 
 Policy note:
 
-- `install_local_scheduler_startup --apply` is blocked by Docker FIRST policy.
-- `schedule_autonomous_evolve --apply` is blocked permanently.
-- Host scheduler ownership is cleanup-only (`--check`/`--remove`).
+- Host scheduler apply/create paths are blocked by Docker FIRST policy.
+- Legacy host scheduler ownership is cleanup-only through centralized residue tooling.
 
 Unified runtime control-plane (docker-only, required for unattended service mode):
 
@@ -197,11 +197,9 @@ Unified governance baseline (explicit service semantics):
   detached-background process risks.
 - Recommended operator surface:
   `manage_autonomy_service start|stop|status|reap-orphans|doctor|recover`
-  (startup enable paths are blocked by Docker FIRST policy).
+  (host startup ownership is blocked by Docker FIRST policy).
 - Legacy Windows autonomous tasks (`di-effect-autonomous-*`) are not a runtime service. They are
   treated as migration residue only; `doctor` flags them and `recover` attempts disable cleanup.
-  `schedule_autonomous_evolve` is reserved for `--check/--remove` cleanup; `--apply` is
-  permanently blocked.
 
 Windows (Task Scheduler at logon):
 
@@ -213,33 +211,20 @@ Host cleanup commands:
 ```bash
 python -m scripts.maintenance.cleanup_host_runtime_residue --strict
 python -m scripts.maintenance.cleanup_host_runtime_residue --apply
-python -m scripts.maintenance.schedule_autonomous_evolve --check
-python -m scripts.maintenance.schedule_autonomous_evolve --remove
 ```
 
 Operational checks:
 
-- Heartbeat file updates: `var/artifacts/autonomy/heartbeat.json`
-- Scheduler state: `var/artifacts/autonomy/scheduler_state.json`
-- Job run journal: `var/artifacts/autonomy/scheduler_runs.jsonl`
-
-Explicit enable/disable controls:
-
-- Runtime on/off (inside autonomy container): `manage_local_scheduler start|stop`
+- Schedule control report: `var/artifacts/autonomy/temporal_schedules_report.json`
+- Temporal dispatch journal: `var/artifacts/autonomy/temporal_dispatch.jsonl`
+- Runtime state: `var/tools/autonomy/runtime/runtime_state.json`
 
 Crash handling policy:
 
-- Scheduler lock now supports stale-lock reaping when lock owner PID is dead.
-- Stop requests are file-signaled (`var/tools/autonomy/locks/local_scheduler.stop`) and consumed by
-  scheduler for graceful shutdown.
-- `manage_local_scheduler stop --force` kills lingering scheduler process tree if graceful stop
-  times out.
-- `manage_local_scheduler reap-orphans --force` reaps scheduler-signature processes that are not
-  the active lock owner (prevents orphan survivors after terminal/IDE crashes).
-- Status health uses heartbeat freshness; stale heartbeat is treated as unhealthy and should be
-  restarted. Health is also degraded when `orphan_count > 0`.
-- `manage_autonomy_service recover` provides a deterministic recovery sequence:
-  `stop -> optional MCP cleanup -> start -> doctor`.
+- `manage_temporal_schedules apply` is idempotent and reconciles desired schedules.
+- `manage_autonomy_service recover` provides deterministic recovery:
+  `cleanup host residue -> remove schedules -> apply schedules -> doctor`.
+- `manage_autonomy_runtime recover` re-establishes runtime service topology and executes doctor.
 - `audit_process_lifecycle --strict` is the governance gate for unmanaged detached-background
   spawns.
 
