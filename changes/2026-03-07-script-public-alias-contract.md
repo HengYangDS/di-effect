@@ -16,6 +16,8 @@
   avoiding section-order regressions.
 - Aligned tooling policy modules to strict library layout and module-state
   constraints, including mypy-safe global symbol declarations.
+- Removed a nested-if Ruff violation in path-resolution wrapper scanning logic
+  to keep full policy lint gates deterministic.
 
 ---
 
@@ -27,6 +29,7 @@
 - `scripts/generate/generate_completions.py`
 - `scripts/maintenance/autonomy_service_registry.py`
 - `scripts/checks/check_policy_ssot_guard.py`
+- `scripts/checks/check_path_resolution_wrappers.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/format/policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/*_policy.py`
 
@@ -59,6 +62,7 @@
   `tests/unit/scripts/test_harden_collaboration.py`
   `tests/unit/scripts/test_manage_autonomy_service.py`
 - `DI_EFFECT_MODULE_LAYOUT_FULL=1 python scripts/checks/check_module_layout.py`
+- `python -m ruff check scripts/checks/check_path_resolution_wrappers.py`
 - `python -m scripts.run.run_policy --mode full`
 
 ---
