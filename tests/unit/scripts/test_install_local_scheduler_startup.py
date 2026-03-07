@@ -102,7 +102,7 @@ def test_run_windows_plan_does_not_execute_commands(monkeypatch, tmp_path: Path)
     assert code == 0
 
 
-def test_run_windows_apply_writes_wrapper_and_runs_schtasks(monkeypatch, tmp_path: Path):
+def test_run_windows_apply_is_blocked_by_policy(monkeypatch, tmp_path: Path):
     commands = []
 
     def _fake_exec(command, *, cwd):  # noqa: ANN001
@@ -130,11 +130,11 @@ def test_run_windows_apply_writes_wrapper_and_runs_schtasks(monkeypatch, tmp_pat
         report_path='var/artifacts/autonomy/local_scheduler_startup.json',
     )
     code = startup._run(args)  # noqa: SLF001
-    assert code == 0
-    assert commands
-    assert commands[0][0] == 'schtasks'
-    wrapper = tmp_path / 'var' / 'tools' / 'autonomy' / 'startup' / 'run_local_scheduler.cmd'
-    assert wrapper.exists()
+    assert code == 1
+    assert commands == []
+    report = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'local_scheduler_startup.json'
+    payload = json.loads(report.read_text(encoding='utf-8'))
+    assert payload['records'][0]['action'] == 'startup_apply_blocked'
 
 
 def test_run_rejects_cross_platform_execution(monkeypatch, tmp_path: Path):
@@ -158,7 +158,7 @@ def test_run_rejects_cross_platform_execution(monkeypatch, tmp_path: Path):
         report_path='var/artifacts/autonomy/local_scheduler_startup.json',
     )
     code = startup._run(args)  # noqa: SLF001
-    assert code == 2
+    assert code == 1
 
 
 def test_run_linux_check_in_docker_gate_skips_systemctl_requirement(monkeypatch, tmp_path: Path):

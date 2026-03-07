@@ -503,6 +503,7 @@ autonomy-start:
 
 autonomy-stop:
     python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
+    python -m scripts.maintenance.manage_temporal_shadow stop
 
 autonomy-status:
     python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
@@ -511,6 +512,8 @@ autonomy-doctor:
     python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
 
 autonomy-up-all:
+    just temporal-shadow-start
+    just temporal-shadow-doctor
     just autonomy-start
     just autonomy-doctor
 

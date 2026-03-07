@@ -256,25 +256,17 @@ def _run(args: SimpleNamespace) -> int:
         records = _check_tasks(tasks)
     elif mode == 'remove':
         records = _remove_tasks(tasks)
-    elif not bool(getattr(args, 'allow_legacy_apply', False)):
+    elif mode == 'apply':
         records = [
             {
                 'task': '*',
                 'action': 'apply_blocked',
                 'exit_code': 1,
-                'reason': 'legacy_apply_disabled_use_manage_autonomy_runtime',
+                'reason': 'legacy_apply_permanently_disabled_docker_only_policy',
             }
         ]
         emit_line(
-            'Refusing legacy Task Scheduler apply. Use manage_autonomy_runtime start --runtime auto|docker.'
-        )
-    else:
-        records = _apply_tasks(
-            root=root,
-            tasks=tasks,
-            python_path=python_path,
-            log_root=log_root,
-            wrapper_root=wrapper_root,
+            'Refusing legacy Task Scheduler apply. Host scheduler creation is permanently disabled.'
         )
 
     payload = _build_report_payload(

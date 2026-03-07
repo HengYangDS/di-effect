@@ -401,3 +401,62 @@ def test_rewrite_temporal_shadow_command_sets_shadow_output_for_learning_tune():
     assert '--output-json' in command
     assert 'var/artifacts/skills/opportunity_weights.shadow.json' in command
     assert 'append:--output-json' in rewrites
+
+
+def test_guarded_runtime_run_offloads_temporal_primary_and_skips_local_execution(
+    monkeypatch, tmp_path: Path
+):
+    report_path = tmp_path / 'scheduler_runs.jsonl'
+    state_path = tmp_path / 'scheduler_state.json'
+    shadow_path = tmp_path / 'temporal_shadow_dispatch.jsonl'
+    args = SimpleNamespace(
+        temporal_primary_enabled=True,
+        temporal_primary_jobs='dirty_poll',
+        temporal_shadow_enabled=False,
+        temporal_shadow_jobs='',
+        temporal_shadow_read_only=True,
+        temporal_shadow_address='host.docker.internal:7233',
+        temporal_shadow_namespace='default',
+        temporal_shadow_task_queue='di-effect-shadow',
+        temporal_shadow_execution_timeout_seconds=600,
+        temporal_shadow_start_timeout_seconds=5,
+    )
+    health = {
+        'consecutive_failures': 0,
+        'circuit_open_until': None,
+        'last_failure_at': None,
+        'last_failure_job': None,
+        'max_consecutive_failures': 3,
+        'cooldown_minutes': 5,
+    }
+    scheduler._set_scheduler_runtime(  # noqa: SLF001
+        root=tmp_path,
+        args=args,
+        stop_signal_path=tmp_path / 'stop.signal',
+        heartbeat_path=tmp_path / 'heartbeat.json',
+        report_path=report_path,
+        state_path=state_path,
+        health=health,
+        control={'stop_requested': False},
+        scheduler=None,
+        temporal_shadow_report_path=shadow_path,
+    )
+    monkeypatch.setattr(
+        scheduler,
+        '_run_job_command',
+        lambda **_kwargs: (_ for _ in ()).throw(AssertionError('local execution should be skipped')),
+    )
+    monkeypatch.setattr(
+        scheduler,
+        '_submit_temporal_shadow_workflow',
+        lambda **_kwargs: {'submitted': True, 'workflow_id': 'wf-primary-1'},
+    )
+    result = scheduler._guarded_runtime_run(  # noqa: SLF001
+        name='dirty_poll',
+        command=['python', '-m', 'scripts.maintenance.run_autonomous_if_dirty', '--once'],
+    )
+    scheduler._clear_scheduler_runtime()  # noqa: SLF001
+    assert result['status'] == 'offloaded_temporal_primary'
+    assert int(result['exit_code']) == 0
+    rows = [json.loads(line) for line in report_path.read_text(encoding='utf-8').splitlines() if line]
+    assert rows[0]['status'] == 'offloaded_temporal_primary'

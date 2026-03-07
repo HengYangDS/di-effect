@@ -10,6 +10,8 @@ DIRTY_POLL_MINUTES="${AUTONOMY_DIRTY_POLL_MINUTES:-10}"
 LEARNING_MINUTES="${AUTONOMY_LEARNING_MINUTES:-180}"
 TEMPORAL_SHADOW_ENABLED="${AUTONOMY_TEMPORAL_SHADOW_ENABLED:-true}"
 TEMPORAL_SHADOW_JOBS="${AUTONOMY_TEMPORAL_SHADOW_JOBS:-dirty_poll,learning_tune}"
+TEMPORAL_PRIMARY_ENABLED="${AUTONOMY_TEMPORAL_PRIMARY_ENABLED:-true}"
+TEMPORAL_PRIMARY_JOBS="${AUTONOMY_TEMPORAL_PRIMARY_JOBS:-single_agent_cycle,single_agent_cycle_once,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance}"
 TEMPORAL_SHADOW_READ_ONLY="${AUTONOMY_TEMPORAL_SHADOW_READ_ONLY:-true}"
 TEMPORAL_SHADOW_ADDRESS="${AUTONOMY_TEMPORAL_SHADOW_ADDRESS:-host.docker.internal:7233}"
 TEMPORAL_SHADOW_NAMESPACE="${AUTONOMY_TEMPORAL_SHADOW_NAMESPACE:-default}"
@@ -31,9 +33,21 @@ case "$(printf '%s' "${TEMPORAL_SHADOW_READ_ONLY}" | tr '[:upper:]' '[:lower:]')
     ;;
 esac
 
-if [ "${TEMPORAL_SHADOW_FLAG}" = "--temporal-shadow-enabled" ]; then
+TEMPORAL_PRIMARY_FLAG="--no-temporal-primary-enabled"
+case "$(printf '%s' "${TEMPORAL_PRIMARY_ENABLED}" | tr '[:upper:]' '[:lower:]')" in
+  1|true|yes|on)
+    TEMPORAL_PRIMARY_FLAG="--temporal-primary-enabled"
+    ;;
+esac
+
+if [ "${TEMPORAL_SHADOW_FLAG}" = "--temporal-shadow-enabled" ] || [ "${TEMPORAL_PRIMARY_FLAG}" = "--temporal-primary-enabled" ]; then
   python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('temporalio') else 1)" \
     || pip install --user "temporalio>=1.8,<2"
+fi
+
+if [ "${TEMPORAL_PRIMARY_FLAG}" = "--temporal-primary-enabled" ]; then
+  python -m scripts.maintenance.manage_temporal_shadow start
+  python -m scripts.maintenance.manage_temporal_shadow doctor --require-running --require-healthy --probe-workflow-status --max-dispatch-rows 20
 fi
 
 exec python -m scripts.maintenance.run_local_scheduler \
@@ -46,6 +60,8 @@ exec python -m scripts.maintenance.run_local_scheduler \
   --learning-minutes "${LEARNING_MINUTES}" \
   "${TEMPORAL_SHADOW_FLAG}" \
   --temporal-shadow-jobs "${TEMPORAL_SHADOW_JOBS}" \
+  "${TEMPORAL_PRIMARY_FLAG}" \
+  --temporal-primary-jobs "${TEMPORAL_PRIMARY_JOBS}" \
   "${TEMPORAL_SHADOW_READ_ONLY_FLAG}" \
   --temporal-shadow-address "${TEMPORAL_SHADOW_ADDRESS}" \
   --temporal-shadow-namespace "${TEMPORAL_SHADOW_NAMESPACE}" \

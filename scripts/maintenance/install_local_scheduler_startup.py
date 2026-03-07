@@ -186,6 +186,35 @@ def _run(args: SimpleNamespace) -> int:
     """Execute startup registration workflow."""
     mode = _resolve_mode(args)
     root = repo_root()
+    scheduler_argv = _build_scheduler_argv(
+        python_executable=args.python_executable,
+        scheduler_module=str(args.scheduler_module),
+        scheduler_args=str(args.scheduler_args),
+    )
+    if mode == 'apply':
+        report_path = _resolve_repo_path(root, str(args.report_path))
+        records = [
+            {
+                'action': 'startup_apply_blocked',
+                'reason': 'host_startup_registration_forbidden_docker_only_policy',
+                'exit_code': 1,
+            }
+        ]
+        report = _build_report(
+            mode=mode,
+            current_platform=_detect_platform(),
+            target_platform=_detect_platform(),
+            scheduler_argv=scheduler_argv,
+            records=records,
+        )
+        _write_json(report_path, report)
+        emit_line(
+            'Startup registration apply is forbidden by Docker FIRST policy. report={0}'.format(
+                report_path
+            )
+        )
+        return 1
+
     current_platform = _detect_platform()
     target_platform = _resolve_target_platform(args.platform, current=current_platform)
     if mode in {'apply', 'check', 'remove'} and target_platform != current_platform:
@@ -198,11 +227,6 @@ def _run(args: SimpleNamespace) -> int:
         )
         return 2
 
-    scheduler_argv = _build_scheduler_argv(
-        python_executable=args.python_executable,
-        scheduler_module=str(args.scheduler_module),
-        scheduler_args=str(args.scheduler_args),
-    )
     if target_platform == 'windows':
         records = _run_windows(mode=mode, root=root, args=args, scheduler_argv=scheduler_argv)
     elif target_platform == 'linux':

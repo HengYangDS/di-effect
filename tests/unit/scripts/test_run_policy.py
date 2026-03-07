@@ -129,6 +129,22 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check quality tooling inventory coverage']['requires'] == ['quality_inventory']
     assert by_label['Check governance mapping']['requires'] == ['governance_reporting']
     assert by_label['Generate governance scorecard']['requires'] == ['governance_reporting']
+    assert by_label['Check internal imports policy sync']['requires'] == [
+        'packages',
+        'tests',
+        'examples',
+        'scripts',
+        'tools',
+        'config',
+    ]
+    assert by_label['Check internal imports']['requires'] == [
+        'packages',
+        'tests',
+        'examples',
+        'scripts',
+        'tools',
+        'config',
+    ]
 
 
 def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_changes(tmp_path):

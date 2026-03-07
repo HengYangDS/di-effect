@@ -217,7 +217,7 @@ def test_run_apply_mode_is_blocked_by_default(monkeypatch, tmp_path: Path):
     assert commands == []
 
 
-def test_run_apply_mode_executes_create_when_explicitly_opted_in(monkeypatch, tmp_path: Path):
+def test_run_apply_mode_remains_blocked_even_with_opt_in_flag(monkeypatch, tmp_path: Path):
     commands = []
 
     def _fake_run_schtasks(command):  # noqa: ANN001
@@ -250,8 +250,5 @@ def test_run_apply_mode_executes_create_when_explicitly_opted_in(monkeypatch, tm
         allow_legacy_apply=True,
     )
     code = schedule._run(args)  # noqa: SLF001
-    assert code == 0
-    assert len(commands) == 2
-    assert all('/Create' in command for command in commands)
-    assert (tmp_path / 'var' / 'tasks' / 'di-effect-autonomous-daily.cmd').exists()
-    assert (tmp_path / 'var' / 'tasks' / 'di-effect-autonomous-weekly.cmd').exists()
+    assert code == 1
+    assert commands == []

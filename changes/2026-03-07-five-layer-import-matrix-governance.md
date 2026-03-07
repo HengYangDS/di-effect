@@ -14,6 +14,10 @@
 - source-layer -> target-layer allowed import matrix.
 - tightened layer matrix to remove same-layer coupling for `tier2`, `tier4`, and `tier5`.
 - added `scripts/examples/tools` path-level target package allowlists for stricter boundaries.
+- expanded path-level target package allowlists to include `tests/` for explicit test-surface
+  governance.
+- upgraded path-level package allowlists from optional to mandatory for any configured path-layer
+  source root.
 - Upgraded `check_internal_imports` from Layer-4 internal-only checks to full matrix enforcement
   across configured scan roots.
 - Kept existing Layer-4 core internal-prefix and primitive-shadow guardrails as mandatory checks.

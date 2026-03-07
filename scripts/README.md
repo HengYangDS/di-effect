@@ -232,7 +232,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_internal_imports.py` (SSOT-16): ensure internal deps are declared and
   enforce five-layer boundary imports/shadowing guardrails, including source-layer ->
   target-layer matrix governance across `packages/tests/examples/scripts/tools`, with optional
-  path-level package allowlists for tighter non-package boundaries.
+  path-level package allowlists for tighter non-package boundaries (now mandatory for path-layer
+  roots and covering
+  `tests/examples/scripts/tools`).
 - `scripts/checks/check_doc_anchors.py` (SSOT-01): validate doc anchors.
 - `scripts/checks/check_doc_naming.py` (SSOT-02): enforce SSOT doc naming rules.
 - `scripts/checks/check_doc_registry.py` (SSOT-03): validate REGISTRY coverage and consistency.

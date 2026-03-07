@@ -364,42 +364,94 @@ def _run_cycle_once(
     temporal_shadow_report_path: Path,
 ) -> int:
     """Run exactly one autonomy cycle without APScheduler."""
+    job_name = 'single_agent_cycle_once'
     cycle_command = _build_cycle_command(args)
-    result = _run_job_command(
-        root=root,
-        name='single_agent_cycle_once',
-        command=cycle_command,
-        report_path=report_path,
-    )
-    if _should_dispatch_temporal_shadow(args=args, job_name='single_agent_cycle_once'):
+    if _should_dispatch_temporal_primary(args=args, job_name=job_name):
+        started_at = _utc_now()
         dispatch = _submit_temporal_shadow_workflow(
             address=str(args.temporal_shadow_address),
             namespace=str(args.temporal_shadow_namespace),
             task_queue=str(args.temporal_shadow_task_queue),
-            job_name='single_agent_cycle_once',
+            job_name=job_name,
             command=cycle_command,
-            read_only=bool(getattr(args, 'temporal_shadow_read_only', True)),
+            read_only=False,
             execution_timeout_seconds=int(args.temporal_shadow_execution_timeout_seconds),
             start_timeout_seconds=int(args.temporal_shadow_start_timeout_seconds),
-            source_status='success' if int(result.get('exit_code', 1)) == 0 else 'failed',
+            source_status='primary_dispatch',
         )
+        exit_code = 0 if bool(dispatch.get('submitted')) else 1
+        result = {
+            'name': job_name,
+            'started_at': started_at,
+            'finished_at': _utc_now(),
+            'exit_code': exit_code,
+            'command': list(cycle_command),
+            'stdout': '',
+            'stderr': '',
+            'status': (
+                'offloaded_temporal_primary'
+                if exit_code == 0
+                else 'temporal_primary_dispatch_failed'
+            ),
+            'temporal_shadow': dispatch,
+        }
+        _append_jsonl(report_path, result)
         _append_temporal_shadow_row(
             temporal_shadow_report_path,
             {
-                'name': 'single_agent_cycle_once_temporal_shadow_dispatch',
+                'name': '{0}_temporal_primary_dispatch'.format(job_name),
+                'dispatch_mode': 'primary',
                 'started_at': _utc_now(),
                 'finished_at': _utc_now(),
-                'source_job_name': 'single_agent_cycle_once',
-                'source_exit_code': int(result.get('exit_code', 1)),
+                'source_job_name': job_name,
+                'source_exit_code': exit_code,
                 'dispatch': dispatch,
             },
         )
         emit_line(
-            'Temporal shadow dispatch single_agent_cycle_once submitted={0}'.format(
-                bool(dispatch.get('submitted'))
+            'Temporal primary dispatch {0} submitted={1}'.format(
+                job_name,
+                bool(dispatch.get('submitted')),
             )
         )
-        result['temporal_shadow'] = dispatch
+    else:
+        result = _run_job_command(
+            root=root,
+            name=job_name,
+            command=cycle_command,
+            report_path=report_path,
+        )
+        if _should_dispatch_temporal_shadow(args=args, job_name=job_name):
+            dispatch = _submit_temporal_shadow_workflow(
+                address=str(args.temporal_shadow_address),
+                namespace=str(args.temporal_shadow_namespace),
+                task_queue=str(args.temporal_shadow_task_queue),
+                job_name=job_name,
+                command=cycle_command,
+                read_only=bool(getattr(args, 'temporal_shadow_read_only', True)),
+                execution_timeout_seconds=int(args.temporal_shadow_execution_timeout_seconds),
+                start_timeout_seconds=int(args.temporal_shadow_start_timeout_seconds),
+                source_status='success' if int(result.get('exit_code', 1)) == 0 else 'failed',
+            )
+            _append_temporal_shadow_row(
+                temporal_shadow_report_path,
+                {
+                    'name': '{0}_temporal_shadow_dispatch'.format(job_name),
+                    'dispatch_mode': 'shadow',
+                    'started_at': _utc_now(),
+                    'finished_at': _utc_now(),
+                    'source_job_name': job_name,
+                    'source_exit_code': int(result.get('exit_code', 1)),
+                    'dispatch': dispatch,
+                },
+            )
+            emit_line(
+                'Temporal shadow dispatch {0} submitted={1}'.format(
+                    job_name,
+                    bool(dispatch.get('submitted')),
+                )
+            )
+            result['temporal_shadow'] = dispatch
     _write_heartbeat(
         heartbeat_path,
         {
@@ -530,6 +582,10 @@ def _run_scheduler_loop(  # noqa: PLR0913
             'temporal_shadow': {
                 'enabled': bool(getattr(args, 'temporal_shadow_enabled', False)),
                 'jobs': _parse_temporal_shadow_jobs(str(getattr(args, 'temporal_shadow_jobs', ''))),
+                'primary_enabled': bool(getattr(args, 'temporal_primary_enabled', False)),
+                'primary_jobs': _parse_temporal_shadow_jobs(
+                    str(getattr(args, 'temporal_primary_jobs', ''))
+                ),
                 'read_only': bool(getattr(args, 'temporal_shadow_read_only', True)),
                 'address': str(getattr(args, 'temporal_shadow_address', '')),
                 'namespace': str(getattr(args, 'temporal_shadow_namespace', '')),
@@ -651,37 +707,87 @@ def _guarded_runtime_run(*, name: str, command: Sequence[str]) -> Dict[str, obje
         )
         return skipped
 
-    result = _run_job_command(root=root, name=name, command=command, report_path=report_path)
-    if _should_dispatch_temporal_shadow(args=args, job_name=name):
+    if _should_dispatch_temporal_primary(args=args, job_name=name):
+        started_at = _utc_now()
         dispatch = _submit_temporal_shadow_workflow(
             address=str(args.temporal_shadow_address),
             namespace=str(args.temporal_shadow_namespace),
             task_queue=str(args.temporal_shadow_task_queue),
             job_name=name,
             command=command,
-            read_only=bool(getattr(args, 'temporal_shadow_read_only', True)),
+            read_only=False,
             execution_timeout_seconds=int(args.temporal_shadow_execution_timeout_seconds),
             start_timeout_seconds=int(args.temporal_shadow_start_timeout_seconds),
-            source_status='success' if int(result.get('exit_code', 1)) == 0 else 'failed',
+            source_status='primary_dispatch',
         )
+        exit_code = 0 if bool(dispatch.get('submitted')) else 1
+        result = {
+            'name': name,
+            'started_at': started_at,
+            'finished_at': _utc_now(),
+            'exit_code': exit_code,
+            'command': list(command),
+            'stdout': '',
+            'stderr': '',
+            'status': (
+                'offloaded_temporal_primary'
+                if exit_code == 0
+                else 'temporal_primary_dispatch_failed'
+            ),
+            'temporal_shadow': dispatch,
+        }
+        _append_jsonl(report_path, result)
         _append_temporal_shadow_row(
             temporal_shadow_report_path,
             {
-                'name': '{0}_temporal_shadow_dispatch'.format(name),
+                'name': '{0}_temporal_primary_dispatch'.format(name),
+                'dispatch_mode': 'primary',
                 'started_at': _utc_now(),
                 'finished_at': _utc_now(),
                 'source_job_name': name,
-                'source_exit_code': int(result.get('exit_code', 1)),
+                'source_exit_code': exit_code,
                 'dispatch': dispatch,
             },
         )
         emit_line(
-            'Temporal shadow dispatch {0} submitted={1}'.format(
+            'Temporal primary dispatch {0} submitted={1}'.format(
                 name,
                 bool(dispatch.get('submitted')),
             )
         )
-        result['temporal_shadow'] = dispatch
+    else:
+        result = _run_job_command(root=root, name=name, command=command, report_path=report_path)
+        if _should_dispatch_temporal_shadow(args=args, job_name=name):
+            dispatch = _submit_temporal_shadow_workflow(
+                address=str(args.temporal_shadow_address),
+                namespace=str(args.temporal_shadow_namespace),
+                task_queue=str(args.temporal_shadow_task_queue),
+                job_name=name,
+                command=command,
+                read_only=bool(getattr(args, 'temporal_shadow_read_only', True)),
+                execution_timeout_seconds=int(args.temporal_shadow_execution_timeout_seconds),
+                start_timeout_seconds=int(args.temporal_shadow_start_timeout_seconds),
+                source_status='success' if int(result.get('exit_code', 1)) == 0 else 'failed',
+            )
+            _append_temporal_shadow_row(
+                temporal_shadow_report_path,
+                {
+                    'name': '{0}_temporal_shadow_dispatch'.format(name),
+                    'dispatch_mode': 'shadow',
+                    'started_at': _utc_now(),
+                    'finished_at': _utc_now(),
+                    'source_job_name': name,
+                    'source_exit_code': int(result.get('exit_code', 1)),
+                    'dispatch': dispatch,
+                },
+            )
+            emit_line(
+                'Temporal shadow dispatch {0} submitted={1}'.format(
+                    name,
+                    bool(dispatch.get('submitted')),
+                )
+            )
+            result['temporal_shadow'] = dispatch
     _update_health(health=health, result=result)
     _write_state_file(
         state_path,
@@ -839,6 +945,14 @@ def _should_dispatch_temporal_shadow(*, args: SimpleNamespace, job_name: str) ->
     if not bool(getattr(args, 'temporal_shadow_enabled', False)):
         return False
     selected_jobs = _parse_temporal_shadow_jobs(str(getattr(args, 'temporal_shadow_jobs', '')))
+    return str(job_name).strip() in selected_jobs
+
+
+def _should_dispatch_temporal_primary(*, args: SimpleNamespace, job_name: str) -> bool:
+    """Return True when job should be offloaded to Temporal primary execution."""
+    if not bool(getattr(args, 'temporal_primary_enabled', False)):
+        return False
+    selected_jobs = _parse_temporal_shadow_jobs(str(getattr(args, 'temporal_primary_jobs', '')))
     return str(job_name).strip() in selected_jobs
 
 

@@ -49,6 +49,8 @@ _DEFAULTS = SimpleNamespace(
     report_path='var/artifacts/autonomy/temporal_shadow_runtime_report.json',
     dispatch_report_path='var/artifacts/autonomy/temporal_shadow_dispatch.jsonl',
     max_dispatch_rows=50,
+    max_running_workflows=5,
+    max_submission_failure_rate=0.20,
     docker_timeout_seconds=120,
     require_running=True,
     require_healthy=True,
@@ -88,6 +90,19 @@ def run(
         min=1,
         help='Maximum dispatch rows sampled for workflow status summary.',
     ),
+    max_running_workflows: int = typer.Option(
+        _DEFAULTS.max_running_workflows,
+        '--max-running-workflows',
+        min=0,
+        help='Doctor fails when Running workflow count exceeds this threshold.',
+    ),
+    max_submission_failure_rate: float = typer.Option(
+        _DEFAULTS.max_submission_failure_rate,
+        '--max-submission-failure-rate',
+        min=0.0,
+        max=1.0,
+        help='Doctor fails when submission failure ratio exceeds this threshold.',
+    ),
     docker_timeout_seconds: int = typer.Option(
         _DEFAULTS.docker_timeout_seconds,
         '--docker-timeout-seconds',
@@ -117,6 +132,8 @@ def run(
         report_path=report_path,
         dispatch_report_path=dispatch_report_path,
         max_dispatch_rows=max_dispatch_rows,
+        max_running_workflows=max_running_workflows,
+        max_submission_failure_rate=max_submission_failure_rate,
         docker_timeout_seconds=docker_timeout_seconds,
         require_running=require_running,
         require_healthy=require_healthy,
@@ -156,6 +173,14 @@ def _run(args: SimpleNamespace) -> int:
         str(getattr(args, 'dispatch_report_path', _DEFAULTS.dispatch_report_path)),
     )
     max_dispatch_rows = max(1, int(getattr(args, 'max_dispatch_rows', _DEFAULTS.max_dispatch_rows)))
+    max_running_workflows = max(
+        0,
+        int(getattr(args, 'max_running_workflows', _DEFAULTS.max_running_workflows)),
+    )
+    max_submission_failure_rate = float(
+        getattr(args, 'max_submission_failure_rate', _DEFAULTS.max_submission_failure_rate)
+    )
+    max_submission_failure_rate = min(1.0, max(0.0, max_submission_failure_rate))
     required_services = _resolve_required_services(raw=getattr(args, 'required_services', ''))
     timeout_seconds = int(args.docker_timeout_seconds)
 
@@ -224,6 +249,34 @@ def _run(args: SimpleNamespace) -> int:
         ):
             issues.append('temporal_shadow_cluster_health_unhealthy')
             exit_code = max(exit_code, 1)
+        if action == 'doctor':
+            workflow_status_counts = dispatch_summary.get('workflow_status_counts')
+            status_counts = (
+                workflow_status_counts if isinstance(workflow_status_counts, dict) else {}
+            )
+            running_workflows = int(status_counts.get('Running', 0) or 0)
+            if running_workflows > max_running_workflows:
+                issues.append('temporal_shadow_running_workflows_exceeded')
+                exit_code = max(exit_code, 1)
+
+            submitted_count = int(dispatch_summary.get('submitted_count', 0) or 0)
+            submission_failure_count = int(
+                dispatch_summary.get('submission_failure_count', 0) or 0
+            )
+            submission_attempt_count = submitted_count + submission_failure_count
+            submission_failure_rate = (
+                float(submission_failure_count) / float(submission_attempt_count)
+                if submission_attempt_count > 0
+                else 0.0
+            )
+            dispatch_summary['submission_attempt_count'] = submission_attempt_count
+            dispatch_summary['submission_failure_rate'] = submission_failure_rate
+            if (
+                submission_attempt_count > 0
+                and submission_failure_rate > max_submission_failure_rate
+            ):
+                issues.append('temporal_shadow_submission_failure_rate_exceeded')
+                exit_code = max(exit_code, 1)
 
     issues = _dedupe_items(issues)
     payload = {
@@ -240,6 +293,10 @@ def _run(args: SimpleNamespace) -> int:
         'status': status,
         'cluster_health': cluster_health,
         'dispatch_summary': dispatch_summary,
+        'doctor_thresholds': {
+            'max_running_workflows': max_running_workflows,
+            'max_submission_failure_rate': max_submission_failure_rate,
+        },
     }
     _write_json(report_path, payload)
     emit_line(

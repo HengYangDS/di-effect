@@ -20,6 +20,9 @@ def test_defaults_are_loaded():
         'di-effect-tooling'
         in internal_imports_policy.INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES['scripts/']
     )
+    assert (
+        'di-effect-core' in internal_imports_policy.INTERNAL_IMPORTS_PATH_ALLOWED_PACKAGES['tests/']
+    )
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

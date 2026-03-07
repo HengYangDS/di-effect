@@ -228,6 +228,7 @@ def _collect_layer_matrix_violations(root: Path) -> List[str]:
         return []
 
     violations: List[str] = []
+    missing_path_allowlist_reports: Set[Tuple[str, str]] = set()
     for path in _iter_layering_files(root):
         rel = path.relative_to(root).as_posix()
         source_layer, source_path_prefix = _source_layer_for_relpath(rel)
@@ -272,7 +273,21 @@ def _collect_layer_matrix_violations(root: Path) -> List[str]:
                 if source_path_prefix is None:
                     continue
                 allowed_packages = _PATH_ALLOWED_PACKAGES.get(source_path_prefix)
-                if allowed_packages is None or target_package in allowed_packages:
+                if allowed_packages is None:
+                    report_key = (rel, source_path_prefix)
+                    if report_key not in missing_path_allowlist_reports:
+                        violations.append(
+                            (
+                                '{0}:1: path package-allowlist is missing for "{1}"; '
+                                'define [layers.path_allowed_packages]'
+                            ).format(
+                                rel,
+                                source_path_prefix,
+                            )
+                        )
+                        missing_path_allowlist_reports.add(report_key)
+                    continue
+                if target_package in allowed_packages:
                     continue
                 violations.append(
                     (

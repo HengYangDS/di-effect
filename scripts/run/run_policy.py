@@ -1310,9 +1310,19 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['packages', 'planning'],
         ),
         _make_step(
+            'Check internal imports policy sync',
+            [
+                sys.executable,
+                '-m',
+                'scripts.sync.sync_internal_imports_policy',
+                '--check',
+            ],
+            requires=['packages', 'tests', 'examples', 'scripts', 'tools', 'config'],
+        ),
+        _make_step(
             'Check internal imports',
             [sys.executable, 'scripts/checks/check_internal_imports.py'],
-            requires=['packages'],
+            requires=['packages', 'tests', 'examples', 'scripts', 'tools', 'config'],
         ),
         _make_step(
             'Check import linter',

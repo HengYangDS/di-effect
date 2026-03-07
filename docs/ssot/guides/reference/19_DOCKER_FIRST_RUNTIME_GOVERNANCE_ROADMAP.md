@@ -62,11 +62,11 @@ Scheduler jobs (current):
 - `single_agent_cycle`
 - `dirty_poll`
 - `learning_tune`
-- Temporal shadow dispatch lane (default scoped to `dirty_poll,learning_tune`) writes
+- Temporal primary offload lane scope:
+  `single_agent_cycle,single_agent_cycle_once,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance`.
+- Temporal dispatch evidence path:
   `var/artifacts/autonomy/temporal_shadow_dispatch.jsonl`.
-- Shadow dispatch defaults to read-only rewrite for known mutating lanes to prevent duplicate
-  side effects during T1.
-- Default shadow lane scope: `dirty_poll, learning_tune` (with read-only rewrite enabled).
+- Read-only shadow mode remains available only for parity/debug sampling.
 
 ---
 
@@ -124,41 +124,25 @@ Operational rule:
 
 Current decision:
 
-- Keep `APScheduler` as the primary scheduler inside `runtime` container.
-- Keep host `Task Scheduler/systemd/launchd` as migration-only helpers.
+- `Temporal` is the primary execution engine for unattended autonomy lanes.
+- Host scheduler registration (`Task Scheduler/systemd/launchd`) is forbidden for runtime ownership.
+- `APScheduler` may remain only as in-container trigger/control scaffolding, not as lane execution
+  owner.
 
-Why:
-
-- Current implementation already has persistent jobstore, heartbeat, lock reaping,
-  stop-signal control, and health circuit-breaker behavior.
-- This minimizes migration risk while preserving Docker FIRST determinism.
-
-Upgrade trigger (when to move beyond APScheduler):
-
-- Need multi-node active-active scheduling.
-- Need durable workflow history and replay across workers.
-- Need strict distributed retry/compensation semantics.
-
-Preferred migration target:
-
-- `Temporal` first for high-reliability workflow orchestration.
-- `Argo CronWorkflow` as K8s-native option when runtime fully shifts to Kubernetes.
-- Detailed migration gate and phases: `20_TEMPORAL_MIGRATION_PLAYBOOK.md`.
-
-Decision matrix (authoritative):
+Authoritative policy:
 
 - Host cron / Windows Task Scheduler:
-  - Use only for bootstrap/recovery triggers and host-control-plane tasks.
-  - Do not use as the primary autonomy scheduler under Docker FIRST.
-- Long-running service loop (container entrypoint):
-  - Use for runtime service lifecycle and health-controlled background loop ownership.
-  - Keep as container process model, not host daemon model.
-- APScheduler in runtime container:
-  - Keep for single-node deterministic cadence with low migration overhead.
-  - Required: persistent jobstore + circuit-breaker + heartbeat + lock governance.
+  - Allowed only for residue cleanup checks/removal.
+  - Any new host scheduler apply/create path is blocked by policy.
+- Runtime container loop:
+  - Owns lifecycle and health control.
+  - Must not establish host startup persistence.
 - Temporal:
-  - Use for multi-worker durable orchestration, replay, compensation, and distributed retries.
-  - Adopt lane-by-lane via shadow/dual-run before primary cutover.
+  - Owns lane command execution, retries, and workflow status lifecycle.
+  - Doctor gates enforce workflow-running and submission-failure thresholds.
+- APScheduler:
+  - Transitional trigger mechanism only.
+  - No dual-write/dual-execution fallback as steady state.
 
 ---
 
@@ -204,8 +188,8 @@ Phase P3 (2-3 months): Orchestrator modernization decision
 Rollback controls:
 
 - Preserve `manage_autonomy_runtime recover` as canonical one-command recovery path.
-- Keep compatibility mode for APScheduler until new orchestrator reaches parity.
-- Require side-by-side canary run before switching primary scheduler.
+- Use release-level rollback only (compose/image/env version rollback).
+- Do not re-enable host scheduler ownership or dual-engine runtime fallback during incident handling.
 
 Safety gates:
 
