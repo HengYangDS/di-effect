@@ -30,6 +30,7 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.collections import normalize_and_dedupe_strings
 from scripts.maintenance import audit_process_lifecycle
 from scripts.maintenance import manage_temporal_schedules
 from scripts.maintenance.autonomy_service_registry import list_services
@@ -942,15 +943,7 @@ def _write_report(path: Path, payload: Dict[str, object]) -> None:
 
 def _dedupe_items(values: Sequence[str]) -> List[str]:
     """Return order-preserving unique strings."""
-    seen = set()
-    out: List[str] = []
-    for item in values:
-        value = str(item).strip()
-        if not value or value in seen:
-            continue
-        seen.add(value)
-        out.append(value)
-    return out
+    return normalize_and_dedupe_strings(values, strip=True, drop_empty=True)
 
 
 def _truncate(text: str, limit: int) -> str:

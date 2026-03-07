@@ -16,6 +16,7 @@ import pytest
 from di_effect_tooling.workflow.steps import resolve_parallel_workers
 from di_effect_tooling.workflow.steps import run_labeled_steps_partitioned
 from di_effect_tooling.workflow.steps import run_labeled_steps_serial
+from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 
 # ============================================================================
 # Tests
@@ -110,3 +111,33 @@ def test_run_labeled_steps_serial_requires_command_key():
             cwd=Path('.'),
             emit=lambda message: None,
         )
+
+
+def test_run_labeled_steps_with_records_collects_and_returns_required_failure():
+    calls: List[Tuple[str, ...]] = []
+
+    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+        del env, cwd
+        calls.append(tuple(command))
+        if command[0] == 'required-fail':
+            return 7
+        if command[0] == 'optional-fail':
+            return 9
+        return 0
+
+    steps = [
+        {'label': 'step-1', 'command': ['ok']},
+        {'label': 'step-2', 'command': ['optional-fail'], 'required': False},
+        {'label': 'step-3', 'command': ['required-fail'], 'required': True},
+        {'label': 'step-4', 'command': ['after-required-fail'], 'required': True},
+    ]
+    records, exit_code = run_labeled_steps_with_records(
+        steps,
+        cwd=Path('.'),
+        emit=lambda message: None,
+        execute=execute,
+        continue_on_failure=False,
+    )
+    assert exit_code == 7
+    assert [record['exit_code'] for record in records] == [0, 9, 7]
+    assert calls == [('ok',), ('optional-fail',), ('required-fail',)]

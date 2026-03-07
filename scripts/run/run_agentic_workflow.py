@@ -33,7 +33,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.evidence import make_evidence_execute
-from di_effect_tooling.workflow.steps import run_labeled_command
+from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
@@ -889,34 +889,16 @@ def _run_steps(
     continue_on_failure: bool,
 ) -> int:
     """Run workflow steps and return first required failure code."""
-    exit_code = 0
-    for step in steps:
-        label = str(step['label'])
-        command = list(step['command'])  # type: ignore[index]
-        required = bool(step.get('required', True))
-        code = run_labeled_command(
-            label,
-            command,
-            cwd=root,
-            env=env,
-            emit=evidence.emit,
-            execute=execute,
-            emit_failure=required,
-        )
-        results.append(
-            {
-                'label': label,
-                'required': required,
-                'exit_code': code,
-                'command': command,
-            }
-        )
-        if code == 0:
-            continue
-        if required and exit_code == 0:
-            exit_code = code
-        if required and not continue_on_failure:
-            break
+    records, exit_code = run_labeled_steps_with_records(
+        steps,
+        cwd=root,
+        env=env,
+        emit=evidence.emit,
+        execute=execute,
+        continue_on_failure=continue_on_failure,
+        emit_failure_for_required=True,
+    )
+    results.extend(records)
     return exit_code
 
 

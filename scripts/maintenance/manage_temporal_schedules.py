@@ -28,6 +28,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.collections import normalize_and_dedupe_strings
 
 try:  # pragma: no cover - runtime dependency
     from temporalio.client import Client
@@ -726,13 +727,7 @@ def _run_async(coro):  # type: ignore[no-untyped-def]
 
 def _dedupe_items(items: Sequence[str]) -> List[str]:
     """Return stable deduplicated list."""
-    deduped: List[str] = []
-    for item in items:
-        normalized = str(item).strip()
-        if not normalized or normalized in deduped:
-            continue
-        deduped.append(normalized)
-    return deduped
+    return normalize_and_dedupe_strings(items, strip=True, drop_empty=True)
 
 
 def _write_json(path: Path, payload: Dict[str, object]) -> None:

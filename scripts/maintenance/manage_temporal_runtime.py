@@ -28,6 +28,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.collections import dedupe_preserve_order
 
 # ============================================================================
 # Config
@@ -943,11 +944,7 @@ def _safe_run_command(
 
 def _dedupe_items(items: Sequence[str]) -> List[str]:
     """Return stable deduplicated list."""
-    deduped: List[str] = []
-    for item in items:
-        if item not in deduped:
-            deduped.append(item)
-    return deduped
+    return dedupe_preserve_order(items)
 
 
 def _write_json(path: Path, payload: Dict[str, object]) -> None:

@@ -13,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
 from typing import Callable
+from typing import Dict
+from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
@@ -28,6 +30,7 @@ from di_effect_tooling.process.commands import run_command
 __all__ = [
     'resolve_parallel_workers',
     'run_labeled_command',
+    'run_labeled_steps_with_records',
     'run_labeled_steps_partitioned',
     'run_labeled_steps_serial',
 ]
@@ -121,6 +124,61 @@ def run_labeled_steps_serial(
         if stop_on_failure:
             return failure_code
     return failure_code
+
+
+def run_labeled_steps_with_records(
+    steps: Sequence[Mapping[str, object]],
+    *,
+    cwd: Path,
+    env: Optional[Mapping[str, str]] = None,
+    emit: Optional[_StepEmitFn] = None,
+    execute: Optional[_StepExecuteFn] = None,
+    continue_on_failure: bool = True,
+    emit_failure_for_required: bool = True,
+) -> Tuple[List[Dict[str, object]], int]:
+    """Run labeled steps and collect execution records.
+
+    Args:
+        steps (Sequence[Mapping[str, object]]): Steps with ``label``/``command`` and optional ``required``.
+        cwd (Path): Working directory.
+        env (Optional[Mapping[str, str]]): Environment mapping.
+        emit (Optional[_StepEmitFn]): Status output function.
+        execute (Optional[_StepExecuteFn]): Command execution function.
+        continue_on_failure (bool): Continue after required failures when true.
+        emit_failure_for_required (bool): Emit step failure logs only for required steps.
+
+    Returns:
+        Tuple[List[Dict[str, object]], int]: Execution records and first required failure code.
+    """
+    records: List[Dict[str, object]] = []
+    failure_code = 0
+    for step in steps:
+        label, command = _normalize_step(step)
+        required = bool(step.get('required', True))
+        exit_code = run_labeled_command(
+            label,
+            command,
+            cwd=cwd,
+            env=env,
+            emit=emit,
+            execute=execute,
+            emit_failure=required and emit_failure_for_required,
+        )
+        records.append(
+            {
+                'label': label,
+                'required': required,
+                'exit_code': exit_code,
+                'command': list(command),
+            }
+        )
+        if exit_code == 0:
+            continue
+        if required and failure_code == 0:
+            failure_code = exit_code
+        if required and not continue_on_failure:
+            break
+    return records, failure_code
 
 
 def resolve_parallel_workers(
