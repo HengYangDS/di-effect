@@ -242,6 +242,39 @@ def test_collect_dry_duplicate_signals_detects_shared_kernel(tmp_path: Path):
     assert all(str(item.get('action')) == 'extract-shared-kernel' for item in rows)
 
 
+def test_collect_python_profiles_includes_examples_and_tests(tmp_path: Path):
+    package_file = tmp_path / 'packages' / 'pkg_alpha.py'
+    script_file = tmp_path / 'scripts' / 'run_beta.py'
+    tool_file = tmp_path / 'tools' / 'tool_gamma.py'
+    skill_file = tmp_path / 'skills' / 'skill_delta.py'
+    example_file = tmp_path / 'examples' / 'example_eta.py'
+    test_file = tmp_path / 'tests' / 'unit' / 'test_theta.py'
+    outside_file = tmp_path / 'docs' / 'ignored.py'
+    for path in [
+        package_file,
+        script_file,
+        tool_file,
+        skill_file,
+        example_file,
+        test_file,
+        outside_file,
+    ]:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('def run(payload):\n    return payload\n', encoding='utf-8')
+
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    by_path = {str(item.get('path') or ''): item for item in profiles}
+    assert 'packages/pkg_alpha.py' in by_path
+    assert 'scripts/run_beta.py' in by_path
+    assert 'tools/tool_gamma.py' in by_path
+    assert 'skills/skill_delta.py' in by_path
+    assert 'examples/example_eta.py' in by_path
+    assert 'tests/unit/test_theta.py' in by_path
+    assert 'docs/ignored.py' not in by_path
+    assert by_path['examples/example_eta.py']['domain'] == 'feature-delivery'
+    assert by_path['tests/unit/test_theta.py']['domain'] == 'quality-gates'
+
+
 def test_collect_semantic_clone_signals_detects_cross_domain_cluster(tmp_path: Path):
     files = [
         tmp_path / 'packages' / 'alpha.py',

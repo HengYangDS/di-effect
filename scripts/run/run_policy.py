@@ -1381,6 +1381,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['packages', 'config'],
         ),
         _make_step(
+            'Check opportunity discovery scope',
+            [sys.executable, 'scripts/checks/check_opportunity_discovery_scope.py'],
+            requires=['packages', 'scripts', 'tests', 'examples', 'tools'],
+        ),
+        _make_step(
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
         ),
         _make_step('Check section governance', section_governance_command),

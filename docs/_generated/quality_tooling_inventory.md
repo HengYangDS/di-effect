@@ -1,8 +1,8 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-07T13:26:01Z
-- Policy steps: 109
-- Policy tools: 104
+- Generated at (UTC): 2026-03-07T18:46:16Z
+- Policy steps: 110
+- Policy tools: 105
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
 - just recipes (quality): 94
@@ -17,9 +17,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          100 |              5 |
-| full      |          105 |             97 |
-| scheduled |          106 |            105 |
+| local     |          101 |              5 |
+| full      |          106 |             98 |
+| scheduled |          107 |            106 |
 
 ---
 
@@ -87,6 +87,7 @@
 | Check module layout                        | `scripts/checks/check_module_layout.py`                     | \`\`                   | `python`                                       | `python scripts/checks/check_module_layout.py --changed-only --base HEAD --head HEAD`                                                                                                                         |
 | Check mypy                                 | `scripts/run/run_mypy.py`                                   | `scheduled`            | `pyproject,python`                             | `python scripts/run/run_mypy.py`                                                                                                                                                                              |
 | Check non-canonical artifact paths         | `scripts/checks/check_noncanonical_artifact_paths.py`       | `full,scheduled`       | `markdown`                                     | `python scripts/checks/check_noncanonical_artifact_paths.py`                                                                                                                                                  |
+| Check opportunity discovery scope          | `scripts/checks/check_opportunity_discovery_scope.py`       | `full,scheduled`       | `examples,packages,scripts,tests,tools`        | `python scripts/checks/check_opportunity_discovery_scope.py`                                                                                                                                                  |
 | Check optional dependency usage            | `scripts/checks/check_optional_dependencies.py`             | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_optional_dependencies.py`                                                                                                                                                        |
 | Check optional extras                      | `scripts/checks/check_optional_extras.py`                   | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_optional_extras.py`                                                                                                                                                              |
 | Check optional requirement groups          | `scripts/generate/generate_optional_requirement_groups.py`  | `full,scheduled`       | `packages,pyproject,requirements`              | `python scripts/generate/generate_optional_requirement_groups.py --check`                                                                                                                                     |

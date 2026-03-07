@@ -80,3 +80,58 @@ def test_build_plan_creates_and_reopens_based_on_state():
     assert operations['refactor-create-id'] == 'create'
     assert operations['refactor-reopen-id'] == 'reopen'
     assert 'refactor-skip-open-id' not in operations
+
+
+def test_build_plan_with_diagnostics_emits_filter_and_selection_traces():
+    opportunities = [
+        {
+            'id': 'below-threshold',
+            'path': 'packages/low.py',
+            'score': 12,
+            'trend': 'flat',
+            'destructive_candidate': False,
+            'action': 'stabilize-boundary',
+            'summary': 'low score',
+            'files': ['packages/low.py'],
+        },
+        {
+            'id': 'open-skip',
+            'path': 'packages/open.py',
+            'score': 40,
+            'trend': 'up',
+            'destructive_candidate': False,
+            'action': 'stabilize-boundary',
+            'summary': 'already open',
+            'files': ['packages/open.py'],
+        },
+        {
+            'id': 'selected',
+            'path': 'packages/selected.py',
+            'score': 46,
+            'trend': 'new',
+            'destructive_candidate': False,
+            'action': 'extract-shared-kernel',
+            'summary': 'selected',
+            'files': ['packages/selected.py'],
+        },
+    ]
+    tasks = {'refactor-open-skip': {'status': 'next'}}
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=opportunities,
+        tasks=tasks,
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=4,
+    )
+    assert len(plan) == 1
+    selected = plan[0]
+    assert selected['task_id'] == 'refactor-selected'
+    assert isinstance(selected.get('selection_trace'), dict)
+    assert 'utility_score' in selected
+    skip_reasons = diagnostics.get('skip_reasons', {})
+    assert skip_reasons.get('below_score_threshold') == 1
+    assert skip_reasons.get('already_open') == 1
+    skipped = diagnostics.get('skipped')
+    assert isinstance(skipped, list)
+    assert all(isinstance(row.get('filter_trace'), dict) for row in skipped)
+    assert all('utility_score' in row for row in skipped)

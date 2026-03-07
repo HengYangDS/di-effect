@@ -14,6 +14,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_cli.agents.commands.tasks import run_move
 from di_effect_cli.agents.commands.tasks import run_task_add
@@ -29,6 +30,9 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
+from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
+from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
 
 # ============================================================================
 # Config
@@ -155,7 +159,7 @@ def _run(args: SimpleNamespace) -> int:
     report_path = root / args.report_json
     opportunities = _load_opportunities(input_path)
     tasks, _ = build_state(load_events())
-    plan = _build_plan(
+    plan, planning = _build_plan_with_diagnostics(
         opportunities=opportunities,
         tasks=tasks,
         score_threshold=args.score_threshold,
@@ -180,10 +184,12 @@ def _run(args: SimpleNamespace) -> int:
         },
         'metrics': {
             'opportunities_total': len(opportunities),
+            'considered': int(planning.get('considered') or 0),
             'planned_actions': len(plan),
             'executed_actions': len(actions),
             'failed_actions': len(failed),
         },
+        'planning': planning,
         'actions': actions,
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -210,29 +216,111 @@ def _build_plan(  # noqa: PLR0913
     max_actions: int,
 ) -> List[Dict[str, object]]:
     """Plan create/reopen actions from ranked opportunities."""
+    plan, _ = _build_plan_with_diagnostics(
+        opportunities=opportunities,
+        tasks=tasks,
+        score_threshold=score_threshold,
+        reactivate_threshold=reactivate_threshold,
+        max_actions=max_actions,
+    )
+    return plan
+
+
+def _build_plan_with_diagnostics(  # noqa: PLR0913
+    *,
+    opportunities: Iterable[Dict[str, object]],
+    tasks: Dict[str, Dict],
+    score_threshold: int,
+    reactivate_threshold: int,
+    max_actions: int,
+) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
+    """Plan create/reopen actions with deterministic diagnostics."""
     planned: List[Dict[str, object]] = []
+    skipped: List[Dict[str, object]] = []
+    skip_reasons: Dict[str, int] = {}
+    considered = 0
     for item in opportunities:
         if not isinstance(item, dict):
             continue
+        considered += 1
         score = int(item.get('score') or 0)
+        utility = _build_opportunity_utility(item=item, score=score)
+        utility_score = _safe_float(utility.get('utility_score'))
+        if utility_score is None:
+            utility_score = float(score)
         if score < score_threshold:
+            _append_skip(
+                skipped=skipped,
+                skip_reasons=skip_reasons,
+                opportunity=item,
+                reason='below_score_threshold',
+                utility=utility,
+                details={'score_threshold': score_threshold, 'score': score},
+            )
             continue
         task_id = _task_id_for_opportunity(item)
         current = tasks.get(task_id)
         operation = 'create'
+        status = ''
         if current:
             status = str(current.get('status') or 'next')
             if status in OPEN_STATUSES:
+                _append_skip(
+                    skipped=skipped,
+                    skip_reasons=skip_reasons,
+                    opportunity=item,
+                    reason='already_open',
+                    utility=utility,
+                    details={'status': status},
+                )
                 continue
             trend = str(item.get('trend') or '')
             if status == 'done' and (score >= reactivate_threshold or trend in {'new', 'up'}):
                 operation = 'reopen'
             else:
+                _append_skip(
+                    skipped=skipped,
+                    skip_reasons=skip_reasons,
+                    opportunity=item,
+                    reason='not_reopen_eligible',
+                    utility=utility,
+                    details={
+                        'status': status,
+                        'trend': trend,
+                        'reactivate_threshold': reactivate_threshold,
+                    },
+                )
                 continue
-        planned.append({'operation': operation, **_build_task_spec(item, task_id)})
+        selection_reasons = ['score_threshold']
+        if operation == 'reopen':
+            selection_reasons.append('reactivate_threshold_or_trend')
+        else:
+            selection_reasons.append('new_task')
+        spec = _build_task_spec(item, task_id)
+        spec['utility_score'] = round(float(utility_score), 3)
+        spec['selection_trace'] = build_selection_trace(
+            selected_by=selection_reasons,
+            utility=utility,
+            details={
+                'status': status or 'missing',
+                'score_threshold': score_threshold,
+                'reactivate_threshold': reactivate_threshold,
+            },
+        )
+        planned.append({'operation': operation, **spec})
         if len(planned) >= max_actions:
+            skip_reasons['max_actions_reached'] = (
+                int(skip_reasons.get('max_actions_reached') or 0) + 1
+            )
             break
-    return planned
+    diagnostics = {
+        'considered': considered,
+        'planned': len(planned),
+        'skipped_total': len(skipped),
+        'skip_reasons': dict(sorted(skip_reasons.items(), key=lambda item: item[0])),
+        'skipped': skipped,
+    }
+    return planned, diagnostics
 
 
 def _apply_plan(plan: List[Dict[str, object]], args: SimpleNamespace) -> List[Dict[str, object]]:
@@ -337,6 +425,13 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         normalized_files = [str(opportunity.get('path'))]
     risk_budget = 'high' if destructive else ('medium' if score >= 30 else 'low')
     priority = int(opportunity.get('priority') or _priority_from_score(score))
+    utility_score = _safe_float(opportunity.get('utility_score'))
+    if utility_score is None:
+        utility = opportunity.get('utility')
+        if isinstance(utility, dict):
+            utility_score = _safe_float(utility.get('utility_score'))
+    if utility_score is None:
+        utility_score = float(score)
     goal = str(
         opportunity.get('goal')
         or 'Improve maintainability and reuse for {0} via {1}.'.format(target, action)
@@ -354,6 +449,7 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         'summary': summary,
         'action': action,
         'trend': str(opportunity.get('trend') or 'new'),
+        'utility_score': round(float(utility_score), 3),
     }
 
 
@@ -386,11 +482,13 @@ def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str,
         'score': item.get('score'),
         'trend': item.get('trend'),
         'destructive_candidate': bool(item.get('destructive_candidate', False)),
+        'utility_score': item.get('utility_score'),
         'operation': item.get('operation'),
         'status': status,
         'exit_code': code,
         'action': item.get('action'),
         'summary': item.get('summary'),
+        'selection_trace': item.get('selection_trace'),
     }
 
 
@@ -411,6 +509,71 @@ def _load_opportunities(path: Path) -> List[Dict[str, object]]:
 def _utc_now() -> str:
     """Return current UTC timestamp."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _build_opportunity_utility(*, item: Dict[str, object], score: int) -> Dict[str, object]:
+    """Build deterministic utility payload for refactor opportunity planning."""
+    raw_utility = item.get('utility')
+    if isinstance(raw_utility, dict):
+        normalized = dict(raw_utility)
+        utility_score = _safe_float(normalized.get('utility_score'))
+        if utility_score is not None:
+            normalized['utility_score'] = round(float(utility_score), 3)
+            return normalized
+    trend = str(item.get('trend') or '')
+    trend_bonus = 2.0 if trend in {'new', 'up'} else 0.0
+    destructive_penalty = 1.0 if bool(item.get('destructive_candidate', False)) else 0.0
+    return build_linear_utility(
+        positive_terms={
+            'score': float(score),
+            'trend_bonus': trend_bonus,
+        },
+        penalty_terms={'destructive_candidate': destructive_penalty},
+        scale=1.0,
+    )
+
+
+def _append_skip(
+    *,
+    skipped: List[Dict[str, object]],
+    skip_reasons: Dict[str, int],
+    opportunity: Dict[str, object],
+    reason: str,
+    utility: Dict[str, object],
+    details: Dict[str, object],
+) -> None:
+    """Append skipped-opportunity diagnostic payload."""
+    key = str(reason).strip() or 'unknown'
+    skip_reasons[key] = int(skip_reasons.get(key) or 0) + 1
+    item = {
+        'opportunity_id': _opportunity_id(opportunity),
+        'path': str(opportunity.get('path') or ''),
+        'domain': str(opportunity.get('domain') or ''),
+        'score': int(opportunity.get('score') or 0),
+        'trend': str(opportunity.get('trend') or ''),
+        'reason': key,
+        'utility_score': float(_safe_float(utility.get('utility_score')) or 0.0),
+    }
+    item['filter_trace'] = build_filter_trace(reason=key, utility=utility, details=details)
+    skipped.append(item)
+
+
+def _opportunity_id(opportunity: Dict[str, object]) -> str:
+    """Return stable opportunity id for diagnostics."""
+    value = str(opportunity.get('id') or '').strip()
+    if value:
+        return value
+    return _task_id_for_opportunity(opportunity)
+
+
+def _safe_float(value: object) -> Optional[float]:
+    """Parse float value safely."""
+    if isinstance(value, (int, float, str, bytes, bytearray)):
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+    return None
 
 
 # ============================================================================

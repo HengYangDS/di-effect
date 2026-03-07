@@ -122,6 +122,13 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check test layout']['requires'] == ['tests']
     assert by_label['Check non-canonical artifact paths']['requires'] == ['markdown']
     assert by_label['Check script literals']['requires'] == ['text']
+    assert by_label['Check opportunity discovery scope']['requires'] == [
+        'packages',
+        'scripts',
+        'tests',
+        'examples',
+        'tools',
+    ]
     assert by_label['Check ty baseline policy']['requires'] == ['ty_baseline']
     assert by_label['Generate ty baseline report']['requires'] == ['ty_baseline']
     assert by_label['Generate ty baseline debt wave plan']['requires'] == ['ty_baseline']

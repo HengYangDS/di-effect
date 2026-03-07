@@ -88,7 +88,14 @@ DOMAIN_RULES = [
     (('examples/',), 'feature-delivery'),
 ]
 
-PYTHON_PROFILE_PREFIXES: Tuple[str, ...] = ('packages/', 'scripts/', 'tools/', 'skills/')
+PYTHON_PROFILE_PREFIXES: Tuple[str, ...] = (
+    'packages/',
+    'scripts/',
+    'tools/',
+    'skills/',
+    'examples/',
+    'tests/',
+)
 NON_SNAKE_RE = re.compile(r'^[a-z][a-z0-9_]*$')
 DEPRECATED_MARKER_RE = re.compile(
     r'\b(deprecated|legacy|compatibility\s+shim|compat\s+shim|shim\s+layer|re-?export)\b',
