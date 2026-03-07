@@ -1,0 +1,328 @@
+"""Run unattended P1-P5 Temporal governance cycle and emit consolidated report."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import sys
+from datetime import datetime
+from datetime import timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Sequence
+
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_AUTONOMY_PROJECT_NAME = 'di-effect-autonomy'
+_AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
+_DEFAULTS = SimpleNamespace(
+    profile='unattended',
+    fail_fast=True,
+    report_path='var/artifacts/autonomy/p1_p5_governance_cycle_report.json',
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run unattended P1-P5 Temporal governance cycle.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    profile: str = typer.Option(
+        _DEFAULTS.profile,
+        '--profile',
+        help='Cycle profile: unattended, daily, weekly, monthly.',
+    ),
+    fail_fast: bool = typer.Option(
+        _DEFAULTS.fail_fast,
+        '--fail-fast/--keep-going',
+    ),
+    report_path: str = typer.Option(_DEFAULTS.report_path, '--report-path'),
+    config_path: str = CONFIG_OPTION,
+    config_section: str = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run P1-P5 cycle command sequence."""
+    args = SimpleNamespace(
+        profile=profile,
+        fail_fast=fail_fast,
+        report_path=report_path,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute governance cycle and write report."""
+    root = repo_root()
+    profile = _normalize_profile(str(args.profile))
+    commands = _phase_commands(profile=profile)
+    records: List[Dict[str, object]] = []
+    for row in commands:
+        phase = str(row['phase'])
+        label = str(row['label'])
+        command = list(row['command'])
+        emit_line('Running {0}: {1}'.format(phase, label))
+        result = run_command(command, cwd=root, capture_output=True, check=False)
+        exit_code = int(result.returncode)
+        records.append(
+            {
+                'phase': phase,
+                'label': label,
+                'command': command,
+                'exit_code': exit_code,
+                'stdout': str(result.stdout or ''),
+                'stderr': str(result.stderr or ''),
+            }
+        )
+        if exit_code != 0 and bool(args.fail_fast):
+            break
+
+    failed = [item for item in records if int(item.get('exit_code', 1)) != 0]
+    payload = {
+        'generated_at': _utc_now(),
+        'profile': profile,
+        'ok': not failed,
+        'fail_fast': bool(args.fail_fast),
+        'records': records,
+        'failed': failed,
+    }
+    report_path = resolve_repo_path(root, str(args.report_path))
+    _write_json(report_path, payload)
+    emit_line(
+        'P1-P5 governance cycle finished: total={0} failed={1} report={2}'.format(
+            len(records),
+            len(failed),
+            report_path,
+        )
+    )
+    return 0 if not failed else 1
+
+
+def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
+    """Return P1-P5 command sequence."""
+    python = sys.executable
+    policy_mode = _policy_mode_for_profile(profile)
+    commands: List[Dict[str, object]] = [
+        {
+            'phase': 'P1',
+            'label': 'start autonomy runtime',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.manage_autonomy_runtime',
+                'start',
+                '--runtime',
+                'auto',
+            ],
+        },
+        {
+            'phase': 'P1',
+            'label': 'check temporal runtime governance',
+            'command': _gate_ci_exec(
+                ['python', '-m', 'scripts.checks.check_temporal_runtime_governance']
+            ),
+        },
+        {
+            'phase': 'P1',
+            'label': 'run policy gate',
+            'command': _gate_ci_exec(
+                ['python', '-m', 'scripts.run.run_policy', '--mode', policy_mode]
+            ),
+        },
+        {
+            'phase': 'P2',
+            'label': 'recover autonomy runtime',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.manage_autonomy_runtime',
+                'recover',
+                '--runtime',
+                'auto',
+                '--require-running',
+                '--require-healthy',
+                '--require-orphan-free',
+                '--require-ci-emulation',
+                '--no-exclusive',
+            ],
+        },
+        {
+            'phase': 'P2',
+            'label': 'doctor autonomy runtime',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.manage_autonomy_runtime',
+                'doctor',
+                '--runtime',
+                'auto',
+                '--require-running',
+                '--require-healthy',
+                '--require-orphan-free',
+                '--require-ci-emulation',
+                '--strict-audit',
+                '--no-exclusive',
+            ],
+        },
+        {
+            'phase': 'P3',
+            'label': 'doctor temporal runtime',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.manage_temporal_runtime',
+                'doctor',
+                '--require-running',
+                '--require-healthy',
+                '--probe-workflow-status',
+                '--max-dispatch-rows',
+                '500',
+                '--report-path',
+                'var/artifacts/autonomy/temporal_runtime_report.json',
+            ],
+        },
+        {
+            'phase': 'P3',
+            'label': 'generate temporal capacity report',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.generate_temporal_capacity_report',
+                '--strict',
+            ],
+        },
+        {
+            'phase': 'P4',
+            'label': 'capture runtime process inventory',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.capture_runtime_process_inventory',
+                '--require-running',
+            ],
+        },
+        {
+            'phase': 'P5',
+            'label': 'generate governance weekly report',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.generate_governance_weekly_report',
+            ],
+        },
+        {
+            'phase': 'P5',
+            'label': 'generate governance scorecard',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.generate_governance_scorecard',
+            ],
+        },
+    ]
+    if profile == 'monthly':
+        commands.insert(
+            -2,
+            {
+                'phase': 'P4',
+                'label': 'audit process lifecycle strict',
+                'command': [python, '-m', 'scripts.maintenance.audit_process_lifecycle', '--strict'],
+            },
+        )
+    return commands
+
+
+def _gate_ci_exec(inner_command: Sequence[str]) -> List[str]:
+    """Build docker compose exec command for gate-ci."""
+    return [
+        'docker',
+        'compose',
+        '--project-name',
+        _AUTONOMY_PROJECT_NAME,
+        '-f',
+        _AUTONOMY_COMPOSE_FILE,
+        'exec',
+        '-T',
+        'gate-ci',
+        *list(inner_command),
+    ]
+
+
+def _policy_mode_for_profile(profile: str) -> str:
+    """Return policy mode for profile."""
+    if profile == 'monthly':
+        return 'full'
+    return 'fast'
+
+
+def _normalize_profile(raw: str) -> str:
+    """Normalize profile string."""
+    value = str(raw or '').strip().lower()
+    if value in {'', 'unattended', 'daily', 'week', 'weekly', 'month', 'monthly'}:
+        if value in {'', 'unattended'}:
+            return 'unattended'
+        if value in {'week', 'weekly'}:
+            return 'weekly'
+        if value in {'month', 'monthly'}:
+            return 'monthly'
+        return 'daily'
+    raise typer.BadParameter('profile must be one of: unattended, daily, weekly, monthly')
+
+
+def _write_json(path: Path, payload: Dict[str, object]) -> None:
+    """Write report JSON."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+
+
+def _utc_now() -> str:
+    """Return UTC timestamp."""
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
