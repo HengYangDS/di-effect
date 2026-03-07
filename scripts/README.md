@@ -77,8 +77,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   `scout` now runs refactor discovery + graph index + abstraction recommendations; `verifier`
   includes differential validation (`run_diff_validation`) before CI pipeline; `curator` includes
   memory retention maintenance.
-- `scripts/maintenance/manage_temporal_schedules.py`: reconcile Temporal schedules (`apply|status|
-  doctor|remove`) as the sole unattended scheduling ownership path.
+- `scripts/maintenance/manage_temporal_schedules.py`: reconcile Temporal schedules
+  (`apply|status|doctor|remove`) as the sole unattended scheduling ownership path.
 - `scripts/maintenance/run_temporal_worker.py`: run Temporal command worker that executes
   submitted command workflows (`di-effect.command`) for primary command dispatch.
 - `scripts/maintenance/manage_autonomy_service.py`: unified autonomy service control-plane for

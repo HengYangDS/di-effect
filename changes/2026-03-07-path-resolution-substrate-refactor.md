@@ -96,3 +96,5 @@
   - `tests/unit/di_effect_cli/test_run_policy.py`
 - `python -m ruff format` over touched maintenance/run scripts and temporal-runtime tests.
 - `python -m scripts.run.run_policy --mode full`
+- `python -m scripts.run.run_markdown_format --include-ssot`
+  `docs/ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK.md scripts/README.md`

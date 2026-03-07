@@ -49,7 +49,18 @@ SCRIPT_PRIVATE_ACCESS_FAIL_ON_STALE_ALLOWLIST = True
 
 
 def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str, ...]:
-    """Convert a raw list into normalized tuple of strings."""
+    """Convert a raw list into a normalized tuple of strings.
+
+    Args:
+        raw (object): Candidate list payload.
+        normalize_paths (bool): Normalize values as repo-relative paths.
+
+    Returns:
+        Tuple[str, ...]: Normalized non-empty string values.
+
+    Raises:
+        TypeError: If ``raw`` is not ``list[str]``.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
@@ -63,7 +74,18 @@ def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str
 
 
 def _parse_allowed_pairs(raw: object) -> Tuple[str, ...]:
-    """Parse allowlist entries in ``path|import_target`` format."""
+    """Parse allowlist entries in ``path|import_target`` format.
+
+    Args:
+        raw (object): Raw allowlist payload.
+
+    Returns:
+        Tuple[str, ...]: Normalized allowlist entries.
+
+    Raises:
+        TypeError: If payload shape is not ``list[str]``.
+        ValueError: If an entry is malformed or empty.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     pairs = []
@@ -90,7 +112,11 @@ def _parse_allowed_pairs(raw: object) -> Tuple[str, ...]:
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply loaded policy payload to module globals."""
+    """Apply loaded policy payload to module globals.
+
+    Args:
+        payload (dict): Parsed policy payload.
+    """
     global SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS  # noqa: PLW0603
     global SCRIPT_PRIVATE_ACCESS_SCAN_SUFFIXES  # noqa: PLW0603
     global SCRIPT_PRIVATE_ACCESS_EXCLUDE_PATHS  # noqa: PLW0603
@@ -121,4 +147,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=SCRIPT_PRIVATE_ACCESS_POLICY_ENV,
     default_rel=SCRIPT_PRIVATE_ACCESS_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)  # type: ignore[func-returns-value]

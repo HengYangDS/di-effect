@@ -96,10 +96,10 @@ python -m scripts.maintenance.cleanup_host_runtime_residue --apply
 > **Section Goal**: Standardize incident response and avoid ad-hoc rollback logic.
 
 1. Run `manage_autonomy_runtime doctor`.
-2. If host residue is reported, run `cleanup_host_runtime_residue --apply`.
-3. Run `manage_temporal_schedules doctor`; if not healthy, run `manage_temporal_schedules apply`.
-4. Run `manage_temporal_runtime doctor --probe-workflow-status`.
-5. If still unhealthy, run `manage_autonomy_runtime recover` and re-run doctor.
+1. If host residue is reported, run `cleanup_host_runtime_residue --apply`.
+1. Run `manage_temporal_schedules doctor`; if not healthy, run `manage_temporal_schedules apply`.
+1. Run `manage_temporal_runtime doctor --probe-workflow-status`.
+1. If still unhealthy, run `manage_autonomy_runtime recover` and re-run doctor.
 
 ---
 

@@ -36,7 +36,9 @@ __all__ = [
 # ============================================================================
 
 PATH_RESOLUTION_WRAPPER_POLICY_ENV = 'DI_EFFECT_PATH_RESOLUTION_WRAPPER_POLICY_PATH'
-PATH_RESOLUTION_WRAPPER_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/path_resolution_wrappers.toml')
+PATH_RESOLUTION_WRAPPER_POLICY_DEFAULT_PATH = Path(
+    '.config/tooling/repo/path_resolution_wrappers.toml'
+)
 PATH_RESOLUTION_WRAPPER_POLICY_PATH = PATH_RESOLUTION_WRAPPER_POLICY_DEFAULT_PATH.as_posix()
 PATH_RESOLUTION_WRAPPER_SCAN_ROOTS: Tuple[str, ...] = ()
 PATH_RESOLUTION_WRAPPER_SCAN_SUFFIXES: Tuple[str, ...] = ()
@@ -51,7 +53,18 @@ PATH_RESOLUTION_WRAPPER_FAIL_ON_STALE_ALLOWLIST = True
 
 
 def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str, ...]:
-    """Convert a raw list into normalized tuple of strings."""
+    """Convert a raw list into a normalized tuple of strings.
+
+    Args:
+        raw (object): Candidate list payload.
+        normalize_paths (bool): Normalize values as repo-relative paths.
+
+    Returns:
+        Tuple[str, ...]: Normalized non-empty string values.
+
+    Raises:
+        TypeError: If ``raw`` is not ``list[str]``.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
@@ -65,7 +78,18 @@ def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str
 
 
 def _parse_allowed_wrappers(raw: object) -> Tuple[str, ...]:
-    """Parse wrapper entries in ``path:function_name`` format."""
+    """Parse wrapper entries in ``path:function_name`` format.
+
+    Args:
+        raw (object): Raw allowlist payload.
+
+    Returns:
+        Tuple[str, ...]: Normalized wrapper allowlist entries.
+
+    Raises:
+        TypeError: If payload shape is not ``list[str]``.
+        ValueError: If an entry is malformed or empty.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     wrappers = []
@@ -92,7 +116,11 @@ def _parse_allowed_wrappers(raw: object) -> Tuple[str, ...]:
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply loaded policy payload to module globals."""
+    """Apply loaded policy payload to module globals.
+
+    Args:
+        payload (dict): Parsed policy payload.
+    """
     global PATH_RESOLUTION_WRAPPER_SCAN_ROOTS  # noqa: PLW0603
     global PATH_RESOLUTION_WRAPPER_SCAN_SUFFIXES  # noqa: PLW0603
     global PATH_RESOLUTION_WRAPPER_EXCLUDE_PATHS  # noqa: PLW0603
@@ -125,4 +153,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PATH_RESOLUTION_WRAPPER_POLICY_ENV,
     default_rel=PATH_RESOLUTION_WRAPPER_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)  # type: ignore[func-returns-value]
