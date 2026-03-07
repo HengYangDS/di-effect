@@ -40,6 +40,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
+from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
 from di_effect_tooling.workflow.telemetry import parse_float
 from di_effect_tooling.workflow.telemetry import parse_int
 
@@ -453,6 +454,34 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             )
             continue
         task_spec = _build_task_spec(item, task_id)
+        utility, utility_score = _resolve_utility_payload(
+            item=item,
+            score=score,
+            priority_score=priority_score,
+        )
+        selection_reasons = [
+            'score_threshold',
+            'priority_threshold',
+            'confidence_threshold',
+            'roi_threshold',
+        ]
+        if operation == 'reopen':
+            selection_reasons.append('reactivate_threshold_or_trend')
+        else:
+            selection_reasons.append('new_task')
+        task_spec['utility_score'] = round(float(utility_score), 3)
+        task_spec['selection_trace'] = build_selection_trace(
+            selected_by=selection_reasons,
+            utility=utility,
+            details={
+                'score_threshold': score_threshold,
+                'min_priority_score': min_priority_score,
+                'min_confidence': round(float(min_confidence), 2),
+                'min_expected_roi': round(float(min_expected_roi), 2),
+                'reactivate_threshold': reactivate_threshold,
+                'operation': operation,
+            },
+        )
         planned.append({'operation': operation, **task_spec})
         if operation == 'create':
             create_planned += 1
@@ -489,12 +518,11 @@ def _record_skip(
         confidence = _fallback_confidence_from_score(score)
     if expected_roi is None:
         expected_roi = _fallback_expected_roi_from_score(score)
-    utility = item.get('utility')
-    if not isinstance(utility, dict):
-        utility = build_linear_utility(positive_terms={'priority_score': priority_score}, scale=1.0)
-    utility_score = _safe_float(utility.get('utility_score'))
-    if utility_score is None:
-        utility_score = float(priority_score)
+    utility, utility_score = _resolve_utility_payload(
+        item=item,
+        score=score,
+        priority_score=priority_score,
+    )
     payload = {
         'reason': reason,
         'opportunity_id': str(item.get('id') or ''),
@@ -693,12 +721,11 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         confidence = _fallback_confidence_from_score(score)
     if expected_roi is None:
         expected_roi = _fallback_expected_roi_from_score(score)
-    utility = opportunity.get('utility')
-    utility_score = _safe_float(opportunity.get('utility_score'))
-    if isinstance(utility, dict):
-        utility_score = _safe_float(utility.get('utility_score')) or utility_score
-    if utility_score is None:
-        utility_score = float(priority_score)
+    _, utility_score = _resolve_utility_payload(
+        item=opportunity,
+        score=score,
+        priority_score=priority_score,
+    )
     trend = str(opportunity.get('trend') or 'new')
     promotion_ready = bool(opportunity.get('promotion_ready', True))
     stability_runs = int(opportunity.get('stability_runs') or 1)
@@ -792,6 +819,23 @@ def _slug(value: str) -> str:
     return slug or 'skill'
 
 
+def _resolve_utility_payload(
+    *,
+    item: Dict[str, object],
+    score: int,
+    priority_score: int,
+) -> Tuple[Dict[str, object], float]:
+    """Resolve normalized utility payload and utility score."""
+    utility = item.get('utility')
+    if not isinstance(utility, dict):
+        utility = build_linear_utility(positive_terms={'priority_score': priority_score}, scale=1.0)
+    utility_score = _safe_float(item.get('utility_score'))
+    utility_score = _safe_float(utility.get('utility_score')) or utility_score
+    if utility_score is None:
+        utility_score = float(priority_score if priority_score > 0 else score)
+    return utility, float(utility_score)
+
+
 def _safe_float(raw: object) -> Optional[float]:
     """Parse float safely."""
     return parse_float(raw)
@@ -875,6 +919,7 @@ def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str,
         'promotion_ready': item.get('promotion_ready', True),
         'priority': item.get('priority', 0),
         'title': item.get('title', ''),
+        'selection_trace': item.get('selection_trace'),
     }
 
 

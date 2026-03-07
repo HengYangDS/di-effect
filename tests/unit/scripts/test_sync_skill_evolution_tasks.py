@@ -84,6 +84,10 @@ def test_build_plan_creates_and_reopens_with_dedupe_and_limit():
     assert plan[0]['task_id'] == done_task_id
     assert plan[1]['operation'] == 'create'
     assert plan[1]['task_id'] == sync._task_id_for_opportunity(opportunities[1])  # noqa: SLF001
+    assert isinstance(plan[0].get('selection_trace'), dict)
+    assert isinstance(plan[1].get('selection_trace'), dict)
+    assert float(plan[0].get('utility_score', 0.0)) > 0.0
+    assert float(plan[1].get('utility_score', 0.0)) > 0.0
 
 
 def test_build_task_spec_sets_priority_and_candidate_files():

@@ -33,6 +33,7 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
+from di_effect_tooling.workflow.telemetry import parse_float
 
 # ============================================================================
 # Config
@@ -245,7 +246,7 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
         considered += 1
         score = int(item.get('score') or 0)
         utility = _build_opportunity_utility(item=item, score=score)
-        utility_score = _safe_float(utility.get('utility_score'))
+        utility_score = parse_float(utility.get('utility_score'))
         if utility_score is None:
             utility_score = float(score)
         if score < score_threshold:
@@ -425,11 +426,11 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         normalized_files = [str(opportunity.get('path'))]
     risk_budget = 'high' if destructive else ('medium' if score >= 30 else 'low')
     priority = int(opportunity.get('priority') or _priority_from_score(score))
-    utility_score = _safe_float(opportunity.get('utility_score'))
+    utility_score = parse_float(opportunity.get('utility_score'))
     if utility_score is None:
         utility = opportunity.get('utility')
         if isinstance(utility, dict):
-            utility_score = _safe_float(utility.get('utility_score'))
+            utility_score = parse_float(utility.get('utility_score'))
     if utility_score is None:
         utility_score = float(score)
     goal = str(
@@ -516,7 +517,7 @@ def _build_opportunity_utility(*, item: Dict[str, object], score: int) -> Dict[s
     raw_utility = item.get('utility')
     if isinstance(raw_utility, dict):
         normalized = dict(raw_utility)
-        utility_score = _safe_float(normalized.get('utility_score'))
+        utility_score = parse_float(normalized.get('utility_score'))
         if utility_score is not None:
             normalized['utility_score'] = round(float(utility_score), 3)
             return normalized
@@ -552,7 +553,7 @@ def _append_skip(
         'score': int(opportunity.get('score') or 0),
         'trend': str(opportunity.get('trend') or ''),
         'reason': key,
-        'utility_score': float(_safe_float(utility.get('utility_score')) or 0.0),
+        'utility_score': float(parse_float(utility.get('utility_score')) or 0.0),
     }
     item['filter_trace'] = build_filter_trace(reason=key, utility=utility, details=details)
     skipped.append(item)
@@ -564,16 +565,6 @@ def _opportunity_id(opportunity: Dict[str, object]) -> str:
     if value:
         return value
     return _task_id_for_opportunity(opportunity)
-
-
-def _safe_float(value: object) -> Optional[float]:
-    """Parse float value safely."""
-    if isinstance(value, (int, float, str, bytes, bytearray)):
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            return None
-    return None
 
 
 # ============================================================================
