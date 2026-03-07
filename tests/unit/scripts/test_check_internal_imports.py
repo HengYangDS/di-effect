@@ -62,3 +62,63 @@ def test_collect_layering_violations_flags_shadow_function_and_assignment(tmp_pa
     assert any('function "Result" shadows core primitive' in item for item in violations)
     assert any('assignment "Injector" shadows core primitive' in item for item in violations)
     assert all('Computation' not in item for item in violations)
+
+
+def test_collect_layer_matrix_violations_flags_disallowed_package_edge(tmp_path: Path, monkeypatch):
+    _write(
+        tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core' / 'bridge.py',
+        'import di_effect_data\n',
+    )
+    monkeypatch.setattr(module, '_LAYER_MATRIX_ENABLED', True)
+    monkeypatch.setattr(
+        module,
+        '_PACKAGE_LAYERS',
+        {
+            'di-effect-core': 'foundation',
+            'di-effect-data': 'tier2',
+        },
+    )
+    monkeypatch.setattr(module, '_PATH_LAYERS', {})
+    monkeypatch.setattr(module, '_ORDERED_PATH_LAYERS', [])
+    monkeypatch.setattr(module, '_ALLOWED_LAYER_IMPORTS', {'foundation': {'foundation'}})
+    monkeypatch.setattr(module, '_LAYERING_SCAN_ROOTS', ('packages',))
+
+    violations = module._collect_layer_matrix_violations(tmp_path)  # noqa: SLF001
+    assert any('layer import violation' in item for item in violations)
+    assert any('"foundation" -> "di-effect-data" (layer "tier2")' in item for item in violations)
+
+
+def test_collect_layer_matrix_violations_applies_path_layer_policy(tmp_path: Path, monkeypatch):
+    _write(
+        tmp_path / 'scripts' / 'runner.py',
+        'import di_effect_tooling\nimport di_effect_governance\n',
+    )
+    monkeypatch.setattr(module, '_LAYER_MATRIX_ENABLED', True)
+    monkeypatch.setattr(
+        module,
+        '_PACKAGE_LAYERS',
+        {
+            'di-effect-tooling': 'tooling',
+            'di-effect-governance': 'tier5',
+        },
+    )
+    monkeypatch.setattr(module, '_PATH_LAYERS', {'scripts/': 'scripts'})
+    monkeypatch.setattr(module, '_ORDERED_PATH_LAYERS', [('scripts/', 'scripts')])
+    monkeypatch.setattr(module, '_ALLOWED_LAYER_IMPORTS', {'scripts': {'tooling'}})
+    monkeypatch.setattr(module, '_LAYERING_SCAN_ROOTS', ('scripts',))
+
+    violations = module._collect_layer_matrix_violations(tmp_path)  # noqa: SLF001
+    assert len(violations) == 1
+    assert 'di-effect-governance' in violations[0]
+
+
+def test_collect_layer_matrix_violations_skips_when_disabled(tmp_path: Path, monkeypatch):
+    _write(
+        tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core' / 'bridge.py',
+        'import di_effect_data\n',
+    )
+    monkeypatch.setattr(module, '_LAYER_MATRIX_ENABLED', False)
+    monkeypatch.setattr(module, '_LAYERING_SCAN_ROOTS', ('packages',))
+
+    violations = module._collect_layer_matrix_violations(tmp_path)  # noqa: SLF001
+    assert violations == []

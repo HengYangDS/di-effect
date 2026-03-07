@@ -3,7 +3,7 @@
 # ============================================================================
 
 [meta]
-version = 1
+version = 2
 owner = "architecture-committee"
 updated = "2026-03-07"
 
@@ -37,3 +37,186 @@ forbidden_core_primitive_class_names = [
   "ThreadSafeInjector",
   "Result",
 ]
+
+[layers]
+enabled = true
+
+[[layers.package_layers]]
+package = "di-effect-compat"
+layer = "foundation"
+
+[[layers.package_layers]]
+package = "di-effect-core"
+layer = "foundation"
+
+[[layers.package_layers]]
+package = "di-effect-stdlib"
+layer = "foundation"
+
+[[layers.package_layers]]
+package = "di-effect-fp"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-data"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-validators"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-perf"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-async"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-test"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-cli"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-text"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-security"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-serialization"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-system"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-collections"
+layer = "tier2"
+
+[[layers.package_layers]]
+package = "di-effect-web"
+layer = "tier3"
+
+[[layers.package_layers]]
+package = "di-effect-db"
+layer = "tier3"
+
+[[layers.package_layers]]
+package = "di-effect-cloud"
+layer = "tier3"
+
+[[layers.package_layers]]
+package = "di-effect-stream"
+layer = "tier3"
+
+[[layers.package_layers]]
+package = "di-effect-distributed"
+layer = "tier4"
+
+[[layers.package_layers]]
+package = "di-effect-dataframe"
+layer = "tier4"
+
+[[layers.package_layers]]
+package = "di-effect-reactive"
+layer = "tier4"
+
+[[layers.package_layers]]
+package = "di-effect-observability"
+layer = "tier4"
+
+[[layers.package_layers]]
+package = "di-effect-events"
+layer = "tier4"
+
+[[layers.package_layers]]
+package = "di-effect-saga"
+layer = "tier4"
+
+[[layers.package_layers]]
+package = "di-effect-orchestration"
+layer = "tier5"
+
+[[layers.package_layers]]
+package = "di-effect-dataeng"
+layer = "tier5"
+
+[[layers.package_layers]]
+package = "di-effect-governance"
+layer = "tier5"
+
+[[layers.package_layers]]
+package = "di-effect-ai"
+layer = "tier5"
+
+[[layers.package_layers]]
+package = "di-effect-api"
+layer = "tier5"
+
+[[layers.package_layers]]
+package = "di-effect-tooling"
+layer = "tooling"
+
+[[layers.path_layers]]
+path_prefix = "tests/"
+layer = "tests"
+
+[[layers.path_layers]]
+path_prefix = "examples/"
+layer = "examples"
+
+[[layers.path_layers]]
+path_prefix = "scripts/"
+layer = "scripts"
+
+[[layers.path_layers]]
+path_prefix = "tools/"
+layer = "tools"
+
+[[layers.allowed_layer_imports]]
+source_layer = "foundation"
+target_layers = ["foundation"]
+
+[[layers.allowed_layer_imports]]
+source_layer = "tier2"
+target_layers = ["foundation", "tier2", "tier3", "tooling"]
+
+[[layers.allowed_layer_imports]]
+source_layer = "tier3"
+target_layers = ["foundation", "tier3"]
+
+[[layers.allowed_layer_imports]]
+source_layer = "tier4"
+target_layers = ["foundation", "tier3", "tier4"]
+
+[[layers.allowed_layer_imports]]
+source_layer = "tier5"
+target_layers = ["foundation", "tier2", "tier3", "tier4", "tier5"]
+
+[[layers.allowed_layer_imports]]
+source_layer = "tooling"
+target_layers = ["foundation"]
+
+[[layers.allowed_layer_imports]]
+source_layer = "tests"
+target_layers = ["foundation", "tier2", "tier3", "tier4", "tier5", "tooling"]
+
+[[layers.allowed_layer_imports]]
+source_layer = "examples"
+target_layers = ["foundation", "tier2", "tier3", "tier4", "tier5"]
+
+[[layers.allowed_layer_imports]]
+source_layer = "scripts"
+target_layers = ["foundation", "tier2", "tier3", "tier4", "tooling"]
+
+[[layers.allowed_layer_imports]]
+source_layer = "tools"
+target_layers = ["foundation", "tier2", "tier5", "tooling"]

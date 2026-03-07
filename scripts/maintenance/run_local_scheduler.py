@@ -64,6 +64,7 @@ _DEFAULTS = SimpleNamespace(
     cycle_command_module='scripts.maintenance.run_single_agent_orchestrator',
     temporal_shadow_enabled=False,
     temporal_shadow_jobs='dirty_poll',
+    temporal_shadow_read_only=True,
     temporal_shadow_address='host.docker.internal:7233',
     temporal_shadow_namespace='default',
     temporal_shadow_task_queue='di-effect-shadow',
@@ -205,6 +206,11 @@ def run(  # noqa: PLR0913
         '--temporal-shadow-jobs',
         help='Comma-separated job names to submit in shadow mode.',
     ),
+    temporal_shadow_read_only: bool = typer.Option(
+        _DEFAULTS.temporal_shadow_read_only,
+        '--temporal-shadow-read-only/--no-temporal-shadow-read-only',
+        help='Rewrite known shadow commands to read-only form to avoid side effects.',
+    ),
     temporal_shadow_address: str = typer.Option(
         _DEFAULTS.temporal_shadow_address,
         '--temporal-shadow-address',
@@ -266,6 +272,7 @@ def run(  # noqa: PLR0913
         cycle_command_module=cycle_command_module,
         temporal_shadow_enabled=temporal_shadow_enabled,
         temporal_shadow_jobs=temporal_shadow_jobs,
+        temporal_shadow_read_only=temporal_shadow_read_only,
         temporal_shadow_address=temporal_shadow_address,
         temporal_shadow_namespace=temporal_shadow_namespace,
         temporal_shadow_task_queue=temporal_shadow_task_queue,
@@ -370,6 +377,7 @@ def _run_cycle_once(
             task_queue=str(args.temporal_shadow_task_queue),
             job_name='single_agent_cycle_once',
             command=cycle_command,
+            read_only=bool(getattr(args, 'temporal_shadow_read_only', True)),
             execution_timeout_seconds=int(args.temporal_shadow_execution_timeout_seconds),
             start_timeout_seconds=int(args.temporal_shadow_start_timeout_seconds),
             source_status='success' if int(result.get('exit_code', 1)) == 0 else 'failed',
@@ -521,6 +529,7 @@ def _run_scheduler_loop(  # noqa: PLR0913
             'temporal_shadow': {
                 'enabled': bool(getattr(args, 'temporal_shadow_enabled', False)),
                 'jobs': _parse_temporal_shadow_jobs(str(getattr(args, 'temporal_shadow_jobs', ''))),
+                'read_only': bool(getattr(args, 'temporal_shadow_read_only', True)),
                 'address': str(getattr(args, 'temporal_shadow_address', '')),
                 'namespace': str(getattr(args, 'temporal_shadow_namespace', '')),
                 'task_queue': str(getattr(args, 'temporal_shadow_task_queue', '')),
@@ -649,6 +658,7 @@ def _guarded_runtime_run(*, name: str, command: Sequence[str]) -> Dict[str, obje
             task_queue=str(args.temporal_shadow_task_queue),
             job_name=name,
             command=command,
+            read_only=bool(getattr(args, 'temporal_shadow_read_only', True)),
             execution_timeout_seconds=int(args.temporal_shadow_execution_timeout_seconds),
             start_timeout_seconds=int(args.temporal_shadow_start_timeout_seconds),
             source_status='success' if int(result.get('exit_code', 1)) == 0 else 'failed',
@@ -851,15 +861,25 @@ def _submit_temporal_shadow_workflow(  # noqa: PLR0913
     execution_timeout_seconds: int,
     start_timeout_seconds: int,
     source_status: str,
+    read_only: bool = True,
 ) -> Dict[str, object]:
     """Submit one shadow workflow execution to Temporal."""
     workflow_id = 'di-effect-shadow-{0}-{1}'.format(
         str(job_name).strip().replace('_', '-'),
         uuid.uuid4().hex,
     )
+    source_command = [str(part) for part in command]
+    shadow_command, command_rewrites = _rewrite_temporal_shadow_command(
+        job_name=job_name,
+        command=source_command,
+        read_only=bool(read_only),
+    )
     payload = {
         'job_name': str(job_name),
-        'command': [str(part) for part in command],
+        'command': shadow_command,
+        'source_command': source_command,
+        'shadow_read_only': bool(read_only),
+        'shadow_command_rewrites': list(command_rewrites),
         'source_status': str(source_status),
         'submitted_at': _utc_now(),
         'activity_timeout_seconds': max(30, int(execution_timeout_seconds)),
@@ -904,6 +924,8 @@ def _submit_temporal_shadow_workflow(  # noqa: PLR0913
         'address': str(address),
         'namespace': str(namespace),
         'task_queue': str(task_queue),
+        'shadow_read_only': bool(read_only),
+        'shadow_command_rewrites': list(command_rewrites),
     }
 
 
@@ -955,6 +977,45 @@ def _run_async(coro):  # type: ignore[no-untyped-def]
 def _append_temporal_shadow_row(path: Path, payload: Dict[str, object]) -> None:
     """Append temporal shadow dispatch row."""
     _append_jsonl(path, payload)
+
+
+def _rewrite_temporal_shadow_command(
+    *,
+    job_name: str,
+    command: Sequence[str],
+    read_only: bool,
+) -> Tuple[List[str], List[str]]:
+    """Rewrite shadow command to read-only shape for known mutating lanes."""
+    rewritten = [str(part) for part in command]
+    if not bool(read_only):
+        return rewritten, []
+    rewrites: List[str] = []
+    module_name = _command_module_name(rewritten)
+    _ = job_name
+    if (
+        module_name
+        in (
+            'scripts.maintenance.run_autonomous_if_dirty',
+            'scripts.maintenance.run_single_agent_orchestrator',
+        )
+        and '--dry-run' not in rewritten
+    ):
+        rewritten.append('--dry-run')
+        rewrites.append('append:--dry-run')
+    if module_name == 'scripts.maintenance.autonomous_evolve':
+        while '--commit' in rewritten:
+            rewritten.remove('--commit')
+            rewrites.append('remove:--commit')
+    return rewritten, rewrites
+
+
+def _command_module_name(command: Sequence[str]) -> str:
+    """Extract python -m module name from command sequence."""
+    normalized = [str(part).strip() for part in command if str(part).strip()]
+    for index, token in enumerate(normalized[:-1]):
+        if token == '-m':
+            return normalized[index + 1]
+    return ''
 
 
 def _build_cycle_command(args: SimpleNamespace) -> List[str]:

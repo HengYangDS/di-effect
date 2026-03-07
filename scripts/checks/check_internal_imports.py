@@ -20,13 +20,17 @@ from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS
 from di_effect_tooling.repo.internal_imports_policy import (
     INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES,
 )
 from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_LAYER4_INTERNAL_PREFIXES
+from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_LAYER_MATRIX_ENABLED
 from di_effect_tooling.repo.internal_imports_policy import (
     INTERNAL_IMPORTS_LAYERING_ALLOWED_PATH_PREFIXES,
 )
+from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_PACKAGE_LAYERS
+from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_PATH_LAYERS
 from di_effect_tooling.repo.internal_imports_policy import INTERNAL_IMPORTS_SCAN_ROOTS
 from di_effect_tooling.repo.packages import iter_package_dirs as _iter_package_dirs
 from di_effect_tooling.repo.python_ast_scan import iter_import_targets
@@ -43,6 +47,14 @@ _LAYERING_SCAN_ROOTS = INTERNAL_IMPORTS_SCAN_ROOTS
 _LAYERING_ALLOWED_PATH_PREFIXES = INTERNAL_IMPORTS_LAYERING_ALLOWED_PATH_PREFIXES
 _LAYER4_INTERNAL_PREFIXES = INTERNAL_IMPORTS_LAYER4_INTERNAL_PREFIXES
 _FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES = INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES
+_LAYER_MATRIX_ENABLED = INTERNAL_IMPORTS_LAYER_MATRIX_ENABLED
+_PACKAGE_LAYERS = dict(INTERNAL_IMPORTS_PACKAGE_LAYERS)
+_PATH_LAYERS = dict(INTERNAL_IMPORTS_PATH_LAYERS)
+_ALLOWED_LAYER_IMPORTS = {
+    source_layer: set(target_layers)
+    for source_layer, target_layers in INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS.items()
+}
+_ORDERED_PATH_LAYERS = sorted(_PATH_LAYERS.items(), key=lambda item: len(item[0]), reverse=True)
 
 # ============================================================================
 # Helpers
@@ -183,6 +195,89 @@ def _is_layering_allowed(path: Path, root: Path) -> bool:
     return any(rel.startswith(prefix) for prefix in _LAYERING_ALLOWED_PATH_PREFIXES)
 
 
+def _source_package_for_relpath(rel_path: str) -> Optional[str]:
+    """Return source package name when path belongs to packages/<name>/."""
+    parts = rel_path.split('/')
+    if len(parts) < 2 or parts[0] != 'packages':
+        return None
+    package_name = parts[1].strip()
+    if not package_name.startswith('di-effect-'):
+        return None
+    return package_name
+
+
+def _source_layer_for_relpath(rel_path: str) -> Optional[str]:
+    """Return source layer name for a repository-relative path."""
+    package_name = _source_package_for_relpath(rel_path)
+    if package_name is not None:
+        return _PACKAGE_LAYERS.get(package_name)
+    for path_prefix, layer_name in _ORDERED_PATH_LAYERS:
+        if rel_path.startswith(path_prefix):
+            return layer_name
+    return None
+
+
+def _collect_layer_matrix_violations(root: Path) -> List[str]:
+    """Collect violations against configured source-layer -> target-layer import matrix."""
+    if not _LAYER_MATRIX_ENABLED:
+        return []
+
+    violations: List[str] = []
+    for path in _iter_layering_files(root):
+        rel = path.relative_to(root).as_posix()
+        source_layer = _source_layer_for_relpath(rel)
+        source_package = _source_package_for_relpath(rel)
+        if source_layer is None:
+            violations.append(
+                '{0}:1: source layer is undefined; update internal_imports.toml [layers]'.format(
+                    rel
+                )
+            )
+            continue
+        allowed_target_layers = _ALLOWED_LAYER_IMPORTS.get(source_layer)
+        if not allowed_target_layers:
+            violations.append(
+                '{0}:1: source layer "{1}" has no allowed import policy'.format(rel, source_layer)
+            )
+            continue
+
+        text = read_text(path, encoding='utf-8', errors='ignore')
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+
+        for target in iter_import_targets(tree):
+            target_package = _module_to_package(target.module)
+            if target_package is None:
+                continue
+            if source_package is not None and target_package == source_package:
+                continue
+            target_layer = _PACKAGE_LAYERS.get(target_package)
+            if target_layer is None:
+                violations.append(
+                    '{0}:{1}: target package "{2}" is missing layer mapping in policy'.format(
+                        rel,
+                        target.lineno,
+                        target_package,
+                    )
+                )
+                continue
+            if target_layer in allowed_target_layers:
+                continue
+            violations.append(
+                '{0}:{1}: layer import violation: "{2}" -> "{3}" (layer "{4}") via {5}'.format(
+                    rel,
+                    target.lineno,
+                    source_layer,
+                    target_package,
+                    target_layer,
+                    target.module,
+                )
+            )
+    return violations
+
+
 def _collect_layering_violations(root: Path) -> List[str]:
     """Collect five-layer architecture violations outside core internals."""
     violations: List[str] = []
@@ -229,6 +324,15 @@ def _print_layering_violations(violations: List[str]) -> None:
         emit_line(f'- {entry}', file=sys.stderr)
 
 
+def _print_layer_matrix_violations(violations: List[str]) -> None:
+    """Print layer matrix violations."""
+    if not violations:
+        return
+    emit_line('Five-layer architecture matrix violations detected:', file=sys.stderr)
+    for entry in violations:
+        emit_line(f'- {entry}', file=sys.stderr)
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -240,6 +344,7 @@ def main() -> int:
     violations: List[Tuple[str, List[str]]] = []
     unused_deps: List[Tuple[str, List[str]]] = []
     layering_violations = _collect_layering_violations(root)
+    layer_matrix_violations = _collect_layer_matrix_violations(root)
 
     for package_dir in _iter_package_dirs(root):
         package_name, missing, unused = _package_import_mismatches(package_dir)
@@ -250,7 +355,7 @@ def main() -> int:
         if unused:
             unused_deps.append((package_name, unused))
 
-    if not violations and not layering_violations:
+    if not violations and not layering_violations and not layer_matrix_violations:
         _print_unused_deps(unused_deps)
         emit_line('Internal import check passed.')
         return 0
@@ -258,6 +363,7 @@ def main() -> int:
     if violations:
         _print_violations(violations)
     _print_layering_violations(layering_violations)
+    _print_layer_matrix_violations(layer_matrix_violations)
     return 1
 
 

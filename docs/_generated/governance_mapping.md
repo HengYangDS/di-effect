@@ -1,9 +1,9 @@
 # Governance Mapping
 
-- Generated at (UTC): 2026-03-06T20:11:03Z
+- Generated at (UTC): 2026-03-07T00:41:00Z
 - Total policies: 43
 - Mapping coverage: 100.0%
-- Policies with checks: 0
+- Policies with checks: 1
 - Policies with policy modules: 41
 
 ---
@@ -36,7 +36,7 @@
 | `compat_imports.toml`                | compat imports policy                 |    1 | no    | yes    | review |
 | `compat_public_api.toml`             | compat public api policy              |    1 | no    | yes    | review |
 | `markdown_lint.toml`                 | markdown lint policy                  |    1 | no    | yes    | review |
-| `internal_imports.toml`              | internal imports policy               |    1 | no    | yes    | review |
+| `internal_imports.toml`              | internal imports policy               |    2 | yes   | yes    | ok     |
 | `tier_dependencies.toml`             | tier dependencies policy              |    1 | no    | yes    | review |
 | `doc_registry.toml`                  | doc registry policy                   |    1 | no    | yes    | review |
 | `optional_dependencies.toml`         | optional dependencies policy          |    1 | no    | yes    | review |
@@ -200,7 +200,6 @@
 ### `internal_imports.toml`
 
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py`
-- Missing expected refs:
 - `scripts/checks/check_internal_imports.py`
 
 ### `tier_dependencies.toml`

@@ -83,7 +83,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/run_local_scheduler.py`: run cross-platform local APScheduler loop with
   SQLite jobstore, file lock, heartbeat, and periodic jobs (single-agent cycle, dirty poll,
   learning tune/ingest/memory maintenance) plus optional Temporal shadow dispatch for selected
-  jobs.
+  jobs. Shadow dispatch defaults to read-only command rewriting
+  (`--temporal-shadow-read-only`) for known mutating lanes.
 - `scripts/maintenance/run_temporal_shadow_worker.py`: run Temporal shadow worker that executes
   submitted command workflows (`di-effect.shadow.command`) for APScheduler dual-run parity checks.
 - `scripts/maintenance/manage_local_scheduler.py`: explicit local scheduler lifecycle controls
@@ -228,7 +229,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   `types.py`.
 - `scripts/checks/check_tier_dependencies.py` (SSOT-15): enforce tier boundaries.
 - `scripts/checks/check_internal_imports.py` (SSOT-16): ensure internal deps are declared and
-  enforce five-layer boundary imports/shadowing guardrails.
+  enforce five-layer boundary imports/shadowing guardrails, including source-layer ->
+  target-layer matrix governance across `packages/tests/examples/scripts/tools`.
 - `scripts/checks/check_doc_anchors.py` (SSOT-01): validate doc anchors.
 - `scripts/checks/check_doc_naming.py` (SSOT-02): enforce SSOT doc naming rules.
 - `scripts/checks/check_doc_registry.py` (SSOT-03): validate REGISTRY coverage and consistency.

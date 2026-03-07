@@ -353,3 +353,34 @@ def test_submit_temporal_shadow_workflow_handles_missing_temporalio(monkeypatch)
     )
     assert payload['submitted'] is False
     assert payload['reason'] == 'temporalio_unavailable'
+
+
+def test_rewrite_temporal_shadow_command_adds_dry_run_for_dirty_poll():
+    command, rewrites = scheduler._rewrite_temporal_shadow_command(  # noqa: SLF001
+        job_name='dirty_poll',
+        command=[
+            'python',
+            '-m',
+            'scripts.maintenance.run_autonomous_if_dirty',
+            '--once',
+        ],
+        read_only=True,
+    )
+    assert '--dry-run' in command
+    assert 'append:--dry-run' in rewrites
+
+
+def test_rewrite_temporal_shadow_command_can_disable_read_only():
+    original = [
+        'python',
+        '-m',
+        'scripts.maintenance.run_autonomous_if_dirty',
+        '--once',
+    ]
+    command, rewrites = scheduler._rewrite_temporal_shadow_command(  # noqa: SLF001
+        job_name='dirty_poll',
+        command=original,
+        read_only=False,
+    )
+    assert command == original
+    assert rewrites == []

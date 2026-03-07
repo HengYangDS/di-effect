@@ -64,6 +64,8 @@ Scheduler jobs (current):
 - `learning_tune`
 - Temporal shadow dispatch lane (default scoped to `dirty_poll`) writes
   `var/artifacts/autonomy/temporal_shadow_dispatch.jsonl`.
+- Shadow dispatch defaults to read-only rewrite for known mutating lanes to prevent duplicate
+  side effects during T1.
 
 ---
 

@@ -12,6 +12,10 @@ def test_defaults_are_loaded():
         in internal_imports_policy.INTERNAL_IMPORTS_LAYER4_INTERNAL_PREFIXES
     )
     assert 'Result' in internal_imports_policy.INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES
+    assert internal_imports_policy.INTERNAL_IMPORTS_LAYER_MATRIX_ENABLED is True
+    assert internal_imports_policy.INTERNAL_IMPORTS_PACKAGE_LAYERS['di-effect-core'] == 'foundation'
+    assert internal_imports_policy.INTERNAL_IMPORTS_PATH_LAYERS['tests/'] == 'tests'
+    assert 'tooling' in internal_imports_policy.INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS['tier2']
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
@@ -26,6 +30,21 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '[rules]',
                 'layer4_internal_prefixes = ["di_effect_core.injector.plan_ops"]',
                 'forbidden_core_primitive_class_names = ["Result", "Injector"]',
+                '',
+                '[layers]',
+                'enabled = true',
+                '',
+                '[[layers.package_layers]]',
+                'package = "di-effect-core"',
+                'layer = "foundation"',
+                '',
+                '[[layers.path_layers]]',
+                'path_prefix = "tests/"',
+                'layer = "tests"',
+                '',
+                '[[layers.allowed_layer_imports]]',
+                'source_layer = "tests"',
+                'target_layers = ["foundation"]',
             ]
         )
         + '\n',
@@ -45,6 +64,10 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             'Result',
             'Injector',
         } == module.INTERNAL_IMPORTS_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES
+        assert module.INTERNAL_IMPORTS_LAYER_MATRIX_ENABLED is True
+        assert module.INTERNAL_IMPORTS_PACKAGE_LAYERS['di-effect-core'] == 'foundation'
+        assert module.INTERNAL_IMPORTS_PATH_LAYERS['tests/'] == 'tests'
+        assert module.INTERNAL_IMPORTS_ALLOWED_LAYER_IMPORTS['tests'] == ('foundation',)
     finally:
         monkeypatch.delenv('DI_EFFECT_INTERNAL_IMPORTS_POLICY_PATH', raising=False)
         importlib.reload(module)

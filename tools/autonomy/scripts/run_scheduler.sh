@@ -10,6 +10,7 @@ DIRTY_POLL_MINUTES="${AUTONOMY_DIRTY_POLL_MINUTES:-10}"
 LEARNING_MINUTES="${AUTONOMY_LEARNING_MINUTES:-180}"
 TEMPORAL_SHADOW_ENABLED="${AUTONOMY_TEMPORAL_SHADOW_ENABLED:-true}"
 TEMPORAL_SHADOW_JOBS="${AUTONOMY_TEMPORAL_SHADOW_JOBS:-dirty_poll}"
+TEMPORAL_SHADOW_READ_ONLY="${AUTONOMY_TEMPORAL_SHADOW_READ_ONLY:-true}"
 TEMPORAL_SHADOW_ADDRESS="${AUTONOMY_TEMPORAL_SHADOW_ADDRESS:-host.docker.internal:7233}"
 TEMPORAL_SHADOW_NAMESPACE="${AUTONOMY_TEMPORAL_SHADOW_NAMESPACE:-default}"
 TEMPORAL_SHADOW_TASK_QUEUE="${AUTONOMY_TEMPORAL_SHADOW_TASK_QUEUE:-di-effect-shadow}"
@@ -20,6 +21,13 @@ TEMPORAL_SHADOW_FLAG="--no-temporal-shadow-enabled"
 case "$(printf '%s' "${TEMPORAL_SHADOW_ENABLED}" | tr '[:upper:]' '[:lower:]')" in
   1|true|yes|on)
     TEMPORAL_SHADOW_FLAG="--temporal-shadow-enabled"
+    ;;
+esac
+
+TEMPORAL_SHADOW_READ_ONLY_FLAG="--temporal-shadow-read-only"
+case "$(printf '%s' "${TEMPORAL_SHADOW_READ_ONLY}" | tr '[:upper:]' '[:lower:]')" in
+  0|false|no|off)
+    TEMPORAL_SHADOW_READ_ONLY_FLAG="--no-temporal-shadow-read-only"
     ;;
 esac
 
@@ -38,6 +46,7 @@ exec python -m scripts.maintenance.run_local_scheduler \
   --learning-minutes "${LEARNING_MINUTES}" \
   "${TEMPORAL_SHADOW_FLAG}" \
   --temporal-shadow-jobs "${TEMPORAL_SHADOW_JOBS}" \
+  "${TEMPORAL_SHADOW_READ_ONLY_FLAG}" \
   --temporal-shadow-address "${TEMPORAL_SHADOW_ADDRESS}" \
   --temporal-shadow-namespace "${TEMPORAL_SHADOW_NAMESPACE}" \
   --temporal-shadow-task-queue "${TEMPORAL_SHADOW_TASK_QUEUE}" \

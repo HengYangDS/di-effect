@@ -98,6 +98,8 @@ Phase T1: Shadow execution
 - Implement Temporal workflow/activities for one non-critical lane (recommended: `dirty_poll`).
 - Run Temporal in shadow mode while APScheduler remains source of truth.
 - Compare outputs, latency, and failure signatures.
+- Keep T1 shadow lane read-only by default (`--temporal-shadow-read-only`) to avoid duplicate
+  side effects while parity data is gathered.
 - T1 completion gate:
   - shadow worker `doctor` green (`manage_temporal_shadow doctor --require-running --require-healthy`);
   - shadow submissions recorded in `var/artifacts/autonomy/temporal_shadow_dispatch.jsonl`;
