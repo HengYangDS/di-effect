@@ -57,6 +57,8 @@ def test_merge_and_finalize_flags_destructive_candidate():
     principles = item.get('principles')
     assert isinstance(principles, list)
     assert 'SOLID' in principles
+    assert float(item['utility_score']) == float(item['score'])
+    assert isinstance(item.get('utility'), dict)
 
 
 def test_apply_trends_marks_up_down_flat_and_new():
@@ -498,6 +500,9 @@ def test_select_top_with_principle_coverage_keeps_core_principles():
     keys = {str(item.get('key')) for item in selected}
     assert 'k-solid' in keys
     assert 'k-ssot' in keys or 'k-mece' in keys
+    for item in selected:
+        assert isinstance(item.get('selected_by'), list)
+        assert isinstance(item.get('selection_trace'), dict)
 
 
 def test_collect_ssot_shadow_signals_flags_duplicate_authority(tmp_path: Path):

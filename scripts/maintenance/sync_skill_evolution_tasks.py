@@ -38,6 +38,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
+from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.telemetry import parse_float
 from di_effect_tooling.workflow.telemetry import parse_int
 
@@ -487,6 +489,12 @@ def _record_skip(
         confidence = _fallback_confidence_from_score(score)
     if expected_roi is None:
         expected_roi = _fallback_expected_roi_from_score(score)
+    utility = item.get('utility')
+    if not isinstance(utility, dict):
+        utility = build_linear_utility(positive_terms={'priority_score': priority_score}, scale=1.0)
+    utility_score = _safe_float(utility.get('utility_score'))
+    if utility_score is None:
+        utility_score = float(priority_score)
     payload = {
         'reason': reason,
         'opportunity_id': str(item.get('id') or ''),
@@ -496,9 +504,16 @@ def _record_skip(
         'priority_score': priority_score,
         'confidence': round(confidence, 2),
         'expected_roi': round(expected_roi, 2),
+        'utility_score': round(float(utility_score), 3),
         'trend': str(item.get('trend') or ''),
         'promotion_ready': bool(item.get('promotion_ready', True)),
     }
+    filter_trace_details = dict(details) if isinstance(details, dict) else None
+    payload['filter_trace'] = build_filter_trace(
+        reason=reason,
+        utility=utility,
+        details=filter_trace_details,
+    )
     if details:
         payload.update(details)
     skipped.append(payload)
@@ -678,6 +693,12 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         confidence = _fallback_confidence_from_score(score)
     if expected_roi is None:
         expected_roi = _fallback_expected_roi_from_score(score)
+    utility = opportunity.get('utility')
+    utility_score = _safe_float(opportunity.get('utility_score'))
+    if isinstance(utility, dict):
+        utility_score = _safe_float(utility.get('utility_score')) or utility_score
+    if utility_score is None:
+        utility_score = float(priority_score)
     trend = str(opportunity.get('trend') or 'new')
     promotion_ready = bool(opportunity.get('promotion_ready', True))
     stability_runs = int(opportunity.get('stability_runs') or 1)
@@ -711,6 +732,7 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         'priority_score': priority_score,
         'confidence': round(confidence, 2),
         'expected_roi': round(expected_roi, 2),
+        'utility_score': round(float(utility_score), 3),
         'trend': trend,
         'stability_runs': stability_runs,
         'promotion_ready': promotion_ready,
@@ -846,6 +868,9 @@ def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str,
         'priority_score': item.get('priority_score', item.get('score', 0)),
         'confidence': item.get('confidence', 0.0),
         'expected_roi': item.get('expected_roi', 0.0),
+        'utility_score': item.get(
+            'utility_score', item.get('priority_score', item.get('score', 0))
+        ),
         'stability_runs': item.get('stability_runs', 1),
         'promotion_ready': item.get('promotion_ready', True),
         'priority': item.get('priority', 0),

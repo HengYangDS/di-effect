@@ -38,6 +38,8 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.jsonio import load_json_object
 from di_effect_tooling.workflow.jsonio import load_jsonl_objects
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
+from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
+from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
 from di_effect_tooling.workflow.opportunity_trends import apply_score_trends
 from di_effect_tooling.workflow.telemetry import parse_float_or_default
 from di_effect_tooling.workflow.telemetry import parse_int_or_default
@@ -1329,6 +1331,10 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
             primary_action=primary_action,
         )
         confidence = _confidence_from_evidence(score=score, signal_rows=signal_rows)
+        utility = build_linear_utility(
+            positive_terms=_signal_utility_terms(signal_rows=signal_rows, fallback_score=score),
+            scale=1.0,
+        )
         summary = _build_summary(
             path=path, domain=domain, score=score, primary_action=primary_action
         )
@@ -1347,6 +1353,8 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
                 'signal_rows': signal_rows,
                 'principles': principles,
                 'confidence': confidence,
+                'utility': utility,
+                'utility_score': float(utility.get('utility_score') or 0.0),
                 'destructive_candidate': destructive,
                 'risk_budget': risk_budget,
                 'recommended_lane': (
@@ -1389,6 +1397,21 @@ def _normalize_signal_rows(value: object) -> List[Dict[str, object]]:
     return rows
 
 
+def _signal_utility_terms(
+    *, signal_rows: Sequence[Dict[str, object]], fallback_score: int
+) -> Dict[str, float]:
+    """Build stable utility terms from normalized signal rows."""
+    terms: Dict[str, float] = {}
+    for row in signal_rows:
+        signal_type = str(row.get('type') or 'unknown').strip() or 'unknown'
+        contribution = max(0, int(row.get('score') or 0))
+        key = 'signal:{0}'.format(signal_type)
+        terms[key] = float(terms.get(key, 0.0) + contribution)
+    if terms:
+        return terms
+    return {'composite_score': float(max(0, fallback_score))}
+
+
 def _derive_principles(
     *, signals: Sequence[str], signal_rows: Sequence[Dict[str, object]], primary_action: str
 ) -> List[str]:
@@ -1424,40 +1447,62 @@ def _select_top_with_principle_coverage(
         return []
     selected: List[Dict[str, object]] = []
     selected_keys: Set[str] = set()
+    selected_reasons: Dict[str, List[str]] = {}
+
+    def _append_selected(item: Dict[str, object], *, reason: str) -> bool:
+        """Append selected item with deterministic reason trace."""
+        key = str(item.get('key') or '')
+        if not key or key in selected_keys:
+            return False
+        selected.append(item)
+        selected_keys.add(key)
+        reasons = selected_reasons.setdefault(key, [])
+        if reason not in reasons:
+            reasons.append(reason)
+        return True
+
     best = opportunities[0]
     if isinstance(best, dict):
-        key = str(best.get('key') or '')
-        if key:
-            selected.append(best)
-            selected_keys.add(key)
+        _append_selected(best, reason='top_score_seed')
     for principle in CORE_PRINCIPLES:
         for item in opportunities:
             if not isinstance(item, dict):
                 continue
-            key = str(item.get('key') or '')
-            if not key or key in selected_keys:
-                continue
             principles = item.get('principles')
             if not isinstance(principles, list):
                 continue
-            if principle in principles:
-                selected.append(item)
-                selected_keys.add(key)
+            if principle in principles and _append_selected(
+                item, reason='principle_coverage:{0}'.format(principle)
+            ):
                 break
         if len(selected) >= top:
-            return selected[:top]
+            break
     for item in opportunities:
         if not isinstance(item, dict):
             continue
-        key = str(item.get('key') or '')
-        if not key or key in selected_keys:
-            continue
-        selected.append(item)
-        selected_keys.add(key)
+        _append_selected(item, reason='rank_fill')
         if len(selected) >= top:
             break
     selected.sort(key=lambda row: (-int(row.get('score') or 0), str(row.get('key') or '')))
-    return selected[:top]
+    final_selected = selected[:top]
+    for rank, item in enumerate(final_selected, start=1):
+        key = str(item.get('key') or '')
+        reasons = selected_reasons.get(key) or ['priority_rank']
+        utility = item.get('utility')
+        if not isinstance(utility, dict):
+            utility = {'utility_score': float(item.get('utility_score') or 0.0)}
+        item['selected_by'] = list(reasons)
+        item['selection_trace'] = build_selection_trace(
+            selected_by=reasons,
+            utility=utility,
+            details={
+                'rank': rank,
+                'top': top,
+                'score': int(item.get('score') or 0),
+                'principles': list(item.get('principles') or []),
+            },
+        )
+    return final_selected
 
 
 def _apply_trends(

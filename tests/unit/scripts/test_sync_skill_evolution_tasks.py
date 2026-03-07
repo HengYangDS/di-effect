@@ -106,6 +106,7 @@ def test_build_task_spec_sets_priority_and_candidate_files():
     assert int(spec['priority_score']) == 88
     assert float(spec['confidence']) == 0.84
     assert float(spec['expected_roi']) == 0.63
+    assert float(spec['utility_score']) == 88.0
     assert 'skills/di-effect-skill-evolution-ops/SKILL.md' in spec['files']
     assert spec['task_id'] == task_id
 
@@ -129,6 +130,7 @@ def test_preview_actions_marks_plan_as_planned():
     assert len(actions) == 1
     assert actions[0]['status'] == 'planned'
     assert actions[0]['task_id'] == 'skill-opp-demo-12345678'
+    assert float(actions[0]['utility_score']) == 44.0
 
 
 def test_build_plan_applies_confidence_and_roi_thresholds():
@@ -272,6 +274,10 @@ def test_build_plan_with_diagnostics_tracks_skip_reasons_and_canary_limit():
     assert diagnostics['skip_reasons']['canary_create_limited'] == 1
     assert diagnostics['skip_reasons']['below_score_threshold'] == 1
     assert diagnostics['canary_create_planned'] == 1
+    skipped_rows = diagnostics.get('skipped')
+    assert isinstance(skipped_rows, list)
+    assert all(isinstance(row.get('filter_trace'), dict) for row in skipped_rows)
+    assert all('utility_score' in row for row in skipped_rows)
 
 
 def test_resolve_thresholds_prefers_cli_then_policy_then_default():

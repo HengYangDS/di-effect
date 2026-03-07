@@ -199,6 +199,8 @@ def test_rank_opportunities_applies_learned_scoring_and_domain_multiplier():
     # base = (2*4 + 1*8 + round(0.1*100)=10) + create_bonus 6 = 32, then *1.2 => 38
     assert item['score'] == 38
     assert float(item['score_multiplier']) == 1.2
+    assert float(item['utility_score']) == 38.4
+    assert item['selection_trace']['selected_by'] == ['priority_score_rank']
 
 
 def test_apply_event_signals_uses_text_and_blocked_state_without_files():
@@ -300,6 +302,9 @@ def test_rank_opportunities_adds_confidence_roi_and_priority_score():
     assert float(item['confidence']) > 0.0
     assert float(item['expected_roi']) > 0.0
     assert int(item['priority_score']) > 0
+    assert float(item['utility_score']) > 0.0
+    assert isinstance(item.get('utility'), dict)
+    assert item['selection_trace']['details']['rank'] == 1
     assert 'conflict_hits' in item['signals']
 
 
@@ -496,3 +501,5 @@ def test_rank_opportunities_includes_sync_and_causality_signals():
     assert int(signals['causality_diverged_hits']) == 1
     assert int(signals['causality_shift_hits']) == 1
     assert int(item['score']) > 0
+    assert float(item['utility_score']) > 0.0
+    assert item['selection_trace']['selected_by'] == ['priority_score_rank']

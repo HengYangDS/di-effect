@@ -30,6 +30,8 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.jsonio import load_json_object
 from di_effect_tooling.workflow.jsonio import load_jsonl_objects
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
+from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
+from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
 from di_effect_tooling.workflow.opportunity_trends import apply_score_trends
 from di_effect_tooling.workflow.opportunity_trends import build_previous_item_map
 from di_effect_tooling.workflow.telemetry import clamp_float
@@ -1051,6 +1053,29 @@ def _rank_opportunities(
             novelty=novelty,
             expected_roi=expected_roi,
         )
+        utility = build_linear_utility(
+            positive_terms={
+                'task_signal': task_hits * int(scoring.get('task_hit_weight') or 0),
+                'text_signal': text_hits,
+                'revisit_signal': revisit_hits * int(scoring.get('revisit_weight') or 0),
+                'blocked_signal': blocked_score,
+                'gate_failure_signal': gate_failures * int(scoring.get('gate_failure_weight') or 0),
+                'coverage_gap_signal': round(
+                    coverage_gap * float(scoring.get('coverage_gap_weight') or 0.0),
+                    6,
+                ),
+                'sync_pressure_signal': sync_pressure_score,
+                'causality_divergence_signal': causality_divergence_score,
+                'causality_shift_signal': causality_shift_score,
+                'causality_alignment_bonus': causality_alignment_bonus,
+                'create_bonus': int(scoring.get('create_bonus') or 0) if action == 'create' else 0,
+            },
+            penalty_terms={
+                'conflict_penalty': conflict_penalty,
+                'sync_noise_penalty': sync_noise_penalty,
+            },
+            scale=multiplier,
+        )
         opportunities.append(
             {
                 'id': opportunity_id,
@@ -1067,6 +1092,8 @@ def _rank_opportunities(
                 'novelty': novelty,
                 'novelty_decay': novelty_decay,
                 'expected_roi': expected_roi,
+                'utility': utility,
+                'utility_score': float(utility.get('utility_score') or 0.0),
                 'signals': {
                     'task_hits': task_hits,
                     'text_hits': text_hits,
@@ -1118,7 +1145,22 @@ def _rank_opportunities(
             str(item['id']),
         )
     )
-    return opportunities[:top]
+    selected = opportunities[:top]
+    for rank, item in enumerate(selected, start=1):
+        utility = item.get('utility')
+        if not isinstance(utility, dict):
+            utility = {'utility_score': float(item.get('utility_score') or 0.0)}
+        item['selection_trace'] = build_selection_trace(
+            selected_by=['priority_score_rank'],
+            utility=utility,
+            details={
+                'rank': rank,
+                'top': top,
+                'priority_score': int(item.get('priority_score') or 0),
+                'score': int(item.get('score') or 0),
+            },
+        )
+    return selected
 
 
 def _apply_trends(
