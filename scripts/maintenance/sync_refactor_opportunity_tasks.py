@@ -31,6 +31,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
+from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
 from di_effect_tooling.workflow.opportunity_decision import resolve_utility_payload
 
@@ -46,6 +47,8 @@ SCORE_THRESHOLD_DEFAULT = 24
 REACTIVATE_THRESHOLD_DEFAULT = 36
 MAX_ACTIONS_DEFAULT = 4
 OPEN_STATUSES = {'now', 'next', 'blocked'}
+DONE_STATUS = 'done'
+MANAGED_TASK_PREFIX = 'refactor-'
 
 # ============================================================================
 # CLI
@@ -114,6 +117,11 @@ def run(  # noqa: PLR0913
         '--apply',
         help='Apply task changes. Without this flag, runs in dry-run mode.',
     ),
+    prune_stale: bool = typer.Option(
+        False,
+        '--prune-stale/--no-prune-stale',
+        help='Close open refactor-evolution tasks whose opportunities are no longer present.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -131,6 +139,7 @@ def run(  # noqa: PLR0913
         agent=agent,
         commit_type=commit_type,
         apply=apply,
+        prune_stale=prune_stale,
     )
     apply_cli_options(
         ctx,
@@ -165,6 +174,7 @@ def _run(args: SimpleNamespace) -> int:
         score_threshold=args.score_threshold,
         reactivate_threshold=args.reactivate_threshold,
         max_actions=args.max_actions,
+        prune_stale=bool(getattr(args, 'prune_stale', False)),
     )
     actions = _apply_plan(plan, args) if args.apply else _preview_actions(plan)
     failed = [item for item in actions if item.get('status') == 'failed']
@@ -181,6 +191,7 @@ def _run(args: SimpleNamespace) -> int:
             'owner': args.owner,
             'agent': args.agent,
             'commit_type': args.commit_type,
+            'prune_stale': bool(getattr(args, 'prune_stale', False)),
         },
         'metrics': {
             'opportunities_total': len(opportunities),
@@ -214,6 +225,7 @@ def _build_plan(  # noqa: PLR0913
     score_threshold: int,
     reactivate_threshold: int,
     max_actions: int,
+    prune_stale: bool = False,
 ) -> List[Dict[str, object]]:
     """Plan create/reopen actions from ranked opportunities."""
     plan, _ = _build_plan_with_diagnostics(
@@ -222,6 +234,7 @@ def _build_plan(  # noqa: PLR0913
         score_threshold=score_threshold,
         reactivate_threshold=reactivate_threshold,
         max_actions=max_actions,
+        prune_stale=prune_stale,
     )
     return plan
 
@@ -233,13 +246,16 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
     score_threshold: int,
     reactivate_threshold: int,
     max_actions: int,
+    prune_stale: bool = False,
 ) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
     """Plan create/reopen actions with deterministic diagnostics."""
     planned: List[Dict[str, object]] = []
     skipped: List[Dict[str, object]] = []
     skip_reasons: Dict[str, int] = {}
     considered = 0
-    for item in opportunities:
+    opportunity_rows = [item for item in opportunities if isinstance(item, dict)]
+    active_task_ids = {_task_id_for_opportunity(item) for item in opportunity_rows}
+    for item in opportunity_rows:
         if not isinstance(item, dict):
             continue
         considered += 1
@@ -312,9 +328,22 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                 int(skip_reasons.get('max_actions_reached') or 0) + 1
             )
             break
+    stale_candidates_total = 0
+    stale_planned = 0
+    if prune_stale and len(planned) < max_actions:
+        stale_candidates = _plan_stale_closures(
+            tasks=tasks,
+            active_task_ids=active_task_ids,
+            limit=max_actions - len(planned),
+        )
+        stale_candidates_total = len(stale_candidates)
+        stale_planned = len(stale_candidates)
+        planned.extend(stale_candidates)
     diagnostics = {
         'considered': considered,
         'planned': len(planned),
+        'stale_candidates_total': stale_candidates_total,
+        'stale_planned': stale_planned,
         'skipped_total': len(skipped),
         'skip_reasons': dict(sorted(skip_reasons.items(), key=lambda item: item[0])),
         'skipped': skipped,
@@ -338,6 +367,12 @@ def _apply_plan(plan: List[Dict[str, object]], args: SimpleNamespace) -> List[Di
             final_code = move_code if move_code != 0 else update_code
             actions.append(
                 _action_record(item, 'reopened' if final_code == 0 else 'failed', final_code)
+            )
+            continue
+        if operation == 'close':
+            close_code = _run_task_close(task_id, args, item)
+            actions.append(
+                _action_record(item, 'closed' if close_code == 0 else 'failed', close_code)
             )
             continue
         actions.append(_action_record(item, 'skipped', 0))
@@ -376,6 +411,13 @@ def _run_task_move(task_id: str, args: SimpleNamespace, item: Dict[str, object])
     """Move an existing task to target status for reactivation."""
     reason = 'refactor opportunity resurfaced: score={0}'.format(item.get('score', 0))
     payload = SimpleNamespace(agent=args.agent, task_id=task_id, status=args.status, reason=reason)
+    return run_move(payload)
+
+
+def _run_task_close(task_id: str, args: SimpleNamespace, item: Dict[str, object]) -> int:
+    """Close an open task when its opportunity disappears from current selection."""
+    reason = str(item.get('summary') or 'refactor opportunity no longer selected')
+    payload = SimpleNamespace(agent=args.agent, task_id=task_id, status=DONE_STATUS, reason=reason)
     return run_move(payload)
 
 
@@ -466,6 +508,66 @@ def _priority_from_score(score: int) -> int:
     if score >= 20:
         return 2
     return 1
+
+
+def _plan_stale_closures(
+    *,
+    tasks: Dict[str, Dict],
+    active_task_ids: Iterable[str],
+    limit: int,
+) -> List[Dict[str, object]]:
+    """Plan closure actions for stale open refactor-evolution tasks."""
+    if limit <= 0:
+        return []
+    active_ids = {str(task_id) for task_id in active_task_ids if str(task_id)}
+    planned: List[Dict[str, object]] = []
+    for task_id, task in sorted(tasks.items(), key=lambda item: str(item[0])):
+        if len(planned) >= limit:
+            break
+        task_name = str(task_id or '')
+        if not _is_managed_open_refactor_task(task_name, task):
+            continue
+        if task_name in active_ids:
+            continue
+        utility = build_linear_utility(positive_terms={'stale_prune': 1.0})
+        planned.append(
+            {
+                'operation': 'close',
+                'task_id': task_name,
+                'title': str(task.get('title') or task_name),
+                'goal': str(task.get('goal') or ''),
+                'acceptance': [],
+                'risk_budget': str(task.get('risk_budget') or 'low'),
+                'priority': int(task.get('priority') or 1),
+                'files': [],
+                'score': int(task.get('priority') or 0),
+                'destructive_candidate': False,
+                'summary': 'stale opportunity pruned from current discovery set',
+                'action': 'prune-stale-opportunity-task',
+                'trend': 'stale',
+                'utility_score': round(float(utility.get('utility_score') or 0.0), 3),
+                'selection_trace': build_selection_trace(
+                    selected_by=['stale_prune'],
+                    utility=utility,
+                    details={
+                        'task_status': str(task.get('status') or ''),
+                        'scope': str(task.get('scope') or ''),
+                    },
+                ),
+            }
+        )
+    return planned
+
+
+def _is_managed_open_refactor_task(task_id: str, task: Dict) -> bool:
+    """Return True when task is an open refactor-evolution task managed by this sync."""
+    if not task_id.startswith(MANAGED_TASK_PREFIX):
+        return False
+    status = str(task.get('status') or '')
+    if status not in OPEN_STATUSES:
+        return False
+    scope = str(task.get('scope') or '')
+    return scope == 'refactor-evolution'
 
 
 def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str, object]:

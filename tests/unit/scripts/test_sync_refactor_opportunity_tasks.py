@@ -135,3 +135,62 @@ def test_build_plan_with_diagnostics_emits_filter_and_selection_traces():
     assert isinstance(skipped, list)
     assert all(isinstance(row.get('filter_trace'), dict) for row in skipped)
     assert all('utility_score' in row for row in skipped)
+
+
+def test_build_plan_with_diagnostics_prunes_stale_tasks_when_enabled():
+    opportunities = [
+        {
+            'id': 'active',
+            'path': 'packages/active.py',
+            'score': 40,
+            'trend': 'up',
+            'destructive_candidate': False,
+            'action': 'split-module',
+            'summary': 'active',
+            'files': ['packages/active.py'],
+        }
+    ]
+    tasks = {
+        'refactor-active': {'status': 'next', 'scope': 'refactor-evolution', 'title': 'active'},
+        'refactor-stale': {'status': 'next', 'scope': 'refactor-evolution', 'title': 'stale'},
+    }
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=opportunities,
+        tasks=tasks,
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=4,
+        prune_stale=True,
+    )
+    stale = [item for item in plan if str(item.get('operation')) == 'close']
+    assert len(stale) == 1
+    assert stale[0]['task_id'] == 'refactor-stale'
+    assert diagnostics.get('stale_planned') == 1
+
+
+def test_build_plan_with_diagnostics_does_not_prune_stale_tasks_by_default():
+    opportunities = [
+        {
+            'id': 'active',
+            'path': 'packages/active.py',
+            'score': 40,
+            'trend': 'up',
+            'destructive_candidate': False,
+            'action': 'split-module',
+            'summary': 'active',
+            'files': ['packages/active.py'],
+        }
+    ]
+    tasks = {
+        'refactor-active': {'status': 'next', 'scope': 'refactor-evolution', 'title': 'active'},
+        'refactor-stale': {'status': 'next', 'scope': 'refactor-evolution', 'title': 'stale'},
+    }
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=opportunities,
+        tasks=tasks,
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=4,
+    )
+    assert not any(str(item.get('operation')) == 'close' for item in plan)
+    assert diagnostics.get('stale_planned') == 0
