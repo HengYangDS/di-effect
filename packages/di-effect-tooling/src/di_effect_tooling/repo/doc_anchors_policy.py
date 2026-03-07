@@ -5,6 +5,10 @@ Usage: Import constants in doc anchor checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 from pathlib import Path
 from typing import Pattern
@@ -12,6 +16,10 @@ from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'DOC_ANCHORS_CODE_FENCE_RE',
@@ -27,9 +35,26 @@ __all__ = [
     'DOC_ANCHORS_POLICY_PATH',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 DOC_ANCHORS_POLICY_ENV = 'DI_EFFECT_DOC_ANCHORS_POLICY_PATH'
 DOC_ANCHORS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_anchors.toml')
 DOC_ANCHORS_POLICY_PATH = DOC_ANCHORS_POLICY_DEFAULT_PATH.as_posix()
+
+DOC_ANCHORS_DEFAULT_ROOT: object
+DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES: object
+DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP: object
+DOC_ANCHORS_DEFAULT_ONLY_READMES: object
+DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS: object
+DOC_ANCHORS_HEADING_RE: object
+DOC_ANCHORS_LINK_RE: object
+DOC_ANCHORS_CODE_FENCE_RE: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_bool(raw: object) -> bool:
@@ -97,8 +122,13 @@ def _apply_payload(payload: dict) -> None:
     )
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_ANCHORS_POLICY_ENV,
     default_rel=DOC_ANCHORS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

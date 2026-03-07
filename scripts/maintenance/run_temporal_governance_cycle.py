@@ -158,16 +158,12 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
         {
             'phase': 'P1',
             'label': 'check execution boundary',
-            'command': _gate_ci_exec(
-                ['python', '-m', 'scripts.checks.check_execution_boundary']
-            ),
+            'command': _gate_ci_exec(['python', '-m', 'scripts.checks.check_execution_boundary']),
         },
         {
             'phase': 'P1',
             'label': 'check spec delta',
-            'command': _gate_ci_exec(
-                ['python', '-m', 'scripts.checks.check_spec_deltas']
-            ),
+            'command': _gate_ci_exec(['python', '-m', 'scripts.checks.check_spec_deltas']),
         },
         {
             'phase': 'P2',
@@ -266,7 +262,12 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             {
                 'phase': 'P4',
                 'label': 'audit process lifecycle strict',
-                'command': [python, '-m', 'scripts.maintenance.audit_process_lifecycle', '--strict'],
+                'command': [
+                    python,
+                    '-m',
+                    'scripts.maintenance.audit_process_lifecycle',
+                    '--strict',
+                ],
             },
         )
     return commands

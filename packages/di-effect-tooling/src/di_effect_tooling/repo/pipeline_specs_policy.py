@@ -5,10 +5,18 @@ Usage: Import constants in pipeline spec checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'PIPELINE_SPECS_BUILDERS',
@@ -20,11 +28,24 @@ __all__ = [
     'PIPELINE_SPECS_VALIDATION_STRICT',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 PIPELINE_SPECS_POLICY_ENV = 'DI_EFFECT_PIPELINE_SPECS_POLICY_PATH'
 PIPELINE_SPECS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/pipeline_specs.toml')
 PIPELINE_SPECS_POLICY_PATH = PIPELINE_SPECS_POLICY_DEFAULT_PATH.as_posix()
 
 _ALLOWED_BUILDER_MODES = ('base_dir', 'base_dir_db_csv', 'no_args')
+
+PIPELINE_SPECS_VALIDATION_STRICT: object
+PIPELINE_SPECS_VALIDATION_PROFILE: object
+PIPELINE_SPECS_IGNORED_ISSUE_KEYS: object
+PIPELINE_SPECS_BUILDERS: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:
@@ -100,8 +121,13 @@ def _apply_payload(payload: dict) -> None:
     PIPELINE_SPECS_BUILDERS = _parse_builders(payload['spec_builders'])
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PIPELINE_SPECS_POLICY_ENV,
     default_rel=PIPELINE_SPECS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

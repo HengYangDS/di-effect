@@ -5,10 +5,18 @@ Usage: Import constants in governance reporting and scorecard scripts.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH',
@@ -36,11 +44,40 @@ __all__ = [
     'SECTION_GOVERNANCE_WEEKLY_MD_PATH',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 GOVERNANCE_REPORTING_POLICY_ENV = 'DI_EFFECT_GOVERNANCE_REPORTING_POLICY_PATH'
 GOVERNANCE_REPORTING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/governance_reporting.toml')
 GOVERNANCE_REPORTING_POLICY_PATH = GOVERNANCE_REPORTING_POLICY_DEFAULT_PATH.as_posix()
 
 _WEIGHT_MAX = 100
+
+SECTION_GOVERNANCE_CONFIG_PATH: object
+SECTION_GOVERNANCE_BASELINE_PATH: object
+SECTION_GOVERNANCE_ATLAS_PATH: object
+SECTION_GOVERNANCE_HISTORY_PATH: object
+SECTION_GOVERNANCE_WEEKLY_JSON_PATH: object
+SECTION_GOVERNANCE_WEEKLY_MD_PATH: object
+SECTION_GOVERNANCE_HOTSPOT_LIMIT: object
+GOVERNANCE_MAPPING_OUTPUT_JSON_PATH: object
+GOVERNANCE_MAPPING_OUTPUT_MD_PATH: object
+GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH: object
+GOVERNANCE_QUALITY_INVENTORY_JSON_PATH: object
+GOVERNANCE_QUALITY_INVENTORY_HISTORY_PATH: object
+GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS: object
+GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_RUNS: object
+GOVERNANCE_SCORECARD_OUTPUT_JSON_PATH: object
+GOVERNANCE_SCORECARD_OUTPUT_MD_PATH: object
+GOVERNANCE_SCORECARD_MINIMUM_SCORE: object
+GOVERNANCE_SCORECARD_WEIGHT_SECTION: object
+GOVERNANCE_SCORECARD_WEIGHT_DOC: object
+GOVERNANCE_SCORECARD_WEIGHT_MAPPING: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_rel_path(raw: object) -> str:
@@ -121,8 +158,13 @@ def _apply_payload(payload: dict) -> None:
     GOVERNANCE_SCORECARD_WEIGHT_MAPPING = _normalize_weight(scorecard['weight_mapping'])
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=GOVERNANCE_REPORTING_POLICY_ENV,
     default_rel=GOVERNANCE_REPORTING_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

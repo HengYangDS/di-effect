@@ -47,7 +47,9 @@ _DEFAULTS = SimpleNamespace(
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Capture runtime process inventory from Docker services.', add_completion=False)
+app = typer.Typer(
+    help='Capture runtime process inventory from Docker services.', add_completion=False
+)
 
 
 @app.command()
@@ -237,7 +239,9 @@ def _collect_service_inventory(  # noqa: PLR0913
         if isinstance(health, dict):
             health_status = str(health.get('Status') or 'none')
         status['running'] = running
-        status['state_status'] = str(state_payload.get('Status') or ('running' if running else 'unknown'))
+        status['state_status'] = str(
+            state_payload.get('Status') or ('running' if running else 'unknown')
+        )
         status['health_status'] = health_status
 
     if not bool(status.get('running')):

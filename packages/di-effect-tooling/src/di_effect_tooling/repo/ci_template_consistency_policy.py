@@ -5,11 +5,19 @@ Usage: Import constants in CI template consistency checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH',
@@ -20,11 +28,23 @@ __all__ = [
     'CI_TEMPLATE_CONSISTENCY_SHARED_REQUIRED_TOKENS',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 CI_TEMPLATE_CONSISTENCY_POLICY_ENV = 'DI_EFFECT_CI_TEMPLATE_CONSISTENCY_POLICY_PATH'
 CI_TEMPLATE_CONSISTENCY_POLICY_DEFAULT_PATH = Path(
     '.config/tooling/repo/ci_template_consistency.toml'
 )
 CI_TEMPLATE_CONSISTENCY_POLICY_PATH = CI_TEMPLATE_CONSISTENCY_POLICY_DEFAULT_PATH.as_posix()
+
+CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH: object
+CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH: object
+CI_TEMPLATE_CONSISTENCY_SHARED_REQUIRED_TOKENS: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
@@ -76,8 +96,13 @@ def _apply_payload(payload: dict) -> None:
     )
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=CI_TEMPLATE_CONSISTENCY_POLICY_ENV,
     default_rel=CI_TEMPLATE_CONSISTENCY_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

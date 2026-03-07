@@ -55,6 +55,19 @@ __all__ = [
 FORMAT_SELECTION_POLICY_ENV = 'DI_EFFECT_FORMAT_SELECTION_POLICY_PATH'
 FORMAT_SELECTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/format_selection.toml')
 FORMAT_SELECTION_POLICY_PATH = FORMAT_SELECTION_POLICY_DEFAULT_PATH.as_posix()
+ROOT_ALLOWED_FILES: Set[str]
+YAML_PREFIXES: Set[str]
+XML_PREFIXES: Set[str]
+INI_PREFIXES: Set[str]
+TOOL_PREFIXES: Set[str]
+LOG_PREFIXES: Set[str]
+JSONL_PREFIXES: Set[str]
+TXT_PREFIXES: Set[str]
+TXT_ALLOWED_FILES: Set[str]
+DISALLOWED_JSON: Dict[str, str]
+JSON_ALLOWED_FILES: Set[str]
+JSON_ALLOWED_PREFIXES: Set[str]
+EXT_ALLOWLIST: Dict[str, Set[str]]
 
 # ============================================================================
 # Public API
@@ -348,4 +361,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=FORMAT_SELECTION_POLICY_ENV,
     default_rel=FORMAT_SELECTION_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

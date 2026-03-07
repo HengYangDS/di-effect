@@ -312,6 +312,7 @@ def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
                 break
     return filtered
 
+
 def _build_completion_entries(root: Path) -> List[CliEntry]:
     """Build completion entries."""
     entries: List[CliEntry] = []

@@ -637,12 +637,11 @@ def _ensure_opportunity_engine_contract(*, root: Path, apply: bool) -> Dict[str,
         updated_engine,
         flags=re.MULTILINE,
     ):
-        updated_engine = updated_engine.rstrip() + (
-            '\n\n# ============================================================================\n'
-            '# Public API\n'
-            '# ============================================================================\n\n'
-            'run_command_specs = _run_command_specs\n'
-            'execute_opportunity_cycle = _execute_opportunity_cycle\n'
+        updated_engine = (
+            updated_engine.rstrip()
+            + '\n\n'
+            + 'run_command_specs = _run_command_specs\n'
+            + 'execute_opportunity_cycle = _execute_opportunity_cycle\n'
         )
     updated_docs = re.sub(
         r'^\s*from scripts\._internal\.opportunity_engine import _?execute_opportunity_cycle\s*$',

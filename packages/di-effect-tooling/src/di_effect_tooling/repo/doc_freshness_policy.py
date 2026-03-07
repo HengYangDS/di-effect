@@ -5,10 +5,18 @@ Usage: Import defaults in doc freshness checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'DOC_FRESHNESS_DATE_PREFIX_LEN',
@@ -19,9 +27,21 @@ __all__ = [
     'DOC_FRESHNESS_POLICY_PATH',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 DOC_FRESHNESS_POLICY_ENV = 'DI_EFFECT_DOC_FRESHNESS_POLICY_PATH'
 DOC_FRESHNESS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_freshness.toml')
 DOC_FRESHNESS_POLICY_PATH = DOC_FRESHNESS_POLICY_DEFAULT_PATH.as_posix()
+
+DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG: object
+DOC_FRESHNESS_DEFAULT_CHANGED_ONLY: object
+DOC_FRESHNESS_DATE_PREFIX_LEN: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_positive_int(raw: object) -> int:
@@ -64,8 +84,13 @@ def _apply_payload(payload: dict) -> None:
     DOC_FRESHNESS_DATE_PREFIX_LEN = _as_positive_int(defaults['date_prefix_len'])
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_FRESHNESS_POLICY_ENV,
     default_rel=DOC_FRESHNESS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

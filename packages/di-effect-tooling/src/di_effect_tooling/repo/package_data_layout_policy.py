@@ -5,11 +5,19 @@ Usage: Import constants in package data layout checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'PACKAGE_DATA_LAYOUT_DISALLOWED_STORAGE_DIRS',
@@ -23,9 +31,24 @@ __all__ = [
     'PACKAGE_DATA_LAYOUT_PY_MODULE_SUFFIXES',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 PACKAGE_DATA_LAYOUT_POLICY_ENV = 'DI_EFFECT_PACKAGE_DATA_LAYOUT_POLICY_PATH'
 PACKAGE_DATA_LAYOUT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/package_data_layout.toml')
 PACKAGE_DATA_LAYOUT_POLICY_PATH = PACKAGE_DATA_LAYOUT_POLICY_DEFAULT_PATH.as_posix()
+
+PACKAGE_DATA_LAYOUT_PACKAGES_ROOT: object
+PACKAGE_DATA_LAYOUT_PKGDATA_DIR: object
+PACKAGE_DATA_LAYOUT_DISALLOWED_STORAGE_DIRS: object
+PACKAGE_DATA_LAYOUT_PY_MODULE_SUFFIXES: object
+PACKAGE_DATA_LAYOUT_PACKAGE_TYPED_MARKER: object
+PACKAGE_DATA_LAYOUT_IGNORED_DIR_NAMES: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str, ...]:
@@ -74,8 +97,13 @@ def _apply_payload(payload: dict) -> None:
     PACKAGE_DATA_LAYOUT_IGNORED_DIR_NAMES = _as_string_tuple(layout['ignored_dir_names'])
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PACKAGE_DATA_LAYOUT_POLICY_ENV,
     default_rel=PACKAGE_DATA_LAYOUT_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

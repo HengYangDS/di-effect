@@ -46,6 +46,18 @@ CONFIG_LAYOUT_POLICY_ENV = 'DI_EFFECT_CONFIG_LAYOUT_POLICY_PATH'
 CONFIG_LAYOUT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/config_layout.toml')
 CONFIG_LAYOUT_POLICY_PATH = CONFIG_LAYOUT_POLICY_DEFAULT_PATH.as_posix()
 
+CONFIG_ALLOWED_DIRS: object
+CONFIG_ALLOWED_FILES: object
+LINT_BASELINE_PATTERN: object
+LINT_ALLOWED_FILES: object
+LINT_ALLOWED_DIRS: object
+LINT_ALLOWED_SUBDIR_FILES: object
+LINT_REQUIRED_FILES: object
+LINT_FORBIDDEN_PATHS: object
+AGENT_AUTOMATION_ALLOWED_SUFFIXES: object
+TOOLING_REPO_DIR: object
+TOOLING_REPO_REQUIRED_FILES: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -213,4 +225,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=CONFIG_LAYOUT_POLICY_ENV,
     default_rel=CONFIG_LAYOUT_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

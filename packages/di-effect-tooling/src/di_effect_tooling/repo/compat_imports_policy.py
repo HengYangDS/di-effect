@@ -5,12 +5,20 @@ Usage: Import constants in compat import checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 from pathlib import Path
 from typing import Pattern
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'COMPAT_IMPORTS_BACKPORT_IMPORT_PATTERN',
@@ -28,11 +36,29 @@ __all__ = [
     'COMPAT_IMPORTS_STDLIB_IMPORT_PATTERN',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 COMPAT_IMPORTS_POLICY_ENV = 'DI_EFFECT_COMPAT_IMPORTS_POLICY_PATH'
 COMPAT_IMPORTS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/compat_imports.toml')
 COMPAT_IMPORTS_POLICY_PATH = COMPAT_IMPORTS_POLICY_DEFAULT_PATH.as_posix()
 
 _IMPORT_LINE_PATTERN_SRC = r'^\s*from\s+di_effect_compat\s+import\s+(.+)$'
+
+COMPAT_IMPORTS_EXTRA_PATHS: object
+COMPAT_IMPORTS_DISALLOWED_MODULES: object
+COMPAT_IMPORTS_DISALLOWED_BACKPORTS: object
+COMPAT_IMPORTS_DISALLOWED_STDLIB: object
+COMPAT_IMPORTS_SCRIPT_TOML_MODULES: object
+COMPAT_IMPORTS_DISALLOWED_DOT_PATTERN: object
+COMPAT_IMPORTS_BACKPORT_IMPORT_PATTERN: object
+COMPAT_IMPORTS_STDLIB_IMPORT_PATTERN: object
+COMPAT_IMPORTS_SCRIPT_TOML_IMPORT_PATTERN: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:
@@ -98,8 +124,13 @@ def _apply_payload(payload: dict) -> None:
 
 COMPAT_IMPORTS_IMPORT_LINE_PATTERN = re.compile(_IMPORT_LINE_PATTERN_SRC)
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=COMPAT_IMPORTS_POLICY_ENV,
     default_rel=COMPAT_IMPORTS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

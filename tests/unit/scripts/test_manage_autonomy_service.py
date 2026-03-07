@@ -151,7 +151,11 @@ def test_run_doctor_flags_host_residue_when_required(monkeypatch):
     monkeypatch.setattr(
         service,
         '_inspect_windows_scheduler_tasks',
-        lambda: {'supported': True, 'query_exit_code': 0, 'detected': ['\\di-effect-autonomous-poll']},
+        lambda: {
+            'supported': True,
+            'query_exit_code': 0,
+            'detected': ['\\di-effect-autonomous-poll'],
+        },
     )
     monkeypatch.setattr(service.audit_process_lifecycle, '_run', lambda _args: 0)  # noqa: SLF001
     monkeypatch.setattr(service, '_read_audit_snapshot', lambda _args: {'available': False})

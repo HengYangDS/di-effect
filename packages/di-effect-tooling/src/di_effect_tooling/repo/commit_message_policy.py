@@ -5,11 +5,19 @@ Usage: Import policy constants from commit-message validation scripts.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'COMMIT_MESSAGE_POLICY_DEFAULT_PATH',
@@ -21,9 +29,22 @@ __all__ = [
     'PROJECT_OVERRIDE_FILE',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 COMMIT_MESSAGE_POLICY_ENV = 'DI_EFFECT_COMMIT_MESSAGE_POLICY_PATH'
 COMMIT_MESSAGE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/commit_message.toml')
 COMMIT_MESSAGE_POLICY_PATH = COMMIT_MESSAGE_POLICY_DEFAULT_PATH.as_posix()
+
+COMMIT_TYPES: object
+COMMIT_SUBJECT_MAX: object
+MR_TITLE_DRAFT_PREFIXES: object
+PROJECT_OVERRIDE_FILE: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:
@@ -69,8 +90,13 @@ def _apply_payload(payload: dict) -> None:
     PROJECT_OVERRIDE_FILE = normalize_rel_path(raw_override)
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=COMMIT_MESSAGE_POLICY_ENV,
     default_rel=COMMIT_MESSAGE_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

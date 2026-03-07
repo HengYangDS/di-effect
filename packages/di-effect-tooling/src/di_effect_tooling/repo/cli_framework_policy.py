@@ -36,6 +36,10 @@ CLI_FRAMEWORK_POLICY_ENV = 'DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH'
 CLI_FRAMEWORK_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/cli_framework.toml')
 CLI_FRAMEWORK_POLICY_PATH = CLI_FRAMEWORK_POLICY_DEFAULT_PATH.as_posix()
 
+CLI_FRAMEWORK_DEFAULT_PATHS: object
+CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES: object
+CLI_FRAMEWORK_EXCLUDED_DIRS: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -99,4 +103,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=CLI_FRAMEWORK_POLICY_ENV,
     default_rel=CLI_FRAMEWORK_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

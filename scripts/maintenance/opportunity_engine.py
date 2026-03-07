@@ -116,9 +116,5 @@ def _execute_opportunity_cycle(
     }
 
 
-# ============================================================================
-# Public API
-# ============================================================================
-
 run_command_specs = _run_command_specs
 execute_opportunity_cycle = _execute_opportunity_cycle

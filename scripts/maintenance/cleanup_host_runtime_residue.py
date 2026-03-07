@@ -169,9 +169,9 @@ def _has_residue(state: Dict[str, object]) -> bool:
     legacy_files = list(scheduler.get('legacy_files_present') or [])
     startup_files = list(scheduler.get('startup_files_present') or [])
 
-    windows_query_failed = bool(windows_tasks.get('supported')) and int(
-        windows_tasks.get('query_exit_code', 0)
-    ) != 0
+    windows_query_failed = (
+        bool(windows_tasks.get('supported')) and int(windows_tasks.get('query_exit_code', 0)) != 0
+    )
     windows_detected = bool(list(windows_tasks.get('detected') or []))
 
     return bool(

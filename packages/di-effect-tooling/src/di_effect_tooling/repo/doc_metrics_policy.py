@@ -5,10 +5,18 @@ Usage: Import constants in doc metrics checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'DOC_METRICS_HARD_THRESHOLD',
@@ -25,9 +33,27 @@ __all__ = [
     'DOC_METRICS_SSOT_SUBDIR',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 DOC_METRICS_POLICY_ENV = 'DI_EFFECT_DOC_METRICS_POLICY_PATH'
 DOC_METRICS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_metrics.toml')
 DOC_METRICS_POLICY_PATH = DOC_METRICS_POLICY_DEFAULT_PATH.as_posix()
+
+DOC_METRICS_SOFT_THRESHOLD: object
+DOC_METRICS_HARD_THRESHOLD: object
+DOC_METRICS_HEALTH_EXCELLENT_THRESHOLD: object
+DOC_METRICS_HEALTH_GOOD_THRESHOLD: object
+DOC_METRICS_SSOT_SUBDIR: object
+DOC_METRICS_RESEARCH_SUBDIR: object
+DOC_METRICS_LARGEST_DOC_LIMIT: object
+DOC_METRICS_LARGEST_REPORT_LIMIT: object
+DOC_METRICS_METRICS_PATH: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_positive_int(raw: object) -> int:
@@ -81,8 +107,13 @@ def _apply_payload(payload: dict) -> None:
     DOC_METRICS_METRICS_PATH = _as_rel_path(output['metrics_path'])
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_METRICS_POLICY_ENV,
     default_rel=DOC_METRICS_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

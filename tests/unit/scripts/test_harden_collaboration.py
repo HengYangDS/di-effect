@@ -167,7 +167,9 @@ def test_ensure_opportunity_engine_contract_applies_fix(tmp_path: Path):
     assert 'def execute_opportunity_cycle(' not in engine_text
     assert 'run_command_specs = _run_command_specs' in engine_text
     assert 'execute_opportunity_cycle = _execute_opportunity_cycle' in engine_text
-    assert 'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle' in docs_text
+    assert (
+        'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle' in docs_text
+    )
     assert 'scripts._internal.opportunity_engine' not in docs_text
     assert 'return execute_opportunity_cycle()' in docs_text
 

@@ -5,11 +5,19 @@ Usage: Import constants in py36 compatibility checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'PY36_COMPAT_DEFAULT_BASE',
@@ -20,9 +28,21 @@ __all__ = [
     'PY36_COMPAT_POLICY_PATH',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 PY36_COMPAT_POLICY_ENV = 'DI_EFFECT_PY36_COMPAT_POLICY_PATH'
 PY36_COMPAT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/py36_compat.toml')
 PY36_COMPAT_POLICY_PATH = PY36_COMPAT_POLICY_DEFAULT_PATH.as_posix()
+
+PY36_COMPAT_EXTRA_ROOTS: object
+PY36_COMPAT_EXCLUDE_GLOBS: object
+PY36_COMPAT_DEFAULT_BASE: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str, ...]:
@@ -60,8 +80,13 @@ def _apply_payload(payload: dict) -> None:
     PY36_COMPAT_DEFAULT_BASE = raw_base.strip()
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PY36_COMPAT_POLICY_ENV,
     default_rel=PY36_COMPAT_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

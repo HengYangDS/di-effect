@@ -5,10 +5,18 @@ Usage: Import constants in BOM check scripts.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'BOM_CACHE_ENABLE_ENV',
@@ -20,9 +28,22 @@ __all__ = [
     'BOM_POLICY_PATH',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 BOM_POLICY_ENV = 'DI_EFFECT_BOM_POLICY_PATH'
 BOM_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/bom.toml')
 BOM_POLICY_PATH = BOM_POLICY_DEFAULT_PATH.as_posix()
+
+BOM_CACHE_ENABLE_ENV: object
+BOM_CACHE_PATH_ENV: object
+BOM_DEFAULT_CACHE_PATH: object
+BOM_CACHE_VERSION: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
@@ -68,8 +89,13 @@ def _apply_payload(payload: dict) -> None:
     BOM_CACHE_VERSION = _as_required_int(cache['version'], label='cache.version')
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=BOM_POLICY_ENV,
     default_rel=BOM_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

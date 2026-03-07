@@ -5,11 +5,19 @@ Usage: Import constants in native markdown checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 from pathlib import Path
 from typing import Pattern
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'DOC_NATIVE_MARKDOWN_FENCE_RE',
@@ -23,9 +31,24 @@ __all__ = [
     'DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 DOC_NATIVE_MARKDOWN_POLICY_ENV = 'DI_EFFECT_DOC_NATIVE_MARKDOWN_POLICY_PATH'
 DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_native_markdown.toml')
 DOC_NATIVE_MARKDOWN_POLICY_PATH = DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH.as_posix()
+
+DOC_NATIVE_MARKDOWN_FENCE_RE: object
+DOC_NATIVE_MARKDOWN_MYST_FENCE_RE: object
+DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE: object
+DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE: object
+DOC_NATIVE_MARKDOWN_ROLE_RE: object
+DOC_NATIVE_MARKDOWN_MYST_ROLE_RE: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _compile_pattern(raw: object) -> Pattern[str]:
@@ -54,8 +77,13 @@ def _apply_payload(payload: dict) -> None:
     DOC_NATIVE_MARKDOWN_MYST_ROLE_RE = _compile_pattern(patterns['myst_role'])
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_NATIVE_MARKDOWN_POLICY_ENV,
     default_rel=DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

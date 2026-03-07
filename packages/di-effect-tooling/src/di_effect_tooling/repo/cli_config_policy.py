@@ -5,11 +5,19 @@ Usage: Import constants in CLI config check scripts.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'CLI_CONFIG_CACHE_ENABLE_ENV',
@@ -24,9 +32,25 @@ __all__ = [
     'CLI_CONFIG_SCRIPT_PATH_TOKEN',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 CLI_CONFIG_POLICY_ENV = 'DI_EFFECT_CLI_CONFIG_POLICY_PATH'
 CLI_CONFIG_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/cli_config.toml')
 CLI_CONFIG_POLICY_PATH = CLI_CONFIG_POLICY_DEFAULT_PATH.as_posix()
+
+CLI_CONFIG_REQUIRED_TOKENS: object
+CLI_CONFIG_SCRIPT_PATH_TOKEN: object
+CLI_CONFIG_DOC_PATH: object
+CLI_CONFIG_CACHE_ENABLE_ENV: object
+CLI_CONFIG_CACHE_PATH_ENV: object
+CLI_CONFIG_DEFAULT_CACHE_PATH: object
+CLI_CONFIG_CACHE_VERSION: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
@@ -107,8 +131,13 @@ def _apply_payload(payload: dict) -> None:
     )
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=CLI_CONFIG_POLICY_ENV,
     default_rel=CLI_CONFIG_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

@@ -5,11 +5,19 @@ Usage: Import constants in markdown lint checks.
 Boundary: Parse policy file with strict validation.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'MARKDOWN_LINT_CACHE_ENABLE_ENV',
@@ -24,9 +32,25 @@ __all__ = [
     'MARKDOWN_LINT_SCOPED_OUTPUT_PATH',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 MARKDOWN_LINT_POLICY_ENV = 'DI_EFFECT_MARKDOWN_LINT_POLICY_PATH'
 MARKDOWN_LINT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/markdown_lint.toml')
 MARKDOWN_LINT_POLICY_PATH = MARKDOWN_LINT_POLICY_DEFAULT_PATH.as_posix()
+
+MARKDOWN_LINT_NPX_PACKAGE: object
+MARKDOWN_LINT_CACHE_ENABLE_ENV: object
+MARKDOWN_LINT_CACHE_PATH_ENV: object
+MARKDOWN_LINT_DEFAULT_CACHE_PATH: object
+MARKDOWN_LINT_CACHE_VERSION: object
+MARKDOWN_LINT_LEGACY_CONFIGS: object
+MARKDOWN_LINT_SCOPED_OUTPUT_PATH: object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
@@ -112,8 +136,13 @@ def _apply_payload(payload: dict) -> None:
     )
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=MARKDOWN_LINT_POLICY_ENV,
     default_rel=MARKDOWN_LINT_POLICY_DEFAULT_PATH,
 )
-_apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)
