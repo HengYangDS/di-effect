@@ -40,6 +40,9 @@ EXCLUDE_PARTS = DEFAULT_SKIP_PARTS
 
 app = typer.Typer(help='Run fast doc checks on changed Markdown files.', add_completion=False)
 
+# Backward-compatible alias for legacy monkeypatch/test hooks.
+_build_doc_check_steps = build_doc_check_steps
+
 PATHS_ARGUMENT = typer.Argument(
     None,
     help='Markdown files or directories to scan (defaults to git diff).',
@@ -170,7 +173,7 @@ def run(  # noqa: PLR0913 - CLI options surface
             return optimize_exit
 
     docs_paths, ssot_paths = partition_docs(root, md_paths)
-    steps = build_doc_check_steps(
+    steps = _build_doc_check_steps(
         rel_all=rel_md_paths,
         rel_docs=rel_paths(root, docs_paths) if docs_paths else [],
         rel_ssot=rel_paths(root, ssot_paths) if ssot_paths else [],

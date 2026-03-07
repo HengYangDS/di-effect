@@ -20,6 +20,8 @@
   - `check_script_private_access.py` enforces script private-symbol access allowlist discipline.
 - Harmonized governance mapping artifact generation and check normalization so `--check` stays
   consistent with mdformat-normalized markdown outputs.
+- Completed Wave Q private-access convergence in `scripts` by replacing private symbol imports with
+  public module APIs and leaving compatibility bridges only at legacy paths.
 - Integrated Temporal runtime governance into `run_policy` and tightened host-residue cleanup for
   wildcard startup script paths.
 - Added unit tests for the new shared path resolution substrate.
@@ -35,17 +37,26 @@
 - `scripts/generate/generate_resource_registry.py`
 - `scripts/generate/resource_tool.py`
 - `scripts/generate/generate_governance_mapping.py`
+- `scripts/checks/check_cli_completions.py`
 - `scripts/maintenance/assess_temporal_migration.py`
+- `scripts/maintenance/auto_optimize_docs.py`
 - `scripts/maintenance/audit_process_lifecycle.py`
+- `scripts/maintenance/autonomy_service_registry.py`
 - `scripts/maintenance/build_repo_graph_index.py`
 - `scripts/maintenance/cleanup_host_runtime_residue.py`
 - `scripts/maintenance/format_migration_audit.py`
+- `scripts/maintenance/discover_refactor_opportunities.py`
 - `scripts/maintenance/generate_abstraction_recommendations.py`
 - `scripts/maintenance/ingest_external_knowledge.py`
 - `scripts/maintenance/install_local_scheduler_startup.py`
 - `scripts/maintenance/maintain_autonomy_memory.py`
 - `scripts/maintenance/manage_autonomy_runtime.py`
 - `scripts/maintenance/manage_autonomy_service.py`
+- `scripts/maintenance/opportunity_engine.py`
+- `scripts/maintenance/refactor_ssot_signals.py`
+- `scripts/maintenance/refactor_structural_signals.py`
+- `scripts/maintenance/_refactor_ssot_signals.py`
+- `scripts/maintenance/_refactor_structural_signals.py`
 - `scripts/maintenance/manage_local_scheduler.py`
 - `scripts/maintenance/manage_temporal_runtime.py`
 - `scripts/maintenance/manage_temporal_runtime.py`
@@ -57,11 +68,16 @@
 - `scripts/maintenance/run_single_agent_orchestrator.py`
 - `scripts/maintenance/run_temporal_worker.py`
 - `scripts/run/run_ci_emulators.py`
+- `scripts/run/doc_checks_plan.py`
 - `scripts/run/run_matrix_tests.py`
+- `scripts/run/run_doc_checks.py`
+- `scripts/run/run_doc_checks_fast.py`
 - `scripts/run/run_mypy.py`
 - `scripts/run/run_tox_docker_matrix.py`
 - `scripts/checks/check_path_resolution_wrappers.py`
 - `scripts/checks/check_script_private_access.py`
+- `scripts/_internal/doc_checks.py`
+- `scripts/_internal/opportunity_engine.py`
 - `.config/tooling/repo/path_resolution_wrappers.toml`
 - `.config/tooling/repo/script_private_access.toml`
 - `.config/tooling/repo/config_layout.toml`
@@ -84,6 +100,8 @@
   - no unapproved cross-module private symbol access in scripts.
 - Governance mapping markdown checks normalize thematic-break variants so generated/report artifacts
   remain stable under mdformat.
+- Script private-access allowlist is now empty; legacy private module paths remain only as
+  compatibility bridge modules while active call sites consume public APIs.
 
 ---
 
@@ -99,6 +117,11 @@
   - `tests/unit/scripts/test_check_script_private_access.py`
   - `tests/unit/scripts/test_check_temporal_runtime_governance.py`
   - `tests/unit/di_effect_cli/test_run_policy.py`
+- `python -m pytest -q -o addopts=""` for:
+  - `tests/unit/scripts/test_doc_checks_mermaid_command.py`
+  - `tests/unit/scripts/test_opportunity_engine.py`
+  - `tests/unit/scripts/test_run_doc_checks_fast.py`
+  - `tests/unit/scripts/test_harden_collaboration.py`
 - `python -m ruff format` over touched maintenance/run scripts and temporal-runtime tests.
 - `python -m scripts.run.run_policy --mode full`
 - `python scripts/generate/generate_governance_mapping.py --check`

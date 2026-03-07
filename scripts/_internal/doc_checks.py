@@ -10,7 +10,7 @@ Prefer imports from ``scripts.run.doc_checks_plan``.
 from scripts.run import doc_checks_plan as _doc_checks_plan
 
 # ============================================================================
-# Public Re-Exports
+# Helpers
 # ============================================================================
 
 build_doc_check_steps = _doc_checks_plan.build_doc_check_steps

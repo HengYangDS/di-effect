@@ -14,15 +14,4 @@ exclude_paths = ["scripts/checks/check_script_private_access.py"]
 
 [rules]
 fail_on_stale_allowlist = true
-allowed_pairs = [
-  "scripts/checks/check_cli_completions.py|scripts.generate.generate_completions._normalize_targets",
-  "scripts/maintenance/auto_optimize_docs.py|scripts._internal.opportunity_engine",
-  "scripts/maintenance/auto_optimize_docs.py|scripts._internal.opportunity_engine._execute_opportunity_cycle",
-  "scripts/maintenance/discover_refactor_opportunities.py|scripts.maintenance._refactor_ssot_signals",
-  "scripts/maintenance/discover_refactor_opportunities.py|scripts.maintenance._refactor_structural_signals",
-  "scripts/maintenance/manage_autonomy_service.py|scripts.maintenance.autonomy_service_registry._list_services",
-  "scripts/run/run_doc_checks.py|scripts._internal.doc_checks",
-  "scripts/run/run_doc_checks.py|scripts._internal.doc_checks._build_doc_check_steps",
-  "scripts/run/run_doc_checks_fast.py|scripts._internal.doc_checks",
-  "scripts/run/run_doc_checks_fast.py|scripts._internal.doc_checks._build_doc_check_steps",
-]
+allowed_pairs = []

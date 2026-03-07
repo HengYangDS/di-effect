@@ -389,3 +389,9 @@ def _collect_shim_reexport_signals(
                 }
             )
     return signals
+
+
+collect_dry_duplicate_signals = _collect_dry_duplicate_signals
+collect_semantic_clone_signals = _collect_semantic_clone_signals
+collect_solid_signals = _collect_solid_signals
+collect_shim_reexport_signals = _collect_shim_reexport_signals

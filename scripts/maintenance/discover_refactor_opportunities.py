@@ -35,8 +35,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from scripts.maintenance import _refactor_ssot_signals as _ssot_signals
-from scripts.maintenance import _refactor_structural_signals as _structural_signals
+from scripts.maintenance import refactor_ssot_signals as ssot_signals
+from scripts.maintenance import refactor_structural_signals as structural_signals
 
 # ============================================================================
 # Config
@@ -855,26 +855,26 @@ def _collect_dry_duplicate_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect DRY duplicate-function-body signals."""
-    return _structural_signals._collect_dry_duplicate_signals(profiles)
+    return structural_signals.collect_dry_duplicate_signals(profiles)
 
 
 def _collect_semantic_clone_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect cross-file semantic-clone clusters for abstraction/unification opportunities."""
-    return _structural_signals._collect_semantic_clone_signals(profiles)
+    return structural_signals.collect_semantic_clone_signals(profiles)
 
 
 def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
     """Collect SOLID/SRP structural signals for oversized responsibility surfaces."""
-    return _structural_signals._collect_solid_signals(profiles)
+    return structural_signals.collect_solid_signals(profiles)
 
 
 def _collect_shim_reexport_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect no-deprecated/no-shim signals."""
-    return _structural_signals._collect_shim_reexport_signals(profiles)
+    return structural_signals.collect_shim_reexport_signals(profiles)
 
 
 def _collect_mece_fragmentation_signals(
@@ -1206,7 +1206,7 @@ def _collect_style_drift_signals(profiles: Sequence[Dict[str, object]]) -> List[
 
 def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
     """Collect SSOT shadow-surface signals for docs naming overlaps."""
-    return _ssot_signals._collect_ssot_shadow_signals(root)
+    return ssot_signals.collect_ssot_shadow_signals(root)
 
 
 def _collect_ssot_churn_overlap_signals(
@@ -1685,12 +1685,12 @@ def _normalize_path(value: str) -> str:
 
 def _markdown_primary_heading_key(path: Path) -> Optional[str]:
     """Return normalized first markdown H1 heading, excluding front matter."""
-    return _ssot_signals._markdown_primary_heading_key(path)
+    return ssot_signals.markdown_primary_heading_key(path)
 
 
 def _slugify_shadow_key(value: str) -> str:
     """Build stable slug token for SSOT shadow keys."""
-    return _ssot_signals._slugify_shadow_key(value)
+    return ssot_signals.slugify_shadow_key(value)
 
 
 def _extract_issue_path(issue: str) -> Optional[str]:

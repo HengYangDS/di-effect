@@ -160,3 +160,8 @@ def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
             }
         )
     return signals
+
+
+markdown_primary_heading_key = _markdown_primary_heading_key
+slugify_shadow_key = _slugify_shadow_key
+collect_ssot_shadow_signals = _collect_ssot_shadow_signals

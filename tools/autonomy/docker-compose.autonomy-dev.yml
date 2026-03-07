@@ -133,4 +133,3 @@ services:
     command:
     - sleep
     - infinity
-

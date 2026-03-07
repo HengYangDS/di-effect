@@ -39,6 +39,7 @@ _DEFAULTS = SimpleNamespace(
     max_dispatch_rows=500,
     max_running_workflows=5,
     max_submission_failure_rate=0.20,
+    require_process_inventory=False,
     strict=True,
 )
 
@@ -52,15 +53,21 @@ app = typer.Typer(help='Generate capacity report for Temporal-first runtime.', a
 @app.command()
 def run(
     ctx: typer.Context,
-    temporal_report_path: str = typer.Option(_DEFAULTS.temporal_report_path, '--temporal-report-path'),
-    autonomy_report_path: str = typer.Option(_DEFAULTS.autonomy_report_path, '--autonomy-report-path'),
+    temporal_report_path: str = typer.Option(
+        _DEFAULTS.temporal_report_path, '--temporal-report-path'
+    ),
+    autonomy_report_path: str = typer.Option(
+        _DEFAULTS.autonomy_report_path, '--autonomy-report-path'
+    ),
     dispatch_path: str = typer.Option(_DEFAULTS.dispatch_path, '--dispatch-path'),
     process_inventory_path: str = typer.Option(
         _DEFAULTS.process_inventory_path,
         '--process-inventory-path',
     ),
     report_path: str = typer.Option(_DEFAULTS.report_path, '--report-path'),
-    max_dispatch_rows: int = typer.Option(_DEFAULTS.max_dispatch_rows, '--max-dispatch-rows', min=1),
+    max_dispatch_rows: int = typer.Option(
+        _DEFAULTS.max_dispatch_rows, '--max-dispatch-rows', min=1
+    ),
     max_running_workflows: int = typer.Option(
         _DEFAULTS.max_running_workflows,
         '--max-running-workflows',
@@ -71,6 +78,10 @@ def run(
         '--max-submission-failure-rate',
         min=0.0,
         max=1.0,
+    ),
+    require_process_inventory: bool = typer.Option(
+        _DEFAULTS.require_process_inventory,
+        '--require-process-inventory/--allow-missing-process-inventory',
     ),
     strict: bool = typer.Option(_DEFAULTS.strict, '--strict/--no-strict'),
     config_path: Optional[str] = CONFIG_OPTION,
@@ -87,6 +98,7 @@ def run(
         max_dispatch_rows=max_dispatch_rows,
         max_running_workflows=max_running_workflows,
         max_submission_failure_rate=max_submission_failure_rate,
+        require_process_inventory=require_process_inventory,
         strict=strict,
     )
     apply_cli_options(
@@ -141,7 +153,7 @@ def _run(args: SimpleNamespace) -> int:
         issues.append('missing_autonomy_runtime_report')
     if not dispatch_path.exists():
         issues.append('missing_temporal_dispatch_report')
-    if not process_inventory_path.exists():
+    if bool(args.require_process_inventory) and not process_inventory_path.exists():
         issues.append('missing_runtime_process_inventory')
     issues = _dedupe_items(issues)
 
@@ -157,6 +169,7 @@ def _run(args: SimpleNamespace) -> int:
         'thresholds': {
             'max_running_workflows': max_running_workflows,
             'max_submission_failure_rate': max_submission_failure_rate,
+            'require_process_inventory': bool(args.require_process_inventory),
             'strict': bool(args.strict),
         },
         'service_summary': service_summary,

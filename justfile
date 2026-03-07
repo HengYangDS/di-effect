@@ -1,4 +1,4 @@
-﻿# ==============================================================================
+# ==============================================================================
 # Justfile
 # ==============================================================================
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
@@ -712,4 +712,3 @@ p0-p13-rollout-script:
 p0-p13-rollout-script-fast:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.run_p0_p13_rollout --fast"
-
