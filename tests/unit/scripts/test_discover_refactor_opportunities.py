@@ -263,6 +263,32 @@ def test_collect_shim_reexport_signals_ignores_try_wrapped_cache_module(tmp_path
     )
 
 
+def test_collect_shim_reexport_signals_ignores_value_surface_module(tmp_path: Path):
+    module = tmp_path / 'packages' / 'types_surface.py'
+    module.parent.mkdir(parents=True, exist_ok=True)
+    module.write_text(
+        '\n'.join(
+            [
+                'from typing import TypeVar',
+                'from package.keys import DepKey',
+                '__all__ = ["R", "K"]',
+                '',
+                'R = TypeVar("R")',
+                'K = TypeVar("K", bound=DepKey)',
+                '',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
+    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    assert not any(
+        str(item.get('path')) == 'packages/types_surface.py'
+        and str(item.get('signal')) == 'reexport_shim_surface'
+        for item in signals
+    )
+
+
 def test_collect_dry_duplicate_signals_detects_shared_kernel(tmp_path: Path):
     file_a = tmp_path / 'packages' / 'alpha.py'
     file_b = tmp_path / 'scripts' / 'beta.py'

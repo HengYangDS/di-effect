@@ -341,6 +341,9 @@ def _collect_shim_reexport_signals(
         public_defs = int(profile.get('public_defs') or 0)
         functions = int(profile.get('functions') or 0)
         classes = int(profile.get('classes') or 0)
+        assignments = int(profile.get('assignments') or 0)
+        alias_assignments = int(profile.get('alias_assignments') or 0)
+        value_assignments = max(0, assignments - alias_assignments)
         domain = str(profile.get('domain') or _classify_domain(path))
         thin_export_surface = (
             has_all
@@ -348,6 +351,7 @@ def _collect_shim_reexport_signals(
             and public_defs == 0
             and functions == 0
             and classes == 0
+            and value_assignments == 0
             and loc <= 220
         )
 
@@ -370,6 +374,9 @@ def _collect_shim_reexport_signals(
                         'public_defs': public_defs,
                         'functions': functions,
                         'classes': classes,
+                        'assignments': assignments,
+                        'alias_assignments': alias_assignments,
+                        'value_assignments': value_assignments,
                     },
                     'action': 'remove-' + 're' + 'export-shims',
                 }

@@ -603,6 +603,8 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
             'functions': 0,
             'classes': 0,
             'public_defs': 0,
+            'assignments': 0,
+            'alias_assignments': 0,
             'imports': 0,
             'has_all': False,
             'import_only': False,
@@ -623,12 +625,14 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
         body_payloads: List[Dict[str, object]] = []
         semantic_payloads: List[Dict[str, object]] = []
         import_modules: Set[str] = set()
+        import_bindings: Set[str] = set()
         public_names: List[str] = []
         profile['branch_count'] = _count_branch_nodes(tree)
         for node in tree.body:
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 profile['imports'] = int(profile['imports']) + 1
                 import_modules.update(_extract_import_modules(node))
+                import_bindings.update(_extract_import_bindings(node))
                 continue
             if _is_docstring_expr(node):
                 continue
@@ -636,6 +640,11 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
                 profile['has_all'] = True
                 continue
             import_only = False
+            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                profile['assignments'] = int(profile['assignments']) + 1
+                if _is_import_alias_assignment(node=node, import_bindings=import_bindings):
+                    profile['alias_assignments'] = int(profile['alias_assignments']) + 1
+                continue
             for definition in _iter_module_level_definitions(node):
                 if isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     profile['functions'] = int(profile['functions']) + 1
@@ -870,6 +879,56 @@ def _extract_import_modules(node: ast.AST) -> List[str]:
             if module and alias_name:
                 modules.add('{0}.{1}'.format(module, alias_name))
     return sorted(modules)
+
+
+def _extract_import_bindings(node: ast.AST) -> List[str]:
+    """Extract bound symbol names introduced by an import statement."""
+    names: List[str] = []
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            raw_name = str(getattr(alias, 'name', '') or '').strip()
+            as_name = str(getattr(alias, 'asname', '') or '').strip()
+            if as_name:
+                names.append(as_name)
+                continue
+            if raw_name:
+                names.append(raw_name.split('.', 1)[0])
+    elif isinstance(node, ast.ImportFrom):
+        for alias in node.names:
+            raw_name = str(getattr(alias, 'name', '') or '').strip()
+            as_name = str(getattr(alias, 'asname', '') or '').strip()
+            if as_name:
+                names.append(as_name)
+            elif raw_name:
+                names.append(raw_name)
+    return [name for name in names if name]
+
+
+def _assignment_value_name(value: ast.AST) -> Optional[str]:
+    """Return referenced symbol name for simple alias assignment values."""
+    if isinstance(value, ast.Name):
+        name = str(getattr(value, 'id', '') or '').strip()
+        return name or None
+    if isinstance(value, ast.Attribute):
+        cursor = value
+        while isinstance(cursor, ast.Attribute):
+            cursor = cursor.value
+        if isinstance(cursor, ast.Name):
+            name = str(getattr(cursor, 'id', '') or '').strip()
+            return name or None
+    return None
+
+
+def _is_import_alias_assignment(*, node: ast.AST, import_bindings: Set[str]) -> bool:
+    """Return True when assignment aliases an imported symbol/module binding."""
+    if isinstance(node, (ast.Assign, ast.AnnAssign)):
+        value = node.value
+    else:
+        return False
+    if value is None:
+        return False
+    ref = _assignment_value_name(value)
+    return bool(ref and ref in import_bindings)
 
 
 def _count_branch_nodes(node: ast.AST) -> int:
