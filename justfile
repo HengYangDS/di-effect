@@ -568,6 +568,45 @@ docker-ci-emulators-gitlab-matrix:
     docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
 
 # ==============================================================================
+# Temporal-Only P1-P5 (Shortest Landing Path)
+# ==============================================================================
+temporal-process-inventory:
+    python -m scripts.maintenance.capture_runtime_process_inventory --require-running
+
+temporal-capacity-report:
+    python -m scripts.maintenance.generate_temporal_capacity_report --strict
+
+p1-temporal-governance:
+    just docker-gate-up gate-ci
+    just docker-gate-exec gate-ci args="python -m scripts.checks.check_temporal_runtime_governance"
+    just docker-gate-exec gate-ci args="python -m scripts.run.run_policy --mode fast"
+
+p2-temporal-resilience:
+    python -m scripts.maintenance.manage_autonomy_runtime recover --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --no-exclusive
+    python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --strict-audit --no-exclusive
+
+p3-temporal-capacity:
+    python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-dispatch-rows 500 --report-path var/artifacts/autonomy/temporal_runtime_report.json
+    just temporal-capacity-report
+
+p4-temporal-observability:
+    just temporal-process-inventory
+    python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --strict-audit --no-exclusive
+
+p5-temporal-governance-cycle profile='unattended':
+    python -m scripts.maintenance.run_temporal_governance_cycle --profile "{{ profile }}"
+
+p1-p5-rollout:
+    just p1-temporal-governance
+    just p2-temporal-resilience
+    just p3-temporal-capacity
+    just p4-temporal-observability
+    just p5-temporal-governance-cycle
+
+p1-p5-rollout-script profile='unattended':
+    python -m scripts.maintenance.run_temporal_governance_cycle --profile "{{ profile }}"
+
+# ==============================================================================
 # P0-P6 Rollout Lanes
 # ==============================================================================
 p0-baseline:

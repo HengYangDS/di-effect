@@ -1,0 +1,40 @@
+# Temporal P1-P5 Rollout Shortest Path
+
+## Date
+
+2026-03-07
+
+---
+
+## Summary
+
+- Added explicit `just` entrypoints for Temporal-only shortest-path rollout from P1 to P5.
+- Ensured P1 governance always runs Temporal runtime governance check before policy gates.
+- Added direct P2 resilience actions (recover + strict doctor) under Docker-first runtime control.
+- Added direct P3 capacity lane to generate strict Temporal capacity report from runtime artifacts.
+- Added direct P4 observability lane to capture runtime process inventory for all gate/runtime services.
+- Added P5 unattended governance-cycle entrypoint for periodic continuous operation.
+
+---
+
+## Impacted Modules
+
+- `justfile`
+- `tests/unit/scripts/test_capture_runtime_process_inventory.py`
+- `tests/unit/scripts/test_generate_temporal_capacity_report.py`
+- `tests/unit/scripts/test_run_temporal_governance_cycle.py`
+
+---
+
+## Spec Delta
+
+- Rollout orchestration now has a canonical shortest path (`p1-p5-rollout`) aligned to
+  Temporal-only runtime ownership and Docker-first execution boundary.
+- Capacity and observability artifacts are promoted to first-class rollout outputs in P3/P4.
+
+---
+
+## Validation
+
+- `python -m scripts.checks.check_execution_boundary`
+- `python -m scripts.run.run_tests --no-coverage --no-report --pytest-args tests/unit/scripts/test_capture_runtime_process_inventory.py tests/unit/scripts/test_generate_temporal_capacity_report.py tests/unit/scripts/test_run_temporal_governance_cycle.py -q`
