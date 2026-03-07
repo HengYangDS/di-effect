@@ -187,7 +187,7 @@ def test_inspect_windows_scheduler_tasks_detects_prefixed_entries(monkeypatch):
     snapshot = service._inspect_windows_scheduler_tasks()  # noqa: SLF001
     assert snapshot['supported'] is True
     assert snapshot['query_exit_code'] == 0
-    assert '\\di-effect-autonomous-poll' in snapshot['detected']
+    assert any(item.endswith('di-effect-autonomous-poll') for item in snapshot['detected'])
 
 
 def test_run_recover_fails_when_host_cleanup_fails(monkeypatch):

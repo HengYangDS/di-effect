@@ -120,14 +120,13 @@ Operational rule:
 
 ## Scheduler Strategy Decision
 
-> **Section Goal**: Set a clear default and migration trigger.
+> **Section Goal**: Set a clear single scheduler ownership model.
 
 Current decision:
 
 - `Temporal` is the primary execution engine for unattended autonomy lanes.
 - Host scheduler registration (`Task Scheduler/systemd/launchd`) is forbidden for runtime ownership.
-- `APScheduler` may remain only as in-container trigger/control scaffolding, not as lane execution
-  owner.
+- No parallel scheduler engine is allowed in runtime steady state.
 
 Authoritative policy:
 
@@ -140,9 +139,6 @@ Authoritative policy:
 - Temporal:
   - Owns lane command execution, retries, and workflow status lifecycle.
   - Doctor gates enforce workflow-running and submission-failure thresholds.
-- APScheduler:
-  - Transitional trigger mechanism only.
-  - No dual-write/dual-execution fallback as steady state.
 
 ---
 

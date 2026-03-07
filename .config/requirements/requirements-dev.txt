@@ -4,7 +4,6 @@
 # Internal di-effect packages are excluded by default.
 
 # Package dependencies (from packages/*/pyproject.toml)
-apscheduler>=3.10.4,<4; python_version >= '3.8'
 async-generator>=1.10; python_version < '3.7'
 attrs==22.2.0; python_version < '3.7'
 attrs>=22.2.0; python_version >= '3.7'

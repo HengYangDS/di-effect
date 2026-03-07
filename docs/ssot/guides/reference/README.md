@@ -39,5 +39,5 @@ the parent file as the entry point.
   version for architecture and release decisions.
 - [Docker FIRST Runtime Governance Roadmap](19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md): full
   roadmap for runtime boundary, scheduler strategy, and performance modernization.
-- [Temporal Migration Playbook](20_TEMPORAL_MIGRATION_PLAYBOOK.md): go/no-go criteria and phased
-  migration path from APScheduler to Temporal.
+- [Temporal Runtime Playbook](20_TEMPORAL_MIGRATION_PLAYBOOK.md): Temporal-first runtime model,
+  control commands, recovery protocol, and scaling guidance.
