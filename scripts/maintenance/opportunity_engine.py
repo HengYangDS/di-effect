@@ -36,7 +36,7 @@ RemainingCounter = Callable[[Dict[str, object]], int]
 # ============================================================================
 
 
-def run_command_specs(
+def _run_command_specs(
     *,
     root: Path,
     specs: List[CommandSpec],
@@ -70,7 +70,7 @@ def _invoke_detector(detector: Detector, *, scope: List[Path], root: Path) -> Di
     return detector(scope, root)
 
 
-def execute_opportunity_cycle(
+def _execute_opportunity_cycle(
     *,
     root: Path,
     scope: List[Path],
@@ -89,12 +89,12 @@ def execute_opportunity_cycle(
     exit_code = 0
 
     if apply:
-        action_records, action_exit = run_command_specs(root=root, specs=build_actions(before))
+        action_records, action_exit = _run_command_specs(root=root, specs=build_actions(before))
         if action_exit != 0:
             exit_code = action_exit
 
     if checks:
-        check_records, checks_exit = run_command_specs(root=root, specs=build_checks(before))
+        check_records, checks_exit = _run_command_specs(root=root, specs=build_checks(before))
         if checks_exit != 0 and exit_code == 0:
             exit_code = checks_exit
 
@@ -114,3 +114,11 @@ def execute_opportunity_cycle(
             'status': 'ok' if exit_code == 0 else 'failed',
         },
     }
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+run_command_specs = _run_command_specs
+execute_opportunity_cycle = _execute_opportunity_cycle

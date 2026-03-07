@@ -595,17 +595,55 @@ def _ensure_opportunity_engine_contract(*, root: Path, apply: bool) -> Dict[str,
             details='; '.join(issues),
         )
     updated_engine = re.sub(
-        r'^(\s*)def _run_command_specs\(',
-        r'\1def run_command_specs(',
+        r'^(\s*)def run_command_specs\(',
+        r'\1def _run_command_specs(',
         engine_text,
         flags=re.MULTILINE,
     )
     updated_engine = re.sub(
-        r'^(\s*)def _execute_opportunity_cycle\(',
-        r'\1def execute_opportunity_cycle(',
+        r'^(\s*)def execute_opportunity_cycle\(',
+        r'\1def _execute_opportunity_cycle(',
         updated_engine,
         flags=re.MULTILINE,
     )
+    updated_engine = re.sub(
+        r'(?<!_)run_command_specs\(',
+        '_run_command_specs(',
+        updated_engine,
+    )
+    updated_engine = re.sub(
+        r'(?<!_)execute_opportunity_cycle\(',
+        '_execute_opportunity_cycle(',
+        updated_engine,
+    )
+    updated_engine = re.sub(
+        r'^\s*run_command_specs\s*=.*$',
+        'run_command_specs = _run_command_specs',
+        updated_engine,
+        flags=re.MULTILINE,
+    )
+    updated_engine = re.sub(
+        r'^\s*execute_opportunity_cycle\s*=.*$',
+        'execute_opportunity_cycle = _execute_opportunity_cycle',
+        updated_engine,
+        flags=re.MULTILINE,
+    )
+    if not re.search(
+        r'^\s*run_command_specs\s*=\s*_run_command_specs\s*$',
+        updated_engine,
+        flags=re.MULTILINE,
+    ) or not re.search(
+        r'^\s*execute_opportunity_cycle\s*=\s*_execute_opportunity_cycle\s*$',
+        updated_engine,
+        flags=re.MULTILINE,
+    ):
+        updated_engine = updated_engine.rstrip() + (
+            '\n\n# ============================================================================\n'
+            '# Public API\n'
+            '# ============================================================================\n\n'
+            'run_command_specs = _run_command_specs\n'
+            'execute_opportunity_cycle = _execute_opportunity_cycle\n'
+        )
     updated_docs = re.sub(
         r'^\s*from scripts\._internal\.opportunity_engine import _?execute_opportunity_cycle\s*$',
         'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle',
@@ -646,21 +684,33 @@ def _ensure_opportunity_engine_contract(*, root: Path, apply: bool) -> Dict[str,
         title='Opportunity engine public contract is enforced',
         status='fixed',
         fixable=True,
-        details='rewrote opportunity engine/doc consumer to public contract',
+        details='rewrote opportunity engine/doc consumer to public aliases over private implementations',
     )
 
 
 def _opportunity_engine_contract_issues(*, engine_text: str, docs_text: str) -> List[str]:
     """Collect public-contract drift issues for opportunity engine integration."""
     issues: List[str] = []
-    if re.search(r'^\s*def _run_command_specs\(', engine_text, flags=re.MULTILINE):
-        issues.append('private def _run_command_specs() detected')
-    if re.search(r'^\s*def _execute_opportunity_cycle\(', engine_text, flags=re.MULTILINE):
-        issues.append('private def _execute_opportunity_cycle() detected')
-    if not re.search(r'^\s*def run_command_specs\(', engine_text, flags=re.MULTILINE):
-        issues.append('missing public def run_command_specs()')
-    if not re.search(r'^\s*def execute_opportunity_cycle\(', engine_text, flags=re.MULTILINE):
-        issues.append('missing public def execute_opportunity_cycle()')
+    if re.search(r'^\s*def run_command_specs\(', engine_text, flags=re.MULTILINE):
+        issues.append('public def run_command_specs() detected')
+    if re.search(r'^\s*def execute_opportunity_cycle\(', engine_text, flags=re.MULTILINE):
+        issues.append('public def execute_opportunity_cycle() detected')
+    if not re.search(r'^\s*def _run_command_specs\(', engine_text, flags=re.MULTILINE):
+        issues.append('missing private def _run_command_specs()')
+    if not re.search(r'^\s*def _execute_opportunity_cycle\(', engine_text, flags=re.MULTILINE):
+        issues.append('missing private def _execute_opportunity_cycle()')
+    if not re.search(
+        r'^\s*run_command_specs\s*=\s*_run_command_specs\s*$',
+        engine_text,
+        flags=re.MULTILINE,
+    ):
+        issues.append('missing public alias run_command_specs = _run_command_specs')
+    if not re.search(
+        r'^\s*execute_opportunity_cycle\s*=\s*_execute_opportunity_cycle\s*$',
+        engine_text,
+        flags=re.MULTILINE,
+    ):
+        issues.append('missing public alias execute_opportunity_cycle = _execute_opportunity_cycle')
     if re.search(
         r'^\s*from scripts\._internal\.opportunity_engine import _?execute_opportunity_cycle\s*$',
         docs_text,

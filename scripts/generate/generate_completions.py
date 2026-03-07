@@ -270,7 +270,7 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
     return min(requested, entry_count)
 
 
-def normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
+def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
     """Normalize path targets for CLI-entry filtering."""
     targets: List[Tuple[str, bool]] = []
     include_cli_package = False
@@ -294,7 +294,7 @@ def normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bo
 
 def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
     """Filter entries."""
-    targets, include_cli_package = normalize_targets(root, paths)
+    targets, include_cli_package = _normalize_targets(root, paths)
     if not targets and not include_cli_package:
         return entries
     filtered = []
@@ -354,6 +354,9 @@ def _collect_entry_pending(
         out_path = output_root / shell / f'{prog_name}.{suffix}'
         pending.append((out_path, content))
     return pending, errors
+
+
+normalize_targets = _normalize_targets
 
 
 def _collect_completions(

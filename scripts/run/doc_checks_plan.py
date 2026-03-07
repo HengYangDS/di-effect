@@ -73,7 +73,7 @@ MAX_INLINE_DOC_COUNT = 200
 # ============================================================================
 
 
-def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
+def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     *,
     rel_all: Sequence[str],
     rel_docs: Sequence[str],
@@ -172,6 +172,13 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         )
 
     return steps
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+build_doc_check_steps = _build_doc_check_steps
 
 def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
     """Return a standardized step mapping."""
