@@ -270,8 +270,8 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
     return min(requested, entry_count)
 
 
-def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
-    """Normalize targets."""
+def normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
+    """Normalize path targets for CLI-entry filtering."""
     targets: List[Tuple[str, bool]] = []
     include_cli_package = False
     for raw in paths:
@@ -294,7 +294,7 @@ def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, b
 
 def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
     """Filter entries."""
-    targets, include_cli_package = _normalize_targets(root, paths)
+    targets, include_cli_package = normalize_targets(root, paths)
     if not targets and not include_cli_package:
         return entries
     filtered = []
@@ -311,6 +311,10 @@ def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
                 filtered.append(entry)
                 break
     return filtered
+
+
+# Backward-compatible alias for legacy imports.
+_normalize_targets = normalize_targets
 
 
 def _build_completion_entries(root: Path) -> List[CliEntry]:

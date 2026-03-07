@@ -217,7 +217,7 @@ def _render_markdown(payload: Dict[str, object]) -> str:
             summary.get('policies_with_policy_modules', 0)
         ),
         '',
-        '---',
+        '___',
         '',
         '## Policy Matrix',
         '',
@@ -242,7 +242,7 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     lines.extend(
         [
             '',
-            '---',
+            '___',
             '',
             '## Reference Details',
             '',
@@ -352,6 +352,8 @@ def _normalize_markdown_for_compare(content: str) -> str:
         if line.startswith('- Generated at (UTC):'):
             continue
         trimmed = line.rstrip()
+        if _is_thematic_break_line(trimmed):
+            trimmed = '---'
         if '|' in trimmed and trimmed.strip().startswith('|'):
             cells = [cell.strip() for cell in trimmed.strip().strip('|').split('|')]
             normalized_cells = []
@@ -372,6 +374,14 @@ def _normalize_markdown_for_compare(content: str) -> str:
             continue
         lines.append(trimmed)
     return '\n'.join(lines).strip() + '\n'
+
+
+def _is_thematic_break_line(line: str) -> bool:
+    """Return True when a line is a markdown thematic break."""
+    stripped = line.strip()
+    if len(stripped) < 3:
+        return False
+    return all(ch in {'-', '_', '*'} for ch in stripped)
 
 
 def _normalize_table_separator_cell(cell: str) -> Optional[str]:

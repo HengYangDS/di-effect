@@ -1,12 +1,12 @@
 # Governance Mapping
 
-- Generated at (UTC): 2026-03-07T12:06:21Z
+- Generated at (UTC): 2026-03-07T12:12:12Z
 - Total policies: 45
 - Mapping coverage: 100.0%
 - Policies with checks: 1
 - Policies with policy modules: 43
 
-______________________________________________________________________
+---
 
 ## Policy Matrix
 
@@ -58,7 +58,7 @@ ______________________________________________________________________
 | `py36_compat.toml`                   | python 3.6 compatibility policy       |    1 | no    | yes    | review |
 | `ty_baseline.toml`                   | ty baseline policy                    |    1 | no    | yes    | review |
 
-______________________________________________________________________
+---
 
 ## Reference Details
 

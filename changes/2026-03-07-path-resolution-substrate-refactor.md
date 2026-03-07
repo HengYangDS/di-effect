@@ -18,6 +18,8 @@
 - Added executable governance checks to block regressions:
   - `check_path_resolution_wrappers.py` prevents reintroduction of passthrough resolver wrappers.
   - `check_script_private_access.py` enforces script private-symbol access allowlist discipline.
+- Harmonized governance mapping artifact generation and check normalization so `--check` stays
+  consistent with mdformat-normalized markdown outputs.
 - Integrated Temporal runtime governance into `run_policy` and tightened host-residue cleanup for
   wildcard startup script paths.
 - Added unit tests for the new shared path resolution substrate.
@@ -32,6 +34,7 @@
 - `scripts/generate/generate_completions.py`
 - `scripts/generate/generate_resource_registry.py`
 - `scripts/generate/resource_tool.py`
+- `scripts/generate/generate_governance_mapping.py`
 - `scripts/maintenance/assess_temporal_migration.py`
 - `scripts/maintenance/audit_process_lifecycle.py`
 - `scripts/maintenance/build_repo_graph_index.py`
@@ -79,6 +82,8 @@
 - Policy gates now codify two script-governance baselines:
   - no redundant passthrough resolver wrappers;
   - no unapproved cross-module private symbol access in scripts.
+- Governance mapping markdown checks normalize thematic-break variants so generated/report artifacts
+  remain stable under mdformat.
 
 ---
 
@@ -96,5 +101,6 @@
   - `tests/unit/di_effect_cli/test_run_policy.py`
 - `python -m ruff format` over touched maintenance/run scripts and temporal-runtime tests.
 - `python -m scripts.run.run_policy --mode full`
+- `python scripts/generate/generate_governance_mapping.py --check`
 - `python -m scripts.run.run_markdown_format --include-ssot`
   `docs/ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK.md scripts/README.md`

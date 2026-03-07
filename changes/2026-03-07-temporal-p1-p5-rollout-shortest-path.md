@@ -37,4 +37,8 @@
 ## Validation
 
 - `python -m scripts.checks.check_execution_boundary`
-- `python -m scripts.run.run_tests --no-coverage --no-report --pytest-args tests/unit/scripts/test_capture_runtime_process_inventory.py tests/unit/scripts/test_generate_temporal_capacity_report.py tests/unit/scripts/test_run_temporal_governance_cycle.py -q`
+- `python -m scripts.run.run_tests --no-coverage --no-report --pytest-args`
+  `tests/unit/scripts/test_capture_runtime_process_inventory.py`
+  `tests/unit/scripts/test_generate_temporal_capacity_report.py`
+  `tests/unit/scripts/test_run_temporal_governance_cycle.py -q`
+- `just p1-temporal-governance` (policy + Temporal runtime governance gate)
