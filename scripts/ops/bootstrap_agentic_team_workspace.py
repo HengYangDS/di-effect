@@ -1,4 +1,4 @@
-"""Bootstrap local agentic team workspace (YouTrack + MCP + role templates)."""
+"""Bootstrap local agentic team workspace (provider-aware MCP + role templates)."""
 
 # ============================================================================
 # Imports
@@ -33,6 +33,7 @@ from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 
 # ============================================================================
 # Config
@@ -52,9 +53,11 @@ DEFAULT_CURATED_SKILLS = (
     'notion-spec-to-implementation',
     'security-best-practices',
 )
-DEFAULT_YOUTRACK_HOST = '127.0.0.1'
+DEFAULT_WORK_TRACKING_HOST = '127.0.0.1'
 DEFAULT_YOUTRACK_PORT = 8081
-DEFAULT_YOUTRACK_WAIT_SECONDS = 180
+DEFAULT_WORK_TRACKING_WAIT_SECONDS = 180
+
+_WORK_TRACKING_TOKEN_SET = {'work-tracking', 'youtrack', 'gitlab'}
 
 DEFAULT_ROLE_MATRIX = {
     '_meta': {
@@ -521,7 +524,7 @@ DEFAULT_ROLE_MATRIX = {
 # ============================================================================
 
 app = typer.Typer(
-    help='Bootstrap local agentic team workspace with YouTrack + MCP + role templates.',
+    help='Bootstrap local agentic team workspace with provider-aware MCP + role templates.',
     add_completion=False,
 )
 
@@ -542,27 +545,37 @@ def run(  # noqa: PLR0913
     compose_file: str = typer.Option(
         str(DEFAULT_COMPOSE_FILE),
         '--compose-file',
-        help='YouTrack docker compose file path.',
+        help='Work-tracking docker compose file path (provider=youtrack).',
+    ),
+    work_provider: Optional[str] = typer.Option(
+        None,
+        '--work-provider',
+        help='Work-tracking provider override (gitlab, youtrack, decp2).',
     ),
     mcp_profile: Optional[str] = typer.Option(
         None,
         '--mcp-profile',
         help='MCP profile to install and validate (required; explicit CLI/config only).',
     ),
-    start_youtrack: bool = typer.Option(
+    start_work_tracking: bool = typer.Option(
         True,
-        '--start-youtrack/--skip-youtrack',
-        help='Start local YouTrack docker stack.',
+        '--start-work-tracking/--skip-work-tracking',
+        help='Start local work-tracking service for provider=youtrack.',
     ),
-    wait_for_youtrack: bool = typer.Option(
+    wait_for_work_tracking: bool = typer.Option(
         True,
-        '--wait-youtrack/--no-wait-youtrack',
-        help='Wait for YouTrack TCP port after docker up.',
+        '--wait-work-tracking/--no-wait-work-tracking',
+        help='Wait for provider work-tracking service after docker up.',
     ),
-    youtrack_wait_seconds: int = typer.Option(
-        DEFAULT_YOUTRACK_WAIT_SECONDS,
-        '--youtrack-wait-seconds',
-        help='Wait timeout in seconds for YouTrack reachability.',
+    work_tracking_wait_seconds: int = typer.Option(
+        DEFAULT_WORK_TRACKING_WAIT_SECONDS,
+        '--work-tracking-wait-seconds',
+        help='Wait timeout in seconds for provider work-tracking reachability.',
+    ),
+    require_work_provider_ready: bool = typer.Option(
+        True,
+        '--require-work-provider-ready/--allow-work-provider-unready',
+        help='Require provider environment readiness before continuing bootstrap.',
     ),
     install_mcp: bool = typer.Option(
         True,
@@ -628,10 +641,12 @@ def run(  # noqa: PLR0913
         repo_root_path=repo_root_path,
         env_file=env_file,
         compose_file=compose_file,
+        work_provider=work_provider,
         mcp_profile=mcp_profile,
-        start_youtrack=start_youtrack,
-        wait_for_youtrack=wait_for_youtrack,
-        youtrack_wait_seconds=youtrack_wait_seconds,
+        start_work_tracking=start_work_tracking,
+        wait_for_work_tracking=wait_for_work_tracking,
+        work_tracking_wait_seconds=work_tracking_wait_seconds,
+        require_work_provider_ready=require_work_provider_ready,
         install_mcp=install_mcp,
         run_mcp_gates=run_mcp_gates,
         write_role_matrix=write_role_matrix,
@@ -655,10 +670,12 @@ def run(  # noqa: PLR0913
     repo_root_path = args.repo_root_path
     env_file = args.env_file
     compose_file = args.compose_file
+    work_provider = args.work_provider
     mcp_profile = args.mcp_profile
-    start_youtrack = args.start_youtrack
-    wait_for_youtrack = args.wait_for_youtrack
-    youtrack_wait_seconds = args.youtrack_wait_seconds
+    start_work_tracking = args.start_work_tracking
+    wait_for_work_tracking = args.wait_for_work_tracking
+    work_tracking_wait_seconds = args.work_tracking_wait_seconds
+    require_work_provider_ready = args.require_work_provider_ready
     install_mcp = args.install_mcp
     run_mcp_gates = args.run_mcp_gates
     write_role_matrix = args.write_role_matrix
@@ -674,6 +691,21 @@ def run(  # noqa: PLR0913
     root = _resolve_repo_root(repo_root_path)
     emit_line(f'Repository root: {root}')
     resolved_mcp_profile = _resolve_mcp_profile(mcp_profile, root=root)
+    provider_status = resolve_work_provider_status(work_provider)
+    resolved_work_provider = str(provider_status['provider'])
+    resolved_work_server = _resolve_work_tracking_server(resolved_work_provider)
+    missing_env = list(provider_status.get('missing_env', []))
+    emit_line(
+        'Work provider: {0} (ready={1})'.format(
+            resolved_work_provider,
+            'yes' if bool(provider_status.get('ready')) else 'no',
+        )
+    )
+    if missing_env:
+        emit_line('Missing provider env: {0}'.format(', '.join(missing_env)))
+    if require_work_provider_ready and missing_env and not dry_run:
+        emit_line('Provider readiness requirement failed.')
+        return 1
 
     env_file_path = _resolve_relative_path(root, env_file)
     compose_path = _resolve_relative_path(root, compose_file)
@@ -681,38 +713,53 @@ def run(  # noqa: PLR0913
     role_matrix_output_path = _resolve_relative_path(root, role_matrix_output)
     curated_skill_list_path = _resolve_relative_path(root, curated_skill_list_file)
 
-    if start_youtrack:
-        if not _check_executable('docker'):
-            return 1
-        if not compose_path.exists():
-            emit_line(f'Compose file not found: {compose_path}')
-            return 1
-        compose_up = _build_compose_command(
-            env_file_path=env_file_path if env_file_path.exists() else None,
-            compose_path=compose_path,
-            subcommand=('up', '-d'),
-        )
-        if (
-            _run_step(
-                label='youtrack_up',
-                command=compose_up,
-                cwd=root,
-                dry_run=dry_run,
-            )
-            != 0
-        ):
-            return 1
-
-        if wait_for_youtrack and not dry_run:
-            env_values = _parse_env_file(env_file_path) if env_file_path.exists() else {}
-            port = _resolve_youtrack_port(env_values)
-            emit_line(
-                f'Waiting for YouTrack on {DEFAULT_YOUTRACK_HOST}:{port} ({youtrack_wait_seconds}s)...'
-            )
-            if not _wait_for_port(DEFAULT_YOUTRACK_HOST, port, youtrack_wait_seconds):
-                emit_line('YouTrack did not become reachable before timeout.')
+    if start_work_tracking:
+        if resolved_work_provider == 'youtrack':
+            if not _check_executable('docker'):
                 return 1
-            emit_line('YouTrack is reachable.')
+            if not compose_path.exists():
+                emit_line(f'Compose file not found: {compose_path}')
+                return 1
+            compose_up = _build_compose_command(
+                env_file_path=env_file_path if env_file_path.exists() else None,
+                compose_path=compose_path,
+                subcommand=('up', '-d'),
+            )
+            if (
+                _run_step(
+                    label='work_tracking_up',
+                    command=compose_up,
+                    cwd=root,
+                    dry_run=dry_run,
+                )
+                != 0
+            ):
+                return 1
+
+            if wait_for_work_tracking and not dry_run:
+                env_values = _parse_env_file(env_file_path) if env_file_path.exists() else {}
+                port = _resolve_work_tracking_port(resolved_work_provider, env_values)
+                emit_line(
+                    'Waiting for work-tracking service on {0}:{1} ({2}s)...'.format(
+                        DEFAULT_WORK_TRACKING_HOST,
+                        port,
+                        work_tracking_wait_seconds,
+                    )
+                )
+                if not _wait_for_port(
+                    DEFAULT_WORK_TRACKING_HOST,
+                    port,
+                    work_tracking_wait_seconds,
+                ):
+                    emit_line('Work-tracking service did not become reachable before timeout.')
+                    return 1
+                emit_line('Work-tracking service is reachable.')
+        else:
+            emit_line(
+                'Skipping local work-tracking startup for provider={0}.'.format(
+                    resolved_work_provider
+                )
+            )
 
     if install_mcp:
         mcp_install = [
@@ -764,6 +811,8 @@ def run(  # noqa: PLR0913
     if write_role_matrix and not _write_role_matrix(
         template_path=role_matrix_template_path,
         output_path=role_matrix_output_path,
+        work_provider=resolved_work_provider,
+        work_server=resolved_work_server,
         dry_run=dry_run,
     ):
         return 1
@@ -803,10 +852,7 @@ def run(  # noqa: PLR0913
         emit_line('Curated skills installation requested. Restart Codex to pick up new skills.')
 
     emit_line('Agentic team workspace bootstrap completed.')
-    emit_line(
-        'Next: set YOUTRACK_MCP_AUTH_HEADER in your env file, then run '
-        '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
-    )
+    emit_line(_build_provider_next_step_hint(resolved_work_provider))
     return 0
 
 
@@ -896,8 +942,20 @@ def _parse_env_file(path: Path) -> Dict[str, str]:
     return values
 
 
-def _resolve_youtrack_port(env_values: Dict[str, str]) -> int:
-    """Resolve YouTrack host port from env values with safe fallback."""
+def _resolve_work_tracking_server(provider: str) -> str:
+    """Resolve MCP server token for the active provider."""
+    token = provider.strip().lower()
+    if token == 'decp2':
+        return ''
+    if token in ('gitlab', 'youtrack'):
+        return token
+    return ''
+
+
+def _resolve_work_tracking_port(provider: str, env_values: Dict[str, str]) -> int:
+    """Resolve work-tracking host port from env values with safe fallback."""
+    if provider.strip().lower() != 'youtrack':
+        return 0
     raw = env_values.get('DI_EFFECT_YOUTRACK_PORT', str(DEFAULT_YOUTRACK_PORT))
     try:
         value = int(raw)
@@ -931,17 +989,27 @@ def _load_role_matrix_template(path: Path) -> Dict[str, object]:
     return payload
 
 
-def _write_role_matrix(*, template_path: Path, output_path: Path, dry_run: bool) -> bool:
+def _write_role_matrix(  # noqa: PLR0913
+    *,
+    template_path: Path,
+    output_path: Path,
+    work_provider: str,
+    work_server: str,
+    dry_run: bool,
+) -> bool:
     """Write runtime role matrix with bootstrap metadata."""
     try:
         payload = _load_role_matrix_template(template_path)
     except Exception as exc:  # pragma: no cover - defensive
         emit_line(f'Failed to load role matrix template: {exc}')
         return False
+    payload = _apply_role_matrix_provider_overrides(payload, work_server=work_server)
     payload['_meta'] = {
         'generated_by': 'scripts.ops.bootstrap_agentic_team_workspace',
         'generated_at_utc': datetime.now(timezone.utc).isoformat(),
         'template_path': str(template_path),
+        'work_provider': work_provider,
+        'work_tracking_server': work_server or 'none',
     }
     rendered = '{0}\n'.format(json.dumps(payload, indent=2, ensure_ascii=True))
     emit_line(f'[role_matrix] write -> {output_path}')
@@ -950,6 +1018,62 @@ def _write_role_matrix(*, template_path: Path, output_path: Path, dry_run: bool)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     write_text(output_path, rendered, encoding='utf-8', newline='\n')
     return True
+
+
+def _apply_role_matrix_provider_overrides(
+    payload: Dict[str, object],
+    *,
+    work_server: str,
+) -> Dict[str, object]:
+    """Rewrite work-tracking tokens in role-matrix payload for active provider."""
+    rendered = _rewrite_node(payload, work_server=work_server)
+    if not isinstance(rendered, dict):
+        raise TypeError('Role matrix payload must remain a mapping after provider rewrite')
+    return rendered
+
+
+def _rewrite_node(node: object, *, work_server: str) -> object:
+    """Recursively rewrite work-tracking marker tokens in nested payloads."""
+    if isinstance(node, dict):
+        return {key: _rewrite_node(value, work_server=work_server) for key, value in node.items()}
+    if isinstance(node, list):
+        rewritten: List[object] = []
+        seen_tokens = set()
+        for item in node:
+            value = _rewrite_node(item, work_server=work_server)
+            if isinstance(value, str):
+                token = value.strip()
+                if token in _WORK_TRACKING_TOKEN_SET:
+                    if not work_server:
+                        continue
+                    token = work_server
+                    value = token
+                if token and token not in seen_tokens:
+                    rewritten.append(value)
+                    seen_tokens.add(token)
+                continue
+            rewritten.append(value)
+        return rewritten
+    return node
+
+
+def _build_provider_next_step_hint(provider: str) -> str:
+    """Render provider-specific next-step guidance after bootstrap completes."""
+    if provider == 'youtrack':
+        return (
+            'Next: set YOUTRACK_MCP_AUTH_HEADER in your env file, then run '
+            '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
+        )
+    if provider == 'gitlab':
+        return (
+            'Next: set DI_EFFECT_GITLAB_URL, DI_EFFECT_GITLAB_TOKEN, and '
+            'DI_EFFECT_GITLAB_PROJECT_ID, then run '
+            '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
+        )
+    return (
+        'Next: verify DECP-2 local state and run '
+        '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
+    )
 
 
 def _read_skill_names_from_file(path: Path) -> List[str]:

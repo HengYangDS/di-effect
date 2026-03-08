@@ -32,6 +32,7 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
@@ -89,6 +90,8 @@ _DEFAULTS = SimpleNamespace(
     commit_execute=False,
     commit_push=False,
     git_config='',
+    work_provider=None,
+    require_work_provider_ready=True,
     mcp_profile=None,
     enforce_mcp_gates=True,
     mcp_gate_strict=True,
@@ -205,6 +208,16 @@ def run(  # noqa: PLR0913
         '--git-config',
         help='DECP-2 git config override path.',
     ),
+    work_provider: Optional[str] = typer.Option(
+        _DEFAULTS.work_provider,
+        '--work-provider',
+        help='Work-tracking provider override (gitlab, youtrack, decp2).',
+    ),
+    require_work_provider_ready: bool = typer.Option(
+        _DEFAULTS.require_work_provider_ready,
+        '--require-work-provider-ready/--allow-work-provider-unready',
+        help='Require provider environment readiness in workflow preflight.',
+    ),
     mcp_profile: Optional[str] = typer.Option(
         _DEFAULTS.mcp_profile,
         '--mcp-profile',
@@ -268,6 +281,8 @@ def run(  # noqa: PLR0913
         commit_execute=commit_execute,
         commit_push=commit_push,
         git_config=git_config,
+        work_provider=work_provider,
+        require_work_provider_ready=require_work_provider_ready,
         mcp_profile=mcp_profile,
         enforce_mcp_gates=enforce_mcp_gates,
         mcp_gate_strict=mcp_gate_strict,
@@ -293,11 +308,18 @@ def run(  # noqa: PLR0913
     trace_id = _safe_id('haos-{0}'.format(workflow_id))
     policy_profile = _resolve_policy_profile(args.profile)
     mcp_profile_value = _resolve_mcp_profile(args.mcp_profile, root=root)
+    work_provider_status = _resolve_work_provider(
+        args.work_provider,
+        mcp_profile=mcp_profile_value,
+        root=root,
+    )
+    work_provider_value = str(work_provider_status['provider'])
     evidence_tag_value = _safe_id(args.evidence_tag or workflow_id)
     env['DECP_TRACE_ID'] = trace_id
     env['DECP_POLICY_PROFILE'] = policy_profile
     env['DECP_EVIDENCE_TAG'] = evidence_tag_value
     env['DECP_MCP_PROFILE'] = mcp_profile_value
+    env['DECP_WORK_PROVIDER'] = work_provider_value
     evidence = EvidenceSession.from_args(
         root=root,
         args=args,
@@ -312,8 +334,11 @@ def run(  # noqa: PLR0913
             'trace_id': trace_id,
             'policy_profile': policy_profile,
             'mcp_profile': mcp_profile_value,
+            'work_provider': work_provider_value,
+            'work_provider_ready': bool(work_provider_status.get('ready')),
             'enforce_mcp_gates': bool(args.enforce_mcp_gates),
             'mcp_gate_strict': bool(args.mcp_gate_strict),
+            'require_work_provider_ready': bool(args.require_work_provider_ready),
             'evidence_tag': evidence_tag_value,
             'workflow_id': workflow_id,
         },
@@ -337,6 +362,8 @@ def run(  # noqa: PLR0913
         evidence.emit(f'trace_id={trace_id}')
         evidence.emit(f'policy_profile={policy_profile}')
         evidence.emit(f'mcp_profile={mcp_profile_value}')
+        evidence.emit(f'work_provider={work_provider_value}')
+        evidence.emit('work_provider_ready={0}'.format(work_provider_status.get('ready')))
         evidence.emit(f'enforce_mcp_gates={args.enforce_mcp_gates}')
         evidence.emit(f'mcp_gate_strict={args.mcp_gate_strict}')
         evidence.emit(f'evidence_tag={evidence_tag_value}')
@@ -368,6 +395,8 @@ def run(  # noqa: PLR0913
             docs_mode=docs_mode,
             workflow_id=workflow_id,
             mcp_profile=mcp_profile_value,
+            work_provider=work_provider_value,
+            require_work_provider_ready=bool(args.require_work_provider_ready),
             enforce_mcp_gates=bool(args.enforce_mcp_gates),
             mcp_gate_strict=bool(args.mcp_gate_strict),
         )
@@ -408,8 +437,11 @@ def run(  # noqa: PLR0913
             trace_id=trace_id,
             policy_profile=policy_profile,
             mcp_profile=mcp_profile_value,
+            work_provider=work_provider_value,
+            work_provider_ready=bool(work_provider_status.get('ready')),
             enforce_mcp_gates=bool(args.enforce_mcp_gates),
             mcp_gate_strict=bool(args.mcp_gate_strict),
+            require_work_provider_ready=bool(args.require_work_provider_ready),
             evidence_tag=evidence_tag_value,
             weekly_metrics_path=weekly_metrics_path,
             steps=step_results,
@@ -485,6 +517,29 @@ def _resolve_mcp_profile(override: Optional[str], *, root: Path) -> str:
         return assembly.canonical_profile(candidate)
     except ConfigError as exc:
         raise typer.BadParameter(str(exc)) from exc
+
+
+def _resolve_work_provider(
+    override: Optional[str],
+    *,
+    mcp_profile: str,
+    root: Path,
+) -> Dict[str, object]:
+    """Resolve provider and validate it matches MCP profile work-tracking selection."""
+    status = resolve_work_provider_status(override)
+    provider = str(status['provider'])
+    try:
+        assembly = load_mcp_assembly(root=root)
+        selected = str(assembly.profile_provider_selection(mcp_profile).get('work_tracking', 'none'))
+    except ConfigError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    if selected not in ('none', provider):
+        raise typer.BadParameter(
+            'work provider must match MCP profile work_tracking provider: '
+            'profile={0} requires={1} got={2}'.format(mcp_profile, selected, provider)
+        )
+    status['profile_work_tracking_provider'] = selected
+    return status
 
 
 def _resolve_agent_id(args: SimpleNamespace, evidence: EvidenceSession) -> str:
@@ -577,11 +632,23 @@ def _build_steps(
     docs_mode: str,
     workflow_id: str,
     mcp_profile: str,
+    work_provider: str,
+    require_work_provider_ready: bool,
     enforce_mcp_gates: bool,
     mcp_gate_strict: bool,
 ) -> List[Dict[str, object]]:
     """Build the workflow step list."""
     steps: List[Dict[str, object]] = []
+    steps.append(
+        {
+            'label': 'Work provider readiness',
+            'command': _build_work_provider_command(
+                provider=work_provider,
+                require_ready=require_work_provider_ready,
+            ),
+            'required': bool(require_work_provider_ready),
+        }
+    )
     if enforce_mcp_gates:
         steps.append(
             {
@@ -754,6 +821,20 @@ def _build_policy_command(mode: str) -> Optional[List[str]]:
     return command
 
 
+def _build_work_provider_command(*, provider: str, require_ready: bool) -> List[str]:
+    """Build work provider readiness check command."""
+    command = [
+        sys.executable,
+        'scripts/run/run_work_tracking_provider.py',
+        '--provider',
+        provider,
+        '--json-output',
+    ]
+    if require_ready:
+        command.append('--require-ready')
+    return command
+
+
 def _build_test_command(mode: str) -> Optional[List[str]]:
     """Build test command."""
     if mode == 'none':
@@ -916,8 +997,11 @@ def _write_summary(
     trace_id: str,
     policy_profile: str,
     mcp_profile: str,
+    work_provider: str,
+    work_provider_ready: bool,
     enforce_mcp_gates: bool,
     mcp_gate_strict: bool,
+    require_work_provider_ready: bool,
     evidence_tag: str,
     weekly_metrics_path: Optional[Path],
     steps: List[Dict[str, object]],
@@ -938,8 +1022,11 @@ def _write_summary(
         'trace_id': trace_id,
         'policy_profile': policy_profile,
         'mcp_profile': mcp_profile,
+        'work_provider': work_provider,
+        'work_provider_ready': work_provider_ready,
         'enforce_mcp_gates': enforce_mcp_gates,
         'mcp_gate_strict': mcp_gate_strict,
+        'require_work_provider_ready': require_work_provider_ready,
         'evidence_tag': evidence_tag,
         'weekly_metrics': _to_rel_path(evidence, weekly_metrics_path),
         'steps': steps,

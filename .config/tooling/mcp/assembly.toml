@@ -31,6 +31,7 @@ gate_stages = ["plan", "edit", "validate", "release"]
 # Profiles checked by contract scripts by default.
 contract_profiles = [
   "default",
+  "gitlab-first",
   "docs-memory",
   "agentic-memory",
   "agentic-team",
@@ -166,6 +167,10 @@ description = "Local skills + skills-search overlays."
 components = []
 description = "No work tracking overlays."
 
+[providers.work_tracking.gitlab]
+components = ["gitlab_shared"]
+description = "GitLab work-tracking overlay."
+
 [providers.work_tracking.youtrack]
 components = ["youtrack_shared"]
 description = "YouTrack overlay."
@@ -268,9 +273,17 @@ edit = ["youtrack"]
 validate = ["youtrack"]
 release = ["youtrack"]
 
+[gate.provider.work_tracking.gitlab]
+plan = ["gitlab"]
+edit = ["gitlab"]
+validate = ["gitlab"]
+release = ["gitlab"]
+
 # agentic-memory/team intentionally do not hard-require docs-mcp-server in edit stage.
 [gate.profile."agentic-memory".edit]
 remove = ["docs-mcp-server"]
 
 [gate.profile."agentic-team".edit]
 remove = ["docs-mcp-server"]
+
+

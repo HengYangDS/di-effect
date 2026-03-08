@@ -15,17 +15,26 @@ ssot_refs:
 
 # Enterprise Agentic Collaboration Platform
 
+
+---
+
 ## Summary
 
 This spec defines a single operating model for enterprise internal delivery: GitLab-first work
 control, OpenSpec as spec control, SpecKitty for parallel execution, SpecFact for governance
 bridging, and Docker-first runtime.
 
+
+---
+
 ## Context
 
 The repository currently contains strong governance tooling but still has mixed control planes,
 scattered planning artifacts, and insufficient handoff contracts for cross-dialog execution
 recovery.
+
+
+---
 
 ## Goals
 
@@ -35,6 +44,9 @@ recovery.
 - Guarantee cross-dialog recoverability with explicit checkpoint contracts.
 - Enforce Docker-first execution for deterministic runtime behavior.
 
+
+---
+
 ## Non-Goals
 
 - No deep lock-in to one IDE.
@@ -42,12 +54,18 @@ recovery.
 - No coexistence of old and new task control masters.
 - No backward compatibility layer after cutover completion.
 
+
+---
+
 ## Scope
 
 - Documentation-first rollout artifacts and governance baseline.
 - Work provider abstraction and default GitLab provider.
 - Optional YouTrack provider integration.
 - Hard policy gates that reject legacy artifacts after cutover.
+
+
+---
 
 ## Interfaces
 
@@ -62,6 +80,9 @@ recovery.
   - `capture(snapshot) -> checkpoint_id`
   - `restore(checkpoint_id) -> execution_context`
 
+
+---
+
 ## Data Contracts
 
 - Checkpoint snapshot contains:
@@ -71,12 +92,18 @@ recovery.
   - validation ledger: latest gate results and evidence pointers
 - All checkpoint fields are required; partial snapshots are invalid.
 
+
+---
+
 ## Alternatives
 
 - YouTrack-first control plane.
 - Dual-master mode (GitLab + YouTrack as peers).
 - Local-first runtime with optional Docker.
 - Existing custom orchestration without provider abstraction.
+
+
+---
 
 ## Constraints
 
@@ -85,11 +112,17 @@ recovery.
 - GitLab is the enterprise default collaboration platform.
 - No legacy residue after migration acceptance.
 
+
+---
+
 ## Risks
 
 - Migration scope can be large if old paths remain referenced broadly.
 - Temporary delivery slowdown during control-plane cutover.
 - Policy hardening can fail existing pipelines until all drift is removed.
+
+
+---
 
 ## Acceptance Criteria
 
@@ -99,12 +132,18 @@ recovery.
 - All rollout phases and ownership are documented in SSOT planning docs.
 - Legacy paths are blocked by hard policy checks.
 
+
+---
+
 ## Validation
 
 - Run OpenSpec structure and metadata checks.
 - Run SSOT document governance checks.
 - Verify provider boundary behavior with GitLab default and YouTrack optional profile.
 - Execute at least one full planning-to-execution handoff simulation.
+
+
+---
 
 ## Rollout
 
@@ -114,11 +153,17 @@ recovery.
 1. Docker-first runtime lock.
 1. Hard legacy sentinel activation.
 
+
+---
+
 ## Open Questions
 
 - Which GitLab work item taxonomy should be default for this repo?
 - Should optional YouTrack synchronization be one-way or bi-directional?
 - What is the minimal checkpoint cadence for unattended agent execution?
+
+
+---
 
 ## SpecKit Checkpoints
 

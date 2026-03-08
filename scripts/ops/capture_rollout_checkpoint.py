@@ -1,0 +1,316 @@
+#!/usr/bin/env python
+"""Capture rollout checkpoint and handoff artifacts for cross-dialog recovery."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import os
+from datetime import datetime
+from datetime import timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import List
+from typing import Optional
+
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import git_head_branch
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+DEFAULT_OUTPUT_ROOT = 'var/state/rollout'
+DEFAULT_STATUS = 'green'
+_STATUS_CHOICES = {'green', 'yellow', 'red'}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Capture rollout checkpoint and handoff artifacts for cross-dialog recovery.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    phase: str = typer.Option(..., '--phase', help='Active rollout phase id.'),
+    next_action: str = typer.Option(..., '--next-action', help='Exact next action to execute.'),
+    status: str = typer.Option(
+        DEFAULT_STATUS,
+        '--status',
+        help='Checkpoint status: green, yellow, or red.',
+    ),
+    checkpoint_id: str = typer.Option(
+        '',
+        '--checkpoint-id',
+        help='Checkpoint id override (default: UTC timestamp).',
+    ),
+    owner: str = typer.Option(
+        '',
+        '--owner',
+        help='Checkpoint owner override (default: AGENT_ID/USERNAME env).',
+    ),
+    branch: str = typer.Option(
+        '',
+        '--branch',
+        help='Branch override (default: current git branch).',
+    ),
+    in_progress: List[str] = typer.Option(
+        None,
+        '--in-progress',
+        help='In-progress work item id (repeatable).',
+    ),
+    blocked: List[str] = typer.Option(
+        None,
+        '--blocked',
+        help='Blocked work item id (repeatable).',
+    ),
+    work_item: List[str] = typer.Option(
+        None,
+        '--work-item',
+        help='Active work item id (repeatable).',
+    ),
+    spec_ref: List[str] = typer.Option(
+        None,
+        '--spec-ref',
+        help='Touched spec/change/decision path (repeatable).',
+    ),
+    evidence_ref: List[str] = typer.Option(
+        None,
+        '--evidence-ref',
+        help='Validation evidence path (repeatable).',
+    ),
+    handoff_last_step: str = typer.Option(
+        '',
+        '--handoff-last-step',
+        help='Last completed step summary.',
+    ),
+    handoff_rollback_hint: str = typer.Option(
+        '',
+        '--handoff-rollback-hint',
+        help='Rollback hint for in-flight action.',
+    ),
+    write_handoff: bool = typer.Option(
+        True,
+        '--write-handoff/--no-handoff',
+        help='Write markdown handoff artifact.',
+    ),
+    output_root: str = typer.Option(
+        DEFAULT_OUTPUT_ROOT,
+        '--output-root',
+        help='Rollout state root path.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run checkpoint capture."""
+    args = SimpleNamespace(
+        phase=phase,
+        next_action=next_action,
+        status=status,
+        checkpoint_id=checkpoint_id,
+        owner=owner,
+        branch=branch,
+        in_progress=in_progress or [],
+        blocked=blocked or [],
+        work_item=work_item or [],
+        spec_ref=spec_ref or [],
+        evidence_ref=evidence_ref or [],
+        handoff_last_step=handoff_last_step,
+        handoff_rollback_hint=handoff_rollback_hint,
+        write_handoff=write_handoff,
+        output_root=output_root,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute checkpoint/handoff write path."""
+    status_value = args.status.strip().lower()
+    if status_value not in _STATUS_CHOICES:
+        raise typer.BadParameter('status must be one of: green, yellow, red')
+
+    root = repo_root()
+    output_root = root / args.output_root
+    checkpoints_dir = output_root / 'checkpoints'
+    handoffs_dir = output_root / 'handoffs'
+    checkpoints_dir.mkdir(parents=True, exist_ok=True)
+    handoffs_dir.mkdir(parents=True, exist_ok=True)
+
+    checkpoint_id = args.checkpoint_id.strip() or _utc_id()
+    payload = _build_checkpoint_payload(args, status=status_value, checkpoint_id=checkpoint_id)
+
+    checkpoint_path = checkpoints_dir / '{0}.json'.format(checkpoint_id)
+    checkpoint_path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+    )
+    emit_line('Wrote checkpoint: {0}'.format(checkpoint_path.relative_to(root).as_posix()))
+
+    if args.write_handoff:
+        handoff_path = handoffs_dir / '{0}.md'.format(checkpoint_id)
+        handoff_path.write_text(_render_handoff(payload, args), encoding='utf-8')
+        emit_line('Wrote handoff: {0}'.format(handoff_path.relative_to(root).as_posix()))
+
+    return 0
+
+
+def _build_checkpoint_payload(
+    args: SimpleNamespace,
+    *,
+    status: str,
+    checkpoint_id: str,
+) -> dict:
+    """Build checkpoint payload with required sections."""
+    owner = args.owner.strip() or _resolve_owner()
+    branch = args.branch.strip() or _resolve_branch()
+    timestamp = _utc_iso()
+    return {
+        'checkpoint_id': checkpoint_id,
+        'metadata': {
+            'timestamp': timestamp,
+            'owner': owner,
+            'branch': branch,
+            'phase': args.phase.strip(),
+            'status': status,
+        },
+        'work_ledger': {
+            'work_items': _dedupe(args.work_item),
+            'in_progress': _dedupe(args.in_progress),
+            'blocked': _dedupe(args.blocked),
+            'next_action': args.next_action.strip(),
+        },
+        'spec_ledger': {
+            'touched_refs': _dedupe(args.spec_ref),
+        },
+        'validation_ledger': {
+            'evidence_refs': _dedupe(args.evidence_ref),
+        },
+    }
+
+
+def _render_handoff(payload: dict, args: SimpleNamespace) -> str:
+    """Render handoff markdown from checkpoint payload."""
+    metadata = payload.get('metadata', {})
+    work_ledger = payload.get('work_ledger', {})
+    lines = [
+        '# Handoff: {0}'.format(payload.get('checkpoint_id', 'unknown')),
+        '',
+        '- **Timestamp**: {0}'.format(metadata.get('timestamp', '')),
+        '- **Owner**: {0}'.format(metadata.get('owner', '')),
+        '- **Branch**: {0}'.format(metadata.get('branch', '')),
+        '- **Phase**: {0}'.format(metadata.get('phase', '')),
+        '- **Status**: {0}'.format(metadata.get('status', '')),
+        '',
+        '---',
+        '',
+        '## Last Completed Step',
+        '',
+        args.handoff_last_step.strip() or 'TBD',
+        '',
+        '---',
+        '',
+        '## Recovery Start Step',
+        '',
+        str(work_ledger.get('next_action') or ''),
+        '',
+        '---',
+        '',
+        '## Blockers',
+        '',
+    ]
+    blocked = work_ledger.get('blocked') if isinstance(work_ledger, dict) else []
+    if isinstance(blocked, list) and blocked:
+        lines.extend(['- {0}'.format(item) for item in blocked])
+    else:
+        lines.append('- None')
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Rollback Hint',
+            '',
+            args.handoff_rollback_hint.strip() or 'Revert the current step commit and resume from previous checkpoint.',
+            '',
+        ]
+    )
+    return '\n'.join(lines)
+
+
+def _resolve_owner() -> str:
+    """Resolve owner from environment with stable fallback."""
+    for key in ('AGENT_ID', 'USERNAME', 'USER'):
+        raw = (str((os.environ.get(key) or '')).strip())
+        if raw:
+            return raw
+    return 'unknown'
+
+
+def _resolve_branch() -> str:
+    """Resolve current git branch with safe fallback."""
+    branch = git_head_branch(repo_root())
+    token = (branch or '').strip()
+    return token or 'unknown'
+
+
+def _dedupe(values: List[str]) -> List[str]:
+    """Return stable deduped non-empty values."""
+    result: List[str] = []
+    for raw in values:
+        token = str(raw).strip()
+        if token and token not in result:
+            result.append(token)
+    return result
+
+
+def _utc_iso() -> str:
+    """Return UTC timestamp in ISO8601 seconds precision."""
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
+
+
+def _utc_id() -> str:
+    """Return compact UTC timestamp id."""
+    return datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Run CLI."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

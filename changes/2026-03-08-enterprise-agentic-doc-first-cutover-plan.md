@@ -15,16 +15,25 @@ ssot_refs:
 
 # Enterprise Agentic Doc-First Cutover Plan
 
+
+---
+
 ## Summary
 
 Publish a documentation-first migration baseline so implementation can proceed with recoverable,
 cross-dialog execution and explicit governance checkpoints.
+
+
+---
 
 ## Why
 
 - Current architecture direction requires a clean, destructive cutover.
 - Cross-dialog continuity must be explicit before large structural changes.
 - Human and agent execution needs one recoverable operating contract.
+
+
+---
 
 ## Impacted Modules
 
@@ -34,16 +43,25 @@ cross-dialog execution and explicit governance checkpoints.
 - `docs/ssot/planning/`
 - `docs/ssot/REGISTRY.md`
 
+
+---
+
 ## Spec Delta
 
 - Added `specs/0007-enterprise-agentic-collaboration-platform.md`.
 - Added `decisions/0006-enterprise-agentic-control-plane.md`.
 - Added SSOT planning docs for cutover playbook, continuity protocol, and checkpoint template.
 
+
+---
+
 ## Risks
 
 - If planning artifacts are not kept current, recovery quality will degrade.
 - Registry drift can cause governance checks to fail if entries are missing.
+
+
+---
 
 ## Validation
 
@@ -51,15 +69,24 @@ cross-dialog execution and explicit governance checkpoints.
 - Verify planning docs are linked from SSOT planning index and registry.
 - Run targeted markdown/governance checks for changed files.
 
+
+---
+
 ## Rollback
 
 - Revert this change set as one unit before implementation cutover starts.
 - Do not partially roll back individual planning documents.
 
+
+---
+
 ## Migration Notes
 
 - This change is documentation-first and intentionally precedes code-path migration.
 - Next phase will implement provider boundary and Docker-first runtime enforcement.
+
+
+---
 
 ## Evidence
 

@@ -56,11 +56,14 @@ def test_build_steps_includes_mcp_gates_when_enforced():
         docs_mode='none',
         workflow_id='wf-1',
         mcp_profile='agentic-memory',
+        work_provider='gitlab',
+        require_work_provider_ready=True,
         enforce_mcp_gates=True,
         mcp_gate_strict=True,
     )
     labels = [str(step['label']) for step in steps]
-    assert labels[0] == 'MCP gate (plan)'
+    assert labels[0] == 'Work provider readiness'
+    assert labels[1] == 'MCP gate (plan)'
     assert 'MCP gate (edit)' in labels
     assert 'MCP gate (validate)' in labels
     assert 'MCP gate (release)' in labels
@@ -84,11 +87,35 @@ def test_build_steps_skips_mcp_gates_when_disabled():
         docs_mode='none',
         workflow_id='wf-1',
         mcp_profile='agentic-memory',
+        work_provider='gitlab',
+        require_work_provider_ready=False,
         enforce_mcp_gates=False,
         mcp_gate_strict=False,
     )
     labels = [str(step['label']) for step in steps]
+    assert labels[0] == 'Work provider readiness'
     assert all(not label.startswith('MCP gate') for label in labels)
+
+
+def test_build_work_provider_command_require_ready():
+    command = run_agentic_workflow._build_work_provider_command(  # noqa: SLF001
+        provider='gitlab',
+        require_ready=True,
+    )
+    assert command[:2] == [run_agentic_workflow.sys.executable, 'scripts/run/run_work_tracking_provider.py']
+    assert '--provider' in command
+    assert 'gitlab' in command
+    assert '--require-ready' in command
+
+
+def test_resolve_work_provider_mismatch_with_profile():
+    root = Path(__file__).resolve().parents[3]
+    with pytest.raises(typer.BadParameter, match='work provider must match MCP profile'):
+        run_agentic_workflow._resolve_work_provider(  # noqa: SLF001
+            'gitlab',
+            mcp_profile='agentic-team',
+            root=root,
+        )
 
 
 def test_write_weekly_metrics_uses_events_and_steps(tmp_path):

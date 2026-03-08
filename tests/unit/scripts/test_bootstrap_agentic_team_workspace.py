@@ -17,12 +17,28 @@ from scripts.ops import bootstrap_agentic_team_workspace as module
 # ============================================================================
 
 
-def test_resolve_youtrack_port_parses_valid_value():
-    assert module._resolve_youtrack_port({'DI_EFFECT_YOUTRACK_PORT': '9090'}) == 9090  # noqa: SLF001
+def test_resolve_work_tracking_port_parses_valid_value():
+    assert (  # noqa: SLF001
+        module._resolve_work_tracking_port(
+            'youtrack',
+            {'DI_EFFECT_YOUTRACK_PORT': '9090'},
+        )
+        == 9090
+    )
 
 
-def test_resolve_youtrack_port_falls_back_on_invalid_value():
-    assert module._resolve_youtrack_port({'DI_EFFECT_YOUTRACK_PORT': 'invalid'}) == 8081  # noqa: SLF001
+def test_resolve_work_tracking_port_falls_back_on_invalid_value():
+    assert (  # noqa: SLF001
+        module._resolve_work_tracking_port(
+            'youtrack',
+            {'DI_EFFECT_YOUTRACK_PORT': 'invalid'},
+        )
+        == 8081
+    )
+
+
+def test_resolve_work_tracking_port_returns_zero_for_non_youtrack():
+    assert module._resolve_work_tracking_port('gitlab', {}) == 0  # noqa: SLF001
 
 
 def test_resolve_curated_skills_prefers_csv():
@@ -66,6 +82,23 @@ def test_load_role_matrix_template_uses_default_when_missing(tmp_path):
     assert isinstance(payload, dict)
     assert 'roles' in payload
     assert 'pm' in payload['roles']
+
+
+def test_apply_role_matrix_provider_overrides_rewrites_tracking_tokens():
+    payload = {
+        'defaults': {'mcp_server_sets': {'coordination': ['work-tracking', 'memory']}},
+        'roles': {
+            'pm': {'required_mcp_servers': ['youtrack', 'di-effect-runbook']},
+            'dev': {'required_mcp_servers': ['gitlab', 'filesystem']},
+        },
+    }
+    rendered = module._apply_role_matrix_provider_overrides(  # noqa: SLF001
+        payload,
+        work_server='gitlab',
+    )
+    assert rendered['defaults']['mcp_server_sets']['coordination'] == ['gitlab', 'memory']
+    assert rendered['roles']['pm']['required_mcp_servers'] == ['gitlab', 'di-effect-runbook']
+    assert rendered['roles']['dev']['required_mcp_servers'] == ['gitlab', 'filesystem']
 
 
 def test_resolve_skill_install_root_prefers_explicit_dest(tmp_path):
