@@ -6,6 +6,7 @@
 
 import json
 import os
+import re
 
 from typer.testing import CliRunner
 
@@ -14,9 +15,15 @@ from di_effect_cli.doctor import scaffold
 from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.commands import graph as graph_command
 
+ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
+
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _plain(text: str) -> str:
+    return ANSI_ESCAPE_RE.sub('', text)
 
 
 def _clear_test_env(monkeypatch):
@@ -32,14 +39,14 @@ def test_config_command_mutually_exclusive():
         ['doctor', 'config', '--script', 'foo.py', '--env-prefix', 'BAR_'],
     )
     assert result.exit_code != 0
-    assert 'mutually exclusive' in result.output
+    assert 'mutually exclusive' in _plain(result.output)
 
 
 def test_config_command_template_set_error():
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'config', '--template', '--set', 'foo=1'])
     assert result.exit_code != 0
-    assert '--set is not supported' in result.output
+    assert '--set is not supported' in _plain(result.output)
 
 
 def test_config_command_invalid_formats():
@@ -49,35 +56,35 @@ def test_config_command_invalid_formats():
         ['doctor', 'config', '--template', '--template-format', 'bad', '--key', 'foo'],
     )
     assert result.exit_code != 0
-    assert 'Invalid template format' in result.output
+    assert 'Invalid template format' in _plain(result.output)
 
     result = CliRunner().invoke(
         app,
         ['doctor', 'config', '--export', '--export-format', 'bad', '--key', 'foo'],
     )
     assert result.exit_code != 0
-    assert 'Invalid export format' in result.output
+    assert 'Invalid export format' in _plain(result.output)
 
 
 def test_init_requires_action():
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['init'])
     assert result.exit_code != 0
-    assert 'Select at least one init action' in result.output
+    assert 'Select at least one init action' in _plain(result.output)
 
 
 def test_init_invalid_template_format():
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['init', '--template-format', 'bad', '--key', 'foo'])
     assert result.exit_code != 0
-    assert 'Invalid template format' in result.output
+    assert 'Invalid template format' in _plain(result.output)
 
 
 def test_init_reserved_plugin_name():
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['init', '--plugin-name', 'doctor'])
     assert result.exit_code != 0
-    assert 'reserved' in result.output.lower()
+    assert 'reserved' in _plain(result.output).lower()
 
 
 def test_init_completions_dry_run(monkeypatch, tmp_path):
@@ -88,7 +95,7 @@ def test_init_completions_dry_run(monkeypatch, tmp_path):
         ['init', '--completions', '--dry-run', '--shell', 'zsh'],
     )
     assert result.exit_code == 0
-    assert 'Would run:' in result.output
+    assert 'Would run:' in _plain(result.output)
 
 
 def test_config_command_template_and_export_are_mutually_exclusive():
@@ -98,7 +105,7 @@ def test_config_command_template_and_export_are_mutually_exclusive():
         ['doctor', 'config', '--template', '--export', '--key', 'foo'],
     )
     assert result.exit_code != 0
-    assert 'mutually exclusive' in result.output
+    assert 'mutually exclusive' in _plain(result.output)
 
 
 def test_config_command_template_rejects_json_and_strict():
@@ -108,14 +115,14 @@ def test_config_command_template_rejects_json_and_strict():
         ['doctor', 'config', '--template', '--json', '--key', 'foo'],
     )
     assert result.exit_code != 0
-    assert '--json cannot be used with --template' in result.output
+    assert '--json cannot be used with --template' in _plain(result.output)
 
     result = CliRunner().invoke(
         app,
         ['doctor', 'config', '--template', '--strict', '--key', 'foo'],
     )
     assert result.exit_code != 0
-    assert '--check is not supported with --template' in result.output
+    assert '--check is not supported with --template' in _plain(result.output)
 
 
 def test_config_command_export_rejects_json():
@@ -125,7 +132,7 @@ def test_config_command_export_rejects_json():
         ['doctor', 'config', '--export', '--json', '--key', 'foo'],
     )
     assert result.exit_code != 0
-    assert '--json cannot be used with --export' in result.output
+    assert '--json cannot be used with --export' in _plain(result.output)
 
 
 def test_config_command_template_success():
@@ -145,7 +152,7 @@ def test_config_command_template_success():
         ],
     )
     assert result.exit_code == 0
-    assert 'Config template generated' in result.output
+    assert 'Config template generated' in _plain(result.output)
 
 
 def test_config_command_export_success_and_strict_failure():
@@ -167,7 +174,7 @@ def test_config_command_export_success_and_strict_failure():
         ],
     )
     assert result.exit_code == 0
-    assert 'alpha' in result.output
+    assert 'alpha' in _plain(result.output)
 
     result = CliRunner().invoke(
         app,
@@ -182,7 +189,7 @@ def test_config_command_export_success_and_strict_failure():
         ],
     )
     assert result.exit_code != 0
-    assert 'Config check failed' in result.output
+    assert 'Config check failed' in _plain(result.output)
 
 
 def test_config_command_strict_no_keys(monkeypatch):
@@ -199,7 +206,7 @@ def test_config_command_strict_no_keys(monkeypatch):
         ],
     )
     assert result.exit_code != 0
-    assert 'Config check failed.' in result.output
+    assert 'Config check failed.' in _plain(result.output)
 
 
 def test_config_command_strict_success(monkeypatch):
@@ -218,7 +225,7 @@ def test_config_command_strict_success(monkeypatch):
         ],
     )
     assert result.exit_code == 0
-    assert 'alpha="ok" (env)' in result.output
+    assert 'alpha="ok" (env)' in _plain(result.output)
 
 
 def test_config_command_strict_json_output(monkeypatch):
@@ -236,14 +243,14 @@ def test_config_command_strict_json_output(monkeypatch):
         ],
     )
     assert result.exit_code != 0
-    assert result.output.lstrip().startswith('{')
+    assert _plain(result.output).lstrip().startswith('{')
 
 
 def test_config_command_template_requires_script_or_key():
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'config', '--template'])
     assert result.exit_code != 0
-    assert 'Template requires --script or --key.' in result.output
+    assert 'Template requires --script or --key.' in _plain(result.output)
 
 
 def test_config_command_template_load_error(tmp_path, monkeypatch):
@@ -259,7 +266,7 @@ def test_config_command_template_load_error(tmp_path, monkeypatch):
         app, ['doctor', 'config', '--template', '--script', str(script_path)]
     )
     assert result.exit_code != 0
-    assert 'boom' in result.output
+    assert 'boom' in _plain(result.output)
 
 
 def test_config_command_template_key_subset(tmp_path, monkeypatch):
@@ -289,8 +296,8 @@ def test_config_command_template_key_subset(tmp_path, monkeypatch):
         ],
     )
     assert result.exit_code == 0
-    assert 'alpha = "one"' in result.output
-    assert 'beta = "two"' not in result.output
+    assert 'alpha = "one"' in _plain(result.output)
+    assert 'beta = "two"' not in _plain(result.output)
 
 
 def test_config_command_config_file_error(tmp_path):
@@ -311,7 +318,7 @@ def test_config_command_config_file_error(tmp_path):
         ],
     )
     assert result.exit_code != 0
-    assert 'Unsupported config file extension' in result.output
+    assert 'Unsupported config file extension' in _plain(result.output)
 
 
 def test_config_command_export_script_error(tmp_path, monkeypatch):
@@ -336,14 +343,14 @@ def test_config_command_export_script_error(tmp_path, monkeypatch):
         ],
     )
     assert result.exit_code != 0
-    assert 'boom' in result.output
+    assert 'boom' in _plain(result.output)
 
 
 def test_init_requires_config_when_no_script(tmp_path):
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['init', '--key', 'alpha'])
     assert result.exit_code != 0
-    assert '--config is required when --script is not provided.' in result.output
+    assert '--config is required when --script is not provided.' in _plain(result.output)
 
 
 def test_init_existing_config_rejected(tmp_path, monkeypatch):
@@ -373,7 +380,7 @@ def test_init_existing_config_rejected(tmp_path, monkeypatch):
         ],
     )
     assert result.exit_code != 0
-    assert 'Config output already exists' in result.output
+    assert 'Config output already exists' in _plain(result.output)
 
 
 def test_init_existing_config_dry_run(tmp_path, monkeypatch):
@@ -404,7 +411,7 @@ def test_init_existing_config_dry_run(tmp_path, monkeypatch):
         ],
     )
     assert result.exit_code == 0
-    assert 'Would overwrite existing config' in result.output
+    assert 'Would overwrite existing config' in _plain(result.output)
 
 
 def test_init_plugin_dry_run_existing_dir(tmp_path, monkeypatch):
@@ -433,7 +440,7 @@ def test_init_plugin_dry_run_existing_dir(tmp_path, monkeypatch):
         ],
     )
     assert result.exit_code == 0
-    assert 'Would overwrite existing plugin directory' in result.output
+    assert 'Would overwrite existing plugin directory' in _plain(result.output)
     assert calls['force'] is True
     assert calls['dry_run'] is True
 
@@ -443,7 +450,7 @@ def test_init_completions_repo_root_missing(monkeypatch):
     cli = doctor_app.build_app()
     result = CliRunner().invoke(cli, ['init', '--completions'])
     assert result.exit_code != 0
-    assert 'Repo root not found' in result.output
+    assert 'Repo root not found' in _plain(result.output)
 
 
 def test_init_completions_subprocess_failure(tmp_path, monkeypatch):
@@ -475,7 +482,7 @@ def test_init_script_load_error(tmp_path, monkeypatch):
         ['init', '--script', str(script_path), '--config', '-'],
     )
     assert result.exit_code != 0
-    assert 'boom' in result.output
+    assert 'boom' in _plain(result.output)
 
 
 def test_init_template_requires_script_or_key(tmp_path):
@@ -483,7 +490,7 @@ def test_init_template_requires_script_or_key(tmp_path):
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['init', '--config', str(config_path)])
     assert result.exit_code != 0
-    assert 'Template requires --script or --key.' in result.output
+    assert 'Template requires --script or --key.' in _plain(result.output)
 
 
 def test_init_template_key_subset(tmp_path, monkeypatch):
@@ -514,8 +521,8 @@ def test_init_template_key_subset(tmp_path, monkeypatch):
         ],
     )
     assert result.exit_code == 0
-    assert 'alpha = "one"' in result.output
-    assert 'beta = "two"' not in result.output
+    assert 'alpha = "one"' in _plain(result.output)
+    assert 'beta = "two"' not in _plain(result.output)
 
 
 def test_init_default_output_path_dry_run(tmp_path, monkeypatch):
@@ -535,8 +542,8 @@ def test_init_default_output_path_dry_run(tmp_path, monkeypatch):
     cli = doctor_app.build_app()
     result = CliRunner().invoke(cli, ['init', '--script', str(script_path), '--dry-run'])
     assert result.exit_code == 0
-    assert 'Planned:' in result.output
-    assert 'var' in result.output
+    assert 'Planned:' in _plain(result.output)
+    assert 'var' in _plain(result.output)
 
 
 def test_init_writes_config_file(tmp_path, monkeypatch):
@@ -560,7 +567,7 @@ def test_init_writes_config_file(tmp_path, monkeypatch):
     )
     assert result.exit_code == 0
     assert output_path.exists()
-    assert 'Created:' in result.output
+    assert 'Created:' in _plain(result.output)
 
 
 def test_init_writes_config_to_stdout(tmp_path, monkeypatch):
@@ -582,7 +589,7 @@ def test_init_writes_config_to_stdout(tmp_path, monkeypatch):
         ['init', '--script', str(script_path), '--config', '-'],
     )
     assert result.exit_code == 0
-    assert 'Config template generated' in result.output
+    assert 'Config template generated' in _plain(result.output)
 
 
 def test_init_plugin_creates_files(tmp_path):
@@ -594,7 +601,7 @@ def test_init_plugin_creates_files(tmp_path):
     )
     assert result.exit_code == 0
     assert (plugin_dir / 'pyproject.toml').exists()
-    assert 'Created:' in result.output
+    assert 'Created:' in _plain(result.output)
 
 
 def test_format_command_allowlisted_json(tmp_path, monkeypatch):
@@ -611,7 +618,7 @@ def test_format_command_allowlisted_json(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = json.loads(_plain(result.output))
     assert payload['path'] == 'resources/locks/format-compliance.baseline.json'
     assert payload['recommended_format'] == 'json'
     assert payload['policy_status'] == 'ok'
@@ -632,7 +639,7 @@ def test_format_command_strict_json_violation(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json', '--strict'],
     )
     assert result.exit_code == 1
-    payload = json.loads(result.output)
+    payload = json.loads(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'toml'
     assert 'JSON allowlist violation' in payload['violations'][0]
@@ -652,7 +659,7 @@ def test_format_command_yaml_violation(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = json.loads(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'yaml'
     assert any('only allowed under' in item for item in payload['violations'])
@@ -673,7 +680,7 @@ def test_format_command_disallowed_json(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = json.loads(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'toml'
     assert payload['violations'] == ['Use .config/ci/test-impact-map.toml instead.']
@@ -694,7 +701,7 @@ def test_format_command_schema_json_allowed(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = json.loads(_plain(result.output))
     assert payload['policy_status'] == 'ok'
     assert payload['recommended_format'] == 'json'
     assert 'schema' in payload['rationale']
@@ -714,7 +721,7 @@ def test_format_command_lock_path_recommends_json(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = json.loads(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'json'
     assert payload['next_steps'][0].startswith('Migrate to TOML or move under an allowlisted')
@@ -734,7 +741,7 @@ def test_format_command_test_path_recommends_json(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = json.loads(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'json'
 
@@ -751,7 +758,7 @@ def test_format_command_no_repo_root_defaults(monkeypatch, tmp_path):
         ['doctor', 'format', '--path', str(target.name), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = json.loads(_plain(result.output))
     assert payload['extension'] == ''
     assert payload['policy_status'] == 'ok'
     assert payload['recommended_format'] == 'toml'
@@ -883,4 +890,5 @@ def test_init_completions_success(tmp_path, monkeypatch):
         ['init', '--completions', '--completions-output', str(tmp_path / 'out')],
     )
     assert result.exit_code == 0
-    assert 'Completions written to' in result.output
+    assert 'Completions written to' in _plain(result.output)
+

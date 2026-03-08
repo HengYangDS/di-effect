@@ -5,15 +5,22 @@
 # ============================================================================
 
 import json
+import re
 
 from typer.testing import CliRunner
 
 from di_effect_cli.doctor import app as doctor_app
 from di_effect_cli.doctor.commands import plan as plan_command
 
+ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
+
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _plain(text: str) -> str:
+    return ANSI_ESCAPE_RE.sub('', text)
 
 
 def test_plan_command_import_with_factory_rejected():
@@ -23,7 +30,7 @@ def test_plan_command_import_with_factory_rejected():
         ['doctor', 'plan', '--import', '-', '--factory', 'demo:build'],
     )
     assert result.exit_code != 0
-    assert '--import cannot be combined with --factory' in result.output
+    assert '--import cannot be combined with --factory' in _plain(result.output)
 
 
 def test_plan_command_import_with_prune_rejected(tmp_path):
@@ -35,7 +42,7 @@ def test_plan_command_import_with_prune_rejected(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--prune'],
     )
     assert result.exit_code != 0
-    assert '--import cannot be combined with --factory' in result.output
+    assert '--import cannot be combined with --factory' in _plain(result.output)
 
 
 def test_plan_command_import_with_prune_strict_rejected(tmp_path):
@@ -47,7 +54,7 @@ def test_plan_command_import_with_prune_strict_rejected(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--prune-strict'],
     )
     assert result.exit_code != 0
-    assert '--import cannot be combined with --factory' in result.output
+    assert '--import cannot be combined with --factory' in _plain(result.output)
 
 
 def test_plan_command_invalid_filter(tmp_path):
@@ -59,7 +66,7 @@ def test_plan_command_invalid_filter(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--filter', 'bad'],
     )
     assert result.exit_code != 0
-    assert 'Invalid plan filter' in result.output
+    assert 'Invalid plan filter' in _plain(result.output)
 
 
 def test_plan_command_import_invalid_json(tmp_path):
@@ -71,7 +78,7 @@ def test_plan_command_import_invalid_json(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot)],
     )
     assert result.exit_code != 0
-    assert 'Invalid JSON in plan snapshot' in result.output
+    assert 'Invalid JSON in plan snapshot' in _plain(result.output)
 
 
 def test_plan_command_negative_limit(tmp_path):
@@ -83,7 +90,7 @@ def test_plan_command_negative_limit(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--limit', '-1'],
     )
     assert result.exit_code != 0
-    assert '--limit must be non-negative' in result.output
+    assert '--limit must be non-negative' in _plain(result.output)
 
 
 def test_plan_command_limit_slices_output(tmp_path):
@@ -98,7 +105,7 @@ def test_plan_command_limit_slices_output(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--limit', '0'],
     )
     assert result.exit_code == 0
-    assert 'No cached plans.' in result.output
+    assert 'No cached plans.' in _plain(result.output)
 
 
 def test_plan_command_strict_non_json(tmp_path):
@@ -110,7 +117,7 @@ def test_plan_command_strict_non_json(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--check'],
     )
     assert result.exit_code == 1
-    assert 'Plan cache check failed.' in result.output
+    assert 'Plan cache check failed.' in _plain(result.output)
 
 
 def test_plan_command_export_stdout(tmp_path):
@@ -122,7 +129,7 @@ def test_plan_command_export_stdout(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--export', '-', '--json'],
     )
     assert result.exit_code == 0
-    assert '"plans"' in result.output
+    assert '"plans"' in _plain(result.output)
 
 
 def test_plan_command_export_stdout_no_json(tmp_path):
@@ -134,7 +141,7 @@ def test_plan_command_export_stdout_no_json(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--export', '-'],
     )
     assert result.exit_code == 0
-    assert '"plans"' in result.output
+    assert '"plans"' in _plain(result.output)
 
 
 def test_plan_command_prune_strict_json(monkeypatch):
@@ -172,4 +179,5 @@ def test_plan_command_strict_json_exit(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--json', '--check'],
     )
     assert result.exit_code == 1
-    assert '"plans"' in result.output
+    assert '"plans"' in _plain(result.output)
+

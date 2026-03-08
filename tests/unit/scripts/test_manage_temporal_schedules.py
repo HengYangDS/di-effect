@@ -6,6 +6,8 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from scripts.maintenance import manage_temporal_schedules as module
 
 # ============================================================================
@@ -76,6 +78,14 @@ def test_execute_returns_temporalio_unavailable(monkeypatch):
 
 
 def test_build_temporal_schedule_sets_workflow_id():
+    if (
+        module.Schedule is None
+        or module.ScheduleActionStartWorkflow is None
+        or module.ScheduleSpec is None
+        or module.ScheduleIntervalSpec is None
+        or module.ScheduleState is None
+    ):
+        pytest.skip('temporalio schedule types unavailable')
     args = _args()
     spec = {'job_name': 'dirty_poll', 'every_minutes': 10, 'command': ['python', '-m', 'x']}
     schedule = module._build_temporal_schedule(args=args, spec=spec)  # noqa: SLF001

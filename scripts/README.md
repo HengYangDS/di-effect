@@ -130,7 +130,7 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   fallback when available; default pipeline: `.config/ci/gitlab-ci.local.yml`).
 - `scripts/run/run_ci_emulators.py`: unified readiness gate + executor for `act` and
   `gitlab-ci-local` lanes (`--mode check|github|gitlab|both`).
-  Multi-version tox lane uses `.config/ci/act.local.matrix.yml` and
+  Multi-version compatibility lane uses `.config/ci/act.local.matrix.yml` and
   `.config/ci/gitlab-ci.local.matrix.yml`.
 - `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to
   run the quant daily E2E; use `--env-file` to load integration env; use `--evidence-tag <tag>` to

@@ -209,7 +209,7 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 
 - Matrix jobs (py36-py313) run a fast test pass to enforce compatibility.
 - Local matrix emulator templates (`act.local.matrix.yml`, `gitlab-ci.local.matrix.yml`) execute
-  `tox -e pyXY --skip-missing-interpreters false` per Python version to guarantee tox coverage even
-  when the default Docker runtime image is single-version (`python:3.12-slim`).
+  `python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail` per Python version to align
+  with hosted compatibility matrix behavior.
 - GitLab template assumes Linux container runners; use custom runners when adding Windows/macOS jobs.
 - Policy jobs include the IDE sync check (SSOT-29) against `.config/ide/pycharm`.

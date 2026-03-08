@@ -22,5 +22,4 @@ python_compat_matrix:
       python -m pip install --upgrade pip
     fi
   - python -m pip install -r .config/requirements/requirements-dev.txt
-  - export TOX_ENV="py$(echo "${PYTHON_VERSION}" | tr -d '.')"
-  - python -m tox -e "${TOX_ENV}" --skip-missing-interpreters false
+  - python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
