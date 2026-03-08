@@ -63,8 +63,8 @@
 - `scripts/maintenance/plan_ty_debt_waves.py`
 - `scripts/maintenance/run_diff_validation.py`
 - `scripts/maintenance/run_local_scheduler.py`
-- `scripts/maintenance/run_p0_p13_rollout.py`
-- `scripts/maintenance/run_p0_p6_rollout.py`
+- `scripts/maintenance/run_autonomy_full_rollout.py`
+- `scripts/maintenance/run_autonomy_foundation_rollout.py`
 - `scripts/maintenance/run_single_agent_orchestrator.py`
 - `scripts/maintenance/run_temporal_worker.py`
 - `scripts/run/run_ci_emulators.py`

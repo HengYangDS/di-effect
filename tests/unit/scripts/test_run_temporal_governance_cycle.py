@@ -11,10 +11,16 @@ from scripts.maintenance import run_temporal_governance_cycle as module
 # ============================================================================
 
 
-def test_phase_commands_cover_p1_to_p5_for_unattended_profile():
+def test_phase_commands_cover_temporal_governance_cycle_phases_for_unattended_profile():
     commands = module._phase_commands(profile='unattended')  # noqa: SLF001
     phases = {str(row['phase']) for row in commands}
-    assert phases == {'P1', 'P2', 'P3', 'P4', 'P5'}
+    assert phases == {
+        'governance_bootstrap',
+        'runtime_resilience',
+        'temporal_capacity',
+        'observability',
+        'governance_reporting',
+    }
     assert any(row['label'] == 'check temporal runtime governance' for row in commands)
     assert any(row['label'] == 'generate temporal capacity report' for row in commands)
     assert any(row['label'] == 'capture runtime process inventory' for row in commands)

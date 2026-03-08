@@ -141,7 +141,8 @@ def _run(args: SimpleNamespace) -> int:
     return 0 if not failed else 1
 
 
-def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:`r`n    """Return autonomy foundation rollout command sequence."""
+def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
+    """Return autonomy foundation rollout command sequence."""
     python = sys.executable
     compose_exec_runtime = [
         'docker',

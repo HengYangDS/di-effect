@@ -134,7 +134,8 @@ def _run(args: SimpleNamespace) -> int:
     return 0 if not failed else 1
 
 
-def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:`r`n    """Return autonomy full rollout command sequence."""
+def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
+    """Return autonomy full rollout command sequence."""
     python = sys.executable
     compose_exec_runtime = [
         'docker',
@@ -202,7 +203,9 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:`r`n    """Return 
         '--max-sources',
         '5' if fast else '20',
     ]
-    base = _base_commands(runtime_matrix_command=runtime_matrix_command, tox_matrix_command=tox_matrix_command)
+    base = _base_commands(
+        runtime_matrix_command=runtime_matrix_command, tox_matrix_command=tox_matrix_command
+    )
     return [
         *base,
         {
@@ -328,7 +331,9 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:`r`n    """Return 
     ]
 
 
-def _base_commands(`r`n    *, runtime_matrix_command: Sequence[str], tox_matrix_command: Sequence[str]`r`n) -> List[Dict[str, object]]:
+def _base_commands(
+    *, runtime_matrix_command: Sequence[str], tox_matrix_command: Sequence[str]
+) -> List[Dict[str, object]]:
     """Return shared autonomy foundation command set."""
     python = sys.executable
     return [

@@ -1,4 +1,4 @@
-# Temporal P1-P5 Rollout Shortest Path
+# Temporal Temporal governance shortest path Rollout Shortest Path
 
 ## Date
 
@@ -28,7 +28,7 @@
 
 ## Spec Delta
 
-- Rollout orchestration now has a canonical shortest path (`p1-p5-rollout`) aligned to
+- Rollout orchestration now has a canonical shortest path (`rollout-temporal-shortest-path`) aligned to
   Temporal-only runtime ownership and Docker-first execution boundary.
 - Capacity and observability artifacts are promoted to first-class rollout outputs in P3/P4.
 
@@ -41,4 +41,4 @@
   `tests/unit/scripts/test_capture_runtime_process_inventory.py`
   `tests/unit/scripts/test_generate_temporal_capacity_report.py`
   `tests/unit/scripts/test_run_temporal_governance_cycle.py -q`
-- `just p1-temporal-governance` (policy + Temporal runtime governance gate)
+- `just rollout-temporal-governance` (policy + Temporal runtime governance gate)

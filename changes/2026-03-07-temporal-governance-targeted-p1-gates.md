@@ -8,7 +8,7 @@
 
 ## Summary
 
-- Replaced P1 full-policy invocation in the Temporal P1-P5 rollout with targeted governance checks.
+- Replaced P1 full-policy invocation in the Temporal Temporal governance shortest path rollout with targeted governance checks.
 - Kept strict Temporal-only guardrails while removing unrelated module-layout
   turbulence from rollout critical path.
 - P1 now enforces:
@@ -29,12 +29,12 @@
 
 ## Spec Delta
 
-- Temporal P1-P5 shortest-path rollout now uses explicit targeted governance
+- Temporal Temporal governance shortest path shortest-path rollout now uses explicit targeted governance
   checks instead of full policy gate fan-out.
 
 ---
 
 ## Validation
 
-- `just p1-temporal-governance`
+- `just rollout-temporal-governance`
 - `python -m scripts.maintenance.run_temporal_governance_cycle --profile unattended`

@@ -507,8 +507,8 @@ Full script file list:
 - `scripts/maintenance/run_autonomous_if_dirty.py`
 - `scripts/maintenance/run_destructive_refactor_lane.py`
 - `scripts/maintenance/run_diff_validation.py`
-- `scripts/maintenance/run_p0_p13_rollout.py`
-- `scripts/maintenance/run_p0_p6_rollout.py`
+- `scripts/maintenance/run_autonomy_full_rollout.py`
+- `scripts/maintenance/run_autonomy_foundation_rollout.py`
 - `scripts/maintenance/run_single_agent_orchestrator.py`
 - `scripts/maintenance/run_temporal_worker.py`
 - `scripts/maintenance/scaffold_creative_mode.py`

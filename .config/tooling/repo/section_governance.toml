@@ -45,14 +45,16 @@ min_section_blocks = 8
 required_sections = [
   "Justfile",
   "Quality Gates",
-  "P0-P6 Rollout Lanes",
-  "P7-P13 Evolution Lanes",
+  "Temporal Governance Shortest Path",
+  "Autonomy Foundation Rollout Lanes",
+  "Autonomy Evolution Rollout Lanes",
 ]
 section_order = [
   "Justfile",
   "Quality Gates",
-  "P0-P6 Rollout Lanes",
-  "P7-P13 Evolution Lanes",
+  "Temporal Governance Shortest Path",
+  "Autonomy Foundation Rollout Lanes",
+  "Autonomy Evolution Rollout Lanes",
 ]
 
 [[profiles]]

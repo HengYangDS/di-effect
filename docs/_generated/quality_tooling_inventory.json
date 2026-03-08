@@ -675,72 +675,72 @@
       {
         "commands": [
           {
-            "command": "just p0-p6-rollout",
+            "command": "just rollout-autonomy-foundation",
             "tool": "just"
           },
           {
-            "command": "just p7-single-agent-planning",
+            "command": "just rollout-autonomy-agent-planning",
             "tool": "just"
           },
           {
-            "command": "just p8-runtime-lifecycle-hardening",
+            "command": "just rollout-autonomy-runtime-hardening",
             "tool": "just"
           },
           {
-            "command": "just p9-format-governance",
+            "command": "just rollout-autonomy-format-governance",
             "tool": "just"
           },
           {
-            "command": "just p10-ci-parity-hardening",
+            "command": "just rollout-autonomy-ci-parity-hardening",
             "tool": "just"
           },
           {
-            "command": "just p11-learning-memory-loop",
+            "command": "just rollout-autonomy-memory-learning",
             "tool": "just"
           },
           {
-            "command": "just p12-task-sync-loop",
+            "command": "just rollout-autonomy-task-sync",
             "tool": "just"
           },
           {
-            "command": "just p13-convergence-gate",
+            "command": "just rollout-autonomy-convergence-gate",
             "tool": "just"
           }
         ],
-        "name": "p0-p13-rollout"
+        "name": "rollout-autonomy-full"
       },
       {
         "commands": [
           {
-            "command": "just p0-baseline",
+            "command": "just rollout-autonomy-baseline",
             "tool": "just"
           },
           {
-            "command": "just p1-opportunity-discovery",
+            "command": "just rollout-autonomy-opportunity-discovery",
             "tool": "just"
           },
           {
-            "command": "just p2-destructive-lane-sync",
+            "command": "just rollout-autonomy-refactor-sync",
             "tool": "just"
           },
           {
-            "command": "just p3-architecture-abstraction",
+            "command": "just rollout-autonomy-architecture-abstraction",
             "tool": "just"
           },
           {
-            "command": "just p4-runtime-and-matrix",
+            "command": "just rollout-autonomy-runtime-matrix",
             "tool": "just"
           },
           {
-            "command": "just p5-learning-loop",
+            "command": "just rollout-autonomy-learning-loop",
             "tool": "just"
           },
           {
-            "command": "just p6-governance-consistency",
+            "command": "just rollout-autonomy-governance-consistency",
             "tool": "just"
           }
         ],
-        "name": "p0-p6-rollout"
+        "name": "rollout-autonomy-foundation"
       },
       {
         "commands": [
@@ -753,7 +753,7 @@
             "tool": "scripts.maintenance.sync_refactor_opportunity_tasks"
           }
         ],
-        "name": "p2-destructive-lane-sync"
+        "name": "rollout-autonomy-refactor-sync"
       },
       {
         "commands": [
@@ -770,7 +770,7 @@
             "tool": "scripts.maintenance.sync_skill_evolution_tasks"
           }
         ],
-        "name": "p5-learning-loop"
+        "name": "rollout-autonomy-learning-loop"
       },
       {
         "commands": [
@@ -795,7 +795,7 @@
             "tool": "just"
           }
         ],
-        "name": "p6-governance-consistency"
+        "name": "rollout-autonomy-governance-consistency"
       },
       {
         "commands": [
@@ -824,7 +824,7 @@
             "tool": "scripts.checks.check_no_shims_or_deprecated"
           }
         ],
-        "name": "p9-format-governance"
+        "name": "rollout-autonomy-format-governance"
       },
       {
         "commands": [

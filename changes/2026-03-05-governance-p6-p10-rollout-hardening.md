@@ -24,7 +24,7 @@
   - `scripts/maintenance/generate_governance_scorecard.py`
 - Updated orchestration:
   - `justfile` P6/P9/P10 lanes and quality-gate recipes.
-  - `scripts/maintenance/run_p0_p13_rollout.py`
+  - `scripts/maintenance/run_autonomy_full_rollout.py`
   - `scripts/run/run_policy.py`
 
 ---
@@ -36,5 +36,5 @@
 - `python -m pytest --no-cov -q tests/unit/scripts/test_generate_governance_mapping.py`
 - `python -m pytest --no-cov -q tests/unit/scripts/test_generate_governance_weekly_report.py`
 - `python -m pytest --no-cov -q tests/unit/scripts/test_generate_governance_scorecard.py`
-- `python -m pytest --no-cov -q tests/unit/scripts/test_check_config_layout.py tests/unit/scripts/test_run_p0_p13_rollout.py`
+- `python -m pytest --no-cov -q tests/unit/scripts/test_check_config_layout.py tests/unit/scripts/test_run_autonomy_full_rollout.py`
 - `python -m scripts.run.run_policy --mode full`

@@ -19,7 +19,7 @@
 ## Impacted Modules
 
 - `scripts/checks/check_cli_smoke.py`
-- `scripts/maintenance/run_p0_p6_rollout.py`
+- `scripts/maintenance/run_autonomy_foundation_rollout.py`
 - `scripts/checks/check_config_layout.py`
 - `tests/unit/scripts/test_check_cli_smoke.py`
 - `tests/unit/scripts/test_check_config_layout.py`
@@ -44,7 +44,7 @@
 ## Validation
 
 - `python -m pytest tests/unit/scripts/test_check_cli_smoke.py`
-  `tests/unit/scripts/test_run_p0_p6_rollout.py`
+  `tests/unit/scripts/test_run_autonomy_foundation_rollout.py`
   `tests/unit/scripts/test_run_tox_docker_matrix.py -q -o addopts=''`
 - `python -m pytest tests/unit/scripts/test_check_config_layout.py -q -o addopts=''`
 - `python -m scripts.checks.check_config_layout`

@@ -21,7 +21,7 @@
 ## Impacted Modules
 
 - `scripts/maintenance/manage_autonomy_service.py`
-- `scripts/maintenance/run_p0_p6_rollout.py`
+- `scripts/maintenance/run_autonomy_foundation_rollout.py`
 - `tests/unit/scripts/test_process_lifecycle.py`
 - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
 
@@ -50,7 +50,7 @@
   - `tests/unit/scripts/test_manage_autonomy_service.py::test_inspect_windows_scheduler_tasks_detects_prefixed_entries`
   - `tests/unit/scripts/test_process_lifecycle.py::test_pid_is_alive_returns_false_after_process_exit`
 - Policy gate rerun after spec-delta note addition.
-- Full `run_p0_p6_rollout --fast --keep-going` rerun.
+- Full `run_autonomy_foundation_rollout --fast --keep-going` rerun.
 
 ---
 
