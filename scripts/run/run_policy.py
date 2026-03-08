@@ -936,6 +936,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['scripts'],
         ),
         _make_step(
+            'Check tracked backup/residual artifacts',
+            [sys.executable, 'scripts/checks/check_no_backup_artifacts.py'],
+            requires=['text'],
+        ),
+        _make_step(
             'Check Bandit security',
             [sys.executable, '-m', 'scripts.run.run_bandit'],
             requires=['packages'],

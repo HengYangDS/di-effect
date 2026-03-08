@@ -1,0 +1,43 @@
+"""Tests for scripts.maintenance.run_p0_p7_rollout."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from scripts.maintenance import run_p0_p7_rollout
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_phase_commands_include_all_p0_p7_phases():
+    commands = run_p0_p7_rollout._phase_commands(fast=False)  # noqa: SLF001
+    phases = {str(row['phase']) for row in commands}
+    assert phases == {'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'}
+    provider = next(row for row in commands if row['label'] == 'provider boundary gate')
+    assert '--require-ready' in provider['command']
+
+
+def test_phase_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection_sentinel():
+    commands = run_p0_p7_rollout._phase_commands(fast=True)  # noqa: SLF001
+    provider = next(row for row in commands if row['label'] == 'provider boundary gate')
+    host_reject = next(row for row in commands if row['label'] == 'host docker-gate rejection sentinel')
+    docos = next(row for row in commands if row['label'] == 'docos rollout check lane')
+    assert '--require-ready' not in provider['command']
+    assert host_reject['expected_exit_codes'] == [1]
+    assert docos['expected_exit_codes'] == [0, 1]
+
+
+def test_phase_status_reports_green_and_red():
+    phases = run_p0_p7_rollout._phase_status(  # noqa: SLF001
+        [
+            {'phase': 'P0', 'ok': True},
+            {'phase': 'P0', 'ok': True},
+            {'phase': 'P1', 'ok': False},
+        ]
+    )
+    assert phases['P0']['status'] == 'green'
+    assert phases['P0']['failed_steps'] == 0
+    assert phases['P1']['status'] == 'red'
+    assert phases['P1']['failed_steps'] == 1

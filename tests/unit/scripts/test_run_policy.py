@@ -577,3 +577,8 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
         run_policy.sys.executable,
         'scripts/checks/check_agentic_workflow_summary_contract.py',
     ]
+    backup_step = by_label['Check tracked backup/residual artifacts']
+    assert backup_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_no_backup_artifacts.py',
+    ]

@@ -68,6 +68,7 @@ model for human plus multi-agent collaboration.
 - [P1 Provider Boundary Productionization Plan](07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md)
 - [P2 GitLab-First Control Plane Lock Plan](08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md)
 - [P1/P2 Acceptance Gate Catalog](09_P1_P2_ACCEPTANCE_GATE_CATALOG.md)
+- [P0-P7 Autonomous Orchestration Protocol](10_P0_P7_AUTONOMOUS_ORCHESTRATION_PROTOCOL.md)
 
 ---
 

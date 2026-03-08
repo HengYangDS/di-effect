@@ -59,7 +59,11 @@ python scripts/run/run_work_tracking_provider.py --provider gitlab --require-rea
 python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
 python scripts/ops/capture_rollout_checkpoint.py --phase <phase-id> --next-action "<next-action>"
+python -m scripts.maintenance.run_p0_p7_rollout --fast
 ```
+
+Automation contract:
+[P0-P7 Autonomous Orchestration Protocol](10_P0_P7_AUTONOMOUS_ORCHESTRATION_PROTOCOL.md)
 
 ---
 
