@@ -14,6 +14,7 @@ import re
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Match
 from typing import Optional
 from typing import Tuple
 from typing import cast
@@ -342,7 +343,7 @@ def _expand_env_value(value: str) -> str:
     if not value:
         return value
 
-    def _replace(match: re.Match[str]) -> str:
+    def _replace(match: Match[str]) -> str:
         groups = match.groups()
         name = groups[0] or groups[1] or groups[2]
         if not name:

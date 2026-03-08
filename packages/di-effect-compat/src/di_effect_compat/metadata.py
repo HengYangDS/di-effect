@@ -9,7 +9,6 @@ Boundary: No network or installation operations.
 # Imports
 # ============================================================================
 
-from importlib import import_module
 from inspect import signature
 from typing import Any
 from typing import Callable
@@ -45,7 +44,7 @@ def _load_metadata_symbols() -> Tuple[Any, Type[BaseException], Callable[..., An
         return cast(Any, stdlib_metadata), package_not_found_error, entry_points
     except (ImportError, AttributeError, ValueError, TypeError):
         try:
-            backport_metadata = import_module('importlib_metadata')
+            import importlib_metadata as backport_metadata
         except ImportError as exc:
             raise ImportError('importlib-metadata is required on Python < 3.10') from exc
         package_not_found_error = cast(

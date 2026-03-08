@@ -114,7 +114,7 @@ def test_collect_issues_passes_for_minimal_boundary(tmp_path: Path):
                 '',
             ]
         )
-    (tmp_path / 'justfile').write_text('\n'.join(just_lines), encoding='utf-8', newline='\n')
+    (tmp_path / 'justfile').write_text('\n'.join(just_lines), encoding='utf-8')
 
     (tmp_path / '.githooks' / 'pre-commit').write_text(
         '\n'.join(
