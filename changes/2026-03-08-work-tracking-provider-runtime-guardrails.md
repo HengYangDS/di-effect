@@ -3,7 +3,7 @@ id: CHG-20260308-work-tracking-provider-runtime-guardrails
 status: draft
 owner: architecture-committee
 date: 2026-03-08
-summary: Add work-tracking provider policy/runtime helpers and checkpoint capture script for cross-dialog recovery.
+summary: Add work-tracking provider guardrails, workflow/bootstrap integration, and checkpoint capture for cross-dialog recovery.
 links:
   decision: decisions/0006-enterprise-agentic-control-plane.md
   spec: specs/0007-enterprise-agentic-collaboration-platform.md
@@ -19,8 +19,8 @@ ssot_refs:
 
 ## Summary
 
-Introduce runtime guardrails for work-tracking provider selection and add an explicit rollout checkpoint
-capture script for cross-dialog execution recovery.
+Introduce runtime guardrails for work-tracking provider selection, integrate provider preflight into
+bootstrap/workflow execution, and add explicit rollout checkpoint capture for cross-dialog recovery.
 
 
 ---
@@ -41,6 +41,9 @@ capture script for cross-dialog execution recovery.
 - Add `scripts/run/run_work_tracking_provider.py` for operator visibility.
 - Add `scripts/ops/capture_rollout_checkpoint.py` and unit coverage.
 - Update MCP assembly work_tracking mapping for `gitlab-first` without server conflict.
+- Refactor `bootstrap_agentic_team_workspace` into provider-aware startup/guidance flow.
+- Add work-provider readiness preflight step to `run_agentic_workflow`.
+- Sync runbook/quality inventory generated docs for new scripts and updated descriptions.
 
 
 ---
@@ -64,6 +67,7 @@ capture script for cross-dialog execution recovery.
 - Adds policy/runtime implementation details for the provider boundary defined by
   `specs/0007-enterprise-agentic-collaboration-platform.md`.
 - Adds checkpoint capture execution contract to support cross-dialog continuity protocol.
+- Enforces MCP-profile/work-provider consistency during agentic workflow startup.
 
 
 ---
@@ -99,11 +103,19 @@ capture script for cross-dialog execution recovery.
   - `tests/unit/di_effect_tooling/test_mcp_assembly.py`
   - `tests/unit/di_effect_tooling/test_work_tracking_policy.py`
   - `tests/unit/di_effect_tooling/test_work_tracking_provider.py`
+  - `tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`
+  - `tests/unit/scripts/test_run_agentic_workflow.py`
   - `tests/unit/scripts/test_capture_rollout_checkpoint.py`
   - `tests/unit/scripts/test_run_work_tracking_provider.py`
 - Governance checks:
   - `python -m scripts.checks.check_execution_boundary`
   - `python -m scripts.checks.check_section_governance --check`
+  - `python -m scripts.checks.check_policy_ssot_guard`
+  - `python -m scripts.checks.check_mcp_render_contract`
+  - `python -m scripts.checks.check_config_layout`
+- Runtime smoke:
+  - `python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab --skip-work-tracking --skip-install-mcp --skip-mcp-gates --skip-role-matrix --dry-run`
+  - `python scripts/run/run_agentic_workflow.py --help`
 
 
 ---
