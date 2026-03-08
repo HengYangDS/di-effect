@@ -305,7 +305,7 @@ Rules:
 | DOC-GUIDE-038 | guides/reference/13_FORMAT_SELECTION_GUIDE.md                                                                                         | Guide  | Active | Format selection guide                           |
 | DOC-GUIDE-169 | guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE.md                                                                                  | Guide  | Active | Resource URI migration notice                    |
 | DOC-GUIDE-170 | guides/reference/15_HAOS_DECP_UNIFIED.md                                                                                              | Guide  | Active | HAOS + DECP unified operating model              |
-| DOC-GUIDE-171 | guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT.md                                                                                                  | Guide  | Active | Autonomy foundation rollout execution guidance                 |
+| DOC-GUIDE-171 | guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT.md                                                                                    | Guide  | Active | Autonomy foundation rollout execution guidance   |
 | DOC-GUIDE-172 | guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md                                                                                | Guide  | Active | First-principles governance operating model      |
 | DOC-GUIDE-173 | guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md                                                                                | Guide  | Active | Decision-focused governance summary              |
 | DOC-GUIDE-174 | guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md                                                                        | Guide  | Active | Governance rollout execution and closure runbook |
@@ -737,51 +737,54 @@ Rules:
 
 ### Planning
 
-| Doc ID       | Path                                                                                  | Role     | Status | Notes                   |
-| ------------ | ------------------------------------------------------------------------------------- | -------- | ------ | ----------------------- |
-| DOC-PLAN-001 | planning/00/01_ECOSYSTEM_PLAN.md                                                      | Plan     | Active |                         |
-| DOC-PLAN-002 | planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md                                            | Plan     | Active |                         |
-| DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md                                               | Plan     | Active |                         |
-| DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md                                               | Plan     | Active |                         |
-| DOC-PLAN-005 | planning/README.md                                                                    | Index    | Active |                         |
-| DOC-PLAN-006 | planning/00/05_ECOSYSTEM_PLAN_APPENDIX.md                                             | Appendix | Active | Ecosystem plan appendix |
-| DOC-PLAN-007 | planning/01/01_IR_EXECUTION_PLAN.md                                                   | Plan     | Active | IR execution plan       |
-| DOC-PLAN-008 | planning/00/01_ECOSYSTEM_PLAN/01_1_EXECUTIVE_SUMMARY.md                               | Plan     | Active |                         |
-| DOC-PLAN-009 | planning/00/01_ECOSYSTEM_PLAN/02_2_GOALS.md                                           | Plan     | Active |                         |
-| DOC-PLAN-010 | planning/00/01_ECOSYSTEM_PLAN/03_3_NON_GOALS.md                                       | Plan     | Active |                         |
-| DOC-PLAN-011 | planning/00/01_ECOSYSTEM_PLAN/04_4_ALIGNMENT_WITH_FINAL_DESIGN_SSOT.md                | Plan     | Active |                         |
-| DOC-PLAN-012 | planning/00/01_ECOSYSTEM_PLAN/05_5_CORE_ARCHITECTURE_OVERVIEW.md                      | Plan     | Active |                         |
-| DOC-PLAN-013 | planning/00/01_ECOSYSTEM_PLAN/06_6_CORE_SCOPE_DI_EFFECT_CORE.md                       | Plan     | Active |                         |
-| DOC-PLAN-014 | planning/00/01_ECOSYSTEM_PLAN/07_7_CORE_DEPENDENCY_POLICY.md                          | Plan     | Active |                         |
-| DOC-PLAN-015 | planning/00/01_ECOSYSTEM_PLAN/08_8_STDLIB_SCOPE_DI_EFFECT_STDLIB.md                   | Plan     | Active |                         |
-| DOC-PLAN-016 | planning/00/01_ECOSYSTEM_PLAN/09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md               | Plan     | Active |                         |
-| DOC-PLAN-017 | planning/00/01_ECOSYSTEM_PLAN/10_OBSERVABILITY_PACKAGE_DETAIL.md                      | Plan     | Active |                         |
-| DOC-PLAN-018 | planning/00/01_ECOSYSTEM_PLAN/11_TESTING_PACKAGE_DETAIL.md                            | Plan     | Active |                         |
-| DOC-PLAN-019 | planning/00/01_ECOSYSTEM_PLAN/12_FUNCTIONAL_AND_DATA_PACKAGE_DETAIL.md                | Plan     | Active |                         |
-| DOC-PLAN-020 | planning/00/01_ECOSYSTEM_PLAN/13_MONOREPO_LAYOUT.md                                   | Plan     | Active |                         |
-| DOC-PLAN-021 | planning/00/01_ECOSYSTEM_PLAN/14_VERSIONING_AND_RELEASE.md                            | Plan     | Active |                         |
-| DOC-PLAN-022 | planning/00/01_ECOSYSTEM_PLAN/15_MIGRATION_GUIDANCE.md                                | Plan     | Active |                         |
-| DOC-PLAN-023 | planning/00/01_ECOSYSTEM_PLAN/16_RISK_REGISTER.md                                     | Plan     | Active |                         |
-| DOC-PLAN-024 | planning/00/01_ECOSYSTEM_PLAN/17_EXPERT_COMMITTEE_REVIEW_SUMMARY.md                   | Plan     | Active |                         |
-| DOC-PLAN-025 | planning/00/01_ECOSYSTEM_PLAN/18_MULTI_AGENT_COORDINATION_ROADMAP.md                  | Plan     | Active |                         |
-| DOC-PLAN-026 | planning/00/01_ECOSYSTEM_PLAN/19_OPEN_DECISIONS.md                                    | Plan     | Active |                         |
-| DOC-PLAN-027 | planning/00/01_ECOSYSTEM_PLAN/20_NEXT_ACTIONS.md                                      | Plan     | Active |                         |
-| DOC-PLAN-028 | planning/00/01_ECOSYSTEM_PLAN/21_EXECUTION_ROADMAP_STAGES_0_5.md                      | Plan     | Active |                         |
-| DOC-PLAN-029 | planning/01/01_IR_EXECUTION_PLAN/01_1_EXECUTIVE_SUMMARY_AND_GOALS.md                  | Plan     | Active |                         |
-| DOC-PLAN-030 | planning/01/01_IR_EXECUTION_PLAN/02_2_PHASE_PLAN_MONTH_1.md                           | Plan     | Active |                         |
-| DOC-PLAN-031 | planning/01/01_IR_EXECUTION_PLAN/03_3_PHASE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md | Plan     | Active |                         |
-| DOC-PLAN-032 | planning/01/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION.md                     | Plan     | Active |                         |
-| DOC-PLAN-033 | planning/01/01_IR_EXECUTION_PLAN/05_5_PHASE_2_6_DETAILED_PLAN.md                      | Plan     | Active |                         |
-| DOC-PLAN-034 | planning/01/01_IR_EXECUTION_PLAN/06_6_PHASE_2_6_EXECUTION_BREAKDOWN.md                | Plan     | Active |                         |
-| DOC-PLAN-035 | planning/01/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING.md               | Plan     | Active |                         |
-| DOC-PLAN-036 | planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md         | Plan     | Active |                         |
-| DOC-PLAN-037 | planning/02/README.md                                                                   | Index    | Active | Enterprise cutover index |
-| DOC-PLAN-038 | planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md                         | Plan     | Active | Docker-first cutover plan |
-| DOC-PLAN-039 | planning/02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md                                      | Plan     | Active | Cross-dialog recovery contract |
-| DOC-PLAN-040 | planning/02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md                                     | Template | Active | Checkpoint log template |
-| DOC-PLAN-041 | planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md                            | Plan     | Active | Final full-picture operating blueprint |
-| DOC-PLAN-042 | planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md                          | Plan     | Active | Tool ownership and replacement matrix |
-| DOC-PLAN-043 | planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md                                     | Plan     | Active | Unattended end-to-end phase roadmap |
+| Doc ID       | Path                                                                                  | Role     | Status | Notes                                           |
+| ------------ | ------------------------------------------------------------------------------------- | -------- | ------ | ----------------------------------------------- |
+| DOC-PLAN-001 | planning/00/01_ECOSYSTEM_PLAN.md                                                      | Plan     | Active |                                                 |
+| DOC-PLAN-002 | planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md                                            | Plan     | Active |                                                 |
+| DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md                                               | Plan     | Active |                                                 |
+| DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md                                               | Plan     | Active |                                                 |
+| DOC-PLAN-005 | planning/README.md                                                                    | Index    | Active |                                                 |
+| DOC-PLAN-006 | planning/00/05_ECOSYSTEM_PLAN_APPENDIX.md                                             | Appendix | Active | Ecosystem plan appendix                         |
+| DOC-PLAN-007 | planning/01/01_IR_EXECUTION_PLAN.md                                                   | Plan     | Active | IR execution plan                               |
+| DOC-PLAN-008 | planning/00/01_ECOSYSTEM_PLAN/01_1_EXECUTIVE_SUMMARY.md                               | Plan     | Active |                                                 |
+| DOC-PLAN-009 | planning/00/01_ECOSYSTEM_PLAN/02_2_GOALS.md                                           | Plan     | Active |                                                 |
+| DOC-PLAN-010 | planning/00/01_ECOSYSTEM_PLAN/03_3_NON_GOALS.md                                       | Plan     | Active |                                                 |
+| DOC-PLAN-011 | planning/00/01_ECOSYSTEM_PLAN/04_4_ALIGNMENT_WITH_FINAL_DESIGN_SSOT.md                | Plan     | Active |                                                 |
+| DOC-PLAN-012 | planning/00/01_ECOSYSTEM_PLAN/05_5_CORE_ARCHITECTURE_OVERVIEW.md                      | Plan     | Active |                                                 |
+| DOC-PLAN-013 | planning/00/01_ECOSYSTEM_PLAN/06_6_CORE_SCOPE_DI_EFFECT_CORE.md                       | Plan     | Active |                                                 |
+| DOC-PLAN-014 | planning/00/01_ECOSYSTEM_PLAN/07_7_CORE_DEPENDENCY_POLICY.md                          | Plan     | Active |                                                 |
+| DOC-PLAN-015 | planning/00/01_ECOSYSTEM_PLAN/08_8_STDLIB_SCOPE_DI_EFFECT_STDLIB.md                   | Plan     | Active |                                                 |
+| DOC-PLAN-016 | planning/00/01_ECOSYSTEM_PLAN/09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md               | Plan     | Active |                                                 |
+| DOC-PLAN-017 | planning/00/01_ECOSYSTEM_PLAN/10_OBSERVABILITY_PACKAGE_DETAIL.md                      | Plan     | Active |                                                 |
+| DOC-PLAN-018 | planning/00/01_ECOSYSTEM_PLAN/11_TESTING_PACKAGE_DETAIL.md                            | Plan     | Active |                                                 |
+| DOC-PLAN-019 | planning/00/01_ECOSYSTEM_PLAN/12_FUNCTIONAL_AND_DATA_PACKAGE_DETAIL.md                | Plan     | Active |                                                 |
+| DOC-PLAN-020 | planning/00/01_ECOSYSTEM_PLAN/13_MONOREPO_LAYOUT.md                                   | Plan     | Active |                                                 |
+| DOC-PLAN-021 | planning/00/01_ECOSYSTEM_PLAN/14_VERSIONING_AND_RELEASE.md                            | Plan     | Active |                                                 |
+| DOC-PLAN-022 | planning/00/01_ECOSYSTEM_PLAN/15_MIGRATION_GUIDANCE.md                                | Plan     | Active |                                                 |
+| DOC-PLAN-023 | planning/00/01_ECOSYSTEM_PLAN/16_RISK_REGISTER.md                                     | Plan     | Active |                                                 |
+| DOC-PLAN-024 | planning/00/01_ECOSYSTEM_PLAN/17_EXPERT_COMMITTEE_REVIEW_SUMMARY.md                   | Plan     | Active |                                                 |
+| DOC-PLAN-025 | planning/00/01_ECOSYSTEM_PLAN/18_MULTI_AGENT_COORDINATION_ROADMAP.md                  | Plan     | Active |                                                 |
+| DOC-PLAN-026 | planning/00/01_ECOSYSTEM_PLAN/19_OPEN_DECISIONS.md                                    | Plan     | Active |                                                 |
+| DOC-PLAN-027 | planning/00/01_ECOSYSTEM_PLAN/20_NEXT_ACTIONS.md                                      | Plan     | Active |                                                 |
+| DOC-PLAN-028 | planning/00/01_ECOSYSTEM_PLAN/21_EXECUTION_ROADMAP_STAGES_0_5.md                      | Plan     | Active |                                                 |
+| DOC-PLAN-029 | planning/01/01_IR_EXECUTION_PLAN/01_1_EXECUTIVE_SUMMARY_AND_GOALS.md                  | Plan     | Active |                                                 |
+| DOC-PLAN-030 | planning/01/01_IR_EXECUTION_PLAN/02_2_PHASE_PLAN_MONTH_1.md                           | Plan     | Active |                                                 |
+| DOC-PLAN-031 | planning/01/01_IR_EXECUTION_PLAN/03_3_PHASE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md | Plan     | Active |                                                 |
+| DOC-PLAN-032 | planning/01/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION.md                     | Plan     | Active |                                                 |
+| DOC-PLAN-033 | planning/01/01_IR_EXECUTION_PLAN/05_5_PHASE_2_6_DETAILED_PLAN.md                      | Plan     | Active |                                                 |
+| DOC-PLAN-034 | planning/01/01_IR_EXECUTION_PLAN/06_6_PHASE_2_6_EXECUTION_BREAKDOWN.md                | Plan     | Active |                                                 |
+| DOC-PLAN-035 | planning/01/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING.md               | Plan     | Active |                                                 |
+| DOC-PLAN-036 | planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md         | Plan     | Active |                                                 |
+| DOC-PLAN-037 | planning/02/README.md                                                                 | Index    | Active | Enterprise cutover index                        |
+| DOC-PLAN-038 | planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md                        | Plan     | Active | Docker-first cutover plan                       |
+| DOC-PLAN-039 | planning/02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md                                    | Plan     | Active | Cross-dialog recovery contract                  |
+| DOC-PLAN-040 | planning/02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md                                   | Template | Active | Checkpoint log template                         |
+| DOC-PLAN-041 | planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md                           | Plan     | Active | Final full-picture operating blueprint          |
+| DOC-PLAN-042 | planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md                        | Plan     | Active | Tool ownership and replacement matrix           |
+| DOC-PLAN-043 | planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md                                   | Plan     | Active | Unattended end-to-end phase roadmap             |
+| DOC-PLAN-044 | planning/02/07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md                         | Plan     | Active | P1 provider-boundary productionization contract |
+| DOC-PLAN-045 | planning/02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md                             | Plan     | Active | P2 single-master control-plane lock contract    |
+| DOC-PLAN-046 | planning/02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md                                       | Plan     | Active | Unified P1/P2 gate catalog and evidence rules   |
 
 ---
 
@@ -789,8 +792,9 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| 4.3     | 2026-03-08 | Add full-picture blueprint, toolchain replacement matrix, and unattended execution full roadmap under planning/02.  |
-| 4.2     | 2026-03-08 | Add enterprise cutover planning and cross-dialog continuity protocol templates.                                      |
+| 4.4     | 2026-03-08 | Add P1/P2 phase implementation plans and gate catalog under planning/02.                                              |
+| 4.3     | 2026-03-08 | Add full-picture blueprint, toolchain replacement matrix, and unattended execution full roadmap under planning/02.    |
+| 4.2     | 2026-03-08 | Add enterprise cutover planning and cross-dialog continuity protocol templates.                                       |
 | 4.1     | 2026-03-01 | Split IR execution plan into section files; register new planning section docs.                                       |
 | 4.0     | 2026-02-28 | Split long docs into section files; register new section docs; resolve DOC-GUIDE-039 duplication.                     |
 | 3.9     | 2026-02-28 | Register ADR code link registry and dashboard templates guide.                                                        |

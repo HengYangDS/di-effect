@@ -17,16 +17,27 @@ evidence at each phase boundary.
 
 ## Phase Ledger
 
-| Phase | Objective | Mandatory Outputs | Exit Gate |
-| --- | --- | --- | --- |
-| P0 | OpenSpec and planning baseline convergence | Finalized spec/decision/change docs, registry sync | OpenSpec + registry checks pass |
-| P1 | Provider boundary productionization | Provider-ready bootstrap/workflow, profile-provider validation | Provider tests + MCP gate checks pass |
-| P2 | GitLab-first control-plane lock | Task flows resolved through provider layer | No dual-master task source detected |
-| P3 | Docker-first runtime lock | Gate-critical and release-critical flows on Docker path | Local bypass blocked for critical flows |
-| P4 | SpecKitty + parallel execution standardization | Work package templates and package-level evidence | Parallel package isolation checks pass |
-| P5 | SpecFact drift governance activation | Drift report pipeline and remediation loop | Drift backlog process is automated |
-| P6 | Legacy sentinel hard cleanup | Legacy path/term/command removal report | Zero unresolved legacy sentinel findings |
-| P7 | Full-picture operational close | Final governance report and runbook closeout | End-to-end pilot epics complete |
+| Phase | Objective                                      | Mandatory Outputs                                              | Exit Gate                                |
+| ----- | ---------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------- |
+| P0    | OpenSpec and planning baseline convergence     | Finalized spec/decision/change docs, registry sync             | OpenSpec + registry checks pass          |
+| P1    | Provider boundary productionization            | Provider-ready bootstrap/workflow, profile-provider validation | Provider tests + MCP gate checks pass    |
+| P2    | GitLab-first control-plane lock                | Task flows resolved through provider layer                     | No dual-master task source detected      |
+| P3    | Docker-first runtime lock                      | Gate-critical and release-critical flows on Docker path        | Local bypass blocked for critical flows  |
+| P4    | SpecKitty + parallel execution standardization | Work package templates and package-level evidence              | Parallel package isolation checks pass   |
+| P5    | SpecFact drift governance activation           | Drift report pipeline and remediation loop                     | Drift backlog process is automated       |
+| P6    | Legacy sentinel hard cleanup                   | Legacy path/term/command removal report                        | Zero unresolved legacy sentinel findings |
+| P7    | Full-picture operational close                 | Final governance report and runbook closeout                   | End-to-end pilot epics complete          |
+
+---
+
+## Phase Companion Documents
+
+- P1:
+  [P1 Provider Boundary Productionization Plan](07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md)
+- P2:
+  [P2 GitLab-First Control Plane Lock Plan](08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md)
+- P1/P2 shared gates:
+  [P1/P2 Acceptance Gate Catalog](09_P1_P2_ACCEPTANCE_GATE_CATALOG.md)
 
 ---
 

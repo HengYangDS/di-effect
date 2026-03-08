@@ -22,3 +22,6 @@ collaboration.
 - [Enterprise Agentic Full Picture Blueprint](04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md)
 - [Toolchain Integration and Replacement Matrix](05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md)
 - [Unattended Execution Full Roadmap](06_UNATTENDED_EXECUTION_FULL_ROADMAP.md)
+- [P1 Provider Boundary Productionization Plan](07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md)
+- [P2 GitLab-First Control Plane Lock Plan](08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md)
+- [P1/P2 Acceptance Gate Catalog](09_P1_P2_ACCEPTANCE_GATE_CATALOG.md)

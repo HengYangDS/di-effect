@@ -8160,6 +8160,42 @@ source_of_truth = true
 notes = "Unattended end-to-end phase roadmap"
 
 [[documents]]
+doc_id = "DOC-PLAN-044"
+path = "planning/02/07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md"
+title = "P1 Provider Boundary Productionization Plan"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "P1 provider-boundary productionization contract"
+
+[[documents]]
+doc_id = "DOC-PLAN-045"
+path = "planning/02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md"
+title = "P2 GitLab-First Control Plane Lock Plan"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "P2 single-master control-plane lock contract"
+
+[[documents]]
+doc_id = "DOC-PLAN-046"
+path = "planning/02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md"
+title = "P1/P2 Acceptance Gate Catalog"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Unified P1/P2 gate catalog and evidence rules"
+
+[[documents]]
 doc_id = "DOC-PLAN-037"
 path = "planning/02/README.md"
 title = "Enterprise Cutover Planning"

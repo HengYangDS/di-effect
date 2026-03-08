@@ -34,6 +34,12 @@
   Primary tool ownership and replacement triggers to avoid wheel reinvention.
 - [Unattended Execution Full Roadmap](02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md): End-to-end
   phase ledger and command baseline for unattended full cutover.
+- [P1 Provider Boundary Productionization Plan](02/07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md):
+  Phase P1 execution contract for provider boundary productionization.
+- [P2 GitLab-First Control Plane Lock Plan](02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md):
+  Phase P2 execution contract for single-master control plane lock.
+- [P1/P2 Acceptance Gate Catalog](02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md): Unified gate catalog
+  for P1/P2 pass criteria, evidence, and stop conditions.
 
 ---
 

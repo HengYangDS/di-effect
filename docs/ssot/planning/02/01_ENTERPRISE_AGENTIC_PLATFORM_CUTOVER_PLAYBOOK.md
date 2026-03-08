@@ -39,15 +39,15 @@ model for human plus multi-agent collaboration.
 
 ## Deliverables By Phase
 
-| Phase | Deliverables | Acceptance Gate |
-| --- | --- | --- |
-| 0 | Baseline inventory, migration manifest, owner map | Manifest approved |
-| 1 | `WorkProvider` contract, GitLab provider default | All task flows resolve via provider |
-| 2 | Unified OpenSpec paths and references | Legacy OpenSpec paths removed |
-| 3 | Diataxis-aligned docs and hard contracts | Docs checks fail on violations |
-| 4 | Docker-only policy/release runtime | CI and runbooks use Docker only |
-| 5 | Legacy sentinel checks and cleanup report | No banned path or term remains |
-| 6 | Production operating playbook and role model | Two pilot epics finish end-to-end |
+| Phase | Deliverables                                      | Acceptance Gate                     |
+| ----- | ------------------------------------------------- | ----------------------------------- |
+| 0     | Baseline inventory, migration manifest, owner map | Manifest approved                   |
+| 1     | `WorkProvider` contract, GitLab provider default  | All task flows resolve via provider |
+| 2     | Unified OpenSpec paths and references             | Legacy OpenSpec paths removed       |
+| 3     | Diataxis-aligned docs and hard contracts          | Docs checks fail on violations      |
+| 4     | Docker-only policy/release runtime                | CI and runbooks use Docker only     |
+| 5     | Legacy sentinel checks and cleanup report         | No banned path or term remains      |
+| 6     | Production operating playbook and role model      | Two pilot epics finish end-to-end   |
 
 ---
 
@@ -65,6 +65,9 @@ model for human plus multi-agent collaboration.
 - [Enterprise Agentic Full Picture Blueprint](04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md)
 - [Toolchain Integration and Replacement Matrix](05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md)
 - [Unattended Execution Full Roadmap](06_UNATTENDED_EXECUTION_FULL_ROADMAP.md)
+- [P1 Provider Boundary Productionization Plan](07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md)
+- [P2 GitLab-First Control Plane Lock Plan](08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md)
+- [P1/P2 Acceptance Gate Catalog](09_P1_P2_ACCEPTANCE_GATE_CATALOG.md)
 
 ---
 

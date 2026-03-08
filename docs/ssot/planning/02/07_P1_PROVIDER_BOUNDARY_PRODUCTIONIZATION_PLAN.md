@@ -1,0 +1,105 @@
+# P1 Provider Boundary Productionization Plan
+
+- **Status**: Active
+- **Last Updated**: 2026-03-08
+- **Reference map**: [Planning Index](../README.md)
+- **Back**: [Enterprise Cutover Planning](README.md)
+- **Owner**: Architecture Committee
+
+---
+
+## Purpose
+
+Define the docs-first execution contract for Phase P1: turning provider boundary design into
+productionized, testable, and recoverable repository behavior.
+
+---
+
+## Scope
+
+- Work-tracking provider policy and runtime contract.
+- Provider readiness preflight and failure semantics.
+- MCP profile and provider compatibility mapping.
+- Checkpoint and handoff requirements for provider-state changes.
+
+---
+
+## Deliverables
+
+| Deliverable                  | Description                                         | Owner         | Required |
+| ---------------------------- | --------------------------------------------------- | ------------- | -------- |
+| Provider Policy Contract     | Canonical provider policy file and validation rules | Architecture  | Yes      |
+| Runtime Provider Guardrails  | Provider readiness checks and mismatch blockers     | Engineering   | Yes      |
+| Profile Compatibility Matrix | Explicit mapping between provider and MCP profile   | Architecture  | Yes      |
+| Provider Preflight Evidence  | Command output + gate result bundle                 | QA            | Yes      |
+| Checkpoint/Handoff Record    | Recoverable state after provider transition         | PM/Automation | Yes      |
+
+---
+
+## Execution Sequence
+
+1. Freeze provider policy semantics and error taxonomy.
+1. Align runtime resolver with policy constraints.
+1. Add preflight command for provider readiness and mismatch detection.
+1. Bind bootstrap and workflow entrypoints to preflight checks.
+1. Capture checkpoint/handoff payload after each provider transition.
+1. Validate with unit, policy, and workflow smoke checks.
+1. Update OpenSpec change note with evidence references.
+
+---
+
+## Acceptance Gates
+
+| Gate ID | Gate                | Pass Condition                                          |
+| ------- | ------------------- | ------------------------------------------------------- |
+| P1-G1   | Policy Integrity    | Provider policy checks pass with no drift               |
+| P1-G2   | Runtime Enforcement | Invalid provider/profile combinations are blocked       |
+| P1-G3   | Workflow Preflight  | Workflow start fails fast on provider unready state     |
+| P1-G4   | Recovery Contract   | Checkpoint includes required provider and gate evidence |
+| P1-G5   | Docs Consistency    | OpenSpec + SSOT references stay in sync                 |
+
+Mandatory command baseline:
+
+```powershell
+python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
+python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab --dry-run
+python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
+python scripts/ops/capture_rollout_checkpoint.py --phase P1 --next-action "advance to P2 lock"
+```
+
+---
+
+## Evidence Contract
+
+- Policy evidence:
+  - provider policy checks
+  - policy/config guard outputs
+- Runtime evidence:
+  - preflight output
+  - mismatch failure output
+- Recovery evidence:
+  - checkpoint id
+  - handoff id
+  - next-action field
+
+Evidence is invalid if any required field is missing.
+
+---
+
+## Risks and Rollback
+
+- Risk: provider policy drift causes false acceptance.
+- Risk: profile/provider mismatch bypass leads to dual-master behavior.
+
+Rollback policy:
+
+1. Stop phase progression immediately on gate failure.
+1. Revert phase-local provider changes as one unit.
+1. Restore last valid checkpoint and rerun P1 gates.
+
+---
+
+## Exit Criteria
+
+P1 is complete only when all P1 gates pass, checkpoint artifacts are present, and P2 start state is
+recoverable without hidden chat context.
