@@ -52,13 +52,14 @@ def _handle_changed_only(
     steps: List[dict],
     evidence: EvidenceSession,
     build_steps: Callable[..., List[dict]],
+    assumption_recorder: Callable[..., None] = record_assumption,
 ) -> tuple:
     """Fallback from changed-only to full mode when diff is unavailable."""
     if not args.changed_only:
         return changed_files, change_flags, docs_scoped_files, steps
     if changed_files is None:
         evidence.emit('Unable to compute changed files; running full policy gates.')
-        record_assumption(
+        assumption_recorder(
             evidence.evidence_dir,
             context='changed-only requested but git diff unavailable',
             decision='run full policy gates',

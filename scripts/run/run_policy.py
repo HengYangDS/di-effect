@@ -20,6 +20,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_BANDIT_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_IMPORT_LINTER_MODES
@@ -1293,7 +1294,31 @@ _resolve_section_governance_stage = policy_modes._resolve_section_governance_sta
 
 _resolve_changed = policy_changes._resolve_changed
 _resolve_docs_scoped_files = policy_changes._resolve_docs_scoped_files
-_handle_changed_only = policy_changes._handle_changed_only
+
+
+def _handle_changed_only(
+    args: SimpleNamespace,
+    changed_files: Optional[List[str]],
+    change_flags: dict,
+    docs_scoped_files: Optional[List[str]],
+    root: Path,
+    steps: List[dict],
+    evidence: EvidenceSession,
+    build_steps=None,
+) -> tuple:
+    """Fallback wrapper that keeps legacy patch points for tests and callers."""
+    step_builder = _policy_steps if build_steps is None else build_steps
+    return policy_changes._handle_changed_only(
+        args=args,
+        changed_files=changed_files,
+        change_flags=change_flags,
+        docs_scoped_files=docs_scoped_files,
+        root=root,
+        steps=steps,
+        evidence=evidence,
+        build_steps=step_builder,
+        assumption_recorder=record_assumption,
+    )
 
 _emit_gate_list = policy_listing._emit_gate_list
 
