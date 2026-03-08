@@ -16,12 +16,14 @@ from scripts.run import run_work_tracking_provider as module
 def test_run_returns_zero_when_not_required(monkeypatch):
     monkeypatch.setattr(
         module,
-        'resolve_work_provider_status',
-        lambda _provider: {
+        'resolve_control_plane_lock_status',
+        lambda _provider, **_kwargs: {
             'provider': 'gitlab',
             'allowed_providers': ['gitlab', 'youtrack', 'decp2'],
             'ready': False,
-            'missing_env': ['DI_EFFECT_GITLAB_TOKEN'],
+            'single_master_provider': 'gitlab',
+            'control_plane_locked': True,
+            'violations': [],
         },
     )
     monkeypatch.setattr(module, 'resolve_work_provider_summary', lambda _provider: 'provider=gitlab')
@@ -29,6 +31,9 @@ def test_run_returns_zero_when_not_required(monkeypatch):
         SimpleNamespace(
             provider='gitlab',
             require_ready=False,
+            enforce_single_master=True,
+            allow_adapter_mode=False,
+            mcp_profile=None,
             json_output=False,
         )
     )
@@ -38,12 +43,14 @@ def test_run_returns_zero_when_not_required(monkeypatch):
 def test_run_returns_one_when_required_and_not_ready(monkeypatch):
     monkeypatch.setattr(
         module,
-        'resolve_work_provider_status',
-        lambda _provider: {
+        'resolve_control_plane_lock_status',
+        lambda _provider, **_kwargs: {
             'provider': 'gitlab',
             'allowed_providers': ['gitlab'],
             'ready': False,
-            'missing_env': ['DI_EFFECT_GITLAB_TOKEN'],
+            'single_master_provider': 'gitlab',
+            'control_plane_locked': True,
+            'violations': [],
         },
     )
     monkeypatch.setattr(module, 'resolve_work_provider_summary', lambda _provider: 'provider=gitlab')
@@ -51,6 +58,36 @@ def test_run_returns_one_when_required_and_not_ready(monkeypatch):
         SimpleNamespace(
             provider='gitlab',
             require_ready=True,
+            enforce_single_master=True,
+            allow_adapter_mode=False,
+            mcp_profile=None,
+            json_output=False,
+        )
+    )
+    assert code == 1
+
+
+def test_run_returns_one_when_control_plane_violates(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        'resolve_control_plane_lock_status',
+        lambda _provider, **_kwargs: {
+            'provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack'],
+            'ready': True,
+            'single_master_provider': 'gitlab',
+            'control_plane_locked': False,
+            'violations': ['provider must match single-master authority'],
+        },
+    )
+    monkeypatch.setattr(module, 'resolve_work_provider_summary', lambda _provider: 'provider=youtrack')
+    code = module._run(
+        SimpleNamespace(
+            provider='youtrack',
+            require_ready=False,
+            enforce_single_master=True,
+            allow_adapter_mode=False,
+            mcp_profile=None,
             json_output=False,
         )
     )

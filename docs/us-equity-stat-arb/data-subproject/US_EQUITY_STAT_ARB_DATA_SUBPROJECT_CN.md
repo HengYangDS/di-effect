@@ -1,5 +1,7 @@
 # 美国股票统计套利：数据侧子项目方案（重构版）
 
+<!-- markdownlint-disable MD013 -->
+
 | 项目     | 内容                                                           |
 | -------- | -------------------------------------------------------------- |
 | 文档编号 | USEQ-SA-DATA-001                                               |
@@ -28,9 +30,7 @@
 
 数据侧成立的判断标准：
 
-```text
-DeltaNetPnL_from_data > DeltaCostDataStack
-```
+$$\\Delta \\mathrm{PnL}_{\\mathrm{data}}>\\Delta C_{\\mathrm{data}}$$
 
 ---
 
@@ -210,16 +210,13 @@ DeltaNetPnL_from_data > DeltaCostDataStack
 
 ### 8.1 成本结构
 
-```text
-total_cost_year1 = one_off_build_cost + recurring_cost_annual
-recurring_cost_annual = data_subscription + infra_compute_storage + ops_support
-```
+$$C\_{Y1}=C\_{\\mathrm{oneoff}}+C\_{\\mathrm{run}}$$
+
+$$C\_{\\mathrm{run}}=C\_{\\mathrm{data}}+C\_{\\mathrm{infra}}+C\_{\\mathrm{ops}}$$
 
 ### 8.2 ROI 口径
 
-```text
-ROI_data = (DeltaNetPnL - DeltaCostDataStack) / max(DeltaCostDataStack, eps)
-```
+$$\\mathrm{ROI}_{\\mathrm{data}}=\\frac{\\Delta \\mathrm{PnL}_{\\mathrm{data}}-\\Delta C\_{\\mathrm{data}}}{\\max(\\Delta C\_{\\mathrm{data}},\\varepsilon)}$$
 
 建议：
 

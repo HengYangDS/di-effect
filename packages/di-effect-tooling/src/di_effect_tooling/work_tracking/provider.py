@@ -17,8 +17,10 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.repo.work_tracking_policy import is_adapter_only_provider
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ALLOWED_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PROVIDER
+from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.repo.work_tracking_policy import required_env_for_provider
 
 # ============================================================================
@@ -26,6 +28,7 @@ from di_effect_tooling.repo.work_tracking_policy import required_env_for_provide
 # ============================================================================
 
 __all__ = [
+    'resolve_control_plane_lock_status',
     'resolve_work_provider_name',
     'resolve_work_provider_status',
     'resolve_work_provider_summary',
@@ -79,12 +82,20 @@ def resolve_work_provider_status(
     env_map = dict(environ or os.environ)
     required_env = required_env_for_provider(provider_name)
     missing_env = _missing_env_names(required_env, env_map)
+    single_master = single_master_provider()
+    adapter_only = is_adapter_only_provider(provider_name)
     return {
         'provider': provider_name,
         'default_provider': WORK_TRACKING_DEFAULT_PROVIDER,
         'allowed_providers': list(WORK_TRACKING_ALLOWED_PROVIDERS),
         'required_env': list(required_env),
         'missing_env': list(missing_env),
+        'single_master_provider': single_master,
+        'adapter_only': adapter_only,
+        'adapter_only_providers': [
+            name for name in WORK_TRACKING_ALLOWED_PROVIDERS if is_adapter_only_provider(name)
+        ],
+        'authoritative_provider': provider_name == single_master,
         'ready': not missing_env,
     }
 
@@ -111,6 +122,52 @@ def resolve_work_provider_summary(
             ','.join(str(item) for item in missing),
         )
     return 'provider={0} ready=yes'.format(payload['provider'])
+
+
+def resolve_control_plane_lock_status(
+    provider: Optional[str] = None,
+    *,
+    allow_adapter_mode: bool = False,
+    enforce_single_master: bool = True,
+    environ: Optional[Mapping[str, str]] = None,
+) -> Dict[str, object]:
+    """Resolve control-plane lock status for selected provider.
+
+    Args:
+        provider (Optional[str]): Explicit provider override.
+        allow_adapter_mode (bool): Allow adapter-only providers for non-authoritative workflows.
+        enforce_single_master (bool): Enforce authoritative single-master provider.
+        environ (Optional[Mapping[str, str]]): Environment mapping override.
+
+    Returns:
+        Dict[str, object]: Provider payload extended with lock evaluation.
+    """
+    payload = resolve_work_provider_status(provider, environ=environ)
+    provider_name = str(payload['provider'])
+    master_name = str(payload['single_master_provider'])
+    adapter_only = bool(payload['adapter_only'])
+    violations = []
+
+    if adapter_only and not allow_adapter_mode:
+        violations.append(
+            'provider={0} is adapter-only; enable adapter mode explicitly'.format(provider_name)
+        )
+
+    if enforce_single_master and provider_name != master_name:
+        if not (adapter_only and allow_adapter_mode):
+            violations.append(
+                'provider must match single-master authority: expected={0} got={1}'.format(
+                    master_name,
+                    provider_name,
+                )
+            )
+
+    payload['enforce_single_master'] = enforce_single_master
+    payload['allow_adapter_mode'] = allow_adapter_mode
+    payload['violations'] = violations
+    payload['allowed_in_current_mode'] = not violations
+    payload['control_plane_locked'] = provider_name == master_name and not violations
+    return payload
 
 
 # ============================================================================

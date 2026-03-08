@@ -92,6 +92,8 @@ _DEFAULTS = SimpleNamespace(
     git_config='',
     work_provider=None,
     require_work_provider_ready=True,
+    enforce_single_master_lock=True,
+    allow_adapter_work_provider=False,
     mcp_profile=None,
     enforce_mcp_gates=True,
     mcp_gate_strict=True,
@@ -218,6 +220,16 @@ def run(  # noqa: PLR0913
         '--require-work-provider-ready/--allow-work-provider-unready',
         help='Require provider environment readiness in workflow preflight.',
     ),
+    enforce_single_master_lock: bool = typer.Option(
+        _DEFAULTS.enforce_single_master_lock,
+        '--enforce-single-master-lock/--allow-non-master-provider',
+        help='Enforce single-master control-plane lock for workflow provider.',
+    ),
+    allow_adapter_work_provider: bool = typer.Option(
+        _DEFAULTS.allow_adapter_work_provider,
+        '--allow-adapter-work-provider/--disallow-adapter-work-provider',
+        help='Allow adapter-only work providers for non-authoritative workflow modes.',
+    ),
     mcp_profile: Optional[str] = typer.Option(
         _DEFAULTS.mcp_profile,
         '--mcp-profile',
@@ -283,6 +295,8 @@ def run(  # noqa: PLR0913
         git_config=git_config,
         work_provider=work_provider,
         require_work_provider_ready=require_work_provider_ready,
+        enforce_single_master_lock=enforce_single_master_lock,
+        allow_adapter_work_provider=allow_adapter_work_provider,
         mcp_profile=mcp_profile,
         enforce_mcp_gates=enforce_mcp_gates,
         mcp_gate_strict=mcp_gate_strict,
@@ -339,6 +353,8 @@ def run(  # noqa: PLR0913
             'enforce_mcp_gates': bool(args.enforce_mcp_gates),
             'mcp_gate_strict': bool(args.mcp_gate_strict),
             'require_work_provider_ready': bool(args.require_work_provider_ready),
+            'enforce_single_master_lock': bool(args.enforce_single_master_lock),
+            'allow_adapter_work_provider': bool(args.allow_adapter_work_provider),
             'evidence_tag': evidence_tag_value,
             'workflow_id': workflow_id,
         },
@@ -364,6 +380,8 @@ def run(  # noqa: PLR0913
         evidence.emit(f'mcp_profile={mcp_profile_value}')
         evidence.emit(f'work_provider={work_provider_value}')
         evidence.emit('work_provider_ready={0}'.format(work_provider_status.get('ready')))
+        evidence.emit('enforce_single_master_lock={0}'.format(args.enforce_single_master_lock))
+        evidence.emit('allow_adapter_work_provider={0}'.format(args.allow_adapter_work_provider))
         evidence.emit(f'enforce_mcp_gates={args.enforce_mcp_gates}')
         evidence.emit(f'mcp_gate_strict={args.mcp_gate_strict}')
         evidence.emit(f'evidence_tag={evidence_tag_value}')
@@ -397,6 +415,8 @@ def run(  # noqa: PLR0913
             mcp_profile=mcp_profile_value,
             work_provider=work_provider_value,
             require_work_provider_ready=bool(args.require_work_provider_ready),
+            enforce_single_master_lock=bool(args.enforce_single_master_lock),
+            allow_adapter_work_provider=bool(args.allow_adapter_work_provider),
             enforce_mcp_gates=bool(args.enforce_mcp_gates),
             mcp_gate_strict=bool(args.mcp_gate_strict),
         )
@@ -442,6 +462,8 @@ def run(  # noqa: PLR0913
             enforce_mcp_gates=bool(args.enforce_mcp_gates),
             mcp_gate_strict=bool(args.mcp_gate_strict),
             require_work_provider_ready=bool(args.require_work_provider_ready),
+            enforce_single_master_lock=bool(args.enforce_single_master_lock),
+            allow_adapter_work_provider=bool(args.allow_adapter_work_provider),
             evidence_tag=evidence_tag_value,
             weekly_metrics_path=weekly_metrics_path,
             steps=step_results,
@@ -464,6 +486,8 @@ def run(  # noqa: PLR0913
                 'mcp_profile': mcp_profile_value,
                 'enforce_mcp_gates': bool(args.enforce_mcp_gates),
                 'mcp_gate_strict': bool(args.mcp_gate_strict),
+                'enforce_single_master_lock': bool(args.enforce_single_master_lock),
+                'allow_adapter_work_provider': bool(args.allow_adapter_work_provider),
                 'summary': str(summary_path) if summary_path else None,
                 'weekly_metrics': str(weekly_metrics_path) if weekly_metrics_path else None,
             },
@@ -634,6 +658,8 @@ def _build_steps(
     mcp_profile: str,
     work_provider: str,
     require_work_provider_ready: bool,
+    enforce_single_master_lock: bool,
+    allow_adapter_work_provider: bool,
     enforce_mcp_gates: bool,
     mcp_gate_strict: bool,
 ) -> List[Dict[str, object]]:
@@ -645,8 +671,11 @@ def _build_steps(
             'command': _build_work_provider_command(
                 provider=work_provider,
                 require_ready=require_work_provider_ready,
+                mcp_profile=mcp_profile,
+                enforce_single_master_lock=enforce_single_master_lock,
+                allow_adapter_work_provider=allow_adapter_work_provider,
             ),
-            'required': bool(require_work_provider_ready),
+            'required': True,
         }
     )
     if enforce_mcp_gates:
@@ -821,17 +850,34 @@ def _build_policy_command(mode: str) -> Optional[List[str]]:
     return command
 
 
-def _build_work_provider_command(*, provider: str, require_ready: bool) -> List[str]:
+def _build_work_provider_command(
+    *,
+    provider: str,
+    require_ready: bool,
+    mcp_profile: str,
+    enforce_single_master_lock: bool,
+    allow_adapter_work_provider: bool,
+) -> List[str]:
     """Build work provider readiness check command."""
     command = [
         sys.executable,
         'scripts/run/run_work_tracking_provider.py',
         '--provider',
         provider,
+        '--mcp-profile',
+        mcp_profile,
         '--json-output',
     ]
     if require_ready:
         command.append('--require-ready')
+    if enforce_single_master_lock:
+        command.append('--enforce-single-master')
+    else:
+        command.append('--allow-non-master')
+    if allow_adapter_work_provider:
+        command.append('--allow-adapter-mode')
+    else:
+        command.append('--disallow-adapter-mode')
     return command
 
 
@@ -1002,6 +1048,8 @@ def _write_summary(
     enforce_mcp_gates: bool,
     mcp_gate_strict: bool,
     require_work_provider_ready: bool,
+    enforce_single_master_lock: bool,
+    allow_adapter_work_provider: bool,
     evidence_tag: str,
     weekly_metrics_path: Optional[Path],
     steps: List[Dict[str, object]],
@@ -1027,6 +1075,8 @@ def _write_summary(
         'enforce_mcp_gates': enforce_mcp_gates,
         'mcp_gate_strict': mcp_gate_strict,
         'require_work_provider_ready': require_work_provider_ready,
+        'enforce_single_master_lock': enforce_single_master_lock,
+        'allow_adapter_work_provider': allow_adapter_work_provider,
         'evidence_tag': evidence_tag,
         'weekly_metrics': _to_rel_path(evidence, weekly_metrics_path),
         'steps': steps,

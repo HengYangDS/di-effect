@@ -1,5 +1,7 @@
 # 美国股票统计套利项目总方案（重构版）
 
+<!-- markdownlint-disable MD013 -->
+
 | 项目     | 内容                                         |
 | -------- | -------------------------------------------- |
 | 文档编号 | USEQ-SA-PRD-001                              |
@@ -189,9 +191,7 @@
 
 端到端定义：
 
-```text
-T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_route + T_gateway
-```
+$$T\_{\\mathrm{T2O}}=T\_{\\mathrm{md}}+T\_{\\mathrm{book}}+T\_{\\mathrm{feat}}+T\_{\\mathrm{infer}}+T\_{\\mathrm{opt}}+T\_{\\mathrm{risk}}+T\_{\\mathrm{route}}+T\_{\\mathrm{gw}}$$
 
 ### 6.3 阶段延迟目标（现实口径）
 
@@ -233,7 +233,17 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 
 为避免“技术候选很多但无法开工”，建议先收敛为两条路线并行评估，最多保留 12 周。
 
-### 8.1 路线A：稳妥落地路线（默认）
+### 8.1 一页决策卡（默认 Tier-0 / Tier-1）
+
+| 决策项     | 推荐（默认）                         | 备选               | 切换触发条件                     |
+| ---------- | ------------------------------------ | ------------------ | -------------------------------- |
+| 数据底座   | Parquet + Iceberg                    | Parquet + Delta    | 团队 Spark 资产显著更强          |
+| 研究加速层 | ClickHouse + DuckDB/Polars           | DolphinDB + 湖仓   | 连续两周期无法满足研究吞吐目标   |
+| 在线服务层 | C++（首期）                          | Rust（局部或全量） | 团队具备成熟 Rust 低延迟交付经验 |
+| 项目节奏   | 单场所先闭环，再评估多场所           | 以多场所并行为主   | 单场所已稳定盈利且边际收益明显   |
+| 12周评审   | 通过回放一致性、偏差收敛、ROI 三关口 | 进入“降档重排”     | 任一关口连续不达标               |
+
+### 8.2 路线A：稳妥落地路线（默认）
 
 | 维度     | 选择                                  |
 | -------- | ------------------------------------- |
@@ -248,7 +258,7 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 1. 上线路径更稳，便于先建立数据与仿真的可信闭环。
 1. 失败成本可控，后续切换弹性较高。
 
-### 8.2 路线B：效率优先路线（有前提）
+### 8.3 路线B：效率优先路线（有前提）
 
 | 维度     | 选择                                |
 | -------- | ----------------------------------- |
@@ -263,7 +273,7 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 1. 在成熟团队中可更快逼近容量与效率上限。
 1. 但对人才结构与运维能力要求更高。
 
-### 8.3 放弃条件（必须提前约定）
+### 8.4 放弃条件（必须提前约定）
 
 任一路线满足以下任一条件，触发“暂停加码 + 复盘切换”：
 
@@ -271,13 +281,13 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 1. 技术栈复杂度显著高于团队吸收能力，导致交付连续延期。
 1. 增量投入连续两个评估周期未转化为增量净收益。
 
-### 8.4 切换纪律
+### 8.5 切换纪律
 
 1. 切换先切 L2，不先切 L0/L1 权威事实层。
 1. 切换必须保留同口径对照窗口，避免“换栈即失真”。
 1. 切换窗口内禁止同步做大规模策略变更，防止归因混淆。
 
-### 8.5 默认动作（信息不充分时）
+### 8.6 默认动作（信息不充分时）
 
 当数据不完整或判断分歧较大时，默认动作如下：
 
@@ -285,11 +295,26 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 1. 默认不扩量，只允许小规模验证与风险收敛交易。
 1. 默认先补“可解释性证据”，再决定是否恢复推进速度。
 
+### 8.7 本期不做清单（Not Now）
+
+1. 不在 L0/L1 真值层未稳定前，启动三条及以上 L2 并行路线。
+1. 不在单场所未形成稳定正收益前，承诺多场所并行扩量。
+1. 不在偏差基线未收敛前，把极限延迟目标写入经营承诺。
+
+### 8.8 12 周退出门槛（Exit Gates）
+
+| 门槛 | 问题                                | 触发动作                   |
+| ---- | ----------------------------------- | -------------------------- |
+| E1   | 回放一致性持续低于 99.9%            | 暂停扩展，先修数据链路     |
+| E2   | 成交/滑点/冲击偏差连续恶化          | 降低 GMV，收紧策略约束     |
+| E3   | 数据侧 ROI 连续两个周期为负且难解释 | 冻结新增投入，重排路线     |
+| E4   | 核心里程碑连续延期                  | 缩减并行项，回到单主线执行 |
+
 ---
 
 ## 9. 预算、人力、商务工期（区间法）
 
-### 8.1 数据采购预算占位（USD/年）
+### 9.1 数据采购预算占位（USD/年）
 
 | 类别                     | 区间       |
 | ------------------------ | ---------- |
@@ -301,7 +326,7 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 | Barra 因子               | 300k-2.0M+ |
 | 指数成分与权重           | 50k-500k   |
 
-### 8.2 商务关键路径
+### 9.2 商务关键路径
 
 | 工作项          | 常见工期 |
 | --------------- | -------- |
@@ -311,7 +336,7 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 | 券商与清算开户  | 4-10周   |
 | UAT与灾备演练   | 4-8周    |
 
-### 8.3 人力现实估算
+### 9.3 人力现实估算
 
 | Tier   | 最小团队 | 稳妥团队 |
 | ------ | -------- | -------- |
@@ -324,7 +349,7 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 
 ## 10. 收益目标与扩缩纪律
 
-### 9.1 分层收益预期（现实范围）
+### 10.1 分层收益预期（现实范围）
 
 | 指标      | Tier-0 初期 | Tier-1/2 稳定期 | Tier-3 成熟期 |
 | --------- | ----------- | --------------- | ------------- |
@@ -332,7 +357,7 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 | 冲击占比  | < 40%       | < 30%           | < 25%         |
 | 成交偏差  | ≤ 15%       | ≤ 12%           | ≤ 10%         |
 
-### 9.2 扩量、降速、停机
+### 10.2 扩量、降速、停机
 
 1. 扩量：收益稳定且冲击可控，关键SLO连续达标后，分档上调。
 1. 降速：回撤或偏差指标恶化，优先降 GMV 并收紧约束。
@@ -366,23 +391,16 @@ T2O = T_md_ingest + T_book_update + T_feature + T_infer + T_opt + T_risk + T_rou
 
 组合目标（收益-风险-成本）：
 
-```text
-J = dot(mu, w_target)
-    - 0.5 * lambda_r * quad(w_target, Sigma)
-    - lambda_f * || transpose(X) * w_target - b_target ||^2
-    - C_trade(u)
-    - C_carry(w_target)
-```
+$$w_t=w\_{t-1}+u_t$$
+
+$$J_t(u_t)=\\mu_t^\\top u_t-\\frac{\\lambda_r}{2}u_t^\\top\\Sigma_tu_t-\\frac{\\lambda_f}{2}|X_t^\\top(w\_{t-1}+u_t)-b_t|_2^2-C_{\\mathrm{trade}}(u_t)-C\_{\\mathrm{carry}}(w_t)$$
 
 数据侧 ROI：
 
-```text
-ROI_data = (DeltaNetPnL - DeltaCostDataStack) / max(DeltaCostDataStack, eps)
-```
+$$\\mathrm{ROI}_{\\mathrm{data}}=\\frac{\\Delta \\mathrm{PnL}_{\\mathrm{data}}-\\Delta C\_{\\mathrm{data}}}{\\max(\\Delta C\_{\\mathrm{data}},\\varepsilon)}$$
 
 容量估算（平台侧）：
 
-```text
-raw_daily_tb = venues * avg_msg_rate_per_sec * bytes_per_msg * trading_seconds / 1e12
-storage_3y_tb = raw_daily_tb * trading_days_per_year * 3 * replication_factor / compression_ratio
-```
+$$V\_{\\mathrm{day}}=\\frac{N\_{\\mathrm{venue}}\\cdot R\_{\\mathrm{msg}}\\cdot B\_{\\mathrm{msg}}\\cdot T\_{\\mathrm{trade}}}{10^{12}}$$
+
+$$S\_{3Y}=V\_{\\mathrm{day}}\\cdot D\_{\\mathrm{year}}\\cdot 3\\cdot\\frac{F\_{\\mathrm{rep}}}{F\_{\\mathrm{cmp}}}$$

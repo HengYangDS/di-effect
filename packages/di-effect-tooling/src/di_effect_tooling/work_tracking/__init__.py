@@ -10,6 +10,7 @@ Boundary: Provider selection and env validation only; no external API calls.
 # ============================================================================
 
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
+from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_summary
 
@@ -18,6 +19,7 @@ from di_effect_tooling.work_tracking.provider import resolve_work_provider_summa
 # ============================================================================
 
 __all__ = [
+    'resolve_control_plane_lock_status',
     'resolve_work_provider_name',
     'resolve_work_provider_status',
     'resolve_work_provider_summary',

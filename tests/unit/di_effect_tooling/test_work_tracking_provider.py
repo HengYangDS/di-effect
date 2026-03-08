@@ -7,6 +7,7 @@
 import pytest
 
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_summary
@@ -46,3 +47,34 @@ def test_resolve_work_provider_summary_ready():
         environ={},
     )
     assert summary == 'provider=decp2 ready=yes'
+
+
+def test_resolve_control_plane_lock_status_blocks_non_master_by_default():
+    status = resolve_control_plane_lock_status(
+        'youtrack',
+        environ={
+            'DI_EFFECT_YOUTRACK_URL': 'https://yt.example.com',
+            'DI_EFFECT_YOUTRACK_TOKEN': 'token',
+            'DI_EFFECT_YOUTRACK_PROJECT': 'PROJ',
+        },
+    )
+    assert status['provider'] == 'youtrack'
+    assert status['allowed_in_current_mode'] is False
+    assert status['control_plane_locked'] is False
+    assert status['violations']
+
+
+def test_resolve_control_plane_lock_status_allows_adapter_mode_when_enabled():
+    status = resolve_control_plane_lock_status(
+        'youtrack',
+        allow_adapter_mode=True,
+        environ={
+            'DI_EFFECT_YOUTRACK_URL': 'https://yt.example.com',
+            'DI_EFFECT_YOUTRACK_TOKEN': 'token',
+            'DI_EFFECT_YOUTRACK_PROJECT': 'PROJ',
+        },
+    )
+    assert status['provider'] == 'youtrack'
+    assert status['allowed_in_current_mode'] is True
+    assert status['control_plane_locked'] is False
+    assert status['violations'] == []

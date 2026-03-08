@@ -1,5 +1,7 @@
 # 美国股票统计套利项目规划总纲（管理层版）
 
+<!-- markdownlint-disable MD013 -->
+
 | 项目     | 内容                                         |
 | -------- | -------------------------------------------- |
 | 文档编号 | USEQ-SA-BRIEF-001                            |
@@ -82,9 +84,7 @@
 
 数据侧有效性的统一口径：
 
-```text
-DeltaNetPnL_from_data > DeltaCostDataStack
-```
+$$\\Delta \\mathrm{PnL}_{\\mathrm{data}}>\\Delta C_{\\mathrm{data}}$$
 
 执行要求：
 
@@ -132,10 +132,10 @@ DeltaNetPnL_from_data > DeltaCostDataStack
 
 ## 11. 两条短名单（管理层可直接选）
 
-| 路线     | 适用场景        | 核心组合                                 | 主要特征                 |
-| -------- | --------------- | ---------------------------------------- | ------------------------ |
-| 稳妥路线 | Tier-0 / Tier-1 | Parquet + Iceberg + ClickHouse + C++     | 风险较低、闭环优先       |
-| 效率路线 | Tier-2 / Tier-3 | Parquet + Iceberg + DolphinDB + C++/Rust | 效率更高、对团队要求更高 |
+| 路线         | 适用场景        | 核心组合                                 | 主要特征                 |
+| ------------ | --------------- | ---------------------------------------- | ------------------------ |
+| 推荐（默认） | Tier-0 / Tier-1 | Parquet + Iceberg + ClickHouse + C++     | 风险较低、闭环优先       |
+| 备选路线     | Tier-2 / Tier-3 | Parquet + Iceberg + DolphinDB + C++/Rust | 效率更高、对团队要求更高 |
 
 放弃条件（两条路线通用）：
 

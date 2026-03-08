@@ -20,13 +20,17 @@ from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 # ============================================================================
 
 __all__ = [
+    'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS',
     'WORK_TRACKING_ALLOWED_PROVIDERS',
     'WORK_TRACKING_DEFAULT_PROVIDER',
+    'WORK_TRACKING_SINGLE_MASTER_PROVIDER',
     'WORK_TRACKING_POLICY_DEFAULT_PATH',
     'WORK_TRACKING_POLICY_ENV',
     'WORK_TRACKING_POLICY_PATH',
     'WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER',
+    'is_adapter_only_provider',
     'required_env_for_provider',
+    'single_master_provider',
 ]
 
 # ============================================================================
@@ -40,6 +44,8 @@ WORK_TRACKING_POLICY_PATH = WORK_TRACKING_POLICY_DEFAULT_PATH.as_posix()
 WORK_TRACKING_DEFAULT_PROVIDER: object
 WORK_TRACKING_ALLOWED_PROVIDERS: object
 WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER: object
+WORK_TRACKING_SINGLE_MASTER_PROVIDER: object
+WORK_TRACKING_ADAPTER_ONLY_PROVIDERS: object
 
 # ============================================================================
 # Public API
@@ -57,6 +63,28 @@ def required_env_for_provider(provider: str) -> Tuple[str, ...]:
     """
     key = provider.strip().lower()
     return WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER.get(key, ())
+
+
+def single_master_provider() -> str:
+    """Return canonical single-master control-plane provider name.
+
+    Returns:
+        str: Single-master provider name.
+    """
+    return str(WORK_TRACKING_SINGLE_MASTER_PROVIDER)
+
+
+def is_adapter_only_provider(provider: str) -> bool:
+    """Return whether provider is adapter-only in control-plane policy.
+
+    Args:
+        provider (str): Provider name.
+
+    Returns:
+        bool: True when provider is configured as adapter-only.
+    """
+    token = provider.strip().lower()
+    return token in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
 
 
 # ============================================================================
@@ -112,6 +140,28 @@ def _as_name_tuple(raw: object, *, key: str) -> Tuple[str, ...]:
     return tuple(values)
 
 
+def _as_optional_name_tuple(raw: object, *, key: str) -> Tuple[str, ...]:
+    """Convert an optional provider list into normalized lowercase tuple.
+
+    Args:
+        raw (object): Raw provider list candidate.
+        key (str): Diagnostic key path.
+
+    Returns:
+        Tuple[str, ...]: Normalized provider names (possibly empty).
+    """
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected {key} list, got {type(raw).__name__}')
+    values = []
+    for index, item in enumerate(raw):
+        token = _as_lower_name(item, key=f'{key}[{index}]')
+        if token not in values:
+            values.append(token)
+    return tuple(values)
+
+
 def _as_required_env_mapping(
     raw: object,
     *,
@@ -164,6 +214,8 @@ def _apply_payload(payload: dict) -> None:
     global WORK_TRACKING_DEFAULT_PROVIDER  # noqa: PLW0603
     global WORK_TRACKING_ALLOWED_PROVIDERS  # noqa: PLW0603
     global WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER  # noqa: PLW0603
+    global WORK_TRACKING_SINGLE_MASTER_PROVIDER  # noqa: PLW0603
+    global WORK_TRACKING_ADAPTER_ONLY_PROVIDERS  # noqa: PLW0603
 
     defaults = payload['defaults']
     providers = payload['providers']
@@ -173,10 +225,42 @@ def _apply_payload(payload: dict) -> None:
         raise ValueError(
             'defaults.provider must be in providers.allowed: {0}'.format(default_provider)
         )
+    control_plane_raw = payload.get('control_plane', {})
+    if not isinstance(control_plane_raw, dict):
+        raise TypeError(
+            'Expected control_plane table, got {0}'.format(type(control_plane_raw).__name__)
+        )
+    single_master = _as_lower_name(
+        control_plane_raw.get('single_master', default_provider),
+        key='control_plane.single_master',
+    )
+    if single_master not in allowed:
+        raise ValueError(
+            'control_plane.single_master must be in providers.allowed: {0}'.format(single_master)
+        )
+    adapter_only = _as_optional_name_tuple(
+        control_plane_raw.get('adapter_only', []),
+        key='control_plane.adapter_only',
+    )
+    for provider_name in adapter_only:
+        if provider_name not in allowed:
+            raise ValueError(
+                'control_plane.adapter_only provider must be in providers.allowed: {0}'.format(
+                    provider_name
+                )
+            )
+        if provider_name == single_master:
+            raise ValueError(
+                'control_plane.adapter_only must not include single master provider: {0}'.format(
+                    provider_name
+                )
+            )
     required_env = _as_required_env_mapping(providers['required_env'], allowed=allowed)
     WORK_TRACKING_DEFAULT_PROVIDER = default_provider
     WORK_TRACKING_ALLOWED_PROVIDERS = allowed
     WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER = required_env
+    WORK_TRACKING_SINGLE_MASTER_PROVIDER = single_master
+    WORK_TRACKING_ADAPTER_ONLY_PROVIDERS = adapter_only
 
 
 # ============================================================================
