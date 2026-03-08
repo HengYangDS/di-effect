@@ -50,3 +50,5 @@ authoritative; specs should link to relevant SSOT/ADR entries.
   PYTHONPATH wiring, and benchmarks.
 - `specs/0006-global-refactor-reuse-decoupling.md` - Global refactor design for reuse/decoupling
   across packages, scripts, examples, tools, and tests.
+- `specs/0007-enterprise-agentic-collaboration-platform.md` - Enterprise human + multi-agent
+  operating model (GitLab-first, OpenSpec-first, Docker-first, IDE-agnostic).

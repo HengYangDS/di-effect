@@ -1,6 +1,6 @@
 # Planning Directory
 
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-08
 - **Status**: Active
 - **Scope**: SSOT planning docs (ecosystem + alignment + closure + progress + IR execution)
 - **Reference map**: This document
@@ -22,6 +22,12 @@
 - [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](01/01_IR_EXECUTION_PLAN.md): IR
   foundation execution plan and
   migration phases.
+- [Enterprise Agentic Platform Cutover Playbook](02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md):
+  End-to-end Docker-first and GitLab-first rollout plan.
+- [Cross-Dialog Continuity Protocol](02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md): Session boundary
+  recovery contract for human plus multi-agent execution.
+- [Execution Checkpoint Log Template](02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md): Standardized
+  checkpoint payload template for recoverable execution.
 
 ---
 

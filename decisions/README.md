@@ -48,3 +48,5 @@ remain authoritative; this folder records local decisions and references them.
 - `decisions/0004-architecture-checks-python.md` - Import Linter and Pyreverse architecture checks.
 - `decisions/0005-spec-tooling-speckit.md` - Adopt SpecKit for repo-local spec workflows; keep
   SpecFact optional for enforcement.
+- `decisions/0006-enterprise-agentic-control-plane.md` - Adopt GitLab-first task control via
+  provider boundary, OpenSpec-first governance, and Docker-first runtime.

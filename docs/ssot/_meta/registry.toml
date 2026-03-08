@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-03-08"
 source = "docos-v2"
 
 [[domains]]
@@ -6852,6 +6852,30 @@ source_of_truth = true
 notes = "Decision-focused governance summary"
 
 [[documents]]
+doc_id = "DOC-GUIDE-175"
+path = "guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md"
+title = "Docker FIRST Runtime Governance Roadmap"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Docker-first runtime governance roadmap"
+
+[[documents]]
+doc_id = "DOC-GUIDE-176"
+path = "guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK.md"
+title = "Temporal Runtime Playbook"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Temporal migration playbook"
+
+[[documents]]
 doc_id = "DOC-GUIDE-012"
 path = "guides/reference/README.md"
 title = "Guides - Reference"
@@ -8064,6 +8088,54 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-PLAN-038"
+path = "planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md"
+title = "Enterprise Agentic Platform Cutover Playbook"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Docker-first cutover plan"
+
+[[documents]]
+doc_id = "DOC-PLAN-039"
+path = "planning/02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md"
+title = "Cross-Dialog Continuity Protocol"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Cross-dialog recovery contract"
+
+[[documents]]
+doc_id = "DOC-PLAN-040"
+path = "planning/02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md"
+title = "Execution Checkpoint Log Template"
+type = "template"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Checkpoint log template"
+
+[[documents]]
+doc_id = "DOC-PLAN-037"
+path = "planning/02/README.md"
+title = "Enterprise Cutover Planning"
+type = "index"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Enterprise cutover index"
+
+[[documents]]
 doc_id = "DOC-PLAN-005"
 path = "planning/README.md"
 title = "Planning Directory"
@@ -8074,4 +8146,3 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
-

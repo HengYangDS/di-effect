@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-08
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -775,6 +775,10 @@ Rules:
 | DOC-PLAN-034 | planning/01/01_IR_EXECUTION_PLAN/06_6_PHASE_2_6_EXECUTION_BREAKDOWN.md                | Plan     | Active |                         |
 | DOC-PLAN-035 | planning/01/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING.md               | Plan     | Active |                         |
 | DOC-PLAN-036 | planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md         | Plan     | Active |                         |
+| DOC-PLAN-037 | planning/02/README.md                                                                   | Index    | Active | Enterprise cutover index |
+| DOC-PLAN-038 | planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md                         | Plan     | Active | Docker-first cutover plan |
+| DOC-PLAN-039 | planning/02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md                                      | Plan     | Active | Cross-dialog recovery contract |
+| DOC-PLAN-040 | planning/02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md                                     | Template | Active | Checkpoint log template |
 
 ---
 
@@ -782,6 +786,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 4.2     | 2026-03-08 | Add enterprise cutover planning and cross-dialog continuity protocol templates.                                      |
 | 4.1     | 2026-03-01 | Split IR execution plan into section files; register new planning section docs.                                       |
 | 4.0     | 2026-02-28 | Split long docs into section files; register new section docs; resolve DOC-GUIDE-039 duplication.                     |
 | 3.9     | 2026-02-28 | Register ADR code link registry and dashboard templates guide.                                                        |
@@ -809,4 +814,3 @@ Rules:
 | 0.3     | 2026-02-14 | Update tooling/metadata docs and refresh registry timestamp                                                           |
 | 0.2     | 2026-02-08 | Align registry statuses with document metadata                                                                        |
 | 0.1     | 2026-02-03 | Initial registry baseline                                                                                             |
-

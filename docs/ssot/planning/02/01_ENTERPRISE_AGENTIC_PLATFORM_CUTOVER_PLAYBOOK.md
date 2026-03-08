@@ -1,0 +1,76 @@
+# Enterprise Agentic Platform Cutover Playbook
+
+- **Status**: Active
+- **Last Updated**: 2026-03-08
+- **Reference map**: [Planning Index](../README.md)
+- **Back**: [Enterprise Cutover Planning](README.md)
+- **Owner**: Architecture Committee
+
+---
+
+## Purpose
+
+Define the complete implementation route for a Docker-first, GitLab-first, IDE-agnostic operating
+model for human plus multi-agent collaboration.
+
+---
+
+## Design Invariants
+
+- One task source of truth: GitLab.
+- One spec source of truth: OpenSpec.
+- One runtime truth: Docker-first execution path.
+- One recovery contract: checkpoint and handoff protocol.
+- No compatibility residue after cutover acceptance.
+
+---
+
+## Phase Plan
+
+1. Baseline and freeze.
+1. Provider boundary and task control cutover.
+1. OpenSpec path convergence.
+1. Docs IA and governance hardening.
+1. Docker-first runtime lock.
+1. Legacy sentinel and final cleanup.
+1. Human plus multi-agent production go-live.
+
+---
+
+## Deliverables By Phase
+
+| Phase | Deliverables | Acceptance Gate |
+| --- | --- | --- |
+| 0 | Baseline inventory, migration manifest, owner map | Manifest approved |
+| 1 | `WorkProvider` contract, GitLab provider default | All task flows resolve via provider |
+| 2 | Unified OpenSpec paths and references | Legacy OpenSpec paths removed |
+| 3 | Diataxis-aligned docs and hard contracts | Docs checks fail on violations |
+| 4 | Docker-only policy/release runtime | CI and runbooks use Docker only |
+| 5 | Legacy sentinel checks and cleanup report | No banned path or term remains |
+| 6 | Production operating playbook and role model | Two pilot epics finish end-to-end |
+
+---
+
+## Implementation Boundaries
+
+- JetBrains and VSCode are both supported.
+- YouTrack is optional through adapter integration.
+- GitHub support remains optional for future open-source release paths.
+- Enterprise default repository and workflow remain GitLab-first.
+
+---
+
+## Minimum Evidence Set
+
+- Cutover decision and spec are published.
+- Rollout checkpoints are captured for every phase.
+- Gate logs are attached for each acceptance step.
+- Cleanup report confirms no legacy residue.
+
+---
+
+## Exit Criteria
+
+- The platform can continue execution across independent chats without losing context.
+- New contributors can recover current phase and next action in less than 10 minutes.
+- Policy checks prevent reintroduction of replaced paths or superseded control logic.
