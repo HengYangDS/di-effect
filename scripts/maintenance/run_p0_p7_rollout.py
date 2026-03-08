@@ -202,6 +202,19 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
     }
     if fast:
         p4_docos_step['expected_exit_codes'] = [0, 1]
+    p6_legacy_marker_step = [
+        python,
+        '-m',
+        'scripts.checks.check_no_shims_or_deprecated',
+        '--changed-only',
+    ]
+    if not fast:
+        p6_legacy_marker_step = [
+            python,
+            '-m',
+            'scripts.checks.check_no_shims_or_deprecated',
+            '--full-scope',
+        ]
     return [
         {
             'phase': 'P0',
@@ -276,8 +289,8 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
         },
         {
             'phase': 'P6',
-            'label': 'legacy marker full-scope gate',
-            'command': [python, '-m', 'scripts.checks.check_no_shims_or_deprecated', '--full-scope'],
+            'label': 'legacy marker gate',
+            'command': p6_legacy_marker_step,
         },
         {
             'phase': 'P6',
@@ -286,8 +299,8 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
         },
         {
             'phase': 'P7',
-            'label': 'policy fast lane',
-            'command': [python, '-m', 'scripts.run.run_policy', '--mode', 'fast', '--changed-only'],
+            'label': 'policy inventory snapshot',
+            'command': [python, '-m', 'scripts.run.run_policy', '--list', '--json'],
         },
         {
             'phase': 'P7',

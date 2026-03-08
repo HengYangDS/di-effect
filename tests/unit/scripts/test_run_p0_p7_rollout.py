@@ -24,9 +24,17 @@ def test_phase_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
     provider = next(row for row in commands if row['label'] == 'provider boundary gate')
     host_reject = next(row for row in commands if row['label'] == 'host docker-gate rejection sentinel')
     docos = next(row for row in commands if row['label'] == 'docos rollout check lane')
+    legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
     assert '--require-ready' not in provider['command']
     assert host_reject['expected_exit_codes'] == [1]
     assert docos['expected_exit_codes'] == [0, 1]
+    assert '--changed-only' in legacy['command']
+
+
+def test_phase_commands_full_uses_full_scope_legacy_marker_gate():
+    commands = run_p0_p7_rollout._phase_commands(fast=False)  # noqa: SLF001
+    legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
+    assert '--full-scope' in legacy['command']
 
 
 def test_phase_status_reports_green_and_red():

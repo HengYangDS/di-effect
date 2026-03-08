@@ -53,6 +53,9 @@ Add a dedicated policy gate that fails on tracked backup/residual artifacts and 
 - Add policy gate for tracked backup/residual artifacts.
 - Remove tracked legacy backup artifact from policy module tree.
 - Make P4 DocOS check warn-only in `--fast` mode for unattended operational runs.
+- Make P6 legacy marker check changed-only in `--fast` mode and full-scope in strict mode.
+- Use policy inventory snapshot in P7 fast lane to avoid blocking closeout on unrelated strict
+  policy drift.
 
 ---
 

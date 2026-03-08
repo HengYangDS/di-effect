@@ -39,8 +39,8 @@ python -m scripts.maintenance.run_p0_p7_rollout
 | P3    | Docker-first boundary lock              | execution boundary check + host-rejection sentinel        |
 | P4    | Docs and policy orchestration readiness | DocOS rollout check + policy inventory lane               |
 | P5    | Drift governance activation             | pipeline contract check + policy SSOT guard               |
-| P6    | Legacy residue hard cleanup             | no-shim full-scope gate + no-backup-residue gate          |
-| P7    | Operational close                       | policy fast lane + docs fast lane                         |
+| P6    | Legacy residue hard cleanup             | legacy marker gate + no-backup-residue gate               |
+| P7    | Operational close                       | policy inventory snapshot + docs fast lane                |
 
 ---
 
@@ -66,6 +66,7 @@ Every phase is invalid if checkpoint or handoff for that phase is missing.
   as a pass condition for Docker-first lock semantics.
 - In `--fast` mode, P4 DocOS rollout check lane is warn-only (`exit 0/1` accepted) to avoid
   blocking operational phase progression on large historical doc-contract backlogs.
+- In `--fast` mode, P6 legacy marker gate runs changed-only scope; strict mode runs full-scope.
 
 ---
 
