@@ -32,6 +32,7 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
@@ -327,6 +328,11 @@ def run(  # noqa: PLR0913
         mcp_profile=mcp_profile_value,
         root=root,
     )
+    work_provider_lock = resolve_control_plane_lock_status(
+        args.work_provider,
+        allow_adapter_mode=bool(args.allow_adapter_work_provider),
+        enforce_single_master=bool(args.enforce_single_master_lock),
+    )
     work_provider_value = str(work_provider_status['provider'])
     evidence_tag_value = _safe_id(args.evidence_tag or workflow_id)
     env['DECP_TRACE_ID'] = trace_id
@@ -350,6 +356,17 @@ def run(  # noqa: PLR0913
             'mcp_profile': mcp_profile_value,
             'work_provider': work_provider_value,
             'work_provider_ready': bool(work_provider_status.get('ready')),
+            'work_provider_single_master': str(
+                work_provider_lock.get('single_master_provider', '')
+            ),
+            'work_provider_authoritative': bool(work_provider_lock.get('authoritative_provider')),
+            'work_provider_control_plane_locked': bool(
+                work_provider_lock.get('control_plane_locked')
+            ),
+            'work_provider_allowed_in_current_mode': bool(
+                work_provider_lock.get('allowed_in_current_mode')
+            ),
+            'work_provider_lock_violations': list(work_provider_lock.get('violations') or []),
             'enforce_mcp_gates': bool(args.enforce_mcp_gates),
             'mcp_gate_strict': bool(args.mcp_gate_strict),
             'require_work_provider_ready': bool(args.require_work_provider_ready),
@@ -380,6 +397,23 @@ def run(  # noqa: PLR0913
         evidence.emit(f'mcp_profile={mcp_profile_value}')
         evidence.emit(f'work_provider={work_provider_value}')
         evidence.emit('work_provider_ready={0}'.format(work_provider_status.get('ready')))
+        evidence.emit(
+            'work_provider_control_plane_locked={0}'.format(
+                work_provider_lock.get('control_plane_locked')
+            )
+        )
+        evidence.emit(
+            'work_provider_allowed_in_current_mode={0}'.format(
+                work_provider_lock.get('allowed_in_current_mode')
+            )
+        )
+        lock_violations = work_provider_lock.get('violations')
+        if isinstance(lock_violations, list) and lock_violations:
+            evidence.emit(
+                'work_provider_lock_violations={0}'.format(
+                    '; '.join(str(item) for item in lock_violations)
+                )
+            )
         evidence.emit('enforce_single_master_lock={0}'.format(args.enforce_single_master_lock))
         evidence.emit('allow_adapter_work_provider={0}'.format(args.allow_adapter_work_provider))
         evidence.emit(f'enforce_mcp_gates={args.enforce_mcp_gates}')
@@ -459,6 +493,14 @@ def run(  # noqa: PLR0913
             mcp_profile=mcp_profile_value,
             work_provider=work_provider_value,
             work_provider_ready=bool(work_provider_status.get('ready')),
+            work_provider_single_master=str(work_provider_lock.get('single_master_provider', '')),
+            work_provider_adapter_only=bool(work_provider_lock.get('adapter_only')),
+            work_provider_authoritative=bool(work_provider_lock.get('authoritative_provider')),
+            work_provider_allowed_in_current_mode=bool(
+                work_provider_lock.get('allowed_in_current_mode')
+            ),
+            work_provider_control_plane_locked=bool(work_provider_lock.get('control_plane_locked')),
+            work_provider_lock_violations=list(work_provider_lock.get('violations') or []),
             enforce_mcp_gates=bool(args.enforce_mcp_gates),
             mcp_gate_strict=bool(args.mcp_gate_strict),
             require_work_provider_ready=bool(args.require_work_provider_ready),
@@ -488,6 +530,15 @@ def run(  # noqa: PLR0913
                 'mcp_gate_strict': bool(args.mcp_gate_strict),
                 'enforce_single_master_lock': bool(args.enforce_single_master_lock),
                 'allow_adapter_work_provider': bool(args.allow_adapter_work_provider),
+                'work_provider_control_plane_locked': bool(
+                    work_provider_lock.get('control_plane_locked')
+                ),
+                'work_provider_allowed_in_current_mode': bool(
+                    work_provider_lock.get('allowed_in_current_mode')
+                ),
+                'work_provider_lock_violations_count': len(
+                    list(work_provider_lock.get('violations') or [])
+                ),
                 'summary': str(summary_path) if summary_path else None,
                 'weekly_metrics': str(weekly_metrics_path) if weekly_metrics_path else None,
             },
@@ -554,14 +605,17 @@ def _resolve_work_provider(
     provider = str(status['provider'])
     try:
         assembly = load_mcp_assembly(root=root)
-        selected = str(assembly.profile_provider_selection(mcp_profile).get('work_tracking', 'none'))
+        selected = str(
+            assembly.profile_provider_selection(mcp_profile).get('work_tracking', 'none')
+        )
     except ConfigError as exc:
         raise typer.BadParameter(str(exc)) from exc
     if selected not in ('none', provider):
-        raise typer.BadParameter(
+        message = (
             'work provider must match MCP profile work_tracking provider: '
             'profile={0} requires={1} got={2}'.format(mcp_profile, selected, provider)
         )
+        raise typer.BadParameter(message)
     status['profile_work_tracking_provider'] = selected
     return status
 
@@ -1045,6 +1099,12 @@ def _write_summary(
     mcp_profile: str,
     work_provider: str,
     work_provider_ready: bool,
+    work_provider_single_master: str,
+    work_provider_adapter_only: bool,
+    work_provider_authoritative: bool,
+    work_provider_allowed_in_current_mode: bool,
+    work_provider_control_plane_locked: bool,
+    work_provider_lock_violations: List[str],
     enforce_mcp_gates: bool,
     mcp_gate_strict: bool,
     require_work_provider_ready: bool,
@@ -1072,6 +1132,14 @@ def _write_summary(
         'mcp_profile': mcp_profile,
         'work_provider': work_provider,
         'work_provider_ready': work_provider_ready,
+        'work_provider_control_plane': {
+            'single_master_provider': work_provider_single_master,
+            'adapter_only': work_provider_adapter_only,
+            'authoritative_provider': work_provider_authoritative,
+            'allowed_in_current_mode': work_provider_allowed_in_current_mode,
+            'control_plane_locked': work_provider_control_plane_locked,
+            'violations': list(work_provider_lock_violations),
+        },
         'enforce_mcp_gates': enforce_mcp_gates,
         'mcp_gate_strict': mcp_gate_strict,
         'require_work_provider_ready': require_work_provider_ready,

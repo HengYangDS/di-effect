@@ -374,6 +374,7 @@ _resolve_cli_change_flags = policy_change_flags._resolve_cli_change_flags
 _make_step = policy_shared._make_step
 _should_run_step = policy_shared._should_run_step
 
+
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     changed_only: bool,
     base: Optional[str],
@@ -961,6 +962,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_spec_deltas.py'],
         ),
         _make_step(
+            'Check work-tracking control-plane lock',
+            [sys.executable, 'scripts/checks/check_work_tracking_control_plane_lock.py'],
+        ),
+        _make_step(
             'Check cross-platform compatibility',
             [
                 sys.executable,
@@ -1319,6 +1324,7 @@ def _handle_changed_only(
         build_steps=step_builder,
         assumption_recorder=record_assumption,
     )
+
 
 _emit_gate_list = policy_listing._emit_gate_list
 

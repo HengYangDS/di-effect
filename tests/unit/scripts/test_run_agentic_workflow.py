@@ -111,7 +111,10 @@ def test_build_work_provider_command_require_ready():
         enforce_single_master_lock=True,
         allow_adapter_work_provider=False,
     )
-    assert command[:2] == [run_agentic_workflow.sys.executable, 'scripts/run/run_work_tracking_provider.py']
+    assert command[:2] == [
+        run_agentic_workflow.sys.executable,
+        'scripts/run/run_work_tracking_provider.py',
+    ]
     assert '--provider' in command
     assert 'gitlab' in command
     assert '--mcp-profile' in command
@@ -217,3 +220,44 @@ def test_build_docs_auto_optimize_command_for_full_mode():
     command = run_agentic_workflow._build_docs_auto_optimize_command('full')  # noqa: SLF001
     assert command is not None
     assert '--fallback-full-scope' in command
+
+
+def test_write_summary_includes_control_plane_payload(tmp_path):
+    evidence = SimpleNamespace(evidence_dir=tmp_path / 'var' / 'evidence' / 'wf-2')
+    evidence.evidence_dir.mkdir(parents=True, exist_ok=True)
+    output = run_agentic_workflow._write_summary(  # noqa: SLF001
+        evidence=evidence,
+        started_at='2026-03-08T00:00:00Z',
+        finished_at='2026-03-08T00:01:00Z',
+        agent_id='agent-1',
+        profile='standard',
+        policy_mode='fast',
+        test_mode='changed-fast',
+        docs_mode='fast',
+        workflow_id='wf-2',
+        trace_id='trace-2',
+        policy_profile='supervised',
+        mcp_profile='gitlab-first',
+        work_provider='gitlab',
+        work_provider_ready=True,
+        work_provider_single_master='gitlab',
+        work_provider_adapter_only=False,
+        work_provider_authoritative=True,
+        work_provider_allowed_in_current_mode=True,
+        work_provider_control_plane_locked=True,
+        work_provider_lock_violations=[],
+        enforce_mcp_gates=True,
+        mcp_gate_strict=True,
+        require_work_provider_ready=True,
+        enforce_single_master_lock=True,
+        allow_adapter_work_provider=False,
+        evidence_tag='wf-2',
+        weekly_metrics_path=None,
+        steps=[],
+    )
+    assert output == evidence.evidence_dir / 'agentic-workflow-summary.json'
+    payload = json.loads(output.read_text(encoding='utf-8'))
+    cp = payload['work_provider_control_plane']
+    assert cp['single_master_provider'] == 'gitlab'
+    assert cp['control_plane_locked'] is True
+    assert cp['violations'] == []
