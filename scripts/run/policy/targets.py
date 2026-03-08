@@ -16,96 +16,10 @@ from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_D
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_PY36_EXTRA_ROOTS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_RUFF_SCOPE
 from di_effect_tooling.repo.packages import package_src_paths
-from scripts.run.policy.change_flags import collect_cli_smoke_targets
-from scripts.run.policy.change_flags import is_text_path
-from scripts.run.policy.change_flags import normalize_changed
+from scripts.run.policy import change_flags as policy_change_flags
 from scripts.run.policy.constants import MAX_INLINE_TARGETS
 from scripts.run.policy.constants import MAX_INLINE_TARGETS_LEN
 from scripts.run.policy.constants import POLICY_CHANGES_MD_ENV
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def ruff_default_paths() -> List[str]:
-    """Return default ruff scan roots."""
-    return _ruff_default_paths()
-
-
-def collect_ruff_targets(root: Path, changed_files: Optional[List[str]], flags: Optional[dict]) -> List[str]:
-    """Collect ruff targets for changed-only mode."""
-    return _collect_ruff_targets(root, changed_files, flags)
-
-
-def collect_pydoclint_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python files for pydoclint."""
-    return _collect_pydoclint_targets(root, changed_files)
-
-
-def collect_docstr_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python files for docstring coverage."""
-    return _collect_docstr_targets(root, changed_files)
-
-
-def path_under_roots(path: Path, roots: List[Path]) -> bool:
-    """Return whether path belongs to any root."""
-    return _path_under_roots(path, roots)
-
-
-def py36_allowed_roots(root: Path) -> List[Path]:
-    """Resolve roots covered by py36 compatibility checks."""
-    return _py36_allowed_roots(root)
-
-
-def collect_py36_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python files eligible for py36 check."""
-    return _collect_py36_targets(root, changed_files)
-
-
-def collect_changed_package_python_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed package Python targets."""
-    return _collect_changed_package_python_targets(root, changed_files)
-
-
-def collect_changed_python_targets(
-    root: Path,
-    changed_files: Optional[List[str]],
-    roots: Sequence[str],
-) -> List[str]:
-    """Return changed Python targets under provided roots."""
-    return _collect_changed_python_targets(root, changed_files, roots)
-
-
-def collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed markdown files that still exist."""
-    return _collect_markdown_targets(root, changed_files)
-
-
-def include_changes_md(policy_mode: str) -> bool:
-    """Return whether policy includes changes/*.md in markdown checks."""
-    return _include_changes_md(policy_mode)
-
-
-def filter_markdown_targets(markdown_targets: List[str], *, include_changes: bool) -> List[str]:
-    """Filter markdown targets according to include-changes policy."""
-    return _filter_markdown_targets(markdown_targets, include_changes=include_changes)
-
-
-def collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return text files for BOM checks."""
-    return _collect_bom_targets(root, changed_files)
-
-
-def should_inline_targets(targets: List[str]) -> bool:
-    """Return True when target list is safe for inline CLI args."""
-    return _should_inline_targets(targets)
-
-
-def collect_cli_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Compatibility wrapper around CLI target selection."""
-    return _collect_cli_targets(root, changed_files)
-
 
 # ============================================================================
 # Helpers
@@ -125,7 +39,7 @@ def _collect_ruff_targets(
     """Collect ruff targets for changed-only mode."""
     if not changed_files:
         return _ruff_default_paths()
-    normalized = normalize_changed(changed_files)
+    normalized = policy_change_flags._normalize_changed(changed_files)
     targets: List[str] = []
     for path in normalized:
         if not path.endswith(('.py', '.pyi')):
@@ -182,7 +96,7 @@ def _collect_py36_targets(root: Path, changed_files: Optional[List[str]]) -> Lis
     allowed_roots = _py36_allowed_roots(root)
     if not allowed_roots:
         return []
-    normalized = normalize_changed(changed_files)
+    normalized = policy_change_flags._normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
@@ -219,7 +133,7 @@ def _collect_changed_python_targets(
     """Return changed Python targets under provided roots."""
     if not changed_files:
         return []
-    normalized = normalize_changed(changed_files)
+    normalized = policy_change_flags._normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     prefixes = tuple(f'{root_name}/' for root_name in roots)
@@ -242,7 +156,7 @@ def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) ->
     """Return changed markdown files that still exist."""
     if not changed_files:
         return []
-    normalized = normalize_changed(changed_files)
+    normalized = policy_change_flags._normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
@@ -277,11 +191,11 @@ def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List
     """Return text files for BOM checks."""
     if not changed_files:
         return []
-    normalized = normalize_changed(changed_files)
+    normalized = policy_change_flags._normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
-        if not is_text_path(path):
+        if not policy_change_flags._is_text_path(path):
             continue
         try:
             full_path = (root / Path(path)).resolve()
@@ -308,4 +222,4 @@ def _should_inline_targets(targets: List[str]) -> bool:
 
 def _collect_cli_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Compatibility wrapper around CLI target selection."""
-    return collect_cli_smoke_targets(root, changed_files)
+    return policy_change_flags._collect_cli_smoke_targets(root, changed_files)

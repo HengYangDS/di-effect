@@ -23,61 +23,6 @@ from scripts.run.policy.constants import CLI_TOOLING_PATHS
 from scripts.run.policy.constants import TEXT_SUFFIXES
 
 # ============================================================================
-# Public API
-# ============================================================================
-
-
-def normalize_changed(paths: List[str]) -> List[str]:
-    """Normalize changed file paths to slash-separated form."""
-    return _normalize_changed(paths)
-
-
-def has_prefix(paths: List[str], prefixes: List[str]) -> bool:
-    """Return whether any path starts with any prefix."""
-    return _has_prefix(paths, prefixes)
-
-
-def has_suffix(paths: List[str], suffixes: List[str]) -> bool:
-    """Return whether any path ends with any suffix."""
-    return _has_suffix(paths, suffixes)
-
-
-def is_text_path(path: str) -> bool:
-    """Return True when path belongs to configured text suffixes."""
-    return _is_text_path(path)
-
-
-def build_change_flags(paths: List[str]) -> Dict[str, bool]:
-    """Build policy flags from changed paths."""
-    return _build_change_flags(paths)
-
-
-def is_cli_script_path(path: str) -> bool:
-    """Return True when path points to a scripts/tools Python file."""
-    return _is_cli_script_path(path)
-
-
-def is_cli_script_file(path: Path) -> bool:
-    """Return True when path exists and is a file."""
-    return _is_cli_script_file(path)
-
-
-def collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed CLI targets for smoke/completions checks."""
-    return _collect_cli_smoke_targets(root, changed_files)
-
-
-def has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
-    """Return whether changed-set contains removed CLI scripts."""
-    return _has_missing_cli_scripts(root, normalized)
-
-
-def resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
-    """Derive CLI-specific flags for changed-only policy runs."""
-    return _resolve_cli_change_flags(root, changed_files)
-
-
-# ============================================================================
 # Helpers
 # ============================================================================
 

@@ -13,46 +13,7 @@ from typing import Optional
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
-from scripts.run.policy.shared import build_step_env
-from scripts.run.policy.shared import should_run_step
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def run_steps(
-    steps: List[dict],
-    *,
-    args: SimpleNamespace,
-    env: Dict[str, str],
-    root,
-    evidence: EvidenceSession,
-    change_flags: Dict[str, bool],
-    changed_files: Optional[List[str]],
-) -> tuple:
-    """Execute policy steps respecting changed-only and mode filters."""
-    return _run_steps(
-        steps,
-        args=args,
-        env=env,
-        root=root,
-        evidence=evidence,
-        change_flags=change_flags,
-        changed_files=changed_files,
-    )
-
-
-def emit_timing_summary(
-    evidence: EvidenceSession,
-    timings: List[dict],
-    *,
-    verbose: bool = False,
-    top_n: int = 8,
-) -> None:
-    """Emit timing summary for executed policy steps."""
-    _emit_timing_summary(evidence, timings, verbose=verbose, top_n=top_n)
-
+from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Helpers
@@ -76,7 +37,7 @@ def _run_steps(
     execute = make_evidence_execute(evidence)
     for step in steps:
         label = step['label']
-        if not should_run_step(
+        if not policy_shared._should_run_step(
             step,
             changed_only=args.changed_only,
             flags=change_flags,
@@ -86,7 +47,7 @@ def _run_steps(
             evidence.emit(f'Skipping {label} (no relevant changes).')
             continue
         ran_any = True
-        step_env = build_step_env(label, env, policy_mode=args.policy_mode)
+        step_env = policy_shared._build_step_env(label, env, policy_mode=args.policy_mode)
         started = time.monotonic()
         exit_code = run_labeled_command(
             label,

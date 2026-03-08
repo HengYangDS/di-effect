@@ -14,46 +14,7 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
-from scripts.run.policy.change_flags import build_change_flags
-from scripts.run.policy.change_flags import resolve_cli_change_flags
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def resolve_changed(root, args: SimpleNamespace) -> tuple:
-    """Resolve changed files and derived flags for scoped runs."""
-    return _resolve_changed(root, args)
-
-
-def resolve_docs_scoped_files(root, args: SimpleNamespace, changed_files: Optional[List[str]]):
-    """Resolve markdown/doc-only changed scope."""
-    return _resolve_docs_scoped_files(root, args, changed_files)
-
-
-def handle_changed_only(
-    args: SimpleNamespace,
-    changed_files: Optional[List[str]],
-    change_flags: Dict[str, bool],
-    docs_scoped_files: Optional[List[str]],
-    root,
-    steps: List[dict],
-    evidence: EvidenceSession,
-    build_steps: Callable[..., List[dict]],
-) -> tuple:
-    """Fallback from changed-only to full mode when diff is unavailable."""
-    return _handle_changed_only(
-        args,
-        changed_files,
-        change_flags,
-        docs_scoped_files,
-        root,
-        steps,
-        evidence,
-        build_steps,
-    )
-
+from scripts.run.policy import change_flags as policy_change_flags
 
 # ============================================================================
 # Helpers
@@ -67,14 +28,12 @@ def _resolve_changed(root, args: SimpleNamespace) -> tuple:
     if args.changed_only or args.docs_changed_only or args.mypy_changed_only:
         changed_files = git_changed_files(root, args.base, args.head)
         if changed_files is not None:
-            change_flags = build_change_flags(changed_files)
-            change_flags.update(resolve_cli_change_flags(root, changed_files))
+            change_flags = policy_change_flags._build_change_flags(changed_files)
+            change_flags.update(policy_change_flags._resolve_cli_change_flags(root, changed_files))
     return changed_files, change_flags
 
 
-def _resolve_docs_scoped_files(
-    root, args: SimpleNamespace, changed_files: Optional[List[str]]
-):
+def _resolve_docs_scoped_files(root, args: SimpleNamespace, changed_files: Optional[List[str]]):
     """Resolve markdown/doc-only changed scope."""
     if not args.docs_changed_only:
         return None

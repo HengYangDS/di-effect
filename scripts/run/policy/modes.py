@@ -20,36 +20,6 @@ from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_FULL
 from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_WARN
 
 # ============================================================================
-# Public API
-# ============================================================================
-
-
-def validate_list_mode(args: SimpleNamespace) -> None:
-    """Validate list-mode CLI flags."""
-    _validate_list_mode(args)
-
-
-def normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
-    """Normalize policy mode aliases."""
-    return _normalize_policy_mode(raw)
-
-
-def apply_policy_mode(args: SimpleNamespace) -> None:
-    """Apply mode defaults from CLI/env to args."""
-    _apply_policy_mode(args)
-
-
-def normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
-    """Normalize section-governance stage aliases."""
-    return _normalize_section_governance_stage(raw)
-
-
-def resolve_section_governance_stage(policy_mode: str) -> str:
-    """Resolve governance stage with mode-aware defaults."""
-    return _resolve_section_governance_stage(policy_mode)
-
-
-# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -117,9 +87,7 @@ def _normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
 
 def _resolve_section_governance_stage(policy_mode: str) -> str:
     """Resolve governance stage with mode-aware defaults."""
-    stage = _normalize_section_governance_stage(
-        get_env(SECTION_GOVERNANCE_STAGE_ENV, default=None)
-    )
+    stage = _normalize_section_governance_stage(get_env(SECTION_GOVERNANCE_STAGE_ENV, default=None))
     if stage is not None:
         return stage
     if policy_mode in {POLICY_MODE_FAST, POLICY_MODE_LOCAL}:
