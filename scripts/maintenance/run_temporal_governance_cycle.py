@@ -1,4 +1,4 @@
-"""Run unattended P1-P5 Temporal governance cycle and emit consolidated report."""
+"""Run unattended temporal governance cycle and emit consolidated report."""
 
 # ============================================================================
 # Imports
@@ -36,14 +36,14 @@ _AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 _DEFAULTS = SimpleNamespace(
     profile='unattended',
     fail_fast=True,
-    report_path='var/artifacts/autonomy/p1_p5_governance_cycle_report.json',
+    report_path='var/artifacts/autonomy/temporal_governance_cycle_report.json',
 )
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run unattended P1-P5 Temporal governance cycle.', add_completion=False)
+app = typer.Typer(help='Run unattended temporal governance cycle.', add_completion=False)
 
 
 @app.command()
@@ -63,7 +63,7 @@ def run(
     config_section: str = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    """Run P1-P5 cycle command sequence."""
+    """Run temporal governance cycle command sequence."""
     args = SimpleNamespace(
         profile=profile,
         fail_fast=fail_fast,
@@ -123,7 +123,7 @@ def _run(args: SimpleNamespace) -> int:
     report_path = resolve_repo_path(root, str(args.report_path))
     _write_json(report_path, payload)
     emit_line(
-        'P1-P5 governance cycle finished: total={0} failed={1} report={2}'.format(
+        'Temporal governance cycle finished: total={0} failed={1} report={2}'.format(
             len(records),
             len(failed),
             report_path,
@@ -133,11 +133,11 @@ def _run(args: SimpleNamespace) -> int:
 
 
 def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
-    """Return P1-P5 command sequence."""
+    """Return temporal governance cycle command sequence."""
     python = sys.executable
     commands: List[Dict[str, object]] = [
         {
-            'phase': 'P1',
+            'phase': 'governance_bootstrap',
             'label': 'start autonomy runtime',
             'command': [
                 python,
@@ -149,24 +149,24 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'P1',
+            'phase': 'governance_bootstrap',
             'label': 'check temporal runtime governance',
             'command': _gate_ci_exec(
                 ['python', '-m', 'scripts.checks.check_temporal_runtime_governance']
             ),
         },
         {
-            'phase': 'P1',
+            'phase': 'governance_bootstrap',
             'label': 'check execution boundary',
             'command': _gate_ci_exec(['python', '-m', 'scripts.checks.check_execution_boundary']),
         },
         {
-            'phase': 'P1',
+            'phase': 'governance_bootstrap',
             'label': 'check spec delta',
             'command': _gate_ci_exec(['python', '-m', 'scripts.checks.check_spec_deltas']),
         },
         {
-            'phase': 'P2',
+            'phase': 'runtime_resilience',
             'label': 'recover autonomy runtime',
             'command': [
                 python,
@@ -183,7 +183,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'P2',
+            'phase': 'runtime_resilience',
             'label': 'doctor autonomy runtime',
             'command': [
                 python,
@@ -201,7 +201,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'P3',
+            'phase': 'temporal_capacity',
             'label': 'doctor temporal runtime',
             'command': [
                 python,
@@ -218,7 +218,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'P3',
+            'phase': 'temporal_capacity',
             'label': 'generate temporal capacity report',
             'command': [
                 python,
@@ -228,7 +228,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'P4',
+            'phase': 'observability',
             'label': 'capture runtime process inventory',
             'command': [
                 python,
@@ -238,7 +238,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'P5',
+            'phase': 'governance_reporting',
             'label': 'generate governance weekly report',
             'command': [
                 python,
@@ -247,7 +247,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'P5',
+            'phase': 'governance_reporting',
             'label': 'generate governance scorecard',
             'command': [
                 python,
@@ -260,7 +260,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
         commands.insert(
             -2,
             {
-                'phase': 'P4',
+                'phase': 'observability',
                 'label': 'audit process lifecycle strict',
                 'command': [
                     python,

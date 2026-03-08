@@ -568,7 +568,7 @@ docker-ci-emulators-gitlab-matrix:
     docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
 
 # ==============================================================================
-# Temporal-Only P1-P5 (Shortest Landing Path)
+# Temporal Governance Shortest Path
 # ==============================================================================
 temporal-process-inventory:
     python -m scripts.maintenance.capture_runtime_process_inventory --require-running
@@ -576,97 +576,97 @@ temporal-process-inventory:
 temporal-capacity-report:
     python -m scripts.maintenance.generate_temporal_capacity_report --strict
 
-p1-temporal-governance:
+rollout-temporal-governance:
     just docker-gate-up gate-ci
     just docker-gate-exec gate-ci args="python -m scripts.checks.check_temporal_runtime_governance"
     just docker-gate-exec gate-ci args="python -m scripts.checks.check_execution_boundary"
     just docker-gate-exec gate-ci args="python -m scripts.checks.check_spec_deltas"
 
-p2-temporal-resilience:
+rollout-temporal-resilience:
     python -m scripts.maintenance.manage_autonomy_runtime recover --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --no-exclusive
     python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --strict-audit --no-exclusive
 
-p3-temporal-capacity:
+rollout-temporal-capacity:
     python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-dispatch-rows 500 --report-path var/artifacts/autonomy/temporal_runtime_report.json
     just temporal-capacity-report
 
-p4-temporal-observability:
+rollout-temporal-observability:
     just temporal-process-inventory
     python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --strict-audit --no-exclusive
 
-p5-temporal-governance-cycle profile='unattended':
+rollout-temporal-governance-cycle profile='unattended':
     python -m scripts.maintenance.run_temporal_governance_cycle --profile "{{ profile }}"
 
-p1-p5-rollout:
-    just p1-temporal-governance
-    just p2-temporal-resilience
-    just p3-temporal-capacity
-    just p4-temporal-observability
-    just p5-temporal-governance-cycle
+rollout-temporal-shortest-path:
+    just rollout-temporal-governance
+    just rollout-temporal-resilience
+    just rollout-temporal-capacity
+    just rollout-temporal-observability
+    just rollout-temporal-governance-cycle
 
-p1-p5-rollout-script profile='unattended':
+rollout-temporal-shortest-path-script profile='unattended':
     python -m scripts.maintenance.run_temporal_governance_cycle --profile "{{ profile }}"
 
 # ==============================================================================
-# P0-P6 Rollout Lanes
+# Autonomy Foundation Rollout Lanes
 # ==============================================================================
-p0-baseline:
+rollout-autonomy-baseline:
     just autonomy-start
     just autonomy-doctor
 
-p1-opportunity-discovery:
+rollout-autonomy-opportunity-discovery:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.discover_refactor_opportunities"
     just docker-gate-exec args="python -m scripts.maintenance.discover_skill_opportunities"
 
-p2-destructive-lane-sync:
+rollout-autonomy-refactor-sync:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply"
 
-p3-architecture-abstraction:
+rollout-autonomy-architecture-abstraction:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.build_repo_graph_index"
     just docker-gate-exec args="python -m scripts.maintenance.generate_abstraction_recommendations"
 
-p4-runtime-and-matrix:
+rollout-autonomy-runtime-matrix:
     just docker-ci-emulators-matrix
     just tox-matrix-docker
 
-p5-learning-loop:
+rollout-autonomy-learning-loop:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended"
     just docker-gate-exec args="python -m scripts.maintenance.sync_skill_evolution_tasks --apply"
 
-p6-governance-consistency:
+rollout-autonomy-governance-consistency:
     just collab-health
     just section-scaffold-changed
     just governance-weekly
     just governance-scorecard
     just policy
 
-p0-p6-rollout:
-    just p0-baseline
-    just p1-opportunity-discovery
-    just p2-destructive-lane-sync
-    just p3-architecture-abstraction
-    just p4-runtime-and-matrix
-    just p5-learning-loop
-    just p6-governance-consistency
+rollout-autonomy-foundation:
+    just rollout-autonomy-baseline
+    just rollout-autonomy-opportunity-discovery
+    just rollout-autonomy-refactor-sync
+    just rollout-autonomy-architecture-abstraction
+    just rollout-autonomy-runtime-matrix
+    just rollout-autonomy-learning-loop
+    just rollout-autonomy-governance-consistency
 
 # ==============================================================================
-# P7-P13 Evolution Lanes
+# Autonomy Evolution Rollout Lanes
 # ==============================================================================
-p7-single-agent-planning:
+rollout-autonomy-agent-planning:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --phase scout --verify-mode fast"
     just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --phase architect --verify-mode fast"
 
-p8-runtime-lifecycle-hardening:
+rollout-autonomy-runtime-hardening:
     just autonomy-doctor
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.audit_process_lifecycle --strict"
 
-p9-format-governance:
+rollout-autonomy-format-governance:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.checks.check_format_selection"
     just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"
@@ -674,42 +674,42 @@ p9-format-governance:
     just docker-gate-exec args="python -m scripts.maintenance.generate_governance_scorecard"
     just docker-gate-exec args="python -m scripts.checks.check_no_shims_or_deprecated --full-scope"
 
-p10-ci-parity-hardening:
+rollout-autonomy-ci-parity-hardening:
     just py36-fast
     just ci-strict
     just ci-emulators-matrix
 
-p11-learning-memory-loop:
+rollout-autonomy-memory-learning:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.ingest_external_knowledge"
     just docker-gate-exec args="python -m scripts.maintenance.maintain_autonomy_memory"
     just docker-gate-exec args="python -m scripts.maintenance.tune_skill_sync_policy --profile unattended"
 
-p12-task-sync-loop:
+rollout-autonomy-task-sync:
     just refactor-opportunities-sync
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.sync_skill_evolution_tasks --apply"
 
-p13-convergence-gate:
+rollout-autonomy-convergence-gate:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.maintenance.run_diff_validation --run-policy --run-tests --changed-only --tests-full"
     just collab-health
     just policy
 
-p0-p13-rollout:
-    just p0-p6-rollout
-    just p7-single-agent-planning
-    just p8-runtime-lifecycle-hardening
-    just p9-format-governance
-    just p10-ci-parity-hardening
-    just p11-learning-memory-loop
-    just p12-task-sync-loop
-    just p13-convergence-gate
+rollout-autonomy-full:
+    just rollout-autonomy-foundation
+    just rollout-autonomy-agent-planning
+    just rollout-autonomy-runtime-hardening
+    just rollout-autonomy-format-governance
+    just rollout-autonomy-ci-parity-hardening
+    just rollout-autonomy-memory-learning
+    just rollout-autonomy-task-sync
+    just rollout-autonomy-convergence-gate
 
-p0-p13-rollout-script:
+rollout-autonomy-full-script:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.run_p0_p13_rollout"
+    just docker-gate-exec args="python -m scripts.maintenance.run_autonomy_full_rollout"
 
-p0-p13-rollout-script-fast:
+rollout-autonomy-full-script-fast:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.run_p0_p13_rollout --fast"
+    just docker-gate-exec args="python -m scripts.maintenance.run_autonomy_full_rollout --fast"

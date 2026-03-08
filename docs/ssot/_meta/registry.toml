@@ -6817,15 +6817,15 @@ notes = "HAOS + DECP unified operating model"
 
 [[documents]]
 doc_id = "DOC-GUIDE-171"
-path = "guides/reference/16_P0_P6_ROLLOUT.md"
-title = "P0-P6 Autonomous Rollout"
+path = "guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT.md"
+title = "Autonomy Foundation Rollout"
 type = "guide"
 domain = "GUIDE"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "P0-P6 rollout execution guidance"
+notes = "Autonomy foundation rollout execution guidance"
 
 [[documents]]
 doc_id = "DOC-GUIDE-172"
@@ -8074,3 +8074,4 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
+
