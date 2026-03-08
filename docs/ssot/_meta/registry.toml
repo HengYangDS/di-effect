@@ -8124,6 +8124,42 @@ source_of_truth = true
 notes = "Checkpoint log template"
 
 [[documents]]
+doc_id = "DOC-PLAN-041"
+path = "planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md"
+title = "Enterprise Agentic Full Picture Blueprint"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Final full-picture operating blueprint"
+
+[[documents]]
+doc_id = "DOC-PLAN-042"
+path = "planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md"
+title = "Toolchain Integration and Replacement Matrix"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Tool ownership and replacement matrix"
+
+[[documents]]
+doc_id = "DOC-PLAN-043"
+path = "planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md"
+title = "Unattended Execution Full Roadmap"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Unattended end-to-end phase roadmap"
+
+[[documents]]
 doc_id = "DOC-PLAN-037"
 path = "planning/02/README.md"
 title = "Enterprise Cutover Planning"

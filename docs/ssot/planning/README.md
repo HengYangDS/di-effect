@@ -28,6 +28,12 @@
   recovery contract for human plus multi-agent execution.
 - [Execution Checkpoint Log Template](02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md): Standardized
   checkpoint payload template for recoverable execution.
+- [Enterprise Agentic Full Picture Blueprint](02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md):
+  Complete first-principles operating blueprint for OpenSpec-first and GitLab-first collaboration.
+- [Toolchain Integration and Replacement Matrix](02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md):
+  Primary tool ownership and replacement triggers to avoid wheel reinvention.
+- [Unattended Execution Full Roadmap](02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md): End-to-end
+  phase ledger and command baseline for unattended full cutover.
 
 ---
 

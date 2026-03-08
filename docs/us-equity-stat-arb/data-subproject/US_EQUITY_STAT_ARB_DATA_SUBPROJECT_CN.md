@@ -259,6 +259,8 @@ ROI_data = (DeltaNetPnL - DeltaCostDataStack) / max(DeltaCostDataStack, eps)
 1. 在线服务语言是否允许 C++/Rust 双路线并行试验。
 1. 数据采购预算上限与审批节奏如何设定。
 
+---
+
 ## 12. 如果今天就要开工（最小行动）
 
 1. 先选一条短名单作为主路线，再选一条作为 12 周备选路线。

@@ -779,6 +779,9 @@ Rules:
 | DOC-PLAN-038 | planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md                         | Plan     | Active | Docker-first cutover plan |
 | DOC-PLAN-039 | planning/02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md                                      | Plan     | Active | Cross-dialog recovery contract |
 | DOC-PLAN-040 | planning/02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md                                     | Template | Active | Checkpoint log template |
+| DOC-PLAN-041 | planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md                            | Plan     | Active | Final full-picture operating blueprint |
+| DOC-PLAN-042 | planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md                          | Plan     | Active | Tool ownership and replacement matrix |
+| DOC-PLAN-043 | planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md                                     | Plan     | Active | Unattended end-to-end phase roadmap |
 
 ---
 
@@ -786,6 +789,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 4.3     | 2026-03-08 | Add full-picture blueprint, toolchain replacement matrix, and unattended execution full roadmap under planning/02.  |
 | 4.2     | 2026-03-08 | Add enterprise cutover planning and cross-dialog continuity protocol templates.                                      |
 | 4.1     | 2026-03-01 | Split IR execution plan into section files; register new planning section docs.                                       |
 | 4.0     | 2026-02-28 | Split long docs into section files; register new section docs; resolve DOC-GUIDE-039 duplication.                     |

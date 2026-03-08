@@ -60,6 +60,14 @@ model for human plus multi-agent collaboration.
 
 ---
 
+## Companion Documents
+
+- [Enterprise Agentic Full Picture Blueprint](04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md)
+- [Toolchain Integration and Replacement Matrix](05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md)
+- [Unattended Execution Full Roadmap](06_UNATTENDED_EXECUTION_FULL_ROADMAP.md)
+
+---
+
 ## Minimum Evidence Set
 
 - Cutover decision and spec are published.
