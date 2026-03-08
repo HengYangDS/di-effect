@@ -22,7 +22,6 @@ from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
-from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_summary
 
 # ============================================================================
@@ -111,7 +110,7 @@ def _run(args: SimpleNamespace) -> int:
         enforce_single_master=bool(args.enforce_single_master),
     )
     if args.mcp_profile:
-        payload.update(_resolve_mcp_profile_compatibility(args.mcp_profile, payload))
+        payload.update(_resolve_mcp_profile_compatibility(args.mcp_profile))
         selected = str(payload.get('profile_work_tracking_provider', 'none'))
         provider_name = str(payload.get('provider', ''))
         if selected not in ('none', provider_name):
@@ -157,7 +156,7 @@ def _run(args: SimpleNamespace) -> int:
     return 0
 
 
-def _resolve_mcp_profile_compatibility(profile: str, payload: dict) -> dict:
+def _resolve_mcp_profile_compatibility(profile: str) -> dict:
     """Resolve MCP profile compatibility data for one provider payload."""
     root = repo_root()
     assembly = load_mcp_assembly(root=root)
