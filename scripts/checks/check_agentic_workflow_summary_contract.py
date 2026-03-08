@@ -94,7 +94,9 @@ def _validate_summary_payload(payload: object) -> List[str]:
     return issues
 
 
-def _collect_issues(root: Path, *, evidence_dir: Path = SUMMARY_EVIDENCE_DIR) -> Tuple[List[str], List[Path]]:
+def _collect_issues(
+    root: Path, *, evidence_dir: Path = SUMMARY_EVIDENCE_DIR
+) -> Tuple[List[str], List[Path]]:
     """Collect summary contract violations."""
     issues: List[str] = []
     paths = _summary_paths(root, evidence_dir)
