@@ -38,3 +38,21 @@ Key outcomes:
 ## Spec Delta
 
 - Added this change note to satisfy policy spec-delta requirements.
+
+---
+
+## Risks
+
+- None.
+
+---
+
+## Validation
+
+- None.
+
+---
+
+## Migration Notes
+
+- None.

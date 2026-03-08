@@ -1,5 +1,11 @@
 # 2026-03-07 Cross-Platform Policy and Gate-Zero Closure
 
+## Date
+
+2026-03-07
+
+---
+
 ## Summary
 
 - Externalized `check_cross_platform_compat` defaults into
@@ -8,9 +14,10 @@
 - Cleared markdownlint MD013 debt in governance/docs/changelog surfaces.
 - Closed full-policy blockers by synchronizing generated governance and CLI artifacts.
 
----
 
-## Scope
+**From Scope:**
+
+
 
 - Added:
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/cross_platform_compat_policy.py`
@@ -28,6 +35,12 @@
 
 ---
 
+## Impacted Modules
+
+- None.
+
+---
+
 ## Spec Delta
 
 - Cross-platform governance now has a dedicated policy module boundary:
@@ -38,6 +51,12 @@
   same structural rules used by the full policy lane.
 - Policy modules now bind loader application through `_POLICY_APPLY_RESULT`
   assignments so import-time initialization remains explicit and layout-safe.
+
+---
+
+## Risks
+
+- None.
 
 ---
 
@@ -57,3 +76,9 @@ python -m pytest --no-cov -q \
 ```
 
 - `python -m scripts.run.run_policy --mode full`
+
+---
+
+## Migration Notes
+
+- None.

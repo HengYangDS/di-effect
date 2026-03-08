@@ -34,6 +34,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m scripts.checks.check_execution_boundary`
@@ -42,3 +48,9 @@
   `tests/unit/scripts/test_generate_temporal_capacity_report.py`
   `tests/unit/scripts/test_run_temporal_governance_cycle.py -q`
 - `just rollout-temporal-governance` (policy + Temporal runtime governance gate)
+
+---
+
+## Migration Notes
+
+- None.

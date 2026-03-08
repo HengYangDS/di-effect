@@ -40,8 +40,20 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m scripts.sync.sync_mcp_examples --check`
 - `python -m scripts.run.run_policy --mode fast`
 - `python -m scripts.run.run_compliance_report`
+
+---
+
+## Migration Notes
+
+- None.

@@ -30,6 +30,18 @@
 
 ---
 
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m scripts.checks.check_execution_boundary`
@@ -38,3 +50,9 @@
   `tests/unit/scripts/test_check_execution_boundary.py`
   `tests/unit/di_effect_tooling/test_execution_boundary_policy.py`
 - `DI_EFFECT_PRE_PUSH_STRICT=1 python .githooks/pre-push`
+
+---
+
+## Migration Notes
+
+- None.

@@ -41,6 +41,47 @@
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
+
+**From Notes:**
+
+
+
+- Changed-only policy runs skip the py36 gate when no relevant Python files changed.
+- CLI inventory now preserves version decimals like 3.6 in the purpose field.
+- CLI smoke/inventory/completions now skip when no CLI app or tooling changes are detected.
+- CLI smoke can reuse cached results for unchanged CLI scripts in fast policy runs.
+- Markdown lint can reuse cached results for unchanged markdown targets in fast policy runs.
+- Markdown format can reuse cached results for unchanged markdown targets in fast policy runs.
+- Markdown structure can reuse cached results for unchanged markdown targets in fast policy runs.
+- Markdown format checks can reuse cached results for unchanged markdown targets in fast policy
+  runs.
+- Markdown line-break checks can reuse cached results for unchanged markdown targets in fast policy
+  runs.
+- CLI inventory checks can reuse cached results for unchanged CLI sources in fast policy runs.
+- CLI completions can reuse cached results for unchanged CLI targets in fast policy runs.
+- CLI completions now compute cache inputs from path-scoped targets without scanning the full repo.
+- CLI completions cache inputs now reuse the CLI script inventory scan without docstring parsing.
+- CLI smoke entries now reuse the CLI script inventory scan without docstring parsing.
+- CLI smoke cache fingerprints now use file stats and include the doctor CLI module.
+- CLI inventory can parse in parallel via `DI_EFFECT_CLI_INVENTORY_JOBS`.
+- Module layout checks can reuse cached results for unchanged changed-only targets in fast policy
+  runs.
+- BOM/line ending checks can reuse cached results for unchanged sources in fast policy runs.
+- BOM/line ending checks are path-scoped in changed-only policy runs.
+- CLI inventory cache inputs now avoid unrelated script changes.
+- CLI completions now reuse the CLI script inventory scan without docstring parsing.
+- CLI completions can render in parallel via `--jobs` or `DI_EFFECT_COMPLETIONS_JOBS`.
+- CLI script detection can reuse cached results via `DI_EFFECT_CLI_SCRIPT_CACHE`.
+- CLI inventory can reuse cached docstrings for unchanged CLI scripts.
+- CLI inventory can skip mdformat when the inventory block is unchanged.
+- CLI inventory fingerprinting uses docstring hashes when the docstring cache is enabled.
+- CLI config/framework checks can reuse cached results in fast policy runs.
+- CLI plugins checks can reuse cached results in fast policy runs.
+- Plugin manifest schema checks can reuse cached results in fast policy runs.
+- Non-canonical artifact path checks can reuse cached results in fast policy runs.
+- Local policy mode skips IDE/config layout checks when those areas are unchanged.
+- Local policy mode reuses fast-policy cache overrides for cacheable checks.
+
 ---
 
 ## Impacted Modules
@@ -109,46 +150,6 @@
   `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
 - BOM/line ending caching uses `DI_EFFECT_BOM_CACHE` (and optional `DI_EFFECT_BOM_CACHE_PATH`).
 - BOM/line ending checks accept optional path arguments for changed-only runs.
-
----
-
-## Notes
-
-- Changed-only policy runs skip the py36 gate when no relevant Python files changed.
-- CLI inventory now preserves version decimals like 3.6 in the purpose field.
-- CLI smoke/inventory/completions now skip when no CLI app or tooling changes are detected.
-- CLI smoke can reuse cached results for unchanged CLI scripts in fast policy runs.
-- Markdown lint can reuse cached results for unchanged markdown targets in fast policy runs.
-- Markdown format can reuse cached results for unchanged markdown targets in fast policy runs.
-- Markdown structure can reuse cached results for unchanged markdown targets in fast policy runs.
-- Markdown format checks can reuse cached results for unchanged markdown targets in fast policy
-  runs.
-- Markdown line-break checks can reuse cached results for unchanged markdown targets in fast policy
-  runs.
-- CLI inventory checks can reuse cached results for unchanged CLI sources in fast policy runs.
-- CLI completions can reuse cached results for unchanged CLI targets in fast policy runs.
-- CLI completions now compute cache inputs from path-scoped targets without scanning the full repo.
-- CLI completions cache inputs now reuse the CLI script inventory scan without docstring parsing.
-- CLI smoke entries now reuse the CLI script inventory scan without docstring parsing.
-- CLI smoke cache fingerprints now use file stats and include the doctor CLI module.
-- CLI inventory can parse in parallel via `DI_EFFECT_CLI_INVENTORY_JOBS`.
-- Module layout checks can reuse cached results for unchanged changed-only targets in fast policy
-  runs.
-- BOM/line ending checks can reuse cached results for unchanged sources in fast policy runs.
-- BOM/line ending checks are path-scoped in changed-only policy runs.
-- CLI inventory cache inputs now avoid unrelated script changes.
-- CLI completions now reuse the CLI script inventory scan without docstring parsing.
-- CLI completions can render in parallel via `--jobs` or `DI_EFFECT_COMPLETIONS_JOBS`.
-- CLI script detection can reuse cached results via `DI_EFFECT_CLI_SCRIPT_CACHE`.
-- CLI inventory can reuse cached docstrings for unchanged CLI scripts.
-- CLI inventory can skip mdformat when the inventory block is unchanged.
-- CLI inventory fingerprinting uses docstring hashes when the docstring cache is enabled.
-- CLI config/framework checks can reuse cached results in fast policy runs.
-- CLI plugins checks can reuse cached results in fast policy runs.
-- Plugin manifest schema checks can reuse cached results in fast policy runs.
-- Non-canonical artifact path checks can reuse cached results in fast policy runs.
-- Local policy mode skips IDE/config layout checks when those areas are unchanged.
-- Local policy mode reuses fast-policy cache overrides for cacheable checks.
 
 ---
 

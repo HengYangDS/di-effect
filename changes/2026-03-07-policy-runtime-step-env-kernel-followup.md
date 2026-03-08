@@ -29,6 +29,18 @@
 
 ---
 
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check`
@@ -41,3 +53,9 @@
 - `python -m pytest --no-cov`
   `tests/unit/di_effect_tooling/test_workflow_steps.py`
   `tests/unit/scripts/test_run_agentic_workflow.py`
+
+---
+
+## Migration Notes
+
+- None.

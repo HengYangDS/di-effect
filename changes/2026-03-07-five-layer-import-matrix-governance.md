@@ -50,6 +50,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check scripts/checks/check_internal_imports.py`
@@ -59,3 +65,9 @@
 - `python -m pytest tests/unit/di_effect_tooling/test_internal_imports_policy.py -q -o addopts=`
 - `python -m pytest tests/unit/scripts/test_check_internal_imports.py -q -o addopts=`
 - `python -m scripts.checks.check_internal_imports`
+
+---
+
+## Migration Notes
+
+- None.

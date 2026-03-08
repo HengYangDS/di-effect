@@ -1,5 +1,11 @@
 # 2026-03-06 Ty Baseline Fail-on-New Governance
 
+## Date
+
+2026-03-06
+
+---
+
 ## Summary
 
 - Added baseline-driven `ty` gating to unblock strict governance convergence
@@ -7,9 +13,10 @@
 - Introduced a tracked `ty` baseline artifact under `rules/lint/baselines/`.
 - Updated `run_ty` unit tests to cover baseline-pass and baseline-regression behavior.
 
----
 
-## Scope
+**From Scope:**
+
+
 
 - Updated runner:
   - `scripts/run/run_ty.py`
@@ -17,6 +24,12 @@
   - `rules/lint/baselines/ty-baseline.json`
 - Updated tests:
   - `tests/unit/scripts/test_run_ty.py`
+
+---
+
+## Impacted Modules
+
+- None.
 
 ---
 
@@ -31,9 +44,21 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m pytest --no-cov tests/unit/scripts/test_run_ty.py`
 - `python -m scripts.run.run_ty --refresh-baseline packages`
 - `python -m scripts.run.run_ty packages`
 - `just ci-strict-fastlocal`
+
+---
+
+## Migration Notes
+
+- None.

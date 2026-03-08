@@ -43,8 +43,20 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check packages scripts tests`
 - `python scripts/checks/check_module_layout.py --changed-only --no-cache`
 - `python -m scripts.run.run_policy --mode full`
+
+---
+
+## Migration Notes
+
+- None.

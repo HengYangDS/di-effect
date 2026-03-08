@@ -44,6 +44,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check` (impacted scripts/tests)
@@ -54,3 +60,9 @@
   - `tests/unit/scripts/test_check_opportunity_discovery_scope.py`
 - `python -m scripts.run.run_policy --mode full`
 - `DI_EFFECT_MODULE_LAYOUT_FULL=1 python scripts/checks/check_module_layout.py`
+
+---
+
+## Migration Notes
+
+- None.

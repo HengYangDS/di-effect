@@ -19,6 +19,21 @@
 - Improved CSV option docstrings and reduced pydoclint baseline entries.
 - Added/extended compat tests to cover optional parsing and fallback import paths.
 
+
+**From Notes:**
+
+
+
+- `un_tests` now enforces coverage thresholds after pytest using XML + epsilon tolerance.
+- `un_architecture_graphs` and `un_public_api_inventory` support `--changed-only` with
+  `--base`/`--head`.
+- `run_pip_audit` and `run_vale` support `--changed-only` and diff refs.
+- New env flags: `DI_EFFECT_TEST_DURATIONS`, `DI_EFFECT_COV_EPSILON`.
+- New env flag: `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY` (`--docs-changed-only`).
+- Markdown linting now writes a scoped config when paths are provided.
+- Policy runs now emit a total + slowest-step timing summary.
+- CLI smoke now emits per-command timing with a slowest list.
+
 ---
 
 ## Impacted Modules
@@ -50,20 +65,6 @@
 ## Spec Delta
 
 - `run_pip_audit` and `run_vale` accept `--changed-only` with `--base`/`--head`.
-
----
-
-## Notes
-
-- `un_tests` now enforces coverage thresholds after pytest using XML + epsilon tolerance.
-- `un_architecture_graphs` and `un_public_api_inventory` support `--changed-only` with
-  `--base`/`--head`.
-- `run_pip_audit` and `run_vale` support `--changed-only` and diff refs.
-- New env flags: `DI_EFFECT_TEST_DURATIONS`, `DI_EFFECT_COV_EPSILON`.
-- New env flag: `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY` (`--docs-changed-only`).
-- Markdown linting now writes a scoped config when paths are provided.
-- Policy runs now emit a total + slowest-step timing summary.
-- CLI smoke now emits per-command timing with a slowest list.
 
 ---
 

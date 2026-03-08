@@ -1,5 +1,11 @@
 # 2026-03-06 Ty Wave-Plan Execution Closure
 
+## Date
+
+2026-03-06
+
+---
+
 ## Summary
 
 - Completed end-to-end execution hardening for ty baseline governance beyond fail-on-new checks.
@@ -7,9 +13,10 @@
 - Aligned policy and runbook surfaces so daily control-lane and accelerated
   closure both include ty debt governance.
 
----
 
-## Scope
+**From Scope:**
+
+
 
 - Added:
   - `scripts/maintenance/plan_ty_debt_waves.py`
@@ -21,6 +28,12 @@
   - `docs/ssot/guides/reference/runbooks/03_TESTS_AND_DOCS.md`
   - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
   - `docs/ssot/guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md`
+
+---
+
+## Impacted Modules
+
+- None.
 
 ---
 
@@ -40,6 +53,12 @@
   - `ty-baseline-wave-plan`
   - `ty-baseline-wave-plan-check`
   - `ty-baseline-report` now generates artifacts (not check-only).
+
+---
+
+## Risks
+
+- None.
 
 ---
 
@@ -68,3 +87,9 @@ just docker-gate-exec ci-gate args="python -m ruff check \
 - `just ty-baseline-report`
 - `just ty-baseline-wave-plan`
 - `just ci-strict-fastlocal`
+
+---
+
+## Migration Notes
+
+- None.

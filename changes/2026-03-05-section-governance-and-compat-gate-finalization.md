@@ -68,3 +68,9 @@
   `packages/di-effect-compat/src/di_effect_compat/optional.py`
 - `python -m scripts.checks.check_require_callable`
 - `python -m scripts.run.run_policy --mode full`
+
+---
+
+## Migration Notes
+
+- None.

@@ -45,6 +45,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m pytest tests/unit/scripts/test_run_diagram_design_workflow.py`
@@ -54,3 +60,9 @@
 - `python -m scripts.sync.sync_cli_inventory`
 - `python -m scripts.generate.generate_completions`
 - `python -m scripts.run.run_policy --mode fast`
+
+---
+
+## Migration Notes
+
+- None.

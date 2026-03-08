@@ -75,3 +75,12 @@ Not applicable. Outputs are Mermaid diagrams for documentation.
 - Land tooling baseline and wrapper script.
 - Pilot on one cross-package architecture view.
 - If accepted, document model locations and export steps in a follow-up change note.
+
+---
+
+## SpecKit Checkpoints
+
+- Intake: capture context, goals, non-goals, and constraints.
+- Shape: define scope, interfaces, data contracts, and risks.
+- Validate: document validation steps and rollout checks.
+- Deliver: record changes and update decisions or ADRs as needed.

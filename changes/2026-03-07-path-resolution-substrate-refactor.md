@@ -105,6 +105,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m py_compile $(git diff --name-only -- '*.py')`
@@ -127,3 +133,9 @@
 - `python scripts/generate/generate_governance_mapping.py --check`
 - `python -m scripts.run.run_markdown_format --include-ssot`
   `docs/ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK.md scripts/README.md`
+
+---
+
+## Migration Notes
+
+- None.

@@ -50,9 +50,21 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check scripts/run/run_policy.py scripts/run/policy`
 - `python -m pytest --no-cov tests/unit/scripts/test_run_policy.py`
 - `DI_EFFECT_MODULE_LAYOUT_FULL=1 python scripts/checks/check_module_layout.py`
 - `python -m scripts.run.run_policy --mode full`
+
+---
+
+## Migration Notes
+
+- None.

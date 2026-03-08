@@ -43,6 +43,18 @@
 
 ---
 
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 ```bash
@@ -61,3 +73,9 @@ python scripts/maintenance/autonomous_evolve.py \
   --evidence-tag smoke-causality-20260304 \
   --stop-on-failure
 ```
+
+---
+
+## Migration Notes
+
+- None.

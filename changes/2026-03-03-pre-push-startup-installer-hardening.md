@@ -31,6 +31,12 @@ and add a dedicated startup installer for unattended local scheduler boot regist
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 ```bash
@@ -38,3 +44,9 @@ python -m pytest --no-cov -n 0 \
   tests/unit/scripts/test_install_local_scheduler_startup.py \
   tests/unit/scripts/test_harden_collaboration.py
 ```
+
+---
+
+## Migration Notes
+
+- None.

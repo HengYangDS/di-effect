@@ -71,3 +71,9 @@
 - python -m ruff check packages/di-effect-cli/src/di_effect_cli/agents scripts/agents
 - python -m scripts.checks.check_cli_config
 - python -m scripts.checks.check_cli_smoke
+
+---
+
+## Migration Notes
+
+- None.

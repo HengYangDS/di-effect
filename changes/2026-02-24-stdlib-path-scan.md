@@ -99,17 +99,17 @@
 
 ---
 
-## Migration
-
-- Use `di_effect_stdlib.io.path_scan.iter_repo_paths_by_suffix(root, paths, suffixes=('.md',))`.
-- No compatibility shim is provided; update imports directly.
-- If a custom skip set is needed, pass `skip_roots` or `skip_parts` explicitly.
-
----
-
 ## Validation
 
 ```bash
 python -m pytest tests/unit/di_effect_stdlib/test_io_path_scan.py --no-cov
 python -m pytest tests/unit/di_effect_stdlib/test_text_paths.py --no-cov
 ```
+
+---
+
+## Migration Notes
+
+- Use `di_effect_stdlib.io.path_scan.iter_repo_paths_by_suffix(root, paths, suffixes=('.md',))`.
+- No compatibility shim is provided; update imports directly.
+- If a custom skip set is needed, pass `skip_roots` or `skip_parts` explicitly.

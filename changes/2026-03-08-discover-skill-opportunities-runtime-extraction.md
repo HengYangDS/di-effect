@@ -39,6 +39,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check`
@@ -49,3 +55,9 @@
 - `pytest -q tests/unit/scripts/test_discover_skill_opportunities.py --no-cov`
 - `pytest -q tests/unit/scripts/test_check_opportunity_discovery_scope.py --no-cov`
 - `DI_EFFECT_MODULE_LAYOUT_FULL=1 python scripts/checks/check_module_layout.py`
+
+---
+
+## Migration Notes
+
+- None.

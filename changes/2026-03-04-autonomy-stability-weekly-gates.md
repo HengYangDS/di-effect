@@ -32,6 +32,12 @@ The policy step label was also normalized to avoid marker keywords in changed do
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 ```bash
@@ -41,3 +47,9 @@ python -m pytest tests/unit/scripts/test_check_no_shims_or_deprecated.py \
 python -m scripts.maintenance.autonomous_evolve --profile weekly \
   --evidence-tag auto_weekly_verify --fail-on-revisit
 ```
+
+---
+
+## Migration Notes
+
+- None.

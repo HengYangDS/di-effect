@@ -50,3 +50,9 @@
 - `python -m pytest tests/unit/scripts/test_autonomous_evolve.py -q --no-cov`
 - `python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open`
 - `python -m scripts.run.run_policy --mode fast`
+
+---
+
+## Migration Notes
+
+- None.

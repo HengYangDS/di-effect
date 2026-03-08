@@ -13,13 +13,27 @@
 - Add corresponding lint configs under `.config/lint/{yaml,toml}`.
 - Run pre-commit once to normalize configs; follow-up fixes pending.
 
+
+**From Updates:**
+
+
+
+- Added `nbstripout` for notebooks, `check-jsonschema` for `resources/schema/*.json`, and
+  `gitleaks` secrets scan.
+
 ---
 
-## Impacted Areas
+## Impacted Modules
 
 - `.pre-commit-config.yaml`
 - `.config/lint/{yaml,toml}/`
 - Shell bootstrap scripts (Airflow/Prefect)
+
+---
+
+## Spec Delta
+
+- None.
 
 ---
 
@@ -35,7 +49,6 @@
 
 ---
 
-## Updates
+## Migration Notes
 
-- Added `nbstripout` for notebooks, `check-jsonschema` for `resources/schema/*.json`, and
-  `gitleaks` secrets scan.
+- None.

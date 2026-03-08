@@ -36,6 +36,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check` (impacted scripts/tests)
@@ -44,3 +50,9 @@
   - `tests/unit/scripts/test_sync_refactor_opportunity_tasks.py`
 - `python -m scripts.run.run_policy --mode full`
 - `DI_EFFECT_MODULE_LAYOUT_FULL=1 python scripts/checks/check_module_layout.py`
+
+---
+
+## Migration Notes
+
+- None.

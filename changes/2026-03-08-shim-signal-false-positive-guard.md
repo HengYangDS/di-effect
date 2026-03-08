@@ -40,6 +40,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check`
@@ -48,3 +54,9 @@
   - `tests/unit/scripts/test_discover_refactor_opportunities.py`
 - `python -m pytest tests/unit/scripts/test_discover_refactor_opportunities.py -q --no-cov`
 - `python -m scripts.maintenance.discover_refactor_opportunities`
+
+---
+
+## Migration Notes
+
+- None.

@@ -47,8 +47,26 @@
 
 ---
 
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m scripts.run.run_doc_checks_fast`
 - `python -m scripts.run.run_compliance_report`
 - `python -m scripts.sync.update_design_doc_counts`
+
+---
+
+## Migration Notes
+
+- None.

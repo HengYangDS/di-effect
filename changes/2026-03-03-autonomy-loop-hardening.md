@@ -36,6 +36,12 @@ orchestrator with scheduler support for continuous role-based execution.
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 ```bash
@@ -50,3 +56,9 @@ python -m pytest -q -n 0 --no-cov \
   tests/unit/scripts/test_schedule_autonomous_evolve.py \
   tests/unit/scripts/test_autonomous_evolve.py
 ```
+
+---
+
+## Migration Notes
+
+- None.

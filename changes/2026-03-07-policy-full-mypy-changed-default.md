@@ -35,7 +35,19 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check packages scripts tests`
 - `python -m scripts.run.run_policy --mode full`
+
+---
+
+## Migration Notes
+
+- None.

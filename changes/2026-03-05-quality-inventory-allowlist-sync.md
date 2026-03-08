@@ -1,5 +1,11 @@
 # 2026-03-05 Quality Inventory Allowlist Sync
 
+## Date
+
+2026-03-05
+
+---
+
 ## Summary
 
 - Added governance and quality-inventory JSON artifacts to the format-selection
@@ -8,6 +14,24 @@
   mapping after introducing the quality-tool inventory generator.
 - Completed policy wiring updates and tests so non-Markdown file governance and
   section-quality controls remain enforceable in full gate execution.
+
+---
+
+## Impacted Modules
+
+- None.
+
+---
+
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
 
 ---
 
@@ -25,3 +49,9 @@ python -m pytest --no-cov -q \
 ```
 
 - `python -m scripts.run.run_policy --mode full`
+
+---
+
+## Migration Notes
+
+- None.

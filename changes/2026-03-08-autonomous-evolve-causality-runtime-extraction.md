@@ -39,6 +39,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check`
@@ -47,3 +53,9 @@
   - `scripts/maintenance/autonomous_evolve_runtime.py`
   - `tests/unit/scripts/test_autonomous_evolve.py`
 - `pytest -q tests/unit/scripts/test_autonomous_evolve.py --no-cov`
+
+---
+
+## Migration Notes
+
+- None.

@@ -32,6 +32,18 @@
 
 ---
 
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 ```bash
@@ -46,3 +58,9 @@ python -m pytest -q --no-cov \
   tests/unit/scripts/test_tune_skill_sync_policy.py \
   tests/unit/scripts/test_sync_skill_evolution_tasks.py
 ```
+
+---
+
+## Migration Notes
+
+- None.

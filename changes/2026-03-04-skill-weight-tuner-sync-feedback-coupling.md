@@ -34,6 +34,18 @@
 
 ---
 
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 ```bash
@@ -56,3 +68,9 @@ python -m scripts.maintenance.discover_skill_opportunities \
   --output-json var/artifacts/skills/opportunities.json \
   --output-markdown var/artifacts/skills/opportunities.md
 ```
+
+---
+
+## Migration Notes
+
+- None.

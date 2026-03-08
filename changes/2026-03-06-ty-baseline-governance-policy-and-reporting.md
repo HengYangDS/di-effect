@@ -1,5 +1,11 @@
 # 2026-03-06 Ty Baseline Governance Policy and Reporting
 
+## Date
+
+2026-03-06
+
+---
+
 ## Summary
 
 - Added strict governance checks for the tracked `ty` baseline artifact.
@@ -7,9 +13,10 @@
 - Wired the new checks into policy and local `just` entrypoints.
 - Aligned both new scripts with repository CLI config wiring and module-layout section naming rules.
 
----
 
-## Scope
+**From Scope:**
+
+
 
 - Added:
   - `scripts/checks/check_ty_baseline.py`
@@ -17,6 +24,12 @@
 - Updated:
   - `scripts/run/run_policy.py`
   - `justfile`
+
+---
+
+## Impacted Modules
+
+- None.
 
 ---
 
@@ -35,6 +48,12 @@
   - Added `just ty-baseline-refresh`.
   - Added `just ty-baseline-check`.
   - Added `just ty-baseline-report`.
+
+---
+
+## Risks
+
+- None.
 
 ---
 
@@ -61,3 +80,9 @@ just docker-gate-exec ci-gate args="python -m ruff check \
 - `just ty-baseline-check`
 - `just ty-baseline-report`
 - `just ci-strict-fastlocal`
+
+---
+
+## Migration Notes
+
+- None.

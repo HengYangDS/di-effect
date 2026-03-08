@@ -37,3 +37,21 @@ Key outcomes:
 ## Spec Delta
 
 - Added this change note for governance and policy compliance.
+
+---
+
+## Risks
+
+- None.
+
+---
+
+## Validation
+
+- None.
+
+---
+
+## Migration Notes
+
+- None.

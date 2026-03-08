@@ -43,3 +43,9 @@ python -m scripts.run.run_tests --no-coverage --no-report --skip-registry-sync -
   tests/unit/di_effect_data/test_io_spec.py \
   tests/unit/di_effect_dataeng/test_io_connectors.py
 ```
+
+---
+
+## Migration Notes
+
+- None.

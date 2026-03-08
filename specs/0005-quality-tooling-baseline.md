@@ -79,3 +79,12 @@ wiring, and benchmark capture without changing core runtime behavior.
 
 - Add runbook entry and announce the benchmark runner in release notes.
 - Consider enabling the benchmark runner in scheduled CI only.
+
+---
+
+## SpecKit Checkpoints
+
+- Intake: capture context, goals, non-goals, and constraints.
+- Shape: define scope, interfaces, data contracts, and risks.
+- Validate: document validation steps and rollout checks.
+- Deliver: record changes and update decisions or ADRs as needed.

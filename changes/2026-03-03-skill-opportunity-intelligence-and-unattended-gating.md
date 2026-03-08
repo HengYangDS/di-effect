@@ -31,6 +31,18 @@
 
 ---
 
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 ```bash
@@ -58,3 +70,9 @@ python -m scripts.maintenance.sync_skill_evolution_tasks \
   --opportunities-json var/artifacts/skills/opportunities.json \
   --report-json var/artifacts/skills/opportunity_tasks.json
 ```
+
+---
+
+## Migration Notes
+
+- None.

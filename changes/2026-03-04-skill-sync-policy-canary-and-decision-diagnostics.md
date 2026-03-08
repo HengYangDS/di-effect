@@ -35,6 +35,18 @@
 
 ---
 
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 ```bash
@@ -61,3 +73,9 @@ python -m scripts.maintenance.sync_skill_evolution_tasks \
   --apply-mode canary \
   --canary-create-limit 1
 ```
+
+---
+
+## Migration Notes
+
+- None.

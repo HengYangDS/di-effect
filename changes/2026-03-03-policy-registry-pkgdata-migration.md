@@ -1,7 +1,10 @@
 # 2026-03-03 Policy Registry `pkgdata` Migration
 
-- Scope: `di-effect-data` policy registry payload paths
-- Type: Breaking refactor + path SSOT alignment
+## Date
+
+2026-03-03
+
+---
 
 ## Summary
 
@@ -19,7 +22,31 @@
 
 ---
 
+## Impacted Modules
+
+- None.
+
+---
+
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - Existing registry loader behavior preserved for explicit custom path overrides.
 - Generated JSON export remains deterministic and unchanged in content.
+
+---
+
+## Migration Notes
+
+- None.

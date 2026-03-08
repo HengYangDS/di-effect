@@ -1,7 +1,10 @@
 # 2026-03-03 Package `pkgdata` Naming Standard
 
-- Scope: packages, policy checks, tooling MCP templates
-- Type: Naming standard + enforcement + migration
+## Date
+
+2026-03-03
+
+---
 
 ## Summary
 
@@ -14,9 +17,10 @@
   - `scripts/run/run_policy.py` (`Check package data layout`)
   - `.pre-commit-config.yaml` (`check-package-data-layout`)
 
----
 
-## Guardrails
+**From Guardrails:**
+
+
 
 - For `packages/*/src/di_effect_*/`, directories that carry static payload files
   must use the name `pkgdata`.
@@ -26,10 +30,41 @@
 - When `pkgdata` payload exists, package `pyproject.toml` wheel `include` must
   explicitly cover `/src/di_effect_*` module path.
 
----
 
-## Related Updates
+**From Related Updates:**
+
+
 
 - Synced JSON allowlist policy and guide tables for new paths and the optional
   `tools/mcp/mcp.gitlab.shared.example.json` overlay example.
 - Updated `tools/mcp/README.md` references to new `pkgdata` paths.
+
+---
+
+## Impacted Modules
+
+- None.
+
+---
+
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
+## Validation
+
+- None.
+
+---
+
+## Migration Notes
+
+- None.

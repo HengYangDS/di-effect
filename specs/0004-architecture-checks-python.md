@@ -95,3 +95,12 @@ Not applicable. Outputs are lint results, JSON reports, and diagram artifacts.
 
 - Land tooling and minimal contracts.
 - Expand contracts only after reviewing violations and SSOT alignment.
+
+---
+
+## SpecKit Checkpoints
+
+- Intake: capture context, goals, non-goals, and constraints.
+- Shape: define scope, interfaces, data contracts, and risks.
+- Validate: document validation steps and rollout checks.
+- Deliver: record changes and update decisions or ADRs as needed.

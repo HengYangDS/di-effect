@@ -13,13 +13,19 @@
 
 ---
 
-## Impacted Areas
+## Impacted Modules
 
 - `.config/ci/github-actions.yml.template`
 - `.config/ci/gitlab-ci.yml.template`
 - `.pre-commit-config.yaml`
 - `.config/lint/yaml/spectral.yaml`
 - `scripts/checks/check_config_layout.py`
+
+---
+
+## Spec Delta
+
+- None.
 
 ---
 
@@ -32,3 +38,9 @@
 ## Validation
 
 - `python -m pre_commit run --all-files` (existing run; new hooks configured)
+
+---
+
+## Migration Notes
+
+- None.

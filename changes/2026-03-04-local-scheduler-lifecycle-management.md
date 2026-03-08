@@ -41,6 +41,12 @@ Key outcomes:
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 ```bash
@@ -54,3 +60,9 @@ python -m pytest --no-cov -n 0 \
   tests/unit/scripts/test_run_local_scheduler.py \
   tests/unit/scripts/test_manage_local_scheduler.py
 ```
+
+---
+
+## Migration Notes
+
+- None.

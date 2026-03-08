@@ -1,12 +1,9 @@
 # Architecture Tooling Baseline (Structurizr)
 
-## Status
-
-Superseded by `specs/0003-architecture-tooling-likec4.md`.
-
----
-
 ## Context
+
+- Status: Superseded by `specs/0003-architecture-tooling-likec4.md`.
+
 
 - The repo standardizes diagrams on Mermaid 9.1.7 with lint/render gates.
 - Architecture documentation needs a source-of-truth model that can export to Mermaid without drift.
@@ -78,3 +75,12 @@ Not applicable. Outputs are Mermaid diagrams for documentation.
 
 - Pilot on one cross-package architecture view.
 - If accepted, document the model location and export instructions in a follow-up change note.
+
+---
+
+## SpecKit Checkpoints
+
+- Intake: capture context, goals, non-goals, and constraints.
+- Shape: define scope, interfaces, data contracts, and risks.
+- Validate: document validation steps and rollout checks.
+- Deliver: record changes and update decisions or ADRs as needed.

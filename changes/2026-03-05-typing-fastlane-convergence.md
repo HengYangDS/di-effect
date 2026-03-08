@@ -1,5 +1,11 @@
 # 2026-03-05 Typing Fastlane Convergence
 
+## Date
+
+2026-03-05
+
+---
+
 ## Summary
 
 - Fixed `di-effect-compat` typing compatibility guards so changed-file `mypy` and
@@ -8,15 +14,22 @@
   keeping only heavy doc/external lanes skipped.
 - Restored fastlane policy compliance by recording the required spec delta for code changes.
 
----
 
-## Scope
+**From Scope:**
+
+
 
 - Updated compat modules:
   - `packages/di-effect-compat/src/di_effect_compat/dispatch.py`
   - `packages/di-effect-compat/src/di_effect_compat/metadata.py`
 - Updated CI entrypoint:
   - `justfile` (`ci-strict-fastlocal` recipe)
+
+---
+
+## Impacted Modules
+
+- None.
 
 ---
 
@@ -31,8 +44,20 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m scripts.run.run_ty packages/di-effect-compat/src/di_effect_compat/dispatch.py packages/di-effect-compat/src/di_effect_compat/metadata.py`
 - `python -m scripts.run.run_mypy --no-daemon packages/di-effect-compat`
 - `just ci-strict-fastlocal`
+
+---
+
+## Migration Notes
+
+- None.

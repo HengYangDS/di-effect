@@ -17,12 +17,18 @@
 
 ---
 
-## Impacted Areas
+## Impacted Modules
 
 - `docs/CONTRIBUTING.md`
 - `.config/lint/README.md`
 - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
 - `.gitleaksignore`
+
+---
+
+## Spec Delta
+
+- None.
 
 ---
 
@@ -35,3 +41,9 @@
 ## Validation
 
 - `python -m pre_commit run --all-files`
+
+---
+
+## Migration Notes
+
+- None.

@@ -34,7 +34,19 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `just rollout-temporal-governance`
 - `python -m scripts.maintenance.run_temporal_governance_cycle --profile unattended`
+
+---
+
+## Migration Notes
+
+- None.

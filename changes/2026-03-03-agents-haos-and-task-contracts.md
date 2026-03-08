@@ -32,7 +32,19 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m pytest tests/unit/di_effect_cli/test_agents_commands.py -q --no-cov`
 - `python -m pytest tests/unit/di_effect_cli/test_agents_core.py -q --no-cov`
+
+---
+
+## Migration Notes
+
+- None.

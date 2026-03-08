@@ -1,5 +1,11 @@
 # 2026-03-07 Quality Inventory Mdformat Convergence
 
+## Date
+
+2026-03-07
+
+---
+
 ## Summary
 
 - Added missing SSOT registry entries for reference guides 19 and 20.
@@ -7,9 +13,10 @@
 - Fixed skill front matter YAML by moving long `description` into a block scalar.
 - Aligned quality inventory generation with repository mdformat rendering policy.
 
----
 
-## Scope
+**From Scope:**
+
+
 
 - Updated:
   - `docs/ssot/REGISTRY.md`
@@ -20,6 +27,12 @@
   - `changes/2026-03-07-cross-platform-policy-and-gate-zero-closure.md`
   - `skills/di-effect-agentic-team-bootstrap/SKILL.md`
   - `scripts/generate/generate_quality_tool_inventory.py`
+
+---
+
+## Impacted Modules
+
+- None.
 
 ---
 
@@ -35,6 +48,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m pytest --no-cov -q tests/unit/scripts/test_generate_quality_tool_inventory.py`
@@ -42,3 +61,9 @@
 - `python scripts/checks/check_markdown_lint.py --no-cache`
 - `python -m scripts.generate.generate_quality_tool_inventory --check`
 - `python -m scripts.run.run_policy --mode full`
+
+---
+
+## Migration Notes
+
+- None.

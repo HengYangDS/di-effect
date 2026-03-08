@@ -36,6 +36,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check`
@@ -48,3 +54,9 @@
 - `pytest -q tests/unit/scripts/test_check_section_governance.py --no-cov`
 - `pytest -q tests/unit/scripts/test_scaffold_section_headers.py --no-cov`
 - `pytest -q tests/unit/scripts/test_generate_governance_mapping.py --no-cov`
+
+---
+
+## Migration Notes
+
+- None.

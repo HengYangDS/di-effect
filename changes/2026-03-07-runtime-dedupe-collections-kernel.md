@@ -35,6 +35,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check`
@@ -44,3 +50,9 @@
   `scripts/maintenance/manage_autonomy_service.py`
   `scripts/maintenance/manage_temporal_runtime.py`
   `scripts/maintenance/manage_temporal_schedules.py`
+
+---
+
+## Migration Notes
+
+- None.

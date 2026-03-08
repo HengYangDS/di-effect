@@ -38,9 +38,27 @@
 
 ---
 
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m scripts.checks.check_config_layout`
 - `python -m scripts.checks.check_script_literals`
 - `python -m scripts.run.run_mypy`
 - `python -m scripts.run.run_policy --mode full`
+
+---
+
+## Migration Notes
+
+- None.

@@ -37,9 +37,21 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check`
   - `scripts/maintenance/sync_refactor_opportunity_tasks.py`
   - `tests/unit/scripts/test_sync_refactor_opportunity_tasks.py`
 - `python -m pytest tests/unit/scripts/test_sync_refactor_opportunity_tasks.py -q --no-cov`
+
+---
+
+## Migration Notes
+
+- None.

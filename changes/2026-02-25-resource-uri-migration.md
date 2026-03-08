@@ -62,14 +62,6 @@
 
 ---
 
-## Migration Notes
-
-- Use `resource.uri` with `res://<pack>/<path>@<version>` and set `resource.type` to `sql` or `ddb`.
-- Keep SQL/DDB params unchanged; only the script locator changes.
-- See the checklist in `docs/ssot/guides/data-platform/02_METADATA_POLICY.md`.
-
----
-
 ## Validation
 
 - `python -m scripts.checks.check_script_literals`
@@ -77,3 +69,11 @@
 - `python -m scripts.generate.generate_resource_registry --check`
 - `python -m scripts.checks.check_resource_schema`
 - `python -m scripts.checks.check_resource_uris`
+
+---
+
+## Migration Notes
+
+- Use `resource.uri` with `res://<pack>/<path>@<version>` and set `resource.type` to `sql` or `ddb`.
+- Keep SQL/DDB params unchanged; only the script locator changes.
+- See the checklist in `docs/ssot/guides/data-platform/02_METADATA_POLICY.md`.

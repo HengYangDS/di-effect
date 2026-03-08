@@ -69,3 +69,12 @@ Not applicable. OpenSPEC is documentation only.
 ## Rollout
 
 - Immediate for new work; prior changes are not backfilled unless needed.
+
+---
+
+## SpecKit Checkpoints
+
+- Intake: capture context, goals, non-goals, and constraints.
+- Shape: define scope, interfaces, data contracts, and risks.
+- Validate: document validation steps and rollout checks.
+- Deliver: record changes and update decisions or ADRs as needed.

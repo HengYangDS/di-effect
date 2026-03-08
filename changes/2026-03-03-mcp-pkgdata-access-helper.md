@@ -1,7 +1,10 @@
 # 2026-03-03 MCP pkgdata Access Helper
 
-- Scope: `di_effect_tooling.mcp.runtime`
-- Type: Refactor + tests
+## Date
+
+2026-03-03
+
+---
 
 ## Summary
 
@@ -12,9 +15,40 @@
   - `mcp/runtime/spec.py`
   - `mcp/runtime/templates.py`
 
----
 
-## Tests
+**From Tests:**
+
+
 
 - Added `tests/unit/di_effect_tooling/test_mcp_pkgdata_access.py`.
 - Covered existing-resource read, optional missing behavior, and required missing error.
+
+---
+
+## Impacted Modules
+
+- None.
+
+---
+
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- None.
+
+---
+
+## Validation
+
+- None.
+
+---
+
+## Migration Notes
+
+- None.

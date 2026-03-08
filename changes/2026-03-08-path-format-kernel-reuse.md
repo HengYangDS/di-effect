@@ -36,6 +36,12 @@
 
 ---
 
+## Risks
+
+- None.
+
+---
+
 ## Validation
 
 - `python -m ruff check`
@@ -46,3 +52,9 @@
 - `python -m scripts.sync.sync_cli_inventory --check`
 - `python -m scripts.generate.generate_resource_registry --check`
 - `python -m scripts.checks.check_format_template_schema --check`
+
+---
+
+## Migration Notes
+
+- None.
