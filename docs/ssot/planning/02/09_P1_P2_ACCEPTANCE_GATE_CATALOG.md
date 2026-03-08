@@ -29,6 +29,7 @@ requirements, and stop conditions.
 | P2    | P2-G3   | Dual-master residue zero     | Sentinel report with zero unresolved findings             | Any unresolved dual-master finding           |
 | P2    | P2-G4   | Legacy path cleanup          | Cleanup ledger + blocked command evidence                 | Legacy path remains writable                 |
 | P2    | P2-G5   | Cutover recoverability       | P2 checkpoint + handoff package                           | Recovery requires hidden context             |
+| P2    | P2-G6   | Summary schema validity      | Summary contract report for workflow lock evidence        | Missing/invalid lock schema in summary files |
 
 ---
 
@@ -57,6 +58,7 @@ requirements, and stop conditions.
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
+python scripts/checks/check_agentic_workflow_summary_contract.py
 python scripts/checks/check_policy_ssot_guard.py
 python scripts/ops/capture_rollout_checkpoint.py --phase P1 --next-action "p2 gates"
 python scripts/ops/capture_rollout_checkpoint.py --phase P2 --next-action "p3 gates"

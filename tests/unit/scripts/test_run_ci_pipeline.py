@@ -196,3 +196,25 @@ def test_validate_options_rejects_skill_sync_without_discovery():
     )
     with pytest.raises(ValueError, match='--auto-sync-skill-tasks requires'):
         run_ci_pipeline._validate_options(args)  # noqa: SLF001
+
+
+def test_enforce_docker_gate_policy_rejects_host_invocation(monkeypatch):
+    monkeypatch.delenv(run_ci_pipeline.ALLOW_HOST_GATES_ENV, raising=False)
+    monkeypatch.delenv(run_ci_pipeline.DOCKER_GATE_MARKER_ENV, raising=False)
+    monkeypatch.setattr(run_ci_pipeline, '_is_hosted_ci_environment', lambda: False)
+    with pytest.raises(RuntimeError, match='Local CI pipeline must run inside Docker gate'):
+        run_ci_pipeline._enforce_docker_gate_policy()  # noqa: SLF001
+
+
+def test_enforce_docker_gate_policy_allows_docker_marker(monkeypatch):
+    monkeypatch.delenv(run_ci_pipeline.ALLOW_HOST_GATES_ENV, raising=False)
+    monkeypatch.setenv(run_ci_pipeline.DOCKER_GATE_MARKER_ENV, '1')
+    monkeypatch.setattr(run_ci_pipeline, '_is_hosted_ci_environment', lambda: False)
+    run_ci_pipeline._enforce_docker_gate_policy()  # noqa: SLF001
+
+
+def test_enforce_docker_gate_policy_allows_break_glass(monkeypatch):
+    monkeypatch.setenv(run_ci_pipeline.ALLOW_HOST_GATES_ENV, '1')
+    monkeypatch.delenv(run_ci_pipeline.DOCKER_GATE_MARKER_ENV, raising=False)
+    monkeypatch.setattr(run_ci_pipeline, '_is_hosted_ci_environment', lambda: False)
+    run_ci_pipeline._enforce_docker_gate_policy()  # noqa: SLF001

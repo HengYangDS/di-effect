@@ -40,6 +40,7 @@ control and remove dual-master ambiguity.
 | ----------------------- | ---------------------------------------------------- | ------------- | -------- |
 | Control Plane Contract  | Written source-of-truth rules and adapter boundaries | Architecture  | Yes      |
 | Dual-Master Sentinel    | Check/report that detects split ownership            | Engineering   | Yes      |
+| Summary Contract Guard  | Check/report that validates workflow lock evidence   | Engineering   | Yes      |
 | Adapter Mode Definition | YouTrack and TaskMaster operating modes              | Architecture  | Yes      |
 | Legacy Cleanup Ledger   | Removed paths, commands, and terms for control plane | PM/Automation | Yes      |
 | Cutover Evidence Pack   | Gate results + migration proof                       | QA            | Yes      |
@@ -60,19 +61,21 @@ control and remove dual-master ambiguity.
 
 ## Acceptance Gates
 
-| Gate ID | Gate                   | Pass Condition                                             |
-| ------- | ---------------------- | ---------------------------------------------------------- |
-| P2-G1   | Single-Master Policy   | Policy checks confirm GitLab-first authority               |
-| P2-G2   | Adapter Isolation      | YouTrack/TaskMaster run only in adapter mode               |
-| P2-G3   | Dual-Master Sentinel   | No unresolved dual-master findings                         |
-| P2-G4   | Migration Completeness | Legacy control-plane paths are removed or blocked          |
-| P2-G5   | Recovery Readiness     | Checkpoint/handoff captures cutover state and next actions |
+| Gate ID | Gate                   | Pass Condition                                              |
+| ------- | ---------------------- | ----------------------------------------------------------- |
+| P2-G1   | Single-Master Policy   | Policy checks confirm GitLab-first authority                |
+| P2-G2   | Adapter Isolation      | YouTrack/TaskMaster run only in adapter mode                |
+| P2-G3   | Dual-Master Sentinel   | No unresolved dual-master findings                          |
+| P2-G4   | Migration Completeness | Legacy control-plane paths are removed or blocked           |
+| P2-G5   | Recovery Readiness     | Checkpoint/handoff captures cutover state and next actions  |
+| P2-G6   | Summary Contract Guard | Workflow summary lock schema is valid for all evidence runs |
 
 Mandatory command baseline:
 
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
+python scripts/checks/check_agentic_workflow_summary_contract.py
 python scripts/checks/check_policy_ssot_guard.py
 python scripts/ops/capture_rollout_checkpoint.py --phase P2 --next-action "advance to P3 docker lock"
 ```

@@ -546,7 +546,7 @@ def test_policy_steps_run_ty_baseline_steps_when_ty_baseline_changes(tmp_path):
     )
 
 
-def test_policy_steps_include_work_tracking_control_plane_lock_check(tmp_path):
+def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
@@ -567,8 +567,13 @@ def test_policy_steps_include_work_tracking_control_plane_lock_check(tmp_path):
         None,
     )
     by_label = {step['label']: step for step in steps}
-    target = by_label['Check work-tracking control-plane lock']
-    assert target['command'] == [
+    lock_step = by_label['Check work-tracking control-plane lock']
+    assert lock_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_work_tracking_control_plane_lock.py',
+    ]
+    summary_step = by_label['Check agentic workflow summary contract']
+    assert summary_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_agentic_workflow_summary_contract.py',
     ]

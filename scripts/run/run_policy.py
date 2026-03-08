@@ -966,6 +966,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_work_tracking_control_plane_lock.py'],
         ),
         _make_step(
+            'Check agentic workflow summary contract',
+            [sys.executable, 'scripts/checks/check_agentic_workflow_summary_contract.py'],
+        ),
+        _make_step(
             'Check cross-platform compatibility',
             [
                 sys.executable,
