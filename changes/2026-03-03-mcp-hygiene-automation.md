@@ -60,7 +60,7 @@ ssot_refs: []
 
 - Repositories intentionally relying on unresolved `${...}` placeholders in rendered MCP profiles
   now fail contract checks and must provide concrete values.
-- Auto-heal may move legacy root files into `var/tools/mcp/memory/recovered/` when canonical target
+- Auto-heal may move prior root files into `var/tools/mcp/memory/recovered/` when canonical target
   files already exist.
 
 ---

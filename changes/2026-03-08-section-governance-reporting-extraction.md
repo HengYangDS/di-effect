@@ -18,7 +18,7 @@ ssot_refs: []
   `scripts/checks/check_section_governance.py` into:
   - `scripts/checks/section_governance_reporting.py`
   - `scripts/checks/section_governance_exceptions.py`
-- Kept compatibility by aliasing legacy private helper names from the main
+- Kept compatibility by aliasing prior private helper names from the main
   checker module.
 - Reduced `check_section_governance.py` from 1359 lines to 1193 lines.
 

@@ -17,7 +17,7 @@ ssot_refs: []
 - Split profile-analysis and structural-signal collection logic out of
   `scripts/maintenance/discover_refactor_opportunities.py` into:
   - `scripts/maintenance/refactor_profile_signals.py`
-- Kept compatibility by preserving legacy private helper names in the main
+- Kept compatibility by preserving prior private helper names in the main
   module as aliases/wrappers.
 - Reduced `discover_refactor_opportunities.py` from 1820 lines to 1164 lines
   (below the script hard module-size threshold).

@@ -27,7 +27,7 @@ ssot_refs: []
 - Harmonized governance mapping artifact generation and check normalization so `--check` stays
   consistent with mdformat-normalized markdown outputs.
 - Completed Wave Q private-access convergence in `scripts` by replacing private symbol imports with
-  public module APIs and leaving compatibility bridges only at legacy paths.
+  public module APIs and leaving compatibility bridges only at prior paths.
 - Integrated Temporal runtime governance into `run_policy` and tightened host-residue cleanup for
   wildcard startup script paths.
 - Added unit tests for the new shared path resolution substrate.
@@ -112,7 +112,7 @@ ssot_refs: []
   - no unapproved cross-module private symbol access in scripts.
 - Governance mapping markdown checks normalize thematic-break variants so generated/report artifacts
   remain stable under mdformat.
-- Script private-access allowlist is now empty; legacy private module paths remain only as
+- Script private-access allowlist is now empty; prior private module paths remain only as
   compatibility bridge modules while active call sites consume public APIs.
 
 ---

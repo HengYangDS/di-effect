@@ -17,7 +17,7 @@ ssot_refs: []
 - Fixed CLI smoke `--version` detection to avoid false positives on flags like `--versions`.
 - Switched P0~P6 rollout P4 CI-emulator lane to execute inside the autonomy Docker runtime.
 - Hardened tox for monorepo Docker matrix execution by disabling package build in `testenv`.
-- Added config-layout enforcement to reject legacy `.txt` config files under
+- Added config-layout enforcement to reject deprecated `.txt` config files under
   `.config/tooling/agents/automation`.
 
 ---

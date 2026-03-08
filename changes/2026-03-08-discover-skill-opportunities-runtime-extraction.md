@@ -17,7 +17,7 @@ ssot_refs: []
 - Split domain/runtime classification and scoring helper logic out of
   `scripts/maintenance/discover_skill_opportunities.py` into:
   - `scripts/maintenance/skill_opportunity_runtime.py`
-- Preserved compatibility by aliasing legacy private helper names from the
+- Preserved compatibility by aliasing prior private helper names from the
   composition root module.
 - Reduced `discover_skill_opportunities.py` from 1826 lines to 1131 lines
   (below the script hard module-size threshold).

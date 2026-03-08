@@ -50,7 +50,7 @@ ssot_refs: []
 ## Risks
 
 - Local workflows that create text artifacts outside `var/` may now fail policy checks.
-- Teams may need to rename legacy ad-hoc text files to `.md` or structured formats.
+- Teams may need to rename prior ad-hoc text files to `.md` or structured formats.
 
 ---
 

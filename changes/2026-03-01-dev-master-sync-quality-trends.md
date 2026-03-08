@@ -16,8 +16,8 @@ ssot_refs: []
 
 - Added GitLab CI pipeline to gate dev -> master sync on quality checks, compliance, and fast tests.
 - Added quality trend recorder for lint/doc/layout gates with artifact outputs.
-- Removed DECP-2 legacy shims to enforce core-only imports.
-- Blocked legacy markdownlint config names in markdown lint check.
+- Removed DECP-2 compatibility shims to enforce core-only imports.
+- Blocked deprecated markdownlint config names in markdown lint check.
 
 ---
 

@@ -55,7 +55,7 @@ ssot_refs: []
 
 ## Risks
 
-- Full warning mode may hide legacy violations if warning logs are ignored.
+- Full warning mode may hide pre-migration violations if warning logs are ignored.
 - Owner mappings require ongoing curation to remain aligned with team boundaries.
 
 ---

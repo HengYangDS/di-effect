@@ -25,7 +25,7 @@ ssot_refs: []
   - gate execution and timing
   - changed-only fallback and diff resolution
 - Preserved compatibility by keeping `run_policy.py` as the composition root
-  and re-binding legacy private helper names to extracted modules.
+  and re-binding prior private helper names to extracted modules.
 
 ---
 
@@ -54,7 +54,7 @@ ssot_refs: []
 ## Spec Delta
 
 - `run_policy` now uses a layered module tree instead of a flat helper surface,
-  while preserving CLI behavior and legacy private symbols expected by tests.
+  while preserving CLI behavior and prior private symbols expected by tests.
 - Internal cross-module script access follows policy constraints:
   - only module-level imports across `scripts.run.policy.*`
   - private helper invocation via imported module attributes
