@@ -59,7 +59,7 @@ def test_metadata_missing_backport_raises(monkeypatch):
     path = importlib.util.find_spec('di_effect_compat.metadata').origin
     _block_imports(
         monkeypatch,
-        blocked={'importlib_metadata'},
+        blocked={'importlib.metadata', 'importlib_metadata'},
         blocked_fromlist={'importlib': {'metadata'}},
     )
     with pytest.raises(ImportError, match='importlib-metadata is required'):
@@ -70,7 +70,7 @@ def test_resources_missing_backport_raises(monkeypatch):
     path = importlib.util.find_spec('di_effect_compat.resources').origin
     _block_imports(
         monkeypatch,
-        blocked={'importlib_resources'},
+        blocked={'importlib.resources', 'importlib_resources'},
         blocked_fromlist={'importlib': {'resources'}},
     )
     with pytest.raises(ImportError, match='importlib-resources is required'):
