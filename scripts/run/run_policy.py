@@ -4,15 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
-import os
 import sys
-import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
@@ -20,50 +16,33 @@ from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
-from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
-from di_effect_tooling.git.commands import git_changed_files
-from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_BANDIT_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_IMPORT_LINTER_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_PIP_AUDIT_MODES
-from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS
-from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
-from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_PY36_EXTRA_ROOTS
-from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_RUFF_SCOPE
 from di_effect_tooling.lint.gate_policy import QUALITY_ADVISORY_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
-from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
-from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
-from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import CLI_PACKAGE
-from di_effect_tooling.repo.layout import COMPAT_PACKAGE
 from di_effect_tooling.repo.layout import CORE_PACKAGE
-from di_effect_tooling.repo.layout import DATA_PACKAGE
 from di_effect_tooling.repo.layout import DOCS_DIRNAME
-from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
-from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
-from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
-from di_effect_tooling.repo.layout import TOOLS_DIRNAME
 from di_effect_tooling.repo.packages import package_module_path
-from di_effect_tooling.repo.packages import package_src_paths
-from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.workflow.evidence import make_evidence_execute
-from di_effect_tooling.workflow.policy_runtime import DEFAULT_FAST_STEP_ENV_OVERRIDES
-from di_effect_tooling.workflow.policy_runtime import build_step as build_policy_step
-from di_effect_tooling.workflow.policy_runtime import resolve_step_env
-from di_effect_tooling.workflow.policy_runtime import should_run_step as should_run_policy_step
-from di_effect_tooling.workflow.steps import run_labeled_command
+from scripts.run.policy import change_flags as policy_change_flags
+from scripts.run.policy import changes as policy_changes
+from scripts.run.policy import constants as policy_constants
+from scripts.run.policy import execution as policy_execution
+from scripts.run.policy import listing as policy_listing
+from scripts.run.policy import modes as policy_modes
+from scripts.run.policy import python_steps as policy_python_steps
+from scripts.run.policy import shared as policy_shared
+from scripts.run.policy import targets as policy_targets
 
 # ============================================================================
 # Config
@@ -366,559 +345,39 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
 # ============================================================================
 
 
-def _normalize_changed(paths: List[str]) -> List[str]:
-    """Normalize changed."""
-    return [normalize_slash_path(path) for path in paths]
+_normalize_changed = policy_change_flags.normalize_changed
+_has_prefix = policy_change_flags.has_prefix
+_has_suffix = policy_change_flags.has_suffix
+_is_text_path = policy_change_flags.is_text_path
+_build_change_flags = policy_change_flags.build_change_flags
+_ruff_default_paths = policy_targets.ruff_default_paths
+_collect_ruff_targets = policy_targets.collect_ruff_targets
+_collect_pydoclint_targets = policy_targets.collect_pydoclint_targets
+_collect_docstr_targets = policy_targets.collect_docstr_targets
+_path_under_roots = policy_targets.path_under_roots
+_py36_allowed_roots = policy_targets.py36_allowed_roots
+_collect_py36_targets = policy_targets.collect_py36_targets
+_collect_changed_package_python_targets = policy_targets.collect_changed_package_python_targets
+_collect_changed_python_targets = policy_targets.collect_changed_python_targets
+_append_pydoclint_step = policy_python_steps.append_pydoclint_step
+_append_docstr_coverage_step = policy_python_steps.append_docstr_coverage_step
+_append_mypy_step = policy_python_steps.append_mypy_step
+_append_ty_step = policy_python_steps.append_ty_step
+_build_py36_step = policy_python_steps.build_py36_step
+_collect_markdown_targets = policy_targets.collect_markdown_targets
+_include_changes_md = policy_targets.include_changes_md
+_filter_markdown_targets = policy_targets.filter_markdown_targets
+_is_cli_script_path = policy_change_flags.is_cli_script_path
+_is_cli_script_file = policy_change_flags.is_cli_script_file
+_collect_cli_smoke_targets = policy_change_flags.collect_cli_smoke_targets
+_collect_bom_targets = policy_targets.collect_bom_targets
+_should_inline_bom_targets = policy_targets.should_inline_targets
+_should_inline_doc_targets = policy_targets.should_inline_targets
+_has_missing_cli_scripts = policy_change_flags.has_missing_cli_scripts
+_resolve_cli_change_flags = policy_change_flags.resolve_cli_change_flags
 
-
-def _has_prefix(paths: List[str], prefixes: List[str]) -> bool:
-    """Return whether prefix."""
-    return any(path.startswith(prefix) for path in paths for prefix in prefixes)
-
-
-def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
-    """Return whether suffix."""
-    return any(path.endswith(suffix) for path in paths for suffix in suffixes)
-
-
-def _is_text_path(path: str) -> bool:
-    """Return True when the path is a text file by suffix."""
-    return any(path.endswith(suffix) for suffix in _TEXT_SUFFIXES)
-
-
-def _build_change_flags(paths: List[str]) -> dict:
-    """Build change flags."""
-    normalized = _normalize_changed(paths)
-    flags = {
-        'packages': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/']),
-        'scripts': _has_prefix(normalized, [f'{SCRIPTS_DIRNAME}/']),
-        'tools': _has_prefix(normalized, [f'{TOOLS_DIRNAME}/']),
-        'tests': _has_prefix(normalized, ['tests/']),
-        'specs': _has_prefix(normalized, ['specs/']),
-        'changes': _has_prefix(normalized, ['changes/']),
-        'core': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{CORE_PACKAGE}/']),
-        'compat': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{COMPAT_PACKAGE}/']),
-        'data': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{DATA_PACKAGE}/']),
-        'cli': _has_prefix(
-            normalized,
-            [
-                f'{SCRIPTS_DIRNAME}/',
-                f'{TOOLS_DIRNAME}/',
-                f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/',
-            ],
-        ),
-        'examples': _has_prefix(normalized, [f'{EXAMPLES_DIRNAME}/']),
-        'docs': _has_prefix(normalized, [f'{DOCS_DIRNAME}/']),
-        'docs_ssot': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/']),
-        'planning': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/planning/']),
-        'idea': _has_prefix(normalized, ['.idea/']) or _has_suffix(normalized, ['.iml']),
-        'ide_config': _has_prefix(normalized, ['.config/ide/'])
-        or _has_suffix(normalized, ['.iml'])
-        or 'scripts/sync/sync_ide_settings.py' in normalized,
-        'config': _has_prefix(normalized, ['.config/'])
-        or _has_suffix(normalized, ['.pre-commit-config.yaml'])
-        or 'scripts/checks/check_config_layout.py' in normalized,
-        'requirements': _has_prefix(normalized, ['requirements'])
-        or _has_suffix(normalized, ['.lock']),
-        'pyproject': _has_suffix(normalized, ['pyproject.toml']),
-        'python': _has_suffix(normalized, ['.py']),
-        'text': any(_is_text_path(path) for path in normalized),
-        'markdown': _has_suffix(normalized, ['.md']),
-        'resources': _has_prefix(normalized, ['resources/']),
-        'docs_ssot_md': any(
-            path.startswith(f'{DOCS_DIRNAME}/ssot/') and path.endswith('.md') for path in normalized
-        ),
-        'docs_ssot_adr': any(
-            path.startswith(f'{DOCS_DIRNAME}/ssot/adr/') and path.endswith('.md')
-            for path in normalized
-        ),
-        'toml': _has_suffix(normalized, ['.toml']),
-        'lint_config': _has_prefix(normalized, ['.config/lint/']),
-        'ci_templates': _has_prefix(normalized, ['.config/ci/', '.github/', '.gitlab/'])
-        or '.gitlab-ci.yml' in normalized,
-        'mcp': _has_prefix(
-            normalized,
-            [
-                '.ai/mcp/',
-                'tools/mcp/',
-                'packages/di-effect-tooling/src/di_effect_tooling/mcp/',
-                'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/',
-            ],
-        ),
-        'quality_inventory': any(
-            path.startswith(
-                (
-                    'scripts/checks/',
-                    'scripts/run/',
-                    'scripts/generate/',
-                    '.config/lint/',
-                    'docs/_generated/quality_tooling_inventory.',
-                )
-            )
-            or path == '.pre-commit-config.yaml'
-            or path == 'justfile'
-            or path == '.config/tooling/repo/lint_gates.toml'
-            for path in normalized
-        ),
-        'governance_reporting': any(
-            path.startswith(
-                (
-                    'docs/ssot/',
-                    'scripts/checks/check_section_governance.py',
-                    'scripts/generate/generate_governance_mapping.py',
-                    'scripts/maintenance/generate_governance_scorecard.py',
-                    'scripts/generate/generate_quality_tool_inventory.py',
-                    'scripts/checks/check_quality_tooling_inventory.py',
-                    'docs/_generated/governance_',
-                )
-            )
-            or path == '.config/tooling/repo/lint_gates.toml'
-            for path in normalized
-        ),
-        'ty_baseline': 'rules/lint/baselines/ty-baseline.json' in normalized,
-    }
-    flags['policy'] = flags['data']
-    return flags
-
-
-def _ruff_default_paths() -> List[str]:
-    """Return ruff default paths."""
-    return list(PYTHON_QUALITY_RUFF_SCOPE)
-
-
-def _collect_ruff_targets(
-    root: Path,
-    changed_files: Optional[List[str]],
-    flags: Optional[dict],
-) -> List[str]:
-    """Return collect ruff targets."""
-    if not changed_files:
-        return _ruff_default_paths()
-    normalized = _normalize_changed(changed_files)
-    targets: List[str] = []
-    for path in normalized:
-        if not path.endswith(('.py', '.pyi')):
-            continue
-        full_path = (root / Path(path)).resolve()
-        if full_path.is_file():
-            targets.append(path)
-    if targets:
-        return targets
-    if flags and flags.get('pyproject'):
-        return _ruff_default_paths()
-    return []
-
-
-def _collect_pydoclint_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python targets for pydoclint."""
-    return _collect_changed_python_targets(
-        root, changed_files, list(PYTHON_QUALITY_DOCSTRING_TARGET_DIRS)
-    )
-
-
-def _collect_docstr_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python targets for docstring coverage."""
-    return _collect_changed_python_targets(
-        root, changed_files, list(PYTHON_QUALITY_DOCSTRING_TARGET_DIRS)
-    )
-
-
-def _path_under_roots(path: Path, roots: List[Path]) -> bool:
-    """Return whether path is under any of the roots."""
-    for root in roots:
-        try:
-            path.relative_to(root)
-            return True
-        except ValueError:
-            continue
-    return False
-
-
-def _py36_allowed_roots(root: Path) -> List[Path]:
-    """Return roots scanned by the Python 3.6 compatibility check."""
-    roots = [path.resolve() for path in package_src_paths(root)]
-    for extra in PYTHON_QUALITY_PY36_EXTRA_ROOTS:
-        path = (root / extra).resolve()
-        if path.exists():
-            roots.append(path)
-    return roots
-
-
-def _collect_py36_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python targets for Python 3.6 compatibility."""
-    if not changed_files:
-        return []
-    allowed_roots = _py36_allowed_roots(root)
-    if not allowed_roots:
-        return []
-    normalized = _normalize_changed(changed_files)
-    targets: List[str] = []
-    seen = set()
-    for path in normalized:
-        if not path.endswith('.py'):
-            continue
-        full_path = (root / Path(path)).resolve()
-        if not full_path.is_file():
-            continue
-        if not _path_under_roots(full_path, allowed_roots):
-            continue
-        if path in seen:
-            continue
-        seen.add(path)
-        targets.append(path)
-    return targets
-
-
-def _collect_changed_package_python_targets(
-    root: Path, changed_files: Optional[List[str]]
-) -> List[str]:
-    """Return changed package Python targets."""
-    return _collect_changed_python_targets(
-        root,
-        changed_files,
-        list(PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS),
-    )
-
-
-def _collect_changed_python_targets(
-    root: Path,
-    changed_files: Optional[List[str]],
-    roots: Sequence[str],
-) -> List[str]:
-    """Return changed Python targets under the provided roots."""
-    if not changed_files:
-        return []
-    normalized = _normalize_changed(changed_files)
-    targets: List[str] = []
-    seen = set()
-    prefixes = tuple(f'{root_name}/' for root_name in roots)
-    for path in normalized:
-        if not path.endswith(('.py', '.pyi')):
-            continue
-        if not path.startswith(prefixes):
-            continue
-        full_path = (root / Path(path)).resolve()
-        if not full_path.is_file():
-            continue
-        if path in seen:
-            continue
-        seen.add(path)
-        targets.append(path)
-    return targets
-
-
-def _append_pydoclint_step(
-    steps: List[dict],
-    *,
-    root: Path,
-    changed_only: bool,
-    changed_files: Optional[List[str]],
-) -> None:
-    """Append the pydoclint policy step when applicable."""
-    pydoclint_targets: Optional[List[str]] = None
-    if changed_only and changed_files is not None:
-        pydoclint_targets = _collect_pydoclint_targets(root, changed_files)
-        if not pydoclint_targets:
-            return
-    command = [sys.executable, 'scripts/run/run_pydoclint.py']
-    if pydoclint_targets:
-        command.extend(pydoclint_targets)
-    steps.append(
-        _make_step(
-            'Check pydoclint',
-            command,
-            requires=['python'],
-        )
-    )
-
-
-def _append_docstr_coverage_step(
-    steps: List[dict],
-    *,
-    root: Path,
-    changed_only: bool,
-    changed_files: Optional[List[str]],
-) -> None:
-    """Append the docstring coverage policy step when applicable."""
-    docstr_targets: Optional[List[str]] = None
-    if changed_only and changed_files is not None:
-        docstr_targets = _collect_docstr_targets(root, changed_files)
-        if not docstr_targets:
-            return
-    config_path = DOCSTR_COVERAGE_STRICT_CONFIG if changed_only else DOCSTR_COVERAGE_CONFIG
-    command = [
-        sys.executable,
-        'scripts/run/run_docstr_coverage.py',
-        '--docstr-config',
-        str(config_path),
-    ]
-    if docstr_targets:
-        command.extend(docstr_targets)
-    steps.append(
-        _make_step(
-            'Check docstring coverage',
-            command,
-            requires=['python'],
-        )
-    )
-
-
-def _append_mypy_step(
-    steps: List[dict],
-    *,
-    root: Path,
-    changed_files: Optional[List[str]],
-    mypy_changed_only: bool,
-) -> None:
-    """Append the mypy policy step when applicable."""
-    mypy_targets: Optional[List[str]] = None
-    if mypy_changed_only and changed_files is not None:
-        mypy_targets = _collect_changed_package_python_targets(root, changed_files)
-        if not mypy_targets:
-            return
-    command = [sys.executable, 'scripts/run/run_mypy.py']
-    if mypy_targets:
-        command.extend(mypy_targets)
-    steps.append(
-        _make_step(
-            'Check mypy',
-            command,
-            requires=['python', 'pyproject'],
-        )
-    )
-
-
-def _append_ty_step(
-    steps: List[dict],
-    *,
-    root: Path,
-    changed_files: Optional[List[str]],
-    ty_changed_only: bool,
-) -> None:
-    """Append the ty policy step when applicable."""
-    if sys.version_info < (3, 8):
-        return
-    if ty_changed_only and changed_files is None:
-        return
-    ty_targets: Optional[List[str]] = None
-    if ty_changed_only and changed_files is not None:
-        ty_targets = _collect_changed_package_python_targets(root, changed_files)
-        if not ty_targets:
-            return
-    command = [sys.executable, 'scripts/run/run_ty.py']
-    if ty_targets:
-        command.extend(ty_targets)
-    steps.append(
-        _make_step(
-            'Check ty',
-            command,
-            requires=['python', 'pyproject'],
-        )
-    )
-
-
-def _build_py36_step(
-    root: Path,
-    *,
-    changed_only: bool,
-    changed_files: Optional[List[str]],
-) -> Optional[dict]:
-    """Build the Python 3.6 compatibility step when applicable."""
-    py36_targets: Optional[List[str]] = None
-    if changed_only and changed_files is not None:
-        py36_targets = _collect_py36_targets(root, changed_files)
-        if not py36_targets:
-            return None
-    command = [sys.executable, 'scripts/checks/check_py36_compat.py']
-    if py36_targets:
-        command.extend(py36_targets)
-    return _make_step(
-        'Check Python 3.6 compatibility',
-        command,
-        requires=['python'],
-    )
-
-
-def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Markdown targets."""
-    if not changed_files:
-        return []
-    normalized = _normalize_changed(changed_files)
-    targets: List[str] = []
-    seen = set()
-    for path in normalized:
-        if not path.lower().endswith('.md'):
-            continue
-        full_path = (root / Path(path)).resolve()
-        if not full_path.is_file():
-            continue
-        if path in seen:
-            continue
-        seen.add(path)
-        targets.append(path)
-    return targets
-
-
-def _include_changes_md(policy_mode: str) -> bool:
-    """Return whether changes/ markdown should be included."""
-    return get_env_bool(
-        _POLICY_CHANGES_MD_ENV,
-        default=policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED),
-    )
-
-
-def _filter_markdown_targets(markdown_targets: List[str], *, include_changes: bool) -> List[str]:
-    """Return markdown targets filtered for policy checks."""
-    if include_changes:
-        return markdown_targets
-    return [path for path in markdown_targets if not path.startswith('changes/')]
-
-
-def _is_cli_script_path(path: str) -> bool:
-    """Return True when a path is a CLI script under scripts/tools."""
-    return path.startswith((f'{SCRIPTS_DIRNAME}/', f'{TOOLS_DIRNAME}/')) and path.endswith('.py')
-
-
-def _is_cli_script_file(path: Path) -> bool:
-    """Return True when the CLI script file exists."""
-    return path.exists() and path.is_file()
-
-
-def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed CLI targets."""
-    if not changed_files:
-        return []
-    normalized = _normalize_changed(changed_files)
-    targets: List[str] = []
-    seen = set()
-    cli_prefix = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/'
-    if any(path.startswith(cli_prefix) for path in normalized):
-        package_target = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}'
-        seen.add(package_target)
-        targets.append(package_target)
-    for path in normalized:
-        if not _is_cli_script_path(path):
-            continue
-        full_path = (root / Path(path)).resolve()
-        if not _is_cli_script_file(full_path):
-            continue
-        if not is_cli_script(full_path):
-            continue
-        if path in seen:
-            continue
-        seen.add(path)
-        targets.append(path)
-    return targets
-
-
-def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return text file targets for BOM checks."""
-    if not changed_files:
-        return []
-    normalized = _normalize_changed(changed_files)
-    targets: List[str] = []
-    seen = set()
-    for path in normalized:
-        if not _is_text_path(path):
-            continue
-        try:
-            full_path = (root / Path(path)).resolve()
-        except OSError:
-            full_path = root / Path(path)
-        if not full_path.exists() or not full_path.is_file():
-            continue
-        if path in seen:
-            continue
-        seen.add(path)
-        targets.append(path)
-    return targets
-
-
-def _should_inline_bom_targets(targets: List[str]) -> bool:
-    """Return True when BOM targets are safe to inline on the command line."""
-    if os.name != 'nt':
-        return True
-    if not targets:
-        return True
-    total_len = sum(len(path) for path in targets) + len(targets) * 2
-    return not (len(targets) > _MAX_INLINE_TARGETS or total_len > _MAX_INLINE_TARGETS_LEN)
-
-
-def _should_inline_doc_targets(targets: List[str]) -> bool:
-    """Return True when doc targets are safe to inline on the command line."""
-    if os.name != 'nt':
-        return True
-    if not targets:
-        return True
-    total_len = sum(len(path) for path in targets) + len(targets) * 2
-    return not (len(targets) > _MAX_INLINE_TARGETS or total_len > _MAX_INLINE_TARGETS_LEN)
-
-
-def _has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
-    """Return whether deleted CLI script paths are present."""
-    for path in normalized:
-        if not _is_cli_script_path(path):
-            continue
-        full_path = (root / Path(path)).resolve()
-        if not full_path.exists():
-            return True
-    return False
-
-
-def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> dict:
-    """Return CLI change flags for changed-only runs."""
-    flags = {
-        'cli_apps': False,
-        'cli_inventory': False,
-        'cli_completions': False,
-        'cli_smoke': False,
-    }
-    if not changed_files:
-        return flags
-    normalized = _normalize_changed(changed_files)
-    cli_tooling_changed = any(path in _CLI_TOOLING_PATHS for path in normalized)
-    cli_targets = _collect_cli_smoke_targets(root, changed_files)
-    missing_cli_scripts = _has_missing_cli_scripts(root, normalized)
-    cli_apps = bool(cli_targets) or missing_cli_scripts
-    flags['cli_apps'] = cli_apps
-    flags['cli_inventory'] = cli_apps or cli_tooling_changed
-    flags['cli_completions'] = cli_apps or cli_tooling_changed
-    flags['cli_smoke'] = bool(cli_targets)
-    return flags
-
-
-def _make_step(
-    label: str,
-    command: List[str],
-    requires: Optional[List[str]] = None,
-    modes: Optional[List[str]] = None,
-) -> dict:
-    """Build step."""
-    return build_policy_step(
-        label=label,
-        command=command,
-        requires=requires,
-        modes=modes,
-    )
-
-
-def _should_run_step(
-    step: dict,
-    *,
-    changed_only: bool,
-    flags: dict,
-    changed_files: Optional[List[str]],
-    policy_mode: str,
-) -> bool:
-    """Return whether run step."""
-    return should_run_policy_step(
-        step,
-        changed_only=changed_only,
-        flags=flags,
-        changed_files=changed_files,
-        policy_mode=policy_mode,
-    )
-
+_make_step = policy_shared.make_step
+_should_run_step = policy_shared.should_run_step
 
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     changed_only: bool,
@@ -1829,329 +1288,29 @@ def _apply_local_overrides(steps: List[dict]) -> None:
         step['requires'] = requires
 
 
-def _print_steps(
-    steps: List[dict],
-    *,
-    changed_only: bool,
-    flags: dict,
-    changed_files: Optional[List[str]],
-    policy_mode: str,
-) -> None:
-    """Return print steps."""
-    emit_line(f'Policy gates (mode={policy_mode}):')
-    if changed_only:
-        if changed_files is None:
-            emit_line('changed_only=true (diff unavailable, showing all gates)')
-        else:
-            emit_line('changed_only=true (changed_files={0})'.format(len(changed_files)))
-    for step in steps:
-        should_run = _should_run_step(
-            step,
-            changed_only=changed_only,
-            flags=flags,
-            changed_files=changed_files,
-            policy_mode=policy_mode,
-        )
-        status = 'run' if should_run else 'skip'
-        requires = step.get('requires') or []
-        requires_label = ','.join(requires) if requires else '-'
-        modes = step.get('modes') or []
-        modes_label = ','.join(modes) if modes else '-'
-        emit_line(
-            '[{0}] {1} (requires: {2}, modes: {3})'.format(
-                status, step['label'], requires_label, modes_label
-            )
-        )
-        emit_line('  {0}'.format(' '.join(step['command'])))
+_print_steps = policy_listing.print_steps
+_list_steps_payload = policy_listing.list_steps_payload
 
+_validate_list_mode = policy_modes.validate_list_mode
+_normalize_policy_mode = policy_modes.normalize_policy_mode
+_apply_policy_mode = policy_modes.apply_policy_mode
+_normalize_section_governance_stage = policy_modes.normalize_section_governance_stage
+_resolve_section_governance_stage = policy_modes.resolve_section_governance_stage
 
-def _list_steps_payload(
-    steps: List[dict],
-    *,
-    changed_only: bool,
-    flags: dict,
-    changed_files: Optional[List[str]],
-    policy_mode: str,
-) -> dict:
-    """Build list steps payload."""
-    payload = {
-        'policy_mode': policy_mode,
-        'changed_only': changed_only,
-        'changed_files': len(changed_files) if changed_files is not None else None,
-        'steps': [],
-    }
-    for step in steps:
-        payload['steps'].append(
-            {
-                'label': step['label'],
-                'command': list(step['command']),
-                'requires': list(step.get('requires') or []),
-                'modes': list(step.get('modes') or []),
-                'will_run': _should_run_step(
-                    step,
-                    changed_only=changed_only,
-                    flags=flags,
-                    changed_files=changed_files,
-                    policy_mode=policy_mode,
-                ),
-            }
-        )
-    return payload
+_resolve_changed = policy_changes.resolve_changed
+_resolve_docs_scoped_files = policy_changes.resolve_docs_scoped_files
+_handle_changed_only = policy_changes.handle_changed_only
 
+_emit_gate_list = policy_listing.emit_gate_list
 
-def _validate_list_mode(args: SimpleNamespace) -> None:
-    """Validate list mode."""
-    if args.list_json and not args.list_gates:
-        raise typer.BadParameter('--json requires --list.')
+_step_env = policy_shared.build_step_env
+_run_steps = policy_execution.run_steps
 
+_emit_timing_summary = policy_execution.emit_timing_summary
 
-def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
-    """Normalize the policy mode string."""
-    if not raw:
-        return None
-    value = raw.strip().lower()
-    if not value:
-        return None
-    if value in {'fast', 'changed', 'changed-only'}:
-        return _POLICY_MODE_FAST
-    if value in {'local', 'fast-local', 'fast_local'}:
-        return _POLICY_MODE_LOCAL
-    if value in {'full', 'all'}:
-        return _POLICY_MODE_FULL
-    if value in {'scheduled', 'schedule', 'periodic'}:
-        return _POLICY_MODE_SCHEDULED
-    raise typer.BadParameter(f'Invalid policy mode {raw!r}. Use fast, local, full, or scheduled.')
-
-
-def _apply_policy_mode(args: SimpleNamespace) -> None:
-    """Apply policy mode defaults based on args and env."""
-    mode = _normalize_policy_mode(args.policy_mode)
-    if mode is None:
-        mode = _normalize_policy_mode(get_env(_POLICY_MODE_ENV, default=None))
-    if mode is not None:
-        args.policy_mode = mode
-        if mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}:
-            args.fast = True
-            args.changed_only = True
-        else:
-            args.fast = False
-            args.changed_only = False
-        return
-    if args.fast or args.changed_only:
-        args.policy_mode = _POLICY_MODE_FAST
-    else:
-        args.policy_mode = _POLICY_MODE_FULL
-
-
-def _normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
-    """Normalize section governance stage value."""
-    if not raw:
-        return None
-    value = raw.strip().lower()
-    if not value:
-        return None
-    if value in {'warn', 'warning', 'warn-only', 'warning-only'}:
-        return _SECTION_GOVERNANCE_STAGE_WARN
-    if value in {'changed', 'changed-only', 'delta'}:
-        return _SECTION_GOVERNANCE_STAGE_CHANGED
-    if value in {'full', 'strict', 'blocking'}:
-        return _SECTION_GOVERNANCE_STAGE_FULL
-    message = 'Invalid section governance stage {0!r}. Use warn, changed, or full.'.format(raw)
-    raise typer.BadParameter(message)
-
-
-def _resolve_section_governance_stage(policy_mode: str) -> str:
-    """Resolve section governance stage from env with mode-aware default."""
-    stage = _normalize_section_governance_stage(
-        get_env(_SECTION_GOVERNANCE_STAGE_ENV, default=None)
-    )
-    if stage is not None:
-        return stage
-    if policy_mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}:
-        return _SECTION_GOVERNANCE_STAGE_CHANGED
-    return _SECTION_GOVERNANCE_STAGE_FULL
-
-
-def _resolve_changed(root: Path, args: SimpleNamespace) -> tuple:
-    """Resolve changed."""
-    changed_files: Optional[List[str]] = None
-    change_flags: dict = {}
-    if args.changed_only or args.docs_changed_only or args.mypy_changed_only:
-        changed_files = git_changed_files(root, args.base, args.head)
-        if changed_files is not None:
-            change_flags = _build_change_flags(changed_files)
-            change_flags.update(_resolve_cli_change_flags(root, changed_files))
-    return changed_files, change_flags
-
-
-def _resolve_docs_scoped_files(
-    root: Path, args: SimpleNamespace, changed_files: Optional[List[str]]
-) -> Optional[List[str]]:
-    """Resolve Markdown/doc scoped files."""
-    if not args.docs_changed_only:
-        return None
-    if changed_files is not None:
-        return changed_files
-    base = resolve_diff_base(root, args.base)
-    return git_changed_files(root, base, args.head)
-
-
-def _handle_changed_only(
-    args: SimpleNamespace,
-    changed_files: Optional[List[str]],
-    change_flags: dict,
-    docs_scoped_files: Optional[List[str]],
-    root: Path,
-    steps: List[dict],
-    evidence: EvidenceSession,
-) -> tuple:
-    """Return handle changed only."""
-    if not args.changed_only:
-        return changed_files, change_flags, docs_scoped_files, steps
-    if changed_files is None:
-        evidence.emit('Unable to compute changed files; running full policy gates.')
-        record_assumption(
-            evidence.evidence_dir,
-            context='changed-only requested but git diff unavailable',
-            decision='run full policy gates',
-            alternatives=['retry with explicit --base/--head'],
-            reason='avoid skipping gates when diff is unavailable',
-            revisit=True,
-        )
-        args.changed_only = False
-        change_flags = {}
-        steps = _policy_steps(
-            args.changed_only,
-            args.base,
-            args.head,
-            root,
-            None,
-            docs_scoped_files,
-            args.docs_changed_only,
-            args.mypy_changed_only,
-            args.cli_changed_only,
-            change_flags,
-            args.policy_mode,
-            args.mermaid_jobs,
-            args.mermaid_cache,
-            args.mermaid_config,
-        )
-        return None, change_flags, docs_scoped_files, steps
-    evidence.emit(f'changed_files={len(changed_files)}')
-    return changed_files, change_flags, docs_scoped_files, steps
-
-
-def _emit_gate_list(
-    steps: List[dict],
-    *,
-    changed_only: bool,
-    change_flags: dict,
-    changed_files: Optional[List[str]],
-    list_json: bool,
-    policy_mode: str,
-) -> None:
-    """Emit gate list."""
-    if list_json:
-        payload = _list_steps_payload(
-            steps,
-            changed_only=changed_only,
-            flags=change_flags,
-            changed_files=changed_files,
-            policy_mode=policy_mode,
-        )
-        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
-        sys.stdout.flush()
-    else:
-        _print_steps(
-            steps,
-            changed_only=changed_only,
-            flags=change_flags,
-            changed_files=changed_files,
-            policy_mode=policy_mode,
-        )
-
-
-def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
-    """Return step env."""
-    return resolve_step_env(
-        label=label,
-        env=env,
-        policy_mode=policy_mode,
-        fast_modes=_FAST_POLICY_MODES,
-        fast_env_overrides=_FAST_STEP_ENV_OVERRIDES,
-        clear_pythonpath_labels=_CLEAR_PYTHONPATH_LABELS,
-    )
-
-
-def _run_steps(
-    steps: List[dict],
-    *,
-    args: SimpleNamespace,
-    env: dict,
-    root: Path,
-    evidence: EvidenceSession,
-    change_flags: dict,
-    changed_files: Optional[List[str]],
-) -> tuple:
-    """Run steps."""
-    exit_code = 0
-    ran_any = False
-    timings: List[dict] = []
-    execute = make_evidence_execute(evidence)
-    for step in steps:
-        label = step['label']
-        if not _should_run_step(
-            step,
-            changed_only=args.changed_only,
-            flags=change_flags,
-            changed_files=changed_files,
-            policy_mode=args.policy_mode,
-        ):
-            evidence.emit(f'Skipping {label} (no relevant changes).')
-            continue
-        ran_any = True
-        step_env = _step_env(label, env, policy_mode=args.policy_mode)
-        started = time.monotonic()
-        exit_code = run_labeled_command(
-            label,
-            step['command'],
-            cwd=root,
-            env=step_env,
-            emit=evidence.emit,
-            execute=execute,
-            emit_failure=False,
-        )
-        elapsed = time.monotonic() - started
-        timings.append({'label': label, 'seconds': elapsed, 'exit_code': exit_code})
-        if exit_code != 0:
-            break
-    return exit_code, ran_any, timings
-
-
-def _emit_timing_summary(
-    evidence: EvidenceSession,
-    timings: List[dict],
-    *,
-    verbose: bool = False,
-    top_n: int = 8,
-) -> None:
-    """Emit timing summary for executed steps."""
-    if not timings:
-        return
-    total = sum(entry['seconds'] for entry in timings)
-    evidence.emit('Policy timing total: {0:.2f}s across {1} step(s).'.format(total, len(timings)))
-    ordered = sorted(timings, key=lambda entry: entry['seconds'], reverse=True)
-    evidence.emit('Slowest policy steps:')
-    for idx, entry in enumerate(ordered[:top_n], start=1):
-        status = 'ok' if entry['exit_code'] == 0 else 'fail({0})'.format(entry['exit_code'])
-        evidence.emit(
-            '{0}. {1} - {2:.2f}s [{3}]'.format(idx, entry['label'], entry['seconds'], status)
-        )
-    if verbose and len(ordered) > top_n:
-        evidence.emit('All policy step timings:')
-        for idx, entry in enumerate(ordered, start=1):
-            evidence.emit('{0}. {1} - {2:.2f}s'.format(idx, entry['label'], entry['seconds']))
-
+# ============================================================================
+# Main
+# ============================================================================
 
 # ============================================================================
 # Main
