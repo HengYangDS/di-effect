@@ -16,11 +16,49 @@ from scripts.run.policy.constants import FAST_POLICY_MODES
 from scripts.run.policy.constants import FAST_STEP_ENV_OVERRIDES
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
 def make_step(
+    label: str,
+    command: List[str],
+    requires: Optional[List[str]] = None,
+    modes: Optional[List[str]] = None,
+) -> dict:
+    """Build a policy step payload."""
+    return _make_step(label=label, command=command, requires=requires, modes=modes)
+
+
+def should_run_step(
+    step: dict,
+    *,
+    changed_only: bool,
+    flags: Dict[str, bool],
+    changed_files: Optional[List[str]],
+    policy_mode: str,
+) -> bool:
+    """Resolve whether a step should execute for current scope."""
+    return _should_run_step(
+        step,
+        changed_only=changed_only,
+        flags=flags,
+        changed_files=changed_files,
+        policy_mode=policy_mode,
+    )
+
+
+def build_step_env(label: str, env: Dict[str, str], *, policy_mode: str) -> Dict[str, str]:
+    """Return environment for a specific policy step."""
+    return _build_step_env(label=label, env=env, policy_mode=policy_mode)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _make_step(
     label: str,
     command: List[str],
     requires: Optional[List[str]] = None,
@@ -35,7 +73,7 @@ def make_step(
     )
 
 
-def should_run_step(
+def _should_run_step(
     step: dict,
     *,
     changed_only: bool,
@@ -53,7 +91,7 @@ def should_run_step(
     )
 
 
-def build_step_env(label: str, env: Dict[str, str], *, policy_mode: str) -> Dict[str, str]:
+def _build_step_env(label: str, env: Dict[str, str], *, policy_mode: str) -> Dict[str, str]:
     """Return environment for a specific policy step."""
     return resolve_step_env(
         label=label,

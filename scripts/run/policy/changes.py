@@ -18,11 +18,49 @@ from scripts.run.policy.change_flags import build_change_flags
 from scripts.run.policy.change_flags import resolve_cli_change_flags
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
 def resolve_changed(root, args: SimpleNamespace) -> tuple:
+    """Resolve changed files and derived flags for scoped runs."""
+    return _resolve_changed(root, args)
+
+
+def resolve_docs_scoped_files(root, args: SimpleNamespace, changed_files: Optional[List[str]]):
+    """Resolve markdown/doc-only changed scope."""
+    return _resolve_docs_scoped_files(root, args, changed_files)
+
+
+def handle_changed_only(
+    args: SimpleNamespace,
+    changed_files: Optional[List[str]],
+    change_flags: Dict[str, bool],
+    docs_scoped_files: Optional[List[str]],
+    root,
+    steps: List[dict],
+    evidence: EvidenceSession,
+    build_steps: Callable[..., List[dict]],
+) -> tuple:
+    """Fallback from changed-only to full mode when diff is unavailable."""
+    return _handle_changed_only(
+        args,
+        changed_files,
+        change_flags,
+        docs_scoped_files,
+        root,
+        steps,
+        evidence,
+        build_steps,
+    )
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _resolve_changed(root, args: SimpleNamespace) -> tuple:
     """Resolve changed files and derived flags for scoped runs."""
     changed_files: Optional[List[str]] = None
     change_flags: Dict[str, bool] = {}
@@ -34,7 +72,9 @@ def resolve_changed(root, args: SimpleNamespace) -> tuple:
     return changed_files, change_flags
 
 
-def resolve_docs_scoped_files(root, args: SimpleNamespace, changed_files: Optional[List[str]]):
+def _resolve_docs_scoped_files(
+    root, args: SimpleNamespace, changed_files: Optional[List[str]]
+):
     """Resolve markdown/doc-only changed scope."""
     if not args.docs_changed_only:
         return None
@@ -44,7 +84,7 @@ def resolve_docs_scoped_files(root, args: SimpleNamespace, changed_files: Option
     return git_changed_files(root, base, args.head)
 
 
-def handle_changed_only(
+def _handle_changed_only(
     args: SimpleNamespace,
     changed_files: Optional[List[str]],
     change_flags: Dict[str, bool],

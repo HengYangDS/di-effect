@@ -23,44 +23,99 @@ from scripts.run.policy.constants import CLI_TOOLING_PATHS
 from scripts.run.policy.constants import TEXT_SUFFIXES
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
 def normalize_changed(paths: List[str]) -> List[str]:
     """Normalize changed file paths to slash-separated form."""
-    return [Path(path).as_posix() for path in paths]
+    return _normalize_changed(paths)
 
 
 def has_prefix(paths: List[str], prefixes: List[str]) -> bool:
     """Return whether any path starts with any prefix."""
-    return any(path.startswith(prefix) for path in paths for prefix in prefixes)
+    return _has_prefix(paths, prefixes)
 
 
 def has_suffix(paths: List[str], suffixes: List[str]) -> bool:
     """Return whether any path ends with any suffix."""
-    return any(path.endswith(suffix) for path in paths for suffix in suffixes)
+    return _has_suffix(paths, suffixes)
 
 
 def is_text_path(path: str) -> bool:
     """Return True when path belongs to configured text suffixes."""
-    return any(path.endswith(suffix) for suffix in TEXT_SUFFIXES)
+    return _is_text_path(path)
 
 
 def build_change_flags(paths: List[str]) -> Dict[str, bool]:
     """Build policy flags from changed paths."""
-    normalized = normalize_changed(paths)
+    return _build_change_flags(paths)
+
+
+def is_cli_script_path(path: str) -> bool:
+    """Return True when path points to a scripts/tools Python file."""
+    return _is_cli_script_path(path)
+
+
+def is_cli_script_file(path: Path) -> bool:
+    """Return True when path exists and is a file."""
+    return _is_cli_script_file(path)
+
+
+def collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+    """Return changed CLI targets for smoke/completions checks."""
+    return _collect_cli_smoke_targets(root, changed_files)
+
+
+def has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
+    """Return whether changed-set contains removed CLI scripts."""
+    return _has_missing_cli_scripts(root, normalized)
+
+
+def resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
+    """Derive CLI-specific flags for changed-only policy runs."""
+    return _resolve_cli_change_flags(root, changed_files)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _normalize_changed(paths: List[str]) -> List[str]:
+    """Normalize changed file paths to slash-separated form."""
+    return [Path(path).as_posix() for path in paths]
+
+
+def _has_prefix(paths: List[str], prefixes: List[str]) -> bool:
+    """Return whether any path starts with any prefix."""
+    return any(path.startswith(prefix) for path in paths for prefix in prefixes)
+
+
+def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
+    """Return whether any path ends with any suffix."""
+    return any(path.endswith(suffix) for path in paths for suffix in suffixes)
+
+
+def _is_text_path(path: str) -> bool:
+    """Return True when path belongs to configured text suffixes."""
+    return any(path.endswith(suffix) for suffix in TEXT_SUFFIXES)
+
+
+def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
+    """Build policy flags from changed paths."""
+    normalized = _normalize_changed(paths)
     flags: Dict[str, bool] = {
-        'packages': has_prefix(normalized, [f'{PACKAGES_DIRNAME}/']),
-        'scripts': has_prefix(normalized, [f'{SCRIPTS_DIRNAME}/']),
-        'tools': has_prefix(normalized, [f'{TOOLS_DIRNAME}/']),
-        'tests': has_prefix(normalized, ['tests/']),
-        'specs': has_prefix(normalized, ['specs/']),
-        'changes': has_prefix(normalized, ['changes/']),
-        'core': has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{CORE_PACKAGE}/']),
-        'compat': has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{COMPAT_PACKAGE}/']),
-        'data': has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{DATA_PACKAGE}/']),
-        'cli': has_prefix(
+        'packages': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/']),
+        'scripts': _has_prefix(normalized, [f'{SCRIPTS_DIRNAME}/']),
+        'tools': _has_prefix(normalized, [f'{TOOLS_DIRNAME}/']),
+        'tests': _has_prefix(normalized, ['tests/']),
+        'specs': _has_prefix(normalized, ['specs/']),
+        'changes': _has_prefix(normalized, ['changes/']),
+        'core': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{CORE_PACKAGE}/']),
+        'compat': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{COMPAT_PACKAGE}/']),
+        'data': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{DATA_PACKAGE}/']),
+        'cli': _has_prefix(
             normalized,
             [
                 f'{SCRIPTS_DIRNAME}/',
@@ -68,23 +123,24 @@ def build_change_flags(paths: List[str]) -> Dict[str, bool]:
                 f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/',
             ],
         ),
-        'examples': has_prefix(normalized, [f'{EXAMPLES_DIRNAME}/']),
-        'docs': has_prefix(normalized, [f'{DOCS_DIRNAME}/']),
-        'docs_ssot': has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/']),
-        'planning': has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/planning/']),
-        'idea': has_prefix(normalized, ['.idea/']) or has_suffix(normalized, ['.iml']),
-        'ide_config': has_prefix(normalized, ['.config/ide/'])
-        or has_suffix(normalized, ['.iml'])
+        'examples': _has_prefix(normalized, [f'{EXAMPLES_DIRNAME}/']),
+        'docs': _has_prefix(normalized, [f'{DOCS_DIRNAME}/']),
+        'docs_ssot': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/']),
+        'planning': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/planning/']),
+        'idea': _has_prefix(normalized, ['.idea/']) or _has_suffix(normalized, ['.iml']),
+        'ide_config': _has_prefix(normalized, ['.config/ide/'])
+        or _has_suffix(normalized, ['.iml'])
         or 'scripts/sync/sync_ide_settings.py' in normalized,
-        'config': has_prefix(normalized, ['.config/'])
-        or has_suffix(normalized, ['.pre-commit-config.yaml'])
+        'config': _has_prefix(normalized, ['.config/'])
+        or _has_suffix(normalized, ['.pre-commit-config.yaml'])
         or 'scripts/checks/check_config_layout.py' in normalized,
-        'requirements': has_prefix(normalized, ['requirements']) or has_suffix(normalized, ['.lock']),
-        'pyproject': has_suffix(normalized, ['pyproject.toml']),
-        'python': has_suffix(normalized, ['.py']),
-        'text': any(is_text_path(path) for path in normalized),
-        'markdown': has_suffix(normalized, ['.md']),
-        'resources': has_prefix(normalized, ['resources/']),
+        'requirements': _has_prefix(normalized, ['requirements'])
+        or _has_suffix(normalized, ['.lock']),
+        'pyproject': _has_suffix(normalized, ['pyproject.toml']),
+        'python': _has_suffix(normalized, ['.py']),
+        'text': any(_is_text_path(path) for path in normalized),
+        'markdown': _has_suffix(normalized, ['.md']),
+        'resources': _has_prefix(normalized, ['resources/']),
         'docs_ssot_md': any(
             path.startswith(f'{DOCS_DIRNAME}/ssot/') and path.endswith('.md') for path in normalized
         ),
@@ -92,11 +148,11 @@ def build_change_flags(paths: List[str]) -> Dict[str, bool]:
             path.startswith(f'{DOCS_DIRNAME}/ssot/adr/') and path.endswith('.md')
             for path in normalized
         ),
-        'toml': has_suffix(normalized, ['.toml']),
-        'lint_config': has_prefix(normalized, ['.config/lint/']),
-        'ci_templates': has_prefix(normalized, ['.config/ci/', '.github/', '.gitlab/'])
+        'toml': _has_suffix(normalized, ['.toml']),
+        'lint_config': _has_prefix(normalized, ['.config/lint/']),
+        'ci_templates': _has_prefix(normalized, ['.config/ci/', '.github/', '.gitlab/'])
         or '.gitlab-ci.yml' in normalized,
-        'mcp': has_prefix(
+        'mcp': _has_prefix(
             normalized,
             [
                 '.ai/mcp/',
@@ -141,21 +197,21 @@ def build_change_flags(paths: List[str]) -> Dict[str, bool]:
     return flags
 
 
-def is_cli_script_path(path: str) -> bool:
+def _is_cli_script_path(path: str) -> bool:
     """Return True when path points to a scripts/tools Python file."""
     return path.startswith((f'{SCRIPTS_DIRNAME}/', f'{TOOLS_DIRNAME}/')) and path.endswith('.py')
 
 
-def is_cli_script_file(path: Path) -> bool:
+def _is_cli_script_file(path: Path) -> bool:
     """Return True when path exists and is a file."""
     return path.exists() and path.is_file()
 
 
-def collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed CLI targets for smoke/completions checks."""
     if not changed_files:
         return []
-    normalized = normalize_changed(changed_files)
+    normalized = _normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     cli_prefix = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/'
@@ -164,10 +220,10 @@ def collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) ->
         seen.add(package_target)
         targets.append(package_target)
     for path in normalized:
-        if not is_cli_script_path(path):
+        if not _is_cli_script_path(path):
             continue
         full_path = (root / Path(path)).resolve()
-        if not is_cli_script_file(full_path):
+        if not _is_cli_script_file(full_path):
             continue
         if not is_cli_script(full_path):
             continue
@@ -178,10 +234,10 @@ def collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) ->
     return targets
 
 
-def has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
+def _has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
     """Return whether changed-set contains removed CLI scripts."""
     for path in normalized:
-        if not is_cli_script_path(path):
+        if not _is_cli_script_path(path):
             continue
         full_path = (root / Path(path)).resolve()
         if not full_path.exists():
@@ -189,7 +245,7 @@ def has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
     return False
 
 
-def resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
+def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
     """Derive CLI-specific flags for changed-only policy runs."""
     flags: Dict[str, bool] = {
         'cli_apps': False,
@@ -199,10 +255,10 @@ def resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> 
     }
     if not changed_files:
         return flags
-    normalized = normalize_changed(changed_files)
+    normalized = _normalize_changed(changed_files)
     cli_tooling_changed = any(path in CLI_TOOLING_PATHS for path in normalized)
-    cli_targets = collect_cli_smoke_targets(root, changed_files)
-    missing_cli_scripts = has_missing_cli_scripts(root, normalized)
+    cli_targets = _collect_cli_smoke_targets(root, changed_files)
+    missing_cli_scripts = _has_missing_cli_scripts(root, normalized)
     cli_apps = bool(cli_targets) or missing_cli_scripts
     flags['cli_apps'] = cli_apps
     flags['cli_inventory'] = cli_apps or cli_tooling_changed

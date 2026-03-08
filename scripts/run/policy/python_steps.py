@@ -18,11 +18,84 @@ from scripts.run.policy.targets import collect_pydoclint_targets
 from scripts.run.policy.targets import collect_py36_targets
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
 def append_pydoclint_step(
+    steps: List[dict],
+    *,
+    root: Path,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+) -> None:
+    """Append pydoclint step when scoped targets exist."""
+    _append_pydoclint_step(
+        steps, root=root, changed_only=changed_only, changed_files=changed_files
+    )
+
+
+def append_docstr_coverage_step(
+    steps: List[dict],
+    *,
+    root: Path,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+) -> None:
+    """Append docstring-coverage step when scoped targets exist."""
+    _append_docstr_coverage_step(
+        steps, root=root, changed_only=changed_only, changed_files=changed_files
+    )
+
+
+def append_mypy_step(
+    steps: List[dict],
+    *,
+    root: Path,
+    changed_files: Optional[List[str]],
+    mypy_changed_only: bool,
+) -> None:
+    """Append mypy step for changed package targets."""
+    _append_mypy_step(
+        steps,
+        root=root,
+        changed_files=changed_files,
+        mypy_changed_only=mypy_changed_only,
+    )
+
+
+def append_ty_step(
+    steps: List[dict],
+    *,
+    root: Path,
+    changed_files: Optional[List[str]],
+    ty_changed_only: bool,
+) -> None:
+    """Append ty step for changed package targets."""
+    _append_ty_step(
+        steps,
+        root=root,
+        changed_files=changed_files,
+        ty_changed_only=ty_changed_only,
+    )
+
+
+def build_py36_step(
+    root: Path,
+    *,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+) -> Optional[dict]:
+    """Build py36 compatibility step when applicable."""
+    return _build_py36_step(root, changed_only=changed_only, changed_files=changed_files)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _append_pydoclint_step(
     steps: List[dict],
     *,
     root: Path,
@@ -41,7 +114,7 @@ def append_pydoclint_step(
     steps.append(make_step('Check pydoclint', command, requires=['python']))
 
 
-def append_docstr_coverage_step(
+def _append_docstr_coverage_step(
     steps: List[dict],
     *,
     root: Path,
@@ -66,7 +139,7 @@ def append_docstr_coverage_step(
     steps.append(make_step('Check docstring coverage', command, requires=['python']))
 
 
-def append_mypy_step(
+def _append_mypy_step(
     steps: List[dict],
     *,
     root: Path,
@@ -85,7 +158,7 @@ def append_mypy_step(
     steps.append(make_step('Check mypy', command, requires=['python', 'pyproject']))
 
 
-def append_ty_step(
+def _append_ty_step(
     steps: List[dict],
     *,
     root: Path,
@@ -108,7 +181,7 @@ def append_ty_step(
     steps.append(make_step('Check ty', command, requires=['python', 'pyproject']))
 
 
-def build_py36_step(
+def _build_py36_step(
     root: Path,
     *,
     changed_only: bool,

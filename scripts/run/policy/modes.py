@@ -20,17 +20,47 @@ from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_FULL
 from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_WARN
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
 def validate_list_mode(args: SimpleNamespace) -> None:
     """Validate list-mode CLI flags."""
+    _validate_list_mode(args)
+
+
+def normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
+    """Normalize policy mode aliases."""
+    return _normalize_policy_mode(raw)
+
+
+def apply_policy_mode(args: SimpleNamespace) -> None:
+    """Apply mode defaults from CLI/env to args."""
+    _apply_policy_mode(args)
+
+
+def normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
+    """Normalize section-governance stage aliases."""
+    return _normalize_section_governance_stage(raw)
+
+
+def resolve_section_governance_stage(policy_mode: str) -> str:
+    """Resolve governance stage with mode-aware defaults."""
+    return _resolve_section_governance_stage(policy_mode)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _validate_list_mode(args: SimpleNamespace) -> None:
+    """Validate list-mode CLI flags."""
     if args.list_json and not args.list_gates:
         raise typer.BadParameter('--json requires --list.')
 
 
-def normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
+def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
     """Normalize policy mode aliases."""
     if not raw:
         return None
@@ -48,11 +78,11 @@ def normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
     raise typer.BadParameter(f'Invalid policy mode {raw!r}. Use fast, local, full, or scheduled.')
 
 
-def apply_policy_mode(args: SimpleNamespace) -> None:
+def _apply_policy_mode(args: SimpleNamespace) -> None:
     """Apply mode defaults from CLI/env to args."""
-    mode = normalize_policy_mode(args.policy_mode)
+    mode = _normalize_policy_mode(args.policy_mode)
     if mode is None:
-        mode = normalize_policy_mode(get_env(POLICY_MODE_ENV, default=None))
+        mode = _normalize_policy_mode(get_env(POLICY_MODE_ENV, default=None))
     if mode is not None:
         args.policy_mode = mode
         if mode in {POLICY_MODE_FAST, POLICY_MODE_LOCAL}:
@@ -68,7 +98,7 @@ def apply_policy_mode(args: SimpleNamespace) -> None:
         args.policy_mode = POLICY_MODE_FULL
 
 
-def normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
+def _normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
     """Normalize section-governance stage aliases."""
     if not raw:
         return None
@@ -85,9 +115,9 @@ def normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
     raise typer.BadParameter(message)
 
 
-def resolve_section_governance_stage(policy_mode: str) -> str:
+def _resolve_section_governance_stage(policy_mode: str) -> str:
     """Resolve governance stage with mode-aware defaults."""
-    stage = normalize_section_governance_stage(
+    stage = _normalize_section_governance_stage(
         get_env(SECTION_GOVERNANCE_STAGE_ENV, default=None)
     )
     if stage is not None:

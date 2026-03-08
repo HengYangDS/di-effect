@@ -49,41 +49,30 @@ from scripts.run.policy import targets as policy_targets
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-_POLICY_MODE_ENV = 'DI_EFFECT_POLICY_MODE'
-_POLICY_DOCS_CHANGED_ENV = 'DI_EFFECT_POLICY_DOCS_CHANGED_ONLY'
-_POLICY_MYPY_CHANGED_ENV = 'DI_EFFECT_POLICY_MYPY_CHANGED_ONLY'
-_POLICY_CLI_CHANGED_ENV = 'DI_EFFECT_POLICY_CLI_CHANGED_ONLY'
-_POLICY_FORMAT_FULL_STRICT_ENV = 'DI_EFFECT_FORMAT_SELECTION_FULL_STRICT'
-_SECTION_GOVERNANCE_STAGE_ENV = 'DI_EFFECT_SECTION_GOVERNANCE_STAGE'
-_POLICY_MODE_FAST = 'fast'
-_POLICY_MODE_LOCAL = 'local'
-_POLICY_MODE_FULL = 'full'
-_POLICY_MODE_SCHEDULED = 'scheduled'
-_SECTION_GOVERNANCE_STAGE_WARN = 'warn'
-_SECTION_GOVERNANCE_STAGE_CHANGED = 'changed'
-_SECTION_GOVERNANCE_STAGE_FULL = 'full'
-_SECTION_GOVERNANCE_STAGES = {
-    _SECTION_GOVERNANCE_STAGE_WARN,
-    _SECTION_GOVERNANCE_STAGE_CHANGED,
-    _SECTION_GOVERNANCE_STAGE_FULL,
-}
-_SECTION_GOVERNANCE_TREND_BASELINE = 'resources/locks/section-governance.baseline.json'
-_POLICY_MODES = {
-    _POLICY_MODE_FAST,
-    _POLICY_MODE_LOCAL,
-    _POLICY_MODE_FULL,
-    _POLICY_MODE_SCHEDULED,
-}
-_POLICY_CHANGES_MD_ENV = 'DI_EFFECT_POLICY_CHANGES_MD'
-_MAX_INLINE_TARGETS = 200
-_MAX_INLINE_TARGETS_LEN = 6000
-_CLI_TOOLING_PATHS = {
-    'scripts/_shared/_cli_inventory.py',
-}
-_TEXT_SUFFIXES = TEXT_SUFFIXES
-_FAST_POLICY_MODES = {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}
-_CLEAR_PYTHONPATH_LABELS = {'Check pipeline specs'}
-_FAST_STEP_ENV_OVERRIDES = DEFAULT_FAST_STEP_ENV_OVERRIDES
+_POLICY_MODE_ENV = policy_constants.POLICY_MODE_ENV
+_POLICY_DOCS_CHANGED_ENV = policy_constants.POLICY_DOCS_CHANGED_ENV
+_POLICY_MYPY_CHANGED_ENV = policy_constants.POLICY_MYPY_CHANGED_ENV
+_POLICY_CLI_CHANGED_ENV = policy_constants.POLICY_CLI_CHANGED_ENV
+_POLICY_FORMAT_FULL_STRICT_ENV = policy_constants.POLICY_FORMAT_FULL_STRICT_ENV
+_SECTION_GOVERNANCE_STAGE_ENV = policy_constants.SECTION_GOVERNANCE_STAGE_ENV
+_POLICY_MODE_FAST = policy_constants.POLICY_MODE_FAST
+_POLICY_MODE_LOCAL = policy_constants.POLICY_MODE_LOCAL
+_POLICY_MODE_FULL = policy_constants.POLICY_MODE_FULL
+_POLICY_MODE_SCHEDULED = policy_constants.POLICY_MODE_SCHEDULED
+_SECTION_GOVERNANCE_STAGE_WARN = policy_constants.SECTION_GOVERNANCE_STAGE_WARN
+_SECTION_GOVERNANCE_STAGE_CHANGED = policy_constants.SECTION_GOVERNANCE_STAGE_CHANGED
+_SECTION_GOVERNANCE_STAGE_FULL = policy_constants.SECTION_GOVERNANCE_STAGE_FULL
+_SECTION_GOVERNANCE_STAGES = policy_constants.SECTION_GOVERNANCE_STAGES
+_SECTION_GOVERNANCE_TREND_BASELINE = policy_constants.SECTION_GOVERNANCE_TREND_BASELINE
+_POLICY_MODES = policy_constants.POLICY_MODES
+_POLICY_CHANGES_MD_ENV = policy_constants.POLICY_CHANGES_MD_ENV
+_MAX_INLINE_TARGETS = policy_constants.MAX_INLINE_TARGETS
+_MAX_INLINE_TARGETS_LEN = policy_constants.MAX_INLINE_TARGETS_LEN
+_CLI_TOOLING_PATHS = policy_constants.CLI_TOOLING_PATHS
+_TEXT_SUFFIXES = policy_constants.TEXT_SUFFIXES
+_FAST_POLICY_MODES = policy_constants.FAST_POLICY_MODES
+_CLEAR_PYTHONPATH_LABELS = policy_constants.CLEAR_PYTHONPATH_LABELS
+_FAST_STEP_ENV_OVERRIDES = policy_constants.FAST_STEP_ENV_OVERRIDES
 
 # ============================================================================
 # CLI
@@ -92,7 +81,6 @@ _FAST_STEP_ENV_OVERRIDES = DEFAULT_FAST_STEP_ENV_OVERRIDES
 app = typer.Typer(help='Run di-effect policy gates.', add_completion=False)
 
 # Helpers
-
 
 _DEFAULTS = SimpleNamespace(
     verbose_output=False,
@@ -310,7 +298,14 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         evidence.emit('cli_changed_only requested but diff unavailable; running full CLI checks.')
 
     changed_files, change_flags, docs_scoped_files, steps = _handle_changed_only(
-        args, changed_files, change_flags, docs_scoped_files, root, steps, evidence
+        args,
+        changed_files,
+        change_flags,
+        docs_scoped_files,
+        root,
+        steps,
+        evidence,
+        _policy_steps,
     )
 
     exit_code = 0
@@ -344,40 +339,39 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
 # Helpers
 # ============================================================================
 
+_normalize_changed = policy_change_flags._normalize_changed
+_has_prefix = policy_change_flags._has_prefix
+_has_suffix = policy_change_flags._has_suffix
+_is_text_path = policy_change_flags._is_text_path
+_build_change_flags = policy_change_flags._build_change_flags
+_ruff_default_paths = policy_targets._ruff_default_paths
+_collect_ruff_targets = policy_targets._collect_ruff_targets
+_collect_pydoclint_targets = policy_targets._collect_pydoclint_targets
+_collect_docstr_targets = policy_targets._collect_docstr_targets
+_path_under_roots = policy_targets._path_under_roots
+_py36_allowed_roots = policy_targets._py36_allowed_roots
+_collect_py36_targets = policy_targets._collect_py36_targets
+_collect_changed_package_python_targets = policy_targets._collect_changed_package_python_targets
+_collect_changed_python_targets = policy_targets._collect_changed_python_targets
+_append_pydoclint_step = policy_python_steps._append_pydoclint_step
+_append_docstr_coverage_step = policy_python_steps._append_docstr_coverage_step
+_append_mypy_step = policy_python_steps._append_mypy_step
+_append_ty_step = policy_python_steps._append_ty_step
+_build_py36_step = policy_python_steps._build_py36_step
+_collect_markdown_targets = policy_targets._collect_markdown_targets
+_include_changes_md = policy_targets._include_changes_md
+_filter_markdown_targets = policy_targets._filter_markdown_targets
+_is_cli_script_path = policy_change_flags._is_cli_script_path
+_is_cli_script_file = policy_change_flags._is_cli_script_file
+_collect_cli_smoke_targets = policy_change_flags._collect_cli_smoke_targets
+_collect_bom_targets = policy_targets._collect_bom_targets
+_should_inline_bom_targets = policy_targets._should_inline_targets
+_should_inline_doc_targets = policy_targets._should_inline_targets
+_has_missing_cli_scripts = policy_change_flags._has_missing_cli_scripts
+_resolve_cli_change_flags = policy_change_flags._resolve_cli_change_flags
 
-_normalize_changed = policy_change_flags.normalize_changed
-_has_prefix = policy_change_flags.has_prefix
-_has_suffix = policy_change_flags.has_suffix
-_is_text_path = policy_change_flags.is_text_path
-_build_change_flags = policy_change_flags.build_change_flags
-_ruff_default_paths = policy_targets.ruff_default_paths
-_collect_ruff_targets = policy_targets.collect_ruff_targets
-_collect_pydoclint_targets = policy_targets.collect_pydoclint_targets
-_collect_docstr_targets = policy_targets.collect_docstr_targets
-_path_under_roots = policy_targets.path_under_roots
-_py36_allowed_roots = policy_targets.py36_allowed_roots
-_collect_py36_targets = policy_targets.collect_py36_targets
-_collect_changed_package_python_targets = policy_targets.collect_changed_package_python_targets
-_collect_changed_python_targets = policy_targets.collect_changed_python_targets
-_append_pydoclint_step = policy_python_steps.append_pydoclint_step
-_append_docstr_coverage_step = policy_python_steps.append_docstr_coverage_step
-_append_mypy_step = policy_python_steps.append_mypy_step
-_append_ty_step = policy_python_steps.append_ty_step
-_build_py36_step = policy_python_steps.build_py36_step
-_collect_markdown_targets = policy_targets.collect_markdown_targets
-_include_changes_md = policy_targets.include_changes_md
-_filter_markdown_targets = policy_targets.filter_markdown_targets
-_is_cli_script_path = policy_change_flags.is_cli_script_path
-_is_cli_script_file = policy_change_flags.is_cli_script_file
-_collect_cli_smoke_targets = policy_change_flags.collect_cli_smoke_targets
-_collect_bom_targets = policy_targets.collect_bom_targets
-_should_inline_bom_targets = policy_targets.should_inline_targets
-_should_inline_doc_targets = policy_targets.should_inline_targets
-_has_missing_cli_scripts = policy_change_flags.has_missing_cli_scripts
-_resolve_cli_change_flags = policy_change_flags.resolve_cli_change_flags
-
-_make_step = policy_shared.make_step
-_should_run_step = policy_shared.should_run_step
+_make_step = policy_shared._make_step
+_should_run_step = policy_shared._should_run_step
 
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     changed_only: bool,
@@ -1288,29 +1282,25 @@ def _apply_local_overrides(steps: List[dict]) -> None:
         step['requires'] = requires
 
 
-_print_steps = policy_listing.print_steps
-_list_steps_payload = policy_listing.list_steps_payload
+_print_steps = policy_listing._print_steps
+_list_steps_payload = policy_listing._list_steps_payload
 
-_validate_list_mode = policy_modes.validate_list_mode
-_normalize_policy_mode = policy_modes.normalize_policy_mode
-_apply_policy_mode = policy_modes.apply_policy_mode
-_normalize_section_governance_stage = policy_modes.normalize_section_governance_stage
-_resolve_section_governance_stage = policy_modes.resolve_section_governance_stage
+_validate_list_mode = policy_modes._validate_list_mode
+_normalize_policy_mode = policy_modes._normalize_policy_mode
+_apply_policy_mode = policy_modes._apply_policy_mode
+_normalize_section_governance_stage = policy_modes._normalize_section_governance_stage
+_resolve_section_governance_stage = policy_modes._resolve_section_governance_stage
 
-_resolve_changed = policy_changes.resolve_changed
-_resolve_docs_scoped_files = policy_changes.resolve_docs_scoped_files
-_handle_changed_only = policy_changes.handle_changed_only
+_resolve_changed = policy_changes._resolve_changed
+_resolve_docs_scoped_files = policy_changes._resolve_docs_scoped_files
+_handle_changed_only = policy_changes._handle_changed_only
 
-_emit_gate_list = policy_listing.emit_gate_list
+_emit_gate_list = policy_listing._emit_gate_list
 
-_step_env = policy_shared.build_step_env
-_run_steps = policy_execution.run_steps
+_step_env = policy_shared._build_step_env
+_run_steps = policy_execution._run_steps
 
-_emit_timing_summary = policy_execution.emit_timing_summary
-
-# ============================================================================
-# Main
-# ============================================================================
+_emit_timing_summary = policy_execution._emit_timing_summary
 
 # ============================================================================
 # Main
