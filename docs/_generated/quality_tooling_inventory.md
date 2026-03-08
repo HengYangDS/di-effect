@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-07T18:46:16Z
+- Generated at (UTC): 2026-03-08T02:47:48Z
 - Policy steps: 110
 - Policy tools: 105
 - Pre-commit hooks: 52
@@ -8,7 +8,7 @@
 - just recipes (quality): 94
 - just commands (quality): 204
 - lint config files: 23
-- uncovered check scripts: 10
+- uncovered check scripts: 12
 - uncovered run scripts: 21
 
 ---
@@ -453,6 +453,8 @@
 - `scripts/checks/check_doc_size.py`
 - `scripts/checks/check_doc_uniqueness.py`
 - `scripts/checks/check_section_headers.py`
+- `scripts/checks/section_governance_exceptions.py`
+- `scripts/checks/section_governance_reporting.py`
 
 ### run/
 

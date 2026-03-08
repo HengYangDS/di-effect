@@ -5,7 +5,6 @@
 # ============================================================================
 
 import fnmatch
-import json
 import re
 import sys
 from datetime import date
@@ -39,6 +38,8 @@ from di_effect_tooling.repo.section_governance_policy import (
 from di_effect_tooling.repo.section_governance_policy import (
     SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH,
 )
+from scripts.checks import section_governance_exceptions as exception_helpers
+from scripts.checks import section_governance_reporting as reporting_helpers
 
 # ============================================================================
 # Config
@@ -63,7 +64,7 @@ KNOWN_RULE_CODES = frozenset(
         'write_error',
     }
 )
-REGRESSION_FIELDS = ('violating_files', 'violations')
+REGRESSION_FIELDS = reporting_helpers.REGRESSION_FIELDS
 
 _DIVIDER_RE = re.compile(r'^(?P<indent>\s*)(?P<prefix>[#;])\s*(?P<bars>[=-]{10,})\s*$')
 _HEADER_RE = re.compile(
@@ -1157,26 +1158,8 @@ def _analyze_file(
     )
 
 
-def _path_matches_exception(rel_path: str, pattern: str) -> bool:
-    """Return whether rel_path matches exception path pattern."""
-    if any(token in pattern for token in '*?['):
-        return fnmatch.fnmatchcase(rel_path, pattern)
-    return rel_path == pattern
-
-
-def _is_exception_match(
-    exception: SectionException,
-    *,
-    rel_path: str,
-    profile_name: str,
-    rule_code: str,
-) -> bool:
-    """Return whether an exception entry applies to one issue."""
-    if not _path_matches_exception(rel_path, exception.path):
-        return False
-    if exception.profiles and profile_name.lower() not in exception.profiles:
-        return False
-    return not (exception.rules and rule_code.lower() not in exception.rules)
+_path_matches_exception = exception_helpers._path_matches_exception
+_is_exception_match = exception_helpers._is_exception_match
 
 
 def _apply_exceptions(
@@ -1224,187 +1207,18 @@ def _apply_exceptions(
     return filtered, suppressed_total
 
 
-def _top_level_bucket(rel_path: str) -> str:
-    """Return top-level bucket key for relative path."""
-    head, sep, _tail = rel_path.partition('/')
-    return head if sep else '.'
-
-
-def _empty_stats() -> dict:
-    """Return an empty stats payload."""
-    return {
-        'files': 0,
-        'sectioned_files': 0,
-        'violating_files': 0,
-        'violations': 0,
-        'updated_files': 0,
-        'would_update_files': 0,
-        'suppressed_issues': 0,
-    }
-
-
-def _accumulate_stats(stats: dict, result: _FileResult) -> None:
-    """Accumulate one file result into stats."""
-    stats['files'] += 1
-    if result.section_blocks > 0:
-        stats['sectioned_files'] += 1
-    if result.issues:
-        stats['violating_files'] += 1
-        stats['violations'] += len(result.issues)
-    if result.updated:
-        stats['updated_files'] += 1
-    if result.would_update:
-        stats['would_update_files'] += 1
-    if result.suppressed_issues > 0:
-        stats['suppressed_issues'] += result.suppressed_issues
-
-
-def _load_trend_baseline(path: Path) -> Tuple[dict, Tuple[str, ...]]:
-    """Load trend baseline JSON payload."""
-    if not path.is_file():
-        return {}, (f'missing trend baseline: {path.as_posix()}',)
-    try:
-        payload = json.loads(read_text(path, encoding='utf-8'))
-    except OSError as exc:
-        return {}, (f'unable to read trend baseline {path.as_posix()}: {exc}',)
-    except Exception as exc:  # noqa: BLE001 - strict parse errors
-        return {}, (f'unable to parse trend baseline {path.as_posix()}: {exc}',)
-    if not isinstance(payload, dict):
-        return {}, (f'trend baseline must be a JSON object: {path.as_posix()}',)
-    return payload, ()
-
-
-def _summary_from_baseline(payload: dict) -> Optional[dict]:
-    """Return normalized baseline summary payload."""
-    summary = payload.get('summary')
-    if isinstance(summary, dict):
-        return summary
-    nested = payload.get('section_governance')
-    if isinstance(nested, dict):
-        nested_summary = nested.get('summary')
-        if isinstance(nested_summary, dict):
-            return nested_summary
-    return None
-
-
-def _as_int(value: object, default: int = 0) -> int:
-    """Return integer-like value with fallback."""
-    if isinstance(value, int):
-        return value
-    return default
-
-
-def _compare_baseline(current_summary: dict, baseline_payload: dict) -> Tuple[dict, List[str]]:
-    """Compare current summary with baseline summary."""
-    baseline_summary = _summary_from_baseline(baseline_payload)
-    if baseline_summary is None:
-        return {}, ['trend baseline is missing summary block']
-
-    comparisons: List[dict] = []
-    regression_messages: List[str] = []
-    has_regression = False
-    for field in REGRESSION_FIELDS:
-        current = _as_int(current_summary.get(field))
-        baseline = _as_int(baseline_summary.get(field))
-        delta = current - baseline
-        regressed = delta > 0
-        if regressed:
-            has_regression = True
-            regression_messages.append(
-                'regression detected for "{0}": baseline={1}, current={2}'.format(
-                    field,
-                    baseline,
-                    current,
-                )
-            )
-        comparisons.append(
-            {
-                'field': field,
-                'baseline': baseline,
-                'current': current,
-                'delta': delta,
-                'regressed': regressed,
-            }
-        )
-    return (
-        {
-            'has_regression': has_regression,
-            'comparisons': comparisons,
-            'baseline_fields': list(REGRESSION_FIELDS),
-        },
-        regression_messages,
-    )
-
-
-def _build_atlas(
-    *,
-    config_path: Path,
-    exceptions_path: Path,
-    changed_only: bool,
-    fallback_from_changed_only: bool,
-    selected_profiles: Sequence[str],
-    results: Sequence[_FileResult],
-    trend_baseline_path: Optional[Path],
-    trend_compare: Optional[dict],
-) -> dict:
-    """Build atlas payload for machine-readable governance reporting."""
-    summary = _empty_stats()
-    profile_stats: Dict[str, dict] = {}
-    directory_stats: Dict[str, dict] = {}
-
-    for result in results:
-        _accumulate_stats(summary, result)
-        profile_payload = profile_stats.setdefault(result.profile, _empty_stats())
-        _accumulate_stats(profile_payload, result)
-        directory_payload = directory_stats.setdefault(
-            _top_level_bucket(result.path), _empty_stats()
-        )
-        _accumulate_stats(directory_payload, result)
-
-    return {
-        'meta': {
-            'generated_at_utc': datetime.now(timezone.utc).isoformat(),
-            'config_path': config_path.as_posix(),
-            'exceptions_path': exceptions_path.as_posix(),
-            'changed_only': changed_only,
-            'changed_only_diff_fallback': fallback_from_changed_only,
-            'selected_profiles': list(selected_profiles),
-            'trend_baseline_path': trend_baseline_path.as_posix()
-            if trend_baseline_path is not None
-            else None,
-        },
-        'summary': summary,
-        'profiles': profile_stats,
-        'directories': directory_stats,
-        'trend': trend_compare,
-        'files': [
-            {
-                'path': result.path,
-                'profile': result.profile,
-                'section_blocks': result.section_blocks,
-                'updated': result.updated,
-                'would_update': result.would_update,
-                'suppressed_issues': result.suppressed_issues,
-                'issues': list(result.issues),
-            }
-            for result in results
-        ],
-    }
-
-
-def _write_atlas(root: Path, atlas_out: str, payload: dict) -> None:
-    """Write atlas payload to JSON file."""
-    output_path = Path(atlas_out)
-    if not output_path.is_absolute():
-        output_path = root / output_path
-    write_text(
-        output_path,
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
-        encoding='utf-8',
-        newline='\n',
-        ensure_parent=True,
-    )
-
+_top_level_bucket, _empty_stats, _accumulate_stats = (
+    reporting_helpers._top_level_bucket,
+    reporting_helpers._empty_stats,
+    reporting_helpers._accumulate_stats,
+)
+_load_trend_baseline, _summary_from_baseline, _as_int, _compare_baseline = (
+    reporting_helpers._load_trend_baseline,
+    reporting_helpers._summary_from_baseline,
+    reporting_helpers._as_int,
+    reporting_helpers._compare_baseline,
+)
+_build_atlas, _write_atlas = (reporting_helpers._build_atlas, reporting_helpers._write_atlas)
 
 # ============================================================================
 # Main
