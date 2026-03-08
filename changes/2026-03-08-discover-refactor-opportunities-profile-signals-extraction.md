@@ -1,10 +1,16 @@
-# Discover Refactor Opportunities Profile Signals Extraction
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-discover-refactor-opportunities-profile-signals-extraction
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Split profile-analysis and structural-signal collection logic out of `scripts/maintenance/discover_refactor_opportunities.py` into:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Discover Refactor Opportunities Profile Signals Extraction
 
 ## Summary
 
@@ -15,6 +21,12 @@
   module as aliases/wrappers.
 - Reduced `discover_refactor_opportunities.py` from 1820 lines to 1164 lines
   (below the script hard module-size threshold).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -57,6 +69,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

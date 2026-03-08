@@ -1,10 +1,16 @@
-# Non-Code Format Selection Standard Tightening
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-non-code-format-selection-standard
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Tightened non-code format selection policy for `.txt`, `.log`, and `.jsonl`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Non-Code Format Selection Standard Tightening
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Added explicit path/usage constraints so plain text is no longer a generic default.
 - Updated doctor format guidance to explain violations and migration steps for text-like files.
 - Updated SSOT format selection docs and quick reference with strict text/runtime rules.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -54,8 +66,20 @@ python -m scripts.checks.check_format_selection
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - For ad-hoc notes in repository paths, migrate to Markdown.
 - For plain-text config drafts, migrate to TOML.
 - For machine event streams, prefer `.jsonl` under `var/`.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

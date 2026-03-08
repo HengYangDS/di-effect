@@ -1,14 +1,26 @@
-# Stdlib JSON Loader Encoding Update
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-stdlib-json-loader-encoding
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: updated JSON config loader to read UTF-8 with BOM when present.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Stdlib JSON Loader Encoding Update
 
 ## Summary
 
 - updated JSON config loader to read UTF-8 with BOM when present
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -36,6 +48,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - JSON config files may include UTF-8 BOM without causing parse errors
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

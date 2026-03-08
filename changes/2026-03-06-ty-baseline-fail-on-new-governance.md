@@ -1,10 +1,16 @@
-# 2026-03-06 Ty Baseline Fail-on-New Governance
-
-## Date
-
-2026-03-06
-
 ---
+id: CHG-20260306-ty-baseline-fail-on-new-governance
+status: accepted
+owner: unassigned
+date: 2026-03-06
+summary: Added baseline-driven `ty` gating to unblock strict governance convergence without masking new type regressions.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-06 Ty Baseline Fail-on-New Governance
 
 ## Summary
 
@@ -24,6 +30,12 @@
   - `rules/lint/baselines/ty-baseline.json`
 - Updated tests:
   - `tests/unit/scripts/test_run_ty.py`
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -59,6 +71,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

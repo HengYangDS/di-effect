@@ -1,15 +1,27 @@
-# Stabilize Pre-Push Hardening and Startup Installer
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-pre-push-startup-installer-hardening
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Address push-time false negatives caused by volatile CLI metadata checks in pre-push,.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Stabilize Pre-Push Hardening and Startup Installer
 
 ## Summary
 
 Address push-time false negatives caused by volatile CLI metadata checks in `pre-push`,
 and add a dedicated startup installer for unattended local scheduler boot registration.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -47,6 +59,18 @@ python -m pytest --no-cov -n 0 \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

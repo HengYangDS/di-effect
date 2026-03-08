@@ -1,10 +1,16 @@
-# Full Policy Gate: Mypy Scope Default and Baseline Refresh
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-policy-full-mypy-changed-default
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Updated `run_policy --mode full` default behavior to run `mypy` in changed-only scope unless explicitly overridden with `--mypy-full`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Full Policy Gate: Mypy Scope Default and Baseline Refresh
 
 ## Summary
 
@@ -13,6 +19,12 @@
 - Fixed a concrete `mypy` type error in `python_ast_scan` (`AnnAssign.value` optional handling).
 - Refreshed the tracked `pydoclint` baseline artifact to keep fail-on-new behavior stable.
 - Regenerated quality tooling inventory artifacts after policy behavior update.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -48,6 +60,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

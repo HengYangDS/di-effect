@@ -1,14 +1,26 @@
-# Doctor Format Command Tests
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-doctor-format-command-tests
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: Added unit coverage for the doctor format command (JSON output, strict mode, and policy helpers).
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Doctor Format Command Tests
 
 ## Summary
 
 - Added unit coverage for the doctor format command (JSON output, strict mode, and policy helpers).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -39,6 +51,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

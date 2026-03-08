@@ -1,15 +1,27 @@
-# Stdlib Text Sections Refactor
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-stdlib-text-sections-refactor
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: moved section parsing helpers to di_effect_stdlib.text.sections.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Stdlib Text Sections Refactor
 
 ## Summary
 
 - moved section parsing helpers to di_effect_stdlib.text.sections
 - updated scripts to use stdlib text helpers and removed scripts/\_shared/\_text_sections
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -43,6 +55,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - use di_effect_stdlib.text.sections.find_section/require_section
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

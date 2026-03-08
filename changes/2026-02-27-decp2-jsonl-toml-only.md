@@ -1,10 +1,16 @@
-# DECP-2 JSONL Output and TOML-Only Configs
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-decp2-jsonl-toml-only
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: Added JSONL output mode for DECP-2 commit/autopilot automation.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# DECP-2 JSONL Output and TOML-Only Configs
 
 ## Summary
 
@@ -15,6 +21,12 @@
 - Refactored DECP-2 CLI internals into helper/command modules for maintainability.
 - Split DECP-2 commit automation into a dedicated command module.
 - Documented commit plan JSON output and TOML-only config policy.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -55,6 +67,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Convert JSON configs to TOML manually (no migration helper).
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

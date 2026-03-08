@@ -1,10 +1,16 @@
-# Path Resolution Substrate Refactor
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-path-resolution-substrate-refactor
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Added shared repo path resolution substrate under `di_effect_tooling.repo.paths.resolution`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Path Resolution Substrate Refactor
 
 ## Summary
 
@@ -25,6 +31,12 @@
 - Integrated Temporal runtime governance into `run_policy` and tightened host-residue cleanup for
   wildcard startup script paths.
 - Added unit tests for the new shared path resolution substrate.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -136,6 +148,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,14 +1,26 @@
-# Cli Echo Tests
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-cli-echo-tests
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: None.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Cli Echo Tests
 
 ## Summary
 
 - None.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -36,6 +48,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

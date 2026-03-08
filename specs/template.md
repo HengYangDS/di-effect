@@ -1,4 +1,21 @@
+---
+id: SPEC-0000-short-slug
+status: draft
+owner: your-team-or-login
+date: YYYY-MM-DD
+summary: One-sentence design intent.
+links:
+  decision: decisions/0000-your-decision.md
+  change: changes/YYYY-MM-DD-your-change.md
+ssot_refs:
+  - docs/ssot/adr/ADR-XXXX.md
+---
+
 # Spec Title
+
+## Summary
+
+---
 
 ## Context
 
@@ -24,6 +41,10 @@
 
 ---
 
+## Alternatives
+
+---
+
 ## Constraints
 
 ---
@@ -32,11 +53,19 @@
 
 ---
 
+## Acceptance Criteria
+
+---
+
 ## Validation
 
 ---
 
 ## Rollout
+
+---
+
+## Open Questions
 
 ---
 

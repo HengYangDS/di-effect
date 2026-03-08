@@ -1,15 +1,27 @@
-# Stdlib Text IO Refactor
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-stdlib-text-io-refactor
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: moved scripts text IO helpers to di_effect_stdlib.io.text.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Stdlib Text IO Refactor
 
 ## Summary
 
 - moved scripts text IO helpers to di_effect_stdlib.io.text
 - updated script/tool imports and removed scripts/\_shared/\_text_io
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -44,6 +56,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - use di_effect_stdlib.io.text.read_text/read_text_optional/write_text
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

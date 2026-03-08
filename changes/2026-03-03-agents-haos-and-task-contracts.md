@@ -1,10 +1,16 @@
-# Strengthen DECP-2 Agent Contracts and HAOS Projection
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-agents-haos-and-task-contracts
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Expanded DECP-2 task contract fields with explicit `goal`, `acceptance`, `risk_budget`, and `owner` handling in task add/update flows.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Strengthen DECP-2 Agent Contracts and HAOS Projection
 
 ## Summary
 
@@ -14,6 +20,12 @@
   diagnostics outputs.
 - Tightened commit workflow expectations around task file scope and synced related tests.
 - Aligned agents module documentation wording from ACP-2 to DECP-2.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -45,6 +57,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

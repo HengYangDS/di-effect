@@ -1,16 +1,28 @@
-# Refactor Opportunity Lane And Cross-Platform Contract
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-refactor-opportunity-lane-and-cross-platform-contract
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Added a refactor-opportunity discovery + task-sync lane for maintenance flows.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Refactor Opportunity Lane And Cross-Platform Contract
 
 ## Summary
 
 - Added a refactor-opportunity discovery + task-sync lane for maintenance flows.
 - Extended cross-platform compatibility checks with a dedicated config file.
 - Updated policy runner and runbook registry wiring for the new maintenance lane.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -51,9 +63,21 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Run `python -m scripts.maintenance.discover_refactor_opportunities` to refresh
   ranked opportunities.
 - Run `python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply` to
   project accepted opportunities into DECP-2 tasks.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

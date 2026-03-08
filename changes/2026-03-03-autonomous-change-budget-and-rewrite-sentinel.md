@@ -1,10 +1,16 @@
-# Autonomous Change Budget And Rewrite Sentinel
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-autonomous-change-budget-and-rewrite-sentinel
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Added an opportunity-engine rewrite sentinel in collaboration hardening that records per-probe drift evidence and can auto-repair known contract drift.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Autonomous Change Budget And Rewrite Sentinel
 
 ## Summary
 
@@ -13,6 +19,12 @@
 - Added autonomous evolve change-budget enforcement for `daily` runs (default
   `max_changed_files=30`) with CLI override.
 - Updated `just autonomous-daily` to pass explicit change budget.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -53,6 +65,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

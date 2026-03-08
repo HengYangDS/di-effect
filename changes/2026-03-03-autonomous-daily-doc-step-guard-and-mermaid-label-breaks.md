@@ -1,10 +1,16 @@
-# Autonomous Daily Doc-Step Guard And Mermaid Label Breaks
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-autonomous-daily-doc-step-guard-and-mermaid-label-breaks
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Guarded `autonomous_evolve` sync-stage doc mutation steps behind profile doc enablement, so `daily`/`weekly` no longer execute heavy doc mutation in sync when `docs=False`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Autonomous Daily Doc-Step Guard And Mermaid Label Breaks
 
 ## Summary
 
@@ -16,6 +22,12 @@
   labels.
 - Updated an example Mermaid diagram to use wrapped labels that satisfy
   the checker and remain readable.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -85,8 +97,20 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - No user-facing migration required.
 - For operators who need doc mutation in periodic runs, use
   `--profile full` (or set profile docs to true).
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# 2026-03-05 Quality Inventory Allowlist Sync
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-quality-inventory-allowlist-sync
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Added governance and quality-inventory JSON artifacts to the format-selection guide allowlist metadata to keep policy sync checks deterministic.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-05 Quality Inventory Allowlist Sync
 
 ## Summary
 
@@ -14,6 +20,12 @@
   mapping after introducing the quality-tool inventory generator.
 - Completed policy wiring updates and tests so non-Markdown file governance and
   section-quality controls remain enforceable in full gate execution.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -52,6 +64,18 @@ python -m pytest --no-cov -q \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

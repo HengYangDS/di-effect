@@ -1,15 +1,27 @@
-# Doc Module Command Validation
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-doc-module-validation
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Added a doc check to validate `python -m` commands that reference local modules in docs/examples.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Doc Module Command Validation
 
 ## Summary
 
 - Added a doc check to validate `python -m` commands that reference local modules in docs/examples.
 - Corrected the CDC/PIT README to point at the existing fundamental PIT example module.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -43,6 +55,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

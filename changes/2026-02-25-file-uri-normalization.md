@@ -1,15 +1,27 @@
-# File URI Path Normalization (Windows)
-
-## Date
-
-2026-02-25
-
 ---
+id: CHG-20260225-file-uri-normalization
+status: accepted
+owner: unassigned
+date: 2026-02-25
+summary: Normalize file URI resolution for Windows paths.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# File URI Path Normalization (Windows)
 
 ## Summary
 
 - Normalize file URI resolution for Windows paths.
 - Stabilize SQL runner file URI handling in tests.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -46,6 +58,18 @@ python -m scripts.run.run_tests --no-coverage --no-report --skip-registry-sync -
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

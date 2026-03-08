@@ -1,10 +1,16 @@
-# MCP Hygiene Automation (CI + Self-Heal + Process Cleanup)
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-mcp-hygiene-automation
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Added `scripts/checks/check_mcp_render_contract.py` to render canonical MCP profiles and fail on unresolved `${...}` placeholders or unsafe repo-local `MEMORY_DB_PATH` values.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# MCP Hygiene Automation (CI + Self-Heal + Process Cleanup)
 
 ## Summary
 
@@ -17,6 +23,12 @@
   may hold SQLite handles.
 - Wired the new checks/heal flow into policy and CI (`run_policy`, `.gitlab-ci.yml`), and added
   corresponding unit tests and docs updates.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -65,7 +77,19 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Keep client MCP configs (`~/.ai/mcp/mcp.json`, `~/.junie/mcp/mcp.json`) on concrete
   `MEMORY_DB_PATH` values under `var/tools/mcp/memory/`.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

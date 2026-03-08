@@ -1,10 +1,16 @@
-# CI Emulator Docker-Gate Enforcement and Root Section Header Checks
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-ci-emulator-docker-gate-and-section-header-checks
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Enforced Docker-gate-only execution for local CI emulator orchestration.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# CI Emulator Docker-Gate Enforcement and Root Section Header Checks
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Added a dedicated root section-header checker for root configuration files.
 - Replaced `just --fmt` usage in lint/format lanes with the new root section-header check/fix flow.
 - Updated CI docs with Docker-gate command examples and break-glass guidance.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -58,9 +70,21 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Use Docker gate for emulator runs:
   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml up -d dev-gate`
   then `docker compose ... exec -T dev-gate python -m scripts.run.run_ci_emulators ...`.
 - Keep `DI_EFFECT_ALLOW_HOST_GATES=1` only for emergency break-glass usage.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Format Compliance Governance
-
-## Date
-
-2026-02-26
-
 ---
+id: CHG-20260226-format-compliance-governance
+status: accepted
+owner: unassigned
+date: 2026-02-26
+summary: Added format compliance reporting and pre-commit enforcement.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Format Compliance Governance
 
 ## Summary
 
@@ -16,6 +22,12 @@
 - Added tracked TOML template example and quick reference commands.
 - Integrated allowlist sync into policy and autonomous evolve workflows.
 - Documented complexity lint allowance for resource registry generation helpers.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -61,6 +73,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

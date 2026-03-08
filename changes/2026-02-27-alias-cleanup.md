@@ -1,16 +1,28 @@
-# Alias Cleanup
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-alias-cleanup
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: Removed deprecated alias methods across core runtime and scope APIs.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Alias Cleanup
 
 ## Summary
 
 - Removed deprecated alias methods across core runtime and scope APIs.
 - Dropped deprecated helper aliases in async/perf and DolphinDB connectors.
 - Removed the deprecated matrix entrypoint and default test matrix flag.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -67,6 +79,12 @@ python -m pytest \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Replace `di.value`/`DiContext.value` -> `di.pure`, `di.bind` -> `di.use`, and `Effect.bind` ->
@@ -76,3 +94,9 @@ python -m pytest \
 - Replace `http_source` -> `api_source`, `fuse_maps_async` -> `fuse_maps_sync`.
 - Replace `dolphindb_module` -> `module` in DolphinDB helper calls.
 - Use `python -m scripts.run.run_matrix_tests`; the matrix flag has been removed.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

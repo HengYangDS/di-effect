@@ -1,10 +1,16 @@
-# Rules Reorganization and DECP-2 Integration
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-rules-reorg
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: Added a rules system index and clarified rule placement.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Rules Reorganization and DECP-2 Integration
 
 ## Summary
 
@@ -19,6 +25,12 @@
 - Aligned DECP-2 CLI implementation with Typer-based CLI policy.
 - Renamed autonomy defaults to `rules/agents/AUTONOMY.md` for a tighter rules layout.
 - Moved DECP-2 config paths under `.config/tooling/agents/` (score.toml + git.toml).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -58,6 +70,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

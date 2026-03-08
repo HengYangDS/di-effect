@@ -1,15 +1,27 @@
-# CI Policy Changed-Only Support
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-ci-policy-changed-only
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Added env-controlled changed-only policy gating in CI templates.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# CI Policy Changed-Only Support
 
 ## Summary
 
 - Added env-controlled changed-only policy gating in CI templates.
 - Used platform base SHA variables to select diff ranges when available.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -42,6 +54,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Temporal Temporal governance shortest path Rollout Shortest Path
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-temporal-p1-p5-rollout-shortest-path
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Added explicit `just` entrypoints for Temporal-only shortest-path rollout from P1 to P5.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Temporal Temporal governance shortest path Rollout Shortest Path
 
 ## Summary
 
@@ -14,6 +20,12 @@
 - Added direct P3 capacity lane to generate strict Temporal capacity report from runtime artifacts.
 - Added direct P4 observability lane to capture runtime process inventory for all gate/runtime services.
 - Added P5 unattended governance-cycle entrypoint for periodic continuous operation.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -51,6 +63,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

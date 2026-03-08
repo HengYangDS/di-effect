@@ -1,16 +1,28 @@
-# Commit Message Governance for Agents and Humans
-
-## Date
-
-2026-03-01
-
 ---
+id: CHG-20260301-commit-message-governance
+status: accepted
+owner: unassigned
+date: 2026-03-01
+summary: Standardize commit subjects on Conventional Commits with optional DECP-2 task prefix.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Commit Message Governance for Agents and Humans
 
 ## Summary
 
 - Standardize commit subjects on Conventional Commits with optional DECP-2 task prefix.
 - Add commit type metadata to DECP-2 tasks and commit templates.
 - Enforce commit subject and MR title validation in CI.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -50,7 +62,19 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Enable repo git hooks with `python -m scripts.git.setup`.
 - Ensure MR titles follow Conventional Commit format.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

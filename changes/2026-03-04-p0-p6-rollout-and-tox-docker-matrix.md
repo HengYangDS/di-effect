@@ -1,10 +1,16 @@
-# Add Autonomy Foundation Rollout and Tox Docker Matrix Utilities
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-p0-p6-rollout-and-tox-docker-matrix
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Add maintenance utilities and documentation for autonomy foundation rollout execution, host runtime residue.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Add Autonomy Foundation Rollout and Tox Docker Matrix Utilities
 
 ## Summary
 
@@ -17,6 +23,12 @@ Key outcomes:
 - Add cleanup utility for host runtime residue state.
 - Add Docker tox matrix runner for multi-version compatibility checks.
 - Add and update unit tests and reference docs for the new maintenance commands.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -53,6 +65,18 @@ Key outcomes:
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,4 +1,22 @@
+---
+id: SPEC-0004-architecture-checks-python
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Add an import-boundary check aligned with core/compat separation.
+links:
+  decision: decisions/0004-architecture-checks-python.md
+  change: changes/2026-02-23-architecture-checks.md
+ssot_refs: []
+---
+
 # Python Architecture Checks
+
+## Summary
+
+- Add an import-boundary check aligned with core/compat separation.
+
+---
 
 ## Context
 
@@ -63,6 +81,12 @@ Not applicable. Outputs are lint results, JSON reports, and diagram artifacts.
 
 ---
 
+## Alternatives
+
+- No alternative was promoted to an accepted design record.
+
+---
+
 ## Constraints
 
 - Tooling runs on Python >= 3.10 (dev-only requirement).
@@ -77,6 +101,12 @@ Not applicable. Outputs are lint results, JSON reports, and diagram artifacts.
 - False positives if contracts are too strict.
 - Diagram generation noise if applied too broadly.
 - Docstring coverage thresholds may need tuning.
+
+---
+
+## Acceptance Criteria
+
+- Validation steps in `Validation` pass and satisfy the defined goals.
 
 ---
 
@@ -95,6 +125,12 @@ Not applicable. Outputs are lint results, JSON reports, and diagram artifacts.
 
 - Land tooling and minimal contracts.
 - Expand contracts only after reviewing violations and SSOT alignment.
+
+---
+
+## Open Questions
+
+- None.
 
 ---
 

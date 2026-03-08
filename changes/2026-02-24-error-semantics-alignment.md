@@ -1,10 +1,16 @@
-# Adapter Error Semantics Alignment
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-error-semantics-alignment
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Aligned IO manager registration helpers and observability contracts to raise AttributeError for missing interface methods via require_callable.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Adapter Error Semantics Alignment
 
 ## Summary
 
@@ -14,6 +20,12 @@
 - Hardened key display formatting to fall back on DepKey-like objects during error reporting.
 - Expanded require_callable lint coverage to include contract helpers.
 - Updated unit tests for the revised exception semantics.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -48,6 +60,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

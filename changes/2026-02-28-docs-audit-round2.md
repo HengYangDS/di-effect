@@ -1,10 +1,16 @@
-# Docs: audit counts, install guidance, and notebook setup
-
-## Date
-
-2026-02-28
-
 ---
+id: CHG-20260228-docs-audit-round2
+status: accepted
+owner: unassigned
+date: 2026-02-28
+summary: Refresh documentation counts and ADR index references.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Docs: audit counts, install guidance, and notebook setup
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Fix install/update guidance and script registry endpoint naming.
 - Update notebook setup instructions.
 - Normalize tables in selected DolphinDB research docs.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -41,6 +53,18 @@ Low. Documentation-only changes.
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

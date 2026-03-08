@@ -1,10 +1,16 @@
-# Skill Opportunity Discovery Pressure + Causality Fusion
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-skill-opportunity-discovery-pressure-causality-fusion
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Expanded skill opportunity discovery signal coverage to reduce blind spots:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Skill Opportunity Discovery Pressure + Causality Fusion
 
 ## Summary
 
@@ -30,6 +36,12 @@
   - `causality_feedback` section (per-domain + totals).
 - Updated operator references so unattended workflows explicitly include the new
   feedback loops.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -76,6 +88,18 @@ python scripts/maintenance/autonomous_evolve.py \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Policy Py36 Scope And CI Refresh
-
-## Date
-
-2026-02-25
-
 ---
+id: CHG-20260225-py36-policy-scope
+status: accepted
+owner: unassigned
+date: 2026-02-25
+summary: Added path-scoped CLI support to the Python 3.6 compatibility gate.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Policy Py36 Scope And CI Refresh
 
 ## Summary
 
@@ -81,6 +87,12 @@
 - Non-canonical artifact path checks can reuse cached results in fast policy runs.
 - Local policy mode skips IDE/config layout checks when those areas are unchanged.
 - Local policy mode reuses fast-policy cache overrides for cacheable checks.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -165,6 +177,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

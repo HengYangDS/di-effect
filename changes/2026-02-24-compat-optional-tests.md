@@ -1,16 +1,28 @@
-# Compat Optional Tests and Baseline Update
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-compat-optional-tests
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Added unit coverage for di_effect_compat optional helpers and documented OptionalProxy accessors.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Compat Optional Tests and Baseline Update
 
 ## Summary
 
 Added unit coverage for di_effect_compat optional helpers and documented OptionalProxy accessors.
 Updated the pydoclint baseline to drop resolved violations. Aligned public API inventory skip list
 with shared path scan defaults.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -41,6 +53,18 @@ with shared path scan defaults.
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

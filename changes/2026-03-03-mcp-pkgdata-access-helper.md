@@ -1,10 +1,16 @@
-# 2026-03-03 MCP pkgdata Access Helper
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-mcp-pkgdata-access-helper
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Extracted duplicated MCP package-data loading logic into `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/pkgdata_access.py`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-03 MCP pkgdata Access Helper
 
 ## Summary
 
@@ -22,6 +28,12 @@
 
 - Added `tests/unit/di_effect_tooling/test_mcp_pkgdata_access.py`.
 - Covered existing-resource read, optional missing behavior, and required missing error.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -49,6 +61,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

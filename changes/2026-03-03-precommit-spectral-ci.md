@@ -1,15 +1,27 @@
-# Pre-commit + Spectral CI Integration
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-precommit-spectral-ci
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Add pre-commit job to GitHub Actions and GitLab CI templates (runs `pre-commit run --all-files`).
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Pre-commit + Spectral CI Integration
 
 ## Summary
 
 - Add pre-commit job to GitHub Actions and GitLab CI templates (runs `pre-commit run --all-files`).
 - Add Spectral ruleset for JSON/YAML schemas (draft-07 meta-schema) and hook in pre-commit.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -41,6 +53,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

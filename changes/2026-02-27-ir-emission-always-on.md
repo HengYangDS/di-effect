@@ -1,10 +1,16 @@
-# IR Emission Always On
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-ir-emission-always-on
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: IR emission is always on during pipeline compile and orchestration export.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# IR Emission Always On
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Removed DI_EFFECT_IR_MODE and the ir.mode envelope field.
 - Updated IR execution architecture, execution plan, and runbook env notes.
 - Canonicalization now uses `to_dict()` when available to stabilize IR payloads.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -63,7 +75,19 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Remove DI_EFFECT_IR_MODE from deployments; use DI_EFFECT_IR_CAS_ROOT only.
 - Default CAS root is `var/artifacts/ir-cas`; override via `DI_EFFECT_IR_CAS_ROOT` if needed.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

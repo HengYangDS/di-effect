@@ -1,10 +1,16 @@
-# Autonomous Skill Tune Profile Defaults
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-autonomous-skill-tune-profile-defaults
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Added `--skill-tune-profile` to `autonomous_evolve` so profile-level automation can select tuning strictness explicitly.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Autonomous Skill Tune Profile Defaults
 
 ## Summary
 
@@ -14,6 +20,12 @@
   `tune_skill_opportunity_weights`.
 - Added profile presets and drift-guard parameters in
   `tune_skill_opportunity_weights` for safer unattended updates.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -52,6 +64,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

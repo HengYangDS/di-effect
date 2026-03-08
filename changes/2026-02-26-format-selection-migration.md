@@ -1,10 +1,16 @@
-# Format Selection Migrations (TOML)
-
-## Date
-
-2026-02-26
-
 ---
+id: CHG-20260226-format-selection-migration
+status: accepted
+owner: unassigned
+date: 2026-02-26
+summary: Migrated the test impact map and data map health overrides sample to TOML.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Format Selection Migrations (TOML)
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Added TOML support for test impact and health overrides loaders.
 - Hardened format selection checks against deprecated JSON inputs.
 - Updated documentation references and inventory.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -49,8 +61,20 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Replace `.config/ci/test-impact-map.json` with `.config/ci/test-impact-map.toml`.
 - Replace `examples/governance_and_quality/data_map_health_overrides.sample.json` with the TOML
   sample.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

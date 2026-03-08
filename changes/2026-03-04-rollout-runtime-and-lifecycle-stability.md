@@ -1,10 +1,16 @@
-# Rollout Runtime and Lifecycle Stability
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-rollout-runtime-and-lifecycle-stability
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Fixed Windows task inspection/disable flows to avoid path resolution side effects when platform simulation is used in tests.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Rollout Runtime and Lifecycle Stability
 
 ## Summary
 
@@ -15,6 +21,12 @@
 - Stabilized process lifecycle test behavior under coverage/site initialization by launching
   the child interpreter with `-S`.
 - Reformatted the `just`/CI runbook markdown to satisfy `mdformat` policy checks.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -54,6 +66,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

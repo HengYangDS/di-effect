@@ -1,15 +1,27 @@
-# SpecKit Workflow Landing
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-speckit-workflow
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Added a repo-local SpecKit workflow guide and templates.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# SpecKit Workflow Landing
 
 ## Summary
 
 - Added a repo-local SpecKit workflow guide and templates.
 - Updated spec template/README and SSOT reference index/registry.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -41,6 +53,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

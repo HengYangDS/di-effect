@@ -1,16 +1,28 @@
-# Format Selection Policy Enforcement
-
-## Date
-
-2026-02-25
-
 ---
+id: CHG-20260225-format-selection-policy
+status: accepted
+owner: unassigned
+date: 2026-02-25
+summary: Formalize format selection rules (JSON/TOML/YAML + conditional formats) in SSOT.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Format Selection Policy Enforcement
 
 ## Summary
 
 - Formalize format selection rules (JSON/TOML/YAML + conditional formats) in SSOT.
 - Enforce format selection with a new policy check and gate integration.
 - Normalize external links and ignore internal GitLab redirects for linkcheck stability.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -47,7 +59,19 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Keep canonical data in TOML/JSON; restrict other formats to tool-bound directories.
 - Update external links to their canonical targets to avoid linkcheck redirects.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

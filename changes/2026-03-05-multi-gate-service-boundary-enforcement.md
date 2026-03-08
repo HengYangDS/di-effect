@@ -1,10 +1,16 @@
-# Multi-Gate Docker Service Boundary Enforcement
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-multi-gate-service-boundary-enforcement
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Added explicit multi-gate Docker service partitioning for quality/runtime lanes.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Multi-Gate Docker Service Boundary Enforcement
 
 ## Summary
 
@@ -14,6 +20,12 @@
 - Routed `just` CI/test/emulator lanes to `ci-gate`, docs lanes to
   `docs-gate`, and security scans to `security-gate`.
 - Added matching gate services in autonomy compose runtime and updated execution-boundary tests.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -53,6 +65,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

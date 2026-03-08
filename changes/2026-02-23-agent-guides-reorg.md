@@ -1,10 +1,16 @@
-# Relocate Agent Guidance And Layout Schema
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-agent-guides-reorg
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Moved agent guidance from `.codex/` to `rules/agents/`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Relocate Agent Guidance And Layout Schema
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Relocated `module_layout.schema.json` to `rules/lint/` and updated references.
 - Removed stale tool-specific artifacts (`.ai/mcp/mcp.json`, `documentation-quality.yml`).
 - Updated the deployment checklist to reflect CI doc checks after workflow removal.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -51,8 +63,20 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Replace `.codex/AGENTS.md` references with `rules/agents/AGENTS.md`.
 - Replace `.codex/AUTONOMY_DEFAULTS.md` references with `rules/agents/AUTONOMY_DEFAULTS.md`.
 - Replace `.codex/module_layout.schema.json` with `rules/lint/module_layout.schema.json`.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

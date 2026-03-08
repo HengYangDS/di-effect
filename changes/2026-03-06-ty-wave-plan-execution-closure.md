@@ -1,10 +1,16 @@
-# 2026-03-06 Ty Wave-Plan Execution Closure
-
-## Date
-
-2026-03-06
-
 ---
+id: CHG-20260306-ty-wave-plan-execution-closure
+status: accepted
+owner: unassigned
+date: 2026-03-06
+summary: Completed end-to-end execution hardening for ty baseline governance beyond fail-on-new checks.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-06 Ty Wave-Plan Execution Closure
 
 ## Summary
 
@@ -28,6 +34,12 @@
   - `docs/ssot/guides/reference/runbooks/03_TESTS_AND_DOCS.md`
   - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
   - `docs/ssot/guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md`
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -90,6 +102,18 @@ just docker-gate-exec ci-gate args="python -m ruff check \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

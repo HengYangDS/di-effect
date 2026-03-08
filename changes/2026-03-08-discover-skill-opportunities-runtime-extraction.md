@@ -1,10 +1,16 @@
-# Discover Skill Opportunities Runtime Extraction
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-discover-skill-opportunities-runtime-extraction
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Split domain/runtime classification and scoring helper logic out of `scripts/maintenance/discover_skill_opportunities.py` into:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Discover Skill Opportunities Runtime Extraction
 
 ## Summary
 
@@ -15,6 +21,12 @@
   composition root module.
 - Reduced `discover_skill_opportunities.py` from 1826 lines to 1131 lines
   (below the script hard module-size threshold).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -58,6 +70,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

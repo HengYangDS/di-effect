@@ -1,10 +1,16 @@
-# 2026-03-05 Typing Fastlane Convergence
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-typing-fastlane-convergence
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Fixed `di-effect-compat` typing compatibility guards so changed-file `mypy` and `ty` checks pass together.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-05 Typing Fastlane Convergence
 
 ## Summary
 
@@ -24,6 +30,12 @@
   - `packages/di-effect-compat/src/di_effect_compat/metadata.py`
 - Updated CI entrypoint:
   - `justfile` (`ci-strict-fastlocal` recipe)
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -58,6 +70,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

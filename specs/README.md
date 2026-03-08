@@ -17,6 +17,8 @@ authoritative; specs should link to relevant SSOT/ADR entries.
 - Keep scope tight and list explicit non-goals.
 - Record constraints, risks, and validation steps.
 - Add references to SSOT/ADR entries instead of duplicating them.
+- Required metadata front matter: `id`, `status`, `owner`, `date`, `summary`, `links`, `ssot_refs`.
+- Required sections include `Summary`, `Alternatives`, `Acceptance Criteria`, and `Open Questions`.
 
 ---
 
@@ -32,6 +34,7 @@ authoritative; specs should link to relevant SSOT/ADR entries.
 
 - Specs are the source of truth for intent at the repo level.
 - Changes should include a spec delta in `changes/`.
+- A spec should be understandable in 2 minutes from `Summary + Goals + Acceptance Criteria`.
 
 ---
 

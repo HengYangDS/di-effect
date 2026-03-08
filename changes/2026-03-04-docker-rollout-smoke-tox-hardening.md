@@ -1,10 +1,16 @@
-# Docker Rollout Smoke and Tox Hardening
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-docker-rollout-smoke-tox-hardening
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Fixed CLI smoke `--version` detection to avoid false positives on flags like `--versions`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Docker Rollout Smoke and Tox Hardening
 
 ## Summary
 
@@ -13,6 +19,12 @@
 - Hardened tox for monorepo Docker matrix execution by disabling package build in `testenv`.
 - Added config-layout enforcement to reject legacy `.txt` config files under
   `.config/tooling/agents/automation`.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -52,6 +64,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Resource Script Guard and Release Hub
-
-## Date
-
-2026-02-26
-
 ---
+id: CHG-20260226-resource-script-guard
+status: accepted
+owner: unassigned
+date: 2026-02-26
+summary: Added a resource script location check to enforce SQL/DDB scripts under resource packs.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Resource Script Guard and Release Hub
 
 ## Summary
 
@@ -16,6 +22,12 @@
 - Stabilized import smoke isolation and expanded CLI/runtime/config loader tests.
 - Refreshed the docs toctree after adding release docs.
 - Added the release hub to the Sphinx index navigation.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -60,6 +72,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Move SQL/DDB scripts into resources/packs and register them in pack manifests.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

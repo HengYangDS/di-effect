@@ -1,14 +1,26 @@
-# Standardize Example Output
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-examples-output-standard
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Standardize example output using shared ConsoleOutput helper for structured, consistent logs.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Standardize Example Output
 
 ## Summary
 
 Standardize example output using shared `ConsoleOutput` helper for structured, consistent logs.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -37,6 +49,18 @@ Standardize example output using shared `ConsoleOutput` helper for structured, c
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

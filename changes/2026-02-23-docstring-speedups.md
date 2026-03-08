@@ -1,10 +1,16 @@
-# Docstring Tooling And Test Speedups
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-docstring-speedups
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Added a pydoclint runner that targets changed Python files in pre-commit.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Docstring Tooling And Test Speedups
 
 ## Summary
 
@@ -15,6 +21,12 @@
 - Added a policy gate for pydoclint (changed-only targeting when possible).
 - Documented the docstring toolchain and environment flag.
 - Synced the CLI inventory after adding a new run script.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -53,6 +65,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

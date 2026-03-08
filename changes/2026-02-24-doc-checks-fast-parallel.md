@@ -1,10 +1,16 @@
-# Fast Doc Checks Parallelism
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-doc-checks-fast-parallel
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Add `--jobs` to control parallel command workers in `run_doc_checks_fast`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Fast Doc Checks Parallelism
 
 ## Summary
 
@@ -15,6 +21,12 @@
 - Normalize doc-check script import order to satisfy Ruff and align module layout.
 - Replace CLI smoke job magic numbers with named constants.
 - Simplify doc-check step builders to return lists directly (Ruff RET504).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -72,6 +84,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Use `--jobs` to tune parallelism for `scripts.run.run_doc_checks_fast` if needed.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

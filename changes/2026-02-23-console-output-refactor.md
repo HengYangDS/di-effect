@@ -1,10 +1,16 @@
-# Consolidate Console Output Helpers
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-console-output-refactor
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Added `di_effect_stdlib.logging.output.ConsoleOutput` to provide structured console output with optional structlog/rich support and JSON-safe fallback.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Consolidate Console Output Helpers
 
 ## Summary
 
@@ -15,6 +21,12 @@
   examples-only output helper.
 - Added rich to the stdlib logging extra to enable RichHandler output when available.
 - Added unit coverage for ConsoleOutput helpers and formatting paths.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -52,6 +64,18 @@ python -m scripts.checks.check_pyproject_layout -p di-effect-stdlib
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Update any external references to `examples._shared.output` to the new stdlib import path.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

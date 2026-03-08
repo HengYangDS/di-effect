@@ -1,4 +1,22 @@
+---
+id: SPEC-0005-quality-tooling-baseline
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Raise coverage for diagnostics, error context handling, path scanning, and law helpers.
+links:
+  decision: decisions/0005-spec-tooling-speckit.md
+  change: changes/2026-02-24-ci-benchmark-observability.md
+ssot_refs: []
+---
+
 # Quality Tooling Baseline
+
+## Summary
+
+- Raise coverage for diagnostics, error context handling, path scanning, and law helpers.
+
+---
 
 ## Context
 
@@ -50,6 +68,12 @@ wiring, and benchmark capture without changing core runtime behavior.
 
 ---
 
+## Alternatives
+
+- No alternative was promoted to an accepted design record.
+
+---
+
 ## Constraints
 
 - Follow SSOT runbook registry and repo layout guidance.
@@ -62,6 +86,12 @@ wiring, and benchmark capture without changing core runtime behavior.
 ## Risks
 
 - Minimal; changes are test-only or tooling defaults.
+
+---
+
+## Acceptance Criteria
+
+- Validation steps in `Validation` pass and satisfy the defined goals.
 
 ---
 
@@ -79,6 +109,12 @@ wiring, and benchmark capture without changing core runtime behavior.
 
 - Add runbook entry and announce the benchmark runner in release notes.
 - Consider enabling the benchmark runner in scheduled CI only.
+
+---
+
+## Open Questions
+
+- None.
 
 ---
 

@@ -1,10 +1,16 @@
-# Refactor Opportunity SSOT and No-Shim Intelligence
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-refactor-opportunity-ssot-noshim-intelligence
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Upgraded SSOT shadow discovery from filename-only overlap to semantic title overlap.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Refactor Opportunity SSOT and No-Shim Intelligence
 
 ## Summary
 
@@ -13,6 +19,12 @@
   authority even when files have different names.
 - Upgraded No-Shim discovery with thin-export-surface detection for modules that mainly
   re-export symbols through `__all__`, even when they are not strictly `import_only`.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -52,6 +64,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Docker Boundary Lock Governance and Fast-Policy Pre-Push Optimization
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-docker-boundary-lock-governance-and-fast-policy
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Added a new execution-boundary gate (`check_execution_boundary`) and wired it into lint and pre-commit.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Docker Boundary Lock Governance and Fast-Policy Pre-Push Optimization
 
 ## Summary
 
@@ -14,6 +20,12 @@
 - Optimized fast CI policy invocation to use changed-only scope for lower strict pre-push latency.
 - Added governance artifacts (`CODEOWNERS`, GitHub PR template, GitLab MR template).
 - Restored missing section-governance lint config required by policy/config-layout gates.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -68,8 +80,20 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Human manual window lock procedure:
   create/remove `var/tools/autonomous/locks/manual-window.lock` around host-side manual git
   operations when unattended commits must be blocked temporarily.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

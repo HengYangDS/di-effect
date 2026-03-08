@@ -1,10 +1,16 @@
-# Docs Anchor Integrity and Section Governance Hardening
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-doc-anchor-and-section-governance-hardening
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Corrected stale Markdown anchor links in research and examples documentation.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Docs Anchor Integrity and Section Governance Hardening
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Extended doc checks to run a dedicated lychee local-anchor pass (`--scheme file --include-fragments`).
 - Expanded section-governance checker with scoped exception registry, issue-code normalization,
   optional trend-baseline comparison, and richer per-file/per-directory atlas metadata.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -51,7 +63,19 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Add exception entries only with explicit owner/reason and short expiry.
 - Treat fragment-link failures as documentation debt and fix anchors at source.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

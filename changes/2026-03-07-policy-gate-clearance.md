@@ -1,10 +1,16 @@
-# Policy Gate Clearance Sweep
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-policy-gate-clearance
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Cleared repository-wide Ruff lint debt that blocked `run_policy --mode full`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Policy Gate Clearance Sweep
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Fixed module-layout regressions introduced during lint autofix:
   import-time side-effect expressions and divider spacing/section structure drift.
 - Kept policy-loading behavior stable while making layout-compliant module state explicit.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -57,6 +69,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

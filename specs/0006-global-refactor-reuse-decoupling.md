@@ -1,4 +1,22 @@
+---
+id: SPEC-0006-global-refactor-reuse-decoupling
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Provide a MECE responsibility lattice across `packages/`, `scripts/`, `examples/`, `tools/`, `tests/` so ownership and dependency direction are unambiguous.
+links:
+  decision: 
+  change: changes/2026-03-03-global-refactor-foundation.md
+ssot_refs: []
+---
+
 # Global Refactor: Reuse + Decoupling Across `packages/`, `scripts/`, `examples/`, `tools/`, `tests/`
+
+## Summary
+
+- Provide a MECE responsibility lattice across `packages/`, `scripts/`, `examples/`, `tools/`, `tests/` so ownership and dependency direction are unambiguous.
+
+---
 
 ## Context
 
@@ -145,6 +163,12 @@ Fields (stable names):
 
 ---
 
+## Alternatives
+
+- No alternative was promoted to an accepted design record.
+
+---
+
 ## Constraints
 
 - Python runtime compatibility: 3.6-3.13.
@@ -168,6 +192,12 @@ Mitigations:
 
 ---
 
+## Acceptance Criteria
+
+- Validation steps in `Validation` pass and satisfy the defined goals.
+
+---
+
 ## Validation
 
 - Phase 0:
@@ -187,6 +217,12 @@ Mitigations:
   - add a change note under `changes/` describing migration impact
   - run policy + tests
   - only then expand the batch
+
+---
+
+## Open Questions
+
+- None.
 
 ---
 

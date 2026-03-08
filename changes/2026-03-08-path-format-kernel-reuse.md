@@ -1,10 +1,16 @@
-# Path Format Kernel Reuse
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-path-format-kernel-reuse
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Replaced duplicated repo-relative path formatters in `packages/` and `scripts/` with the shared `di_effect_tooling.repo.paths.formatting.format_path` kernel.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Path Format Kernel Reuse
 
 ## Summary
 
@@ -13,6 +19,12 @@
 - Removed local wrappers that only mirrored `try/relative_to/except` logic and
   now call one canonical path-format implementation.
 - Kept behavior stable while reducing duplicate code surface and drift risk.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -55,6 +67,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

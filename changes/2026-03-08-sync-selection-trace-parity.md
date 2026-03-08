@@ -1,10 +1,16 @@
-# Sync Selection Trace Parity
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-sync-selection-trace-parity
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Added `selection_trace` emission for selected skill opportunity sync actions so skill/refactor sync pipelines expose symmetric decision evidence.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Sync Selection Trace Parity
 
 ## Summary
 
@@ -14,6 +20,12 @@
   removing repeated per-call utility parsing logic.
 - Reused `telemetry.parse_float` in refactor sync utility parsing to reduce
   local parsing duplicates.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -53,6 +65,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

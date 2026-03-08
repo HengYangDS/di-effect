@@ -1,16 +1,28 @@
-# SSOT Docs and Tooling Sync
-
-## Date
-
-2026-02-28
-
 ---
+id: CHG-20260228-ssot-docs-and-tooling-sync
+status: accepted
+owner: unassigned
+date: 2026-02-28
+summary: Added Sphinx-friendly docs mirrors for rules and guidelines.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# SSOT Docs and Tooling Sync
 
 ## Summary
 
 - Added Sphinx-friendly docs mirrors for rules and guidelines.
 - Rewired SSOT and ADR links to resolve within the docs tree.
 - Updated data platform IO specs, streaming/pipeline steps, and related tests/examples.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -45,6 +57,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

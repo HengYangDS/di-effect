@@ -1,10 +1,16 @@
-# Optimization Pass (Policy + SQL Builder Coverage)
-
-## Date
-
-2026-02-25
-
 ---
+id: CHG-20260225-optimization-pass
+status: accepted
+owner: unassigned
+date: 2026-02-25
+summary: Defaulted policy docs/mypy checks to changed-only (non-scheduled runs) with explicit overrides.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Optimization Pass (Policy + SQL Builder Coverage)
 
 ## Summary
 
@@ -29,6 +35,12 @@
 - Removed resource registry path fields to avoid redundant script path storage.
 - Documented policy env coverage changes and CI-disabled status in planning/runbook/perf docs.
 - Enabled Sphinx autodoc/numerical docstring support and added portal/API navigation stubs.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -111,6 +123,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

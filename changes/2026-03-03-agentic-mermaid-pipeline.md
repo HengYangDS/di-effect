@@ -1,10 +1,16 @@
-# Add Agentic Mermaid Pipeline and CI Gate Wiring
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-agentic-mermaid-pipeline
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Added `scripts.run.run_agentic_mermaid_pipeline` for end-to-end Mermaid optimization: workflow run, manifest-driven override planning, optional auto-apply, and quality-gate checks.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Add Agentic Mermaid Pipeline and CI Gate Wiring
 
 ## Summary
 
@@ -14,6 +20,12 @@
   back to source markdown Mermaid block coordinates.
 - Added CI validation stage for the agentic Mermaid dry-run gate and synced CLI inventory/completions.
 - Updated design/runbook/docs references and added focused unit tests for new behavior.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -63,6 +75,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

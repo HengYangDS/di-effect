@@ -1,10 +1,16 @@
-# Policy Runtime Step Env Kernel Followup
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-policy-runtime-step-env-kernel-followup
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Refined policy-step runtime abstraction by moving shared step-env shaping logic into `di_effect_tooling.workflow.policy_runtime`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Policy Runtime Step Env Kernel Followup
 
 ## Summary
 
@@ -16,6 +22,12 @@
   reused it in `run_agentic_workflow` to remove script-local command-loop duplication.
 - Preserved private helper compatibility in `run_policy` for existing tests and
   monkeypatch points.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -56,6 +68,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

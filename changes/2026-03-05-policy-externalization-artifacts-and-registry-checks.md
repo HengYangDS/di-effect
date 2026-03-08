@@ -1,10 +1,16 @@
-# Policy Externalization for Artifacts and Registry Checks
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-policy-externalization-artifacts-and-registry-checks
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Externalized additional repository check defaults into TOML policy files under `.config/tooling/repo/`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Policy Externalization for Artifacts and Registry Checks
 
 ## Summary
 
@@ -13,6 +19,12 @@
 - Added policy loader modules for optional dependencies, doc freshness, and pipeline specs checks.
 - Updated check scripts and tests to consume the new policy-backed constants.
 - Kept strict gates aligned with section-governance, script-literal, and format-selection constraints.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -59,6 +71,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

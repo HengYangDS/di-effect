@@ -1,16 +1,28 @@
-# DECP-2 Agents Subpackage Refactor
-
-## Date
-
-2026-02-28
-
 ---
+id: CHG-20260228-decp2-agents-subpackages
+status: accepted
+owner: unassigned
+date: 2026-02-28
+summary: Replaced the flat agents/core layout with `io`, `git`, and `state` subpackages.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# DECP-2 Agents Subpackage Refactor
 
 ## Summary
 
 - Replaced the flat agents/core layout with `io`, `git`, and `state` subpackages.
 - Moved constants/config/identity/time to top-level modules.
 - Updated CLI wiring and tests to use new module paths.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -53,6 +65,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

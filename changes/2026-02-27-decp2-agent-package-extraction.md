@@ -1,10 +1,16 @@
-# DECP-2 Agent Package Extraction
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-decp2-agent-package-extraction
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: Moved DECP-2 coordination core and command handlers into `di_effect_cli.agents`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# DECP-2 Agent Package Extraction
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Converted scripts/agents to thin CLI wrappers and centralized option validators.
 - Normalized public API naming and docstrings per guidelines.
 - Streamlined DECP-2 wrapper execution and task-state updates for clarity.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -78,7 +90,19 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - CLI entrypoint remains `python -m di_effect_cli.agents.cli`; internal imports now resolve from
   `di_effect_cli.agents`.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

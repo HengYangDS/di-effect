@@ -1,10 +1,16 @@
-# Workflow Cache Kernel Extraction
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-workflow-cache-kernel-extraction
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Extracted a reusable cache kernel under `di_effect_tooling.workflow.cache` for: cache enablement resolution, cache path resolution, and cache-entry JSON IO.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Workflow Cache Kernel Extraction
 
 ## Summary
 
@@ -13,6 +19,12 @@
 - Rewired high-churn markdown and CLI inventory scripts to use the shared kernel
   instead of duplicating per-script cache plumbing.
 - Preserved script behavior and CLI contracts while reducing duplicated cache code.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -86,6 +98,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - No migration required; CLI flags and exit semantics are unchanged.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

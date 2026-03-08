@@ -1,10 +1,16 @@
-# 2026-03-07 Cross-Platform Policy and Gate-Zero Closure
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-cross-platform-policy-and-gate-zero-closure
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Externalized `check_cross_platform_compat` defaults into `di_effect_tooling.repo.cross_platform_compat_policy`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-07 Cross-Platform Policy and Gate-Zero Closure
 
 ## Summary
 
@@ -32,6 +38,12 @@
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
   - `scripts/maintenance/run_temporal_worker.py`
   - Markdown docs/changelog files with MD013 line wrapping.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -79,6 +91,18 @@ python -m pytest --no-cov -q \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

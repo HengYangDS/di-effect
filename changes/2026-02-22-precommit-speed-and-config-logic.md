@@ -1,10 +1,16 @@
-# Pre-commit Speedups + Config Organization
-
-## Date
-
-2026-02-22
-
 ---
+id: CHG-20260222-precommit-speed-and-config-logic
+status: accepted
+owner: unassigned
+date: 2026-02-22
+summary: Add `just precommit-fast`, `just test-changed`, and `just test-changed-fast` for faster loops.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Pre-commit Speedups + Config Organization
 
 ## Summary
 
@@ -18,6 +24,12 @@
   needed).
 - Rename the PyCharm module template to `project.iml` and update sync paths.
 - Expand `.config` documentation to clarify classification and env/tooling rules.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -69,9 +81,21 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Prefer `just precommit-fast` and `just test-changed*` during iteration, then run RUN-96 before
   release.
 - Vale + pydoclint baselines now live under `rules/lint/baselines/`.
 - PyCharm template module file is now `project.iml` under `.config/ide/pycharm/`.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

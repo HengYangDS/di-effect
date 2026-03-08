@@ -1,10 +1,16 @@
-# Opportunity Telemetry And Policy Runtime Kernels
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-opportunity-telemetry-and-policy-runtime-kernels
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Added a shared telemetry parsing kernel for UTC timestamps, numeric coercion, and clamp logic.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Opportunity Telemetry And Policy Runtime Kernels
 
 ## Summary
 
@@ -15,6 +21,12 @@
 - Added a shared policy runtime kernel for policy-step construction, step filtering, and step-level
   environment overrides.
 - Rewired `run_policy` to consume the policy runtime kernel while keeping existing private API surface.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -88,6 +100,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - No migration required; CLI behavior and output contracts remain unchanged.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Harden Unattended Autonomy Loop
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-autonomy-loop-hardening
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Harden unattended repository automation to reduce human intervention and push-time race conditions.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Harden Unattended Autonomy Loop
 
 ## Summary
 
@@ -12,6 +18,12 @@ Harden unattended repository automation to reduce human intervention and push-ti
 The update adds pre-push guard coordination for dirty-poll workers, extends skill opportunity ranking
 with confidence/novelty/expected-roi/priority scoring, and introduces a local single-agent
 orchestrator with scheduler support for continuous role-based execution.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -59,6 +71,18 @@ python -m pytest -q -n 0 --no-cov \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

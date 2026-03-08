@@ -1,10 +1,16 @@
-# Refactor Opportunity Engine Structural Modularization
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-refactor-opportunity-engine-structural-modularization
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Split structural and SSOT shadow signal logic out of the monolithic refactor opportunity script.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Refactor Opportunity Engine Structural Modularization
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Introduced internal helper modules for signal collection while preserving public behavior in
   `scripts/maintenance/discover_refactor_opportunities.py` through private wrapper functions.
 - Kept action semantics and scoring unchanged to avoid behavioral drift during decomposition.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -53,6 +65,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

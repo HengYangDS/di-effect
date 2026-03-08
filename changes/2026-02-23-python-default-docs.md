@@ -1,15 +1,27 @@
-# Python Default Docs Update
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-python-default-docs
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Updated docs and notebooks to reflect Python 3.12+ as the recommended default.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Python Default Docs Update
 
 ## Summary
 
 - Updated docs and notebooks to reflect Python 3.12+ as the recommended default.
 - Clarified dataeng lock note to reference supported Python 3.9-3.11 for soda pinning.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -44,6 +56,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Default Python guidance now aligns to 3.12+ while retaining 3.6-3.13 support range.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

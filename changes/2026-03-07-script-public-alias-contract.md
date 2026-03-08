@@ -1,10 +1,16 @@
-# Script Public Alias Contract Alignment
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-script-public-alias-contract
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Aligned script helper exposure with module-layout intent: private helper defs with explicit public alias exports.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Script Public Alias Contract Alignment
 
 ## Summary
 
@@ -18,6 +24,12 @@
   constraints, including mypy-safe global symbol declarations.
 - Removed a nested-if Ruff violation in path-resolution wrapper scanning logic
   to keep full policy lint gates deterministic.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -67,6 +79,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - No runtime migration required; import/call contracts remain unchanged at public names.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

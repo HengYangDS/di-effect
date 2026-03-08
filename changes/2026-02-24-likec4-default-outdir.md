@@ -1,16 +1,28 @@
-# LikeC4 Default Output Directory
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-likec4-default-outdir
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Default LikeC4 Mermaid output to `var/artifacts/likec4` when using the wrapper.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# LikeC4 Default Output Directory
 
 ## Summary
 
 - Default LikeC4 Mermaid output to `var/artifacts/likec4` when using the wrapper.
 - Clean default output dir on each run (opt out with `DI_EFFECT_LIKEC4_CLEAN=0`).
 - Add optional CI gating and runbook guidance for LikeC4 Mermaid generation.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -45,6 +57,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

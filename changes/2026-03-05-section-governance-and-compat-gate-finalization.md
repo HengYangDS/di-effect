@@ -1,10 +1,16 @@
-# Section Governance and Compat Gate Finalization
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-section-governance-and-compat-gate-finalization
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Finalized full-repo section governance rollout for non-Markdown files under policy gates.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Section Governance and Compat Gate Finalization
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Aligned script module headers and helper visibility with `module_layout` schema in lifecycle tooling.
 - Removed private alias re-export patterns in compat layer and restored direct public exports.
 - Cleared strict gate blockers (`require_callable`, `ruff format`, mypy no-any/unused-ignore findings).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -71,6 +83,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

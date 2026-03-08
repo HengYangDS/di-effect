@@ -1,16 +1,28 @@
-# Constrain Soda Dataeng Extras on Python 3.12
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-dataeng-soda-py312
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Limit the dataeng soda extra to Python >=3.9,\<3.12 because dask-sql lacks Python 3.12 wheels on.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Constrain Soda Dataeng Extras on Python 3.12
 
 ## Summary
 
 Limit the dataeng soda extra to Python >=3.9,\<3.12 because dask-sql lacks Python 3.12 wheels on
 Windows. The py312 dataeng lock now contains only shared constraints; compile with Python 3.11 to
 pin soda dependencies.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -44,6 +56,18 @@ uv pip compile --python 3.12 .config/requirements/requirements-optional-pydantic
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Recompile the dataeng lock with Python 3.11 when soda dependencies are required on Windows.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

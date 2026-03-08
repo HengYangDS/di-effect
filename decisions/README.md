@@ -21,6 +21,10 @@ remain authoritative; this folder records local decisions and references them.
 
 - Use `decisions/template.md` as the baseline.
 - Include references to relevant SSOT/ADR entries instead of duplicating content.
+- Required metadata front matter: `id`, `status`, `owner`, `date`, `summary`, `links`, `ssot_refs`.
+- Track lifecycle fields: `supersedes`, `superseded_by`.
+- Required sections: `Summary`, `Context`, `Decision`, `Alternatives Considered`, `Consequences`,
+  `Rollback Plan`, `Evidence`.
 
 ---
 

@@ -1,10 +1,16 @@
-# Scope SSOT Doc Checks to Changed Paths
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-policy-doc-checks-paths
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Added path-aware SSOT doc checks using shared markdown path expansion.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Scope SSOT Doc Checks to Changed Paths
 
 ## Summary
 
@@ -13,6 +19,12 @@
 - Doc anchor scan avoids Path.is_relative_to for older Python compatibility.
 - Unified Markdown path expansion across doc checks, formatting, and maintenance tooling.
 - Added doc check path scoping and `--doc-jobs` passthrough for `run_doc_checks`.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -64,6 +76,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

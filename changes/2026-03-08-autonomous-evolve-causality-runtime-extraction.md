@@ -1,10 +1,16 @@
-# Autonomous Evolve Causality Runtime Extraction
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-autonomous-evolve-causality-runtime-extraction
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Split `scripts/maintenance/autonomous_evolve.py` into cohesive submodules:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Autonomous Evolve Causality Runtime Extraction
 
 ## Summary
 
@@ -15,6 +21,12 @@
   `scripts/maintenance/autonomous_evolve.py` via explicit alias exports.
 - Reduced monolith size of `autonomous_evolve.py` from 1716 lines to 1194 lines
   (below the script hard module-size threshold).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -56,6 +68,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

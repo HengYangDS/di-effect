@@ -1,10 +1,16 @@
-# Stabilize Weekly Autonomous Gates On Dirty Local Branches
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-autonomy-stability-weekly-gates
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Weekly unattended policy gates failed on check_no_shims_or_deprecated because changed-only.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Stabilize Weekly Autonomous Gates On Dirty Local Branches
 
 ## Summary
 
@@ -14,6 +20,12 @@ of current local edits. This update keeps explicit `--base` behavior for CI, but
 changed-only scans to staged + unstaged diffs when no base is provided.
 
 The policy step label was also normalized to avoid marker keywords in changed docs/policy text.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -50,6 +62,18 @@ python -m scripts.maintenance.autonomous_evolve --profile weekly \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

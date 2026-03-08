@@ -1,10 +1,16 @@
-# Refactor Task Sync Stale-Prune
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-refactor-task-sync-stale-prune
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Extended refactor task sync with optional stale-task pruning: `--prune-stale/--no-prune-stale`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Refactor Task Sync Stale-Prune
 
 ## Summary
 
@@ -16,6 +22,12 @@
 - Added deterministic diagnostics for stale planning:
   - `stale_candidates_total`
   - `stale_planned`
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -52,6 +64,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# CLI Output and Runtime Refactor
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-cli-runtime-output-refactor
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Moved CLI output/runtime helpers into di_effect_cli.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# CLI Output and Runtime Refactor
 
 ## Summary
 
@@ -13,6 +19,12 @@
 - Updated scripts/tools imports and removed scripts/\_shared CLI/logging wrappers.
 - Aligned evidence timestamp formatting with stdlib logging helpers.
 - Default CLI output now routes through stdlib ConsoleOutput (structlog/rich when available).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -52,8 +64,20 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Scripts/tools now import `di_effect_cli.output`/`di_effect_cli.runtime` instead of
   `scripts._shared` CLI/logging helpers.
 - Stream overrides (`file=`/`stream=`) still write directly with formatted text/JSON.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

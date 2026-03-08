@@ -1,4 +1,22 @@
+---
+id: SPEC-0002-architecture-tooling-structurizr
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Adopt a single architecture modeling tool that exports to Mermaid for docs and reviews.
+links:
+  decision: decisions/0002-architecture-tooling-structurizr.md
+  change: changes/2026-02-23-architecture-tooling.md
+ssot_refs: []
+---
+
 # Architecture Tooling Baseline (Structurizr)
+
+## Summary
+
+- Adopt a single architecture modeling tool that exports to Mermaid for docs and reviews.
+
+---
 
 ## Context
 
@@ -48,6 +66,12 @@ Not applicable. Outputs are Mermaid diagrams for documentation.
 
 ---
 
+## Alternatives
+
+- No alternative was promoted to an accepted design record.
+
+---
+
 ## Constraints
 
 - Mermaid must remain v9.1.7 compatible and use approved diagram types.
@@ -64,6 +88,12 @@ Not applicable. Outputs are Mermaid diagrams for documentation.
 
 ---
 
+## Acceptance Criteria
+
+- Validation steps in `Validation` pass and satisfy the defined goals.
+
+---
+
 ## Validation
 
 - Mermaid lint and render checks pass on exported diagrams.
@@ -75,6 +105,12 @@ Not applicable. Outputs are Mermaid diagrams for documentation.
 
 - Pilot on one cross-package architecture view.
 - If accepted, document the model location and export instructions in a follow-up change note.
+
+---
+
+## Open Questions
+
+- None.
 
 ---
 

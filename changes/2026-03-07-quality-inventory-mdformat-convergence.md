@@ -1,10 +1,16 @@
-# 2026-03-07 Quality Inventory Mdformat Convergence
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-quality-inventory-mdformat-convergence
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Added missing SSOT registry entries for reference guides 19 and 20.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-07 Quality Inventory Mdformat Convergence
 
 ## Summary
 
@@ -27,6 +33,12 @@
   - `changes/2026-03-07-cross-platform-policy-and-gate-zero-closure.md`
   - `skills/di-effect-agentic-team-bootstrap/SKILL.md`
   - `scripts/generate/generate_quality_tool_inventory.py`
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -64,6 +76,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

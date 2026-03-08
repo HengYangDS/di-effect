@@ -1,10 +1,16 @@
-# Stdlib Path Scan Generalization
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-stdlib-path-scan
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Added generic path scanning helpers for glob- and suffix-based file discovery.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Stdlib Path Scan Generalization
 
 ## Summary
 
@@ -21,6 +27,12 @@
 - Unified doc anchor exclusions with shared skip parts and case-insensitive filtering.
 - Aligned fast doc checks with shared skip parts for diff-based scans.
 - Removed the thin text path wrapper; use the io.path_scan helpers directly.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -108,8 +120,20 @@ python -m pytest tests/unit/di_effect_stdlib/test_text_paths.py --no-cov
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Use `di_effect_stdlib.io.path_scan.iter_repo_paths_by_suffix(root, paths, suffixes=('.md',))`.
 - No compatibility shim is provided; update imports directly.
 - If a custom skip set is needed, pass `skip_roots` or `skip_parts` explicitly.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

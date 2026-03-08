@@ -1,10 +1,16 @@
-# 2026-03-05 Governance P6-P10 Rollout Hardening
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-governance-p6-p10-rollout-hardening
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Pushed existing governance externalization commit to remote branch.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-05 Governance P6-P10 Rollout Hardening
 
 ## Summary
 
@@ -33,6 +39,12 @@
   - `justfile` P6/P9/P10 lanes and quality-gate recipes.
   - `scripts/maintenance/run_autonomy_full_rollout.py`
   - `scripts/run/run_policy.py`
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -66,6 +78,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

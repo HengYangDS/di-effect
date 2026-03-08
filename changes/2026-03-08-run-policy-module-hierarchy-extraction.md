@@ -1,10 +1,16 @@
-# Run Policy Module Hierarchy Extraction
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-run-policy-module-hierarchy-extraction
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Refactored `scripts/run/run_policy.py` into a subdirectory-based module hierarchy under `scripts/run/policy/` to improve responsibility partitioning.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Run Policy Module Hierarchy Extraction
 
 ## Summary
 
@@ -20,6 +26,12 @@
   - changed-only fallback and diff resolution
 - Preserved compatibility by keeping `run_policy.py` as the composition root
   and re-binding legacy private helper names to extracted modules.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -65,6 +77,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

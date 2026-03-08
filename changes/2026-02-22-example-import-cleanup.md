@@ -1,14 +1,26 @@
-# Normalize Governance Example Imports
-
-## Date
-
-2026-02-22
-
 ---
+id: CHG-20260222-example-import-cleanup
+status: accepted
+owner: unassigned
+date: 2026-02-22
+summary: Normalize import ordering and remove unused typing imports in governance example helpers.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Normalize Governance Example Imports
 
 ## Summary
 
 Normalize import ordering and remove unused typing imports in governance example helpers.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -38,6 +50,18 @@ Normalize import ordering and remove unused typing imports in governance example
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Resource URI Migration (SQL/DolphinDB Scripts)
-
-## Date
-
-2026-02-25
-
 ---
+id: CHG-20260225-resource-uri-migration
+status: accepted
+owner: unassigned
+date: 2026-02-25
+summary: Remove deprecated SQL/DDB path metadata keys in favor of `resource.uri` + `resource.type`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Resource URI Migration (SQL/DolphinDB Scripts)
 
 ## Summary
 
@@ -18,6 +24,12 @@
 - Expand resource tooling (pack init, metadata, pack sources, audit, health).
 - Gate pack-relative resolution behind an explicit env flag.
 - Enforce strict resource resolution in policy/tests and CI templates.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -72,8 +84,20 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Use `resource.uri` with `res://<pack>/<path>@<version>` and set `resource.type` to `sql` or `ddb`.
 - Keep SQL/DDB params unchanged; only the script locator changes.
 - See the checklist in `docs/ssot/guides/data-platform/02_METADATA_POLICY.md`.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

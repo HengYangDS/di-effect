@@ -1,16 +1,28 @@
-# Git Metadata Helpers Consolidation
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-git-metadata-consolidation
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Centralized git branch/sha/dirty queries in `scripts/_shared/_git_utils.py`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Git Metadata Helpers Consolidation
 
 ## Summary
 
 - Centralized git branch/sha/dirty queries in `scripts/_shared/_git_utils.py`.
 - Standardized git subprocess decoding to UTF-8 with replace-on-error behavior.
 - Consolidated git diff and ls-files helpers for CLI inventory and diff-based test selection.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -41,6 +53,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

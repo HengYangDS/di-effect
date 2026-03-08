@@ -1,10 +1,16 @@
-# Docs Copy-Source Guard and Doc Formatting
-
-## Date
-
-2026-02-28
-
 ---
+id: CHG-20260228-run-docs-copy-source
+status: accepted
+owner: unassigned
+date: 2026-02-28
+summary: Added a cross-platform copy-source guard to avoid `_sources` path-length failures in Sphinx builds unless explicitly overridden.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Docs Copy-Source Guard and Doc Formatting
 
 ## Summary
 
@@ -14,6 +20,12 @@
   entry with reporting output.
 - Normalized ADR toctree paths in the SSOT index and refreshed doc diagrams/formatting for
   consistency.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -61,6 +73,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

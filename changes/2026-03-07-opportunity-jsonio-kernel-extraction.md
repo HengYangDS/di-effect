@@ -1,10 +1,16 @@
-# Opportunity JSON IO Kernel Extraction
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-opportunity-jsonio-kernel-extraction
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Added reusable workflow JSON IO helpers for safe object loading, JSONL row loading, and canonical UTC timestamp emission.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Opportunity JSON IO Kernel Extraction
 
 ## Summary
 
@@ -13,6 +19,12 @@
 - Rewired high-churn opportunity scripts to consume shared helpers while preserving
   local function names and behavior contracts.
 - Reduced duplicated telemetry parsing logic across refactor/skill opportunity flows.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -59,6 +71,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - No migration required; CLI and report contracts remain unchanged.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,14 +1,26 @@
-# Introduce Spec Governance Scaffolding
-
-## Date
-
-2026-02-22
-
 ---
+id: CHG-20260222-spec-governance
+status: accepted
+owner: unassigned
+date: 2026-02-22
+summary: Introduce repository-local spec, change, and decision scaffolding with templates.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Introduce Spec Governance Scaffolding
 
 ## Summary
 
 Introduce repository-local spec, change, and decision scaffolding with templates.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -41,6 +53,18 @@ Introduce repository-local spec, change, and decision scaffolding with templates
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Stdlib Requirement Parser Consolidation
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-stdlib-requirements-parser
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Removed the duplicate requirement-name parser from `scripts/_shared/_script_utils.py` and rely on `di_effect_stdlib.packaging.requirements`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Stdlib Requirement Parser Consolidation
 
 ## Summary
 
@@ -12,6 +18,12 @@
   `di_effect_stdlib.packaging.requirements`.
 - Extended the stdlib parser to normalize direct-reference specs (`name @ url`).
 - Added unit tests for requirement parsing behavior.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -41,6 +53,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

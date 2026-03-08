@@ -1,4 +1,22 @@
+---
+id: SPEC-0001-open-spec-process
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Provide a minimal, repo-local spec workflow that complements SSOT/ADR.
+links:
+  decision: decisions/0001-open-spec-governance.md
+  change: 
+ssot_refs: []
+---
+
 # OpenSPEC Process
+
+## Summary
+
+- Provide a minimal, repo-local spec workflow that complements SSOT/ADR.
+
+---
 
 ## Context
 
@@ -44,6 +62,12 @@ Not applicable. OpenSPEC is documentation only.
 
 ---
 
+## Alternatives
+
+- No alternative was promoted to an accepted design record.
+
+---
+
 ## Constraints
 
 - SSOT remains authoritative.
@@ -59,6 +83,12 @@ Not applicable. OpenSPEC is documentation only.
 
 ---
 
+## Acceptance Criteria
+
+- Validation steps in `Validation` pass and satisfy the defined goals.
+
+---
+
 ## Validation
 
 - Spec delta check passes for code changes.
@@ -69,6 +99,12 @@ Not applicable. OpenSPEC is documentation only.
 ## Rollout
 
 - Immediate for new work; prior changes are not backfilled unless needed.
+
+---
+
+## Open Questions
+
+- None.
 
 ---
 

@@ -1,16 +1,28 @@
-# Docs: Refresh monitoring integration and references
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-docs-refresh
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: Update monitoring integration guidance to match current observability plugins.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Docs: Refresh monitoring integration and references
 
 ## Summary
 
 - Update monitoring integration guidance to match current observability plugins.
 - Fix outdated references in SSOT guides and example READMEs.
 - Add doc formatting best-practice guidance for contributors.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -40,6 +52,18 @@ Low. Documentation-only changes.
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

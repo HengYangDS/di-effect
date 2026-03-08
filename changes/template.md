@@ -1,10 +1,23 @@
+---
+id: CHG-YYYYMMDD-short-slug
+status: draft
+owner: your-team-or-login
+date: YYYY-MM-DD
+summary: One-sentence outcome.
+links:
+  spec: specs/0000-your-spec.md
+  decision: decisions/0000-your-decision.md
+ssot_refs:
+  - docs/ssot/adr/ADR-XXXX.md
+---
+
 # Change Title
 
-## Date
+## Summary
 
 ---
 
-## Summary
+## Why
 
 ---
 
@@ -24,4 +37,12 @@
 
 ---
 
+## Rollback
+
+---
+
 ## Migration Notes
+
+---
+
+## Evidence

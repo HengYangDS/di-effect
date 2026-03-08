@@ -1,6 +1,21 @@
+---
+id: DEC-0000-short-slug
+status: proposed
+owner: your-team-or-login
+date: YYYY-MM-DD
+summary: One-sentence decision outcome.
+supersedes: decisions/0000-older-decision.md
+superseded_by:
+links:
+  spec: specs/0000-related-spec.md
+  change: changes/YYYY-MM-DD-related-change.md
+ssot_refs:
+  - docs/ssot/adr/ADR-XXXX.md
+---
+
 # Decision Title
 
-## Status
+## Summary
 
 ---
 
@@ -12,4 +27,16 @@
 
 ---
 
+## Alternatives Considered
+
+---
+
 ## Consequences
+
+---
+
+## Rollback Plan
+
+---
+
+## Evidence

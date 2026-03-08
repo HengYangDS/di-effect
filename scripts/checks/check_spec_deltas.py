@@ -4,10 +4,12 @@
 # Imports
 # ============================================================================
 
+import re
 from pathlib import Path
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Sequence
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
@@ -23,6 +25,57 @@ from di_effect_tooling.repo.spec_deltas_policy import SPEC_PREFIXES
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+OPEN_SPEC_MARKDOWN_PREFIXES = ('changes/', 'specs/', 'decisions/')
+OPEN_SPEC_EXCLUDED_NAMES = {'README.md'}
+OPEN_SPEC_FRONT_MATTER_KEYS = (
+    'id',
+    'status',
+    'owner',
+    'date',
+    'summary',
+    'links',
+    'ssot_refs',
+)
+OPEN_SPEC_REQUIRED_SECTIONS = {
+    'changes': (
+        'Summary',
+        'Why',
+        'Impacted Modules',
+        'Spec Delta',
+        'Risks',
+        'Validation',
+        'Rollback',
+        'Migration Notes',
+        'Evidence',
+    ),
+    'specs': (
+        'Summary',
+        'Context',
+        'Goals',
+        'Non-Goals',
+        'Scope',
+        'Interfaces',
+        'Data Contracts',
+        'Alternatives',
+        'Constraints',
+        'Risks',
+        'Acceptance Criteria',
+        'Validation',
+        'Rollout',
+        'Open Questions',
+        'SpecKit Checkpoints',
+    ),
+    'decisions': (
+        'Summary',
+        'Context',
+        'Decision',
+        'Alternatives Considered',
+        'Consequences',
+        'Rollback Plan',
+        'Evidence',
+    ),
+}
 
 # ============================================================================
 # Helpers
@@ -50,6 +103,74 @@ def _has_prefix(
     return False
 
 
+def _is_openspec_markdown(path: str) -> bool:
+    """Return whether path is an OpenSpec markdown doc."""
+    if not path.endswith('.md'):
+        return False
+    if not path.startswith(OPEN_SPEC_MARKDOWN_PREFIXES):
+        return False
+    name = Path(path).name
+    return name not in OPEN_SPEC_EXCLUDED_NAMES
+
+
+def _doc_kind(path: str) -> str:
+    """Map normalized path to OpenSpec kind."""
+    if path.startswith('changes/'):
+        return 'changes'
+    if path.startswith('specs/'):
+        return 'specs'
+    return 'decisions'
+
+
+def _extract_front_matter_keys(text: str) -> Optional[List[str]]:
+    """Extract top-level front-matter keys when present."""
+    source = text.lstrip('\ufeff')
+    lines = source.splitlines()
+    if not lines or lines[0].strip() != '---':
+        return None
+
+    keys: List[str] = []
+    for line in lines[1:]:
+        if line.strip() == '---':
+            return keys
+        if line.startswith(' ') or line.startswith('\t'):
+            continue
+        match = re.match(r'^([A-Za-z_][A-Za-z0-9_-]*):\s*', line)
+        if match:
+            keys.append(match.group(1))
+    return None
+
+
+def _extract_h2_headings(text: str) -> List[str]:
+    """Extract all H2 headings."""
+    return re.findall(r'^##\s+(.+?)\s*$', text, flags=re.MULTILINE)
+
+
+def _missing_items(found: Sequence[str], required: Sequence[str]) -> List[str]:
+    """Return missing items preserving required order."""
+    found_set = set(found)
+    return [item for item in required if item not in found_set]
+
+
+def _validate_openspec_doc(path: str, text: str) -> List[str]:
+    """Validate OpenSpec document against required metadata and sections."""
+    kind = _doc_kind(path)
+    headings = _extract_h2_headings(text)
+    front_matter_keys = _extract_front_matter_keys(text)
+    if front_matter_keys is None:
+        return [f'{path}: missing front matter metadata block.']
+
+    missing_meta = _missing_items(front_matter_keys, OPEN_SPEC_FRONT_MATTER_KEYS)
+    missing_sections = _missing_items(headings, OPEN_SPEC_REQUIRED_SECTIONS[kind])
+
+    issues: List[str] = []
+    if missing_meta:
+        issues.append(f'{path}: missing front-matter keys: {", ".join(missing_meta)}')
+    if missing_sections:
+        issues.append(f'{path}: missing required sections: {", ".join(missing_sections)}')
+    return issues
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -72,6 +193,19 @@ def main() -> int:
         return 0
 
     if spec_touched:
+        open_spec_docs = [path for path in normalized if _is_openspec_markdown(path)]
+        issues: List[str] = []
+        for rel_path in open_spec_docs:
+            abs_path = root / rel_path
+            if not abs_path.exists():
+                continue
+            text = abs_path.read_text(encoding='utf-8')
+            issues.extend(_validate_openspec_doc(rel_path, text))
+        if issues:
+            emit_line('OpenSpec metadata/section validation failed.')
+            for issue in issues:
+                emit_line(f'- {issue}')
+            return 1
         emit_line('Spec delta detected.')
         return 0
 

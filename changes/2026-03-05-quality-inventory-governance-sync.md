@@ -1,10 +1,16 @@
-# 2026-03-05 Quality Inventory Governance Sync
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-quality-inventory-governance-sync
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Externalized quality-inventory scheduling and artifact paths into repository governance policy configuration.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-05 Quality Inventory Governance Sync
 
 ## Summary
 
@@ -36,6 +42,12 @@
   - `docs/ssot/_meta/registry.toml`
   - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
   - `docs/ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md`
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -75,6 +87,18 @@ python -m pytest --no-cov -q \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

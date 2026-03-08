@@ -1,10 +1,16 @@
-# Skill Opportunity Discovery Adaptive Intelligence
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-skill-opportunity-discovery-adaptive-intelligence
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Upgraded skill opportunity discovery with cross-domain conflict awareness:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Skill Opportunity Discovery Adaptive Intelligence
 
 ## Summary
 
@@ -26,6 +32,12 @@
   - Inputs now include sync feedback data sources.
   - Opportunity signals now include `conflict_hits`; scoring metadata includes
     `score_multiplier_base` and `adaptive_multiplier`.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -79,6 +91,18 @@ python -m scripts.maintenance.sync_skill_evolution_tasks \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

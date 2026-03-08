@@ -1,10 +1,16 @@
-# Quality Optimization Pass
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-quality-optimization-pass
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Stabilized coverage fail-under checks with an epsilon tolerance in un_tests.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Quality Optimization Pass
 
 ## Summary
 
@@ -33,6 +39,12 @@
 - Markdown linting now writes a scoped config when paths are provided.
 - Policy runs now emit a total + slowest-step timing summary.
 - CLI smoke now emits per-command timing with a slowest list.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -83,6 +95,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

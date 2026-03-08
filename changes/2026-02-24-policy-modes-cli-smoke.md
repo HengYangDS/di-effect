@@ -1,16 +1,28 @@
-# Policy Modes and CLI Smoke Acceleration
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-policy-modes-cli-smoke
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Added policy mode selection (fast/full/scheduled) to run_policy and CI templates.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Policy Modes and CLI Smoke Acceleration
 
 ## Summary
 
 - Added policy mode selection (fast/full/scheduled) to run_policy and CI templates.
 - Fast mode now defaults to changed-only and skips CLI --version smoke checks for speed.
 - Documented policy mode and CI toggles in the runbook.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -42,6 +54,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Use DI_EFFECT_POLICY_MODE=full for complete local runs; CI uses scheduled mode on cron.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

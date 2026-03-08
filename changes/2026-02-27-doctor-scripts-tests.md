@@ -1,15 +1,27 @@
-# Doctor Scripts Tests and Docs Formatting
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-doctor-scripts-tests
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: Added doctor script helper tests for command selection and template defaults.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Doctor Scripts Tests and Docs Formatting
 
 ## Summary
 
 - Added doctor script helper tests for command selection and template defaults.
 - Reformatted docs README entries to satisfy markdown format checks.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -41,6 +53,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

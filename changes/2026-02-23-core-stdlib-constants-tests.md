@@ -1,15 +1,27 @@
-# Add Core/Stdlib Constants Tests
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-core-stdlib-constants-tests
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Added unit tests and reload coverage for core constants/types/pmap/parsing/outcomes and stdlib constants/typeguards.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Add Core/Stdlib Constants Tests
 
 ## Summary
 
 - Added unit tests and reload coverage for core constants/types/pmap/parsing/outcomes and stdlib
   constants/typeguards.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -47,6 +59,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

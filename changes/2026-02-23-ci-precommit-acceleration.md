@@ -1,10 +1,16 @@
-# CI + Pre-commit Acceleration
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-ci-precommit-acceleration
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Parallelize CLI smoke checks and add optional timeout/version flags.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# CI + Pre-commit Acceleration
 
 ## Summary
 
@@ -17,6 +23,12 @@
   RUN-01/RUN-74A).
 - Align pydoclint return-section rules with Google style to avoid DOC202 conflicts.
 - Rewrite .config documentation for clearer layout, rules, and workflows.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -65,9 +77,21 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Use `pre-commit run --all-files --hook-stage manual` to include doc metrics locally.
 - Docstring coverage is via `python -m scripts.run.run_docstr_coverage` (interrogate removed).
 - CI 3.12 jobs now install from requirements-dev.lock for faster, pinned dependency resolution.
 - CI now includes pydantic1/2 test jobs; keep optional lockfiles in sync with RUN-73.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

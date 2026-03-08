@@ -1,10 +1,16 @@
-# SQL Builder Refactor
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-sql-builder-refactor
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Expanded `di_effect_db.sql_builder` with literal SELECT support, WHERE clause helpers, and literal value expressions for insert/replace.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# SQL Builder Refactor
 
 ## Summary
 
@@ -18,6 +24,12 @@
 - Externalized the Airflow container cleanup script and moved container-side SQL to SQLAlchemy Core.
 - Added `di-effect-db` as an internal dependency for data/event packages to centralize SQL helpers.
 - Removed remaining hard-coded SQL/DolphinDB metadata keys in Airflow tooling and tests.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -99,8 +111,20 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Ensure table/column identifiers are valid (`[A-Za-z_][A-Za-z0-9_]*(.[A-Za-z_][A-Za-z0-9_]*)*`).
 - Use `resource.uri` (res://) with resource packs instead of constructing script paths.
 - Use `quote_identifiers=True` when emitting SQL for quoted identifiers.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

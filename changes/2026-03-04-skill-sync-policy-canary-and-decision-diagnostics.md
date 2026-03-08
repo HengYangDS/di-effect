@@ -1,10 +1,16 @@
-# Skill Sync Policy Canary And Decision Diagnostics
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-skill-sync-policy-canary-and-decision-diagnostics
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Added sync decision diagnostics to skill task sync, including `planning.skip_reasons` and capped per-opportunity skip records for unattended observability.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Skill Sync Policy Canary And Decision Diagnostics
 
 ## Summary
 
@@ -18,6 +24,12 @@
   outcomes with profile presets and drift guards.
 - Wired autonomous loop to run sync-policy tuning before task sync and use profile-aware apply mode
   (`interactive->full`, `supervised->canary(2)`, `unattended->canary(1)`).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -76,6 +88,18 @@ python -m scripts.maintenance.sync_skill_evolution_tasks \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

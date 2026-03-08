@@ -1,15 +1,27 @@
-# Add Coverage Reload Tests
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-coverage-reload-tests
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Added reload-based coverage smoke tests for compat, core, and stdlib modules.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Add Coverage Reload Tests
 
 ## Summary
 
 - Added reload-based coverage smoke tests for compat, core, and stdlib modules.
 - Expanded logging output tests to cover structlog fallback and rich handler branches.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -42,6 +54,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

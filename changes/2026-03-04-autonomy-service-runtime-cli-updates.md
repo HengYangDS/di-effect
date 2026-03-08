@@ -1,10 +1,16 @@
-# Refine Autonomy Runtime/Service CLI Controls
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-autonomy-service-runtime-cli-updates
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Update autonomy runtime and service maintenance CLI workflows, plus associated scheduler wiring and.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Refine Autonomy Runtime/Service CLI Controls
 
 ## Summary
 
@@ -17,6 +23,12 @@ Key outcomes:
 - Update scheduler wiring and task command references in maintenance entrypoints.
 - Refresh runbook references and script index entries for the updated commands.
 - Add/adjust unit tests covering updated runtime, service, and scheduler behaviors.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -52,6 +64,18 @@ Key outcomes:
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

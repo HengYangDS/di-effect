@@ -1,10 +1,16 @@
-# Fast Doc Checks + Config Layout Updates
-
-## Date
-
-2026-02-22
-
 ---
+id: CHG-20260222-doc-checks-fast
+status: accepted
+owner: unassigned
+date: 2026-02-22
+summary: Move mdformat config into `.config/lint/markdown/mdformat.toml`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Fast Doc Checks + Config Layout Updates
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Add fast doc checks for changed Markdown files.
 - Extend doc link checks with changed-only diff support.
 - Add `just doc-checks-fast` and document it in the runbook.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -45,6 +57,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Use `just doc-checks-fast` for quick doc linting on changed Markdown.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

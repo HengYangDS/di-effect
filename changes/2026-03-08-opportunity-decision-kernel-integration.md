@@ -1,10 +1,16 @@
-# Opportunity Decision Kernel Integration
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-opportunity-decision-kernel-integration
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Added a shared workflow decision kernel for opportunity scoring and trace emission.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Opportunity Decision Kernel Integration
 
 ## Summary
 
@@ -21,6 +27,12 @@
   `selection_trace`, and skipped-opportunity `filter_trace` diagnostics.
 - Added policy gate `check_opportunity_discovery_scope` to enforce discovery
   coverage across `packages/scripts/tools/examples/tests`.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -113,8 +125,20 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Downstream consumers can continue using legacy fields.
 - New trace and utility fields can be adopted incrementally for diagnostics and policy tuning.
 - Verification refresh: 2026-03-08 policy gate iteration for spec-delta alignment.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

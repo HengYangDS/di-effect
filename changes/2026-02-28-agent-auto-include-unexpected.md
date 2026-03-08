@@ -1,10 +1,16 @@
-# Agents: auto-include unexpected changes
-
-## Date
-
-2026-02-28
-
 ---
+id: CHG-20260228-agent-auto-include-unexpected
+status: accepted
+owner: unassigned
+date: 2026-02-28
+summary: Add DECP-2 git config support for auto-including unrelated and untracked changes during commit planning.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Agents: auto-include unexpected changes
 
 ## Summary
 
@@ -12,6 +18,12 @@
   planning.
 - Update autonomy and coordination guidance to keep/include unexpected changes in multi-agent runs.
 - Document the behavior in the autonomous execution SSOT protocol.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -46,6 +58,18 @@ Low to medium. Auto-including unrelated/untracked changes can widen commit scope
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Temporal Governance Targeted P1 Gates
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-temporal-governance-targeted-p1-gates
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Replaced P1 full-policy invocation in the Temporal Temporal governance shortest path rollout with targeted governance checks.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Temporal Governance Targeted P1 Gates
 
 ## Summary
 
@@ -16,6 +22,12 @@
   - `check_execution_boundary`
   - `check_spec_deltas`
 - Updated unattended cycle runner to use the same targeted P1 gate sequence.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -47,6 +59,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

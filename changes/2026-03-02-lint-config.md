@@ -1,10 +1,16 @@
-# Lint Config Integration (Shell/YAML/JSON/TOML)
-
-## Date
-
-2026-03-02
-
 ---
+id: CHG-20260302-lint-config
+status: accepted
+owner: unassigned
+date: 2026-03-02
+summary: Add shell/YAML/JSON/TOML format+lint hooks (shfmt, shellcheck, pretty-format-yaml/json, yamllint, taplo).
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Lint Config Integration (Shell/YAML/JSON/TOML)
 
 ## Summary
 
@@ -20,6 +26,12 @@
 
 - Added `nbstripout` for notebooks, `check-jsonschema` for `resources/schema/*.json`, and
   `gitleaks` secrets scan.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -49,6 +61,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

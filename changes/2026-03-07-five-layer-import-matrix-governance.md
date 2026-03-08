@@ -1,10 +1,16 @@
-# Internal Imports: Five-Layer Matrix Governance Rollout
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-five-layer-import-matrix-governance
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Extended internal import governance policy with explicit five-layer matrix controls:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Internal Imports: Five-Layer Matrix Governance Rollout
 
 ## Summary
 
@@ -22,6 +28,12 @@
   across configured scan roots.
 - Kept existing Layer-4 core internal-prefix and primitive-shadow guardrails as mandatory checks.
 - Added policy and checker tests to lock behavior and override loading semantics.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -68,6 +80,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

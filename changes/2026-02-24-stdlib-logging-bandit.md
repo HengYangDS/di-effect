@@ -1,14 +1,26 @@
-# Stdlib Logging Bandit Cleanup
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-stdlib-logging-bandit
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Replace try/except/pass blocks in stdlib logging with explicit fallbacks to satisfy Bandit.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Stdlib Logging Bandit Cleanup
 
 ## Summary
 
 - Replace try/except/pass blocks in stdlib logging with explicit fallbacks to satisfy Bandit.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -37,6 +49,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

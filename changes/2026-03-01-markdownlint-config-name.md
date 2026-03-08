@@ -1,10 +1,16 @@
-# Markdownlint Config Naming Update
-
-## Date
-
-2026-03-01
-
 ---
+id: CHG-20260301-markdownlint-config-name
+status: accepted
+owner: unassigned
+date: 2026-03-01
+summary: Canonicalize markdownlint config to `.config/lint/markdown/.markdownlint-cli2.yaml`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Markdownlint Config Naming Update
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Relax ordered list markers with `MD029: one_or_ordered`.
 - Align lint layout policy and docs with the subdir layout and stable config name.
 - Enforce the canonical markdownlint config path in `scripts.checks.check_markdown_lint`.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -49,6 +61,12 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Update any overrides or editor settings to point at
@@ -56,3 +74,9 @@
 - Remove references to the deprecated flat config names (including
   `markdown.markdownlint-cli2.yaml`).
 - The markdownlint config path is now stable; do not rename or relocate it.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

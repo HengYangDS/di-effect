@@ -1,10 +1,16 @@
-# Safe Stream Logging Handler
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-safe-stream-handler
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: Add safe stream guards for stdlib logging and CLI emit helpers to ignore invalid stdout flush errors.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Safe Stream Logging Handler
 
 ## Summary
 
@@ -12,6 +18,12 @@
   errors.
 - Keep non-TTY/`RICH_DISABLE` fallback stable while preventing logging error noise.
 - Add unit coverage for safe stream handler behavior and CLI emit safeguards.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -44,6 +56,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

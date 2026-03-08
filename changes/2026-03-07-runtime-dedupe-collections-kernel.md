@@ -1,10 +1,16 @@
-# Runtime Dedupe Collections Kernel
-
-## Date
-
-2026-03-07
-
 ---
+id: CHG-20260307-runtime-dedupe-collections-kernel
+status: accepted
+owner: unassigned
+date: 2026-03-07
+summary: Added a shared workflow collections kernel for stable de-duplication and normalized string de-duplication.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Runtime Dedupe Collections Kernel
 
 ## Summary
 
@@ -12,6 +18,12 @@
   string de-duplication.
 - Rewired autonomy/temporal maintenance scripts to delegate `_dedupe_items` logic to
   the shared kernel while keeping existing private helper entry points.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -53,6 +65,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

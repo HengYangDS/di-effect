@@ -1,16 +1,28 @@
-# CI benchmark baseline + observability quickstart
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-ci-benchmark-observability
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Added scheduled benchmark regression gating in CI templates with baseline caching.
+links:
+  spec: specs/0005-quality-tooling-baseline.md
+  decision: 
+ssot_refs: []
+---
+
+# CI benchmark baseline + observability quickstart
 
 ## Summary
 
 - Added scheduled benchmark regression gating in CI templates with baseline caching.
 - Standardized pip-audit defaults in CI.
 - Documented benchmark runbook entries and observability hook quickstart.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -44,6 +56,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - For scheduled CI, ensure cache/artifact storage is enabled to retain benchmark baselines.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Skill Opportunity Intelligence And Unattended Gating
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-skill-opportunity-intelligence-and-unattended-gating
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Expanded opportunity discovery with semantic event parsing, blocked-status friction signals, and dynamic-domain inference with noise controls.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Skill Opportunity Intelligence And Unattended Gating
 
 ## Summary
 
@@ -16,6 +22,12 @@
 - Updated task sync to honor unattended risk thresholds:
   `--min-priority-score`, `--min-confidence`, `--min-expected-roi`.
 - Enforced `promotion_ready` before unattended `create` task dispatch.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -73,6 +85,18 @@ python -m scripts.maintenance.sync_skill_evolution_tasks \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

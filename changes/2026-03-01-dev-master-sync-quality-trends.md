@@ -1,10 +1,16 @@
-# Dev -> Master Sync and Quality Trend Gates
-
-## Date
-
-2026-03-01
-
 ---
+id: CHG-20260301-dev-master-sync-quality-trends
+status: accepted
+owner: unassigned
+date: 2026-03-01
+summary: Added GitLab CI pipeline to gate dev -> master sync on quality checks, compliance, and fast tests.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Dev -> Master Sync and Quality Trend Gates
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Added quality trend recorder for lint/doc/layout gates with artifact outputs.
 - Removed DECP-2 legacy shims to enforce core-only imports.
 - Blocked legacy markdownlint config names in markdown lint check.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -67,6 +79,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

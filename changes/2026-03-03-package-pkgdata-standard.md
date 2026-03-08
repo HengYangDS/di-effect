@@ -1,10 +1,16 @@
-# 2026-03-03 Package `pkgdata` Naming Standard
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-package-pkgdata-standard
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Standardized package-scoped static payload directory naming to `pkgdata`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-03 Package `pkgdata` Naming Standard
 
 ## Summary
 
@@ -41,6 +47,12 @@
 
 ---
 
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
+
+---
+
 ## Impacted Modules
 
 - None.
@@ -65,6 +77,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

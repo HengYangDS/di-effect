@@ -1,10 +1,16 @@
-# Skill Weight Tuner Sync Feedback Coupling
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-skill-weight-tuner-sync-feedback-coupling
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Added closed-loop coupling from task-sync execution back into opportunity-weight tuning.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Skill Weight Tuner Sync Feedback Coupling
 
 ## Summary
 
@@ -21,6 +27,12 @@
   - domain multiplier blending with feedback-derived multiplier (sample-gated).
 - Extended output payload with `sync_feedback_metrics` and feedback input paths to make learning
   traceable.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -71,6 +83,18 @@ python -m scripts.maintenance.discover_skill_opportunities \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

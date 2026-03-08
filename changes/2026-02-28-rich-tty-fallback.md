@@ -1,16 +1,28 @@
-# Rich Console Fallback for Non-TTY Streams
-
-## Date
-
-2026-02-28
-
 ---
+id: CHG-20260228-rich-tty-fallback
+status: accepted
+owner: unassigned
+date: 2026-02-28
+summary: Disable Rich handler when output is non-interactive or when `RICH_DISABLE` is set.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Rich Console Fallback for Non-TTY Streams
 
 ## Summary
 
 - Disable Rich handler when output is non-interactive or when `RICH_DISABLE` is set.
 - Fall back to stdlib logging to avoid Windows console write errors in captured output.
 - Added unit coverage for Rich disable and non-TTY fallback paths.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -39,6 +51,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

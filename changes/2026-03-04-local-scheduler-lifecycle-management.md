@@ -1,10 +1,16 @@
-# Add Explicit Local Scheduler Lifecycle Management
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-local-scheduler-lifecycle-management
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Add explicit runtime lifecycle controls for unattended local scheduler operations and improve crash.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Add Explicit Local Scheduler Lifecycle Management
 
 ## Summary
 
@@ -18,6 +24,12 @@ Key outcomes:
 - Stale lock reaping in scheduler startup when lock owner PID is no longer alive.
 - Stronger heartbeat/status guidance for operational health checks.
 - Added process lifecycle audit command to detect unmanaged detached/background runtime patterns.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -63,6 +75,18 @@ python -m pytest --no-cov -n 0 \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Full Surface Scan Defaults
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-full-surface-scan-defaults
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Switched `include_tests` defaults to `True` in lifecycle/scope scanners so unattended runs cover the full framework surface by default.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Full Surface Scan Defaults
 
 ## Summary
 
@@ -15,6 +21,12 @@
   to avoid false high-severity gate failures while preserving signal visibility.
 - Removed local float-parsing duplicate in refactor sync and reused
   `di_effect_tooling.workflow.telemetry.parse_float`.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -63,6 +75,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

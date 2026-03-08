@@ -1,16 +1,28 @@
-# Scripts Config Loader Refactor
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-scripts-toml-loader-refactor
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: switched scripts to di_effect_stdlib JSON/TOML loaders.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Scripts Config Loader Refactor
 
 ## Summary
 
 - switched scripts to di_effect_stdlib JSON/TOML loaders
 - removed scripts/\_shared/\_toml wrapper
 - aligned compat import guidance with new TOML loader path
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -42,6 +54,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - scripts should import di_effect_stdlib.config.loaders.files.load_toml_file/load_json_file directly
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

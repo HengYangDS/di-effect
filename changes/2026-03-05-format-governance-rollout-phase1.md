@@ -1,10 +1,16 @@
-# Format Governance Rollout Phase 1
-
-## Date
-
-2026-03-05
-
 ---
+id: CHG-20260305-format-governance-rollout-phase1
+status: accepted
+owner: unassigned
+date: 2026-03-05
+summary: Implemented stage-1 CI policy for format selection:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Format Governance Rollout Phase 1
 
 ## Summary
 
@@ -15,6 +21,12 @@
 - Added owner mapping registry (`.config/tooling/repo/owners.toml`) for migration audit bucketing.
 - Extended migration audit to resolve owners from registry first (fallback: CODEOWNERS).
 - Extended compliance report to include exception-registry health.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -57,7 +69,19 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Phase-1 default: keep `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=0`.
 - Phase-2 cutover: set `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=1` once warnings are burned down.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

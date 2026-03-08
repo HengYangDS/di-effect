@@ -1,10 +1,16 @@
-# Harden MCP Memory DB Path and Root Artifact Guard
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-mcp-memory-db-path-guard
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Added a default `MEMORY_DB_PATH` template variable so rendered MCP configs resolve `memory-local` storage into `var/tools/mcp/memory/memory.db`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Harden MCP Memory DB Path and Root Artifact Guard
 
 ## Summary
 
@@ -15,6 +21,12 @@
 - Extended root artifact policy checks to flag root-level SQLite state files and
   `*MEMORY_DB_PATH*` pollution artifacts.
 - Updated MCP and scripts documentation to describe the new guardrails.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -55,6 +67,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Ensure client MCP config renders `MEMORY_DB_PATH` to a concrete path under `var/tools/mcp/`.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

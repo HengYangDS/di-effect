@@ -1,10 +1,16 @@
-# DECP-2 Agent Module Refactor
-
-## Date
-
-2026-02-27
-
 ---
+id: CHG-20260227-decp2-agent-module-refactor
+status: accepted
+owner: unassigned
+date: 2026-02-27
+summary: Split DECP-2 agent CLI into focused modules under `packages/di-effect-cli/src/di_effect_cli/agents/` with thin `scripts/agents` wrappers.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# DECP-2 Agent Module Refactor
 
 ## Summary
 
@@ -12,6 +18,12 @@
   `packages/di-effect-cli/src/di_effect_cli/agents/` with thin `scripts/agents` wrappers.
 - Kept command behavior intact while isolating config, state, and runtime helpers.
 - Added a local README for the updated module layout.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -74,6 +86,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

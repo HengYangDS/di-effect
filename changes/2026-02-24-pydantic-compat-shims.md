@@ -1,16 +1,28 @@
-# Pydantic Compat Shims
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-pydantic-compat-shims
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Added compat helpers for pydantic version detection and error normalization.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Pydantic Compat Shims
 
 ## Summary
 
 - Added compat helpers for pydantic version detection and error normalization.
 - Unified stdlib config loaders and validator adapters to use shared compat helpers.
 - Added pydantic compat tests and documented shared extras.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -48,6 +60,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

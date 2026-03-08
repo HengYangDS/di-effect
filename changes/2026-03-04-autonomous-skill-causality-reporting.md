@@ -1,10 +1,16 @@
-# Autonomous Skill Causality Reporting
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-autonomous-skill-causality-reporting
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Added autonomous-cycle causal comparison reporting for skill evolution:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Autonomous Skill Causality Reporting
 
 ## Summary
 
@@ -19,6 +25,12 @@
 - Added step-status awareness (`ok|failed|missing`) for
   `tune_skill_opportunity_weights`, `discover_skill_opportunities`, and
   `sync_skill_evolution_tasks` to gate analysis readiness.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -61,6 +73,18 @@ python -m pytest -q --no-cov \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

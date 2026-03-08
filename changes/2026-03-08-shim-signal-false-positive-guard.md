@@ -1,10 +1,16 @@
-# Shim Signal False-Positive Guard
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-shim-signal-false-positive-guard
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Hardened refactor-opportunity structural profiling to detect module-level defs nested under top-level control wrappers (`if/try/with/match`).
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Shim Signal False-Positive Guard
 
 ## Summary
 
@@ -18,6 +24,12 @@
   - `TYPE_CHECKING` + runtime branch class definitions.
   - `try/except` fallback function definitions.
   - type/value surfaces that define canonical symbols via non-alias assignments.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -57,6 +69,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Architecture Governance Round
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-architecture-governance-round
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Add LikeC4 package and runtime models.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Architecture Governance Round
 
 ## Summary
 
@@ -17,6 +23,12 @@
 - Centralize slash-path normalization for diff-driven checks.
 - Ensure run_changed_tests applies repo PYTHONPATH before invoking run_tests.
 - Default pip-audit cache directory and timeout for slow networks (cache dir auto-created).
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -65,6 +77,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

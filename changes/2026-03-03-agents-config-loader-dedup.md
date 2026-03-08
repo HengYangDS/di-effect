@@ -1,10 +1,16 @@
-# 2026-03-03 Agents Config Loader Dedup
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-agents-config-loader-dedup
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Removed duplicated score/git config loading flow by introducing `_load_agent_config`.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-03 Agents Config Loader Dedup
 
 ## Summary
 
@@ -26,6 +32,12 @@
 - Extended `tests/unit/di_effect_cli/test_agents_core.py` with:
   - repo-default score config loading (`config_path=None`)
   - fallback behavior when override TOML is parse-invalid
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -53,6 +65,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

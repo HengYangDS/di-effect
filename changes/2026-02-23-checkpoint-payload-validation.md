@@ -1,15 +1,27 @@
-# Tighten Checkpoint Payload Validation
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-checkpoint-payload-validation
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Centralize checkpoint mapping validation and ensure Postgres payloads parsed from JSON are mappings.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Tighten Checkpoint Payload Validation
 
 ## Summary
 
 Centralize checkpoint mapping validation and ensure Postgres payloads parsed from JSON are mappings.
 Invalid payloads now raise `TypeError` consistently across checkpoint stores.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -38,6 +50,18 @@ Invalid payloads now raise `TypeError` consistently across checkpoint stores.
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

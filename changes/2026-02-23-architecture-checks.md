@@ -1,10 +1,16 @@
-# Add Python Architecture Checks
-
-## Date
-
-2026-02-23
-
 ---
+id: CHG-20260223-architecture-checks
+status: accepted
+owner: unassigned
+date: 2026-02-23
+summary: Add Import Linter contracts (compat/core isolation), Grimp JSON + Mermaid/GraphViz export, Pyreverse.
+links:
+  spec: specs/0004-architecture-checks-python.md
+  decision: decisions/0004-architecture-checks-python.md
+ssot_refs: []
+---
+
+# Add Python Architecture Checks
 
 ## Summary
 
@@ -16,6 +22,12 @@ Add import smoke tests that reset modules before execution to keep runpy outputs
 myst-parser as a dev dependency for SSOT anchor validation. Harden dynamic SQL identifier handling
 and API scheme validation, and scope Bandit defaults to production packages. Document the new
 architecture/analysis runners in the runbook.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -63,6 +75,12 @@ architecture/analysis runners in the runbook.
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Import Linter cache now defaults to `var/cache/import-linter` (root cache removed).
@@ -83,3 +101,9 @@ architecture/analysis runners in the runbook.
 - Architecture/analysis runners are now listed in the runbook for quick access.
 - Dynamic SQL helpers now validate table/column identifiers and reject invalid names.
 - API connector now rejects non-http/https schemes; jitter uses non-crypto randomness by design.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

@@ -1,10 +1,16 @@
-# Doc Lint Alignment and Core Title Prefixes
-
-## Date
-
-2026-03-02
-
 ---
+id: CHG-20260302-doc-lint-alignment
+status: accepted
+owner: unassigned
+date: 2026-03-02
+summary: Normalize Markdown line wrapping to satisfy markdownlint MD013 across SSOT, examples, and config docs.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Doc Lint Alignment and Core Title Prefixes
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Prefix SSOT core-series H1 titles with their series number (00-06).
 - Replace underscore-based placeholder emphasis with plain SET_ME to satisfy MD050.
 - Move ADR-001/ADR-029 appendix-heavy sections back to appendix files to reduce main ADR length.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -48,6 +60,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

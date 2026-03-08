@@ -1,10 +1,16 @@
-# Quality Gate And Skill Evolution Automation
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-quality-gate-and-skill-evolution-automation
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Added opportunity engine plumbing for docs optimization and maintenance workflows.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Quality Gate And Skill Evolution Automation
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Expanded CI and docs scripts for cross-platform checks and Mermaid artifact lifecycle.
 - Added skill evolution helper scripts and matching unit tests.
 - Refreshed CI contract docs, checklists, and runbook references for local execution.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -64,8 +76,20 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - Use `python -m scripts.run.run_ci_pipeline --mode full` for local parity checks.
 - Re-run `python -m scripts.maintenance.discover_skill_opportunities` when docs
   or runbooks change significantly.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

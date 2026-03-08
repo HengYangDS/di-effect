@@ -1,10 +1,16 @@
-# 2026-03-06 Ty Baseline Governance Policy and Reporting
-
-## Date
-
-2026-03-06
-
 ---
+id: CHG-20260306-ty-baseline-governance-policy-and-reporting
+status: accepted
+owner: unassigned
+date: 2026-03-06
+summary: Added strict governance checks for the tracked `ty` baseline artifact.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-06 Ty Baseline Governance Policy and Reporting
 
 ## Summary
 
@@ -24,6 +30,12 @@
 - Updated:
   - `scripts/run/run_policy.py`
   - `justfile`
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -83,6 +95,18 @@ just docker-gate-exec ci-gate args="python -m ruff check \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

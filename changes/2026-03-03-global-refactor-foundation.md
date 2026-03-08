@@ -1,10 +1,16 @@
-# Tooling: global refactor foundation (timed command runner)
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-global-refactor-foundation
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Add a timed, output-capturing subprocess helper to the tooling package.
+links:
+  spec: specs/0006-global-refactor-reuse-decoupling.md
+  decision: 
+ssot_refs: []
+---
+
+# Tooling: global refactor foundation (timed command runner)
 
 ## Summary
 
@@ -26,6 +32,12 @@
 - Relax module-layout private-docstring "Notes/Raises" requirement to avoid lint-driven redundant content.
 - Remove redundant "Notes: Private helper." blocks from pyproject layout formatter docstrings.
 - Record the repo-wide refactor design plan as an OpenSPEC.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -68,6 +80,18 @@ Low. Change is additive in tooling; the only behavioral change is CLI smoke outp
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

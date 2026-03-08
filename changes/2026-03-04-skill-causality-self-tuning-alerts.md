@@ -1,10 +1,16 @@
-# Skill Causality Self-Tuning + Alerting
-
-## Date
-
-2026-03-04
-
 ---
+id: CHG-20260304-skill-causality-self-tuning-alerts
+status: accepted
+owner: unassigned
+date: 2026-03-04
+summary: Extended `tune_skill_opportunity_weights.py` with causality-feedback ingestion:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Skill Causality Self-Tuning + Alerting
 
 ## Summary
 
@@ -34,6 +40,12 @@
   - `scripts/README.md`
   - `skills/di-effect-skill-evolution-ops/SKILL.md`
   - `skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md`
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -89,6 +101,18 @@ python scripts/maintenance/autonomous_evolve.py \
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

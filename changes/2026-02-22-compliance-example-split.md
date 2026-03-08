@@ -1,14 +1,26 @@
-# Split Stage 4 Compliance Example
-
-## Date
-
-2026-02-22
-
 ---
+id: CHG-20260222-compliance-example-split
+status: accepted
+owner: unassigned
+date: 2026-02-22
+summary: Split the stage 4 compliance example into focused helper modules and keep the entrypoint thin.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Split Stage 4 Compliance Example
 
 ## Summary
 
 Split the stage 4 compliance example into focused helper modules and keep the entrypoint thin.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -37,6 +49,18 @@ Split the stage 4 compliance example into focused helper modules and keep the en
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

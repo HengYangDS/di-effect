@@ -1,10 +1,16 @@
-# Add Root-Level Skills And MCP Skills Wiring
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-root-skills-and-mcp-wiring
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Added four project-local skills under `skills/` with reusable workflows and references.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Add Root-Level Skills And MCP Skills Wiring
 
 ## Summary
 
@@ -12,6 +18,12 @@
 - Wired format policy to allow `skills/**/agents/openai.yaml` as sanctioned YAML.
 - Aligned MCP examples and runtime defaults to use root `skills/` and canonical memory DB paths.
 - Added tests for format-selection and MCP example sync behavior.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -54,6 +66,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

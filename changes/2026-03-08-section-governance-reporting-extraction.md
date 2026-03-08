@@ -1,10 +1,16 @@
-# Section Governance Reporting Extraction
-
-## Date
-
-2026-03-08
-
 ---
+id: CHG-20260308-section-governance-reporting-extraction
+status: accepted
+owner: unassigned
+date: 2026-03-08
+summary: Split reporting/trend and exception-matching logic out of `scripts/checks/check_section_governance.py` into:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Section Governance Reporting Extraction
 
 ## Summary
 
@@ -15,6 +21,12 @@
 - Kept compatibility by aliasing legacy private helper names from the main
   checker module.
 - Reduced `check_section_governance.py` from 1359 lines to 1193 lines.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -57,6 +69,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

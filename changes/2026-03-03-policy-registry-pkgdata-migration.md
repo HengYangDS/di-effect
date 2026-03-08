@@ -1,10 +1,16 @@
-# 2026-03-03 Policy Registry `pkgdata` Migration
-
-## Date
-
-2026-03-03
-
 ---
+id: CHG-20260303-policy-registry-pkgdata-migration
+status: accepted
+owner: unassigned
+date: 2026-03-03
+summary: Migrated policy registry payload files from code-adjacent path:.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# 2026-03-03 Policy Registry `pkgdata` Migration
 
 ## Summary
 
@@ -19,6 +25,12 @@
 - Updated JSON export script output path to the new `pkgdata` location.
 - Updated format-selection allowlist metadata and synchronized guide tables.
 - Rewrote SSOT docs and planning/ADR references to the new registry path.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -47,6 +59,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

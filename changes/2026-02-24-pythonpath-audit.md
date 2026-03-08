@@ -1,15 +1,27 @@
-# Pythonpath Audit for Run Scripts
-
-## Date
-
-2026-02-24
-
 ---
+id: CHG-20260224-pythonpath-audit
+status: accepted
+owner: unassigned
+date: 2026-02-24
+summary: Ensure repo PYTHONPATH is applied when run scripts spawn Python subprocesses.
+links:
+  spec: 
+  decision: 
+ssot_refs: []
+---
+
+# Pythonpath Audit for Run Scripts
 
 ## Summary
 
 - Ensure repo PYTHONPATH is applied when run scripts spawn Python subprocesses.
 - Align daily snapshots, architecture graphs, and fast doc checks with the shared env setup.
+
+---
+
+## Why
+
+- Rationale is captured in Summary and Spec Delta.
 
 ---
 
@@ -39,6 +51,18 @@
 
 ---
 
+## Rollback
+
+- Revert corresponding implementation commit(s), then rerun validation.
+
+---
+
 ## Migration Notes
 
 - None.
+
+---
+
+## Evidence
+
+- Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.
