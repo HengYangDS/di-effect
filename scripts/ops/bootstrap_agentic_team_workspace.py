@@ -44,7 +44,7 @@ DEFAULT_ENV_FILE = Path('.config/env/tools/.env.tools.local')
 DEFAULT_COMPOSE_FILE = Path('tools/youtrack/docker-compose.youtrack.yml')
 DEFAULT_ROLE_MATRIX_TEMPLATE = Path('.config/tooling/agents/team/role-matrix.template.json')
 DEFAULT_ROLE_MATRIX_OUTPUT = Path('var/tools/agents/team/role-matrix.json')
-DEFAULT_SKILL_LIST_FILE = Path('.config/tooling/agents/team/skills.curated.txt')
+DEFAULT_SKILL_LIST_FILE = Path('.config/requirements/skills.curated.txt')
 DEFAULT_CURATED_SKILLS = (
     'linear',
     'gh-address-comments',

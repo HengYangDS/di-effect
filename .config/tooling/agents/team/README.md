@@ -8,7 +8,7 @@ Purpose: reusable templates for multi-role agent collaboration bootstrap.
 
 - `role-matrix.template.json`:
   canonical role responsibilities, required MCP servers, and done-evidence rules.
-- `skills.curated.txt`:
+- `../../requirements/skills.curated.txt`:
   recommended curated skills to install from `openai/skills`.
 
 ---

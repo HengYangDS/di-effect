@@ -75,6 +75,7 @@ allowed_files = [
 # Explicit JSON file allowlist for stable machine-readable contracts/artifacts.
 allowed_files = [
   ".ai/mcp/mcp.json",
+  ".config/tooling/agents/team/role-matrix.template.json",
   ".config/lint/markdown/mermaid.json",
   "docs/_generated/quality_tooling_inventory.json",
   "packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json",
