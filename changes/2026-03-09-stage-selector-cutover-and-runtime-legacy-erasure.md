@@ -96,3 +96,10 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 - Migrate env overlay key to `AUTONOMY_CYCLE_STAGE`.
 - `di-effect-compat` package and Python 3.6+ compatibility mechanisms remain unchanged.
 
+---
+
+## Evidence
+
+- Unit tests and gate outputs captured from the validation command set above.
+- Cutover stage rollout report:
+  `var/artifacts/autonomy/cutover_stage_rollout_report.json`
