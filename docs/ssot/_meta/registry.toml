@@ -1789,8 +1789,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-CORE-067"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_P2_13.md"
-title = "04 Health checks - P2-13"
+path = "core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md"
+title = "04 Health checks - Runtime tiers"
 type = "spec"
 domain = "CORE"
 status = "active"

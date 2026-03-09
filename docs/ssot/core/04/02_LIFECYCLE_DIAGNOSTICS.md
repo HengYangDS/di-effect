@@ -22,7 +22,7 @@ This document is split into focused sections:
 - [Lifecycle protocol](02_LIFECYCLE_DIAGNOSTICS/06_5_LIFECYCLE_PROTOCOL.md)
 - [Enhanced error diagnostics](02_LIFECYCLE_DIAGNOSTICS/07_6_ENHANCED_ERROR_DIAGNOSTICS.md)
 - [Completeness checks](02_LIFECYCLE_DIAGNOSTICS/08_7_COMPLETENESS_CHECKS.md)
-- [Health checks - P2-13](02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_P2_13.md)
+- [Health checks - Runtime tiers](02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md)
 - [Next Steps](02_LIFECYCLE_DIAGNOSTICS/10_NEXT_STEPS.md)
 
 For cross-links and navigation, use the section index above.

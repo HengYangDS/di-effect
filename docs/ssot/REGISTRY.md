@@ -1,4 +1,4 @@
-# REGISTRY - Document Registry (SSOT)
+﻿# REGISTRY - Document Registry (SSOT)
 
 - **Last Updated**: 2026-03-08
 - **Status**: Active
@@ -157,7 +157,7 @@ Rules:
 | DOC-CORE-064 | core/04/02_LIFECYCLE_DIAGNOSTICS/06_5_LIFECYCLE_PROTOCOL.md                                   | Spec     | Active   |                                       |
 | DOC-CORE-065 | core/04/02_LIFECYCLE_DIAGNOSTICS/07_6_ENHANCED_ERROR_DIAGNOSTICS.md                           | Spec     | Active   |                                       |
 | DOC-CORE-066 | core/04/02_LIFECYCLE_DIAGNOSTICS/08_7_COMPLETENESS_CHECKS.md                                  | Spec     | Active   |                                       |
-| DOC-CORE-067 | core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_P2_13.md                                  | Spec     | Active   |                                       |
+| DOC-CORE-067 | core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md                          | Spec     | Active   |                                       |
 | DOC-CORE-068 | core/04/02_LIFECYCLE_DIAGNOSTICS/10_NEXT_STEPS.md                                             | Spec     | Active   |                                       |
 | DOC-CORE-069 | core/05/02_PHASE1_MVP/01_NAVIGATION.md                                                        | Spec     | Active   |                                       |
 | DOC-CORE-070 | core/05/02_PHASE1_MVP/02_DOCUMENT_PURPOSE.md                                                  | Spec     | Active   |                                       |

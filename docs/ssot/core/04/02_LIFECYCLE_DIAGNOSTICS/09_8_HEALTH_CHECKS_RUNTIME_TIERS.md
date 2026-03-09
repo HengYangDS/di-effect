@@ -1,4 +1,4 @@
-# 04 Health checks - P2-13
+# 04 Health checks - Runtime tiers
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -53,7 +53,7 @@ flowchart LR
 ### Core implementation
 
 ```python
-"""Health checks (P2-13)."""
+"""Health checks (runtime tiers)."""
 
 from typing import Any, Dict
 
