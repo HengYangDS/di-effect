@@ -1,27 +1,28 @@
 ---
-id: CHG-20260307-temporal-governance-targeted-p1-gates
+id: CHG-20260307-temporal-governance-targeted-foundation-gates
 status: accepted
 owner: unassigned
 date: 2026-03-07
-summary: Replaced P1 full-policy invocation in the Temporal Temporal governance shortest path rollout with targeted governance checks.
+summary: Replaced broad policy invocation in the Temporal governance shortest path rollout with targeted foundation governance checks.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 
-# Temporal Governance Targeted P1 Gates
+# Temporal Governance Targeted Foundation Gates
 
 ## Summary
 
-- Replaced P1 full-policy invocation in the Temporal Temporal governance shortest path rollout with targeted governance checks.
+- Replaced broad policy invocation in the Temporal governance shortest path rollout with targeted
+  governance checks.
 - Kept strict Temporal-only guardrails while removing unrelated module-layout
   turbulence from rollout critical path.
-- P1 now enforces:
+- Foundation governance lane now enforces:
   - `check_temporal_runtime_governance`
   - `check_execution_boundary`
   - `check_spec_deltas`
-- Updated unattended cycle runner to use the same targeted P1 gate sequence.
+- Updated unattended cycle runner to use the same targeted foundation gate sequence.
 
 ---
 
@@ -41,8 +42,8 @@ ssot_refs: []
 
 ## Spec Delta
 
-- Temporal Temporal governance shortest path shortest-path rollout now uses explicit targeted governance
-  checks instead of full policy gate fan-out.
+- Temporal governance shortest path rollout now uses explicit targeted governance checks instead of
+  full policy gate fan-out.
 
 ---
 

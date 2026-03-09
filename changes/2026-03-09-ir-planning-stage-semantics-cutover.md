@@ -28,8 +28,8 @@ names and section links with the stage model.
 
 ## Why
 
-- Opaque `Phase 0/1/2...` labels in active planning surfaces were inconsistent with the
-  stage-oriented governance model already used in control-plane documents.
+- Opaque numeric phase labels in active planning surfaces were inconsistent with the stage-oriented
+  governance model already used in control-plane documents.
 - Semantic stage names improve readability for human reviewers and reduce ambiguity for multi-agent
   automation.
 - File names should reflect current semantics, not historical rollout wording.

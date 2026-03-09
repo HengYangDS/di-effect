@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Fixed CLI smoke `--version` detection to avoid false positives on flags like `--versions`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 
@@ -15,7 +15,8 @@ ssot_refs: []
 ## Summary
 
 - Fixed CLI smoke `--version` detection to avoid false positives on flags like `--versions`.
-- Switched P0~P6 rollout P4 CI-emulator lane to execute inside the autonomy Docker runtime.
+- Switched autonomy-foundation rollout runtime-enforcement CI-emulator lane to execute inside the
+  autonomy Docker runtime.
 - Hardened tox for monorepo Docker matrix execution by disabling package build in `testenv`.
 - Added config-layout enforcement to reject deprecated `.txt` config files under
   `.config/tooling/agents/automation`.
@@ -48,7 +49,8 @@ ssot_refs: []
 
 ## Risks
 
-- Low: P4 now depends on the autonomy runtime container entrypoint availability.
+- Low: runtime-enforcement lane now depends on the autonomy runtime container entrypoint
+  availability.
 - Low: tox packaging behavior changed to command-only execution (expected for monorepo root).
 
 ---

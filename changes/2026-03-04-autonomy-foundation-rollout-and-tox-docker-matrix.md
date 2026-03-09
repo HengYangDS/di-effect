@@ -1,12 +1,12 @@
 ---
-id: CHG-20260304-p0-p6-rollout-and-tox-docker-matrix
+id: CHG-20260304-autonomy-foundation-rollout-and-tox-docker-matrix
 status: accepted
 owner: unassigned
 date: 2026-03-04
 summary: Add maintenance utilities and documentation for autonomy foundation rollout execution, host runtime residue.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 
@@ -40,7 +40,7 @@ Key outcomes:
 - `tests/unit/scripts/test_cleanup_host_runtime_residue.py`
 - `tests/unit/scripts/test_run_autonomy_foundation_rollout.py`
 - `tests/unit/scripts/test_run_tox_docker_matrix.py`
-- `docs/ssot/guides/reference/16_P0_P6_ROLLOUT.md`
+- `docs/ssot/guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT.md`
 - `docs/ssot/guides/reference/README.md`
 - `tools/README.md`
 - `tools/autonomy/README.md`

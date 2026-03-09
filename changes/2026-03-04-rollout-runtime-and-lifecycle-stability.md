@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Fixed Windows task inspection/disable flows to avoid path resolution side effects when platform simulation is used in tests.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 
@@ -16,8 +16,8 @@ ssot_refs: []
 
 - Fixed Windows task inspection/disable flows to avoid path resolution side effects
   when platform simulation is used in tests.
-- Hardened P0~P6 rollout P4 CI-emulator command by pinning Docker Compose project name so
-  the correct runtime service is targeted.
+- Hardened autonomy-foundation rollout runtime-enforcement CI-emulator command by pinning Docker
+  Compose project name so the correct runtime service is targeted.
 - Stabilized process lifecycle test behavior under coverage/site initialization by launching
   the child interpreter with `-S`.
 - Reformatted the `just`/CI runbook markdown to satisfy `mdformat` policy checks.

@@ -1,20 +1,20 @@
 ---
-id: CHG-20260305-format-governance-rollout-phase1
+id: CHG-20260305-format-governance-rollout-foundation-stage
 status: accepted
 owner: unassigned
 date: 2026-03-05
-summary: Implemented stage-1 CI policy for format selection:.
+summary: Implemented foundation-stage CI policy for format selection.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 
-# Format Governance Rollout Phase 1
+# Format Governance Rollout Foundation Stage
 
 ## Summary
 
-- Implemented stage-1 CI policy for format selection:
+- Implemented foundation-stage CI policy for format selection:
   - changed-file checks are blocking;
   - full-repo scan runs in warning-only mode.
 - Added exception registry (`.config/tooling/repo/format_exceptions.toml`) with owner/reason/expiry.
@@ -77,8 +77,9 @@ ssot_refs: []
 
 ## Migration Notes
 
-- Phase-1 default: keep `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=0`.
-- Phase-2 cutover: set `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=1` once warnings are burned down.
+- Foundation stage default: keep `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=0`.
+- Strict stage cutover: set `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=1` once warnings are burned
+  down.
 
 ---
 

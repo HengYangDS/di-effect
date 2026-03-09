@@ -1,28 +1,25 @@
 ---
-id: CHG-20260305-governance-p6-p10-rollout-hardening
+id: CHG-20260305-governance-runtime-rollout-hardening
 status: accepted
 owner: unassigned
 date: 2026-03-05
 summary: Pushed existing governance externalization commit to remote branch.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 
-# 2026-03-05 Governance P6-P10 Rollout Hardening
+# 2026-03-05 Governance Runtime Rollout Hardening
 
 ## Summary
 
 - Pushed existing governance externalization commit to remote branch.
-- Landed P6-P10 follow-up automation for weekly governance reporting,
+- Landed governance-runtime follow-up automation for weekly governance reporting,
   section scaffolding, mapping generation, and governance scorecards.
 - Added py36 changed-only fast gate support and rollout lane integration.
 
-
 **From Scope:**
-
-
 
 - New policy files:
   - `.config/tooling/repo/governance_reporting.toml`
@@ -36,7 +33,7 @@ ssot_refs: []
   - `scripts/generate/generate_governance_mapping.py`
   - `scripts/maintenance/generate_governance_scorecard.py`
 - Updated orchestration:
-  - `justfile` P6/P9/P10 lanes and quality-gate recipes.
+  - `justfile` governance rollout lanes and quality-gate recipes.
   - `scripts/maintenance/run_autonomy_full_rollout.py`
   - `scripts/run/run_policy.py`
 

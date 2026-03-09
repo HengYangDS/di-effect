@@ -426,7 +426,7 @@ All Docs
    ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/06_5_LIFECYCLE_PROTOCOL
    ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/07_6_ENHANCED_ERROR_DIAGNOSTICS
    ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/08_7_COMPLETENESS_CHECKS
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_P2_13
+   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS
    ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/10_NEXT_STEPS
    ../ssot/core/05/01_IMPLEMENTATION_GUIDE
    ../ssot/core/05/02_PHASE1_MVP
@@ -845,7 +845,7 @@ All Docs
    ../ssot/guides/reference/13_FORMAT_SELECTION_GUIDE
    ../ssot/guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE
    ../ssot/guides/reference/15_HAOS_DECP_UNIFIED
-   ../ssot/guides/reference/16_P0_P6_ROLLOUT
+   ../ssot/guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT
    ../ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL
    ../ssot/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF
    ../ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP
@@ -945,11 +945,29 @@ All Docs
    ../ssot/planning/00/05_ECOSYSTEM_PLAN_APPENDIX
    ../ssot/planning/01/01_IR_EXECUTION_PLAN
    ../ssot/planning/01/01_IR_EXECUTION_PLAN/01_1_EXECUTIVE_SUMMARY_AND_GOALS
-   ../ssot/planning/01/01_IR_EXECUTION_PLAN/02_2_PHASE_PLAN_MONTH_1
-   ../ssot/planning/01/01_IR_EXECUTION_PLAN/03_3_PHASE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT
    ../ssot/planning/01/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION
-   ../ssot/planning/01/01_IR_EXECUTION_PLAN/05_5_PHASE_2_6_DETAILED_PLAN
-   ../ssot/planning/01/01_IR_EXECUTION_PLAN/06_6_PHASE_2_6_EXECUTION_BREAKDOWN
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN
    ../ssot/planning/01/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING
    ../ssot/planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES
+   ../ssot/planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK
+   ../ssot/planning/02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL
+   ../ssot/planning/02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE
+   ../ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT
+   ../ssot/planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX
+   ../ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP
+   ../ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN
+   ../ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK
+   ../ssot/planning/02/README
+   ../ssot/planning/02/authority_lock_gitlab_single_master_plan
+   ../ssot/planning/02/cutover_stage_orchestration_protocol
+   ../ssot/planning/02/provider_authority_acceptance_gate_catalog
+   ../ssot/planning/02/provider_readiness_boundary_productionization_plan
    ../ssot/planning/README
+   ../us-equity-stat-arb/US_EQUITY_STAT_ARB_EXECUTION_PLAN_CN
+   ../us-equity-stat-arb/US_EQUITY_STAT_ARB_MASTER_DOC_CN
+   ../us-equity-stat-arb/US_EQUITY_STAT_ARB_PLANNING_BRIEF_CN
+   ../us-equity-stat-arb/US_EQUITY_STAT_ARB_REPORT_CN
+   ../us-equity-stat-arb/data-subproject/US_EQUITY_STAT_ARB_DATA_SUBPROJECT_CN
