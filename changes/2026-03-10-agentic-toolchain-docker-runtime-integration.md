@@ -70,6 +70,8 @@ gate contract checks.
   - SpecFact adapter (`di-effect-agentic-specfact:local`)
 - Removed external agentic CLI payload from autonomy runtime image to enforce runtime boundary
   separation.
+- Removed autonomy-runtime coupling from agentic stack (`tools/autonomy/scripts` reuse and
+  autonomy-specific compose environment keys).
 - Added optional SpecFact install adapter via `DI_EFFECT_SPECFACT_PIP_REF`.
 - Added runtime contract check:
   `python -m scripts.checks.check_agentic_toolchain_runtime`.

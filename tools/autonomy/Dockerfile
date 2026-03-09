@@ -7,7 +7,6 @@ ARG GITLAB_CI_LOCAL_VERSION=4.66.0
 ARG DOCKER_CLI_VERSION=27.5.1
 ARG BUN_VERSION=1.2.4
 ARG VALE_VERSION=3.9.5
-ARG SPECFACT_PIP_REF=
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -65,8 +64,7 @@ WORKDIR /workspace
 COPY .config/requirements/requirements-dev.txt /tmp/requirements-dev.txt
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r /tmp/requirements-dev.txt \
-    && pip install --no-cache-dir pre-commit \
-    && if [ -n "${SPECFACT_PIP_REF}" ]; then pip install --no-cache-dir "${SPECFACT_PIP_REF}"; fi
+    && pip install --no-cache-dir pre-commit
 
 COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts
 RUN chmod +x /opt/di-effect/tools/autonomy/scripts/*.sh \

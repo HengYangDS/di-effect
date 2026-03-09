@@ -99,3 +99,35 @@ def test_collect_issues_detects_missing_tool_tokens(tmp_path: Path):
     assert any('agentic-speckitty' in issue for issue in issues)
     assert any('task-master-ai' in issue for issue in issues)
     assert any('spec-kitty-cli' in issue for issue in issues)
+
+
+def test_collect_issues_detects_forbidden_coupling_tokens(tmp_path: Path):
+    _write_runtime_contract_files(tmp_path)
+    dockerfile = tmp_path / 'tools/agentic/Dockerfile'
+    dockerfile.write_text(
+        (
+            'FROM python:3.12-slim AS agentic-openspec\n'
+            'FROM agentic-openspec AS agentic-taskmaster\n'
+            'FROM agentic-taskmaster AS agentic-speckitty\n'
+            'FROM agentic-speckitty AS agentic-specfact\n'
+            'RUN npm i -g @fission-ai/openspec task-master-ai\n'
+            'RUN pip install spec-kitty-cli\n'
+            'COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts\n'
+        ),
+        encoding='utf-8',
+    )
+    compose = tmp_path / 'tools/agentic/docker-compose.agentic-tools.yml'
+    compose.write_text(
+        (
+            'services:\n'
+            '  openspec:\n'
+            '    image: di-effect-agentic-openspec:local\n'
+            '    build:\n'
+            '      target: agentic-openspec\n'
+            'environment:\n'
+            '  AUTONOMY_REPO_ROOT: /workspace\n'
+        ),
+        encoding='utf-8',
+    )
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('forbidden token' in issue for issue in issues)

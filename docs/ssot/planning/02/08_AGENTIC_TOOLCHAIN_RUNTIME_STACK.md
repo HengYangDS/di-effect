@@ -27,6 +27,7 @@ tool-selection narrative.
   - `di-effect-agentic-specfact:local`
 - Environment source: `.config/env/tools/.env.tools.local`
 - Boundary rule: autonomy runtime image and agentic toolchain images are decoupled.
+- Guard rule: agentic runtime must not import autonomy scripts or autonomy-only compose env keys.
 
 ---
 

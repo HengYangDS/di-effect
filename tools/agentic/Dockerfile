@@ -20,14 +20,9 @@ RUN apt-get update \
 RUN useradd --create-home --shell /bin/bash app
 WORKDIR /workspace
 
-COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts
-RUN chmod +x /opt/di-effect/tools/autonomy/scripts/*.sh
-
-ENV PATH="/opt/di-effect/tools/autonomy/scripts:${PATH}"
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-ENTRYPOINT ["/opt/di-effect/tools/autonomy/scripts/entrypoint.sh"]
 CMD ["sleep", "infinity"]
 
 FROM agentic-base AS agentic-openspec

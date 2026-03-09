@@ -15,7 +15,6 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 - Installed type gates in image (via dev requirements): `mypy` + `ty`.
 - Dedicated external tool runtime images are defined in `tools/agentic/`; autonomy runtime
   remains focused on scheduler and gate execution.
-- Optional SpecFact adapter install is supported with `SPECFACT_PIP_REF` build arg.
 - Runtime entrypoint can auto-start Temporal stack and enforce Temporal doctor before scheduler
   loop when temporal primary dispatch is enabled.
 

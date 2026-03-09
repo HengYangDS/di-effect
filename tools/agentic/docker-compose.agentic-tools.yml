@@ -4,10 +4,8 @@ x-agentic-common: &agentic-common
   init: true
   working_dir: /workspace
   environment:
-    AUTONOMY_REPO_ROOT: /workspace
     PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
     DI_EFFECT_RUNTIME_SCOPE: docker
-    DI_EFFECT_IN_DOCKER_GATE: "1"
   volumes:
   - ../../:/workspace
 

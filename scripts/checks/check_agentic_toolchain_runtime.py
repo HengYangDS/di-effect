@@ -38,6 +38,11 @@ REQUIRED_DOCKERFILE_TOKENS = (
     'spec-kitty-cli',
 )
 
+FORBIDDEN_DOCKERFILE_TOKENS = (
+    'tools/autonomy/scripts',
+    'entrypoint.sh',
+)
+
 REQUIRED_COMPOSE_TOKENS = (
     'services:',
     'openspec:',
@@ -52,6 +57,11 @@ REQUIRED_COMPOSE_TOKENS = (
     'target: agentic-taskmaster',
     'target: agentic-speckitty',
     'target: agentic-specfact',
+)
+
+FORBIDDEN_COMPOSE_TOKENS = (
+    'AUTONOMY_REPO_ROOT',
+    'DI_EFFECT_IN_DOCKER_GATE',
 )
 
 REQUIRED_ENV_KEYS = (
@@ -82,6 +92,11 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
         for token in REQUIRED_DOCKERFILE_TOKENS:
             if token not in dockerfile_text:
                 issues.append('tools/agentic/Dockerfile missing required token: {0}'.format(token))
+        for token in FORBIDDEN_DOCKERFILE_TOKENS:
+            if token in dockerfile_text:
+                issues.append(
+                    'tools/agentic/Dockerfile contains forbidden token: {0}'.format(token)
+                )
 
     compose_path = root / 'tools/agentic/docker-compose.agentic-tools.yml'
     if compose_path.is_file():
@@ -90,6 +105,13 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
             if token not in compose_text:
                 issues.append(
                     'tools/agentic/docker-compose.agentic-tools.yml missing token: {0}'.format(
+                        token
+                    )
+                )
+        for token in FORBIDDEN_COMPOSE_TOKENS:
+            if token in compose_text:
+                issues.append(
+                    'tools/agentic/docker-compose.agentic-tools.yml contains forbidden token: {0}'.format(
                         token
                     )
                 )
