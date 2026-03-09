@@ -1,4 +1,4 @@
-# REGISTRY - Document Registry (SSOT)
+﻿# REGISTRY - Document Registry (SSOT)
 
 - **Last Updated**: 2026-03-08
 - **Status**: Active
@@ -781,10 +781,11 @@ Rules:
 | DOC-PLAN-040 | planning/02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md                                   | Template | Active | Checkpoint log template                         |
 | DOC-PLAN-041 | planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md                           | Plan     | Active | Final full-picture operating blueprint          |
 | DOC-PLAN-042 | planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md                        | Plan     | Active | Tool ownership and replacement matrix           |
-| DOC-PLAN-043 | planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md                                   | Plan     | Active | Unattended end-to-end phase roadmap             |
-| DOC-PLAN-044 | planning/02/07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md                         | Plan     | Active | P1 provider-boundary productionization contract |
-| DOC-PLAN-045 | planning/02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md                             | Plan     | Active | P2 single-master control-plane lock contract    |
-| DOC-PLAN-046 | planning/02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md                                       | Plan     | Active | Unified P1/P2 gate catalog and evidence rules   |
+| DOC-PLAN-043 | planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md                                   | Plan     | Active | Unattended end-to-end stage roadmap             |
+| DOC-PLAN-044 | planning/02/provider_readiness_boundary_productionization_plan.md                         | Plan     | Active | Provider-readiness boundary productionization contract |
+| DOC-PLAN-045 | planning/02/authority_lock_gitlab_single_master_plan.md                             | Plan     | Active | Authority-lock single-master control-plane contract    |
+| DOC-PLAN-046 | planning/02/provider_authority_acceptance_gate_catalog.md                           | Plan     | Active | Unified provider-authority gate catalog and evidence rules |
+| DOC-PLAN-047 | planning/02/cutover_stage_orchestration_protocol.md                               | Spec     | Active | Semantic unattended stage orchestration protocol           |
 
 ---
 
@@ -792,7 +793,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| 4.4     | 2026-03-08 | Add P1/P2 phase implementation plans and gate catalog under planning/02.                                              |
+| 4.4     | 2026-03-08 | Add provider-authority stage implementation plans and gate catalog under planning/02.                                  |
 | 4.3     | 2026-03-08 | Add full-picture blueprint, toolchain replacement matrix, and unattended execution full roadmap under planning/02.    |
 | 4.2     | 2026-03-08 | Add enterprise cutover planning and cross-dialog continuity protocol templates.                                       |
 | 4.1     | 2026-03-01 | Split IR execution plan into section files; register new planning section docs.                                       |
@@ -822,3 +823,5 @@ Rules:
 | 0.3     | 2026-02-14 | Update tooling/metadata docs and refresh registry timestamp                                                           |
 | 0.2     | 2026-02-08 | Align registry statuses with document metadata                                                                        |
 | 0.1     | 2026-02-03 | Initial registry baseline                                                                                             |
+
+
