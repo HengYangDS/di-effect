@@ -5,8 +5,6 @@ Usage: python -m scripts.maintenance.plan_ty_debt_waves [--check]
 Boundary: reads ty baseline artifact and writes planning reports only.
 """
 
-from __future__ import annotations
-
 # ============================================================================
 # Imports
 # ============================================================================

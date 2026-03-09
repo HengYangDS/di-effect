@@ -41,6 +41,8 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 - `scripts/maintenance/manage_temporal_schedules.py`
 - `scripts/maintenance/manage_autonomy_service.py`
 - `scripts/maintenance/manage_autonomy_runtime.py`
+- `scripts/maintenance/plan_ty_debt_waves.py`
+- `scripts/run/run_markdown_format.py`
 - `tools/autonomy/docker-compose.autonomy-dev.yml`
 - `tools/autonomy/scripts/run_scheduler.sh`
 - `.config/env/tools/.env.tools.example`
@@ -49,6 +51,7 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 - `docs/ssot/guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT.md`
 - `justfile`
 - `tests/unit/scripts/`
+- `tests/unit/scripts/test_check_spec_deltas.py`
 
 ---
 
@@ -79,6 +82,7 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_no_shims_or_deprecated --full-scope --exclude-tests`
+- `python -m scripts.checks.check_py36_compat`
 - `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --env-file .config/env/tools/.env.tools.local`
 
 ---

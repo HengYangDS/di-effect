@@ -11,7 +11,9 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
+from typing import Match
 from typing import Optional
+from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -399,11 +401,11 @@ def _resolve_codeformatters(opts: dict) -> List[str]:
     return list(opts['codeformatters'])
 
 
-def _protect_math_blocks(markdown: str) -> tuple[str, List[str]]:
+def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
     """Protect $$...$$ math blocks from mdformat escaping."""
     blocks: List[str] = []
 
-    def _replace(match: re.Match[str]) -> str:
+    def _replace(match: Match[str]) -> str:
         idx = len(blocks)
         blocks.append(match.group(0))
         return '@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx)
