@@ -1,4 +1,4 @@
-"""Execute autonomy full rollout lanes and emit a consolidated report."""
+"""Execute autonomy full stage lanes and emit a consolidated report."""
 
 # ============================================================================
 # Imports
@@ -43,7 +43,7 @@ _AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run autonomy full rollout lanes.', add_completion=False)
+app = typer.Typer(help='Run autonomy full stage lanes.', add_completion=False)
 
 
 @app.command()
@@ -52,7 +52,7 @@ def run(
     fast: bool = typer.Option(
         _DEFAULTS.fast,
         '--fast',
-        help='Use lighter commands for heavy phases.',
+        help='Use lighter commands for heavy stages.',
     ),
     fail_fast: bool = typer.Option(
         _DEFAULTS.fail_fast,
@@ -91,20 +91,20 @@ def run(
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Execute rollout phases and write report."""
+    """Execute rollout stages and write report."""
     root = repo_root()
-    commands = _phase_commands(fast=bool(args.fast))
+    commands = _stage_commands(fast=bool(args.fast))
     records: List[Dict[str, object]] = []
     for row in commands:
-        phase = str(row['phase'])
+        stage = str(row['stage'])
         label = str(row['label'])
         command = list(row['command'])
-        emit_line('Running {0}: {1}'.format(phase, label))
+        emit_line('Running {0}: {1}'.format(stage, label))
         result = run_command(command, cwd=root, capture_output=True, check=False)
         exit_code = int(result.returncode)
         records.append(
             {
-                'phase': phase,
+                'stage': stage,
                 'label': label,
                 'command': command,
                 'exit_code': exit_code,
@@ -134,8 +134,8 @@ def _run(args: SimpleNamespace) -> int:
     return 0 if not failed else 1
 
 
-def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
-    """Return autonomy full rollout command sequence."""
+def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
+    """Return autonomy full rollout stage sequence."""
     python = sys.executable
     compose_exec_runtime = [
         'docker',
@@ -203,23 +203,23 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
         '--max-sources',
         '5' if fast else '20',
     ]
-    base = _base_commands(
+    base = _base_stage_commands(
         runtime_matrix_command=runtime_matrix_command, tox_matrix_command=tox_matrix_command
     )
     return [
         *base,
         {
-            'phase': 'agent_planning',
+            'stage': 'agent_planning',
             'label': 'single-agent scout lane',
-            'command': _single_agent_phase_command(python=python, phase='scout', fast=fast),
+            'command': _single_agent_stage_command(python=python, stage='scout', fast=fast),
         },
         {
-            'phase': 'agent_planning',
+            'stage': 'agent_planning',
             'label': 'single-agent architect lane',
-            'command': _single_agent_phase_command(python=python, phase='architect', fast=fast),
+            'command': _single_agent_stage_command(python=python, stage='architect', fast=fast),
         },
         {
-            'phase': 'runtime_hardening',
+            'stage': 'runtime_hardening',
             'label': 'runtime doctor strict',
             'command': [
                 python,
@@ -237,52 +237,52 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'runtime_hardening',
+            'stage': 'runtime_hardening',
             'label': 'process lifecycle audit strict',
             'command': [python, '-m', 'scripts.maintenance.audit_process_lifecycle', '--strict'],
         },
         {
-            'phase': 'format_governance',
+            'stage': 'format_governance',
             'label': 'format selection policy check',
             'command': [python, '-m', 'scripts.checks.check_format_selection'],
         },
         {
-            'phase': 'format_governance',
+            'stage': 'format_governance',
             'label': 'governance mapping sync',
             'command': [python, '-m', 'scripts.generate.generate_governance_mapping'],
         },
         {
-            'phase': 'format_governance',
+            'stage': 'format_governance',
             'label': 'governance scorecard update',
             'command': [python, '-m', 'scripts.maintenance.generate_governance_scorecard'],
         },
         {
-            'phase': 'format_governance',
+            'stage': 'format_governance',
             'label': 'shim and deprecated surface check',
             'command': [python, '-m', 'scripts.checks.check_no_shims_or_deprecated'],
         },
         {
-            'phase': 'ci_parity',
+            'stage': 'ci_parity',
             'label': 'py36 compatibility fast gate',
             'command': [python, '-m', 'scripts.checks.check_py36_compat', '--changed-only'],
         },
         {
-            'phase': 'ci_parity',
+            'stage': 'ci_parity',
             'label': 'ci pipeline parity lane',
             'command': ci_parity_pipeline,
         },
         {
-            'phase': 'memory_learning',
+            'stage': 'memory_learning',
             'label': 'ingest external knowledge',
             'command': memory_ingest_command,
         },
         {
-            'phase': 'memory_learning',
+            'stage': 'memory_learning',
             'label': 'maintain autonomy memory',
             'command': [python, '-m', 'scripts.maintenance.maintain_autonomy_memory'],
         },
         {
-            'phase': 'memory_learning',
+            'stage': 'memory_learning',
             'label': 'tune skill sync policy',
             'command': [
                 python,
@@ -293,7 +293,7 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'task_sync',
+            'stage': 'task_sync',
             'label': 'sync refactor tasks',
             'command': [
                 python,
@@ -303,17 +303,17 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'task_sync',
+            'stage': 'task_sync',
             'label': 'sync skill evolution tasks',
             'command': [python, '-m', 'scripts.maintenance.sync_skill_evolution_tasks', '--apply'],
         },
         {
-            'phase': 'convergence',
+            'stage': 'convergence',
             'label': 'convergence diff validation',
             'command': convergence_diff_validation,
         },
         {
-            'phase': 'convergence',
+            'stage': 'convergence',
             'label': 'collaboration hardening gate',
             'command': [
                 python,
@@ -324,21 +324,21 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'convergence',
+            'stage': 'convergence',
             'label': 'final policy gate',
             'command': [python, '-m', 'scripts.run.run_policy'],
         },
     ]
 
 
-def _base_commands(
+def _base_stage_commands(
     *, runtime_matrix_command: Sequence[str], tox_matrix_command: Sequence[str]
 ) -> List[Dict[str, object]]:
     """Return shared autonomy foundation command set."""
     python = sys.executable
     return [
         {
-            'phase': 'baseline',
+            'stage': 'baseline',
             'label': 'docker runtime doctor',
             'command': [
                 python,
@@ -355,17 +355,17 @@ def _base_commands(
             ],
         },
         {
-            'phase': 'opportunity_discovery',
+            'stage': 'opportunity_discovery',
             'label': 'discover refactor opportunities',
             'command': [python, '-m', 'scripts.maintenance.discover_refactor_opportunities'],
         },
         {
-            'phase': 'opportunity_discovery',
+            'stage': 'opportunity_discovery',
             'label': 'discover skill opportunities',
             'command': [python, '-m', 'scripts.maintenance.discover_skill_opportunities'],
         },
         {
-            'phase': 'refactor_sync',
+            'stage': 'refactor_sync',
             'label': 'sync refactor tasks',
             'command': [
                 python,
@@ -375,27 +375,27 @@ def _base_commands(
             ],
         },
         {
-            'phase': 'architecture',
+            'stage': 'architecture',
             'label': 'build repo graph index',
             'command': [python, '-m', 'scripts.maintenance.build_repo_graph_index'],
         },
         {
-            'phase': 'architecture',
+            'stage': 'architecture',
             'label': 'generate abstraction recommendations',
             'command': [python, '-m', 'scripts.maintenance.generate_abstraction_recommendations'],
         },
         {
-            'phase': 'runtime_matrix',
+            'stage': 'runtime_matrix',
             'label': 'run CI emulators matrix',
             'command': list(runtime_matrix_command),
         },
         {
-            'phase': 'runtime_matrix',
+            'stage': 'runtime_matrix',
             'label': 'run tox docker matrix',
             'command': list(tox_matrix_command),
         },
         {
-            'phase': 'learning_loop',
+            'stage': 'learning_loop',
             'label': 'tune skill opportunity weights',
             'command': [
                 python,
@@ -406,12 +406,12 @@ def _base_commands(
             ],
         },
         {
-            'phase': 'learning_loop',
+            'stage': 'learning_loop',
             'label': 'sync skill evolution tasks',
             'command': [python, '-m', 'scripts.maintenance.sync_skill_evolution_tasks', '--apply'],
         },
         {
-            'phase': 'governance_consistency',
+            'stage': 'governance_consistency',
             'label': 'collaboration health gate',
             'command': [
                 python,
@@ -422,7 +422,7 @@ def _base_commands(
             ],
         },
         {
-            'phase': 'governance_consistency',
+            'stage': 'governance_consistency',
             'label': 'section header scaffolding (changed)',
             'command': [
                 python,
@@ -432,7 +432,7 @@ def _base_commands(
             ],
         },
         {
-            'phase': 'governance_consistency',
+            'stage': 'governance_consistency',
             'label': 'governance weekly report',
             'command': [
                 python,
@@ -441,7 +441,7 @@ def _base_commands(
             ],
         },
         {
-            'phase': 'governance_consistency',
+            'stage': 'governance_consistency',
             'label': 'governance scorecard report',
             'command': [
                 python,
@@ -450,14 +450,14 @@ def _base_commands(
             ],
         },
         {
-            'phase': 'governance_consistency',
+            'stage': 'governance_consistency',
             'label': 'policy gate',
             'command': [python, '-m', 'scripts.run.run_policy'],
         },
     ]
 
 
-def _single_agent_phase_command(*, python: str, phase: str, fast: bool) -> List[str]:
+def _single_agent_stage_command(*, python: str, stage: str, fast: bool) -> List[str]:
     """Build single-agent role command."""
     return [
         python,
@@ -465,8 +465,8 @@ def _single_agent_phase_command(*, python: str, phase: str, fast: bool) -> List[
         'scripts.maintenance.run_single_agent_orchestrator',
         '--profile',
         'daily' if fast else 'weekly',
-        '--phase',
-        phase,
+        '--stage',
+        stage,
         '--verify-mode',
         'fast' if fast else 'full',
     ]

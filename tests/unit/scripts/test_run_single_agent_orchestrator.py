@@ -18,8 +18,8 @@ from scripts.maintenance import run_single_agent_orchestrator as orchestrator
 # ============================================================================
 
 
-def test_validate_args_rejects_invalid_phase():
-    args = SimpleNamespace(profile='daily', phase='invalid', verify_mode='fast')
+def test_validate_args_rejects_invalid_stage():
+    args = SimpleNamespace(profile='daily', stage='invalid', verify_mode='fast')
     with pytest.raises(typer.BadParameter):
         orchestrator._validate_args(args)  # noqa: SLF001
 
@@ -224,7 +224,7 @@ def test_run_cycle_emits_reports(monkeypatch, tmp_path: Path):
     )
     args = SimpleNamespace(
         profile='daily',
-        phase='full',
+        stage='full',
         verify_mode='fast',
         artifact_root='var/artifacts/autonomy',
         decision_specs_path='var/artifacts/autonomy/decision_specs.json',

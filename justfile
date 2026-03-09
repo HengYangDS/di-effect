@@ -658,8 +658,8 @@ rollout-autonomy-foundation:
 # ==============================================================================
 rollout-autonomy-agent-planning:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --phase scout --verify-mode fast"
-    just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --phase architect --verify-mode fast"
+    just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --stage scout --verify-mode fast"
+    just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --stage architect --verify-mode fast"
 
 rollout-autonomy-runtime-hardening:
     just autonomy-doctor

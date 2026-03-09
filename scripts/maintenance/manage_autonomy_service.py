@@ -73,7 +73,7 @@ _DEFAULTS = SimpleNamespace(
     schedule_prefix=manage_temporal_schedules._DEFAULTS.schedule_prefix,
     temporal_jobs=manage_temporal_schedules._DEFAULTS.temporal_jobs,
     profile=manage_temporal_schedules._DEFAULTS.profile,
-    cycle_phase=manage_temporal_schedules._DEFAULTS.cycle_phase,
+    cycle_stage=manage_temporal_schedules._DEFAULTS.cycle_stage,
     verify_mode=manage_temporal_schedules._DEFAULTS.verify_mode,
     cycle_dry_run=manage_temporal_schedules._DEFAULTS.cycle_dry_run,
     interval_minutes=manage_temporal_schedules._DEFAULTS.interval_minutes,
@@ -93,7 +93,7 @@ _DEFAULTS = SimpleNamespace(
     strict_audit=False,
     cleanup_mcp=False,
     force=True,
-    scheduler_args='--profile daily --cycle-phase full --verify-mode fast',
+    scheduler_args='--profile daily --cycle-stage full --verify-mode fast',
     python_executable='',
     platform='auto',
 )
@@ -116,7 +116,7 @@ def run(  # noqa: PLR0913
     schedule_prefix: str = typer.Option(_DEFAULTS.schedule_prefix, '--schedule-prefix'),
     temporal_jobs: str = typer.Option(_DEFAULTS.temporal_jobs, '--temporal-jobs'),
     profile: str = typer.Option(_DEFAULTS.profile, '--profile'),
-    cycle_phase: str = typer.Option(_DEFAULTS.cycle_phase, '--cycle-phase'),
+    cycle_stage: str = typer.Option(_DEFAULTS.cycle_stage, '--cycle-stage'),
     verify_mode: str = typer.Option(_DEFAULTS.verify_mode, '--verify-mode'),
     cycle_dry_run: bool = typer.Option(_DEFAULTS.cycle_dry_run, '--cycle-dry-run'),
     interval_minutes: int = typer.Option(_DEFAULTS.interval_minutes, '--interval-minutes', min=1),
@@ -200,7 +200,7 @@ def run(  # noqa: PLR0913
         schedule_prefix=schedule_prefix,
         temporal_jobs=temporal_jobs,
         profile=profile,
-        cycle_phase=cycle_phase,
+        cycle_stage=cycle_stage,
         verify_mode=verify_mode,
         cycle_dry_run=cycle_dry_run,
         interval_minutes=interval_minutes,
@@ -369,7 +369,7 @@ def _run_temporal_action(
     temporal_args.schedule_prefix = str(args.schedule_prefix)
     temporal_args.temporal_jobs = str(args.temporal_jobs)
     temporal_args.profile = str(args.profile)
-    temporal_args.cycle_phase = str(args.cycle_phase)
+    temporal_args.cycle_stage = str(args.cycle_stage)
     temporal_args.verify_mode = str(args.verify_mode)
     temporal_args.cycle_dry_run = bool(args.cycle_dry_run)
     temporal_args.interval_minutes = int(args.interval_minutes)

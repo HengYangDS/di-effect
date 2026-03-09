@@ -122,7 +122,7 @@ Canonical scheduler command:
 
 ```bash
 python -m scripts.maintenance.manage_temporal_schedules apply \
-  --profile daily --cycle-phase full --verify-mode fast
+  --profile daily --cycle-stage full --verify-mode fast
 ```
 
 Policy note:
@@ -287,7 +287,7 @@ Required artifacts (under `var/evidence/<tag>/`):
 - Scaffold helper: `python -m scripts.maintenance.scaffold_creative_mode --evidence-tag <tag>`.
 - Optional template (non-SSOT): `docs/research/creative_mode_template.md`.
 
-Execution phases:
+Execution stages:
 
 - Divergent: explore 2-3 alternatives within scope; no SSOT edits yet.
 - Convergent: select one option, update SSOT/ADR first when contracts change, then implement.

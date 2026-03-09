@@ -66,7 +66,7 @@ _DEFAULTS = SimpleNamespace(
     exclusive=True,
     build=False,
     docker_timeout_seconds=60,
-    scheduler_args='--profile daily --cycle-phase full --verify-mode fast',
+    scheduler_args='--profile daily --cycle-stage full --verify-mode fast',
     python_executable='',
     platform='auto',
 )

@@ -11,10 +11,10 @@ from scripts.maintenance import run_autonomy_full_rollout
 # ============================================================================
 
 
-def test_phase_commands_include_all_autonomy_full_phase_labels():
-    commands = run_autonomy_full_rollout._phase_commands(fast=False)  # noqa: SLF001
-    phases = {str(row['phase']) for row in commands}
-    assert phases == {
+def test_stage_commands_include_all_autonomy_full_stage_labels():
+    commands = run_autonomy_full_rollout._stage_commands(fast=False)  # noqa: SLF001
+    stages = {str(row['stage']) for row in commands}
+    assert stages == {
         'baseline',
         'opportunity_discovery',
         'refactor_sync',
@@ -33,8 +33,8 @@ def test_phase_commands_include_all_autonomy_full_phase_labels():
     assert any(row['label'] == 'ci pipeline parity lane' for row in commands)
 
 
-def test_phase_commands_fast_uses_lightweight_controls():
-    commands = run_autonomy_full_rollout._phase_commands(fast=True)  # noqa: SLF001
+def test_stage_commands_fast_uses_lightweight_controls():
+    commands = run_autonomy_full_rollout._stage_commands(fast=True)  # noqa: SLF001
     doctor_row = next(row for row in commands if row['label'] == 'docker runtime doctor')
     doctor_strict_row = next(row for row in commands if row['label'] == 'runtime doctor strict')
     ci_row = next(row for row in commands if row['label'] == 'ci pipeline parity lane')

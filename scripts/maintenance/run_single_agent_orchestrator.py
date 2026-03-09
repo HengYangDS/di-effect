@@ -37,13 +37,13 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_PROFILES = {'daily', 'weekly', 'full'}
 VALID_VERIFY_MODES = {'fast', 'full'}
-VALID_PHASES = {'full', 'scout', 'architect', 'executor', 'verifier', 'governor', 'curator'}
+VALID_STAGES = {'full', 'scout', 'architect', 'executor', 'verifier', 'governor', 'curator'}
 ROLE_SEQUENCE = ('scout', 'architect', 'executor', 'verifier', 'governor', 'curator')
 MAX_OUTPUT_CHARS = 4000
 
 _DEFAULTS = SimpleNamespace(
     profile='daily',
-    phase='full',
+    stage='full',
     verify_mode='fast',
     artifact_root='var/artifacts/autonomy',
     decision_specs_path='var/artifacts/autonomy/decision_specs.json',
@@ -83,10 +83,10 @@ def run(  # noqa: PLR0913
         '--profile',
         help='Autonomy profile: daily, weekly, or full.',
     ),
-    phase: str = typer.Option(
-        _DEFAULTS.phase,
-        '--phase',
-        help='Execution phase: full|scout|architect|executor|verifier|governor|curator.',
+    stage: str = typer.Option(
+        _DEFAULTS.stage,
+        '--stage',
+        help='Execution stage: full|scout|architect|executor|verifier|governor|curator.',
     ),
     verify_mode: str = typer.Option(
         _DEFAULTS.verify_mode,
@@ -132,7 +132,7 @@ def run(  # noqa: PLR0913
         _DEFAULTS.max_decisions,
         '--max-decisions',
         min=1,
-        help='Maximum decision specs generated during architect phase.',
+        help='Maximum decision specs generated during architect stage.',
     ),
     max_changed_files: int = typer.Option(
         _DEFAULTS.max_changed_files,
@@ -177,12 +177,12 @@ def run(  # noqa: PLR0913
     continue_on_failure: bool = typer.Option(
         _DEFAULTS.continue_on_failure,
         '--continue-on-failure/--stop-on-failure',
-        help='Continue remaining phases when one role fails.',
+        help='Continue remaining stages when one role fails.',
     ),
     commit: bool = typer.Option(
         _DEFAULTS.commit,
         '--commit',
-        help='Forward commit option to autonomous evolve executor phase.',
+        help='Forward commit option to autonomous evolve executor stage.',
     ),
     commit_message: str = typer.Option(
         _DEFAULTS.commit_message,
@@ -212,7 +212,7 @@ def run(  # noqa: PLR0913
     """Run a role-based autonomy cycle."""
     args = SimpleNamespace(
         profile=profile,
-        phase=phase,
+        stage=stage,
         verify_mode=verify_mode,
         artifact_root=artifact_root,
         decision_specs_path=decision_specs_path,
@@ -258,10 +258,10 @@ def _validate_args(args: SimpleNamespace) -> None:
     profile = str(args.profile).strip().lower()
     if profile not in VALID_PROFILES:
         raise typer.BadParameter('profile must be daily, weekly, or full.')
-    phase = str(args.phase).strip().lower()
-    if phase not in VALID_PHASES:
+    stage = str(args.stage).strip().lower()
+    if stage not in VALID_STAGES:
         raise typer.BadParameter(
-            'phase must be one of full, scout, architect, executor, verifier, governor, curator.'
+            'stage must be one of full, scout, architect, executor, verifier, governor, curator.'
         )
     verify_mode = str(args.verify_mode).strip().lower()
     if verify_mode not in VALID_VERIFY_MODES:
@@ -275,7 +275,7 @@ def _run_cycle(args: SimpleNamespace) -> int:
     cycle_id = 'single_agent_{0}'.format(_utc_compact())
     baseline_changed = _git_status_paths(root)
     baseline_diff_stats = _git_diff_numstat(root)
-    selected_roles = _resolve_roles(str(args.phase).strip().lower())
+    selected_roles = _resolve_roles(str(args.stage).strip().lower())
     artifact_root = resolve_repo_path(root, args.artifact_root)
     artifact_root.mkdir(parents=True, exist_ok=True)
     decision_specs_path = resolve_repo_path(root, args.decision_specs_path)
@@ -348,7 +348,7 @@ def _run_cycle(args: SimpleNamespace) -> int:
         'started_at': start_ts,
         'finished_at': _utc_now(),
         'profile': context['profile'],
-        'phase': str(args.phase).strip().lower(),
+        'stage': str(args.stage).strip().lower(),
         'verify_mode': context['verify_mode'],
         'roles': role_records,
         'baseline_changed_files': baseline_changed,
@@ -371,11 +371,11 @@ def _run_cycle(args: SimpleNamespace) -> int:
     return exit_code
 
 
-def _resolve_roles(phase: str) -> List[str]:
-    """Resolve execution role list from phase selector."""
-    if phase == 'full':
+def _resolve_roles(stage: str) -> List[str]:
+    """Resolve execution role list from stage selector."""
+    if stage == 'full':
         return list(ROLE_SEQUENCE)
-    return [phase]
+    return [stage]
 
 
 def _role_scout(context: Dict[str, object]) -> Dict[str, object]:

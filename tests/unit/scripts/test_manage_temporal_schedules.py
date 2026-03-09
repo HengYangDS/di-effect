@@ -90,3 +90,11 @@ def test_build_temporal_schedule_sets_workflow_id():
     spec = {'job_name': 'dirty_poll', 'every_minutes': 10, 'command': ['python', '-m', 'x']}
     schedule = module._build_temporal_schedule(args=args, spec=spec)  # noqa: SLF001
     assert schedule.action.id == 'di-effect-autonomy-dirty-poll-workflow'
+
+
+def test_build_cycle_command_uses_stage_flag():
+    args = _args(cycle_stage='architect')
+    command = module._build_cycle_command(args)  # noqa: SLF001
+    assert '--stage' in command
+    assert '--phase' not in command
+    assert 'architect' in command

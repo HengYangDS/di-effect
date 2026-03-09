@@ -89,18 +89,18 @@ def _run(args: SimpleNamespace) -> int:
     """Execute governance cycle and write report."""
     root = repo_root()
     profile = _normalize_profile(str(args.profile))
-    commands = _phase_commands(profile=profile)
+    commands = _stage_commands(profile=profile)
     records: List[Dict[str, object]] = []
     for row in commands:
-        phase = str(row['phase'])
+        stage = str(row['stage'])
         label = str(row['label'])
         command = list(row['command'])
-        emit_line('Running {0}: {1}'.format(phase, label))
+        emit_line('Running {0}: {1}'.format(stage, label))
         result = run_command(command, cwd=root, capture_output=True, check=False)
         exit_code = int(result.returncode)
         records.append(
             {
-                'phase': phase,
+                'stage': stage,
                 'label': label,
                 'command': command,
                 'exit_code': exit_code,
@@ -132,12 +132,12 @@ def _run(args: SimpleNamespace) -> int:
     return 0 if not failed else 1
 
 
-def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
+def _stage_commands(*, profile: str) -> List[Dict[str, object]]:
     """Return temporal governance cycle command sequence."""
     python = sys.executable
     commands: List[Dict[str, object]] = [
         {
-            'phase': 'governance_bootstrap',
+            'stage': 'governance_bootstrap',
             'label': 'start autonomy runtime',
             'command': [
                 python,
@@ -149,24 +149,24 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'governance_bootstrap',
+            'stage': 'governance_bootstrap',
             'label': 'check temporal runtime governance',
             'command': _gate_ci_exec(
                 ['python', '-m', 'scripts.checks.check_temporal_runtime_governance']
             ),
         },
         {
-            'phase': 'governance_bootstrap',
+            'stage': 'governance_bootstrap',
             'label': 'check execution boundary',
             'command': _gate_ci_exec(['python', '-m', 'scripts.checks.check_execution_boundary']),
         },
         {
-            'phase': 'governance_bootstrap',
+            'stage': 'governance_bootstrap',
             'label': 'check spec delta',
             'command': _gate_ci_exec(['python', '-m', 'scripts.checks.check_spec_deltas']),
         },
         {
-            'phase': 'runtime_resilience',
+            'stage': 'runtime_resilience',
             'label': 'recover autonomy runtime',
             'command': [
                 python,
@@ -183,7 +183,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'runtime_resilience',
+            'stage': 'runtime_resilience',
             'label': 'doctor autonomy runtime',
             'command': [
                 python,
@@ -201,7 +201,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'temporal_capacity',
+            'stage': 'temporal_capacity',
             'label': 'doctor temporal runtime',
             'command': [
                 python,
@@ -218,7 +218,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'temporal_capacity',
+            'stage': 'temporal_capacity',
             'label': 'generate temporal capacity report',
             'command': [
                 python,
@@ -228,7 +228,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'observability',
+            'stage': 'observability',
             'label': 'capture runtime process inventory',
             'command': [
                 python,
@@ -238,7 +238,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'governance_reporting',
+            'stage': 'governance_reporting',
             'label': 'generate governance weekly report',
             'command': [
                 python,
@@ -247,7 +247,7 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
             ],
         },
         {
-            'phase': 'governance_reporting',
+            'stage': 'governance_reporting',
             'label': 'generate governance scorecard',
             'command': [
                 python,
@@ -259,10 +259,10 @@ def _phase_commands(*, profile: str) -> List[Dict[str, object]]:
     if profile == 'monthly':
         commands.insert(
             -2,
-            {
-                'phase': 'observability',
-                'label': 'audit process lifecycle strict',
-                'command': [
+                {
+                    'stage': 'observability',
+                    'label': 'audit process lifecycle strict',
+                    'command': [
                     python,
                     '-m',
                     'scripts.maintenance.audit_process_lifecycle',

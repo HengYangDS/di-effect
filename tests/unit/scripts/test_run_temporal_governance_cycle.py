@@ -11,10 +11,10 @@ from scripts.maintenance import run_temporal_governance_cycle as module
 # ============================================================================
 
 
-def test_phase_commands_cover_temporal_governance_cycle_phases_for_unattended_profile():
-    commands = module._phase_commands(profile='unattended')  # noqa: SLF001
-    phases = {str(row['phase']) for row in commands}
-    assert phases == {
+def test_stage_commands_cover_temporal_governance_cycle_stages_for_unattended_profile():
+    commands = module._stage_commands(profile='unattended')  # noqa: SLF001
+    stages = {str(row['stage']) for row in commands}
+    assert stages == {
         'governance_bootstrap',
         'runtime_resilience',
         'temporal_capacity',
@@ -26,8 +26,8 @@ def test_phase_commands_cover_temporal_governance_cycle_phases_for_unattended_pr
     assert any(row['label'] == 'capture runtime process inventory' for row in commands)
 
 
-def test_phase_commands_monthly_includes_process_audit_and_boundary_checks():
-    commands = module._phase_commands(profile='monthly')  # noqa: SLF001
+def test_stage_commands_monthly_includes_process_audit_and_boundary_checks():
+    commands = module._stage_commands(profile='monthly')  # noqa: SLF001
     audit_row = next(row for row in commands if row['label'] == 'audit process lifecycle strict')
     boundary_row = next(row for row in commands if row['label'] == 'check execution boundary')
     spec_row = next(row for row in commands if row['label'] == 'check spec delta')

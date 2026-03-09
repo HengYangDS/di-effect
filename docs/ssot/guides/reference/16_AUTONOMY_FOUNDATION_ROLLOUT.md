@@ -16,7 +16,7 @@ governed, Docker-only, continuously improving system.
 
 ---
 
-## Phase Lanes
+## Stage Lanes
 
 Baseline and Guardrails:
 
@@ -81,7 +81,7 @@ Governance Consistency:
 
 ## Unified Execution
 
-Run all phases sequentially:
+Run all stages sequentially:
 
 ```bash
 just rollout-autonomy-foundation
