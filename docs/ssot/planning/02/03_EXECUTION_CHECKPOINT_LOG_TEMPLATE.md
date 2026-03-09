@@ -1,7 +1,7 @@
 # Execution Checkpoint Log Template
 
 - **Status**: Active
-- **Last Updated**: 2026-03-08
+- **Last Updated**: 2026-03-09
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -22,7 +22,7 @@ Checkpoint: <checkpoint-id>
 - Timestamp: <UTC ISO8601>
 - Owner: <login-or-team>
 - Branch: <branch-name>
-- Phase: <phase-id>
+- Stage: <stage-id>
 - Status: <green|yellow|red>
 
 ## Work Ledger

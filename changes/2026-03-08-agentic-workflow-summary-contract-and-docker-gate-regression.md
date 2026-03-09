@@ -8,8 +8,8 @@ links:
   spec: specs/0008-provider-boundary-and-control-plane-lock.md
   decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md
-  - docs/ssot/planning/02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md
+  - docs/ssot/planning/02/authority_lock_gitlab_single_master_plan.md
+  - docs/ssot/planning/02/provider_authority_acceptance_gate_catalog.md
 ---
 
 # Agentic Workflow Summary Contract And Docker Gate Regression
@@ -38,8 +38,8 @@ Add a dedicated summary-contract check for `agentic-workflow-summary.json` and w
 - `tests/unit/scripts/test_check_agentic_workflow_summary_contract.py`
 - `tests/unit/scripts/test_run_policy.py`
 - `tests/unit/scripts/test_run_ci_pipeline.py`
-- `docs/ssot/planning/02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md`
-- `docs/ssot/planning/02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md`
+- `docs/ssot/planning/02/authority_lock_gitlab_single_master_plan.md`
+- `docs/ssot/planning/02/provider_authority_acceptance_gate_catalog.md`
 
 ---
 

@@ -1,100 +1,85 @@
 ---
-id: CHG-20260308-p1-p2-doc-first-implementation-pack
+id: CHG-20260308-provider-readiness-authority-lock-doc-first-implementation-pack
 status: draft
 owner: architecture-committee
 date: 2026-03-08
-summary: Publish the docs-first P1/P2 implementation pack with provider-boundary and single-master control-plane lock contracts.
+summary: Publish the docs-first provider-authority implementation pack with provider boundary and single-master control-plane lock contracts.
 links:
-  decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
   spec: specs/0008-provider-boundary-and-control-plane-lock.md
+  decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md
-  - docs/ssot/planning/02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md
-  - docs/ssot/planning/02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
+  - docs/ssot/planning/02/provider_readiness_boundary_productionization_plan.md
+  - docs/ssot/planning/02/authority_lock_gitlab_single_master_plan.md
+  - docs/ssot/planning/02/provider_authority_acceptance_gate_catalog.md
 ---
 
-# P1/P2 Docs-First Implementation Pack
+# Provider-Authority Docs-First Implementation Pack
 
 ---
 
 ## Summary
 
-This change publishes the phase-ready documentation baseline for P1 and P2 so unattended execution
-can proceed with explicit gates, objective evidence requirements, and recoverable checkpoints.
+This change publishes the execution-ready documentation baseline for stages `provider_readiness` and `authority_lock` so unattended cutover can proceed with objective gates and recovery rules.
 
 ---
 
 ## Why
 
-- P1 and P2 require sharper contracts than high-level roadmap statements.
-- Provider boundary and single-master lock must be auditable before further runtime/code rollout.
-- Cross-dialog execution requires durable phase evidence and stop conditions.
+- Provider and authority cutover need sharper contracts than high-level roadmap statements.
+- Cross-dialog execution requires durable stage evidence and stop conditions.
+- OpenSpec and SSOT must expose one consistent contract before runtime rollout.
 
 ---
 
 ## Impacted Modules
 
-- `specs/`
-- `decisions/`
-- `changes/`
-- `docs/ssot/planning/02/`
-- `docs/ssot/REGISTRY.md`
-- `docs/ssot/_meta/registry.toml`
+- `specs/0008-provider-boundary-and-control-plane-lock.md`
+- `decisions/0007-provider-boundary-and-single-master-enforcement.md`
+- `docs/ssot/planning/02/provider_readiness_boundary_productionization_plan.md`
+- `docs/ssot/planning/02/authority_lock_gitlab_single_master_plan.md`
+- `docs/ssot/planning/02/provider_authority_acceptance_gate_catalog.md`
 
 ---
 
 ## Spec Delta
 
-- Adds `SPEC-0008` with P1/P2 phase contracts, interfaces, and acceptance criteria.
-- Adds `DEC-0007` to formalize provider-boundary and single-master enforcement.
-- Adds three SSOT planning docs for P1 execution, P2 execution, and gate catalog.
+- Adds `SPEC-0008` with provider-authority stage contracts, interfaces, and acceptance criteria.
+- Adds `DEC-0007` decision baseline for provider boundary and single-master lock.
+- Adds three SSOT planning docs for provider readiness, authority lock, and shared gate catalog.
+- Aligns roadmap references so execution artifacts can be validated without hidden chat context.
 
 ---
 
 ## Risks
 
-- Inconsistent adoption can create divergence between roadmap intent and phase execution.
-- If gate evidence is incomplete, phase closure quality will degrade.
+- Inconsistent adoption can create divergence between roadmap intent and execution gates.
+- If gate evidence is incomplete, stage closure quality degrades.
 
 ---
 
 ## Validation
 
-- `python -m scripts.checks.check_doc_registry`
-- `python -m scripts.checks.check_markdown_structure`
 - `python -m scripts.checks.check_spec_deltas`
-- `python -m scripts.checks.check_policy_ssot_guard`
-- `python -m scripts.run.run_doc_checks_fast`
-
----
-
-## Migration Notes
-
-- This is a docs-first baseline and does not yet declare P1/P2 phase completion.
-- Subsequent implementation/code work must link back to this change package.
-
----
-
-## Evidence
-
-- New OpenSpec artifacts:
-  - `specs/0008-provider-boundary-and-control-plane-lock.md`
-  - `decisions/0007-provider-boundary-and-single-master-enforcement.md`
-  - `changes/2026-03-08-p1-p2-doc-first-implementation-pack.md`
-- New SSOT planning artifacts:
-  - `docs/ssot/planning/02/07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md`
-  - `docs/ssot/planning/02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md`
-  - `docs/ssot/planning/02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md`
-- Updated indexes/registry:
-  - `docs/ssot/planning/02/README.md`
-  - `docs/ssot/planning/README.md`
-  - `docs/ssot/REGISTRY.md`
-  - `docs/ssot/_meta/registry.toml`
+- `python -m scripts.checks.check_doc_registry`
+- `python -m scripts.docs.generate_ssot_views --check`
 
 ---
 
 ## Rollback
 
 - Revert this change set as one unit.
-- Do not partially retain registry entries without corresponding documents.
+- Restore previous planning references if the new contract set is rejected.
+
+---
+
+## Migration Notes
+
+- This is a docs-first baseline and does not yet declare provider-authority stage completion.
+- Runtime enforcement and gate automation must land in follow-up implementation changes.
+
+---
+
+## Evidence
+
+- Registry and spec-delta checks pass with updated references.
+- New planning documents are linked in spec and decision metadata.

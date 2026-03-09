@@ -1,7 +1,7 @@
 # Enterprise Agentic Full Picture Blueprint
 
 - **Status**: Active
-- **Last Updated**: 2026-03-08
+- **Last Updated**: 2026-03-09
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -10,16 +10,14 @@
 
 ## Purpose
 
-Define the complete end-state architecture for enterprise internal human plus multi-agent
-collaboration, with OpenSpec as design truth, GitLab-first work control, and Docker-first runtime.
+Define the complete end-state architecture for enterprise internal human plus multi-agent collaboration, with OpenSpec as design truth, GitLab-first work control, and Docker-first runtime.
 
 ---
 
 ## Scope
 
 - Repository-level governance and execution model.
-- Tool-role boundaries for OpenSpec, SpecKit, SpecFact, SpecKitty, TaskMaster AI, and provider
-  adapters.
+- Tool-role boundaries for OpenSpec, SpecKit, SpecFact, SpecKitty, TaskMaster AI, and provider adapters.
 - Non-negotiable policy gates for no-legacy, no-dual-master operation.
 
 ---
@@ -88,7 +86,7 @@ collaboration, with OpenSpec as design truth, GitLab-first work control, and Doc
 ## Mandatory Automation Set
 
 - `python scripts/run/run_work_tracking_provider.py --provider <name> [--require-ready]`
-- `python scripts/ops/capture_rollout_checkpoint.py --phase <phase> --next-action "<action>"`
+- `python scripts/ops/capture_rollout_checkpoint.py --stage <stage-id> --next-action "<action>"`
 - `python scripts/run/run_agentic_workflow.py --mcp-profile <profile> --work-provider <provider>`
 - `python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile <profile> --work-provider <provider>`
 
@@ -96,7 +94,7 @@ collaboration, with OpenSpec as design truth, GitLab-first work control, and Doc
 
 ## Acceptance Criteria
 
-- A new session can recover current phase, blockers, and next action in under 10 minutes.
+- A new session can recover current stage, blockers, and next action in under 10 minutes.
 - OpenSpec, GitLab-first work items, and evidence links stay bidirectionally traceable.
 - Provider mismatch and unready provider states are blocked by preflight policy.
 - Docker-first gate path is the only accepted release-critical route.
@@ -106,6 +104,4 @@ collaboration, with OpenSpec as design truth, GitLab-first work control, and Doc
 
 ## Exit Condition
 
-This blueprint is complete only when every phase in
-`06_UNATTENDED_EXECUTION_FULL_ROADMAP.md` is closed with evidence and no compatibility residue
-remains.
+This blueprint is complete only when every stage in `06_UNATTENDED_EXECUTION_FULL_ROADMAP.md` is closed with evidence and no compatibility residue remains.

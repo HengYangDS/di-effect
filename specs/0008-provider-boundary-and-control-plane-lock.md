@@ -3,14 +3,14 @@ id: SPEC-0008-provider-boundary-and-control-plane-lock
 status: draft
 owner: architecture-committee
 date: 2026-03-08
-summary: Define P1/P2 execution contracts for provider boundary productionization and GitLab-first single-master control-plane lock.
+summary: Define provider-readiness and authority-lock execution contracts for provider boundary productionization and GitLab-first single-master control.
 links:
   decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
-  change: changes/2026-03-08-p1-p2-doc-first-implementation-pack.md
+  change: changes/2026-03-08-provider-readiness-authority-lock-doc-first-implementation-pack.md
 ssot_refs:
-  - docs/ssot/planning/02/07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md
-  - docs/ssot/planning/02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md
-  - docs/ssot/planning/02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md
+  - docs/ssot/planning/02/provider_readiness_boundary_productionization_plan.md
+  - docs/ssot/planning/02/authority_lock_gitlab_single_master_plan.md
+  - docs/ssot/planning/02/provider_authority_acceptance_gate_catalog.md
   - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
 ---
 
@@ -20,33 +20,32 @@ ssot_refs:
 
 ## Summary
 
-This spec defines the execution contract for P1 and P2. P1 productionizes provider boundary
-runtime behavior. P2 locks control-plane ownership to GitLab-first single-master mode.
+This spec defines execution contracts for stages `provider_readiness` and `authority_lock`.
+`provider_readiness` productionizes provider boundary runtime behavior.
+`authority_lock` enforces GitLab-first single-master control-plane ownership.
 
 ---
 
 ## Context
 
-The repository already has baseline design and roadmap docs, but phase-level contracts need sharper
-acceptance gates and adapter boundaries so unattended execution does not regress into dual-master
-or hidden-state operation.
+The repository already has baseline design and roadmap docs, but stage-level contracts need sharper acceptance gates and adapter boundaries so unattended execution does not regress into dual-master or hidden-state operation.
 
 ---
 
 ## Goals
 
-- Make provider policy and runtime behavior deterministic in P1.
-- Enforce single-master control-plane ownership in P2.
+- Make provider policy and runtime behavior deterministic in `provider_readiness`.
+- Enforce single-master control-plane ownership in `authority_lock`.
 - Keep YouTrack and TaskMaster AI in adapter/orchestration roles only.
-- Require recoverable checkpoint/handoff evidence at phase boundaries.
+- Require recoverable checkpoint/handoff evidence at stage boundaries.
 
 ---
 
 ## Non-Goals
 
-- No replacement of GitLab as authoritative task lifecycle source in P2.
+- No replacement of GitLab as authoritative task lifecycle source in `authority_lock`.
 - No IDE-specific workflow logic as source of truth.
-- No dual-master write path retained after P2 closure.
+- No dual-master write path retained after authority-lock closure.
 
 ---
 
@@ -54,8 +53,8 @@ or hidden-state operation.
 
 - Policy and runtime contracts for provider selection and readiness.
 - Adapter boundary contracts for YouTrack and TaskMaster AI.
-- Gate catalog, stop conditions, and evidence requirements for P1/P2.
-- OpenSpec and SSOT synchronization for all phase evidence.
+- Gate catalog, stop conditions, and evidence requirements for provider-authority stages.
+- OpenSpec and SSOT synchronization for all stage evidence.
 
 ---
 
@@ -67,18 +66,18 @@ or hidden-state operation.
   - `require_ready(provider_state) -> ok | failure(reason_code)`
 - `ControlPlaneLock` contract:
   - `assert_single_master(snapshot) -> pass | dual_master_violation`
-- `PhaseCheckpoint` contract:
-  - `capture(phase, gate_results, next_action) -> checkpoint_id`
+- `StageCheckpoint` contract:
+  - `capture(stage, gate_results, next_action) -> checkpoint_id`
 
 ---
 
 ## Data Contracts
 
-- P1 checkpoint must include:
+- Provider-readiness checkpoint must include:
   - active provider, profile, readiness result
   - failed/blocked combinations with reason codes
   - gate evidence links
-- P2 checkpoint must include:
+- Authority-lock checkpoint must include:
   - authoritative master id
   - adapter mode report for YouTrack and TaskMaster AI
   - dual-master sentinel report with unresolved count
@@ -112,32 +111,31 @@ or hidden-state operation.
 
 ## Acceptance Criteria
 
-- All P1 gates in the gate catalog pass with reproducible evidence.
-- All P2 gates in the gate catalog pass with zero unresolved dual-master findings.
+- All provider-readiness gates in the catalog pass with reproducible evidence.
+- All authority-lock gates in the catalog pass with zero unresolved dual-master findings.
 - GitLab is enforced as single master in runtime and policy checks.
 - YouTrack and TaskMaster AI operate only in allowed adapter/orchestrator roles.
-- Phase checkpoints restore context without hidden chat memory.
+- Stage checkpoints restore context without hidden chat memory.
 
 ---
 
 ## Validation
 
 - `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready`
-- `python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab`
-  `--profile standard`
+- `python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard`
 - `python scripts/checks/check_policy_ssot_guard.py`
-- `python scripts/ops/capture_rollout_checkpoint.py --phase P1 --next-action "p2 gates"`
-- `python scripts/ops/capture_rollout_checkpoint.py --phase P2 --next-action "p3 gates"`
+- `python scripts/ops/capture_rollout_checkpoint.py --stage provider_readiness --next-action "advance to authority_lock"`
+- `python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-action "advance to runtime_enforcement"`
 
 ---
 
 ## Rollout
 
-1. Publish P1/P2 companion docs and gate catalog.
-1. Apply provider boundary runtime checks (P1).
-1. Activate single-master lock and dual-master sentinel (P2).
-1. Record checkpoints and close phase evidence loops.
-1. Advance to P3 only after full P1/P2 gate pass.
+1. Publish provider-authority companion docs and gate catalog.
+1. Apply provider boundary runtime checks (`provider_readiness`).
+1. Activate single-master lock and dual-master sentinel (`authority_lock`).
+1. Record checkpoints and close stage evidence loops.
+1. Advance to `runtime_enforcement` only after full provider-authority gate pass.
 
 ---
 
@@ -145,13 +143,13 @@ or hidden-state operation.
 
 - Should YouTrack adapter synchronization default to read-only or controlled write-back mode?
 - What is the strict timeout and retry policy for provider-readiness preflight in unattended runs?
-- Which sentinel signal should be considered fatal versus warning during early P2 pilot windows?
+- Which sentinel signal should be considered fatal versus warning during early authority-lock pilots?
 
 ---
 
 ## SpecKit Checkpoints
 
-- Intake: confirm P1/P2 phase boundaries and success metrics.
+- Intake: confirm provider-authority stage boundaries and success metrics.
 - Shape: define provider/runtime/control-plane contracts and evidence requirements.
 - Validate: execute gate catalog and checkpoint restoration simulation.
-- Deliver: publish OpenSpec deltas and close P1/P2 readiness baseline.
+- Deliver: publish OpenSpec deltas and close provider-authority readiness baseline.

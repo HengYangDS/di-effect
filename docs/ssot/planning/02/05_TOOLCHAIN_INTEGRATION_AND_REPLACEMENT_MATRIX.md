@@ -1,7 +1,7 @@
 # Toolchain Integration and Replacement Matrix
 
 - **Status**: Active
-- **Last Updated**: 2026-03-08
+- **Last Updated**: 2026-03-09
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -10,8 +10,7 @@
 
 ## Purpose
 
-Provide one explicit selection and replacement matrix so the team can reuse mature ecosystem tools
-without creating project-local wheel reinvention.
+Provide one explicit selection and replacement matrix so the team can reuse mature ecosystem tools without creating project-local wheel reinvention.
 
 ---
 
@@ -54,7 +53,7 @@ without creating project-local wheel reinvention.
 
 1. Record replacement proposal in OpenSpec change note.
 1. Define objective success criteria and migration rollback criteria.
-1. Run dual evaluation in a bounded pilot phase.
+1. Run dual evaluation in a bounded pilot stage.
 1. Publish evidence and architecture decision update.
 1. Remove superseded path entirely after acceptance.
 

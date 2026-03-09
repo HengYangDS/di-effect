@@ -1,94 +1,82 @@
 ---
-id: CHG-20260309-p0-p7-strict-lane-readiness-hardening
+id: CHG-20260309-cutover-stage-strict-lane-readiness-hardening
 status: draft
 owner: architecture-committee
 date: 2026-03-09
-summary: Harden strict P0-P7 rollout by fixing DocOS registry drift, reducing legacy-marker false positives, and adding env-file preloading for provider readiness gates.
+summary: Harden strict cutover-stage rollout by fixing DocOS registry drift, reducing legacy-marker false positives, and adding env-file preloading for provider readiness gates.
 links:
   spec: specs/0008-provider-boundary-and-control-plane-lock.md
   decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
-  - docs/ssot/planning/02/10_P0_P7_AUTONOMOUS_ORCHESTRATION_PROTOCOL.md
+  - docs/ssot/planning/02/cutover_stage_orchestration_protocol.md
 ---
 
-# P0-P7 Strict Lane Readiness Hardening
+# Cutover-Stage Strict Lane Readiness Hardening
 
 ---
 
 ## Summary
 
-Close strict-lane operational gaps discovered during unattended rollout execution:
-
-- sync DocOS registry state to remove P4 batch drift failures;
-- run strict P6 legacy marker checks in full scope without scanning tests fixtures;
-- preload rollout commands from a canonical env file path to support provider readiness gates.
+Harden strict cutover-stage execution by removing false-positive blockers and making provider gate environment loading deterministic.
 
 ---
 
 ## Why
 
-- Strict lane cannot be considered production-ready if it fails on known false positives.
-- GitLab-first provider gates need deterministic env loading in unattended runs.
-- DocOS check mode must run against current registry state in strict orchestration.
+- Strict lanes must produce stable evidence before unattended long runs.
+- Provider readiness checks need deterministic env sourcing in automation shells.
+- Legacy marker checks should fail on real residue, not fixture noise.
 
 ---
 
 ## Impacted Modules
 
-- `scripts/maintenance/run_p0_p7_rollout.py`
+- `scripts/maintenance/run_cutover_stage_rollout.py`
 - `scripts/checks/check_no_shims_or_deprecated.py`
-- `.config/env/tools/.env.tools.example`
-- `.config/env/tools/README.md`
-- `docs/ssot/_meta/registry.toml`
-- `tests/unit/scripts/test_run_p0_p7_rollout.py`
+- `docs/ssot/planning/02/cutover_stage_orchestration_protocol.md`
+- `tests/unit/scripts/test_run_cutover_stage_rollout.py`
 
 ---
 
 ## Spec Delta
 
-- Add `--env-file`/`--no-env-file` support to the P0-P7 rollout runner.
-- Preload rollout subprocess environment from `.config/env/tools/.env.tools.local`.
-- Keep strict P6 semantics as full-scope while excluding tests fixture noise.
-- Refresh DocOS registry snapshot to satisfy strict batch checks.
-- Publish GitLab provider env requirements in tooling env templates/docs.
+- Add `--env-file` and `--no-env-file` support to the cutover-stage runner.
+- Keep strict `legacy_erasure` semantics as full-scope while excluding test fixtures.
+- Keep `docs_governance` DocOS lane warn-only in fast mode and strict in full mode.
+- Align report output to `var/artifacts/autonomy/cutover_stage_rollout_report.json`.
 
 ---
 
 ## Risks
 
-- Provider readiness still requires real GitLab credentials; placeholders are insufficient for
-  real API operations.
-- Registry refresh can create merge pressure when concurrent doc migrations are active.
+- Strict lane can expose pre-existing environment drift and fail earlier than previous ad hoc runs.
+- Env-file preload can hide missing host env configuration if operators rely on implicit defaults.
 
 ---
 
 ## Validation
 
-- `pytest --no-cov -q tests/unit/scripts/test_run_p0_p7_rollout.py`
-- `pytest --no-cov -q tests/unit/scripts/test_check_no_shims_or_deprecated.py`
-- `python -m scripts.checks.check_no_shims_or_deprecated --full-scope --exclude-tests`
-- `python -m scripts.run.run_docos_rollout --mode check --from batch-00 --to batch-06 --continue-on-error`
-- `python -m scripts.maintenance.run_p0_p7_rollout --keep-going`
+- `pytest --no-cov -q tests/unit/scripts/test_run_cutover_stage_rollout.py`
+- `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going`
 
 ---
 
 ## Rollback
 
-- Revert this change note and associated code/doc updates as one change set.
-- Restore previous P6 command options and rollout env behavior.
+- Revert this change set as one unit.
+- Remove env-file preload flags from the runner.
+- Restore prior strict-lane command options.
 
 ---
 
 ## Migration Notes
 
-- For strict unattended runs, populate:
-  `DI_EFFECT_GITLAB_URL`, `DI_EFFECT_GITLAB_TOKEN`, `DI_EFFECT_GITLAB_PROJECT_ID`
-  in `.config/env/tools/.env.tools.local` (or pass `--env-file`).
+- Replace strict rollout invocations with `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going` during diagnostics.
+- Use `--no-env-file` only when environment values are managed by the calling runtime.
 
 ---
 
 ## Evidence
 
-- `var/artifacts/autonomy/p0_p7_rollout_report.json`
-- `var/reports/docos/batch-*.json`
+- Strict lane runner report under `var/artifacts/autonomy/cutover_stage_rollout_report.json`.
+- Provider readiness failure output when required GitLab env vars are absent.

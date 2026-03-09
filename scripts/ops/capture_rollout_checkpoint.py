@@ -47,7 +47,7 @@ app = typer.Typer(
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    phase: str = typer.Option(..., '--phase', help='Active rollout phase id.'),
+    stage: str = typer.Option(..., '--stage', help='Active rollout stage id.'),
     next_action: str = typer.Option(..., '--next-action', help='Exact next action to execute.'),
     status: str = typer.Option(
         DEFAULT_STATUS,
@@ -120,7 +120,7 @@ def run(  # noqa: PLR0913
 ) -> int:
     """Run checkpoint capture."""
     args = SimpleNamespace(
-        phase=phase,
+        stage=stage,
         next_action=next_action,
         status=status,
         checkpoint_id=checkpoint_id,
@@ -199,7 +199,7 @@ def _build_checkpoint_payload(
             'timestamp': timestamp,
             'owner': owner,
             'branch': branch,
-            'phase': args.phase.strip(),
+            'stage': args.stage.strip(),
             'status': status,
         },
         'work_ledger': {
@@ -227,7 +227,7 @@ def _render_handoff(payload: dict, args: SimpleNamespace) -> str:
         '- **Timestamp**: {0}'.format(metadata.get('timestamp', '')),
         '- **Owner**: {0}'.format(metadata.get('owner', '')),
         '- **Branch**: {0}'.format(metadata.get('branch', '')),
-        '- **Phase**: {0}'.format(metadata.get('phase', '')),
+        '- **Stage**: {0}'.format(metadata.get('stage', '')),
         '- **Status**: {0}'.format(metadata.get('status', '')),
         '',
         '---',

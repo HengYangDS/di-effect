@@ -1,7 +1,7 @@
 # Enterprise Agentic Platform Cutover Playbook
 
 - **Status**: Active
-- **Last Updated**: 2026-03-08
+- **Last Updated**: 2026-03-09
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -10,8 +10,7 @@
 
 ## Purpose
 
-Define the complete implementation route for a Docker-first, GitLab-first, IDE-agnostic operating
-model for human plus multi-agent collaboration.
+Define the complete implementation route for a Docker-first, GitLab-first, IDE-agnostic operating model for human plus multi-agent collaboration.
 
 ---
 
@@ -25,29 +24,31 @@ model for human plus multi-agent collaboration.
 
 ---
 
-## Phase Plan
+## Stage Plan
 
-1. Baseline and freeze.
-1. Provider boundary and task control cutover.
-1. OpenSpec path convergence.
-1. Docs IA and governance hardening.
-1. Docker-first runtime lock.
-1. Legacy sentinel and final cleanup.
-1. Human plus multi-agent production go-live.
+1. Baseline alignment.
+1. Provider readiness.
+1. Authority lock.
+1. Runtime enforcement.
+1. Docs governance.
+1. Drift control.
+1. Legacy erasure.
+1. Operational closeout.
 
 ---
 
-## Deliverables By Phase
+## Deliverables By Stage
 
-| Phase | Deliverables                                      | Acceptance Gate                     |
-| ----- | ------------------------------------------------- | ----------------------------------- |
-| 0     | Baseline inventory, migration manifest, owner map | Manifest approved                   |
-| 1     | `WorkProvider` contract, GitLab provider default  | All task flows resolve via provider |
-| 2     | Unified OpenSpec paths and references             | Legacy OpenSpec paths removed       |
-| 3     | Diataxis-aligned docs and hard contracts          | Docs checks fail on violations      |
-| 4     | Docker-only policy/release runtime                | CI and runbooks use Docker only     |
-| 5     | Legacy sentinel checks and cleanup report         | No banned path or term remains      |
-| 6     | Production operating playbook and role model      | Two pilot epics finish end-to-end   |
+| Stage ID | Deliverables | Acceptance Gate |
+| --- | --- | --- |
+| `baseline_alignment` | Baseline inventory, migration manifest, owner map | Manifest approved |
+| `provider_readiness` | `WorkProvider` contract and readiness preflight | All task flows resolve via provider |
+| `authority_lock` | Single-master control-plane lock and sentinel | No dual-master task source detected |
+| `runtime_enforcement` | Docker-only policy and release runtime | Host bypass blocked for critical flows |
+| `docs_governance` | Docs contracts and runbook synchronization | Docs checks fail on violations |
+| `drift_control` | Drift report pipeline and remediation loop | Drift backlog process is automated |
+| `legacy_erasure` | Legacy path and term cleanup report | Zero unresolved legacy findings |
+| `operational_closeout` | Production operating playbook and closeout pack | Pilot epics finish end-to-end |
 
 ---
 
@@ -65,17 +66,17 @@ model for human plus multi-agent collaboration.
 - [Enterprise Agentic Full Picture Blueprint](04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md)
 - [Toolchain Integration and Replacement Matrix](05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md)
 - [Unattended Execution Full Roadmap](06_UNATTENDED_EXECUTION_FULL_ROADMAP.md)
-- [P1 Provider Boundary Productionization Plan](07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md)
-- [P2 GitLab-First Control Plane Lock Plan](08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md)
-- [P1/P2 Acceptance Gate Catalog](09_P1_P2_ACCEPTANCE_GATE_CATALOG.md)
-- [P0-P7 Autonomous Orchestration Protocol](10_P0_P7_AUTONOMOUS_ORCHESTRATION_PROTOCOL.md)
+- [Provider Readiness Boundary Productionization Plan](provider_readiness_boundary_productionization_plan.md)
+- [Authority Lock GitLab Single-Master Plan](authority_lock_gitlab_single_master_plan.md)
+- [Provider-Authority Acceptance Gate Catalog](provider_authority_acceptance_gate_catalog.md)
+- [Cutover Stage Orchestration Protocol](cutover_stage_orchestration_protocol.md)
 
 ---
 
 ## Minimum Evidence Set
 
 - Cutover decision and spec are published.
-- Rollout checkpoints are captured for every phase.
+- Rollout checkpoints are captured for every stage.
 - Gate logs are attached for each acceptance step.
 - Cleanup report confirms no legacy residue.
 
@@ -84,5 +85,5 @@ model for human plus multi-agent collaboration.
 ## Exit Criteria
 
 - The platform can continue execution across independent chats without losing context.
-- New contributors can recover current phase and next action in less than 10 minutes.
+- New contributors can recover current stage and next action in less than 10 minutes.
 - Policy checks prevent reintroduction of replaced paths or superseded control logic.

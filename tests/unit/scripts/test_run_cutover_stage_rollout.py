@@ -1,4 +1,4 @@
-"""Tests for scripts.maintenance.run_p0_p7_rollout."""
+"""Tests for scripts.maintenance.run_cutover_stage_rollout."""
 
 # ============================================================================
 # Imports
@@ -6,23 +6,32 @@
 
 import os
 
-from scripts.maintenance import run_p0_p7_rollout
+from scripts.maintenance import run_cutover_stage_rollout
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_phase_commands_include_all_p0_p7_phases():
-    commands = run_p0_p7_rollout._phase_commands(fast=False)  # noqa: SLF001
-    phases = {str(row['phase']) for row in commands}
-    assert phases == {'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'}
+def test_stage_commands_include_all_semantic_stages():
+    commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
+    phases = {str(row['stage']) for row in commands}
+    assert phases == {
+        'baseline_alignment',
+        'provider_readiness',
+        'authority_lock',
+        'runtime_enforcement',
+        'docs_governance',
+        'drift_control',
+        'legacy_erasure',
+        'operational_closeout',
+    }
     provider = next(row for row in commands if row['label'] == 'provider boundary gate')
     assert '--require-ready' in provider['command']
 
 
-def test_phase_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection_sentinel():
-    commands = run_p0_p7_rollout._phase_commands(fast=True)  # noqa: SLF001
+def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection_sentinel():
+    commands = run_cutover_stage_rollout._stage_commands(fast=True)  # noqa: SLF001
     provider = next(row for row in commands if row['label'] == 'provider boundary gate')
     host_reject = next(row for row in commands if row['label'] == 'host docker-gate rejection sentinel')
     docos = next(row for row in commands if row['label'] == 'docos rollout check lane')
@@ -33,31 +42,31 @@ def test_phase_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
     assert '--changed-only' in legacy['command']
 
 
-def test_phase_commands_full_uses_full_scope_legacy_marker_gate():
-    commands = run_p0_p7_rollout._phase_commands(fast=False)  # noqa: SLF001
+def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
+    commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
     assert '--full-scope' in legacy['command']
     assert '--exclude-tests' in legacy['command']
 
 
-def test_phase_status_reports_green_and_red():
-    phases = run_p0_p7_rollout._phase_status(  # noqa: SLF001
+def test_stage_status_reports_green_and_red():
+    phases = run_cutover_stage_rollout._stage_status(  # noqa: SLF001
         [
-            {'phase': 'P0', 'ok': True},
-            {'phase': 'P0', 'ok': True},
-            {'phase': 'P1', 'ok': False},
+            {'stage': 'baseline_alignment', 'ok': True},
+            {'stage': 'baseline_alignment', 'ok': True},
+            {'stage': 'provider_readiness', 'ok': False},
         ]
     )
-    assert phases['P0']['status'] == 'green'
-    assert phases['P0']['failed_steps'] == 0
-    assert phases['P1']['status'] == 'red'
-    assert phases['P1']['failed_steps'] == 1
+    assert phases['baseline_alignment']['status'] == 'green'
+    assert phases['baseline_alignment']['failed_steps'] == 0
+    assert phases['provider_readiness']['status'] == 'red'
+    assert phases['provider_readiness']['failed_steps'] == 1
 
 
 def test_build_command_env_loads_env_file(tmp_path):
     env_file = tmp_path / 'rollout.env'
     env_file.write_text('UNIT_TEST_ROLLOUT_ENV=from-file\n', encoding='utf-8')
-    env = run_p0_p7_rollout._build_command_env(  # noqa: SLF001
+    env = run_cutover_stage_rollout._build_command_env(  # noqa: SLF001
         root=tmp_path,
         env_file=str(env_file),
         no_env_file=False,
@@ -71,7 +80,7 @@ def test_build_command_env_skips_env_file_when_disabled(tmp_path):
     previous = os.environ.get('UNIT_TEST_ROLLOUT_ENV')
     try:
         os.environ.pop('UNIT_TEST_ROLLOUT_ENV', None)
-        env = run_p0_p7_rollout._build_command_env(  # noqa: SLF001
+        env = run_cutover_stage_rollout._build_command_env(  # noqa: SLF001
             root=tmp_path,
             env_file=str(env_file),
             no_env_file=True,

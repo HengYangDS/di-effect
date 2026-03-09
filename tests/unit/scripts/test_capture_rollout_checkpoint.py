@@ -23,7 +23,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
     monkeypatch.setattr(module, '_utc_id', lambda: '20260308T120000Z')
     monkeypatch.setattr(module, '_utc_iso', lambda: '2026-03-08T12:00:00Z')
     args = SimpleNamespace(
-        phase='phase-1',
+        stage='provider_readiness',
         next_action='Implement provider boundary',
         status='green',
         checkpoint_id='',
@@ -62,7 +62,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
 
 def test_run_rejects_invalid_status():
     args = SimpleNamespace(
-        phase='phase-1',
+        stage='provider_readiness',
         next_action='x',
         status='unknown',
         checkpoint_id='',

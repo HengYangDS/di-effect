@@ -10,34 +10,31 @@
 
 ## Purpose
 
-Define the complete unattended delivery route from current state to final cutover, with mandatory
-evidence at each stage boundary.
+Define the complete unattended delivery route from current state to final cutover, with mandatory evidence at each stage boundary.
 
 ---
 
-## Phase Ledger
+## Stage Ledger
 
-| Phase | Objective                                      | Mandatory Outputs                                              | Exit Gate                                |
-| ----- | ---------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------- |
-| P0    | OpenSpec and planning baseline convergence     | Finalized spec/decision/change docs, registry sync             | OpenSpec + registry checks pass          |
-| P1    | Provider boundary productionization            | Provider-ready bootstrap/workflow, profile-provider validation | Provider tests + MCP gate checks pass    |
-| P2    | GitLab-first control-plane lock                | Task flows resolved through provider layer                     | No dual-master task source detected      |
-| P3    | Docker-first runtime lock                      | Gate-critical and release-critical flows on Docker path        | Local bypass blocked for critical flows  |
-| P4    | SpecKitty + parallel execution standardization | Work package templates and package-level evidence              | Parallel package isolation checks pass   |
-| P5    | SpecFact drift governance activation           | Drift report pipeline and remediation loop                     | Drift backlog process is automated       |
-| P6    | Legacy sentinel hard cleanup                   | Legacy path/term/command removal report                        | Zero unresolved legacy sentinel findings |
-| P7    | Full-picture operational close                 | Final governance report and runbook closeout                   | End-to-end pilot epics complete          |
+| Stage ID | Objective | Mandatory Outputs | Exit Gate |
+| --- | --- | --- | --- |
+| `baseline_alignment` | OpenSpec and planning baseline convergence | Finalized spec/decision/change docs, registry sync | OpenSpec and registry checks pass |
+| `provider_readiness` | Provider boundary productionization | Provider-ready bootstrap/workflow, profile-provider validation | Provider tests and MCP gate checks pass |
+| `authority_lock` | GitLab-first control-plane lock | Task flows resolved through provider layer | No dual-master task source detected |
+| `runtime_enforcement` | Docker-first runtime lock | Gate-critical and release-critical flows on Docker path | Local bypass blocked for critical flows |
+| `docs_governance` | SpecKitty and docs orchestration readiness | Work package templates and package-level evidence | Package isolation and docs checks pass |
+| `drift_control` | SpecFact drift governance activation | Drift report pipeline and remediation loop | Drift backlog process is automated |
+| `legacy_erasure` | Legacy sentinel hard cleanup | Legacy path/term/command removal report | Zero unresolved legacy sentinel findings |
+| `operational_closeout` | Full-picture operational close | Final governance report and runbook closeout | End-to-end pilot epics complete |
 
 ---
 
-## Phase Companion Documents
+## Stage Companion Documents
 
-- P1:
-  [P1 Provider Boundary Productionization Plan](07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md)
-- P2:
-  [P2 GitLab-First Control Plane Lock Plan](08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md)
-- P1/P2 shared gates:
-  [P1/P2 Acceptance Gate Catalog](09_P1_P2_ACCEPTANCE_GATE_CATALOG.md)
+- `provider_readiness`: [Provider Readiness Boundary Productionization Plan](provider_readiness_boundary_productionization_plan.md)
+- `authority_lock`: [Authority Lock GitLab Single-Master Plan](authority_lock_gitlab_single_master_plan.md)
+- Shared gates: [Provider-Authority Acceptance Gate Catalog](provider_authority_acceptance_gate_catalog.md)
+- Full orchestration: [Cutover Stage Orchestration Protocol](cutover_stage_orchestration_protocol.md)
 
 ---
 
@@ -46,9 +43,9 @@ evidence at each stage boundary.
 1. Refresh provider readiness and MCP profile compatibility.
 1. Run bootstrap dry-run for selected provider and profile.
 1. Run agentic workflow preflight and stage gates.
-1. Capture checkpoint and handoff after each phase movement.
+1. Capture checkpoint and handoff after each stage movement.
 1. Sync runbook inventory and quality inventory artifacts.
-1. Update OpenSpec change evidence and continue to next phase.
+1. Update OpenSpec change evidence and continue to next stage.
 
 ---
 
@@ -64,24 +61,21 @@ Provider-ready precondition for GitLab-first:
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
 python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
-python scripts/ops/capture_rollout_checkpoint.py --phase <phase-id> --next-action "<next-action>"
-python -m scripts.maintenance.run_p0_p7_rollout --fast --env-file .config/env/tools/.env.tools.local
+python scripts/ops/capture_rollout_checkpoint.py --stage <stage-id> --next-action "<next-action>"
+python -m scripts.maintenance.run_cutover_stage_rollout --fast --env-file .config/env/tools/.env.tools.local
 ```
-
-Automation contract:
-[P0-P7 Autonomous Orchestration Protocol](10_P0_P7_AUTONOMOUS_ORCHESTRATION_PROTOCOL.md)
 
 ---
 
 ## Evidence Contract
 
-- Each phase must attach:
+- Each stage must attach:
   - gate results
   - test results
   - OpenSpec references
   - checkpoint and handoff ids
   - rollback hint
-- Missing evidence blocks phase closure.
+- Missing evidence blocks stage closure.
 
 ---
 
@@ -89,15 +83,14 @@ Automation contract:
 
 - Stop on required-step failure unless explicitly configured otherwise with documented reason.
 - On provider mismatch, fail fast and realign profile/provider selection before edits.
-- On unrecoverable gate failure, revert phase-local change set and resume from latest valid
-  checkpoint.
+- On unrecoverable gate failure, revert stage-local change set and resume from latest valid checkpoint.
 
 ---
 
 ## No-Legacy Enforcement
 
 - Legacy paths, terms, and superseded command variants are treated as policy violations.
-- Compatibility shims are prohibited once their replacement phase exits.
+- Compatibility shims are prohibited once their replacement stage exits.
 - Every cleanup action must update OpenSpec change notes and registry references.
 
 ---
@@ -106,8 +99,7 @@ Automation contract:
 
 Roadmap is complete only when:
 
-- phases P0 through P7 are all closed with evidence;
+- all listed stages are closed with evidence;
 - all required checks are green on target branch;
 - no unresolved legacy sentinel findings remain;
 - human and multi-agent operators can recover context without hidden chat memory.
-

@@ -8,9 +8,9 @@ links:
   spec: specs/0008-provider-boundary-and-control-plane-lock.md
   decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/07_P1_PROVIDER_BOUNDARY_PRODUCTIONIZATION_PLAN.md
-  - docs/ssot/planning/02/08_P2_GITLAB_FIRST_CONTROL_PLANE_LOCK_PLAN.md
-  - docs/ssot/planning/02/09_P1_P2_ACCEPTANCE_GATE_CATALOG.md
+  - docs/ssot/planning/02/provider_readiness_boundary_productionization_plan.md
+  - docs/ssot/planning/02/authority_lock_gitlab_single_master_plan.md
+  - docs/ssot/planning/02/provider_authority_acceptance_gate_catalog.md
 ---
 
 # Control-Plane Lock Runtime Enforcement

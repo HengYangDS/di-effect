@@ -8160,16 +8160,16 @@ source_of_truth = true
 notes = "Unattended end-to-end stage roadmap"
 
 [[documents]]
-doc_id = "DOC-PLAN-044"
-path = "planning/02/provider_readiness_boundary_productionization_plan.md"
-title = "Provider Readiness Boundary Productionization Plan"
-type = "plan"
+doc_id = "DOC-PLAN-037"
+path = "planning/02/README.md"
+title = "Enterprise Cutover Planning"
+type = "index"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Provider-readiness boundary productionization contract"
+notes = "Enterprise cutover index"
 
 [[documents]]
 doc_id = "DOC-PLAN-045"
@@ -8184,6 +8184,18 @@ source_of_truth = true
 notes = "Authority-lock single-master control-plane contract"
 
 [[documents]]
+doc_id = "DOC-PLAN-047"
+path = "planning/02/cutover_stage_orchestration_protocol.md"
+title = "Cutover Stage Orchestration Protocol"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Semantic unattended stage orchestration protocol"
+
+[[documents]]
 doc_id = "DOC-PLAN-046"
 path = "planning/02/provider_authority_acceptance_gate_catalog.md"
 title = "Provider-Authority Acceptance Gate Catalog"
@@ -8196,28 +8208,16 @@ source_of_truth = true
 notes = "Unified provider-authority gate catalog and evidence rules"
 
 [[documents]]
-doc_id = "DOC-PLAN-047"
-path = "planning/02/cutover_stage_orchestration_protocol.md"
-title = "Cutover Stage Orchestration Protocol"
-type = "spec"
+doc_id = "DOC-PLAN-044"
+path = "planning/02/provider_readiness_boundary_productionization_plan.md"
+title = "Provider Readiness Boundary Productionization Plan"
+type = "plan"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-037"
-path = "planning/02/README.md"
-title = "Enterprise Cutover Planning"
-type = "index"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Enterprise cutover index"
+notes = "Provider-readiness boundary productionization contract"
 
 [[documents]]
 doc_id = "DOC-PLAN-005"
@@ -8230,4 +8230,3 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
-

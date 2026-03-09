@@ -1,7 +1,7 @@
-# P2 GitLab-First Control Plane Lock Plan
+# Authority Lock GitLab Single-Master Plan
 
 - **Status**: Active
-- **Last Updated**: 2026-03-08
+- **Last Updated**: 2026-03-09
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -10,8 +10,7 @@
 
 ## Purpose
 
-Define the docs-first execution contract for Phase P2: enforce GitLab-first single-master task
-control and remove dual-master ambiguity.
+Define the docs-first execution contract for stage `authority_lock`: enforce GitLab-first single-master task control and remove dual-master ambiguity.
 
 ---
 
@@ -29,21 +28,21 @@ control and remove dual-master ambiguity.
 - GitLab is the only authoritative task lifecycle source.
 - YouTrack may exist only as an adapter/sync surface.
 - TaskMaster AI may orchestrate decomposition/execution, but cannot be task truth.
-- No workflow may write lifecycle state to two masters in one phase.
-- Phase closure is blocked if any dual-master trace remains.
+- No workflow may write lifecycle state to two masters in one stage.
+- Stage closure is blocked if any dual-master trace remains.
 
 ---
 
 ## Deliverables
 
-| Deliverable             | Description                                          | Owner         | Required |
-| ----------------------- | ---------------------------------------------------- | ------------- | -------- |
-| Control Plane Contract  | Written source-of-truth rules and adapter boundaries | Architecture  | Yes      |
-| Dual-Master Sentinel    | Check/report that detects split ownership            | Engineering   | Yes      |
-| Summary Contract Guard  | Check/report that validates workflow lock evidence   | Engineering   | Yes      |
-| Adapter Mode Definition | YouTrack and TaskMaster operating modes              | Architecture  | Yes      |
-| Legacy Cleanup Ledger   | Removed paths, commands, and terms for control plane | PM/Automation | Yes      |
-| Cutover Evidence Pack   | Gate results + migration proof                       | QA            | Yes      |
+| Deliverable | Description | Owner | Required |
+| --- | --- | --- | --- |
+| Control Plane Contract | Written source-of-truth rules and adapter boundaries | Architecture | Yes |
+| Dual-Master Sentinel | Check/report that detects split ownership | Engineering | Yes |
+| Summary Contract Guard | Check/report that validates workflow lock evidence | Engineering | Yes |
+| Adapter Mode Definition | YouTrack and TaskMaster operating modes | Architecture | Yes |
+| Legacy Cleanup Ledger | Removed paths, commands, and terms for control plane | PM/Automation | Yes |
+| Cutover Evidence Pack | Gate results and migration proof | QA | Yes |
 
 ---
 
@@ -55,20 +54,20 @@ control and remove dual-master ambiguity.
 1. Activate dual-master sentinel gate in default pipeline.
 1. Run pilot workflow and confirm GitLab-only lifecycle authority.
 1. Record cleanup ledger and checkpoint/handoff artifacts.
-1. Update OpenSpec evidence and declare P2 closure.
+1. Update OpenSpec evidence and declare `authority_lock` closure.
 
 ---
 
 ## Acceptance Gates
 
-| Gate ID | Gate                   | Pass Condition                                              |
-| ------- | ---------------------- | ----------------------------------------------------------- |
-| P2-G1   | Single-Master Policy   | Policy checks confirm GitLab-first authority                |
-| P2-G2   | Adapter Isolation      | YouTrack/TaskMaster run only in adapter mode                |
-| P2-G3   | Dual-Master Sentinel   | No unresolved dual-master findings                          |
-| P2-G4   | Migration Completeness | Legacy control-plane paths are removed or blocked           |
-| P2-G5   | Recovery Readiness     | Checkpoint/handoff captures cutover state and next actions  |
-| P2-G6   | Summary Contract Guard | Workflow summary lock schema is valid for all evidence runs |
+| Gate ID | Gate | Pass Condition |
+| --- | --- | --- |
+| AL-G1 | Single-Master Policy | Policy checks confirm GitLab-first authority |
+| AL-G2 | Adapter Isolation | YouTrack/TaskMaster run only in adapter mode |
+| AL-G3 | Dual-Master Sentinel | No unresolved dual-master findings |
+| AL-G4 | Migration Completeness | Legacy control-plane paths are removed or blocked |
+| AL-G5 | Recovery Readiness | Checkpoint/handoff captures cutover state and next actions |
+| AL-G6 | Summary Contract Guard | Workflow summary lock schema is valid for all evidence runs |
 
 Mandatory command baseline:
 
@@ -77,17 +76,17 @@ python scripts/run/run_work_tracking_provider.py --provider gitlab --require-rea
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
 python scripts/checks/check_agentic_workflow_summary_contract.py
 python scripts/checks/check_policy_ssot_guard.py
-python scripts/ops/capture_rollout_checkpoint.py --phase P2 --next-action "advance to P3 docker lock"
+python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-action "advance to runtime_enforcement"
 ```
 
 ---
 
 ## Adapter Policy
 
-| System        | Allowed Role                             | Forbidden Role                    |
-| ------------- | ---------------------------------------- | --------------------------------- |
-| GitLab        | Primary task lifecycle authority         | Adapter-only mirror               |
-| YouTrack      | Optional adapter view/sync endpoint      | Primary lifecycle authority       |
+| System | Allowed Role | Forbidden Role |
+| --- | --- | --- |
+| GitLab | Primary task lifecycle authority | Adapter-only mirror |
+| YouTrack | Optional adapter view/sync endpoint | Primary lifecycle authority |
 | TaskMaster AI | Planner/orchestrator using provider APIs | Independent task lifecycle source |
 
 ---
@@ -101,11 +100,10 @@ Rollback policy:
 
 1. Freeze new lifecycle transitions.
 1. Re-enable last known good single-master route only.
-1. Restore prior checkpoint and reopen P2 gate set.
+1. Restore prior checkpoint and reopen `authority_lock` gate set.
 
 ---
 
 ## Exit Criteria
 
-P2 is complete only when GitLab-first single-master behavior is enforced by policy and runtime,
-adapter boundaries are verified, and legacy dual-master residue is zero.
+`authority_lock` is complete only when GitLab-first single-master behavior is enforced by policy and runtime, adapter boundaries are verified, and legacy dual-master residue is zero.

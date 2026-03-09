@@ -1,7 +1,7 @@
 # Cross-Dialog Continuity Protocol
 
 - **Status**: Active
-- **Last Updated**: 2026-03-08
+- **Last Updated**: 2026-03-09
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -10,8 +10,7 @@
 
 ## Purpose
 
-Guarantee recoverable execution when work moves across separate chat sessions, operators, or agent
-instances.
+Guarantee recoverable execution when work moves across separate chat sessions, operators, or agent instances.
 
 ---
 
@@ -27,7 +26,7 @@ instances.
 
 Each checkpoint must include:
 
-- metadata: timestamp, owner, branch, active phase, current status
+- metadata: timestamp, owner, branch, active stage, current status
 - work ledger: in-progress items, blocked items, next item to execute
 - spec ledger: touched spec/decision/change docs and pending updates
 - validation ledger: latest gate results, failures, evidence links
@@ -50,7 +49,7 @@ Each handoff document must include:
 
 ## Execution Cadence
 
-- Create one checkpoint before and after each major phase transition.
+- Create one checkpoint before and after each major stage transition.
 - Create one handoff record at every session boundary.
 - Refresh OpenSpec links whenever scope changes.
 
@@ -75,6 +74,6 @@ Each handoff document must include:
 
 ## Acceptance Criteria
 
-- A new session can reconstruct phase, blockers, and next action in less than 10 minutes.
+- A new session can reconstruct stage, blockers, and next action in less than 10 minutes.
 - Recovery does not rely on hidden chat memory.
 - All critical actions are traceable to checkpoint and handoff records.
