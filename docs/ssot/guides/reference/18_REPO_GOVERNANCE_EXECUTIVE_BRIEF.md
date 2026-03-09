@@ -63,7 +63,7 @@ Repository governance is a closed-loop control system:
 
 Approve a governance change only if all checks are satisfied:
 
-1. **Invariant clarity**: the change protects a clearly stated invariant.
+1. **Invariant clarity**: the change protects an explicitly stated invariant.
 1. **Declarative source**: policy can be expressed in a canonical control file.
 1. **Executable enforcement**: at least one runner/check enforces the rule.
 1. **Evidence path**: enforcement creates reviewable output.
@@ -86,12 +86,12 @@ Approve a governance change only if all checks are satisfied:
 
 ## Forward Plan (Complete)
 
-| Phase                       | Window     | Goal                                     | Key Actions                                                                                                             | Exit Criteria                                                                        |
-| --------------------------- | ---------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Phase 1: Baseline integrity | Weeks 1-2  | make governance state fully reproducible | lock policy/control-surface inventory; run full local + hosted parity checks; clear existing drift findings             | no unresolved drift findings; registry and policy checks pass on default lane        |
-| Phase 2: Boundary hardening | Weeks 3-5  | reduce bypass and environment variance   | tighten Docker-first pathways; standardize break-glass usage and evidence; validate hook/CI/justfile boundary alignment | boundary checks pass consistently; no untracked host-only gate paths                 |
-| Phase 3: Drift automation   | Weeks 6-8  | detect and surface regressions early     | schedule strict drift scans; enforce template/registry sync discipline; track trend deltas in compliance outputs        | scheduled lanes produce stable trend artifacts; drift alerts are actionable          |
-| Phase 4: Release governance | Weeks 9-12 | convert governance into release contract | formalize go/no-go checklist; bind release readiness to policy + test + evidence gates; define escalation ownership     | release checklist executed with auditable evidence and zero blocking governance gaps |
+| Stage                | Window     | Goal                                     | Key Actions                                                                                                             | Exit Criteria                                                                        |
+| -------------------- | ---------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `baseline_integrity` | Weeks 1-2  | make governance state fully reproducible | lock policy/control-surface inventory; run full local + hosted parity checks; clear existing drift findings             | no unresolved drift findings; registry and policy checks pass on default lane        |
+| `boundary_hardening` | Weeks 3-5  | reduce bypass and environment variance   | tighten Docker-first pathways; standardize break-glass usage and evidence; validate hook/CI/justfile boundary alignment | boundary checks pass consistently; no untracked host-only gate paths                 |
+| `drift_automation`   | Weeks 6-8  | detect and surface regressions early     | schedule strict drift scans; enforce template/registry sync discipline; track trend deltas in compliance outputs        | scheduled lanes produce stable trend artifacts; drift alerts are actionable          |
+| `release_governance` | Weeks 9-12 | convert governance into release contract | formalize go/no-go checklist; bind release readiness to policy + test + evidence gates; define escalation ownership     | release checklist executed with auditable evidence and zero blocking governance gaps |
 
 Execution authority:
 [Runbook: Governance Rollout + Closure](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md)
@@ -108,7 +108,7 @@ Execution authority:
 
 - Weekly: governance health review (drift deltas, gate stability, open risks).
 - Per PR/MR: apply the governance decision rubric and readiness checklist.
-- Per release: execute the release-governance phase gate as a hard stop.
+- Per release: execute the `release_governance` stage gate as a hard stop.
 
 ---
 

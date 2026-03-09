@@ -24,6 +24,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 TARGET_FILES = (
     '.config/tooling/repo/work_tracking.toml',
     'decisions/README.md',
+    'docs/ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md',
+    'docs/ssot/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md',
     'docs/ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md',
     'docs/ssot/guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md',
     'docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md',

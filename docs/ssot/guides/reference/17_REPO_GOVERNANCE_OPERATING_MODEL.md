@@ -180,10 +180,10 @@ When changing governance behavior, apply this sequence:
 The governance program is operationalized through
 [Runbook: Governance Rollout + Closure](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md).
 
-Use that runbook as the execution authority for phase-by-phase rollout, evidence requirements, and
+Use that runbook as the execution authority for stage-by-stage rollout, evidence requirements, and
 hard closure criteria.
 
-No rollout phase is considered complete until the runbook hard closure gate passes with no open
+No rollout stage is considered complete until the runbook hard closure gate passes with no open
 drift, assumption revisit flags, or registry mismatch.
 
 ---
