@@ -10,6 +10,15 @@
 | 文档定位 | 管理层决策总纲（规划阶段）            |
 | 适用对象 | 投资决策层、策略/数据/技术/交易负责人 |
 
+## 配套文档
+
+1. 管理层汇报稿：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_REPORT_CN.md`
+1. 内部执行计划：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_EXECUTION_PLAN_CN.md`
+1. 总方案（详细版）：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_MASTER_DOC_CN.md`
+1. 数据侧子项目：`docs/us-equity-stat-arb/data-subproject/US_EQUITY_STAT_ARB_DATA_SUBPROJECT_CN.md`
+
+---
+
 ## 1. 这件事要解决什么问题
 
 核心不是“做出更复杂模型”，而是把研究收益稳定地转成可扩展的实盘收益。

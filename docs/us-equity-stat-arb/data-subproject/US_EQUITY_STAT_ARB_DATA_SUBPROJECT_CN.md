@@ -10,6 +10,15 @@
 | 文档定位 | 数据平台/开发/分析/治理子项目规划                |
 | 适用对象 | 数据负责人、数据工程、平台工程、策略与交易接口人 |
 
+## 配套文档
+
+1. 管理层汇报稿：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_REPORT_CN.md`
+1. 内部执行计划：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_EXECUTION_PLAN_CN.md`
+1. 总方案（详细版）：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_MASTER_DOC_CN.md`
+1. 管理层短版总纲：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_PLANNING_BRIEF_CN.md`
+
+---
+
 ## 0. 文档目标
 
 这份文档只回答四个问题：

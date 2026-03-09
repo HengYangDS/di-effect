@@ -18,6 +18,11 @@
    - 规划参考区间：用于立项和排期，不直接作为考核 KPI。
    - 实盘口径：需在灰度运行后以实测数据固化。
 1. 本文默认场景为量化公司内部自营，不引入外部合规审计叙事。
+1. 配套文档：
+   - 管理层汇报稿：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_REPORT_CN.md`
+   - 内部执行计划：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_EXECUTION_PLAN_CN.md`
+   - 数据侧子项目：`docs/us-equity-stat-arb/data-subproject/US_EQUITY_STAT_ARB_DATA_SUBPROJECT_CN.md`
+   - 管理层短版总纲：`docs/us-equity-stat-arb/US_EQUITY_STAT_ARB_PLANNING_BRIEF_CN.md`
 
 ---
 
