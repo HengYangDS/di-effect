@@ -14,10 +14,17 @@ from scripts.checks import check_agentic_toolchain_runtime as module
 
 
 def _write_runtime_contract_files(tmp_path: Path) -> None:
-    dockerfile = tmp_path / 'tools/autonomy/Dockerfile'
+    dockerfile = tmp_path / 'tools/agentic/Dockerfile'
     dockerfile.parent.mkdir(parents=True, exist_ok=True)
     dockerfile.write_text(
-        'RUN npm i -g @fission-ai/openspec task-master-ai\nRUN pip install spec-kitty-cli\n',
+        'FROM python:3.12-slim AS agentic-base\n'
+        'FROM agentic-base AS agentic-openspec\n'
+        'RUN npm i -g @fission-ai/openspec\n'
+        'FROM agentic-base AS agentic-taskmaster\n'
+        'RUN npm i -g task-master-ai\n'
+        'FROM agentic-base AS agentic-speckitty\n'
+        'RUN pip install spec-kitty-cli\n'
+        'FROM agentic-base AS agentic-specfact\n',
         encoding='utf-8',
     )
 
@@ -26,13 +33,21 @@ def _write_runtime_contract_files(tmp_path: Path) -> None:
     compose.write_text(
         'services:\n'
         '  openspec:\n'
-        '    image: x\n'
+        '    image: di-effect-agentic-openspec:local\n'
+        '    build:\n'
+        '      target: agentic-openspec\n'
         '  taskmaster:\n'
-        '    image: x\n'
+        '    image: di-effect-agentic-taskmaster:local\n'
+        '    build:\n'
+        '      target: agentic-taskmaster\n'
         '  speckitty:\n'
-        '    image: x\n'
+        '    image: di-effect-agentic-speckitty:local\n'
+        '    build:\n'
+        '      target: agentic-speckitty\n'
         '  specfact:\n'
-        '    image: x\n',
+        '    image: di-effect-agentic-specfact:local\n'
+        '    build:\n'
+        '      target: agentic-specfact\n',
         encoding='utf-8',
     )
 
@@ -74,8 +89,13 @@ def test_collect_issues_accepts_valid_runtime_contract_files(tmp_path: Path):
 
 def test_collect_issues_detects_missing_tool_tokens(tmp_path: Path):
     _write_runtime_contract_files(tmp_path)
-    dockerfile = tmp_path / 'tools/autonomy/Dockerfile'
-    dockerfile.write_text('RUN npm i -g @fission-ai/openspec\n', encoding='utf-8')
+    dockerfile = tmp_path / 'tools/agentic/Dockerfile'
+    dockerfile.write_text(
+        'FROM python:3.12-slim AS agentic-openspec\nRUN npm i -g @fission-ai/openspec\n',
+        encoding='utf-8',
+    )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('agentic-taskmaster' in issue for issue in issues)
+    assert any('agentic-speckitty' in issue for issue in issues)
     assert any('task-master-ai' in issue for issue in issues)
     assert any('spec-kitty-cli' in issue for issue in issues)

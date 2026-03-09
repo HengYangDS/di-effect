@@ -6,8 +6,12 @@ execution.
 ## Compose Stack
 
 - Compose file: `tools/agentic/docker-compose.agentic-tools.yml`
-- Image tag: `di-effect-agentic-tools:local`
-- Build source: `tools/autonomy/Dockerfile` (shared base with autonomy runtime)
+- Build source: `tools/agentic/Dockerfile`
+- Tool images:
+  - `di-effect-agentic-openspec:local`
+  - `di-effect-agentic-taskmaster:local`
+  - `di-effect-agentic-speckitty:local`
+  - `di-effect-agentic-specfact:local`
 - Services:
   - `openspec`
   - `taskmaster`

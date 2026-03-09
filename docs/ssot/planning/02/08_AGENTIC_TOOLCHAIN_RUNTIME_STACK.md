@@ -19,9 +19,14 @@ tool-selection narrative.
 ## Runtime Surface
 
 - Compose stack: `tools/agentic/docker-compose.agentic-tools.yml`
-- Image build source: `tools/autonomy/Dockerfile`
-- Image tag: `di-effect-agentic-tools:local`
+- Image build source: `tools/agentic/Dockerfile`
+- Image matrix:
+  - `di-effect-agentic-openspec:local`
+  - `di-effect-agentic-taskmaster:local`
+  - `di-effect-agentic-speckitty:local`
+  - `di-effect-agentic-specfact:local`
 - Environment source: `.config/env/tools/.env.tools.local`
+- Boundary rule: autonomy runtime image and agentic toolchain images are decoupled.
 
 ---
 
@@ -89,6 +94,6 @@ docker compose --env-file .config/env/tools/.env.tools.local \
 ## Acceptance Criteria
 
 - Runtime stack exists in-repo and is Docker-first.
-- Core external tool CLIs are installed in deterministic image build.
+- Core external tool CLIs are installed in deterministic per-tool image builds.
 - Healthchecks fail on missing required tools.
 - Optional SpecFact path is explicit, bounded, and policy-controlled.

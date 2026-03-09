@@ -23,12 +23,16 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 REQUIRED_FILES = (
     'tools/agentic/docker-compose.agentic-tools.yml',
     'tools/agentic/README.md',
+    'tools/agentic/Dockerfile',
     'docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md',
     '.config/env/tools/.env.tools.example',
-    'tools/autonomy/Dockerfile',
 )
 
 REQUIRED_DOCKERFILE_TOKENS = (
+    'AS agentic-openspec',
+    'AS agentic-taskmaster',
+    'AS agentic-speckitty',
+    'AS agentic-specfact',
     '@fission-ai/openspec',
     'task-master-ai',
     'spec-kitty-cli',
@@ -40,6 +44,14 @@ REQUIRED_COMPOSE_TOKENS = (
     'taskmaster:',
     'speckitty:',
     'specfact:',
+    'image: di-effect-agentic-openspec:local',
+    'image: di-effect-agentic-taskmaster:local',
+    'image: di-effect-agentic-speckitty:local',
+    'image: di-effect-agentic-specfact:local',
+    'target: agentic-openspec',
+    'target: agentic-taskmaster',
+    'target: agentic-speckitty',
+    'target: agentic-specfact',
 )
 
 REQUIRED_ENV_KEYS = (
@@ -64,12 +76,12 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
         if not (root / rel_path).is_file():
             issues.append('missing required file: {0}'.format(rel_path))
 
-    dockerfile_path = root / 'tools/autonomy/Dockerfile'
+    dockerfile_path = root / 'tools/agentic/Dockerfile'
     if dockerfile_path.is_file():
         dockerfile_text = read_text(dockerfile_path, encoding='utf-8-sig')
         for token in REQUIRED_DOCKERFILE_TOKENS:
             if token not in dockerfile_text:
-                issues.append('tools/autonomy/Dockerfile missing required token: {0}'.format(token))
+                issues.append('tools/agentic/Dockerfile missing required token: {0}'.format(token))
 
     compose_path = root / 'tools/agentic/docker-compose.agentic-tools.yml'
     if compose_path.is_file():

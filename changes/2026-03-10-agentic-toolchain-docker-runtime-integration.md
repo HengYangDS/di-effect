@@ -39,6 +39,7 @@ gate contract checks.
 ## Impacted Modules
 
 - `tools/autonomy/Dockerfile`
+- `tools/agentic/Dockerfile`
 - `tools/autonomy/README.md`
 - `tools/agentic/docker-compose.agentic-tools.yml`
 - `tools/agentic/README.md`
@@ -62,10 +63,13 @@ gate contract checks.
 ## Spec Delta
 
 - Added agentic toolchain compose stack and runtime README under `tools/agentic/`.
-- Extended autonomy image build to install:
-  - `@fission-ai/openspec`
-  - `task-master-ai`
-  - `spec-kitty-cli`
+- Added dedicated Docker image targets for:
+  - OpenSpec (`di-effect-agentic-openspec:local`)
+  - TaskMaster AI (`di-effect-agentic-taskmaster:local`)
+  - SpecKitty (`di-effect-agentic-speckitty:local`)
+  - SpecFact adapter (`di-effect-agentic-specfact:local`)
+- Removed external agentic CLI payload from autonomy runtime image to enforce runtime boundary
+  separation.
 - Added optional SpecFact install adapter via `DI_EFFECT_SPECFACT_PIP_REF`.
 - Added runtime contract check:
   `python -m scripts.checks.check_agentic_toolchain_runtime`.
