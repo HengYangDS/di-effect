@@ -11,28 +11,29 @@
 
 Assumptions:
 
-- Phase 0-1 already implemented in the current codebase.
-- Phase 2 starts with one engine target (DuckDB or Polars), not both.
-- Phase 4 Rust/DataFusion work is optional and can be staged after Phase 3.
+- Stage 0-1 is already implemented in the current codebase.
+- Stage `adapter_enablement` starts with one engine target (DuckDB or Polars), not both.
+- Stage `cross_language_canonicalization` (Rust/DataFusion) remains optional and can start after
+  `governance_consistency`.
 
 Estimated effort ranges (one iteration, excluding reruns from parity regressions):
 
-| Phase | Target Duration | Team Size | Notes                                              |
-| ----- | --------------- | --------- | -------------------------------------------------- |
-| 2     | 2-4 weeks       | 1-2 eng   | Adapter contract, IR-first runner, parity harness. |
-| 3     | 2-3 weeks       | 1-2 eng   | Governance gates, parity matrix, lineage mapping.  |
-| 4     | 4-8 weeks       | 2-3 eng   | Rust canonicalizer, FFI, DataFusion adapter.       |
-| 5     | 2-4 weeks       | 1-2 eng   | Manifest schema + migration tooling.               |
-| 6     | 6-12 weeks      | 2-4 eng   | Conformance suite + physical optimization passes.  |
+| Stage                            | Target Duration | Team Size | Notes                                              |
+| -------------------------------- | --------------- | --------- | -------------------------------------------------- |
+| `adapter_enablement`             | 2-4 weeks       | 1-2 eng   | Adapter contract, IR-first runner, parity harness. |
+| `governance_consistency`         | 2-3 weeks       | 1-2 eng   | Governance gates, parity matrix, lineage mapping.  |
+| `cross_language_canonicalization` | 4-8 weeks       | 2-3 eng   | Rust canonicalizer, FFI, DataFusion adapter.       |
+| `manifest_migration`             | 2-4 weeks       | 1-2 eng   | Manifest schema + migration tooling.               |
+| `conformance_optimization`       | 6-12 weeks      | 2-4 eng   | Conformance suite + physical optimization passes.  |
 
-Critical path (Phase 2 -> 6) typically spans 4-7 months with 2-3 engineers, assuming no engine swap
-midstream and parity regressions are contained.
+Critical path (`adapter_enablement` -> `conformance_optimization`) typically spans 4-7 months with
+2-3 engineers, assuming no engine swap midstream and parity regressions are contained.
 
 Primary cost drivers:
 
 - Parity and governance test coverage expansion.
-- Cross-language canonicalization and FFI hardening (Phase 4).
-- Conformance suite and optimizer regression checks (Phase 6).
+- Cross-language canonicalization and FFI hardening (`cross_language_canonicalization`).
+- Conformance suite and optimizer regression checks (`conformance_optimization`).
 
 ---
 
@@ -43,15 +44,16 @@ Primary cost drivers:
 | Parity drift between prior and IR-first paths | Incorrect outputs and loss of trust  | Enforce parity harness before enabling IR-first by default. |
 | Engine-specific semantics leak into IR        | Hard-to-port IR and governance drift | Keep IR logical; translate at adapter boundary only.        |
 | Substrait subset expansion without tests      | Regression and audit gaps            | Gate subset changes behind parity and audit tests.          |
-| FFI boundary instability (Phase 4)            | Integration churn                    | Keep Rust optional until hash parity is stable.             |
-| Governance enforcement too early              | Blocked pipelines                    | Stage enforcement after Phase 3 parity coverage.            |
+| FFI boundary instability (`cross_language_canonicalization`) | Integration churn                    | Keep Rust optional until hash parity is stable.             |
+| Governance enforcement too early              | Blocked pipelines                    | Stage enforcement after `governance_consistency` parity coverage. |
 
 ---
 
 ## Open Decisions
 
-- Final engine target for Phase 2 (DuckDB or Polars) based on workload fit.
-- Substrait logical subset definition for full encoding (Phase 4/6).
+- Final engine target for `adapter_enablement` (DuckDB or Polars) based on workload fit.
+- Substrait logical subset definition for full encoding (`cross_language_canonicalization` /
+  `conformance_optimization`).
 - Governance lineage system of record for audit linkage.
 
 ---

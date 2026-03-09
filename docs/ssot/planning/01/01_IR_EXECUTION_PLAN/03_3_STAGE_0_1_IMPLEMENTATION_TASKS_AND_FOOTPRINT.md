@@ -1,4 +1,4 @@
-# Phase 0-1 Implementation Tasks and Footprint
+# Stage 0-1 Implementation Tasks and Footprint
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -7,7 +7,7 @@
 
 ---
 
-## Phase 0-1 Implementation Tasks (Completed)
+## Stage 0-1 Implementation Tasks (Completed)
 
 Refactor:
 
@@ -27,7 +27,7 @@ Tests:
 Docs:
 
 - IR execution architecture updates in `guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md`.
-- Phase 0-1 plan summaries and evidence pointers in this plan.
+- Stage 0-1 plan summaries and evidence pointers in this plan.
 
 Packaging:
 
@@ -43,7 +43,7 @@ Acceptance checklist:
 
 ## Current Implementation Footprint
 
-Phase 0-1 implementation evidence:
+Stage 0-1 implementation evidence:
 
 - Pipeline IR + CAS + envelope: `di_effect_data.ir` helpers and constants.
 - IR emission wired into pipeline compilation (`PipelineCompiler.compile_spec`).
@@ -59,11 +59,11 @@ Primary evidence:
 
 Known gaps (post Month 1):
 
-- IR-first engine adapters (Phase 2).
-- Governance parity checks and consistency tests (Phase 3).
-- Rust canonicalizer + DataFusion adapter (Phase 4).
-- Compute Unit Manifest migration (Phase 5).
-- Conformance suite + physical optimization (Phase 6).
+- IR-first engine adapters (`adapter_enablement`).
+- Governance parity checks and consistency tests (`governance_consistency`).
+- Rust canonicalizer + DataFusion adapter (`cross_language_canonicalization`).
+- Compute Unit Manifest migration (`manifest_migration`).
+- Conformance suite + physical optimization (`conformance_optimization`).
 
 See `docs/ssot/guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md` for the detailed artifact model
 and gap ledger.

@@ -768,11 +768,11 @@ Rules:
 | DOC-PLAN-027 | planning/00/01_ECOSYSTEM_PLAN/20_NEXT_ACTIONS.md                                      | Plan     | Active |                                                 |
 | DOC-PLAN-028 | planning/00/01_ECOSYSTEM_PLAN/21_EXECUTION_ROADMAP_STAGES_0_5.md                      | Plan     | Active |                                                 |
 | DOC-PLAN-029 | planning/01/01_IR_EXECUTION_PLAN/01_1_EXECUTIVE_SUMMARY_AND_GOALS.md                  | Plan     | Active |                                                 |
-| DOC-PLAN-030 | planning/01/01_IR_EXECUTION_PLAN/02_2_PHASE_PLAN_MONTH_1.md                           | Plan     | Active |                                                 |
-| DOC-PLAN-031 | planning/01/01_IR_EXECUTION_PLAN/03_3_PHASE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md | Plan     | Active |                                                 |
+| DOC-PLAN-048 | planning/01/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1.md                           | Plan     | Active |                                                 |
+| DOC-PLAN-049 | planning/01/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md | Plan     | Active |                                                 |
 | DOC-PLAN-032 | planning/01/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION.md                     | Plan     | Active |                                                 |
-| DOC-PLAN-033 | planning/01/01_IR_EXECUTION_PLAN/05_5_PHASE_2_6_DETAILED_PLAN.md                      | Plan     | Active |                                                 |
-| DOC-PLAN-034 | planning/01/01_IR_EXECUTION_PLAN/06_6_PHASE_2_6_EXECUTION_BREAKDOWN.md                | Plan     | Active |                                                 |
+| DOC-PLAN-050 | planning/01/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN.md                      | Plan     | Active |                                                 |
+| DOC-PLAN-051 | planning/01/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN.md                | Plan     | Active |                                                 |
 | DOC-PLAN-035 | planning/01/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING.md               | Plan     | Active |                                                 |
 | DOC-PLAN-036 | planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md         | Plan     | Active |                                                 |
 | DOC-PLAN-037 | planning/02/README.md                                                                 | Index    | Active | Enterprise cutover index                        |
@@ -823,5 +823,4 @@ Rules:
 | 0.3     | 2026-02-14 | Update tooling/metadata docs and refresh registry timestamp                                                           |
 | 0.2     | 2026-02-08 | Align registry statuses with document metadata                                                                        |
 | 0.1     | 2026-02-03 | Initial registry baseline                                                                                             |
-
 

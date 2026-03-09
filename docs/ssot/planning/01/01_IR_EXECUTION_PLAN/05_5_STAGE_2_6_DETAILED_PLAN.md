@@ -1,4 +1,4 @@
-# Phase 2-6 Detailed Plan
+# Stage 2-6 Detailed Plan
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -7,9 +7,9 @@
 
 ---
 
-## Phase 2-6 Detailed Plan (Post Month 1)
+## Stage 2-6 Detailed Plan (Post Month 1)
 
-### Phase 2 - IR-First Engine Adapter (DuckDB or Polars)
+### Stage `adapter_enablement` - IR-First Engine Adapter (DuckDB or Polars)
 
 Deliverables:
 
@@ -27,8 +27,8 @@ Exit criteria:
 
 Evidence targets:
 
-- `var/evidence/<run_id>/ir_phase2_adapter.log`
-- `var/evidence/<run_id>/ir_phase2_parity.json`
+- `var/evidence/<run_id>/ir_stage_adapter_enablement.log`
+- `var/evidence/<run_id>/ir_stage_adapter_enablement_parity.json`
 
 Contracts and artifacts:
 
@@ -45,7 +45,7 @@ Rollback plan:
 
 - Roll back to the prior adapter version and re-run parity checks.
 
-### Phase 3 - Governance Hardening and Consistency Tests
+### Stage `governance_consistency` - Governance Hardening and Consistency Tests
 
 Deliverables:
 
@@ -62,8 +62,8 @@ Exit criteria:
 
 Evidence targets:
 
-- `var/evidence/<run_id>/ir_phase3_governance_checks.log`
-- `var/evidence/<run_id>/ir_phase3_parity_matrix.json`
+- `var/evidence/<run_id>/ir_stage_governance_consistency_checks.log`
+- `var/evidence/<run_id>/ir_stage_governance_consistency_parity_matrix.json`
 
 Contracts and artifacts:
 
@@ -79,7 +79,7 @@ Rollback plan:
 
 - Roll back to the prior adapter version and disable enforcement gates until coverage is restored.
 
-### Phase 4 - Rust Canonicalizer + DataFusion Adapter
+### Stage `cross_language_canonicalization` - Rust Canonicalizer + DataFusion Adapter
 
 Deliverables:
 
@@ -96,8 +96,8 @@ Exit criteria:
 
 Evidence targets:
 
-- `var/evidence/<run_id>/ir_phase4_hash_parity.json`
-- `var/evidence/<run_id>/ir_phase4_datafusion.log`
+- `var/evidence/<run_id>/ir_stage_cross_language_canonicalization_hash_parity.json`
+- `var/evidence/<run_id>/ir_stage_cross_language_canonicalization_datafusion.log`
 
 Contracts and artifacts:
 
@@ -113,7 +113,7 @@ Rollback plan:
 
 - Default to Python canonicalizer; keep Rust optional until parity is stable.
 
-### Phase 5 - Compute Unit Manifest Migration
+### Stage `manifest_migration` - Compute Unit Manifest Migration
 
 Deliverables:
 
@@ -130,8 +130,8 @@ Exit criteria:
 
 Evidence targets:
 
-- `var/evidence/<run_id>/ir_phase5_manifest_migration.log`
-- `var/evidence/<run_id>/ir_phase5_manifest_inventory.json`
+- `var/evidence/<run_id>/ir_stage_manifest_migration.log`
+- `var/evidence/<run_id>/ir_stage_manifest_inventory.json`
 
 Contracts and artifacts:
 
@@ -147,7 +147,7 @@ Rollback plan:
 
 - Keep prior adapter exports operational with a documented sunset window.
 
-### Phase 6 - Conformance and Physical Optimization (Ultimate)
+### Stage `conformance_optimization` - Conformance and Physical Optimization (Ultimate)
 
 Deliverables:
 
@@ -164,9 +164,9 @@ Exit criteria:
 
 Evidence targets:
 
-- `var/evidence/<run_id>/ir_phase6_conformance.json`
-- `var/evidence/<run_id>/ir_phase6_optimizer.log`
-- `var/evidence/<run_id>/ir_phase6_physical_artifacts.log`
+- `var/evidence/<run_id>/ir_stage_conformance_optimization.json`
+- `var/evidence/<run_id>/ir_stage_conformance_optimization_optimizer.log`
+- `var/evidence/<run_id>/ir_stage_conformance_optimization_physical_artifacts.log`
 
 Contracts and artifacts:
 

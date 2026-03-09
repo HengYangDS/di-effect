@@ -29,6 +29,11 @@ TARGET_FILES = (
     'docs/ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md',
     'docs/ssot/guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md',
     'docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md',
+    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN.md',
+    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1.md',
+    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md',
+    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN.md',
+    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN.md',
 )
 FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (
     (

@@ -8004,10 +8004,10 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-PLAN-030"
-path = "planning/01/01_IR_EXECUTION_PLAN/02_2_PHASE_PLAN_MONTH_1.md"
-title = "Phase Plan (Month 1)"
-type = "plan"
+doc_id = "DOC-PLAN-048"
+path = "planning/01/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1.md"
+title = "Stage Plan (Month 1)"
+type = "spec"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
@@ -8016,10 +8016,10 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-PLAN-031"
-path = "planning/01/01_IR_EXECUTION_PLAN/03_3_PHASE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md"
-title = "Phase 0-1 Implementation Tasks and Footprint"
-type = "plan"
+doc_id = "DOC-PLAN-049"
+path = "planning/01/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md"
+title = "Stage 0-1 Implementation Tasks and Footprint"
+type = "spec"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
@@ -8040,10 +8040,10 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-PLAN-033"
-path = "planning/01/01_IR_EXECUTION_PLAN/05_5_PHASE_2_6_DETAILED_PLAN.md"
-title = "Phase 2-6 Detailed Plan"
-type = "plan"
+doc_id = "DOC-PLAN-050"
+path = "planning/01/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN.md"
+title = "Stage 2-6 Detailed Plan"
+type = "spec"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
@@ -8052,10 +8052,10 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-PLAN-034"
-path = "planning/01/01_IR_EXECUTION_PLAN/06_6_PHASE_2_6_EXECUTION_BREAKDOWN.md"
-title = "Phase 2-6 Execution Breakdown"
-type = "plan"
+doc_id = "DOC-PLAN-051"
+path = "planning/01/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN.md"
+title = "Stage 2-6 Execution Breakdown"
+type = "spec"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"

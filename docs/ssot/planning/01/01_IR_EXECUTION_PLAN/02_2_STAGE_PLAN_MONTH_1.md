@@ -1,4 +1,4 @@
-# Phase Plan (Month 1)
+# Stage Plan (Month 1)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -7,25 +7,25 @@
 
 ---
 
-## Phase Plan (Month 1)
+## Stage Plan (Month 1)
 
-| Phase | Scope                               | Exit Criteria                                |
-| ----- | ----------------------------------- | -------------------------------------------- |
-| 0     | Pipeline IR + hash + CAS + envelope | Stable hashes and audit fields in all runs   |
-| 1     | Substrait logical IR                | Logical IR artifacts generated for SQL steps |
+| Stage ID                      | Scope                               | Exit Criteria                                |
+| ----------------------------- | ----------------------------------- | -------------------------------------------- |
+| `foundation_pipeline_ir`      | Pipeline IR + hash + CAS + envelope | Stable hashes and audit fields in all runs   |
+| `foundation_query_ir_logical` | Substrait logical IR                | Logical IR artifacts generated for SQL steps |
 
-Deliverables (Phase 0):
+Deliverables (`foundation_pipeline_ir`):
 
 - Canonical Pipeline IR + hash per spec.
 - CAS storage for IR artifacts.
 - Audit envelope enforced in run payloads.
 
-Deliverables (Phase 1):
+Deliverables (`foundation_query_ir_logical`):
 
 - SQL to logical IR placeholder (`substrait.logical.placeholder`); full Substrait encoding deferred.
 - Query IR hash + CAS artifacts.
 
-### Phase 0 - Pipeline IR + Hash + CAS + Envelope
+### Stage `foundation_pipeline_ir` - Pipeline IR + Hash + CAS + Envelope
 
 Deliverables:
 
@@ -42,7 +42,8 @@ Exit criteria:
 
 Evidence targets:
 
-- `var/evidence/2026-02-26_ir_phase0/` (pipeline IR + hash stability evidence).
+- `var/evidence/2026-02-26_ir_stage_foundation_pipeline_ir/` (pipeline IR + hash stability
+  evidence).
 
 Test gates:
 
@@ -54,7 +55,7 @@ Rollback plan:
 - Revert to the prior release if IR emission blocks compilation or export.
 - Preserve CAS artifacts for audit and replay even on rollback.
 
-### Phase 1 - Substrait Logical IR Placeholder (SQL Steps)
+### Stage `foundation_query_ir_logical` - Substrait Logical IR Placeholder (SQL Steps)
 
 Deliverables:
 
@@ -69,7 +70,7 @@ Exit criteria:
 
 Evidence targets:
 
-- `var/evidence/2026-02-26_ir_phase1/` (query IR logical artifacts).
+- `var/evidence/2026-02-26_ir_stage_foundation_query_ir_logical/` (query IR logical artifacts).
 
 Test gates:
 

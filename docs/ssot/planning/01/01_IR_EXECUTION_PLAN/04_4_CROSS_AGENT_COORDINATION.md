@@ -11,8 +11,8 @@
 
 Evidence locations:
 
-- `var/evidence/2026-02-26_ir_phase0/` (pipeline IR + hashes)
-- `var/evidence/2026-02-26_ir_phase1/` (Substrait logical IR artifacts)
+- `var/evidence/2026-02-26_ir_stage_foundation_pipeline_ir/` (pipeline IR + hashes)
+- `var/evidence/2026-02-26_ir_stage_foundation_query_ir_logical/` (Substrait logical IR artifacts)
 
 Pause and resume rules:
 
