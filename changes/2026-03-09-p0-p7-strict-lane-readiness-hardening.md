@@ -57,7 +57,8 @@ Close strict-lane operational gaps discovered during unattended rollout executio
 
 ## Risks
 
-- Provider readiness still requires real GitLab credentials; placeholders are insufficient for real API operations.
+- Provider readiness still requires real GitLab credentials; placeholders are insufficient for
+  real API operations.
 - Registry refresh can create merge pressure when concurrent doc migrations are active.
 
 ---

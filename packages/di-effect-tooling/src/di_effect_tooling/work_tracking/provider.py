@@ -34,6 +34,14 @@ __all__ = [
     'resolve_work_provider_summary',
 ]
 
+_PLACEHOLDER_ENV_TOKENS: Tuple[str, ...] = (
+    '__SET_ME__',
+    'CHANGE_ME',
+    'CHANGEME',
+    'REPLACE_ME',
+    'YOUR_TOKEN_HERE',
+)
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -191,6 +199,17 @@ def _missing_env_names(
     missing = []
     for name in required_env:
         raw = environ.get(name)
-        if raw is None or not raw.strip():
+        if _is_missing_env_value(raw):
             missing.append(name)
     return tuple(missing)
+
+
+def _is_missing_env_value(raw: Optional[str]) -> bool:
+    """Return whether an env value is effectively missing."""
+    if raw is None:
+        return True
+    value = raw.strip()
+    if not value:
+        return True
+    upper = value.upper()
+    return any(token in upper for token in _PLACEHOLDER_ENV_TOKENS)

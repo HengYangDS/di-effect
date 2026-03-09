@@ -41,6 +41,22 @@ def test_resolve_work_provider_status_reports_missing_env():
     ]
 
 
+def test_resolve_work_provider_status_treats_placeholder_values_as_missing():
+    status = resolve_work_provider_status(
+        'gitlab',
+        environ={
+            'DI_EFFECT_GITLAB_URL': 'https://gitlab.example.com',
+            'DI_EFFECT_GITLAB_TOKEN': '__SET_ME__',
+            'DI_EFFECT_GITLAB_PROJECT_ID': 'change_me',
+        },
+    )
+    assert status['ready'] is False
+    assert status['missing_env'] == [
+        'DI_EFFECT_GITLAB_TOKEN',
+        'DI_EFFECT_GITLAB_PROJECT_ID',
+    ]
+
+
 def test_resolve_work_provider_summary_ready():
     summary = resolve_work_provider_summary(
         'decp2',
