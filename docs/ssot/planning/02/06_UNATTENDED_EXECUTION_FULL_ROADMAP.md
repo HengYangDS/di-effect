@@ -1,4 +1,4 @@
-# Unattended Execution Full Roadmap
+﻿# Unattended Execution Full Roadmap
 
 - **Status**: Active
 - **Last Updated**: 2026-03-09
@@ -11,7 +11,7 @@
 ## Purpose
 
 Define the complete unattended delivery route from current state to final cutover, with mandatory
-evidence at each phase boundary.
+evidence at each stage boundary.
 
 ---
 
@@ -110,3 +110,4 @@ Roadmap is complete only when:
 - all required checks are green on target branch;
 - no unresolved legacy sentinel findings remain;
 - human and multi-agent operators can recover context without hidden chat memory.
+
