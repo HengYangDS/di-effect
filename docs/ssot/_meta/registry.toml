@@ -8160,6 +8160,18 @@ source_of_truth = true
 notes = "Unattended end-to-end stage roadmap"
 
 [[documents]]
+doc_id = "DOC-PLAN-052"
+path = "planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md"
+title = "Enterprise Agentic Master Execution Plan"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Master full-picture execution authority and stream contract"
+
+[[documents]]
 doc_id = "DOC-PLAN-037"
 path = "planning/02/README.md"
 title = "Enterprise Cutover Planning"

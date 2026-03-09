@@ -10,7 +10,8 @@
 
 ## Purpose
 
-Define the complete end-state architecture for enterprise internal human plus multi-agent collaboration, with OpenSpec as design truth, GitLab-first work control, and Docker-first runtime.
+Define the complete end-state architecture for enterprise internal human plus multi-agent
+collaboration, with OpenSpec as design truth, GitLab-first work control, and Docker-first runtime.
 
 ---
 
@@ -104,4 +105,9 @@ Define the complete end-state architecture for enterprise internal human plus mu
 
 ## Exit Condition
 
-This blueprint is complete only when every stage in `06_UNATTENDED_EXECUTION_FULL_ROADMAP.md` is closed with evidence and no compatibility residue remains.
+This blueprint is complete only when every stage in
+`06_UNATTENDED_EXECUTION_FULL_ROADMAP.md` is closed with evidence and no compatibility residue
+remains.
+
+Execution authority and stream-level closure criteria are defined in
+`07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`.

@@ -10,7 +10,8 @@
 
 ## Purpose
 
-Define the complete unattended delivery route from current state to final cutover, with mandatory evidence at each stage boundary.
+Define the complete unattended delivery route from current state to final cutover, with mandatory
+evidence at each stage boundary.
 
 ---
 
@@ -35,6 +36,7 @@ Define the complete unattended delivery route from current state to final cutove
 - `authority_lock`: [Authority Lock GitLab Single-Master Plan](authority_lock_gitlab_single_master_plan.md)
 - Shared gates: [Provider-Authority Acceptance Gate Catalog](provider_authority_acceptance_gate_catalog.md)
 - Full orchestration: [Cutover Stage Orchestration Protocol](cutover_stage_orchestration_protocol.md)
+- Full-picture stream contract: [Enterprise Agentic Master Execution Plan](07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md)
 
 ---
 
