@@ -7,6 +7,10 @@ ARG GITLAB_CI_LOCAL_VERSION=4.66.0
 ARG DOCKER_CLI_VERSION=27.5.1
 ARG BUN_VERSION=1.2.4
 ARG VALE_VERSION=3.9.5
+ARG OPENSPEC_VERSION=1.2.0
+ARG TASK_MASTER_AI_VERSION=0.43.0
+ARG SPEC_KITTY_CLI_VERSION=1.0.3
+ARG SPECFACT_PIP_REF=
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -55,7 +59,10 @@ RUN set -eux; \
     chmod +x /usr/local/bin/vale; \
     rm -rf /tmp/bun.zip /tmp/bun-linux-${bun_arch} /tmp/docker /tmp/docker-cli.tgz /tmp/act.tgz /tmp/actionlint.tgz /tmp/vale.tgz
 
-RUN npm install --global "gitlab-ci-local@${GITLAB_CI_LOCAL_VERSION}"
+RUN npm install --global \
+    "gitlab-ci-local@${GITLAB_CI_LOCAL_VERSION}" \
+    "@fission-ai/openspec@${OPENSPEC_VERSION}" \
+    "task-master-ai@${TASK_MASTER_AI_VERSION}"
 
 RUN useradd --create-home --shell /bin/bash app
 WORKDIR /workspace
@@ -63,7 +70,8 @@ WORKDIR /workspace
 COPY .config/requirements/requirements-dev.txt /tmp/requirements-dev.txt
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r /tmp/requirements-dev.txt \
-    && pip install --no-cache-dir pre-commit
+    && pip install --no-cache-dir pre-commit "spec-kitty-cli==${SPEC_KITTY_CLI_VERSION}" \
+    && if [ -n "${SPECFACT_PIP_REF}" ]; then pip install --no-cache-dir "${SPECFACT_PIP_REF}"; fi
 
 COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts
 RUN chmod +x /opt/di-effect/tools/autonomy/scripts/*.sh \

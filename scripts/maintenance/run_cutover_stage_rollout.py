@@ -306,6 +306,11 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         },
         {
             'stage': 'runtime_enforcement',
+            'label': 'agentic toolchain runtime contract check',
+            'command': [python, '-m', 'scripts.checks.check_agentic_toolchain_runtime'],
+        },
+        {
+            'stage': 'runtime_enforcement',
             'label': 'host docker-gate rejection sentinel',
             'command': [python, '-m', 'scripts.run.run_ci_pipeline', '--mode', 'fast'],
             'expected_exit_codes': [1],

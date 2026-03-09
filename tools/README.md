@@ -33,6 +33,8 @@ under `var/tools/<tool>/`.
 ## Layout
 
 - `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
+- `tools/agentic/`: OpenSpec + TaskMaster + SpecKitty + optional SpecFact Docker stack; state in
+  `var/tools/agentic/`.
 - `tools/autonomy/`: Docker-only autonomy runtime stack (scheduler service + dev UX scripts);
   state in `var/tools/autonomy/`.
 - `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/{superset,metabase}`.

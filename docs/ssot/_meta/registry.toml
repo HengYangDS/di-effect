@@ -8172,6 +8172,18 @@ source_of_truth = true
 notes = "Master full-picture execution authority and stream contract"
 
 [[documents]]
+doc_id = "DOC-PLAN-053"
+path = "planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md"
+title = "Agentic Toolchain Runtime Stack"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Docker-first runtime stack for OpenSpec, TaskMaster, SpecKitty, and SpecFact adapter"
+
+[[documents]]
 doc_id = "DOC-PLAN-037"
 path = "planning/02/README.md"
 title = "Enterprise Cutover Planning"

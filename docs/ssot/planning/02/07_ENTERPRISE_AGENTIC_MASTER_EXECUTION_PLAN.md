@@ -186,6 +186,13 @@ Release window:
 
 ---
 
+## Runtime Companion
+
+- Containerized tool runtime details and image composition are defined in
+  `08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`.
+
+---
+
 ## Non-Goals
 
 - Introducing a second control-plane authority in parallel with GitLab-first.

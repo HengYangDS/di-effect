@@ -37,6 +37,7 @@ evidence at each stage boundary.
 - Shared gates: [Provider-Authority Acceptance Gate Catalog](provider_authority_acceptance_gate_catalog.md)
 - Full orchestration: [Cutover Stage Orchestration Protocol](cutover_stage_orchestration_protocol.md)
 - Full-picture stream contract: [Enterprise Agentic Master Execution Plan](07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md)
+- Tool runtime substrate: [Agentic Toolchain Runtime Stack](08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md)
 
 ---
 

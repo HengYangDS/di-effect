@@ -783,6 +783,7 @@ Rules:
 | DOC-PLAN-042 | planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md                        | Plan     | Active | Tool ownership and replacement matrix                       |
 | DOC-PLAN-043 | planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md                                   | Plan     | Active | Unattended end-to-end stage roadmap                         |
 | DOC-PLAN-052 | planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md                            | Plan     | Active | Master full-picture execution authority and stream contract |
+| DOC-PLAN-053 | planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md                                     | Plan     | Active | Docker-first runtime surface for external agentic tools     |
 | DOC-PLAN-044 | planning/02/provider_readiness_boundary_productionization_plan.md                     | Plan     | Active | Provider-readiness boundary productionization contract      |
 | DOC-PLAN-045 | planning/02/authority_lock_gitlab_single_master_plan.md                               | Plan     | Active | Authority-lock single-master control-plane contract         |
 | DOC-PLAN-046 | planning/02/provider_authority_acceptance_gate_catalog.md                             | Plan     | Active | Unified provider-authority gate catalog and evidence rules  |
@@ -794,6 +795,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 4.6     | 2026-03-10 | Register agentic toolchain runtime stack and dockerized external tool image contract.                                |
 | 4.5     | 2026-03-10 | Add enterprise agentic master execution plan and register stream-level full-picture execution authority.              |
 | 4.4     | 2026-03-08 | Add provider-authority stage implementation plans and gate catalog under planning/02.                                 |
 | 4.3     | 2026-03-08 | Add full-picture blueprint, toolchain replacement matrix, and unattended execution full roadmap under planning/02.    |

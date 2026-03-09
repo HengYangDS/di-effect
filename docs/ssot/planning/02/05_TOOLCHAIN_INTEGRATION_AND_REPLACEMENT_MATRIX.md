@@ -73,3 +73,6 @@ Provide one explicit selection and replacement matrix so the team can reuse matu
 - Every core capability has one primary owner tool and explicit adapter boundaries.
 - Every replacement path has objective trigger and rollback criteria.
 - No capability remains in ambiguous ownership across two primary tools.
+
+Runtime implementation details for external tool images and compose surfaces are defined in
+`08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`.

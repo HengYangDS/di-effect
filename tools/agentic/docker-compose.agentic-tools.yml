@@ -1,0 +1,76 @@
+name: di-effect-agentic-tools
+
+x-agentic-common: &agentic-common
+  image: di-effect-agentic-tools:local
+  build:
+    context: ../..
+    dockerfile: tools/autonomy/Dockerfile
+    args:
+      OPENSPEC_VERSION: ${DI_EFFECT_AGENTIC_OPENSPEC_VERSION:-1.2.0}
+      TASK_MASTER_AI_VERSION: ${DI_EFFECT_AGENTIC_TASKMASTER_VERSION:-0.43.0}
+      SPEC_KITTY_CLI_VERSION: ${DI_EFFECT_AGENTIC_SPEC_KITTY_VERSION:-1.0.3}
+      SPECFACT_PIP_REF: ${DI_EFFECT_SPECFACT_PIP_REF:-}
+  init: true
+  working_dir: /workspace
+  environment:
+    AUTONOMY_REPO_ROOT: /workspace
+    PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+    DI_EFFECT_RUNTIME_SCOPE: docker
+    DI_EFFECT_IN_DOCKER_GATE: "1"
+  volumes:
+    - ../../:/workspace
+
+services:
+  openspec:
+    <<: *agentic-common
+    command: ["sleep", "infinity"]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          /opt/di-effect/tools/autonomy/scripts/entrypoint.sh openspec --version || exit 1
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  taskmaster:
+    <<: *agentic-common
+    command: ["sleep", "infinity"]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          /opt/di-effect/tools/autonomy/scripts/entrypoint.sh task-master --version || exit 1
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  speckitty:
+    <<: *agentic-common
+    command: ["sleep", "infinity"]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          /opt/di-effect/tools/autonomy/scripts/entrypoint.sh spec-kitty --version || exit 1
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  specfact:
+    <<: *agentic-common
+    command: ["sleep", "infinity"]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
+          "import os,shutil,sys; req=os.getenv('DI_EFFECT_SPECFACT_REQUIRED','false').lower()=='true'; sys.exit(0 if (not req or shutil.which('specfact')) else 1)"
+          || exit 1
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 30s

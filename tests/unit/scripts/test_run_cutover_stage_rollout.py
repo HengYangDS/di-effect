@@ -33,10 +33,18 @@ def test_stage_commands_include_all_semantic_stages():
 def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection_sentinel():
     commands = run_cutover_stage_rollout._stage_commands(fast=True)  # noqa: SLF001
     provider = next(row for row in commands if row['label'] == 'provider boundary gate')
+    toolchain = next(
+        row for row in commands if row['label'] == 'agentic toolchain runtime contract check'
+    )
     host_reject = next(row for row in commands if row['label'] == 'host docker-gate rejection sentinel')
     docos = next(row for row in commands if row['label'] == 'docos rollout check lane')
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
     assert '--require-ready' not in provider['command']
+    assert toolchain['command'] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.checks.check_agentic_toolchain_runtime',
+    ]
     assert host_reject['expected_exit_codes'] == [1]
     assert docos['expected_exit_codes'] == [0, 1]
     assert '--changed-only' in legacy['command']
