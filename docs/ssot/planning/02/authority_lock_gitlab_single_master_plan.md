@@ -35,14 +35,14 @@ Define the docs-first execution contract for stage `authority_lock`: enforce Git
 
 ## Deliverables
 
-| Deliverable | Description | Owner | Required |
-| --- | --- | --- | --- |
-| Control Plane Contract | Written source-of-truth rules and adapter boundaries | Architecture | Yes |
-| Dual-Master Sentinel | Check/report that detects split ownership | Engineering | Yes |
-| Summary Contract Guard | Check/report that validates workflow lock evidence | Engineering | Yes |
-| Adapter Mode Definition | YouTrack and TaskMaster operating modes | Architecture | Yes |
-| Legacy Cleanup Ledger | Removed paths, commands, and terms for control plane | PM/Automation | Yes |
-| Cutover Evidence Pack | Gate results and migration proof | QA | Yes |
+| Deliverable             | Description                                          | Owner         | Required |
+| ----------------------- | ---------------------------------------------------- | ------------- | -------- |
+| Control Plane Contract  | Written source-of-truth rules and adapter boundaries | Architecture  | Yes      |
+| Dual-Master Sentinel    | Check/report that detects split ownership            | Engineering   | Yes      |
+| Summary Contract Guard  | Check/report that validates workflow lock evidence   | Engineering   | Yes      |
+| Adapter Mode Definition | YouTrack and TaskMaster operating modes              | Architecture  | Yes      |
+| Legacy Cleanup Ledger   | Removed paths, commands, and terms for control plane | PM/Automation | Yes      |
+| Cutover Evidence Pack   | Gate results and migration proof                     | QA            | Yes      |
 
 ---
 
@@ -60,14 +60,14 @@ Define the docs-first execution contract for stage `authority_lock`: enforce Git
 
 ## Acceptance Gates
 
-| Gate ID | Gate | Pass Condition |
-| --- | --- | --- |
-| AL-G1 | Single-Master Policy | Policy checks confirm GitLab-first authority |
-| AL-G2 | Adapter Isolation | YouTrack/TaskMaster run only in adapter mode |
-| AL-G3 | Dual-Master Sentinel | No unresolved dual-master findings |
-| AL-G4 | Migration Completeness | Legacy control-plane paths are removed or blocked |
-| AL-G5 | Recovery Readiness | Checkpoint/handoff captures cutover state and next actions |
-| AL-G6 | Summary Contract Guard | Workflow summary lock schema is valid for all evidence runs |
+| Gate ID | Gate                   | Pass Condition                                              |
+| ------- | ---------------------- | ----------------------------------------------------------- |
+| AL-G1   | Single-Master Policy   | Policy checks confirm GitLab-first authority                |
+| AL-G2   | Adapter Isolation      | YouTrack/TaskMaster run only in adapter mode                |
+| AL-G3   | Dual-Master Sentinel   | No unresolved dual-master findings                          |
+| AL-G4   | Migration Completeness | Legacy control-plane paths are removed or blocked           |
+| AL-G5   | Recovery Readiness     | Checkpoint/handoff captures cutover state and next actions  |
+| AL-G6   | Summary Contract Guard | Workflow summary lock schema is valid for all evidence runs |
 
 Mandatory command baseline:
 
@@ -83,10 +83,10 @@ python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-a
 
 ## Adapter Policy
 
-| System | Allowed Role | Forbidden Role |
-| --- | --- | --- |
-| GitLab | Primary task lifecycle authority | Adapter-only mirror |
-| YouTrack | Optional adapter view/sync endpoint | Primary lifecycle authority |
+| System        | Allowed Role                             | Forbidden Role                    |
+| ------------- | ---------------------------------------- | --------------------------------- |
+| GitLab        | Primary task lifecycle authority         | Adapter-only mirror               |
+| YouTrack      | Optional adapter view/sync endpoint      | Primary lifecycle authority       |
 | TaskMaster AI | Planner/orchestrator using provider APIs | Independent task lifecycle source |
 
 ---

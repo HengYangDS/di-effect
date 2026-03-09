@@ -36,16 +36,16 @@ python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/t
 
 ## Stage Command Contract
 
-| Stage ID | Objective | Enforcement Surface |
-| --- | --- | --- |
-| `baseline_alignment` | OpenSpec/docs/compliance baseline | `check_spec_deltas`, docs fast checks, compliance report |
-| `provider_readiness` | Provider boundary productionization | provider lock gate and workspace bootstrap dry-run |
-| `authority_lock` | GitLab-first control-plane lock | dual-master sentinel and workflow summary contract check |
-| `runtime_enforcement` | Docker-first boundary lock | execution boundary check and host-rejection sentinel |
-| `docs_governance` | Docs and policy orchestration readiness | DocOS rollout check and policy inventory lane |
-| `drift_control` | Drift governance activation | pipeline contract check and policy SSOT guard |
-| `legacy_erasure` | Legacy residue hard cleanup | legacy marker gate and no-backup-residue gate |
-| `operational_closeout` | Operational close | policy inventory snapshot and docs fast lane |
+| Stage ID               | Objective                               | Enforcement Surface                                      |
+| ---------------------- | --------------------------------------- | -------------------------------------------------------- |
+| `baseline_alignment`   | OpenSpec/docs/compliance baseline       | `check_spec_deltas`, docs fast checks, compliance report |
+| `provider_readiness`   | Provider boundary productionization     | provider lock gate and workspace bootstrap dry-run       |
+| `authority_lock`       | GitLab-first control-plane lock         | dual-master sentinel and workflow summary contract check |
+| `runtime_enforcement`  | Docker-first boundary lock              | execution boundary check and host-rejection sentinel     |
+| `docs_governance`      | Docs and policy orchestration readiness | DocOS rollout check and policy inventory lane            |
+| `drift_control`        | Drift governance activation             | pipeline contract check and policy SSOT guard            |
+| `legacy_erasure`       | Legacy residue hard cleanup             | legacy marker gate and no-backup-residue gate            |
+| `operational_closeout` | Operational close                       | policy inventory snapshot and docs fast lane             |
 
 ---
 

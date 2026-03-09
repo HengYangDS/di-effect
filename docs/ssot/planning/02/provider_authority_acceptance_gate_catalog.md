@@ -16,30 +16,30 @@ Provide one consolidated gate catalog for stages `provider_readiness` and `autho
 
 ## Gate Catalog
 
-| Stage ID | Gate ID | Objective | Required Evidence | Stop Condition |
-| --- | --- | --- | --- | --- |
-| `provider_readiness` | PR-G1 | Provider policy integrity | Policy check logs and resolved config snapshot | Policy mismatch or unresolved drift |
-| `provider_readiness` | PR-G2 | Runtime provider enforcement | Failure output for invalid provider/profile pair | Invalid pair is accepted |
-| `provider_readiness` | PR-G3 | Workflow preflight readiness | Preflight success/fail output with reason codes | Workflow starts without readiness |
-| `provider_readiness` | PR-G4 | Recovery completeness | Checkpoint id, handoff id, next action | Missing required checkpoint fields |
-| `provider_readiness` | PR-G5 | Docs/OpenSpec sync | Linked updates in `specs/decisions/changes` and SSOT docs | Broken reference or stale index |
-| `authority_lock` | AL-G1 | GitLab-first policy lock | Single-master policy check output | Multiple masters are accepted |
-| `authority_lock` | AL-G2 | Adapter-only mode | Adapter mode report for YouTrack/TaskMaster | Adapter emits authoritative lifecycle writes |
-| `authority_lock` | AL-G3 | Dual-master residue zero | Sentinel report with zero unresolved findings | Any unresolved dual-master finding |
-| `authority_lock` | AL-G4 | Legacy path cleanup | Cleanup ledger and blocked command evidence | Legacy path remains writable |
-| `authority_lock` | AL-G5 | Cutover recoverability | Authority-lock checkpoint and handoff package | Recovery requires hidden context |
-| `authority_lock` | AL-G6 | Summary schema validity | Summary contract report for workflow lock evidence | Missing or invalid lock schema in summaries |
+| Stage ID             | Gate ID | Objective                    | Required Evidence                                         | Stop Condition                               |
+| -------------------- | ------- | ---------------------------- | --------------------------------------------------------- | -------------------------------------------- |
+| `provider_readiness` | PR-G1   | Provider policy integrity    | Policy check logs and resolved config snapshot            | Policy mismatch or unresolved drift          |
+| `provider_readiness` | PR-G2   | Runtime provider enforcement | Failure output for invalid provider/profile pair          | Invalid pair is accepted                     |
+| `provider_readiness` | PR-G3   | Workflow preflight readiness | Preflight success/fail output with reason codes           | Workflow starts without readiness            |
+| `provider_readiness` | PR-G4   | Recovery completeness        | Checkpoint id, handoff id, next action                    | Missing required checkpoint fields           |
+| `provider_readiness` | PR-G5   | Docs/OpenSpec sync           | Linked updates in `specs/decisions/changes` and SSOT docs | Broken reference or stale index              |
+| `authority_lock`     | AL-G1   | GitLab-first policy lock     | Single-master policy check output                         | Multiple masters are accepted                |
+| `authority_lock`     | AL-G2   | Adapter-only mode            | Adapter mode report for YouTrack/TaskMaster               | Adapter emits authoritative lifecycle writes |
+| `authority_lock`     | AL-G3   | Dual-master residue zero     | Sentinel report with zero unresolved findings             | Any unresolved dual-master finding           |
+| `authority_lock`     | AL-G4   | Legacy path cleanup          | Cleanup ledger and blocked command evidence               | Legacy path remains writable                 |
+| `authority_lock`     | AL-G5   | Cutover recoverability       | Authority-lock checkpoint and handoff package             | Recovery requires hidden context             |
+| `authority_lock`     | AL-G6   | Summary schema validity      | Summary contract report for workflow lock evidence        | Missing or invalid lock schema in summaries  |
 
 ---
 
 ## Gate Ownership
 
-| Role | Responsibility |
-| --- | --- |
-| Architecture | Define gate semantics and boundary correctness |
-| Engineering | Implement gate execution and failure handling |
-| QA | Validate evidence completeness and deterministic behavior |
-| PM/Automation | Maintain checkpoint/handoff continuity |
+| Role          | Responsibility                                            |
+| ------------- | --------------------------------------------------------- |
+| Architecture  | Define gate semantics and boundary correctness            |
+| Engineering   | Implement gate execution and failure handling             |
+| QA            | Validate evidence completeness and deterministic behavior |
+| PM/Automation | Maintain checkpoint/handoff continuity                    |
 
 ---
 

@@ -39,16 +39,16 @@ Define the complete implementation route for a Docker-first, GitLab-first, IDE-a
 
 ## Deliverables By Stage
 
-| Stage ID | Deliverables | Acceptance Gate |
-| --- | --- | --- |
-| `baseline_alignment` | Baseline inventory, migration manifest, owner map | Manifest approved |
-| `provider_readiness` | `WorkProvider` contract and readiness preflight | All task flows resolve via provider |
-| `authority_lock` | Single-master control-plane lock and sentinel | No dual-master task source detected |
-| `runtime_enforcement` | Docker-only policy and release runtime | Host bypass blocked for critical flows |
-| `docs_governance` | Docs contracts and runbook synchronization | Docs checks fail on violations |
-| `drift_control` | Drift report pipeline and remediation loop | Drift backlog process is automated |
-| `legacy_erasure` | Legacy path and term cleanup report | Zero unresolved legacy findings |
-| `operational_closeout` | Production operating playbook and closeout pack | Pilot epics finish end-to-end |
+| Stage ID               | Deliverables                                      | Acceptance Gate                        |
+| ---------------------- | ------------------------------------------------- | -------------------------------------- |
+| `baseline_alignment`   | Baseline inventory, migration manifest, owner map | Manifest approved                      |
+| `provider_readiness`   | `WorkProvider` contract and readiness preflight   | All task flows resolve via provider    |
+| `authority_lock`       | Single-master control-plane lock and sentinel     | No dual-master task source detected    |
+| `runtime_enforcement`  | Docker-only policy and release runtime            | Host bypass blocked for critical flows |
+| `docs_governance`      | Docs contracts and runbook synchronization        | Docs checks fail on violations         |
+| `drift_control`        | Drift report pipeline and remediation loop        | Drift backlog process is automated     |
+| `legacy_erasure`       | Legacy path and term cleanup report               | Zero unresolved legacy findings        |
+| `operational_closeout` | Production operating playbook and closeout pack   | Pilot epics finish end-to-end          |
 
 ---
 

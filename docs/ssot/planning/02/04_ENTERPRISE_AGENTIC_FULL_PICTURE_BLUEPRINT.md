@@ -34,14 +34,14 @@ Define the complete end-state architecture for enterprise internal human plus mu
 
 ## Layered Operating Model
 
-| Layer | Responsibility | Primary Artifacts | Primary Tools | Hard Gate |
-| --- | --- | --- | --- | --- |
-| Design Governance | Define intent, constraints, and acceptance | `specs/`, `decisions/`, `changes/` | OpenSpec, SpecKit | Spec delta required for behavioral code changes |
-| Work Control | Plan, sequence, and track delivery | GitLab issues/epics/milestones | GitLab, TaskMaster AI | Provider/profile consistency check |
-| Parallel Execution | Run multiple work packages safely | Work package manifests, branch/worktree mapping | SpecKitty | No cross-package ownership conflicts |
-| Drift Governance | Detect code/spec divergence | Drift reports and remediation backlog | SpecFact | Drift threshold policy |
-| Runtime Governance | Deterministic execution and release behavior | Docker compose/runtime manifests, gate logs | Docker, MCP gate pipeline | Docker-first gate policy |
-| Recovery Governance | Cross-dialog continuity and restart safety | `var/state/rollout/checkpoints`, `.../handoffs` | checkpoint tooling + runbooks | Recovery contract completeness |
+| Layer               | Responsibility                               | Primary Artifacts                               | Primary Tools                 | Hard Gate                                       |
+| ------------------- | -------------------------------------------- | ----------------------------------------------- | ----------------------------- | ----------------------------------------------- |
+| Design Governance   | Define intent, constraints, and acceptance   | `specs/`, `decisions/`, `changes/`              | OpenSpec, SpecKit             | Spec delta required for behavioral code changes |
+| Work Control        | Plan, sequence, and track delivery           | GitLab issues/epics/milestones                  | GitLab, TaskMaster AI         | Provider/profile consistency check              |
+| Parallel Execution  | Run multiple work packages safely            | Work package manifests, branch/worktree mapping | SpecKitty                     | No cross-package ownership conflicts            |
+| Drift Governance    | Detect code/spec divergence                  | Drift reports and remediation backlog           | SpecFact                      | Drift threshold policy                          |
+| Runtime Governance  | Deterministic execution and release behavior | Docker compose/runtime manifests, gate logs     | Docker, MCP gate pipeline     | Docker-first gate policy                        |
+| Recovery Governance | Cross-dialog continuity and restart safety   | `var/state/rollout/checkpoints`, `.../handoffs` | checkpoint tooling + runbooks | Recovery contract completeness                  |
 
 ---
 
@@ -62,14 +62,14 @@ Define the complete end-state architecture for enterprise internal human plus mu
 
 ## Governance Object Identity
 
-| Object | Identity Field | Mandatory |
-| --- | --- | --- |
-| Spec | `id` in front matter | Yes |
-| Decision | `id` in front matter | Yes |
-| Change | `id` in front matter | Yes |
-| Work Item | GitLab issue/epic id | Yes |
-| Checkpoint | `checkpoint_id` | Yes |
-| Evidence | Stable path under evidence directory | Yes |
+| Object     | Identity Field                       | Mandatory |
+| ---------- | ------------------------------------ | --------- |
+| Spec       | `id` in front matter                 | Yes       |
+| Decision   | `id` in front matter                 | Yes       |
+| Change     | `id` in front matter                 | Yes       |
+| Work Item  | GitLab issue/epic id                 | Yes       |
+| Checkpoint | `checkpoint_id`                      | Yes       |
+| Evidence   | Stable path under evidence directory | Yes       |
 
 ---
 

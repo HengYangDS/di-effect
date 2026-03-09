@@ -25,13 +25,13 @@ Define the docs-first execution contract for stage `provider_readiness`: turning
 
 ## Deliverables
 
-| Deliverable | Description | Owner | Required |
-| --- | --- | --- | --- |
-| Provider Policy Contract | Canonical provider policy file and validation rules | Architecture | Yes |
-| Runtime Provider Guardrails | Provider readiness checks and mismatch blockers | Engineering | Yes |
-| Profile Compatibility Matrix | Explicit mapping between provider and MCP profile | Architecture | Yes |
-| Provider Preflight Evidence | Command output and gate result bundle | QA | Yes |
-| Checkpoint/Handoff Record | Recoverable state after provider transition | PM/Automation | Yes |
+| Deliverable                  | Description                                         | Owner         | Required |
+| ---------------------------- | --------------------------------------------------- | ------------- | -------- |
+| Provider Policy Contract     | Canonical provider policy file and validation rules | Architecture  | Yes      |
+| Runtime Provider Guardrails  | Provider readiness checks and mismatch blockers     | Engineering   | Yes      |
+| Profile Compatibility Matrix | Explicit mapping between provider and MCP profile   | Architecture  | Yes      |
+| Provider Preflight Evidence  | Command output and gate result bundle               | QA            | Yes      |
+| Checkpoint/Handoff Record    | Recoverable state after provider transition         | PM/Automation | Yes      |
 
 ---
 
@@ -49,13 +49,13 @@ Define the docs-first execution contract for stage `provider_readiness`: turning
 
 ## Acceptance Gates
 
-| Gate ID | Gate | Pass Condition |
-| --- | --- | --- |
-| PR-G1 | Policy Integrity | Provider policy checks pass with no drift |
-| PR-G2 | Runtime Enforcement | Invalid provider/profile combinations are blocked |
-| PR-G3 | Workflow Preflight | Workflow start fails fast on provider unready state |
-| PR-G4 | Recovery Contract | Checkpoint includes required provider and gate evidence |
-| PR-G5 | Docs Consistency | OpenSpec and SSOT references stay in sync |
+| Gate ID | Gate                | Pass Condition                                          |
+| ------- | ------------------- | ------------------------------------------------------- |
+| PR-G1   | Policy Integrity    | Provider policy checks pass with no drift               |
+| PR-G2   | Runtime Enforcement | Invalid provider/profile combinations are blocked       |
+| PR-G3   | Workflow Preflight  | Workflow start fails fast on provider unready state     |
+| PR-G4   | Recovery Contract   | Checkpoint includes required provider and gate evidence |
+| PR-G5   | Docs Consistency    | OpenSpec and SSOT references stay in sync               |
 
 Mandatory command baseline:
 
