@@ -338,7 +338,7 @@ $$
 
 <!-- prettier-ignore -->
 $$
-J_t(u_t) = \mu_t^\top u_t - \frac{\lambda_r}{2} u_t^\top \Sigma_t u_t - \frac{\lambda_f}{2} \lVert X_t^\top(w_{t-1}+u_t)-b_t \rVert_2^2 - C_{\mathrm{trade}}(u_t) - C_{\mathrm{carry}}(w_t)
+J_t(u_t) = \mu_t^\top u_t - \frac{\lambda_r}{2} u_t^\top \Sigma_t u_t - \frac{\lambda_f}{2} \left\| X_t^\top(w_{t-1}+u_t)-b_t \right\|_2^2 - C_{\mathrm{trade}}(u_t) - C_{\mathrm{carry}}(w_t)
 $$
 
 数据投入收益口径：
