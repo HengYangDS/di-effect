@@ -52,5 +52,6 @@ authoritative; specs should link to relevant SSOT/ADR entries.
   across packages, scripts, examples, tools, and tests.
 - `specs/0007-enterprise-agentic-collaboration-platform.md` - Enterprise human + multi-agent
   operating model (GitLab-first, OpenSpec-first, Docker-first, IDE-agnostic).
-- `specs/0008-provider-boundary-and-control-plane-lock.md` - P1/P2 execution contracts for provider
+- `specs/0008-provider-boundary-and-control-plane-lock.md` - Provider-authority execution
+  contracts for provider
   boundary productionization and GitLab-first single-master lock.

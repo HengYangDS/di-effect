@@ -26,7 +26,7 @@ provider policy parsing, lock-state evaluation, and workflow preflight behavior.
 
 ## Why
 
-- Runtime enforcement must match the documented P1/P2 acceptance gates.
+- Runtime enforcement must match the documented provider-authority acceptance gates.
 - Adapter-only providers must not silently become lifecycle authority.
 - Workflow preflight must fail fast on lock violations in unattended execution.
 
