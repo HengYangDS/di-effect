@@ -184,12 +184,14 @@
 ## 9. 成本与 ROI（只作为经营参考）
 
 <!-- prettier-ignore -->
+
 $$
 C_{Y1} = C_{\mathrm{oneoff}} + C_{\mathrm{run}}, \quad
 C_{\mathrm{run}} = C_{\mathrm{data}} + C_{\mathrm{infra}} + C_{\mathrm{ops}}
 $$
 
 <!-- prettier-ignore -->
+
 $$
 \mathrm{ROI}_{\mathrm{data}} = \frac{\Delta \mathrm{PnL}_{\mathrm{data}} - \Delta C_{\mathrm{data}}}{\max(\Delta C_{\mathrm{data}}, \varepsilon)}
 $$

@@ -7,6 +7,7 @@
 import fnmatch
 import hashlib
 import os
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -398,6 +399,27 @@ def _resolve_codeformatters(opts: dict) -> List[str]:
     return list(opts['codeformatters'])
 
 
+def _protect_math_blocks(markdown: str) -> tuple[str, List[str]]:
+    """Protect $$...$$ math blocks from mdformat escaping."""
+    blocks: List[str] = []
+
+    def _replace(match: re.Match[str]) -> str:
+        idx = len(blocks)
+        blocks.append(match.group(0))
+        return '@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx)
+
+    protected = re.sub(r'\$\$.*?\$\$', _replace, markdown, flags=re.DOTALL)
+    return protected, blocks
+
+
+def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
+    """Restore protected $$...$$ math blocks after mdformat."""
+    restored = markdown
+    for idx, block in enumerate(blocks):
+        restored = restored.replace('@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx), block)
+    return restored
+
+
 def _format_markdown_files(
     paths: List[Path],
     *,
@@ -427,13 +449,15 @@ def _format_markdown_files(
         codeformatters = _resolve_codeformatters(opts)
 
         original_md = safe_path.read_bytes().decode()
+        protected_md, protected_math_blocks = _protect_math_blocks(original_md)
         formatted_md = mdformat_api.text(
-            original_md,
+            protected_md,
             options=opts,
             extensions=extensions,
             codeformatters=codeformatters,
             _filename=str(path),
         )
+        formatted_md = _restore_math_blocks(formatted_md, protected_math_blocks)
         newline = detect_newline_type(original_md, opts['end_of_line'])
         formatted_md = formatted_md.replace('\n', newline)
         if formatted_md != original_md:

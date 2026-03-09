@@ -192,6 +192,7 @@
 端到端定义：
 
 <!-- prettier-ignore -->
+
 $$
 T_{\mathrm{T2O}} = T_{\mathrm{md}} + T_{\mathrm{book}} + T_{\mathrm{feat}} + T_{\mathrm{infer}} + T_{\mathrm{opt}} + T_{\mathrm{risk}} + T_{\mathrm{route}} + T_{\mathrm{gw}}
 $$
@@ -246,6 +247,7 @@ $$
 ### 9.3 ROI 口径
 
 <!-- prettier-ignore -->
+
 $$
 \mathrm{ROI}_{\mathrm{data}} = \frac{\Delta \mathrm{PnL}_{\mathrm{data}} - \Delta C_{\mathrm{data}}}{\max(\Delta C_{\mathrm{data}}, \varepsilon)}
 $$
@@ -337,6 +339,7 @@ $$
 组合与交易成本目标：
 
 <!-- prettier-ignore -->
+
 $$
 J_t(u_t) = \mu_t^\top u_t - \frac{\lambda_r}{2} u_t^\top \Sigma_t u_t - \frac{\lambda_f}{2} \left\| X_t^\top(w_{t-1}+u_t)-b_t \right\|_2^2 - C_{\mathrm{trade}}(u_t) - C_{\mathrm{carry}}(w_t)
 $$
@@ -344,6 +347,7 @@ $$
 数据投入收益口径：
 
 <!-- prettier-ignore -->
+
 $$
 \mathrm{ROI}_{\mathrm{data}} = \frac{\Delta \mathrm{PnL}_{\mathrm{data}} - \Delta C_{\mathrm{data}}}{\max(\Delta C_{\mathrm{data}}, \varepsilon)}
 $$
@@ -351,6 +355,7 @@ $$
 容量粗估：
 
 <!-- prettier-ignore -->
+
 $$
 V_{\mathrm{day}} = \frac{N_{\mathrm{venue}} \cdot R_{\mathrm{msg}} \cdot B_{\mathrm{msg}} \cdot T_{\mathrm{trade}}}{10^{12}},\quad
 S_{3Y} = V_{\mathrm{day}} \cdot D_{\mathrm{year}} \cdot 3 \cdot \frac{F_{\mathrm{rep}}}{F_{\mathrm{cmp}}}
