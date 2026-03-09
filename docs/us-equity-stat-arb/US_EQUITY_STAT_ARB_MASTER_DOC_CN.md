@@ -191,7 +191,10 @@
 
 端到端定义：
 
-$$T\_{\\mathrm{T2O}}=T\_{\\mathrm{md}}+T\_{\\mathrm{book}}+T\_{\\mathrm{feat}}+T\_{\\mathrm{infer}}+T\_{\\mathrm{opt}}+T\_{\\mathrm{risk}}+T\_{\\mathrm{route}}+T\_{\\mathrm{gw}}$$
+<!-- prettier-ignore -->
+$$
+T_{\mathrm{T2O}} = T_{\mathrm{md}} + T_{\mathrm{book}} + T_{\mathrm{feat}} + T_{\mathrm{infer}} + T_{\mathrm{opt}} + T_{\mathrm{risk}} + T_{\mathrm{route}} + T_{\mathrm{gw}}
+$$
 
 ### 6.3 阶段延迟目标（现实口径）
 
@@ -391,16 +394,31 @@ $$T\_{\\mathrm{T2O}}=T\_{\\mathrm{md}}+T\_{\\mathrm{book}}+T\_{\\mathrm{feat}}+T
 
 组合目标（收益-风险-成本）：
 
-$$w_t=w\_{t-1}+u_t$$
+<!-- prettier-ignore -->
+$$
+w_t = w_{t-1} + u_t
+$$
 
-$$J_t(u_t)=\\mu_t^\\top u_t-\\frac{\\lambda_r}{2}u_t^\\top\\Sigma_tu_t-\\frac{\\lambda_f}{2}|X_t^\\top(w\_{t-1}+u_t)-b_t|_2^2-C_{\\mathrm{trade}}(u_t)-C\_{\\mathrm{carry}}(w_t)$$
+<!-- prettier-ignore -->
+$$
+J_t(u_t)=\mu_t^\top u_t-\frac{\lambda_r}{2}u_t^\top\Sigma_tu_t-\frac{\lambda_f}{2}\lVert X_t^\top(w_{t-1}+u_t)-b_t\rVert_2^2-C_{\mathrm{trade}}(u_t)-C_{\mathrm{carry}}(w_t)
+$$
 
 数据侧 ROI：
 
-$$\\mathrm{ROI}_{\\mathrm{data}}=\\frac{\\Delta \\mathrm{PnL}_{\\mathrm{data}}-\\Delta C\_{\\mathrm{data}}}{\\max(\\Delta C\_{\\mathrm{data}},\\varepsilon)}$$
+<!-- prettier-ignore -->
+$$
+\mathrm{ROI}_{\mathrm{data}}=\frac{\Delta \mathrm{PnL}_{\mathrm{data}}-\Delta C_{\mathrm{data}}}{\max(\Delta C_{\mathrm{data}},\varepsilon)}
+$$
 
 容量估算（平台侧）：
 
-$$V\_{\\mathrm{day}}=\\frac{N\_{\\mathrm{venue}}\\cdot R\_{\\mathrm{msg}}\\cdot B\_{\\mathrm{msg}}\\cdot T\_{\\mathrm{trade}}}{10^{12}}$$
+<!-- prettier-ignore -->
+$$
+V_{\mathrm{day}}=\frac{N_{\mathrm{venue}}\cdot R_{\mathrm{msg}}\cdot B_{\mathrm{msg}}\cdot T_{\mathrm{trade}}}{10^{12}}
+$$
 
-$$S\_{3Y}=V\_{\\mathrm{day}}\\cdot D\_{\\mathrm{year}}\\cdot 3\\cdot\\frac{F\_{\\mathrm{rep}}}{F\_{\\mathrm{cmp}}}$$
+<!-- prettier-ignore -->
+$$
+S_{3Y}=V_{\mathrm{day}}\cdot D_{\mathrm{year}}\cdot 3\cdot\frac{F_{\mathrm{rep}}}{F_{\mathrm{cmp}}}
+$$
