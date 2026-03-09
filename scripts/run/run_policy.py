@@ -1137,6 +1137,17 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['markdown', 'lint_config'],
         ),
         _make_step(
+            'Check markdown math formulas',
+            [
+                sys.executable,
+                'scripts/checks/check_markdown_math_formulas.py',
+                *markdown_targets_for_checks,
+            ]
+            if markdown_targets_for_checks
+            else [sys.executable, 'scripts/checks/check_markdown_math_formulas.py'],
+            requires=['markdown', 'lint_config'],
+        ),
+        _make_step(
             'Check markdown format',
             [
                 sys.executable,
@@ -1226,6 +1237,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check markdown line breaks',
             'Check compact metric lines',
             'Check markdown format (mdformat)',
+            'Check markdown math formulas',
             'Check markdown format',
             'Check markdown structure',
             'Check markdown lint',

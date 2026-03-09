@@ -35,6 +35,7 @@ SSOT_ROOT = '{0}/{1}'.format(DOCS_DIRNAME, SSOT_DIRNAME)
 MARKDOWN_LINE_BREAKS = 'scripts.checks.check_markdown_line_breaks'
 MARKDOWN_EOF = 'scripts.maintenance.normalize_markdown_eof'
 MARKDOWN_FORMAT = 'scripts.checks.check_markdown_format'
+MARKDOWN_MATH_FORMULAS = 'scripts.checks.check_markdown_math_formulas'
 MARKDOWN_STRUCTURE = 'scripts.checks.check_markdown_structure'
 MARKDOWN_NATIVE = 'scripts.checks.check_doc_native_markdown'
 DOC_MODULES = 'scripts.checks.check_doc_modules'
@@ -208,6 +209,10 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
         _make_step(
             'Check markdown format (mdformat)',
             _build_mdformat_command(suffix),
+        ),
+        _make_step(
+            'Check markdown math formulas',
+            build_module_command(MARKDOWN_MATH_FORMULAS, *suffix),
         ),
         _make_step(
             'Check markdown format',
