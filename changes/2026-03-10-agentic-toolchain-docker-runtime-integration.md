@@ -39,6 +39,7 @@ gate contract checks.
 ## Impacted Modules
 
 - `tools/autonomy/Dockerfile`
+- `tools/autonomy/README.md`
 - `tools/agentic/docker-compose.agentic-tools.yml`
 - `tools/agentic/README.md`
 - `tools/README.md`

@@ -8181,7 +8181,7 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Docker-first runtime stack for OpenSpec, TaskMaster, SpecKitty, and SpecFact adapter"
+notes = "Docker-first runtime surface for external agentic tools"
 
 [[documents]]
 doc_id = "DOC-PLAN-037"

@@ -36,7 +36,9 @@ def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
     toolchain = next(
         row for row in commands if row['label'] == 'agentic toolchain runtime contract check'
     )
-    host_reject = next(row for row in commands if row['label'] == 'host docker-gate rejection sentinel')
+    host_reject = next(
+        row for row in commands if row['label'] == 'host docker-gate rejection sentinel'
+    )
     docos = next(row for row in commands if row['label'] == 'docos rollout check lane')
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
     assert '--require-ready' not in provider['command']
@@ -53,7 +55,9 @@ def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
 def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
     commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
-    legacy_selector = next(row for row in commands if row['label'] == 'legacy selector residue gate')
+    legacy_selector = next(
+        row for row in commands if row['label'] == 'legacy selector residue gate'
+    )
     opaque_stage = next(row for row in commands if row['label'] == 'opaque stage marker gate')
     assert '--full-scope' in legacy['command']
     assert '--exclude-tests' in legacy['command']

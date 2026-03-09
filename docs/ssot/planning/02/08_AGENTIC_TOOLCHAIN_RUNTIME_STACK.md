@@ -27,12 +27,12 @@ tool-selection narrative.
 
 ## Tool Runtime Matrix
 
-| Capability | Tool | Runtime Installation Source | Runtime Command | Healthcheck |
-| ---------- | ---- | --------------------------- | --------------- | ----------- |
-| Design governance | OpenSpec | npm package `@fission-ai/openspec` | `openspec` | `openspec --version` |
-| Task orchestration | TaskMaster AI | npm package `task-master-ai` | `task-master` | `task-master --version` |
-| Work-package execution | SpecKitty | pip package `spec-kitty-cli` | `spec-kitty` | `spec-kitty --version` |
-| Drift adapter (optional) | SpecFact | `DI_EFFECT_SPECFACT_PIP_REF` (pip reference) | `specfact` | required only when `DI_EFFECT_SPECFACT_REQUIRED=true` |
+| Capability               | Tool          | Runtime Installation Source                  | Runtime Command | Healthcheck                                           |
+| ------------------------ | ------------- | -------------------------------------------- | --------------- | ----------------------------------------------------- |
+| Design governance        | OpenSpec      | npm package `@fission-ai/openspec`           | `openspec`      | `openspec --version`                                  |
+| Task orchestration       | TaskMaster AI | npm package `task-master-ai`                 | `task-master`   | `task-master --version`                               |
+| Work-package execution   | SpecKitty     | pip package `spec-kitty-cli`                 | `spec-kitty`    | `spec-kitty --version`                                |
+| Drift adapter (optional) | SpecFact      | `DI_EFFECT_SPECFACT_PIP_REF` (pip reference) | `specfact`      | required only when `DI_EFFECT_SPECFACT_REQUIRED=true` |
 
 ---
 

@@ -17,8 +17,7 @@ def _write_runtime_contract_files(tmp_path: Path) -> None:
     dockerfile = tmp_path / 'tools/autonomy/Dockerfile'
     dockerfile.parent.mkdir(parents=True, exist_ok=True)
     dockerfile.write_text(
-        'RUN npm i -g @fission-ai/openspec task-master-ai\n'
-        'RUN pip install spec-kitty-cli\n',
+        'RUN npm i -g @fission-ai/openspec task-master-ai\nRUN pip install spec-kitty-cli\n',
         encoding='utf-8',
     )
 

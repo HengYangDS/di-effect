@@ -13,6 +13,8 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 - CI emulation helper inside container: `autonomy-ci-emulators [check|github|gitlab|both]`.
 - Installed CI tools in image: `act`, `gitlab-ci-local`, `actionlint`, `bun`.
 - Installed type gates in image (via dev requirements): `mypy` + `ty`.
+- Installed agentic external CLIs in image: `openspec`, `task-master`, `spec-kitty`.
+- Optional SpecFact adapter install is supported with `SPECFACT_PIP_REF` build arg.
 - Runtime entrypoint can auto-start Temporal stack and enforce Temporal doctor before scheduler
   loop when temporal primary dispatch is enabled.
 

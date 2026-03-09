@@ -69,9 +69,7 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
         dockerfile_text = read_text(dockerfile_path, encoding='utf-8-sig')
         for token in REQUIRED_DOCKERFILE_TOKENS:
             if token not in dockerfile_text:
-                issues.append(
-                    'tools/autonomy/Dockerfile missing required token: {0}'.format(token)
-                )
+                issues.append('tools/autonomy/Dockerfile missing required token: {0}'.format(token))
 
     compose_path = root / 'tools/agentic/docker-compose.agentic-tools.yml'
     if compose_path.is_file():

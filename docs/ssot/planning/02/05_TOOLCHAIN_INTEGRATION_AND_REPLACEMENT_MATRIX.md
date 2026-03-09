@@ -10,7 +10,8 @@
 
 ## Purpose
 
-Provide one explicit selection and replacement matrix so the team can reuse mature ecosystem tools without creating project-local wheel reinvention.
+Provide one explicit selection and replacement matrix so the team can reuse mature ecosystem tools
+without creating project-local wheel reinvention.
 
 ---
 

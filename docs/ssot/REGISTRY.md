@@ -795,7 +795,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| 4.6     | 2026-03-10 | Register agentic toolchain runtime stack and dockerized external tool image contract.                                |
+| 4.6     | 2026-03-10 | Register agentic toolchain runtime stack and dockerized external tool image contract.                                 |
 | 4.5     | 2026-03-10 | Add enterprise agentic master execution plan and register stream-level full-picture execution authority.              |
 | 4.4     | 2026-03-08 | Add provider-authority stage implementation plans and gate catalog under planning/02.                                 |
 | 4.3     | 2026-03-08 | Add full-picture blueprint, toolchain replacement matrix, and unattended execution full roadmap under planning/02.    |
