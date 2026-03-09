@@ -108,7 +108,7 @@ def run(
     ),
     include_tests: bool = typer.Option(
         _DEFAULTS.include_tests,
-        '--include-tests',
+        '--include-tests/--exclude-tests',
         help='Include tests/ targets in scope.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,

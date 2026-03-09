@@ -1,7 +1,7 @@
 # Unattended Execution Full Roadmap
 
 - **Status**: Active
-- **Last Updated**: 2026-03-08
+- **Last Updated**: 2026-03-09
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -54,12 +54,18 @@ evidence at each phase boundary.
 
 ## Mandatory Command Baseline
 
+Provider-ready precondition for GitLab-first:
+
+- `DI_EFFECT_GITLAB_URL`
+- `DI_EFFECT_GITLAB_TOKEN`
+- `DI_EFFECT_GITLAB_PROJECT_ID`
+
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
 python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
 python scripts/ops/capture_rollout_checkpoint.py --phase <phase-id> --next-action "<next-action>"
-python -m scripts.maintenance.run_p0_p7_rollout --fast
+python -m scripts.maintenance.run_p0_p7_rollout --fast --env-file .config/env/tools/.env.tools.local
 ```
 
 Automation contract:

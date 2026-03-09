@@ -27,6 +27,12 @@ Full strict mode:
 python -m scripts.maintenance.run_p0_p7_rollout
 ```
 
+Explicit env source (recommended for unattended shells):
+
+```powershell
+python -m scripts.maintenance.run_p0_p7_rollout --env-file .config/env/tools/.env.tools.local
+```
+
 ---
 
 ## Phase Command Contract
@@ -66,7 +72,10 @@ Every phase is invalid if checkpoint or handoff for that phase is missing.
   as a pass condition for Docker-first lock semantics.
 - In `--fast` mode, P4 DocOS rollout check lane is warn-only (`exit 0/1` accepted) to avoid
   blocking operational phase progression on large historical doc-contract backlogs.
-- In `--fast` mode, P6 legacy marker gate runs changed-only scope; strict mode runs full-scope.
+- In `--fast` mode, P6 legacy marker gate runs changed-only scope.
+- In strict mode, P6 runs full-scope with tests excluded to avoid fixture-text false positives
+  (`--full-scope --exclude-tests`).
+- Provider readiness checks consume the rollout env overlay unless `--no-env-file` is passed.
 
 ---
 

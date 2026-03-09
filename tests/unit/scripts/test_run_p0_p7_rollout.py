@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import os
+
 from scripts.maintenance import run_p0_p7_rollout
 
 # ============================================================================
@@ -35,6 +37,7 @@ def test_phase_commands_full_uses_full_scope_legacy_marker_gate():
     commands = run_p0_p7_rollout._phase_commands(fast=False)  # noqa: SLF001
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
     assert '--full-scope' in legacy['command']
+    assert '--exclude-tests' in legacy['command']
 
 
 def test_phase_status_reports_green_and_red():
@@ -49,3 +52,33 @@ def test_phase_status_reports_green_and_red():
     assert phases['P0']['failed_steps'] == 0
     assert phases['P1']['status'] == 'red'
     assert phases['P1']['failed_steps'] == 1
+
+
+def test_build_command_env_loads_env_file(tmp_path):
+    env_file = tmp_path / 'rollout.env'
+    env_file.write_text('UNIT_TEST_ROLLOUT_ENV=from-file\n', encoding='utf-8')
+    env = run_p0_p7_rollout._build_command_env(  # noqa: SLF001
+        root=tmp_path,
+        env_file=str(env_file),
+        no_env_file=False,
+    )
+    assert env['UNIT_TEST_ROLLOUT_ENV'] == 'from-file'
+
+
+def test_build_command_env_skips_env_file_when_disabled(tmp_path):
+    env_file = tmp_path / 'rollout.env'
+    env_file.write_text('UNIT_TEST_ROLLOUT_ENV=from-file\n', encoding='utf-8')
+    previous = os.environ.get('UNIT_TEST_ROLLOUT_ENV')
+    try:
+        os.environ.pop('UNIT_TEST_ROLLOUT_ENV', None)
+        env = run_p0_p7_rollout._build_command_env(  # noqa: SLF001
+            root=tmp_path,
+            env_file=str(env_file),
+            no_env_file=True,
+        )
+        assert 'UNIT_TEST_ROLLOUT_ENV' not in env
+    finally:
+        if previous is None:
+            os.environ.pop('UNIT_TEST_ROLLOUT_ENV', None)
+        else:
+            os.environ['UNIT_TEST_ROLLOUT_ENV'] = previous

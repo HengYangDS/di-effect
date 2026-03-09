@@ -20,3 +20,9 @@ Optional globals:
 - `DI_EFFECT_DEFAULT_PORT`
 - `AUTONOMY_*` for docker-first autonomy scheduler runtime tuning
   (`AUTONOMY_PROFILE`, `AUTONOMY_CYCLE_PHASE`, `AUTONOMY_VERIFY_MODE`, etc.).
+
+Required for GitLab-first work-tracking readiness gates:
+
+- `DI_EFFECT_GITLAB_URL`
+- `DI_EFFECT_GITLAB_TOKEN`
+- `DI_EFFECT_GITLAB_PROJECT_ID`

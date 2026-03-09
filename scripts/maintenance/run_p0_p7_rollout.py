@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import os
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -12,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
+from typing import Optional
 from typing import Sequence
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -23,6 +25,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -37,6 +41,8 @@ _DEFAULTS = SimpleNamespace(
     capture_checkpoints=True,
     report_path='var/artifacts/autonomy/p0_p7_rollout_report.json',
     checkpoint_output_root='var/state/rollout',
+    env_file='.config/env/tools/.env.tools.local',
+    no_env_file=False,
 )
 _PHASE_ORDER = ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7')
 
@@ -75,6 +81,16 @@ def run(  # noqa: PLR0913
         '--checkpoint-output-root',
         help='Checkpoint output root passed to capture_rollout_checkpoint.',
     ),
+    env_file: Optional[str] = typer.Option(
+        _DEFAULTS.env_file,
+        '--env-file',
+        help='Env file to preload before phase commands.',
+    ),
+    no_env_file: bool = typer.Option(
+        _DEFAULTS.no_env_file,
+        '--no-env-file',
+        help='Disable env-file preload for this rollout.',
+    ),
     config_path: str = CONFIG_OPTION,
     config_section: str = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -86,6 +102,8 @@ def run(  # noqa: PLR0913
         capture_checkpoints=capture_checkpoints,
         report_path=report_path,
         checkpoint_output_root=checkpoint_output_root,
+        env_file=env_file,
+        no_env_file=no_env_file,
     )
     apply_cli_options(
         ctx,
@@ -108,6 +126,11 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     commands = _phase_commands(fast=bool(args.fast))
     records: List[Dict[str, object]] = []
+    command_env = _build_command_env(
+        root=root,
+        env_file=args.env_file,
+        no_env_file=bool(args.no_env_file),
+    )
 
     for row in commands:
         phase = str(row['phase'])
@@ -115,7 +138,13 @@ def _run(args: SimpleNamespace) -> int:
         command = list(row['command'])
         expected = [int(item) for item in list(row.get('expected_exit_codes', [0]))]
         emit_line('Running {0}: {1}'.format(phase, label))
-        result = run_command(command, cwd=root, capture_output=True, check=False)
+        result = run_command(
+            command,
+            cwd=root,
+            env=command_env,
+            capture_output=True,
+            check=False,
+        )
         exit_code = int(result.returncode)
         ok = exit_code in expected
         records.append(
@@ -214,6 +243,7 @@ def _phase_commands(*, fast: bool) -> List[Dict[str, object]]:
             '-m',
             'scripts.checks.check_no_shims_or_deprecated',
             '--full-scope',
+            '--exclude-tests',
         ]
     return [
         {
@@ -385,6 +415,28 @@ def _write_json(path: Path, payload: Dict[str, object]) -> None:
 def _utc_now() -> str:
     """Return UTC timestamp."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _build_command_env(
+    *,
+    root: Path,
+    env_file: Optional[str],
+    no_env_file: bool,
+) -> Dict[str, str]:
+    """Build process environment for rollout commands."""
+    merged = dict(os.environ)
+    if no_env_file:
+        return merged
+    path = resolve_optional_repo_path(root, str(env_file or '').strip())
+    if path is None or not path.exists():
+        return merged
+    try:
+        loaded = load_env_file(path)
+    except OSError:
+        return merged
+    for key, value in loaded.items():
+        merged[str(key)] = str(value)
+    return merged
 
 
 # ============================================================================

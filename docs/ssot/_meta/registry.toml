@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-08"
+updated = "2026-03-09"
 source = "docos-v2"
 
 [[domains]]
@@ -8194,6 +8194,18 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "Unified P1/P2 gate catalog and evidence rules"
+
+[[documents]]
+doc_id = "DOC-PLAN-047"
+path = "planning/02/10_P0_P7_AUTONOMOUS_ORCHESTRATION_PROTOCOL.md"
+title = "P0-P7 Autonomous Orchestration Protocol"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-037"
