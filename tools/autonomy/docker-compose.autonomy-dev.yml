@@ -67,7 +67,7 @@ services:
       DI_EFFECT_RUNTIME_SCOPE: docker
       DI_EFFECT_IN_DOCKER_GATE: "1"
       AUTONOMY_PROFILE: ${AUTONOMY_PROFILE:-daily}
-      AUTONOMY_CYCLE_PHASE: ${AUTONOMY_CYCLE_PHASE:-full}
+      AUTONOMY_CYCLE_STAGE: ${AUTONOMY_CYCLE_STAGE:-full}
       AUTONOMY_VERIFY_MODE: ${AUTONOMY_VERIFY_MODE:-fast}
       AUTONOMY_INTERVAL_MINUTES: ${AUTONOMY_INTERVAL_MINUTES:-30}
       AUTONOMY_HEARTBEAT_SECONDS: ${AUTONOMY_HEARTBEAT_SECONDS:-45}
@@ -92,8 +92,8 @@ services:
         ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command} --workflow-name
         ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.command} --temporal-jobs
         ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance}
-        --profile ${AUTONOMY_PROFILE:-daily} --cycle-phase
-        ${AUTONOMY_CYCLE_PHASE:-full} --verify-mode ${AUTONOMY_VERIFY_MODE:-fast}
+        --profile ${AUTONOMY_PROFILE:-daily} --cycle-stage
+        ${AUTONOMY_CYCLE_STAGE:-full} --verify-mode ${AUTONOMY_VERIFY_MODE:-fast}
         --interval-minutes ${AUTONOMY_INTERVAL_MINUTES:-30} --dirty-poll-minutes
         ${AUTONOMY_DIRTY_POLL_MINUTES:-10} --learning-minutes
         ${AUTONOMY_LEARNING_MINUTES:-180} --execution-timeout-seconds

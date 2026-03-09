@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PROFILE="${AUTONOMY_PROFILE:-daily}"
-CYCLE_PHASE="${AUTONOMY_CYCLE_PHASE:-full}"
+CYCLE_STAGE="${AUTONOMY_CYCLE_STAGE:-full}"
 VERIFY_MODE="${AUTONOMY_VERIFY_MODE:-fast}"
 INTERVAL_MINUTES="${AUTONOMY_INTERVAL_MINUTES:-30}"
 DIRTY_POLL_MINUTES="${AUTONOMY_DIRTY_POLL_MINUTES:-10}"
@@ -47,7 +47,7 @@ while true; do
     --workflow-name "${TEMPORAL_WORKFLOW_NAME}" \
     --temporal-jobs "${TEMPORAL_JOBS}" \
     --profile "${PROFILE}" \
-    --cycle-phase "${CYCLE_PHASE}" \
+    --cycle-stage "${CYCLE_STAGE}" \
     --verify-mode "${VERIFY_MODE}" \
     --interval-minutes "${INTERVAL_MINUTES}" \
     "${DIRTY_POLL_FLAG}" \

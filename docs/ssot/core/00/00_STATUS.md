@@ -13,7 +13,7 @@ signals and review obligations across docs, see [Documentation Audit](00_DOC_AUD
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 691 total, 1 failed, 0 skipped
+- Tests (latest junit): 3241 total, 0 failed, 0 skipped
 - Coverage (line-rate): 8.31% (source: var/reports/tests/coverage.xml)
 - ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
