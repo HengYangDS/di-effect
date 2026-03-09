@@ -95,4 +95,3 @@ names and section links with the stage model.
 
 - Cutover rollout report:
   `var/artifacts/autonomy/cutover_stage_rollout_report.json`
-
