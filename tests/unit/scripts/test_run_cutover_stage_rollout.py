@@ -45,8 +45,14 @@ def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
 def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
     commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
+    legacy_selector = next(row for row in commands if row['label'] == 'legacy selector residue gate')
     assert '--full-scope' in legacy['command']
     assert '--exclude-tests' in legacy['command']
+    assert legacy_selector['command'] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.checks.check_legacy_selector_residue',
+    ]
 
 
 def test_stage_status_reports_green_and_red():

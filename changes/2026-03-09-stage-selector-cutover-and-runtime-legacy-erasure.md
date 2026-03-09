@@ -41,6 +41,8 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 - `scripts/maintenance/manage_temporal_schedules.py`
 - `scripts/maintenance/manage_autonomy_service.py`
 - `scripts/maintenance/manage_autonomy_runtime.py`
+- `scripts/maintenance/run_cutover_stage_rollout.py`
+- `scripts/checks/check_legacy_selector_residue.py`
 - `scripts/maintenance/plan_ty_debt_waves.py`
 - `scripts/run/run_markdown_format.py`
 - `tools/autonomy/docker-compose.autonomy-dev.yml`
@@ -52,6 +54,8 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 - `justfile`
 - `tests/unit/scripts/`
 - `tests/unit/scripts/test_check_spec_deltas.py`
+- `tests/unit/scripts/test_check_legacy_selector_residue.py`
+- `tests/unit/scripts/test_run_cutover_stage_rollout.py`
 
 ---
 
@@ -60,6 +64,7 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 - Runtime selector contract now uses `stage` and `cycle_stage`.
 - Legacy `--phase` and `--cycle-phase` execution flags are removed from active script surfaces.
 - Docker scheduler env wiring now uses `AUTONOMY_CYCLE_STAGE`.
+- Legacy-erasure rollout stage now includes a dedicated selector residue gate.
 
 ---
 
@@ -82,6 +87,7 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_no_shims_or_deprecated --full-scope --exclude-tests`
+- `python -m scripts.checks.check_legacy_selector_residue`
 - `python -m scripts.checks.check_py36_compat`
 - `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --env-file .config/env/tools/.env.tools.local`
 
