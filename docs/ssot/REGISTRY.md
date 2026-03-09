@@ -1,4 +1,4 @@
-﻿# REGISTRY - Document Registry (SSOT)
+# REGISTRY - Document Registry (SSOT)
 
 - **Last Updated**: 2026-03-08
 - **Status**: Active

@@ -129,9 +129,8 @@ Canonical references:
 ## Next Steps
 
 - Follow the global priority list in
-  [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (P0 publish +
-  CI
-  tier boundaries; P1 profiling + label normalization; P2 rollout templates + CDC/PIT smoke tests).
+  [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (publish + CI
+  tier boundaries; profiling + label normalization; rollout templates + CDC/PIT smoke tests).
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering +
   Result boundary).
 - Add compiler determinism tests for edge normalization and metadata precedence.
