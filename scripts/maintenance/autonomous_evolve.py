@@ -463,14 +463,14 @@ def _run_step_list(
     return exit_code
 
 
-def _run_phase(
+def _run_stage(
     *,
     enabled: bool,
     runner: Callable[[], int],
     continue_on_failure: bool,
     exit_code: int,
 ) -> Tuple[int, bool]:
-    """Run phase."""
+    """Run one execution stage."""
     if not enabled:
         return exit_code, False
     code = runner()
@@ -487,7 +487,7 @@ def _execute_steps(
 ) -> int:
     """Return execute steps."""
     exit_code = 0
-    exit_code, stop = _run_phase(
+    exit_code, stop = _run_stage(
         enabled=ctx.sync_enabled,
         runner=lambda: _run_step_list(
             _sync_steps(
@@ -507,7 +507,7 @@ def _execute_steps(
     if stop:
         return exit_code
 
-    exit_code, stop = _run_phase(
+    exit_code, stop = _run_stage(
         enabled=ctx.maintenance_enabled,
         runner=lambda: _run_step_list(
             _maintenance_steps(args.clean_artifacts, args.clean_var, args.clean_tools),
@@ -523,7 +523,7 @@ def _execute_steps(
     if stop:
         return exit_code
 
-    exit_code, stop = _run_phase(
+    exit_code, stop = _run_stage(
         enabled=ctx.policy_mode != 'none',
         runner=lambda: _run_step(
             'policy_gates',
@@ -540,7 +540,7 @@ def _execute_steps(
         return exit_code
 
     test_command = _build_test_command(ctx.test_mode)
-    exit_code, stop = _run_phase(
+    exit_code, stop = _run_stage(
         enabled=test_command is not None,
         runner=lambda: _run_step(
             'tests',
@@ -556,7 +556,7 @@ def _execute_steps(
     if stop:
         return exit_code
 
-    exit_code, stop = _run_phase(
+    exit_code, stop = _run_stage(
         enabled=ctx.docs_enabled,
         runner=lambda: _run_step(
             'docs',

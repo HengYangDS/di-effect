@@ -46,12 +46,18 @@ def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
     commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
     legacy_selector = next(row for row in commands if row['label'] == 'legacy selector residue gate')
+    opaque_stage = next(row for row in commands if row['label'] == 'opaque stage marker gate')
     assert '--full-scope' in legacy['command']
     assert '--exclude-tests' in legacy['command']
     assert legacy_selector['command'] == [
         run_cutover_stage_rollout.sys.executable,
         '-m',
         'scripts.checks.check_legacy_selector_residue',
+    ]
+    assert opaque_stage['command'] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.checks.check_opaque_stage_markers',
     ]
 
 

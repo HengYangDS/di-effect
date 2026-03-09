@@ -31,7 +31,7 @@ youtrack = [
 decp2 = []
 
 [control_plane]
-# GitLab is the single authoritative lifecycle source after P2 lock.
+# GitLab is the single authoritative lifecycle source after boundary-hardening lock.
 single_master = "gitlab"
 # Adapter-only providers may participate in sync/view orchestration but must not
 # become lifecycle authority in locked workflows.

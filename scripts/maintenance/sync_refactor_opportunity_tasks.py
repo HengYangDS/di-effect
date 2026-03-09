@@ -162,7 +162,7 @@ def run(  # noqa: PLR0913
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Execute sync planning and optional apply phase."""
+    """Execute sync planning and optional apply stage."""
     root = repo_root()
     input_path = root / args.opportunities_json
     report_path = root / args.report_json

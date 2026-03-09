@@ -50,5 +50,5 @@ remain authoritative; this folder records local decisions and references them.
   SpecFact optional for enforcement.
 - `decisions/0006-enterprise-agentic-control-plane.md` - Adopt GitLab-first task control via
   provider boundary, OpenSpec-first governance, and Docker-first runtime.
-- `decisions/0007-provider-boundary-and-single-master-enforcement.md` - Enforce P1 provider-boundary
-  productionization and P2 GitLab-first single-master control-plane lock.
+- `decisions/0007-provider-boundary-and-single-master-enforcement.md` - Enforce provider-boundary
+  productionization and GitLab-first single-master control-plane lock.

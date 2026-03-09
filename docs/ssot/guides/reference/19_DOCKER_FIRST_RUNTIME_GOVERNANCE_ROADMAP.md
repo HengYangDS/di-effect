@@ -144,30 +144,30 @@ Authoritative policy:
 
 ## Performance and Reliability Plan
 
-> **Section Goal**: Provide staged optimization with measurable acceptance criteria.
+> **Section Goal**: Provide stage-based optimization with measurable acceptance criteria.
 
-Phase P0 (1-2 weeks): Runtime hardening
+Stage `runtime_hardening` (1-2 weeks)
 
 - Add gate service healthchecks (not only runtime healthcheck).
 - Add startup grace tuning and bounded wait strategy for cold start.
 - Set explicit CPU/memory reservations and limits per service.
 - Acceptance: all required services healthy within target startup window; no transient recover flake.
 
-Phase P1 (2-4 weeks): Observability and bottleneck visibility
+Stage `observability_visibility` (2-4 weeks)
 
 - Expose job-level metrics: duration, success rate, failure rate, queue delay.
 - Add container resource dashboards and alert thresholds.
 - Split runtime and gate image layers for faster rebuilds and lower pull cost.
 - Acceptance: p95 job duration and failure budget visible in dashboards.
 
-Phase P2 (1-2 months): Throughput and isolation
+Stage `throughput_isolation` (1-2 months)
 
 - Decouple scheduler control-plane from heavy execution lanes.
 - Move expensive jobs to dedicated worker services/queues.
 - Introduce backpressure policy and concurrency controls by lane.
 - Acceptance: scheduler loop remains responsive under peak gate load.
 
-Phase P3 (2-3 months): Orchestrator modernization decision
+Stage `orchestrator_modernization_decision` (2-3 months)
 
 - Run Temporal/Argo proof-of-concept on representative autonomy jobs.
 - Compare recovery semantics, operability, cost, and migration complexity.
@@ -200,15 +200,16 @@ Safety gates:
 
 30 days:
 
-- Complete P0 and part of P1.
+- Complete `runtime_hardening` and part of `observability_visibility`.
 - Publish service SLO draft and dashboard baseline.
 
 60 days:
 
-- Complete P1 and P2 control/execution decoupling pilot.
+- Complete `observability_visibility` and `throughput_isolation` control/execution decoupling
+  pilot.
 - Stabilize resource isolation and concurrency policy.
 
 90 days:
 
-- Complete P3 PoC and ADR decision.
+- Complete `orchestrator_modernization_decision` PoC and ADR decision.
 - Lock long-term scheduler architecture and migration timeline.

@@ -10,7 +10,7 @@
 
 ## Purpose
 
-Execute the repository governance program as an operational system with explicit phase gates,
+Execute the repository governance program as an operational system with explicit stage gates,
 evidence outputs, and hard closure rules.
 
 This runbook is the implementation surface for the 12-week governance plan and defines how to
@@ -28,8 +28,8 @@ finish with zero unresolved governance residuals.
 
 ## Zero-Residual Contract
 
-1. A phase is open until every listed command succeeds and every exit criterion is satisfied.
-1. Any failed gate reopens the active phase.
+1. A stage is open until every listed command succeeds and every exit criterion is satisfied.
+1. Any failed gate reopens the active stage.
 1. Break-glass host execution is emergency-only and must be recorded in evidence.
 1. Release readiness is blocked when unresolved governance findings exist.
 
@@ -37,12 +37,12 @@ finish with zero unresolved governance residuals.
 
 ## Program Timeline
 
-| Phase   | Window     | Objective                                 | Hard Exit Gate                                             |
-| ------- | ---------- | ----------------------------------------- | ---------------------------------------------------------- |
-| Phase 1 | Weeks 1-2  | baseline integrity and reproducibility    | policy, registry, and compliance checks pass without drift |
-| Phase 2 | Weeks 3-5  | boundary hardening and parity enforcement | Docker-first boundary checks and strict CI lane pass       |
-| Phase 3 | Weeks 6-8  | drift automation and trend visibility     | governance scorecard and weekly trend reports are stable   |
-| Phase 4 | Weeks 9-12 | release governance contract               | release checklist passes with auditable evidence package   |
+| Stage                | Window     | Objective                                 | Hard Exit Gate                                             |
+| -------------------- | ---------- | ----------------------------------------- | ---------------------------------------------------------- |
+| `baseline_integrity` | Weeks 1-2  | baseline integrity and reproducibility    | policy, registry, and compliance checks pass without drift |
+| `boundary_hardening` | Weeks 3-5  | boundary hardening and parity enforcement | Docker-first boundary checks and strict CI lane pass       |
+| `drift_automation`   | Weeks 6-8  | drift automation and trend visibility     | governance scorecard and weekly trend reports are stable   |
+| `release_governance` | Weeks 9-12 | release governance contract               | release checklist passes with auditable evidence package   |
 
 ---
 
@@ -107,7 +107,7 @@ Accelerated program closure is valid only when:
 
 ## Global Preflight
 
-Run once at the beginning of each phase:
+Run once at the beginning of each stage:
 
 | Step  | Command                                              | Expected Result                          |
 | ----- | ---------------------------------------------------- | ---------------------------------------- |
@@ -118,16 +118,16 @@ Run once at the beginning of each phase:
 
 ---
 
-## Phase 1: Baseline Integrity (Weeks 1-2)
+## Stage `baseline_integrity` (Weeks 1-2)
 
-| Step  | Command                                                                         | Required Evidence                               |
-| ----- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
-| P1-01 | `python -m scripts.run.run_policy --mode full --evidence-tag governance_phase1` | `var/evidence/governance_phase1/`               |
-| P1-02 | `python -m scripts.run.run_compliance_report`                                   | `var/reports/compliance/format-compliance.json` |
-| P1-03 | `python -m scripts.checks.check_doc_naming --root docs/ssot`                    | successful stdout log                           |
-| P1-04 | `python -m scripts.checks.check_doc_registry`                                   | successful stdout log                           |
-| P1-05 | `python -m scripts.docs.generate_ssot_views`                                    | updated `docs/ssot/_meta/registry.toml`         |
-| P1-06 | `python -m scripts.docs.generate_ssot_views --check`                            | no sync delta reported                          |
+| Step  | Command                                                                                     | Required Evidence                               |
+| ----- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| BI-01 | `python -m scripts.run.run_policy --mode full --evidence-tag governance_baseline_integrity` | `var/evidence/governance_baseline_integrity/`   |
+| BI-02 | `python -m scripts.run.run_compliance_report`                                               | `var/reports/compliance/format-compliance.json` |
+| BI-03 | `python -m scripts.checks.check_doc_naming --root docs/ssot`                                | successful stdout log                           |
+| BI-04 | `python -m scripts.checks.check_doc_registry`                                               | successful stdout log                           |
+| BI-05 | `python -m scripts.docs.generate_ssot_views`                                                | updated `docs/ssot/_meta/registry.toml`         |
+| BI-06 | `python -m scripts.docs.generate_ssot_views --check`                                        | no sync delta reported                          |
 
 Exit criteria:
 
@@ -137,14 +137,14 @@ Exit criteria:
 
 ---
 
-## Phase 2: Boundary Hardening (Weeks 3-5)
+## Stage `boundary_hardening` (Weeks 3-5)
 
 | Step  | Command                                                                                     | Required Evidence                    |
 | ----- | ------------------------------------------------------------------------------------------- | ------------------------------------ |
-| P2-01 | `python -m scripts.checks.check_execution_boundary`                                         | successful stdout log                |
-| P2-02 | `just ci-strict`                                                                            | strict CI local gate log             |
-| P2-03 | `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present` | template parity check log            |
-| P2-04 | `python -m scripts.maintenance.summarize_assumptions --path var/evidence --fail-on-revisit` | no `revisit=true` assumptions remain |
+| BH-01 | `python -m scripts.checks.check_execution_boundary`                                         | successful stdout log                |
+| BH-02 | `just ci-strict`                                                                            | strict CI local gate log             |
+| BH-03 | `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present` | template parity check log            |
+| BH-04 | `python -m scripts.maintenance.summarize_assumptions --path var/evidence --fail-on-revisit` | no `revisit=true` assumptions remain |
 
 Exit criteria:
 
@@ -154,15 +154,15 @@ Exit criteria:
 
 ---
 
-## Phase 3: Drift Automation (Weeks 6-8)
+## Stage `drift_automation` (Weeks 6-8)
 
 | Step  | Command                                                           | Required Evidence                                                 |
 | ----- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
-| P3-01 | `python -m scripts.maintenance.generate_governance_scorecard`     | `var/reports/governance/governance-scorecard.json` and `.md`      |
-| P3-02 | `python -m scripts.maintenance.generate_governance_weekly_report` | `var/reports/governance/section-governance-weekly.json` and `.md` |
-| P3-03 | `python -m scripts.maintenance.format_migration_audit --check`    | no blocking format migration drift                                |
-| P3-04 | `python -m scripts.run.run_compliance_report --check`             | compliance report freshness confirmed                             |
-| P3-05 | `python -m scripts.docs.generate_ssot_views --check`              | control-plane registry remains synchronized                       |
+| DA-01 | `python -m scripts.maintenance.generate_governance_scorecard`     | `var/reports/governance/governance-scorecard.json` and `.md`      |
+| DA-02 | `python -m scripts.maintenance.generate_governance_weekly_report` | `var/reports/governance/section-governance-weekly.json` and `.md` |
+| DA-03 | `python -m scripts.maintenance.format_migration_audit --check`    | no blocking format migration drift                                |
+| DA-04 | `python -m scripts.run.run_compliance_report --check`             | compliance report freshness confirmed                             |
+| DA-05 | `python -m scripts.docs.generate_ssot_views --check`              | control-plane registry remains synchronized                       |
 
 Exit criteria:
 
@@ -172,16 +172,16 @@ Exit criteria:
 
 ---
 
-## Phase 4: Release Governance (Weeks 9-12)
+## Stage `release_governance` (Weeks 9-12)
 
 | Step  | Command                                                                                     | Required Evidence                           |
 | ----- | ------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| P4-01 | `just ci-strict`                                                                            | strict release candidate gate log           |
-| P4-02 | `python -m scripts.maintenance.generate_governance_scorecard`                               | current governance scorecard artifacts      |
-| P4-03 | `python -m scripts.maintenance.generate_governance_weekly_report`                           | current weekly trend artifacts              |
-| P4-04 | `python -m scripts.maintenance.summarize_assumptions --path var/evidence --fail-on-revisit` | no unresolved assumptions                   |
-| P4-05 | `python -m scripts.checks.check_doc_registry`                                               | registry closure confirmation               |
-| P4-06 | `python -m scripts.docs.generate_ssot_views --check`                                        | final registry synchronization confirmation |
+| RG-01 | `just ci-strict`                                                                            | strict release candidate gate log           |
+| RG-02 | `python -m scripts.maintenance.generate_governance_scorecard`                               | current governance scorecard artifacts      |
+| RG-03 | `python -m scripts.maintenance.generate_governance_weekly_report`                           | current weekly trend artifacts              |
+| RG-04 | `python -m scripts.maintenance.summarize_assumptions --path var/evidence --fail-on-revisit` | no unresolved assumptions                   |
+| RG-05 | `python -m scripts.checks.check_doc_registry`                                               | registry closure confirmation               |
+| RG-06 | `python -m scripts.docs.generate_ssot_views --check`                                        | final registry synchronization confirmation |
 
 Exit criteria:
 
@@ -227,6 +227,6 @@ At closure, retain these artifacts:
 
 ## Escalation and Re-open Rules
 
-1. Any hard gate failure reopens the current phase immediately.
+1. Any hard gate failure reopens the current stage immediately.
 1. Fix policy source first, then runtime consumers, then orchestration surfaces.
 1. Re-run the full hard closure gate after remediation.

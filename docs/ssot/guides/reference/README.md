@@ -31,7 +31,8 @@ the parent file as the entry point.
   notice.
 - [HAOS + DECP Unified Operating Model](15_HAOS_DECP_UNIFIED.md): unified human + agents operating
   model and rollout path.
-- [Autonomy Foundation Rollout](16_AUTONOMY_FOUNDATION_ROLLOUT.md): executable phase lanes, acceptance gates, and
+- [Autonomy Foundation Rollout](16_AUTONOMY_FOUNDATION_ROLLOUT.md): executable stage lanes,
+  acceptance gates, and
   rollback paths.
 - [Repository Governance Operating Model](17_REPO_GOVERNANCE_OPERATING_MODEL.md): first-principles
   governance model and complete control-surface inventory.
@@ -41,4 +42,3 @@ the parent file as the entry point.
   roadmap for runtime boundary, scheduler strategy, and performance modernization.
 - [Temporal Runtime Playbook](20_TEMPORAL_MIGRATION_PLAYBOOK.md): Temporal-first runtime model,
   control commands, recovery protocol, and scaling guidance.
-

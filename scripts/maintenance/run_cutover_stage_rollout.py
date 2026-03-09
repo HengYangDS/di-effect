@@ -338,6 +338,11 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         },
         {
             'stage': 'legacy_erasure',
+            'label': 'opaque stage marker gate',
+            'command': [python, '-m', 'scripts.checks.check_opaque_stage_markers'],
+        },
+        {
+            'stage': 'legacy_erasure',
             'label': 'tracked backup residue gate',
             'command': [python, '-m', 'scripts.checks.check_no_backup_artifacts'],
         },

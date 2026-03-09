@@ -208,20 +208,20 @@ Update order:
 
 ---
 
-## Next Actions (P0-P2)
+## Next Actions (Semantic Priority Lanes)
 
 > **Section Goal**: Keep a clear, prioritized short-term focus.
 
-P0:
+Immediate:
 
 - Publish packages once registry credentials are available.
 
-P1:
+Near-Term:
 
 - Maintain compilation/cache profiling evidence cadence (last refresh 2026-02-25).
 - Maintain observability label normalization parity (last refresh 2026-02-24).
 
-P2:
+Sustainment:
 
 - Expand migration/enterprise rollout templates (completed 2026-02-24; see
   guides/usage/02_MIGRATION_GUIDE.md).
