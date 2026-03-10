@@ -27,7 +27,8 @@ from di_effect_tooling.repo.spec_deltas_policy import SPEC_PREFIXES
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 OPEN_SPEC_MARKDOWN_PREFIXES = ('changes/', 'specs/', 'decisions/')
-OPEN_SPEC_EXCLUDED_NAMES = {'README.md'}
+OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
+OPEN_SPEC_ALLOWED_SECOND_LEVEL = {'active', 'archive'}
 OPEN_SPEC_FRONT_MATTER_KEYS = (
     'id',
     'status',
@@ -109,8 +110,27 @@ def _is_openspec_markdown(path: str) -> bool:
         return False
     if not path.startswith(OPEN_SPEC_MARKDOWN_PREFIXES):
         return False
+    parts = path.split('/')
     name = Path(path).name
-    return name not in OPEN_SPEC_EXCLUDED_NAMES
+    if name in OPEN_SPEC_CONTROL_NAMES:
+        return False
+    return len(parts) >= 3 and parts[1] in OPEN_SPEC_ALLOWED_SECOND_LEVEL
+
+
+def _layout_issue(path: str) -> Optional[str]:
+    """Return a layout issue when OpenSpec markdown is stored in an invalid location."""
+    if not path.endswith('.md') or not path.startswith(OPEN_SPEC_MARKDOWN_PREFIXES):
+        return None
+    parts = path.split('/')
+    if len(parts) == 2 and parts[1] in OPEN_SPEC_CONTROL_NAMES:
+        return None
+    if len(parts) >= 3 and parts[1] in OPEN_SPEC_ALLOWED_SECOND_LEVEL:
+        return None
+    kind = parts[0]
+    return (
+        f'{path}: invalid OpenSpec location. Use `{kind}/active/` or `{kind}/archive/`; '
+        'only `README.md` and `template.md` are allowed at root.'
+    )
 
 
 def _doc_kind(path: str) -> str:
@@ -133,7 +153,7 @@ def _extract_front_matter_keys(text: str) -> Optional[List[str]]:
     for line in lines[1:]:
         if line.strip() == '---':
             return keys
-        if line.startswith(' ') or line.startswith('\t'):
+        if line.startswith((' ', '\t')):
             continue
         match = re.match(r'^([A-Za-z_][A-Za-z0-9_-]*):\s*', line)
         if match:
@@ -193,7 +213,23 @@ def main() -> int:
         return 0
 
     if spec_touched:
-        open_spec_docs = [path for path in normalized if _is_openspec_markdown(path)]
+        open_spec_markdown_paths = [
+            path
+            for path in normalized
+            if path.endswith('.md') and path.startswith(OPEN_SPEC_MARKDOWN_PREFIXES)
+        ]
+        layout_issues: List[str] = []
+        for path in open_spec_markdown_paths:
+            issue = _layout_issue(path)
+            if issue is not None:
+                layout_issues.append(issue)
+        if layout_issues:
+            emit_line('OpenSpec layout validation failed.')
+            for issue in layout_issues:
+                emit_line(f'- {issue}')
+            return 1
+
+        open_spec_docs = [path for path in open_spec_markdown_paths if _is_openspec_markdown(path)]
         issues: List[str] = []
         for rel_path in open_spec_docs:
             abs_path = root / rel_path
@@ -210,7 +246,7 @@ def main() -> int:
         return 0
 
     emit_line('Spec delta required for code changes.')
-    emit_line('Add a file under specs/, changes/, or decisions/.')
+    emit_line('Add a file under specs/active/, changes/active/, or decisions/active/.')
     return 1
 
 

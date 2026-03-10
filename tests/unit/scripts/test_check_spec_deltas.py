@@ -68,7 +68,7 @@ status: draft
 x
 """,
     )
-    captured = []  # type: List[str]
+    captured: list[str] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -130,7 +130,7 @@ x
 x
 """,
     )
-    captured = []  # type: List[str]
+    captured: list[str] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -146,3 +146,66 @@ x
     code = module.main()
     assert code == 0
     assert any('Spec delta detected.' in line for line in captured)
+
+
+def test_main_fails_when_openspec_doc_in_legacy_root(monkeypatch, tmp_path: Path):
+    _write(
+        tmp_path / 'changes/2026-03-08-demo.md',
+        """---
+id: CHG-20260308-demo
+status: draft
+owner: demo
+date: 2026-03-08
+summary: demo
+links:
+  spec: specs/active/0001-open-spec-process.md
+ssot_refs:
+  - docs/ssot/adr/ADR-0001.md
+---
+# Change
+
+## Summary
+x
+
+## Why
+x
+
+## Impacted Modules
+- packages/demo.py
+
+## Spec Delta
+x
+
+## Risks
+x
+
+## Validation
+x
+
+## Rollback
+x
+
+## Migration Notes
+x
+
+## Evidence
+x
+""",
+    )
+    captured: list[str] = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: ['packages/demo.py', 'changes/2026-03-08-demo.md'],
+    )
+    monkeypatch.setattr(module, 'SPEC_PREFIXES', ('changes/', 'specs/', 'decisions/'))
+    monkeypatch.setattr(module, 'CODE_PREFIXES', ('packages/', 'scripts/'))
+    monkeypatch.setattr(module, 'IGNORED_PREFIXES', ())
+    monkeypatch.setattr(module, 'emit_line', captured.append)
+
+    code = module.main()
+    assert code == 1
+    assert any('OpenSpec layout validation failed.' in line for line in captured)
+    assert any('invalid OpenSpec location' in line for line in captured)
