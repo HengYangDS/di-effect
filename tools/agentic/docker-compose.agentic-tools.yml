@@ -51,13 +51,36 @@ services:
   speckitty:
     <<: *agentic-common
     image: di-effect-agentic-speckitty:local
+    environment:
+      PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+      DI_EFFECT_RUNTIME_SCOPE: docker
+      SPEC_KITTY_NON_INTERACTIVE: "1"
     build:
       context: ../..
       dockerfile: tools/agentic/Dockerfile
       target: agentic-speckitty
       args:
         SPEC_KITTY_CLI_VERSION: ${DI_EFFECT_AGENTIC_SPEC_KITTY_VERSION:-1.0.3}
-    command: ["sleep", "infinity"]
+    command:
+    - sh
+    - -lc
+    - >-
+      set -e;
+      if [ "${DI_EFFECT_AGENTIC_SPECKITTY_DASHBOARD_ENABLED:-false}" = "true" ]; then
+      mkdir -p /workspace/var/tools/speckitty-dashboard;
+      cd /workspace/var/tools/speckitty-dashboard;
+      if [ ! -d .kittify ]; then
+      spec-kitty init . --ai codex --script sh --no-git --non-interactive --force;
+      fi;
+      spec-kitty dashboard --kill >/dev/null 2>&1 || true;
+      spec-kitty dashboard --port ${DI_EFFECT_AGENTIC_SPECKITTY_DASHBOARD_PORT:-3323};
+      pkill -f "socat TCP-LISTEN:${DI_EFFECT_AGENTIC_SPECKITTY_PROXY_PORT:-43323}" >/dev/null 2>&1 || true;
+      socat TCP-LISTEN:${DI_EFFECT_AGENTIC_SPECKITTY_PROXY_PORT:-43323},fork,bind=0.0.0.0,reuseaddr TCP:127.0.0.1:${DI_EFFECT_AGENTIC_SPECKITTY_DASHBOARD_PORT:-3323} >/tmp/speckitty-socat.log 2>&1 &
+      fi;
+      exec sleep infinity
+    ports:
+    - >-
+      ${DI_EFFECT_AGENTIC_SPECKITTY_DASHBOARD_PORT:-3323}:${DI_EFFECT_AGENTIC_SPECKITTY_PROXY_PORT:-43323}
     healthcheck:
       test:
       - CMD-SHELL

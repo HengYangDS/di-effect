@@ -16,6 +16,7 @@ RUN apt-get update \
         jq \
         nodejs \
         npm \
+        socat \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --create-home --shell /bin/bash app

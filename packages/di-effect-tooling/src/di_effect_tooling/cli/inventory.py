@@ -705,8 +705,24 @@ def _first_sentence(text: str) -> str:
             and text[idx + 1].isdigit()
         ):
             continue
+        if not _is_sentence_boundary(text, idx, length):
+            continue
         return text[: idx + 1]
     return text
+
+
+def _is_sentence_boundary(text: str, idx: int, length: int) -> bool:
+    """Return whether punctuation at idx ends a sentence."""
+    if idx >= length - 1:
+        return True
+    next_char = text[idx + 1]
+    if next_char.isspace():
+        return True
+    if next_char in {'"', "'", ')', ']', '}'}:
+        if idx + 2 >= length:
+            return True
+        return text[idx + 2].isspace()
+    return False
 
 
 def _module_docstring(

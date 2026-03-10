@@ -38,7 +38,25 @@ docker compose --env-file .config/env/tools/.env.tools.local \
   -f tools/agentic/docker-compose.agentic-tools.yml exec taskmaster task-master --version
 docker compose --env-file .config/env/tools/.env.tools.local \
   -f tools/agentic/docker-compose.agentic-tools.yml exec speckitty spec-kitty --version
+docker compose --env-file .config/env/tools/.env.tools.local \
+  -f tools/agentic/docker-compose.agentic-tools.yml exec specfact specfact --version
+docker compose --env-file .config/env/tools/.env.tools.local \
+  -f tools/agentic/docker-compose.agentic-tools.yml exec gsd gsd --version
 ```
+
+---
+
+## SpecKitty Dashboard
+
+- The dashboard is exposed through the `speckitty` service port mapping.
+- Enable autostart with:
+  - `DI_EFFECT_AGENTIC_SPECKITTY_DASHBOARD_ENABLED=true`
+  - `DI_EFFECT_AGENTIC_SPECKITTY_DASHBOARD_PORT=3323` (or another free port)
+- `socat` bridge forwards host traffic to the loopback-only SpecKitty dashboard listener.
+- Optional internal bridge port override: `DI_EFFECT_AGENTIC_SPECKITTY_PROXY_PORT=43323`.
+- Dashboard workspace is isolated at `var/tools/speckitty-dashboard/` and does not require
+  `.kittify/` in repository root.
+- URL after startup: `http://localhost:${DI_EFFECT_AGENTIC_SPECKITTY_DASHBOARD_PORT}`.
 
 ---
 
@@ -70,3 +88,6 @@ docker compose --env-file .config/env/tools/.env.tools.local \
 - `DI_EFFECT_SPECFACT_REQUIRED` (default: `false`)
 - `DI_EFFECT_GSD_PIP_REF` (default: empty)
 - `DI_EFFECT_GSD_REQUIRED` (default: `false`)
+- `DI_EFFECT_AGENTIC_SPECKITTY_DASHBOARD_ENABLED` (default: `false`)
+- `DI_EFFECT_AGENTIC_SPECKITTY_DASHBOARD_PORT` (default: `3323`)
+- `DI_EFFECT_AGENTIC_SPECKITTY_PROXY_PORT` (default: `43323`)

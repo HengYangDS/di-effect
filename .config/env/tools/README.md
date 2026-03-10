@@ -13,6 +13,13 @@ Runtime env templates for tool stacks.
 
 Compose stacks read values from `.config/env/tools/.env.tools.local`.
 
+Keep local env layout aligned with template:
+
+```bash
+python -m scripts.maintenance.sync_tools_env_local --check
+python -m scripts.maintenance.sync_tools_env_local --apply
+```
+
 Optional globals:
 
 - `DI_EFFECT_DEFAULT_HOST`
