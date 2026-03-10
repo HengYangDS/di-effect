@@ -1,7 +1,7 @@
 # Toolchain Integration and Replacement Matrix
 
 - **Status**: Active
-- **Last Updated**: 2026-03-09
+- **Last Updated**: 2026-03-10
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -33,7 +33,7 @@ without creating project-local wheel reinvention.
 | Spec authoring bootstrap        | SpecKit               | native template path             | Fast initialization of structured specs        | Template quality degrades below governance baseline                  |
 | Code-spec drift detection       | SpecFact              | custom audit scripts             | Purpose-built divergence detection             | False positives/negatives exceed agreed threshold                    |
 | Task control plane              | GitLab-first provider | YouTrack adapter                 | Enterprise default and existing operations fit | Provider cannot satisfy governance SLAs                              |
-| Task orchestration automation   | TaskMaster AI         | DECP-2 local workflow            | Efficient decomposition and unattended loops   | Fails deterministic replay requirements                              |
+| Task orchestration automation   | TaskMaster AI         | DECP-2 local workflow, GSD       | Efficient decomposition and unattended loops   | Fails deterministic replay requirements                              |
 | Parallel work package execution | SpecKitty             | standard worktree scripts        | Native multi-work-package workflow             | Cannot preserve package isolation guarantees                         |
 | Runtime determinism             | Docker-first policy   | local dev convenience mode       | Reproducible gates and release behavior        | Container execution cannot satisfy critical flow latency/reliability |
 | IDE interaction                 | IDE-neutral via MCP   | JetBrains/VSCode-specific UX     | Prevents platform lock-in                      | IDE adapter cannot preserve workflow contracts                       |

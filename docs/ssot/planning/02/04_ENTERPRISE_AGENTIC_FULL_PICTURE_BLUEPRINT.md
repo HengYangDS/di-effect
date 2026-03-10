@@ -1,7 +1,7 @@
 # Enterprise Agentic Full Picture Blueprint
 
 - **Status**: Active
-- **Last Updated**: 2026-03-09
+- **Last Updated**: 2026-03-10
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -18,7 +18,8 @@ collaboration, with OpenSpec as design truth, GitLab-first work control, and Doc
 ## Scope
 
 - Repository-level governance and execution model.
-- Tool-role boundaries for OpenSpec, SpecKit, SpecFact, SpecKitty, TaskMaster AI, and provider adapters.
+- Tool-role boundaries for OpenSpec, SpecKit, SpecFact, SpecKitty, GSD, TaskMaster AI, and
+  provider adapters.
 - Non-negotiable policy gates for no-legacy, no-dual-master operation.
 
 ---

@@ -38,6 +38,9 @@ policy-controlled, disabled by default, and enforced through runtime contract ch
 - `scripts/checks/check_agentic_toolchain_runtime.py`
 - `tests/unit/scripts/test_check_agentic_toolchain_runtime.py`
 - `docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`
+- `docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`
+- `docs/ssot/planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md`
+- `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
 - `docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md`
 - `docs/ssot/planning/README.md`
 

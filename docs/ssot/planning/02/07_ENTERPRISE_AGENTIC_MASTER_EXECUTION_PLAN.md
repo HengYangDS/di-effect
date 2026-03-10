@@ -19,8 +19,8 @@ Docker-first runtime enforcement.
 ## Scope
 
 - End-to-end delivery model from requirement intake to operational closeout.
-- Tool boundary model across OpenSpec, SpecKit, SpecFact, SpecKitty, TaskMaster AI, and provider
-  adapters.
+- Tool boundary model across OpenSpec, SpecKit, SpecFact, SpecKitty, GSD, TaskMaster AI, and
+  provider adapters.
 - IDE-neutral collaboration contract (JetBrains and VSCode parity through MCP/provider boundary).
 - Evidence, checkpoint, rollback, and continuity requirements for unattended execution.
 
@@ -106,6 +106,7 @@ Batch validity rule:
 | Design governance          | OpenSpec                 | SpecKit authoring accelerator              | OpenSpec required for behavior deltas    |
 | Task/control authority     | GitLab-first provider    | YouTrack provider adapter                  | no dual-master truth                     |
 | Decomposition automation   | TaskMaster AI            | DECP-2 local workflow                      | deterministic replay required            |
+| Goal synthesis             | GSD                      | TaskMaster planning templates              | optional adapter, no control-plane truth |
 | Parallel execution         | SpecKitty                | scripted worktree orchestration            | package isolation required               |
 | Drift detection            | SpecFact                 | targeted local audit scripts               | measurable precision/recall floor        |
 | IDE interaction            | IDE-neutral MCP contract | JetBrains AI Assistant, VSCode assistants  | adapter cannot become authority          |
