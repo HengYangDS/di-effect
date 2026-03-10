@@ -5,8 +5,8 @@ owner: your-team-or-login
 date: YYYY-MM-DD
 summary: One-sentence outcome.
 links:
-  spec: specs/0000-your-spec.md
-  decision: decisions/0000-your-decision.md
+  spec: specs/active/0000-your-spec.md
+  decision: decisions/active/0000-your-decision.md
 ssot_refs:
   - docs/ssot/adr/ADR-XXXX.md
 ---

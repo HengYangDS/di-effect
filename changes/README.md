@@ -11,13 +11,16 @@ Change notes capture spec deltas and implementation impacts.
 
 ## Naming
 
-- Use `YYYY-MM-DD-short-topic.md` (UTC date).
+- Use `changes/active/YYYY-MM-DD-short-topic.md` (UTC date) for in-flight changes.
 
 ---
 
 ## Structure
 
 - Use `changes/template.md` as the baseline.
+- `changes/` is a control surface: keep only `README.md`, `template.md`, `active/`, and `archive/`.
+- Store active change notes in `changes/active/`.
+- Move closed historical notes to `changes/archive/YYYY-MM/` and keep stable links.
 - Required metadata front matter: `id`, `status`, `owner`, `date`, `summary`, `links`, `ssot_refs`.
 - Required sections: `Summary`, `Why`, `Impacted Modules`, `Spec Delta`, `Risks`, `Validation`,
   `Rollback`, `Migration Notes`, `Evidence`.

@@ -4,10 +4,10 @@ status: proposed
 owner: your-team-or-login
 date: YYYY-MM-DD
 summary: One-sentence decision outcome.
-supersedes: decisions/0000-older-decision.md
+supersedes: decisions/active/0000-older-decision.md
 superseded_by:
 links:
-  spec: specs/0000-related-spec.md
+  spec: specs/active/0000-related-spec.md
   change: changes/YYYY-MM-DD-related-change.md
 ssot_refs:
   - docs/ssot/adr/ADR-XXXX.md

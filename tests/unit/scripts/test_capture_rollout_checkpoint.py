@@ -32,7 +32,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
         in_progress=['item-1'],
         blocked=['item-2'],
         work_item=['item-1', 'item-2'],
-        spec_ref=['specs/0007-enterprise-agentic-collaboration-platform.md'],
+        spec_ref=['specs/active/0007-enterprise-agentic-collaboration-platform.md'],
         evidence_ref=['var/evidence/test.log'],
         handoff_last_step='Published doc-first baseline',
         handoff_rollback_hint='Revert previous commit if provider bootstrap fails.',
@@ -50,7 +50,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
     assert payload['metadata']['branch'] == 'task/test'
     assert payload['work_ledger']['next_action'] == 'Implement provider boundary'
     assert payload['spec_ledger']['touched_refs'] == [
-        'specs/0007-enterprise-agentic-collaboration-platform.md'
+        'specs/active/0007-enterprise-agentic-collaboration-platform.md'
     ]
 
     handoff_path = tmp_path / 'var' / 'state' / 'rollout' / 'handoffs' / '20260308T120000Z.md'

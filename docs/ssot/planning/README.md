@@ -1,6 +1,6 @@
 # Planning Directory
 
-- **Last Updated**: 2026-03-09
+- **Last Updated**: 2026-03-10
 - **Status**: Active
 - **Scope**: SSOT planning docs (ecosystem + alignment + closure + stage-based execution)
 - **Reference map**: This document
@@ -27,6 +27,7 @@
 - [Provider-Authority Acceptance Gate Catalog](02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md): Unified gate catalog for provider and authority stages.
 - [Cutover Stage Orchestration Protocol](02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md): Unattended semantic stage runner contract.
 - [Information Architecture Canonicalization Plan](02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md): Canonical topology and destructive cutover plan for specs, decisions, changes, and docs.
+- [OpenSpec Inventory and Cutover Matrix](02/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md): Inventory baseline and deterministic path cutover mapping for OpenSpec surfaces.
 
 ---
 

@@ -1,6 +1,6 @@
 # Enterprise Cutover Planning
 
-- **Last Updated**: 2026-03-09
+- **Last Updated**: 2026-03-10
 - **Status**: Active
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
@@ -28,3 +28,4 @@ This section defines the documentation-first cutover contract for enterprise hum
 - [Provider-Authority Acceptance Gate Catalog](11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md)
 - [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
 - [Information Architecture Canonicalization Plan](13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md)
+- [OpenSpec Inventory and Cutover Matrix](14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md)

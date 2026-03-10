@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from scripts.checks import check_spec_deltas as module
 
@@ -36,7 +35,7 @@ def test_validate_openspec_doc_requires_front_matter():
 x
 """
     issues = module._validate_openspec_doc(  # noqa: SLF001
-        'changes/2026-03-08-demo.md', without_front_matter
+        'changes/active/2026-03-08-demo.md', without_front_matter
     )
     assert any('missing front matter metadata block' in item for item in issues)
 
@@ -51,14 +50,14 @@ status: draft
 ## Summary
 x
 """
-    issues = module._validate_openspec_doc('changes/2026-03-08-demo.md', invalid)  # noqa: SLF001
+    issues = module._validate_openspec_doc('changes/active/2026-03-08-demo.md', invalid)  # noqa: SLF001
     assert any('missing front-matter keys' in item for item in issues)
     assert any('missing required sections' in item for item in issues)
 
 
 def test_main_fails_when_openspec_doc_invalid(monkeypatch, tmp_path: Path):
     _write(
-        tmp_path / 'changes/2026-03-08-demo.md',
+        tmp_path / 'changes/active/2026-03-08-demo.md',
         """---
 id: CHG-20260308-demo
 status: draft
@@ -75,7 +74,7 @@ x
     monkeypatch.setattr(
         module,
         'git_changed_files',
-        lambda *_args, **_kwargs: ['packages/demo.py', 'changes/2026-03-08-demo.md'],
+        lambda *_args, **_kwargs: ['packages/demo.py', 'changes/active/2026-03-08-demo.md'],
     )
     monkeypatch.setattr(module, 'SPEC_PREFIXES', ('changes/', 'specs/', 'decisions/'))
     monkeypatch.setattr(module, 'CODE_PREFIXES', ('packages/', 'scripts/'))
@@ -89,7 +88,7 @@ x
 
 def test_main_passes_when_openspec_doc_valid_current_template(monkeypatch, tmp_path: Path):
     _write(
-        tmp_path / 'changes/2026-03-08-demo.md',
+        tmp_path / 'changes/active/2026-03-08-demo.md',
         """---
 id: CHG-20260308-demo
 status: draft
@@ -97,7 +96,7 @@ owner: demo
 date: 2026-03-08
 summary: demo
 links:
-  spec: specs/0001-open-spec-process.md
+  spec: specs/active/0001-open-spec-process.md
 ssot_refs:
   - docs/ssot/adr/ADR-0001.md
 ---
@@ -137,7 +136,7 @@ x
     monkeypatch.setattr(
         module,
         'git_changed_files',
-        lambda *_args, **_kwargs: ['packages/demo.py', 'changes/2026-03-08-demo.md'],
+        lambda *_args, **_kwargs: ['packages/demo.py', 'changes/active/2026-03-08-demo.md'],
     )
     monkeypatch.setattr(module, 'SPEC_PREFIXES', ('changes/', 'specs/', 'decisions/'))
     monkeypatch.setattr(module, 'CODE_PREFIXES', ('packages/', 'scripts/'))

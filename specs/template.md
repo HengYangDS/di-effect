@@ -5,7 +5,7 @@ owner: your-team-or-login
 date: YYYY-MM-DD
 summary: One-sentence design intent.
 links:
-  decision: decisions/0000-your-decision.md
+  decision: decisions/active/0000-your-decision.md
   change: changes/YYYY-MM-DD-your-change.md
 ssot_refs:
   - docs/ssot/adr/ADR-XXXX.md
