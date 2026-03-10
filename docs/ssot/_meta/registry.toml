@@ -8256,6 +8256,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-PLAN-056"
+path = "planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md"
+title = "Operational Closeout Pilot Checklist And Dry-Run"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-PLAN-037"
 path = "planning/02/README.md"
 title = "Enterprise Cutover Planning"
