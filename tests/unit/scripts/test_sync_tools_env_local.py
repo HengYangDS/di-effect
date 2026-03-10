@@ -26,12 +26,7 @@ def test_build_local_text_aligns_structure_and_preserves_local_values():
         '# Section B\n'
         'C=default-c\n'
     )
-    local_text = (
-        '# old\n'
-        'A=local-a\n'
-        'C=local-c\n'
-        'EXTRA=legacy\n'
-    )
+    local_text = '# old\nA=local-a\nC=local-c\nEXTRA=legacy\n'
 
     rendered, metrics = sync_env._build_local_text(  # noqa: SLF001
         example_text=example_text,
@@ -55,20 +50,11 @@ def test_run_returns_nonzero_in_check_mode_when_drift(tmp_path, monkeypatch):
     example_path = env_dir / '.env.tools.example'
     local_path = env_dir / '.env.tools.local'
     example_path.write_text(
-        '# ===\n'
-        '# Tools Environment Example\n'
-        '# ===\n'
-        '\n'
-        'A=default\n',
+        '# ===\n# Tools Environment Example\n# ===\n\nA=default\n',
         encoding='utf-8',
     )
     local_path.write_text(
-        '# ===\n'
-        '# Tools Environment Local (gitignored)\n'
-        '# ===\n'
-        '\n'
-        'A=custom\n'
-        'EXTRA=1\n',
+        '# ===\n# Tools Environment Local (gitignored)\n# ===\n\nA=custom\nEXTRA=1\n',
         encoding='utf-8',
     )
 
@@ -90,14 +76,7 @@ def test_run_apply_rewrites_local_to_template_layout(tmp_path, monkeypatch):
     example_path = env_dir / '.env.tools.example'
     local_path = env_dir / '.env.tools.local'
     example_path.write_text(
-        '# ===\n'
-        '# Tools Environment Example\n'
-        '# ===\n'
-        '\n'
-        '# S1\n'
-        'A=default-a\n'
-        '# S2\n'
-        'B=default-b\n',
+        '# ===\n# Tools Environment Example\n# ===\n\n# S1\nA=default-a\n# S2\nB=default-b\n',
         encoding='utf-8',
     )
     local_path.write_text('A=override-a\nB=override-b\n', encoding='utf-8')

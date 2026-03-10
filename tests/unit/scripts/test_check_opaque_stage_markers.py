@@ -50,7 +50,9 @@ def test_collect_issues_expands_directory_targets(tmp_path: Path):
     docs_root = tmp_path / 'docs' / 'ssot' / 'planning' / '02'
     docs_root.mkdir(parents=True, exist_ok=True)
     (docs_root / 'A.md').write_text('Stage baseline_alignment is green.\n', encoding='utf-8')
-    (docs_root / 'B.md').write_text('Move to runtime_enforcement after docs_governance.\n', encoding='utf-8')
+    (docs_root / 'B.md').write_text(
+        'Move to runtime_enforcement after docs_governance.\n', encoding='utf-8'
+    )
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
         targets=('docs/ssot/planning/02',),

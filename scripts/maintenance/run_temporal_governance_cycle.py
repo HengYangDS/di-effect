@@ -259,10 +259,10 @@ def _stage_commands(*, profile: str) -> List[Dict[str, object]]:
     if profile == 'monthly':
         commands.insert(
             -2,
-                {
-                    'stage': 'observability',
-                    'label': 'audit process lifecycle strict',
-                    'command': [
+            {
+                'stage': 'observability',
+                'label': 'audit process lifecycle strict',
+                'command': [
                     python,
                     '-m',
                     'scripts.maintenance.audit_process_lifecycle',

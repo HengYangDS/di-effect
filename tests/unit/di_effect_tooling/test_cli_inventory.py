@@ -12,10 +12,7 @@ from di_effect_tooling.cli import inventory
 
 
 def test_first_sentence_preserves_dot_prefixed_tokens():
-    text = (
-        'Sync .env.tools.local structure from .env.tools.example while preserving '
-        'local values.'
-    )
+    text = 'Sync .env.tools.local structure from .env.tools.example while preserving local values.'
     assert inventory._first_sentence(text) == text  # noqa: SLF001
 
 

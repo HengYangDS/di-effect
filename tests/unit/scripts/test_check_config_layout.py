@@ -342,9 +342,7 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'path_resolution_wrappers.toml').write_text(
         '[meta]\nversion = 1\n', encoding='utf-8'
     )
-    (repo_dir / 'script_private_access.toml').write_text(
-        '[meta]\nversion = 1\n', encoding='utf-8'
-    )
+    (repo_dir / 'script_private_access.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'cli_framework.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'cli_config.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'diff_coverage.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')

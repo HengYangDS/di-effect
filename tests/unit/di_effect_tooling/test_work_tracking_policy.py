@@ -19,10 +19,7 @@ def test_defaults_are_loaded():
     assert 'youtrack' in work_tracking_policy.WORK_TRACKING_ALLOWED_PROVIDERS
     assert work_tracking_policy.WORK_TRACKING_SINGLE_MASTER_PROVIDER == 'gitlab'
     assert 'youtrack' in work_tracking_policy.WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
-    assert (
-        'DI_EFFECT_GITLAB_PROJECT_ID'
-        in work_tracking_policy.required_env_for_provider('gitlab')
-    )
+    assert 'DI_EFFECT_GITLAB_PROJECT_ID' in work_tracking_policy.required_env_for_provider('gitlab')
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

@@ -74,9 +74,12 @@ def _fake_status(provider, *, allow_adapter_mode, enforce_single_master, environ
             'control_plane_locked': False,
             'adapter_only': False,
             'allowed_in_current_mode': False,
-            'violations': ['provider must match single-master authority: expected=gitlab got=decp2'],
+            'violations': [
+                'provider must match single-master authority: expected=gitlab got=decp2'
+            ],
         }
-    raise AssertionError('unexpected provider: {0}'.format(provider))
+    message = 'unexpected provider: {0}'.format(provider)
+    raise AssertionError(message)
 
 
 def _configure_contract_defaults(monkeypatch):

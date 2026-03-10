@@ -23,11 +23,11 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_policy import required_env_for_provider
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ALLOWED_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PROVIDER
+from di_effect_tooling.repo.work_tracking_policy import required_env_for_provider
+from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 
 # ============================================================================
@@ -89,7 +89,11 @@ def _validate_policy_contract(
     issues: List[str],
 ) -> None:
     """Validate provider policy-level invariants."""
-    for provider in (REQUIRED_MASTER_PROVIDER, REQUIRED_ADAPTER_PROVIDER, REQUIRED_ORCHESTRATION_PROVIDER):
+    for provider in (
+        REQUIRED_MASTER_PROVIDER,
+        REQUIRED_ADAPTER_PROVIDER,
+        REQUIRED_ORCHESTRATION_PROVIDER,
+    ):
         if provider not in allowed:
             issues.append('required provider missing from policy: {0}'.format(provider))
 
@@ -116,9 +120,7 @@ def _validate_policy_contract(
         )
 
     if REQUIRED_ADAPTER_PROVIDER not in adapter_only:
-        issues.append(
-            'adapter-only providers must include {0}'.format(REQUIRED_ADAPTER_PROVIDER)
-        )
+        issues.append('adapter-only providers must include {0}'.format(REQUIRED_ADAPTER_PROVIDER))
     if REQUIRED_MASTER_PROVIDER in adapter_only:
         issues.append(
             'adapter-only providers must not include master provider {0}'.format(
@@ -130,7 +132,9 @@ def _validate_policy_contract(
         token = provider.lower()
         if any(flag in token for flag in DISALLOWED_PROVIDER_TOKENS):
             issues.append(
-                'work-tracking provider list contains orchestration-only token: {0}'.format(provider)
+                'work-tracking provider list contains orchestration-only token: {0}'.format(
+                    provider
+                )
             )
 
 
@@ -160,7 +164,9 @@ def _validate_provider_lock_behaviors(*, master: str, issues: List[str]) -> None
         issues,
         context='adapter allow-mode',
     )
-    _expect_bool(adapter_payload, 'control_plane_locked', False, issues, context='adapter allow-mode')
+    _expect_bool(
+        adapter_payload, 'control_plane_locked', False, issues, context='adapter allow-mode'
+    )
     _expect_bool(
         adapter_payload,
         'allowed_in_current_mode',
@@ -217,7 +223,9 @@ def _validate_env_example_keys(*, root: Path, allowed: Tuple[str, ...], issues: 
     """Validate that example env declares required keys for all providers."""
     env_path = root / ENV_TOOLS_EXAMPLE_REL
     if not env_path.is_file():
-        issues.append('missing env tools example file: {0}'.format(ENV_TOOLS_EXAMPLE_REL.as_posix()))
+        issues.append(
+            'missing env tools example file: {0}'.format(ENV_TOOLS_EXAMPLE_REL.as_posix())
+        )
         return
     keys = _parse_env_keys(env_path)
     for provider in allowed:
@@ -231,7 +239,9 @@ def _validate_env_example_keys(*, root: Path, allowed: Tuple[str, ...], issues: 
                 )
 
 
-def _validate_mcp_profile_contract(*, root: Path, allowed: Tuple[str, ...], issues: List[str]) -> None:
+def _validate_mcp_profile_contract(
+    *, root: Path, allowed: Tuple[str, ...], issues: List[str]
+) -> None:
     """Validate MCP contract-profile to work-tracking provider mapping."""
     assembly = load_mcp_assembly(root=root)
     allowed_selection = set(allowed)
@@ -303,9 +313,7 @@ def _expect_bool(
     """Expect one boolean field in one payload."""
     value = bool(payload.get(key))
     if value != expected:
-        issues.append(
-            '{0} expected {1}={2} but got {3}'.format(context, key, expected, value)
-        )
+        issues.append('{0} expected {1}={2} but got {3}'.format(context, key, expected, value))
 
 
 def _violations(payload: Mapping[str, object]) -> List[str]:
