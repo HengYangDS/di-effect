@@ -784,10 +784,10 @@ Rules:
 | DOC-PLAN-043 | planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md                                   | Plan     | Active | Unattended end-to-end stage roadmap                         |
 | DOC-PLAN-052 | planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md                            | Plan     | Active | Master full-picture execution authority and stream contract |
 | DOC-PLAN-053 | planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md                                     | Plan     | Active | Docker-first runtime surface for external agentic tools     |
-| DOC-PLAN-044 | planning/02/provider_readiness_boundary_productionization_plan.md                     | Plan     | Active | Provider-readiness boundary productionization contract      |
-| DOC-PLAN-045 | planning/02/authority_lock_gitlab_single_master_plan.md                               | Plan     | Active | Authority-lock single-master control-plane contract         |
-| DOC-PLAN-046 | planning/02/provider_authority_acceptance_gate_catalog.md                             | Plan     | Active | Unified provider-authority gate catalog and evidence rules  |
-| DOC-PLAN-047 | planning/02/cutover_stage_orchestration_protocol.md                                   | Spec     | Active | Semantic unattended stage orchestration protocol            |
+| DOC-PLAN-044 | planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md                     | Plan     | Active | Provider-readiness boundary productionization contract      |
+| DOC-PLAN-045 | planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md                               | Plan     | Active | Authority-lock single-master control-plane contract         |
+| DOC-PLAN-046 | planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md                             | Plan     | Active | Unified provider-authority gate catalog and evidence rules  |
+| DOC-PLAN-047 | planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md                                   | Spec     | Active | Semantic unattended stage orchestration protocol            |
 
 ---
 

@@ -12,7 +12,7 @@ ssot_refs:
   - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
   - docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
   - docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md
-  - docs/ssot/planning/02/cutover_stage_orchestration_protocol.md
+  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
 ---
 
 # Agentic Toolchain Docker Runtime Integration
@@ -54,7 +54,7 @@ gate contract checks.
 - `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
 - `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
 - `docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`
-- `docs/ssot/planning/02/cutover_stage_orchestration_protocol.md`
+- `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
 - `docs/ssot/REGISTRY.md`
 - `docs/ssot/_meta/registry.toml`
 
@@ -101,7 +101,7 @@ gate contract checks.
   `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
   `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
   `docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`
-  `docs/ssot/planning/02/cutover_stage_orchestration_protocol.md`
+  `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
   `changes/2026-03-10-agentic-toolchain-docker-runtime-integration.md`
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
@@ -112,7 +112,7 @@ gate contract checks.
   `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
   `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
   `docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`
-  `docs/ssot/planning/02/cutover_stage_orchestration_protocol.md`
+  `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
   `docs/ssot/REGISTRY.md`
   `changes/2026-03-10-agentic-toolchain-docker-runtime-integration.md`
 - `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going --env-file .config/env/tools/.env.tools.local`

@@ -47,6 +47,7 @@ exclude_prefixes = [
   ".venv/",
   "venv/",
   "var/",
+  "docs/_generated/",
   "node_modules/",
   "dist/",
   "build/",

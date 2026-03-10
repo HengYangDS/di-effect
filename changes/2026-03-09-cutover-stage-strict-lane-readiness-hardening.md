@@ -8,7 +8,7 @@ links:
   spec: specs/0008-provider-boundary-and-control-plane-lock.md
   decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/cutover_stage_orchestration_protocol.md
+  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
 ---
 
 # Cutover-Stage Strict Lane Readiness Hardening
@@ -33,7 +33,7 @@ Harden strict cutover-stage execution by removing false-positive blockers and ma
 
 - `scripts/maintenance/run_cutover_stage_rollout.py`
 - `scripts/checks/check_no_shims_or_deprecated.py`
-- `docs/ssot/planning/02/cutover_stage_orchestration_protocol.md`
+- `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
 - `tests/unit/scripts/test_run_cutover_stage_rollout.py`
 
 ---

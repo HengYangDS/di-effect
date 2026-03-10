@@ -32,10 +32,10 @@ evidence at each stage boundary.
 
 ## Stage Companion Documents
 
-- `provider_readiness`: [Provider Readiness Boundary Productionization Plan](provider_readiness_boundary_productionization_plan.md)
-- `authority_lock`: [Authority Lock GitLab Single-Master Plan](authority_lock_gitlab_single_master_plan.md)
-- Shared gates: [Provider-Authority Acceptance Gate Catalog](provider_authority_acceptance_gate_catalog.md)
-- Full orchestration: [Cutover Stage Orchestration Protocol](cutover_stage_orchestration_protocol.md)
+- `provider_readiness`: [Provider Readiness Boundary Productionization Plan](09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md)
+- `authority_lock`: [Authority Lock GitLab Single-Master Plan](10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md)
+- Shared gates: [Provider-Authority Acceptance Gate Catalog](11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md)
+- Full orchestration: [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
 - Full-picture stream contract: [Enterprise Agentic Master Execution Plan](07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md)
 - Tool runtime substrate: [Agentic Toolchain Runtime Stack](08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md)
 

@@ -9,7 +9,7 @@ links:
   decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
-  - docs/ssot/planning/02/cutover_stage_orchestration_protocol.md
+  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
 ---
 
 # Cutover-Stage Autonomous Orchestration and Legacy Residue Gate
@@ -40,7 +40,7 @@ Introduce `run_cutover_stage_rollout` as the unattended execution entrypoint for
 - `tests/unit/scripts/test_run_policy.py`
 - `docs/ssot/planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md`
 - `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-- `docs/ssot/planning/02/cutover_stage_orchestration_protocol.md`
+- `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
 
 ---
 

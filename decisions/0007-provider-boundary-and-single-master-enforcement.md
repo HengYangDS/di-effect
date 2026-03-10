@@ -10,9 +10,9 @@ links:
   spec: specs/0008-provider-boundary-and-control-plane-lock.md
   change: changes/2026-03-08-provider-readiness-authority-lock-doc-first-implementation-pack.md
 ssot_refs:
-  - docs/ssot/planning/02/provider_readiness_boundary_productionization_plan.md
-  - docs/ssot/planning/02/authority_lock_gitlab_single_master_plan.md
-  - docs/ssot/planning/02/provider_authority_acceptance_gate_catalog.md
+  - docs/ssot/planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md
+  - docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md
+  - docs/ssot/planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md
 ---
 
 # Provider Boundary and Single-Master Enforcement

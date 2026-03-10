@@ -3,7 +3,7 @@ id: CHG-20260307-script-public-alias-contract
 status: accepted
 owner: unassigned
 date: 2026-03-07
-summary: Aligned script helper exposure with module-layout intent: private helper defs with explicit public alias exports.
+summary: Aligned script helper exposure with module-layout intent by keeping helper defs private and exporting explicit public aliases.
 links:
   spec:
   decision:

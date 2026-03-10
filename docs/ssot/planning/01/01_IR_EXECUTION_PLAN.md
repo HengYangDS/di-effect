@@ -6,8 +6,7 @@
 - **Reading Time**: 20 minutes
 - **Last Updated**: 2026-03-01
 - **Status**: Active
-- **Status Notes**: ADR-037 accepted; foundation stages implemented; expansion stages detailed;
-  effort ranges documented.
+- **Status Notes**: ADR-037 accepted; foundation stages implemented; expansion stages detailed; effort ranges documented.
 - **Version**: 0.5
 - **Decision Date**: 2026-02-26
 - **Scope**: IR foundation, Substrait logical IR, audit envelope, IR execution enforcement

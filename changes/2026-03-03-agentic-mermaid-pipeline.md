@@ -3,7 +3,7 @@ id: CHG-20260303-agentic-mermaid-pipeline
 status: accepted
 owner: unassigned
 date: 2026-03-03
-summary: Added `scripts.run.run_agentic_mermaid_pipeline` for end-to-end Mermaid optimization: workflow run, manifest-driven override planning, optional auto-apply, and quality-gate checks.
+summary: Added scripts.run.run_agentic_mermaid_pipeline for end-to-end Mermaid optimization, including workflow run, manifest-driven override planning, optional auto-apply, and quality-gate checks.
 links:
   spec:
   decision:

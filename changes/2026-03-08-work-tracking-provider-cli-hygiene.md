@@ -8,7 +8,7 @@ links:
   spec: specs/0008-provider-boundary-and-control-plane-lock.md
   decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/provider_readiness_boundary_productionization_plan.md
+  - docs/ssot/planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md
 ---
 
 # Work-Tracking Provider CLI Hygiene

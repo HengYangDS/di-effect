@@ -3,7 +3,7 @@ id: CHG-20260307-workflow-cache-kernel-extraction
 status: accepted
 owner: unassigned
 date: 2026-03-07
-summary: Extracted a reusable cache kernel under `di_effect_tooling.workflow.cache` for: cache enablement resolution, cache path resolution, and cache-entry JSON IO.
+summary: Extracted a reusable cache kernel under di_effect_tooling.workflow.cache for cache enablement resolution, cache path resolution, and cache-entry JSON IO.
 links:
   spec:
   decision:

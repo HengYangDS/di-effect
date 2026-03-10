@@ -3,7 +3,7 @@ id: CHG-20260222-precommit-speed-and-config-logic
 status: accepted
 owner: unassigned
 date: 2026-02-22
-summary: Add `just precommit-fast`, `just test-changed`, and `just test-changed-fast` for faster loops.
+summary: Add task-runner commands `precommit-fast`, `test-changed`, and `test-changed-fast` for faster loops.
 links:
   spec:
   decision:
@@ -14,7 +14,7 @@ ssot_refs: []
 
 ## Summary
 
-- Add `just precommit-fast`, `just test-changed`, and `just test-changed-fast` for faster loops.
+- Add task-runner commands `precommit-fast`, `test-changed`, and `test-changed-fast` for faster loops.
 - Increase parallelism for SSOT doc format/size checks in pre-commit.
 - Move lint baselines and Vale style rules into `rules/lint` to keep `.config` config-only.
 - Group lint configs under `.config/lint/{python,markdown,prose}/` with tool-specific filenames

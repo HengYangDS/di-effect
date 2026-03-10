@@ -3,7 +3,7 @@ id: CHG-20260303-docos-v2-rollout
 status: accepted
 owner: unassigned
 date: 2026-03-03
-summary: **From Applied Defaults:**.
+summary: Applied default DocOS v2 rollout settings.
 links:
   spec:
   decision:

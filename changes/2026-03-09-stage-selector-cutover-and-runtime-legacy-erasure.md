@@ -8,7 +8,7 @@ links:
   spec: specs/0008-provider-boundary-and-control-plane-lock.md
   decision: decisions/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/cutover_stage_orchestration_protocol.md
+  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
   - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
   - docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md
 ---

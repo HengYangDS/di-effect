@@ -3,7 +3,7 @@ id: CHG-20260308-refactor-task-sync-stale-prune
 status: accepted
 owner: unassigned
 date: 2026-03-08
-summary: Extended refactor task sync with optional stale-task pruning: `--prune-stale/--no-prune-stale`.
+summary: Extended refactor task sync with optional stale-task pruning flags (--prune-stale/--no-prune-stale).
 links:
   spec:
   decision:
