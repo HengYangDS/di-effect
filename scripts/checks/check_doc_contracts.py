@@ -37,6 +37,7 @@ DEFAULT_ROOT = '.'
 DEFAULT_CONTRACTS = 'docs/ssot/_meta/contracts.toml'
 FIELD_RE = re.compile(r'^\s*-\s*\*\*([^*]+)\*\*\s*:', re.IGNORECASE)
 HEADING_RE = re.compile(r'^(#{1,6})\s+')
+FENCE_RE = re.compile(r'^\s*(`{3,}|~{3,})')
 
 # ============================================================================
 # CLI
@@ -175,7 +176,7 @@ def _check_document(rel: str, text: str, contract: dict) -> List[str]:
 def _extract_fields(text: str) -> List[str]:
     """Extract metadata field names from markdown bullet metadata."""
     fields: List[str] = []
-    for line in text.splitlines():
+    for line in _iter_non_fenced_lines(text):
         match = FIELD_RE.match(line)
         if match:
             fields.append(match.group(1).strip())
@@ -186,7 +187,7 @@ def _heading_stats(text: str) -> tuple:
     """Return H1 count and maximum heading level."""
     h1_count = 0
     max_level = 0
-    for line in text.splitlines():
+    for line in _iter_non_fenced_lines(text):
         match = HEADING_RE.match(line)
         if not match:
             continue
@@ -196,6 +197,33 @@ def _heading_stats(text: str) -> tuple:
         if level > max_level:
             max_level = level
     return h1_count, max_level
+
+
+def _iter_non_fenced_lines(text: str) -> Sequence[str]:
+    """Yield markdown lines that are outside fenced code blocks."""
+    in_fence = False
+    fence_char = ''
+    fence_len = 0
+    visible: List[str] = []
+    for line in text.splitlines():
+        fence_match = FENCE_RE.match(line)
+        if fence_match:
+            marker = fence_match.group(1)
+            marker_char = marker[0]
+            marker_len = len(marker)
+            if not in_fence:
+                in_fence = True
+                fence_char = marker_char
+                fence_len = marker_len
+                continue
+            if marker_char == fence_char and marker_len >= fence_len:
+                in_fence = False
+                fence_char = ''
+                fence_len = 0
+                continue
+        if not in_fence:
+            visible.append(line)
+    return visible
 
 
 # ============================================================================

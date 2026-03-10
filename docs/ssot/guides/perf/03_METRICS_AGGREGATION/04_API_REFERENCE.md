@@ -14,9 +14,9 @@ aggregator = MetricsAggregator()
 
 Initialize a new metrics aggregator.
 
-#### Methods
+### Methods
 
-##### `record(metrics: ResolutionMetrics) -> None`
+#### `record(metrics: ResolutionMetrics) -> None`
 
 Record metrics from a resolution operation.
 
@@ -25,7 +25,7 @@ instance, metrics = injector.resolve_with_metrics(Service)
 aggregator.record(metrics)
 ```
 
-##### `summary() -> AggregatedMetrics`
+#### `summary() -> AggregatedMetrics`
 
 Compute aggregated statistics.
 
@@ -37,7 +37,7 @@ summary.total_operations  # 10
 summary.p99_resolution_time_ms  # 15.5
 ```
 
-##### `count() -> int`
+#### `count() -> int`
 
 Get number of recorded metrics.
 
@@ -45,7 +45,7 @@ Get number of recorded metrics.
 aggregator.count()  # 10
 ```
 
-##### `reset() -> None`
+#### `reset() -> None`
 
 Clear all recorded metrics.
 
@@ -79,9 +79,9 @@ Immutable dataclass containing aggregated statistics.
 | `p95_resolution_time_ms`      | `float`         | 95th percentile resolution time             |
 | `p99_resolution_time_ms`      | `float`         | 99th percentile resolution time             |
 
-#### Methods (continued)
+### Methods (continued)
 
-##### `to_dict() -> dict`
+#### `to_dict() -> dict`
 
 Serialize metrics to dictionary for logging/storage.
 

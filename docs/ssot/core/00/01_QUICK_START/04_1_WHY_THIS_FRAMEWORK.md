@@ -154,7 +154,7 @@ else:
 Note: `redis_url` may point to any Redis-protocol engine (for example, Dragonfly) when you stay
 within core Redis commands.
 
-##### Problem 2: Error handling is cumbersome
+### Problem 2: Error handling is cumbersome
 
 ```python
 # Traditional exception handling
@@ -221,7 +221,7 @@ def process_user(user_id: Any) -> Any:
 # - Not type-safe (returns (data, error) tuple)
 ```
 
-###### Effect framework solution
+#### Effect framework solution
 
 ```python
 from typing import Tuple

@@ -22,7 +22,7 @@
 - ~5% overhead (depends on write ratio)
 - Use for Flask/Django, thread-pool jobs
 
-##### Tier 3: AsyncInjector (async)
+#### Tier 3: AsyncInjector (async)
 
 - `asyncio.gather` for concurrent resolution
 - Scope writes use locks
