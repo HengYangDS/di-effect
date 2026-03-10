@@ -34,14 +34,14 @@ artifacts without hidden chat memory.
 
 ## Canonical Information Topology (Target)
 
-| Surface          | Canonical Role                                          | Examples                                      | Anti-Pattern to Eliminate                  |
-| ---------------- | ------------------------------------------------------- | --------------------------------------------- | ------------------------------------------ |
-| `specs/`         | Stable behavior specification                           | capability contracts, normative behavior      | implementation checklists mixed into specs |
-| `changes/`       | Time-scoped change proposals and deltas                 | feature change packets, migration deltas      | permanent policy docs parked in changes    |
-| `decisions/`     | Decision records and rationale                          | governance, architecture, runtime decisions   | scattered rationale in ad-hoc docs         |
-| `docs/ssot/`     | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts    | duplicate source-of-truth semantics        |
-| `scripts/`       | Executable automation and checks                        | gates, sync tools, rollout scripts            | policy hidden only in scripts              |
-| `tools/agentic/` | Dockerized external tool runtime                        | OpenSpec/TaskMaster/SpecKitty/SpecFact images | host-only critical execution               |
+| Surface          | Canonical Role                                          | Examples                                          | Anti-Pattern to Eliminate                  |
+| ---------------- | ------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------ |
+| `specs/`         | Stable behavior specification                           | capability contracts, normative behavior          | implementation checklists mixed into specs |
+| `changes/`       | Time-scoped change proposals and deltas                 | feature change packets, migration deltas          | permanent policy docs parked in changes    |
+| `decisions/`     | Decision records and rationale                          | governance, architecture, runtime decisions       | scattered rationale in ad-hoc docs         |
+| `docs/ssot/`     | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts        | duplicate source-of-truth semantics        |
+| `scripts/`       | Executable automation and checks                        | gates, sync tools, rollout scripts                | policy hidden only in scripts              |
+| `tools/agentic/` | Dockerized external tool runtime                        | OpenSpec/TaskMaster/SpecKitty/SpecFact/GSD images | host-only critical execution               |
 
 Rule:
 

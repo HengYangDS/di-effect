@@ -1,7 +1,7 @@
 # Agentic Toolchain Stack
 
-Docker-first runtime stack for OpenSpec, TaskMaster AI, SpecKitty, and optional SpecFact adapter
-execution.
+Docker-first runtime stack for OpenSpec, TaskMaster AI, SpecKitty, and optional SpecFact/GSD
+adapter execution.
 
 ## Compose Stack
 
@@ -12,11 +12,13 @@ execution.
   - `di-effect-agentic-taskmaster:local`
   - `di-effect-agentic-speckitty:local`
   - `di-effect-agentic-specfact:local`
+  - `di-effect-agentic-gsd:local`
 - Services:
   - `openspec`
   - `taskmaster`
   - `speckitty`
   - `specfact` (optional, controlled by environment)
+  - `gsd` (optional, controlled by environment)
 
 ---
 
@@ -50,6 +52,15 @@ docker compose --env-file .config/env/tools/.env.tools.local \
 
 ---
 
+## GSD Adapter Mode
+
+- `gsd` is not installed by default.
+- To enable, set `DI_EFFECT_GSD_PIP_REF` in `.config/env/tools/.env.tools.local` to a valid
+  pip-installable reference (private Git URL, wheel URL, or internal package index reference).
+- Set `DI_EFFECT_GSD_REQUIRED=true` to fail healthcheck when `gsd` is not available.
+
+---
+
 ## Environment Variables
 
 - `DI_EFFECT_AGENTIC_OPENSPEC_VERSION` (default: `1.2.0`)
@@ -57,3 +68,5 @@ docker compose --env-file .config/env/tools/.env.tools.local \
 - `DI_EFFECT_AGENTIC_SPEC_KITTY_VERSION` (default: `1.0.3`)
 - `DI_EFFECT_SPECFACT_PIP_REF` (default: empty)
 - `DI_EFFECT_SPECFACT_REQUIRED` (default: `false`)
+- `DI_EFFECT_GSD_PIP_REF` (default: empty)
+- `DI_EFFECT_GSD_REQUIRED` (default: `false`)

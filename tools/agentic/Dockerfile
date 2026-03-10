@@ -5,6 +5,7 @@ ARG OPENSPEC_VERSION=1.2.0
 ARG TASK_MASTER_AI_VERSION=0.43.0
 ARG SPEC_KITTY_CLI_VERSION=1.0.3
 ARG SPECFACT_PIP_REF=
+ARG GSD_PIP_REF=
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -41,4 +42,9 @@ USER app
 FROM agentic-base AS agentic-specfact
 RUN pip install --no-cache-dir --upgrade pip \
     && if [ -n "${SPECFACT_PIP_REF}" ]; then pip install --no-cache-dir "${SPECFACT_PIP_REF}"; fi
+USER app
+
+FROM agentic-base AS agentic-gsd
+RUN pip install --no-cache-dir --upgrade pip \
+    && if [ -n "${GSD_PIP_REF}" ]; then pip install --no-cache-dir "${GSD_PIP_REF}"; fi
 USER app

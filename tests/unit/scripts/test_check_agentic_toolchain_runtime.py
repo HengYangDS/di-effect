@@ -24,7 +24,8 @@ def _write_runtime_contract_files(tmp_path: Path) -> None:
         'RUN npm i -g task-master-ai\n'
         'FROM agentic-base AS agentic-speckitty\n'
         'RUN pip install spec-kitty-cli\n'
-        'FROM agentic-base AS agentic-specfact\n',
+        'FROM agentic-base AS agentic-specfact\n'
+        'FROM agentic-base AS agentic-gsd\n',
         encoding='utf-8',
     )
 
@@ -47,7 +48,11 @@ def _write_runtime_contract_files(tmp_path: Path) -> None:
         '  specfact:\n'
         '    image: di-effect-agentic-specfact:local\n'
         '    build:\n'
-        '      target: agentic-specfact\n',
+        '      target: agentic-specfact\n'
+        '  gsd:\n'
+        '    image: di-effect-agentic-gsd:local\n'
+        '    build:\n'
+        '      target: agentic-gsd\n',
         encoding='utf-8',
     )
 
@@ -61,7 +66,9 @@ def _write_runtime_contract_files(tmp_path: Path) -> None:
         'DI_EFFECT_AGENTIC_TASKMASTER_VERSION=0.43.0\n'
         'DI_EFFECT_AGENTIC_SPEC_KITTY_VERSION=1.0.3\n'
         'DI_EFFECT_SPECFACT_PIP_REF=\n'
-        'DI_EFFECT_SPECFACT_REQUIRED=false\n',
+        'DI_EFFECT_SPECFACT_REQUIRED=false\n'
+        'DI_EFFECT_GSD_PIP_REF=\n'
+        'DI_EFFECT_GSD_REQUIRED=false\n',
         encoding='utf-8',
     )
 
@@ -97,6 +104,7 @@ def test_collect_issues_detects_missing_tool_tokens(tmp_path: Path):
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('agentic-taskmaster' in issue for issue in issues)
     assert any('agentic-speckitty' in issue for issue in issues)
+    assert any('agentic-gsd' in issue for issue in issues)
     assert any('task-master-ai' in issue for issue in issues)
     assert any('spec-kitty-cli' in issue for issue in issues)
 
@@ -110,6 +118,7 @@ def test_collect_issues_detects_forbidden_coupling_tokens(tmp_path: Path):
             'FROM agentic-openspec AS agentic-taskmaster\n'
             'FROM agentic-taskmaster AS agentic-speckitty\n'
             'FROM agentic-speckitty AS agentic-specfact\n'
+            'FROM agentic-specfact AS agentic-gsd\n'
             'RUN npm i -g @fission-ai/openspec task-master-ai\n'
             'RUN pip install spec-kitty-cli\n'
             'COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts\n'
