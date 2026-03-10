@@ -19,10 +19,7 @@ ssot_refs: []
 - Introduced a tracked `ty` baseline artifact under `rules/lint/baselines/`.
 - Updated `run_ty` unit tests to cover baseline-pass and baseline-regression behavior.
 
-
 **From Scope:**
-
-
 
 - Updated runner:
   - `scripts/run/run_ty.py`

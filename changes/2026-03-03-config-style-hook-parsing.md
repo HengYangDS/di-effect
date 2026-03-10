@@ -22,10 +22,7 @@ ssot_refs: []
   - `end-of-file-fixer` when `final_newline = true`
 - Reduced helper docstring verbosity to concise, lint-compliant summaries.
 
-
 **From Tests:**
-
-
 
 - Added `tests/unit/scripts/test_check_config_layout.py`.
 - Covered inline/multiline args parsing and style-policy validation helpers.

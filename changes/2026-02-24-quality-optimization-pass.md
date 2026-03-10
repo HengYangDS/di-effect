@@ -25,10 +25,7 @@ ssot_refs: []
 - Improved CSV option docstrings and reduced pydoclint baseline entries.
 - Added/extended compat tests to cover optional parsing and fallback import paths.
 
-
 **From Notes:**
-
-
 
 - `un_tests` now enforces coverage thresholds after pytest using XML + epsilon tolerance.
 - `un_architecture_graphs` and `un_public_api_inventory` support `--changed-only` with

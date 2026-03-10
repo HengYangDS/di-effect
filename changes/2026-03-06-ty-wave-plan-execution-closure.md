@@ -19,10 +19,7 @@ ssot_refs: []
 - Aligned policy and runbook surfaces so daily control-lane and accelerated
   closure both include ty debt governance.
 
-
 **From Scope:**
-
-
 
 - Added:
   - `scripts/maintenance/plan_ty_debt_waves.py`

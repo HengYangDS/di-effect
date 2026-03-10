@@ -16,24 +16,16 @@ ssot_refs: []
 
 **From Applied Defaults:**
 
-
-
 - Batch range: batch-00 -> batch-06
 - Contracts check: warn-only
 - Uniqueness check: warn-only
 - Cleanup enabled: true
 
-
 **From Artifacts:**
-
-
 
 - var/reports/docos/
 
-
 **From Rebalance Optimizations:**
-
-
 
 - Adaptive merge heuristics: `min_lines + min_chars + max_merge_headings`
 - Sharded-directory detection to avoid false positives on intentional split docs

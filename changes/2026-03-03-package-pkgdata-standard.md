@@ -23,10 +23,7 @@ ssot_refs: []
   - `scripts/run/run_policy.py` (`Check package data layout`)
   - `.pre-commit-config.yaml` (`check-package-data-layout`)
 
-
 **From Guardrails:**
-
-
 
 - For `packages/*/src/di_effect_*/`, directories that carry static payload files
   must use the name `pkgdata`.
@@ -36,10 +33,7 @@ ssot_refs: []
 - When `pkgdata` payload exists, package `pyproject.toml` wheel `include` must
   explicitly cover `/src/di_effect_*` module path.
 
-
 **From Related Updates:**
-
-
 
 - Synced JSON allowlist policy and guide tables for new paths and the optional
   `tools/mcp/mcp.gitlab.shared.example.json` overlay example.

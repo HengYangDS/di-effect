@@ -19,10 +19,7 @@ ssot_refs: []
 - Add corresponding lint configs under `.config/lint/{yaml,toml}`.
 - Run pre-commit once to normalize configs; follow-up fixes pending.
 
-
 **From Updates:**
-
-
 
 - Added `nbstripout` for notebooks, `check-jsonschema` for `resources/schema/*.json`, and
   `gitleaks` secrets scan.

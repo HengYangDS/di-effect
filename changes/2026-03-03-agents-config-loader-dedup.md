@@ -24,10 +24,7 @@ ssot_refs: []
 - Preserved lint-required docstring sections while avoiding redundant
   Notes/private-helper text.
 
-
 **From Tests:**
-
-
 
 - Extended `tests/unit/di_effect_cli/test_agents_core.py` with:
   - repo-default score config loading (`config_path=None`)

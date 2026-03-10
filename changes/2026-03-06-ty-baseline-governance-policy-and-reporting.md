@@ -19,10 +19,7 @@ ssot_refs: []
 - Wired the new checks into policy and local `just` entrypoints.
 - Aligned both new scripts with repository CLI config wiring and module-layout section naming rules.
 
-
 **From Scope:**
-
-
 
 - Added:
   - `scripts/checks/check_ty_baseline.py`

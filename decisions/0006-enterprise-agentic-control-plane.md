@@ -17,14 +17,12 @@ ssot_refs:
 
 # Enterprise Agentic Control Plane
 
-
 ---
 
 ## Summary
 
 Use GitLab as the primary work control plane and keep YouTrack optional through a thin provider
 adapter. Keep OpenSpec as repo-level design governance and enforce Docker-first runtime execution.
-
 
 ---
 
@@ -33,7 +31,6 @@ adapter. Keep OpenSpec as repo-level design governance and enforce Docker-first 
 The project has mature governance scripts and multiple integrations, but control-plane ownership is
 still diffuse. This increases coordination cost for human + multi-agent execution and weakens
 cross-dialog recoverability.
-
 
 ---
 
@@ -46,7 +43,6 @@ cross-dialog recoverability.
 - Docker-first runtime is mandatory for policy and release-critical workflows.
 - After cutover acceptance, no compatibility residue is retained.
 
-
 ---
 
 ## Alternatives Considered
@@ -55,7 +51,6 @@ cross-dialog recoverability.
 - Use TaskMaster as primary enterprise task system.
 - Run dual-master task control (GitLab + YouTrack in parallel).
 - Keep local-first runtime with optional Docker profile.
-
 
 ---
 
@@ -66,7 +61,6 @@ cross-dialog recoverability.
 - Migration cost is front-loaded due to hard cleanup and strict policy activation.
 - External integrations remain possible through adapters without core redesign.
 
-
 ---
 
 ## Rollback Plan
@@ -75,7 +69,6 @@ cross-dialog recoverability.
   the previous provider mapping.
 - After hard gate activation, rollback is limited to emergency branch-level bypass with explicit
   architecture approval.
-
 
 ---
 

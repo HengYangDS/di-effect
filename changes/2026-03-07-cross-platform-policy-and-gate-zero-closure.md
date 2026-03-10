@@ -20,10 +20,7 @@ ssot_refs: []
 - Cleared markdownlint MD013 debt in governance/docs/changelog surfaces.
 - Closed full-policy blockers by synchronizing generated governance and CLI artifacts.
 
-
 **From Scope:**
-
-
 
 - Added:
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/cross_platform_compat_policy.py`

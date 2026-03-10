@@ -19,6 +19,7 @@ execution.
   - `specfact` (optional, controlled by environment)
 
 ---
+
 ## Start and Verify
 
 ```bash
@@ -38,6 +39,7 @@ docker compose --env-file .config/env/tools/.env.tools.local \
 ```
 
 ---
+
 ## SpecFact Adapter Mode
 
 - `specfact` is not installed by default.
@@ -47,6 +49,7 @@ docker compose --env-file .config/env/tools/.env.tools.local \
 - Set `DI_EFFECT_SPECFACT_REQUIRED=true` to fail healthcheck when `specfact` is not available.
 
 ---
+
 ## Environment Variables
 
 - `DI_EFFECT_AGENTIC_OPENSPEC_VERSION` (default: `1.2.0`)

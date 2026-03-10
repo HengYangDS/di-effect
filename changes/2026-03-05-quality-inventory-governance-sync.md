@@ -21,10 +21,7 @@ ssot_refs: []
 - Synced SSOT registry and runbook registry to include new governance operating
   model and quality tooling inventory artifacts.
 
-
 **From Scope:**
-
-
 
 - New code paths:
   - `di_effect_tooling.repo.package_metadata_policy`

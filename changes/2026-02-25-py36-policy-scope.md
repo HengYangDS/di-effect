@@ -47,10 +47,7 @@ ssot_refs: []
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
-
 **From Notes:**
-
-
 
 - Changed-only policy runs skip the py36 gate when no relevant Python files changed.
 - CLI inventory now preserves version decimals like 3.6 in the purpose field.

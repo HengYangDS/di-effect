@@ -21,10 +21,7 @@ ssot_refs: []
   - `mcp/runtime/spec.py`
   - `mcp/runtime/templates.py`
 
-
 **From Tests:**
-
-
 
 - Added `tests/unit/di_effect_tooling/test_mcp_pkgdata_access.py`.
 - Covered existing-resource read, optional missing behavior, and required missing error.

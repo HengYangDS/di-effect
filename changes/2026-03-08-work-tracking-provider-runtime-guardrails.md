@@ -14,14 +14,12 @@ ssot_refs:
 
 # Work Tracking Provider Runtime Guardrails
 
-
 ---
 
 ## Summary
 
 Introduce runtime guardrails for work-tracking provider selection, integrate provider preflight into
 bootstrap/workflow execution, and add explicit rollout checkpoint capture for cross-dialog recovery.
-
 
 ---
 
@@ -30,7 +28,6 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 - Provider selection must stay policy-driven and runtime-validated.
 - Unattended delivery needs durable checkpoint/handoff artifacts.
 - GitLab-first cutover requires explicit, testable provider readiness checks.
-
 
 ---
 
@@ -45,7 +42,6 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 - Add work-provider readiness preflight step to `run_agentic_workflow`.
 - Sync runbook/quality inventory generated docs for new scripts and updated descriptions.
 
-
 ---
 
 ## Impacted Modules
@@ -59,7 +55,6 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 - `tests/unit/di_effect_tooling/`
 - `tests/unit/scripts/`
 
-
 ---
 
 ## Spec Delta
@@ -69,14 +64,12 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 - Adds checkpoint capture execution contract to support cross-dialog continuity protocol.
 - Enforces MCP-profile/work-provider consistency during agentic workflow startup.
 
-
 ---
 
 ## Risks
 
 - Policy/env requirements can block provider readiness until required variables are configured.
 - Additional rollout artifacts can drift without continuous governance checks.
-
 
 ---
 
@@ -86,14 +79,12 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 - Run execution boundary and section governance checks.
 - Run compatibility matrix emulation for GitHub/GitLab flows in container.
 
-
 ---
 
 ## Migration Notes
 
 - Work-tracking provider defaults to `gitlab`; YouTrack and DECP-2 remain selectable via policy.
 - Checkpoint artifacts are written under `var/state/rollout/` for handoff recovery.
-
 
 ---
 
@@ -116,7 +107,6 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 - Runtime smoke:
   - `python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab --skip-work-tracking --skip-install-mcp --skip-mcp-gates --skip-role-matrix --dry-run`
   - `python scripts/run/run_agentic_workflow.py --help`
-
 
 ---
 

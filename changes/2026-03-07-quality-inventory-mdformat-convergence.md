@@ -19,10 +19,7 @@ ssot_refs: []
 - Fixed skill front matter YAML by moving long `description` into a block scalar.
 - Aligned quality inventory generation with repository mdformat rendering policy.
 
-
 **From Scope:**
-
-
 
 - Updated:
   - `docs/ssot/REGISTRY.md`

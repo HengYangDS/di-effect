@@ -20,10 +20,7 @@ ssot_refs: []
   keeping only heavy doc/external lanes skipped.
 - Restored fastlane policy compliance by recording the required spec delta for code changes.
 
-
 **From Scope:**
-
-
 
 - Updated compat modules:
   - `packages/di-effect-compat/src/di_effect_compat/dispatch.py`
