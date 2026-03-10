@@ -70,27 +70,27 @@ def run(  # noqa: PLR0913
         '--branch',
         help='Branch override (default: current git branch).',
     ),
-    in_progress: List[str] = typer.Option(
+    in_progress: List[str] = typer.Option(  # noqa: B008
         None,
         '--in-progress',
         help='In-progress work item id (repeatable).',
     ),
-    blocked: List[str] = typer.Option(
+    blocked: List[str] = typer.Option(  # noqa: B008
         None,
         '--blocked',
         help='Blocked work item id (repeatable).',
     ),
-    work_item: List[str] = typer.Option(
+    work_item: List[str] = typer.Option(  # noqa: B008
         None,
         '--work-item',
         help='Active work item id (repeatable).',
     ),
-    spec_ref: List[str] = typer.Option(
+    spec_ref: List[str] = typer.Option(  # noqa: B008
         None,
         '--spec-ref',
         help='Touched spec/change/decision path (repeatable).',
     ),
-    evidence_ref: List[str] = typer.Option(
+    evidence_ref: List[str] = typer.Option(  # noqa: B008
         None,
         '--evidence-ref',
         help='Validation evidence path (repeatable).',
