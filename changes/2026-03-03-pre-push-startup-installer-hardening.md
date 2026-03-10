@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Address push-time false negatives caused by volatile CLI metadata checks in pre-push,.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-06
 summary: Added baseline-driven `ty` gating to unblock strict governance convergence without masking new type regressions.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

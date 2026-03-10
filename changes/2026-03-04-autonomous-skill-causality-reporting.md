@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Added autonomous-cycle causal comparison reporting for skill evolution:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

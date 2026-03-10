@@ -232,7 +232,6 @@ import makefun
 
 from di_effect_core.types import T
 
-
 def provider(fn: Callable[..., T]) -> Callable[..., T]:
     """Mark a factory as a provider while preserving signature."""
 
@@ -257,7 +256,6 @@ from typing import Callable, Type
 from di_effect_core.injector.core import Injector
 
 from di_effect_core.types import T
-
 
 def register_ctor(injector: Injector, typ: Type[T], factory: Callable[..., T]) -> None:
     sig = inspect.signature(factory)

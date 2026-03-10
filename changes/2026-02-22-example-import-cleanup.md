@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-22
 summary: Normalize import ordering and remove unused typing imports in governance example helpers.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

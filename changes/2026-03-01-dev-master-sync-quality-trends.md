@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-01
 summary: Added GitLab CI pipeline to gate dev -> master sync on quality checks, compliance, and fast tests.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

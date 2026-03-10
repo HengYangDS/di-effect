@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Extended `tune_skill_opportunity_weights.py` with causality-feedback ingestion:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

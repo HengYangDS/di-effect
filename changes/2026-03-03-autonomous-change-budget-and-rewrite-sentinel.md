@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Added an opportunity-engine rewrite sentinel in collaboration hardening that records per-probe drift evidence and can auto-repair known contract drift.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

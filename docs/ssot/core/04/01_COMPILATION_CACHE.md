@@ -60,10 +60,8 @@ features are ADR-driven.
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 
-
 def handler(user_id: int) -> Result[Exception, int]:
     return Result.success(user_id)
-
 
 injector = Injector()
 
@@ -136,7 +134,6 @@ from di_effect_core.registry.registration import Registration
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
-
 def _comp_key(
     computation: Computation,
     *,
@@ -152,7 +149,6 @@ def _comp_key(
         graph_token,
         graph_version,
     )
-
 
 @frozen(slots=True)
 class ExecutionPlan:
@@ -206,7 +202,6 @@ class ExecutionPlan:
             )
         return self.computation.effect.run(resolved)
 
-
 @frozen(slots=True)
 class PlanDependency:
     name: str
@@ -215,12 +210,10 @@ class PlanDependency:
     reg: Optional[Registration]
     is_lazy: bool = False
 
-
 @frozen(slots=True)
 class PlanCacheEntry:
     plan: ExecutionPlan
     compile_ms: float
-
 
 class Injector:
     """Default injector with built-in progressive compilation."""
@@ -315,16 +308,13 @@ class Injector:
 # Scenario: expensive external call
 import requests
 
-
 class Weather(dict):
     pass
-
 
 class WeatherService:
     def get_weather(self, city: str) -> Weather:
         # Slow and costly API call every time
         return requests.get(f"https://api.weather.com/{city}").json()
-
 
 # Solution: GlobalCache (shared across injectors)
 ```
@@ -380,7 +370,6 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
-
 @frozen(slots=True)
 class DIConfig:
     """DI configuration."""
@@ -388,7 +377,6 @@ class DIConfig:
     use_global_cache: bool = False
     cache_ttl: int = 3600
     cache_maxsize: int = 128
-
 
 class CachingInjector(Injector):
     """Injector with GlobalCache support."""

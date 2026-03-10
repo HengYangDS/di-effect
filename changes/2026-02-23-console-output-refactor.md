@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Added `di_effect_stdlib.logging.output.ConsoleOutput` to provide structured console output with optional structlog/rich support and JSON-safe fallback.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

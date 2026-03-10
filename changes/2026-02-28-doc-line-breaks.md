@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Convert header guidance lines to list items so line breaks render correctly.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

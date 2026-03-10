@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-22
 summary: Introduce repository-local spec, change, and decision scaffolding with templates.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

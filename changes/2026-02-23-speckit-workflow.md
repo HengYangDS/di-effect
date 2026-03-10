@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Added a repo-local SpecKit workflow guide and templates.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -18,11 +18,9 @@
 from typing import Any
 from di_effect_core.injector.core import Injector
 
-
 class Database:
     def query(self, sql: Any) -> Any:
         return f"Result: {sql}"
-
 
 class UserService:
     def __init__(self, db: Database) -> None:
@@ -30,7 +28,6 @@ class UserService:
 
     def get_user(self, user_id: Any) -> Any:
         return self.db.query(f"SELECT * WHERE id={user_id}")
-
 
 # Configure DI
 injector = Injector()

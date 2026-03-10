@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Updated docs and notebooks to reflect Python 3.12+ as the recommended default.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

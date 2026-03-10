@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Removed the duplicate requirement-name parser from `scripts/_shared/_script_utils.py` and rely on `di_effect_stdlib.packaging.requirements`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

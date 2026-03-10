@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Default LikeC4 Mermaid output to `var/artifacts/likec4` when using the wrapper.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Added doctor script helper tests for command selection and template defaults.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

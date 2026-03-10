@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-01
 summary: Reorganize ADRs into per-ADR directories, archive the superseded ADR-019, and refresh ADR navigation references.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

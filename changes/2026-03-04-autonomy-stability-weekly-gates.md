@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Weekly unattended policy gates failed on check_no_shims_or_deprecated because changed-only.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

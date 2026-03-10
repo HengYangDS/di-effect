@@ -6,7 +6,7 @@ date: 2026-03-08
 summary: Provide a minimal, repo-local spec workflow that complements SSOT/ADR.
 links:
   decision: decisions/0001-open-spec-governance.md
-  change: 
+  change:
 ssot_refs: []
 ---
 

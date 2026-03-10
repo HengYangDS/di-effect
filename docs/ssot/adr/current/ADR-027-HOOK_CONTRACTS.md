@@ -307,7 +307,6 @@ from di_effect_core.events.envelope import EventEnvelope
 
 hookspec = HookspecMarker("di_effect_core")
 
-
 class HookSpecs:
     @hookspec
     def on_event(self, event: EventEnvelope) -> None:

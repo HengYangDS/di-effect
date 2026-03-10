@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Added a rules system index and clarified rule placement.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Updated `run_policy --mode full` default behavior to run `mypy` in changed-only scope unless explicitly overridden with `--mypy-full`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

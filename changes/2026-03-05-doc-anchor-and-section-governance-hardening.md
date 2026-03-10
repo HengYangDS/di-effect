@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Corrected stale Markdown anchor links in research and examples documentation.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

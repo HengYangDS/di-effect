@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Replaced duplicated repo-relative path formatters in `packages/` and `scripts/` with the shared `di_effect_tooling.repo.paths.formatting.format_path` kernel.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

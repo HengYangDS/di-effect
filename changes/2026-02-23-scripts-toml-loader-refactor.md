@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: switched scripts to di_effect_stdlib JSON/TOML loaders.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

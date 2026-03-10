@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Added Result error-chain coverage for cached outcomes refresh and suppressed contexts.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

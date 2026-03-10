@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Enforced Docker-gate-only execution for local CI emulator orchestration.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

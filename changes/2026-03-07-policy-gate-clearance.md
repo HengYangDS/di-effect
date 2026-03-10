@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Cleared repository-wide Ruff lint debt that blocked `run_policy --mode full`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

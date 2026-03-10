@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Added closed-loop coupling from task-sync execution back into opportunity-weight tuning.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

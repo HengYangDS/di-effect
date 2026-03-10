@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Moved DECP-2 coordination core and command handlers into `di_effect_cli.agents`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

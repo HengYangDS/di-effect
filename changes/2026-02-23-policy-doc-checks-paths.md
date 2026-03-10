@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Added path-aware SSOT doc checks using shared markdown path expansion.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

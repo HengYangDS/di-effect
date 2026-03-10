@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Add explicit runtime lifecycle controls for unattended local scheduler operations and improve crash.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Split reporting/trend and exception-matching logic out of `scripts/checks/check_section_governance.py` into:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

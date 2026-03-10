@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Extracted duplicated MCP package-data loading logic into `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/pkgdata_access.py`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

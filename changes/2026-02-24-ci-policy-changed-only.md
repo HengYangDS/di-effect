@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Added env-controlled changed-only policy gating in CI templates.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

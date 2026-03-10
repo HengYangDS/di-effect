@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Added a shared telemetry parsing kernel for UTC timestamps, numeric coercion, and clamp logic.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

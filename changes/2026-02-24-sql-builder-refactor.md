@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Expanded `di_effect_db.sql_builder` with literal SELECT support, WHERE clause helpers, and literal value expressions for insert/replace.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

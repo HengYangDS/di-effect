@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Standardized package-scoped static payload directory naming to `pkgdata`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

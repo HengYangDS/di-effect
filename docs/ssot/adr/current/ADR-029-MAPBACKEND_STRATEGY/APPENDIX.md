@@ -13,7 +13,6 @@ from typing import Any, Callable, Iterable, Optional, Tuple
 from typing_extensions import Protocol
 from collections.abc import Mapping
 
-
 class MapBackend(Protocol):
     # Mapping methods are required; concrete implementations inherit Mapping.
     def get(self, key: Any, default: Any = None) -> Any:
@@ -45,7 +44,6 @@ class MapBackend(Protocol):
 
     def __len__(self) -> int:
         raise NotImplementedError("MapBackend.__len__ must be implemented")
-
 
 class _ImmutablesBackend(Mapping[Any, Any]):
     def __init__(self, data: Any) -> None:
@@ -81,7 +79,6 @@ class _ImmutablesBackend(Mapping[Any, Any]):
     def __len__(self) -> int:
         return len(self._data)
 
-
 class _PyrsistentBackend(Mapping[Any, Any]):
     def __init__(self, data: Any) -> None:
         self._data = data  # pyrsistent.pmap
@@ -116,11 +113,9 @@ class _PyrsistentBackend(Mapping[Any, Any]):
     def __len__(self) -> int:
         return len(self._data)
 
-
 _BackendFactory = Callable[[Optional[Mapping[str, object]]], MapBackend]
 _BACKEND_FACTORY: Optional[_BackendFactory] = None
 _BACKEND_INFO: Optional[dict] = None
-
 
 def _select_backend(mode: str) -> Tuple[_BackendFactory, dict]:
     if mode not in ("auto", "immutables", "pyrsistent"):
@@ -143,7 +138,6 @@ def _select_backend(mode: str) -> Tuple[_BackendFactory, dict]:
         {"mode": mode, "selected": "pyrsistent"},
     )
 
-
 def map_backend(
     values: Optional[Mapping[str, object]] = None,
     *,
@@ -155,7 +149,6 @@ def map_backend(
     factory, _ = _select_backend(mode)
     return factory(values)
 
-
 def map_backend_info(
     *,
     mode: str = "auto",
@@ -166,15 +159,12 @@ def map_backend_info(
     _, info = _select_backend(mode)
     return dict(info)
 
-
 def select_map_backend(mode: str) -> MapBackendSelection:
     factory, info = _select_backend(mode)
     return MapBackendSelection(factory=factory, info=info)
 
-
 def set_map_backend_mode(mode: str) -> dict:
     raise RuntimeError("Global map backend selection was removed.")
-
 
 def reset_map_backend_selection() -> None:
     raise RuntimeError("Global map backend selection was removed.")

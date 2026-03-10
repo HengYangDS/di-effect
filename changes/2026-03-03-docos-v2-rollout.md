@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: **From Applied Defaults:**.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

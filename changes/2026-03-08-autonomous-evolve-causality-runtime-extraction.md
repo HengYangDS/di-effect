@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Split `scripts/maintenance/autonomous_evolve.py` into cohesive submodules:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

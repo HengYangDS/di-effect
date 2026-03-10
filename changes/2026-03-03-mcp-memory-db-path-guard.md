@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Added a default `MEMORY_DB_PATH` template variable so rendered MCP configs resolve `memory-local` storage into `var/tools/mcp/memory/memory.db`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

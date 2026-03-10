@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Finalized full-repo section governance rollout for non-Markdown files under policy gates.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -245,7 +245,6 @@ from di_effect_core.result.base import Result
 
 U = TypeVar("U")
 
-
 @frozen(slots=True)
 class Effect(Generic[R, E, T]):
     run: Callable[[R], Result[E, T]]
@@ -256,12 +255,10 @@ class Effect(Generic[R, E, T]):
 
         return Effect(_run)
 
-
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):
     effect: Effect[R, E, T]
     metadata: PMap[str, object] = field(factory=pmap)
-
 
 def run_computation(env: R, comp: "Computation[R, E, T]") -> Result[E, T]:
     return comp.effect.run(env)
@@ -277,7 +274,6 @@ Notes:
 ```python
 from typing import Any
 from toolz import compose
-
 
 def pipe_effect(effect: Any, *fns: Any) -> Any:
     return effect.map(compose(*reversed(fns)))

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Added tests to raise coverage for diagnostics and error context handling.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

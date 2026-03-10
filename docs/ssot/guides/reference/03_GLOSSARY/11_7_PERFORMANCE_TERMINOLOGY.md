@@ -23,10 +23,8 @@ from typing import Any
 compilation_time = 10  # ms
 cache_hit_rate = 0.95
 
-
 def run_performance_check() -> Any:
     return {"compilation_time": compilation_time, "cache_hit_rate": cache_hit_rate}
-
 
 performance_result = run_performance_check()
 

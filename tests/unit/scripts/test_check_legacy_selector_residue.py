@@ -43,4 +43,3 @@ def test_collect_issues_accepts_stage_selector_surface(tmp_path: Path):
         targets=('scripts/maintenance/run_single_agent_orchestrator.py',),
     )
     assert issues == []
-

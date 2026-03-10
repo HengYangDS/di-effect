@@ -6,7 +6,7 @@ date: 2026-03-03
 summary: Add a timed, output-capturing subprocess helper to the tooling package.
 links:
   spec: specs/0006-global-refactor-reuse-decoupling.md
-  decision: 
+  decision:
 ssot_refs: []
 ---
 

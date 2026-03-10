@@ -217,7 +217,6 @@ from typing import Any
 from threading import Lock
 from cachetools import TTLCache
 
-
 class GlobalCache:
     def __init__(self, maxsize: int, ttl_s: int) -> None:
         self._cache = TTLCache(maxsize=maxsize, ttl=ttl_s)

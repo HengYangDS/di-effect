@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: IR emission is always on during pipeline compile and orchestration export.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -6,7 +6,7 @@ date: 2026-02-24
 summary: Added scheduled benchmark regression gating in CI templates with baseline caching.
 links:
   spec: specs/0005-quality-tooling-baseline.md
-  decision: 
+  decision:
 ssot_refs: []
 ---
 

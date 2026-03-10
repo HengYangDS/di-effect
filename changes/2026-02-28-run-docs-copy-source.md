@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Added a cross-platform copy-source guard to avoid `_sources` path-length failures in Sphinx builds unless explicitly overridden.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

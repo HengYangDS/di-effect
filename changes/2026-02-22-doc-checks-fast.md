@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-22
 summary: Move mdformat config into `.config/lint/markdown/mdformat.toml`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

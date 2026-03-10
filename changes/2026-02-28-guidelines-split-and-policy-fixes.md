@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Split guidelines into a lightweight entrypoint with modular docs under `rules/guidelines/`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

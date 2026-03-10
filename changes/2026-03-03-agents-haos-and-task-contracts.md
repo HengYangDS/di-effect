@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Expanded DECP-2 task contract fields with explicit `goal`, `acceptance`, `risk_budget`, and `owner` handling in task add/update flows.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

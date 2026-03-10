@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Expanded opportunity discovery with semantic event parsing, blocked-status friction signals, and dynamic-domain inference with noise controls.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

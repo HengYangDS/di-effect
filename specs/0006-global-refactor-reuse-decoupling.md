@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-03-08
 summary: Provide a MECE responsibility lattice across `packages/`, `scripts/`, `examples/`, `tools/`, `tests/` so ownership and dependency direction are unambiguous.
 links:
-  decision: 
+  decision:
   change: changes/2026-03-03-global-refactor-foundation.md
 ssot_refs: []
 ---

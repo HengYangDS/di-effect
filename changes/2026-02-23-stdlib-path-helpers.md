@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Added stdlib filesystem path helpers for normalization/formatting.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

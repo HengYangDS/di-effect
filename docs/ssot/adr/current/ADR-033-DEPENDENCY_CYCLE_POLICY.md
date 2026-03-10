@@ -253,7 +253,6 @@ from graphlib import CycleError, TopologicalSorter
 
 Edge = Tuple[object, object, bool]  # (src, dst, is_lazy)
 
-
 def detect_cycles(edges: Iterable[Edge]) -> List[object]:
     ts = TopologicalSorter()
     for src, dst, is_lazy in edges:

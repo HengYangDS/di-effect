@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Added sync decision diagnostics to skill task sync, including `planning.skip_reasons` and capped per-opportunity skip records for unattended observability.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

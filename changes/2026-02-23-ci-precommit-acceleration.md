@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Parallelize CLI smoke checks and add optional timeout/version flags.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

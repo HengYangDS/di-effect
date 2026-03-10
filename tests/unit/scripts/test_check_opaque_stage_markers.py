@@ -44,4 +44,3 @@ def test_collect_issues_accepts_semantic_stage_markers(tmp_path: Path):
         targets=('docs/ssot/guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md',),
     )
     assert issues == []
-

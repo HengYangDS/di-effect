@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Centralize checkpoint mapping validation and ensure Postgres payloads parsed from JSON are mappings.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

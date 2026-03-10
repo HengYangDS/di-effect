@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Document new pre-commit hook set (gitleaks, nbstripout, schema lint) and CI pre-commit job.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

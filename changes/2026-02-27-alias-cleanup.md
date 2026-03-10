@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Removed deprecated alias methods across core runtime and scope APIs.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Added unit coverage for di_effect_compat optional helpers and documented OptionalProxy accessors.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

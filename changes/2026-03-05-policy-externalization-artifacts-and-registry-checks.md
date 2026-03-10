@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Externalized additional repository check defaults into TOML policy files under `.config/tooling/repo/`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

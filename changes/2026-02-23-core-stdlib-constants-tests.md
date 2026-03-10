@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Added unit tests and reload coverage for core constants/types/pmap/parsing/outcomes and stdlib constants/typeguards.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Reorganized root-level hook and startup modules to follow the module layout schema and explicitly separate helpers, public hooks, and module state.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

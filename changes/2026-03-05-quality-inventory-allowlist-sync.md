@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Added governance and quality-inventory JSON artifacts to the format-selection guide allowlist metadata to keep policy sync checks deterministic.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

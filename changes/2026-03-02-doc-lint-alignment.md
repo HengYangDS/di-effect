@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-02
 summary: Normalize Markdown line wrapping to satisfy markdownlint MD013 across SSOT, examples, and config docs.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

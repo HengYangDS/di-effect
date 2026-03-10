@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-06
 summary: Added strict governance checks for the tracked `ty` baseline artifact.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

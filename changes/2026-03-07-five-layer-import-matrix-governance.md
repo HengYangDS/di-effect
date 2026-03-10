@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Extended internal import governance policy with explicit five-layer matrix controls:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

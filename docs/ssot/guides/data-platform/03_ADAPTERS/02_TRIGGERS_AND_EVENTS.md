@@ -19,7 +19,6 @@ under `trigger.*` and mapped by adapters.
 ```python
 from typing import Optional
 
-
 def event_run_key(event_id: str, partition: Optional[str] = None) -> str:
     return f"{event_id}:{partition}" if partition else event_id
 ```
@@ -66,7 +65,6 @@ Run key helper:
 from typing import Mapping, Sequence
 
 from typing_extensions import Protocol
-
 
 class SqlExecutor(Protocol):
     def fetch_path(

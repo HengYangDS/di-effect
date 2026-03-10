@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-01
 summary: Expand RUN-01 defaults so `full`/`scheduled` modes run repo-wide doc/code lint and mypy.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

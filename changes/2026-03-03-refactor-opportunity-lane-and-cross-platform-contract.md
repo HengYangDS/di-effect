@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Added a refactor-opportunity discovery + task-sync lane for maintenance flows.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

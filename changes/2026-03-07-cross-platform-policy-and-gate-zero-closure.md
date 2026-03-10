@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Externalized `check_cross_platform_compat` defaults into `di_effect_tooling.repo.cross_platform_compat_policy`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

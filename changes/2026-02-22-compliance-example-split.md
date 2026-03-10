@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-22
 summary: Split the stage 4 compliance example into focused helper modules and keep the entrypoint thin.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

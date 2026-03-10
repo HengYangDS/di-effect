@@ -117,3 +117,43 @@ def test_resolve_mcp_profile_requires_explicit_value(tmp_path):
 def test_resolve_mcp_profile_accepts_alias():
     root = Path(__file__).resolve().parents[3]
     assert module._resolve_mcp_profile('agentic-core', root=root) == 'default'  # noqa: SLF001
+
+
+def test_build_work_provider_guard_command_require_ready():
+    command = module._build_work_provider_guard_command(  # noqa: SLF001
+        provider='gitlab',
+        mcp_profile='gitlab-first',
+        require_ready=True,
+        enforce_single_master_lock=True,
+        allow_adapter_work_provider=False,
+    )
+    assert command[:2] == [module.sys.executable, 'scripts/run/run_work_tracking_provider.py']
+    assert '--provider' in command
+    assert 'gitlab' in command
+    assert '--mcp-profile' in command
+    assert 'gitlab-first' in command
+    assert '--require-ready' in command
+    assert '--enforce-single-master' in command
+    assert '--disallow-adapter-mode' in command
+
+
+def test_build_work_provider_guard_command_allows_non_master_adapter_mode():
+    command = module._build_work_provider_guard_command(  # noqa: SLF001
+        provider='youtrack',
+        mcp_profile='agentic-team',
+        require_ready=False,
+        enforce_single_master_lock=False,
+        allow_adapter_work_provider=True,
+    )
+    assert '--require-ready' not in command
+    assert '--allow-non-master' in command
+    assert '--allow-adapter-mode' in command
+
+
+def test_build_work_provider_contract_command():
+    command = module._build_work_provider_contract_command()  # noqa: SLF001
+    assert command == [
+        module.sys.executable,
+        '-m',
+        'scripts.checks.check_work_tracking_provider_contract',
+    ]

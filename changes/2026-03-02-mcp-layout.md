@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-02
 summary: **From Components:**.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

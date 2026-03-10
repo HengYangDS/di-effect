@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-02
 summary: Add shell/YAML/JSON/TOML format+lint hooks (shfmt, shellcheck, pretty-format-yaml/json, yamllint, taplo).
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

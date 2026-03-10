@@ -180,4 +180,3 @@ def test_plan_command_strict_json_exit(tmp_path):
     )
     assert result.exit_code == 1
     assert '"plans"' in _plain(result.output)
-

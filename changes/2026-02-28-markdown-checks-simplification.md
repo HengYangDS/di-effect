@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Drop strict thematic break canonicalization and setext heading checks.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

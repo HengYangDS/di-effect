@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Documented `--outdir` usage to keep LikeC4 artifacts under `var/`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

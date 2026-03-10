@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: moved section parsing helpers to di_effect_stdlib.text.sections.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

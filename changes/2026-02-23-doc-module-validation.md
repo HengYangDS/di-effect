@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Added a doc check to validate `python -m` commands that reference local modules in docs/examples.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

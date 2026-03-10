@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-26
 summary: Migrated the test impact map and data map health overrides sample to TOML.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

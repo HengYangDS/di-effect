@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-25
 summary: Added path-scoped CLI support to the Python 3.6 compatibility gate.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

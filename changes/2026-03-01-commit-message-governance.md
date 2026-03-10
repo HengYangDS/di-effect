@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-01
 summary: Standardize commit subjects on Conventional Commits with optional DECP-2 task prefix.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

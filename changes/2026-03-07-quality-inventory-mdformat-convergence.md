@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Added missing SSOT registry entries for reference guides 19 and 20.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

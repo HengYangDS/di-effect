@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-01
 summary: Enforce lychee as a mandatory external link check in doc checks.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

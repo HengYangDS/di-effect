@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: updated JSON config loader to read UTF-8 with BOM when present.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

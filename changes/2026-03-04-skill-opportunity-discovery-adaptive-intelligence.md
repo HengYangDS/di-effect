@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Upgraded skill opportunity discovery with cross-domain conflict awareness:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

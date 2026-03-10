@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Added a shared workflow decision kernel for opportunity scoring and trace emission.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

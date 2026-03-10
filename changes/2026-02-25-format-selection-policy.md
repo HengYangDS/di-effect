@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-25
 summary: Formalize format selection rules (JSON/TOML/YAML + conditional formats) in SSOT.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

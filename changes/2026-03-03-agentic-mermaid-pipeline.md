@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Added `scripts.run.run_agentic_mermaid_pipeline` for end-to-end Mermaid optimization: workflow run, manifest-driven override planning, optional auto-apply, and quality-gate checks.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

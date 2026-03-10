@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Harden unattended repository automation to reduce human intervention and push-time race conditions.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

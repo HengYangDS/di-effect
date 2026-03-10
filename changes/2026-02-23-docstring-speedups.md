@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Added a pydoclint runner that targets changed Python files in pre-commit.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

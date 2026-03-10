@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Tightened non-code format selection policy for `.txt`, `.log`, and `.jsonl`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -23,7 +23,6 @@ from typing import Callable, Generic, TypeVar
 R = TypeVar("R")
 S = TypeVar("S")
 
-
 class Effect(Generic[R]):
     def __init__(self, fn: Callable[[], R]) -> None:
         self._fn = fn

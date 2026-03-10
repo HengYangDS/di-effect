@@ -285,5 +285,3 @@ remove = ["docs-mcp-server"]
 
 [gate.profile."agentic-team".edit]
 remove = ["docs-mcp-server"]
-
-

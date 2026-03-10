@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Remove MyST toctree directive from [docs/rules/guidelines.md](../docs/rules/guidelines.md) and replace with plain Markdown links.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

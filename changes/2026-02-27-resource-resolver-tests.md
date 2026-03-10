@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Added unit coverage for resource resolver path handling and pack source normalization.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

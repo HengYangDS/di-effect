@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Added a Python-based local CI entrypoint (`scripts.run.run_ci_pipeline`) to mirror hosted CI baseline checks.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

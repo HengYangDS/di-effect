@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Replaced substring-based pre-commit style checks with hook-aware parsing by `id` and `args`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

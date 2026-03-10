@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Moved agent guidance from `.codex/` to `rules/agents/`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

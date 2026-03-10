@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Clarified the module layout validation command for data map snapshot changes.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

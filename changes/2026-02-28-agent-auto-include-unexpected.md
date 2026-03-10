@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Add DECP-2 git config support for auto-including unrelated and untracked changes during commit planning.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

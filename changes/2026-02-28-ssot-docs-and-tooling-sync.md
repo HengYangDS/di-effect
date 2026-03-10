@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Added Sphinx-friendly docs mirrors for rules and guidelines.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

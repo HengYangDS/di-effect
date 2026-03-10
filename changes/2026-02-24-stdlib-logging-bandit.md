@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Replace try/except/pass blocks in stdlib logging with explicit fallbacks to satisfy Bandit.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

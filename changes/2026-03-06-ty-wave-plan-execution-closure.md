@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-06
 summary: Completed end-to-end execution hardening for ty baseline governance beyond fail-on-new checks.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

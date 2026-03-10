@@ -6,7 +6,7 @@ date: 2026-02-24
 summary: Added OpenSPEC quality tooling baseline spec.
 links:
   spec: specs/0005-quality-tooling-baseline.md
-  decision: 
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Added reusable workflow JSON IO helpers for safe object loading, JSONL row loading, and canonical UTC timestamp emission.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

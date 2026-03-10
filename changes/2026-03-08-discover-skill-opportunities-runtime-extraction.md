@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Split domain/runtime classification and scoring helper logic out of `scripts/maintenance/discover_skill_opportunities.py` into:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

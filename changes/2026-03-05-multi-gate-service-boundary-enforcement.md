@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Added explicit multi-gate Docker service partitioning for quality/runtime lanes.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

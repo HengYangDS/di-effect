@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Guarded `autonomous_evolve` sync-stage doc mutation steps behind profile doc enablement, so `daily`/`weekly` no longer execute heavy doc mutation in sync when `docs=False`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

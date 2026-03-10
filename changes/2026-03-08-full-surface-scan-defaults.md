@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Switched `include_tests` defaults to `True` in lifecycle/scope scanners so unattended runs cover the full framework surface by default.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

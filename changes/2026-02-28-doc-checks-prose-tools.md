@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Add codespell and vale when available; require lychee for external link checks.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

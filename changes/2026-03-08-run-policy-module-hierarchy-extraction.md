@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Refactored `scripts/run/run_policy.py` into a subdirectory-based module hierarchy under `scripts/run/policy/` to improve responsibility partitioning.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

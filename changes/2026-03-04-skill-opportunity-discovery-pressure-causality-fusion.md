@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Expanded skill opportunity discovery signal coverage to reduce blind spots:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

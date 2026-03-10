@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Split structural and SSOT shadow signal logic out of the monolithic refactor opportunity script.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

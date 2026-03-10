@@ -4,11 +4,11 @@ status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Adopt Structurizr DSL + Structurizr CLI for repo-level architecture modeling.
-supersedes: 
-superseded_by: 
+supersedes:
+superseded_by:
 links:
   spec: specs/0002-architecture-tooling-structurizr.md
-  change: 
+  change:
 ssot_refs: []
 ---
 

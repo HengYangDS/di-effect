@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Added `selection_trace` emission for selected skill opportunity sync actions so skill/refactor sync pipelines expose symmetric decision evidence.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

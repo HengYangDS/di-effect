@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-26
 summary: Added a resource script location check to enforce SQL/DDB scripts under resource packs.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

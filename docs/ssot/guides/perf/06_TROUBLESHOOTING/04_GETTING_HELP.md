@@ -32,12 +32,10 @@ logger.info("Metrics: %s", metrics)
 from di_effect_core.injector.core import Injector
 import attrs
 
-
 @attrs.define
 class SlowService:
     # ... minimal code to reproduce
     pass
-
 
 injector = Injector()
 injector.register(SlowService, SlowService)

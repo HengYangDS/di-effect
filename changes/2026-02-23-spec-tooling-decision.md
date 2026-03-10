@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-02-23
 summary: Recorded the decision to use SpecKit as the primary repo-local spec workflow and keep SpecFact optional for enforcement.
 links:
-  spec: 
+  spec:
   decision: decisions/0005-spec-tooling-speckit.md
 ssot_refs: []
 ---

@@ -577,6 +577,21 @@ def run(  # noqa: PLR0913
         '--require-work-provider-ready/--allow-work-provider-unready',
         help='Require provider environment readiness before continuing bootstrap.',
     ),
+    enforce_single_master_lock: bool = typer.Option(
+        True,
+        '--enforce-single-master-lock/--allow-non-master-provider',
+        help='Enforce single-master control-plane lock for the selected provider.',
+    ),
+    allow_adapter_work_provider: bool = typer.Option(
+        False,
+        '--allow-adapter-work-provider/--disallow-adapter-work-provider',
+        help='Allow adapter-only providers in non-authoritative bootstrap modes.',
+    ),
+    run_provider_contract_gate: bool = typer.Option(
+        True,
+        '--run-provider-contract-gate/--skip-provider-contract-gate',
+        help='Run provider guard and provider/adapter contract checks before bootstrap.',
+    ),
     install_mcp: bool = typer.Option(
         True,
         '--install-mcp/--skip-install-mcp',
@@ -647,6 +662,9 @@ def run(  # noqa: PLR0913
         wait_for_work_tracking=wait_for_work_tracking,
         work_tracking_wait_seconds=work_tracking_wait_seconds,
         require_work_provider_ready=require_work_provider_ready,
+        enforce_single_master_lock=enforce_single_master_lock,
+        allow_adapter_work_provider=allow_adapter_work_provider,
+        run_provider_contract_gate=run_provider_contract_gate,
         install_mcp=install_mcp,
         run_mcp_gates=run_mcp_gates,
         write_role_matrix=write_role_matrix,
@@ -676,6 +694,9 @@ def run(  # noqa: PLR0913
     wait_for_work_tracking = args.wait_for_work_tracking
     work_tracking_wait_seconds = args.work_tracking_wait_seconds
     require_work_provider_ready = args.require_work_provider_ready
+    enforce_single_master_lock = args.enforce_single_master_lock
+    allow_adapter_work_provider = args.allow_adapter_work_provider
+    run_provider_contract_gate = args.run_provider_contract_gate
     install_mcp = args.install_mcp
     run_mcp_gates = args.run_mcp_gates
     write_role_matrix = args.write_role_matrix
@@ -706,6 +727,34 @@ def run(  # noqa: PLR0913
     if require_work_provider_ready and missing_env and not dry_run:
         emit_line('Provider readiness requirement failed.')
         return 1
+    if run_provider_contract_gate:
+        provider_guard = _build_work_provider_guard_command(
+            provider=resolved_work_provider,
+            mcp_profile=resolved_mcp_profile,
+            require_ready=require_work_provider_ready,
+            enforce_single_master_lock=enforce_single_master_lock,
+            allow_adapter_work_provider=allow_adapter_work_provider,
+        )
+        if (
+            _run_step(
+                label='work_provider_guard',
+                command=provider_guard,
+                cwd=root,
+                dry_run=dry_run,
+            )
+            != 0
+        ):
+            return 1
+        if (
+            _run_step(
+                label='work_provider_contract',
+                command=_build_work_provider_contract_command(),
+                cwd=root,
+                dry_run=dry_run,
+            )
+            != 0
+        ):
+            return 1
 
     env_file_path = _resolve_relative_path(root, env_file)
     compose_path = _resolve_relative_path(root, compose_file)
@@ -865,6 +914,46 @@ def _resolve_relative_path(root: Path, raw_path: str) -> Path:
     """Resolve repo-relative paths while preserving absolute paths."""
     path = Path(raw_path).expanduser()
     return path.resolve() if path.is_absolute() else (root / path).resolve()
+
+
+def _build_work_provider_guard_command(  # noqa: PLR0913
+    *,
+    provider: str,
+    mcp_profile: str,
+    require_ready: bool,
+    enforce_single_master_lock: bool,
+    allow_adapter_work_provider: bool,
+) -> List[str]:
+    """Build provider guard command for bootstrap preflight."""
+    command = [
+        sys.executable,
+        'scripts/run/run_work_tracking_provider.py',
+        '--provider',
+        provider,
+        '--mcp-profile',
+        mcp_profile,
+        '--json-output',
+    ]
+    if require_ready:
+        command.append('--require-ready')
+    if enforce_single_master_lock:
+        command.append('--enforce-single-master')
+    else:
+        command.append('--allow-non-master')
+    if allow_adapter_work_provider:
+        command.append('--allow-adapter-mode')
+    else:
+        command.append('--disallow-adapter-mode')
+    return command
+
+
+def _build_work_provider_contract_command() -> List[str]:
+    """Build provider contract completeness command."""
+    return [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_work_tracking_provider_contract',
+    ]
 
 
 def _resolve_repo_root(raw_path: Optional[str]) -> Path:

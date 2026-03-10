@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Add safe stream guards for stdlib logging and CLI emit helpers to ignore invalid stdout flush errors.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Require Next Steps guidance to include a complete multi-phase plan.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

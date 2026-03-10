@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-22
 summary: Add `just precommit-fast`, `just test-changed`, and `just test-changed-fast` for faster loops.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -26,17 +26,14 @@ from di_effect_core.result.base import Result
 
 di = di.use(Injector())
 
-
 class Database:
     def query(self, sql: str) -> list:
         return []
-
 
 @di.injectable
 def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, list]:
     """Explicit dependency markers on parameters declare dependencies."""
     return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
-
 
 # @di.register - decorate a class to register with injector
 @di.register(scope=Scope.SINGLETON)
@@ -57,7 +54,6 @@ from di_effect_core.injector.config import DIConfig
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
-
 
 class Injector:
     """DI injector (single-threaded)."""
@@ -99,7 +95,6 @@ from di_effect_core.result.base import Result
 
 U = TypeVar("U")
 
-
 @frozen
 class Effect(Generic[R, E, T]):
     """Pure composition (ctx + Result). Variance rules in ADR-009."""
@@ -139,7 +134,6 @@ from di_effect_core.types import E, T
 F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
 
-
 class Result(Generic[E, T]):
     def map(self, f: Callable[[T], U]) -> "Result[E, U]":
         if isinstance(self, Success):
@@ -171,13 +165,11 @@ class Result(Generic[E, T]):
             return self.value
         raise self.error
 
-
 @frozen(slots=True)
 class Success(Result[E, T]):
     """Success result."""
 
     value: T
-
 
 @frozen(slots=True)
 class Failure(Result[E, T]):
@@ -190,7 +182,6 @@ class Failure(Result[E, T]):
 
 ```python
 from enum import Enum
-
 
 class Scope(Enum):
     SINGLETON = "singleton"  # One instance per process

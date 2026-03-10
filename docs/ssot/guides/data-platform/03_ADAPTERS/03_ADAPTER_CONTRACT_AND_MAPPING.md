@@ -22,10 +22,8 @@ from typing import Any, Dict
 from di_effect_core.injector.core import Injector
 from di_effect_data.runtime import unwrap_result
 
-
 def run_step(injector: Injector, fn, overrides: Dict[str, Any]) -> object:
     return unwrap_result(injector.run(fn, **overrides))
-
 
 def run_step_entry(
     module_path: str, pipeline_obj: str, step_name: str, overrides: Dict[str, Any]
@@ -91,12 +89,10 @@ from typing import Any, Dict
 from di_effect_compat.attrs import frozen
 from dynaconf import Dynaconf
 
-
 @frozen(slots=True)
 class AppConfig:
     db_url: str
     retries: int = 2
-
 
 def load_config() -> AppConfig:
     settings = Dynaconf(settings_files=["settings.toml", ".secrets.toml"])

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Migrated policy registry payload files from code-adjacent path:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-25
 summary: Remove deprecated SQL/DDB path metadata keys in favor of `resource.uri` + `resource.type`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

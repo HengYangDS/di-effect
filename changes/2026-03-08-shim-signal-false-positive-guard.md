@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Hardened refactor-opportunity structural profiling to detect module-level defs nested under top-level control wrappers (`if/try/with/match`).
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

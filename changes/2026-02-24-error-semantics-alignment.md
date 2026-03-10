@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Aligned IO manager registration helpers and observability contracts to raise AttributeError for missing interface methods via require_callable.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Disable Rich handler when output is non-interactive or when `RICH_DISABLE` is set.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

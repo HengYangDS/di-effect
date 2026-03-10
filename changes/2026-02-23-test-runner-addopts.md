@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Added `DI_EFFECT_TEST_ADDOPTS` to override pytest addopts in `run_tests`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-01
 summary: Canonicalize markdownlint config to `.config/lint/markdown/.markdownlint-cli2.yaml`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

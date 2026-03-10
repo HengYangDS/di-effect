@@ -53,10 +53,8 @@ from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-
 @step(inputs=("bars_rdbms", "bars_csv"), outputs=("bars_fused",))
 def merge_bars(rdbms_rows, csv_rows): ...
-
 
 extract_rdbms = extract_step(
     name="extract_rdbms",

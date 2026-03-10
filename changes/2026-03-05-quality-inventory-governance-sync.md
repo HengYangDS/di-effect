@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Externalized quality-inventory scheduling and artifact paths into repository governance policy configuration.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Split DECP-2 agent CLI into focused modules under `packages/di-effect-cli/src/di_effect_cli/agents/` with thin `scripts/agents` wrappers.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

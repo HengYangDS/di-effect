@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Added policy mode selection (fast/full/scheduled) to run_policy and CI templates.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

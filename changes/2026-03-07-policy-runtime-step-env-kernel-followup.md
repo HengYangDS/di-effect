@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Refined policy-step runtime abstraction by moving shared step-env shaping logic into `di_effect_tooling.workflow.policy_runtime`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

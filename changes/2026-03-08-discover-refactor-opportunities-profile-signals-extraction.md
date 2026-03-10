@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-08
 summary: Split profile-analysis and structural-signal collection logic out of `scripts/maintenance/discover_refactor_opportunities.py` into:.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

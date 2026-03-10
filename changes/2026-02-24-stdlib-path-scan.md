@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Added generic path scanning helpers for glob- and suffix-based file discovery.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

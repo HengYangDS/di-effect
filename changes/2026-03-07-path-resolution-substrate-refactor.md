@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Added shared repo path resolution substrate under `di_effect_tooling.repo.paths.resolution`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

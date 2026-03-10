@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Added unit coverage for the doctor format command (JSON output, strict mode, and policy helpers).
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

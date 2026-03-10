@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-04
 summary: Update autonomy runtime and service maintenance CLI workflows, plus associated scheduler wiring and.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

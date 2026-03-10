@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-02-24
 summary: Add a baseline LikeC4 model for the five-layer core architecture.
 links:
-  spec: 
+  spec:
   decision: decisions/0003-architecture-tooling-likec4.md
 ssot_refs: []
 ---

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-26
 summary: Added format compliance reporting and pre-commit enforcement.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

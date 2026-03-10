@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-07
 summary: Added a shared workflow collections kernel for stable de-duplication and normalized string de-duplication.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

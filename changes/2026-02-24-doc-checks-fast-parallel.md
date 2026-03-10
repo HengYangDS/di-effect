@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Add `--jobs` to control parallel command workers in `run_doc_checks_fast`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

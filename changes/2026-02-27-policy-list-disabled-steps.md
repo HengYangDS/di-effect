@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Keep policy steps in list output when doc checks are disabled.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

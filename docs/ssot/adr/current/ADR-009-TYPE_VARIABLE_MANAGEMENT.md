@@ -319,7 +319,6 @@ from di_effect_core.types import E, T
 U = TypeVar("U")
 F = TypeVar("F", bound=Exception)
 
-
 def map_result(result: Result[E, T], f: Callable[[T], U]) -> Result[E, U]:
     return result.map(f)
 ```

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Removed duplicated score/git config loading flow by introducing `_load_agent_config`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

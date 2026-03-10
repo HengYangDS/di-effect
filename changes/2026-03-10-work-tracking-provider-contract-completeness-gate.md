@@ -44,7 +44,9 @@ cohesive policy:
 
 - `scripts/checks/check_work_tracking_provider_contract.py`
 - `scripts/maintenance/run_cutover_stage_rollout.py`
+- `scripts/ops/bootstrap_agentic_team_workspace.py`
 - `tests/unit/scripts/test_check_work_tracking_provider_contract.py`
+- `tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`
 - `tests/unit/scripts/test_run_cutover_stage_rollout.py`
 - `.config/env/tools/.env.tools.example`
 - `docs/ssot/planning/02/provider_readiness_boundary_productionization_plan.md`
@@ -60,6 +62,8 @@ cohesive policy:
 - Added provider contract completeness step under `provider_readiness` in the cutover rollout lane.
 - Added `doc auto-block sync lane` under `operational_closeout` so final docs-fast gate runs on
   up-to-date auto blocks.
+- Added provider guard + provider/adapter contract preflight gates to
+  `bootstrap_agentic_team_workspace` before runtime startup and MCP install steps.
 - Added unit coverage for provider contract semantics and rollout stage command composition.
 - Added missing YouTrack provider required keys to `.env.tools.example` so readiness contracts are
   self-documented and reproducible.

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Ensure repo PYTHONPATH is applied when run scripts spawn Python subprocesses.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -4,11 +4,11 @@ status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Adopt Import Linter for import-boundary checks (compat must not import core; core must not import extension packages).
-supersedes: 
-superseded_by: 
+supersedes:
+superseded_by:
 links:
   spec: specs/0004-architecture-checks-python.md
-  change: 
+  change:
 ssot_refs: []
 ---
 

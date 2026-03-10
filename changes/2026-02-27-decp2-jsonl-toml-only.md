@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Added JSONL output mode for DECP-2 commit/autopilot automation.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

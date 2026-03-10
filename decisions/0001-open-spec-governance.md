@@ -4,11 +4,11 @@ status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Adopt OpenSPEC as the repo-local governance layer that lives in `specs/`, `decisions/`, and `changes/`.
-supersedes: 
-superseded_by: 
+supersedes:
+superseded_by:
 links:
   spec: specs/0001-open-spec-process.md
-  change: 
+  change:
 ssot_refs: []
 ---
 

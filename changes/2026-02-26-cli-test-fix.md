@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-26
 summary: Added a CLI format command test for no-repo-root default handling.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

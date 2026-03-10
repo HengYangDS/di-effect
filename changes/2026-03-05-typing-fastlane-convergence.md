@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Fixed `di-effect-compat` typing compatibility guards so changed-file `mypy` and `ty` checks pass together.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Added compat helpers for pydantic version detection and error normalization.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

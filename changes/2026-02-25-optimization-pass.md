@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-25
 summary: Defaulted policy docs/mypy checks to changed-only (non-scheduled runs) with explicit overrides.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

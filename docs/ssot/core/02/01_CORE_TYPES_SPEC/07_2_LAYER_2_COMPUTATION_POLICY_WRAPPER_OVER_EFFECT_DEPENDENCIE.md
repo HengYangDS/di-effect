@@ -22,7 +22,6 @@ R = TypeVar("R")
 E = TypeVar("E")
 T = TypeVar("T")
 
-
 class Computation(Generic[R, E, T]):
     """Effect + dependency metadata + extensions."""
 
@@ -129,7 +128,6 @@ from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
-
 
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):

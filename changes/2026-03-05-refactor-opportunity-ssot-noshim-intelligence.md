@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Upgraded SSOT shadow discovery from filename-only overlap to semantic title overlap.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

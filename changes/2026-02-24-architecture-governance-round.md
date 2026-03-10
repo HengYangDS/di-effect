@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Add LikeC4 package and runtime models.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

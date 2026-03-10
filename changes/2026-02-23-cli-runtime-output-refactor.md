@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Moved CLI output/runtime helpers into di_effect_cli.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

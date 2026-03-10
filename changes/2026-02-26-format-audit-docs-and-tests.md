@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-26
 summary: Documented format migration audit filters, cadence, and format advisor usage examples.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

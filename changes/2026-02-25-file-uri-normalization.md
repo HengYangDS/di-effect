@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-25
 summary: Normalize file URI resolution for Windows paths.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

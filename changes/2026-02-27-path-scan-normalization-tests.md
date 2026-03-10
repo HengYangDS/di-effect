@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Added unit coverage for path scan normalization and glob expansion helpers.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -891,4 +891,3 @@ def test_init_completions_success(tmp_path, monkeypatch):
     )
     assert result.exit_code == 0
     assert 'Completions written to' in _plain(result.output)
-

@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Limit the dataeng soda extra to Python >=3.9,\<3.12 because dask-sql lacks Python 3.12 wheels on.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

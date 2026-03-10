@@ -24,12 +24,10 @@ from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
 
-
 @di.register(scope=Scope.SINGLETON)
 class Service:
     def __init__(self) -> None:
         self._lock = threading.Lock()
-
 
 # Incorrect
 @di.register(threadsafe=True)  # use underscore separation
@@ -52,28 +50,22 @@ class BadService:
 # Correct
 from typing import Any
 
-
 class _HttpClient:
     async def get(self, url: str) -> Any:
         return {"url": url}
 
-
 http_client = _HttpClient()
 url = "https://example.com/data"
-
 
 async def fetch_data() -> Any:
     result = await http_client.get(url)
     return result
 
-
 from di_effect_core.injector.asyncio import AsyncInjector
-
 
 async def run_flow() -> Any:
     async_injector = AsyncInjector()
     return await async_injector.run(fetch_data)
-
 
 # Incorrect (deprecated name not allowed)
 # await async_injector.run_async(fetch_data)

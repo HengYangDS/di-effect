@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Moved ADR template under docs/ssot/adr/templates and updated references.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

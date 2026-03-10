@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Added four project-local skills under `skills/` with reusable workflows and references.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

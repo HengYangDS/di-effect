@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Replaced the flat agents/core layout with `io`, `git`, and `state` subpackages.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

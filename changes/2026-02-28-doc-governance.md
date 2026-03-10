@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Add governance config (.config/tooling/docs/governance.toml) and freshness checks.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

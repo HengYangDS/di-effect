@@ -4,11 +4,11 @@ status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Adopt LikeC4 CLI as the repo-level architecture modeling tool.
-supersedes: 
-superseded_by: 
+supersedes:
+superseded_by:
 links:
   spec: specs/0003-architecture-tooling-likec4.md
-  change: 
+  change:
 ssot_refs: []
 ---
 

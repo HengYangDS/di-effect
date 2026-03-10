@@ -11,15 +11,12 @@
 from typing import Callable, Dict
 from di_effect_core.injector.core import Injector
 
-
 class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
 
-
 def register_base(injector: Injector) -> None:
     injector.register(Database, lambda: Database("sqlite://"))
-
 
 def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Injector:
     injector = Injector()

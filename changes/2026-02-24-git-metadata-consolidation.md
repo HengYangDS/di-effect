@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Centralized git branch/sha/dirty queries in `scripts/_shared/_git_utils.py`.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

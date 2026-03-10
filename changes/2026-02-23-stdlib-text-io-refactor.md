@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: moved scripts text IO helpers to di_effect_stdlib.io.text.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

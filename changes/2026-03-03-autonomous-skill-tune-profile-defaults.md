@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Added `--skill-tune-profile` to `autonomous_evolve` so profile-level automation can select tuning strictness explicitly.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

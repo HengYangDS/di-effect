@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-28
 summary: Add a doc freshness audit auto block and report.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

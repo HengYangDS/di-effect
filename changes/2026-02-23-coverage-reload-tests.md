@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-23
 summary: Added reload-based coverage smoke tests for compat, core, and stdlib modules.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

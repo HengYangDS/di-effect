@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Added `scripts/checks/check_mcp_render_contract.py` to render canonical MCP profiles and fail on unresolved `${...}` placeholders or unsafe repo-local `MEMORY_DB_PATH` values.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

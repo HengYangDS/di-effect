@@ -31,11 +31,9 @@ SINK = duckdb_sink(
     mode="append",
 )
 
-
 @step
 def transform(rows: object) -> object:
     return rows
-
 
 etl = pipeline("orders_unified").steps(
     extract_step(name="extract_orders", source=SRC, outputs=("orders_stage",)),

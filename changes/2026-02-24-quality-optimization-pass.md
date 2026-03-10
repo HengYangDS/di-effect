@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-24
 summary: Stabilized coverage fail-under checks with an epsilon tolerance in un_tests.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

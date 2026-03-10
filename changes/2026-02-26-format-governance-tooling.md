@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-26
 summary: Add shared format selection policy helpers, template schema validation, migration audit, and a.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

@@ -4,11 +4,11 @@ status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Adopt SpecKit as the primary authoring workflow for specs/plans/tasks in this repo.
-supersedes: 
-superseded_by: 
+supersedes:
+superseded_by:
 links:
   spec: specs/0005-quality-tooling-baseline.md
-  change: 
+  change:
 ssot_refs: []
 ---
 

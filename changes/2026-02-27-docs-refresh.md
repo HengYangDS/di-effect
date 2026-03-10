@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-02-27
 summary: Update monitoring integration guidance to match current observability plugins.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

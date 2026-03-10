@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-05
 summary: Added a new execution-boundary gate (`check_execution_boundary`) and wired it into lint and pre-commit.
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 

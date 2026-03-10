@@ -5,8 +5,8 @@ owner: unassigned
 date: 2026-03-03
 summary: Add pre-commit job to GitHub Actions and GitLab CI templates (runs `pre-commit run --all-files`).
 links:
-  spec: 
-  decision: 
+  spec:
+  decision:
 ssot_refs: []
 ---
 
