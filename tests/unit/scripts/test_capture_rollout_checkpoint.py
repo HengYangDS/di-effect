@@ -43,7 +43,12 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
     assert code == 0
 
     checkpoint_path = (
-        tmp_path / 'var' / 'state' / 'rollout' / 'checkpoints' / '20260308T120000Z.json'
+        tmp_path
+        / 'var'
+        / 'state'
+        / 'rollout'
+        / 'checkpoints'
+        / '20260308T120000Z-provider-readiness.json'
     )
     assert checkpoint_path.exists()
     payload = json.loads(checkpoint_path.read_text(encoding='utf-8'))
@@ -53,7 +58,9 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
         'specs/active/0007-enterprise-agentic-collaboration-platform.md'
     ]
 
-    handoff_path = tmp_path / 'var' / 'state' / 'rollout' / 'handoffs' / '20260308T120000Z.md'
+    handoff_path = (
+        tmp_path / 'var' / 'state' / 'rollout' / 'handoffs' / '20260308T120000Z-provider-readiness.md'
+    )
     assert handoff_path.exists()
     handoff_text = handoff_path.read_text(encoding='utf-8')
     assert 'Recovery Start Step' in handoff_text
@@ -80,3 +87,9 @@ def test_run_rejects_invalid_status():
     )
     with pytest.raises(typer.BadParameter, match='status must be one of'):
         module._run(args)  # noqa: SLF001
+
+
+def test_default_checkpoint_id_normalizes_stage_tokens(monkeypatch):
+    monkeypatch.setattr(module, '_utc_id', lambda: '20260308T120000Z')
+    checkpoint_id = module._default_checkpoint_id('Runtime Enforcement')  # noqa: SLF001
+    assert checkpoint_id == '20260308T120000Z-runtime-enforcement'

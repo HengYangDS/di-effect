@@ -7,6 +7,7 @@
 
 import json
 import os
+import re
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -165,7 +166,7 @@ def _run(args: SimpleNamespace) -> int:
     checkpoints_dir.mkdir(parents=True, exist_ok=True)
     handoffs_dir.mkdir(parents=True, exist_ok=True)
 
-    checkpoint_id = args.checkpoint_id.strip() or _utc_id()
+    checkpoint_id = args.checkpoint_id.strip() or _default_checkpoint_id(args.stage.strip())
     payload = _build_checkpoint_payload(args, status=status_value, checkpoint_id=checkpoint_id)
 
     checkpoint_path = checkpoints_dir / '{0}.json'.format(checkpoint_id)
@@ -300,6 +301,19 @@ def _utc_iso() -> str:
 def _utc_id() -> str:
     """Return compact UTC timestamp id."""
     return datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+
+
+def _default_checkpoint_id(stage: str) -> str:
+    """Return a default checkpoint id that is stage-aware and collision-resistant."""
+    stage_token = _normalize_stage_token(stage)
+    return '{0}-{1}'.format(_utc_id(), stage_token)
+
+
+def _normalize_stage_token(stage: str) -> str:
+    """Normalize stage text into a stable token for artifact filenames."""
+    token = re.sub(r'[^a-z0-9]+', '-', str(stage).strip().lower())
+    token = token.strip('-')
+    return token or 'stage'
 
 
 # ============================================================================
