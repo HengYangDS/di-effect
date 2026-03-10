@@ -15,6 +15,16 @@ This section defines the documentation-first cutover contract for enterprise hum
 
 ## Documents
 
+- Canonical single-entry master plan:
+  - [Enterprise Agentic Master Execution Plan](07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md)
+- Required execution companions:
+  - [Unattended Execution Full Roadmap](06_UNATTENDED_EXECUTION_FULL_ROADMAP.md)
+  - [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
+  - [Agentic Toolchain Runtime Stack](08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md)
+  - [Information Architecture Canonicalization Plan](13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md)
+
+Full document set:
+
 - [Enterprise Agentic Platform Cutover Playbook](01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md)
 - [Cross-Dialog Continuity Protocol](02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md)
 - [Execution Checkpoint Log Template](03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md)

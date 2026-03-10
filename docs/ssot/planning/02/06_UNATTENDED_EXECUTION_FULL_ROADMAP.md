@@ -30,6 +30,13 @@ evidence at each stage boundary.
 
 ---
 
+## Stage Naming Rule
+
+- Operator-facing planning must use semantic stage IDs from this ledger.
+- Opaque progress numbering is forbidden as primary execution navigation.
+
+---
+
 ## Stage Companion Documents
 
 - `provider_readiness`: [Provider Readiness Boundary Productionization Plan](09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md)

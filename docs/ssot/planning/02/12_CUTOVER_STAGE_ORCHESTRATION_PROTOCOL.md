@@ -39,7 +39,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/t
 
 | Stage ID               | Objective                               | Enforcement Surface                                                                   |
 | ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------------- |
-| `baseline_alignment`   | OpenSpec/docs/compliance baseline       | `check_spec_deltas`, docs fast checks, compliance report                              |
+| `baseline_alignment`   | OpenSpec/docs/compliance baseline       | tools env layout sync check, `check_spec_deltas`, docs fast checks, compliance report |
 | `provider_readiness`   | Provider boundary productionization     | provider lock gate and workspace bootstrap dry-run                                    |
 | `authority_lock`       | GitLab-first control-plane lock         | dual-master sentinel and workflow summary contract check                              |
 | `runtime_enforcement`  | Docker-first boundary lock              | execution boundary check, agentic runtime contract check, and host-rejection sentinel |
@@ -75,6 +75,7 @@ Every stage is invalid if checkpoint or handoff for that stage is missing.
 - In strict mode, `legacy_erasure` runs full-scope with tests excluded to avoid fixture-text false
   positives (`--full-scope --exclude-tests`).
 - Provider readiness checks consume the rollout env overlay unless `--no-env-file` is passed.
+- Baseline alignment includes `sync_tools_env_local --check` to block silent env-structure drift.
 - SpecFact drift issue sync lane is warning-only when SpecFact is optional and report is missing;
   it fails when `DI_EFFECT_SPECFACT_REQUIRED=true`.
 

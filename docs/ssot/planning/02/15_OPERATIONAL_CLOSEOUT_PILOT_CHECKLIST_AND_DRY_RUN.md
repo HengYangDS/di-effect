@@ -41,6 +41,7 @@ required dry-run commands, expected evidence outputs, and rollback actions.
 
 | Step  | Objective                                | Command                                                                                                                                           | Evidence                                                         |
 | ----- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| PC-00 | Tools env structure contract check       | `python -m scripts.maintenance.sync_tools_env_local --check`                                                                                      | env sync metrics output                                          |
 | PC-01 | Provider and authority readiness         | `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready --mcp-profile gitlab-first`                                   | provider readiness output                                        |
 | PC-02 | Cutover stage dry-run orchestration      | `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --env-file .config/env/tools/.env.tools.local` | `var/artifacts/autonomy/cutover_stage_rollout_report.json`       |
 | PC-03 | Drift remediation ownership sync dry-run | `python -m scripts.maintenance.sync_specfact_drift_gitlab`                                                                                        | `var/artifacts/specfact/drift_issue_sync.json`                   |
@@ -55,6 +56,7 @@ Operational closeout pilot is valid only when all required artifacts exist:
 
 - `var/artifacts/autonomy/cutover_stage_rollout_report.json`
 - `var/artifacts/specfact/drift_issue_sync.json`
+- env sync check output from `sync_tools_env_local --check`
 - `var/state/rollout/checkpoints/operational_closeout.json`
 - `var/state/rollout/handoffs/operational_closeout.md`
 

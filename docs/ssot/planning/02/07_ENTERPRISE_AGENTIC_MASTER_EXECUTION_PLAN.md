@@ -50,6 +50,25 @@ Docker-first runtime enforcement.
 
 ---
 
+## Constraint Coverage Matrix (Authoritative)
+
+Map full-dialog constraints to enforceable rules so planning cannot drift into local interpretation.
+
+| Constraint Theme                        | Hard Rule                                                                                  | Enforcement Surface                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Enterprise internal priority            | Internal delivery speed and recoverability override public-distribution optimization       | GitLab-first operations, private runtime, checkpoint evidence        |
+| GitLab-first and future OSS capability  | GitLab remains primary authority; GitHub remains export or mirror surface                  | provider boundary and authority lock gates                           |
+| IDE neutrality                          | JetBrains and VSCode are equal adapters; neither can become process authority              | script-first operations + MCP provider contract                      |
+| YouTrack optional adapter               | YouTrack can integrate only through adapter mode, never as primary lifecycle source        | single-master sentinels + provider contract checks                   |
+| Docker-first critical execution         | Gate-critical and release-critical lanes must execute in Docker-governed paths             | execution boundary policy + host rejection sentinel                  |
+| Mature-tool reuse, no wheel reinvention | Prefer OpenSpec, SpecKitty, SpecFact, TaskMaster AI, GSD before custom local orchestration | replacement matrix + change evidence + architecture review           |
+| No opaque phase naming                  | Operator-facing planning must use semantic stage IDs                                       | stage ledger docs + opaque marker checks                             |
+| No compatibility residue                | Remove superseded wrappers, shims, re-exports after acceptance                             | no-shims policy checks + legacy residue checks                       |
+| Explicit compatibility exception        | `di-effect-compat` and py36+ guards remain only as documented constraints                  | scoped policy allowlist + compatibility checks                       |
+| Docs-first and recovery-first execution | Every stage transition must emit replayable checkpoint and handoff artifacts               | continuity protocol + checkpoint tooling + rollout evidence contract |
+
+---
+
 ## Target Operating Model
 
 | Layer                    | Responsibility                                 | Primary Owner Surface                         | Required Evidence                                          |
@@ -114,6 +133,22 @@ Batch validity rule:
 
 ---
 
+## Minimal Middle-Layer Architecture
+
+To control complexity, keep exactly three repository-native integration boundaries:
+
+1. Provider boundary for GitLab primary and optional adapters (YouTrack, others).
+1. Runtime boundary for Docker-first critical execution.
+1. Governance boundary for OpenSpec + SSOT evidence linkage.
+
+Guardrails:
+
+- no new abstraction layer is added unless it removes at least one existing path;
+- no IDE plugin or external SaaS endpoint can bypass repository-native scripts;
+- default operator workflow remains command-contract first and IDE independent.
+
+---
+
 ## IDE-Neutral Human + Multi-Agent Contract
 
 - JetBrains and VSCode are both supported through the same provider and gate contracts.
@@ -151,6 +186,23 @@ Release window:
 
 ---
 
+## Semantic Execution Waves (No Opaque Numbering)
+
+Execute stage closure using semantic wave names:
+
+1. `governance_freeze`
+1. `authority_alignment`
+1. `runtime_lock`
+1. `quality_stabilization`
+1. `residue_erasure`
+1. `pilot_closeout`
+
+Rule:
+
+- numeric phase labels are not allowed as primary operator-facing navigation.
+
+---
+
 ## Recovery and Cross-Dialog Continuity
 
 - All batches must publish:
@@ -174,6 +226,39 @@ Release window:
 | Legacy cleanup       | unresolved legacy sentinel findings                     | 0                        |
 | Drift control        | high-severity drift items without owner                 | 0                        |
 | Docs governance      | active-scope docs fast checks                           | green                    |
+
+---
+
+## Portfolio Replication Template (Multi-Repo)
+
+Replicate this operating model across internal repositories by parameterization rather than redesign.
+
+| Parameter               | Meaning                              | Example                   |
+| ----------------------- | ------------------------------------ | ------------------------- |
+| `WORK_CONTROL_PRIMARY`  | Primary lifecycle authority          | `gitlab`                  |
+| `WORK_CONTROL_ADAPTERS` | Optional adapters                    | `youtrack`                |
+| `MCP_PROFILE_PRIMARY`   | Default MCP profile                  | `gitlab-first`            |
+| `RUNTIME_CRITICAL_MODE` | Critical-lane runtime policy         | `docker-first`            |
+| `SPEC_SURFACE_ROOT`     | Design-governance root               | `specs/changes/decisions` |
+| `EVIDENCE_ROOT`         | Checkpoint and handoff artifact root | `var/state/rollout`       |
+
+Replication invariant:
+
+- parameters may vary by repository, but single-master authority and Docker-first critical lanes
+  cannot be removed.
+
+---
+
+## Internal-First with Future Open-Source Capability
+
+The project is internal-first, not public-product first. Open-source capability is preserved through
+a controlled export lane:
+
+1. scrub internal identifiers and sensitive configuration.
+1. validate contract and license checks.
+1. publish mirror artifacts from GitLab authority state.
+
+This preserves current enterprise efficiency without creating future migration dead ends.
 
 ---
 
