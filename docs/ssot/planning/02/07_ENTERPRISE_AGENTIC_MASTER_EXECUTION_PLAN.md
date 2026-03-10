@@ -52,15 +52,15 @@ Docker-first runtime enforcement.
 
 ## Target Operating Model
 
-| Layer                    | Responsibility                                 | Primary Owner Surface                         | Required Evidence                                |
-| ------------------------ | ---------------------------------------------- | --------------------------------------------- | ------------------------------------------------ |
-| Design governance        | Intent, boundaries, decisions                  | OpenSpec (`specs/`, `decisions/`, `changes/`) | Spec/decision/change links in every behavior PR  |
-| Work-control authority   | Queue, dependency, closure                     | GitLab-first provider boundary                | provider readiness report + issue linkage        |
-| Execution orchestration  | Parallel package/worktree operations           | SpecKitty + scripted workflow                 | package manifests + lane logs                    |
-| Drift governance         | Code/spec divergence detection and closure     | SpecFact + remediation flow                   | drift reports + backlog links + closure evidence |
-| Runtime enforcement      | Deterministic gate and release execution       | Docker-first gate policy                      | gate logs + host rejection sentinel pass         |
-| Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                   | stage checkpoint JSON + handoff markdown         |
-| Documentation governance | SSOT consistency and long-term maintainability | DocOS + registry policy + quality gates       | registry sync + format/lint/link checks          |
+| Layer                    | Responsibility                                 | Primary Owner Surface                         | Required Evidence                                          |
+| ------------------------ | ---------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------- |
+| Design governance        | Intent, boundaries, decisions                  | OpenSpec (`specs/`, `decisions/`, `changes/`) | Spec/decision/change links in every behavior PR            |
+| Work-control authority   | Queue, dependency, closure                     | GitLab-first provider boundary                | provider readiness report + issue linkage                  |
+| Execution orchestration  | Parallel package/worktree operations           | SpecKitty + scripted workflow                 | package manifests + lane logs                              |
+| Drift governance         | Code/spec divergence detection and closure     | SpecFact + remediation flow                   | drift reports + backlog links + closure evidence           |
+| Runtime enforcement      | Deterministic gate and release execution       | Docker-first gate policy                      | gate logs + host rejection sentinel pass                   |
+| Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                   | stage checkpoint JSON + handoff markdown                   |
+| Documentation governance | SSOT consistency and long-term maintainability | DocOS + registry policy + quality gates       | filesystem-sourced registry sync + format/lint/link checks |
 
 ---
 

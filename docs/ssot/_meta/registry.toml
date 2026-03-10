@@ -8184,16 +8184,16 @@ source_of_truth = true
 notes = "Docker-first runtime surface for external agentic tools"
 
 [[documents]]
-doc_id = "DOC-PLAN-037"
-path = "planning/02/README.md"
-title = "Enterprise Cutover Planning"
-type = "index"
+doc_id = "DOC-PLAN-044"
+path = "planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md"
+title = "Provider Readiness Boundary Productionization Plan"
+type = "plan"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Enterprise cutover index"
+notes = "Provider-readiness boundary productionization contract"
 
 [[documents]]
 doc_id = "DOC-PLAN-045"
@@ -8208,18 +8208,6 @@ source_of_truth = true
 notes = "Authority-lock single-master control-plane contract"
 
 [[documents]]
-doc_id = "DOC-PLAN-047"
-path = "planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md"
-title = "Cutover Stage Orchestration Protocol"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Semantic unattended stage orchestration protocol"
-
-[[documents]]
 doc_id = "DOC-PLAN-046"
 path = "planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md"
 title = "Provider-Authority Acceptance Gate Catalog"
@@ -8232,16 +8220,52 @@ source_of_truth = true
 notes = "Unified provider-authority gate catalog and evidence rules"
 
 [[documents]]
-doc_id = "DOC-PLAN-044"
-path = "planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md"
-title = "Provider Readiness Boundary Productionization Plan"
-type = "plan"
+doc_id = "DOC-PLAN-047"
+path = "planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md"
+title = "Cutover Stage Orchestration Protocol"
+type = "spec"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Provider-readiness boundary productionization contract"
+notes = "Semantic unattended stage orchestration protocol"
+
+[[documents]]
+doc_id = "DOC-PLAN-054"
+path = "planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md"
+title = "Information Architecture Canonicalization Plan"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-055"
+path = "planning/02/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md"
+title = "OpenSpec Inventory and Cutover Matrix"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-037"
+path = "planning/02/README.md"
+title = "Enterprise Cutover Planning"
+type = "index"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Enterprise cutover index"
 
 [[documents]]
 doc_id = "DOC-PLAN-005"

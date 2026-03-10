@@ -296,12 +296,12 @@ def _batch_01_plan(context: dict) -> int:
 
 
 def _batch_02_control_plane(context: dict) -> int:
-    """Sync control-plane registry from legacy markdown source."""
+    """Sync control-plane registry from canonical filesystem source."""
     root = context['root']
     command = build_module_command(
         'scripts.docs.generate_ssot_views',
         '--source',
-        'registry-md',
+        'filesystem',
         '--prune',
     )
     if context.get('mode') == 'check':

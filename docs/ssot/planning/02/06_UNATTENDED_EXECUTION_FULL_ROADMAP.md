@@ -17,16 +17,16 @@ evidence at each stage boundary.
 
 ## Stage Ledger
 
-| Stage ID               | Objective                                  | Mandatory Outputs                                              | Exit Gate                                |
-| ---------------------- | ------------------------------------------ | -------------------------------------------------------------- | ---------------------------------------- |
-| `baseline_alignment`   | OpenSpec and planning baseline convergence | Finalized spec/decision/change docs, registry sync             | OpenSpec and registry checks pass        |
-| `provider_readiness`   | Provider boundary productionization        | Provider-ready bootstrap/workflow, profile-provider validation | Provider tests and MCP gate checks pass  |
-| `authority_lock`       | GitLab-first control-plane lock            | Task flows resolved through provider layer                     | No dual-master task source detected      |
-| `runtime_enforcement`  | Docker-first runtime lock                  | Gate-critical and release-critical flows on Docker path        | Local bypass blocked for critical flows  |
-| `docs_governance`      | SpecKitty and docs orchestration readiness | Work package templates and package-level evidence              | Package isolation and docs checks pass   |
-| `drift_control`        | SpecFact drift governance activation       | Drift report pipeline and remediation loop                     | Drift backlog process is automated       |
-| `legacy_erasure`       | Legacy sentinel hard cleanup               | Legacy path/term/command removal report                        | Zero unresolved legacy sentinel findings |
-| `operational_closeout` | Full-picture operational close             | Final governance report and runbook closeout                   | End-to-end pilot epics complete          |
+| Stage ID               | Objective                                  | Mandatory Outputs                                                        | Exit Gate                                |
+| ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------- |
+| `baseline_alignment`   | OpenSpec and planning baseline convergence | Finalized spec/decision/change docs, registry sync                       | OpenSpec and registry checks pass        |
+| `provider_readiness`   | Provider boundary productionization        | Provider-ready bootstrap/workflow, profile-provider validation           | Provider tests and MCP gate checks pass  |
+| `authority_lock`       | GitLab-first control-plane lock            | Task flows resolved through provider layer                               | No dual-master task source detected      |
+| `runtime_enforcement`  | Docker-first runtime lock                  | Gate-critical and release-critical flows on Docker path                  | Local bypass blocked for critical flows  |
+| `docs_governance`      | SpecKitty and docs orchestration readiness | Work package templates, package-level evidence, filesystem registry sync | Package isolation and docs checks pass   |
+| `drift_control`        | SpecFact drift governance activation       | Drift report pipeline and remediation loop                               | Drift backlog process is automated       |
+| `legacy_erasure`       | Legacy sentinel hard cleanup               | Legacy path/term/command removal report                                  | Zero unresolved legacy sentinel findings |
+| `operational_closeout` | Full-picture operational close             | Final governance report and runbook closeout                             | End-to-end pilot epics complete          |
 
 ---
 
