@@ -10,7 +10,8 @@
 
 ## Purpose
 
-Provide one consolidated gate catalog for stages `provider_readiness` and `authority_lock`, including objective pass criteria, evidence requirements, and stop conditions.
+Provide one consolidated gate catalog for stages `provider_readiness` and `authority_lock`,
+including objective pass criteria, evidence requirements, and stop conditions.
 
 ---
 
@@ -56,6 +57,7 @@ Provide one consolidated gate catalog for stages `provider_readiness` and `autho
 
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
+python -m scripts.checks.check_work_tracking_provider_contract
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
 python scripts/checks/check_agentic_workflow_summary_contract.py
 python scripts/checks/check_policy_ssot_guard.py
@@ -67,4 +69,5 @@ python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-a
 
 ## Exit Rule
 
-Provider-authority planning is execution-ready only when all gates have objective pass criteria, assigned owners, and reproducible evidence paths.
+Provider-authority planning is execution-ready only when all gates have objective pass criteria,
+assigned owners, and reproducible evidence paths.

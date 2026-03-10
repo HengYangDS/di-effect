@@ -62,6 +62,7 @@ Provider-ready precondition for GitLab-first:
 
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
+python -m scripts.checks.check_work_tracking_provider_contract
 python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
 python scripts/ops/capture_rollout_checkpoint.py --stage <stage-id> --next-action "<next-action>"

@@ -33,6 +33,9 @@ def test_stage_commands_include_all_semantic_stages():
 def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection_sentinel():
     commands = run_cutover_stage_rollout._stage_commands(fast=True)  # noqa: SLF001
     provider = next(row for row in commands if row['label'] == 'provider boundary gate')
+    provider_contract = next(
+        row for row in commands if row['label'] == 'provider/adapter contract completeness gate'
+    )
     toolchain = next(
         row for row in commands if row['label'] == 'agentic toolchain runtime contract check'
     )
@@ -42,6 +45,11 @@ def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
     docos = next(row for row in commands if row['label'] == 'docos rollout check lane')
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
     assert '--require-ready' not in provider['command']
+    assert provider_contract['command'] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.checks.check_work_tracking_provider_contract',
+    ]
     assert toolchain['command'] == [
         run_cutover_stage_rollout.sys.executable,
         '-m',

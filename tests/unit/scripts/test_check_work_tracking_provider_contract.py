@@ -1,0 +1,185 @@
+"""Tests for scripts.checks.check_work_tracking_provider_contract."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from scripts.checks import check_work_tracking_provider_contract as module
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+class _FakeAssembly(object):
+    """Minimal MCP assembly stub for provider-contract tests."""
+
+    def __init__(self, selection_by_profile):
+        self.contract_profiles = tuple(selection_by_profile.keys())
+        self._selection_by_profile = dict(selection_by_profile)
+
+    def profile_provider_selection(self, profile):
+        return {'work_tracking': self._selection_by_profile[str(profile)]}
+
+
+def _required_env(provider):
+    mapping = {
+        'gitlab': (
+            'DI_EFFECT_GITLAB_URL',
+            'DI_EFFECT_GITLAB_TOKEN',
+            'DI_EFFECT_GITLAB_PROJECT_ID',
+        ),
+        'youtrack': (
+            'DI_EFFECT_YOUTRACK_URL',
+            'DI_EFFECT_YOUTRACK_TOKEN',
+            'DI_EFFECT_YOUTRACK_PROJECT',
+        ),
+        'decp2': (),
+    }
+    return mapping.get(provider, ())
+
+
+def _fake_status(provider, *, allow_adapter_mode, enforce_single_master, environ):
+    _ = enforce_single_master
+    _ = environ
+    if provider == 'gitlab':
+        return {
+            'authoritative_provider': True,
+            'control_plane_locked': True,
+            'adapter_only': False,
+            'allowed_in_current_mode': True,
+            'violations': [],
+        }
+    if provider == 'youtrack':
+        if allow_adapter_mode:
+            return {
+                'authoritative_provider': False,
+                'control_plane_locked': False,
+                'adapter_only': True,
+                'allowed_in_current_mode': True,
+                'violations': [],
+            }
+        return {
+            'authoritative_provider': False,
+            'control_plane_locked': False,
+            'adapter_only': True,
+            'allowed_in_current_mode': False,
+            'violations': ['provider=youtrack is adapter-only; enable adapter mode explicitly'],
+        }
+    if provider == 'decp2':
+        return {
+            'authoritative_provider': False,
+            'control_plane_locked': False,
+            'adapter_only': False,
+            'allowed_in_current_mode': False,
+            'violations': ['provider must match single-master authority: expected=gitlab got=decp2'],
+        }
+    raise AssertionError('unexpected provider: {0}'.format(provider))
+
+
+def _configure_contract_defaults(monkeypatch):
+    monkeypatch.setattr(module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('gitlab', 'youtrack', 'decp2'))
+    monkeypatch.setattr(module, 'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS', ('youtrack',))
+    monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_PROVIDER', 'gitlab')
+    monkeypatch.setattr(module, 'single_master_provider', lambda: 'gitlab')
+    monkeypatch.setattr(module, 'required_env_for_provider', _required_env)
+    monkeypatch.setattr(module, 'resolve_control_plane_lock_status', _fake_status)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_collect_issues_passes_when_contract_is_consistent(tmp_path, monkeypatch):
+    _configure_contract_defaults(monkeypatch)
+    env_path = tmp_path / '.env.tools.example'
+    env_path.write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_GITLAB_URL=https://gitlab.example.com',
+                'DI_EFFECT_GITLAB_TOKEN=token',
+                'DI_EFFECT_GITLAB_PROJECT_ID=1',
+                'DI_EFFECT_YOUTRACK_URL=https://youtrack.example.com',
+                'DI_EFFECT_YOUTRACK_TOKEN=token',
+                'DI_EFFECT_YOUTRACK_PROJECT=PRJ',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(module, 'ENV_TOOLS_EXAMPLE_REL', Path('.env.tools.example'))
+    monkeypatch.setattr(
+        module,
+        'load_mcp_assembly',
+        lambda root: _FakeAssembly({'gitlab-first': 'none', 'agentic-team': 'youtrack'}),
+    )
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_collect_issues_reports_missing_env_key(tmp_path, monkeypatch):
+    _configure_contract_defaults(monkeypatch)
+    env_path = tmp_path / '.env.tools.example'
+    env_path.write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_GITLAB_URL=https://gitlab.example.com',
+                'DI_EFFECT_GITLAB_TOKEN=token',
+                'DI_EFFECT_GITLAB_PROJECT_ID=1',
+                'DI_EFFECT_YOUTRACK_URL=https://youtrack.example.com',
+                'DI_EFFECT_YOUTRACK_TOKEN=token',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(module, 'ENV_TOOLS_EXAMPLE_REL', Path('.env.tools.example'))
+    monkeypatch.setattr(
+        module,
+        'load_mcp_assembly',
+        lambda root: _FakeAssembly({'gitlab-first': 'none', 'agentic-team': 'youtrack'}),
+    )
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('DI_EFFECT_YOUTRACK_PROJECT' in issue for issue in issues)
+
+
+def test_validate_policy_contract_rejects_orchestration_provider_tokens():
+    issues = []
+    module._validate_policy_contract(  # noqa: SLF001
+        allowed=('gitlab', 'youtrack', 'decp2', 'taskmaster'),
+        adapter_only=('youtrack',),
+        master='gitlab',
+        default_provider='gitlab',
+        issues=issues,
+    )
+    assert any('orchestration-only token' in issue for issue in issues)
+
+
+def test_collect_issues_reports_mcp_profile_provider_mismatch(tmp_path, monkeypatch):
+    _configure_contract_defaults(monkeypatch)
+    env_path = tmp_path / '.env.tools.example'
+    env_path.write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_GITLAB_URL=https://gitlab.example.com',
+                'DI_EFFECT_GITLAB_TOKEN=token',
+                'DI_EFFECT_GITLAB_PROJECT_ID=1',
+                'DI_EFFECT_YOUTRACK_URL=https://youtrack.example.com',
+                'DI_EFFECT_YOUTRACK_TOKEN=token',
+                'DI_EFFECT_YOUTRACK_PROJECT=PRJ',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(module, 'ENV_TOOLS_EXAMPLE_REL', Path('.env.tools.example'))
+    monkeypatch.setattr(
+        module,
+        'load_mcp_assembly',
+        lambda root: _FakeAssembly({'gitlab-first': 'none', 'agentic-team': 'gitlab'}),
+    )
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('contract profile provider mismatch' in issue for issue in issues)

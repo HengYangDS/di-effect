@@ -277,6 +277,11 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         },
         {
             'stage': 'provider_readiness',
+            'label': 'provider/adapter contract completeness gate',
+            'command': [python, '-m', 'scripts.checks.check_work_tracking_provider_contract'],
+        },
+        {
+            'stage': 'provider_readiness',
             'label': 'workspace bootstrap dry-run',
             'command': [
                 python,

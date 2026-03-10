@@ -10,7 +10,8 @@
 
 ## Purpose
 
-Define the docs-first execution contract for stage `provider_readiness`: turning provider boundary design into productionized, testable, and recoverable repository behavior.
+Define the docs-first execution contract for stage `provider_readiness`: turning provider boundary
+design into productionized, testable, and recoverable repository behavior.
 
 ---
 
@@ -61,6 +62,7 @@ Mandatory command baseline:
 
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
+python -m scripts.checks.check_work_tracking_provider_contract
 python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab --dry-run
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
 python scripts/ops/capture_rollout_checkpoint.py --stage provider_readiness --next-action "advance to authority_lock"
@@ -100,4 +102,5 @@ Rollback policy:
 
 ## Exit Criteria
 
-`provider_readiness` is complete only when all PR gates pass, checkpoint artifacts are present, and `authority_lock` start state is recoverable without hidden chat context.
+`provider_readiness` is complete only when all PR gates pass, checkpoint artifacts are present, and
+`authority_lock` start state is recoverable without hidden chat context.
