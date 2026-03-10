@@ -19,6 +19,7 @@ Added optional GSD runtime integration to the Docker-first agentic toolchain sta
 policy-controlled, disabled by default, and enforced through runtime contract checks.
 
 ---
+
 ## Why
 
 - The selected collaboration stack includes GSD alongside OpenSpec, TaskMaster AI, SpecKitty, and
@@ -27,6 +28,7 @@ policy-controlled, disabled by default, and enforced through runtime contract ch
 - Optional adapters must remain bounded by environment policy and healthcheck semantics.
 
 ---
+
 ## Impacted Modules
 
 - `tools/agentic/Dockerfile`
@@ -40,6 +42,7 @@ policy-controlled, disabled by default, and enforced through runtime contract ch
 - `docs/ssot/planning/README.md`
 
 ---
+
 ## Spec Delta
 
 - Added `agentic-gsd` image stage and `gsd` compose service.
@@ -50,6 +53,7 @@ policy-controlled, disabled by default, and enforced through runtime contract ch
 - Updated SSOT planning docs to treat GSD as an optional adapter in the toolchain runtime stack.
 
 ---
+
 ## Risks
 
 - If `DI_EFFECT_GSD_REQUIRED=true` is set without a valid install reference, service healthcheck
@@ -58,6 +62,7 @@ policy-controlled, disabled by default, and enforced through runtime contract ch
   before enabling hard requirement mode.
 
 ---
+
 ## Validation
 
 - `python -m ruff check scripts/checks/check_agentic_toolchain_runtime.py tests/unit/scripts/test_check_agentic_toolchain_runtime.py`
@@ -66,18 +71,21 @@ policy-controlled, disabled by default, and enforced through runtime contract ch
 - `python -m scripts.run.run_doc_checks_fast`
 
 ---
+
 ## Rollback
 
 - Revert this change set as one unit.
 - Remove `gsd` service/image references and the two GSD env keys from runtime policy.
 
 ---
+
 ## Migration Notes
 
 - No runtime behavior changes unless operators set `DI_EFFECT_GSD_PIP_REF` and optionally
   `DI_EFFECT_GSD_REQUIRED=true`.
 
 ---
+
 ## Evidence
 
 - Runtime contract and doc gate outputs from commands listed in `Validation`.
