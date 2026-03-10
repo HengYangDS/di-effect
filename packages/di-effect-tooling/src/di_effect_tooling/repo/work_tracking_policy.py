@@ -149,6 +149,9 @@ def _as_optional_name_tuple(raw: object, *, key: str) -> Tuple[str, ...]:
 
     Returns:
         Tuple[str, ...]: Normalized provider names (possibly empty).
+
+    Raises:
+        TypeError: If ``raw`` is not ``None`` and not a list of strings.
     """
     if raw is None:
         return ()
@@ -175,6 +178,9 @@ def _as_required_env_mapping(
 
     Returns:
         Dict[str, Tuple[str, ...]]: Required env mapping by provider.
+
+    Raises:
+        TypeError: If payload types are invalid.
     """
     if not isinstance(raw, dict):
         raise TypeError(f'Expected providers.required_env table, got {type(raw).__name__}')
@@ -210,6 +216,10 @@ def _apply_payload(payload: dict) -> None:
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Raises:
+        TypeError: If payload sections have invalid types.
+        ValueError: If provider constraints are violated.
     """
     global WORK_TRACKING_DEFAULT_PROVIDER  # noqa: PLW0603
     global WORK_TRACKING_ALLOWED_PROVIDERS  # noqa: PLW0603

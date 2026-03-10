@@ -31,7 +31,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_OUTPUT_ROOT = 'var/state/rollout'
+DEFAULT_OUTPUT_ROOT = 'var/evidence/rollout'
 DEFAULT_STATUS = 'green'
 _STATUS_CHOICES = {'green', 'yellow', 'red'}
 
@@ -260,7 +260,8 @@ def _render_handoff(payload: dict, args: SimpleNamespace) -> str:
             '',
             '## Rollback Hint',
             '',
-            args.handoff_rollback_hint.strip() or 'Revert the current step commit and resume from previous checkpoint.',
+            args.handoff_rollback_hint.strip()
+            or 'Revert the current step commit and resume from previous checkpoint.',
             '',
         ]
     )
@@ -270,7 +271,7 @@ def _render_handoff(payload: dict, args: SimpleNamespace) -> str:
 def _resolve_owner() -> str:
     """Resolve owner from environment with stable fallback."""
     for key in ('AGENT_ID', 'USERNAME', 'USER'):
-        raw = (str((os.environ.get(key) or '')).strip())
+        raw = str((os.environ.get(key) or '')).strip()
         if raw:
             return raw
     return 'unknown'

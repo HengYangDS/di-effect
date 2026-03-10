@@ -16,8 +16,8 @@ Guarantee recoverable execution when work moves across separate chat sessions, o
 
 ## Required Artifacts
 
-- `var/state/rollout/checkpoints/` for structured checkpoint snapshots.
-- `var/state/rollout/handoffs/` for concise human-readable handoff records.
+- `var/evidence/rollout/checkpoints/` for structured checkpoint snapshots.
+- `var/evidence/rollout/handoffs/` for concise human-readable handoff records.
 - OpenSpec references for every accepted design or scope change.
 
 ---

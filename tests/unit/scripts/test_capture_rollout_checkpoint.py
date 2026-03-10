@@ -37,7 +37,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
         handoff_last_step='Published doc-first baseline',
         handoff_rollback_hint='Revert previous commit if provider bootstrap fails.',
         write_handoff=True,
-        output_root='var/state/rollout',
+        output_root='var/evidence/rollout',
     )
     code = module._run(args)  # noqa: SLF001
     assert code == 0
@@ -45,7 +45,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
     checkpoint_path = (
         tmp_path
         / 'var'
-        / 'state'
+        / 'evidence'
         / 'rollout'
         / 'checkpoints'
         / '20260308T120000Z-provider-readiness.json'
@@ -59,7 +59,12 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
     ]
 
     handoff_path = (
-        tmp_path / 'var' / 'state' / 'rollout' / 'handoffs' / '20260308T120000Z-provider-readiness.md'
+        tmp_path
+        / 'var'
+        / 'evidence'
+        / 'rollout'
+        / 'handoffs'
+        / '20260308T120000Z-provider-readiness.md'
     )
     assert handoff_path.exists()
     handoff_text = handoff_path.read_text(encoding='utf-8')
@@ -83,7 +88,7 @@ def test_run_rejects_invalid_status():
         handoff_last_step='',
         handoff_rollback_hint='',
         write_handoff=False,
-        output_root='var/state/rollout',
+        output_root='var/evidence/rollout',
     )
     with pytest.raises(typer.BadParameter, match='status must be one of'):
         module._run(args)  # noqa: SLF001

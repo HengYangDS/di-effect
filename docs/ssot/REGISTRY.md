@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-03-10
+- **Last Updated**: 2026-03-11
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -790,6 +790,7 @@ Rules:
 | DOC-PLAN-047 | planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md                                | Spec     | Active | Semantic unattended stage orchestration protocol             |
 | DOC-PLAN-054 | planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md                      | Plan     | Active | Canonical topology and destructive cutover contract          |
 | DOC-PLAN-055 | planning/02/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md                               | Plan     | Active | OpenSpec inventory baseline and deterministic cutover matrix |
+| DOC-PLAN-056 | planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md                    | Plan     | Active | Operational closeout pilot checklist and dry-run protocol    |
 
 ---
 
@@ -797,6 +798,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 4.9     | 2026-03-11 | Register operational closeout pilot checklist and dry-run protocol under planning/02.                                 |
 | 4.8     | 2026-03-10 | Register OpenSpec inventory and cutover matrix for canonical path migration batches and execution tracking.           |
 | 4.7     | 2026-03-10 | Add information architecture canonicalization plan for OpenSpec/docs cutover and no-legacy-residue execution.         |
 | 4.6     | 2026-03-10 | Register agentic toolchain runtime stack and dockerized external tool image contract.                                 |

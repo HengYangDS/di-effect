@@ -240,7 +240,7 @@ Replicate this operating model across internal repositories by parameterization 
 | `MCP_PROFILE_PRIMARY`   | Default MCP profile                  | `gitlab-first`            |
 | `RUNTIME_CRITICAL_MODE` | Critical-lane runtime policy         | `docker-first`            |
 | `SPEC_SURFACE_ROOT`     | Design-governance root               | `specs/changes/decisions` |
-| `EVIDENCE_ROOT`         | Checkpoint and handoff artifact root | `var/state/rollout`       |
+| `EVIDENCE_ROOT`         | Checkpoint and handoff artifact root | `var/evidence/rollout`    |
 
 Replication invariant:
 

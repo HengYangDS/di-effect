@@ -54,8 +54,8 @@ python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/t
 
 - Run report: `var/artifacts/autonomy/cutover_stage_rollout_report.json`
 - Drift sync report: `var/artifacts/specfact/drift_issue_sync.json`
-- Stage checkpoints: `var/state/rollout/checkpoints/*.json`
-- Stage handoffs: `var/state/rollout/handoffs/*.md`
+- Stage checkpoints: `var/evidence/rollout/checkpoints/*.json`
+- Stage handoffs: `var/evidence/rollout/handoffs/*.md`
 
 Every stage is invalid if checkpoint or handoff for that stage is missing.
 

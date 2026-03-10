@@ -712,7 +712,16 @@ def _first_sentence(text: str) -> str:
 
 
 def _is_sentence_boundary(text: str, idx: int, length: int) -> bool:
-    """Return whether punctuation at idx ends a sentence."""
+    """Return whether punctuation at ``idx`` ends a sentence.
+
+    Args:
+        text (str): Source text.
+        idx (int): Punctuation index in ``text``.
+        length (int): Cached ``len(text)`` for boundary checks.
+
+    Returns:
+        bool: True when the punctuation should terminate the first sentence.
+    """
     if idx >= length - 1:
         return True
     next_char = text[idx + 1]

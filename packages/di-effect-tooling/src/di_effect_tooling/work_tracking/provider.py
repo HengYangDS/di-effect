@@ -205,7 +205,14 @@ def _missing_env_names(
 
 
 def _is_missing_env_value(raw: Optional[str]) -> bool:
-    """Return whether an env value is effectively missing."""
+    """Return whether an env value is effectively missing.
+
+    Args:
+        raw (Optional[str]): Candidate raw env value.
+
+    Returns:
+        bool: True when the value is empty or a placeholder token.
+    """
     if raw is None:
         return True
     value = raw.strip()

@@ -54,7 +54,7 @@ Checkpoint: <checkpoint-id>
 
 ## Usage Rules
 
-- Store each checkpoint under `var/state/rollout/checkpoints/`.
+- Store each checkpoint under `var/evidence/rollout/checkpoints/`.
 - Use UTC timestamps only.
 - Keep one checkpoint file per state transition.
 - Never overwrite prior checkpoints.

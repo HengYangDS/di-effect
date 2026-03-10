@@ -40,7 +40,7 @@ _DEFAULTS = SimpleNamespace(
     fail_fast=True,
     capture_checkpoints=True,
     report_path='var/artifacts/autonomy/cutover_stage_rollout_report.json',
-    checkpoint_output_root='var/state/rollout',
+    checkpoint_output_root='var/evidence/rollout',
     env_file='.config/env/tools/.env.tools.local',
     no_env_file=False,
 )
