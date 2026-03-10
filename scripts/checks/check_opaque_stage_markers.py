@@ -21,7 +21,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-TARGET_FILES = (
+TARGET_PATHS = (
     '.config/tooling/repo/work_tracking.toml',
     'decisions/README.md',
     'docs/ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md',
@@ -33,12 +33,8 @@ TARGET_FILES = (
     'docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md',
     'docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md',
     'docs/ssot/planning/01/01_IR_EXECUTION_PLAN.md',
-    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1.md',
-    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md',
-    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN.md',
-    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN.md',
-    'docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
-    'docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md',
+    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN',
+    'docs/ssot/planning/02',
 )
 FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (
     (
@@ -58,14 +54,12 @@ FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (
 
 def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> List[str]:
     """Collect opaque stage marker violations in active governance files."""
-    selected_targets = tuple(targets or TARGET_FILES)
-    issues: List[str] = []
+    selected_targets = tuple(targets or TARGET_PATHS)
+    resolved_targets, missing_targets = _resolve_target_files(root, selected_targets)
+    issues: List[str] = list(missing_targets)
     compiled = [(re.compile(pattern), guidance) for pattern, guidance in FORBIDDEN_PATTERNS]
-    for rel in selected_targets:
+    for rel in resolved_targets:
         path = root / rel
-        if not path.is_file():
-            issues.append('missing target file: {0}'.format(rel))
-            continue
         text = read_text(path, encoding='utf-8-sig')
         for line_no, line in enumerate(text.splitlines(), 1):
             captured_spans: List[Tuple[int, int]] = []
@@ -86,13 +80,31 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
     return issues
 
 
+def _resolve_target_files(root: Path, targets: Sequence[str]) -> Tuple[List[str], List[str]]:
+    """Expand mixed file/directory targets into markdown file paths."""
+    resolved: List[str] = []
+    missing: List[str] = []
+    for rel in targets:
+        path = root / rel
+        if path.is_file():
+            resolved.append(path.relative_to(root).as_posix())
+            continue
+        if path.is_dir():
+            md_files = sorted(path.rglob('*.md'))
+            if not md_files:
+                missing.append('missing markdown files under target directory: {0}'.format(rel))
+                continue
+            resolved.extend(file_path.relative_to(root).as_posix() for file_path in md_files)
+            continue
+        missing.append('missing target path: {0}'.format(rel))
+    unique_resolved = sorted(set(resolved))
+    return unique_resolved, missing
+
+
 def _overlaps_any(span: Tuple[int, int], captured: Sequence[Tuple[int, int]]) -> bool:
     """Return whether one match span overlaps any previously captured span."""
     left, right = span
-    for old_left, old_right in captured:
-        if left < old_right and right > old_left:
-            return True
-    return False
+    return any(left < old_right and right > old_left for old_left, old_right in captured)
 
 
 # ============================================================================

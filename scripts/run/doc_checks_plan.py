@@ -40,6 +40,7 @@ MARKDOWN_MATH_FORMULAS = 'scripts.checks.check_markdown_math_formulas'
 MARKDOWN_STRUCTURE = 'scripts.checks.check_markdown_structure'
 MARKDOWN_NATIVE = 'scripts.checks.check_doc_native_markdown'
 DOC_MODULES = 'scripts.checks.check_doc_modules'
+OPAQUE_STAGE_MARKERS = 'scripts.checks.check_opaque_stage_markers'
 MARKDOWN_LINT = 'scripts.checks.check_markdown_lint'
 DOC_FRESHNESS = 'scripts.checks.check_doc_freshness'
 DOC_AUTO_BLOCKS = 'scripts.maintenance.update_doc_auto_blocks'
@@ -250,6 +251,10 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
         _make_step(
             'Check doc module commands',
             build_module_command(DOC_MODULES, *suffix),
+        ),
+        _make_step(
+            'Check opaque stage markers',
+            build_module_command(OPAQUE_STAGE_MARKERS),
         ),
         _make_step(
             'Check markdown lint',
