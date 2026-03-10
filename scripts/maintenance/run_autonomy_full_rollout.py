@@ -148,6 +148,17 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         '-T',
         'runtime',
     ]
+    compose_exec_gate_ci = [
+        'docker',
+        'compose',
+        '--project-name',
+        _AUTONOMY_PROJECT_NAME,
+        '-f',
+        _AUTONOMY_COMPOSE_FILE,
+        'exec',
+        '-T',
+        'gate-ci',
+    ]
     runtime_matrix_command = (
         [*compose_exec_runtime, 'autonomy-ci-emulators', 'check']
         if fast
@@ -164,7 +175,8 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
     tox_matrix_command = [*compose_exec_runtime, 'python', '-m', 'tox', '-av']
     ci_parity_pipeline = (
         [
-            python,
+            *compose_exec_gate_ci,
+            'python',
             '-m',
             'scripts.run.run_ci_pipeline',
             '--mode',
@@ -174,7 +186,8 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         ]
         if fast
         else [
-            python,
+            *compose_exec_gate_ci,
+            'python',
             '-m',
             'scripts.run.run_ci_pipeline',
             '--mode',

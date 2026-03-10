@@ -41,11 +41,11 @@ WORK_TRACKING_POLICY_ENV = 'DI_EFFECT_WORK_TRACKING_POLICY_PATH'
 WORK_TRACKING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/work_tracking.toml')
 WORK_TRACKING_POLICY_PATH = WORK_TRACKING_POLICY_DEFAULT_PATH.as_posix()
 
-WORK_TRACKING_DEFAULT_PROVIDER: object
-WORK_TRACKING_ALLOWED_PROVIDERS: object
-WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER: object
-WORK_TRACKING_SINGLE_MASTER_PROVIDER: object
-WORK_TRACKING_ADAPTER_ONLY_PROVIDERS: object
+WORK_TRACKING_DEFAULT_PROVIDER: str = ''
+WORK_TRACKING_ALLOWED_PROVIDERS: Tuple[str, ...] = ()
+WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER: Dict[str, Tuple[str, ...]] = {}
+WORK_TRACKING_SINGLE_MASTER_PROVIDER: str = ''
+WORK_TRACKING_ADAPTER_ONLY_PROVIDERS: Tuple[str, ...] = ()
 
 # ============================================================================
 # Public API
@@ -188,22 +188,18 @@ def _as_required_env_mapping(
     for provider_name in allowed:
         values = raw.get(provider_name, [])
         if not isinstance(values, list):
-            raise TypeError(
-                'Expected providers.required_env.{0} list, got {1}'.format(
-                    provider_name,
-                    type(values).__name__,
-                )
+            message = (
+                f'Expected providers.required_env.{provider_name} list, got {type(values).__name__}'
             )
+            raise TypeError(message)
         env_names = []
         for index, item in enumerate(values):
             if not isinstance(item, str):
-                raise TypeError(
-                    'Expected providers.required_env.{0}[{1}] str, got {2}'.format(
-                        provider_name,
-                        index,
-                        type(item).__name__,
-                    )
+                message = (
+                    f'Expected providers.required_env.{provider_name}[{index}] str, '
+                    f'got {type(item).__name__}'
                 )
+                raise TypeError(message)
             token = item.strip()
             if token and token not in env_names:
                 env_names.append(token)
@@ -232,39 +228,35 @@ def _apply_payload(payload: dict) -> None:
     allowed = _as_name_tuple(providers['allowed'], key='providers.allowed')
     default_provider = _as_lower_name(defaults['provider'], key='defaults.provider')
     if default_provider not in allowed:
-        raise ValueError(
-            'defaults.provider must be in providers.allowed: {0}'.format(default_provider)
-        )
+        message = f'defaults.provider must be in providers.allowed: {default_provider}'
+        raise ValueError(message)
     control_plane_raw = payload.get('control_plane', {})
     if not isinstance(control_plane_raw, dict):
-        raise TypeError(
-            'Expected control_plane table, got {0}'.format(type(control_plane_raw).__name__)
-        )
+        message = f'Expected control_plane table, got {type(control_plane_raw).__name__}'
+        raise TypeError(message)
     single_master = _as_lower_name(
         control_plane_raw.get('single_master', default_provider),
         key='control_plane.single_master',
     )
     if single_master not in allowed:
-        raise ValueError(
-            'control_plane.single_master must be in providers.allowed: {0}'.format(single_master)
-        )
+        message = f'control_plane.single_master must be in providers.allowed: {single_master}'
+        raise ValueError(message)
     adapter_only = _as_optional_name_tuple(
         control_plane_raw.get('adapter_only', []),
         key='control_plane.adapter_only',
     )
     for provider_name in adapter_only:
         if provider_name not in allowed:
-            raise ValueError(
-                'control_plane.adapter_only provider must be in providers.allowed: {0}'.format(
-                    provider_name
-                )
+            message = (
+                f'control_plane.adapter_only provider must be in providers.allowed: {provider_name}'
             )
+            raise ValueError(message)
         if provider_name == single_master:
-            raise ValueError(
-                'control_plane.adapter_only must not include single master provider: {0}'.format(
-                    provider_name
-                )
+            message = (
+                'control_plane.adapter_only must not include single master provider: '
+                f'{provider_name}'
             )
+            raise ValueError(message)
     required_env = _as_required_env_mapping(providers['required_env'], allowed=allowed)
     WORK_TRACKING_DEFAULT_PROVIDER = default_provider
     WORK_TRACKING_ALLOWED_PROVIDERS = allowed

@@ -17,11 +17,11 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_tooling.repo.work_tracking_policy import is_adapter_only_provider
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ALLOWED_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PROVIDER
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
+from di_effect_tooling.repo.work_tracking_policy import is_adapter_only_provider
 from di_effect_tooling.repo.work_tracking_policy import required_env_for_provider
+from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 
 # ============================================================================
 # Exports
@@ -33,6 +33,10 @@ __all__ = [
     'resolve_work_provider_status',
     'resolve_work_provider_summary',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 _PLACEHOLDER_ENV_TOKENS: Tuple[str, ...] = (
     '__SET_ME__',
@@ -161,14 +165,17 @@ def resolve_control_plane_lock_status(
             'provider={0} is adapter-only; enable adapter mode explicitly'.format(provider_name)
         )
 
-    if enforce_single_master and provider_name != master_name:
-        if not (adapter_only and allow_adapter_mode):
-            violations.append(
-                'provider must match single-master authority: expected={0} got={1}'.format(
-                    master_name,
-                    provider_name,
-                )
+    if (
+        enforce_single_master
+        and provider_name != master_name
+        and not (adapter_only and allow_adapter_mode)
+    ):
+        violations.append(
+            'provider must match single-master authority: expected={0} got={1}'.format(
+                master_name,
+                provider_name,
             )
+        )
 
     payload['enforce_single_master'] = enforce_single_master
     payload['allow_adapter_mode'] = allow_adapter_mode

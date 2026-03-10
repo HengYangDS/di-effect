@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
