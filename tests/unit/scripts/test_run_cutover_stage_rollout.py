@@ -67,6 +67,7 @@ def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
         row for row in commands if row['label'] == 'legacy selector residue gate'
     )
     opaque_stage = next(row for row in commands if row['label'] == 'opaque stage marker gate')
+    auto_blocks = next(row for row in commands if row['label'] == 'doc auto-block sync lane')
     assert '--full-scope' in legacy['command']
     assert '--exclude-tests' in legacy['command']
     assert legacy_selector['command'] == [
@@ -78,6 +79,11 @@ def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
         run_cutover_stage_rollout.sys.executable,
         '-m',
         'scripts.checks.check_opaque_stage_markers',
+    ]
+    assert auto_blocks['command'] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.maintenance.update_doc_auto_blocks',
     ]
 
 

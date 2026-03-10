@@ -58,6 +58,8 @@ cohesive policy:
 - Added dedicated provider/adapter contract sentinel:
   `python -m scripts.checks.check_work_tracking_provider_contract`.
 - Added provider contract completeness step under `provider_readiness` in the cutover rollout lane.
+- Added `doc auto-block sync lane` under `operational_closeout` so final docs-fast gate runs on
+  up-to-date auto blocks.
 - Added unit coverage for provider contract semantics and rollout stage command composition.
 - Added missing YouTrack provider required keys to `.env.tools.example` so readiness contracts are
   self-documented and reproducible.

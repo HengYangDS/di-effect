@@ -363,6 +363,11 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         },
         {
             'stage': 'operational_closeout',
+            'label': 'doc auto-block sync lane',
+            'command': [python, '-m', 'scripts.maintenance.update_doc_auto_blocks'],
+        },
+        {
+            'stage': 'operational_closeout',
             'label': 'docs fast lane',
             'command': [python, '-m', 'scripts.run.run_doc_checks_fast'],
         },
