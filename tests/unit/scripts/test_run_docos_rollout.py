@@ -50,3 +50,60 @@ def test_batch_02_control_plane_uses_filesystem_source(monkeypatch, tmp_path: Pa
     assert captured['command'][source_idx + 1] == 'filesystem'
     assert '--prune' in captured['command']
     assert '--check' in captured['command']
+
+
+def test_batch_04_quality_runs_strict_contract_precheck(monkeypatch, tmp_path: Path):
+    captured = []
+
+    def fake_run_command(command, *, cwd):  # noqa: ANN001
+        captured.append((command, cwd))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(run_docos_rollout, 'run_command', fake_run_command)
+    context = {
+        'root': tmp_path,
+        'contracts_warn_only': True,
+        'uniqueness_warn_only': True,
+        'uniqueness_threshold': 0.95,
+        'contracts_strict_paths': ['docs/ssot/planning/02'],
+    }
+    code = run_docos_rollout._batch_04_quality(context)  # noqa: SLF001
+    assert code == 0
+    assert len(captured) == 3
+    strict_contracts = captured[0][0]
+    global_contracts = captured[1][0]
+    uniqueness = captured[2][0]
+    assert captured[0][1] == tmp_path
+    assert 'scripts.checks.check_doc_contracts' in ' '.join(strict_contracts)
+    assert 'docs/ssot/planning/02' in strict_contracts
+    assert '--warn-only' not in strict_contracts
+    assert 'scripts.checks.check_doc_contracts' in ' '.join(global_contracts)
+    assert '--warn-only' in global_contracts
+    assert 'scripts.checks.check_doc_uniqueness' in ' '.join(uniqueness)
+    assert '--warn-only' in uniqueness
+
+
+def test_batch_04_quality_skips_strict_precheck_when_contracts_fail_mode(
+    monkeypatch,
+    tmp_path: Path,
+):
+    captured = []
+
+    def fake_run_command(command, *, cwd):  # noqa: ANN001
+        captured.append((command, cwd))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(run_docos_rollout, 'run_command', fake_run_command)
+    context = {
+        'root': tmp_path,
+        'contracts_warn_only': False,
+        'uniqueness_warn_only': True,
+        'uniqueness_threshold': 0.95,
+        'contracts_strict_paths': ['docs/ssot/planning/02'],
+    }
+    code = run_docos_rollout._batch_04_quality(context)  # noqa: SLF001
+    assert code == 0
+    assert len(captured) == 2
+    global_contracts = captured[0][0]
+    assert 'scripts.checks.check_doc_contracts' in ' '.join(global_contracts)
+    assert '--warn-only' not in global_contracts

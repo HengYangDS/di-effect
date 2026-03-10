@@ -1,7 +1,7 @@
 # Unattended Execution Full Roadmap
 
 - **Status**: Active
-- **Last Updated**: 2026-03-09
+- **Last Updated**: 2026-03-10
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -17,16 +17,16 @@ evidence at each stage boundary.
 
 ## Stage Ledger
 
-| Stage ID               | Objective                                  | Mandatory Outputs                                                        | Exit Gate                                |
-| ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------- |
-| `baseline_alignment`   | OpenSpec and planning baseline convergence | Finalized spec/decision/change docs, registry sync                       | OpenSpec and registry checks pass        |
-| `provider_readiness`   | Provider boundary productionization        | Provider-ready bootstrap/workflow, profile-provider validation           | Provider tests and MCP gate checks pass  |
-| `authority_lock`       | GitLab-first control-plane lock            | Task flows resolved through provider layer                               | No dual-master task source detected      |
-| `runtime_enforcement`  | Docker-first runtime lock                  | Gate-critical and release-critical flows on Docker path                  | Local bypass blocked for critical flows  |
-| `docs_governance`      | SpecKitty and docs orchestration readiness | Work package templates, package-level evidence, filesystem registry sync | Package isolation and docs checks pass   |
-| `drift_control`        | SpecFact drift governance activation       | Drift report pipeline and remediation loop                               | Drift backlog process is automated       |
-| `legacy_erasure`       | Legacy sentinel hard cleanup               | Legacy path/term/command removal report                                  | Zero unresolved legacy sentinel findings |
-| `operational_closeout` | Full-picture operational close             | Final governance report and runbook closeout                             | End-to-end pilot epics complete          |
+| Stage ID               | Objective                                  | Mandatory Outputs                                                         | Exit Gate                                |
+| ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------- |
+| `baseline_alignment`   | OpenSpec and planning baseline convergence | Finalized spec/decision/change docs, registry sync                        | OpenSpec and registry checks pass        |
+| `provider_readiness`   | Provider boundary productionization        | Provider-ready bootstrap/workflow, profile-provider validation            | Provider tests and MCP gate checks pass  |
+| `authority_lock`       | GitLab-first control-plane lock            | Task flows resolved through provider layer                                | No dual-master task source detected      |
+| `runtime_enforcement`  | Docker-first runtime lock                  | Gate-critical and release-critical flows on Docker path                   | Local bypass blocked for critical flows  |
+| `docs_governance`      | SpecKitty and docs orchestration readiness | Work package templates, package-level evidence, filesystem registry sync  | Package isolation and docs checks pass   |
+| `drift_control`        | SpecFact drift governance activation       | Drift report pipeline, GitLab ownership sync report, and remediation loop | Drift backlog process is automated       |
+| `legacy_erasure`       | Legacy sentinel hard cleanup               | Legacy path/term/command removal report                                   | Zero unresolved legacy sentinel findings |
+| `operational_closeout` | Full-picture operational close             | Final governance report and runbook closeout                              | End-to-end pilot epics complete          |
 
 ---
 
@@ -38,6 +38,7 @@ evidence at each stage boundary.
 - Full orchestration: [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
 - Full-picture stream contract: [Enterprise Agentic Master Execution Plan](07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md)
 - Tool runtime substrate: [Agentic Toolchain Runtime Stack](08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md)
+- Closeout pilot checklist: [Operational Closeout Pilot Checklist And Dry-Run](15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md)
 
 ---
 
@@ -65,6 +66,7 @@ python scripts/run/run_work_tracking_provider.py --provider gitlab --require-rea
 python -m scripts.checks.check_work_tracking_provider_contract
 python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab
 python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
+python -m scripts.maintenance.sync_specfact_drift_gitlab
 python scripts/ops/capture_rollout_checkpoint.py --stage <stage-id> --next-action "<next-action>"
 python -m scripts.maintenance.run_cutover_stage_rollout --fast --env-file .config/env/tools/.env.tools.local
 ```

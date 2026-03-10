@@ -112,6 +112,7 @@ def run(  # noqa: PLR0913
         contracts_warn_only=contracts_warn_only,
         uniqueness_warn_only=uniqueness_warn_only,
         uniqueness_threshold=uniqueness_threshold,
+        contracts_strict_paths=[],
     )
     apply_cli_options(
         ctx,
@@ -157,6 +158,7 @@ def _run(args: SimpleNamespace) -> int:
         'contracts_warn_only': args.contracts_warn_only,
         'uniqueness_warn_only': args.uniqueness_warn_only,
         'uniqueness_threshold': args.uniqueness_threshold,
+        'contracts_strict_paths': args.contracts_strict_paths,
     }
     handlers = _batch_handlers()
     failures: List[str] = []
@@ -209,8 +211,24 @@ def _merge_defaults(args: SimpleNamespace, root: Path) -> None:
         args.uniqueness_threshold = float(
             checks.get('uniqueness_threshold', args.uniqueness_threshold)
         )
+    if not args.contracts_strict_paths:
+        args.contracts_strict_paths = _coerce_string_list(
+            checks.get('contracts_strict_paths', args.contracts_strict_paths)
+        )
     if args.report_root == DEFAULT_REPORT_ROOT:
         args.report_root = str(reports.get('root', args.report_root))
+
+
+def _coerce_string_list(value: object) -> List[str]:
+    """Return a normalized list of non-empty strings."""
+    if not isinstance(value, list):
+        return []
+    items: List[str] = []
+    for item in value:
+        text = str(item).strip()
+        if text:
+            items.append(text)
+    return items
 
 
 def _select_batches(start: str, end: str) -> List[str]:
@@ -326,6 +344,19 @@ def _batch_03_scaffold(context: dict) -> int:
 def _batch_04_quality(context: dict) -> int:
     """Run DocOS quality checks for contracts and uniqueness."""
     root = context['root']
+    strict_paths = _coerce_string_list(context.get('contracts_strict_paths', []))
+    contracts_warn_only = bool(context.get('contracts_warn_only', True))
+    if contracts_warn_only and strict_paths:
+        strict_contracts = build_module_command(
+            'scripts.checks.check_doc_contracts',
+            '--root',
+            'docs',
+        )
+        strict_contracts.extend(strict_paths)
+        code = run_command(strict_contracts, cwd=root).returncode
+        if code != 0:
+            return code
+
     contracts = build_module_command('scripts.checks.check_doc_contracts', '--root', 'docs')
     uniqueness = build_module_command(
         'scripts.checks.check_doc_uniqueness',
@@ -334,7 +365,7 @@ def _batch_04_quality(context: dict) -> int:
         '--threshold',
         str(context.get('uniqueness_threshold', 0.95)),
     )
-    if context.get('contracts_warn_only', True):
+    if contracts_warn_only:
         contracts.append('--warn-only')
     if context.get('uniqueness_warn_only', True):
         uniqueness.append('--warn-only')

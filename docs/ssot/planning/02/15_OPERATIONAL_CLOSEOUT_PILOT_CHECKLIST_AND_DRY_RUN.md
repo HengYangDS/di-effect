@@ -1,0 +1,82 @@
+# Operational Closeout Pilot Checklist And Dry-Run
+
+- **Status**: Active
+- **Last Updated**: 2026-03-10
+- **Reference map**: [Planning Index](../README.md)
+- **Back**: [Enterprise Cutover Planning](README.md)
+- **Owner**: Architecture Committee
+
+---
+
+## Purpose
+
+Define one deterministic pilot closeout checklist for the `operational_closeout` stage, including
+required dry-run commands, expected evidence outputs, and rollback actions.
+
+---
+
+## Scope
+
+- Covers the final pilot closure path for human plus multi-agent execution.
+- Uses GitLab-first work tracking and Docker-first runtime boundaries.
+- Keeps IDE neutrality: JetBrains and VSCode operators follow the same checklist.
+
+---
+
+## Preconditions
+
+- Branch is synchronized with remote and has no unintended dirty files.
+- Provider boundary is ready:
+  - `DI_EFFECT_GITLAB_URL`
+  - `DI_EFFECT_GITLAB_TOKEN`
+  - `DI_EFFECT_GITLAB_PROJECT_ID`
+- Optional SpecFact drift pipeline:
+  - if `DI_EFFECT_SPECFACT_REQUIRED=true`, drift report must exist at
+    `var/artifacts/specfact/drift_report.json`.
+- Rollout env overlay is available: `.config/env/tools/.env.tools.local`.
+
+---
+
+## Pilot Checklist
+
+| Step  | Objective                                | Command                                                                                                                                           | Evidence                                                         |
+| ----- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| PC-01 | Provider and authority readiness         | `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready --mcp-profile gitlab-first`                                   | provider readiness output                                        |
+| PC-02 | Cutover stage dry-run orchestration      | `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --env-file .config/env/tools/.env.tools.local` | `var/artifacts/autonomy/cutover_stage_rollout_report.json`       |
+| PC-03 | Drift remediation ownership sync dry-run | `python -m scripts.maintenance.sync_specfact_drift_gitlab`                                                                                        | `var/artifacts/specfact/drift_issue_sync.json`                   |
+| PC-04 | Docs closeout baseline                   | `python -m scripts.run.run_doc_checks_fast`                                                                                                       | doc checks output and policy inventory snapshot                  |
+| PC-05 | Final checkpoint capture                 | `python scripts/ops/capture_rollout_checkpoint.py --stage operational_closeout --status green --next-action "prepare closeout merge"`             | `var/state/rollout/checkpoints/` + `var/state/rollout/handoffs/` |
+
+---
+
+## Evidence Contract
+
+Operational closeout pilot is valid only when all required artifacts exist:
+
+- `var/artifacts/autonomy/cutover_stage_rollout_report.json`
+- `var/artifacts/specfact/drift_issue_sync.json`
+- `var/state/rollout/checkpoints/operational_closeout.json`
+- `var/state/rollout/handoffs/operational_closeout.md`
+
+---
+
+## Rollback Policy
+
+If any mandatory step fails:
+
+1. Stop rollout progression at current stage.
+1. Restore from latest valid checkpoint under `var/state/rollout/checkpoints/`.
+1. Resolve gate violations, rerun failed step, and regenerate evidence.
+
+No compatibility fallback path is accepted for pilot closure.
+
+---
+
+## Completion Definition
+
+The pilot is complete only when:
+
+- all checklist steps are green;
+- drift sync has owner and SLA mapping output;
+- no legacy residue gates fail in cutover report;
+- handoff artifacts contain exact next action for the release workflow.

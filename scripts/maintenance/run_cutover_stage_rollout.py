@@ -240,6 +240,13 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
     }
     if fast:
         docs_governance_step['expected_exit_codes'] = [0, 1]
+    drift_sync_step: Dict[str, object] = {
+        'stage': 'drift_control',
+        'label': 'specfact drift issue sync lane',
+        'command': [python, '-m', 'scripts.maintenance.sync_specfact_drift_gitlab'],
+    }
+    if fast:
+        drift_sync_step['expected_exit_codes'] = [0, 1]
     legacy_marker_step = [
         python,
         '-m',
@@ -336,6 +343,7 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             'label': 'policy ssot guard gate',
             'command': [python, '-m', 'scripts.checks.check_policy_ssot_guard'],
         },
+        drift_sync_step,
         {
             'stage': 'legacy_erasure',
             'label': 'legacy marker gate',

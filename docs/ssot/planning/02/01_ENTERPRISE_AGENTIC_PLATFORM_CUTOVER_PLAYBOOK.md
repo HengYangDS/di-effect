@@ -1,7 +1,7 @@
 # Enterprise Agentic Platform Cutover Playbook
 
 - **Status**: Active
-- **Last Updated**: 2026-03-09
+- **Last Updated**: 2026-03-10
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -70,6 +70,7 @@ Define the complete implementation route for a Docker-first, GitLab-first, IDE-a
 - [Authority Lock GitLab Single-Master Plan](10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md)
 - [Provider-Authority Acceptance Gate Catalog](11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md)
 - [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
+- [Operational Closeout Pilot Checklist And Dry-Run](15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md)
 
 ---
 
