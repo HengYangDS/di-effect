@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
 from scripts.generate import generate_governance_mapping as module
 
 # ============================================================================
@@ -55,3 +57,35 @@ def test_render_markdown_includes_policy_matrix():
         }
     )
     assert '| `doc_metrics.toml` | doc metrics policy | 2 | yes | yes | ok |' in markdown
+
+
+def test_format_markdown_output_uses_repo_profile(monkeypatch):
+    root = Path('/repo')
+    captured = {}
+
+    def _resolve(path: Path):  # noqa: ANN202
+        captured['resolve'] = path
+        return path / '.config/lint/markdown'
+
+    def _format(path: Path, content: str, *, config_dir: Path):  # noqa: ANN202
+        captured['path'] = path
+        captured['content'] = content
+        captured['config_dir'] = config_dir
+        return 'formatted\n'
+
+    monkeypatch.setattr(module, 'resolve_mdformat_config_dir', _resolve)
+    monkeypatch.setattr(module, 'format_markdown', _format)
+
+    result = module._format_markdown_output(  # noqa: SLF001
+        'raw\n',
+        root=root,
+        output_md=Path('docs/_generated/governance_mapping.md'),
+    )
+
+    assert result == 'formatted\n'
+    assert captured == {
+        'resolve': root,
+        'path': root / 'docs/_generated/governance_mapping.md',
+        'content': 'raw\n',
+        'config_dir': root / '.config/lint/markdown',
+    }

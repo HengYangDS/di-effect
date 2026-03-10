@@ -22,6 +22,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.mdformat import format_markdown
+from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_DIR
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_REQUIRED_FILES
@@ -405,11 +407,19 @@ def _normalize_table_separator_cell(cell: str) -> Optional[str]:
     return '---'
 
 
+def _format_markdown_output(markdown: str, *, root: Path, output_md: Path) -> str:
+    """Format generated markdown with repository mdformat profile."""
+    config_dir = resolve_mdformat_config_dir(root)
+    path = output_md if output_md.is_absolute() else (root / output_md)
+    return format_markdown(path, markdown, config_dir=config_dir)
+
+
 def _run(args: SimpleNamespace) -> int:
     """Execute governance mapping generation/check workflow."""
     root = repo_root()
     payload = _build_payload(root)
     markdown = _render_markdown(payload)
+    markdown = _format_markdown_output(markdown, root=root, output_md=args.output_md)
     if bool(args.check):
         return _check_artifacts(
             payload=payload,
