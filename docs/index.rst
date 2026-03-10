@@ -28,7 +28,7 @@ Quick Start Paths
 
    README
    QUICKSTART
-   EXAMPLES
+   examples
    ARCHITECTURE
    CONTRIBUTING
 
@@ -75,3 +75,6 @@ Quick Start Paths
    :caption: All Docs
 
    _generated/all_docs
+   _generated/governance_mapping
+   _generated/quality_tooling_inventory
+   _generated/quality_tooling_inventory.host
