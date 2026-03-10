@@ -190,6 +190,8 @@ Release window:
 
 - Containerized tool runtime details and image composition are defined in
   `08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`.
+- Canonical repository information topology and destructive cutover sequence are defined in
+  `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md`.
 
 ---
 

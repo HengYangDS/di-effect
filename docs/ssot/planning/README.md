@@ -20,10 +20,13 @@
 - [Enterprise Agentic Full Picture Blueprint](02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md): Complete first-principles operating blueprint for OpenSpec-first and GitLab-first collaboration.
 - [Toolchain Integration and Replacement Matrix](02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md): Primary tool ownership and replacement triggers to avoid wheel reinvention.
 - [Unattended Execution Full Roadmap](02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md): End-to-end stage ledger and command baseline for unattended full cutover.
+- [Enterprise Agentic Master Execution Plan](02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md): Stream-level operating authority contract for human plus multi-agent execution.
+- [Agentic Toolchain Runtime Stack](02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md): Dockerized runtime substrate for OpenSpec, TaskMaster, SpecKitty, and optional SpecFact.
 - [Provider Readiness Boundary Productionization Plan](02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md): Execution contract for the `provider_readiness` stage.
 - [Authority Lock GitLab Single-Master Plan](02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md): Execution contract for the `authority_lock` stage.
 - [Provider-Authority Acceptance Gate Catalog](02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md): Unified gate catalog for provider and authority stages.
 - [Cutover Stage Orchestration Protocol](02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md): Unattended semantic stage runner contract.
+- [Information Architecture Canonicalization Plan](02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md): Canonical topology and destructive cutover plan for specs, decisions, changes, and docs.
 
 ---
 

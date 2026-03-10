@@ -27,3 +27,4 @@ This section defines the documentation-first cutover contract for enterprise hum
 - [Authority Lock GitLab Single-Master Plan](10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md)
 - [Provider-Authority Acceptance Gate Catalog](11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md)
 - [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
+- [Information Architecture Canonicalization Plan](13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md)

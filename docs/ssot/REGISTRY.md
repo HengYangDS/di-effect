@@ -788,6 +788,7 @@ Rules:
 | DOC-PLAN-045 | planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md                            | Plan     | Active | Authority-lock single-master control-plane contract         |
 | DOC-PLAN-046 | planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md                          | Plan     | Active | Unified provider-authority gate catalog and evidence rules  |
 | DOC-PLAN-047 | planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md                                | Spec     | Active | Semantic unattended stage orchestration protocol            |
+| DOC-PLAN-054 | planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md                      | Plan     | Active | Canonical topology and destructive cutover contract         |
 
 ---
 
@@ -795,6 +796,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 4.7     | 2026-03-10 | Add information architecture canonicalization plan for OpenSpec/docs cutover and no-legacy-residue execution.         |
 | 4.6     | 2026-03-10 | Register agentic toolchain runtime stack and dockerized external tool image contract.                                 |
 | 4.5     | 2026-03-10 | Add enterprise agentic master execution plan and register stream-level full-picture execution authority.              |
 | 4.4     | 2026-03-08 | Add provider-authority stage implementation plans and gate catalog under planning/02.                                 |
