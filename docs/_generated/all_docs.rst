@@ -960,11 +960,11 @@ All Docs
    ../ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP
    ../ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN
    ../ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK
+   ../ssot/planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN
+   ../ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN
+   ../ssot/planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG
+   ../ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL
    ../ssot/planning/02/README
-   ../ssot/planning/02/authority_lock_gitlab_single_master_plan
-   ../ssot/planning/02/cutover_stage_orchestration_protocol
-   ../ssot/planning/02/provider_authority_acceptance_gate_catalog
-   ../ssot/planning/02/provider_readiness_boundary_productionization_plan
    ../ssot/planning/README
    ../us-equity-stat-arb/US_EQUITY_STAT_ARB_EXECUTION_PLAN_CN
    ../us-equity-stat-arb/US_EQUITY_STAT_ARB_MASTER_DOC_CN
