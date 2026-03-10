@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import List
 
 from scripts.checks import check_spec_deltas as module
 
@@ -68,7 +69,7 @@ status: draft
 x
 """,
     )
-    captured: list[str] = []
+    captured: List[str] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -130,7 +131,7 @@ x
 x
 """,
     )
-    captured: list[str] = []
+    captured: List[str] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -192,7 +193,7 @@ x
 x
 """,
     )
-    captured: list[str] = []
+    captured: List[str] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(

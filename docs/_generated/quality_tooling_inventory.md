@@ -1,14 +1,14 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-08T11:58:35Z
-- Policy steps: 110
-- Policy tools: 105
+- Generated at (UTC): 2026-03-10T17:01:46Z
+- Policy steps: 114
+- Policy tools: 109
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
 - just recipes (quality): 94
 - just commands (quality): 204
 - lint config files: 23
-- uncovered check scripts: 12
+- uncovered check scripts: 17
 - uncovered run scripts: 22
 
 ---
@@ -17,9 +17,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          101 |              5 |
-| full      |          106 |             98 |
-| scheduled |          107 |            106 |
+| local     |          105 |              7 |
+| full      |          110 |            102 |
+| scheduled |          111 |            110 |
 
 ---
 
@@ -51,6 +51,7 @@
 | Check SSOT metadata                        | `scripts/checks/check_ssot_metadata.py`                     | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_ssot_metadata.py`                                                                                                                                                                |
 | Check Temporal runtime governance          | `scripts/checks/check_temporal_runtime_governance.py`       | `full,scheduled`       | `text`                                         | `python scripts/checks/check_temporal_runtime_governance.py`                                                                                                                                                  |
 | Check TypeVar imports                      | `scripts/checks/check_typevar_imports.py`                   | `full,scheduled`       | `core`                                         | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core`                                                                                                                   |
+| Check agentic workflow summary contract    | `scripts/checks/check_agentic_workflow_summary_contract.py` | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_agentic_workflow_summary_contract.py`                                                                                                                                            |
 | Check compact metric lines                 | `scripts/maintenance/normalize_markdown_compact_metrics.py` | `full,scheduled`       | `markdown`                                     | `python scripts/maintenance/normalize_markdown_compact_metrics.py --check`                                                                                                                                    |
 | Check compat imports                       | `scripts/checks/check_compat_imports.py`                    | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_compat_imports.py`                                                                                                                                                               |
 | Check compat public exports                | `scripts/checks/check_compat_public_api.py`                 | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_compat_public_api.py`                                                                                                                                                            |
@@ -82,6 +83,7 @@
 | Check markdown format (mdformat)           | `scripts.run.run_markdown_format`                           | `full,scheduled`       | `lint_config,markdown`                         | `python -m scripts.run.run_markdown_format --check --include-ssot`                                                                                                                                            |
 | Check markdown line breaks                 | `scripts/checks/check_markdown_line_breaks.py`              | `full,scheduled`       | `lint_config,markdown`                         | `python scripts/checks/check_markdown_line_breaks.py`                                                                                                                                                         |
 | Check markdown lint                        | `scripts/checks/check_markdown_lint.py`                     | `full,scheduled`       | `lint_config,markdown`                         | `python scripts/checks/check_markdown_lint.py`                                                                                                                                                                |
+| Check markdown math formulas               | `scripts/checks/check_markdown_math_formulas.py`            | `full,scheduled`       | `lint_config,markdown`                         | `python scripts/checks/check_markdown_math_formulas.py`                                                                                                                                                       |
 | Check markdown structure                   | `scripts/checks/check_markdown_structure.py`                | `full,scheduled`       | `lint_config,markdown`                         | `python scripts/checks/check_markdown_structure.py`                                                                                                                                                           |
 | Check module layout                        | `scripts/checks/check_module_layout.py`                     | `full,scheduled`       | `python`                                       | `python scripts/checks/check_module_layout.py`                                                                                                                                                                |
 | Check module layout                        | `scripts/checks/check_module_layout.py`                     | \`\`                   | `python`                                       | `python scripts/checks/check_module_layout.py --changed-only --base HEAD --head HEAD`                                                                                                                         |
@@ -124,9 +126,11 @@
 | Check tier dependencies                    | `scripts/checks/check_tier_dependencies.py`                 | `full,scheduled`       | `packages,planning`                            | `python scripts/checks/check_tier_dependencies.py`                                                                                                                                                            |
 | Check tooling lists                        | `scripts/sync/sync_tooling_lists.py`                        | `full,scheduled`       | `packages,pyproject`                           | `python scripts/sync/sync_tooling_lists.py --check`                                                                                                                                                           |
 | Check tools state                          | `scripts/checks/check_tools_state.py`                       | `full,scheduled`       | `config,tools`                                 | `python scripts/checks/check_tools_state.py`                                                                                                                                                                  |
+| Check tracked backup/residual artifacts    | `scripts/checks/check_no_backup_artifacts.py`               | `full,scheduled`       | `text`                                         | `python scripts/checks/check_no_backup_artifacts.py`                                                                                                                                                          |
 | Check ty baseline policy                   | `scripts/checks/check_ty_baseline.py`                       | `full,scheduled`       | `ty_baseline`                                  | `python scripts/checks/check_ty_baseline.py --changed-only --base HEAD --head HEAD`                                                                                                                           |
 | Check var layout                           | `scripts/checks/check_var_layout.py`                        | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_var_layout.py`                                                                                                                                                                   |
 | Check version history                      | `scripts/checks/check_version_history.py`                   | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_version_history.py`                                                                                                                                                              |
+| Check work-tracking control-plane lock     | `scripts/checks/check_work_tracking_control_plane_lock.py`  | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_work_tracking_control_plane_lock.py`                                                                                                                                             |
 | Export policy registry JSON                | `scripts/generate/export_policy_registry_json.py`           | `full,scheduled`       | `policy`                                       | `python scripts/generate/export_policy_registry_json.py`                                                                                                                                                      |
 | Generate compliance report                 | `scripts/run/run_compliance_report.py`                      | `full,scheduled`       | `text`                                         | `python scripts/run/run_compliance_report.py`                                                                                                                                                                 |
 | Generate format migration audit            | `scripts/maintenance/format_migration_audit.py`             | `full,scheduled`       | `text`                                         | `python scripts/maintenance/format_migration_audit.py`                                                                                                                                                        |
@@ -443,6 +447,7 @@
 
 ### checks/
 
+- `scripts/checks/check_agentic_toolchain_runtime.py`
 - `scripts/checks/check_commit_messages.py`
 - `scripts/checks/check_diff_coverage.py`
 - `scripts/checks/check_doc_contracts.py`
@@ -452,7 +457,11 @@
 - `scripts/checks/check_doc_native_markdown.py`
 - `scripts/checks/check_doc_size.py`
 - `scripts/checks/check_doc_uniqueness.py`
+- `scripts/checks/check_legacy_selector_residue.py`
+- `scripts/checks/check_markdown_format_idempotence.py`
+- `scripts/checks/check_opaque_stage_markers.py`
 - `scripts/checks/check_section_headers.py`
+- `scripts/checks/check_work_tracking_provider_contract.py`
 - `scripts/checks/section_governance_exceptions.py`
 - `scripts/checks/section_governance_reporting.py`
 

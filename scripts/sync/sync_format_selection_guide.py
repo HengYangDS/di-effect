@@ -38,6 +38,10 @@ ALLOWLIST_END = '<!-- format-json-allowlist:end -->'
 DEFAULT_CHECK = False
 
 FILE_METADATA: Dict[str, Tuple[str, str]] = {
+    '.config/tooling/agents/team/role-matrix.template.json': (
+        'Tool-bound',
+        'Agent team role matrix template.',
+    ),
     '.ai/mcp/mcp.json': ('Tool-bound', 'Local MCP client configuration.'),
     '.config/lint/markdown/mermaid.json': ('Tool-bound', 'Mermaid CLI config.'),
     'docs/_generated/quality_tooling_inventory.json': (
