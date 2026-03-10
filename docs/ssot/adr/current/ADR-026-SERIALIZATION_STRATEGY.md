@@ -342,6 +342,7 @@ from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 
+
 @hookimpl
 def encode(obj: Any, obj_type: Any) -> Any:
     orjson = optional("orjson")

@@ -75,7 +75,7 @@ ssot_refs: []
 - `scripts/checks/check_version_history.py`
 - `scripts/maintenance/add_doc_dates.py`
 - `scripts/maintenance/clean_artifacts.py`
-- `scripts/maintenance/fix_doc_format.py`
+- `scripts/run/run_markdown_format.py`
 - `scripts/maintenance/generate_docs_toctree.py`
 - `scripts/maintenance/normalize_markdown_eof.py`
 - `scripts/maintenance/normalize_markdown_thematic_breaks.py`

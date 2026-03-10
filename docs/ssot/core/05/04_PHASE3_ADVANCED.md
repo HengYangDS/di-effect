@@ -101,13 +101,16 @@ from typing import Any
 from di_effect_compat.attrs import frozen
 from di_effect_core.compiler.core import ExecutionPlan, compile_execution_plan
 
+
 def _comp_key(comp) -> object:
     return getattr(comp, "_fn", comp)
+
 
 @frozen(slots=True)
 class PlanCacheEntry:
     plan: ExecutionPlan
     compile_ms: float
+
 
 class Injector:
     def run(self, comp: Any, **overrides: Any) -> Any:
@@ -173,6 +176,7 @@ from typing import Any, Optional
 import threading
 from di_effect_compat.map_backend import map_backend
 
+
 class GlobalCache:
     """Thread-safe global cache for sharing plans across injectors."""
 
@@ -234,14 +238,18 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
+
 class Database:
     pass
+
 
 class Cache:
     pass
 
+
 injector = Injector()
 di = di.use(injector)
+
 
 @di.register
 class UserService:
@@ -249,9 +257,11 @@ class UserService:
         self.db = db
         self.cache = cache
 
+
 # Automatic dependency resolution from type hints
 service = injector.resolve(UserService)
 _ = service
+
 
 # Lazy[T] breaks cycles (ADR-033)
 class OrderService:
@@ -283,6 +293,7 @@ class OrderService:
 from typing import Callable, Generic, Optional, TypeVar, Any
 
 T = TypeVar("T")
+
 
 class Lazy(Generic[T]):
     """Lazy wrapper for deferred resolution."""
@@ -320,9 +331,11 @@ class ServiceA:
         b = self._b.get()  # Resolve on demand
         b.do_something()
 
+
 class ServiceB:
     def __init__(self, a: Inject[ServiceA]) -> None:
         self._a = a
+
 
 # Pattern 2: Defer expensive initialization
 class HeavyService:
@@ -353,6 +366,7 @@ class HeavyService:
 ```python
 from typing import Any, Protocol
 
+
 class Lifecycle(Protocol):
     """Protocol for lifecycle-aware objects."""
 
@@ -363,6 +377,7 @@ class Lifecycle(Protocol):
     def __pre_destroy__(self) -> Any:
         """Called before object destruction."""
         ...
+
 
 # Example: Database connection pool
 class DatabasePool:
@@ -390,6 +405,7 @@ class DatabasePool:
 from typing import Any, List
 from dataclasses import dataclass
 
+
 @dataclass
 class ResolutionTrace:
     """Trace of dependency resolution."""
@@ -398,6 +414,7 @@ class ResolutionTrace:
     scope: str
     duration_ms: float
     children: List["ResolutionTrace"]
+
 
 class DiagnosticInjector(Injector):
     """Injector with diagnostic capabilities."""

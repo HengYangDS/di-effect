@@ -49,7 +49,7 @@ ssot_refs: []
 - `scripts/run/run_markdown_format.py`
 - `scripts/_shared/_doc_utils.py`
 - `scripts/maintenance/add_doc_dates.py`
-- `scripts/maintenance/fix_doc_format.py`
+- `scripts/run/run_markdown_format.py`
 - `scripts/maintenance/normalize_markdown_eof.py`
 - `scripts/maintenance/normalize_markdown_thematic_breaks.py`
 - `scripts/sync/update_design_doc_counts.py`

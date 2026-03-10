@@ -140,6 +140,7 @@ from typing import Tuple
 from di_effect_compat import attrs
 from di_effect_core.keys.core import DepKey
 
+
 @attrs.frozen
 class GraphStatistics:
     """Dependency graph statistics data object."""
@@ -188,6 +189,7 @@ from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.registry.registry import Registry
 
+
 class Injector:
     """Resolve and execute dependency graphs (single-thread)."""
 
@@ -218,6 +220,7 @@ from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.registry import Registry
 
+
 class ThreadSafeInjector(Injector):
     """Read path lock-free, scope writes locked."""
 
@@ -241,6 +244,7 @@ class ThreadSafeInjector(Injector):
 from typing import Optional
 
 from di_effect_core.injector.config import DIConfig
+
 
 class AsyncInjector:
     """Async injector with asyncio.gather resolution."""

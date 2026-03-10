@@ -475,7 +475,7 @@ Full script file list:
 - `scripts/maintenance/diff_compliance_report.py`
 - `scripts/maintenance/discover_refactor_opportunities.py`
 - `scripts/maintenance/discover_skill_opportunities.py`
-- `scripts/maintenance/fix_doc_format.py`
+- `scripts/run/run_markdown_format.py`
 - `scripts/maintenance/format_migration_audit.py`
 - `scripts/maintenance/generate_abstraction_recommendations.py`
 - `scripts/maintenance/generate_docs_toctree.py`

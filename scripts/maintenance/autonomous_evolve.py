@@ -83,10 +83,7 @@ MAX_CHANGED_FILES_PROFILE_DEFAULTS: Dict[str, Optional[int]] = {
 }
 
 SYNC_DOC_STEP_NAMES = {
-    'normalize_markdown_reference_breaks',
-    'style_opportunity_autopilot',
-    'auto_optimize_docs',
-    'fix_doc_format',
+    'run_markdown_format',
     'update_design_doc_counts',
 }
 SKILL_WEIGHTS_ARTIFACT = causality_helpers.SKILL_WEIGHTS_ARTIFACT
@@ -788,13 +785,6 @@ def _sync_steps(
             'command': [sys.executable, 'scripts/maintenance/format_migration_audit.py'],
         },
         {
-            'name': 'normalize_markdown_reference_breaks',
-            'command': [
-                sys.executable,
-                'scripts/maintenance/normalize_markdown_reference_breaks.py',
-            ],
-        },
-        {
             'name': 'style_opportunity_autopilot',
             'command': [
                 sys.executable,
@@ -804,23 +794,12 @@ def _sync_steps(
             ],
         },
         {
-            'name': 'auto_optimize_docs',
+            'name': 'run_markdown_format',
             'command': [
                 sys.executable,
                 '-m',
-                'scripts.maintenance.auto_optimize_docs',
-                '--apply',
-                '--checks',
-                '--workflow-skip-likec4',
-                '--compare-cache',
-            ],
-        },
-        {
-            'name': 'fix_doc_format',
-            'command': [
-                sys.executable,
-                'scripts/maintenance/fix_doc_format.py',
-                '--include-archive',
+                'scripts.run.run_markdown_format',
+                '--include-ssot',
             ],
         },
         {

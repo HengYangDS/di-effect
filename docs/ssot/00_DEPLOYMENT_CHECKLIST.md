@@ -315,8 +315,8 @@ python -m scripts.checks.check_doc_metrics
 ### Maintenance
 
 ```bash
-# Automatic format fixes
-python -m scripts.maintenance.fix_doc_format
+# Canonical markdown formatting (single writer)
+python -m scripts.run.run_markdown_format --include-ssot
 
 # Add missing dates
 python -m scripts.maintenance.add_doc_dates

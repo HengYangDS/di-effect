@@ -31,7 +31,11 @@ def test_build_doc_check_steps_includes_math_formula_gate():
     labels = [step['label'] for step in steps]
 
     assert 'Check markdown math formulas' in by_label
+    assert 'Check markdown format idempotence' in by_label
     assert labels.index('Check markdown format (mdformat)') < labels.index(
+        'Check markdown format idempotence'
+    )
+    assert labels.index('Check markdown format idempotence') < labels.index(
         'Check markdown math formulas'
     )
     assert labels.index('Check markdown math formulas') < labels.index('Check markdown format')

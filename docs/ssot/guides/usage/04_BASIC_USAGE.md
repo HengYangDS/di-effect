@@ -34,11 +34,13 @@ from di_effect_core.result.base import Result
 
 injector = Injector()
 
+
 # Define services
 @injector.register
 class UserService:
     def get(self, user_id: int) -> str:
         return f"User {user_id}"
+
 
 @injector.register
 class EmailService:
@@ -49,6 +51,7 @@ class EmailService:
         self.outbox.append({"to": to, "message": message})
         return True
 
+
 # Compose services (auto-injected dependencies)
 @di.injectable
 def notify_user(
@@ -58,6 +61,7 @@ def notify_user(
 ) -> Result[Exception, bool]:
     user = user_service.get(user_id)
     return Result.success(email_service.send(f"{user}@example.com", "Hello!"))
+
 
 # Run
 result = injector.run(notify_user, user_id=123)
@@ -87,6 +91,7 @@ from di_effect_core.result.base import Result
 
 injector = Injector()
 
+
 # Singleton service (global shared)
 @injector.register(scope=Scope.SINGLETON)
 class Database:
@@ -96,11 +101,13 @@ class Database:
     def query(self, sql: str) -> list:
         return [{"id": 1}]
 
+
 # Request-scoped service (new per request)
 @injector.register(scope=Scope.REQUEST)
 class RequestContext:
     def __init__(self) -> None:
         self.request_id = id(self)
+
 
 # Transient service (new per injection)
 @injector.register(scope=Scope.TRANSIENT)
@@ -111,6 +118,7 @@ class Logger:
     def log(self, message: str) -> Any:
         self.messages.append(f"[{id(self)}] {message}")
 
+
 @di.injectable
 def process_request(
     db: Inject[Database],
@@ -119,6 +127,7 @@ def process_request(
 ) -> Result[Exception, list]:
     logger.log(f"Processing request {request_context.request_id}")
     return Result.success(db.query("SELECT * FROM users"))
+
 
 # Verify scope behavior
 result1 = injector.run(process_request)
@@ -150,6 +159,7 @@ from di_effect_core.result.base import Result
 
 injector = Injector()
 
+
 # Circular dependency scenario
 @injector.register
 class ServiceA:
@@ -159,6 +169,7 @@ class ServiceA:
     def method_a(self) -> str:
         return f"A calls {self.b.get().method_b()}"
 
+
 @injector.register
 class ServiceB:
     def __init__(self, a: Lazy[Inject["ServiceA"]]) -> None:  # deferred injection
@@ -167,9 +178,11 @@ class ServiceB:
     def method_b(self) -> str:
         return "B"
 
+
 @di.injectable
 def use_services(a: Inject[ServiceA]) -> Result[Exception, str]:
     return Result.success(a.method_a())
+
 
 # Run (Lazy breaks the cycle)
 result = injector.run(use_services)
@@ -196,15 +209,18 @@ result = injector.run(use_services)
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.result.base import Result
 
+
 # Create Effect
 def divide(a: int, b: int) -> Effect[dict, ValueError, float]:
     if b == 0:
         return Effect(lambda _ctx: Result.failure(ValueError("Division by zero")))
     return Effect.pure(a / b)
 
+
 # Compose Effects (flat_map)
 def safe_divide_and_double(a: int, b: int) -> Effect[dict, ValueError, float]:
     return divide(a, b).flat_map(lambda x: Effect.pure(x * 2))
+
 
 # Run Effect
 result = safe_divide_and_double(10, 2).run({})
@@ -234,12 +250,14 @@ from di_effect_core.result.base import Result
 success: Result[ValueError, int] = Result.success(42)
 failure: Result[ValueError, int] = Result.failure(ValueError("error"))
 
+
 # Process with fold
 def process(result: Result[ValueError, int]) -> str:
     return result.fold(
         on_success=lambda x: f"Got {x}",
         on_failure=lambda e: f"Error: {e}",
     )
+
 
 success_text = process(success)  # 'Got 42'
 failure_text = process(failure)  # 'Error: error'

@@ -105,12 +105,15 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
+
 class Database:
     pass
+
 
 # Correct
 def handler(db: Inject[Database]) -> Result[Exception, Database]:
     return Result.success(db)
+
 
 comp = Computation.from_function(handler)
 dep = comp.dep  # concise name
@@ -156,31 +159,39 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
+
 class Database:
     def find_user(self, user_id: int) -> Any:
         return User()
 
+
 class PostgreSQL(Database):
     pass
 
+
 class User:
     pass
+
 
 class AppContext:
     def __init__(self, db: Database) -> None:
         self.db = db
 
+
 injector = Injector()
 di = di.use(injector)
+
 
 @di.register
 class UserService:
     def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
+
 # dep: DI metadata layer (infrastructure)
 comp = injector.get_computation(UserService)
 dep = comp.dep  # MapBackend snapshot {'db': Database} - type-level
+
 
 # ctx: Effect layer (application)
 def get_user(id: int) -> Effect[AppContext, Error, User]:
@@ -188,6 +199,7 @@ def get_user(id: int) -> Effect[AppContext, Error, User]:
         return ctx.db.find_user(id)
 
     return Effect(_run)
+
 
 ctx = AppContext(db=PostgreSQL())
 result = get_user(42).run(ctx)

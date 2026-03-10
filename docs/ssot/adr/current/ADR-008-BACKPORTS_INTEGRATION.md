@@ -393,6 +393,7 @@ import inspect
 
 from di_effect_compat.metadata import metadata
 
+
 def entry_points(group: Any = None) -> Any:
     eps = metadata.entry_points
     if "group" in inspect.signature(eps).parameters:
@@ -408,10 +409,12 @@ from di_effect_compat.cache import cached_property
 from di_effect_compat.metadata import entry_points
 from di_effect_compat.zoneinfo import available_timezones as zoneinfo_timezones
 
+
 class Plugins:
     @cached_property
     def hooks(self) -> Any:
         return list(entry_points(group="di_effect_core.runtime.effect.plugins"))
+
 
 def available_timezones() -> list:
     return sorted(zoneinfo_timezones())

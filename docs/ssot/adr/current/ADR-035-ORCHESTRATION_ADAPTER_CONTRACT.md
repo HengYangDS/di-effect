@@ -334,10 +334,12 @@ from typing import Mapping, Optional, Tuple
 from typing_extensions import Protocol
 from di_effect_compat.attrs import frozen
 
+
 @frozen
 class PipelineSpec:
     name: str
     steps: Tuple[str, ...] = ()
+
 
 @frozen
 class AdapterContext:
@@ -346,6 +348,7 @@ class AdapterContext:
     schedule_time: Optional[str] = None
     attempt: int = 1
     upstream_tasks: Tuple[str, ...] = ()
+
 
 class OrchestrationAdapter(Protocol):
     def validate(self, spec: "PipelineSpec", strict: bool = True) -> list:

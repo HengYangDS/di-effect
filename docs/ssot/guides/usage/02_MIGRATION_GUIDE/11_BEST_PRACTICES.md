@@ -11,8 +11,10 @@
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 class Database:
     pass
+
 
 di = Injector()
 
@@ -22,9 +24,11 @@ di.register(Database, lambda: Database())
 # Recommended (explicit scope)
 di.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 
+
 # Best (with type annotations)
 def create_database() -> Database:
     return Database()
+
 
 di.register(Database, create_database, scope=Scope.SINGLETON)
 ```
@@ -35,19 +39,23 @@ di.register(Database, create_database, scope=Scope.SINGLETON)
 # Not recommended (hard-coded)
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     def __init__(self, host: str, port: int = 5432) -> None:
         self.host = host
         self.port = port
 
+
 di = Injector()
 
 di.register(Database, lambda: Database(host="host"))
+
 
 # Recommended (separate config)
 class Config:
     DB_HOST = "host"
     DB_PORT = 5432
+
 
 di.register(Config, lambda: Config())
 di.register(
@@ -66,13 +74,16 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
+
 class User:
     def __init__(self, user_id: int) -> None:
         self.id = user_id
 
+
 class UserService:
     def get_user(self, user_id: int) -> User:
         return User(user_id)
+
 
 class Cache:
     def __init__(self) -> None:
@@ -84,11 +95,13 @@ class Cache:
     def set(self, key: str, value: object) -> None:
         self._store[key] = value
 
+
 di = Injector()
 
 # Register dependencies for DI resolution
 di.register(UserService, lambda: UserService())
 di.register(Cache, lambda: Cache())
+
 
 def get_user_manual(user_id: int) -> User:
     service = di.resolve(UserService)
@@ -97,6 +110,7 @@ def get_user_manual(user_id: int) -> User:
     if cached:
         return cached
     return service.get_user(user_id)
+
 
 # Recommended (auto injection via Computation)
 @Computation.from_function
@@ -113,6 +127,7 @@ def get_user_auto(
     cache.set(f"user:{user_id}", user)
     return Result.success(user)
 
+
 # Invoke
 result = di.run(get_user_auto, user_id=123)
 ```
@@ -124,16 +139,20 @@ result = di.run(get_user_auto, user_id=123)
 from typing import Any
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     pass
 
+
 class MockDatabase(Database):
     pass
+
 
 class User:
     def __init__(self, user_id: int, name: str) -> None:
         self.id = user_id
         self.name = name
+
 
 class UserService:
     def __init__(self, db: Database) -> None:
@@ -141,6 +160,7 @@ class UserService:
 
     def get_user(self, user_id: int) -> User:
         return User(user_id, "Test User")
+
 
 def test_user_service() -> Any:
     test_di = Injector()

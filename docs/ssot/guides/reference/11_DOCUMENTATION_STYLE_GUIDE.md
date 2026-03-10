@@ -229,7 +229,7 @@ These are already wired into the repo and are the default path:
 - Governance policy: `.config/tooling/docs/governance.toml`.
 - Freshness gate: `python -m scripts.checks.check_doc_freshness`.
 - Auto blocks: `python -m scripts.maintenance.update_doc_auto_blocks`.
-- Table repair (SSOT): `python -m scripts.maintenance.fix_doc_format --fix-tables`.
+- Table and markdown normalization (SSOT): `python -m scripts.run.run_markdown_format --include-ssot`.
 
 Notes:
 

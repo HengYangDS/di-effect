@@ -302,6 +302,7 @@ payload = {
 from di_effect_compat.attrs import frozen
 from typing import Dict, Optional, Tuple
 
+
 @frozen(slots=True)
 class GraphStatistics:
     node_count: int

@@ -19,12 +19,14 @@
 # Correct
 from di_effect_core.injector.core import Injector
 
+
 class EmailService:
     def __init__(self) -> None:
         self.sent = []
 
     def send(self, to: str, msg: str) -> None:
         self.sent.append((to, msg))
+
 
 mock_email = EmailService()
 

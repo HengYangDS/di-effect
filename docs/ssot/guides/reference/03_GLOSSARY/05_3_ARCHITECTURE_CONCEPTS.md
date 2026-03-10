@@ -23,10 +23,12 @@ from typing import Any
 
 node = "A"
 
+
 def detect_cycles_correct(self) -> Any:
     recursion_stack = []  # full name
     cycle_start_index = recursion_stack.index(node)
     return cycle_start_index
+
 
 # Incorrect (avoid abbreviations)
 def detect_cycles_incorrect(self) -> Any:
@@ -54,8 +56,10 @@ def detect_cycles_incorrect(self) -> Any:
 ```python
 from di_effect_core.registry.registry import Registry
 
+
 class UserService:
     pass
+
 
 registry = Registry()
 

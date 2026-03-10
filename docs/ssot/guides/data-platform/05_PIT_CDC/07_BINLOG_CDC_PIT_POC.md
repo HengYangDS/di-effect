@@ -74,8 +74,10 @@ extract = extract_step(
     },
 )
 
+
 @step(name="merge_daily_bars_zipper", inputs=("cdc_events",), outputs=("bars_merge",))
 def merge_daily_bars_zipper(events): ...
+
 
 spec = (
     pipeline("a_share_binlog_cdc_pit")

@@ -11,16 +11,20 @@
 from typing import List
 from di_effect_compat.attrs import frozen
 
+
 @frozen
 class SpecIssue:
     code: str
     message: str
 
+
 def filter_issues(issues: List[SpecIssue], allow_codes: List[str]) -> List[SpecIssue]:
     return [issue for issue in issues if issue.code in allow_codes]
 
+
 def format_issues(issues: List[SpecIssue]) -> List[str]:
     return [f"{issue.code}:{issue.message}" for issue in issues]
+
 
 issues = [SpecIssue("duplicate_provider", "db at 0")]
 filtered = filter_issues(issues, ["duplicate_provider"])

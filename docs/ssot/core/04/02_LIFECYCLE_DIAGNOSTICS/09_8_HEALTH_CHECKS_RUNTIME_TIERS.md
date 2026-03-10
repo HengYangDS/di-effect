@@ -57,6 +57,7 @@ flowchart LR
 
 from typing import Any, Dict
 
+
 class HealthCheck:
     """DI injector health check."""
 

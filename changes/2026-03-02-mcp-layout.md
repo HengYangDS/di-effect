@@ -3,7 +3,7 @@ id: CHG-20260302-mcp-layout
 status: accepted
 owner: unassigned
 date: 2026-03-02
-summary: **From Components:**.
+summary: "From components."
 links:
   spec:
   decision:

@@ -209,6 +209,7 @@ Typed config (example):
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 
+
 def unwrap_result(result: Result) -> object:
     if isinstance(result, Failure):
         raise result.error
