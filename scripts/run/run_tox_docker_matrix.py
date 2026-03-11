@@ -37,6 +37,7 @@ SUPPORTED_VERSIONS: Sequence[str] = ('3.6', '3.7', '3.8', '3.9', '3.10', '3.11',
 _DEFAULTS = SimpleNamespace(
     versions=','.join(SUPPORTED_VERSIONS),
     report_path='var/reports/tests/tox_docker_matrix_report.json',
+    pip_cache_dir='var/cache/pip/tox-docker-matrix',
     stop_on_failure=False,
     pull=False,
     timeout_seconds=2400,
@@ -70,6 +71,11 @@ def run(
         '--report-path',
         help='Output JSON report path.',
     ),
+    pip_cache_dir: str = typer.Option(
+        _DEFAULTS.pip_cache_dir,
+        '--pip-cache-dir',
+        help='Host cache directory mounted to /root/.cache/pip in matrix containers.',
+    ),
     stop_on_failure: bool = typer.Option(
         _DEFAULTS.stop_on_failure,
         '--stop-on-failure',
@@ -100,6 +106,7 @@ def run(
     args = SimpleNamespace(
         versions=versions,
         report_path=report_path,
+        pip_cache_dir=pip_cache_dir,
         stop_on_failure=stop_on_failure,
         pull=pull,
         timeout_seconds=timeout_seconds,
@@ -125,7 +132,10 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Run tox matrix in Docker."""
     versions = _parse_versions(str(args.versions))
-    report_path = resolve_repo_path(repo_root(), str(args.report_path))
+    root = repo_root()
+    report_path = resolve_repo_path(root, str(args.report_path))
+    pip_cache_dir = resolve_repo_path(root, str(args.pip_cache_dir))
+    pip_cache_dir.mkdir(parents=True, exist_ok=True)
     if bool(args.require_full_supported_set) and tuple(versions) != tuple(SUPPORTED_VERSIONS):
         emit_line(
             'Version set mismatch: expected={0} actual={1}'.format(
@@ -146,13 +156,13 @@ def _run(args: SimpleNamespace) -> int:
         )
         return 1
 
-    root = repo_root()
     tox_extra_args = _resolve_tox_extra_args(args.tox_extra_args)
     records: List[Dict[str, object]] = []
     for version in versions:
         tox_env = _version_to_tox_env(version)
         command = _build_docker_command(
             root=root,
+            pip_cache_dir=pip_cache_dir,
             version=version,
             tox_env=tox_env,
             pull=bool(args.pull),
@@ -242,6 +252,7 @@ def _version_to_tox_env(version: str) -> str:
 def _build_docker_command(
     *,
     root: Path,
+    pip_cache_dir: Path,
     version: str,
     tox_env: str,
     pull: bool,
@@ -271,8 +282,12 @@ def _build_docker_command(
         '--rm',
         '--volume',
         '{0}:/workspace'.format(root),
+        '--volume',
+        '{0}:/root/.cache/pip'.format(pip_cache_dir),
         '--workdir',
         '/workspace',
+        '--env',
+        'PIP_CACHE_DIR=/root/.cache/pip',
         image,
         'bash',
         '-lc',

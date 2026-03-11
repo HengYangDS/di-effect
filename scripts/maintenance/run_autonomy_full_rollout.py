@@ -536,6 +536,18 @@ def _base_stage_commands(
         },
         {
             'stage': 'governance_consistency',
+            'label': 'cleanup gitlab-ci-local transient builds',
+            'command': [
+                python,
+                '-c',
+                (
+                    "import shutil; "
+                    "shutil.rmtree('.gitlab-ci-local/builds', ignore_errors=True)"
+                ),
+            ],
+        },
+        {
+            'stage': 'governance_consistency',
             'label': 'policy gate',
             'command': [python, '-m', 'scripts.run.run_policy'],
         },

@@ -28,6 +28,7 @@ def test_version_to_tox_env_maps_supported_minor_versions():
 def test_build_docker_command_without_pull(tmp_path: Path):
     command = run_tox_docker_matrix._build_docker_command(  # noqa: SLF001
         root=tmp_path,
+        pip_cache_dir=tmp_path / 'var' / 'cache' / 'pip',
         version='3.10',
         tox_env='py310',
         pull=False,
@@ -36,6 +37,7 @@ def test_build_docker_command_without_pull(tmp_path: Path):
     assert command[0] == 'docker'
     assert command[1] == 'run'
     assert 'python:3.10' in command
+    assert any(str(token).endswith(':/root/.cache/pip') for token in command)
     assert '--skip-missing-interpreters false' in command[-1]
 
 
@@ -59,6 +61,7 @@ def test_run_fails_when_supported_version_set_is_partial(tmp_path: Path, monkeyp
     args = SimpleNamespace(
         versions='3.10,3.11',
         report_path='var/reports/tests/tox_docker_matrix_report.json',
+        pip_cache_dir='var/cache/pip/tox-docker-matrix',
         stop_on_failure=False,
         pull=False,
         timeout_seconds=120,

@@ -90,7 +90,7 @@ or `just ci` when task runners are available).
     gate-ci python -m scripts.run.run_ci_emulators --mode check|github|gitlab|both
   ```
 
-- Local GitHub emulator matrix lane (tox py36-py313, Docker gate):
+- Local GitHub emulator compatibility matrix lane (py36-py313, Docker gate):
 
   ```bash
   docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
@@ -98,7 +98,7 @@ or `just ci` when task runners are available).
     --act-workflow .config/ci/act.local.matrix.yml
   ```
 
-- Local GitLab emulator matrix lane (tox py36-py313, Docker gate):
+- Local GitLab emulator compatibility matrix lane (py36-py313, Docker gate):
 
   ```bash
   docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \

@@ -47,13 +47,16 @@ def test_stage_commands_runtime_doctor_disables_exclusive_conflict_check():
 
 
 def test_runtime_matrix_stage_is_retry_enabled():
-    commands = run_autonomy_foundation_rollout._stage_commands(fast=False)  # noqa: SLF001
+    commands = run_autonomy_foundation_rollout._stage_commands(  # noqa: SLF001
+        fast=False,
+        ci_emulators_mode='both',
+    )
     helper_row = next(
         row
         for row in commands
         if row['label'] == 'verify gitlab-ci-local helper image availability'
     )
-    matrix_row = next(row for row in commands if row['label'] == 'run CI emulators matrix')
+    matrix_row = next(row for row in commands if row['label'] == 'run CI emulators gate')
     assert int(matrix_row['max_attempts']) >= 2
     helper_command = list(helper_row['command'])
     assert helper_command[-3:] == ['image', 'inspect', 'di-effect-autonomy-gate:local']
@@ -67,3 +70,9 @@ def test_runtime_matrix_stage_is_retry_enabled():
     assert 'di-effect-autonomy-gate:local' in command
     assert '--concurrency' in command
     assert '1' in command
+
+
+def test_runtime_matrix_stage_defaults_to_readiness_check_for_speed():
+    commands = run_autonomy_foundation_rollout._stage_commands(fast=False)  # noqa: SLF001
+    matrix_row = next(row for row in commands if row['label'] == 'run CI emulators gate')
+    assert matrix_row['command'][-1] == 'check'
