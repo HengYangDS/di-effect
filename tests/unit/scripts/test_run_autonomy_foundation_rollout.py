@@ -44,3 +44,12 @@ def test_stage_commands_runtime_doctor_disables_exclusive_conflict_check():
     doctor_row = next(row for row in commands if row['label'] == 'docker runtime doctor')
     command = list(doctor_row['command'])
     assert '--no-exclusive' in command
+
+
+def test_runtime_matrix_stage_is_retry_enabled():
+    commands = run_autonomy_foundation_rollout._stage_commands(fast=False)  # noqa: SLF001
+    matrix_row = next(row for row in commands if row['label'] == 'run CI emulators matrix')
+    assert int(matrix_row['max_attempts']) >= 2
+    patterns = {str(item) for item in list(matrix_row['retry_on_substrings'])}
+    assert 'failed to resolve reference' in patterns
+    assert 'connectex timeout' in patterns

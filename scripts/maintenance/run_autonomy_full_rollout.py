@@ -6,6 +6,7 @@
 
 import json
 import sys
+import time
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -35,6 +36,8 @@ _DEFAULTS = SimpleNamespace(
     fast=False,
     fail_fast=True,
     report_path='var/artifacts/autonomy/autonomy_full_rollout_report.json',
+    runtime_matrix_max_attempts=3,
+    runtime_matrix_retry_delay_seconds=8.0,
 )
 _AUTONOMY_PROJECT_NAME = 'di-effect-autonomy'
 _AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
@@ -100,7 +103,8 @@ def _run(args: SimpleNamespace) -> int:
         label = str(row['label'])
         command = list(row['command'])
         emit_line('Running {0}: {1}'.format(stage, label))
-        result = run_command(command, cwd=root, capture_output=True, check=False)
+        execution = _run_stage_command_with_retries(row=row, root=root)
+        result = execution['result']
         exit_code = int(result.returncode)
         records.append(
             {
@@ -108,6 +112,7 @@ def _run(args: SimpleNamespace) -> int:
                 'label': label,
                 'command': command,
                 'exit_code': exit_code,
+                'attempts': int(execution['attempts']),
                 'stdout': str(result.stdout or ''),
                 'stderr': str(result.stderr or ''),
             }
@@ -401,6 +406,19 @@ def _base_stage_commands(
             'stage': 'runtime_matrix',
             'label': 'run CI emulators matrix',
             'command': list(runtime_matrix_command),
+            'max_attempts': int(_DEFAULTS.runtime_matrix_max_attempts),
+            'retry_delay_seconds': float(_DEFAULTS.runtime_matrix_retry_delay_seconds),
+            'retry_on_substrings': [
+                'failed to resolve reference',
+                'connectex timeout',
+                'context deadline exceeded',
+                'i/o timeout',
+                'tls handshake timeout',
+                'connection reset by peer',
+                'error pulling image',
+                'net/http: request canceled',
+                'actions-setup-python@v5/.gitignore: no such file or directory',
+            ],
         },
         {
             'stage': 'runtime_matrix',
@@ -483,6 +501,62 @@ def _single_agent_stage_command(*, python: str, stage: str, fast: bool) -> List[
         '--verify-mode',
         'fast' if fast else 'full',
     ]
+
+
+def _run_stage_command_with_retries(*, row: Dict[str, object], root: Path) -> Dict[str, object]:
+    """Run one stage command with bounded retries for transient failures."""
+    command = list(row['command'])
+    max_attempts = max(1, int(row.get('max_attempts', 1)))
+    retry_delay_seconds = max(0.0, float(row.get('retry_delay_seconds', 0.0)))
+    retry_on_substrings = [
+        str(item).strip().lower()
+        for item in list(row.get('retry_on_substrings', []))
+        if str(item).strip()
+    ]
+
+    attempt_count = 0
+    result = None
+    for attempt in range(1, max_attempts + 1):
+        attempt_count = attempt
+        result = run_command(command, cwd=root, capture_output=True, check=False)
+        exit_code = int(result.returncode)
+        if exit_code == 0:
+            break
+        if attempt >= max_attempts:
+            break
+        if not _should_retry_failure(
+            stdout=str(result.stdout or ''),
+            stderr=str(result.stderr or ''),
+            retry_on_substrings=retry_on_substrings,
+        ):
+            break
+        emit_line(
+            'Transient runtime-matrix failure detected; retrying {0}/{1} after {2:.1f}s.'.format(
+                attempt + 1,
+                max_attempts,
+                retry_delay_seconds,
+            )
+        )
+        if retry_delay_seconds > 0:
+            time.sleep(retry_delay_seconds)
+
+    if result is None:
+        result = run_command(command, cwd=root, capture_output=True, check=False)
+        attempt_count = 1
+    return {'result': result, 'attempts': attempt_count}
+
+
+def _should_retry_failure(
+    *,
+    stdout: str,
+    stderr: str,
+    retry_on_substrings: Sequence[str],
+) -> bool:
+    """Return True when failure output matches configured transient patterns."""
+    if not retry_on_substrings:
+        return False
+    haystack = '{0}\n{1}'.format(stdout, stderr).lower()
+    return any(pattern in haystack for pattern in retry_on_substrings)
 
 
 def _write_json(path: Path, payload: Dict[str, object]) -> None:
