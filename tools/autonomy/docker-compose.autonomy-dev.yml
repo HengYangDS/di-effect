@@ -50,7 +50,7 @@ x-autonomy-gate-healthcheck-ci: &autonomy-gate-healthcheck-ci
   - CMD-SHELL
   - >-
     /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
-    "import shutil,sys; tools=['python','just','act','gitlab-ci-local','mypy','ty']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
+    "import shutil,sys; tools=['python','just','act','gitlab-ci-local','rsync','mypy','ty']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
     || exit 1
   interval: 30s
   timeout: 15s

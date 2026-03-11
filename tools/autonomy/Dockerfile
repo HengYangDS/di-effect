@@ -21,6 +21,7 @@ RUN apt-get update \
         npm \
         procps \
         ripgrep \
+        rsync \
         yq \
         unzip \
         tmux \
