@@ -59,15 +59,22 @@ def test_stage_commands_fast_uses_lightweight_controls():
 
 def test_runtime_matrix_stage_is_retry_enabled():
     commands = run_autonomy_full_rollout._stage_commands(fast=False)  # noqa: SLF001
-    prefetch_row = next(
-        row for row in commands if row['label'] == 'prefetch gitlab-ci-local helper image'
+    helper_row = next(
+        row
+        for row in commands
+        if row['label'] == 'verify gitlab-ci-local helper image availability'
     )
     matrix_row = next(row for row in commands if row['label'] == 'run CI emulators matrix')
-    assert int(prefetch_row['max_attempts']) >= 2
     assert int(matrix_row['max_attempts']) >= 2
+    helper_command = list(helper_row['command'])
+    assert helper_command[-3:] == ['image', 'inspect', 'di-effect-autonomy-gate:local']
     patterns = {str(item) for item in list(matrix_row['retry_on_substrings'])}
     assert 'failed to resolve reference' in patterns
     assert 'connectex timeout' in patterns
     command = list(matrix_row['command'])
     assert '--gitlab-extra-arg' in command
     assert 'if-not-present' in command
+    assert '--helper-image' in command
+    assert 'di-effect-autonomy-gate:local' in command
+    assert '--concurrency' in command
+    assert '1' in command

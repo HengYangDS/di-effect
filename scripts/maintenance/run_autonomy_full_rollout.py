@@ -38,12 +38,11 @@ _DEFAULTS = SimpleNamespace(
     report_path='var/artifacts/autonomy/autonomy_full_rollout_report.json',
     runtime_matrix_max_attempts=3,
     runtime_matrix_retry_delay_seconds=8.0,
-    helper_image_prefetch_max_attempts=5,
-    helper_image_prefetch_retry_delay_seconds=10.0,
 )
 _AUTONOMY_PROJECT_NAME = 'di-effect-autonomy'
 _AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
-_GITLAB_CI_LOCAL_HELPER_IMAGE = 'docker.io/firecow/gitlab-ci-local-util:latest'
+_GITLAB_CI_LOCAL_HELPER_IMAGE = 'di-effect-autonomy-gate:local'
+_GITLAB_CI_LOCAL_MATRIX_CONCURRENCY = '1'
 
 # ============================================================================
 # CLI
@@ -182,6 +181,14 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             '--pull-policy',
             '--gitlab-extra-arg',
             'if-not-present',
+            '--gitlab-extra-arg',
+            '--helper-image',
+            '--gitlab-extra-arg',
+            _GITLAB_CI_LOCAL_HELPER_IMAGE,
+            '--gitlab-extra-arg',
+            '--concurrency',
+            '--gitlab-extra-arg',
+            _GITLAB_CI_LOCAL_MATRIX_CONCURRENCY,
         ]
     )
     tox_matrix_command = [*compose_exec_runtime, 'python', '-m', 'tox', '-av']
@@ -411,7 +418,7 @@ def _base_stage_commands(
         },
         {
             'stage': 'runtime_matrix',
-            'label': 'prefetch gitlab-ci-local helper image',
+            'label': 'verify gitlab-ci-local helper image availability',
             'command': [
                 'docker',
                 'compose',
@@ -423,19 +430,9 @@ def _base_stage_commands(
                 '-T',
                 'runtime',
                 'docker',
-                'pull',
+                'image',
+                'inspect',
                 _GITLAB_CI_LOCAL_HELPER_IMAGE,
-            ],
-            'max_attempts': int(_DEFAULTS.helper_image_prefetch_max_attempts),
-            'retry_delay_seconds': float(_DEFAULTS.helper_image_prefetch_retry_delay_seconds),
-            'retry_on_substrings': [
-                'failed to resolve reference',
-                'context deadline exceeded',
-                'i/o timeout',
-                'tls handshake timeout',
-                'connection reset by peer',
-                'net/http: request canceled',
-                'connectex timeout',
             ],
         },
         {
