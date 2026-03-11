@@ -33,7 +33,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
-    fast=False,
+    profile='full',
     fail_fast=True,
     ci_emulators_mode='check',
     report_path='var/artifacts/autonomy/autonomy_full_rollout_report.json',
@@ -45,6 +45,21 @@ _AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 _GITLAB_CI_LOCAL_HELPER_IMAGE = 'di-effect-autonomy-gate:local'
 _GITLAB_CI_LOCAL_MATRIX_CONCURRENCY = '1'
 _AUTONOMY_DOCKER_DOCTOR_TIMEOUT_SECONDS = '180'
+_PROFILE_SMOKE = 'smoke'
+_PROFILE_FAST = 'fast'
+_PROFILE_FULL = 'full'
+_PROFILE_CHOICES = (_PROFILE_SMOKE, _PROFILE_FAST, _PROFILE_FULL)
+_SMOKE_STAGE_LABELS = (
+    'docker runtime doctor',
+    'verify gitlab-ci-local helper image availability',
+    'run CI emulators gate',
+    'format selection policy check',
+    'py36 compatibility fast gate',
+    'convergence diff validation',
+    'collaboration hardening gate',
+    'cleanup gitlab-ci-local transient builds (final)',
+    'final policy gate',
+)
 
 # ============================================================================
 # CLI
@@ -56,10 +71,10 @@ app = typer.Typer(help='Run autonomy full stage lanes.', add_completion=False)
 @app.command()
 def run(
     ctx: typer.Context,
-    fast: bool = typer.Option(
-        _DEFAULTS.fast,
-        '--fast',
-        help='Use lighter commands for heavy stages.',
+    profile: str = typer.Option(
+        _DEFAULTS.profile,
+        '--profile',
+        help='Rollout profile: smoke|fast|full.',
     ),
     fail_fast: bool = typer.Option(
         _DEFAULTS.fail_fast,
@@ -82,7 +97,7 @@ def run(
 ) -> int:
     """Run autonomy full rollout command sequence."""
     args = SimpleNamespace(
-        fast=fast,
+        profile=profile,
         fail_fast=fail_fast,
         ci_emulators_mode=ci_emulators_mode,
         report_path=report_path,
@@ -106,9 +121,10 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Execute rollout stages and write report."""
     root = repo_root()
+    profile = _normalize_profile(str(args.profile))
     started_at = time.perf_counter()
     commands = _stage_commands(
-        fast=bool(args.fast),
+        profile=profile,
         ci_emulators_mode=str(args.ci_emulators_mode),
     )
     records: List[Dict[str, object]] = []
@@ -152,7 +168,7 @@ def _run(args: SimpleNamespace) -> int:
     payload = {
         'generated_at': _utc_now(),
         'ok': len(failed) == 0,
-        'fast': bool(args.fast),
+        'profile': profile,
         'fail_fast': bool(args.fail_fast),
         'ci_emulators_mode': str(args.ci_emulators_mode),
         'total_duration_seconds': round(total_duration_seconds, 3),
@@ -170,11 +186,20 @@ def _run(args: SimpleNamespace) -> int:
     return 0 if not failed else 1
 
 
-def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dict[str, object]]:
+def _stage_commands(
+    *,
+    profile: str = _PROFILE_FULL,
+    ci_emulators_mode: str = 'check',
+) -> List[Dict[str, object]]:
     """Return autonomy full rollout stage sequence."""
+    selected_profile = _normalize_profile(profile)
+    fast = selected_profile in {_PROFILE_SMOKE, _PROFILE_FAST}
     mode = str(ci_emulators_mode).strip().lower() or 'check'
     if mode not in {'check', 'both'}:
         message = 'ci_emulators_mode must be one of: check, both'
+        raise ValueError(message)
+    if mode == 'both' and selected_profile != _PROFILE_FULL:
+        message = 'ci_emulators_mode=both is supported only for profile=full'
         raise ValueError(message)
 
     python = sys.executable
@@ -201,7 +226,7 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
         'gate-ci',
     ]
     runtime_matrix_command = [*compose_exec_runtime, 'autonomy-ci-emulators', 'check']
-    if not fast and mode == 'both':
+    if selected_profile == _PROFILE_FULL and mode == 'both':
         runtime_matrix_command = [
             *compose_exec_runtime,
             'autonomy-ci-emulators',
@@ -276,7 +301,7 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
         include_policy_gate=False,
         policy_fast=bool(fast),
     )
-    return [
+    commands = [
         *base,
         {
             'stage': 'agent_planning',
@@ -411,6 +436,30 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
             'command': _policy_gate_command(python=python, fast=bool(fast)),
         },
     ]
+    if selected_profile == _PROFILE_SMOKE:
+        return _smoke_stage_commands(commands)
+    return commands
+
+
+def _normalize_profile(profile: str) -> str:
+    """Normalize and validate rollout profile value."""
+    normalized = str(profile).strip().lower()
+    if normalized not in _PROFILE_CHOICES:
+        message = 'profile must be one of: smoke, fast, full'
+        raise ValueError(message)
+    return normalized
+
+
+def _smoke_stage_commands(commands: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+    """Select minimal smoke lane commands from the full stage set."""
+    smoke_labels = set(_SMOKE_STAGE_LABELS)
+    selected = [row for row in commands if str(row.get('label', '')) in smoke_labels]
+    selected_labels = {str(row.get('label', '')) for row in selected}
+    missing = [label for label in _SMOKE_STAGE_LABELS if label not in selected_labels]
+    if missing:
+        message = 'missing smoke-stage labels: {0}'.format(', '.join(missing))
+        raise RuntimeError(message)
+    return selected
 
 
 def _base_stage_commands(

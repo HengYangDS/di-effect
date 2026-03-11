@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-03-05
+- **Last Updated**: 2026-03-11
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
@@ -238,6 +238,50 @@ Role pipeline details:
 - `verifier`: run `scripts.maintenance.run_diff_validation` then `scripts.run.run_ci_pipeline`.
 - `governor`: enforce changed-file/line/failure budgets and optional rollback patch apply.
 - `curator`: tune/sync skill evolution and run `maintain_autonomy_memory`.
+
+---
+
+## Full Rollout Profiles and SLOs
+
+> **Section Goal**: Define deterministic rollout profiles with explicit latency targets.
+
+Canonical rollout command:
+
+```bash
+python -m scripts.maintenance.run_autonomy_full_rollout --profile <smoke|fast|full>
+```
+
+Profile semantics:
+
+- `smoke`: minimal convergence gate for unattended quick validation (runtime readiness + policy
+  convergence only).
+- `fast`: full stage topology with lightweight controls for heavy lanes.
+- `full`: strictest lane set for deep convergence and governance closure.
+
+CI emulator mode policy:
+
+- `--ci-emulators-mode both` is allowed only with `--profile full`.
+- `smoke` and `fast` always use readiness mode (`check`) for predictable latency.
+
+SLO targets (operator baseline):
+
+| Profile | Target Max Duration | Intended Use                                                      |
+| ------- | ------------------- | ----------------------------------------------------------------- |
+| `smoke` | \<= 5 minutes       | Pre-flight unattended validation before larger rollout lanes.     |
+| `fast`  | \<= 20 minutes      | Daily unattended convergence loops with broad coverage.           |
+| `full`  | \<= 60 minutes      | Scheduled strict governance closure or release hardening windows. |
+
+Justfile operator entrypoints:
+
+- `just rollout-autonomy-smoke-script`
+- `just rollout-autonomy-fast-script`
+- `just rollout-autonomy-full-script profile='full'`
+
+Strict matrix command example:
+
+```bash
+python -m scripts.maintenance.run_autonomy_full_rollout --profile full --ci-emulators-mode both
+```
 
 ---
 

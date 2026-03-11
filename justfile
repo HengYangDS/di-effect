@@ -706,10 +706,12 @@ rollout-autonomy-full:
     just rollout-autonomy-task-sync
     just rollout-autonomy-convergence-gate
 
-rollout-autonomy-full-script:
+rollout-autonomy-full-script profile='full':
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.run_autonomy_full_rollout"
+    just docker-gate-exec args="python -m scripts.maintenance.run_autonomy_full_rollout --profile {{ profile }}"
 
-rollout-autonomy-full-script-fast:
-    just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.run_autonomy_full_rollout --fast"
+rollout-autonomy-smoke-script:
+    just rollout-autonomy-full-script profile='smoke'
+
+rollout-autonomy-fast-script:
+    just rollout-autonomy-full-script profile='fast'

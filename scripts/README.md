@@ -98,7 +98,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/run_autonomy_foundation_rollout.py`: execute phased autonomy foundation rollout commands and emit
   `var/artifacts/autonomy/autonomy_foundation_rollout_report.json` (supports `--fast` and fail-fast control).
 - `scripts/maintenance/run_autonomy_full_rollout.py`: execute phased autonomy full rollout commands and emit
-  `var/artifacts/autonomy/autonomy_full_rollout_report.json` (supports `--fast` and fail-fast control).
+  `var/artifacts/autonomy/autonomy_full_rollout_report.json` (supports `--profile smoke|fast|full`
+  and fail-fast control).
 - `scripts/maintenance/maintain_autonomy_memory.py`: apply retention/vacuum maintenance for
   autonomy + learning memory SQLite stores and emit maintenance report.
 - `scripts/maintenance/cleanup_host_runtime_residue.py`: centralized host residue cleanup/check for

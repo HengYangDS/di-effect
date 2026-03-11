@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import pytest
+
 from scripts.maintenance import run_autonomy_full_rollout
 
 # ============================================================================
@@ -12,7 +14,7 @@ from scripts.maintenance import run_autonomy_full_rollout
 
 
 def test_stage_commands_include_all_autonomy_full_stage_labels():
-    commands = run_autonomy_full_rollout._stage_commands(fast=False)  # noqa: SLF001
+    commands = run_autonomy_full_rollout._stage_commands(profile='full')  # noqa: SLF001
     stages = {str(row['stage']) for row in commands}
     assert stages == {
         'baseline',
@@ -34,7 +36,7 @@ def test_stage_commands_include_all_autonomy_full_stage_labels():
 
 
 def test_stage_commands_fast_uses_lightweight_controls():
-    commands = run_autonomy_full_rollout._stage_commands(fast=True)  # noqa: SLF001
+    commands = run_autonomy_full_rollout._stage_commands(profile='fast')  # noqa: SLF001
     doctor_row = next(row for row in commands if row['label'] == 'docker runtime doctor')
     doctor_strict_row = next(row for row in commands if row['label'] == 'runtime doctor strict')
     ci_row = next(row for row in commands if row['label'] == 'ci pipeline parity lane')
@@ -64,7 +66,7 @@ def test_stage_commands_fast_uses_lightweight_controls():
 
 def test_runtime_matrix_stage_is_retry_enabled():
     commands = run_autonomy_full_rollout._stage_commands(  # noqa: SLF001
-        fast=False,
+        profile='full',
         ci_emulators_mode='both',
     )
     helper_row = next(
@@ -89,13 +91,13 @@ def test_runtime_matrix_stage_is_retry_enabled():
 
 
 def test_runtime_matrix_stage_defaults_to_readiness_check_for_speed():
-    commands = run_autonomy_full_rollout._stage_commands(fast=False)  # noqa: SLF001
+    commands = run_autonomy_full_rollout._stage_commands(profile='full')  # noqa: SLF001
     matrix_row = next(row for row in commands if row['label'] == 'run CI emulators gate')
     assert matrix_row['command'][-1] == 'check'
 
 
 def test_stage_commands_avoid_duplicate_policy_and_collaboration_gates():
-    commands = run_autonomy_full_rollout._stage_commands(fast=False)  # noqa: SLF001
+    commands = run_autonomy_full_rollout._stage_commands(profile='full')  # noqa: SLF001
     policy_gate_rows = [
         row for row in commands if 'scripts.run.run_policy' in ' '.join(row['command'])
     ]
@@ -107,3 +109,34 @@ def test_stage_commands_avoid_duplicate_policy_and_collaboration_gates():
     assert len(policy_gate_rows) == 1
     assert len(collaboration_rows) == 1
     assert policy_gate_rows[0]['label'] == 'final policy gate'
+
+
+def test_stage_commands_smoke_profile_uses_minimal_core_convergence_subset():
+    commands = run_autonomy_full_rollout._stage_commands(profile='smoke')  # noqa: SLF001
+    labels = [str(row['label']) for row in commands]
+    assert labels == [
+        'docker runtime doctor',
+        'verify gitlab-ci-local helper image availability',
+        'run CI emulators gate',
+        'format selection policy check',
+        'py36 compatibility fast gate',
+        'convergence diff validation',
+        'collaboration hardening gate',
+        'cleanup gitlab-ci-local transient builds (final)',
+        'final policy gate',
+    ]
+    assert 'run tox docker matrix' not in labels
+    assert 'ingest external knowledge' not in labels
+
+
+def test_non_full_profile_rejects_strict_ci_emulator_mode():
+    with pytest.raises(ValueError, match='profile=full'):
+        run_autonomy_full_rollout._stage_commands(  # noqa: SLF001
+            profile='fast',
+            ci_emulators_mode='both',
+        )
+
+
+def test_unknown_profile_raises_value_error():
+    with pytest.raises(ValueError, match='profile must be one of'):
+        run_autonomy_full_rollout._stage_commands(profile='invalid')  # noqa: SLF001

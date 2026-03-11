@@ -22,7 +22,8 @@ Normalize work-tracking governance modules so policy, lint, and module-layout ga
 
 ## Why
 
-`run_autonomy_full_rollout --fast` advanced past earlier blockers and exposed hard failures in `run_policy`:
+`run_autonomy_full_rollout --profile fast` advanced past earlier blockers and exposed hard
+failures in `run_policy`:
 
 - `ruff` violations in work-tracking policy/provider surfaces.
 - module-layout violations in work-tracking module sections.

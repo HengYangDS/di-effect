@@ -39,6 +39,9 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 - `scripts/maintenance/run_autonomy_foundation_rollout.py`
 - `scripts/maintenance/plan_ty_debt_waves.py`
 - `scripts/run/run_tox_docker_matrix.py`
+- `scripts/README.md`
+- `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+- `justfile`
 - `tools/autonomy/docker-compose.autonomy-dev.yml`
 - `tests/unit/scripts/test_run_autonomy_full_rollout.py`
 - `tests/unit/scripts/test_run_autonomy_foundation_rollout.py`
@@ -57,6 +60,12 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 - Restored Python 3.6 compatibility for changed scripts by removing incompatible future-annotations usage.
 - Adjusted runtime doctor invocations to use a higher docker timeout budget.
 - Updated runtime container healthcheck to keep Temporal-doctor governance signal while adding resilient fallback when Temporal endpoint is unavailable.
+- Cut over autonomy full rollout from `--fast` to explicit profiles (`--profile smoke|fast|full`) with deterministic behavior:
+  - `smoke`: minimal convergence subset for quick unattended validation.
+  - `fast`: full stage topology with lightweight heavy-lane controls.
+  - `full`: strict complete rollout with optional CI emulator matrix mode.
+- Added profile-aware operator entrypoints in `justfile` (`rollout-autonomy-smoke-script`, `rollout-autonomy-fast-script`, profile-parametrized `rollout-autonomy-full-script`).
+- Added rollout profile SLO guidance to SSOT autonomous execution protocol.
 
 ---
 
@@ -64,7 +73,8 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 
 - `python -m ruff check scripts/maintenance/run_autonomy_full_rollout.py scripts/maintenance/run_autonomy_foundation_rollout.py scripts/run/run_tox_docker_matrix.py scripts/maintenance/plan_ty_debt_waves.py tests/unit/scripts/test_run_autonomy_full_rollout.py tests/unit/scripts/test_run_autonomy_foundation_rollout.py tests/unit/scripts/test_run_tox_docker_matrix.py`
 - `python -m pytest --no-cov tests/unit/scripts/test_run_autonomy_full_rollout.py tests/unit/scripts/test_run_autonomy_foundation_rollout.py tests/unit/scripts/test_run_tox_docker_matrix.py`
-- `python -m scripts.maintenance.run_autonomy_full_rollout --fast` (stage timing + policy validation path)
+- `python -m scripts.maintenance.run_autonomy_full_rollout --profile smoke`
+- `python -m scripts.maintenance.run_autonomy_full_rollout --profile fast`
 
 ---
 
@@ -72,6 +82,7 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 
 - Default emulator mode now prioritizes speed (`check`), so strict emulator matrix execution is opt-in via `--ci-emulators-mode both`.
 - Runtime healthcheck now permits fallback when Temporal is temporarily unreachable; strict Temporal validity remains enforced by policy/runtime governance checks.
+- `smoke` profile intentionally skips deep-learning/sync lanes and is not a substitute for scheduled `fast`/`full` governance closure.
 
 ---
 
@@ -84,7 +95,9 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 ## Migration Notes
 
 - No compatibility layer is introduced.
-- Operators who need strict emulator matrix execution must use `--ci-emulators-mode both`.
+- Operators must use `--profile smoke|fast|full`; `--fast` is removed from autonomy full rollout.
+- Operators who need strict emulator matrix execution must use
+  `--profile full --ci-emulators-mode both`.
 
 ---
 
@@ -106,3 +119,5 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 - Added a final convergence cleanup for `.gitlab-ci-local/builds` immediately before the final policy gate to reduce transient residue failures.
 - Clarified documentation wording so `Python 3.8+` references are explicitly scoped to the `ty`
   supplemental type-check lane, not to repository runtime compatibility policy.
+- Replaced autonomy full rollout flag model with profile model (`smoke|fast|full`) and synchronized
+  tests + justfile + SSOT operator guidance.

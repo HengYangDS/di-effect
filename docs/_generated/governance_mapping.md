@@ -1,6 +1,6 @@
 # Governance Mapping
 
-- Generated at (UTC): 2026-03-11T12:11:50Z
+- Generated at (UTC): 2026-03-11T13:29:24Z
 - Total policies: 45
 - Mapping coverage: 100.0%
 - Policies with checks: 1
