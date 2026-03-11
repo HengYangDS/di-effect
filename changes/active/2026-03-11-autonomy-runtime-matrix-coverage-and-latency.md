@@ -104,3 +104,5 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 - Fast rollout policy gates now execute with `python -m scripts.run.run_policy --fast` to reduce latency while preserving strict full-mode behavior for non-fast runs.
 - Fast rollout CI-parity lane now skips duplicate policy/tests (`--skip-policy --skip-tests`) because those gates are already enforced by convergence validation stages.
 - Added a final convergence cleanup for `.gitlab-ci-local/builds` immediately before the final policy gate to reduce transient residue failures.
+- Clarified documentation wording so `Python 3.8+` references are explicitly scoped to the `ty`
+  supplemental type-check lane, not to repository runtime compatibility policy.

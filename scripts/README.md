@@ -148,7 +148,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_integration_stack.py` (RUN-40): docker-compose integration stack.
 - `scripts/run/run_integration_suite.py` (RUN-41): bring up stack + run integration suite.
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
-- `scripts/run/run_ty.py`: run supplemental `ty check` type validation (Python 3.8+), with
+- `scripts/run/run_ty.py`: run supplemental `ty check` type validation (`ty` runtime requires
+  Python 3.8+; repository compatibility remains governed by py36-py313 matrix + py36 gate), with
   Python version sourced from `pyproject.toml` (`[tool.ty.environment]`) and package search paths
   auto-discovered at runtime. Defaults to changed package Python files when no explicit paths are
   provided.
