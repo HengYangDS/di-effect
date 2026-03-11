@@ -28,3 +28,22 @@ def test_is_idempotent_for_basic_markdown(tmp_path: Path):
     )
 
     assert check_markdown_format_idempotence._is_idempotent(path=path, config_dir=None)  # noqa: SLF001
+
+
+def test_format_once_returns_input_when_mdformat_opts_missing(tmp_path: Path, monkeypatch):
+    path = tmp_path / 'sample.md'
+    content = '# Header\n\nBody\n'
+    path.write_text(content, encoding='utf-8')
+
+    def _raise_missing_opts(*_args, **_kwargs):
+        raise ModuleNotFoundError("No module named 'mdformat'")
+
+    monkeypatch.setattr(check_markdown_format_idempotence, '_resolve_opts', _raise_missing_opts)
+    assert (
+        check_markdown_format_idempotence._format_once(  # noqa: SLF001
+            path=path,
+            content=content,
+            config_dir=None,
+        )
+        == content
+    )

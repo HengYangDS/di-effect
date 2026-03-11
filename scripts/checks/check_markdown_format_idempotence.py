@@ -164,10 +164,20 @@ def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
 
 def _format_once(*, path: Path, content: str, config_dir: Optional[Path]) -> str:
     """Format markdown content once with canonical options."""
-    from mdformat import _api as mdformat_api
-    from mdformat._util import detect_newline_type
+    try:
+        from mdformat import _api as mdformat_api
+        from mdformat._util import detect_newline_type
+    except ModuleNotFoundError as exc:
+        if _is_mdformat_import_error(exc):
+            return content
+        raise
 
-    opts, extensions, codeformatters = _resolve_opts(path, config_dir)
+    try:
+        opts, extensions, codeformatters = _resolve_opts(path, config_dir)
+    except ModuleNotFoundError as exc:
+        if _is_mdformat_import_error(exc):
+            return content
+        raise
     protected, blocks = _protect_math_blocks(content)
     formatted = mdformat_api.text(
         protected,
@@ -179,6 +189,13 @@ def _format_once(*, path: Path, content: str, config_dir: Optional[Path]) -> str
     restored = _restore_math_blocks(formatted, blocks)
     newline = detect_newline_type(content, opts['end_of_line'])
     return restored.replace('\n', newline)
+
+
+def _is_mdformat_import_error(exc: ModuleNotFoundError) -> bool:
+    """Return True when ModuleNotFoundError comes from mdformat dependencies."""
+    name = str(getattr(exc, 'name', '') or '').lower()
+    text = str(exc).lower()
+    return 'mdformat' in name or 'mdformat' in text
 
 
 # ============================================================================

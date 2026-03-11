@@ -101,7 +101,7 @@ def _collect_issues(
     issues: List[str] = []
     paths = _summary_paths(root, evidence_dir)
     for path in paths:
-        rel = path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+        rel = _relative_path(path=path, root=root)
         try:
             payload = json.loads(path.read_text(encoding='utf-8'))
         except (OSError, json.JSONDecodeError) as exc:
@@ -110,6 +110,14 @@ def _collect_issues(
         for issue in _validate_summary_payload(payload):
             issues.append(f'{rel}: {issue}')
     return issues, paths
+
+
+def _relative_path(*, path: Path, root: Path) -> str:
+    """Return path relative to root when possible (py38-compatible)."""
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return str(path)
 
 
 # ============================================================================

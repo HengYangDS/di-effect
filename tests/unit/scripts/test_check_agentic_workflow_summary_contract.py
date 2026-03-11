@@ -74,3 +74,9 @@ def test_collect_issues_returns_empty_when_no_summary_artifacts(tmp_path: Path):
     issues, paths = module._collect_issues(tmp_path)  # noqa: SLF001
     assert issues == []
     assert paths == []
+
+
+def test_relative_path_falls_back_for_external_paths(tmp_path: Path):
+    external = Path('/tmp/not-under-root/agentic-workflow-summary.json')
+    resolved = module._relative_path(path=external, root=tmp_path)  # noqa: SLF001
+    assert resolved == str(external)
