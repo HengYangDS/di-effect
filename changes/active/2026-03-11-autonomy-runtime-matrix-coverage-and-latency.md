@@ -1,0 +1,94 @@
+---
+id: CHG-20260311-autonomy-runtime-matrix-coverage-and-latency
+status: accepted
+owner: unassigned
+date: 2026-03-11
+summary: Fix py36-py313 compatibility lane drift, harden rollout runtime stability, and reduce default full-rollout latency.
+links:
+  spec:
+  decision:
+ssot_refs: []
+---
+
+# Fix Runtime Matrix Coverage and Rollout Latency
+
+## Summary
+
+This change resolves two rollout blockers:
+
+- Compatibility matrix drift where local act matrix covered `py38+` only.
+- Excessive and unstable full-rollout runtime caused by duplicate heavy matrix lanes and transient runtime/policy residue failures.
+
+The rollout now defaults to a speed-safe emulator gate (`check`) while preserving an explicit strict mode (`both`) for full emulator matrix execution.
+
+---
+
+## Why
+
+- Keep compatibility governance truthful (`py36` to `py313`) across local/hosted lanes.
+- Remove avoidable external-network bottlenecks and duplicate heavy gates in unattended rollout paths.
+- Stabilize Docker-first autonomy runtime checks so rollout can execute consistently instead of failing on transient/ambient infrastructure states.
+
+---
+
+## Impacted Modules
+
+- `.config/ci/act.local.matrix.yml`
+- `.config/ci/README.md`
+- `scripts/maintenance/run_autonomy_full_rollout.py`
+- `scripts/maintenance/run_autonomy_foundation_rollout.py`
+- `scripts/maintenance/plan_ty_debt_waves.py`
+- `scripts/run/run_tox_docker_matrix.py`
+- `tools/autonomy/docker-compose.autonomy-dev.yml`
+- `tests/unit/scripts/test_run_autonomy_full_rollout.py`
+- `tests/unit/scripts/test_run_autonomy_foundation_rollout.py`
+- `tests/unit/scripts/test_run_tox_docker_matrix.py`
+
+---
+
+## Spec Delta
+
+- Expanded local act compatibility matrix to `py36` through `py313`.
+- Added bounded rollout timing telemetry (`duration_seconds`, `total_duration_seconds`) for stage-level performance diagnosis.
+- Switched default full/foundation rollout emulator mode to readiness gate (`check`) with optional strict matrix mode (`--ci-emulators-mode both`).
+- Removed external helper-image hard dependency from rollout by using local helper image verification and local helper-image wiring for strict mode.
+- Added transient cleanup step for `.gitlab-ci-local/builds` before policy gate.
+- Added pip cache mount support to Docker tox matrix runner to reduce repeat dependency download overhead.
+- Restored Python 3.6 compatibility for changed scripts by removing incompatible future-annotations usage.
+- Adjusted runtime doctor invocations to use a higher docker timeout budget.
+- Updated runtime container healthcheck to keep Temporal-doctor governance signal while adding resilient fallback when Temporal endpoint is unavailable.
+
+---
+
+## Validation
+
+- `python -m ruff check scripts/maintenance/run_autonomy_full_rollout.py scripts/maintenance/run_autonomy_foundation_rollout.py scripts/run/run_tox_docker_matrix.py scripts/maintenance/plan_ty_debt_waves.py tests/unit/scripts/test_run_autonomy_full_rollout.py tests/unit/scripts/test_run_autonomy_foundation_rollout.py tests/unit/scripts/test_run_tox_docker_matrix.py`
+- `python -m pytest --no-cov tests/unit/scripts/test_run_autonomy_full_rollout.py tests/unit/scripts/test_run_autonomy_foundation_rollout.py tests/unit/scripts/test_run_tox_docker_matrix.py`
+- `python -m scripts.maintenance.run_autonomy_full_rollout --fast` (stage timing + policy validation path)
+
+---
+
+## Risks
+
+- Default emulator mode now prioritizes speed (`check`), so strict emulator matrix execution is opt-in via `--ci-emulators-mode both`.
+- Runtime healthcheck now permits fallback when Temporal is temporarily unreachable; strict Temporal validity remains enforced by policy/runtime governance checks.
+
+---
+
+## Rollback
+
+- Revert this change set and rerun policy/rollout validation.
+
+---
+
+## Migration Notes
+
+- No compatibility layer is introduced.
+- Operators who need strict emulator matrix execution must use `--ci-emulators-mode both`.
+
+---
+
+## Evidence
+
+- `var/artifacts/autonomy/autonomy_full_rollout_report.json`
+- `var/artifacts/autonomy/autonomy_runtime_report.json`
