@@ -32,11 +32,13 @@ def test_stage_commands_include_all_foundation_stage_labels():
 def test_stage_commands_fast_uses_partial_tox_matrix():
     commands = run_autonomy_foundation_rollout._stage_commands(fast=True)  # noqa: SLF001
     tox_row = next(row for row in commands if row['label'] == 'run tox docker matrix')
+    policy_row = next(row for row in commands if row['label'] == 'policy gate')
     command = list(tox_row['command'])
     assert command[:2] == ['docker', 'compose']
     assert 'runtime' in command
     assert 'tox' in command
     assert '-av' in command
+    assert '--fast' in policy_row['command']
 
 
 def test_stage_commands_runtime_doctor_disables_exclusive_conflict_check():

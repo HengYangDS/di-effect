@@ -336,7 +336,7 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
         {
             'stage': 'governance_consistency',
             'label': 'policy gate',
-            'command': [python, '-m', 'scripts.run.run_policy'],
+            'command': _policy_gate_command(python=python, fast=bool(fast)),
         },
     ]
 
@@ -345,6 +345,14 @@ def _write_json(path: Path, payload: Dict[str, object]) -> None:
     """Write JSON payload."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+
+
+def _policy_gate_command(*, python: str, fast: bool) -> List[str]:
+    """Build policy-gate command for requested strictness."""
+    command = [python, '-m', 'scripts.run.run_policy']
+    if fast:
+        command.append('--fast')
+    return command
 
 
 def _run_stage_command_with_retries(*, row: Dict[str, object], root: Path) -> Dict[str, object]:

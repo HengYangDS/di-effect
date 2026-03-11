@@ -43,6 +43,7 @@ def test_stage_commands_fast_uses_lightweight_controls():
     diff_row = next(row for row in commands if row['label'] == 'convergence diff validation')
     shim_row = next(row for row in commands if row['label'] == 'shim and deprecated surface check')
     weekly_row = next(row for row in commands if row['label'] == 'governance weekly report')
+    final_policy_row = next(row for row in commands if row['label'] == 'final policy gate')
     assert '--no-exclusive' in doctor_row['command']
     assert '--no-exclusive' in doctor_strict_row['command']
     assert '--mode' in ci_row['command']
@@ -56,6 +57,7 @@ def test_stage_commands_fast_uses_lightweight_controls():
     assert 'scripts.maintenance.generate_governance_weekly_report' in ' '.join(
         weekly_row['command']
     )
+    assert '--fast' in final_policy_row['command']
 
 
 def test_runtime_matrix_stage_is_retry_enabled():
@@ -88,3 +90,18 @@ def test_runtime_matrix_stage_defaults_to_readiness_check_for_speed():
     commands = run_autonomy_full_rollout._stage_commands(fast=False)  # noqa: SLF001
     matrix_row = next(row for row in commands if row['label'] == 'run CI emulators gate')
     assert matrix_row['command'][-1] == 'check'
+
+
+def test_stage_commands_avoid_duplicate_policy_and_collaboration_gates():
+    commands = run_autonomy_full_rollout._stage_commands(fast=False)  # noqa: SLF001
+    policy_gate_rows = [
+        row for row in commands if 'scripts.run.run_policy' in ' '.join(row['command'])
+    ]
+    collaboration_rows = [
+        row
+        for row in commands
+        if 'scripts.maintenance.harden_collaboration' in ' '.join(row['command'])
+    ]
+    assert len(policy_gate_rows) == 1
+    assert len(collaboration_rows) == 1
+    assert policy_gate_rows[0]['label'] == 'final policy gate'

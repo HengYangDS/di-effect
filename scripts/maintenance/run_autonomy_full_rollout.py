@@ -127,6 +127,7 @@ def _run(args: SimpleNamespace) -> int:
                 'stage': stage,
                 'label': label,
                 'command': command,
+                'required': bool(row.get('required', True)),
                 'exit_code': exit_code,
                 'attempts': int(execution['attempts']),
                 'duration_seconds': round(stage_duration_seconds, 3),
@@ -134,10 +135,19 @@ def _run(args: SimpleNamespace) -> int:
                 'stderr': str(result.stderr or ''),
             }
         )
-        if exit_code != 0 and bool(args.fail_fast):
+        if exit_code != 0 and bool(row.get('required', True)) and bool(args.fail_fast):
             break
 
-    failed = [item for item in records if int(item.get('exit_code', 1)) != 0]
+    failed = [
+        item
+        for item in records
+        if int(item.get('exit_code', 1)) != 0 and bool(item.get('required', True))
+    ]
+    non_blocking_failures = [
+        item
+        for item in records
+        if int(item.get('exit_code', 1)) != 0 and not bool(item.get('required', True))
+    ]
     total_duration_seconds = max(0.0, time.perf_counter() - started_at)
     payload = {
         'generated_at': _utc_now(),
@@ -148,6 +158,7 @@ def _run(args: SimpleNamespace) -> int:
         'total_duration_seconds': round(total_duration_seconds, 3),
         'records': records,
         'failed': failed,
+        'non_blocking_failures': non_blocking_failures,
     }
     report_path = resolve_repo_path(root, str(args.report_path))
     _write_json(report_path, payload)
@@ -261,6 +272,9 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
     base = _base_stage_commands(
         runtime_matrix_command=runtime_matrix_command,
         tox_matrix_command=tox_matrix_command,
+        include_governance_health_gate=False,
+        include_policy_gate=False,
+        policy_fast=bool(fast),
     )
     return [
         *base,
@@ -333,6 +347,7 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
             'stage': 'memory_learning',
             'label': 'ingest external knowledge',
             'command': memory_ingest_command,
+            'required': False,
         },
         {
             'stage': 'memory_learning',
@@ -383,14 +398,28 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
         },
         {
             'stage': 'convergence',
+            'label': 'cleanup gitlab-ci-local transient builds (final)',
+            'command': [
+                python,
+                '-c',
+                ("import shutil; shutil.rmtree('.gitlab-ci-local/builds', ignore_errors=True)"),
+            ],
+        },
+        {
+            'stage': 'convergence',
             'label': 'final policy gate',
-            'command': [python, '-m', 'scripts.run.run_policy'],
+            'command': _policy_gate_command(python=python, fast=bool(fast)),
         },
     ]
 
 
 def _base_stage_commands(
-    *, runtime_matrix_command: Sequence[str], tox_matrix_command: Sequence[str]
+    *,
+    runtime_matrix_command: Sequence[str],
+    tox_matrix_command: Sequence[str],
+    include_governance_health_gate: bool = True,
+    include_policy_gate: bool = True,
+    policy_fast: bool = False,
 ) -> List[Dict[str, object]]:
     """Return shared autonomy foundation command set."""
     python = sys.executable
@@ -502,17 +531,23 @@ def _base_stage_commands(
             'label': 'sync skill evolution tasks',
             'command': [python, '-m', 'scripts.maintenance.sync_skill_evolution_tasks', '--apply'],
         },
-        {
-            'stage': 'governance_consistency',
-            'label': 'collaboration health gate',
-            'command': [
-                python,
-                '-m',
-                'scripts.maintenance.harden_collaboration',
-                '--refresh-cli-metadata',
-                '--fail-on-open',
-            ],
-        },
+        *(
+            [
+                {
+                    'stage': 'governance_consistency',
+                    'label': 'collaboration health gate',
+                    'command': [
+                        python,
+                        '-m',
+                        'scripts.maintenance.harden_collaboration',
+                        '--refresh-cli-metadata',
+                        '--fail-on-open',
+                    ],
+                }
+            ]
+            if include_governance_health_gate
+            else []
+        ),
         {
             'stage': 'governance_consistency',
             'label': 'section header scaffolding (changed)',
@@ -550,11 +585,17 @@ def _base_stage_commands(
                 ("import shutil; shutil.rmtree('.gitlab-ci-local/builds', ignore_errors=True)"),
             ],
         },
-        {
-            'stage': 'governance_consistency',
-            'label': 'policy gate',
-            'command': [python, '-m', 'scripts.run.run_policy'],
-        },
+        *(
+            [
+                {
+                    'stage': 'governance_consistency',
+                    'label': 'policy gate',
+                    'command': _policy_gate_command(python=python, fast=bool(policy_fast)),
+                }
+            ]
+            if include_policy_gate
+            else []
+        ),
     ]
 
 
@@ -571,6 +612,14 @@ def _single_agent_stage_command(*, python: str, stage: str, fast: bool) -> List[
         '--verify-mode',
         'fast' if fast else 'full',
     ]
+
+
+def _policy_gate_command(*, python: str, fast: bool) -> List[str]:
+    """Build policy-gate command for requested strictness."""
+    command = [python, '-m', 'scripts.run.run_policy']
+    if fast:
+        command.append('--fast')
+    return command
 
 
 def _run_stage_command_with_retries(*, row: Dict[str, object], root: Path) -> Dict[str, object]:

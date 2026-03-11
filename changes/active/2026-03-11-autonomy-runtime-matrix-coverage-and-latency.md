@@ -99,3 +99,7 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 
 - Added `--skip-pre-commit` to rollout CI parity lane commands to avoid network-bound pre-commit bootstrap in Docker gate execution.
 - Increased rollout runtime doctor timeout budget and added runtime health fallback to prevent transient baseline failures.
+- Full rollout now treats selected stages as non-blocking (`required: false`) and reports them under `non_blocking_failures` without failing the run.
+- Full rollout removes duplicate `harden_collaboration` + `run_policy` execution from the foundation block and keeps one convergence gate path.
+- Fast rollout policy gates now execute with `python -m scripts.run.run_policy --fast` to reduce latency while preserving strict full-mode behavior for non-fast runs.
+- Added a final convergence cleanup for `.gitlab-ci-local/builds` immediately before the final policy gate to reduce transient residue failures.
