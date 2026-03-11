@@ -77,6 +77,15 @@ Key outcomes:
 
 ---
 
+## 2026-03-11 Incremental Update
+
+- Hardened runtime matrix execution with bounded retries for transient network failures.
+- Added CI helper image prefetch and switched gitlab-ci-local pull policy to `if-not-present`.
+- Added py3.8 compatibility fixes in workflow summary and markdown idempotence checks.
+- Updated autonomy Docker runtime to include `rsync`, required by gitlab-ci-local docker executor.
+
+---
+
 ## Evidence
 
 - Validation evidence is tracked via the commands listed in `Validation` and CI artifacts.

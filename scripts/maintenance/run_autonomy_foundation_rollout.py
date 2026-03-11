@@ -39,9 +39,12 @@ _DEFAULTS = SimpleNamespace(
     report_path='var/artifacts/autonomy/autonomy_foundation_rollout_report.json',
     runtime_matrix_max_attempts=3,
     runtime_matrix_retry_delay_seconds=8.0,
+    helper_image_prefetch_max_attempts=5,
+    helper_image_prefetch_retry_delay_seconds=10.0,
 )
 _AUTONOMY_PROJECT_NAME = 'di-effect-autonomy'
 _AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
+_GITLAB_CI_LOCAL_HELPER_IMAGE = 'docker.io/firecow/gitlab-ci-local-util:latest'
 
 # ============================================================================
 # CLI
@@ -167,6 +170,10 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             '.config/ci/act.local.matrix.yml',
             '--gitlab-pipeline-file',
             '.config/ci/gitlab-ci.local.matrix.yml',
+            '--gitlab-extra-arg',
+            '--pull-policy',
+            '--gitlab-extra-arg',
+            'if-not-present',
         ]
     )
     tox_matrix_command = [*compose_exec_runtime, 'python', '-m', 'tox', '-av']
@@ -217,6 +224,35 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             'stage': 'architecture',
             'label': 'generate abstraction recommendations',
             'command': [python, '-m', 'scripts.maintenance.generate_abstraction_recommendations'],
+        },
+        {
+            'stage': 'runtime_matrix',
+            'label': 'prefetch gitlab-ci-local helper image',
+            'command': [
+                'docker',
+                'compose',
+                '--project-name',
+                _AUTONOMY_PROJECT_NAME,
+                '-f',
+                _AUTONOMY_COMPOSE_FILE,
+                'exec',
+                '-T',
+                'runtime',
+                'docker',
+                'pull',
+                _GITLAB_CI_LOCAL_HELPER_IMAGE,
+            ],
+            'max_attempts': int(_DEFAULTS.helper_image_prefetch_max_attempts),
+            'retry_delay_seconds': float(_DEFAULTS.helper_image_prefetch_retry_delay_seconds),
+            'retry_on_substrings': [
+                'failed to resolve reference',
+                'context deadline exceeded',
+                'i/o timeout',
+                'tls handshake timeout',
+                'connection reset by peer',
+                'net/http: request canceled',
+                'connectex timeout',
+            ],
         },
         {
             'stage': 'runtime_matrix',
