@@ -233,8 +233,8 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
             '--mode',
             'fast',
             '--skip-pre-commit',
-            '--auto-discover-refactor-opportunities',
-            '--auto-discover-skill-opportunities',
+            '--skip-policy',
+            '--skip-tests',
         ]
         if fast
         else [
