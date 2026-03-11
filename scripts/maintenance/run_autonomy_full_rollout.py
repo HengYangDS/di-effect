@@ -35,6 +35,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     fast=False,
     fail_fast=True,
+    ci_emulators_mode='check',
     report_path='var/artifacts/autonomy/autonomy_full_rollout_report.json',
     runtime_matrix_max_attempts=3,
     runtime_matrix_retry_delay_seconds=8.0,
@@ -64,6 +65,11 @@ def run(
         '--fail-fast/--keep-going',
         help='Stop after first failed command.',
     ),
+    ci_emulators_mode: str = typer.Option(
+        _DEFAULTS.ci_emulators_mode,
+        '--ci-emulators-mode',
+        help='CI emulator lane mode: check|both.',
+    ),
     report_path: str = typer.Option(
         _DEFAULTS.report_path,
         '--report-path',
@@ -77,6 +83,7 @@ def run(
     args = SimpleNamespace(
         fast=fast,
         fail_fast=fail_fast,
+        ci_emulators_mode=ci_emulators_mode,
         report_path=report_path,
     )
     apply_cli_options(
@@ -98,16 +105,22 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Execute rollout stages and write report."""
     root = repo_root()
-    commands = _stage_commands(fast=bool(args.fast))
+    started_at = time.perf_counter()
+    commands = _stage_commands(
+        fast=bool(args.fast),
+        ci_emulators_mode=str(args.ci_emulators_mode),
+    )
     records: List[Dict[str, object]] = []
     for row in commands:
         stage = str(row['stage'])
         label = str(row['label'])
         command = list(row['command'])
         emit_line('Running {0}: {1}'.format(stage, label))
+        stage_started_at = time.perf_counter()
         execution = _run_stage_command_with_retries(row=row, root=root)
         result = execution['result']
         exit_code = int(result.returncode)
+        stage_duration_seconds = max(0.0, time.perf_counter() - stage_started_at)
         records.append(
             {
                 'stage': stage,
@@ -115,6 +128,7 @@ def _run(args: SimpleNamespace) -> int:
                 'command': command,
                 'exit_code': exit_code,
                 'attempts': int(execution['attempts']),
+                'duration_seconds': round(stage_duration_seconds, 3),
                 'stdout': str(result.stdout or ''),
                 'stderr': str(result.stderr or ''),
             }
@@ -123,11 +137,14 @@ def _run(args: SimpleNamespace) -> int:
             break
 
     failed = [item for item in records if int(item.get('exit_code', 1)) != 0]
+    total_duration_seconds = max(0.0, time.perf_counter() - started_at)
     payload = {
         'generated_at': _utc_now(),
         'ok': len(failed) == 0,
         'fast': bool(args.fast),
         'fail_fast': bool(args.fail_fast),
+        'ci_emulators_mode': str(args.ci_emulators_mode),
+        'total_duration_seconds': round(total_duration_seconds, 3),
         'records': records,
         'failed': failed,
     }
@@ -141,8 +158,13 @@ def _run(args: SimpleNamespace) -> int:
     return 0 if not failed else 1
 
 
-def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
+def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dict[str, object]]:
     """Return autonomy full rollout stage sequence."""
+    mode = str(ci_emulators_mode).strip().lower() or 'check'
+    if mode not in {'check', 'both'}:
+        message = 'ci_emulators_mode must be one of: check, both'
+        raise ValueError(message)
+
     python = sys.executable
     compose_exec_runtime = [
         'docker',
@@ -166,10 +188,9 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         '-T',
         'gate-ci',
     ]
-    runtime_matrix_command = (
-        [*compose_exec_runtime, 'autonomy-ci-emulators', 'check']
-        if fast
-        else [
+    runtime_matrix_command = [*compose_exec_runtime, 'autonomy-ci-emulators', 'check']
+    if not fast and mode == 'both':
+        runtime_matrix_command = [
             *compose_exec_runtime,
             'autonomy-ci-emulators',
             'both',
@@ -190,7 +211,6 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             '--gitlab-extra-arg',
             _GITLAB_CI_LOCAL_MATRIX_CONCURRENCY,
         ]
-    )
     tox_matrix_command = [*compose_exec_runtime, 'python', '-m', 'tox', '-av']
     ci_parity_pipeline = (
         [
@@ -236,7 +256,8 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         '5' if fast else '20',
     ]
     base = _base_stage_commands(
-        runtime_matrix_command=runtime_matrix_command, tox_matrix_command=tox_matrix_command
+        runtime_matrix_command=runtime_matrix_command,
+        tox_matrix_command=tox_matrix_command,
     )
     return [
         *base,
@@ -437,7 +458,7 @@ def _base_stage_commands(
         },
         {
             'stage': 'runtime_matrix',
-            'label': 'run CI emulators matrix',
+            'label': 'run CI emulators gate',
             'command': list(runtime_matrix_command),
             'max_attempts': int(_DEFAULTS.runtime_matrix_max_attempts),
             'retry_delay_seconds': float(_DEFAULTS.runtime_matrix_retry_delay_seconds),
