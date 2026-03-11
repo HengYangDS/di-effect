@@ -1,3 +1,11 @@
+# ==========
+# Meta
+# ==========
+
+# ==========
+# Config
+# ==========
+
 name: di-effect-autonomy
 
 x-autonomy-build: &autonomy-build
@@ -85,7 +93,21 @@ services:
       test:
       - CMD-SHELL
       - >-
-        /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
+        /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m
+        scripts.maintenance.manage_temporal_schedules doctor --address
+        ${AUTONOMY_TEMPORAL_ADDRESS:-host.docker.internal:7233} --namespace
+        ${AUTONOMY_TEMPORAL_NAMESPACE:-default} --task-queue
+        ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command} --workflow-name
+        ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.command} --temporal-jobs
+        ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance}
+        --profile ${AUTONOMY_PROFILE:-daily} --cycle-stage
+        ${AUTONOMY_CYCLE_STAGE:-full} --verify-mode ${AUTONOMY_VERIFY_MODE:-fast}
+        --interval-minutes ${AUTONOMY_INTERVAL_MINUTES:-30} --dirty-poll-minutes
+        ${AUTONOMY_DIRTY_POLL_MINUTES:-10} --learning-minutes
+        ${AUTONOMY_LEARNING_MINUTES:-180} --execution-timeout-seconds
+        ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS:-1800} --start-timeout-seconds
+        3 --allow-missing --allow-paused
+        || /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
         "import shutil,sys; tools=['python','docker','just','act','gitlab-ci-local','rsync']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
         || exit 1
       interval: 30s

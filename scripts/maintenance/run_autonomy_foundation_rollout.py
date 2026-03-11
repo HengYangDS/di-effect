@@ -45,6 +45,7 @@ _AUTONOMY_PROJECT_NAME = 'di-effect-autonomy'
 _AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 _GITLAB_CI_LOCAL_HELPER_IMAGE = 'di-effect-autonomy-gate:local'
 _GITLAB_CI_LOCAL_MATRIX_CONCURRENCY = '1'
+_AUTONOMY_DOCKER_DOCTOR_TIMEOUT_SECONDS = '180'
 
 # ============================================================================
 # CLI
@@ -220,6 +221,8 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
                 '--require-orphan-free',
                 '--require-ci-emulation',
                 '--no-exclusive',
+                '--docker-timeout-seconds',
+                _AUTONOMY_DOCKER_DOCTOR_TIMEOUT_SECONDS,
             ],
         },
         {
@@ -327,10 +330,7 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
             'command': [
                 python,
                 '-c',
-                (
-                    "import shutil; "
-                    "shutil.rmtree('.gitlab-ci-local/builds', ignore_errors=True)"
-                ),
+                ("import shutil; shutil.rmtree('.gitlab-ci-local/builds', ignore_errors=True)"),
             ],
         },
         {

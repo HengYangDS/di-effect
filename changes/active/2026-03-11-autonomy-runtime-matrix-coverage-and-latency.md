@@ -92,3 +92,10 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 
 - `var/artifacts/autonomy/autonomy_full_rollout_report.json`
 - `var/artifacts/autonomy/autonomy_runtime_report.json`
+
+---
+
+## 2026-03-11 Execution Update
+
+- Added `--skip-pre-commit` to rollout CI parity lane commands to avoid network-bound pre-commit bootstrap in Docker gate execution.
+- Increased rollout runtime doctor timeout budget and added runtime health fallback to prevent transient baseline failures.

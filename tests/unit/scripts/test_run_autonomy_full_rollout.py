@@ -47,6 +47,7 @@ def test_stage_commands_fast_uses_lightweight_controls():
     assert '--no-exclusive' in doctor_strict_row['command']
     assert '--mode' in ci_row['command']
     assert 'fast' in ci_row['command']
+    assert '--skip-pre-commit' in ci_row['command']
     assert '--changed-only' in py36_row['command']
     assert '--max-sources' in ingest_row['command']
     assert '5' in ingest_row['command']
