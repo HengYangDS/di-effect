@@ -1,4 +1,4 @@
-"""Run a DECP-2 agentic workflow with guardrailed automation defaults."""
+"""Run an agentic workflow with guardrailed automation defaults."""
 
 # ============================================================================
 # Imports
@@ -35,6 +35,10 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.workflow.evidence import make_evidence_execute
+from di_effect_tooling.workflow.runtime_provider import (
+    resolve_runtime_provider as resolve_runtime_provider_shared,
+)
+from di_effect_tooling.workflow.runtime_provider import runtime_provider_capabilities
 from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
@@ -92,6 +96,7 @@ _DEFAULTS = SimpleNamespace(
     commit_push=False,
     git_config='',
     work_provider=None,
+    runtime_provider=None,
     require_work_provider_ready=True,
     enforce_single_master_lock=True,
     allow_adapter_work_provider=False,
@@ -108,7 +113,10 @@ _DEFAULTS = SimpleNamespace(
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run DECP-2 agentic workflow automation.', add_completion=False)
+app = typer.Typer(
+    help='Run provider-adapter agentic workflow automation.',
+    add_completion=False,
+)
 
 # Helpers
 
@@ -139,12 +147,12 @@ def run(  # noqa: PLR0913
     agent_id: Optional[str] = typer.Option(
         _DEFAULTS.agent_id,
         '--agent-id',
-        help='DECP-2 agent id override (fallback: AGENT_ID env).',
+        help='Agent id override (fallback: AGENT_ID env).',
     ),
     agents_dir: Optional[str] = typer.Option(
         _DEFAULTS.agents_dir,
         '--agents-dir',
-        help='DECP-2 state root override (fallback: AGENTS_DIR env).',
+        help='Runtime state root override (fallback: AGENTS_DIR env; currently used by decp2 runtime).',
     ),
     autopilot_cycles: int = typer.Option(
         _DEFAULTS.autopilot_cycles,
@@ -164,7 +172,7 @@ def run(  # noqa: PLR0913
     bootstrap_task_from_git: bool = typer.Option(
         _DEFAULTS.bootstrap_task_from_git,
         '--bootstrap-task-from-git/--no-bootstrap-task-from-git',
-        help='Create a task from git changes when no DECP-2 task is available.',
+        help='Create a task from git changes when runtime has no task candidate.',
     ),
     bootstrap_task_prefix: str = typer.Option(
         _DEFAULTS.bootstrap_task_prefix,
@@ -194,12 +202,12 @@ def run(  # noqa: PLR0913
     commit_plan: bool = typer.Option(
         _DEFAULTS.commit_plan,
         '--commit-plan/--no-commit-plan',
-        help='Run DECP-2 commit plan at the end of the workflow.',
+        help='Run runtime commit plan at the end of the workflow (currently decp2 runtime).',
     ),
     commit_execute: bool = typer.Option(
         _DEFAULTS.commit_execute,
         '--commit-execute/--no-commit-execute',
-        help='Execute DECP-2 commit at the end of the workflow.',
+        help='Execute runtime commit at the end of the workflow (currently decp2 runtime).',
     ),
     commit_push: bool = typer.Option(
         _DEFAULTS.commit_push,
@@ -209,12 +217,17 @@ def run(  # noqa: PLR0913
     git_config: str = typer.Option(
         _DEFAULTS.git_config,
         '--git-config',
-        help='DECP-2 git config override path.',
+        help='Runtime git config override path (currently consumed by decp2 runtime).',
     ),
     work_provider: Optional[str] = typer.Option(
         _DEFAULTS.work_provider,
         '--work-provider',
         help='Work-tracking provider override (gitlab, youtrack, decp2).',
+    ),
+    runtime_provider: Optional[str] = typer.Option(
+        _DEFAULTS.runtime_provider,
+        '--runtime-provider',
+        help='Optional runtime executor override (currently supports: decp2).',
     ),
     require_work_provider_ready: bool = typer.Option(
         _DEFAULTS.require_work_provider_ready,
@@ -295,6 +308,7 @@ def run(  # noqa: PLR0913
         commit_push=commit_push,
         git_config=git_config,
         work_provider=work_provider,
+        runtime_provider=runtime_provider,
         require_work_provider_ready=require_work_provider_ready,
         enforce_single_master_lock=enforce_single_master_lock,
         allow_adapter_work_provider=allow_adapter_work_provider,
@@ -334,12 +348,21 @@ def run(  # noqa: PLR0913
         enforce_single_master=bool(args.enforce_single_master_lock),
     )
     work_provider_value = str(work_provider_status['provider'])
+    try:
+        runtime = _resolve_runtime_provider(
+            work_provider_value,
+            runtime_provider=args.runtime_provider,
+        )
+    except ConfigError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    runtime_provider = str(runtime['runtime_provider'])
     evidence_tag_value = _safe_id(args.evidence_tag or workflow_id)
     env['DECP_TRACE_ID'] = trace_id
     env['DECP_POLICY_PROFILE'] = policy_profile
     env['DECP_EVIDENCE_TAG'] = evidence_tag_value
     env['DECP_MCP_PROFILE'] = mcp_profile_value
     env['DECP_WORK_PROVIDER'] = work_provider_value
+    env['DECP_RUNTIME_PROVIDER'] = runtime_provider
     evidence = EvidenceSession.from_args(
         root=root,
         args=args,
@@ -355,6 +378,10 @@ def run(  # noqa: PLR0913
             'policy_profile': policy_profile,
             'mcp_profile': mcp_profile_value,
             'work_provider': work_provider_value,
+            'runtime_provider': runtime_provider,
+            'runtime_provider_native': bool(runtime.get('native')),
+            'runtime_provider_strategy': str(runtime.get('strategy') or ''),
+            'runtime_provider_forced_override': bool(runtime.get('forced_override')),
             'work_provider_ready': bool(work_provider_status.get('ready')),
             'work_provider_single_master': str(
                 work_provider_lock.get('single_master_provider', '')
@@ -396,6 +423,13 @@ def run(  # noqa: PLR0913
         evidence.emit(f'policy_profile={policy_profile}')
         evidence.emit(f'mcp_profile={mcp_profile_value}')
         evidence.emit(f'work_provider={work_provider_value}')
+        evidence.emit(f'runtime_provider={runtime_provider}')
+        evidence.emit('runtime_provider_native={0}'.format(bool(runtime.get('native'))))
+        evidence.emit(
+            'runtime_provider_forced_override={0}'.format(
+                bool(runtime.get('forced_override'))
+            )
+        )
         evidence.emit('work_provider_ready={0}'.format(work_provider_status.get('ready')))
         evidence.emit(
             'work_provider_control_plane_locked={0}'.format(
@@ -421,11 +455,7 @@ def run(  # noqa: PLR0913
         evidence.emit(f'evidence_tag={evidence_tag_value}')
 
     try:
-        init_step = {
-            'label': 'DECP-2 init',
-            'command': _build_agents_command('init'),
-            'required': True,
-        }
+        init_step = _build_runtime_init_step(runtime_provider=runtime_provider)
         exit_code = _run_steps(
             [init_step],
             root=root,
@@ -438,7 +468,13 @@ def run(  # noqa: PLR0913
         if exit_code != 0 and not args.continue_on_failure:
             return exit_code
 
-        _maybe_bootstrap_task(args, root=root, env=env, evidence=evidence)
+        _maybe_bootstrap_task(
+            args,
+            root=root,
+            env=env,
+            evidence=evidence,
+            runtime_provider=runtime_provider,
+        )
 
         steps = _build_steps(
             args,
@@ -446,6 +482,7 @@ def run(  # noqa: PLR0913
             test_mode=test_mode,
             docs_mode=docs_mode,
             workflow_id=workflow_id,
+            runtime_provider=runtime_provider,
             mcp_profile=mcp_profile_value,
             work_provider=work_provider_value,
             require_work_provider_ready=bool(args.require_work_provider_ready),
@@ -477,6 +514,7 @@ def run(  # noqa: PLR0913
             trace_id=trace_id,
             workflow_id=workflow_id,
             policy_profile=policy_profile,
+            runtime_provider=runtime_provider,
         )
         summary_path = _write_summary(
             evidence=evidence,
@@ -492,6 +530,10 @@ def run(  # noqa: PLR0913
             policy_profile=policy_profile,
             mcp_profile=mcp_profile_value,
             work_provider=work_provider_value,
+            runtime_provider=runtime_provider,
+            runtime_provider_native=bool(runtime.get('native')),
+            runtime_provider_strategy=str(runtime.get('strategy') or ''),
+            runtime_provider_forced_override=bool(runtime.get('forced_override')),
             work_provider_ready=bool(work_provider_status.get('ready')),
             work_provider_single_master=str(work_provider_lock.get('single_master_provider', '')),
             work_provider_adapter_only=bool(work_provider_lock.get('adapter_only')),
@@ -526,6 +568,9 @@ def run(  # noqa: PLR0913
                 'trace_id': trace_id,
                 'policy_profile': policy_profile,
                 'mcp_profile': mcp_profile_value,
+                'runtime_provider': runtime_provider,
+                'runtime_provider_native': bool(runtime.get('native')),
+                'runtime_provider_forced_override': bool(runtime.get('forced_override')),
                 'enforce_mcp_gates': bool(args.enforce_mcp_gates),
                 'mcp_gate_strict': bool(args.mcp_gate_strict),
                 'enforce_single_master_lock': bool(args.enforce_single_master_lock),
@@ -576,7 +621,7 @@ def _resolve_modes(args: SimpleNamespace) -> Tuple[str, str, str]:
 
 
 def _resolve_policy_profile(profile: str) -> str:
-    """Map workflow profile to DECP policy profile."""
+    """Map workflow profile to runtime policy profile."""
     return _POLICY_PROFILE_MAP.get(profile, 'supervised')
 
 
@@ -620,6 +665,22 @@ def _resolve_work_provider(
     return status
 
 
+def _resolve_runtime_provider(
+    work_provider: str,
+    runtime_provider: Optional[str] = None,
+) -> Dict[str, object]:
+    """Resolve runtime executor provider for automation commands."""
+    return resolve_runtime_provider_shared(
+        work_provider,
+        runtime_provider=runtime_provider,
+    )
+
+
+def _runtime_capabilities(runtime_provider: str) -> Dict[str, object]:
+    """Return runtime capability payload."""
+    return runtime_provider_capabilities(runtime_provider)
+
+
 def _resolve_agent_id(args: SimpleNamespace, evidence: EvidenceSession) -> str:
     """Resolve AGENT_ID with safe fallback."""
     candidate = (args.agent_id or os.environ.get('AGENT_ID') or '').strip()
@@ -645,9 +706,18 @@ def _maybe_bootstrap_task(
     root: Path,
     env: Dict[str, str],
     evidence: EvidenceSession,
+    runtime_provider: str,
 ) -> Optional[str]:
     """Create a task from git changes when no task is available."""
-    if _has_any_tasks(root=root, env=env):
+    runtime_caps = _runtime_capabilities(runtime_provider)
+    if not bool(runtime_caps.get('task_bootstrap_supported')):
+        evidence.emit(
+            'Task bootstrap is skipped for runtime provider `{0}` (no task bootstrap adapter yet).'.format(
+                runtime_provider
+            )
+        )
+        return None
+    if _has_any_tasks(root=root, env=env, runtime_provider=runtime_provider):
         return None
     if not args.bootstrap_task_from_git:
         evidence.emit('No task candidate available and bootstrap is disabled.')
@@ -693,12 +763,14 @@ def _maybe_bootstrap_task(
     if evidence.evidence_dir:
         record_assumption(
             evidence.evidence_dir,
-            context='no DECP-2 task candidate available',
+            context='no runtime task candidate available',
             decision='bootstrap task from git status changes',
             alternatives=['manual task creation', 'run without claim'],
             reason='keeps automation loop productive in single-agent sessions',
         )
-    evidence.emit('Bootstrapped DECP-2 task: {0}'.format(task_id))
+    evidence.emit(
+        'Bootstrapped runtime task ({0}): {1}'.format(runtime_provider, task_id)
+    )
     return task_id
 
 
@@ -709,6 +781,7 @@ def _build_steps(
     test_mode: str,
     docs_mode: str,
     workflow_id: str,
+    runtime_provider: str,
     mcp_profile: str,
     work_provider: str,
     require_work_provider_ready: bool,
@@ -745,18 +818,11 @@ def _build_steps(
             }
         )
     steps.extend(
-        [
-            {
-                'label': 'DECP-2 doctor',
-                'command': _build_agents_command('doctor', '--json-lines'),
-                'required': True,
-            },
-            {
-                'label': 'DECP-2 autopilot',
-                'command': _build_autopilot_command(args, workflow_id=workflow_id),
-                'required': True,
-            },
-        ]
+        _build_runtime_execution_steps(
+            args=args,
+            workflow_id=workflow_id,
+            runtime_provider=runtime_provider,
+        )
     )
     if enforce_mcp_gates:
         steps.append(
@@ -826,12 +892,13 @@ def _build_steps(
     if args.commit_plan:
         steps.append(
             {
-                'label': 'DECP-2 commit plan',
+                'label': 'Runtime commit plan ({0})'.format(runtime_provider),
                 'command': _build_commit_command(
                     plan=True,
                     workflow_id=workflow_id,
                     git_config=args.git_config,
                     push=False,
+                    runtime_provider=runtime_provider,
                 ),
                 'required': False,
             }
@@ -852,18 +919,71 @@ def _build_steps(
             )
         steps.append(
             {
-                'label': 'DECP-2 commit execute',
+                'label': 'Runtime commit execute ({0})'.format(runtime_provider),
                 'command': _build_commit_command(
                     plan=False,
                     workflow_id=workflow_id,
                     git_config=args.git_config,
                     push=args.commit_push,
+                    runtime_provider=runtime_provider,
                 ),
                 'required': True,
             }
         )
 
     return steps
+
+
+def _build_runtime_init_step(*, runtime_provider: str) -> Dict[str, object]:
+    """Build runtime initialization step from runtime provider adapter."""
+    runtime_caps = _runtime_capabilities(runtime_provider)
+    if not bool(runtime_caps.get('init_supported')):
+        raise ConfigError(
+            'Unsupported runtime provider for init step',
+            key='runtime_provider',
+            provider=str(runtime_provider),
+        )
+    if runtime_provider == 'decp2':
+        return {
+            'label': 'Runtime init (decp2)',
+            'command': _build_agents_command('init'),
+            'required': True,
+        }
+    raise ConfigError('Runtime init command builder missing', key='runtime_provider', provider=str(runtime_provider))
+
+
+def _build_runtime_execution_steps(
+    *,
+    args: SimpleNamespace,
+    workflow_id: str,
+    runtime_provider: str,
+) -> List[Dict[str, object]]:
+    """Build runtime execution steps from runtime provider adapter."""
+    runtime_caps = _runtime_capabilities(runtime_provider)
+    if not bool(runtime_caps.get('execution_supported')):
+        raise ConfigError(
+            'Unsupported runtime provider for execution steps',
+            key='runtime_provider',
+            provider=str(runtime_provider),
+        )
+    if runtime_provider == 'decp2':
+        return [
+            {
+                'label': 'Runtime health check (decp2)',
+                'command': _build_agents_command('doctor', '--json-lines'),
+                'required': True,
+            },
+            {
+                'label': 'Runtime autopilot (decp2)',
+                'command': _build_autopilot_command(args, workflow_id=workflow_id),
+                'required': True,
+            },
+        ]
+    raise ConfigError(
+        'Runtime execution command builder missing',
+        key='runtime_provider',
+        provider=str(runtime_provider),
+    )
 
 
 def _build_autopilot_command(args: SimpleNamespace, *, workflow_id: str) -> List[str]:
@@ -982,8 +1102,16 @@ def _build_commit_command(
     workflow_id: str,
     git_config: str,
     push: bool,
+    runtime_provider: str,
 ) -> List[str]:
-    """Build DECP-2 commit command."""
+    """Build runtime-provider commit command."""
+    runtime_caps = _runtime_capabilities(runtime_provider)
+    if not bool(runtime_caps.get('commit_supported')):
+        raise ConfigError(
+            'Unsupported runtime provider for commit command',
+            key='runtime_provider',
+            provider=str(runtime_provider),
+        )
     command = _build_agents_command('commit', '--json-lines', '--json-tag', workflow_id)
     if plan:
         command.append('--plan')
@@ -1016,12 +1144,15 @@ def _build_mcp_gate_command(*, profile: str, stage: str, strict: bool) -> List[s
 
 
 def _build_agents_command(*parts: str) -> List[str]:
-    """Build DECP-2 command."""
+    """Build runtime command (decp2 implementation)."""
     return [sys.executable, '-m', 'di_effect_cli.agents.cli', *parts]
 
 
-def _has_any_tasks(*, root: Path, env: Dict[str, str]) -> bool:
-    """Return whether DECP-2 currently has at least one task."""
+def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) -> bool:
+    """Return whether runtime provider currently has at least one task."""
+    runtime_caps = _runtime_capabilities(runtime_provider)
+    if not bool(runtime_caps.get('execution_supported')):
+        return False
     result = run_command(
         _build_agents_command('doctor', '--json-lines'),
         cwd=root,
@@ -1098,6 +1229,10 @@ def _write_summary(
     policy_profile: str,
     mcp_profile: str,
     work_provider: str,
+    runtime_provider: str,
+    runtime_provider_native: bool,
+    runtime_provider_strategy: str,
+    runtime_provider_forced_override: bool,
     work_provider_ready: bool,
     work_provider_single_master: str,
     work_provider_adapter_only: bool,
@@ -1131,6 +1266,10 @@ def _write_summary(
         'policy_profile': policy_profile,
         'mcp_profile': mcp_profile,
         'work_provider': work_provider,
+        'runtime_provider': runtime_provider,
+        'runtime_provider_native': runtime_provider_native,
+        'runtime_provider_strategy': runtime_provider_strategy,
+        'runtime_provider_forced_override': runtime_provider_forced_override,
         'work_provider_ready': work_provider_ready,
         'work_provider_control_plane': {
             'single_master_provider': work_provider_single_master,
@@ -1165,12 +1304,17 @@ def _write_weekly_metrics(
     trace_id: str,
     workflow_id: str,
     policy_profile: str,
+    runtime_provider: str,
 ) -> Optional[Path]:
     """Write lightweight weekly workflow metrics."""
     if not evidence.evidence_dir:
         return None
-    events_file = _resolve_events_file(root=root, env=env)
-    events = _load_events_jsonl(events_file)
+    runtime_caps = _runtime_capabilities(runtime_provider)
+    events_file: Optional[Path] = None
+    events: List[Dict[str, object]] = []
+    if bool(runtime_caps.get('events_supported')):
+        events_file = _resolve_events_file(root=root, env=env)
+        events = _load_events_jsonl(events_file)
     now = datetime.now(timezone.utc)
     week_start = (now - timedelta(days=now.weekday())).replace(
         hour=0,
@@ -1243,7 +1387,7 @@ def _write_weekly_metrics(
             'revisit_assumptions': revisit_count,
         },
         'sources': {
-            'events_log': _to_rel_path(root, events_file),
+            'events_log': _to_rel_path(root, events_file) if events_file else None,
         },
     }
     path = evidence.evidence_dir / 'weekly-metrics.json'
@@ -1253,7 +1397,7 @@ def _write_weekly_metrics(
 
 
 def _resolve_events_file(*, root: Path, env: Dict[str, str]) -> Path:
-    """Resolve DECP events file path."""
+    """Resolve runtime events file path (decp2 layout)."""
     configured = str(env.get('AGENTS_DIR') or os.environ.get('AGENTS_DIR') or '').strip()
     if configured:
         path = Path(configured)

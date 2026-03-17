@@ -1,0 +1,339 @@
+# 03 最佳落地方案（迁移计划 + 残留清理 + 文档深治）
+
+最后更新：2026-03-17
+
+## 1. 目标与约束
+
+目标：
+
+1. 从现状迁移到“本地优先、可插拔、可切主控、无 DECP 残留”的终局。
+2. 保留你允许的短暂双轨期，但双轨必须有截止点。
+3. 最终删除 DECP / TaskMaster / SpecKitty / GSD 的代码与文档残留。
+
+约束：
+
+1. 迁移过程中持续可运行，不允许长时间停摆。
+2. 每阶段有可验证证据和可回滚点。
+3. 文档治理必须同步推进，不能“代码先迁，文档后补”。
+
+迁移运行模式（全程并行定义）：
+
+1. `Mode-S`（Single worktree）：单工作树伪多 agents，适合当前 `PyCharm + AI Assistant` 主工作模式。
+2. `Mode-P`（Parallel worktrees）：多工作树真多 agents，适合高并发任务与严格隔离协作。
+3. 建议执行顺序：`Mode-S` 先完成控制面与契约收敛，再逐步放量 `Mode-P`。
+
+---
+
+## 2. 分阶段总览
+
+| 阶段 | 名称 | 目标 | 产物 |
+| --- | --- | --- | --- |
+| P0 | 基线冻结 | 冻结现状、定义清理边界 | 资产清单、冲突清单、阶段看板 |
+| P0.5 | 能力契约冻结 | 固化 OpenSpec/SpecKit/SpecFact 边界，避免迁移中语义漂移 | 工具能力契约文档 + 门禁草案 |
+| P1 | 抽象口先行 | 建立控制面端口，消除脚本直连 DECP | `ControlPlanePort` 与 provider service |
+| P2 | YouTrack 主控 PoC | 验证本地 YouTrack 端到端闭环 | PoC 流水线与证据包 |
+| P3 | 短暂双轨 | 允许并行运行但只认一个主控真相 | 双轨对账报告与偏差处理 |
+| P4 | 主控锁定 | 切换到目标主控并关停另一套写路径 | 单主控锁定报告 |
+| P5 | 机会链路解耦 | discover/sync/tune 脱离 DECP 数据模型 | Opportunity Hub + provider sync |
+| P6 | 旧运行时残留清除 | 删除 TaskMaster/SpecKitty/GSD 代码与文档 | 删除清单 + 通过门禁 |
+| P7 | 文档深治 | DocOS 统一口径，清理冲突与失效文档 | 文档裁剪版图 + registry 收敛 |
+| P8 | 终局验收 | 全面零残留与可恢复性验收 | 终局验收报告 |
+
+---
+
+## 3. 各阶段执行细则
+
+## 3.1 P0 基线冻结（1 周）
+
+关键动作：
+
+1. 固化关键词基线：`DECP/TaskMaster/SpecKitty/GSD/OpenSpec/DocOS/autonomy`。
+2. 列出活跃面与历史归档面的边界（active vs archive）。
+3. 建立“删除窗口”规则：先废弃标记，再删除。
+
+完成标准：
+
+1. 有统一基线文档和路径清单。
+2. 团队确认“哪些文件会在终局彻底移除”。
+
+回滚点：
+
+1. 仅新增清单与标记，无破坏性改动，可直接回滚提交。
+
+## 3.2 P0.5 能力契约冻结（2-3 天）
+
+关键动作：
+
+1. 固化 OpenSpec/SpecKit/SpecFact 的输入、输出、调用路径、禁行模式。
+2. 明确 `CLI-first + MCP-thin-bridge` 规则，并写入 runbook/脚本注释。
+3. 冻结“术语映射表”：工具本体、仓库目录约定、适配层契约三者不得混称。
+
+完成标准：
+
+1. 形成单一权威契约文档并纳入文档门禁。
+2. 新增脚本不再出现“工具名词=仓库目录=控制面语义”的混写。
+
+回滚点：
+
+1. 契约文档以增量提交，不影响现有执行链。
+
+## 3.3 P1 抽象口先行（1-2 周）
+
+关键动作：
+
+1. 新建 `control_plane` 端口层与 provider service。
+2. 把 `scripts/run/run_agentic_workflow.py` 的任务写操作改走端口。
+3. 保留旧路径但加 deprecated 日志，不再新增直接调用 DECP API 的代码。
+
+完成标准：
+
+1. 任意 workflow 通过统一端口写任务。
+2. DECP 仅作为兼容 provider，不再作为默认执行路径。
+
+回滚点：
+
+1. 保留旧逻辑 feature flag，出现严重故障可临时回退到旧 provider。
+
+## 3.4 P2 YouTrack 主控 PoC（1 周）
+
+关键动作：
+
+1. 用 `tools/youtrack/docker-compose.youtrack.yml` 启动本地 YouTrack。
+2. 基于 `mcp.youtrack.shared.json` 和 bootstrap 脚本跑通“创建任务-状态流转-证据回写-关闭”闭环。
+3. 以 10 席位角色矩阵跑一次最小协同流程（pm/arch/dev/qa）。
+
+完成标准：
+
+1. 本地单机可完整闭环，无 DECP 必要依赖。
+2. 每一步有证据（issue id、状态变更、artifact 链接）。
+
+回滚点：
+
+1. PoC 独立分支运行，不影响主线任务系统。
+
+## 3.5 P3 短暂双轨（1-2 周）
+
+关键动作：
+
+1. 双轨期只允许一个 `master_provider` 写生命周期状态。
+2. 另一个系统仅允许 mirror/adapter 同步。
+3. 每日输出对账：状态、优先级、负责人、证据链接是否一致。
+
+完成标准：
+
+1. 连续 5-10 个工作日对账误差在阈值内。
+2. 无双写冲突、无回环同步。
+
+回滚点：
+
+1. 双轨配置可一键降级为单轨。
+
+## 3.6 P4 主控锁定（1 周）
+
+关键动作：
+
+1. 在策略中显式锁定 `single_master`（默认建议 YouTrack，本地优先）。
+2. 禁止非主控写生命周期；违反即 gate fail。
+3. 更新工作流脚本、runbook、MCP profile 的主控声明。
+
+主控默认切换动作（GitLab -> YouTrack）：
+
+1. 修改 `.config/tooling/repo/work_tracking.toml`：`[defaults].provider` 从 `gitlab` 切到 `youtrack`。
+2. 同文件 `[control_plane].single_master` 从 `gitlab` 切到 `youtrack`，并把 `gitlab` 置入 `adapter_only`。
+3. 重新执行 provider readiness + single-master lock + adapter-only gate，并附证据归档。
+
+完成标准：
+
+1. 单主控锁定检查全绿。
+2. 适配端无越权写操作。
+3. `Mode-S` 与 `Mode-P` 两类执行入口均通过同一主控门禁。
+
+回滚点：
+
+1. 保留上一版本策略文件，可快速切回。
+
+## 3.7 P5 机会链路解耦（1-2 周）
+
+关键动作：
+
+1. 改造 `discover_*` 输入来源，去掉对 `var/tools/agents/events.log` 的唯一依赖。
+2. 改造 `sync_*`，移除 `di_effect_cli.agents.commands.tasks` 直接调用。
+3. 建立 `opportunity -> control_plane_port` 同步模块。
+
+完成标准：
+
+1. 机会发现仍可运行。
+2. 任务落地可写 YouTrack/GitLab，不依赖 DECP。
+
+回滚点：
+
+1. 保留只读发现脚本，关闭 apply 模式即可止损。
+
+## 3.8 P6 旧运行时残留清除（1 周）
+
+关键动作：
+
+1. 删除 `tools/agentic` 中 TaskMaster/SpecKitty/GSD 服务与镜像层。
+2. 删除相关检查器 token 要求。
+3. 删除脚本与文档中的对应描述与引用。
+
+完成标准：
+
+1. 关键字扫描在活跃面为零。
+2. 运行时门禁与主流程不再引用旧组件。
+
+回滚点：
+
+1. 删除前保留 tagged release，必要时可短期回退版本。
+
+## 3.9 P7 文档深治（2 周）
+
+关键动作：
+
+1. 文档分级：`authoritative / operational / archive`。
+2. 同主题多文档冲突裁决，保留一份权威文档，其他做 deprecate 后删除。
+3. 全量重跑 DocOS：registry/contracts/uniqueness/format/link。
+4. 清理“概念词误用”：明确区分工具能力与仓库规范。
+
+完成标准：
+
+1. 同一主题只有一个权威入口。
+2. 文档门禁全绿，冲突清单归零。
+
+回滚点：
+
+1. 删除动作按批次提交，批次可独立回滚。
+
+## 3.10 P8 终局验收（1 周）
+
+关键动作：
+
+1. 执行零残留扫描。
+2. 执行主控切换演练（YouTrack -> GitLab -> YouTrack 或反向）。
+3. 执行“新会话 10 分钟恢复”演练。
+4. 输出终局验收包并冻结架构基线。
+
+完成标准：
+
+1. 零残留达标。
+2. 可恢复性和可切换性达标。
+3. 所有关键 gates 达标。
+
+---
+
+## 4. 废弃标记与删除窗口规则
+
+统一规则：
+
+1. `N` 版本：加 `DEPRECATED` 标记并给替代路径。
+2. `N+1` 版本：移除旧实现（代码+文档+脚本入口）。
+3. `N+2` 版本：清理兼容分支、检查器 allowlist、无主引用。
+
+废弃标记模板（建议）：
+
+```text
+[DEPRECATED][REMOVE_IN: <version/date>]
+replacement: <new_path_or_command>
+owner: <team_or_role>
+```
+
+---
+
+## 5. 最终“无残留”清理清单（重点）
+
+## 5.1 代码与脚本面
+
+必须处理的核心路径（示例，不限于此）：
+
+1. `packages/di-effect-cli/src/di_effect_cli/agents/`（DECP 核心实现）
+2. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py`
+3. `scripts/run/run_agentic_workflow.py`（去 DECP 中心化）
+4. `scripts/maintenance/sync_skill_evolution_tasks.py`（去 DECP task API 直调）
+5. `scripts/maintenance/sync_refactor_opportunity_tasks.py`（同上）
+6. `scripts/maintenance/generate_agentic_visual_dashboard.py`（去 TaskMaster/DECP/SpecKitty 叙事）
+7. `.config/tooling/agents/profiles/*`（DECP 命名与语义重构）
+
+## 5.2 工具运行时面
+
+必须处理：
+
+1. `tools/agentic/Dockerfile`（移除 taskmaster/speckitty/gsd stage）
+2. `tools/agentic/docker-compose.agentic-tools.yml`（移除对应 service）
+3. `scripts/checks/check_agentic_toolchain_runtime.py`（更新 required/forbidden token）
+4. `.config/env/tools/.env.tools.example`（清理旧组件变量）
+
+## 5.3 文档面
+
+必须处理：
+
+1. `docs/ssot/guides/reference/15_HAOS_DECP_UNIFIED.md`（重写为去 DECP 版本）
+2. `docs/ssot/planning/02/*` 中涉及 TaskMaster/SpecKitty/GSD/DECP 的条目
+3. `scripts/README.md`、`tools/README.md` 等入口文档中的旧机制描述
+4. skills 文档中 DECP 专项条目（如 `skills/di-effect-decp2-coordination/*`）
+
+---
+
+## 6. 文档深度治理方案（重点回答“当前文档混乱”）
+
+治理原则：
+
+1. 一主题一权威文档。
+2. 权威文档必须有版本、责任人、生效范围、冲突裁决。
+3. 规划文档不是永久堆积物，阶段结束即归档或删除。
+
+治理动作：
+
+1. 建立“文档冲突矩阵”：主题、当前权威、冲突文档、处理动作。
+2. 对“未实现/自相矛盾”文档执行三分法：
+   `修正`（仍有效） / `废弃`（短期保留） / `删除`（已无价值）。
+3. 使用 DocOS 批次执行，不做大爆炸改动。
+4. 每批必须带 evidence 和回滚说明。
+
+---
+
+## 7. 验收与门禁（终局）
+
+建议的终局门禁：
+
+1. 控制面门禁：单主控、adapter-only、provider readiness。
+2. 运行时门禁：Docker-first 关键路径不可绕过。
+3. 文档门禁：DocOS contracts/registry/uniqueness/format 全绿。
+4. 残留门禁：活跃面关键词为零。
+
+建议扫描命令（示意）：
+
+```powershell
+git grep -n -I -E "DECP-2|decp2|decp-|TaskMaster|task-master-ai|SpecKitty|spec-kitty|\\bGSD\\b|\\bgsd\\b" -- packages scripts tools docs skills .config
+```
+
+预期：返回 0 命中（活跃面）。
+
+---
+
+## 8. 风险与应对
+
+主要风险：
+
+1. 迁移期双轨导致状态偏差。
+2. 文档清理过快导致知识断层。
+3. 机会引擎改造后短期噪声上升。
+4. 团队习惯 DECP 命令，切换有学习曲线。
+
+应对策略：
+
+1. 双轨仅限短窗，且每日对账。
+2. 删除前先打废弃标记并给替代路径。
+3. 先改同步端口，再调评分策略。
+4. 保留 runbook 迁移页与命令映射表。
+
+---
+
+## 9. 终局判定（硬性）
+
+只有同时满足以下条件，才算“迁移完成”：
+
+1. 主控切换可配置化，且切换不改业务脚本。
+2. DECP/TaskMaster/SpecKitty/GSD 在活跃代码和活跃文档中清零。
+3. OpenSpec/SpecKit/SpecFact/DocOS 的职责边界稳定且可执行。
+4. Docker-first 关键路径仍完整可用。
+5. 新会话可在 10 分钟内恢复上下文并继续执行。

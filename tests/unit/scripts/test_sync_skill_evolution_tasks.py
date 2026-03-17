@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import json
+from types import SimpleNamespace
+
 from scripts.maintenance import sync_skill_evolution_tasks as sync
 
 # ============================================================================
@@ -315,3 +318,78 @@ def test_resolve_thresholds_prefers_cli_then_policy_then_default():
     assert resolved_cli['min_confidence'] == 0.52
     assert resolved_cli['min_expected_roi'] == 0.33
     assert resolved_cli['sources']['min_confidence'] == 'cli'
+
+
+def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypatch, tmp_path):
+    input_path = tmp_path / 'opportunities.json'
+    policy_path = tmp_path / 'policy.json'
+    report_path = tmp_path / 'report.json'
+    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
+    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
+
+    monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        sync,
+        'provider_capabilities',
+        lambda _provider: {
+            'provider': 'gitlab',
+            'state_supported': False,
+            'operation_supported': False,
+            'supported_state_providers': ['decp2'],
+            'supported_operation_providers': ['decp2'],
+            'fallback_provider': 'decp2',
+        },
+    )
+    monkeypatch.setattr(
+        sync,
+        '_build_plan_with_diagnostics',
+        lambda **_kwargs: (
+            [
+                {
+                    'operation': 'create',
+                    'task_id': 'skill-opp-demo-12345678',
+                    'opportunity_id': 'create:demo:test',
+                    'domain': 'demo',
+                    'score': 42,
+                    'priority_score': 44,
+                    'confidence': 0.7,
+                    'expected_roi': 0.5,
+                    'priority': 3,
+                    'title': 'demo',
+                }
+            ],
+            {'considered': 1, 'skipped_total': 0},
+        ),
+    )
+    monkeypatch.setattr(sync, '_apply_plan', lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError))
+
+    args = SimpleNamespace(
+        opportunities_json='opportunities.json',
+        report_json='report.json',
+        score_threshold=20,
+        reactivate_threshold=35,
+        max_actions=1,
+        min_priority_score=None,
+        min_confidence=None,
+        min_expected_roi=None,
+        policy_json='policy.json',
+        apply_mode='full',
+        canary_create_limit=1,
+        status='next',
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='owner',
+        agent='agent',
+        work_provider='gitlab',
+        commit_type='docs',
+        apply=True,
+    )
+    exit_code = sync._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    assert payload['apply'] is False
+    assert payload['inputs']['apply_requested'] is True
+    assert payload['inputs']['apply_effective'] is False
+    assert payload['inputs']['work_provider'] == 'gitlab'
+    assert 'forcing dry-run' in str(payload['inputs']['apply_downgrade_reason'])

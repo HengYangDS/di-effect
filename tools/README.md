@@ -3,6 +3,16 @@
 Configuration-only home for local tool stacks (compose files and templates). Runtime state belongs
 under `var/tools/<tool>/`.
 
+Migration note (2026-03-17):
+
+1. `tools/agentic/` currently includes legacy transitional components (`TaskMaster`, `SpecKitty`,
+   `GSD`) kept for short migration windows.
+2. Target state is local-first decoupling with removal of those legacy runtime components from
+   active paths.
+3. New runtime additions should avoid introducing new dependencies on legacy components.
+4. Migration authority:
+   `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`.
+
 ## Rules
 
 - Keep `tools/` config-only; never commit logs, DBs, or caches here.
@@ -33,8 +43,8 @@ under `var/tools/<tool>/`.
 ## Layout
 
 - `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
-- `tools/agentic/`: OpenSpec + TaskMaster + SpecKitty + optional SpecFact Docker stack; state in
-  `var/tools/agentic/`.
+- `tools/agentic/`: OpenSpec + legacy transitional TaskMaster/SpecKitty + optional SpecFact/GSD
+  adapter stack (scheduled for residue cleanup); state in `var/tools/agentic/`.
 - `tools/autonomy/`: Docker-only autonomy runtime stack (scheduler service + dev UX scripts);
   state in `var/tools/autonomy/`.
 - `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/{superset,metabase}`.

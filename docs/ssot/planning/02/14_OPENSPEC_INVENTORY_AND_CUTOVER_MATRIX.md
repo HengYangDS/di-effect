@@ -1,7 +1,7 @@
 # OpenSpec Inventory and Cutover Matrix
 
-- **Status**: Active
-- **Last Updated**: 2026-03-10
+- **Status**: Transitional
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -14,6 +14,14 @@ Provide a repository-wide OpenSpec inventory baseline and the executable path cu
 canonical information topology.
 
 This document is the authoritative execution log for structure migration batches.
+
+## Canonical Override
+
+This inventory matrix remains valid as baseline evidence, but target-state decisions and execution
+contracts are governed by:
+
+- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
 
 ---
 

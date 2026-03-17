@@ -55,6 +55,19 @@ _POLICY_DOCS_CHANGED_ENV = policy_constants.POLICY_DOCS_CHANGED_ENV
 _POLICY_MYPY_CHANGED_ENV = policy_constants.POLICY_MYPY_CHANGED_ENV
 _POLICY_CLI_CHANGED_ENV = policy_constants.POLICY_CLI_CHANGED_ENV
 _POLICY_FORMAT_FULL_STRICT_ENV = policy_constants.POLICY_FORMAT_FULL_STRICT_ENV
+_POLICY_WORK_TRACKING_STRICT_READINESS_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_STRICT_READINESS_ENV
+)
+_POLICY_WORK_TRACKING_RECONCILE_ENV = policy_constants.POLICY_WORK_TRACKING_RECONCILE_ENV
+_POLICY_WORK_TRACKING_RECONCILE_EXIT_ON_DRIFT_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_RECONCILE_EXIT_ON_DRIFT_ENV
+)
+_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV
+)
+_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV
+)
 _SECTION_GOVERNANCE_STAGE_ENV = policy_constants.SECTION_GOVERNANCE_STAGE_ENV
 _POLICY_MODE_FAST = policy_constants.POLICY_MODE_FAST
 _POLICY_MODE_LOCAL = policy_constants.POLICY_MODE_LOCAL
@@ -245,6 +258,14 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     changed_files, change_flags = _resolve_changed(root, args)
     docs_scoped_files = _resolve_docs_scoped_files(root, args, changed_files)
     section_governance_stage = _resolve_section_governance_stage(args.policy_mode)
+    work_tracking_lock_strict_readiness = get_env_bool(
+        _POLICY_WORK_TRACKING_STRICT_READINESS_ENV,
+        default=False,
+    )
+    work_tracking_reconcile_enabled = get_env_bool(
+        _POLICY_WORK_TRACKING_RECONCILE_ENV,
+        default=False,
+    )
     steps = _policy_steps(
         args.changed_only,
         args.base,
@@ -260,6 +281,8 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         args.mermaid_jobs,
         args.mermaid_cache,
         args.mermaid_config,
+        work_tracking_lock_strict_readiness,
+        work_tracking_reconcile_enabled,
     )
     if args.list_gates:
         _emit_gate_list(
@@ -286,6 +309,8 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             'head': args.head,
             'docs_changed_only': args.docs_changed_only,
             'cli_changed_only': args.cli_changed_only,
+            'work_tracking_lock_strict_readiness': work_tracking_lock_strict_readiness,
+            'work_tracking_reconcile_enabled': work_tracking_reconcile_enabled,
         },
     )
 
@@ -390,6 +415,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     mermaid_jobs: Optional[int],
     mermaid_cache: Optional[bool],
     mermaid_config: Optional[str],
+    work_tracking_lock_strict_readiness: bool = False,
+    work_tracking_reconcile_enabled: bool = False,
 ) -> List[dict]:
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
@@ -473,6 +500,25 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '--atlas-out',
         'var/reports/compliance/section-governance.json',
     ]
+    work_tracking_control_plane_lock_command = [
+        sys.executable,
+        'scripts/checks/check_work_tracking_control_plane_lock.py',
+    ]
+    if work_tracking_lock_strict_readiness:
+        work_tracking_control_plane_lock_command.append('--strict-readiness')
+    work_tracking_reconcile_command = [
+        sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_dual_track_reconcile',
+        '--source-provider',
+        str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab') or 'gitlab'),
+        '--target-provider',
+        str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack') or 'youtrack'),
+        '--output-json',
+        'var/artifacts/work_tracking/dual_track_reconcile.policy.json',
+    ]
+    if get_env_bool(_POLICY_WORK_TRACKING_RECONCILE_EXIT_ON_DRIFT_ENV, default=True):
+        work_tracking_reconcile_command.append('--exit-on-drift')
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
@@ -968,7 +1014,17 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ),
         _make_step(
             'Check work-tracking control-plane lock',
-            [sys.executable, 'scripts/checks/check_work_tracking_control_plane_lock.py'],
+            work_tracking_control_plane_lock_command,
+        ),
+        *(
+            [
+                _make_step(
+                    'Reconcile work-tracking dual-track state',
+                    work_tracking_reconcile_command,
+                )
+            ]
+            if work_tracking_reconcile_enabled
+            else []
         ),
         _make_step(
             'Check agentic workflow summary contract',

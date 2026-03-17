@@ -1,0 +1,119 @@
+# 07 执行波次状态与下一批推进
+
+最后更新：2026-03-17
+
+## 1. 本轮目标
+
+把“蓝图文档”继续落到“可运行、可验证、可切换”的实现面，重点推进三条线：
+
+1. 控制面适配器解耦（GitLab/YouTrack/DECP 统一端口）。
+2. 运行时选择器解耦（work provider 与 runtime provider 分离）。
+3. 文档与脚本入口去旧叙事（保留短期兼容键，但主语义改中性）。
+
+---
+
+## 2. 当前状态（截至本次批量推进）
+
+已完成：
+
+1. 新增任务适配端口实现并支持 `decp2/gitlab/youtrack`：
+   `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py`。
+2. 机会同步脚本改为通过统一适配端口写任务，默认 provider 已切到 `gitlab`：
+   `scripts/maintenance/sync_skill_evolution_tasks.py`、
+   `scripts/maintenance/sync_refactor_opportunity_tasks.py`。
+3. 新增 runtime 选择模块：
+   `packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py`。
+4. `run_agentic_workflow.py` 已接入 shared runtime 解析、能力判定、摘要元数据扩展。
+5. runtime 能力回归修复：
+   对未知 runtime provider 返回“能力全禁用”，避免非关键路径提前抛错。
+6. 可视化脚本主叙事改为中性语义：
+   `scripts/maintenance/generate_agentic_visual_dashboard.py`
+   已引入 `runtime_tasks/feature_workspaces` 主键，同时保留 `taskmaster/speckitty` 兼容键。
+7. 蓝图与 SSOT 规划文档持续标注 `Transitional` 与 `Canonical Override`，降低冲突面。
+8. 控制面锁检查脚本增强为一体化验收：
+   `scripts/checks/check_work_tracking_control_plane_lock.py`
+   新增 `--strict-readiness`、`--env-file/--no-env-file`、`--output-json`。
+9. YouTrack 通路 PoC 报告升级为结构化证据 schema：
+   `scripts/run/run_youtrack_channel_poc.py`
+   新增 `schema_version`、`summary`、`diagnostics`、`next_actions`。
+10. 已完成本地 Docker + YouTrack 通路实测并产出 live 报告：
+    `var/artifacts/work_tracking/youtrack_channel_poc.live.json`。
+11. 新增双轨对账脚本（source/target provider state reconcile）：
+    `scripts/run/run_work_tracking_dual_track_reconcile.py`，
+    支持漂移计数、差异明细、`--exit-on-drift` 和 JSON 证据输出。
+12. `run_policy` 已支持可选严格控制面就绪门：
+    `DI_EFFECT_POLICY_WORK_TRACKING_STRICT_READINESS=true`
+    时会给控制面锁检查追加 `--strict-readiness`。
+13. `run_policy` 已支持可选双轨对账 gate：
+    `DI_EFFECT_POLICY_WORK_TRACKING_RECONCILE=true`
+    时启用 `run_work_tracking_dual_track_reconcile`，可配 `--exit-on-drift` 语义。
+14. 新增 cutover dry-run 编排脚本：
+    `scripts/run/run_work_tracking_cutover_dry_run.py`
+    统一执行控制面锁检查、YouTrack 通道 PoC、双轨对账并输出汇总报告。
+15. 已执行 cutover dry-run 联调并产出 live 汇总报告：
+    `var/artifacts/work_tracking/cutover_dry_run.live.json`。
+
+验证状态：
+
+1. `ruff`（相关改动文件）全绿。
+2. 关键单测集合全绿（runtime provider、workflow、task adapter、sync scripts、dashboard）。
+
+---
+
+## 3. 波次执行图（W0-W3）
+
+## W0（已完成）
+
+1. 基线冻结与冲突矩阵（关键词、路径、冲突归类）。
+2. OpenSpec/SpecKit/SpecFact 工具能力契约冻结。
+3. 入口文档建立“本地优先 + 可插拔 + 去自造轮子”的统一叙事。
+
+## W1（进行中）
+
+1. `work_tracking.tasks` 端口推广到更多脚本与流水线入口。
+2. `run_agentic_workflow` runtime-provider 机制稳定化（当前 runtime 实现仍以 `decp2` 为主）。
+3. 可视化与运维脚本去旧命名叙事（保兼容，不新增旧语义）。
+
+## W2（下一批）
+
+1. YouTrack 主控链路 PoC 脚本化收口：创建、更新、流转、对账、证据归档一体化。
+2. 单主控锁与 adapter-only 门禁联动到统一验收脚本。
+3. `run_agentic_workflow` 抽象 runtime command builder，为未来非 `decp2` runtime 留扩展槽位。
+
+## W3（后续）
+
+1. 旧组件残留清除（TaskMaster/SpecKitty/GSD）进入“先废弃标记后删除”窗口。
+2. DocOS 深度治理批次化执行（authoritative/operational/archive 裁剪）。
+3. 主控切换演练（YouTrack ↔ GitLab）和 10 分钟上下文恢复演练。
+
+---
+
+## 4. 下一批落地清单（可直接执行）
+
+1. 把双轨对账脚本接入策略门（可选 gate）与每日调度产物归档。
+2. 为 `run_agentic_workflow.py` 增加 runtime provider 覆盖率测试：
+   - unknown runtime 能力全禁用；
+   - commit/exec/init 分支错误语义一致；
+   - summary/weekly metrics 字段完整性。
+3. 在文档入口持续替换“旧名词即现行机制”的表达，保留兼容备注但不再主叙述。
+4. 推进 YouTrack 主控演练：以 `youtrack` 为 single-master 进行短窗口切换演习与回切验证。
+
+---
+
+## 5. 阶段验收门（每批次必须通过）
+
+1. 代码门：`ruff + pytest`（改动域最小必跑集）。
+2. 控制面门：provider readiness + single-master + adapter-only。
+3. 文档门：新增/修改文档必须有“最后更新”和权威引用关系。
+4. 兼容门：旧键或旧入口若保留，必须显式标注 `Transitional` 与移除窗口。
+
+---
+
+## 6. 风险与止损
+
+1. 风险：双轨期状态漂移。
+   止损：每日对账，误差超阈值立即降级单轨。
+2. 风险：脚本层去旧命名导致下游解析失败。
+   止损：先加中性主键，再保留旧键兼容一个迁移窗口。
+3. 风险：文档批量清理引发知识断层。
+   止损：按主题批次推进，每批附替代入口与回滚说明。

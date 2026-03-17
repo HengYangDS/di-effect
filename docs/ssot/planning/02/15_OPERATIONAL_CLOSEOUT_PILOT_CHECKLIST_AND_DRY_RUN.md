@@ -1,7 +1,7 @@
 # Operational Closeout Pilot Checklist And Dry-Run
 
-- **Status**: Active
-- **Last Updated**: 2026-03-10
+- **Status**: Transitional
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -12,6 +12,13 @@
 
 Define one deterministic pilot closeout checklist for the `operational_closeout` stage, including
 required dry-run commands, expected evidence outputs, and rollback actions.
+
+## Canonical Override
+
+This pilot checklist is kept for migration closeout traceability. Current implementation authority:
+
+- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
 
 ---
 

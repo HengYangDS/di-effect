@@ -1,7 +1,7 @@
-"""Sync ranked skill opportunities into DECP-2 task backlog.
+"""Sync ranked skill opportunities into control-plane work-item backlog.
 
 The command consumes `var/artifacts/skills/opportunities.json` and transforms
-top-ranked signals into actionable DECP-2 tasks with dedupe/reactivation logic:
+top-ranked signals into actionable work items with dedupe/reactivation logic:
 1. Create new tasks for high-score opportunities with no existing task.
 2. Reopen done tasks when the same opportunity resurfaces.
 3. Emit a machine-readable sync report for unattended runs.
@@ -24,11 +24,6 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.agents.commands.tasks import run_move
-from di_effect_cli.agents.commands.tasks import run_task_add
-from di_effect_cli.agents.commands.tasks import run_task_update
-from di_effect_cli.agents.state.events import load_events
-from di_effect_cli.agents.state.tasks import build_state
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -38,6 +33,11 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.work_tracking.tasks import create_work_item
+from di_effect_tooling.work_tracking.tasks import load_work_item_state
+from di_effect_tooling.work_tracking.tasks import provider_capabilities
+from di_effect_tooling.work_tracking.tasks import transition_work_item
+from di_effect_tooling.work_tracking.tasks import update_work_item
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
@@ -73,7 +73,7 @@ SKIPPED_DECISIONS_MAX = 200
 # ============================================================================
 
 app = typer.Typer(
-    help='Sync ranked skill opportunities into DECP-2 tasks.',
+    help='Sync ranked skill opportunities into provider-adapter work items.',
     add_completion=False,
 )
 
@@ -159,7 +159,12 @@ def run(  # noqa: PLR0913
     agent: str = typer.Option(
         'skill-evolution-bot',
         '--agent',
-        help='Agent id used for DECP-2 task operations.',
+        help='Agent id used for task operations.',
+    ),
+    work_provider: str = typer.Option(
+        'gitlab',
+        '--work-provider',
+        help='Work-tracking provider adapter used for task state and apply operations.',
     ),
     commit_type: str = typer.Option(
         'docs',
@@ -175,7 +180,7 @@ def run(  # noqa: PLR0913
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    """Run skill opportunity -> DECP-2 task sync."""
+    """Run skill opportunity -> control-plane work-item sync."""
     args = SimpleNamespace(
         opportunities_json=opportunities_json,
         report_json=report_json,
@@ -193,6 +198,7 @@ def run(  # noqa: PLR0913
         risk_budget=risk_budget,
         owner=owner,
         agent=agent,
+        work_provider=work_provider,
         commit_type=commit_type,
         apply=apply,
     )
@@ -240,7 +246,26 @@ def _run(args: SimpleNamespace) -> int:
     opportunities = _load_opportunities(input_path)
     policy_payload = _load_json(policy_path)
     thresholds = _resolve_thresholds(args=args, policy_payload=policy_payload)
-    tasks, _ = build_state(load_events())
+    capabilities = provider_capabilities(args.work_provider)
+    provider_name = str(capabilities['provider'])
+    state_warning = ''
+    tasks: Dict[str, Dict] = {}
+    if bool(capabilities.get('state_supported')):
+        tasks, _ = load_work_item_state(provider=provider_name)
+    else:
+        state_warning = (
+            'state adapter unsupported for provider `{0}`; planning continues with empty task state.'
+        ).format(provider_name)
+        emit_line(state_warning)
+    apply_requested = bool(args.apply)
+    apply_effective = apply_requested
+    apply_downgrade_reason = ''
+    if apply_requested and not bool(capabilities.get('operation_supported')):
+        apply_effective = False
+        apply_downgrade_reason = (
+            'apply disabled because provider `{0}` has no operation adapter yet; forcing dry-run.'
+        ).format(provider_name)
+        emit_line(apply_downgrade_reason)
     plan, planning = _build_plan_with_diagnostics(
         opportunities=opportunities,
         tasks=tasks,
@@ -253,11 +278,11 @@ def _run(args: SimpleNamespace) -> int:
         apply_mode=str(args.apply_mode),
         canary_create_limit=int(args.canary_create_limit),
     )
-    actions = _apply_plan(plan, args) if args.apply else _preview_actions(plan)
+    actions = _apply_plan(plan, args) if apply_effective else _preview_actions(plan)
     failed = [item for item in actions if item.get('status') == 'failed']
     payload = {
         'generated_at': _utc_now(),
-        'apply': bool(args.apply),
+        'apply': apply_effective,
         'inputs': {
             'opportunities_json': str(input_path),
             'policy_json': str(policy_path),
@@ -278,7 +303,13 @@ def _run(args: SimpleNamespace) -> int:
             'risk_budget': args.risk_budget,
             'owner': args.owner,
             'agent': args.agent,
+            'work_provider': provider_name,
             'commit_type': args.commit_type,
+            'apply_requested': apply_requested,
+            'apply_effective': apply_effective,
+            'apply_downgrade_reason': apply_downgrade_reason,
+            'state_warning': state_warning,
+            'provider_capabilities': capabilities,
         },
         'metrics': {
             'opportunities_total': len(opportunities),
@@ -294,12 +325,13 @@ def _run(args: SimpleNamespace) -> int:
     _write_json(report_path, payload)
     _write_history(report_path, payload)
     emit_line(
-        'Skill opportunity task sync: planned={0}, skipped={1}, failed={2}, mode={3}/{4}, report={5}'.format(
+        'Skill opportunity task sync: planned={0}, skipped={1}, failed={2}, mode={3}/{4}, provider={5}, report={6}'.format(
             len(plan),
             planning['skipped_total'],
             len(failed),
-            'apply' if args.apply else 'dry-run',
+            'apply' if apply_effective else 'dry-run',
             args.apply_mode,
+            provider_name,
             report_path,
         )
     )
@@ -662,7 +694,7 @@ def _resolve_float_threshold(
 
 
 def _run_task_add(item: Dict[str, object], args: SimpleNamespace) -> int:
-    """Create a DECP-2 task from an opportunity."""
+    """Create a work item from an opportunity."""
     payload = SimpleNamespace(
         agent=args.agent,
         task_id=item['task_id'],
@@ -678,14 +710,14 @@ def _run_task_add(item: Dict[str, object], args: SimpleNamespace) -> int:
         files_from_git=False,
         priority=item['priority'],
     )
-    return run_task_add(payload)
+    return create_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
 
 
 def _run_task_move(task_id: str, args: SimpleNamespace, item: Dict[str, object]) -> int:
     """Move an existing task to target status for reactivation."""
     reason = 'skill opportunity resurfaced: score={0}'.format(item.get('score', 0))
     payload = SimpleNamespace(agent=args.agent, task_id=task_id, status=args.status, reason=reason)
-    return run_move(payload)
+    return transition_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
 
 
 def _run_task_update(item: Dict[str, object], args: SimpleNamespace) -> int:
@@ -704,7 +736,7 @@ def _run_task_update(item: Dict[str, object], args: SimpleNamespace) -> int:
         files_from_git=False,
         priority=item['priority'],
     )
-    return run_task_update(payload)
+    return update_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
 
 
 def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, object]:
@@ -796,7 +828,7 @@ def _is_skill_name(value: str) -> bool:
 
 
 def _priority_from_score(score: int) -> int:
-    """Map opportunity score to DECP-2 priority range [0,5]."""
+    """Map opportunity score to task priority range [0,5]."""
     if score >= 80:
         return 5
     if score >= 50:

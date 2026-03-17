@@ -1,9 +1,29 @@
 # Planning Directory
 
-- **Last Updated**: 2026-03-10
+- **Last Updated**: 2026-03-17
 - **Status**: Active
 - **Scope**: SSOT planning docs (ecosystem + alignment + closure + stage-based execution)
 - **Reference map**: This document
+
+---
+
+## Migration Notice (2026-03-17)
+
+Planning docs in this directory include both:
+
+1. Historical DECP-centric planning baselines.
+2. Current local-first decoupling target design.
+
+For control-plane default, tool-capability boundary, and legacy-removal authority, use:
+
+1. [Local-First Decoupling Blueprint README](../../local-first-decoupling-blueprint/README.md)
+2. [Current State Full Picture](../../local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md)
+3. [Target End State Perfect Design](../../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
+4. [Implementation Program And Legacy Erasure](../../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md)
+5. [Tool Capability Contract](../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md)
+
+When a statement in this planning directory conflicts with the blueprint set above, treat this
+planning entry as historical and resolve in favor of the blueprint.
 
 ---
 
@@ -17,17 +37,17 @@
 - [Enterprise Agentic Platform Cutover Playbook](02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md): End-to-end Docker-first and GitLab-first cutover plan.
 - [Cross-Dialog Continuity Protocol](02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md): Session-boundary recovery contract for human plus multi-agent execution.
 - [Execution Checkpoint Log Template](02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md): Standardized checkpoint payload template for recoverable execution.
-- [Enterprise Agentic Full Picture Blueprint](02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md): Complete first-principles operating blueprint for OpenSpec-first and GitLab-first collaboration.
+- [Enterprise Agentic Full Picture Blueprint](02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md): Historical full-picture blueprint (kept for migration traceability; not the latest authority for control-plane defaults).
 - [Toolchain Integration and Replacement Matrix](02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md): Primary tool ownership and replacement triggers to avoid wheel reinvention.
 - [Unattended Execution Full Roadmap](02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md): End-to-end stage ledger and command baseline for unattended full cutover.
 - [Enterprise Agentic Master Execution Plan](02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md): Stream-level operating authority contract for human plus multi-agent execution.
-- [Agentic Toolchain Runtime Stack](02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md): Dockerized runtime substrate for OpenSpec, TaskMaster, SpecKitty, and optional SpecFact/GSD adapters.
+- [Agentic Toolchain Runtime Stack](02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md): Historical runtime substrate baseline that still includes TaskMaster/SpecKitty/GSD transitional components.
 - [Provider Readiness Boundary Productionization Plan](02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md): Execution contract for the `provider_readiness` stage.
 - [Authority Lock GitLab Single-Master Plan](02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md): Execution contract for the `authority_lock` stage.
 - [Provider-Authority Acceptance Gate Catalog](02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md): Unified gate catalog for provider and authority stages.
 - [Cutover Stage Orchestration Protocol](02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md): Unattended semantic stage runner contract.
 - [Information Architecture Canonicalization Plan](02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md): Canonical topology and destructive cutover plan for specs, decisions, changes, and docs.
-- [OpenSpec Inventory and Cutover Matrix](02/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md): Inventory baseline and deterministic path cutover mapping for OpenSpec surfaces.
+- [OpenSpec Inventory and Cutover Matrix](02/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md): Historical inventory baseline; apply with `05_TOOL_CAPABILITY_CONTRACT...` for current tool-boundary interpretation.
 
 ---
 

@@ -1,7 +1,7 @@
 # Provider-Authority Acceptance Gate Catalog
 
-- **Status**: Active
-- **Last Updated**: 2026-03-09
+- **Status**: Transitional
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -12,6 +12,13 @@
 
 Provide one consolidated gate catalog for stages `provider_readiness` and `authority_lock`,
 including objective pass criteria, evidence requirements, and stop conditions.
+
+## Canonical Override
+
+This gate catalog is kept for migration continuity. Authoritative gate baseline is:
+
+- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
 
 ---
 
@@ -25,7 +32,7 @@ including objective pass criteria, evidence requirements, and stop conditions.
 | `provider_readiness` | PR-G4   | Recovery completeness        | Checkpoint id, handoff id, next action                    | Missing required checkpoint fields           |
 | `provider_readiness` | PR-G5   | Docs/OpenSpec sync           | Linked updates in `specs/decisions/changes` and SSOT docs | Broken reference or stale index              |
 | `authority_lock`     | AL-G1   | GitLab-first policy lock     | Single-master policy check output                         | Multiple masters are accepted                |
-| `authority_lock`     | AL-G2   | Adapter-only mode            | Adapter mode report for YouTrack/TaskMaster               | Adapter emits authoritative lifecycle writes |
+| `authority_lock`     | AL-G2   | Adapter-only mode            | Adapter mode report for YouTrack/non-authoritative adapters | Adapter emits authoritative lifecycle writes |
 | `authority_lock`     | AL-G3   | Dual-master residue zero     | Sentinel report with zero unresolved findings             | Any unresolved dual-master finding           |
 | `authority_lock`     | AL-G4   | Legacy path cleanup          | Cleanup ledger and blocked command evidence               | Legacy path remains writable                 |
 | `authority_lock`     | AL-G5   | Cutover recoverability       | Authority-lock checkpoint and handoff package             | Recovery requires hidden context             |

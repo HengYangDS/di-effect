@@ -1,11 +1,30 @@
 # DI+Effect Framework - SSOT Design Documentation
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-17
 - **Reference map**: This document
 - **Project**: di-effect DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
 - **Back**: [DI+Effect Documentation](../README.md)
+
+---
+
+## Migration Notice (2026-03-17)
+
+This SSOT hub includes both:
+
+1. Stable framework design documents.
+2. Transitional planning/reference documents from DECP-centric phases.
+
+For local-first decoupling migration authority, use:
+
+1. [Local-First Decoupling Blueprint README](../local-first-decoupling-blueprint/README.md)
+2. [W0 Baseline Freeze And Conflict Matrix](../local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md)
+
+Conflict rule:
+
+1. Framework core design stays governed by SSOT core/ADR.
+2. Control-plane migration and legacy-removal interpretation follows the local-first blueprint set.
 
 ---
 

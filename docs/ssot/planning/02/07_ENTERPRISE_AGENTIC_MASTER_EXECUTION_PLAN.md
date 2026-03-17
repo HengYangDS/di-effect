@@ -1,7 +1,7 @@
 # Enterprise Agentic Master Execution Plan
 
-- **Status**: Active
-- **Last Updated**: 2026-03-10
+- **Status**: Transitional
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -14,12 +14,20 @@ Define one complete, execution-ready operating plan for enterprise internal coll
 humans and multi-agent workers, with OpenSpec design governance, GitLab-first control plane, and
 Docker-first runtime enforcement.
 
+## Canonical Override
+
+This file contains migration-era detail. For current execution and cleanup authority, prioritize:
+
+- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
+
 ---
 
 ## Scope
 
 - End-to-end delivery model from requirement intake to operational closeout.
-- Tool boundary model across OpenSpec, SpecKit, SpecFact, SpecKitty, GSD, TaskMaster AI, and
+- Tool boundary model across OpenSpec, SpecKit, SpecFact, scripted execution adapters, and
   provider adapters.
 - IDE-neutral collaboration contract (JetBrains and VSCode parity through MCP/provider boundary).
 - Evidence, checkpoint, rollback, and continuity requirements for unattended execution.
@@ -61,7 +69,7 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 | IDE neutrality                          | JetBrains and VSCode are equal adapters; neither can become process authority              | script-first operations + MCP provider contract                      |
 | YouTrack optional adapter               | YouTrack can integrate only through adapter mode, never as primary lifecycle source        | single-master sentinels + provider contract checks                   |
 | Docker-first critical execution         | Gate-critical and release-critical lanes must execute in Docker-governed paths             | execution boundary policy + host rejection sentinel                  |
-| Mature-tool reuse, no wheel reinvention | Prefer OpenSpec, SpecKitty, SpecFact, TaskMaster AI, GSD before custom local orchestration | replacement matrix + change evidence + architecture review           |
+| Mature-tool reuse, no wheel reinvention | Prefer OpenSpec/SpecKit/SpecFact and provider-native APIs before custom orchestration     | replacement matrix + change evidence + architecture review           |
 | No opaque phase naming                  | Operator-facing planning must use semantic stage IDs                                       | stage ledger docs + opaque marker checks                             |
 | No compatibility residue                | Remove superseded wrappers, shims, re-exports after acceptance                             | no-shims policy checks + legacy residue checks                       |
 | Explicit compatibility exception        | `di-effect-compat` and py36+ guards remain only as documented constraints                  | scoped policy allowlist + compatibility checks                       |
@@ -75,7 +83,7 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 | ------------------------ | ---------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------- |
 | Design governance        | Intent, boundaries, decisions                  | OpenSpec (`specs/`, `decisions/`, `changes/`) | Spec/decision/change links in every behavior PR            |
 | Work-control authority   | Queue, dependency, closure                     | GitLab-first provider boundary                | provider readiness report + issue linkage                  |
-| Execution orchestration  | Parallel package/worktree operations           | SpecKitty + scripted workflow                 | package manifests + lane logs                              |
+| Execution orchestration  | Parallel package/worktree operations           | Git worktree + scripted workflow              | package manifests + lane logs                              |
 | Drift governance         | Code/spec divergence detection and closure     | SpecFact + remediation flow                   | drift reports + backlog links + closure evidence           |
 | Runtime enforcement      | Deterministic gate and release execution       | Docker-first gate policy                      | gate logs + host rejection sentinel pass                   |
 | Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                   | stage checkpoint JSON + handoff markdown                   |

@@ -166,8 +166,8 @@ def test_render_html_escapes_cells_and_contains_sections():
 
     html = module._render_html(payload)  # noqa: SLF001
     assert "OpenSpec Documents" in html
-    assert "TaskMaster Task State" in html
-    assert "SpecKitty Features" in html
+    assert "Runtime Task State" in html
+    assert "Feature Workspaces" in html
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
 
 

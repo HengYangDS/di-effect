@@ -38,7 +38,8 @@ def _repo_root() -> Path:
     result = subprocess.run(  # noqa: S603
         [_git_executable(), 'rev-parse', '--show-toplevel'],
         check=False,
-        text=True,
+        # Python 3.6 compatibility: `text` was added in 3.7.
+        universal_newlines=True,
         capture_output=True,
     )
     if result.returncode != 0:
@@ -77,7 +78,8 @@ def _is_docker_gate_running(root: Path) -> bool:
         [*_compose_base_command(root), 'ps', '--status', 'running', '--services'],
         cwd=str(root),
         check=False,
-        text=True,
+        # Python 3.6 compatibility: `text` was added in 3.7.
+        universal_newlines=True,
         capture_output=True,
     )
     if result.returncode != 0:

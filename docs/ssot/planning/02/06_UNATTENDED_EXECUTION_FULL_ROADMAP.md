@@ -1,7 +1,7 @@
 # Unattended Execution Full Roadmap
 
-- **Status**: Active
-- **Last Updated**: 2026-03-10
+- **Status**: Transitional
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -13,6 +13,14 @@
 Define the complete unattended delivery route from current state to final cutover, with mandatory
 evidence at each stage boundary.
 
+## Canonical Override
+
+This file is retained as migration guidance. Current authority is:
+
+- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
+
 ---
 
 ## Stage Ledger
@@ -23,7 +31,7 @@ evidence at each stage boundary.
 | `provider_readiness`   | Provider boundary productionization        | Provider-ready bootstrap/workflow, profile-provider validation            | Provider tests and MCP gate checks pass  |
 | `authority_lock`       | GitLab-first control-plane lock            | Task flows resolved through provider layer                                | No dual-master task source detected      |
 | `runtime_enforcement`  | Docker-first runtime lock                  | Gate-critical and release-critical flows on Docker path                   | Local bypass blocked for critical flows  |
-| `docs_governance`      | SpecKitty and docs orchestration readiness | Work package templates, package-level evidence, filesystem registry sync  | Package isolation and docs checks pass   |
+| `docs_governance`      | Docs orchestration readiness               | Work package templates, package-level evidence, filesystem registry sync  | Package isolation and docs checks pass   |
 | `drift_control`        | SpecFact drift governance activation       | Drift report pipeline, GitLab ownership sync report, and remediation loop | Drift backlog process is automated       |
 | `legacy_erasure`       | Legacy sentinel hard cleanup               | Legacy path/term/command removal report                                   | Zero unresolved legacy sentinel findings |
 | `operational_closeout` | Full-picture operational close             | Final governance report and runbook closeout                              | End-to-end pilot epics complete          |

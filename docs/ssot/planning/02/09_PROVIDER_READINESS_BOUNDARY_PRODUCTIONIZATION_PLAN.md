@@ -1,7 +1,7 @@
 # Provider Readiness Boundary Productionization Plan
 
-- **Status**: Active
-- **Last Updated**: 2026-03-09
+- **Status**: Transitional
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -12,6 +12,15 @@
 
 Define the docs-first execution contract for stage `provider_readiness`: turning provider boundary
 design into productionized, testable, and recoverable repository behavior.
+
+## Canonical Override
+
+This file is retained for migration execution context. For current target-state policy and adapter
+contracts, use:
+
+- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md`
 
 ---
 

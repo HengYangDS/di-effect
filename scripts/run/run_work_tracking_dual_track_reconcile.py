@@ -1,0 +1,376 @@
+#!/usr/bin/env python
+"""Reconcile work-item state across two providers in dual-track windows.
+
+This script is read-only: it compares provider-adapter task state and writes
+one reconciliation report for drift analysis.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from datetime import datetime
+from datetime import timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Mapping
+from typing import Optional
+
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_policy import single_master_provider
+from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
+from di_effect_tooling.work_tracking.tasks import load_work_item_state
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+DEFAULT_SOURCE_PROVIDER = single_master_provider()
+DEFAULT_TARGET_PROVIDER = 'youtrack'
+DEFAULT_OUTPUT = 'var/artifacts/work_tracking/dual_track_reconcile.json'
+DEFAULT_MAX_DIFFS = 200
+
+COMPARE_FIELDS = ('status', 'priority', 'scope', 'title')
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Reconcile work-item state across source/target providers.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    source_provider: str = typer.Option(
+        DEFAULT_SOURCE_PROVIDER,
+        '--source-provider',
+        help='Source provider (usually single-master).',
+    ),
+    target_provider: str = typer.Option(
+        DEFAULT_TARGET_PROVIDER,
+        '--target-provider',
+        help='Target provider (usually adapter-only mirror).',
+    ),
+    max_diffs: int = typer.Option(
+        DEFAULT_MAX_DIFFS,
+        '--max-diffs',
+        min=1,
+        help='Maximum mismatch rows emitted in report.',
+    ),
+    exit_on_drift: bool = typer.Option(
+        False,
+        '--exit-on-drift/--allow-drift',
+        help='Return non-zero exit when drift is detected.',
+    ),
+    output_json: str = typer.Option(
+        DEFAULT_OUTPUT,
+        '--output-json',
+        help='Reconciliation report output path.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run dual-track reconciliation and write JSON report."""
+    args = SimpleNamespace(
+        source_provider=source_provider,
+        target_provider=target_provider,
+        max_diffs=max_diffs,
+        exit_on_drift=exit_on_drift,
+        output_json=output_json,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute reconciliation workflow."""
+    root = repo_root()
+    source_provider = resolve_work_provider_name(str(args.source_provider))
+    target_provider = resolve_work_provider_name(str(args.target_provider))
+    if source_provider == target_provider:
+        raise typer.BadParameter('source-provider and target-provider must be different')
+
+    source_state, source_meta = load_work_item_state(source_provider)
+    target_state, target_meta = load_work_item_state(target_provider)
+
+    source_error = str(source_meta.get('state_error') or '').strip()
+    target_error = str(target_meta.get('state_error') or '').strip()
+    comparison = _compare_states(
+        source_state=source_state,
+        target_state=target_state,
+        max_diffs=int(args.max_diffs),
+    )
+    summary = _build_summary(
+        source_provider=source_provider,
+        target_provider=target_provider,
+        source_total=len(source_state),
+        target_total=len(target_state),
+        comparison=comparison,
+        source_error=source_error,
+        target_error=target_error,
+    )
+    payload = {
+        'generated_at': _utc_now(),
+        'source_provider': source_provider,
+        'target_provider': target_provider,
+        'compare_fields': list(COMPARE_FIELDS),
+        'summary': summary,
+        'source': {
+            'metadata': source_meta,
+            'total_tasks': len(source_state),
+        },
+        'target': {
+            'metadata': target_meta,
+            'total_tasks': len(target_state),
+        },
+        'comparison': comparison,
+        'next_actions': _build_next_actions(summary=summary),
+    }
+
+    output_path = root / str(args.output_json)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+
+    emit_line(
+        'Dual-track reconcile: status={0} drift_count={1} output={2}'.format(
+            str(summary['status']),
+            int(summary['drift_count']),
+            output_path,
+        )
+    )
+    if source_error or target_error:
+        return 1
+    if bool(args.exit_on_drift) and int(summary['drift_count']) > 0:
+        return 1
+    return 0
+
+
+def _compare_states(
+    *,
+    source_state: Mapping[str, Mapping[str, object]],
+    target_state: Mapping[str, Mapping[str, object]],
+    max_diffs: int,
+) -> Dict[str, object]:
+    """Compare two provider task-state mappings."""
+    source_map = _string_key_map(source_state)
+    target_map = _string_key_map(target_state)
+    source_ids = set(source_map.keys())
+    target_ids = set(target_map.keys())
+    missing_in_target = sorted(source_ids - target_ids)
+    extra_in_target = sorted(target_ids - source_ids)
+    mismatches: List[Dict[str, object]] = []
+    total_field_mismatch_rows = 0
+
+    for task_id in sorted(source_ids & target_ids):
+        source_row = _normalized_row(task_id, source_map.get(task_id, {}))
+        target_row = _normalized_row(task_id, target_map.get(task_id, {}))
+        diff = _field_diff(source_row=source_row, target_row=target_row)
+        if not diff:
+            continue
+        total_field_mismatch_rows += 1
+        if len(mismatches) < max_diffs:
+            mismatches.append(
+                {
+                    'task_id': task_id,
+                    'field_differences': diff,
+                }
+            )
+
+    drift_count = len(missing_in_target) + len(extra_in_target) + total_field_mismatch_rows
+    return {
+        'missing_in_target': missing_in_target,
+        'extra_in_target': extra_in_target,
+        'mismatches': mismatches,
+        'field_mismatch_total': total_field_mismatch_rows,
+        'drift_count': drift_count,
+        'truncated': total_field_mismatch_rows > len(mismatches),
+    }
+
+
+def _normalized_row(task_id: str, row: Mapping[str, object]) -> Dict[str, object]:
+    """Normalize one provider row for stable field comparison."""
+    return {
+        'task_id': task_id,
+        'status': str(row.get('status') or '').strip().lower(),
+        'scope': str(row.get('scope') or '').strip().lower(),
+        'title': str(row.get('title') or '').strip(),
+        'priority': _safe_int(row.get('priority')),
+    }
+
+
+def _string_key_map(rows: Mapping[str, Mapping[str, object]]) -> Dict[str, Mapping[str, object]]:
+    """Return a mapping keyed by stringified task IDs."""
+    output: Dict[str, Mapping[str, object]] = {}
+    for key, value in rows.items():
+        token = str(key).strip()
+        if not token:
+            continue
+        if isinstance(value, Mapping):
+            output[token] = value
+        else:
+            output[token] = {}
+    return output
+
+
+def _field_diff(
+    *,
+    source_row: Mapping[str, object],
+    target_row: Mapping[str, object],
+) -> Dict[str, Dict[str, object]]:
+    """Build per-field diff map for one task row."""
+    diff: Dict[str, Dict[str, object]] = {}
+    for field in COMPARE_FIELDS:
+        source_value = source_row.get(field)
+        target_value = target_row.get(field)
+        if source_value == target_value:
+            continue
+        diff[field] = {
+            'source': source_value,
+            'target': target_value,
+        }
+    return diff
+
+
+def _build_summary(
+    *,
+    source_provider: str,
+    target_provider: str,
+    source_total: int,
+    target_total: int,
+    comparison: Mapping[str, object],
+    source_error: str,
+    target_error: str,
+) -> Dict[str, object]:
+    """Build high-level reconciliation summary."""
+    drift_count = int(comparison.get('drift_count') or 0)
+    source_missing = len(list(comparison.get('missing_in_target') or []))
+    target_extra = len(list(comparison.get('extra_in_target') or []))
+    mismatches = len(list(comparison.get('mismatches') or []))
+    errors = []
+    if source_error:
+        errors.append('source_state_error:{0}'.format(source_error))
+    if target_error:
+        errors.append('target_state_error:{0}'.format(target_error))
+    status = 'ok'
+    if errors:
+        status = 'error'
+    elif drift_count > 0:
+        status = 'drift'
+    return {
+        'status': status,
+        'source_provider': source_provider,
+        'target_provider': target_provider,
+        'source_total': source_total,
+        'target_total': target_total,
+        'source_missing_in_target': source_missing,
+        'target_extra_vs_source': target_extra,
+        'field_mismatch_count': mismatches,
+        'drift_count': drift_count,
+        'errors': errors,
+    }
+
+
+def _build_next_actions(*, summary: Mapping[str, object]) -> List[Dict[str, str]]:
+    """Build operator actions from reconciliation summary."""
+    actions: List[Dict[str, str]] = []
+    status = str(summary.get('status') or '')
+    if status == 'error':
+        actions.append(
+            {
+                'priority': 'high',
+                'action': 'Fix provider adapter state-loading errors and rerun reconcile.',
+                'hint': 'Inspect summary.errors and provider metadata.state_error fields.',
+            }
+        )
+        return actions
+    if int(summary.get('drift_count') or 0) == 0:
+        actions.append(
+            {
+                'priority': 'info',
+                'action': 'No drift detected; keep current dual-track policy.',
+                'hint': 'Continue daily reconcile until cutover window closes.',
+            }
+        )
+        return actions
+    if int(summary.get('source_missing_in_target') or 0) > 0:
+        actions.append(
+            {
+                'priority': 'high',
+                'action': 'Backfill source tasks missing in target provider.',
+                'hint': 'Run provider sync apply mode for missing task IDs.',
+            }
+        )
+    if int(summary.get('field_mismatch_count') or 0) > 0:
+        actions.append(
+            {
+                'priority': 'high',
+                'action': 'Resolve field mismatches before enabling strict cutover gates.',
+                'hint': 'Normalize status/priority/scope/title mapping rules.',
+            }
+        )
+    if int(summary.get('target_extra_vs_source') or 0) > 0:
+        actions.append(
+            {
+                'priority': 'medium',
+                'action': 'Review target-only tasks and mark as out-of-band or import to source.',
+                'hint': 'Avoid silent lifecycle divergence during dual-track.',
+            }
+        )
+    return actions
+
+
+def _safe_int(value: object) -> int:
+    """Parse integer with stable fallback."""
+    try:
+        return int(str(value or '').strip())
+    except ValueError:
+        return 0
+
+
+def _utc_now() -> str:
+    """Return current UTC timestamp."""
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

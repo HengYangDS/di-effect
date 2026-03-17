@@ -1,20 +1,40 @@
 # HAOS + DECP Unified Operating Model
 
 - **Doc ID**: DOC-GUIDE-170
-- **Status**: Active
-- **Last Updated**: 2026-03-03
+- **Status**: Deprecated (Transitional Baseline)
+- **Last Updated**: 2026-03-17
 - **Owner**: Architecture Committee
 - **Reference map**: [Guides - Reference](README.md)
 - **Back**: [Guides - Reference](README.md)
 
 ---
 
+## Deprecation Notice (2026-03-17)
+
+This document is retained as a historical DECP-centric operating baseline. It is no longer the
+authoritative target-state design.
+
+Authoritative replacement set:
+
+1. [Local-First Decoupling Blueprint README](../../../local-first-decoupling-blueprint/README.md)
+2. [Target End State Perfect Design](../../../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
+3. [Implementation Program And Legacy Erasure](../../../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md)
+4. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md)
+
+Interpretation rule:
+
+1. Keep this document for migration traceability only.
+2. When conflicts exist, follow the replacement set above.
+
+---
+
 ## Purpose
 
-This document is the normative operating model for human + agents execution in this repo.
+This document records the previous normative operating model for human + agents execution in this
+repo.
 
 - `HAOS` defines governance, contracts, gates, and learning loops.
-- `DECP-2` provides the runtime coordination kernel and automation execution path.
+- `DECP-2` was used as runtime coordination kernel and automation execution path.
 - `MCP` provides cross-agent and cross-IDE interoperability.
 - `SKILLS` provide reusable, tested operational knowledge.
 

@@ -10,11 +10,21 @@ Exit codes:
 # Imports
 # ============================================================================
 
+import json
+import os
+from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Mapping
+from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ALLOWED_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PROVIDER
 from di_effect_tooling.repo.work_tracking_policy import is_adapter_only_provider
@@ -22,28 +32,86 @@ from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 
 # ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
+DEFAULT_OUTPUT = 'var/artifacts/work_tracking/control_plane_lock_check.json'
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Validate single-master work-tracking control-plane lock semantics.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(
+    strict_readiness: bool = typer.Option(
+        False,
+        '--strict-readiness',
+        help='Require provider readiness (missing env not allowed) in addition to lock semantics.',
+    ),
+    env_file: str = typer.Option(
+        DEFAULT_ENV_FILE,
+        '--env-file',
+        help='Dotenv file path for readiness checks.',
+    ),
+    no_env_file: bool = typer.Option(
+        False,
+        '--no-env-file',
+        help='Skip dotenv overlay and use process env only.',
+    ),
+    output_json: str = typer.Option(
+        '',
+        '--output-json',
+        help='Optional JSON report output path (repo-relative when not absolute).',
+    ),
+) -> int:
+    """Run control-plane lock checks."""
+    return _run(
+        strict_readiness=bool(strict_readiness),
+        env_file=str(env_file),
+        no_env_file=bool(no_env_file),
+        output_json=str(output_json),
+    )
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _collect_status_by_provider() -> Dict[str, Dict[str, object]]:
+def _collect_status_by_provider(
+    *,
+    environ: Optional[Mapping[str, str]] = None,
+) -> Dict[str, Dict[str, object]]:
     """Collect control-plane lock status for each allowed provider."""
+    env_map = dict(environ or {})
     statuses: Dict[str, Dict[str, object]] = {}
     for provider in WORK_TRACKING_ALLOWED_PROVIDERS:
         payload = resolve_control_plane_lock_status(
             provider,
             allow_adapter_mode=False,
             enforce_single_master=True,
-            environ={},
+            environ=env_map,
         )
         statuses[provider] = payload
     return statuses
 
 
-def _collect_issues() -> Tuple[List[str], Dict[str, Dict[str, object]]]:
+def _collect_issues(
+    *,
+    environ: Optional[Mapping[str, str]] = None,
+    strict_readiness: bool = False,
+) -> Tuple[List[str], Dict[str, Dict[str, object]]]:
     """Collect lock-contract issues and supporting provider statuses."""
     issues: List[str] = []
-    statuses = _collect_status_by_provider()
+    statuses = _collect_status_by_provider(environ=environ)
     allowed = tuple(str(item) for item in WORK_TRACKING_ALLOWED_PROVIDERS)
     master = single_master_provider()
     default_provider = str(WORK_TRACKING_DEFAULT_PROVIDER)
@@ -69,6 +137,26 @@ def _collect_issues() -> Tuple[List[str], Dict[str, Dict[str, object]]]:
         authoritative = bool(payload.get('authoritative_provider'))
         locked = bool(payload.get('control_plane_locked'))
         adapter_only = bool(payload.get('adapter_only'))
+        missing = list(payload.get('missing_env') or [])
+        ready = bool(payload.get('ready'))
+
+        if strict_readiness:
+            if provider == master:
+                if not ready:
+                    issues.append(
+                        'master provider must be ready in strict-readiness mode: '
+                        f'{provider} missing={",".join(str(item) for item in missing) or "<none>"}'
+                    )
+            elif not ready:
+                scope = 'adapter-only' if adapter_only else 'non-master'
+                issues.append(
+                    '{0} provider is not ready in strict-readiness mode: '
+                    '{1} missing={2}'.format(
+                        scope,
+                        provider,
+                        ','.join(str(item) for item in missing) or '<none>',
+                    )
+                )
 
         if provider == master:
             if not authoritative:
@@ -104,14 +192,98 @@ def _collect_issues() -> Tuple[List[str], Dict[str, Dict[str, object]]]:
     return issues, statuses
 
 
-# ============================================================================
-# Main
-# ============================================================================
+def _resolve_env_overlay(
+    *,
+    root: Path,
+    env_file: str,
+    no_env_file: bool,
+) -> Dict[str, str]:
+    """Resolve runtime env overlay from process env and optional dotenv file."""
+    env = {key: str(value) for key, value in os.environ.items()}
+    if no_env_file:
+        return env
+    env_path = (root / env_file).resolve()
+    loaded = load_env_file(env_path)
+    for key, value in loaded.items():
+        env[str(key)] = str(value)
+    return env
 
 
-def main() -> int:
-    """CLI entrypoint."""
-    issues, statuses = _collect_issues()
+def _build_report(
+    *,
+    issues: List[str],
+    statuses: Dict[str, Dict[str, object]],
+    strict_readiness: bool,
+    env_file: str,
+    no_env_file: bool,
+) -> Dict[str, object]:
+    """Build control-plane lock check report payload."""
+    providers: Dict[str, Dict[str, object]] = {}
+    for provider in sorted(statuses):
+        payload = statuses[provider]
+        providers[provider] = {
+            'authoritative_provider': bool(payload.get('authoritative_provider')),
+            'control_plane_locked': bool(payload.get('control_plane_locked')),
+            'adapter_only': bool(payload.get('adapter_only')),
+            'ready': bool(payload.get('ready')),
+            'allowed_in_current_mode': bool(payload.get('allowed_in_current_mode')),
+            'missing_env': list(payload.get('missing_env') or []),
+            'violations': list(payload.get('violations') or []),
+        }
+    return {
+        'check': 'work_tracking_control_plane_lock',
+        'strict_readiness': bool(strict_readiness),
+        'inputs': {
+            'env_file': str(env_file),
+            'no_env_file': bool(no_env_file),
+        },
+        'ok': not issues,
+        'issue_count': len(issues),
+        'issues': list(issues),
+        'providers': providers,
+    }
+
+
+def _run(
+    *,
+    strict_readiness: bool,
+    env_file: str,
+    no_env_file: bool,
+    output_json: str,
+) -> int:
+    """Execute control-plane lock checks and optional report emission."""
+    root = repo_root()
+    environ: Mapping[str, str]
+    if strict_readiness:
+        environ = _resolve_env_overlay(
+            root=root,
+            env_file=str(env_file),
+            no_env_file=bool(no_env_file),
+        )
+    else:
+        # Keep default policy-contract behavior deterministic and env-independent.
+        environ = {}
+
+    issues, statuses = _collect_issues(
+        environ=environ,
+        strict_readiness=bool(strict_readiness),
+    )
+    report = _build_report(
+        issues=issues,
+        statuses=statuses,
+        strict_readiness=bool(strict_readiness),
+        env_file=str(env_file),
+        no_env_file=bool(no_env_file),
+    )
+    output_json = str(output_json or '').strip()
+    if output_json:
+        output_path = Path(output_json)
+        if not output_path.is_absolute():
+            output_path = root / output_path
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(json.dumps(report, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+        emit_line('Wrote control-plane lock report: {0}'.format(output_path))
+
     if issues:
         emit_line('Work-tracking control-plane lock check failed:')
         for issue in issues:
@@ -129,8 +301,22 @@ def main() -> int:
                 )
             )
         return 1
-    emit_line('Work-tracking control-plane lock check passed.')
+    emit_line(
+        'Work-tracking control-plane lock check passed (strict_readiness={0}).'.format(
+            bool(strict_readiness)
+        )
+    )
     return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
 
 
 if __name__ == '__main__':

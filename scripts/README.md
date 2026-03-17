@@ -7,6 +7,16 @@ Repository automation and validation scripts.
 Canonical invocation forms live in docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md. Items without
 IDs are internal helpers or invoked by the policy gate (RUN-01).
 
+Migration note (2026-03-17):
+
+1. Some script surfaces still contain DECP-oriented naming from legacy phases.
+2. Target-state contract is local-first decoupling with provider-agnostic control-plane ports.
+3. During migration, prefer provider-neutral wording and route new automation through adapter ports
+   rather than direct DECP task APIs.
+4. Authority references:
+   `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md` and
+   `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`.
+
 ## Environment + maintenance
 
 - `scripts/env/bootstrap_env.py` (ENV-00): print environment bootstrap commands
@@ -24,8 +34,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   canonical layout.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
   `var/tools/`.
-- `scripts/maintenance/discover_skill_opportunities.py`: mine DECP-2 events, assumptions, and
-  quality reports to produce a ranked skill evolution backlog under `var/artifacts/skills/`,
+- `scripts/maintenance/discover_skill_opportunities.py`: mine runtime events (including DECP-2
+  event streams during migration), assumptions, and quality reports to produce a ranked skill
+  evolution backlog under `var/artifacts/skills/`,
   including event text/domain hints, blocked-state friction, and dynamic-domain discovery from
   emerging path patterns. Adds cross-domain conflict penalties, cross-run novelty decay for
   persistent flat opportunities, adaptive per-domain weighting learned from sync-task outcomes,
@@ -40,7 +51,7 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   unification recommendations from refactor opportunities + graph index into
   `var/artifacts/refactor/abstraction_recommendations.{json,md}`.
 - `scripts/maintenance/tune_skill_opportunity_weights.py`: learn scoring weights weekly from
-  DECP-2 skill-opportunity task outcomes (completion/reopen/regression) and write
+  skill-opportunity task outcomes (completion/reopen/regression) and write
   `var/artifacts/skills/opportunity_weights.json`; supports
   `--profile interactive|supervised|unattended`, consumes sync-task feedback
   (`opportunity_tasks.json` + history) and causality feedback
@@ -51,11 +62,22 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   outcomes and write `var/artifacts/skills/opportunity_sync_policy.json` with drift-guarded
   updates.
 - `scripts/maintenance/sync_skill_evolution_tasks.py`: convert top-ranked skill opportunities into
-  deduplicated DECP-2 tasks (create/reopen) and emit
+  deduplicated control-plane work items (create/reopen; provider-adapter path) and emit
   `var/artifacts/skills/opportunity_tasks.json` for unattended loop tracing. Supports risk filters
   (`--min-priority-score`, `--min-confidence`, `--min-expected-roi`) to suppress noisy automation,
   `--policy-json` for learned defaults, `--apply-mode canary` for create-action canary rollouts,
-  and decision diagnostics (`planning.skip_reasons`) for closed-loop tuning.
+  `--work-provider` for provider-adapter routing, automatic dry-run downgrade on unsupported
+  providers, and decision diagnostics (`planning.skip_reasons`) for closed-loop tuning.
+- `scripts/maintenance/sync_refactor_opportunity_tasks.py`: convert ranked refactor opportunities
+  into provider-adapter work items (create/reopen/optional stale-close), emit
+  `var/artifacts/refactor/opportunity_tasks.json`, support `--work-provider`, and automatically
+  force dry-run when provider operation adapters are not available.
+- `scripts/run/run_work_tracking_dual_track_reconcile.py`: compare source/target provider
+  work-item state during dual-track windows and emit drift reports under
+  `var/artifacts/work_tracking/`.
+- `scripts/run/run_work_tracking_cutover_dry_run.py`: run bundled cutover dry-run checks
+  (control-plane lock + YouTrack channel PoC + dual-track reconcile) and emit a consolidated
+  report under `var/artifacts/work_tracking/`.
 - `scripts/maintenance/auto_optimize_docs.py`: discover Markdown/Mermaid optimization opportunities
   on changed docs, auto-apply safe normalizations + Mermaid agentic optimization, then run
   post-checks and emit a report at `var/artifacts/docs/auto-optimize/report.json`.

@@ -43,3 +43,59 @@ def test_collect_issues_reports_non_master_without_violation(monkeypatch):
     monkeypatch.setattr(module, 'resolve_control_plane_lock_status', _fake_status)
     issues, _statuses = module._collect_issues()  # noqa: SLF001
     assert any('non-master provider must emit lock violations' in issue for issue in issues)
+
+
+def test_collect_issues_reports_master_not_ready_in_strict_mode(monkeypatch):
+    monkeypatch.setattr(module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('gitlab', 'youtrack'))
+    monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_PROVIDER', 'gitlab')
+    monkeypatch.setattr(module, 'single_master_provider', lambda: 'gitlab')
+    monkeypatch.setattr(
+        module,
+        'is_adapter_only_provider',
+        lambda provider: provider == 'youtrack',
+    )
+
+    def _fake_status(provider, **_kwargs):  # noqa: ANN001
+        if provider == 'gitlab':
+            return {
+                'authoritative_provider': True,
+                'control_plane_locked': True,
+                'adapter_only': False,
+                'violations': [],
+                'ready': False,
+                'missing_env': ['DI_EFFECT_GITLAB_TOKEN'],
+            }
+        return {
+            'authoritative_provider': False,
+            'control_plane_locked': False,
+            'adapter_only': True,
+            'violations': ['provider=youtrack is adapter-only; enable adapter mode explicitly'],
+            'ready': True,
+            'missing_env': [],
+        }
+
+    monkeypatch.setattr(module, 'resolve_control_plane_lock_status', _fake_status)
+    issues, _statuses = module._collect_issues(  # noqa: SLF001
+        strict_readiness=True,
+        environ={'DI_EFFECT_GITLAB_URL': 'https://gitlab.local'},
+    )
+    assert any('master provider must be ready in strict-readiness mode' in issue for issue in issues)
+
+
+def test_main_writes_json_report(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda **_kwargs: ([], {'gitlab': {}}))
+
+    exit_code = module._run(  # noqa: SLF001
+        strict_readiness=False,
+        env_file='.config/env/tools/.env.tools.local',
+        no_env_file=False,
+        output_json='var/artifacts/work_tracking/control_plane_lock_check.json',
+    )
+    output = tmp_path / 'var/artifacts/work_tracking/control_plane_lock_check.json'
+
+    assert exit_code == 0
+    assert output.is_file()
+    content = output.read_text(encoding='utf-8')
+    assert '"check": "work_tracking_control_plane_lock"' in content
+    assert '"strict_readiness": false' in content

@@ -1,0 +1,64 @@
+"""Tests for di_effect_tooling.workflow.runtime_provider."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import pytest
+
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.workflow.runtime_provider import resolve_runtime_provider
+from di_effect_tooling.workflow.runtime_provider import runtime_provider_capabilities
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_resolve_runtime_provider_native_when_work_provider_matches():
+    payload = resolve_runtime_provider('decp2')
+    assert payload['runtime_provider'] == 'decp2'
+    assert payload['native'] is True
+    assert payload['strategy'] == 'provider-native'
+    assert payload['forced_override'] is False
+
+
+def test_resolve_runtime_provider_uses_fallback_for_non_native_work_provider():
+    payload = resolve_runtime_provider('gitlab')
+    assert payload['runtime_provider'] == 'decp2'
+    assert payload['native'] is False
+    assert payload['strategy'] == 'decp2-fallback'
+    assert payload['forced_override'] is False
+
+
+def test_resolve_runtime_provider_accepts_explicit_override():
+    payload = resolve_runtime_provider('gitlab', runtime_provider='decp2')
+    assert payload['runtime_provider'] == 'decp2'
+    assert payload['native'] is False
+    assert payload['strategy'] == 'runtime-override'
+    assert payload['forced_override'] is True
+
+
+def test_resolve_runtime_provider_rejects_unknown_override():
+    with pytest.raises(ConfigError, match='Unsupported runtime provider'):
+        resolve_runtime_provider('gitlab', runtime_provider='youtrack')
+
+
+def test_runtime_provider_capabilities_for_decp2():
+    payload = runtime_provider_capabilities('decp2')
+    assert payload['runtime_provider'] == 'decp2'
+    assert payload['init_supported'] is True
+    assert payload['execution_supported'] is True
+    assert payload['commit_supported'] is True
+    assert payload['task_bootstrap_supported'] is True
+    assert payload['events_supported'] is True
+
+
+def test_runtime_provider_capabilities_unknown_provider_returns_disabled_capabilities():
+    payload = runtime_provider_capabilities('gitlab')
+    assert payload['runtime_provider'] == 'gitlab'
+    assert payload['init_supported'] is False
+    assert payload['execution_supported'] is False
+    assert payload['commit_supported'] is False
+    assert payload['task_bootstrap_supported'] is False
+    assert payload['events_supported'] is False

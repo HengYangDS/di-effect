@@ -1,7 +1,7 @@
 # Spec Workflow (SpecKit)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -10,8 +10,15 @@
 ## Scope
 
 - Applies to repo-local specs/decisions/changes.
-- Complements OpenSPEC governance and SSOT/ADR.
-- No external CLI required; optional tooling must keep artifacts in repo.
+- Complements OpenSpec toolchain governance and SSOT/ADR.
+- CLI-first is the default path (`specify` and OpenSpec CLI). Slash commands are optional bridge
+  capabilities via AI coding agents.
+
+Boundary note:
+
+1. OpenSpec official default layout is `openspec/specs/...` and `openspec/changes/...`.
+2. This repo currently uses `specs/changes/decisions` as repo-local contract.
+3. Do not treat repo-local layout names as OpenSpec official layout names.
 
 ---
 
@@ -51,6 +58,8 @@ Phase tags are optional; capture them as headings or checklist items in the spec
 - All SpecKit artifacts remain repo-local under `specs/`, `changes/`, and `decisions/`.
 - Root folders are control surfaces; active artifacts belong under `active/`.
 - External tooling output is acceptable only if committed into those folders.
+- For target-state tool-boundary and invocation contract, follow
+  `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md`.
 
 ---
 

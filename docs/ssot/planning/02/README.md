@@ -1,7 +1,7 @@
 # Enterprise Cutover Planning
 
-- **Last Updated**: 2026-03-10
-- **Status**: Active
+- **Last Updated**: 2026-03-17
+- **Status**: Transitional (legacy batch under cleanup)
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
 
@@ -10,6 +10,20 @@
 ## Purpose
 
 This section defines the documentation-first cutover contract for enterprise human plus multi-agent collaboration.
+
+## Canonical Notice
+
+This directory contains earlier-stage planning documents and currently includes partially historical tool naming.
+For current execution contracts, use these authoritative sources first:
+
+- `docs/local-first-decoupling-blueprint/`
+- `docs/ssot/guides/reference/12_SPEC_WORKFLOW.md`
+- `docs/ssot/guides/reference/15_HAOS_DECP_UNIFIED.md` (deprecation boundary and migration constraints)
+
+Legacy terms found in this folder (for example `TaskMaster AI`, `SpecKitty`, `GSD`) are treated as:
+
+- optional adapters only, never control-plane truth
+- migration context only, not target-state architecture
 
 ---
 

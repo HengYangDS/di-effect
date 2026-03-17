@@ -1,7 +1,7 @@
 # Information Architecture Canonicalization Plan
 
-- **Status**: Active
-- **Last Updated**: 2026-03-10
+- **Status**: Transitional
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -16,6 +16,14 @@ Docker-first critical runtime, and IDE-neutral collaboration.
 
 This plan is documentation-first and recovery-first: every step must be resumable from repository
 artifacts without hidden chat memory.
+
+## Canonical Override
+
+This file is retained for migration planning continuity. Current canonical design and implementation
+authorities are:
+
+- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
 
 ---
 

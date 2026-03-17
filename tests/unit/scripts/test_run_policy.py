@@ -582,3 +582,83 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
         run_policy.sys.executable,
         'scripts/checks/check_no_backup_artifacts.py',
     ]
+
+
+def test_policy_steps_enable_strict_work_tracking_readiness_flag(tmp_path):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+        True,
+    )
+    by_label = {step['label']: step for step in steps}
+    lock_step = by_label['Check work-tracking control-plane lock']
+    assert lock_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_work_tracking_control_plane_lock.py',
+        '--strict-readiness',
+    ]
+
+
+def test_policy_steps_enable_dual_track_reconcile_step(tmp_path, monkeypatch):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+
+    def _fake_get_env(name, default=None):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV: 'gitlab',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV: 'youtrack',  # noqa: SLF001
+        }
+        if name in mapping:
+            return mapping[name]
+        return default
+
+    monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
+
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+        False,
+        True,
+    )
+    by_label = {step['label']: step for step in steps}
+    reconcile_step = by_label['Reconcile work-tracking dual-track state']
+    assert reconcile_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_dual_track_reconcile',
+        '--source-provider',
+        'gitlab',
+        '--target-provider',
+        'youtrack',
+        '--output-json',
+        'var/artifacts/work_tracking/dual_track_reconcile.policy.json',
+        '--exit-on-drift',
+    ]

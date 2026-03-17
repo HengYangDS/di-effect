@@ -1,7 +1,7 @@
 # Cutover Stage Orchestration Protocol
 
-- **Status**: Active
-- **Last Updated**: 2026-03-10
+- **Status**: Transitional
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -12,6 +12,14 @@
 
 Define one unattended execution entrypoint for closing all cutover stages with deterministic
 evidence and per-stage recovery checkpoints.
+
+## Canonical Override
+
+This protocol remains as migration orchestration context. For current canonical program and cleanup
+sequence, use:
+
+- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
 
 ---
 

@@ -1,7 +1,7 @@
-"""Generate a read-only visual dashboard for OpenSpec, TaskMaster, and SpecKitty.
+"""Generate a read-only visual dashboard for OpenSpec, runtime tasks, and feature workspaces.
 
-This script only reads repository artifacts and writes derived dashboard outputs.
-It does not mutate OpenSpec documents, work-tracking state, or SpecKitty state.
+This script only reads repository artifacts and writes derived dashboard outputs. It does not mutate
+OpenSpec documents, work-tracking state, or feature-workspace state.
 """
 
 # ============================================================================
@@ -81,7 +81,7 @@ def run(
     agents_events: Path = typer.Option(  # noqa: B008
         _DEFAULTS.agents_events,
         "--agents-events",
-        help="DECP events JSONL path.",
+        help="Runtime events JSONL path (legacy DECP events supported).",
     ),
     evidence_root: Path = typer.Option(  # noqa: B008
         _DEFAULTS.evidence_root,
@@ -96,7 +96,7 @@ def run(
     speckitty_workspace: Path = typer.Option(  # noqa: B008
         _DEFAULTS.speckitty_workspace,
         "--speckitty-workspace",
-        help="SpecKitty dashboard workspace root.",
+        help="Feature-workspace root (legacy speckitty layout compatible).",
     ),
     max_docs: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_docs,
@@ -108,19 +108,19 @@ def run(
         _DEFAULTS.max_tasks,
         "--max-tasks",
         min=1,
-        help="Maximum TaskMaster tasks to include.",
+        help="Maximum runtime-projected tasks to include.",
     ),
     max_features: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_features,
         "--max-features",
         min=1,
-        help="Maximum SpecKitty features to include.",
+        help="Maximum feature-workspace entries to include.",
     ),
     max_recent_events: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_recent_events,
         "--max-recent-events",
         min=1,
-        help="Maximum recent DECP events to include.",
+        help="Maximum recent runtime events to include.",
     ),
     max_workflow_summaries: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_workflow_summaries,
@@ -179,7 +179,7 @@ def _load_json(path: Path) -> Dict[str, object]:
 
 
 def _load_events(path: Path) -> List[Dict[str, object]]:
-    """Load DECP events JSONL payload."""
+    """Load runtime events JSONL payload."""
     if not path.exists():
         return []
     rows: List[Dict[str, object]] = []
@@ -296,7 +296,7 @@ def _build_open_spec_payload(root: Path, *, max_docs: int) -> Dict[str, object]:
 
 
 def _build_task_state(events: Sequence[Dict[str, object]]) -> Dict[str, Dict[str, object]]:
-    """Project task state from DECP event history."""
+    """Project task state from runtime event history."""
     tasks: Dict[str, Dict[str, object]] = {}
     for event in events:
         event_type = _event_field(event, "type")
@@ -397,7 +397,7 @@ def _build_taskmaster_payload(
     max_recent_events: int,
     max_workflow_summaries: int,
 ) -> Dict[str, object]:
-    """Build TaskMaster/DECP read-only dashboard payload."""
+    """Build runtime task read-only dashboard payload."""
     events = _load_events(events_path)
     task_map = _build_task_state(events)
     tasks = list(task_map.values())
@@ -441,7 +441,7 @@ def _build_taskmaster_payload(
 
 
 def _discover_speckitty_feature_roots(root: Path, workspace: Path) -> List[Path]:
-    """Discover SpecKitty feature roots from planning and workspace trees."""
+    """Discover feature roots from planning and workspace trees."""
     roots: List[Path] = []
     candidates = [
         root / "kitty-specs",
@@ -483,7 +483,7 @@ def _feature_stage(spec_path: Path, plan_path: Path, tasks_path: Path) -> str:
 
 
 def _build_speckitty_payload(root: Path, *, workspace: Path, max_features: int) -> Dict[str, object]:
-    """Build SpecKitty feature payload from repo/workspace roots."""
+    """Build feature-workspace payload from repo/workspace roots."""
     feature_roots = _discover_speckitty_feature_roots(root, workspace)
     rows: List[Dict[str, object]] = []
     stage_counts: Dict[str, int] = {}
@@ -569,7 +569,7 @@ def _render_task_rows(rows: Sequence[Dict[str, object]]) -> str:
 
 
 def _render_feature_rows(rows: Sequence[Dict[str, object]]) -> str:
-    """Render SpecKitty feature rows."""
+    """Render feature-workspace rows."""
     rendered = []
     for row in rows:
         rendered.append(
@@ -588,8 +588,16 @@ def _render_feature_rows(rows: Sequence[Dict[str, object]]) -> str:
 def _render_html(payload: Dict[str, object]) -> str:
     """Render dashboard HTML."""
     open_spec = payload.get("open_spec") if isinstance(payload.get("open_spec"), dict) else {}
-    taskmaster = payload.get("taskmaster") if isinstance(payload.get("taskmaster"), dict) else {}
-    speckitty = payload.get("speckitty") if isinstance(payload.get("speckitty"), dict) else {}
+    taskmaster = payload.get("runtime_tasks") if isinstance(payload.get("runtime_tasks"), dict) else {}
+    if not taskmaster:
+        taskmaster = payload.get("taskmaster") if isinstance(payload.get("taskmaster"), dict) else {}
+    speckitty = (
+        payload.get("feature_workspaces")
+        if isinstance(payload.get("feature_workspaces"), dict)
+        else {}
+    )
+    if not speckitty:
+        speckitty = payload.get("speckitty") if isinstance(payload.get("speckitty"), dict) else {}
 
     open_spec_totals = open_spec.get("totals") if isinstance(open_spec.get("totals"), dict) else {}
     taskmaster_totals = taskmaster.get("totals") if isinstance(taskmaster.get("totals"), dict) else {}
@@ -652,14 +660,14 @@ def _render_html(payload: Dict[str, object]) -> str:
         "<p class=\"meta\">generated_at_utc: {0}</p>\n"
         "<div class=\"grid\">\n"
         "<div class=\"card\"><h2>OpenSpec</h2><p>documents: {1}</p><table><tbody>{2}</tbody></table></div>\n"
-        "<div class=\"card\"><h2>TaskMaster/DECP</h2><p>tasks: {3} | events: {4}</p><table><tbody>{5}</tbody></table></div>\n"
-        "<div class=\"card\"><h2>SpecKitty</h2><p>features: {6}</p><table><tbody>{7}</tbody></table></div>\n"
+        "<div class=\"card\"><h2>Runtime Tasks</h2><p>tasks: {3} | events: {4}</p><table><tbody>{5}</tbody></table></div>\n"
+        "<div class=\"card\"><h2>Feature Workspaces</h2><p>features: {6}</p><table><tbody>{7}</tbody></table></div>\n"
         "</div>\n"
         "<section><h2>OpenSpec Documents</h2><p class=\"muted\">This view is derived from specs/changes/decisions files only.</p>"
         "<table><thead><tr><th>Path</th><th>Status</th><th>Owner</th><th>Date</th><th>Summary</th></tr></thead><tbody>{8}</tbody></table></section>\n"
-        "<section><h2>TaskMaster Task State</h2><p class=\"muted\">Projected from DECP events log (read-only).</p>"
+        "<section><h2>Runtime Task State</h2><p class=\"muted\">Projected from runtime events log (read-only; legacy DECP format compatible).</p>"
         "<table><thead><tr><th>ID</th><th>Status</th><th>Priority</th><th>Owner</th><th>Last Agent</th><th>Title</th></tr></thead><tbody>{9}</tbody></table></section>\n"
-        "<section><h2>SpecKitty Features</h2><p class=\"muted\">Scanned roots:</p><ul>{10}</ul>"
+        "<section><h2>Feature Workspaces</h2><p class=\"muted\">Scanned roots:</p><ul>{10}</ul>"
         "<table><thead><tr><th>Feature</th><th>Stage</th><th>Spec</th><th>Plan</th><th>Tasks</th><th>Path</th></tr></thead><tbody>{11}</tbody></table></section>\n"
         "</body>\n"
         "</html>\n"
@@ -685,22 +693,29 @@ def _build_payload(root: Path, args: SimpleNamespace) -> Dict[str, object]:
     evidence_root = _abs_path(root, Path(args.evidence_root))
     workspace = _abs_path(root, Path(args.speckitty_workspace))
 
+    runtime_tasks = _build_taskmaster_payload(
+        events_path=events_path,
+        evidence_root=evidence_root,
+        workflow_summary_name=str(args.workflow_summary_name),
+        max_tasks=int(args.max_tasks),
+        max_recent_events=int(args.max_recent_events),
+        max_workflow_summaries=int(args.max_workflow_summaries),
+    )
+    feature_workspaces = _build_speckitty_payload(
+        root,
+        workspace=workspace,
+        max_features=int(args.max_features),
+    )
+
     return {
         "generated_at_utc": utc_now(),
         "open_spec": _build_open_spec_payload(root, max_docs=int(args.max_docs)),
-        "taskmaster": _build_taskmaster_payload(
-            events_path=events_path,
-            evidence_root=evidence_root,
-            workflow_summary_name=str(args.workflow_summary_name),
-            max_tasks=int(args.max_tasks),
-            max_recent_events=int(args.max_recent_events),
-            max_workflow_summaries=int(args.max_workflow_summaries),
-        ),
-        "speckitty": _build_speckitty_payload(
-            root,
-            workspace=workspace,
-            max_features=int(args.max_features),
-        ),
+        # Canonical keys.
+        "runtime_tasks": runtime_tasks,
+        "feature_workspaces": feature_workspaces,
+        # Transitional compatibility keys.
+        "taskmaster": runtime_tasks,
+        "speckitty": feature_workspaces,
     }
 
 

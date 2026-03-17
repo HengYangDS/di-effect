@@ -1,4 +1,4 @@
-"""Sync ranked refactor opportunities into DECP-2 task backlog."""
+"""Sync ranked refactor opportunities into control-plane work-item backlog."""
 
 # ============================================================================
 # Imports
@@ -16,11 +16,6 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.agents.commands.tasks import run_move
-from di_effect_cli.agents.commands.tasks import run_task_add
-from di_effect_cli.agents.commands.tasks import run_task_update
-from di_effect_cli.agents.state.events import load_events
-from di_effect_cli.agents.state.tasks import build_state
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -30,6 +25,11 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.work_tracking.tasks import create_work_item
+from di_effect_tooling.work_tracking.tasks import load_work_item_state
+from di_effect_tooling.work_tracking.tasks import provider_capabilities
+from di_effect_tooling.work_tracking.tasks import transition_work_item
+from di_effect_tooling.work_tracking.tasks import update_work_item
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
@@ -55,7 +55,7 @@ MANAGED_TASK_PREFIX = 'refactor-'
 # ============================================================================
 
 app = typer.Typer(
-    help='Sync ranked refactor opportunities into DECP-2 tasks.', add_completion=False
+    help='Sync ranked refactor opportunities into provider-adapter work items.', add_completion=False
 )
 
 
@@ -105,7 +105,12 @@ def run(  # noqa: PLR0913
     agent: str = typer.Option(
         'refactor-evolution-bot',
         '--agent',
-        help='Agent id used for DECP-2 task operations.',
+        help='Agent id used for task operations.',
+    ),
+    work_provider: str = typer.Option(
+        'gitlab',
+        '--work-provider',
+        help='Work-tracking provider adapter used for task state and apply operations.',
     ),
     commit_type: str = typer.Option(
         'refactor',
@@ -126,7 +131,7 @@ def run(  # noqa: PLR0913
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    """Run refactor opportunity -> DECP-2 task sync."""
+    """Run refactor opportunity -> control-plane work-item sync."""
     args = SimpleNamespace(
         opportunities_json=opportunities_json,
         report_json=report_json,
@@ -137,6 +142,7 @@ def run(  # noqa: PLR0913
         scope=scope,
         owner=owner,
         agent=agent,
+        work_provider=work_provider,
         commit_type=commit_type,
         apply=apply,
         prune_stale=prune_stale,
@@ -158,16 +164,32 @@ def run(  # noqa: PLR0913
     return _run(args)
 
 
-# Task adapters
-
-
 def _run(args: SimpleNamespace) -> int:
     """Execute sync planning and optional apply stage."""
     root = repo_root()
     input_path = root / args.opportunities_json
     report_path = root / args.report_json
     opportunities = _load_opportunities(input_path)
-    tasks, _ = build_state(load_events())
+    capabilities = provider_capabilities(args.work_provider)
+    provider_name = str(capabilities['provider'])
+    state_warning = ''
+    tasks: Dict[str, Dict] = {}
+    if bool(capabilities.get('state_supported')):
+        tasks, _ = load_work_item_state(provider=provider_name)
+    else:
+        state_warning = (
+            'state adapter unsupported for provider `{0}`; planning continues with empty task state.'
+        ).format(provider_name)
+        emit_line(state_warning)
+    apply_requested = bool(args.apply)
+    apply_effective = apply_requested
+    apply_downgrade_reason = ''
+    if apply_requested and not bool(capabilities.get('operation_supported')):
+        apply_effective = False
+        apply_downgrade_reason = (
+            'apply disabled because provider `{0}` has no operation adapter yet; forcing dry-run.'
+        ).format(provider_name)
+        emit_line(apply_downgrade_reason)
     plan, planning = _build_plan_with_diagnostics(
         opportunities=opportunities,
         tasks=tasks,
@@ -176,11 +198,11 @@ def _run(args: SimpleNamespace) -> int:
         max_actions=args.max_actions,
         prune_stale=bool(getattr(args, 'prune_stale', False)),
     )
-    actions = _apply_plan(plan, args) if args.apply else _preview_actions(plan)
+    actions = _apply_plan(plan, args) if apply_effective else _preview_actions(plan)
     failed = [item for item in actions if item.get('status') == 'failed']
     payload = {
         'generated_at': _utc_now(),
-        'apply': bool(args.apply),
+        'apply': apply_effective,
         'inputs': {
             'opportunities_json': str(input_path),
             'score_threshold': args.score_threshold,
@@ -190,8 +212,14 @@ def _run(args: SimpleNamespace) -> int:
             'scope': args.scope,
             'owner': args.owner,
             'agent': args.agent,
+            'work_provider': provider_name,
             'commit_type': args.commit_type,
             'prune_stale': bool(getattr(args, 'prune_stale', False)),
+            'apply_requested': apply_requested,
+            'apply_effective': apply_effective,
+            'apply_downgrade_reason': apply_downgrade_reason,
+            'state_warning': state_warning,
+            'provider_capabilities': capabilities,
         },
         'metrics': {
             'opportunities_total': len(opportunities),
@@ -208,10 +236,11 @@ def _run(args: SimpleNamespace) -> int:
         json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n', encoding='utf-8'
     )
     emit_line(
-        'Refactor opportunity task sync: planned={0}, failed={1}, mode={2}, report={3}'.format(
+        'Refactor opportunity task sync: planned={0}, failed={1}, mode={2}, provider={3}, report={4}'.format(
             len(plan),
             len(failed),
-            'apply' if args.apply else 'dry-run',
+            'apply' if apply_effective else 'dry-run',
+            provider_name,
             report_path,
         )
     )
@@ -388,7 +417,7 @@ def _preview_actions(plan: List[Dict[str, object]]) -> List[Dict[str, object]]:
 
 
 def _run_task_add(item: Dict[str, object], args: SimpleNamespace) -> int:
-    """Create a DECP-2 task from an opportunity."""
+    """Create a work item from an opportunity."""
     payload = SimpleNamespace(
         agent=args.agent,
         task_id=item['task_id'],
@@ -404,21 +433,21 @@ def _run_task_add(item: Dict[str, object], args: SimpleNamespace) -> int:
         files_from_git=False,
         priority=item['priority'],
     )
-    return run_task_add(payload)
+    return create_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
 
 
 def _run_task_move(task_id: str, args: SimpleNamespace, item: Dict[str, object]) -> int:
     """Move an existing task to target status for reactivation."""
     reason = 'refactor opportunity resurfaced: score={0}'.format(item.get('score', 0))
     payload = SimpleNamespace(agent=args.agent, task_id=task_id, status=args.status, reason=reason)
-    return run_move(payload)
+    return transition_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
 
 
 def _run_task_close(task_id: str, args: SimpleNamespace, item: Dict[str, object]) -> int:
     """Close an open task when its opportunity disappears from current selection."""
     reason = str(item.get('summary') or 'refactor opportunity no longer selected')
     payload = SimpleNamespace(agent=args.agent, task_id=task_id, status=DONE_STATUS, reason=reason)
-    return run_move(payload)
+    return transition_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
 
 
 def _run_task_update(item: Dict[str, object], args: SimpleNamespace) -> int:
@@ -437,7 +466,7 @@ def _run_task_update(item: Dict[str, object], args: SimpleNamespace) -> int:
         files_from_git=False,
         priority=item['priority'],
     )
-    return run_task_update(payload)
+    return update_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
 
 
 # ============================================================================
@@ -500,7 +529,7 @@ def _task_id_for_opportunity(opportunity: Dict[str, object]) -> str:
 
 
 def _priority_from_score(score: int) -> int:
-    """Map score to DECP priority."""
+    """Map score to task priority."""
     if score >= 45:
         return 4
     if score >= 30:

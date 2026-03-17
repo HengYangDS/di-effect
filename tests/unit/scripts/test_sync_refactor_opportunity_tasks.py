@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import json
+from types import SimpleNamespace
+
 from scripts.maintenance import sync_refactor_opportunity_tasks as sync
 
 # ============================================================================
@@ -194,3 +197,69 @@ def test_build_plan_with_diagnostics_does_not_prune_stale_tasks_by_default():
     )
     assert not any(str(item.get('operation')) == 'close' for item in plan)
     assert diagnostics.get('stale_planned') == 0
+
+
+def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypatch, tmp_path):
+    input_path = tmp_path / 'opportunities.json'
+    report_path = tmp_path / 'report.json'
+    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
+
+    monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        sync,
+        'provider_capabilities',
+        lambda _provider: {
+            'provider': 'youtrack',
+            'state_supported': False,
+            'operation_supported': False,
+            'supported_state_providers': ['decp2'],
+            'supported_operation_providers': ['decp2'],
+            'fallback_provider': 'decp2',
+        },
+    )
+    monkeypatch.setattr(
+        sync,
+        '_build_plan_with_diagnostics',
+        lambda **_kwargs: (
+            [
+                {
+                    'operation': 'create',
+                    'task_id': 'refactor-demo',
+                    'title': 'Refactor: demo',
+                    'score': 30,
+                    'trend': 'new',
+                    'destructive_candidate': False,
+                    'action': 'split-module',
+                    'summary': 'demo',
+                    'utility_score': 30.0,
+                }
+            ],
+            {'considered': 1},
+        ),
+    )
+    monkeypatch.setattr(sync, '_apply_plan', lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError))
+
+    args = SimpleNamespace(
+        opportunities_json='opportunities.json',
+        report_json='report.json',
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=1,
+        status='next',
+        scope='refactor-evolution',
+        owner='owner',
+        agent='agent',
+        work_provider='youtrack',
+        commit_type='refactor',
+        apply=True,
+        prune_stale=False,
+    )
+    exit_code = sync._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    assert payload['apply'] is False
+    assert payload['inputs']['apply_requested'] is True
+    assert payload['inputs']['apply_effective'] is False
+    assert payload['inputs']['work_provider'] == 'youtrack'
+    assert 'forcing dry-run' in str(payload['inputs']['apply_downgrade_reason'])

@@ -1,7 +1,7 @@
 # Authority Lock GitLab Single-Master Plan
 
-- **Status**: Active
-- **Last Updated**: 2026-03-09
+- **Status**: Transitional
+- **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -12,12 +12,20 @@
 
 Define the docs-first execution contract for stage `authority_lock`: enforce GitLab-first single-master task control and remove dual-master ambiguity.
 
+## Canonical Override
+
+This file is migration-stage guidance only. Current authority is:
+
+- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
+
 ---
 
 ## Scope
 
 - Control-plane ownership model and single-master invariants.
-- Adapter rules for YouTrack and TaskMaster AI.
+- Adapter rules for YouTrack and other non-authoritative orchestration adapters.
 - Policy gates that block dual-master writes.
 - Migration and cleanup rules for legacy task paths.
 
