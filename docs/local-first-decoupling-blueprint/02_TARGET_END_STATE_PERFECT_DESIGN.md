@@ -17,6 +17,7 @@
 
 ## 2. 终局架构（六平面）
 
+---
 ## 2.1 控制面（Control Plane）
 
 目标：把“任务生命周期”从具体平台解耦。
@@ -49,6 +50,7 @@ provider 插件：
 2. 达到切换门禁后，才可把默认改为 `youtrack` 并将 `gitlab` 置为 adapter/mirror。
 3. 任何“默认主控”调整都必须通过配置发布，不允许在脚本里写死。
 
+---
 ## 2.2 规范与决策面（Spec Plane）
 
 目标：把“规范内容”与“工具实现”分层。
@@ -80,6 +82,7 @@ SpecKit 模型依赖边界：
 2. `/speckit.*` 命令属于 AI coding agent 交互层，依赖该 agent 的模型后端与上下文会话。
 3. 因此工程上应拆分为：`CLI bootstrap` + `agent-assisted authoring`，两者不可混写成单一“服务”。
 
+---
 ## 2.3 漂移治理面（Drift Plane）
 
 目标：把“规范-实现一致性”交给专门工具，减少脚本拼接。
@@ -87,6 +90,7 @@ SpecKit 模型依赖边界：
 1. `SpecFact` 负责 drift 检测和证据输出。
 2. 输出统一进入 `Opportunity Hub`（而不是直接写某个任务板格式）。
 
+---
 ## 2.4 运行时治理面（Runtime Plane）
 
 目标：保留 Docker-first 的确定性优势，但与任务系统解耦。
@@ -105,6 +109,7 @@ Host 与 Docker 的职责矩阵：
 | 文档治理（DocOS） | 本地预览与增量修复 | 批次校验与发布检查 | 防止“本地过、流水线不过” |
 | 机会演进流水线 | 本地探索与 dry-run | 正式 apply 与证据留档 | 降低误写主控风险 |
 
+---
 ## 2.5 文档治理面（Doc Governance Plane）
 
 目标：DocOS 成为单一文档控制面。
@@ -113,6 +118,7 @@ Host 与 Docker 的职责矩阵：
 2. 文档必须有：权威级别、状态、来源、废弃策略、冲突裁决规则。
 3. 删除“平行叙事”文档，保留可执行和可验证的单一口径。
 
+---
 ## 2.6 自动演进面（Opportunity & Evolution Plane）
 
 目标：机会发现和任务落地从 DECP 解耦。

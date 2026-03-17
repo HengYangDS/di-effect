@@ -13,6 +13,7 @@
 Define the complete unattended delivery route from current state to final cutover, with mandatory
 evidence at each stage boundary.
 
+---
 ## Canonical Override
 
 This file is retained as migration guidance. Current authority is:

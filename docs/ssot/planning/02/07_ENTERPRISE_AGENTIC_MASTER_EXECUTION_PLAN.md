@@ -14,6 +14,7 @@ Define one complete, execution-ready operating plan for enterprise internal coll
 humans and multi-agent workers, with OpenSpec design governance, GitLab-first control plane, and
 Docker-first runtime enforcement.
 
+---
 ## Canonical Override
 
 This file contains migration-era detail. For current execution and cleanup authority, prioritize:

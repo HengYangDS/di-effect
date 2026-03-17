@@ -13,6 +13,7 @@
 Define one deterministic pilot closeout checklist for the `operational_closeout` stage, including
 required dry-run commands, expected evidence outputs, and rollback actions.
 
+---
 ## Canonical Override
 
 This pilot checklist is kept for migration closeout traceability. Current implementation authority:

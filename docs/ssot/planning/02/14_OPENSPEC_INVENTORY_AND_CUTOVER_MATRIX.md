@@ -15,6 +15,7 @@ canonical information topology.
 
 This document is the authoritative execution log for structure migration batches.
 
+---
 ## Canonical Override
 
 This inventory matrix remains valid as baseline evidence, but target-state decisions and execution

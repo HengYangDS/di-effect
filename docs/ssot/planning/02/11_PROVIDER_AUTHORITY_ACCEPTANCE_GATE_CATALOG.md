@@ -13,6 +13,7 @@
 Provide one consolidated gate catalog for stages `provider_readiness` and `authority_lock`,
 including objective pass criteria, evidence requirements, and stop conditions.
 
+---
 ## Canonical Override
 
 This gate catalog is kept for migration continuity. Authoritative gate baseline is:

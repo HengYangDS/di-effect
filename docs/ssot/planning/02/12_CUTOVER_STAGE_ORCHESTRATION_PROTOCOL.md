@@ -13,6 +13,7 @@
 Define one unattended execution entrypoint for closing all cutover stages with deterministic
 evidence and per-stage recovery checkpoints.
 
+---
 ## Canonical Override
 
 This protocol remains as migration orchestration context. For current canonical program and cleanup

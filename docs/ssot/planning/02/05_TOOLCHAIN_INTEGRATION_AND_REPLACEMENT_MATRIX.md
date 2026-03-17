@@ -13,6 +13,7 @@
 Provide one explicit selection and replacement matrix so the team can reuse mature ecosystem tools
 without creating project-local wheel reinvention.
 
+---
 ## Canonical Override
 
 This file is a migration snapshot. Current target-state authority is:

@@ -15,6 +15,7 @@ tool-boundary authority, use:
 
 If this index or a referenced guide conflicts with the blueprint set, follow the blueprint set.
 
+---
 ## Documents
 
 Large documents are split into section folders that share the parent file name (without `.md`). Use

@@ -14,6 +14,7 @@
 Define the complete end-state architecture for enterprise internal human plus multi-agent
 collaboration, with OpenSpec as design truth, GitLab-first work control, and Docker-first runtime.
 
+---
 ## Canonical Override
 
 This document is retained for migration context. When this file conflicts with the local-first decoupling blueprint, use the blueprint as authority:

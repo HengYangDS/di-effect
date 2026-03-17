@@ -62,24 +62,28 @@
 
 ## 3. 波次执行图（W0-W3）
 
+---
 ## W0（已完成）
 
 1. 基线冻结与冲突矩阵（关键词、路径、冲突归类）。
 2. OpenSpec/SpecKit/SpecFact 工具能力契约冻结。
 3. 入口文档建立“本地优先 + 可插拔 + 去自造轮子”的统一叙事。
 
+---
 ## W1（进行中）
 
 1. `work_tracking.tasks` 端口推广到更多脚本与流水线入口。
 2. `run_agentic_workflow` runtime-provider 机制稳定化（当前 runtime 实现仍以 `decp2` 为主）。
 3. 可视化与运维脚本去旧命名叙事（保兼容，不新增旧语义）。
 
+---
 ## W2（下一批）
 
 1. YouTrack 主控链路 PoC 脚本化收口：创建、更新、流转、对账、证据归档一体化。
 2. 单主控锁与 adapter-only 门禁联动到统一验收脚本。
 3. `run_agentic_workflow` 抽象 runtime command builder，为未来非 `decp2` runtime 留扩展槽位。
 
+---
 ## W3（后续）
 
 1. 旧组件残留清除（TaskMaster/SpecKitty/GSD）进入“先废弃标记后删除”窗口。

@@ -13,6 +13,7 @@
 Define the docs-first execution contract for stage `provider_readiness`: turning provider boundary
 design into productionized, testable, and recoverable repository behavior.
 
+---
 ## Canonical Override
 
 This file is retained for migration execution context. For current target-state policy and adapter

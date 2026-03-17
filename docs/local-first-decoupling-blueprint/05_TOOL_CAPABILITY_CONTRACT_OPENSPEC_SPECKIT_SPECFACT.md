@@ -36,6 +36,7 @@
 
 ## 4. 输入输出契约
 
+---
 ## 4.1 OpenSpec
 
 输入：
@@ -53,6 +54,7 @@
 1. 允许保留 repo-local 目录（`specs/changes/decisions`），但必须显式声明为“映射层”。
 2. 自定义检查脚本仅补仓库特定约束，不得重写完整 OpenSpec 语义。
 
+---
 ## 4.2 SpecKit
 
 输入：
@@ -70,6 +72,7 @@
 1. `specify` CLI 路径可独立运行（本地/容器均可）。
 2. `/speckit.*` 路径依赖 AI coding agent 的模型后端，不等价于纯 CLI。
 
+---
 ## 4.3 SpecFact
 
 输入：

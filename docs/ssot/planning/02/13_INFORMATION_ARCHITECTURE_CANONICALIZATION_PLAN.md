@@ -17,6 +17,7 @@ Docker-first critical runtime, and IDE-neutral collaboration.
 This plan is documentation-first and recovery-first: every step must be resumable from repository
 artifacts without hidden chat memory.
 
+---
 ## Canonical Override
 
 This file is retained for migration planning continuity. Current canonical design and implementation

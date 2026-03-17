@@ -13,6 +13,7 @@
 Define the Docker-first runtime surface for external tool adapters so the plan has executable
 infrastructure, not only tool-selection narrative.
 
+---
 ## Canonical Override
 
 This file includes migration-era runtime entries. For current target state, use:

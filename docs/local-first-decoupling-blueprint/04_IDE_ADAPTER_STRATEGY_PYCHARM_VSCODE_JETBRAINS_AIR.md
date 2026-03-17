@@ -93,18 +93,21 @@ IDE Client (PyCharm / Air / VS Code / Others)
 
 ## 6. PyCharm、JetBrains Air、VS Code 的落地建议
 
+---
 ## 6.1 PyCharm + AI Assistant（立即）
 
 1. 继续作为默认主交互平面。
 2. 强制所有任务流转命令经过统一脚本入口。
 3. 每次执行记录 profile、provider、mode、evidence tag。
 
+---
 ## 6.2 JetBrains Air（规划）
 
 1. 把 Air 视为 JetBrains adapter 变体，而非新控制面。
 2. 复用与 PyCharm 同一 adapter contract。
 3. 先做最小可用：打开项目、跑脚本、写证据、回填任务。
 
+---
 ## 6.3 VS Code（并行）
 
 1. 定义一套“VS Code 兼容适配清单”：

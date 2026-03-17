@@ -12,6 +12,7 @@
 
 Define the docs-first execution contract for stage `authority_lock`: enforce GitLab-first single-master task control and remove dual-master ambiguity.
 
+---
 ## Canonical Override
 
 This file is migration-stage guidance only. Current authority is:

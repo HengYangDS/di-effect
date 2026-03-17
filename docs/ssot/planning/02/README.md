@@ -11,6 +11,7 @@
 
 This section defines the documentation-first cutover contract for enterprise human plus multi-agent collaboration.
 
+---
 ## Canonical Notice
 
 This directory contains earlier-stage planning documents and currently includes partially historical tool naming.
