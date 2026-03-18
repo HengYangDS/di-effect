@@ -101,6 +101,13 @@ def test_stage_commands_default_excludes_stability_window_gate(monkeypatch):
     assert 'stability-window gate' not in labels
 
 
+def test_stage_commands_default_excludes_master_switch_gate(monkeypatch):
+    monkeypatch.delenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH', raising=False)
+    commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
+    labels = {str(row['label']) for row in commands}
+    assert 'master-switch drill gate' not in labels
+
+
 def test_stage_commands_include_stability_window_gate_when_enabled(monkeypatch):
     monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW', 'true')
     monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRED_RUNS', '7')
@@ -141,6 +148,48 @@ def test_stage_commands_include_stability_window_gate_when_enabled(monkeypatch):
         '--require-ok-status',
         '--skip-daily-reconcile',
         '--daily-allow-drift',
+    ]
+
+
+def test_stage_commands_include_master_switch_gate_when_enabled(monkeypatch):
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH', 'true')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_PRIMARY_PROVIDER', 'youtrack')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SECONDARY_PROVIDER', 'gitlab')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_REQUIRE_READY', 'true')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_ALLOW_DRIFT', 'true')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_CONTINUE_ON_FAILURE', 'true')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN', 'false')
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_ENV_FILE',
+        '.config/env/tools/.env.tools.local',
+    )
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_NO_ENV_FILE', 'false')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK', 'true')
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_OUTPUT_JSON',
+        'var/artifacts/work_tracking/master_switch_drill/switch_youtrack/cutover_stage.json',
+    )
+
+    commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
+    master_switch = next(row for row in commands if row['label'] == 'master-switch drill gate')
+    assert master_switch['stage'] == 'operational_closeout'
+    assert master_switch['command'] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_master_switch_drill',
+        '--primary-provider',
+        'youtrack',
+        '--secondary-provider',
+        'gitlab',
+        '--env-file',
+        '.config/env/tools/.env.tools.local',
+        '--output-json',
+        'var/artifacts/work_tracking/master_switch_drill/switch_youtrack/cutover_stage.json',
+        '--require-ready',
+        '--allow-drift',
+        '--continue-on-failure',
+        '--skip-cutover-dry-run',
+        '--use-mcp-auth-token-fallback',
     ]
 
 

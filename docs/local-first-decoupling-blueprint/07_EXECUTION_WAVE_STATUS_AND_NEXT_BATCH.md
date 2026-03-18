@@ -1,6 +1,6 @@
 # 07 执行波次状态与下一批推进
 
-最后更新：2026-03-18
+最后更新：2026-03-19
 
 ## 1. 本轮目标
 
@@ -152,6 +152,10 @@
    `scripts/run/run_work_tracking_master_switch_drill.py`、
    `tests/unit/scripts/test_run_work_tracking_master_switch_drill.py`；
    支持 forward/rollback 一次执行、单报告汇总，并可选 pre/post cutover bundle。
+1. 已恢复 cutover stage 的可选 master-switch gate：
+   `scripts/maintenance/run_cutover_stage_rollout.py` 已重新接入
+   `DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH*` 全套环境开关，
+   可在阶段编排 `operational_closeout` 中按需启用回切演练门禁。
 
 验证状态：
 
