@@ -19,6 +19,14 @@ All Docs
    ../api/di_effect_core
    ../api/index
    ../examples
+   ../local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE
+   ../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN
+   ../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE
+   ../local-first-decoupling-blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE_JETBRAINS_AIR
+   ../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT
+   ../local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX
+   ../local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH
+   ../local-first-decoupling-blueprint/README
    ../portal/README
    ../release/CHANGELOG
    ../release/GITLAB_RELEASE_GUIDE
