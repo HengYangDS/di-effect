@@ -4,6 +4,10 @@
 # Imports
 # ============================================================================
 
+import os
+from pathlib import Path
+from types import SimpleNamespace
+
 from scripts.run import run_work_tracking_state_mirror
 
 # ============================================================================
@@ -110,3 +114,60 @@ def test_derive_youtrack_base_url_from_mcp_url():
         'http://127.0.0.1:8089/api/mcp'
     )
     assert base_url == 'http://127.0.0.1:8089'
+
+
+def test_run_apply_uses_env_overlay_for_operations(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_work_tracking_state_mirror, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_work_tracking_state_mirror, 'resolve_work_provider_name', str)
+    monkeypatch.setattr(
+        run_work_tracking_state_mirror,
+        '_resolve_env_overlay',
+        lambda **_kwargs: {'DI_EFFECT_GITLAB_TOKEN': 'token-from-overlay'},
+    )
+
+    def _fake_load_state(provider):  # noqa: ANN001
+        assert os.environ.get('DI_EFFECT_GITLAB_TOKEN') == 'token-from-overlay'
+        if provider == 'youtrack':
+            return (
+                {
+                    'task-1': {
+                        'task_id': 'task-1',
+                        'title': 'Task One',
+                        'scope': 'scope',
+                        'priority': 2,
+                        'status': 'next',
+                    }
+                },
+                {'provider': provider},
+            )
+        return ({}, {'provider': provider})
+
+    captured = {'overlay_present': False}
+
+    def _fake_apply_plan(*, plan, apply, target_provider, owner):  # noqa: ANN001
+        captured['overlay_present'] = (
+            os.environ.get('DI_EFFECT_GITLAB_TOKEN') == 'token-from-overlay'
+        )
+        _ = (apply, target_provider, owner)
+        assert len(plan) == 1
+        return [{'action': 'create', 'task_id': 'task-1', 'status': 'ok', 'message': ''}]
+
+    monkeypatch.setattr(run_work_tracking_state_mirror, 'load_work_item_state', _fake_load_state)
+    monkeypatch.setattr(run_work_tracking_state_mirror, '_apply_plan', _fake_apply_plan)
+    args = SimpleNamespace(
+        source_provider='youtrack',
+        target_provider='gitlab',
+        apply=True,
+        prune_stale=False,
+        env_file='.config/env/tools/.env.tools.local',
+        no_env_file=False,
+        report_json='var/artifacts/work_tracking/state_mirror.test.json',
+        use_mcp_auth_token_fallback=True,
+        owner='mirror-bot',
+    )
+    exit_code = run_work_tracking_state_mirror._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    assert captured['overlay_present'] is True
+    report = tmp_path / Path(args.report_json)
+    assert report.is_file()

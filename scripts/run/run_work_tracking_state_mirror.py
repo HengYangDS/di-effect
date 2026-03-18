@@ -157,20 +157,19 @@ def _run(args: SimpleNamespace) -> int:
     with _temporary_env_overlay(overlay):
         source_state, source_meta = load_work_item_state(source_provider)
         target_state, target_meta = load_work_item_state(target_provider)
-
-    plan = _build_plan(
-        source_provider=source_provider,
-        target_provider=target_provider,
-        source_state=source_state,
-        target_state=target_state,
-        prune_stale=bool(args.prune_stale),
-    )
-    actions = _apply_plan(
-        plan=plan,
-        apply=bool(args.apply),
-        target_provider=target_provider,
-        owner=str(args.owner),
-    )
+        plan = _build_plan(
+            source_provider=source_provider,
+            target_provider=target_provider,
+            source_state=source_state,
+            target_state=target_state,
+            prune_stale=bool(args.prune_stale),
+        )
+        actions = _apply_plan(
+            plan=plan,
+            apply=bool(args.apply),
+            target_provider=target_provider,
+            owner=str(args.owner),
+        )
     failed = [item for item in actions if str(item.get('status')) == 'failed']
     report = {
         'generated_at': _utc_now(),
@@ -447,11 +446,12 @@ def _resolve_env_overlay(*, root: Path, args: SimpleNamespace) -> Dict[str, str]
     for key, value in loaded.items():
         overlay[str(key)] = str(value)
     if bool(args.use_mcp_auth_token_fallback):
-        token_raw = str(overlay.get(YOUTRACK_TOKEN_ENV, os.environ.get(YOUTRACK_TOKEN_ENV, '')) or '')
+        token_raw = str(
+            overlay.get(YOUTRACK_TOKEN_ENV, os.environ.get(YOUTRACK_TOKEN_ENV, '')) or ''
+        )
         if _is_missing_value(token_raw):
             auth_raw = str(
-                overlay.get(YOUTRACK_MCP_AUTH_ENV, os.environ.get(YOUTRACK_MCP_AUTH_ENV, ''))
-                or ''
+                overlay.get(YOUTRACK_MCP_AUTH_ENV, os.environ.get(YOUTRACK_MCP_AUTH_ENV, '')) or ''
             )
             token = _extract_bearer_token(auth_raw)
             if token:

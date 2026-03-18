@@ -35,6 +35,8 @@ ssot_refs: []
   can be reported as `pass_with_drift` during short migration dual-track windows.
 - Add provider state mirror script to plan/apply source->target task alignment
   (`scripts/run/run_work_tracking_state_mirror.py`) with MCP auth/url fallback support.
+- Fix `run_work_tracking_state_mirror` env overlay scope so `--env-file` values apply to
+  write operations (`create/update/transition`) and not only to state reads.
 - Add OpenSpec/SpecKit/SpecFact toolchain probe script
   (`scripts/run/run_spec_toolchain_probe.py`) with local-first command fallback
   (`openspec(.cmd)` -> `npx.cmd @fission-ai/openspec`) and explicit allowed exit-code support.
