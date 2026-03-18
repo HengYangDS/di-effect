@@ -27,6 +27,8 @@ All Docs
    ../local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX
    ../local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH
    ../local-first-decoupling-blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK
+   ../local-first-decoupling-blueprint/09_P4_MASTER_SWITCH_LIVE_VERIFICATION
+   ../local-first-decoupling-blueprint/10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK
    ../local-first-decoupling-blueprint/README
    ../portal/README
    ../release/CHANGELOG
