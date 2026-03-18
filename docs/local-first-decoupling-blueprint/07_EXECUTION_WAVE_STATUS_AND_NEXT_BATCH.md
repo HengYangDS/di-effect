@@ -74,6 +74,15 @@
    用于单文件读取四阶段结果。
 1. 已验证策略门联动（`fast/changed-only`）在
    `strict-readiness + reconcile(exit-on-drift)` 组合下通过。
+1. 已完成 `run_policy --mode full` 全量门禁回归并通过（含 `pydoclint/mypy/ty`）。
+1. 已完成任务适配器最小回归用例并通过：
+   - `tests/unit/di_effect_tooling/test_work_tracking_tasks.py`
+   - `tests/unit/scripts/test_run_work_tracking_dual_track_reconcile.py`
+1. 已补齐 `run_agentic_workflow` runtime-provider 覆盖测试并通过：
+   - unknown runtime 能力全禁用；
+   - `init/execution/commit` 非支持 provider 报错语义；
+   - summary 与 weekly-metrics 关键字段完整性断言。
+     见：`tests/unit/scripts/test_run_agentic_workflow.py`。
 
 验证状态：
 

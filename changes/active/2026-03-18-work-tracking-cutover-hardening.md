@@ -20,6 +20,7 @@ ssot_refs: []
 - Remove hard dependency on YouTrack tag entity mutation for create/update/transition payloads.
 - Add metadata-based fallback parsing for `status/scope/priority` from issue descriptions.
 - Align changed scripts with CLI config wiring and Python 3.6 typing compatibility.
+- Harden `work_tracking/tasks.py` dynamic-callable typing and safe integer parsing to satisfy mypy gates.
 - Regenerate related inventories/completions/docs artifacts required by policy gates.
 
 ---
@@ -68,6 +69,8 @@ ssot_refs: []
 - python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage release --source-provider decp2 --target-provider youtrack --env-file .config/env/tools/.env.tools.local --check-live --strict-readiness --continue-on-failure --output-json var/artifacts/work_tracking/cutover_dry_run.release.live.json
 - python -m scripts.run.run_policy --mode fast --changed-only
 - python -m scripts.run.run_policy --mode full
+- python -m mypy packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
+- python -m pydoclint.main --config pyproject.toml packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
 
 ---
 

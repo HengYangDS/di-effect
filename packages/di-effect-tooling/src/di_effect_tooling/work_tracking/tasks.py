@@ -154,7 +154,7 @@ def load_work_item_state(
         provider (Optional[str]): Provider override.
 
     Returns:
-        Tuple[Dict[str, Dict], Dict[str, object]]: Work-item mapping and adapter metadata.
+        TaskState: Work-item mapping and adapter metadata.
     """
     capabilities = provider_capabilities(provider)
     provider_name = str(capabilities['provider'])
@@ -1315,7 +1315,11 @@ def _label_token(value: str) -> str:
 
 
 def _resolve_callable(*, module_path: str, callable_name: str) -> Callable[..., object]:
-    """Resolve one callable from module path without static import edges."""
+    """Resolve one callable from module path without static import edges.
+
+    Raises:
+        TypeError: Raised when the resolved module attribute is not callable.
+    """
     module = import_module(module_path)
     candidate = getattr(module, callable_name, None)
     if not callable(candidate):

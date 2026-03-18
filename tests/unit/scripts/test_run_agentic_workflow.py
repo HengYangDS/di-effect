@@ -164,6 +164,36 @@ def test_resolve_runtime_provider_rejects_unknown_override():
         )
 
 
+def test_runtime_capabilities_for_non_native_provider_all_disabled():
+    caps = run_agentic_workflow._runtime_capabilities('gitlab')  # noqa: SLF001
+    assert caps['runtime_provider'] == 'gitlab'
+    assert caps['init_supported'] is False
+    assert caps['execution_supported'] is False
+    assert caps['commit_supported'] is False
+    assert caps['task_bootstrap_supported'] is False
+    assert caps['events_supported'] is False
+
+
+def test_build_runtime_init_step_rejects_unsupported_runtime_provider():
+    with pytest.raises(ConfigError, match='Unsupported runtime provider for init step'):
+        run_agentic_workflow._build_runtime_init_step(runtime_provider='gitlab')  # noqa: SLF001
+
+
+def test_build_runtime_execution_steps_rejects_unsupported_runtime_provider():
+    args = SimpleNamespace(
+        autopilot_interval=5,
+        autopilot_cycles=1,
+        autopilot_sync_files=True,
+        git_config='',
+    )
+    with pytest.raises(ConfigError, match='Unsupported runtime provider for execution steps'):
+        run_agentic_workflow._build_runtime_execution_steps(  # noqa: SLF001
+            args=args,
+            workflow_id='wf-x',
+            runtime_provider='gitlab',
+        )
+
+
 def test_build_commit_command_rejects_unsupported_runtime_provider():
     with pytest.raises(ConfigError, match='Unsupported runtime provider for commit command'):
         run_agentic_workflow._build_commit_command(  # noqa: SLF001
@@ -274,7 +304,13 @@ def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
     assert payload['lead_time_seconds']['count'] == 1
     assert payload['gates']['required_steps'] == 2
     assert payload['gates']['required_failures'] == 1
+    assert payload['gates']['required_failure_rate'] == 0.5
+    assert payload['gates']['all_failures'] == 2
     assert payload['feedback']['revisit_assumptions'] == 1
+    events_log = str(payload['sources']['events_log'] or '').replace('\\', '/')
+    assert events_log == 'var/tools/agents/events.log'
+    assert payload['window']['started_at'] == add_ts
+    assert payload['window']['finished_at'] == done_ts
 
 
 def test_build_docs_auto_optimize_command_for_fast_mode():
@@ -334,6 +370,14 @@ def test_write_summary_includes_control_plane_payload(tmp_path):
     assert payload['runtime_provider'] == 'decp2'
     assert payload['runtime_provider_native'] is False
     assert payload['runtime_provider_forced_override'] is False
+    assert payload['runtime_provider_strategy'] == 'decp2-fallback'
+    assert payload['enforce_mcp_gates'] is True
+    assert payload['mcp_gate_strict'] is True
+    assert payload['require_work_provider_ready'] is True
+    assert payload['enforce_single_master_lock'] is True
+    assert payload['allow_adapter_work_provider'] is False
+    assert payload['weekly_metrics'] is None
+    assert payload['steps'] == []
     cp = payload['work_provider_control_plane']
     assert cp['single_master_provider'] == 'gitlab'
     assert cp['control_plane_locked'] is True
