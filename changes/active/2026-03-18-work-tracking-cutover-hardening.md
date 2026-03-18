@@ -59,6 +59,8 @@ ssot_refs: []
   `run_cutover_stage_rollout` now supports
   `DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW=true` and related env controls to
   execute `stability-window gate` inside `operational_closeout`.
+- Publish stability-gate environment defaults in tools env example so policy
+  and cutover-stage stability checks can be enabled without ad-hoc variables.
 - Add runbook and blueprint execution guidance for P2/P3 batches so stable-window
   operations and DocOS deep-governance cleanup are executed with one standard flow.
 - Add unit coverage for cutover drift-allow semantics, state mirror planner/apply helpers,
@@ -89,6 +91,7 @@ ssot_refs: []
 - scripts/run/run_policy.py
 - scripts/run/policy/constants.py
 - scripts/maintenance/run_cutover_stage_rollout.py
+- .config/env/tools/.env.tools.example
 - scripts/run/run_youtrack_channel_poc.py
 - scripts/run/run_agentic_workflow.py
 - packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py
