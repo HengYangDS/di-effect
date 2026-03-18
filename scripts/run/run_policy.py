@@ -777,6 +777,116 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         work_tracking_master_switch_command.append('--use-mcp-auth-token-fallback')
     else:
         work_tracking_master_switch_command.append('--no-mcp-auth-token-fallback')
+    work_tracking_snapshot_primary = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV,
+            default=work_tracking_master_switch_primary,
+        )
+        or work_tracking_master_switch_primary
+    )
+    work_tracking_snapshot_secondary = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV,
+            default=work_tracking_master_switch_secondary,
+        )
+        or work_tracking_master_switch_secondary
+    )
+    work_tracking_snapshot_env_file = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV,
+            default=work_tracking_master_switch_env_file,
+        )
+        or work_tracking_master_switch_env_file
+    )
+    work_tracking_snapshot_run_id = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV,
+            default='',
+        )
+        or ''
+    ).strip()
+    work_tracking_snapshot_artifact_root = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV,
+            default='var/artifacts/work_tracking/master_switch_drill/runs',
+        )
+        or 'var/artifacts/work_tracking/master_switch_drill/runs'
+    )
+    work_tracking_snapshot_archive_dir = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV,
+            default='var/artifacts/work_tracking/master_switch_drill/archive',
+        )
+        or 'var/artifacts/work_tracking/master_switch_drill/archive'
+    )
+    work_tracking_snapshot_latest_output_json = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV,
+            default='var/artifacts/work_tracking/master_switch_drill/latest.policy.json',
+        )
+        or 'var/artifacts/work_tracking/master_switch_drill/latest.policy.json'
+    )
+    work_tracking_snapshot_index_file = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV,
+            default='var/artifacts/work_tracking/master_switch_drill/index.policy.ndjson',
+        )
+        or 'var/artifacts/work_tracking/master_switch_drill/index.policy.ndjson'
+    )
+    work_tracking_master_switch_snapshot_command = [
+        sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_master_switch_snapshot',
+        '--primary-provider',
+        work_tracking_snapshot_primary,
+        '--secondary-provider',
+        work_tracking_snapshot_secondary,
+        '--env-file',
+        work_tracking_snapshot_env_file,
+        '--artifact-root',
+        work_tracking_snapshot_artifact_root,
+        '--archive-dir',
+        work_tracking_snapshot_archive_dir,
+        '--latest-output-json',
+        work_tracking_snapshot_latest_output_json,
+        '--index-file',
+        work_tracking_snapshot_index_file,
+    ]
+    if work_tracking_snapshot_run_id:
+        work_tracking_master_switch_snapshot_command.extend(
+            ['--run-id', work_tracking_snapshot_run_id]
+        )
+    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV, default=True):
+        work_tracking_master_switch_snapshot_command.append('--require-ready')
+    else:
+        work_tracking_master_switch_snapshot_command.append('--allow-unready')
+    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV, default=False):
+        work_tracking_master_switch_snapshot_command.append('--allow-drift')
+    else:
+        work_tracking_master_switch_snapshot_command.append('--exit-on-drift')
+    if get_env_bool(
+        _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV,
+        default=True,
+    ):
+        work_tracking_master_switch_snapshot_command.append('--continue-on-failure')
+    else:
+        work_tracking_master_switch_snapshot_command.append('--fail-fast')
+    if get_env_bool(
+        _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV,
+        default=False,
+    ):
+        work_tracking_master_switch_snapshot_command.append('--run-cutover-dry-run')
+    else:
+        work_tracking_master_switch_snapshot_command.append('--skip-cutover-dry-run')
+    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV, default=False):
+        work_tracking_master_switch_snapshot_command.append('--no-env-file')
+    if get_env_bool(
+        _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV,
+        default=True,
+    ):
+        work_tracking_master_switch_snapshot_command.append('--use-mcp-auth-token-fallback')
+    else:
+        work_tracking_master_switch_snapshot_command.append('--no-mcp-auth-token-fallback')
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
@@ -1302,6 +1412,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 )
             ]
             if work_tracking_master_switch_enabled
+            else []
+        ),
+        *(
+            [
+                _make_step(
+                    'Run work-tracking master-switch snapshot',
+                    work_tracking_master_switch_snapshot_command,
+                )
+            ]
+            if work_tracking_master_switch_snapshot_enabled
             else []
         ),
         _make_step(

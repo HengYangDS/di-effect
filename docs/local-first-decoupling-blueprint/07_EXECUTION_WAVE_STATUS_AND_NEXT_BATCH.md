@@ -156,6 +156,10 @@
    `scripts/maintenance/run_cutover_stage_rollout.py` 已重新接入
    `DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH*` 全套环境开关，
    可在阶段编排 `operational_closeout` 中按需启用回切演练门禁。
+1. `run_policy` 已支持可选 master-switch snapshot gate：
+   `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT=true`
+   时会调用 `run_work_tracking_master_switch_snapshot`，
+   统一完成归档、latest、index 三类周期性证据产出。
 
 验证状态：
 

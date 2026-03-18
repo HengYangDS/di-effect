@@ -819,3 +819,107 @@ def test_policy_steps_enable_work_tracking_master_switch_drill_step(tmp_path, mo
         '--no-env-file',
         '--no-mcp-auth-token-fallback',
     ]
+
+
+def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path, monkeypatch):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+
+    def _fake_get_env(name, default=None):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV: (  # noqa: SLF001
+                'youtrack'
+            ),
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV: (  # noqa: SLF001
+                'gitlab'
+            ),
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV: (  # noqa: SLF001
+                '.config/env/tools/.env.snapshot.local'
+            ),
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV: (  # noqa: SLF001
+                'policy_20260319'
+            ),
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/master_switch_drill/runs/policy'
+            ),
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/master_switch_drill/archive/policy'
+            ),
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/master_switch_drill/latest.policy.snapshot.json'
+            ),
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/master_switch_drill/index.policy.snapshot.ndjson'
+            ),
+        }
+        if name in mapping:
+            return mapping[name]
+        return default
+
+    def _fake_get_env_bool(name, default=False):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV: False,  # noqa: SLF001
+        }
+        if name in mapping:
+            return mapping[name]
+        return bool(default)
+
+    monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
+    monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
+
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+        False,
+        False,
+        False,
+        False,
+        True,
+    )
+    by_label = {step['label']: step for step in steps}
+    snapshot_step = by_label['Run work-tracking master-switch snapshot']
+    assert snapshot_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_master_switch_snapshot',
+        '--primary-provider',
+        'youtrack',
+        '--secondary-provider',
+        'gitlab',
+        '--env-file',
+        '.config/env/tools/.env.snapshot.local',
+        '--artifact-root',
+        'var/artifacts/work_tracking/master_switch_drill/runs/policy',
+        '--archive-dir',
+        'var/artifacts/work_tracking/master_switch_drill/archive/policy',
+        '--latest-output-json',
+        'var/artifacts/work_tracking/master_switch_drill/latest.policy.snapshot.json',
+        '--index-file',
+        'var/artifacts/work_tracking/master_switch_drill/index.policy.snapshot.ndjson',
+        '--run-id',
+        'policy_20260319',
+        '--allow-unready',
+        '--allow-drift',
+        '--fail-fast',
+        '--run-cutover-dry-run',
+        '--no-env-file',
+        '--no-mcp-auth-token-fallback',
+    ]
