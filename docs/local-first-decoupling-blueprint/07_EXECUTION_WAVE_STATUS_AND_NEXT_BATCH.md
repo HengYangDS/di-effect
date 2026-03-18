@@ -103,6 +103,40 @@
 1. 已完成 `gitlab` runtime 轻量联调 PoC（`profile=quick`）并产出证据：
    `var/evidence/gitlab-runtime-poc/agentic-workflow-summary.json`、
    `var/evidence/gitlab-runtime-poc/weekly-metrics.json`。
+1. 已新增 OpenSpec/SpecKit/SpecFact 工具链探针脚本并补齐单测：
+   `scripts/run/run_spec_toolchain_probe.py`、
+   `tests/unit/scripts/test_run_spec_toolchain_probe.py`；
+   当前 `p1p6` 报告为 `status=pass`：
+   `var/artifacts/specs/spec_toolchain_probe.p1p6.json`。
+1. 已新增 source->target 状态镜像脚本并补齐单测：
+   `scripts/run/run_work_tracking_state_mirror.py`、
+   `tests/unit/scripts/test_run_work_tracking_state_mirror.py`。
+1. 已完成 `youtrack -> gitlab` 镜像 dry-run：
+   `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json`
+   （`planned_actions=43`, `failed_actions=0`）。
+1. 已完成 `youtrack -> gitlab` 镜像 apply 验证：
+   `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json`
+   （`planned_actions=43`, `failed_actions=43`）；
+   当前阻塞在 GitLab 写入凭据未就绪（`credentials.ready=false`），
+   但不影响 YouTrack 主控与 dry-run 验证链路。
+1. 已完成 `plan/edit/validate/release` 四阶段 `p1p6` cutover dry-run：
+   - `var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json`
+   - `var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json`
+   - `var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json`
+   - `var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json`
+   当前四阶段均为 `status=pass`, `failed=0`。
+1. 已完成 `p1p6` 每日对账归档：
+   `var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json`
+   （`status=drift`, `drift_count=43`，以 `--allow-drift` 非阻塞模式归档）。
+1. 已完成 P5 机会同步链路 dry-run 报告更新：
+   - `var/artifacts/skills/opportunity_tasks.p1p6.json`
+   - `var/artifacts/refactor/opportunity_tasks.p1p6.json`
+   - `var/artifacts/specfact/drift_sync.p1p6.json`
+1. 已重跑 P6 遗留清理门禁并通过：
+   `check_no_shims_or_deprecated`、
+   `check_legacy_selector_residue`、
+   `check_opaque_stage_markers`、
+   `check_no_backup_artifacts`。
 
 验证状态：
 

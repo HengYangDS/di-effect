@@ -31,6 +31,15 @@ ssot_refs: []
   semantics, missing builder signaling, and summary/weekly-metrics field completeness.
 - Add daily reconcile archiver script to produce timestamped snapshots, stable latest output,
   and NDJSON history index for scheduler integration.
+- Add `--allow-reconcile-drift` mode to cutover dry-run bundle so drift-only reconcile failures
+  can be reported as `pass_with_drift` during short migration dual-track windows.
+- Add provider state mirror script to plan/apply source->target task alignment
+  (`scripts/run/run_work_tracking_state_mirror.py`) with MCP auth/url fallback support.
+- Add OpenSpec/SpecKit/SpecFact toolchain probe script
+  (`scripts/run/run_spec_toolchain_probe.py`) with local-first command fallback
+  (`openspec(.cmd)` -> `npx.cmd @fission-ai/openspec`) and explicit allowed exit-code support.
+- Add unit coverage for cutover drift-allow semantics, state mirror planner/apply helpers,
+  and spec toolchain probe orchestration helpers.
 - Regenerate related inventories/completions/docs artifacts required by policy gates.
 
 ---
@@ -50,11 +59,16 @@ ssot_refs: []
 - scripts/run/run_work_tracking_dual_track_reconcile.py
 - scripts/run/run_work_tracking_daily_reconcile.py
 - scripts/run/run_work_tracking_cutover_dry_run.py
+- scripts/run/run_work_tracking_state_mirror.py
+- scripts/run/run_spec_toolchain_probe.py
 - scripts/run/run_youtrack_channel_poc.py
 - scripts/run/run_agentic_workflow.py
 - packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py
 - tests/unit/scripts/test_run_agentic_workflow.py
 - tests/unit/scripts/test_run_work_tracking_daily_reconcile.py
+- tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py
+- tests/unit/scripts/test_run_work_tracking_state_mirror.py
+- tests/unit/scripts/test_run_spec_toolchain_probe.py
 - tests/unit/di_effect_tooling/test_runtime_provider.py
 - docs/local-first-decoupling-blueprint/
 - docs/\_generated/
@@ -83,6 +97,16 @@ ssot_refs: []
 - python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage edit --source-provider decp2 --target-provider youtrack --env-file .config/env/tools/.env.tools.local --check-live --strict-readiness --continue-on-failure --output-json var/artifacts/work_tracking/cutover_dry_run.edit.live.json
 - python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage validate --source-provider decp2 --target-provider youtrack --env-file .config/env/tools/.env.tools.local --check-live --strict-readiness --continue-on-failure --output-json var/artifacts/work_tracking/cutover_dry_run.validate.live.json
 - python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage release --source-provider decp2 --target-provider youtrack --env-file .config/env/tools/.env.tools.local --check-live --strict-readiness --continue-on-failure --output-json var/artifacts/work_tracking/cutover_dry_run.release.live.json
+- python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage plan --source-provider decp2 --target-provider youtrack --env-file .config/env/tools/.env.tools.local --check-live --strict-readiness --allow-reconcile-drift --continue-on-failure --output-json var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json
+- python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage edit --source-provider decp2 --target-provider youtrack --env-file .config/env/tools/.env.tools.local --check-live --strict-readiness --allow-reconcile-drift --continue-on-failure --output-json var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json
+- python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage validate --source-provider decp2 --target-provider youtrack --env-file .config/env/tools/.env.tools.local --check-live --strict-readiness --allow-reconcile-drift --continue-on-failure --output-json var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json
+- python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage release --source-provider decp2 --target-provider youtrack --env-file .config/env/tools/.env.tools.local --check-live --strict-readiness --allow-reconcile-drift --continue-on-failure --output-json var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json
+- python -m scripts.run.run_work_tracking_state_mirror --source-provider youtrack --target-provider gitlab --env-file .config/env/tools/.env.tools.local --report-json var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json
+- python -m scripts.run.run_work_tracking_state_mirror --source-provider youtrack --target-provider gitlab --env-file .config/env/tools/.env.tools.local --apply --report-json var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json
+- python -m scripts.run.run_work_tracking_daily_reconcile --source-provider gitlab --target-provider youtrack --allow-drift --env-file .config/env/tools/.env.tools.local --run-id p1p6 --archive-dir var/artifacts/work_tracking/daily_reconcile/p1p6/archive --latest-output-json var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json --index-file var/artifacts/work_tracking/daily_reconcile/p1p6/index.ndjson
+- python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/specs/spec_toolchain_probe.p1p6.json
+- python -m pytest -q --no-cov tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py tests/unit/scripts/test_run_work_tracking_state_mirror.py tests/unit/scripts/test_run_spec_toolchain_probe.py
+- python -m ruff check scripts/run/run_work_tracking_cutover_dry_run.py scripts/run/run_work_tracking_state_mirror.py scripts/run/run_spec_toolchain_probe.py tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py tests/unit/scripts/test_run_work_tracking_state_mirror.py tests/unit/scripts/test_run_spec_toolchain_probe.py
 - python -m scripts.run.run_policy --mode fast --changed-only
 - python -m scripts.run.run_policy --mode full
 - python -m scripts.run.run_agentic_workflow --profile quick --policy-mode none --test-mode none --docs-mode none --work-provider gitlab --runtime-provider gitlab --mcp-profile gitlab-first --allow-work-provider-unready --no-enforce-mcp-gates --evidence-tag gitlab-runtime-poc --verbose-output
@@ -110,5 +134,17 @@ ssot_refs: []
 ## Evidence
 
 - Live artifacts are written under `var/artifacts/work_tracking/`.
+- P1~P6 rollout artifacts include:
+  - `var/artifacts/specs/spec_toolchain_probe.p1p6.json`
+  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json`
+  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json`
+  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json`
+  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json`
+  - `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json`
+  - `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json`
+  - `var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json`
+  - `var/artifacts/skills/opportunity_tasks.p1p6.json`
+  - `var/artifacts/refactor/opportunity_tasks.p1p6.json`
+  - `var/artifacts/specfact/drift_sync.p1p6.json`
 - Policy evidence is captured by `python -m scripts.run.run_policy --mode fast --changed-only` and
   `python -m scripts.run.run_policy --mode full`.
