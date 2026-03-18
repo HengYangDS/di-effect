@@ -140,3 +140,41 @@ P2/P3 批次完成需同时满足：
 1. 稳定窗口连续达标（`required_runs` 阈值满足且无漂移）。
 1. 文档门禁全绿（DocOS + policy fast）。
 1. 权威文档中不再出现“工具能力=目录约定=控制面语义”的混写。
+
+---
+
+## 7. P4 主控回切演练（一次执行正向+反向）
+
+新增编排器：
+
+- `python -m scripts.run.run_work_tracking_master_switch_drill`
+
+默认链路：
+
+1. forward：`primary -> secondary`
+1. rollback：`secondary -> primary`
+1. 每条链路都执行 `provider_status + dual_track_reconcile + state_mirror`
+
+关键开关：
+
+1. `--allow-drift/--exit-on-drift`
+1. `--continue-on-failure/--fail-fast`
+1. `--mirror-apply/--mirror-dry-run`
+1. `--run-cutover-dry-run/--skip-cutover-dry-run`（可选 pre/post 绑定 `run_work_tracking_cutover_dry_run`）
+
+推荐命令：
+
+```powershell
+python -m scripts.run.run_work_tracking_master_switch_drill `
+  --primary-provider youtrack `
+  --secondary-provider gitlab `
+  --env-file .config/env/tools/.env.tools.local `
+  --allow-drift `
+  --continue-on-failure `
+  --output-json var/artifacts/work_tracking/master_switch_drill/switch_youtrack.json
+```
+
+输出：
+
+1. 汇总：`var/artifacts/work_tracking/master_switch_drill/switch_youtrack.json`
+1. 子步骤报告：`var/artifacts/work_tracking/master_switch_drill/*.json`

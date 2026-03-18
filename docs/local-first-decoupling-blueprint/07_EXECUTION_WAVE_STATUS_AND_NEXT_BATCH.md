@@ -148,6 +148,10 @@
    覆盖 `enough_runs/drift/status/daily_run_ok` 关键判定路径。
 1. 已新增 P2/P3 批次落地手册并纳入蓝图索引：
    `docs/local-first-decoupling-blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK.md`。
+1. 已新增主控回切演练编排器并补齐单测：
+   `scripts/run/run_work_tracking_master_switch_drill.py`、
+   `tests/unit/scripts/test_run_work_tracking_master_switch_drill.py`；
+   支持 forward/rollback 一次执行、单报告汇总，并可选 pre/post cutover bundle。
 
 验证状态：
 
