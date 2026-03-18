@@ -69,6 +69,10 @@ ssot_refs: []
   `run_policy` now supports `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH=true`
   and related env controls to execute
   `run_work_tracking_master_switch_drill` as a first-class policy step.
+- Wire optional master-switch drill gate into cutover-stage orchestration:
+  `run_cutover_stage_rollout` now supports
+  `DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH=true` and related env controls to
+  execute `master-switch drill gate` inside `operational_closeout`.
 - Add runbook and blueprint execution guidance for P2/P3 batches so stable-window
   operations and DocOS deep-governance cleanup are executed with one standard flow.
 - Add unit coverage for cutover drift-allow semantics, state mirror planner/apply helpers,
