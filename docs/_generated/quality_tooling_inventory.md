@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-18T06:03:46Z
+- Generated at (UTC): 2026-03-18T10:27:38Z
 - Policy steps: 114
 - Policy tools: 109
 - Pre-commit hooks: 52
@@ -9,7 +9,7 @@
 - just commands (quality): 204
 - lint config files: 23
 - uncovered check scripts: 18
-- uncovered run scripts: 26
+- uncovered run scripts: 28
 
 ---
 
@@ -488,9 +488,11 @@
 - `scripts/run/run_pyan.py`
 - `scripts/run/run_pydeps.py`
 - `scripts/run/run_pyreverse.py`
+- `scripts/run/run_spec_toolchain_probe.py`
 - `scripts/run/run_work_tracking_cutover_dry_run.py`
 - `scripts/run/run_work_tracking_daily_reconcile.py`
 - `scripts/run/run_work_tracking_dual_track_reconcile.py`
 - `scripts/run/run_work_tracking_provider.py`
+- `scripts/run/run_work_tracking_state_mirror.py`
 - `scripts/run/run_wsgi_service.py`
 - `scripts/run/run_youtrack_channel_poc.py`

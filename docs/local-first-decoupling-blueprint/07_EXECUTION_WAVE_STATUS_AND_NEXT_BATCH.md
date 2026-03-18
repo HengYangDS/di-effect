@@ -124,7 +124,7 @@
    - `var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json`
    - `var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json`
    - `var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json`
-   当前四阶段均为 `status=pass`, `failed=0`。
+     当前四阶段均为 `status=pass`, `failed=0`。
 1. 已完成 `p1p6` 每日对账归档：
    `var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json`
    （`status=drift`, `drift_count=43`，以 `--allow-drift` 非阻塞模式归档）。
@@ -137,6 +137,9 @@
    `check_legacy_selector_residue`、
    `check_opaque_stage_markers`、
    `check_no_backup_artifacts`。
+1. 已重跑阶段编排总报告并恢复全绿：
+   `var/artifacts/autonomy/cutover_stage_rollout_report.p1p6.json`
+   （`failed_stages=0`）。
 
 验证状态：
 
