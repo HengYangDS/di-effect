@@ -29,6 +29,7 @@ from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 
 # ============================================================================
@@ -59,6 +60,14 @@ _MCP_PROFILE_BY_PROVIDER = {
     'gitlab': 'gitlab-first',
     'youtrack': 'agentic-team',
 }
+_CUTOVER_STABILITY_WINDOW_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW'
+_CUTOVER_STABILITY_REQUIRED_RUNS_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRED_RUNS'
+_CUTOVER_STABILITY_MAX_ALLOWED_DRIFT_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_MAX_ALLOWED_DRIFT'
+_CUTOVER_STABILITY_REQUIRE_OK_STATUS_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRE_OK_STATUS'
+_CUTOVER_STABILITY_RUN_DAILY_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_RUN_DAILY'
+_CUTOVER_STABILITY_DAILY_EXIT_ON_DRIFT_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_EXIT_ON_DRIFT'
+_CUTOVER_STABILITY_DAILY_INDEX_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX'
+_CUTOVER_STABILITY_OUTPUT_JSON_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_OUTPUT_JSON'
 
 # ============================================================================
 # CLI
@@ -216,6 +225,7 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
     """Return semantic cutover stage command sequence."""
     python = sys.executable
     master_provider = single_master_provider()
+    adapter_provider = _default_adapter_provider(master_provider)
     mcp_profile = _MCP_PROFILE_BY_PROVIDER.get(master_provider, 'agentic-team')
     provider_gate = [
         python,
@@ -268,6 +278,68 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             '--full-scope',
             '--exclude-tests',
         ]
+    stability_gate_steps: List[Dict[str, object]] = []
+    if _env_bool(_CUTOVER_STABILITY_WINDOW_ENV, default=False):
+        stability_required_runs = _env_int(
+            _CUTOVER_STABILITY_REQUIRED_RUNS_ENV,
+            default=1,
+            minimum=1,
+        )
+        stability_max_allowed_drift = _env_int(
+            _CUTOVER_STABILITY_MAX_ALLOWED_DRIFT_ENV,
+            default=0,
+            minimum=0,
+        )
+        stability_daily_index = str(
+            os.environ.get(
+                _CUTOVER_STABILITY_DAILY_INDEX_ENV,
+                'var/artifacts/work_tracking/reconcile_daily/index.ndjson',
+            )
+            or 'var/artifacts/work_tracking/reconcile_daily/index.ndjson'
+        )
+        stability_output_json = str(
+            os.environ.get(
+                _CUTOVER_STABILITY_OUTPUT_JSON_ENV,
+                'var/artifacts/work_tracking/stability_window.cutover_stage.json',
+            )
+            or 'var/artifacts/work_tracking/stability_window.cutover_stage.json'
+        )
+        stability_command = [
+            python,
+            '-m',
+            'scripts.run.run_work_tracking_stability_window',
+            '--source-provider',
+            master_provider,
+            '--target-provider',
+            adapter_provider,
+            '--required-runs',
+            str(stability_required_runs),
+            '--max-allowed-drift',
+            str(stability_max_allowed_drift),
+            '--daily-index-file',
+            stability_daily_index,
+            '--output-json',
+            stability_output_json,
+        ]
+        if _env_bool(_CUTOVER_STABILITY_REQUIRE_OK_STATUS_ENV, default=True):
+            stability_command.append('--require-ok-status')
+        else:
+            stability_command.append('--allow-non-ok-status')
+        if _env_bool(_CUTOVER_STABILITY_RUN_DAILY_ENV, default=False):
+            stability_command.append('--run-daily-reconcile')
+        else:
+            stability_command.append('--skip-daily-reconcile')
+        if _env_bool(_CUTOVER_STABILITY_DAILY_EXIT_ON_DRIFT_ENV, default=False):
+            stability_command.append('--daily-exit-on-drift')
+        else:
+            stability_command.append('--daily-allow-drift')
+        stability_gate_steps.append(
+            {
+                'stage': 'operational_closeout',
+                'label': 'stability-window gate',
+                'command': stability_command,
+            }
+        )
     return [
         {
             'stage': 'baseline_alignment',
@@ -376,6 +448,7 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             'label': 'policy inventory snapshot',
             'command': [python, '-m', 'scripts.run.run_policy', '--list', '--json'],
         },
+        *stability_gate_steps,
         {
             'stage': 'operational_closeout',
             'label': 'doc auto-block sync lane',
@@ -387,6 +460,65 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             'command': [python, '-m', 'scripts.run.run_doc_checks_fast'],
         },
     ]
+
+
+def _default_adapter_provider(master_provider: str) -> str:
+    """Return one adapter provider for the current master provider.
+
+    Args:
+        master_provider (str): Current single-master provider.
+
+    Returns:
+        str: Adapter provider token.
+    """
+    for candidate in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS:
+        token = str(candidate or '').strip().lower()
+        if token and token != str(master_provider):
+            return token
+    if str(master_provider) == 'youtrack':
+        return 'gitlab'
+    if str(master_provider) == 'gitlab':
+        return 'youtrack'
+    return 'gitlab'
+
+
+def _env_bool(name: str, *, default: bool = False) -> bool:
+    """Parse one bool-like environment variable.
+
+    Args:
+        name (str): Environment variable name.
+        default (bool): Fallback value.
+
+    Returns:
+        bool: Parsed boolean value.
+    """
+    raw = str(os.environ.get(name, '') or '').strip().lower()
+    if not raw:
+        return bool(default)
+    if raw in {'1', 'true', 'yes', 'on'}:
+        return True
+    if raw in {'0', 'false', 'no', 'off'}:
+        return False
+    return bool(default)
+
+
+def _env_int(name: str, *, default: int, minimum: int = 0) -> int:
+    """Parse one integer environment variable with lower-bound clamp.
+
+    Args:
+        name (str): Environment variable name.
+        default (int): Fallback value.
+        minimum (int): Minimum accepted value.
+
+    Returns:
+        int: Parsed integer value.
+    """
+    raw = str(os.environ.get(name, str(default)) or '').strip()
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        value = int(default)
+    return value if value >= int(minimum) else int(minimum)
 
 
 def _stage_status(records: Sequence[Dict[str, object]]) -> Dict[str, Dict[str, object]]:

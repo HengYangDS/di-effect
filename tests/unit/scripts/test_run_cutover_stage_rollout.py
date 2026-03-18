@@ -94,6 +94,56 @@ def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
     ]
 
 
+def test_stage_commands_default_excludes_stability_window_gate(monkeypatch):
+    monkeypatch.delenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW', raising=False)
+    commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
+    labels = {str(row['label']) for row in commands}
+    assert 'stability-window gate' not in labels
+
+
+def test_stage_commands_include_stability_window_gate_when_enabled(monkeypatch):
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW', 'true')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRED_RUNS', '7')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_MAX_ALLOWED_DRIFT', '0')
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX',
+        'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson',
+    )
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_STABILITY_OUTPUT_JSON',
+        'var/artifacts/work_tracking/stability_window/switch_youtrack/cutover_stage.json',
+    )
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRE_OK_STATUS', 'true')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_RUN_DAILY', 'false')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_EXIT_ON_DRIFT', 'false')
+
+    commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
+    stability = next(row for row in commands if row['label'] == 'stability-window gate')
+    assert stability['stage'] == 'operational_closeout'
+    assert stability['command'] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_stability_window',
+        '--source-provider',
+        run_cutover_stage_rollout.single_master_provider(),
+        '--target-provider',
+        run_cutover_stage_rollout._default_adapter_provider(  # noqa: SLF001
+            run_cutover_stage_rollout.single_master_provider()
+        ),
+        '--required-runs',
+        '7',
+        '--max-allowed-drift',
+        '0',
+        '--daily-index-file',
+        'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson',
+        '--output-json',
+        'var/artifacts/work_tracking/stability_window/switch_youtrack/cutover_stage.json',
+        '--require-ok-status',
+        '--skip-daily-reconcile',
+        '--daily-allow-drift',
+    ]
+
+
 def test_stage_status_reports_green_and_red():
     phases = run_cutover_stage_rollout._stage_status(  # noqa: SLF001
         [

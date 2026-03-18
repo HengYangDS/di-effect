@@ -55,6 +55,10 @@ ssot_refs: []
   `run_policy` now supports `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_WINDOW=true`
   and related env controls to run `run_work_tracking_stability_window` as a
   first-class policy step.
+- Wire optional stability-window gate into cutover stage orchestration:
+  `run_cutover_stage_rollout` now supports
+  `DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW=true` and related env controls to
+  execute `stability-window gate` inside `operational_closeout`.
 - Add runbook and blueprint execution guidance for P2/P3 batches so stable-window
   operations and DocOS deep-governance cleanup are executed with one standard flow.
 - Add unit coverage for cutover drift-allow semantics, state mirror planner/apply helpers,
@@ -95,6 +99,7 @@ ssot_refs: []
 - tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py
 - tests/unit/scripts/test_run_work_tracking_state_mirror.py
 - tests/unit/scripts/test_run_policy.py
+- tests/unit/scripts/test_run_cutover_stage_rollout.py
 - tests/unit/scripts/test_run_spec_toolchain_probe.py
 - tests/unit/di_effect_tooling/test_runtime_provider.py
 - docs/local-first-decoupling-blueprint/

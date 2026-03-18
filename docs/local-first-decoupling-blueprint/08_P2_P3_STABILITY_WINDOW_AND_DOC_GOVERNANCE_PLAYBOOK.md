@@ -53,6 +53,17 @@
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json`
 
+阶段编排接入（可选）：
+
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW=true`
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRED_RUNS=5`
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_MAX_ALLOWED_DRIFT=0`
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRE_OK_STATUS=true`
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_RUN_DAILY=false`
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_EXIT_ON_DRIFT=false`
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson`
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_youtrack/cutover_stage.json`
+
 ---
 
 ## 3. P3 文档深治执行规程
