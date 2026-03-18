@@ -123,6 +123,51 @@ _POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV = (
 _POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV = (
     policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV
 )
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV
+)
 _SECTION_GOVERNANCE_STAGE_ENV = policy_constants.SECTION_GOVERNANCE_STAGE_ENV
 _POLICY_MODE_FAST = policy_constants.POLICY_MODE_FAST
 _POLICY_MODE_LOCAL = policy_constants.POLICY_MODE_LOCAL
@@ -329,6 +374,10 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         _POLICY_WORK_TRACKING_MASTER_SWITCH_ENV,
         default=False,
     )
+    work_tracking_master_switch_snapshot_enabled = get_env_bool(
+        _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV,
+        default=False,
+    )
     steps = _policy_steps(
         args.changed_only,
         args.base,
@@ -348,6 +397,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         work_tracking_reconcile_enabled,
         work_tracking_stability_window_enabled,
         work_tracking_master_switch_enabled,
+        work_tracking_master_switch_snapshot_enabled,
     )
     if args.list_gates:
         _emit_gate_list(
@@ -378,6 +428,9 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             'work_tracking_reconcile_enabled': work_tracking_reconcile_enabled,
             'work_tracking_stability_window_enabled': work_tracking_stability_window_enabled,
             'work_tracking_master_switch_enabled': work_tracking_master_switch_enabled,
+            'work_tracking_master_switch_snapshot_enabled': (
+                work_tracking_master_switch_snapshot_enabled
+            ),
         },
     )
 
@@ -505,6 +558,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_reconcile_enabled: bool = False,
     work_tracking_stability_window_enabled: bool = False,
     work_tracking_master_switch_enabled: bool = False,
+    work_tracking_master_switch_snapshot_enabled: bool = False,
 ) -> List[dict]:
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
