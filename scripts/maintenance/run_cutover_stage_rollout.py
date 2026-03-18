@@ -68,23 +68,6 @@ _CUTOVER_STABILITY_RUN_DAILY_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_RUN_DAILY'
 _CUTOVER_STABILITY_DAILY_EXIT_ON_DRIFT_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_EXIT_ON_DRIFT'
 _CUTOVER_STABILITY_DAILY_INDEX_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX'
 _CUTOVER_STABILITY_OUTPUT_JSON_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_OUTPUT_JSON'
-_CUTOVER_MASTER_SWITCH_GATE_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH'
-_CUTOVER_MASTER_SWITCH_PRIMARY_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_PRIMARY_PROVIDER'
-_CUTOVER_MASTER_SWITCH_SECONDARY_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SECONDARY_PROVIDER'
-_CUTOVER_MASTER_SWITCH_REQUIRE_READY_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_REQUIRE_READY'
-_CUTOVER_MASTER_SWITCH_ALLOW_DRIFT_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_ALLOW_DRIFT'
-_CUTOVER_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV = (
-    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_CONTINUE_ON_FAILURE'
-)
-_CUTOVER_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV = (
-    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN'
-)
-_CUTOVER_MASTER_SWITCH_ENV_FILE_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_ENV_FILE'
-_CUTOVER_MASTER_SWITCH_NO_ENV_FILE_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_NO_ENV_FILE'
-_CUTOVER_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV = (
-    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK'
-)
-_CUTOVER_MASTER_SWITCH_OUTPUT_JSON_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_OUTPUT_JSON'
 
 # ============================================================================
 # CLI
@@ -357,71 +340,6 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
                 'command': stability_command,
             }
         )
-    master_switch_gate_steps: List[Dict[str, object]] = []
-    if _env_bool(_CUTOVER_MASTER_SWITCH_GATE_ENV, default=False):
-        master_switch_primary = str(
-            os.environ.get(_CUTOVER_MASTER_SWITCH_PRIMARY_ENV, master_provider) or master_provider
-        )
-        master_switch_secondary = str(
-            os.environ.get(_CUTOVER_MASTER_SWITCH_SECONDARY_ENV, adapter_provider)
-            or adapter_provider
-        )
-        master_switch_env_file = str(
-            os.environ.get(
-                _CUTOVER_MASTER_SWITCH_ENV_FILE_ENV,
-                '.config/env/tools/.env.tools.local',
-            )
-            or '.config/env/tools/.env.tools.local'
-        )
-        master_switch_output_json = str(
-            os.environ.get(
-                _CUTOVER_MASTER_SWITCH_OUTPUT_JSON_ENV,
-                'var/artifacts/work_tracking/master_switch_drill.cutover_stage.json',
-            )
-            or 'var/artifacts/work_tracking/master_switch_drill.cutover_stage.json'
-        )
-        master_switch_command = [
-            python,
-            '-m',
-            'scripts.run.run_work_tracking_master_switch_drill',
-            '--primary-provider',
-            master_switch_primary,
-            '--secondary-provider',
-            master_switch_secondary,
-            '--env-file',
-            master_switch_env_file,
-            '--output-json',
-            master_switch_output_json,
-        ]
-        if _env_bool(_CUTOVER_MASTER_SWITCH_REQUIRE_READY_ENV, default=True):
-            master_switch_command.append('--require-ready')
-        else:
-            master_switch_command.append('--allow-unready')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_ALLOW_DRIFT_ENV, default=False):
-            master_switch_command.append('--allow-drift')
-        else:
-            master_switch_command.append('--exit-on-drift')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV, default=True):
-            master_switch_command.append('--continue-on-failure')
-        else:
-            master_switch_command.append('--fail-fast')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV, default=False):
-            master_switch_command.append('--run-cutover-dry-run')
-        else:
-            master_switch_command.append('--skip-cutover-dry-run')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_NO_ENV_FILE_ENV, default=False):
-            master_switch_command.append('--no-env-file')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV, default=True):
-            master_switch_command.append('--use-mcp-auth-token-fallback')
-        else:
-            master_switch_command.append('--no-mcp-auth-token-fallback')
-        master_switch_gate_steps.append(
-            {
-                'stage': 'operational_closeout',
-                'label': 'master-switch drill gate',
-                'command': master_switch_command,
-            }
-        )
     return [
         {
             'stage': 'baseline_alignment',
@@ -531,7 +449,6 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             'command': [python, '-m', 'scripts.run.run_policy', '--list', '--json'],
         },
         *stability_gate_steps,
-        *master_switch_gate_steps,
         {
             'stage': 'operational_closeout',
             'label': 'doc auto-block sync lane',
