@@ -740,3 +740,82 @@ def test_policy_steps_enable_work_tracking_stability_window_step(tmp_path, monke
         '--skip-daily-reconcile',
         '--daily-allow-drift',
     ]
+
+
+def test_policy_steps_enable_work_tracking_master_switch_drill_step(tmp_path, monkeypatch):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+
+    def _fake_get_env(name, default=None):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_ENV: 'youtrack',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_ENV: 'gitlab',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV: (  # noqa: SLF001
+                '.config/env/tools/.env.switch.local'
+            ),
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/master_switch_drill/switch_youtrack.policy.json'
+            ),
+        }
+        if name in mapping:
+            return mapping[name]
+        return default
+
+    def _fake_get_env_bool(name, default=False):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_REQUIRE_READY_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_ALLOW_DRIFT_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV: False,  # noqa: SLF001
+        }
+        if name in mapping:
+            return mapping[name]
+        return bool(default)
+
+    monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
+    monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
+
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+        False,
+        False,
+        False,
+        True,
+    )
+    by_label = {step['label']: step for step in steps}
+    drill_step = by_label['Run work-tracking master-switch drill']
+    assert drill_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_master_switch_drill',
+        '--primary-provider',
+        'youtrack',
+        '--secondary-provider',
+        'gitlab',
+        '--env-file',
+        '.config/env/tools/.env.switch.local',
+        '--output-json',
+        'var/artifacts/work_tracking/master_switch_drill/switch_youtrack.policy.json',
+        '--allow-unready',
+        '--allow-drift',
+        '--fail-fast',
+        '--run-cutover-dry-run',
+        '--no-env-file',
+        '--no-mcp-auth-token-fallback',
+    ]

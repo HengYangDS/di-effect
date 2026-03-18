@@ -65,6 +65,10 @@ ssot_refs: []
   (`scripts/run/run_work_tracking_master_switch_drill.py`) to run forward +
   rollback verification in one report, with optional pre/post cutover dry-run
   bundle hooks.
+- Wire optional master-switch drill gate into policy runtime:
+  `run_policy` now supports `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH=true`
+  and related env controls to execute
+  `run_work_tracking_master_switch_drill` as a first-class policy step.
 - Add runbook and blueprint execution guidance for P2/P3 batches so stable-window
   operations and DocOS deep-governance cleanup are executed with one standard flow.
 - Add unit coverage for cutover drift-allow semantics, state mirror planner/apply helpers,

@@ -92,6 +92,37 @@ _POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV = (
 _POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV = (
     policy_constants.POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV
 )
+_POLICY_WORK_TRACKING_MASTER_SWITCH_ENV = policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ENV
+_POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_REQUIRE_READY_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_REQUIRE_READY_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_ALLOW_DRIFT_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ALLOW_DRIFT_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV
+)
+_POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV
+)
 _SECTION_GOVERNANCE_STAGE_ENV = policy_constants.SECTION_GOVERNANCE_STAGE_ENV
 _POLICY_MODE_FAST = policy_constants.POLICY_MODE_FAST
 _POLICY_MODE_LOCAL = policy_constants.POLICY_MODE_LOCAL
@@ -294,6 +325,10 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         _POLICY_WORK_TRACKING_STABILITY_WINDOW_ENV,
         default=False,
     )
+    work_tracking_master_switch_enabled = get_env_bool(
+        _POLICY_WORK_TRACKING_MASTER_SWITCH_ENV,
+        default=False,
+    )
     steps = _policy_steps(
         args.changed_only,
         args.base,
@@ -312,6 +347,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         work_tracking_lock_strict_readiness,
         work_tracking_reconcile_enabled,
         work_tracking_stability_window_enabled,
+        work_tracking_master_switch_enabled,
     )
     if args.list_gates:
         _emit_gate_list(
@@ -341,6 +377,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             'work_tracking_lock_strict_readiness': work_tracking_lock_strict_readiness,
             'work_tracking_reconcile_enabled': work_tracking_reconcile_enabled,
             'work_tracking_stability_window_enabled': work_tracking_stability_window_enabled,
+            'work_tracking_master_switch_enabled': work_tracking_master_switch_enabled,
         },
     )
 
@@ -467,6 +504,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_lock_strict_readiness: bool = False,
     work_tracking_reconcile_enabled: bool = False,
     work_tracking_stability_window_enabled: bool = False,
+    work_tracking_master_switch_enabled: bool = False,
 ) -> List[dict]:
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
@@ -622,6 +660,69 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         work_tracking_stability_command.append('--daily-exit-on-drift')
     else:
         work_tracking_stability_command.append('--daily-allow-drift')
+    work_tracking_master_switch_primary = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_ENV,
+            default=str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack')),
+        )
+        or str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack'))
+    )
+    work_tracking_master_switch_secondary = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_ENV,
+            default=str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab')),
+        )
+        or str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab'))
+    )
+    work_tracking_master_switch_env_file = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV,
+            default='.config/env/tools/.env.tools.local',
+        )
+        or '.config/env/tools/.env.tools.local'
+    )
+    work_tracking_master_switch_output_json = str(
+        get_env(
+            _POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV,
+            default='var/artifacts/work_tracking/master_switch_drill.policy.json',
+        )
+        or 'var/artifacts/work_tracking/master_switch_drill.policy.json'
+    )
+    work_tracking_master_switch_command = [
+        sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_master_switch_drill',
+        '--primary-provider',
+        work_tracking_master_switch_primary,
+        '--secondary-provider',
+        work_tracking_master_switch_secondary,
+        '--env-file',
+        work_tracking_master_switch_env_file,
+        '--output-json',
+        work_tracking_master_switch_output_json,
+    ]
+    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_REQUIRE_READY_ENV, default=True):
+        work_tracking_master_switch_command.append('--require-ready')
+    else:
+        work_tracking_master_switch_command.append('--allow-unready')
+    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_ALLOW_DRIFT_ENV, default=False):
+        work_tracking_master_switch_command.append('--allow-drift')
+    else:
+        work_tracking_master_switch_command.append('--exit-on-drift')
+    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV, default=True):
+        work_tracking_master_switch_command.append('--continue-on-failure')
+    else:
+        work_tracking_master_switch_command.append('--fail-fast')
+    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV, default=False):
+        work_tracking_master_switch_command.append('--run-cutover-dry-run')
+    else:
+        work_tracking_master_switch_command.append('--skip-cutover-dry-run')
+    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV, default=False):
+        work_tracking_master_switch_command.append('--no-env-file')
+    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV, default=True):
+        work_tracking_master_switch_command.append('--use-mcp-auth-token-fallback')
+    else:
+        work_tracking_master_switch_command.append('--no-mcp-auth-token-fallback')
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
@@ -1137,6 +1238,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 )
             ]
             if work_tracking_stability_window_enabled
+            else []
+        ),
+        *(
+            [
+                _make_step(
+                    'Run work-tracking master-switch drill',
+                    work_tracking_master_switch_command,
+                )
+            ]
+            if work_tracking_master_switch_enabled
             else []
         ),
         _make_step(
