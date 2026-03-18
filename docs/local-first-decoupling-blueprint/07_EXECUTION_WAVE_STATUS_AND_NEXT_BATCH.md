@@ -72,6 +72,9 @@
 1. 已新增阶段汇总证据：
    `var/artifacts/work_tracking/cutover_stage_matrix.live.json`，
    用于单文件读取四阶段结果。
+1. 已新增每日对账归档脚本：
+   `scripts/run/run_work_tracking_daily_reconcile.py`，
+   提供时间戳归档、latest 稳定输出与 NDJSON 历史索引，便于调度与审计。
 1. 已验证策略门联动（`fast/changed-only`）在
    `strict-readiness + reconcile(exit-on-drift)` 组合下通过。
 1. 已完成 `run_policy --mode full` 全量门禁回归并通过（含 `pydoclint/mypy/ty`）。
@@ -86,6 +89,20 @@
 1. 已完成 `run_agentic_workflow.py` runtime command builder 抽象：
    `init/execution/commit` 统一走 provider-builder 分发，保留 `decp2` 行为不变，
    为后续非 `decp2` runtime 接入预留标准扩展点。
+1. 已接入非 `decp2` 最小运行时原型 `noop`：
+   通过 runtime-provider 契约可显式选择 `--runtime-provider noop`，
+   作为过渡占位适配器保留在兼容面，用于快速验证 runtime-builder 扩展点。
+   见：`packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py`、
+   `scripts/run/run_agentic_workflow.py`、
+   `tests/unit/di_effect_tooling/test_runtime_provider.py`。
+1. 已将 `gitlab` 升级为真实 runtime provider 适配器（非 noop）：
+   支持 `init/execution/commit` 三类 builder，并通过
+   `run_work_tracking_provider` + `sync_refactor_opportunity_tasks` +
+   `sync_specfact_drift_gitlab` 形成最小可运行链路；
+   `task_bootstrap/events` 保持关闭，避免引入 DECP 事件模型耦合。
+1. 已完成 `gitlab` runtime 轻量联调 PoC（`profile=quick`）并产出证据：
+   `var/evidence/gitlab-runtime-poc/agentic-workflow-summary.json`、
+   `var/evidence/gitlab-runtime-poc/weekly-metrics.json`。
 
 验证状态：
 
@@ -118,7 +135,7 @@
 
 1. YouTrack 主控链路 PoC 脚本化收口：创建、更新、流转、对账、证据归档一体化。
 1. 单主控锁与 adapter-only 门禁联动到统一验收脚本。
-1. 基于现有 runtime command builder，接入非 `decp2` runtime 最小可运行适配原型。
+1. GitLab runtime 适配器进入生产化硬化：权限/错误语义/report schema/回退策略收口。
 
 ---
 
@@ -132,9 +149,8 @@
 
 ## 4. 下一批落地清单（可直接执行）
 
-1. 把双轨对账脚本接入策略门（可选 gate）与每日调度产物归档。
-1. 抽象 `run_agentic_workflow.py` 的 runtime command builder（init/execution/commit），
-   为未来非 `decp2` runtime 扩展预留标准适配点。
+1. 将每日对账归档脚本接入调度入口（如每日 snapshot/cron）并补充运维操作手册。
+1. 对 GitLab runtime 适配器补齐联调证据（真实凭据环境 + dry-run/apply 双路径）。
 1. 在文档入口持续替换“旧名词即现行机制”的表达，保留兼容备注但不再主叙述。
 1. 推进 YouTrack 主控演练：以 `youtrack` 为 single-master 进行短窗口切换演习与回切验证。
 

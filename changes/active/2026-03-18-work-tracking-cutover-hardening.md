@@ -23,8 +23,14 @@ ssot_refs: []
 - Harden `work_tracking/tasks.py` dynamic-callable typing and safe integer parsing to satisfy mypy gates.
 - Refactor `run_agentic_workflow.py` runtime command construction into provider-based builders
   (`init/execution/commit`) to improve future runtime-provider pluggability.
+- Add a minimal non-`decp2` runtime prototype (`noop`) behind runtime-provider contracts while
+  preserving existing fallback/default behavior.
+- Upgrade `gitlab` from fallback-only runtime selection to a real runtime provider adapter
+  (`init/execution/commit` builders) using existing provider-agnostic scripts and evidence outputs.
 - Add runtime-provider coverage tests for unknown-capability fallback, unsupported init/execution
   semantics, missing builder signaling, and summary/weekly-metrics field completeness.
+- Add daily reconcile archiver script to produce timestamped snapshots, stable latest output,
+  and NDJSON history index for scheduler integration.
 - Regenerate related inventories/completions/docs artifacts required by policy gates.
 
 ---
@@ -42,10 +48,14 @@ ssot_refs: []
 - packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
 - scripts/checks/check_work_tracking_control_plane_lock.py
 - scripts/run/run_work_tracking_dual_track_reconcile.py
+- scripts/run/run_work_tracking_daily_reconcile.py
 - scripts/run/run_work_tracking_cutover_dry_run.py
 - scripts/run/run_youtrack_channel_poc.py
 - scripts/run/run_agentic_workflow.py
+- packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py
 - tests/unit/scripts/test_run_agentic_workflow.py
+- tests/unit/scripts/test_run_work_tracking_daily_reconcile.py
+- tests/unit/di_effect_tooling/test_runtime_provider.py
 - docs/local-first-decoupling-blueprint/
 - docs/\_generated/
 - var/artifacts/work_tracking/
@@ -75,9 +85,12 @@ ssot_refs: []
 - python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage release --source-provider decp2 --target-provider youtrack --env-file .config/env/tools/.env.tools.local --check-live --strict-readiness --continue-on-failure --output-json var/artifacts/work_tracking/cutover_dry_run.release.live.json
 - python -m scripts.run.run_policy --mode fast --changed-only
 - python -m scripts.run.run_policy --mode full
+- python -m scripts.run.run_agentic_workflow --profile quick --policy-mode none --test-mode none --docs-mode none --work-provider gitlab --runtime-provider gitlab --mcp-profile gitlab-first --allow-work-provider-unready --no-enforce-mcp-gates --evidence-tag gitlab-runtime-poc --verbose-output
 - python -m mypy packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
 - python -m pydoclint.main --config pyproject.toml packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
 - python -m pytest -q --no-cov tests/unit/scripts/test_run_agentic_workflow.py
+- python -m pytest -q --no-cov tests/unit/scripts/test_run_work_tracking_daily_reconcile.py
+- python -m pytest -q --no-cov tests/unit/di_effect_tooling/test_runtime_provider.py
 
 ---
 

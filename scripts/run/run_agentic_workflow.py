@@ -158,7 +158,7 @@ def run(  # noqa: PLR0913
     agents_dir: Optional[str] = typer.Option(
         _DEFAULTS.agents_dir,
         '--agents-dir',
-        help='Runtime state root override (fallback: AGENTS_DIR env; currently used by decp2 runtime).',
+        help='Runtime state root override (fallback: AGENTS_DIR env).',
     ),
     autopilot_cycles: int = typer.Option(
         _DEFAULTS.autopilot_cycles,
@@ -208,12 +208,12 @@ def run(  # noqa: PLR0913
     commit_plan: bool = typer.Option(
         _DEFAULTS.commit_plan,
         '--commit-plan/--no-commit-plan',
-        help='Run runtime commit plan at the end of the workflow (currently decp2 runtime).',
+        help='Run runtime commit plan at the end of the workflow.',
     ),
     commit_execute: bool = typer.Option(
         _DEFAULTS.commit_execute,
         '--commit-execute/--no-commit-execute',
-        help='Execute runtime commit at the end of the workflow (currently decp2 runtime).',
+        help='Execute runtime commit at the end of the workflow.',
     ),
     commit_push: bool = typer.Option(
         _DEFAULTS.commit_push,
@@ -223,7 +223,7 @@ def run(  # noqa: PLR0913
     git_config: str = typer.Option(
         _DEFAULTS.git_config,
         '--git-config',
-        help='Runtime git config override path (currently consumed by decp2 runtime).',
+        help='Runtime git config override path (provider-specific).',
     ),
     work_provider: Optional[str] = typer.Option(
         _DEFAULTS.work_provider,
@@ -233,7 +233,7 @@ def run(  # noqa: PLR0913
     runtime_provider: Optional[str] = typer.Option(
         _DEFAULTS.runtime_provider,
         '--runtime-provider',
-        help='Optional runtime executor override (currently supports: decp2).',
+        help='Optional runtime executor override (supports: decp2, gitlab, noop).',
     ),
     require_work_provider_ready: bool = typer.Option(
         _DEFAULTS.require_work_provider_ready,
@@ -1189,11 +1189,185 @@ def _build_runtime_commit_command_decp2(
     return command
 
 
+def _build_runtime_provider_status_command(
+    *,
+    provider: str,
+    require_ready: bool,
+) -> List[str]:
+    """Build runtime provider status command for adapter-backed runtimes."""
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_provider',
+        '--provider',
+        provider,
+        '--json-output',
+        '--allow-non-master',
+        '--allow-adapter-mode',
+    ]
+    if require_ready:
+        command.append('--require-ready')
+    return command
+
+
+def _build_runtime_gitlab_autopilot_command(*, workflow_id: str) -> List[str]:
+    """Build GitLab runtime autopilot command using provider-adapter sync."""
+    _ = workflow_id
+    return [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.sync_refactor_opportunity_tasks',
+        '--work-provider',
+        'gitlab',
+        '--max-actions',
+        '1',
+        '--report-json',
+        'var/artifacts/refactor/opportunity_tasks.gitlab_runtime.json',
+    ]
+
+
+def _build_runtime_init_step_gitlab() -> Dict[str, object]:
+    """Build runtime init step for the `gitlab` runtime provider."""
+    return {
+        'label': 'Runtime init (gitlab)',
+        'command': _build_runtime_provider_status_command(
+            provider='gitlab',
+            require_ready=False,
+        ),
+        'required': True,
+    }
+
+
+def _build_runtime_execution_steps_gitlab(
+    args: SimpleNamespace,
+    workflow_id: str,
+) -> List[Dict[str, object]]:
+    """Build runtime execution steps for the `gitlab` runtime provider."""
+    require_ready = bool(getattr(args, 'require_work_provider_ready', True))
+    return [
+        {
+            'label': 'Runtime health check (gitlab)',
+            'command': _build_runtime_provider_status_command(
+                provider='gitlab',
+                require_ready=require_ready,
+            ),
+            'required': True,
+        },
+        {
+            'label': 'Runtime autopilot (gitlab)',
+            'command': _build_runtime_gitlab_autopilot_command(
+                workflow_id=workflow_id,
+            ),
+            'required': True,
+        },
+    ]
+
+
+def _build_runtime_commit_command_gitlab(
+    plan: bool,
+    workflow_id: str,
+    git_config: str,
+    push: bool,
+) -> List[str]:
+    """Build runtime commit command for the `gitlab` runtime provider."""
+    _ = workflow_id
+    _ = git_config
+    report_suffix = 'plan' if plan else ('apply' if push else 'dry-run')
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.sync_specfact_drift_gitlab',
+        '--report-json',
+        'var/artifacts/specfact/drift_sync.gitlab_runtime_{0}.json'.format(report_suffix),
+    ]
+    if push:
+        command.extend(['--apply', '--resolve-existing'])
+    return command
+
+
+def _build_runtime_noop_command(*, action: str, workflow_id: str) -> List[str]:
+    """Build deterministic no-op runtime command for prototype execution.
+
+    Args:
+        action (str): Logical runtime action name.
+        workflow_id (str): Workflow id for log correlation.
+
+    Returns:
+        List[str]: Command list that exits quickly without state mutation.
+    """
+    _ = action
+    _ = workflow_id
+    return [
+        sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_daily_reconcile',
+        '--help',
+    ]
+
+
+def _build_runtime_init_step_noop() -> Dict[str, object]:
+    """Build runtime init step for the `noop` runtime provider."""
+    return {
+        'label': 'Runtime init (noop)',
+        'command': _build_runtime_noop_command(action='init', workflow_id=''),
+        'required': True,
+    }
+
+
+def _build_runtime_execution_steps_noop(
+    args: SimpleNamespace,
+    workflow_id: str,
+) -> List[Dict[str, object]]:
+    """Build runtime execution steps for the `noop` runtime provider."""
+    _ = args
+    return [
+        {
+            'label': 'Runtime health check (noop)',
+            'command': _build_runtime_noop_command(
+                action='health-check',
+                workflow_id=workflow_id,
+            ),
+            'required': True,
+        },
+        {
+            'label': 'Runtime autopilot (noop)',
+            'command': _build_runtime_noop_command(
+                action='autopilot',
+                workflow_id=workflow_id,
+            ),
+            'required': True,
+        },
+    ]
+
+
+def _build_runtime_commit_command_noop(
+    plan: bool,
+    workflow_id: str,
+    git_config: str,
+    push: bool,
+) -> List[str]:
+    """Build runtime commit command for the `noop` runtime provider."""
+    _ = plan
+    _ = git_config
+    _ = push
+    return _build_runtime_noop_command(action='commit', workflow_id=workflow_id)
+
+
 _RUNTIME_COMMAND_BUILDERS: Dict[str, Dict[str, Callable[..., object]]] = {
     'decp2': {
         'init': _build_runtime_init_step_decp2,
         'execution': _build_runtime_execution_steps_decp2,
         'commit': _build_runtime_commit_command_decp2,
+    },
+    'gitlab': {
+        'init': _build_runtime_init_step_gitlab,
+        'execution': _build_runtime_execution_steps_gitlab,
+        'commit': _build_runtime_commit_command_gitlab,
+    },
+    'noop': {
+        'init': _build_runtime_init_step_noop,
+        'execution': _build_runtime_execution_steps_noop,
+        'commit': _build_runtime_commit_command_noop,
     },
 }
 
@@ -1240,6 +1414,8 @@ def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) ->
     """Return whether runtime provider currently has at least one task."""
     runtime_caps = _runtime_capabilities(runtime_provider)
     if not bool(runtime_caps.get('execution_supported')):
+        return False
+    if runtime_provider != 'decp2':
         return False
     result = run_command(
         _build_agents_command('doctor', '--json-lines'),

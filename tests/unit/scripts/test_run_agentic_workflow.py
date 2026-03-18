@@ -137,11 +137,11 @@ def test_resolve_work_provider_mismatch_with_profile():
         )
 
 
-def test_resolve_runtime_provider_for_non_decp2_uses_fallback():
+def test_resolve_runtime_provider_gitlab_native_when_not_overridden():
     resolved = run_agentic_workflow._resolve_runtime_provider('gitlab')  # noqa: SLF001
-    assert resolved['runtime_provider'] == 'decp2'
-    assert resolved['native'] is False
-    assert resolved['strategy'] == 'decp2-fallback'
+    assert resolved['runtime_provider'] == 'gitlab'
+    assert resolved['native'] is True
+    assert resolved['strategy'] == 'provider-native'
     assert resolved['forced_override'] is False
 
 
@@ -164,19 +164,19 @@ def test_resolve_runtime_provider_rejects_unknown_override():
         )
 
 
-def test_runtime_capabilities_for_non_native_provider_all_disabled():
+def test_runtime_capabilities_for_gitlab_provider():
     caps = run_agentic_workflow._runtime_capabilities('gitlab')  # noqa: SLF001
     assert caps['runtime_provider'] == 'gitlab'
-    assert caps['init_supported'] is False
-    assert caps['execution_supported'] is False
-    assert caps['commit_supported'] is False
+    assert caps['init_supported'] is True
+    assert caps['execution_supported'] is True
+    assert caps['commit_supported'] is True
     assert caps['task_bootstrap_supported'] is False
     assert caps['events_supported'] is False
 
 
 def test_build_runtime_init_step_rejects_unsupported_runtime_provider():
     with pytest.raises(ConfigError, match='Unsupported runtime provider for init step'):
-        run_agentic_workflow._build_runtime_init_step(runtime_provider='gitlab')  # noqa: SLF001
+        run_agentic_workflow._build_runtime_init_step(runtime_provider='unknown')  # noqa: SLF001
 
 
 def test_build_runtime_execution_steps_rejects_unsupported_runtime_provider():
@@ -190,8 +190,94 @@ def test_build_runtime_execution_steps_rejects_unsupported_runtime_provider():
         run_agentic_workflow._build_runtime_execution_steps(  # noqa: SLF001
             args=args,
             workflow_id='wf-x',
-            runtime_provider='gitlab',
+            runtime_provider='unknown',
         )
+
+
+def test_build_runtime_init_step_for_gitlab_provider():
+    step = run_agentic_workflow._build_runtime_init_step(runtime_provider='gitlab')  # noqa: SLF001
+    assert step['label'] == 'Runtime init (gitlab)'
+    assert step['required'] is True
+    command = list(step['command'])
+    assert command[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_provider',
+    ]
+    assert '--provider' in command
+    assert 'gitlab' in command
+    assert '--json-output' in command
+
+
+def test_build_runtime_execution_steps_for_gitlab_provider():
+    args = SimpleNamespace(
+        autopilot_interval=5,
+        autopilot_cycles=1,
+        autopilot_sync_files=True,
+        git_config='',
+        require_work_provider_ready=True,
+    )
+    steps = run_agentic_workflow._build_runtime_execution_steps(  # noqa: SLF001
+        args=args,
+        workflow_id='wf-x',
+        runtime_provider='gitlab',
+    )
+    labels = [str(step['label']) for step in steps]
+    assert labels == ['Runtime health check (gitlab)', 'Runtime autopilot (gitlab)']
+
+    health = list(steps[0]['command'])
+    assert health[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_provider',
+    ]
+    assert '--require-ready' in health
+
+    autopilot = list(steps[1]['command'])
+    assert autopilot[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.maintenance.sync_refactor_opportunity_tasks',
+    ]
+    assert '--work-provider' in autopilot
+    assert 'gitlab' in autopilot
+
+
+def test_build_runtime_init_step_for_noop_provider():
+    step = run_agentic_workflow._build_runtime_init_step(runtime_provider='noop')  # noqa: SLF001
+    assert step['label'] == 'Runtime init (noop)'
+    assert step['required'] is True
+    command = list(step['command'])
+    assert command[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_daily_reconcile',
+    ]
+    assert '--help' in command
+
+
+def test_build_runtime_execution_steps_for_noop_provider():
+    args = SimpleNamespace(
+        autopilot_interval=5,
+        autopilot_cycles=1,
+        autopilot_sync_files=True,
+        git_config='',
+    )
+    steps = run_agentic_workflow._build_runtime_execution_steps(  # noqa: SLF001
+        args=args,
+        workflow_id='wf-x',
+        runtime_provider='noop',
+    )
+    labels = [str(step['label']) for step in steps]
+    assert labels == ['Runtime health check (noop)', 'Runtime autopilot (noop)']
+    for step in steps:
+        command = list(step['command'])
+        assert command[:3] == [
+            run_agentic_workflow.sys.executable,
+            '-m',
+            'scripts.run.run_work_tracking_daily_reconcile',
+        ]
+        assert '--help' in command
 
 
 def test_runtime_command_builder_missing_is_reported(monkeypatch):
@@ -216,8 +302,40 @@ def test_build_commit_command_rejects_unsupported_runtime_provider():
             workflow_id='wf-x',
             git_config='',
             push=False,
-            runtime_provider='gitlab',
+            runtime_provider='unknown',
         )
+
+
+def test_build_commit_command_for_gitlab_provider():
+    command = run_agentic_workflow._build_commit_command(  # noqa: SLF001
+        plan=True,
+        workflow_id='wf-x',
+        git_config='',
+        push=False,
+        runtime_provider='gitlab',
+    )
+    assert command[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.maintenance.sync_specfact_drift_gitlab',
+    ]
+    assert '--report-json' in command
+
+
+def test_build_commit_command_for_noop_provider():
+    command = run_agentic_workflow._build_commit_command(  # noqa: SLF001
+        plan=True,
+        workflow_id='wf-x',
+        git_config='',
+        push=False,
+        runtime_provider='noop',
+    )
+    assert command[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_daily_reconcile',
+    ]
+    assert '--help' in command
 
 
 def test_bootstrap_task_is_skipped_for_non_decp2_runtime(tmp_path):
@@ -246,6 +364,21 @@ def test_bootstrap_task_is_skipped_for_non_decp2_runtime(tmp_path):
     )
     assert task_id is None
     assert any('skipped' in line for line in evidence_lines)
+
+
+def test_has_any_tasks_returns_false_for_noop_without_runtime_probe(monkeypatch, tmp_path):
+    def _should_not_run(**_kwargs):  # noqa: ANN003
+        raise AssertionError('run_command should not be called for noop runtime')
+
+    monkeypatch.setattr(run_agentic_workflow, 'run_command', _should_not_run)
+    assert (
+        run_agentic_workflow._has_any_tasks(  # noqa: SLF001
+            root=tmp_path,
+            env={},
+            runtime_provider='noop',
+        )
+        is False
+    )
 
 
 def test_write_weekly_metrics_uses_events_and_steps(tmp_path):

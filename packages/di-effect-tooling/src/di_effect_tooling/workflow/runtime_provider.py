@@ -24,10 +24,10 @@ __all__ = [
 ]
 
 # ============================================================================
-# Constants
+# Types and Constants
 # ============================================================================
 
-_RUNTIME_ALLOWED_PROVIDERS = ('decp2',)
+_RUNTIME_ALLOWED_PROVIDERS = ('decp2', 'gitlab', 'noop')
 _RUNTIME_FALLBACK_PROVIDER = 'decp2'
 
 _RUNTIME_CAPABILITIES = {
@@ -37,7 +37,21 @@ _RUNTIME_CAPABILITIES = {
         'commit_supported': True,
         'task_bootstrap_supported': True,
         'events_supported': True,
-    }
+    },
+    'gitlab': {
+        'init_supported': True,
+        'execution_supported': True,
+        'commit_supported': True,
+        'task_bootstrap_supported': False,
+        'events_supported': False,
+    },
+    'noop': {
+        'init_supported': True,
+        'execution_supported': True,
+        'commit_supported': True,
+        'task_bootstrap_supported': False,
+        'events_supported': False,
+    },
 }
 
 # ============================================================================
