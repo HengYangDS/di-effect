@@ -48,8 +48,13 @@ ssot_refs: []
   single-master policy (remove hardcoded `gitlab->youtrack` assumption).
 - Refactor cutover-stage rollout provider lane to resolve master provider and MCP
   profile dynamically from policy (`youtrack->agentic-team`, `gitlab->gitlab-first`).
+- Add stability-window gate script (`scripts/run/run_work_tracking_stability_window.py`)
+  to evaluate recent daily reconcile snapshots with explicit
+  `required_runs + max_allowed_drift + status/exit_code` criteria.
+- Add runbook and blueprint execution guidance for P2/P3 batches so stable-window
+  operations and DocOS deep-governance cleanup are executed with one standard flow.
 - Add unit coverage for cutover drift-allow semantics, state mirror planner/apply helpers,
-  and spec toolchain probe orchestration helpers.
+  spec toolchain probe orchestration helpers, and stability-window evaluation flow.
 - Regenerate related inventories/completions/docs artifacts required by policy gates.
 
 ---
@@ -68,6 +73,7 @@ ssot_refs: []
 - scripts/checks/check_work_tracking_control_plane_lock.py
 - scripts/run/run_work_tracking_dual_track_reconcile.py
 - scripts/run/run_work_tracking_daily_reconcile.py
+- scripts/run/run_work_tracking_stability_window.py
 - scripts/run/run_work_tracking_cutover_dry_run.py
 - scripts/run/run_work_tracking_state_mirror.py
 - scripts/run/run_spec_toolchain_probe.py
@@ -79,11 +85,15 @@ ssot_refs: []
 - .config/tooling/repo/work_tracking.toml
 - tests/unit/scripts/test_run_agentic_workflow.py
 - tests/unit/scripts/test_run_work_tracking_daily_reconcile.py
+- tests/unit/scripts/test_run_work_tracking_stability_window.py
 - tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py
 - tests/unit/scripts/test_run_work_tracking_state_mirror.py
 - tests/unit/scripts/test_run_spec_toolchain_probe.py
 - tests/unit/di_effect_tooling/test_runtime_provider.py
 - docs/local-first-decoupling-blueprint/
+- docs/ssot/guides/reference/12_SPEC_WORKFLOW.md
+- docs/ssot/planning/02/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md
+- docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
 - docs/\_generated/
 - var/artifacts/work_tracking/
 
@@ -117,8 +127,10 @@ ssot_refs: []
 - python -m scripts.run.run_work_tracking_state_mirror --source-provider youtrack --target-provider gitlab --env-file .config/env/tools/.env.tools.local --report-json var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json
 - python -m scripts.run.run_work_tracking_state_mirror --source-provider youtrack --target-provider gitlab --env-file .config/env/tools/.env.tools.local --apply --report-json var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json
 - python -m scripts.run.run_work_tracking_daily_reconcile --source-provider gitlab --target-provider youtrack --allow-drift --env-file .config/env/tools/.env.tools.local --run-id p1p6 --archive-dir var/artifacts/work_tracking/daily_reconcile/p1p6/archive --latest-output-json var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json --index-file var/artifacts/work_tracking/daily_reconcile/p1p6/index.ndjson
+- python -m scripts.run.run_work_tracking_stability_window --source-provider youtrack --target-provider gitlab --required-runs 1 --max-allowed-drift 0 --run-daily-reconcile --daily-allow-drift --env-file .config/env/tools/.env.tools.local --run-id p2p3 --daily-index-file var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson --daily-archive-dir var/artifacts/work_tracking/daily_reconcile/switch_youtrack/archive --daily-latest-output-json var/artifacts/work_tracking/daily_reconcile/switch_youtrack/latest.json --output-json var/artifacts/work_tracking/stability_window/switch_youtrack/latest.json --archive-dir var/artifacts/work_tracking/stability_window/switch_youtrack/archive --report-index-file var/artifacts/work_tracking/stability_window/switch_youtrack/index.ndjson
 - python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/specs/spec_toolchain_probe.p1p6.json
 - python -m pytest -q --no-cov tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py tests/unit/scripts/test_run_work_tracking_state_mirror.py tests/unit/scripts/test_run_spec_toolchain_probe.py
+- python -m pytest -q --no-cov tests/unit/scripts/test_run_work_tracking_stability_window.py
 - python -m ruff check scripts/run/run_work_tracking_cutover_dry_run.py scripts/run/run_work_tracking_state_mirror.py scripts/run/run_spec_toolchain_probe.py tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py tests/unit/scripts/test_run_work_tracking_state_mirror.py tests/unit/scripts/test_run_spec_toolchain_probe.py
 - python -m scripts.run.run_policy --mode fast --changed-only
 - python -m scripts.run.run_policy --mode full

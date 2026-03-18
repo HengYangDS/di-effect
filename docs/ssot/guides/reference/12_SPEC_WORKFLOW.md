@@ -1,7 +1,7 @@
 # Spec Workflow (SpecKit)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-18
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -17,8 +17,22 @@
 Boundary note:
 
 1. OpenSpec official default layout is `openspec/specs/...` and `openspec/changes/...`.
-2. This repo currently uses `specs/changes/decisions` as repo-local contract.
-3. Do not treat repo-local layout names as OpenSpec official layout names.
+1. This repo currently uses `specs/changes/decisions` as repo-local contract.
+1. Do not treat repo-local layout names as OpenSpec official layout names.
+
+Execution note:
+
+1. OpenSpec/SpecKit must be invoked through CLI-first workflow.
+1. MCP/IDE integrations are bridge adapters only, not semantic owners.
+1. Repo-local checks (`check_spec_deltas`) are supplement checks, not replacements for official tooling.
+
+Minimal command chain:
+
+```powershell
+openspec --help
+uvx --from git+https://github.com/github/spec-kit.git specify --help
+python -m scripts.checks.check_spec_deltas
+```
 
 ---
 

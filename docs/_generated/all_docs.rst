@@ -26,6 +26,7 @@ All Docs
    ../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT
    ../local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX
    ../local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH
+   ../local-first-decoupling-blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK
    ../local-first-decoupling-blueprint/README
    ../portal/README
    ../release/CHANGELOG

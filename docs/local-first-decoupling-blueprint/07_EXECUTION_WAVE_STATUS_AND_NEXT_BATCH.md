@@ -140,6 +140,14 @@
 1. 已重跑阶段编排总报告并恢复全绿：
    `var/artifacts/autonomy/cutover_stage_rollout_report.p1p6.json`
    （`failed_stages=0`）。
+1. 已新增稳定窗口执行器：
+   `scripts/run/run_work_tracking_stability_window.py`，
+   支持“先执行一次每日对账 + 评估最近 N 次窗口 + 输出 pass/blocked 报告”。
+1. 已补齐稳定窗口单测：
+   `tests/unit/scripts/test_run_work_tracking_stability_window.py`，
+   覆盖 `enough_runs/drift/status/daily_run_ok` 关键判定路径。
+1. 已新增 P2/P3 批次落地手册并纳入蓝图索引：
+   `docs/local-first-decoupling-blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK.md`。
 
 验证状态：
 
