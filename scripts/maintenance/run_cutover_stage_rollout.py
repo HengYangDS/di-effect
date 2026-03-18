@@ -85,6 +85,47 @@ _CUTOVER_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV = (
     'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK'
 )
 _CUTOVER_MASTER_SWITCH_OUTPUT_JSON_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_OUTPUT_JSON'
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_GATE_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT'
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_PRIMARY_PROVIDER'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_SECONDARY_PROVIDER'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_ENV_FILE'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV = 'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_RUN_ID'
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON'
+)
+_CUTOVER_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV = (
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_INDEX_FILE'
+)
 
 # ============================================================================
 # CLI
@@ -422,6 +463,104 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
                 'command': master_switch_command,
             }
         )
+    master_switch_snapshot_gate_steps: List[Dict[str, object]] = []
+    if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_GATE_ENV, default=False):
+        master_switch_snapshot_primary = str(
+            os.environ.get(_CUTOVER_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV, master_provider)
+            or master_provider
+        )
+        master_switch_snapshot_secondary = str(
+            os.environ.get(_CUTOVER_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV, adapter_provider)
+            or adapter_provider
+        )
+        master_switch_snapshot_env_file = str(
+            os.environ.get(
+                _CUTOVER_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV,
+                '.config/env/tools/.env.tools.local',
+            )
+            or '.config/env/tools/.env.tools.local'
+        )
+        master_switch_snapshot_run_id = str(
+            os.environ.get(_CUTOVER_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV, '') or ''
+        ).strip()
+        master_switch_snapshot_artifact_root = str(
+            os.environ.get(
+                _CUTOVER_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV,
+                'var/artifacts/work_tracking/master_switch_drill/runs/cutover_stage',
+            )
+            or 'var/artifacts/work_tracking/master_switch_drill/runs/cutover_stage'
+        )
+        master_switch_snapshot_archive_dir = str(
+            os.environ.get(
+                _CUTOVER_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV,
+                'var/artifacts/work_tracking/master_switch_drill/archive/cutover_stage',
+            )
+            or 'var/artifacts/work_tracking/master_switch_drill/archive/cutover_stage'
+        )
+        master_switch_snapshot_latest_output_json = str(
+            os.environ.get(
+                _CUTOVER_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV,
+                'var/artifacts/work_tracking/master_switch_drill/latest.cutover_stage.json',
+            )
+            or 'var/artifacts/work_tracking/master_switch_drill/latest.cutover_stage.json'
+        )
+        master_switch_snapshot_index_file = str(
+            os.environ.get(
+                _CUTOVER_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV,
+                'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.ndjson',
+            )
+            or 'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.ndjson'
+        )
+        master_switch_snapshot_command = [
+            python,
+            '-m',
+            'scripts.run.run_work_tracking_master_switch_snapshot',
+            '--primary-provider',
+            master_switch_snapshot_primary,
+            '--secondary-provider',
+            master_switch_snapshot_secondary,
+            '--env-file',
+            master_switch_snapshot_env_file,
+            '--artifact-root',
+            master_switch_snapshot_artifact_root,
+            '--archive-dir',
+            master_switch_snapshot_archive_dir,
+            '--latest-output-json',
+            master_switch_snapshot_latest_output_json,
+            '--index-file',
+            master_switch_snapshot_index_file,
+        ]
+        if master_switch_snapshot_run_id:
+            master_switch_snapshot_command.extend(['--run-id', master_switch_snapshot_run_id])
+        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV, default=True):
+            master_switch_snapshot_command.append('--require-ready')
+        else:
+            master_switch_snapshot_command.append('--allow-unready')
+        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV, default=False):
+            master_switch_snapshot_command.append('--allow-drift')
+        else:
+            master_switch_snapshot_command.append('--exit-on-drift')
+        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV, default=True):
+            master_switch_snapshot_command.append('--continue-on-failure')
+        else:
+            master_switch_snapshot_command.append('--fail-fast')
+        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV, default=False):
+            master_switch_snapshot_command.append('--run-cutover-dry-run')
+        else:
+            master_switch_snapshot_command.append('--skip-cutover-dry-run')
+        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV, default=False):
+            master_switch_snapshot_command.append('--no-env-file')
+        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV, default=True):
+            master_switch_snapshot_command.append('--use-mcp-auth-token-fallback')
+        else:
+            master_switch_snapshot_command.append('--no-mcp-auth-token-fallback')
+        master_switch_snapshot_gate_steps.append(
+            {
+                'stage': 'operational_closeout',
+                'label': 'master-switch snapshot gate',
+                'command': master_switch_snapshot_command,
+            }
+        )
     return [
         {
             'stage': 'baseline_alignment',
@@ -532,6 +671,7 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         },
         *stability_gate_steps,
         *master_switch_gate_steps,
+        *master_switch_snapshot_gate_steps,
         {
             'stage': 'operational_closeout',
             'label': 'doc auto-block sync lane',

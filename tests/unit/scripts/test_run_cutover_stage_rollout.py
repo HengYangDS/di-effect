@@ -193,6 +193,86 @@ def test_stage_commands_include_master_switch_gate_when_enabled(monkeypatch):
     ]
 
 
+def test_stage_commands_default_excludes_master_switch_snapshot_gate(monkeypatch):
+    monkeypatch.delenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT', raising=False)
+    commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
+    labels = {str(row['label']) for row in commands}
+    assert 'master-switch snapshot gate' not in labels
+
+
+def test_stage_commands_include_master_switch_snapshot_gate_when_enabled(monkeypatch):
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT', 'true')
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_PRIMARY_PROVIDER', 'youtrack'
+    )
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_SECONDARY_PROVIDER', 'gitlab'
+    )
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY', 'true')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT', 'true')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE', 'true')
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN',
+        'false',
+    )
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_ENV_FILE',
+        '.config/env/tools/.env.tools.local',
+    )
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE', 'false')
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK',
+        'true',
+    )
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_RUN_ID', 'cutover_stage')
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT',
+        'var/artifacts/work_tracking/master_switch_drill/runs/cutover_stage',
+    )
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR',
+        'var/artifacts/work_tracking/master_switch_drill/archive/cutover_stage',
+    )
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON',
+        'var/artifacts/work_tracking/master_switch_drill/latest.cutover_stage.json',
+    )
+    monkeypatch.setenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_INDEX_FILE',
+        'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.ndjson',
+    )
+
+    commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
+    snapshot = next(row for row in commands if row['label'] == 'master-switch snapshot gate')
+    assert snapshot['stage'] == 'operational_closeout'
+    assert snapshot['command'] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_master_switch_snapshot',
+        '--primary-provider',
+        'youtrack',
+        '--secondary-provider',
+        'gitlab',
+        '--env-file',
+        '.config/env/tools/.env.tools.local',
+        '--artifact-root',
+        'var/artifacts/work_tracking/master_switch_drill/runs/cutover_stage',
+        '--archive-dir',
+        'var/artifacts/work_tracking/master_switch_drill/archive/cutover_stage',
+        '--latest-output-json',
+        'var/artifacts/work_tracking/master_switch_drill/latest.cutover_stage.json',
+        '--index-file',
+        'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.ndjson',
+        '--run-id',
+        'cutover_stage',
+        '--require-ready',
+        '--allow-drift',
+        '--continue-on-failure',
+        '--skip-cutover-dry-run',
+        '--use-mcp-auth-token-fallback',
+    ]
+
+
 def test_stage_status_reports_green_and_red():
     phases = run_cutover_stage_rollout._stage_status(  # noqa: SLF001
         [
