@@ -8,7 +8,7 @@ owner = "architecture-committee"
 updated = "2026-03-08"
 
 [defaults]
-provider = "gitlab"
+provider = "youtrack"
 
 [providers]
 allowed = [
@@ -31,8 +31,8 @@ youtrack = [
 decp2 = []
 
 [control_plane]
-# GitLab is the single authoritative lifecycle source after boundary-hardening lock.
-single_master = "gitlab"
+# YouTrack is the single authoritative lifecycle source after local-first cutover lock.
+single_master = "youtrack"
 # Adapter-only providers may participate in sync/view orchestration but must not
 # become lifecycle authority in locked workflows.
-adapter_only = ["youtrack"]
+adapter_only = ["gitlab", "decp2"]

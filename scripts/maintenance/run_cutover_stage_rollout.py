@@ -29,6 +29,7 @@ from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 
 # ============================================================================
 # Config
@@ -54,6 +55,10 @@ _STAGE_ORDER = (
     'legacy_erasure',
     'operational_closeout',
 )
+_MCP_PROFILE_BY_PROVIDER = {
+    'gitlab': 'gitlab-first',
+    'youtrack': 'agentic-team',
+}
 
 # ============================================================================
 # CLI
@@ -210,13 +215,15 @@ def _run(args: SimpleNamespace) -> int:
 def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
     """Return semantic cutover stage command sequence."""
     python = sys.executable
+    master_provider = single_master_provider()
+    mcp_profile = _MCP_PROFILE_BY_PROVIDER.get(master_provider, 'agentic-team')
     provider_gate = [
         python,
         'scripts/run/run_work_tracking_provider.py',
         '--provider',
-        'gitlab',
+        master_provider,
         '--mcp-profile',
-        'gitlab-first',
+        mcp_profile,
         '--enforce-single-master',
         '--disallow-adapter-mode',
     ]
@@ -294,9 +301,9 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
                 python,
                 'scripts/ops/bootstrap_agentic_team_workspace.py',
                 '--mcp-profile',
-                'gitlab-first',
+                mcp_profile,
                 '--work-provider',
-                'gitlab',
+                master_provider,
                 '--allow-work-provider-unready',
                 '--dry-run',
             ],

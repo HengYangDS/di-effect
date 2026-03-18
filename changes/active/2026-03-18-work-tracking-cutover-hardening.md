@@ -40,6 +40,14 @@ ssot_refs: []
 - Add OpenSpec/SpecKit/SpecFact toolchain probe script
   (`scripts/run/run_spec_toolchain_probe.py`) with local-first command fallback
   (`openspec(.cmd)` -> `npx.cmd @fission-ai/openspec`) and explicit allowed exit-code support.
+- Switch work-tracking control-plane policy to YouTrack single-master:
+  `.config/tooling/repo/work_tracking.toml` now sets `defaults.provider=youtrack`,
+  `control_plane.single_master=youtrack`, and adapter-only providers to
+  `gitlab,decp2`.
+- Refactor provider contract gate to derive expected adapter provider from current
+  single-master policy (remove hardcoded `gitlab->youtrack` assumption).
+- Refactor cutover-stage rollout provider lane to resolve master provider and MCP
+  profile dynamically from policy (`youtrack->agentic-team`, `gitlab->gitlab-first`).
 - Add unit coverage for cutover drift-allow semantics, state mirror planner/apply helpers,
   and spec toolchain probe orchestration helpers.
 - Regenerate related inventories/completions/docs artifacts required by policy gates.
@@ -63,9 +71,12 @@ ssot_refs: []
 - scripts/run/run_work_tracking_cutover_dry_run.py
 - scripts/run/run_work_tracking_state_mirror.py
 - scripts/run/run_spec_toolchain_probe.py
+- scripts/checks/check_work_tracking_provider_contract.py
+- scripts/maintenance/run_cutover_stage_rollout.py
 - scripts/run/run_youtrack_channel_poc.py
 - scripts/run/run_agentic_workflow.py
 - packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py
+- .config/tooling/repo/work_tracking.toml
 - tests/unit/scripts/test_run_agentic_workflow.py
 - tests/unit/scripts/test_run_work_tracking_daily_reconcile.py
 - tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py
