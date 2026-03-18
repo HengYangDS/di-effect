@@ -26,6 +26,7 @@ def _args(**overrides):
         'check_live': False,
         'timeout_seconds': 5,
         'strict_readiness': True,
+        'allow_reconcile_drift': False,
         'continue_on_failure': True,
         'output_json': 'var/artifacts/work_tracking/cutover.json',
         'use_mcp_auth_token_fallback': True,
@@ -88,6 +89,38 @@ def test_run_bundle_continue_on_failure_records_all_failures(tmp_path, monkeypat
     assert payload['summary']['failed_count'] == 2
     assert payload['summary']['failed_steps'] == ['control_plane_lock', 'dual_track_reconcile']
     assert len(payload['steps']) == 3
+
+
+def test_run_bundle_allows_drift_when_configured(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module.lock_check, '_run', lambda **_kwargs: 0)
+    monkeypatch.setattr(module.youtrack_poc, '_run', lambda _args: 0)
+
+    def _fake_reconcile(args):  # noqa: ANN001
+        _ = args
+        payload = {
+            'summary': {
+                'drift_count': 4,
+                'errors': [],
+            }
+        }
+        output = tmp_path / 'var/artifacts/work_tracking/dual_track_reconcile.cutover.json'
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+        return 1
+
+    monkeypatch.setattr(module.reconcile, '_run', _fake_reconcile)
+
+    args = _args(allow_reconcile_drift=True)
+    exit_code = module._run(args)  # noqa: SLF001
+    output = tmp_path / Path(args.output_json)
+    payload = json.loads(output.read_text(encoding='utf-8'))
+
+    assert exit_code == 0
+    assert payload['summary']['status'] == 'pass_with_drift'
+    assert payload['summary']['failed_count'] == 0
+    assert payload['steps'][-1]['status'] == 'pass_with_drift'
+    assert payload['steps'][-1]['drift_count'] == 4
 
 
 def test_run_bundle_passes_env_overlay_flags_to_all_steps(tmp_path, monkeypatch):
