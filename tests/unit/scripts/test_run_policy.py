@@ -662,3 +662,81 @@ def test_policy_steps_enable_dual_track_reconcile_step(tmp_path, monkeypatch):
         'var/artifacts/work_tracking/dual_track_reconcile.policy.json',
         '--exit-on-drift',
     ]
+
+
+def test_policy_steps_enable_work_tracking_stability_window_step(tmp_path, monkeypatch):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+
+    def _fake_get_env(name, default=None):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV: 'youtrack',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV: 'gitlab',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS_ENV: '7',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT_ENV: '0',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson'
+            ),
+            run_policy._POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json'
+            ),
+        }
+        if name in mapping:
+            return mapping[name]
+        return default
+
+    def _fake_get_env_bool(name, default=False):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_STABILITY_RUN_DAILY_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT_ENV: False,  # noqa: SLF001
+        }
+        if name in mapping:
+            return mapping[name]
+        return bool(default)
+
+    monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
+    monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
+
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+        False,
+        False,
+        True,
+    )
+    by_label = {step['label']: step for step in steps}
+    stability_step = by_label['Check work-tracking stability window']
+    assert stability_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_stability_window',
+        '--source-provider',
+        'youtrack',
+        '--target-provider',
+        'gitlab',
+        '--required-runs',
+        '7',
+        '--max-allowed-drift',
+        '0',
+        '--daily-index-file',
+        'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson',
+        '--output-json',
+        'var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json',
+        '--require-ok-status',
+        '--skip-daily-reconcile',
+        '--daily-allow-drift',
+    ]

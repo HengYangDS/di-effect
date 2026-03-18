@@ -68,6 +68,30 @@ _POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV = (
 _POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV = (
     policy_constants.POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV
 )
+_POLICY_WORK_TRACKING_STABILITY_WINDOW_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_STABILITY_WINDOW_ENV
+)
+_POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS_ENV
+)
+_POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT_ENV
+)
+_POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS_ENV
+)
+_POLICY_WORK_TRACKING_STABILITY_RUN_DAILY_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_STABILITY_RUN_DAILY_ENV
+)
+_POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT_ENV
+)
+_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV
+)
+_POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV = (
+    policy_constants.POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV
+)
 _SECTION_GOVERNANCE_STAGE_ENV = policy_constants.SECTION_GOVERNANCE_STAGE_ENV
 _POLICY_MODE_FAST = policy_constants.POLICY_MODE_FAST
 _POLICY_MODE_LOCAL = policy_constants.POLICY_MODE_LOCAL
@@ -266,6 +290,10 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         _POLICY_WORK_TRACKING_RECONCILE_ENV,
         default=False,
     )
+    work_tracking_stability_window_enabled = get_env_bool(
+        _POLICY_WORK_TRACKING_STABILITY_WINDOW_ENV,
+        default=False,
+    )
     steps = _policy_steps(
         args.changed_only,
         args.base,
@@ -283,6 +311,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         args.mermaid_config,
         work_tracking_lock_strict_readiness,
         work_tracking_reconcile_enabled,
+        work_tracking_stability_window_enabled,
     )
     if args.list_gates:
         _emit_gate_list(
@@ -311,6 +340,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             'cli_changed_only': args.cli_changed_only,
             'work_tracking_lock_strict_readiness': work_tracking_lock_strict_readiness,
             'work_tracking_reconcile_enabled': work_tracking_reconcile_enabled,
+            'work_tracking_stability_window_enabled': work_tracking_stability_window_enabled,
         },
     )
 
@@ -400,6 +430,25 @@ _make_step = policy_shared._make_step
 _should_run_step = policy_shared._should_run_step
 
 
+def _env_int(name: str, *, default: int, minimum: int = 0) -> int:
+    """Parse one integer environment value with fallback and lower bound.
+
+    Args:
+        name (str): Environment variable name.
+        default (int): Fallback value when parse fails.
+        minimum (int): Minimum returned value.
+
+    Returns:
+        int: Normalized integer value.
+    """
+    raw = str(get_env(name, default=str(default)) or '').strip()
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        value = int(default)
+    return value if value >= int(minimum) else int(minimum)
+
+
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     changed_only: bool,
     base: Optional[str],
@@ -417,6 +466,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     mermaid_config: Optional[str],
     work_tracking_lock_strict_readiness: bool = False,
     work_tracking_reconcile_enabled: bool = False,
+    work_tracking_stability_window_enabled: bool = False,
 ) -> List[dict]:
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
@@ -519,6 +569,59 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     ]
     if get_env_bool(_POLICY_WORK_TRACKING_RECONCILE_EXIT_ON_DRIFT_ENV, default=True):
         work_tracking_reconcile_command.append('--exit-on-drift')
+    work_tracking_stability_required_runs = _env_int(
+        _POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS_ENV,
+        default=5,
+        minimum=1,
+    )
+    work_tracking_stability_max_allowed_drift = _env_int(
+        _POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT_ENV,
+        default=0,
+        minimum=0,
+    )
+    work_tracking_stability_daily_index = str(
+        get_env(
+            _POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV,
+            default='var/artifacts/work_tracking/reconcile_daily/index.ndjson',
+        )
+        or 'var/artifacts/work_tracking/reconcile_daily/index.ndjson'
+    )
+    work_tracking_stability_output_json = str(
+        get_env(
+            _POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV,
+            default='var/artifacts/work_tracking/stability_window.policy.json',
+        )
+        or 'var/artifacts/work_tracking/stability_window.policy.json'
+    )
+    work_tracking_stability_command = [
+        sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_stability_window',
+        '--source-provider',
+        str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab') or 'gitlab'),
+        '--target-provider',
+        str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack') or 'youtrack'),
+        '--required-runs',
+        str(work_tracking_stability_required_runs),
+        '--max-allowed-drift',
+        str(work_tracking_stability_max_allowed_drift),
+        '--daily-index-file',
+        work_tracking_stability_daily_index,
+        '--output-json',
+        work_tracking_stability_output_json,
+    ]
+    if get_env_bool(_POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS_ENV, default=True):
+        work_tracking_stability_command.append('--require-ok-status')
+    else:
+        work_tracking_stability_command.append('--allow-non-ok-status')
+    if get_env_bool(_POLICY_WORK_TRACKING_STABILITY_RUN_DAILY_ENV, default=False):
+        work_tracking_stability_command.append('--run-daily-reconcile')
+    else:
+        work_tracking_stability_command.append('--skip-daily-reconcile')
+    if get_env_bool(_POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT_ENV, default=False):
+        work_tracking_stability_command.append('--daily-exit-on-drift')
+    else:
+        work_tracking_stability_command.append('--daily-allow-drift')
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
@@ -1024,6 +1127,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 )
             ]
             if work_tracking_reconcile_enabled
+            else []
+        ),
+        *(
+            [
+                _make_step(
+                    'Check work-tracking stability window',
+                    work_tracking_stability_command,
+                )
+            ]
+            if work_tracking_stability_window_enabled
             else []
         ),
         _make_step(

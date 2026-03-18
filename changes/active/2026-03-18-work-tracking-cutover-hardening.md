@@ -51,6 +51,10 @@ ssot_refs: []
 - Add stability-window gate script (`scripts/run/run_work_tracking_stability_window.py`)
   to evaluate recent daily reconcile snapshots with explicit
   `required_runs + max_allowed_drift + status/exit_code` criteria.
+- Wire optional stability-window gate into policy runtime:
+  `run_policy` now supports `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_WINDOW=true`
+  and related env controls to run `run_work_tracking_stability_window` as a
+  first-class policy step.
 - Add runbook and blueprint execution guidance for P2/P3 batches so stable-window
   operations and DocOS deep-governance cleanup are executed with one standard flow.
 - Add unit coverage for cutover drift-allow semantics, state mirror planner/apply helpers,
@@ -78,6 +82,8 @@ ssot_refs: []
 - scripts/run/run_work_tracking_state_mirror.py
 - scripts/run/run_spec_toolchain_probe.py
 - scripts/checks/check_work_tracking_provider_contract.py
+- scripts/run/run_policy.py
+- scripts/run/policy/constants.py
 - scripts/maintenance/run_cutover_stage_rollout.py
 - scripts/run/run_youtrack_channel_poc.py
 - scripts/run/run_agentic_workflow.py
@@ -88,6 +94,7 @@ ssot_refs: []
 - tests/unit/scripts/test_run_work_tracking_stability_window.py
 - tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py
 - tests/unit/scripts/test_run_work_tracking_state_mirror.py
+- tests/unit/scripts/test_run_policy.py
 - tests/unit/scripts/test_run_spec_toolchain_probe.py
 - tests/unit/di_effect_tooling/test_runtime_provider.py
 - docs/local-first-decoupling-blueprint/

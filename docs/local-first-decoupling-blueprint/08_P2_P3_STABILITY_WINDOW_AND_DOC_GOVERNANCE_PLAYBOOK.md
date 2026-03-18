@@ -42,6 +42,17 @@
 1. `summary.status` 必须连续为 `pass`。
 1. 任一窗口 `blocked`，立即保留证据并进入回归修复。
 
+策略门禁接入（可选）：
+
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_WINDOW=true`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS=5`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT=0`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS=true`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_RUN_DAILY=false`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT=false`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json`
+
 ---
 
 ## 3. P3 文档深治执行规程
