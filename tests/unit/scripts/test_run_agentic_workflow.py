@@ -194,6 +194,21 @@ def test_build_runtime_execution_steps_rejects_unsupported_runtime_provider():
         )
 
 
+def test_runtime_command_builder_missing_is_reported(monkeypatch):
+    providers = run_agentic_workflow._RUNTIME_COMMAND_BUILDERS  # noqa: SLF001
+    decp2_builders = dict(providers['decp2'])
+    monkeypatch.setitem(
+        providers,
+        'decp2',
+        {
+            'execution': decp2_builders['execution'],
+            'commit': decp2_builders['commit'],
+        },
+    )
+    with pytest.raises(ConfigError, match='Runtime init command builder missing'):
+        run_agentic_workflow._build_runtime_init_step(runtime_provider='decp2')  # noqa: SLF001
+
+
 def test_build_commit_command_rejects_unsupported_runtime_provider():
     with pytest.raises(ConfigError, match='Unsupported runtime provider for commit command'):
         run_agentic_workflow._build_commit_command(  # noqa: SLF001

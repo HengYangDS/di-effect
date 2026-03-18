@@ -83,6 +83,9 @@
    - `init/execution/commit` 非支持 provider 报错语义；
    - summary 与 weekly-metrics 关键字段完整性断言。
      见：`tests/unit/scripts/test_run_agentic_workflow.py`。
+1. 已完成 `run_agentic_workflow.py` runtime command builder 抽象：
+   `init/execution/commit` 统一走 provider-builder 分发，保留 `decp2` 行为不变，
+   为后续非 `decp2` runtime 接入预留标准扩展点。
 
 验证状态：
 
@@ -115,7 +118,7 @@
 
 1. YouTrack 主控链路 PoC 脚本化收口：创建、更新、流转、对账、证据归档一体化。
 1. 单主控锁与 adapter-only 门禁联动到统一验收脚本。
-1. `run_agentic_workflow` 抽象 runtime command builder，为未来非 `decp2` runtime 留扩展槽位。
+1. 基于现有 runtime command builder，接入非 `decp2` runtime 最小可运行适配原型。
 
 ---
 
@@ -130,10 +133,8 @@
 ## 4. 下一批落地清单（可直接执行）
 
 1. 把双轨对账脚本接入策略门（可选 gate）与每日调度产物归档。
-1. 为 `run_agentic_workflow.py` 增加 runtime provider 覆盖率测试：
-   - unknown runtime 能力全禁用；
-   - commit/exec/init 分支错误语义一致；
-   - summary/weekly metrics 字段完整性。
+1. 抽象 `run_agentic_workflow.py` 的 runtime command builder（init/execution/commit），
+   为未来非 `decp2` runtime 扩展预留标准适配点。
 1. 在文档入口持续替换“旧名词即现行机制”的表达，保留兼容备注但不再主叙述。
 1. 推进 YouTrack 主控演练：以 `youtrack` 为 single-master 进行短窗口切换演习与回切验证。
 

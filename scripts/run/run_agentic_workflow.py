@@ -12,10 +12,12 @@ from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -108,6 +110,10 @@ _DEFAULTS = SimpleNamespace(
     evidence_dir=None,
     evidence_tag=None,
 )
+
+RuntimeInitBuilder = Callable[[], Dict[str, object]]
+RuntimeExecutionBuilder = Callable[[SimpleNamespace, str], List[Dict[str, object]]]
+RuntimeCommitBuilder = Callable[[bool, str, str, bool], List[str]]
 
 # ============================================================================
 # CLI
@@ -426,9 +432,7 @@ def run(  # noqa: PLR0913
         evidence.emit(f'runtime_provider={runtime_provider}')
         evidence.emit('runtime_provider_native={0}'.format(bool(runtime.get('native'))))
         evidence.emit(
-            'runtime_provider_forced_override={0}'.format(
-                bool(runtime.get('forced_override'))
-            )
+            'runtime_provider_forced_override={0}'.format(bool(runtime.get('forced_override')))
         )
         evidence.emit('work_provider_ready={0}'.format(work_provider_status.get('ready')))
         evidence.emit(
@@ -768,9 +772,7 @@ def _maybe_bootstrap_task(
             alternatives=['manual task creation', 'run without claim'],
             reason='keeps automation loop productive in single-agent sessions',
         )
-    evidence.emit(
-        'Bootstrapped runtime task ({0}): {1}'.format(runtime_provider, task_id)
-    )
+    evidence.emit('Bootstrapped runtime task ({0}): {1}'.format(runtime_provider, task_id))
     return task_id
 
 
@@ -943,13 +945,15 @@ def _build_runtime_init_step(*, runtime_provider: str) -> Dict[str, object]:
             key='runtime_provider',
             provider=str(runtime_provider),
         )
-    if runtime_provider == 'decp2':
-        return {
-            'label': 'Runtime init (decp2)',
-            'command': _build_agents_command('init'),
-            'required': True,
-        }
-    raise ConfigError('Runtime init command builder missing', key='runtime_provider', provider=str(runtime_provider))
+    init_builder = cast(
+        RuntimeInitBuilder,
+        _resolve_runtime_command_builder(
+            runtime_provider=runtime_provider,
+            builder_key='init',
+            capability='init',
+        ),
+    )
+    return init_builder()
 
 
 def _build_runtime_execution_steps(
@@ -966,24 +970,15 @@ def _build_runtime_execution_steps(
             key='runtime_provider',
             provider=str(runtime_provider),
         )
-    if runtime_provider == 'decp2':
-        return [
-            {
-                'label': 'Runtime health check (decp2)',
-                'command': _build_agents_command('doctor', '--json-lines'),
-                'required': True,
-            },
-            {
-                'label': 'Runtime autopilot (decp2)',
-                'command': _build_autopilot_command(args, workflow_id=workflow_id),
-                'required': True,
-            },
-        ]
-    raise ConfigError(
-        'Runtime execution command builder missing',
-        key='runtime_provider',
-        provider=str(runtime_provider),
+    execution_builder = cast(
+        RuntimeExecutionBuilder,
+        _resolve_runtime_command_builder(
+            runtime_provider=runtime_provider,
+            builder_key='execution',
+            capability='execution',
+        ),
     )
+    return execution_builder(args, workflow_id)
 
 
 def _build_autopilot_command(args: SimpleNamespace, *, workflow_id: str) -> List[str]:
@@ -1112,17 +1107,15 @@ def _build_commit_command(
             key='runtime_provider',
             provider=str(runtime_provider),
         )
-    command = _build_agents_command('commit', '--json-lines', '--json-tag', workflow_id)
-    if plan:
-        command.append('--plan')
-        return command
-    if push:
-        command.append('--push')
-    else:
-        command.append('--no-push')
-    if git_config:
-        command.extend(['--git-config', git_config])
-    return command
+    commit_builder = cast(
+        RuntimeCommitBuilder,
+        _resolve_runtime_command_builder(
+            runtime_provider=runtime_provider,
+            builder_key='commit',
+            capability='commit',
+        ),
+    )
+    return commit_builder(plan, workflow_id, git_config, push)
 
 
 def _build_mcp_gate_command(*, profile: str, stage: str, strict: bool) -> List[str]:
@@ -1146,6 +1139,101 @@ def _build_mcp_gate_command(*, profile: str, stage: str, strict: bool) -> List[s
 def _build_agents_command(*parts: str) -> List[str]:
     """Build runtime command (decp2 implementation)."""
     return [sys.executable, '-m', 'di_effect_cli.agents.cli', *parts]
+
+
+def _build_runtime_init_step_decp2() -> Dict[str, object]:
+    """Build runtime init step for the `decp2` runtime provider."""
+    return {
+        'label': 'Runtime init (decp2)',
+        'command': _build_agents_command('init'),
+        'required': True,
+    }
+
+
+def _build_runtime_execution_steps_decp2(
+    args: SimpleNamespace,
+    workflow_id: str,
+) -> List[Dict[str, object]]:
+    """Build runtime execution steps for the `decp2` runtime provider."""
+    return [
+        {
+            'label': 'Runtime health check (decp2)',
+            'command': _build_agents_command('doctor', '--json-lines'),
+            'required': True,
+        },
+        {
+            'label': 'Runtime autopilot (decp2)',
+            'command': _build_autopilot_command(args, workflow_id=workflow_id),
+            'required': True,
+        },
+    ]
+
+
+def _build_runtime_commit_command_decp2(
+    plan: bool,
+    workflow_id: str,
+    git_config: str,
+    push: bool,
+) -> List[str]:
+    """Build runtime commit command for the `decp2` runtime provider."""
+    command = _build_agents_command('commit', '--json-lines', '--json-tag', workflow_id)
+    if plan:
+        command.append('--plan')
+        return command
+    if push:
+        command.append('--push')
+    else:
+        command.append('--no-push')
+    if git_config:
+        command.extend(['--git-config', git_config])
+    return command
+
+
+_RUNTIME_COMMAND_BUILDERS: Dict[str, Dict[str, Callable[..., object]]] = {
+    'decp2': {
+        'init': _build_runtime_init_step_decp2,
+        'execution': _build_runtime_execution_steps_decp2,
+        'commit': _build_runtime_commit_command_decp2,
+    },
+}
+
+
+def _resolve_runtime_command_builder(
+    *,
+    runtime_provider: str,
+    builder_key: str,
+    capability: str,
+) -> Callable[..., object]:
+    """Resolve one runtime command builder from provider registry.
+
+    Args:
+        runtime_provider (str): Runtime provider token.
+        builder_key (str): Registry key (`init`, `execution`, `commit`).
+        capability (str): Capability token used in error messages.
+
+    Raises:
+        ConfigError: Raised when no builder exists for provider/capability.
+
+    Returns:
+        Callable[..., object]: Provider-specific runtime command builder.
+    """
+    provider_builders = _RUNTIME_COMMAND_BUILDERS.get(runtime_provider)
+    if not isinstance(provider_builders, dict):
+        message = 'Runtime {0} command builder missing'.format(capability)
+        raise ConfigError(
+            message,
+            key='runtime_provider',
+            provider=str(runtime_provider),
+        )
+    candidate = provider_builders.get(builder_key)
+    if not callable(candidate):
+        message = 'Runtime {0} command builder missing'.format(capability)
+        raise ConfigError(
+            message,
+            key='runtime_provider',
+            provider=str(runtime_provider),
+        )
+    return cast(Callable[..., object], candidate)
 
 
 def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) -> bool:

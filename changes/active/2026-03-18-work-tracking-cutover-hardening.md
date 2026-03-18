@@ -21,6 +21,10 @@ ssot_refs: []
 - Add metadata-based fallback parsing for `status/scope/priority` from issue descriptions.
 - Align changed scripts with CLI config wiring and Python 3.6 typing compatibility.
 - Harden `work_tracking/tasks.py` dynamic-callable typing and safe integer parsing to satisfy mypy gates.
+- Refactor `run_agentic_workflow.py` runtime command construction into provider-based builders
+  (`init/execution/commit`) to improve future runtime-provider pluggability.
+- Add runtime-provider coverage tests for unknown-capability fallback, unsupported init/execution
+  semantics, missing builder signaling, and summary/weekly-metrics field completeness.
 - Regenerate related inventories/completions/docs artifacts required by policy gates.
 
 ---
@@ -40,6 +44,8 @@ ssot_refs: []
 - scripts/run/run_work_tracking_dual_track_reconcile.py
 - scripts/run/run_work_tracking_cutover_dry_run.py
 - scripts/run/run_youtrack_channel_poc.py
+- scripts/run/run_agentic_workflow.py
+- tests/unit/scripts/test_run_agentic_workflow.py
 - docs/local-first-decoupling-blueprint/
 - docs/\_generated/
 - var/artifacts/work_tracking/
@@ -71,6 +77,7 @@ ssot_refs: []
 - python -m scripts.run.run_policy --mode full
 - python -m mypy packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
 - python -m pydoclint.main --config pyproject.toml packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
+- python -m pytest -q --no-cov tests/unit/scripts/test_run_agentic_workflow.py
 
 ---
 
