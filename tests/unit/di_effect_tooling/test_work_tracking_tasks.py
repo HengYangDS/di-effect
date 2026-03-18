@@ -234,3 +234,165 @@ def test_youtrack_operation_returns_nonzero_on_adapter_error(monkeypatch):
 def test_task_adapter_rejects_unsupported_provider():
     with pytest.raises(ConfigError, match='Unsupported work provider'):
         tasks.create_work_item(SimpleNamespace(task_id='x'), provider='unsupported-provider')
+
+
+def test_youtrack_list_managed_issues_falls_back_when_tag_query_invalid(monkeypatch):
+    client = tasks._YouTrackTaskClient(  # noqa: SLF001
+        base_url='https://youtrack.example.com',
+        token='token',
+        project='DIE',
+        timeout_seconds=5,
+    )
+    seen_queries = []
+
+    def _fake_request(*, method, path, query=None, body=None):
+        del method, path, body
+        seen_queries.append(str((query or {}).get('query') or ''))
+        if len(seen_queries) == 1:
+            raise RuntimeError(
+                'YouTrack task adapter request failed: method=GET path=issues '
+                'status=400 detail={"error":"invalid_query","error_field":"query"}'
+            )
+        return [
+            {
+                'id': '2-1',
+                'idReadable': 'DIE-1',
+                'summary': 'managed by marker',
+                'description': '<!-- di-effect-work-item:task-1 -->',
+                'resolved': None,
+                'tags': [],
+            },
+            {
+                'id': '2-2',
+                'idReadable': 'DIE-2',
+                'summary': 'not managed',
+                'description': 'plain issue',
+                'resolved': None,
+                'tags': [],
+            },
+        ]
+
+    monkeypatch.setattr(client, '_request', _fake_request)
+    rows = client._list_managed_issues(include_closed=True)  # noqa: SLF001
+
+    assert len(rows) == 1
+    assert rows[0]['idReadable'] == 'DIE-1'
+    assert len(seen_queries) == 2
+    assert 'tag: di-effect-work-item' in seen_queries[0]
+    assert 'tag: di-effect-work-item' not in seen_queries[1]
+
+
+def test_is_managed_youtrack_issue_supports_managed_tag_without_task_id():
+    issue = {
+        'description': 'legacy managed issue without marker',
+        'tags': [{'name': 'di-effect-work-item'}],
+    }
+    assert tasks._is_managed_youtrack_issue(issue) is True  # noqa: SLF001
+
+
+def test_youtrack_list_managed_issues_falls_back_when_tag_query_filters_to_zero(monkeypatch):
+    client = tasks._YouTrackTaskClient(  # noqa: SLF001
+        base_url='https://youtrack.example.com',
+        token='token',
+        project='DIE',
+        timeout_seconds=5,
+    )
+    seen_queries = []
+
+    def _fake_request(*, method, path, query=None, body=None):
+        del method, path, body
+        seen_queries.append(str((query or {}).get('query') or ''))
+        if len(seen_queries) == 1:
+            return [
+                {
+                    'id': '2-2',
+                    'idReadable': 'DIE-2',
+                    'summary': 'tagged but not managed',
+                    'description': 'plain issue',
+                    'resolved': None,
+                    'tags': [{'name': 'random'}],
+                }
+            ]
+        return [
+            {
+                'id': '2-1',
+                'idReadable': 'DIE-1',
+                'summary': 'managed by marker',
+                'description': '<!-- di-effect-work-item:task-1 -->',
+                'resolved': None,
+                'tags': [],
+            }
+        ]
+
+    monkeypatch.setattr(client, '_request', _fake_request)
+    rows = client._list_managed_issues(include_closed=True)  # noqa: SLF001
+
+    assert len(rows) == 1
+    assert rows[0]['idReadable'] == 'DIE-1'
+    assert len(seen_queries) == 2
+    assert 'tag: di-effect-work-item' in seen_queries[0]
+    assert 'tag: di-effect-work-item' not in seen_queries[1]
+
+
+def test_status_from_youtrack_issue_uses_description_metadata():
+    issue = {
+        'description': '\n'.join(['## Metadata', '- status: `in-review`']),
+        'resolved': None,
+    }
+    status = tasks._status_from_youtrack_issue(issue=issue, tags=[])  # noqa: SLF001
+    assert status == 'in-review'
+
+
+def test_youtrack_create_work_item_payload_omits_tags(monkeypatch):
+    client = tasks._YouTrackTaskClient(  # noqa: SLF001
+        base_url='https://youtrack.example.com',
+        token='token',
+        project='DIE',
+        timeout_seconds=5,
+    )
+    captured = {}
+    monkeypatch.setattr(client, '_find_issue_by_task_id', lambda **_kwargs: None)
+
+    def _fake_request(*, method, path, query=None, body=None):
+        captured['method'] = method
+        captured['path'] = path
+        captured['query'] = dict(query or {})
+        captured['body'] = dict(body or {})
+        return {'id': '2-1', 'idReadable': 'DIE-1'}
+
+    monkeypatch.setattr(client, '_request', _fake_request)
+    payload = SimpleNamespace(task_id='task-1', title='Task 1', status='next')
+
+    assert client.create_work_item(payload) == 0
+    assert captured['method'] == 'POST'
+    assert captured['path'] == 'issues'
+    assert 'tags' not in captured['body']
+
+
+def test_youtrack_transition_work_item_payload_omits_tags(monkeypatch):
+    client = tasks._YouTrackTaskClient(  # noqa: SLF001
+        base_url='https://youtrack.example.com',
+        token='token',
+        project='DIE',
+        timeout_seconds=5,
+    )
+    captured = {}
+    monkeypatch.setattr(
+        client,
+        '_find_issue_by_task_id',
+        lambda **_kwargs: {'id': '2-1', 'description': '<!-- di-effect-work-item:task-1 -->'},
+    )
+
+    def _fake_request(*, method, path, query=None, body=None):
+        captured['method'] = method
+        captured['path'] = path
+        captured['query'] = dict(query or {})
+        captured['body'] = dict(body or {})
+        return {'id': '2-1', 'idReadable': 'DIE-1'}
+
+    monkeypatch.setattr(client, '_request', _fake_request)
+    payload = SimpleNamespace(task_id='task-1', status='next')
+
+    assert client.transition_work_item(payload) == 0
+    assert captured['method'] == 'POST'
+    assert 'tags' not in captured['body']

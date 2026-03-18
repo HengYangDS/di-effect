@@ -38,6 +38,11 @@ from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
 DEFAULT_OUTPUT = 'var/artifacts/work_tracking/control_plane_lock_check.json'
+YOUTRACK_TOKEN_ENV = 'DI_EFFECT_YOUTRACK_TOKEN'
+YOUTRACK_URL_ENV = 'DI_EFFECT_YOUTRACK_URL'
+YOUTRACK_MCP_AUTH_ENV = 'YOUTRACK_MCP_AUTH_HEADER'
+YOUTRACK_MCP_URL_ENV = 'YOUTRACK_MCP_URL'
+PLACEHOLDER_MARKERS = ('__set_me__', 'replace', 'changeme', 'example.com')
 
 # ============================================================================
 # CLI
@@ -71,6 +76,11 @@ def run(
         '--output-json',
         help='Optional JSON report output path (repo-relative when not absolute).',
     ),
+    use_mcp_auth_token_fallback: bool = typer.Option(
+        True,
+        '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
+        help='Fill missing DI_EFFECT_YOUTRACK_TOKEN from YOUTRACK_MCP_AUTH_HEADER Bearer token.',
+    ),
 ) -> int:
     """Run control-plane lock checks."""
     return _run(
@@ -78,6 +88,7 @@ def run(
         env_file=str(env_file),
         no_env_file=bool(no_env_file),
         output_json=str(output_json),
+        use_mcp_auth_token_fallback=bool(use_mcp_auth_token_fallback),
     )
 
 
@@ -197,15 +208,31 @@ def _resolve_env_overlay(
     root: Path,
     env_file: str,
     no_env_file: bool,
+    use_mcp_auth_token_fallback: bool,
 ) -> Dict[str, str]:
     """Resolve runtime env overlay from process env and optional dotenv file."""
     env = {key: str(value) for key, value in os.environ.items()}
-    if no_env_file:
-        return env
-    env_path = (root / env_file).resolve()
-    loaded = load_env_file(env_path)
-    for key, value in loaded.items():
-        env[str(key)] = str(value)
+    if not no_env_file:
+        env_path = (root / env_file).resolve()
+        loaded = load_env_file(env_path)
+        for key, value in loaded.items():
+            env[str(key)] = str(value)
+
+    if use_mcp_auth_token_fallback:
+        token_raw = str(env.get(YOUTRACK_TOKEN_ENV, '') or '')
+        if _is_missing_value(token_raw):
+            auth_raw = str(env.get(YOUTRACK_MCP_AUTH_ENV, '') or '')
+            token = _extract_bearer_token(auth_raw)
+            if token:
+                env[YOUTRACK_TOKEN_ENV] = token
+
+        url_raw = str(env.get(YOUTRACK_URL_ENV, '') or '')
+        if _is_missing_value(url_raw):
+            mcp_url = str(env.get(YOUTRACK_MCP_URL_ENV, '') or '')
+            derived = _derive_youtrack_base_url_from_mcp_url(mcp_url)
+            if derived:
+                env[YOUTRACK_URL_ENV] = derived
+
     return env
 
 
@@ -216,6 +243,7 @@ def _build_report(
     strict_readiness: bool,
     env_file: str,
     no_env_file: bool,
+    use_mcp_auth_token_fallback: bool,
 ) -> Dict[str, object]:
     """Build control-plane lock check report payload."""
     providers: Dict[str, Dict[str, object]] = {}
@@ -236,6 +264,7 @@ def _build_report(
         'inputs': {
             'env_file': str(env_file),
             'no_env_file': bool(no_env_file),
+            'use_mcp_auth_token_fallback': bool(use_mcp_auth_token_fallback),
         },
         'ok': not issues,
         'issue_count': len(issues),
@@ -250,6 +279,7 @@ def _run(
     env_file: str,
     no_env_file: bool,
     output_json: str,
+    use_mcp_auth_token_fallback: bool = True,
 ) -> int:
     """Execute control-plane lock checks and optional report emission."""
     root = repo_root()
@@ -259,6 +289,7 @@ def _run(
             root=root,
             env_file=str(env_file),
             no_env_file=bool(no_env_file),
+            use_mcp_auth_token_fallback=bool(use_mcp_auth_token_fallback),
         )
     else:
         # Keep default policy-contract behavior deterministic and env-independent.
@@ -274,6 +305,7 @@ def _run(
         strict_readiness=bool(strict_readiness),
         env_file=str(env_file),
         no_env_file=bool(no_env_file),
+        use_mcp_auth_token_fallback=bool(use_mcp_auth_token_fallback),
     )
     output_json = str(output_json or '').strip()
     if output_json:
@@ -307,6 +339,35 @@ def _run(
         )
     )
     return 0
+
+
+def _extract_bearer_token(value: str) -> str:
+    """Extract bearer token value from one auth header string."""
+    token = str(value or '').strip()
+    if not token:
+        return ''
+    lower = token.lower()
+    if lower.startswith('bearer '):
+        return token.split(' ', 1)[1].strip()
+    return ''
+
+
+def _derive_youtrack_base_url_from_mcp_url(mcp_url: str) -> str:
+    """Derive DI_EFFECT_YOUTRACK_URL from YOUTRACK_MCP_URL when possible."""
+    raw = str(mcp_url or '').strip()
+    if not raw:
+        return ''
+    if raw.endswith('/mcp'):
+        return raw[:-4]
+    return raw
+
+
+def _is_missing_value(value: str) -> bool:
+    """Return whether a value is missing or placeholder-like."""
+    token = str(value or '').strip().lower()
+    if not token:
+        return True
+    return any(marker in token for marker in PLACEHOLDER_MARKERS)
 
 
 # ============================================================================

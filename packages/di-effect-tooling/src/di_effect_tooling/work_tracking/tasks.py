@@ -627,13 +627,20 @@ class _YouTrackTaskClient:
             task_id = _extract_youtrack_task_id(issue)
             if not task_id:
                 continue
+            description = str(issue.get('description') or '')
             tags = _normalize_youtrack_tags(issue.get('tags'))
+            scope = _youtrack_tag_value(tags, _YOUTRACK_SCOPE_PREFIX) or _youtrack_metadata_value(
+                description, 'scope'
+            )
+            priority = _youtrack_tag_int_value(tags, _YOUTRACK_PRIORITY_PREFIX)
+            if priority <= 0:
+                priority = _safe_positive_int(_youtrack_metadata_value(description, 'priority'), default=0)
             state[task_id] = {
                 'task_id': task_id,
                 'status': _status_from_youtrack_issue(issue=issue, tags=tags),
                 'title': str(issue.get('summary') or ''),
-                'scope': _youtrack_tag_value(tags, _YOUTRACK_SCOPE_PREFIX),
-                'priority': _youtrack_tag_int_value(tags, _YOUTRACK_PRIORITY_PREFIX),
+                'scope': scope,
+                'priority': priority,
                 'provider': 'youtrack',
                 'id': str(issue.get('id') or ''),
                 'id_readable': str(issue.get('idReadable') or ''),
@@ -652,17 +659,10 @@ class _YouTrackTaskClient:
         title = str(getattr(payload, 'title', '') or '').strip() or task_id
         status = _payload_status(payload)
         description = _build_youtrack_description(payload=payload, task_id=task_id, status=status)
-        tags = _build_youtrack_tags(
-            payload=payload,
-            task_id=task_id,
-            status=status,
-            existing_tags=[],
-        )
         body = {
             'project': {'shortName': self.project},
             'summary': title,
             'description': description,
-            'tags': [{'name': item} for item in tags],
         }
         self._request(
             method='POST',
@@ -685,16 +685,9 @@ class _YouTrackTaskClient:
             raise RuntimeError(message)
         title = str(getattr(payload, 'title', '') or '').strip() or task_id
         status = _payload_status(payload)
-        tags = _build_youtrack_tags(
-            payload=payload,
-            task_id=task_id,
-            status=status,
-            existing_tags=_normalize_youtrack_tags(issue.get('tags')),
-        )
         body = {
             'summary': title,
             'description': _build_youtrack_description(payload=payload, task_id=task_id, status=status),
-            'tags': [{'name': item} for item in tags],
         }
         self._request(
             method='POST',
@@ -716,13 +709,7 @@ class _YouTrackTaskClient:
         if not issue_id:
             message = 'YouTrack issue id missing for task: task_id={0}'.format(task_id)
             raise RuntimeError(message)
-        tags = _build_youtrack_tags(
-            payload=payload,
-            task_id=task_id,
-            status=status,
-            existing_tags=_normalize_youtrack_tags(issue.get('tags')),
-        )
-        body: Dict[str, object] = {'tags': [{'name': item} for item in tags]}
+        body: Dict[str, object] = {}
         body['resolved'] = _utc_now_ms() if status in _GITLAB_DONE_STATUSES else None
         self._request(
             method='POST',
@@ -759,34 +746,48 @@ class _YouTrackTaskClient:
         include_closed: bool,
         text: str = '',
     ) -> List[Dict[str, object]]:
-        """List managed YouTrack issues by project and managed tag."""
+        """List managed YouTrack issues by project and managed markers."""
         rows: List[Dict[str, object]] = []
-        for page in range(_YOUTRACK_MAX_PAGES):
-            query_parts = [
-                'project: {0}'.format(self.project),
-                'tag: {0}'.format(_YOUTRACK_MANAGED_TAG),
-            ]
-            if text:
-                query_parts.append(text)
-            query = ' '.join(query_parts).strip()
-            payload = self._request(
-                method='GET',
-                path='issues',
-                query={
-                    'query': query,
-                    '$top': str(_YOUTRACK_PAGE_SIZE),
-                    '$skip': str(page * _YOUTRACK_PAGE_SIZE),
-                    'fields': 'id,idReadable,summary,description,resolved,tags(name)',
-                },
+        use_tag_query = True
+        page = 0
+        while page < _YOUTRACK_MAX_PAGES:
+            query = _build_youtrack_issue_query(
+                project=self.project,
+                include_managed_tag=use_tag_query,
+                text=text,
             )
+            try:
+                payload = self._request(
+                    method='GET',
+                    path='issues',
+                    query={
+                        'query': query,
+                        '$top': str(_YOUTRACK_PAGE_SIZE),
+                        '$skip': str(page * _YOUTRACK_PAGE_SIZE),
+                        'fields': 'id,idReadable,summary,description,resolved,tags(name)',
+                    },
+                )
+            except RuntimeError as exc:
+                if use_tag_query and _is_youtrack_invalid_query_error(exc):
+                    use_tag_query = False
+                    continue
+                raise
             if not isinstance(payload, list) or not payload:
+                if use_tag_query and page == 0:
+                    use_tag_query = False
+                    continue
                 break
             issues = [item for item in payload if isinstance(item, dict)]
+            issues = [item for item in issues if _is_managed_youtrack_issue(item)]
+            if use_tag_query and page == 0 and not issues:
+                use_tag_query = False
+                continue
             if not include_closed:
                 issues = [item for item in issues if not item.get('resolved')]
             rows.extend(issues)
             if len(payload) < _YOUTRACK_PAGE_SIZE:
                 break
+            page += 1
         return rows
 
     def _request(
@@ -938,7 +939,51 @@ def _status_from_youtrack_issue(*, issue: Mapping[str, object], tags: List[str])
     resolved = issue.get('resolved')
     if resolved:
         return 'done'
+    description = str(issue.get('description') or '')
+    status_from_metadata = _youtrack_metadata_value(description, 'status')
+    if status_from_metadata:
+        return status_from_metadata
     return 'next'
+
+
+def _build_youtrack_issue_query(*, project: str, include_managed_tag: bool, text: str) -> str:
+    """Build one YouTrack issue query string with optional managed-tag filter."""
+    query_parts = ['project: {0}'.format(project)]
+    if include_managed_tag:
+        query_parts.append('tag: {0}'.format(_YOUTRACK_MANAGED_TAG))
+    if text:
+        query_parts.append(text)
+    return ' '.join(query_parts).strip()
+
+
+def _is_youtrack_invalid_query_error(exc: RuntimeError) -> bool:
+    """Return whether one adapter error indicates a query parsing failure."""
+    message = str(exc).strip().lower()
+    return (
+        'status=400' in message
+        and ('invalid_query' in message or '"error_field":"query"' in message)
+    )
+
+
+def _is_managed_youtrack_issue(issue: Mapping[str, object]) -> bool:
+    """Return whether an issue is managed by di-effect task markers."""
+    tags = _normalize_youtrack_tags(issue.get('tags'))
+    if _YOUTRACK_MANAGED_TAG in tags:
+        return True
+    return bool(_extract_youtrack_task_id(issue))
+
+
+def _youtrack_metadata_value(description: str, key: str) -> str:
+    """Extract one metadata value from generated YouTrack markdown description."""
+    raw = str(description or '')
+    target_key = re.escape(str(key or '').strip().lower())
+    if not target_key:
+        return ''
+    pattern = r'(?mi)^\s*-\s*{0}\s*:\s*`([^`]+)`\s*$'.format(target_key)
+    match = re.search(pattern, raw)
+    if not match:
+        return ''
+    return str(match.group(1)).strip().lower()
 
 
 def _youtrack_tag_value(tags: List[str], prefix: str) -> str:

@@ -53,15 +53,20 @@ DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
 DEFAULT_OUTPUT = 'var/artifacts/work_tracking/youtrack_channel_poc.json'
 REPORT_SCHEMA_VERSION = 2
 
+YOUTRACK_TOKEN_ENV = 'DI_EFFECT_YOUTRACK_TOKEN'
+YOUTRACK_URL_ENV = 'DI_EFFECT_YOUTRACK_URL'
+YOUTRACK_MCP_AUTH_ENV = 'YOUTRACK_MCP_AUTH_HEADER'
+YOUTRACK_MCP_URL_ENV = 'YOUTRACK_MCP_URL'
+
 YOUTRACK_REQUIRED_ENV = (
-    'DI_EFFECT_YOUTRACK_URL',
-    'DI_EFFECT_YOUTRACK_TOKEN',
+    YOUTRACK_URL_ENV,
+    YOUTRACK_TOKEN_ENV,
     'DI_EFFECT_YOUTRACK_PROJECT',
 )
 
 YOUTRACK_MCP_ENV = (
-    'YOUTRACK_MCP_URL',
-    'YOUTRACK_MCP_AUTH_HEADER',
+    YOUTRACK_MCP_URL_ENV,
+    YOUTRACK_MCP_AUTH_ENV,
 )
 
 PLACEHOLDER_MARKERS = (
@@ -126,6 +131,11 @@ def run(
         '--output-json',
         help='Output JSON report path.',
     ),
+    use_mcp_auth_token_fallback: bool = typer.Option(
+        True,
+        '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
+        help='Fill missing DI_EFFECT_YOUTRACK_TOKEN from YOUTRACK_MCP_AUTH_HEADER Bearer token.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -140,6 +150,7 @@ def run(
         check_live=check_live,
         timeout_seconds=timeout_seconds,
         output_json=output_json,
+        use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
     )
     apply_cli_options(
         ctx,
@@ -162,7 +173,7 @@ def _run(args: SimpleNamespace) -> int:
     if int(args.timeout_seconds) < 1:
         raise typer.BadParameter('timeout-seconds must be >= 1')
     root = repo_root()
-    env = _resolve_env_overlay(root=root, args=args)
+    env, env_overlay = _resolve_env_overlay(root=root, args=args)
     assembly = load_mcp_assembly(root=root)
     canonical = assembly.canonical_profile(str(args.profile))
     provider_selection = assembly.profile_provider_selection(canonical)
@@ -223,7 +234,11 @@ def _run(args: SimpleNamespace) -> int:
             'no_env_file': bool(args.no_env_file),
             'check_live': bool(args.check_live),
             'timeout_seconds': int(args.timeout_seconds),
+            'use_mcp_auth_token_fallback': bool(
+                getattr(args, 'use_mcp_auth_token_fallback', True)
+            ),
         },
+        'env_overlay': env_overlay,
         'env_status': env_status,
         'mcp_profile': {
             'provider_selection': provider_selection,
@@ -254,16 +269,38 @@ def _run(args: SimpleNamespace) -> int:
     return 1
 
 
-def _resolve_env_overlay(*, root: Path, args: SimpleNamespace) -> Dict[str, str]:
+def _resolve_env_overlay(*, root: Path, args: SimpleNamespace) -> tuple[Dict[str, str], Dict[str, bool]]:
     """Load process env and optional dotenv overlay into one mapping."""
     env = {key: str(value) for key, value in os.environ.items()}
-    if bool(args.no_env_file):
-        return env
-    env_file = (root / str(args.env_file)).resolve()
-    loaded = load_env_file(env_file)
-    for key, value in loaded.items():
-        env[str(key)] = str(value)
-    return env
+    if not bool(args.no_env_file):
+        env_file = (root / str(args.env_file)).resolve()
+        loaded = load_env_file(env_file)
+        for key, value in loaded.items():
+            env[str(key)] = str(value)
+
+    token_fallback_applied = False
+    url_fallback_applied = False
+    if bool(getattr(args, 'use_mcp_auth_token_fallback', True)):
+        token_raw = str(env.get(YOUTRACK_TOKEN_ENV, '') or '')
+        if _is_placeholder(token_raw):
+            auth_raw = str(env.get(YOUTRACK_MCP_AUTH_ENV, '') or '')
+            token = _extract_bearer_token(auth_raw)
+            if token:
+                env[YOUTRACK_TOKEN_ENV] = token
+                token_fallback_applied = True
+
+        url_raw = str(env.get(YOUTRACK_URL_ENV, '') or '')
+        if _is_placeholder(url_raw):
+            mcp_url = str(env.get(YOUTRACK_MCP_URL_ENV, '') or '')
+            derived = _derive_youtrack_base_url_from_mcp_url(mcp_url)
+            if derived:
+                env[YOUTRACK_URL_ENV] = derived
+                url_fallback_applied = True
+
+    return env, {
+        'token_fallback_applied': token_fallback_applied,
+        'url_fallback_applied': url_fallback_applied,
+    }
 
 
 def _build_env_status(env: Mapping[str, str]) -> Dict[str, object]:
@@ -619,6 +656,27 @@ def _is_placeholder(value: str) -> bool:
     if not token:
         return True
     return any(marker in token for marker in PLACEHOLDER_MARKERS)
+
+
+def _extract_bearer_token(value: str) -> str:
+    """Extract bearer token value from one auth header string."""
+    token = str(value or '').strip()
+    if not token:
+        return ''
+    lower = token.lower()
+    if lower.startswith('bearer '):
+        return token.split(' ', 1)[1].strip()
+    return ''
+
+
+def _derive_youtrack_base_url_from_mcp_url(mcp_url: str) -> str:
+    """Derive DI_EFFECT_YOUTRACK_URL from YOUTRACK_MCP_URL when possible."""
+    raw = str(mcp_url or '').strip()
+    if not raw:
+        return ''
+    if raw.endswith('/mcp'):
+        return raw[:-4]
+    return raw
 
 
 def _safe_host(url: str) -> str:

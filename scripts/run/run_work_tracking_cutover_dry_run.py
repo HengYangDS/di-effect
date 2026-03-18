@@ -105,6 +105,11 @@ def run(
         '--output-json',
         help='Bundle report output path.',
     ),
+    use_mcp_auth_token_fallback: bool = typer.Option(
+        True,
+        '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
+        help='Fill missing DI_EFFECT_YOUTRACK_TOKEN from YOUTRACK_MCP_AUTH_HEADER.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -122,6 +127,7 @@ def run(
         strict_readiness=strict_readiness,
         continue_on_failure=continue_on_failure,
         output_json=output_json,
+        use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
     )
     apply_cli_options(
         ctx,
@@ -150,6 +156,7 @@ def _run(args: SimpleNamespace) -> int:
         env_file=str(args.env_file),
         no_env_file=bool(args.no_env_file),
         output_json=lock_output,
+        use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
     )
     steps.append(
         {
@@ -173,6 +180,7 @@ def _run(args: SimpleNamespace) -> int:
             check_live=bool(args.check_live),
             timeout_seconds=int(args.timeout_seconds),
             output_json=poc_output,
+            use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
         )
     )
     steps.append(
@@ -194,6 +202,9 @@ def _run(args: SimpleNamespace) -> int:
             max_diffs=200,
             exit_on_drift=True,
             output_json=reconcile_output,
+            env_file=str(args.env_file),
+            no_env_file=bool(args.no_env_file),
+            use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
         )
     )
     steps.append(
@@ -220,6 +231,7 @@ def _finalize_and_exit(*, root: Path, args: SimpleNamespace, steps: List[Dict[st
         'strict_readiness': bool(args.strict_readiness),
         'check_live': bool(args.check_live),
         'continue_on_failure': bool(args.continue_on_failure),
+        'use_mcp_auth_token_fallback': bool(args.use_mcp_auth_token_fallback),
         'steps': steps,
         'summary': {
             'status': 'pass' if not failed else 'blocked',

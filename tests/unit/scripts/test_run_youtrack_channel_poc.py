@@ -118,6 +118,34 @@ def test_run_writes_report_with_schema_sections(tmp_path, monkeypatch):
     assert output.is_file()
     payload = json.loads(output.read_text(encoding='utf-8'))
     assert payload['schema_version'] == module.REPORT_SCHEMA_VERSION
+    assert isinstance(payload['env_overlay'], dict)
     assert isinstance(payload['summary'], dict)
     assert isinstance(payload['diagnostics'], dict)
     assert isinstance(payload['next_actions'], list)
+
+
+def test_resolve_env_overlay_applies_youtrack_token_and_url_fallback(tmp_path):
+    env_file = tmp_path / '.env.test'
+    env_file.write_text(
+        '\n'.join(
+            [
+                'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    args = SimpleNamespace(
+        env_file='.env.test',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=True,
+    )
+
+    env, overlay = module._resolve_env_overlay(root=tmp_path, args=args)  # noqa: SLF001
+
+    assert env['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
+    assert env['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'
+    assert overlay['token_fallback_applied'] is True
+    assert overlay['url_fallback_applied'] is True

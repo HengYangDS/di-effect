@@ -99,3 +99,30 @@ def test_main_writes_json_report(tmp_path, monkeypatch):
     content = output.read_text(encoding='utf-8')
     assert '"check": "work_tracking_control_plane_lock"' in content
     assert '"strict_readiness": false' in content
+
+
+def test_resolve_env_overlay_applies_youtrack_token_and_url_fallback(tmp_path, monkeypatch):
+    env_file = tmp_path / '.env.test'
+    env_file.write_text(
+        '\n'.join(
+            [
+                'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.delenv('DI_EFFECT_YOUTRACK_TOKEN', raising=False)
+    monkeypatch.delenv('DI_EFFECT_YOUTRACK_URL', raising=False)
+
+    env = module._resolve_env_overlay(  # noqa: SLF001
+        root=tmp_path,
+        env_file='.env.test',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=True,
+    )
+
+    assert env['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
+    assert env['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'

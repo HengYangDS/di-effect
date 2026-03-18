@@ -11,6 +11,26 @@ from types import SimpleNamespace
 from scripts.run import run_work_tracking_dual_track_reconcile as module
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _args(**overrides):
+    payload = {
+        'source_provider': 'gitlab',
+        'target_provider': 'youtrack',
+        'max_diffs': 20,
+        'exit_on_drift': False,
+        'output_json': 'var/artifacts/work_tracking/dual-track.json',
+        'env_file': '.config/env/tools/.env.tools.local',
+        'no_env_file': True,
+        'use_mcp_auth_token_fallback': True,
+    }
+    payload.update(overrides)
+    return SimpleNamespace(**payload)
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -70,13 +90,7 @@ def test_run_writes_output_and_returns_zero_when_allow_drift(tmp_path, monkeypat
         )
 
     monkeypatch.setattr(module, 'load_work_item_state', _fake_load)
-    args = SimpleNamespace(
-        source_provider='gitlab',
-        target_provider='youtrack',
-        max_diffs=20,
-        exit_on_drift=False,
-        output_json='var/artifacts/work_tracking/dual-track.json',
-    )
+    args = _args()
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
 
@@ -100,13 +114,7 @@ def test_run_returns_one_when_exit_on_drift_enabled(tmp_path, monkeypatch):
             {'provider': provider},
         ),
     )
-    args = SimpleNamespace(
-        source_provider='gitlab',
-        target_provider='youtrack',
-        max_diffs=20,
-        exit_on_drift=True,
-        output_json='var/artifacts/work_tracking/dual-track.json',
-    )
+    args = _args(exit_on_drift=True)
     assert module._run(args) == 1  # noqa: SLF001
 
 
@@ -120,13 +128,7 @@ def test_run_returns_one_when_provider_state_has_error(tmp_path, monkeypatch):
         return ({}, {'provider': 'youtrack'})
 
     monkeypatch.setattr(module, 'load_work_item_state', _fake_load)
-    args = SimpleNamespace(
-        source_provider='gitlab',
-        target_provider='youtrack',
-        max_diffs=20,
-        exit_on_drift=False,
-        output_json='var/artifacts/work_tracking/dual-track.json',
-    )
+    args = _args()
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
     payload = json.loads(output.read_text(encoding='utf-8'))
@@ -134,3 +136,32 @@ def test_run_returns_one_when_provider_state_has_error(tmp_path, monkeypatch):
     assert exit_code == 1
     assert payload['summary']['status'] == 'error'
     assert payload['summary']['errors']
+
+
+def test_resolve_env_overlay_uses_mcp_header_token_fallback(tmp_path):
+    env_file = tmp_path / '.env.local'
+    env_file.write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    overlay, meta = module._resolve_env_overlay(  # noqa: SLF001
+        root=tmp_path,
+        args=_args(env_file='.env.local', no_env_file=False, use_mcp_auth_token_fallback=True),
+    )
+    assert overlay['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
+    assert overlay['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'
+    assert meta['token_fallback_applied'] is True
+    assert meta['url_fallback_applied'] is True
+
+
+def test_extract_bearer_token_handles_invalid_header():
+    assert module._extract_bearer_token('Bearer abc') == 'abc'  # noqa: SLF001
+    assert module._extract_bearer_token('Basic xyz') == ''  # noqa: SLF001
+    assert module._extract_bearer_token('') == ''  # noqa: SLF001

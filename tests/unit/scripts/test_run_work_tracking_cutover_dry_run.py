@@ -11,6 +11,30 @@ from types import SimpleNamespace
 from scripts.run import run_work_tracking_cutover_dry_run as module
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _args(**overrides):
+    payload = {
+        'profile': 'agentic-team',
+        'stage': 'plan',
+        'source_provider': 'gitlab',
+        'target_provider': 'youtrack',
+        'env_file': '.config/env/tools/.env.tools.local',
+        'no_env_file': True,
+        'check_live': False,
+        'timeout_seconds': 5,
+        'strict_readiness': True,
+        'continue_on_failure': True,
+        'output_json': 'var/artifacts/work_tracking/cutover.json',
+        'use_mcp_auth_token_fallback': True,
+    }
+    payload.update(overrides)
+    return SimpleNamespace(**payload)
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -21,19 +45,7 @@ def test_run_bundle_passes_when_all_steps_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(module.youtrack_poc, '_run', lambda _args: 0)
     monkeypatch.setattr(module.reconcile, '_run', lambda _args: 0)
 
-    args = SimpleNamespace(
-        profile='agentic-team',
-        stage='plan',
-        source_provider='gitlab',
-        target_provider='youtrack',
-        env_file='.config/env/tools/.env.tools.local',
-        no_env_file=True,
-        check_live=False,
-        timeout_seconds=5,
-        strict_readiness=True,
-        continue_on_failure=True,
-        output_json='var/artifacts/work_tracking/cutover.json',
-    )
+    args = _args()
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
     payload = json.loads(output.read_text(encoding='utf-8'))
@@ -50,19 +62,7 @@ def test_run_bundle_fail_fast_stops_after_first_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(module.youtrack_poc, '_run', lambda _args: 0)
     monkeypatch.setattr(module.reconcile, '_run', lambda _args: 0)
 
-    args = SimpleNamespace(
-        profile='agentic-team',
-        stage='plan',
-        source_provider='gitlab',
-        target_provider='youtrack',
-        env_file='.config/env/tools/.env.tools.local',
-        no_env_file=True,
-        check_live=False,
-        timeout_seconds=5,
-        strict_readiness=True,
-        continue_on_failure=False,
-        output_json='var/artifacts/work_tracking/cutover.json',
-    )
+    args = _args(continue_on_failure=False)
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
     payload = json.loads(output.read_text(encoding='utf-8'))
@@ -79,19 +79,7 @@ def test_run_bundle_continue_on_failure_records_all_failures(tmp_path, monkeypat
     monkeypatch.setattr(module.youtrack_poc, '_run', lambda _args: 0)
     monkeypatch.setattr(module.reconcile, '_run', lambda _args: 1)
 
-    args = SimpleNamespace(
-        profile='agentic-team',
-        stage='plan',
-        source_provider='gitlab',
-        target_provider='youtrack',
-        env_file='.config/env/tools/.env.tools.local',
-        no_env_file=True,
-        check_live=False,
-        timeout_seconds=5,
-        strict_readiness=True,
-        continue_on_failure=True,
-        output_json='var/artifacts/work_tracking/cutover.json',
-    )
+    args = _args()
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
     payload = json.loads(output.read_text(encoding='utf-8'))
@@ -100,3 +88,54 @@ def test_run_bundle_continue_on_failure_records_all_failures(tmp_path, monkeypat
     assert payload['summary']['failed_count'] == 2
     assert payload['summary']['failed_steps'] == ['control_plane_lock', 'dual_track_reconcile']
     assert len(payload['steps']) == 3
+
+
+def test_run_bundle_passes_env_overlay_flags_to_all_steps(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    captured = {'lock': {}, 'poc': {}, 'reconcile': {}}
+
+    def _fake_lock(**kwargs):  # noqa: ANN003
+        captured['lock'] = dict(kwargs)
+        return 0
+
+    def _fake_poc(args):  # noqa: ANN001
+        captured['poc'] = {
+            'env_file': args.env_file,
+            'no_env_file': args.no_env_file,
+            'use_mcp_auth_token_fallback': args.use_mcp_auth_token_fallback,
+        }
+        return 0
+
+    def _fake_reconcile(args):  # noqa: ANN001
+        captured['reconcile'] = {
+            'env_file': args.env_file,
+            'no_env_file': args.no_env_file,
+            'use_mcp_auth_token_fallback': args.use_mcp_auth_token_fallback,
+        }
+        return 0
+
+    monkeypatch.setattr(module.lock_check, '_run', _fake_lock)
+    monkeypatch.setattr(module.youtrack_poc, '_run', _fake_poc)
+    monkeypatch.setattr(module.reconcile, '_run', _fake_reconcile)
+
+    args = _args(
+        env_file='.config/env/tools/.env.test',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=False,
+    )
+    exit_code = module._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    assert captured['lock']['env_file'] == '.config/env/tools/.env.test'
+    assert captured['lock']['no_env_file'] is False
+    assert captured['lock']['use_mcp_auth_token_fallback'] is False
+    assert captured['poc'] == {
+        'env_file': '.config/env/tools/.env.test',
+        'no_env_file': False,
+        'use_mcp_auth_token_fallback': False,
+    }
+    assert captured['reconcile'] == {
+        'env_file': '.config/env/tools/.env.test',
+        'no_env_file': False,
+        'use_mcp_auth_token_fallback': False,
+    }
