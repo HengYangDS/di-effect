@@ -13,12 +13,17 @@ Exit codes:
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -56,6 +61,7 @@ app = typer.Typer(
 
 @app.command()
 def run(
+    ctx: typer.Context,
     strict_readiness: bool = typer.Option(
         False,
         '--strict-readiness',
@@ -81,14 +87,32 @@ def run(
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
         help='Fill missing DI_EFFECT_YOUTRACK_TOKEN from YOUTRACK_MCP_AUTH_HEADER Bearer token.',
     ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run control-plane lock checks."""
+    args = SimpleNamespace(
+        strict_readiness=strict_readiness,
+        env_file=env_file,
+        no_env_file=no_env_file,
+        output_json=output_json,
+        use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
     return _run(
-        strict_readiness=bool(strict_readiness),
-        env_file=str(env_file),
-        no_env_file=bool(no_env_file),
-        output_json=str(output_json),
-        use_mcp_auth_token_fallback=bool(use_mcp_auth_token_fallback),
+        strict_readiness=bool(args.strict_readiness),
+        env_file=str(args.env_file),
+        no_env_file=bool(args.no_env_file),
+        output_json=str(args.output_json),
+        use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
     )
 
 
@@ -161,8 +185,7 @@ def _collect_issues(
             elif not ready:
                 scope = 'adapter-only' if adapter_only else 'non-master'
                 issues.append(
-                    '{0} provider is not ready in strict-readiness mode: '
-                    '{1} missing={2}'.format(
+                    '{0} provider is not ready in strict-readiness mode: {1} missing={2}'.format(
                         scope,
                         provider,
                         ','.join(str(item) for item in missing) or '<none>',
@@ -313,7 +336,9 @@ def _run(
         if not output_path.is_absolute():
             output_path = root / output_path
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json.dumps(report, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+        output_path.write_text(
+            json.dumps(report, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+        )
         emit_line('Wrote control-plane lock report: {0}'.format(output_path))
 
     if issues:

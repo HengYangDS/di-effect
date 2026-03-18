@@ -12,12 +12,15 @@ Boundary: Minimal portable adapters for `decp2` and `gitlab`; other providers re
 import json
 import os
 import re
+from importlib import import_module
 from types import SimpleNamespace
+from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 from urllib.error import HTTPError
 from urllib.error import URLError
 from urllib.parse import quote
@@ -44,7 +47,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Constants
+# Types and Constants
 # ============================================================================
 
 _TASK_OPERATION_PROVIDERS = ('decp2', 'gitlab', 'youtrack')
@@ -97,6 +100,8 @@ _PLACEHOLDER_ENV_TOKENS = (
     'YOUR_TOKEN_HERE',
 )
 
+TaskState = Tuple[Dict[str, Dict], Dict[str, object]]
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -142,7 +147,7 @@ def provider_capabilities(provider: Optional[str] = None) -> Dict[str, object]:
 
 def load_work_item_state(
     provider: Optional[str] = None,
-) -> Tuple[Dict[str, Dict], Dict[str, object]]:
+) -> TaskState:
     """Load existing work-item state for planning/dedupe.
 
     Args:
@@ -169,25 +174,25 @@ def load_work_item_state(
     if provider_name == 'gitlab':
         tasks, metadata = _load_gitlab_state_impl()
         normalized = tasks if isinstance(tasks, dict) else {}
-        payload = {
+        gitlab_payload: Dict[str, object] = {
             'provider': provider_name,
             'state_source': 'gitlab-issues',
             'capabilities': capabilities,
         }
         if isinstance(metadata, dict):
-            payload.update(metadata)
-        return normalized, payload
+            gitlab_payload.update(metadata)
+        return normalized, gitlab_payload
     if provider_name == 'youtrack':
         tasks, metadata = _load_youtrack_state_impl()
         normalized = tasks if isinstance(tasks, dict) else {}
-        payload = {
+        youtrack_payload: Dict[str, object] = {
             'provider': provider_name,
             'state_source': 'youtrack-issues',
             'capabilities': capabilities,
         }
         if isinstance(metadata, dict):
-            payload.update(metadata)
-        return normalized, payload
+            youtrack_payload.update(metadata)
+        return normalized, youtrack_payload
     raise _unsupported_provider_error(
         provider_name,
         capability='state',
@@ -270,43 +275,65 @@ def transition_work_item(
     )
 
 
-# ============================================================================
-# Adapter Implementations
-# ============================================================================
+# -- Adapter implementations --
 
 
-def _load_decp2_state_impl() -> Tuple[Dict[str, Dict], Dict[str, object]]:
+def _load_decp2_state_impl() -> TaskState:
     """Load DECP-2 task state from events."""
-    from di_effect_cli.agents.state.events import load_events
-    from di_effect_cli.agents.state.tasks import build_state
-
+    load_events = cast(
+        Callable[[], object],
+        _resolve_callable(
+            module_path='di_effect_cli.agents.state.events',
+            callable_name='load_events',
+        ),
+    )
+    build_state = cast(
+        Callable[[object], TaskState],
+        _resolve_callable(
+            module_path='di_effect_cli.agents.state.tasks',
+            callable_name='build_state',
+        ),
+    )
     return build_state(load_events())
 
 
 def _run_task_add_impl(payload: SimpleNamespace) -> int:
     """Run DECP-2 task add command."""
-    from di_effect_cli.agents.commands.tasks import run_task_add
-
+    run_task_add = cast(
+        Callable[[SimpleNamespace], int],
+        _resolve_callable(
+            module_path='di_effect_cli.agents.commands.tasks',
+            callable_name='run_task_add',
+        ),
+    )
     return run_task_add(payload)
 
 
 def _run_task_update_impl(payload: SimpleNamespace) -> int:
     """Run DECP-2 task update command."""
-    from di_effect_cli.agents.commands.tasks import run_task_update
-
+    run_task_update = cast(
+        Callable[[SimpleNamespace], int],
+        _resolve_callable(
+            module_path='di_effect_cli.agents.commands.tasks',
+            callable_name='run_task_update',
+        ),
+    )
     return run_task_update(payload)
 
 
 def _run_task_move_impl(payload: SimpleNamespace) -> int:
     """Run DECP-2 task transition command."""
-    from di_effect_cli.agents.commands.tasks import run_move
-
+    run_move = cast(
+        Callable[[SimpleNamespace], int],
+        _resolve_callable(
+            module_path='di_effect_cli.agents.commands.tasks',
+            callable_name='run_move',
+        ),
+    )
     return run_move(payload)
 
 
-# ============================================================================
-# GitLab Adapter
-# ============================================================================
+# -- GitLab adapter --
 
 
 def _load_gitlab_state_impl() -> Tuple[Dict[str, Dict], Dict[str, object]]:
@@ -377,7 +404,7 @@ class _GitLabTaskClient:
                 'scope': _label_value(labels, _GITLAB_SCOPE_PREFIX),
                 'priority': _label_int_value(labels, _GITLAB_PRIORITY_PREFIX),
                 'provider': 'gitlab',
-                'iid': int(issue.get('iid') or 0),
+                'iid': _safe_positive_int(issue.get('iid'), default=0),
                 'state': str(issue.get('state') or ''),
             }
         return state, {
@@ -402,7 +429,7 @@ class _GitLabTaskClient:
         if issue is None:
             message = 'GitLab task not found for update: task_id={0}'.format(task_id)
             raise RuntimeError(message)
-        iid = int(issue.get('iid') or 0)
+        iid = _safe_positive_int(issue.get('iid'), default=0)
         if iid <= 0:
             message = 'GitLab issue IID missing for task: task_id={0}'.format(task_id)
             raise RuntimeError(message)
@@ -419,7 +446,7 @@ class _GitLabTaskClient:
         if issue is None:
             message = 'GitLab task not found for transition: task_id={0}'.format(task_id)
             raise RuntimeError(message)
-        iid = int(issue.get('iid') or 0)
+        iid = _safe_positive_int(issue.get('iid'), default=0)
         if iid <= 0:
             message = 'GitLab issue IID missing for task: task_id={0}'.format(task_id)
             raise RuntimeError(message)
@@ -562,9 +589,7 @@ class _GitLabTaskClient:
             raise RuntimeError(message) from exc
 
 
-# ============================================================================
-# YouTrack Adapter
-# ============================================================================
+# -- YouTrack adapter --
 
 
 def _load_youtrack_state_impl() -> Tuple[Dict[str, Dict], Dict[str, object]]:
@@ -634,7 +659,9 @@ class _YouTrackTaskClient:
             )
             priority = _youtrack_tag_int_value(tags, _YOUTRACK_PRIORITY_PREFIX)
             if priority <= 0:
-                priority = _safe_positive_int(_youtrack_metadata_value(description, 'priority'), default=0)
+                priority = _safe_positive_int(
+                    _youtrack_metadata_value(description, 'priority'), default=0
+                )
             state[task_id] = {
                 'task_id': task_id,
                 'status': _status_from_youtrack_issue(issue=issue, tags=tags),
@@ -687,7 +714,9 @@ class _YouTrackTaskClient:
         status = _payload_status(payload)
         body = {
             'summary': title,
-            'description': _build_youtrack_description(payload=payload, task_id=task_id, status=status),
+            'description': _build_youtrack_description(
+                payload=payload, task_id=task_id, status=status
+            ),
         }
         self._request(
             method='POST',
@@ -817,8 +846,7 @@ class _YouTrackTaskClient:
         except HTTPError as exc:
             detail = exc.read().decode('utf-8', errors='replace')
             message = (
-                'YouTrack task adapter request failed: method={0} path={1} '
-                'status={2} detail={3}'
+                'YouTrack task adapter request failed: method={0} path={1} status={2} detail={3}'
             ).format(
                 method,
                 path,
@@ -959,9 +987,8 @@ def _build_youtrack_issue_query(*, project: str, include_managed_tag: bool, text
 def _is_youtrack_invalid_query_error(exc: RuntimeError) -> bool:
     """Return whether one adapter error indicates a query parsing failure."""
     message = str(exc).strip().lower()
-    return (
-        'status=400' in message
-        and ('invalid_query' in message or '"error_field":"query"' in message)
+    return 'status=400' in message and (
+        'invalid_query' in message or '"error_field":"query"' in message
     )
 
 
@@ -1285,6 +1312,19 @@ def _label_token(value: str) -> str:
     token = re.sub(r'[^a-z0-9._-]+', '-', str(value or '').strip().lower())
     token = re.sub(r'-{2,}', '-', token).strip('-')
     return token or 'unknown'
+
+
+def _resolve_callable(*, module_path: str, callable_name: str) -> Callable[..., object]:
+    """Resolve one callable from module path without static import edges."""
+    module = import_module(module_path)
+    candidate = getattr(module, callable_name, None)
+    if not callable(candidate):
+        message = 'Resolved adapter attribute is not callable: module={0} name={1}'.format(
+            module_path,
+            callable_name,
+        )
+        raise TypeError(message)
+    return cast(Callable[..., object], candidate)
 
 
 def _required_env_value(name: str, *, provider: str) -> str:

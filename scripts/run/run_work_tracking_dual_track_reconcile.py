@@ -21,6 +21,7 @@ from typing import Iterator
 from typing import List
 from typing import Mapping
 from typing import Optional
+from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -199,7 +200,9 @@ def _run(args: SimpleNamespace) -> int:
 
     output_path = root / str(args.output_json)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    output_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    )
 
     emit_line(
         'Dual-track reconcile: status={0} drift_count={1} output={2}'.format(
@@ -261,7 +264,7 @@ def _resolve_env_overlay(
     *,
     root: Path,
     args: SimpleNamespace,
-) -> tuple[Dict[str, str], Dict[str, bool]]:
+) -> Tuple[Dict[str, str], Dict[str, bool]]:
     """Resolve env overlay for provider adapters and optional fallbacks."""
     overlay: Dict[str, str] = {}
     if not bool(args.no_env_file):
@@ -274,7 +277,9 @@ def _resolve_env_overlay(
     url_fallback_applied = False
 
     if bool(args.use_mcp_auth_token_fallback):
-        token_raw = str(overlay.get(YOUTRACK_TOKEN_ENV, os.environ.get(YOUTRACK_TOKEN_ENV, '')) or '')
+        token_raw = str(
+            overlay.get(YOUTRACK_TOKEN_ENV, os.environ.get(YOUTRACK_TOKEN_ENV, '')) or ''
+        )
         if _is_missing_value(token_raw):
             auth_raw = str(
                 overlay.get(YOUTRACK_MCP_AUTH_ENV, os.environ.get(YOUTRACK_MCP_AUTH_ENV, '')) or ''

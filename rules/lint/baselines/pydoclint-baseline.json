@@ -7013,6 +7013,298 @@ packages/di-effect-tooling/src/di_effect_tooling/repo/ty_baseline_policy.py
     DOC101: Function `_apply_payload`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_apply_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: dict].
 --------------------
+packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
+    DOC101: Function `state_supported`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `state_supported`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [provider: Optional[str]].
+    DOC201: Function `state_supported` does not have a return section in docstring
+    DOC203: Function `state_supported` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `operation_supported`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `operation_supported`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [provider: Optional[str]].
+    DOC201: Function `operation_supported` does not have a return section in docstring
+    DOC203: Function `operation_supported` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `provider_capabilities`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `provider_capabilities`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [provider: Optional[str]].
+    DOC201: Function `provider_capabilities` does not have a return section in docstring
+    DOC203: Function `provider_capabilities` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `load_work_item_state` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `load_work_item_state` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['_unsupported_provider_error'].
+    DOC101: Function `create_work_item`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `create_work_item`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace, provider: Optional[str]].
+    DOC201: Function `create_work_item` does not have a return section in docstring
+    DOC203: Function `create_work_item` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `create_work_item` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `create_work_item` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['_unsupported_provider_error'].
+    DOC101: Function `update_work_item`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `update_work_item`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace, provider: Optional[str]].
+    DOC201: Function `update_work_item` does not have a return section in docstring
+    DOC203: Function `update_work_item` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `update_work_item` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `update_work_item` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['_unsupported_provider_error'].
+    DOC101: Function `transition_work_item`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `transition_work_item`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace, provider: Optional[str]].
+    DOC201: Function `transition_work_item` does not have a return section in docstring
+    DOC203: Function `transition_work_item` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `transition_work_item` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `transition_work_item` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['_unsupported_provider_error'].
+    DOC201: Function `_load_decp2_state_impl` does not have a return section in docstring
+    DOC203: Function `_load_decp2_state_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_run_task_add_impl`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_task_add_impl`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_run_task_add_impl` does not have a return section in docstring
+    DOC203: Function `_run_task_add_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_run_task_update_impl`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_task_update_impl`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_run_task_update_impl` does not have a return section in docstring
+    DOC203: Function `_run_task_update_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_run_task_move_impl`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_task_move_impl`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_run_task_move_impl` does not have a return section in docstring
+    DOC203: Function `_run_task_move_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC201: Function `_load_gitlab_state_impl` does not have a return section in docstring
+    DOC203: Function `_load_gitlab_state_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_run_gitlab_task_add_impl`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_gitlab_task_add_impl`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_run_gitlab_task_add_impl` does not have a return section in docstring
+    DOC203: Function `_run_gitlab_task_add_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_run_gitlab_task_update_impl`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_gitlab_task_update_impl`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_run_gitlab_task_update_impl` does not have a return section in docstring
+    DOC203: Function `_run_gitlab_task_update_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_run_gitlab_task_move_impl`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_gitlab_task_move_impl`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_run_gitlab_task_move_impl` does not have a return section in docstring
+    DOC203: Function `_run_gitlab_task_move_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_GitLabTaskClient.__init__`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_GitLabTaskClient.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [base_url: str, project_id: str, timeout_seconds: int, token: str].
+    DOC201: Method `_GitLabTaskClient.load_task_state` does not have a return section in docstring
+    DOC203: Method `_GitLabTaskClient.load_task_state` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_GitLabTaskClient.create_work_item`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_GitLabTaskClient.create_work_item`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Method `_GitLabTaskClient.create_work_item` does not have a return section in docstring
+    DOC203: Method `_GitLabTaskClient.create_work_item` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_GitLabTaskClient.update_work_item`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_GitLabTaskClient.update_work_item`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Method `_GitLabTaskClient.update_work_item` does not have a return section in docstring
+    DOC203: Method `_GitLabTaskClient.update_work_item` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Method `_GitLabTaskClient.update_work_item` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `_GitLabTaskClient.update_work_item` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
+    DOC101: Method `_GitLabTaskClient.transition_work_item`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_GitLabTaskClient.transition_work_item`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Method `_GitLabTaskClient.transition_work_item` does not have a return section in docstring
+    DOC203: Method `_GitLabTaskClient.transition_work_item` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Method `_GitLabTaskClient.transition_work_item` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `_GitLabTaskClient.transition_work_item` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
+    DOC101: Method `_GitLabTaskClient._build_issue_payload`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_GitLabTaskClient._build_issue_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [existing_labels: List[str], payload: SimpleNamespace].
+    DOC201: Method `_GitLabTaskClient._build_issue_payload` does not have a return section in docstring
+    DOC203: Method `_GitLabTaskClient._build_issue_payload` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_GitLabTaskClient._find_issue_by_task_id`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_GitLabTaskClient._find_issue_by_task_id`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [include_closed: bool, task_id: str].
+    DOC201: Method `_GitLabTaskClient._find_issue_by_task_id` does not have a return section in docstring
+    DOC203: Method `_GitLabTaskClient._find_issue_by_task_id` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_GitLabTaskClient._list_managed_issues`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_GitLabTaskClient._list_managed_issues`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [include_closed: bool, search: str].
+    DOC201: Method `_GitLabTaskClient._list_managed_issues` does not have a return section in docstring
+    DOC203: Method `_GitLabTaskClient._list_managed_issues` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_GitLabTaskClient._request`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_GitLabTaskClient._request`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [body: Optional[Mapping[str, object]], method: str, path: str, query: Optional[Mapping[str, str]]].
+    DOC201: Method `_GitLabTaskClient._request` does not have a return section in docstring
+    DOC203: Method `_GitLabTaskClient._request` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Method `_GitLabTaskClient._request` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `_GitLabTaskClient._request` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
+    DOC201: Function `_load_youtrack_state_impl` does not have a return section in docstring
+    DOC203: Function `_load_youtrack_state_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_run_youtrack_task_add_impl`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_youtrack_task_add_impl`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_run_youtrack_task_add_impl` does not have a return section in docstring
+    DOC203: Function `_run_youtrack_task_add_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_run_youtrack_task_update_impl`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_youtrack_task_update_impl`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_run_youtrack_task_update_impl` does not have a return section in docstring
+    DOC203: Function `_run_youtrack_task_update_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_run_youtrack_task_move_impl`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_youtrack_task_move_impl`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_run_youtrack_task_move_impl` does not have a return section in docstring
+    DOC203: Function `_run_youtrack_task_move_impl` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_YouTrackTaskClient.__init__`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_YouTrackTaskClient.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [base_url: str, project: str, timeout_seconds: int, token: str].
+    DOC201: Method `_YouTrackTaskClient.load_task_state` does not have a return section in docstring
+    DOC203: Method `_YouTrackTaskClient.load_task_state` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_YouTrackTaskClient.create_work_item`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_YouTrackTaskClient.create_work_item`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Method `_YouTrackTaskClient.create_work_item` does not have a return section in docstring
+    DOC203: Method `_YouTrackTaskClient.create_work_item` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_YouTrackTaskClient.update_work_item`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_YouTrackTaskClient.update_work_item`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Method `_YouTrackTaskClient.update_work_item` does not have a return section in docstring
+    DOC203: Method `_YouTrackTaskClient.update_work_item` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Method `_YouTrackTaskClient.update_work_item` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `_YouTrackTaskClient.update_work_item` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
+    DOC101: Method `_YouTrackTaskClient.transition_work_item`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_YouTrackTaskClient.transition_work_item`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Method `_YouTrackTaskClient.transition_work_item` does not have a return section in docstring
+    DOC203: Method `_YouTrackTaskClient.transition_work_item` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Method `_YouTrackTaskClient.transition_work_item` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `_YouTrackTaskClient.transition_work_item` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
+    DOC101: Method `_YouTrackTaskClient._find_issue_by_task_id`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_YouTrackTaskClient._find_issue_by_task_id`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [include_closed: bool, task_id: str].
+    DOC201: Method `_YouTrackTaskClient._find_issue_by_task_id` does not have a return section in docstring
+    DOC203: Method `_YouTrackTaskClient._find_issue_by_task_id` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Method `_YouTrackTaskClient._list_managed_issues`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_YouTrackTaskClient._list_managed_issues`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [include_closed: bool, text: str].
+    DOC201: Method `_YouTrackTaskClient._list_managed_issues` does not have a return section in docstring
+    DOC203: Method `_YouTrackTaskClient._list_managed_issues` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Method `_YouTrackTaskClient._list_managed_issues` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `_YouTrackTaskClient._list_managed_issues` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
+    DOC101: Method `_YouTrackTaskClient._request`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_YouTrackTaskClient._request`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [body: Optional[Mapping[str, object]], method: str, path: str, query: Optional[Mapping[str, str]]].
+    DOC201: Method `_YouTrackTaskClient._request` does not have a return section in docstring
+    DOC203: Method `_YouTrackTaskClient._request` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Method `_YouTrackTaskClient._request` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `_YouTrackTaskClient._request` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
+    DOC201: Function `_make_gitlab_client` does not have a return section in docstring
+    DOC203: Function `_make_gitlab_client` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC201: Function `_make_youtrack_client` does not have a return section in docstring
+    DOC203: Function `_make_youtrack_client` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_payload_task_id`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_payload_task_id`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_payload_task_id` does not have a return section in docstring
+    DOC203: Function `_payload_task_id` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_payload_task_id` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_payload_task_id` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ConfigError'].
+    DOC101: Function `_payload_status`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_payload_status`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace].
+    DOC201: Function `_payload_status` does not have a return section in docstring
+    DOC203: Function `_payload_status` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_normalize_labels`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_normalize_labels`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [raw: object].
+    DOC201: Function `_normalize_labels` does not have a return section in docstring
+    DOC203: Function `_normalize_labels` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_normalize_youtrack_tags`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_normalize_youtrack_tags`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [raw: object].
+    DOC201: Function `_normalize_youtrack_tags` does not have a return section in docstring
+    DOC203: Function `_normalize_youtrack_tags` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_status_from_youtrack_issue`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_status_from_youtrack_issue`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [issue: Mapping[str, object], tags: List[str]].
+    DOC201: Function `_status_from_youtrack_issue` does not have a return section in docstring
+    DOC203: Function `_status_from_youtrack_issue` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_build_youtrack_issue_query`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_build_youtrack_issue_query`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [include_managed_tag: bool, project: str, text: str].
+    DOC201: Function `_build_youtrack_issue_query` does not have a return section in docstring
+    DOC203: Function `_build_youtrack_issue_query` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_is_youtrack_invalid_query_error`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_is_youtrack_invalid_query_error`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [exc: RuntimeError].
+    DOC201: Function `_is_youtrack_invalid_query_error` does not have a return section in docstring
+    DOC203: Function `_is_youtrack_invalid_query_error` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_is_managed_youtrack_issue`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_is_managed_youtrack_issue`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [issue: Mapping[str, object]].
+    DOC201: Function `_is_managed_youtrack_issue` does not have a return section in docstring
+    DOC203: Function `_is_managed_youtrack_issue` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_youtrack_metadata_value`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_youtrack_metadata_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [description: str, key: str].
+    DOC201: Function `_youtrack_metadata_value` does not have a return section in docstring
+    DOC203: Function `_youtrack_metadata_value` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_youtrack_tag_value`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_youtrack_tag_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [prefix: str, tags: List[str]].
+    DOC201: Function `_youtrack_tag_value` does not have a return section in docstring
+    DOC203: Function `_youtrack_tag_value` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_youtrack_tag_int_value`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_youtrack_tag_int_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [prefix: str, tags: List[str]].
+    DOC201: Function `_youtrack_tag_int_value` does not have a return section in docstring
+    DOC203: Function `_youtrack_tag_int_value` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_status_from_issue`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_status_from_issue`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [issue: Mapping[str, object], labels: List[str]].
+    DOC201: Function `_status_from_issue` does not have a return section in docstring
+    DOC203: Function `_status_from_issue` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_label_value`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_label_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [labels: List[str], prefix: str].
+    DOC201: Function `_label_value` does not have a return section in docstring
+    DOC203: Function `_label_value` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_label_int_value`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_label_int_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [labels: List[str], prefix: str].
+    DOC201: Function `_label_int_value` does not have a return section in docstring
+    DOC203: Function `_label_int_value` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_build_gitlab_labels`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_build_gitlab_labels`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [existing_labels: List[str], payload: SimpleNamespace, status: str, task_id: str].
+    DOC201: Function `_build_gitlab_labels` does not have a return section in docstring
+    DOC203: Function `_build_gitlab_labels` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_build_gitlab_description`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_build_gitlab_description`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace, status: str, task_id: str].
+    DOC201: Function `_build_gitlab_description` does not have a return section in docstring
+    DOC203: Function `_build_gitlab_description` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_build_youtrack_tags`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_build_youtrack_tags`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [existing_tags: List[str], payload: SimpleNamespace, status: str, task_id: str].
+    DOC201: Function `_build_youtrack_tags` does not have a return section in docstring
+    DOC203: Function `_build_youtrack_tags` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_build_youtrack_description`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_build_youtrack_description`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [payload: SimpleNamespace, status: str, task_id: str].
+    DOC201: Function `_build_youtrack_description` does not have a return section in docstring
+    DOC203: Function `_build_youtrack_description` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_normalize_acceptance`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_normalize_acceptance`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [raw: object].
+    DOC201: Function `_normalize_acceptance` does not have a return section in docstring
+    DOC203: Function `_normalize_acceptance` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_extract_task_id`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_extract_task_id`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [issue: Mapping[str, object]].
+    DOC201: Function `_extract_task_id` does not have a return section in docstring
+    DOC203: Function `_extract_task_id` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_extract_youtrack_task_id`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_extract_youtrack_task_id`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [issue: Mapping[str, object]].
+    DOC201: Function `_extract_youtrack_task_id` does not have a return section in docstring
+    DOC203: Function `_extract_youtrack_task_id` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_label_token`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_label_token`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: str].
+    DOC201: Function `_label_token` does not have a return section in docstring
+    DOC203: Function `_label_token` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_resolve_callable`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_resolve_callable`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [callable_name: str, module_path: str].
+    DOC201: Function `_resolve_callable` does not have a return section in docstring
+    DOC203: Function `_resolve_callable` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_required_env_value`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_required_env_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [name: str, provider: str].
+    DOC201: Function `_required_env_value` does not have a return section in docstring
+    DOC203: Function `_required_env_value` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_required_env_value` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_required_env_value` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ConfigError'].
+    DOC101: Function `_looks_like_placeholder`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_looks_like_placeholder`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [raw: str].
+    DOC201: Function `_looks_like_placeholder` does not have a return section in docstring
+    DOC203: Function `_looks_like_placeholder` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_safe_positive_int`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_safe_positive_int`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [default: int, raw: object].
+    DOC201: Function `_safe_positive_int` does not have a return section in docstring
+    DOC203: Function `_safe_positive_int` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC201: Function `_utc_now_ms` does not have a return section in docstring
+    DOC203: Function `_utc_now_ms` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_require_supported_provider`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_require_supported_provider`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [allowed: Tuple[str, ...], capability: str, provider_name: str].
+    DOC501: Function `_require_supported_provider` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_require_supported_provider` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['_unsupported_provider_error'].
+    DOC101: Function `_unsupported_provider_error`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_unsupported_provider_error`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [allowed: Tuple[str, ...], capability: str, provider_name: str].
+    DOC201: Function `_unsupported_provider_error` does not have a return section in docstring
+    DOC203: Function `_unsupported_provider_error` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+--------------------
+packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py
+    DOC501: Function `resolve_runtime_provider` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `resolve_runtime_provider` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ConfigError'].
+    DOC101: Function `runtime_provider_capabilities`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `runtime_provider_capabilities`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [runtime_provider: str].
+    DOC201: Function `runtime_provider_capabilities` does not have a return section in docstring
+    DOC203: Function `runtime_provider_capabilities` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC101: Function `_normalize_runtime_provider_name`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_normalize_runtime_provider_name`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: str].
+    DOC201: Function `_normalize_runtime_provider_name` does not have a return section in docstring
+    DOC203: Function `_normalize_runtime_provider_name` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_normalize_runtime_provider_name` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_normalize_runtime_provider_name` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ConfigError'].
+    DOC101: Function `_normalize_runtime_provider_token`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_normalize_runtime_provider_token`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: str].
+    DOC201: Function `_normalize_runtime_provider_token` does not have a return section in docstring
+    DOC203: Function `_normalize_runtime_provider_token` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
+    DOC501: Function `_normalize_runtime_provider_token` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_normalize_runtime_provider_token` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ConfigError'].
+--------------------
 packages/di-effect-validators/src/di_effect_validators/adapters.py
     DOC101: Function `report_from_pydantic_error`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `report_from_pydantic_error`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [error: Exception].

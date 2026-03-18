@@ -21,6 +21,7 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Optional
+from typing import Tuple
 from urllib.error import HTTPError
 from urllib.error import URLError
 from urllib.parse import urlparse
@@ -187,7 +188,9 @@ def _run(args: SimpleNamespace) -> int:
         env=env,
     )
     env_status = _build_env_status(env)
-    live = _run_live_probes(env=env, timeout_seconds=int(args.timeout_seconds), check_live=bool(args.check_live))
+    live = _run_live_probes(
+        env=env, timeout_seconds=int(args.timeout_seconds), check_live=bool(args.check_live)
+    )
     verdict = _build_verdict(
         provider_modes=provider_modes,
         profile_selection=provider_selection,
@@ -234,9 +237,7 @@ def _run(args: SimpleNamespace) -> int:
             'no_env_file': bool(args.no_env_file),
             'check_live': bool(args.check_live),
             'timeout_seconds': int(args.timeout_seconds),
-            'use_mcp_auth_token_fallback': bool(
-                getattr(args, 'use_mcp_auth_token_fallback', True)
-            ),
+            'use_mcp_auth_token_fallback': bool(getattr(args, 'use_mcp_auth_token_fallback', True)),
         },
         'env_overlay': env_overlay,
         'env_status': env_status,
@@ -255,7 +256,9 @@ def _run(args: SimpleNamespace) -> int:
 
     output_path = root / str(args.output_json)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    output_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    )
 
     emit_line(
         'YouTrack PoC: status={0} blockers={1} output={2}'.format(
@@ -269,7 +272,9 @@ def _run(args: SimpleNamespace) -> int:
     return 1
 
 
-def _resolve_env_overlay(*, root: Path, args: SimpleNamespace) -> tuple[Dict[str, str], Dict[str, bool]]:
+def _resolve_env_overlay(
+    *, root: Path, args: SimpleNamespace
+) -> Tuple[Dict[str, str], Dict[str, bool]]:
     """Load process env and optional dotenv overlay into one mapping."""
     env = {key: str(value) for key, value in os.environ.items()}
     if not bool(args.no_env_file):
@@ -323,7 +328,9 @@ def _build_env_status(env: Mapping[str, str]) -> Dict[str, object]:
     }
 
 
-def _resolve_provider_modes(*, provider: str, env: Mapping[str, str]) -> Dict[str, Dict[str, object]]:
+def _resolve_provider_modes(
+    *, provider: str, env: Mapping[str, str]
+) -> Dict[str, Dict[str, object]]:
     """Evaluate provider lock status under strict/adapter/local-first modes."""
     strict = resolve_control_plane_lock_status(
         provider,
@@ -485,7 +492,9 @@ def _build_verdict(
     selected_work_tracking = str(profile_selection.get('work_tracking') or '')
     if selected_work_tracking != 'youtrack':
         blockers.append(
-            'profile work_tracking provider is not youtrack: {0}'.format(selected_work_tracking or 'none')
+            'profile work_tracking provider is not youtrack: {0}'.format(
+                selected_work_tracking or 'none'
+            )
         )
 
     if 'youtrack' not in required_servers:
