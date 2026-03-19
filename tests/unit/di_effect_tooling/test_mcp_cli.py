@@ -144,6 +144,23 @@ def test_resolve_shared_overlay_agentic_team_profile_adds_youtrack():
     assert 'youtrack' in servers
 
 
+def test_resolve_shared_overlay_agentic_team_gitlab_profile_adds_gitlab():
+    root = _repo_root()
+    payload = cli_module._resolve_shared_overlay(
+        str(root),
+        'python',
+        shared_config=None,
+        skip_shared=False,
+        profile='agentic-team-gitlab',
+    )
+    servers = payload['mcpServers']
+    assert 'filesystem' in servers
+    assert 'context7' in servers
+    assert 'memory-local' in servers
+    assert 'local-skills' in servers
+    assert 'gitlab' in servers
+
+
 def test_resolve_shared_overlay_data_platform_profile_merges_over_default():
     root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
@@ -495,6 +512,19 @@ def test_resolve_gate_required_servers_agentic_team_release():
         'di-effect-agents',
         'di-effect-runbook',
         'youtrack',
+    ]
+
+
+def test_resolve_gate_required_servers_agentic_team_gitlab_release():
+    required = cli_module._resolve_gate_required_servers(  # noqa: SLF001
+        'agentic-team-gitlab',
+        'release',
+        None,
+    )
+    assert required == [
+        'di-effect-agents',
+        'di-effect-runbook',
+        'gitlab',
     ]
 
 

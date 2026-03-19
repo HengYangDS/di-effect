@@ -18,7 +18,8 @@ MCP, Skills, and YouTrack with minimal manual setup.
 ## Runtime Architecture
 
 1. YouTrack (Docker local): issue status lifecycle and audit trail.
-1. MCP profile `agentic-team`: coding tools + docs/memory/skills + youtrack bridge.
+1. MCP profiles:
+   `agentic-team`（youtrack 主控）/ `agentic-team-gitlab`（gitlab 适配链路）。
 1. Skills: reusable operating procedures (`skills/`).
 1. Role matrix runtime file: `var/tools/agents/team/role-matrix.json`.
 
@@ -45,7 +46,7 @@ Bootstrap performs:
 1. Copy these paths into target repo:
    `tools/youtrack/`, `.config/tooling/agents/team/`, `scripts/ops/bootstrap_agentic_team_workspace.py`.
 1. Keep role template + skill list project-specific.
-1. Keep MCP profile name constant (`agentic-team`) for workflow portability.
+1. Keep MCP profile naming family stable (`agentic-team*`) for workflow portability.
 1. Re-run bootstrap in new repo root.
 
 ---

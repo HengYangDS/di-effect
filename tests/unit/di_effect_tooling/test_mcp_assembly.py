@@ -34,6 +34,7 @@ def test_load_mcp_assembly_parses_aliases_and_default_profile():
     assert assembly.canonical_profile('agentic-core') == 'default'
     assert assembly.canonical_profile('agentic-verify') == 'data-platform'
     assert 'agentic-team' in assembly.available_profiles()
+    assert 'agentic-team-gitlab' in assembly.available_profiles()
 
 
 def test_profile_resources_default_and_docs_memory():
@@ -87,6 +88,16 @@ def test_gate_required_servers_match_agentic_team_release():
     ]
 
 
+def test_gate_required_servers_match_agentic_team_gitlab_release():
+    assembly = load_mcp_assembly(root=_repo_root())
+    required = list(assembly.resolve_gate_required_servers('agentic-team-gitlab', 'release'))
+    assert required == [
+        'di-effect-agents',
+        'di-effect-runbook',
+        'gitlab',
+    ]
+
+
 def test_gate_required_servers_match_gitlab_first_release():
     assembly = load_mcp_assembly(root=_repo_root())
     required = list(assembly.resolve_gate_required_servers('gitlab-first', 'release'))
@@ -121,6 +132,16 @@ def test_explain_profile_includes_inheritance_and_gate_trace():
     gate_trace = payload['gate_trace_by_stage']
     assert gate_trace['edit']['profile_edits']['remove'] == ['docs-mcp-server']
     assert 'youtrack' in gate_trace['release']['resolved_required']
+
+
+def test_explain_profile_for_agentic_team_gitlab_release_gate():
+    assembly = load_mcp_assembly(root=_repo_root())
+    payload = assembly.explain_profile('agentic-team-gitlab')
+    assert payload['inheritance_chain'] == ['docs-memory', 'agentic-memory', 'agentic-team-gitlab']
+    trace = payload['provider_selection_trace']
+    assert trace['work_tracking']['selected_in_profile'] == 'agentic-team-gitlab'
+    gate_trace = payload['gate_trace_by_stage']
+    assert 'gitlab' in gate_trace['release']['resolved_required']
 
 
 def test_resolve_assembly_config_path_rejects_empty_env(monkeypatch):

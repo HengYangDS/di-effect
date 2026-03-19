@@ -247,6 +247,10 @@
    - `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.w3.json`
    - `var/artifacts/work_tracking/dual_track_reconcile.w3.json`
      当前均为 `planned_actions=0`、`failed_actions=0`、`drift_count=0`。
+1. 已补齐 `work_tracking=gitlab` 的 MCP profile：
+   `agentic-team-gitlab`（extends `agentic-memory`），并完成 live 验证：
+   `python -m scripts.run.run_agentic_workflow ... --mcp-profile agentic-team-gitlab --work-provider gitlab`
+   当前已消除 `agentic-team + gitlab` 的 profile/provider mismatch。
 
 验证状态：
 
@@ -309,8 +313,7 @@
 
 1. （已完成）将每日对账归档脚本接入调度入口（`run_daily_snapshots`）并补充运维操作手册。
 1. （已完成）对 GitLab runtime 适配器补齐联调证据（dry-run/apply 双路径 + 对账）。
-   余项：补齐 `work_tracking=gitlab` 的 MCP profile，避免 `agentic-team` 下
-   `run_agentic_workflow --work-provider gitlab` 的 profile-provider 不匹配提示。
+   余项：将 `agentic-team-gitlab` 纳入日常调度与文档入口默认示例。
 1. 在文档入口持续替换“旧名词即现行机制”的表达，保留兼容备注但不再主叙述。
 1. （已完成首轮）推进 YouTrack 主控演练：以 `youtrack` 为 single-master
    进行短窗口切换演习与回切验证；下一批转为周期巡检。

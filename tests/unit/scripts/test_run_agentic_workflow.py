@@ -156,6 +156,17 @@ def test_resolve_work_provider_mismatch_with_profile():
         )
 
 
+def test_resolve_work_provider_matches_gitlab_profile():
+    root = Path(__file__).resolve().parents[3]
+    payload = run_agentic_workflow._resolve_work_provider(  # noqa: SLF001
+        'gitlab',
+        mcp_profile='agentic-team-gitlab',
+        root=root,
+    )
+    assert payload['provider'] == 'gitlab'
+    assert payload['profile_work_tracking_provider'] == 'gitlab'
+
+
 def test_resolve_runtime_provider_gitlab_native_when_not_overridden():
     resolved = run_agentic_workflow._resolve_runtime_provider('gitlab')  # noqa: SLF001
     assert resolved['runtime_provider'] == 'gitlab'

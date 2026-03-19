@@ -35,6 +35,7 @@ contract_profiles = [
   "docs-memory",
   "agentic-memory",
   "agentic-team",
+  "agentic-team-gitlab",
   "data-platform",
 ]
 
@@ -238,6 +239,12 @@ description = "Agentic team profile (agentic-memory + YouTrack)."
 [profiles."agentic-team".providers]
 work_tracking = "youtrack"
 
+[profiles."agentic-team-gitlab"]
+extends = "agentic-memory"
+description = "Agentic team profile (agentic-memory + GitLab work-tracking)."
+[profiles."agentic-team-gitlab".providers]
+work_tracking = "gitlab"
+
 # ---------------------------------------------------------------------------
 # Gate Requirements
 # ---------------------------------------------------------------------------
@@ -284,4 +291,7 @@ release = ["gitlab"]
 remove = ["docs-mcp-server"]
 
 [gate.profile."agentic-team".edit]
+remove = ["docs-mcp-server"]
+
+[gate.profile."agentic-team-gitlab".edit]
 remove = ["docs-mcp-server"]
