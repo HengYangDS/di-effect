@@ -43,7 +43,7 @@ TOPIC_FILES = [
     },
     {
         'path': 'docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
-        'archive_expected': 'Deferred',
+        'archive_expected': 'Yes',
     },
     {
         'path': 'docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md',

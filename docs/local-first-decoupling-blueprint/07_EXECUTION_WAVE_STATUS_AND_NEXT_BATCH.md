@@ -215,6 +215,10 @@
    `04/10/13` 三份历史主题正文已下沉到
    `docs/ssot/planning/00/02_ARCHIVE/`；
    原路径已替换为 migration-window pointer 文档并保留回滚入口。
+1. 已完成 `planning/02` 第二轮 archive apply：
+   `07` 历史总览正文已下沉到
+   `docs/ssot/planning/00/02_ARCHIVE/`；
+   原路径已替换为 migration-window pointer 文档并保留回滚入口。
 
 验证状态：
 

@@ -744,6 +744,7 @@ Rules:
 | DOC-PLAN-057 | planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md                | Plan     | Superseded | Archived source for planning/02/04 pointer during migration window |
 | DOC-PLAN-058 | planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md                 | Plan     | Superseded | Archived source for planning/02/10 pointer during migration window |
 | DOC-PLAN-059 | planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md           | Plan     | Superseded | Archived source for planning/02/13 pointer during migration window |
+| DOC-PLAN-060 | planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md                 | Plan     | Superseded | Archived source for planning/02/07 pointer during migration window |
 | DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md                                               | Plan     | Active     |                                                                    |
 | DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md                                               | Plan     | Active     |                                                                    |
 | DOC-PLAN-005 | planning/README.md                                                                    | Index    | Active     |                                                                    |
@@ -801,6 +802,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 5.1     | 2026-03-19 | Register planning/00/02_ARCHIVE master execution plan as migration-window source for planning/02/07 pointer.          |
 | 5.0     | 2026-03-19 | Register planning/00/02_ARCHIVE migration-window source docs for full-picture, authority-lock, and topology plans.    |
 | 4.9     | 2026-03-11 | Register operational closeout pilot checklist and dry-run protocol under planning/02.                                 |
 | 4.8     | 2026-03-10 | Register OpenSpec inventory and cutover matrix for canonical path migration batches and execution tracking.           |
