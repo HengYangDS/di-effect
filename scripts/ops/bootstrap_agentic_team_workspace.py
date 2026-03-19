@@ -555,7 +555,10 @@ def run(  # noqa: PLR0913
     mcp_profile: Optional[str] = typer.Option(
         None,
         '--mcp-profile',
-        help='MCP profile to install and validate (required; explicit CLI/config only).',
+        help=(
+            'MCP profile to install and validate (required; explicit CLI/config only). '
+            'Use agentic-team for youtrack or agentic-team-gitlab for gitlab.'
+        ),
     ),
     start_work_tracking: bool = typer.Option(
         True,
@@ -1155,7 +1158,8 @@ def _build_provider_next_step_hint(provider: str) -> str:
         )
     if provider == 'gitlab':
         return (
-            'Next: set DI_EFFECT_GITLAB_URL, DI_EFFECT_GITLAB_TOKEN, and '
+            'Next: ensure bootstrap used --mcp-profile agentic-team-gitlab and set '
+            'DI_EFFECT_GITLAB_URL, DI_EFFECT_GITLAB_TOKEN, and '
             'DI_EFFECT_GITLAB_PROJECT_ID, then run '
             '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
         )

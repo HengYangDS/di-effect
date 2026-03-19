@@ -20,7 +20,7 @@ ssot_refs: []
 - Include the new profile in `contract_profiles`.
 - Add assembly/CLI/workflow tests to cover overlay loading, gate requirements, and provider/profile
   alignment.
-- Update blueprint and workspace docs with the new profile usage.
+- Update bootstrap help hints and workspace/blueprint docs with the new profile usage.
 
 ---
 
@@ -49,6 +49,7 @@ ssot_refs: []
 - tests/unit/di_effect_tooling/test_mcp_assembly.py
 - tests/unit/di_effect_tooling/test_mcp_cli.py
 - tests/unit/scripts/test_run_agentic_workflow.py
+- scripts/ops/bootstrap_agentic_team_workspace.py
 - docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
 - docs/AGENTIC_TEAM_WORKSPACE.md
 

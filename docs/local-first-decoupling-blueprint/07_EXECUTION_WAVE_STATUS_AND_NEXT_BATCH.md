@@ -313,7 +313,7 @@
 
 1. （已完成）将每日对账归档脚本接入调度入口（`run_daily_snapshots`）并补充运维操作手册。
 1. （已完成）对 GitLab runtime 适配器补齐联调证据（dry-run/apply 双路径 + 对账）。
-   余项：将 `agentic-team-gitlab` 纳入日常调度与文档入口默认示例。
+   `agentic-team-gitlab` 已纳入 bootstrap/workflow 文档入口示例。
 1. 在文档入口持续替换“旧名词即现行机制”的表达，保留兼容备注但不再主叙述。
 1. （已完成首轮）推进 YouTrack 主控演练：以 `youtrack` 为 single-master
    进行短窗口切换演习与回切验证；下一批转为周期巡检。

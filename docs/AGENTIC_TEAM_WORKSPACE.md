@@ -28,13 +28,19 @@ MCP, Skills, and YouTrack with minimal manual setup.
 ## One-Command Bootstrap
 
 ```bash
-python -m scripts.ops.bootstrap_agentic_team_workspace
+python -m scripts.ops.bootstrap_agentic_team_workspace --mcp-profile agentic-team --work-provider youtrack
+```
+
+GitLab 适配链路：
+
+```bash
+python -m scripts.ops.bootstrap_agentic_team_workspace --mcp-profile agentic-team-gitlab --work-provider gitlab
 ```
 
 Bootstrap performs:
 
 1. Start local YouTrack stack (`tools/youtrack/docker-compose.youtrack.yml`).
-1. Install MCP profile `agentic-team`.
+1. Install MCP profile by provider (`agentic-team` or `agentic-team-gitlab`).
 1. Run MCP gates (`plan/edit/validate/release`).
 1. Generate runtime role matrix from template.
 1. Optionally install curated skills from `openai/skills`.
