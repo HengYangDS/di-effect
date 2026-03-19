@@ -14,6 +14,7 @@ Define the Docker-first runtime surface for external tool adapters so the plan h
 infrastructure, not only tool-selection narrative.
 
 ---
+
 ## Canonical Override
 
 This file includes migration-era runtime entries. For current target state, use:
@@ -30,7 +31,6 @@ This file includes migration-era runtime entries. For current target state, use:
 - Image matrix:
   - `di-effect-agentic-openspec:local`
   - `di-effect-agentic-specfact:local` (optional)
-  - `di-effect-agentic-legacy:local` (temporary migration image)
 - Environment source: `.config/env/tools/.env.tools.local`
 - Boundary rule: autonomy runtime image and agentic toolchain images are decoupled.
 - Guard rule: agentic runtime must not import autonomy scripts or autonomy-only compose env keys.
@@ -39,13 +39,12 @@ This file includes migration-era runtime entries. For current target state, use:
 
 ## Tool Runtime Matrix
 
-| Capability               | Tool Surface               | Runtime Installation Source                         | Runtime Command                | Healthcheck                                           |
-| ------------------------ | -------------------------- | --------------------------------------------------- | ------------------------------ | ----------------------------------------------------- |
-| Design governance        | OpenSpec                   | npm package `@fission-ai/openspec`                  | `openspec`                     | `openspec --version`                                  |
-| Task orchestration       | Provider workflow adapters | repository scripts plus provider APIs               | `python -m scripts.run...`     | workflow preflight + provider readiness gates         |
-| Work-package execution   | Git worktree scripts       | repository-native scripts                           | `python -m scripts.run...`     | package isolation and no-overlap checks               |
-| Drift adapter (optional) | SpecFact                   | `DI_EFFECT_SPECFACT_PIP_REF` (pip reference)        | `specfact`                     | required only when `DI_EFFECT_SPECFACT_REQUIRED=true` |
-| Legacy adapter (optional)| legacy migration binaries  | migration-specific install reference (stage-bound)   | implementation-specific command | migration window only                                 |
+| Capability               | Tool Surface               | Runtime Installation Source                  | Runtime Command            | Healthcheck                                           |
+| ------------------------ | -------------------------- | -------------------------------------------- | -------------------------- | ----------------------------------------------------- |
+| Design governance        | OpenSpec                   | npm package `@fission-ai/openspec`           | `openspec`                 | `openspec --version`                                  |
+| Task orchestration       | Provider workflow adapters | repository scripts plus provider APIs        | `python -m scripts.run...` | workflow preflight + provider readiness gates         |
+| Work-package execution   | Git worktree scripts       | repository-native scripts                    | `python -m scripts.run...` | package isolation and no-overlap checks               |
+| Drift adapter (optional) | SpecFact                   | `DI_EFFECT_SPECFACT_PIP_REF` (pip reference) | `specfact`                 | required only when `DI_EFFECT_SPECFACT_REQUIRED=true` |
 
 ---
 
@@ -54,7 +53,6 @@ This file includes migration-era runtime entries. For current target state, use:
 - `DI_EFFECT_AGENTIC_OPENSPEC_VERSION` (default: `1.2.0`)
 - `DI_EFFECT_SPECFACT_PIP_REF` (default: empty)
 - `DI_EFFECT_SPECFACT_REQUIRED` (default: `false`)
-- Legacy adapter version pins are migration-only and must be removed after cutover acceptance.
 
 These variables are declared in `.config/env/tools/.env.tools.example` and injected as Docker
 build args for deterministic image composition.
@@ -73,10 +71,8 @@ build args for deterministic image composition.
 
 ## Legacy Adapter Policy
 
-- Any legacy adapter coordinates must stay externalized in env/config and never become hardcoded
-  process truth.
-- Legacy adapters run only inside migration windows with explicit deprecation markers.
-- After migration acceptance, legacy adapter binaries and variables must be removed.
+- TaskMaster/SpecKitty/GSD migration adapters are removed from active runtime stack.
+- Any reintroduction must pass architecture review and explicit stage-gate approval.
 
 ---
 

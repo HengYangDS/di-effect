@@ -30,52 +30,39 @@ REQUIRED_FILES = (
 
 REQUIRED_DOCKERFILE_TOKENS = (
     'AS agentic-openspec',
-    'AS agentic-taskmaster',
-    'AS agentic-speckitty',
     'AS agentic-specfact',
-    'AS agentic-gsd',
     '@fission-ai/openspec',
-    'task-master-ai',
-    'spec-kitty-cli',
 )
 
 FORBIDDEN_DOCKERFILE_TOKENS = (
     'tools/autonomy/scripts',
     'entrypoint.sh',
+    'task-master-ai',
+    'spec-kitty-cli',
 )
 
 REQUIRED_COMPOSE_TOKENS = (
     'services:',
     'openspec:',
-    'taskmaster:',
-    'speckitty:',
     'specfact:',
-    'gsd:',
     'image: di-effect-agentic-openspec:local',
-    'image: di-effect-agentic-taskmaster:local',
-    'image: di-effect-agentic-speckitty:local',
     'image: di-effect-agentic-specfact:local',
-    'image: di-effect-agentic-gsd:local',
     'target: agentic-openspec',
-    'target: agentic-taskmaster',
-    'target: agentic-speckitty',
     'target: agentic-specfact',
-    'target: agentic-gsd',
 )
 
 FORBIDDEN_COMPOSE_TOKENS = (
     'AUTONOMY_REPO_ROOT',
     'DI_EFFECT_IN_DOCKER_GATE',
+    'taskmaster:',
+    'speckitty:',
+    'gsd:',
 )
 
 REQUIRED_ENV_KEYS = (
     'DI_EFFECT_AGENTIC_OPENSPEC_VERSION=',
-    'DI_EFFECT_AGENTIC_TASKMASTER_VERSION=',
-    'DI_EFFECT_AGENTIC_SPEC_KITTY_VERSION=',
     'DI_EFFECT_SPECFACT_PIP_REF=',
     'DI_EFFECT_SPECFACT_REQUIRED=',
-    'DI_EFFECT_GSD_PIP_REF=',
-    'DI_EFFECT_GSD_REQUIRED=',
 )
 
 # ============================================================================

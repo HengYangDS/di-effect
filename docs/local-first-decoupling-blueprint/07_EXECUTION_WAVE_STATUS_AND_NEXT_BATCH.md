@@ -28,7 +28,7 @@
    对未知 runtime provider 返回“能力全禁用”，避免非关键路径提前抛错。
 1. 可视化脚本主叙事改为中性语义：
    `scripts/maintenance/generate_agentic_visual_dashboard.py`
-   已引入 `runtime_tasks/feature_workspaces` 主键，同时保留 `taskmaster/speckitty` 兼容键。
+   已引入 `runtime_tasks/feature_workspaces` 主键；legacy 键降级为历史兼容语义。
 1. 蓝图与 SSOT 规划文档持续标注 `Transitional` 与 `Canonical Override`，降低冲突面。
 1. 控制面锁检查脚本增强为一体化验收：
    `scripts/checks/check_work_tracking_control_plane_lock.py`
@@ -271,7 +271,8 @@
 
 ## W3（后续）
 
-1. 旧组件残留清除（TaskMaster/SpecKitty/GSD）进入“先废弃标记后删除”窗口。
+1. 旧组件残留清除（TaskMaster/SpecKitty/GSD）在 `tools/agentic` 活跃运行栈已完成；
+   后续批次聚焦全仓其余活跃路径清理与历史归档压缩。
 1. DocOS 深度治理批次化执行（authoritative/operational/archive 裁剪）。
 1. 主控切换演练（YouTrack ↔ GitLab）和 10 分钟上下文恢复演练。
 
