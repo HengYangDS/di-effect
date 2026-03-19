@@ -55,7 +55,8 @@ MANAGED_TASK_PREFIX = 'refactor-'
 # ============================================================================
 
 app = typer.Typer(
-    help='Sync ranked refactor opportunities into provider-adapter work items.', add_completion=False
+    help='Sync ranked refactor opportunities into provider-adapter work items.',
+    add_completion=False,
 )
 
 
@@ -433,21 +434,21 @@ def _run_task_add(item: Dict[str, object], args: SimpleNamespace) -> int:
         files_from_git=False,
         priority=item['priority'],
     )
-    return create_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
+    return create_work_item(payload, provider=_resolve_work_provider(args))
 
 
 def _run_task_move(task_id: str, args: SimpleNamespace, item: Dict[str, object]) -> int:
     """Move an existing task to target status for reactivation."""
     reason = 'refactor opportunity resurfaced: score={0}'.format(item.get('score', 0))
     payload = SimpleNamespace(agent=args.agent, task_id=task_id, status=args.status, reason=reason)
-    return transition_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
+    return transition_work_item(payload, provider=_resolve_work_provider(args))
 
 
 def _run_task_close(task_id: str, args: SimpleNamespace, item: Dict[str, object]) -> int:
     """Close an open task when its opportunity disappears from current selection."""
     reason = str(item.get('summary') or 'refactor opportunity no longer selected')
     payload = SimpleNamespace(agent=args.agent, task_id=task_id, status=DONE_STATUS, reason=reason)
-    return transition_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
+    return transition_work_item(payload, provider=_resolve_work_provider(args))
 
 
 def _run_task_update(item: Dict[str, object], args: SimpleNamespace) -> int:
@@ -466,12 +467,17 @@ def _run_task_update(item: Dict[str, object], args: SimpleNamespace) -> int:
         files_from_git=False,
         priority=item['priority'],
     )
-    return update_work_item(payload, provider=str(getattr(args, 'work_provider', 'decp2')))
+    return update_work_item(payload, provider=_resolve_work_provider(args))
 
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _resolve_work_provider(args: SimpleNamespace) -> str:
+    """Resolve provider for task operations with a control-plane aligned default."""
+    return str(getattr(args, 'work_provider', 'gitlab'))
 
 
 def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, object]:

@@ -237,7 +237,9 @@ def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypat
             {'considered': 1},
         ),
     )
-    monkeypatch.setattr(sync, '_apply_plan', lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError))
+    monkeypatch.setattr(
+        sync, '_apply_plan', lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError)
+    )
 
     args = SimpleNamespace(
         opportunities_json='opportunities.json',
@@ -263,3 +265,8 @@ def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypat
     assert payload['inputs']['apply_effective'] is False
     assert payload['inputs']['work_provider'] == 'youtrack'
     assert 'forcing dry-run' in str(payload['inputs']['apply_downgrade_reason'])
+
+
+def test_resolve_work_provider_defaults_to_gitlab():
+    assert sync._resolve_work_provider(SimpleNamespace()) == 'gitlab'  # noqa: SLF001
+    assert sync._resolve_work_provider(SimpleNamespace(work_provider='youtrack')) == 'youtrack'  # noqa: SLF001
