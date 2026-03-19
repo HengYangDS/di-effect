@@ -538,7 +538,7 @@ class _GitLabTaskClient:
             payload = self._request(method='GET', path='issues', query=query)
             if not isinstance(payload, list) or not payload:
                 break
-            rows.extend(item for item in payload if isinstance(item, dict))
+            rows.extend(_coerce_dict_items(payload))
             if len(payload) < _GITLAB_PAGE_SIZE:
                 break
         return rows
@@ -816,7 +816,7 @@ class _YouTrackTaskClient:
                     use_tag_query = False
                     continue
                 break
-            issues = [item for item in payload if isinstance(item, dict)]
+            issues = _coerce_dict_items(payload)
             issues = [item for item in issues if _is_managed_youtrack_issue(item)]
             if use_tag_query and page == 0 and not issues:
                 use_tag_query = False
@@ -956,17 +956,42 @@ def _normalize_labels(raw: object) -> List[str]:
 
 
 def _normalize_youtrack_tags(raw: object) -> List[str]:
-    """Normalize YouTrack tags from API payload."""
+    """Normalize YouTrack tags from API payload.
+
+    Args:
+        raw (object): Raw tag payload from API response.
+
+    Returns:
+        List[str]: Normalized tag names.
+    """
     if not isinstance(raw, list):
         return []
     tags: List[str] = []
-    for item in raw:
-        if not isinstance(item, dict):
-            continue
-        token = str(item.get('name') or '').strip()
+    for item in _coerce_dict_items(raw):
+        entry = cast(Mapping[str, object], item)
+        token = str(entry.get('name') or '').strip()
         if token and token not in tags:
             tags.append(token)
     return tags
+
+
+def _coerce_dict_items(raw: object) -> List[Dict[str, object]]:
+    """Normalize one list payload into dictionary rows only.
+
+    Args:
+        raw (object): Raw list-like API payload.
+
+    Returns:
+        List[Dict[str, object]]: Rows that are dictionaries.
+    """
+    if not isinstance(raw, list):
+        return []
+    rows: List[Dict[str, object]] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        rows.append(cast(Dict[str, object], item))
+    return rows
 
 
 def _status_from_youtrack_issue(*, issue: Mapping[str, object], tags: List[str]) -> str:
