@@ -1,5 +1,5 @@
 ---
-id: CHG-20260319-policy-planning02-archive-dry-run-gate
+id: CHG-20260319-policy-planning-archive-candidate-dry-run-gate
 status: accepted
 owner: unassigned
 date: 2026-03-19

@@ -1,5 +1,5 @@
 ---
-id: CHG-20260319-p5-p6-active-scope-legacy-guard
+id: CHG-20260319-active-scope-legacy-guard-and-provider-contract-decoupling
 status: accepted
 owner: unassigned
 date: 2026-03-19
@@ -10,7 +10,7 @@ links:
 ssot_refs: []
 ---
 
-# P5/P6 active-scope guard and provider-contract decoupling
+# active-scope guard and provider-contract decoupling
 
 ## Summary
 

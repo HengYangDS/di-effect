@@ -1,5 +1,5 @@
 ---
-id: CHG-20260319-planning02-archive-candidate-queue
+id: CHG-20260319-planning-archive-candidate-queue-governance
 status: accepted
 owner: unassigned
 date: 2026-03-19

@@ -1,5 +1,5 @@
 ---
-id: CHG-20260319-planning02-theme-pruning-roadmap
+id: CHG-20260319-planning-theme-pruning-roadmap
 status: accepted
 owner: unassigned
 date: 2026-03-19
