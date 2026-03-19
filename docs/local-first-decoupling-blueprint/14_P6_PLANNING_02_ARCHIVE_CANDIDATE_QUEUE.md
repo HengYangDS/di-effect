@@ -35,6 +35,7 @@
 
 ```powershell
 # 1) precheck
+python -m scripts.run.run_planning02_archive_queue_dry_run --no-run-gates
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only
 
@@ -47,6 +48,7 @@ git mv docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.m
       docs/ssot/planning/00/02_ARCHIVE/
 
 # 3) validate
+python -m scripts.run.run_planning02_archive_queue_dry_run
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only
 ```

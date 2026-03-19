@@ -1,0 +1,114 @@
+"""Tests for scripts.run.run_planning02_archive_queue_dry_run."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from scripts.run import run_planning02_archive_queue_dry_run as module
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding='utf-8')
+
+
+def _seed_required_files(tmp_path: Path) -> None:
+    _write(
+        tmp_path / module.QUEUE_DOC,
+        '\n'.join(
+            [
+                '# queue',
+                '## 2. 队列范围',
+                '## 3. 执行批次模板',
+                '## 5. Evidence 与回滚',
+            ]
+        ),
+    )
+    _write(
+        tmp_path / module.PLANNING02_INDEX,
+        '\n'.join(
+            [
+                '# planning02 index',
+                '## Current Authority Mapping (Wave-2)',
+                '04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
+                '07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
+                '10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md',
+                '13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md',
+            ]
+        ),
+    )
+    for row in module.TOPIC_FILES:
+        _write(
+            tmp_path / str(row['path']),
+            '\n'.join(
+                [
+                    '# topic',
+                    '- **Current Authority**: x',
+                    '- **Archive Candidate**: {0}'.format(row['archive_expected']),
+                    '## Archive Candidate Exit Conditions',
+                ]
+            ),
+        )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_check_file_tokens_reports_missing_file(tmp_path):
+    target = tmp_path / 'missing.md'
+    result = module._check_file_tokens(  # noqa: SLF001
+        label='missing',
+        path=target,
+        required_tokens=['a', 'b'],
+    )
+    assert result['ok'] is False
+    assert result['error'] == 'file_missing'
+    assert result['missing_tokens'] == ['a', 'b']
+
+
+def test_run_writes_pass_report_without_gates(tmp_path, monkeypatch):
+    _seed_required_files(tmp_path)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    args = SimpleNamespace(
+        run_gates=False,
+        continue_on_failure=True,
+        report_json='var/artifacts/docs/planning02_archive_queue_dry_run.test.json',
+    )
+
+    exit_code = module._run(args)  # noqa: SLF001
+    report_path = tmp_path / Path(args.report_json)
+    payload = json.loads(report_path.read_text(encoding='utf-8'))
+
+    assert exit_code == 0
+    assert payload['summary']['status'] == 'pass'
+    assert payload['summary']['failures'] == 0
+
+
+def test_run_blocks_when_topic_metadata_missing(tmp_path, monkeypatch):
+    _seed_required_files(tmp_path)
+    broken_file = tmp_path / str(module.TOPIC_FILES[0]['path'])
+    broken_file.write_text('# broken\n', encoding='utf-8')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    args = SimpleNamespace(
+        run_gates=False,
+        continue_on_failure=True,
+        report_json='var/artifacts/docs/planning02_archive_queue_dry_run.blocked.json',
+    )
+
+    exit_code = module._run(args)  # noqa: SLF001
+    report_path = tmp_path / Path(args.report_json)
+    payload = json.loads(report_path.read_text(encoding='utf-8'))
+
+    assert exit_code == 1
+    assert payload['summary']['status'] == 'blocked'
+    assert payload['summary']['failures'] >= 1
