@@ -34,6 +34,8 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.workflow.evidence import make_evidence_execute
@@ -233,7 +235,7 @@ def run(  # noqa: PLR0913
     runtime_provider: Optional[str] = typer.Option(
         _DEFAULTS.runtime_provider,
         '--runtime-provider',
-        help='Optional runtime executor override (supports: control_plane, gitlab, noop).',
+        help='Optional runtime executor override (supports: control_plane, gitlab, youtrack, noop).',
     ),
     require_work_provider_ready: bool = typer.Option(
         _DEFAULTS.require_work_provider_ready,
@@ -1229,12 +1231,40 @@ def _build_runtime_gitlab_autopilot_command(*, workflow_id: str) -> List[str]:
     ]
 
 
+def _build_runtime_youtrack_autopilot_command(*, workflow_id: str) -> List[str]:
+    """Build YouTrack runtime autopilot command using provider-adapter sync."""
+    _ = workflow_id
+    return [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.sync_refactor_opportunity_tasks',
+        '--work-provider',
+        'youtrack',
+        '--max-actions',
+        '1',
+        '--report-json',
+        'var/artifacts/refactor/opportunity_tasks.youtrack_runtime.json',
+    ]
+
+
 def _build_runtime_init_step_gitlab() -> Dict[str, object]:
     """Build runtime init step for the `gitlab` runtime provider."""
     return {
         'label': 'Runtime init (gitlab)',
         'command': _build_runtime_provider_status_command(
             provider='gitlab',
+            require_ready=False,
+        ),
+        'required': True,
+    }
+
+
+def _build_runtime_init_step_youtrack() -> Dict[str, object]:
+    """Build runtime init step for the `youtrack` runtime provider."""
+    return {
+        'label': 'Runtime init (youtrack)',
+        'command': _build_runtime_provider_status_command(
+            provider='youtrack',
             require_ready=False,
         ),
         'required': True,
@@ -1266,6 +1296,31 @@ def _build_runtime_execution_steps_gitlab(
     ]
 
 
+def _build_runtime_execution_steps_youtrack(
+    args: SimpleNamespace,
+    workflow_id: str,
+) -> List[Dict[str, object]]:
+    """Build runtime execution steps for the `youtrack` runtime provider."""
+    require_ready = bool(getattr(args, 'require_work_provider_ready', True))
+    return [
+        {
+            'label': 'Runtime health check (youtrack)',
+            'command': _build_runtime_provider_status_command(
+                provider='youtrack',
+                require_ready=require_ready,
+            ),
+            'required': True,
+        },
+        {
+            'label': 'Runtime autopilot (youtrack)',
+            'command': _build_runtime_youtrack_autopilot_command(
+                workflow_id=workflow_id,
+            ),
+            'required': True,
+        },
+    ]
+
+
 def _build_runtime_commit_command_gitlab(
     plan: bool,
     workflow_id: str,
@@ -1285,6 +1340,50 @@ def _build_runtime_commit_command_gitlab(
     ]
     if push:
         command.extend(['--apply', '--resolve-existing'])
+    return command
+
+
+def _resolve_runtime_sync_target_provider(*, source_provider: str) -> str:
+    """Resolve one non-control-plane sync target provider for runtime bridge steps."""
+    source = str(source_provider or '').strip().lower()
+    for item in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS:
+        token = str(item or '').strip().lower()
+        if token and token != source and token != 'control_plane':
+            return token
+    master = str(single_master_provider() or '').strip().lower()
+    if master and master != source and master != 'control_plane':
+        return master
+    if source == 'gitlab':
+        return 'youtrack'
+    return 'gitlab'
+
+
+def _build_runtime_commit_command_youtrack(
+    plan: bool,
+    workflow_id: str,
+    git_config: str,
+    push: bool,
+) -> List[str]:
+    """Build runtime commit command for the `youtrack` runtime provider."""
+    _ = workflow_id
+    _ = git_config
+    report_suffix = 'plan' if plan else ('apply' if push else 'dry-run')
+    target_provider = _resolve_runtime_sync_target_provider(source_provider='youtrack')
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_state_mirror',
+        '--source-provider',
+        'youtrack',
+        '--target-provider',
+        target_provider,
+        '--owner',
+        'agentic-workflow-runtime-youtrack',
+        '--report-json',
+        'var/artifacts/work_tracking/state_mirror.youtrack_runtime_{0}.json'.format(report_suffix),
+    ]
+    if push:
+        command.extend(['--apply', '--prune-stale'])
     return command
 
 
@@ -1366,6 +1465,11 @@ _RUNTIME_COMMAND_BUILDERS: Dict[str, Dict[str, Callable[..., object]]] = {
         'init': _build_runtime_init_step_gitlab,
         'execution': _build_runtime_execution_steps_gitlab,
         'commit': _build_runtime_commit_command_gitlab,
+    },
+    'youtrack': {
+        'init': _build_runtime_init_step_youtrack,
+        'execution': _build_runtime_execution_steps_youtrack,
+        'commit': _build_runtime_commit_command_youtrack,
     },
     'noop': {
         'init': _build_runtime_init_step_noop,

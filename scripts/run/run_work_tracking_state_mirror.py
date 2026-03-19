@@ -157,20 +157,34 @@ def _run(args: SimpleNamespace) -> int:
     with _temporary_env_overlay(overlay):
         source_state, source_meta = load_work_item_state(source_provider)
         target_state, target_meta = load_work_item_state(target_provider)
-        plan = _build_plan(
-            source_provider=source_provider,
-            target_provider=target_provider,
-            source_state=source_state,
-            target_state=target_state,
-            prune_stale=bool(args.prune_stale),
-        )
-        actions = _apply_plan(
-            plan=plan,
-            apply=bool(args.apply),
-            target_provider=target_provider,
-            owner=str(args.owner),
-        )
+        state_errors = _collect_state_errors(source_meta=source_meta, target_meta=target_meta)
+        if state_errors:
+            plan = []
+            actions = [
+                {
+                    'action': 'load-state',
+                    'task_id': '',
+                    'status': 'failed',
+                    'message': message,
+                }
+                for message in state_errors
+            ]
+        else:
+            plan = _build_plan(
+                source_provider=source_provider,
+                target_provider=target_provider,
+                source_state=source_state,
+                target_state=target_state,
+                prune_stale=bool(args.prune_stale),
+            )
+            actions = _apply_plan(
+                plan=plan,
+                apply=bool(args.apply),
+                target_provider=target_provider,
+                owner=str(args.owner),
+            )
     failed = [item for item in actions if str(item.get('status')) == 'failed']
+    action_counts = _count_actions(plan)
     report = {
         'generated_at': _utc_now(),
         'source_provider': source_provider,
@@ -196,7 +210,10 @@ def _run(args: SimpleNamespace) -> int:
             'planned_actions': len(plan),
             'executed_actions': len(actions),
             'failed_actions': len(failed),
+            'state_error_count': len(state_errors),
+            'action_counts': action_counts,
         },
+        'state_errors': state_errors,
         'plan': plan,
         'actions': actions,
     }
@@ -217,6 +234,33 @@ def _run(args: SimpleNamespace) -> int:
         )
     )
     return 1 if failed else 0
+
+
+def _collect_state_errors(
+    *,
+    source_meta: Mapping[str, object],
+    target_meta: Mapping[str, object],
+) -> List[str]:
+    """Collect structured state-load errors from source/target metadata."""
+    errors: List[str] = []
+    source_error = str(source_meta.get('state_error') or '').strip()
+    if source_error:
+        errors.append('source provider state load failed: {0}'.format(source_error))
+    target_error = str(target_meta.get('state_error') or '').strip()
+    if target_error:
+        errors.append('target provider state load failed: {0}'.format(target_error))
+    return errors
+
+
+def _count_actions(plan: List[Dict[str, object]]) -> Dict[str, int]:
+    """Count planned action types for report summaries."""
+    counts: Dict[str, int] = {}
+    for item in plan:
+        action = str(item.get('action') or '').strip().lower()
+        if not action:
+            continue
+        counts[action] = int(counts.get(action, 0)) + 1
+    return counts
 
 
 def _build_plan(

@@ -164,11 +164,11 @@ def test_resolve_runtime_provider_gitlab_native_when_not_overridden():
     assert resolved['forced_override'] is False
 
 
-def test_resolve_runtime_provider_youtrack_fallbacks_to_noop():
+def test_resolve_runtime_provider_youtrack_is_native():
     resolved = run_agentic_workflow._resolve_runtime_provider('youtrack')  # noqa: SLF001
-    assert resolved['runtime_provider'] == 'noop'
-    assert resolved['native'] is False
-    assert resolved['strategy'] == 'noop-fallback'
+    assert resolved['runtime_provider'] == 'youtrack'
+    assert resolved['native'] is True
+    assert resolved['strategy'] == 'provider-native'
     assert resolved['forced_override'] is False
 
 
@@ -194,6 +194,16 @@ def test_resolve_runtime_provider_rejects_unknown_override():
 def test_runtime_capabilities_for_gitlab_provider():
     caps = run_agentic_workflow._runtime_capabilities('gitlab')  # noqa: SLF001
     assert caps['runtime_provider'] == 'gitlab'
+    assert caps['init_supported'] is True
+    assert caps['execution_supported'] is True
+    assert caps['commit_supported'] is True
+    assert caps['task_bootstrap_supported'] is False
+    assert caps['events_supported'] is False
+
+
+def test_runtime_capabilities_for_youtrack_provider():
+    caps = run_agentic_workflow._runtime_capabilities('youtrack')  # noqa: SLF001
+    assert caps['runtime_provider'] == 'youtrack'
     assert caps['init_supported'] is True
     assert caps['execution_supported'] is True
     assert caps['commit_supported'] is True
@@ -268,6 +278,55 @@ def test_build_runtime_execution_steps_for_gitlab_provider():
     ]
     assert '--work-provider' in autopilot
     assert 'gitlab' in autopilot
+
+
+def test_build_runtime_init_step_for_youtrack_provider():
+    step = run_agentic_workflow._build_runtime_init_step(runtime_provider='youtrack')  # noqa: SLF001
+    assert step['label'] == 'Runtime init (youtrack)'
+    assert step['required'] is True
+    command = list(step['command'])
+    assert command[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_provider',
+    ]
+    assert '--provider' in command
+    assert 'youtrack' in command
+    assert '--json-output' in command
+
+
+def test_build_runtime_execution_steps_for_youtrack_provider():
+    args = SimpleNamespace(
+        autopilot_interval=5,
+        autopilot_cycles=1,
+        autopilot_sync_files=True,
+        git_config='',
+        require_work_provider_ready=True,
+    )
+    steps = run_agentic_workflow._build_runtime_execution_steps(  # noqa: SLF001
+        args=args,
+        workflow_id='wf-x',
+        runtime_provider='youtrack',
+    )
+    labels = [str(step['label']) for step in steps]
+    assert labels == ['Runtime health check (youtrack)', 'Runtime autopilot (youtrack)']
+
+    health = list(steps[0]['command'])
+    assert health[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_provider',
+    ]
+    assert '--require-ready' in health
+
+    autopilot = list(steps[1]['command'])
+    assert autopilot[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.maintenance.sync_refactor_opportunity_tasks',
+    ]
+    assert '--work-provider' in autopilot
+    assert 'youtrack' in autopilot
 
 
 def test_build_runtime_init_step_for_noop_provider():
@@ -346,6 +405,24 @@ def test_build_commit_command_for_gitlab_provider():
         '-m',
         'scripts.maintenance.sync_specfact_drift_gitlab',
     ]
+    assert '--report-json' in command
+
+
+def test_build_commit_command_for_youtrack_provider():
+    command = run_agentic_workflow._build_commit_command(  # noqa: SLF001
+        plan=True,
+        workflow_id='wf-x',
+        git_config='',
+        push=False,
+        runtime_provider='youtrack',
+    )
+    assert command[:3] == [
+        run_agentic_workflow.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_state_mirror',
+    ]
+    assert '--source-provider' in command
+    assert 'youtrack' in command
     assert '--report-json' in command
 
 

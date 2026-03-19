@@ -253,19 +253,31 @@
 
 ---
 
-## W1（进行中）
+## W1（已完成）
 
-1. `work_tracking.tasks` 端口推广到更多脚本与流水线入口。
-1. `run_agentic_workflow` runtime-provider 机制稳定化（默认回退已切为 `noop`，继续推进 provider-native runtime）。
-1. 可视化与运维脚本去旧命名叙事（不保留旧键，不新增旧语义）。
+1. `workflow.runtime_provider` 已支持 `youtrack` provider-native runtime，不再把 `youtrack` 默认回退到 `noop`。
+1. `run_agentic_workflow` 已接入 `youtrack` 的 init/execution/commit 命令构建：
+   `Runtime init (youtrack)`、`Runtime autopilot (youtrack)`、`Runtime commit plan/execute (youtrack)`。
+1. `work_tracking.tasks` 与 `run_work_tracking_state_mirror` 的错误语义已结构化（`state_error_provider/status/category`），
+   并在镜像步骤中把 state-load 异常转为明确失败而不是静默通过。
 
 ---
 
-## W2（下一批）
+## W2（已完成）
 
-1. YouTrack 主控链路 PoC 脚本化收口：创建、更新、流转、对账、证据归档一体化。
-1. 单主控锁与 adapter-only 门禁联动到统一验收脚本。
-1. GitLab runtime 适配器进入生产化硬化：权限/错误语义/report schema/回退策略收口。
+1. `run_work_tracking_cutover_dry_run` 已升级为统一验收入口，链路覆盖：
+   `control_plane_lock` + `provider_acceptance(source/target)` + `youtrack_channel_poc` +
+   `state_mirror(create/update/transition evidence)` + `dual_track_reconcile`。
+1. 单主控锁与 adapter-only 门禁已在同一脚本联动：
+   source 使用 strict single-master + MCP profile 对齐；target 使用 adapter-mode gate（不强绑 MCP 主控匹配）。
+1. GitLab/YouTrack 任务适配器状态加载错误已统一输出结构化分类，且镜像报告增加 `state_error_count/action_counts`，
+   把权限/鉴权/网络/协议问题纳入可消费报告契约。
+
+执行证据（2026-03-20）：
+
+1. `python -m scripts.run.run_work_tracking_cutover_dry_run --profile agentic-team --stage plan --no-check-live --allow-reconcile-drift --mirror-dry-run --output-json var/artifacts/work_tracking/cutover_dry_run.w1w2.json`
+1. `python -m scripts.run.run_work_tracking_ops_cycle --run-id w1w2 --skip-stability-window --skip-master-switch-snapshot --output-json var/artifacts/work_tracking/ops_cycle/w1w2.latest.json --archive-dir var/artifacts/work_tracking/ops_cycle/archive --index-file var/artifacts/work_tracking/ops_cycle/index.ndjson`
+1. `python -m scripts.run.run_agentic_workflow --profile quick --policy-mode none --test-mode none --docs-mode none --mcp-profile agentic-team --work-provider youtrack --runtime-provider youtrack --allow-adapter-work-provider --allow-work-provider-unready --no-enforce-mcp-gates --no-commit-execute --evidence-tag w1w2_runtime_youtrack_commitplan`
 
 ---
 

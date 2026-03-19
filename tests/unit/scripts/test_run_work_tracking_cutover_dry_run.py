@@ -27,6 +27,8 @@ def _args(**overrides):
         'timeout_seconds': 5,
         'strict_readiness': True,
         'allow_reconcile_drift': False,
+        'mirror_apply': False,
+        'mirror_prune_stale': False,
         'continue_on_failure': True,
         'output_json': 'var/artifacts/work_tracking/cutover.json',
         'use_mcp_auth_token_fallback': True,
@@ -43,7 +45,9 @@ def _args(**overrides):
 def test_run_bundle_passes_when_all_steps_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module.lock_check, '_run', lambda **_kwargs: 0)
+    monkeypatch.setattr(module.provider_check, '_run', lambda _args: 0)
     monkeypatch.setattr(module.youtrack_poc, '_run', lambda _args: 0)
+    monkeypatch.setattr(module.state_mirror, '_run', lambda _args: 0)
     monkeypatch.setattr(module.reconcile, '_run', lambda _args: 0)
 
     args = _args()
@@ -54,13 +58,15 @@ def test_run_bundle_passes_when_all_steps_pass(tmp_path, monkeypatch):
     assert exit_code == 0
     assert payload['summary']['status'] == 'pass'
     assert payload['summary']['failed_count'] == 0
-    assert len(payload['steps']) == 3
+    assert len(payload['steps']) == 6
 
 
 def test_run_bundle_fail_fast_stops_after_first_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module.lock_check, '_run', lambda **_kwargs: 1)
+    monkeypatch.setattr(module.provider_check, '_run', lambda _args: 0)
     monkeypatch.setattr(module.youtrack_poc, '_run', lambda _args: 0)
+    monkeypatch.setattr(module.state_mirror, '_run', lambda _args: 0)
     monkeypatch.setattr(module.reconcile, '_run', lambda _args: 0)
 
     args = _args(continue_on_failure=False)
@@ -77,7 +83,9 @@ def test_run_bundle_fail_fast_stops_after_first_failure(tmp_path, monkeypatch):
 def test_run_bundle_continue_on_failure_records_all_failures(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module.lock_check, '_run', lambda **_kwargs: 1)
+    monkeypatch.setattr(module.provider_check, '_run', lambda _args: 0)
     monkeypatch.setattr(module.youtrack_poc, '_run', lambda _args: 0)
+    monkeypatch.setattr(module.state_mirror, '_run', lambda _args: 0)
     monkeypatch.setattr(module.reconcile, '_run', lambda _args: 1)
 
     args = _args()
@@ -88,13 +96,15 @@ def test_run_bundle_continue_on_failure_records_all_failures(tmp_path, monkeypat
     assert exit_code == 1
     assert payload['summary']['failed_count'] == 2
     assert payload['summary']['failed_steps'] == ['control_plane_lock', 'dual_track_reconcile']
-    assert len(payload['steps']) == 3
+    assert len(payload['steps']) == 6
 
 
 def test_run_bundle_allows_drift_when_configured(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module.lock_check, '_run', lambda **_kwargs: 0)
+    monkeypatch.setattr(module.provider_check, '_run', lambda _args: 0)
     monkeypatch.setattr(module.youtrack_poc, '_run', lambda _args: 0)
+    monkeypatch.setattr(module.state_mirror, '_run', lambda _args: 0)
 
     def _fake_reconcile(args):  # noqa: ANN001
         _ = args
@@ -125,7 +135,7 @@ def test_run_bundle_allows_drift_when_configured(tmp_path, monkeypatch):
 
 def test_run_bundle_passes_env_overlay_flags_to_all_steps(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    captured = {'lock': {}, 'poc': {}, 'reconcile': {}}
+    captured = {'lock': {}, 'provider': [], 'poc': {}, 'mirror': {}, 'reconcile': {}}
 
     def _fake_lock(**kwargs):  # noqa: ANN003
         captured['lock'] = dict(kwargs)
@@ -139,6 +149,26 @@ def test_run_bundle_passes_env_overlay_flags_to_all_steps(tmp_path, monkeypatch)
         }
         return 0
 
+    def _fake_provider(args):  # noqa: ANN001
+        captured['provider'].append(
+            {
+                'provider': args.provider,
+                'require_ready': args.require_ready,
+                'mcp_profile': args.mcp_profile,
+            }
+        )
+        return 0
+
+    def _fake_mirror(args):  # noqa: ANN001
+        captured['mirror'] = {
+            'env_file': args.env_file,
+            'no_env_file': args.no_env_file,
+            'use_mcp_auth_token_fallback': args.use_mcp_auth_token_fallback,
+            'apply': args.apply,
+            'prune_stale': args.prune_stale,
+        }
+        return 0
+
     def _fake_reconcile(args):  # noqa: ANN001
         captured['reconcile'] = {
             'env_file': args.env_file,
@@ -148,7 +178,9 @@ def test_run_bundle_passes_env_overlay_flags_to_all_steps(tmp_path, monkeypatch)
         return 0
 
     monkeypatch.setattr(module.lock_check, '_run', _fake_lock)
+    monkeypatch.setattr(module.provider_check, '_run', _fake_provider)
     monkeypatch.setattr(module.youtrack_poc, '_run', _fake_poc)
+    monkeypatch.setattr(module.state_mirror, '_run', _fake_mirror)
     monkeypatch.setattr(module.reconcile, '_run', _fake_reconcile)
 
     args = _args(
@@ -166,6 +198,19 @@ def test_run_bundle_passes_env_overlay_flags_to_all_steps(tmp_path, monkeypatch)
         'env_file': '.config/env/tools/.env.test',
         'no_env_file': False,
         'use_mcp_auth_token_fallback': False,
+    }
+    assert len(captured['provider']) == 2
+    assert all(item['require_ready'] is True for item in captured['provider'])
+    assert sorted(item['mcp_profile'] or '' for item in captured['provider']) == [
+        '',
+        'agentic-team',
+    ]
+    assert captured['mirror'] == {
+        'env_file': '.config/env/tools/.env.test',
+        'no_env_file': False,
+        'use_mcp_auth_token_fallback': False,
+        'apply': False,
+        'prune_stale': False,
     }
     assert captured['reconcile'] == {
         'env_file': '.config/env/tools/.env.test',

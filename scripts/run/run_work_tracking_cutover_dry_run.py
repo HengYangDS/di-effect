@@ -23,8 +23,13 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_policy import single_master_provider
+from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 from scripts.checks import check_work_tracking_control_plane_lock as lock_check
 from scripts.run import run_work_tracking_dual_track_reconcile as reconcile
+from scripts.run import run_work_tracking_provider as provider_check
+from scripts.run import run_work_tracking_state_mirror as state_mirror
 from scripts.run import run_youtrack_channel_poc as youtrack_poc
 
 # ============================================================================
@@ -35,8 +40,18 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_PROFILE = 'agentic-team'
 DEFAULT_STAGE = 'plan'
-DEFAULT_SOURCE_PROVIDER = 'gitlab'
-DEFAULT_TARGET_PROVIDER = 'youtrack'
+DEFAULT_SOURCE_PROVIDER = single_master_provider()
+DEFAULT_TARGET_PROVIDER = str(
+    next(
+        (
+            item
+            for item in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+            if str(item or '').strip().lower() not in ('', DEFAULT_SOURCE_PROVIDER, 'control_plane')
+        ),
+        '',
+    )
+    or ''
+).strip().lower() or ('gitlab' if DEFAULT_SOURCE_PROVIDER != 'gitlab' else 'youtrack')
 DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
 DEFAULT_OUTPUT = 'var/artifacts/work_tracking/cutover_dry_run.json'
 
@@ -100,6 +115,16 @@ def run(
         '--allow-reconcile-drift/--exit-on-reconcile-drift',
         help='Allow dual-track drift as non-blocking when reconcile has no adapter errors.',
     ),
+    mirror_apply: bool = typer.Option(
+        False,
+        '--mirror-apply/--mirror-dry-run',
+        help='Apply state-mirror actions during cutover acceptance.',
+    ),
+    mirror_prune_stale: bool = typer.Option(
+        False,
+        '--mirror-prune-stale/--mirror-keep-stale',
+        help='Allow mirror step to close target-only stale tasks.',
+    ),
     continue_on_failure: bool = typer.Option(
         True,
         '--continue-on-failure/--fail-fast',
@@ -131,6 +156,8 @@ def run(
         timeout_seconds=timeout_seconds,
         strict_readiness=strict_readiness,
         allow_reconcile_drift=allow_reconcile_drift,
+        mirror_apply=mirror_apply,
+        mirror_prune_stale=mirror_prune_stale,
         continue_on_failure=continue_on_failure,
         output_json=output_json,
         use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
@@ -155,94 +182,231 @@ def _run(args: SimpleNamespace) -> int:
     """Run bundled dry-run steps and write aggregate report."""
     root = repo_root()
     steps: List[Dict[str, object]] = []
-
-    lock_output = 'var/artifacts/work_tracking/control_plane_lock_check.cutover.json'
-    lock_exit = lock_check._run(  # noqa: SLF001
-        strict_readiness=bool(args.strict_readiness),
-        env_file=str(args.env_file),
-        no_env_file=bool(args.no_env_file),
-        output_json=lock_output,
-        use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
-    )
-    steps.append(
-        {
-            'name': 'control_plane_lock',
-            'exit_code': int(lock_exit),
-            'ok': lock_exit == 0,
-            'output_json': lock_output,
-        }
-    )
-    if lock_exit != 0 and not bool(args.continue_on_failure):
-        return _finalize_and_exit(root=root, args=args, steps=steps)
-
-    poc_output = 'var/artifacts/work_tracking/youtrack_channel_poc.cutover.json'
-    poc_exit = youtrack_poc._run(  # noqa: SLF001
-        SimpleNamespace(
-            profile=str(args.profile),
-            stage=str(args.stage),
-            provider=str(args.target_provider),
-            env_file=str(args.env_file),
-            no_env_file=bool(args.no_env_file),
-            check_live=bool(args.check_live),
-            timeout_seconds=int(args.timeout_seconds),
-            output_json=poc_output,
-            use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
-        )
-    )
-    steps.append(
-        {
-            'name': 'youtrack_channel_poc',
-            'exit_code': int(poc_exit),
-            'ok': poc_exit == 0,
-            'output_json': poc_output,
-        }
-    )
-    if poc_exit != 0 and not bool(args.continue_on_failure):
-        return _finalize_and_exit(root=root, args=args, steps=steps)
-
-    reconcile_output = 'var/artifacts/work_tracking/dual_track_reconcile.cutover.json'
-    reconcile_exit = reconcile._run(  # noqa: SLF001
-        SimpleNamespace(
-            source_provider=str(args.source_provider),
-            target_provider=str(args.target_provider),
-            max_diffs=200,
-            exit_on_drift=True,
-            output_json=reconcile_output,
+    source_provider = resolve_work_provider_name(str(args.source_provider))
+    target_provider = resolve_work_provider_name(str(args.target_provider))
+    if source_provider == target_provider:
+        raise typer.BadParameter('source-provider and target-provider must be different')
+    overlay, _ = reconcile._resolve_env_overlay(  # noqa: SLF001
+        root=root,
+        args=SimpleNamespace(
             env_file=str(args.env_file),
             no_env_file=bool(args.no_env_file),
             use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
+        ),
+    )
+    with reconcile._temporary_env_overlay(overlay):  # noqa: SLF001
+        lock_output = 'var/artifacts/work_tracking/control_plane_lock_check.cutover.json'
+        lock_exit = lock_check._run(  # noqa: SLF001
+            strict_readiness=bool(args.strict_readiness),
+            env_file=str(args.env_file),
+            no_env_file=bool(args.no_env_file),
+            output_json=lock_output,
+            use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
         )
-    )
-    reconcile_payload = _read_json(root / reconcile_output)
-    reconcile_summary = reconcile_payload.get('summary')
-    if not isinstance(reconcile_summary, dict):
-        reconcile_summary = {}
-    drift_count = _safe_int(reconcile_summary.get('drift_count'), default=0)
-    errors = reconcile_summary.get('errors')
-    errors_list = errors if isinstance(errors, list) else []
-    drift_only_failure = (
-        int(reconcile_exit) != 0 and not errors_list and int(drift_count) > 0
-    )
-    reconcile_ok = bool(reconcile_exit == 0) or (
-        bool(args.allow_reconcile_drift) and drift_only_failure
-    )
-    steps.append(
-        {
-            'name': 'dual_track_reconcile',
-            'exit_code': int(reconcile_exit),
-            'ok': bool(reconcile_ok),
-            'output_json': reconcile_output,
-            'drift_count': int(drift_count),
-            'drift_allowed': bool(args.allow_reconcile_drift),
-            'drift_only_failure': bool(drift_only_failure),
-            'errors': list(errors_list),
-            'status': 'pass_with_drift'
-            if bool(reconcile_ok) and bool(drift_only_failure)
-            else ('pass' if bool(reconcile_ok) else 'blocked'),
-        }
-    )
+        steps.append(
+            {
+                'name': 'control_plane_lock',
+                'exit_code': int(lock_exit),
+                'ok': lock_exit == 0,
+                'output_json': lock_output,
+            }
+        )
+        if lock_exit != 0 and not bool(args.continue_on_failure):
+            return _finalize_and_exit(root=root, args=args, steps=steps)
+
+        _run_provider_acceptance_step(
+            root=root,
+            args=args,
+            role='source',
+            provider=source_provider,
+            allow_adapter_mode=False,
+            enforce_mcp_profile=True,
+            steps=steps,
+        )
+        if _should_stop(steps=steps, continue_on_failure=bool(args.continue_on_failure)):
+            return _finalize_and_exit(root=root, args=args, steps=steps)
+
+        _run_provider_acceptance_step(
+            root=root,
+            args=args,
+            role='target',
+            provider=target_provider,
+            allow_adapter_mode=True,
+            enforce_mcp_profile=False,
+            steps=steps,
+        )
+        if _should_stop(steps=steps, continue_on_failure=bool(args.continue_on_failure)):
+            return _finalize_and_exit(root=root, args=args, steps=steps)
+
+        poc_output = 'var/artifacts/work_tracking/youtrack_channel_poc.cutover.json'
+        poc_exit = youtrack_poc._run(  # noqa: SLF001
+            SimpleNamespace(
+                profile=str(args.profile),
+                stage=str(args.stage),
+                provider=source_provider,
+                env_file=str(args.env_file),
+                no_env_file=bool(args.no_env_file),
+                check_live=bool(args.check_live),
+                timeout_seconds=int(args.timeout_seconds),
+                output_json=poc_output,
+                use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
+            )
+        )
+        steps.append(
+            {
+                'name': 'youtrack_channel_poc',
+                'exit_code': int(poc_exit),
+                'ok': poc_exit == 0,
+                'output_json': poc_output,
+            }
+        )
+        if poc_exit != 0 and not bool(args.continue_on_failure):
+            return _finalize_and_exit(root=root, args=args, steps=steps)
+
+        mirror_output = 'var/artifacts/work_tracking/state_mirror.cutover.json'
+        mirror_exit = state_mirror._run(  # noqa: SLF001
+            SimpleNamespace(
+                source_provider=source_provider,
+                target_provider=target_provider,
+                apply=bool(getattr(args, 'mirror_apply', False)),
+                prune_stale=bool(getattr(args, 'mirror_prune_stale', False)),
+                env_file=str(args.env_file),
+                no_env_file=bool(args.no_env_file),
+                report_json=mirror_output,
+                use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
+                owner='work-tracking-cutover-bundle',
+            )
+        )
+        mirror_payload = _read_json(root / mirror_output)
+        mirror_metrics = mirror_payload.get('metrics')
+        if not isinstance(mirror_metrics, dict):
+            mirror_metrics = {}
+        mirror_action_counts = mirror_metrics.get('action_counts')
+        if not isinstance(mirror_action_counts, dict):
+            mirror_action_counts = {}
+        steps.append(
+            {
+                'name': 'state_mirror',
+                'exit_code': int(mirror_exit),
+                'ok': mirror_exit == 0,
+                'output_json': mirror_output,
+                'planned_actions': _safe_int(mirror_metrics.get('planned_actions'), default=0),
+                'failed_actions': _safe_int(mirror_metrics.get('failed_actions'), default=0),
+                'state_error_count': _safe_int(mirror_metrics.get('state_error_count'), default=0),
+                'action_counts': mirror_action_counts,
+                'apply_mode': bool(getattr(args, 'mirror_apply', False)),
+                'prune_stale': bool(getattr(args, 'mirror_prune_stale', False)),
+                'status': 'pass' if int(mirror_exit) == 0 else 'blocked',
+            }
+        )
+        if mirror_exit != 0 and not bool(args.continue_on_failure):
+            return _finalize_and_exit(root=root, args=args, steps=steps)
+
+        reconcile_output = 'var/artifacts/work_tracking/dual_track_reconcile.cutover.json'
+        reconcile_exit = reconcile._run(  # noqa: SLF001
+            SimpleNamespace(
+                source_provider=source_provider,
+                target_provider=target_provider,
+                max_diffs=200,
+                exit_on_drift=True,
+                output_json=reconcile_output,
+                env_file=str(args.env_file),
+                no_env_file=bool(args.no_env_file),
+                use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
+            )
+        )
+        reconcile_payload = _read_json(root / reconcile_output)
+        reconcile_summary = reconcile_payload.get('summary')
+        if not isinstance(reconcile_summary, dict):
+            reconcile_summary = {}
+        drift_count = _safe_int(reconcile_summary.get('drift_count'), default=0)
+        errors = reconcile_summary.get('errors')
+        errors_list = errors if isinstance(errors, list) else []
+        drift_only_failure = int(reconcile_exit) != 0 and not errors_list and int(drift_count) > 0
+        reconcile_ok = bool(reconcile_exit == 0) or (
+            bool(args.allow_reconcile_drift) and drift_only_failure
+        )
+        steps.append(
+            {
+                'name': 'dual_track_reconcile',
+                'exit_code': int(reconcile_exit),
+                'ok': bool(reconcile_ok),
+                'output_json': reconcile_output,
+                'drift_count': int(drift_count),
+                'drift_allowed': bool(args.allow_reconcile_drift),
+                'drift_only_failure': bool(drift_only_failure),
+                'errors': list(errors_list),
+                'status': 'pass_with_drift'
+                if bool(reconcile_ok) and bool(drift_only_failure)
+                else ('pass' if bool(reconcile_ok) else 'blocked'),
+            }
+        )
 
     return _finalize_and_exit(root=root, args=args, steps=steps)
+
+
+def _run_provider_acceptance_step(
+    *,
+    root: Path,
+    args: SimpleNamespace,
+    role: str,
+    provider: str,
+    allow_adapter_mode: bool,
+    enforce_mcp_profile: bool,
+    steps: List[Dict[str, object]],
+) -> None:
+    """Run one provider acceptance gate and persist its report payload."""
+    output_json = 'var/artifacts/work_tracking/provider_acceptance.{0}.cutover.json'.format(role)
+    mcp_profile = str(args.profile) if enforce_mcp_profile else None
+    provider_args = SimpleNamespace(
+        provider=provider,
+        require_ready=bool(args.strict_readiness),
+        enforce_single_master=True,
+        allow_adapter_mode=bool(allow_adapter_mode),
+        mcp_profile=mcp_profile,
+        json_output=False,
+    )
+    exit_code = provider_check._run(provider_args)  # noqa: SLF001
+    payload = provider_check.resolve_control_plane_lock_status(
+        provider,
+        allow_adapter_mode=bool(allow_adapter_mode),
+        enforce_single_master=True,
+    )
+    payload.update(
+        {
+            'role': role,
+            'provider': provider,
+            'mcp_profile': mcp_profile or '',
+            'require_ready': bool(args.strict_readiness),
+            'allow_adapter_mode': bool(allow_adapter_mode),
+            'exit_code': int(exit_code),
+        }
+    )
+    output_path = root / output_json
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    )
+    steps.append(
+        {
+            'name': 'provider_acceptance_{0}'.format(role),
+            'role': role,
+            'provider': provider,
+            'exit_code': int(exit_code),
+            'ok': int(exit_code) == 0,
+            'output_json': output_json,
+            'status': 'pass' if int(exit_code) == 0 else 'blocked',
+        }
+    )
+
+
+def _should_stop(*, steps: List[Dict[str, object]], continue_on_failure: bool) -> bool:
+    """Return whether execution should stop after latest step result."""
+    if continue_on_failure:
+        return False
+    if not steps:
+        return False
+    return not bool(steps[-1].get('ok'))
 
 
 def _finalize_and_exit(*, root: Path, args: SimpleNamespace, steps: List[Dict[str, object]]) -> int:
@@ -256,6 +420,8 @@ def _finalize_and_exit(*, root: Path, args: SimpleNamespace, steps: List[Dict[st
         'target_provider': str(args.target_provider),
         'strict_readiness': bool(args.strict_readiness),
         'allow_reconcile_drift': bool(args.allow_reconcile_drift),
+        'mirror_apply': bool(getattr(args, 'mirror_apply', False)),
+        'mirror_prune_stale': bool(getattr(args, 'mirror_prune_stale', False)),
         'check_live': bool(args.check_live),
         'continue_on_failure': bool(args.continue_on_failure),
         'use_mcp_auth_token_fallback': bool(args.use_mcp_auth_token_fallback),
@@ -269,7 +435,9 @@ def _finalize_and_exit(*, root: Path, args: SimpleNamespace, steps: List[Dict[st
     }
     output_path = root / str(args.output_json)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    output_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    )
     emit_line(
         'Cutover dry-run: status={0} failed={1} output={2}'.format(
             payload['summary']['status'],

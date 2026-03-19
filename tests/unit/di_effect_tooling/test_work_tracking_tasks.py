@@ -102,6 +102,8 @@ def test_load_work_item_state_for_gitlab_captures_adapter_error(monkeypatch):
     rows, meta = tasks.load_work_item_state('gitlab')
     assert rows == {}
     assert 'state_error' in meta
+    assert meta['state_error_provider'] == 'gitlab'
+    assert meta['state_error_category'] == 'missing_env'
 
 
 def test_load_work_item_state_for_youtrack_captures_adapter_error(monkeypatch):
@@ -112,6 +114,21 @@ def test_load_work_item_state_for_youtrack_captures_adapter_error(monkeypatch):
     rows, meta = tasks.load_work_item_state('youtrack')
     assert rows == {}
     assert 'state_error' in meta
+    assert meta['state_error_provider'] == 'youtrack'
+    assert meta['state_error_category'] == 'missing_env'
+
+
+def test_state_error_metadata_classifies_permission_http_status():
+    meta = tasks._state_error_metadata(  # noqa: SLF001
+        RuntimeError(
+            'GitLab task adapter request failed: method=GET path=issues '
+            'status=403 detail={"message":"403 Forbidden"}'
+        ),
+        provider='gitlab',
+    )
+    assert meta['state_error_provider'] == 'gitlab'
+    assert meta['state_error_status'] == 403
+    assert meta['state_error_category'] == 'permission'
 
 
 def test_create_work_item_dispatches_to_control_plane(monkeypatch):

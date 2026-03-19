@@ -27,7 +27,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_RUNTIME_ALLOWED_PROVIDERS = ('control_plane', 'gitlab', 'noop')
+_RUNTIME_ALLOWED_PROVIDERS = ('control_plane', 'gitlab', 'youtrack', 'noop')
 _RUNTIME_FALLBACK_PROVIDER = 'noop'
 
 _RUNTIME_CAPABILITIES = {
@@ -39,6 +39,13 @@ _RUNTIME_CAPABILITIES = {
         'events_supported': True,
     },
     'gitlab': {
+        'init_supported': True,
+        'execution_supported': True,
+        'commit_supported': True,
+        'task_bootstrap_supported': False,
+        'events_supported': False,
+    },
+    'youtrack': {
         'init_supported': True,
         'execution_supported': True,
         'commit_supported': True,

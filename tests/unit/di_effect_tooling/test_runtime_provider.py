@@ -31,13 +31,12 @@ def test_resolve_runtime_provider_native_for_gitlab_provider():
     assert payload['forced_override'] is False
 
 
-def test_resolve_runtime_provider_fallbacks_to_noop_for_non_native_work_provider():
+def test_resolve_runtime_provider_native_for_youtrack_provider():
     payload = resolve_runtime_provider('youtrack')
-    assert payload['runtime_provider'] == 'noop'
-    assert payload['native'] is False
-    assert payload['strategy'] == 'noop-fallback'
+    assert payload['runtime_provider'] == 'youtrack'
+    assert payload['native'] is True
+    assert payload['strategy'] == 'provider-native'
     assert payload['forced_override'] is False
-    assert payload['fallback_runtime_provider'] == 'noop'
 
 
 def test_resolve_runtime_provider_accepts_explicit_override():
@@ -58,7 +57,7 @@ def test_resolve_runtime_provider_accepts_noop_override():
 
 def test_resolve_runtime_provider_rejects_unknown_override():
     with pytest.raises(ConfigError, match='Unsupported runtime provider'):
-        resolve_runtime_provider('gitlab', runtime_provider='youtrack')
+        resolve_runtime_provider('gitlab', runtime_provider='unsupported-provider')
 
 
 def test_runtime_provider_capabilities_for_control_plane():
@@ -74,6 +73,16 @@ def test_runtime_provider_capabilities_for_control_plane():
 def test_runtime_provider_capabilities_for_gitlab():
     payload = runtime_provider_capabilities('gitlab')
     assert payload['runtime_provider'] == 'gitlab'
+    assert payload['init_supported'] is True
+    assert payload['execution_supported'] is True
+    assert payload['commit_supported'] is True
+    assert payload['task_bootstrap_supported'] is False
+    assert payload['events_supported'] is False
+
+
+def test_runtime_provider_capabilities_for_youtrack():
+    payload = runtime_provider_capabilities('youtrack')
+    assert payload['runtime_provider'] == 'youtrack'
     assert payload['init_supported'] is True
     assert payload['execution_supported'] is True
     assert payload['commit_supported'] is True

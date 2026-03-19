@@ -171,3 +171,36 @@ def test_run_apply_uses_env_overlay_for_operations(tmp_path, monkeypatch):
     assert captured['overlay_present'] is True
     report = tmp_path / Path(args.report_json)
     assert report.is_file()
+
+
+def test_run_fails_when_source_or_target_state_loading_has_errors(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_work_tracking_state_mirror, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_work_tracking_state_mirror, 'resolve_work_provider_name', str)
+    monkeypatch.setattr(
+        run_work_tracking_state_mirror, '_resolve_env_overlay', lambda **_kwargs: {}
+    )
+
+    def _fake_load_state(provider):  # noqa: ANN001
+        if provider == 'youtrack':
+            return ({}, {'state_error': 'YouTrack env missing'})
+        return ({}, {'state_error': 'GitLab env missing'})
+
+    monkeypatch.setattr(run_work_tracking_state_mirror, 'load_work_item_state', _fake_load_state)
+    args = SimpleNamespace(
+        source_provider='youtrack',
+        target_provider='gitlab',
+        apply=False,
+        prune_stale=False,
+        env_file='.config/env/tools/.env.tools.local',
+        no_env_file=True,
+        report_json='var/artifacts/work_tracking/state_mirror.error.json',
+        use_mcp_auth_token_fallback=True,
+        owner='mirror-bot',
+    )
+    exit_code = run_work_tracking_state_mirror._run(args)  # noqa: SLF001
+
+    assert exit_code == 1
+    report = tmp_path / Path(args.report_json)
+    payload = report.read_text(encoding='utf-8')
+    assert 'source provider state load failed' in payload
+    assert 'target provider state load failed' in payload

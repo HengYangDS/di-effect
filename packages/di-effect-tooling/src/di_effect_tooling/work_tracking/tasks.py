@@ -91,6 +91,12 @@ _YOUTRACK_TYPE_PREFIX = 'type-'
 _YOUTRACK_PRIORITY_PREFIX = 'priority-'
 _YOUTRACK_TASK_ID_PREFIX = 'task-id-'
 _YOUTRACK_MARKER_RE = re.compile(r'di-effect-work-item:([A-Za-z0-9._:-]{1,128})')
+_STATE_ERROR_STATUS_RE = re.compile(r'status=(\d{3})')
+_HTTP_STATUS_UNAUTHORIZED = 401
+_HTTP_STATUS_FORBIDDEN = 403
+_HTTP_STATUS_NOT_FOUND = 404
+_HTTP_STATUS_SERVER_MIN = 500
+_HTTP_STATUS_SERVER_MAX = 600
 
 _PLACEHOLDER_ENV_TOKENS = (
     '__SET_ME__',
@@ -346,7 +352,7 @@ def _load_gitlab_state_impl() -> Tuple[Dict[str, Dict], Dict[str, object]]:
         client = _make_gitlab_client()
         return client.load_task_state()
     except (ConfigError, RuntimeError) as exc:
-        return {}, {'state_error': str(exc)}
+        return {}, _state_error_metadata(exc, provider='gitlab')
 
 
 def _run_gitlab_task_add_impl(payload: SimpleNamespace) -> int:
@@ -602,7 +608,7 @@ def _load_youtrack_state_impl() -> Tuple[Dict[str, Dict], Dict[str, object]]:
         client = _make_youtrack_client()
         return client.load_task_state()
     except (ConfigError, RuntimeError) as exc:
-        return {}, {'state_error': str(exc)}
+        return {}, _state_error_metadata(exc, provider='youtrack')
 
 
 def _run_youtrack_task_add_impl(payload: SimpleNamespace) -> int:
@@ -1354,6 +1360,78 @@ def _looks_like_placeholder(raw: str) -> bool:
     if not token:
         return True
     return any(marker in token for marker in _PLACEHOLDER_ENV_TOKENS)
+
+
+def _state_error_metadata(exc: Exception, *, provider: str) -> Dict[str, object]:
+    """Build one structured state-load error payload.
+
+    Args:
+        exc (Exception): Raised adapter exception.
+        provider (str): Provider token.
+
+    Returns:
+        Dict[str, object]: Structured state-load error payload.
+    """
+    message = str(exc)
+    status = _extract_error_status(message)
+    return {
+        'state_error': message,
+        'state_error_provider': str(provider).strip().lower(),
+        'state_error_status': status,
+        'state_error_category': _classify_state_error(message, status=status),
+    }
+
+
+def _extract_error_status(message: str) -> Optional[int]:
+    """Extract HTTP status code from adapter error text when available.
+
+    Args:
+        message (str): Adapter error text.
+
+    Returns:
+        Optional[int]: Parsed HTTP status code when found.
+    """
+    match = _STATE_ERROR_STATUS_RE.search(str(message or ''))
+    if not match:
+        return None
+    try:
+        return int(match.group(1))
+    except ValueError:
+        return None
+
+
+def _classify_state_error(  # noqa: PLR0911
+    message: str,
+    *,
+    status: Optional[int],
+) -> str:
+    """Classify one adapter state-load error into a stable category token.
+
+    Args:
+        message (str): Adapter error text.
+        status (Optional[int]): Parsed HTTP status code when available.
+
+    Returns:
+        str: Stable error category token.
+    """
+    text = str(message or '').strip().lower()
+    if status == _HTTP_STATUS_UNAUTHORIZED:
+        return 'auth'
+    if status == _HTTP_STATUS_FORBIDDEN:
+        return 'permission'
+    if status == _HTTP_STATUS_NOT_FOUND:
+        return 'not_found'
+    if isinstance(status, int) and _HTTP_STATUS_SERVER_MIN <= status < _HTTP_STATUS_SERVER_MAX:
+        return 'provider_server'
+    if 'not valid json' in text:
+        return 'schema'
+    if 'timed out' in text or 'temporary failure' in text or 'name or service not known' in text:
+        return 'network'
+    if 'reason=' in text:
+        return 'network'
+    if 'missing env' in text or ('missing' in text and 'environment' in text):
+        return 'missing_env'
+    return 'unknown'
 
 
 def _safe_positive_int(raw: object, *, default: int) -> int:
