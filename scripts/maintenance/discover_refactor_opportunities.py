@@ -1138,7 +1138,7 @@ def _extract_issue_path(issue: str) -> Optional[str]:
 
 
 def _priority_from_score(*, score: int, destructive: bool) -> int:
-    """Map score to DECP priority scale 0..5."""
+    """Map score to control-plane priority scale 0..5."""
     if destructive and score >= 35:
         return 4
     if score >= 45:

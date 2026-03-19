@@ -9,10 +9,10 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 Migration note (2026-03-17):
 
-1. Some script surfaces still contain DECP-oriented naming from legacy phases.
+1. Some script surfaces still contain legacy control-plane naming from transitional phases.
 1. Target-state contract is local-first decoupling with provider-agnostic control-plane ports.
 1. During migration, prefer provider-neutral wording and route new automation through adapter ports
-   rather than direct DECP task APIs.
+   rather than direct legacy task APIs.
 1. Authority references:
    `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md` and
    `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`.

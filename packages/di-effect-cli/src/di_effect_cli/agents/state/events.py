@@ -1,4 +1,4 @@
-"""control-plane event storage.
+"""Control-plane event storage.
 
 Responsibility: Append and load control-plane events from the shared log.
 Usage: Call append_event() to persist events and load_events() to read history.
@@ -83,7 +83,10 @@ def _normalize_event(event: Dict) -> Dict:
     normalized['ts'] = timestamp
     normalized.setdefault('event_id', uuid.uuid4().hex)
     normalized.setdefault('trace_id', _resolve_trace_id(normalized, timestamp))
-    normalized.setdefault('policy_profile', os.environ.get('DECP_POLICY_PROFILE', '').strip())
+    normalized.setdefault(
+        'policy_profile',
+        os.environ.get('DI_EFFECT_AGENTIC_POLICY_PROFILE', '').strip(),
+    )
     if not normalized.get('result'):
         normalized['result'] = 'ok'
     actor = normalized.get('actor')
@@ -100,7 +103,7 @@ def _normalize_event(event: Dict) -> Dict:
         'kind': actor_kind,
         'id': actor_id,
     }
-    evidence_tag = os.environ.get('DECP_EVIDENCE_TAG', '').strip()
+    evidence_tag = os.environ.get('DI_EFFECT_AGENTIC_EVIDENCE_TAG', '').strip()
     if evidence_tag and 'evidence_tag' not in normalized:
         normalized['evidence_tag'] = evidence_tag
     payload = normalized.get('payload')
@@ -126,11 +129,11 @@ def _resolve_trace_id(event: Dict, timestamp: str) -> str:
     event_trace = str(event.get('trace_id') or '').strip()
     if event_trace:
         return event_trace
-    env_trace = os.environ.get('DECP_TRACE_ID', '').strip()
+    env_trace = os.environ.get('DI_EFFECT_AGENTIC_TRACE_ID', '').strip()
     if env_trace:
         return env_trace
     compact = timestamp.replace('-', '').replace(':', '').replace('T', '_').replace('Z', '')
-    return 'decp-{0}'.format(compact)
+    return 'agentic-{0}'.format(compact)
 
 
 def _normalize_loaded_event(event: Dict) -> Dict:

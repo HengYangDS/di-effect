@@ -38,19 +38,19 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-OPEN_SPEC_ROOTS = ("specs", "changes", "decisions")
-OPEN_SPEC_BUCKETS = ("active", "archive")
-OPEN_SPEC_CONTROL_NAMES = {"README.md", "template.md"}
+OPEN_SPEC_ROOTS = ('specs', 'changes', 'decisions')
+OPEN_SPEC_BUCKETS = ('active', 'archive')
+OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
 
-_FRONT_MATTER_KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$")
+_FRONT_MATTER_KEY_RE = re.compile(r'^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$')
 
 _DEFAULTS = SimpleNamespace(
-    output_json=Path("var/artifacts/agentic/visualizer/dashboard.json"),
-    output_html=Path("var/artifacts/agentic/visualizer/index.html"),
-    agents_events=Path("var/tools/agents/events.log"),
-    evidence_root=Path("var/evidence"),
-    workflow_summary_name="agentic-workflow-summary.json",
-    speckitty_workspace=Path("var/tools/speckitty-dashboard"),
+    output_json=Path('var/artifacts/agentic/visualizer/dashboard.json'),
+    output_html=Path('var/artifacts/agentic/visualizer/index.html'),
+    agents_events=Path('var/tools/agents/events.log'),
+    evidence_root=Path('var/evidence'),
+    workflow_summary_name='agentic-workflow-summary.json',
+    speckitty_workspace=Path('var/tools/speckitty-dashboard'),
     max_docs=200,
     max_tasks=200,
     max_features=200,
@@ -62,7 +62,9 @@ _DEFAULTS = SimpleNamespace(
 # CLI
 # ============================================================================
 
-app = typer.Typer(help="Generate read-only agentic visual dashboard artifacts.", add_completion=False)
+app = typer.Typer(
+    help='Generate read-only agentic visual dashboard artifacts.', add_completion=False
+)
 
 
 @app.command()
@@ -70,63 +72,63 @@ def run(
     ctx: typer.Context,
     output_json: Path = typer.Option(  # noqa: B008
         _DEFAULTS.output_json,
-        "--output-json",
-        help="Dashboard JSON output path.",
+        '--output-json',
+        help='Dashboard JSON output path.',
     ),
     output_html: Path = typer.Option(  # noqa: B008
         _DEFAULTS.output_html,
-        "--output-html",
-        help="Dashboard HTML output path.",
+        '--output-html',
+        help='Dashboard HTML output path.',
     ),
     agents_events: Path = typer.Option(  # noqa: B008
         _DEFAULTS.agents_events,
-        "--agents-events",
-        help="Runtime events JSONL path (legacy DECP events supported).",
+        '--agents-events',
+        help='Runtime events JSONL path (legacy control-plane events supported).',
     ),
     evidence_root: Path = typer.Option(  # noqa: B008
         _DEFAULTS.evidence_root,
-        "--evidence-root",
-        help="Evidence root used for workflow summary discovery.",
+        '--evidence-root',
+        help='Evidence root used for workflow summary discovery.',
     ),
     workflow_summary_name: str = typer.Option(  # noqa: B008
         _DEFAULTS.workflow_summary_name,
-        "--workflow-summary-name",
-        help="Workflow summary filename to discover under evidence root.",
+        '--workflow-summary-name',
+        help='Workflow summary filename to discover under evidence root.',
     ),
     speckitty_workspace: Path = typer.Option(  # noqa: B008
         _DEFAULTS.speckitty_workspace,
-        "--speckitty-workspace",
-        help="Feature-workspace root (legacy speckitty layout compatible).",
+        '--speckitty-workspace',
+        help='Feature-workspace root (legacy speckitty layout compatible).',
     ),
     max_docs: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_docs,
-        "--max-docs",
+        '--max-docs',
         min=1,
-        help="Maximum OpenSpec docs to include.",
+        help='Maximum OpenSpec docs to include.',
     ),
     max_tasks: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_tasks,
-        "--max-tasks",
+        '--max-tasks',
         min=1,
-        help="Maximum runtime-projected tasks to include.",
+        help='Maximum runtime-projected tasks to include.',
     ),
     max_features: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_features,
-        "--max-features",
+        '--max-features',
         min=1,
-        help="Maximum feature-workspace entries to include.",
+        help='Maximum feature-workspace entries to include.',
     ),
     max_recent_events: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_recent_events,
-        "--max-recent-events",
+        '--max-recent-events',
         min=1,
-        help="Maximum recent runtime events to include.",
+        help='Maximum recent runtime events to include.',
     ),
     max_workflow_summaries: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_workflow_summaries,
-        "--max-workflow-summaries",
+        '--max-workflow-summaries',
         min=1,
-        help="Maximum workflow summaries to include.",
+        help='Maximum workflow summaries to include.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -172,7 +174,7 @@ def _load_json(path: Path) -> Dict[str, object]:
     if not path.exists():
         return {}
     try:
-        payload = json.loads(read_text(path, encoding="utf-8", errors="replace"))
+        payload = json.loads(read_text(path, encoding='utf-8', errors='replace'))
     except (OSError, json.JSONDecodeError):
         return {}
     return payload if isinstance(payload, dict) else {}
@@ -183,7 +185,7 @@ def _load_events(path: Path) -> List[Dict[str, object]]:
     if not path.exists():
         return []
     rows: List[Dict[str, object]] = []
-    for raw_line in read_text(path, encoding="utf-8", errors="replace").splitlines():
+    for raw_line in read_text(path, encoding='utf-8', errors='replace').splitlines():
         line = raw_line.strip()
         if not line:
             continue
@@ -196,11 +198,11 @@ def _load_events(path: Path) -> List[Dict[str, object]]:
     return rows
 
 
-def _event_field(event: Dict[str, object], key: str, default: str = "") -> str:
+def _event_field(event: Dict[str, object], key: str, default: str = '') -> str:
     """Return event field from top-level or payload map."""
     value = event.get(key)
     if value is None:
-        payload = event.get("payload")
+        payload = event.get('payload')
         if isinstance(payload, dict):
             value = payload.get(key)
     if value is None:
@@ -219,15 +221,15 @@ def _event_int(event: Dict[str, object], key: str, default: int = 0) -> int:
 
 def _parse_front_matter(text: str) -> Dict[str, str]:
     """Parse YAML-like front matter into a flat string map."""
-    source = text.lstrip("\ufeff")
+    source = text.lstrip('\ufeff')
     lines = source.splitlines()
-    if not lines or lines[0].strip() != "---":
+    if not lines or lines[0].strip() != '---':
         return {}
     parsed: Dict[str, str] = {}
     for line in lines[1:]:
-        if line.strip() == "---":
+        if line.strip() == '---':
             break
-        if not line or line.startswith((" ", "\t")):
+        if not line or line.startswith((' ', '\t')):
             continue
         match = _FRONT_MATTER_KEY_RE.match(line)
         if match is None:
@@ -245,7 +247,7 @@ def _discover_open_spec_docs(root: Path) -> List[Path]:
             bucket_dir = root / domain / bucket
             if not bucket_dir.is_dir():
                 continue
-            for path in sorted(bucket_dir.rglob("*.md")):
+            for path in sorted(bucket_dir.rglob('*.md')):
                 if path.name in OPEN_SPEC_CONTROL_NAMES:
                     continue
                 docs.append(path)
@@ -261,37 +263,37 @@ def _build_open_spec_payload(root: Path, *, max_docs: int) -> Dict[str, object]:
 
     for path in docs:
         rel = path.relative_to(root).as_posix()
-        domain = rel.split("/")[0]
-        bucket = rel.split("/")[1] if "/" in rel else "unknown"
-        bucket_key = "{0}/{1}".format(domain, bucket)
+        domain = rel.split('/')[0]
+        bucket = rel.split('/')[1] if '/' in rel else 'unknown'
+        bucket_key = '{0}/{1}'.format(domain, bucket)
         bucket_counts[bucket_key] = bucket_counts.get(bucket_key, 0) + 1
 
-        front_matter = _parse_front_matter(read_text(path, encoding="utf-8", errors="replace"))
-        status = front_matter.get("status", "unknown").strip().lower() or "unknown"
+        front_matter = _parse_front_matter(read_text(path, encoding='utf-8', errors='replace'))
+        status = front_matter.get('status', 'unknown').strip().lower() or 'unknown'
         status_counts[status] = status_counts.get(status, 0) + 1
 
         if len(rows) >= max_docs:
             continue
         rows.append(
             {
-                "path": rel,
-                "kind": domain,
-                "bucket": bucket,
-                "id": front_matter.get("id", ""),
-                "status": status,
-                "owner": front_matter.get("owner", ""),
-                "date": front_matter.get("date", ""),
-                "summary": front_matter.get("summary", ""),
+                'path': rel,
+                'kind': domain,
+                'bucket': bucket,
+                'id': front_matter.get('id', ''),
+                'status': status,
+                'owner': front_matter.get('owner', ''),
+                'date': front_matter.get('date', ''),
+                'summary': front_matter.get('summary', ''),
             }
         )
 
     return {
-        "totals": {
-            "documents": len(docs),
-            "status_counts": dict(sorted(status_counts.items())),
-            "bucket_counts": dict(sorted(bucket_counts.items())),
+        'totals': {
+            'documents': len(docs),
+            'status_counts': dict(sorted(status_counts.items())),
+            'bucket_counts': dict(sorted(bucket_counts.items())),
         },
-        "documents": rows,
+        'documents': rows,
     }
 
 
@@ -299,47 +301,47 @@ def _build_task_state(events: Sequence[Dict[str, object]]) -> Dict[str, Dict[str
     """Project task state from runtime event history."""
     tasks: Dict[str, Dict[str, object]] = {}
     for event in events:
-        event_type = _event_field(event, "type")
-        task_id = _event_field(event, "task_id")
+        event_type = _event_field(event, 'type')
+        task_id = _event_field(event, 'task_id')
         if not task_id:
             continue
-        if event_type not in ("task.add", "task.update", "task.move", "claim", "release"):
+        if event_type not in ('task.add', 'task.update', 'task.move', 'claim', 'release'):
             continue
 
         task = tasks.get(task_id)
         if task is None:
             task = {
-                "id": task_id,
-                "title": "UNDEFINED",
-                "status": "next",
-                "owner": "",
-                "priority": 0,
-                "scope": "",
-                "goal": "",
-                "updated": "",
-                "last_agent": "",
+                'id': task_id,
+                'title': 'UNDEFINED',
+                'status': 'next',
+                'owner': '',
+                'priority': 0,
+                'scope': '',
+                'goal': '',
+                'updated': '',
+                'last_agent': '',
             }
 
-        title = _event_field(event, "title")
+        title = _event_field(event, 'title')
         if title:
-            task["title"] = title
-        status = _event_field(event, "status")
-        if event_type == "claim":
-            status = "now"
+            task['title'] = title
+        status = _event_field(event, 'status')
+        if event_type == 'claim':
+            status = 'now'
         if status:
-            task["status"] = status
-        owner = _event_field(event, "owner")
+            task['status'] = status
+        owner = _event_field(event, 'owner')
         if owner:
-            task["owner"] = owner
-        scope = _event_field(event, "scope")
+            task['owner'] = owner
+        scope = _event_field(event, 'scope')
         if scope:
-            task["scope"] = scope
-        goal = _event_field(event, "goal")
+            task['scope'] = scope
+        goal = _event_field(event, 'goal')
         if goal:
-            task["goal"] = goal
-        task["priority"] = _event_int(event, "priority", default=int(task.get("priority") or 0))
-        task["updated"] = _event_field(event, "ts") or str(task.get("updated") or "")
-        task["last_agent"] = _event_field(event, "agent") or str(task.get("last_agent") or "")
+            task['goal'] = goal
+        task['priority'] = _event_int(event, 'priority', default=int(task.get('priority') or 0))
+        task['updated'] = _event_field(event, 'ts') or str(task.get('updated') or '')
+        task['last_agent'] = _event_field(event, 'agent') or str(task.get('last_agent') or '')
         tasks[task_id] = task
     return tasks
 
@@ -348,7 +350,7 @@ def _status_counts(tasks: Iterable[Dict[str, object]]) -> Dict[str, int]:
     """Build task status counts."""
     counts: Dict[str, int] = {}
     for task in tasks:
-        status = str(task.get("status") or "unknown").strip().lower() or "unknown"
+        status = str(task.get('status') or 'unknown').strip().lower() or 'unknown'
         counts[status] = counts.get(status, 0) + 1
     return dict(sorted(counts.items()))
 
@@ -374,14 +376,14 @@ def _discover_workflow_summaries(
             continue
         rows.append(
             {
-                "path": path.as_posix(),
-                "started_at": str(payload.get("started_at") or ""),
-                "finished_at": str(payload.get("finished_at") or ""),
-                "profile": str(payload.get("profile") or ""),
-                "work_provider": str(payload.get("work_provider") or ""),
-                "enforce_mcp_gates": bool(payload.get("enforce_mcp_gates")),
-                "steps": len(payload.get("steps") or [])
-                if isinstance(payload.get("steps"), list)
+                'path': path.as_posix(),
+                'started_at': str(payload.get('started_at') or ''),
+                'finished_at': str(payload.get('finished_at') or ''),
+                'profile': str(payload.get('profile') or ''),
+                'work_provider': str(payload.get('work_provider') or ''),
+                'enforce_mcp_gates': bool(payload.get('enforce_mcp_gates')),
+                'steps': len(payload.get('steps') or [])
+                if isinstance(payload.get('steps'), list)
                 else 0,
             }
         )
@@ -403,9 +405,9 @@ def _build_taskmaster_payload(
     tasks = list(task_map.values())
     tasks.sort(
         key=lambda row: (
-            str(row.get("status") or ""),
-            -int(row.get("priority") or 0),
-            str(row.get("id") or ""),
+            str(row.get('status') or ''),
+            -int(row.get('priority') or 0),
+            str(row.get('id') or ''),
         )
     )
 
@@ -413,11 +415,11 @@ def _build_taskmaster_payload(
     for event in events[-max_recent_events:]:
         recent_events.append(
             {
-                "ts": _event_field(event, "ts"),
-                "type": _event_field(event, "type"),
-                "task_id": _event_field(event, "task_id"),
-                "status": _event_field(event, "status"),
-                "agent": _event_field(event, "agent"),
+                'ts': _event_field(event, 'ts'),
+                'type': _event_field(event, 'type'),
+                'task_id': _event_field(event, 'task_id'),
+                'status': _event_field(event, 'status'),
+                'agent': _event_field(event, 'agent'),
             }
         )
 
@@ -427,16 +429,16 @@ def _build_taskmaster_payload(
         max_summaries=max_workflow_summaries,
     )
     return {
-        "events_path": events_path.as_posix(),
-        "totals": {
-            "events": len(events),
-            "tasks": len(tasks),
-            "status_counts": _status_counts(tasks),
-            "workflow_summaries": len(summaries),
+        'events_path': events_path.as_posix(),
+        'totals': {
+            'events': len(events),
+            'tasks': len(tasks),
+            'status_counts': _status_counts(tasks),
+            'workflow_summaries': len(summaries),
         },
-        "tasks": tasks[:max_tasks],
-        "recent_events": recent_events,
-        "workflow_summaries": summaries,
+        'tasks': tasks[:max_tasks],
+        'recent_events': recent_events,
+        'workflow_summaries': summaries,
     }
 
 
@@ -444,20 +446,20 @@ def _discover_speckitty_feature_roots(root: Path, workspace: Path) -> List[Path]
     """Discover feature roots from planning and workspace trees."""
     roots: List[Path] = []
     candidates = [
-        root / "kitty-specs",
-        workspace / "kitty-specs",
+        root / 'kitty-specs',
+        workspace / 'kitty-specs',
     ]
     for candidate in candidates:
         if candidate.is_dir():
             roots.append(candidate)
 
-    for worktrees_dir in (root / ".worktrees", workspace / ".worktrees"):
+    for worktrees_dir in (root / '.worktrees', workspace / '.worktrees'):
         if not worktrees_dir.is_dir():
             continue
         for entry in sorted(worktrees_dir.iterdir()):
             if not entry.is_dir():
                 continue
-            nested = entry / "kitty-specs"
+            nested = entry / 'kitty-specs'
             if nested.is_dir():
                 roots.append(nested)
     unique = []
@@ -474,15 +476,17 @@ def _discover_speckitty_feature_roots(root: Path, workspace: Path) -> List[Path]
 def _feature_stage(spec_path: Path, plan_path: Path, tasks_path: Path) -> str:
     """Infer a lightweight feature stage from artifact presence."""
     if tasks_path.is_file():
-        return "tasks"
+        return 'tasks'
     if plan_path.is_file():
-        return "plan"
+        return 'plan'
     if spec_path.is_file():
-        return "spec"
-    return "unknown"
+        return 'spec'
+    return 'unknown'
 
 
-def _build_speckitty_payload(root: Path, *, workspace: Path, max_features: int) -> Dict[str, object]:
+def _build_speckitty_payload(
+    root: Path, *, workspace: Path, max_features: int
+) -> Dict[str, object]:
     """Build feature-workspace payload from repo/workspace roots."""
     feature_roots = _discover_speckitty_feature_roots(root, workspace)
     rows: List[Dict[str, object]] = []
@@ -493,32 +497,32 @@ def _build_speckitty_payload(root: Path, *, workspace: Path, max_features: int) 
         for feature_dir in sorted(feature_root.iterdir()):
             if not feature_dir.is_dir():
                 continue
-            spec_path = feature_dir / "spec.md"
-            plan_path = feature_dir / "plan.md"
-            tasks_path = feature_dir / "tasks.md"
+            spec_path = feature_dir / 'spec.md'
+            plan_path = feature_dir / 'plan.md'
+            tasks_path = feature_dir / 'tasks.md'
             stage = _feature_stage(spec_path, plan_path, tasks_path)
             stage_counts[stage] = stage_counts.get(stage, 0) + 1
             if len(rows) >= max_features:
                 continue
             rows.append(
                 {
-                    "feature_id": feature_dir.name,
-                    "path": feature_dir.as_posix(),
-                    "workspace_root": feature_root.parent.as_posix(),
-                    "has_spec": spec_path.is_file(),
-                    "has_plan": plan_path.is_file(),
-                    "has_tasks": tasks_path.is_file(),
-                    "stage": stage,
+                    'feature_id': feature_dir.name,
+                    'path': feature_dir.as_posix(),
+                    'workspace_root': feature_root.parent.as_posix(),
+                    'has_spec': spec_path.is_file(),
+                    'has_plan': plan_path.is_file(),
+                    'has_tasks': tasks_path.is_file(),
+                    'stage': stage,
                 }
             )
 
     return {
-        "roots_scanned": scanned_paths,
-        "totals": {
-            "features": sum(stage_counts.values()),
-            "stage_counts": dict(sorted(stage_counts.items())),
+        'roots_scanned': scanned_paths,
+        'totals': {
+            'features': sum(stage_counts.values()),
+            'stage_counts': dict(sorted(stage_counts.items())),
         },
-        "features": rows,
+        'features': rows,
     }
 
 
@@ -527,12 +531,12 @@ def _render_key_value_rows(mapping: Dict[str, object]) -> str:
     lines = []
     for key, value in mapping.items():
         lines.append(
-            "<tr><td>{0}</td><td>{1}</td></tr>".format(
+            '<tr><td>{0}</td><td>{1}</td></tr>'.format(
                 escape(str(key)),
                 escape(str(value)),
             )
         )
-    return "\n".join(lines)
+    return '\n'.join(lines)
 
 
 def _render_open_spec_rows(rows: Sequence[Dict[str, str]]) -> str:
@@ -540,15 +544,15 @@ def _render_open_spec_rows(rows: Sequence[Dict[str, str]]) -> str:
     rendered = []
     for row in rows:
         rendered.append(
-            "<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}</td></tr>".format(
-                escape(row.get("path", "")),
-                escape(row.get("status", "")),
-                escape(row.get("owner", "")),
-                escape(row.get("date", "")),
-                escape(row.get("summary", "")),
+            '<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}</td></tr>'.format(
+                escape(row.get('path', '')),
+                escape(row.get('status', '')),
+                escape(row.get('owner', '')),
+                escape(row.get('date', '')),
+                escape(row.get('summary', '')),
             )
         )
-    return "\n".join(rendered)
+    return '\n'.join(rendered)
 
 
 def _render_task_rows(rows: Sequence[Dict[str, object]]) -> str:
@@ -556,16 +560,16 @@ def _render_task_rows(rows: Sequence[Dict[str, object]]) -> str:
     rendered = []
     for row in rows:
         rendered.append(
-            "<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}</td><td>{5}</td></tr>".format(
-                escape(str(row.get("id") or "")),
-                escape(str(row.get("status") or "")),
-                escape(str(row.get("priority") or "")),
-                escape(str(row.get("owner") or "")),
-                escape(str(row.get("last_agent") or "")),
-                escape(str(row.get("title") or "")),
+            '<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}</td><td>{5}</td></tr>'.format(
+                escape(str(row.get('id') or '')),
+                escape(str(row.get('status') or '')),
+                escape(str(row.get('priority') or '')),
+                escape(str(row.get('owner') or '')),
+                escape(str(row.get('last_agent') or '')),
+                escape(str(row.get('title') or '')),
             )
         )
-    return "\n".join(rendered)
+    return '\n'.join(rendered)
 
 
 def _render_feature_rows(rows: Sequence[Dict[str, object]]) -> str:
@@ -573,112 +577,118 @@ def _render_feature_rows(rows: Sequence[Dict[str, object]]) -> str:
     rendered = []
     for row in rows:
         rendered.append(
-            "<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}</td><td>{5}</td></tr>".format(
-                escape(str(row.get("feature_id") or "")),
-                escape(str(row.get("stage") or "")),
-                "yes" if bool(row.get("has_spec")) else "no",
-                "yes" if bool(row.get("has_plan")) else "no",
-                "yes" if bool(row.get("has_tasks")) else "no",
-                escape(str(row.get("path") or "")),
+            '<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}</td><td>{5}</td></tr>'.format(
+                escape(str(row.get('feature_id') or '')),
+                escape(str(row.get('stage') or '')),
+                'yes' if bool(row.get('has_spec')) else 'no',
+                'yes' if bool(row.get('has_plan')) else 'no',
+                'yes' if bool(row.get('has_tasks')) else 'no',
+                escape(str(row.get('path') or '')),
             )
         )
-    return "\n".join(rendered)
+    return '\n'.join(rendered)
 
 
 def _render_html(payload: Dict[str, object]) -> str:
     """Render dashboard HTML."""
-    open_spec = payload.get("open_spec") if isinstance(payload.get("open_spec"), dict) else {}
-    taskmaster = payload.get("runtime_tasks") if isinstance(payload.get("runtime_tasks"), dict) else {}
+    open_spec = payload.get('open_spec') if isinstance(payload.get('open_spec'), dict) else {}
+    taskmaster = (
+        payload.get('runtime_tasks') if isinstance(payload.get('runtime_tasks'), dict) else {}
+    )
     if not taskmaster:
-        taskmaster = payload.get("taskmaster") if isinstance(payload.get("taskmaster"), dict) else {}
+        taskmaster = (
+            payload.get('taskmaster') if isinstance(payload.get('taskmaster'), dict) else {}
+        )
     speckitty = (
-        payload.get("feature_workspaces")
-        if isinstance(payload.get("feature_workspaces"), dict)
+        payload.get('feature_workspaces')
+        if isinstance(payload.get('feature_workspaces'), dict)
         else {}
     )
     if not speckitty:
-        speckitty = payload.get("speckitty") if isinstance(payload.get("speckitty"), dict) else {}
+        speckitty = payload.get('speckitty') if isinstance(payload.get('speckitty'), dict) else {}
 
-    open_spec_totals = open_spec.get("totals") if isinstance(open_spec.get("totals"), dict) else {}
-    taskmaster_totals = taskmaster.get("totals") if isinstance(taskmaster.get("totals"), dict) else {}
-    speckitty_totals = speckitty.get("totals") if isinstance(speckitty.get("totals"), dict) else {}
+    open_spec_totals = open_spec.get('totals') if isinstance(open_spec.get('totals'), dict) else {}
+    taskmaster_totals = (
+        taskmaster.get('totals') if isinstance(taskmaster.get('totals'), dict) else {}
+    )
+    speckitty_totals = speckitty.get('totals') if isinstance(speckitty.get('totals'), dict) else {}
 
     status_counts = (
-        open_spec_totals.get("status_counts")
-        if isinstance(open_spec_totals.get("status_counts"), dict)
+        open_spec_totals.get('status_counts')
+        if isinstance(open_spec_totals.get('status_counts'), dict)
         else {}
     )
     task_status_counts = (
-        taskmaster_totals.get("status_counts")
-        if isinstance(taskmaster_totals.get("status_counts"), dict)
+        taskmaster_totals.get('status_counts')
+        if isinstance(taskmaster_totals.get('status_counts'), dict)
         else {}
     )
     feature_stage_counts = (
-        speckitty_totals.get("stage_counts")
-        if isinstance(speckitty_totals.get("stage_counts"), dict)
+        speckitty_totals.get('stage_counts')
+        if isinstance(speckitty_totals.get('stage_counts'), dict)
         else {}
     )
 
     open_spec_rows = _render_open_spec_rows(
-        open_spec.get("documents") if isinstance(open_spec.get("documents"), list) else []
+        open_spec.get('documents') if isinstance(open_spec.get('documents'), list) else []
     )
     task_rows = _render_task_rows(
-        taskmaster.get("tasks") if isinstance(taskmaster.get("tasks"), list) else []
+        taskmaster.get('tasks') if isinstance(taskmaster.get('tasks'), list) else []
     )
     feature_rows = _render_feature_rows(
-        speckitty.get("features") if isinstance(speckitty.get("features"), list) else []
+        speckitty.get('features') if isinstance(speckitty.get('features'), list) else []
     )
 
     roots_scanned = (
-        speckitty.get("roots_scanned") if isinstance(speckitty.get("roots_scanned"), list) else []
+        speckitty.get('roots_scanned') if isinstance(speckitty.get('roots_scanned'), list) else []
     )
-    roots_html = "".join("<li>{0}</li>".format(escape(str(item))) for item in roots_scanned)
+    roots_html = ''.join('<li>{0}</li>'.format(escape(str(item))) for item in roots_scanned)
 
     return (
-        "<!doctype html>\n"
-        "<html lang=\"en\">\n"
-        "<head>\n"
-        "<meta charset=\"utf-8\" />\n"
-        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n"
-        "<title>Agentic Visual Dashboard</title>\n"
-        "<style>\n"
-        "body {{ font-family: \"Segoe UI\", Arial, sans-serif; margin: 24px; background: #f7fafc; color: #0f172a; }}\n"
-        "h1, h2 {{ margin: 0 0 12px; }}\n"
-        ".meta {{ margin: 0 0 20px; color: #334155; }}\n"
-        ".grid {{ display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 20px; }}\n"
-        ".card {{ background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }}\n"
-        "table {{ width: 100%; border-collapse: collapse; margin-top: 10px; background: #ffffff; }}\n"
-        "th, td {{ border: 1px solid #e2e8f0; padding: 8px; text-align: left; vertical-align: top; font-size: 13px; }}\n"
-        "th {{ background: #f1f5f9; }}\n"
-        "section {{ margin-bottom: 26px; }}\n"
-        ".muted {{ color: #475569; font-size: 13px; }}\n"
-        "ul {{ margin: 8px 0 0 18px; }}\n"
-        "</style>\n"
-        "</head>\n"
-        "<body>\n"
-        "<h1>Agentic Visual Dashboard (Read-only)</h1>\n"
-        "<p class=\"meta\">generated_at_utc: {0}</p>\n"
-        "<div class=\"grid\">\n"
-        "<div class=\"card\"><h2>OpenSpec</h2><p>documents: {1}</p><table><tbody>{2}</tbody></table></div>\n"
-        "<div class=\"card\"><h2>Runtime Tasks</h2><p>tasks: {3} | events: {4}</p><table><tbody>{5}</tbody></table></div>\n"
-        "<div class=\"card\"><h2>Feature Workspaces</h2><p>features: {6}</p><table><tbody>{7}</tbody></table></div>\n"
-        "</div>\n"
-        "<section><h2>OpenSpec Documents</h2><p class=\"muted\">This view is derived from specs/changes/decisions files only.</p>"
-        "<table><thead><tr><th>Path</th><th>Status</th><th>Owner</th><th>Date</th><th>Summary</th></tr></thead><tbody>{8}</tbody></table></section>\n"
-        "<section><h2>Runtime Task State</h2><p class=\"muted\">Projected from runtime events log (read-only; legacy DECP format compatible).</p>"
-        "<table><thead><tr><th>ID</th><th>Status</th><th>Priority</th><th>Owner</th><th>Last Agent</th><th>Title</th></tr></thead><tbody>{9}</tbody></table></section>\n"
-        "<section><h2>Feature Workspaces</h2><p class=\"muted\">Scanned roots:</p><ul>{10}</ul>"
-        "<table><thead><tr><th>Feature</th><th>Stage</th><th>Spec</th><th>Plan</th><th>Tasks</th><th>Path</th></tr></thead><tbody>{11}</tbody></table></section>\n"
-        "</body>\n"
-        "</html>\n"
+        '<!doctype html>\n'
+        '<html lang="en">\n'
+        '<head>\n'
+        '<meta charset="utf-8" />\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1" />\n'
+        '<title>Agentic Visual Dashboard</title>\n'
+        '<style>\n'
+        'body {{ font-family: "Segoe UI", Arial, sans-serif; margin: 24px; background: #f7fafc; color: #0f172a; }}\n'
+        'h1, h2 {{ margin: 0 0 12px; }}\n'
+        '.meta {{ margin: 0 0 20px; color: #334155; }}\n'
+        '.grid {{ display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 20px; }}\n'
+        '.card {{ background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }}\n'
+        'table {{ width: 100%; border-collapse: collapse; margin-top: 10px; background: #ffffff; }}\n'
+        'th, td {{ border: 1px solid #e2e8f0; padding: 8px; text-align: left; vertical-align: top; font-size: 13px; }}\n'
+        'th {{ background: #f1f5f9; }}\n'
+        'section {{ margin-bottom: 26px; }}\n'
+        '.muted {{ color: #475569; font-size: 13px; }}\n'
+        'ul {{ margin: 8px 0 0 18px; }}\n'
+        '</style>\n'
+        '</head>\n'
+        '<body>\n'
+        '<h1>Agentic Visual Dashboard (Read-only)</h1>\n'
+        '<p class="meta">generated_at_utc: {0}</p>\n'
+        '<div class="grid">\n'
+        '<div class="card"><h2>OpenSpec</h2><p>documents: {1}</p><table><tbody>{2}</tbody></table></div>\n'
+        '<div class="card"><h2>Runtime Tasks</h2><p>tasks: {3} | events: {4}</p><table><tbody>{5}</tbody></table></div>\n'
+        '<div class="card"><h2>Feature Workspaces</h2><p>features: {6}</p><table><tbody>{7}</tbody></table></div>\n'
+        '</div>\n'
+        '<section><h2>OpenSpec Documents</h2><p class="muted">This view is derived from specs/changes/decisions files only.</p>'
+        '<table><thead><tr><th>Path</th><th>Status</th><th>Owner</th><th>Date</th><th>Summary</th></tr></thead><tbody>{8}</tbody></table></section>\n'
+        '<section><h2>Runtime Task State</h2><p class="muted">Projected from runtime events log (read-only; legacy control-plane format compatible).</p>'
+        '<table><thead><tr><th>ID</th><th>Status</th><th>Priority</th><th>Owner</th><th>Last Agent</th><th>Title</th></tr></thead><tbody>{9}</tbody></table></section>\n'
+        '<section><h2>Feature Workspaces</h2><p class="muted">Scanned roots:</p><ul>{10}</ul>'
+        '<table><thead><tr><th>Feature</th><th>Stage</th><th>Spec</th><th>Plan</th><th>Tasks</th><th>Path</th></tr></thead><tbody>{11}</tbody></table></section>\n'
+        '</body>\n'
+        '</html>\n'
     ).format(
-        escape(str(payload.get("generated_at_utc") or "")),
-        escape(str(open_spec_totals.get("documents") or 0)),
+        escape(str(payload.get('generated_at_utc') or '')),
+        escape(str(open_spec_totals.get('documents') or 0)),
         _render_key_value_rows(status_counts),
-        escape(str(taskmaster_totals.get("tasks") or 0)),
-        escape(str(taskmaster_totals.get("events") or 0)),
+        escape(str(taskmaster_totals.get('tasks') or 0)),
+        escape(str(taskmaster_totals.get('events') or 0)),
         _render_key_value_rows(task_status_counts),
-        escape(str(speckitty_totals.get("features") or 0)),
+        escape(str(speckitty_totals.get('features') or 0)),
         _render_key_value_rows(feature_stage_counts),
         open_spec_rows,
         task_rows,
@@ -708,14 +718,14 @@ def _build_payload(root: Path, args: SimpleNamespace) -> Dict[str, object]:
     )
 
     return {
-        "generated_at_utc": utc_now(),
-        "open_spec": _build_open_spec_payload(root, max_docs=int(args.max_docs)),
+        'generated_at_utc': utc_now(),
+        'open_spec': _build_open_spec_payload(root, max_docs=int(args.max_docs)),
         # Canonical keys.
-        "runtime_tasks": runtime_tasks,
-        "feature_workspaces": feature_workspaces,
+        'runtime_tasks': runtime_tasks,
+        'feature_workspaces': feature_workspaces,
         # Transitional compatibility keys.
-        "taskmaster": runtime_tasks,
-        "speckitty": feature_workspaces,
+        'taskmaster': runtime_tasks,
+        'speckitty': feature_workspaces,
     }
 
 
@@ -728,22 +738,22 @@ def _run(args: SimpleNamespace) -> int:
 
     write_text(
         output_json,
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
         ensure_parent=True,
     )
     write_text(
         output_html,
         _render_html(payload),
-        encoding="utf-8",
-        newline="\n",
+        encoding='utf-8',
+        newline='\n',
         ensure_parent=True,
     )
 
-    emit_line("Agentic visual dashboard generated.")
-    emit_line("JSON: {0}".format(output_json.as_posix()))
-    emit_line("HTML: {0}".format(output_html.as_posix()))
+    emit_line('Agentic visual dashboard generated.')
+    emit_line('JSON: {0}'.format(output_json.as_posix()))
+    emit_line('HTML: {0}'.format(output_html.as_posix()))
     return 0
 
 
@@ -757,5 +767,5 @@ def main() -> int:
     return run_app(app)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     raise SystemExit(main())

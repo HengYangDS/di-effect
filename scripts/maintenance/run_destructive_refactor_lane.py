@@ -183,7 +183,7 @@ def _run(args: SimpleNamespace) -> int:
                         _mcp_gate_command(profile=args.mcp_profile, stage='release'),
                     ),
                     (
-                        'DECP commit execute',
+                        'Control-plane commit execute',
                         _commit_command(args),
                     ),
                 ]
@@ -282,7 +282,7 @@ def _workflow_command(args: SimpleNamespace) -> List[str]:
 
 
 def _commit_command(args: SimpleNamespace) -> List[str]:
-    """Build DECP commit execute command."""
+    """Build control-plane commit execute command."""
     command = [
         sys.executable,
         '-m',

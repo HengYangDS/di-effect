@@ -68,7 +68,7 @@ PATH_DOMAIN_RULES = [
 ]
 
 TEXT_DOMAIN_KEYWORDS = {
-    'coordination': ('decp', 'agent', 'claim', 'release', 'autopilot'),
+    'coordination': ('control-plane', 'agent', 'claim', 'release', 'autopilot'),
     'docs-governance': ('ssot', 'doc', 'registry', 'guideline', 'adr'),
     'mcp-profile': ('mcp', 'profile', 'inspector', 'doctor', 'render'),
     'quality-gates': ('coverage', 'test', 'policy', 'lint', 'mypy', 'gate'),

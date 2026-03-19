@@ -1775,7 +1775,7 @@ def _export_workflow_context_env(
     work_provider: str,
     runtime_provider: str,
 ) -> None:
-    """Export workflow context env vars with neutral and compatibility key mirrors."""
+    """Export workflow context env vars."""
     payload = {
         'TRACE_ID': str(trace_id),
         'POLICY_PROFILE': str(policy_profile),
@@ -1786,8 +1786,6 @@ def _export_workflow_context_env(
     }
     for key, value in payload.items():
         env['DI_EFFECT_AGENTIC_{0}'.format(key)] = value
-        # Compatibility mirrors for existing downstream integrations.
-        env['DECP_{0}'.format(key)] = value
 
 
 # ============================================================================
