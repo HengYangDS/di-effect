@@ -923,3 +923,112 @@ def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path,
         '--no-env-file',
         '--no-mcp-auth-token-fallback',
     ]
+
+
+def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+
+    def _fake_get_env(name, default=None):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SOURCE_ENV: 'youtrack',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_TARGET_ENV: 'gitlab',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_ENV_FILE_ENV: (  # noqa: SLF001
+                '.config/env/tools/.env.ops.local'
+            ),
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_OUTPUT_JSON_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/ops_cycle/latest.policy.json'
+            ),
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/ops_cycle/archive/policy'
+            ),
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV: (  # noqa: SLF001
+                'var/artifacts/work_tracking/ops_cycle/index.policy.ndjson'
+            ),
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRED_RUNS_ENV: '7',  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_MAX_ALLOWED_DRIFT_ENV: '1',  # noqa: SLF001
+        }
+        if name in mapping:
+            return mapping[name]
+        return default
+
+    def _fake_get_env_bool(name, default=False):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_RUN_DAILY_RECONCILE_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_RUN_STABILITY_WINDOW_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_RUN_MASTER_SWITCH_SNAPSHOT_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_DAILY_EXIT_ON_DRIFT_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRE_OK_STATUS_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_REQUIRE_READY_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_ALLOW_DRIFT_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_NO_ENV_FILE_ENV: True,  # noqa: SLF001
+            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_USE_MCP_AUTH_FALLBACK_ENV: False,  # noqa: SLF001
+        }
+        if name in mapping:
+            return mapping[name]
+        return bool(default)
+
+    monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
+    monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
+
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+        False,
+        False,
+        False,
+        False,
+        False,
+        True,
+    )
+    by_label = {step['label']: step for step in steps}
+    ops_step = by_label['Run work-tracking ops cycle']
+    assert ops_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_ops_cycle',
+        '--source-provider',
+        'youtrack',
+        '--target-provider',
+        'gitlab',
+        '--stability-required-runs',
+        '7',
+        '--stability-max-allowed-drift',
+        '1',
+        '--env-file',
+        '.config/env/tools/.env.ops.local',
+        '--output-json',
+        'var/artifacts/work_tracking/ops_cycle/latest.policy.json',
+        '--archive-dir',
+        'var/artifacts/work_tracking/ops_cycle/archive/policy',
+        '--index-file',
+        'var/artifacts/work_tracking/ops_cycle/index.policy.ndjson',
+        '--skip-daily-reconcile',
+        '--run-stability-window',
+        '--run-master-switch-snapshot',
+        '--daily-exit-on-drift',
+        '--stability-allow-non-ok-status',
+        '--snapshot-allow-unready',
+        '--snapshot-exit-on-drift',
+        '--snapshot-fail-fast',
+        '--snapshot-run-cutover-dry-run',
+        '--fail-fast',
+        '--no-env-file',
+        '--no-mcp-auth-token-fallback',
+    ]

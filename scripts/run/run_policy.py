@@ -439,6 +439,10 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV,
         default=False,
     )
+    work_tracking_ops_cycle_enabled = get_env_bool(
+        _POLICY_WORK_TRACKING_OPS_CYCLE_ENV,
+        default=False,
+    )
     steps = _policy_steps(
         args.changed_only,
         args.base,
@@ -459,6 +463,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         work_tracking_stability_window_enabled,
         work_tracking_master_switch_enabled,
         work_tracking_master_switch_snapshot_enabled,
+        work_tracking_ops_cycle_enabled,
     )
     if args.list_gates:
         _emit_gate_list(
@@ -492,6 +497,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             'work_tracking_master_switch_snapshot_enabled': (
                 work_tracking_master_switch_snapshot_enabled
             ),
+            'work_tracking_ops_cycle_enabled': work_tracking_ops_cycle_enabled,
         },
     )
 
@@ -620,6 +626,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_stability_window_enabled: bool = False,
     work_tracking_master_switch_enabled: bool = False,
     work_tracking_master_switch_snapshot_enabled: bool = False,
+    work_tracking_ops_cycle_enabled: bool = False,
 ) -> List[dict]:
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
@@ -948,6 +955,128 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         work_tracking_master_switch_snapshot_command.append('--use-mcp-auth-token-fallback')
     else:
         work_tracking_master_switch_snapshot_command.append('--no-mcp-auth-token-fallback')
+    work_tracking_ops_cycle_source = str(
+        get_env(
+            _POLICY_WORK_TRACKING_OPS_CYCLE_SOURCE_ENV,
+            default=str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack')),
+        )
+        or str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack'))
+    )
+    work_tracking_ops_cycle_target = str(
+        get_env(
+            _POLICY_WORK_TRACKING_OPS_CYCLE_TARGET_ENV,
+            default=str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab')),
+        )
+        or str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab'))
+    )
+    work_tracking_ops_cycle_env_file = str(
+        get_env(
+            _POLICY_WORK_TRACKING_OPS_CYCLE_ENV_FILE_ENV,
+            default='.config/env/tools/.env.tools.local',
+        )
+        or '.config/env/tools/.env.tools.local'
+    )
+    work_tracking_ops_cycle_output_json = str(
+        get_env(
+            _POLICY_WORK_TRACKING_OPS_CYCLE_OUTPUT_JSON_ENV,
+            default='var/artifacts/work_tracking/ops_cycle/latest.policy.json',
+        )
+        or 'var/artifacts/work_tracking/ops_cycle/latest.policy.json'
+    )
+    work_tracking_ops_cycle_archive_dir = str(
+        get_env(
+            _POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV,
+            default='var/artifacts/work_tracking/ops_cycle/archive/policy',
+        )
+        or 'var/artifacts/work_tracking/ops_cycle/archive/policy'
+    )
+    work_tracking_ops_cycle_index_file = str(
+        get_env(
+            _POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV,
+            default='var/artifacts/work_tracking/ops_cycle/index.policy.ndjson',
+        )
+        or 'var/artifacts/work_tracking/ops_cycle/index.policy.ndjson'
+    )
+    work_tracking_ops_cycle_stability_required_runs = _env_int(
+        _POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRED_RUNS_ENV,
+        default=5,
+        minimum=1,
+    )
+    work_tracking_ops_cycle_stability_max_allowed_drift = _env_int(
+        _POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_MAX_ALLOWED_DRIFT_ENV,
+        default=0,
+        minimum=0,
+    )
+    work_tracking_ops_cycle_command = [
+        sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_ops_cycle',
+        '--source-provider',
+        work_tracking_ops_cycle_source,
+        '--target-provider',
+        work_tracking_ops_cycle_target,
+        '--stability-required-runs',
+        str(work_tracking_ops_cycle_stability_required_runs),
+        '--stability-max-allowed-drift',
+        str(work_tracking_ops_cycle_stability_max_allowed_drift),
+        '--env-file',
+        work_tracking_ops_cycle_env_file,
+        '--output-json',
+        work_tracking_ops_cycle_output_json,
+        '--archive-dir',
+        work_tracking_ops_cycle_archive_dir,
+        '--index-file',
+        work_tracking_ops_cycle_index_file,
+    ]
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_RUN_DAILY_RECONCILE_ENV, default=True):
+        work_tracking_ops_cycle_command.append('--run-daily-reconcile')
+    else:
+        work_tracking_ops_cycle_command.append('--skip-daily-reconcile')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_RUN_STABILITY_WINDOW_ENV, default=True):
+        work_tracking_ops_cycle_command.append('--run-stability-window')
+    else:
+        work_tracking_ops_cycle_command.append('--skip-stability-window')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_RUN_MASTER_SWITCH_SNAPSHOT_ENV, default=False):
+        work_tracking_ops_cycle_command.append('--run-master-switch-snapshot')
+    else:
+        work_tracking_ops_cycle_command.append('--skip-master-switch-snapshot')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_DAILY_EXIT_ON_DRIFT_ENV, default=False):
+        work_tracking_ops_cycle_command.append('--daily-exit-on-drift')
+    else:
+        work_tracking_ops_cycle_command.append('--daily-allow-drift')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRE_OK_STATUS_ENV, default=True):
+        work_tracking_ops_cycle_command.append('--stability-require-ok-status')
+    else:
+        work_tracking_ops_cycle_command.append('--stability-allow-non-ok-status')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_REQUIRE_READY_ENV, default=True):
+        work_tracking_ops_cycle_command.append('--snapshot-require-ready')
+    else:
+        work_tracking_ops_cycle_command.append('--snapshot-allow-unready')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_ALLOW_DRIFT_ENV, default=True):
+        work_tracking_ops_cycle_command.append('--snapshot-allow-drift')
+    else:
+        work_tracking_ops_cycle_command.append('--snapshot-exit-on-drift')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_CONTINUE_ON_FAILURE_ENV, default=True):
+        work_tracking_ops_cycle_command.append('--snapshot-continue-on-failure')
+    else:
+        work_tracking_ops_cycle_command.append('--snapshot-fail-fast')
+    if get_env_bool(
+        _POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV,
+        default=False,
+    ):
+        work_tracking_ops_cycle_command.append('--snapshot-run-cutover-dry-run')
+    else:
+        work_tracking_ops_cycle_command.append('--snapshot-skip-cutover-dry-run')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_CONTINUE_ON_FAILURE_ENV, default=True):
+        work_tracking_ops_cycle_command.append('--continue-on-failure')
+    else:
+        work_tracking_ops_cycle_command.append('--fail-fast')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_NO_ENV_FILE_ENV, default=False):
+        work_tracking_ops_cycle_command.append('--no-env-file')
+    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_USE_MCP_AUTH_FALLBACK_ENV, default=True):
+        work_tracking_ops_cycle_command.append('--use-mcp-auth-token-fallback')
+    else:
+        work_tracking_ops_cycle_command.append('--no-mcp-auth-token-fallback')
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
@@ -1483,6 +1612,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 )
             ]
             if work_tracking_master_switch_snapshot_enabled
+            else []
+        ),
+        *(
+            [
+                _make_step(
+                    'Run work-tracking ops cycle',
+                    work_tracking_ops_cycle_command,
+                )
+            ]
+            if work_tracking_ops_cycle_enabled
             else []
         ),
         _make_step(
