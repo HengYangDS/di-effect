@@ -10,12 +10,12 @@
 
 ## 2. 队列范围（当前批次）
 
-| 文档 | 当前角色 | 队列状态 | 触发归档前置条件 |
-| --- | --- | --- | --- |
-| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md` | 历史专题 | Ready-When-Verified | 蓝图 `02/03/05` 已覆盖全部操作入口且有证据链接 |
-| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md` | 历史专题 | Ready-When-Verified | 蓝图 `02/03/12` 覆盖 authority-lock 日常操作与回滚 |
-| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | 历史专题 | Ready-When-Verified | 蓝图 `01/02/08` 覆盖 DocOS 与结构治理主入口 |
-| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md` | 历史总览入口 | Deferred | `planning/02` 其他主题先完成归档/下沉，保留单一历史索引后再评估 |
+| 文档                                                   | 当前角色     | 队列状态            | 触发归档前置条件                                                |
+| ------------------------------------------------------ | ------------ | ------------------- | --------------------------------------------------------------- |
+| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | 历史专题     | Ready-When-Verified | 蓝图 `02/03/05` 已覆盖全部操作入口且有证据链接                  |
+| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | 历史专题     | Ready-When-Verified | 蓝图 `02/03/12` 覆盖 authority-lock 日常操作与回滚              |
+| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | 历史专题     | Ready-When-Verified | 蓝图 `01/02/08` 覆盖 DocOS 与结构治理主入口                     |
+| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | 历史总览入口 | Deferred            | `planning/02` 其他主题先完成归档/下沉，保留单一历史索引后再评估 |
 
 ---
 
