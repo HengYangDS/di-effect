@@ -17,6 +17,7 @@ ssot_refs: []
 - Removed `DECP_*` compatibility environment export in `run_agentic_workflow`; active context now exports only `DI_EFFECT_AGENTIC_*`.
 - Updated control-plane event normalization to read `DI_EFFECT_AGENTIC_*` keys and switched generated fallback trace prefix from `decp-*` to `agentic-*`.
 - Cleaned residual active script wording from DECP-centric phrasing to neutral control-plane naming.
+- Removed transitional `taskmaster`/`speckitty` naming from the visual dashboard surface and kept only semantic keys (`runtime_tasks`, `feature_workspaces`).
 
 ---
 
@@ -44,8 +45,10 @@ ssot_refs: []
 - scripts/maintenance/discover_refactor_opportunities.py
 - scripts/maintenance/generate_agentic_visual_dashboard.py
 - scripts/maintenance/skill_opportunity_runtime.py
+- scripts/maintenance/generate_agentic_visual_dashboard.py
 - scripts/README.md
 - tests/unit/scripts/test_run_agentic_workflow.py
+- tests/unit/scripts/test_generate_agentic_visual_dashboard.py
 
 ---
 

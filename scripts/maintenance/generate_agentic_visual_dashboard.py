@@ -50,7 +50,7 @@ _DEFAULTS = SimpleNamespace(
     agents_events=Path('var/tools/agents/events.log'),
     evidence_root=Path('var/evidence'),
     workflow_summary_name='agentic-workflow-summary.json',
-    speckitty_workspace=Path('var/tools/speckitty-dashboard'),
+    feature_workspace=Path('var/tools/feature-workspace-dashboard'),
     max_docs=200,
     max_tasks=200,
     max_features=200,
@@ -95,10 +95,10 @@ def run(
         '--workflow-summary-name',
         help='Workflow summary filename to discover under evidence root.',
     ),
-    speckitty_workspace: Path = typer.Option(  # noqa: B008
-        _DEFAULTS.speckitty_workspace,
-        '--speckitty-workspace',
-        help='Feature-workspace root (legacy speckitty layout compatible).',
+    feature_workspace: Path = typer.Option(  # noqa: B008
+        _DEFAULTS.feature_workspace,
+        '--feature-workspace',
+        help='Feature-workspace root (legacy feature-workspace layout compatible).',
     ),
     max_docs: int = typer.Option(  # noqa: B008
         _DEFAULTS.max_docs,
@@ -141,7 +141,7 @@ def run(
         agents_events=agents_events,
         evidence_root=evidence_root,
         workflow_summary_name=workflow_summary_name,
-        speckitty_workspace=speckitty_workspace,
+        feature_workspace=feature_workspace,
         max_docs=max_docs,
         max_tasks=max_tasks,
         max_features=max_features,
@@ -390,7 +390,7 @@ def _discover_workflow_summaries(
     return rows
 
 
-def _build_taskmaster_payload(
+def _build_runtime_tasks_payload(
     *,
     events_path: Path,
     evidence_root: Path,
@@ -442,7 +442,7 @@ def _build_taskmaster_payload(
     }
 
 
-def _discover_speckitty_feature_roots(root: Path, workspace: Path) -> List[Path]:
+def _discover_feature_workspace_roots(root: Path, workspace: Path) -> List[Path]:
     """Discover feature roots from planning and workspace trees."""
     roots: List[Path] = []
     candidates = [
@@ -484,11 +484,11 @@ def _feature_stage(spec_path: Path, plan_path: Path, tasks_path: Path) -> str:
     return 'unknown'
 
 
-def _build_speckitty_payload(
+def _build_feature_workspaces_payload(
     root: Path, *, workspace: Path, max_features: int
 ) -> Dict[str, object]:
     """Build feature-workspace payload from repo/workspace roots."""
-    feature_roots = _discover_speckitty_feature_roots(root, workspace)
+    feature_roots = _discover_feature_workspace_roots(root, workspace)
     rows: List[Dict[str, object]] = []
     stage_counts: Dict[str, int] = {}
     scanned_paths = [path.as_posix() for path in feature_roots]
@@ -592,26 +592,24 @@ def _render_feature_rows(rows: Sequence[Dict[str, object]]) -> str:
 def _render_html(payload: Dict[str, object]) -> str:
     """Render dashboard HTML."""
     open_spec = payload.get('open_spec') if isinstance(payload.get('open_spec'), dict) else {}
-    taskmaster = (
+    runtime_tasks = (
         payload.get('runtime_tasks') if isinstance(payload.get('runtime_tasks'), dict) else {}
     )
-    if not taskmaster:
-        taskmaster = (
-            payload.get('taskmaster') if isinstance(payload.get('taskmaster'), dict) else {}
-        )
-    speckitty = (
+    feature_workspaces = (
         payload.get('feature_workspaces')
         if isinstance(payload.get('feature_workspaces'), dict)
         else {}
     )
-    if not speckitty:
-        speckitty = payload.get('speckitty') if isinstance(payload.get('speckitty'), dict) else {}
 
     open_spec_totals = open_spec.get('totals') if isinstance(open_spec.get('totals'), dict) else {}
-    taskmaster_totals = (
-        taskmaster.get('totals') if isinstance(taskmaster.get('totals'), dict) else {}
+    runtime_tasks_totals = (
+        runtime_tasks.get('totals') if isinstance(runtime_tasks.get('totals'), dict) else {}
     )
-    speckitty_totals = speckitty.get('totals') if isinstance(speckitty.get('totals'), dict) else {}
+    feature_workspaces_totals = (
+        feature_workspaces.get('totals')
+        if isinstance(feature_workspaces.get('totals'), dict)
+        else {}
+    )
 
     status_counts = (
         open_spec_totals.get('status_counts')
@@ -619,13 +617,13 @@ def _render_html(payload: Dict[str, object]) -> str:
         else {}
     )
     task_status_counts = (
-        taskmaster_totals.get('status_counts')
-        if isinstance(taskmaster_totals.get('status_counts'), dict)
+        runtime_tasks_totals.get('status_counts')
+        if isinstance(runtime_tasks_totals.get('status_counts'), dict)
         else {}
     )
     feature_stage_counts = (
-        speckitty_totals.get('stage_counts')
-        if isinstance(speckitty_totals.get('stage_counts'), dict)
+        feature_workspaces_totals.get('stage_counts')
+        if isinstance(feature_workspaces_totals.get('stage_counts'), dict)
         else {}
     )
 
@@ -633,14 +631,18 @@ def _render_html(payload: Dict[str, object]) -> str:
         open_spec.get('documents') if isinstance(open_spec.get('documents'), list) else []
     )
     task_rows = _render_task_rows(
-        taskmaster.get('tasks') if isinstance(taskmaster.get('tasks'), list) else []
+        runtime_tasks.get('tasks') if isinstance(runtime_tasks.get('tasks'), list) else []
     )
     feature_rows = _render_feature_rows(
-        speckitty.get('features') if isinstance(speckitty.get('features'), list) else []
+        feature_workspaces.get('features')
+        if isinstance(feature_workspaces.get('features'), list)
+        else []
     )
 
     roots_scanned = (
-        speckitty.get('roots_scanned') if isinstance(speckitty.get('roots_scanned'), list) else []
+        feature_workspaces.get('roots_scanned')
+        if isinstance(feature_workspaces.get('roots_scanned'), list)
+        else []
     )
     roots_html = ''.join('<li>{0}</li>'.format(escape(str(item))) for item in roots_scanned)
 
@@ -685,10 +687,10 @@ def _render_html(payload: Dict[str, object]) -> str:
         escape(str(payload.get('generated_at_utc') or '')),
         escape(str(open_spec_totals.get('documents') or 0)),
         _render_key_value_rows(status_counts),
-        escape(str(taskmaster_totals.get('tasks') or 0)),
-        escape(str(taskmaster_totals.get('events') or 0)),
+        escape(str(runtime_tasks_totals.get('tasks') or 0)),
+        escape(str(runtime_tasks_totals.get('events') or 0)),
         _render_key_value_rows(task_status_counts),
-        escape(str(speckitty_totals.get('features') or 0)),
+        escape(str(feature_workspaces_totals.get('features') or 0)),
         _render_key_value_rows(feature_stage_counts),
         open_spec_rows,
         task_rows,
@@ -701,9 +703,9 @@ def _build_payload(root: Path, args: SimpleNamespace) -> Dict[str, object]:
     """Build full dashboard payload."""
     events_path = _abs_path(root, Path(args.agents_events))
     evidence_root = _abs_path(root, Path(args.evidence_root))
-    workspace = _abs_path(root, Path(args.speckitty_workspace))
+    workspace = _abs_path(root, Path(args.feature_workspace))
 
-    runtime_tasks = _build_taskmaster_payload(
+    runtime_tasks = _build_runtime_tasks_payload(
         events_path=events_path,
         evidence_root=evidence_root,
         workflow_summary_name=str(args.workflow_summary_name),
@@ -711,7 +713,7 @@ def _build_payload(root: Path, args: SimpleNamespace) -> Dict[str, object]:
         max_recent_events=int(args.max_recent_events),
         max_workflow_summaries=int(args.max_workflow_summaries),
     )
-    feature_workspaces = _build_speckitty_payload(
+    feature_workspaces = _build_feature_workspaces_payload(
         root,
         workspace=workspace,
         max_features=int(args.max_features),
@@ -720,12 +722,8 @@ def _build_payload(root: Path, args: SimpleNamespace) -> Dict[str, object]:
     return {
         'generated_at_utc': utc_now(),
         'open_spec': _build_open_spec_payload(root, max_docs=int(args.max_docs)),
-        # Canonical keys.
         'runtime_tasks': runtime_tasks,
         'feature_workspaces': feature_workspaces,
-        # Transitional compatibility keys.
-        'taskmaster': runtime_tasks,
-        'speckitty': feature_workspaces,
     }
 
 
