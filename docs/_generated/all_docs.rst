@@ -29,6 +29,7 @@ All Docs
    ../local-first-decoupling-blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK
    ../local-first-decoupling-blueprint/09_P4_MASTER_SWITCH_LIVE_VERIFICATION
    ../local-first-decoupling-blueprint/10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK
+   ../local-first-decoupling-blueprint/11_P4_OPS_CYCLE_LIVE_VERIFICATION
    ../local-first-decoupling-blueprint/README
    ../portal/README
    ../release/CHANGELOG

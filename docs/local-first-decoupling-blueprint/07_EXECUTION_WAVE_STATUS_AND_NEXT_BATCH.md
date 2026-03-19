@@ -174,6 +174,12 @@
    `DI_EFFECT_POLICY_WORK_TRACKING_OPS_CYCLE=true`
    时会调用 `run_work_tracking_ops_cycle`，将日常对账、稳定窗口与快照编排
    收口到单策略门入口，便于 `scheduled`/本地批处理统一执行。
+1. 已完成 ops-cycle live 直连验证：
+   `var/artifacts/work_tracking/ops_cycle/live.json`
+   当前为 `status=pass`、`failed_count=0`。
+1. 已完成 ops-cycle policy gate live 验证：
+   `var/artifacts/work_tracking/ops_cycle/policy.live.json`
+   当前为 `status=pass`、`failed_count=0`。
 
 验证状态：
 
