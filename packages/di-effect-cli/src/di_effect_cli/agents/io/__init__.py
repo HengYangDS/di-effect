@@ -1,7 +1,7 @@
-"""DECP-2 IO helpers.
+﻿"""control-plane IO helpers.
 
-Responsibility: Group file, JSON, locking, and path helpers for DECP-2 tooling.
-Usage: Import IO modules for DECP-2 persistence and formatting.
+Responsibility: Group file, JSON, locking, and path helpers for control-plane tooling.
+Usage: Import IO modules for control-plane persistence and formatting.
 Boundary: No CLI wiring or command execution.
 """
 
@@ -10,3 +10,4 @@ Boundary: No CLI wiring or command execution.
 # ============================================================================
 
 __all__ = []
+

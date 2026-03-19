@@ -1,4 +1,4 @@
-"""Discover and rank skill evolution opportunities from repo telemetry."""
+﻿"""Discover and rank skill evolution opportunities from repo telemetry."""
 
 # ============================================================================
 # Imports
@@ -88,7 +88,7 @@ def run(  # noqa: PLR0913
     events_path: str = typer.Option(
         'var/tools/agents/events.log',
         '--events-path',
-        help='DECP-2 events log path (jsonl).',
+        help='control-plane events log path (jsonl).',
     ),
     tests_summary_path: str = typer.Option(
         'var/reports/tests/summary.json',
@@ -1203,3 +1203,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

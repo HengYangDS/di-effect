@@ -1,6 +1,6 @@
-"""HAOS projection helpers for DECP-2 runtime state.
+﻿"""HAOS projection helpers for control-plane runtime state.
 
-Responsibility: Project HAOS control states from compact DECP-2 tasks/claims/events.
+Responsibility: Project HAOS control states from compact control-plane tasks/claims/events.
 Usage: Call build_haos_projection() from board/doctor views.
 Boundary: Pure projection logic; no persistence or side effects.
 """
@@ -237,3 +237,4 @@ def _empty_signals() -> Dict[str, bool]:
         'learned': False,
         'gate_blocked': False,
     }
+

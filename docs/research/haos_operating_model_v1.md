@@ -1,4 +1,4 @@
-# HAOS Operating Model v1 (Draft)
+﻿# HAOS Operating Model v1 (Draft)
 
 - Status: Draft
 - Last Updated: 2026-03-03
@@ -50,7 +50,7 @@ HAOS is organized into six planes:
 
 Current repo assets already cover most of this:
 
-- Coordination + lock model: DECP-2 (`var/tools/agents/*`)
+- Coordination + lock model: control-plane (`var/tools/agents/*`)
 - Command registry: runbook MCP
 - Spec lookup: SSOT MCP
 - Automation entrypoints: `agents` CLI + `scripts.run.*`
@@ -299,7 +299,7 @@ Phase 0 (Week 1-2):
 
 Phase 1 (Week 3-4):
 
-- Enforce state machine transitions in DECP-2 command handlers.
+- Enforce state machine transitions in control-plane command handlers.
 - Add mandatory `policy_profile` and `trace_id` in events.
 
 Phase 2 (Week 5-8):
@@ -326,3 +326,4 @@ Phase 4 (Week 11-12):
 1. All commits pass through `commit --plan` stage.
 1. Human approvals only at the three defined gates.
 1. Weekly metrics report generated from event stream.
+

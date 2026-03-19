@@ -1,6 +1,6 @@
-"""DECP-2 scoring and analysis.
+﻿"""control-plane scoring and analysis.
 
-Responsibility: Analyze DECP-2 task state and score candidates for focus selection.
+Responsibility: Analyze control-plane task state and score candidates for focus selection.
 Usage: Call analyze_state() for warnings/suggestions and select_candidate() for next tasks.
 Boundary: Pure scoring logic; no persistence or I/O.
 """
@@ -36,7 +36,7 @@ def analyze_state(  # noqa: C901
     tasks: Dict[str, Dict],
     claims: Dict[str, Dict],
 ) -> Dict[str, List[str]]:
-    """Analyze DECP-2 state and return warnings/suggestions.
+    """Analyze control-plane state and return warnings/suggestions.
 
     Args:
         tasks (Dict[str, Dict]): Task mapping from build_state.
@@ -226,3 +226,4 @@ def _score_task(  # noqa: C901, PLR0912
         'overlap': overlap_files,
         'status': status,
     }
+

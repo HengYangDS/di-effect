@@ -1,6 +1,6 @@
-"""DECP-2 task state helpers.
+﻿"""control-plane task state helpers.
 
-Responsibility: Build DECP-2 task state from event history and compute summaries.
+Responsibility: Build control-plane task state from event history and compute summaries.
 Usage: Call build_state() for task/notes, task_exists() for lookup, status_counts() for totals.
 Boundary: Pure transformations over event data; no I/O beyond caller-provided events.
 """
@@ -35,7 +35,7 @@ __all__ = [
 def build_state(
     events: List[Dict],
 ) -> Tuple[Dict[str, Dict], List[Dict]]:
-    """Build task state and notes from DECP-2 events.
+    """Build task state and notes from control-plane events.
 
     Args:
         events (List[Dict]): Event records to process.
@@ -72,7 +72,7 @@ def build_state(
 
 
 def task_exists(task_id: str) -> bool:
-    """Return True when the task exists in current DECP-2 state.
+    """Return True when the task exists in current control-plane state.
 
     Args:
         task_id (str): Task identifier to check.
@@ -85,7 +85,7 @@ def task_exists(task_id: str) -> bool:
 
 
 def status_counts(tasks: Dict[str, Dict]) -> Dict[str, int]:
-    """Return counts of tasks per DECP-2 status.
+    """Return counts of tasks per control-plane status.
 
     Args:
         tasks (Dict[str, Dict]): Task mapping from build_state.
@@ -170,3 +170,4 @@ def _update_task(
     task['updated'] = event.get('ts')
     task['last_agent'] = event.get('agent')
     tasks[task_id] = task
+

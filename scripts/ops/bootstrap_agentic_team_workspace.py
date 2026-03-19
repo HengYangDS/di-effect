@@ -1,4 +1,4 @@
-"""Bootstrap local agentic team workspace (provider-aware MCP + role templates)."""
+﻿"""Bootstrap local agentic team workspace (provider-aware MCP + role templates)."""
 
 # ============================================================================
 # Imports
@@ -1160,7 +1160,7 @@ def _build_provider_next_step_hint(provider: str) -> str:
             '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
         )
     return (
-        'Next: verify DECP-2 local state and run '
+        'Next: verify control-plane local state and run '
         '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
     )
 
@@ -1273,3 +1273,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

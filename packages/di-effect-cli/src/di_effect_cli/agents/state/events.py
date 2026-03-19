@@ -1,6 +1,6 @@
-"""DECP-2 event storage.
+﻿"""control-plane event storage.
 
-Responsibility: Append and load DECP-2 events from the shared log.
+Responsibility: Append and load control-plane events from the shared log.
 Usage: Call append_event() to persist events and load_events() to read history.
 Boundary: Does not interpret event semantics beyond serialization.
 """
@@ -36,7 +36,7 @@ __all__ = [
 
 
 def append_event(event: Dict) -> None:
-    """Append an event to the DECP-2 event log.
+    """Append an event to the control-plane event log.
 
     Args:
         event (Dict): Event payload to append.
@@ -51,7 +51,7 @@ def append_event(event: Dict) -> None:
 
 
 def load_events() -> List[Dict]:
-    """Load all events from the DECP-2 event log.
+    """Load all events from the control-plane event log.
 
     Returns:
         List[Dict]: Parsed event records.
@@ -141,3 +141,4 @@ def _normalize_loaded_event(event: Dict) -> Dict:
     if 'task_id' not in event and 'task_id' in payload_dict:
         event['task_id'] = payload_dict['task_id']
     return event
+

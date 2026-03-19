@@ -1,8 +1,8 @@
-"""DECP-2 runtime commands.
+﻿"""control-plane runtime commands.
 
-Responsibility: Run DECP-2 watch, pulse, and autopilot loops.
+Responsibility: Run control-plane watch, pulse, and autopilot loops.
 Usage: Call runtime handlers from CLI wiring.
-Boundary: Operates on DECP-2 state; does not register CLI commands.
+Boundary: Operates on control-plane state; does not register CLI commands.
 """
 
 # ============================================================================
@@ -76,7 +76,7 @@ def run_pulse(args: SimpleNamespace) -> int:
 
 
 def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
-    """Run the DECP-2 watch loop.
+    """Run the control-plane watch loop.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -158,7 +158,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
 
 
 def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
-    """Run the DECP-2 autopilot loop.
+    """Run the control-plane autopilot loop.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -366,3 +366,4 @@ def _pulse_agent(agent_id: str, *, silent: bool, quiet: bool = False) -> int:
         )
     sync_board()
     return 0
+

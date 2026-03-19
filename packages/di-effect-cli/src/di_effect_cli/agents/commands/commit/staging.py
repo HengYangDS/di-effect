@@ -1,4 +1,4 @@
-"""Stage files for DECP-2 commits.
+﻿"""Stage files for control-plane commits.
 
 Responsibility: Stage commit candidates via git add with chunking.
 Usage: Call stage_files(...) to add files to the git index.
@@ -80,3 +80,4 @@ def _chunk_git_add(candidates: List[str]) -> List[List[str]]:
     if batch:
         batches.append(batch)
     return batches
+

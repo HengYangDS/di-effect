@@ -1,6 +1,6 @@
-"""DECP-2 git diff helpers.
+﻿"""control-plane git diff helpers.
 
-Responsibility: Provide diff stats and file line counts for DECP-2 automation.
+Responsibility: Provide diff stats and file line counts for control-plane automation.
 Usage: Call git_diff_numstat()/git_count_file_lines() when evaluating commit scope.
 Boundary: Uses git_run(); no policy logic.
 """
@@ -84,3 +84,4 @@ def git_count_file_lines(path: Path) -> int:
     if not data:
         return 0
     return data.count(b'\n') + 1
+

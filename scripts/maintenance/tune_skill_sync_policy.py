@@ -1,4 +1,4 @@
-"""Tune skill opportunity sync thresholds from historical outcomes."""
+﻿"""Tune skill opportunity sync thresholds from historical outcomes."""
 
 # ============================================================================
 # Imports
@@ -103,7 +103,7 @@ def run(  # noqa: PLR0913
     events_path: str = typer.Option(
         EVENTS_PATH_DEFAULT,
         '--events-path',
-        help='DECP-2 events log path (JSONL).',
+        help='control-plane events log path (JSONL).',
     ),
     opportunities_json: str = typer.Option(
         OPPORTUNITIES_JSON_DEFAULT,
@@ -347,7 +347,7 @@ def _collect_outcome_samples(
     rows: Iterable[Dict[str, object]],
     window_days: int,
 ) -> List[Dict[str, object]]:
-    """Collect threshold features and outcomes from DECP-2 events."""
+    """Collect threshold features and outcomes from control-plane events."""
     ordered = sorted(
         [row for row in rows if isinstance(row, dict)],
         key=lambda row: (
@@ -909,3 +909,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

@@ -1,4 +1,4 @@
-"""Run a controlled destructive-refactor lane with charter and hard gates."""
+﻿"""Run a controlled destructive-refactor lane with charter and hard gates."""
 
 # ============================================================================
 # Imports
@@ -72,7 +72,7 @@ def run(  # noqa: PLR0913
     git_config: str = typer.Option(
         DEFAULT_GIT_CONFIG,
         '--git-config',
-        help='DECP-2 git policy profile.',
+        help='control-plane git policy profile.',
     ),
     execute_commit: bool = typer.Option(
         False,
@@ -360,3 +360,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

@@ -1,6 +1,6 @@
-"""DECP-2 identity helpers.
+﻿"""control-plane identity helpers.
 
-Responsibility: Validate and resolve DECP-2 agent/task identifiers.
+Responsibility: Validate and resolve control-plane agent/task identifiers.
 Usage: Use get_agent_id() for CLI args/env resolution and validate_task_id() for IDs.
 Boundary: Pure helpers; no I/O beyond env lookup.
 """
@@ -54,3 +54,4 @@ def validate_task_id(task_id: str) -> Optional[str]:
     if not TASK_ID_RE.match(task_id):
         return 'Invalid task id. Use lowercase letters, digits, dash, or underscore.'
     return None
+

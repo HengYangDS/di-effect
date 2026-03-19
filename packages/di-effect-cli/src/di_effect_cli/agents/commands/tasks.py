@@ -1,6 +1,6 @@
-"""DECP-2 task command handlers.
+﻿"""control-plane task command handlers.
 
-Responsibility: Implement DECP-2 task CRUD and file sync command behavior.
+Responsibility: Implement control-plane task CRUD and file sync command behavior.
 Usage: Call run_task_add/run_task_update/run_files from CLI wiring.
 Boundary: Delegates persistence to state/io helpers; no CLI registration.
 """
@@ -58,7 +58,7 @@ __all__ = [
 
 
 def run_init(_args: SimpleNamespace) -> int:
-    """Initialize the DECP-2 layout and board.
+    """Initialize the control-plane layout and board.
 
     Args:
         _args (SimpleNamespace): Parsed CLI arguments (unused).
@@ -72,7 +72,7 @@ def run_init(_args: SimpleNamespace) -> int:
 
 
 def run_task_add(args: SimpleNamespace) -> int:
-    """Add a new DECP-2 task.
+    """Add a new control-plane task.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -130,7 +130,7 @@ def run_task_add(args: SimpleNamespace) -> int:
 
 
 def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR0912
-    """Update an existing DECP-2 task.
+    """Update an existing control-plane task.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -220,7 +220,7 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
 
 
 def run_move(args: SimpleNamespace) -> int:
-    """Move a task to a new DECP-2 status.
+    """Move a task to a new control-plane status.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -315,7 +315,7 @@ def run_files(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911
 
 
 def run_sync(_args: SimpleNamespace) -> int:
-    """Regenerate the DECP-2 board view.
+    """Regenerate the control-plane board view.
 
     Args:
         _args (SimpleNamespace): Parsed CLI arguments (unused).
@@ -328,7 +328,7 @@ def run_sync(_args: SimpleNamespace) -> int:
 
 
 def run_status(args: SimpleNamespace) -> int:
-    """Print the current DECP-2 board view.
+    """Print the current control-plane board view.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -434,3 +434,4 @@ def _task_contract_error(
     if not owner:
         return 'Missing required field: --owner'
     return ''
+

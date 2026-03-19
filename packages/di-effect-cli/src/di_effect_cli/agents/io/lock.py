@@ -1,6 +1,6 @@
-"""DECP-2 lock utilities.
+﻿"""control-plane lock utilities.
 
-Responsibility: Provide file-based locks for DECP-2 coordination state.
+Responsibility: Provide file-based locks for control-plane coordination state.
 Usage: Use FileLock to guard event or git writes.
 Boundary: Manages lock files only; no higher-level coordination.
 """
@@ -123,3 +123,4 @@ def _lock_is_stale(path: Path) -> bool:
     except FileNotFoundError:
         return False
     return age > _LOCK_TTL_SECONDS
+

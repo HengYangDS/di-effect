@@ -1,7 +1,7 @@
-"""DECP-2 core utilities.
+﻿"""control-plane core utilities.
 
-Responsibility: Provide core DECP-2 constants, identity, time, and config loaders.
-Usage: Import submodules (constants, identity, time, config) for DECP-2 operations.
+Responsibility: Provide core control-plane constants, identity, time, and config loaders.
+Usage: Import submodules (constants, identity, time, config) for control-plane operations.
 Boundary: No CLI wiring or state mutation on import.
 """
 
@@ -10,3 +10,4 @@ Boundary: No CLI wiring or state mutation on import.
 # ============================================================================
 
 __all__ = []
+

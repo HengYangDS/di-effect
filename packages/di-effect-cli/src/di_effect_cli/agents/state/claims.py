@@ -1,6 +1,6 @@
-"""DECP-2 claim handling.
+﻿"""control-plane claim handling.
 
-Responsibility: Load and refresh claim leases used by DECP-2 coordination.
+Responsibility: Load and refresh claim leases used by control-plane coordination.
 Usage: Call load_claims() for current leases and claims_for_agent() for filtering.
 Boundary: Does not enforce claim policy; only reads and updates claim files.
 """
@@ -38,7 +38,7 @@ __all__ = [
 
 
 def load_claims() -> Dict[str, Dict]:
-    """Load claim leases from the DECP-2 claims directory.
+    """Load claim leases from the control-plane claims directory.
 
     Returns:
         Dict[str, Dict]: Mapping of task id to claim metadata.
@@ -92,3 +92,4 @@ def touch_claim_file(path: Path) -> None:
     write_json(path, data)
     with suppress(OSError):
         os.utime(str(path), None)
+

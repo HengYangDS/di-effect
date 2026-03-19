@@ -1,7 +1,7 @@
-"""DECP-2 CLI option validators.
+﻿"""control-plane CLI option validators.
 
-Responsibility: Validate DECP-2 CLI option values for command handlers.
-Usage: Use as Typer callbacks when defining DECP-2 CLI options.
+Responsibility: Validate control-plane CLI option values for command handlers.
+Usage: Use as Typer callbacks when defining control-plane CLI options.
 Boundary: Pure validation; no I/O or state.
 """
 
@@ -40,7 +40,7 @@ RISK_BUDGET_ALLOWED = ('low', 'medium', 'high')
 
 
 def status_option(value: str) -> str:
-    """Validate the DECP-2 status option.
+    """Validate the control-plane status option.
 
     Args:
         value (str): Status value to validate.
@@ -58,7 +58,7 @@ def status_option(value: str) -> str:
 
 
 def priority_option(value: int) -> int:
-    """Validate the DECP-2 priority option.
+    """Validate the control-plane priority option.
 
     Args:
         value (int): Priority value to validate.
@@ -131,3 +131,4 @@ def risk_budget_option(value: Optional[str]) -> Optional[str]:
         message = 'Risk budget must be one of: {0}.'.format(', '.join(RISK_BUDGET_ALLOWED))
         raise typer.BadParameter(message)
     return normalized
+

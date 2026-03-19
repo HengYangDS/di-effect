@@ -1,6 +1,6 @@
-"""DECP-2 time helpers.
+﻿"""control-plane time helpers.
 
-Responsibility: Standardize timestamp formatting and parsing for DECP-2 metadata.
+Responsibility: Standardize timestamp formatting and parsing for control-plane metadata.
 Usage: Call now_ts() for UTC timestamps and parse_ts() for stored values.
 Boundary: Uses only local clock; no external time sources.
 """
@@ -37,7 +37,7 @@ def now_ts() -> str:
 
 
 def parse_ts(value: Optional[str]) -> Optional[datetime]:
-    """Parse a DECP-2 timestamp string into a datetime.
+    """Parse a control-plane timestamp string into a datetime.
 
     Args:
         value (Optional[str]): Timestamp string, typically with a `Z` suffix.
@@ -54,3 +54,4 @@ def parse_ts(value: Optional[str]) -> Optional[datetime]:
         return datetime.fromisoformat(raw)
     except ValueError:
         return None
+

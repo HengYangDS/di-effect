@@ -1,6 +1,6 @@
-"""DECP-2 commit command package.
+﻿"""control-plane commit command package.
 
-Responsibility: Group DECP-2 commit command components for git automation.
+Responsibility: Group control-plane commit command components for git automation.
 Usage: Import commit submodules from CLI wiring or tests.
 Boundary: Does not execute commit operations on import.
 """
@@ -10,3 +10,4 @@ Boundary: Does not execute commit operations on import.
 # ============================================================================
 
 __all__ = []
+

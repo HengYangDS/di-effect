@@ -1,4 +1,4 @@
-# HAOS + DECP Unified Operating Model
+﻿# HAOS + DECP Unified Operating Model
 
 - **Doc ID**: DOC-GUIDE-170
 - **Status**: Deprecated (Transitional Baseline)
@@ -34,7 +34,7 @@ This document records the previous normative operating model for human + agents 
 repo.
 
 - `HAOS` defines governance, contracts, gates, and learning loops.
-- `DECP-2` was used as runtime coordination kernel and automation execution path.
+- `control-plane` was used as runtime coordination kernel and automation execution path.
 - `MCP` provides cross-agent and cross-IDE interoperability.
 - `SKILLS` provide reusable, tested operational knowledge.
 
@@ -46,8 +46,8 @@ The design goal is autonomous-by-default execution with bounded risk and full tr
 
 1. Governance Plane (`HAOS`): policy profiles, SSOT/ADR rules, approval gates.
 1. Contract Plane (`HAOS`): task/change/evidence contracts and required fields.
-1. Runtime Plane (`DECP-2`): events, claims, locks, doctor/focus/watch/autopilot/commit.
-1. Validation Plane (`HAOS` + `DECP-2`): policy/test/doc gates and commit plan policy.
+1. Runtime Plane (`control-plane`): events, claims, locks, doctor/focus/watch/autopilot/commit.
+1. Validation Plane (`HAOS` + `control-plane`): policy/test/doc gates and commit plan policy.
 1. Memory Plane (`MCP` + `SKILLS`): cross-session recall and knowledge promotion.
 1. Learning Plane (`HAOS`): metrics, failure taxonomy, and threshold tuning.
 
@@ -125,7 +125,7 @@ Target envelope fields:
 
 Backward compatibility rule:
 
-- Existing DECP-2 events are valid.
+- Existing control-plane events are valid.
 - New writes are enriched by the runtime writer; legacy lines remain readable and are
   normalized by loaders.
 
@@ -150,7 +150,7 @@ HAOS control states are projected from runtime events:
 
 Projection rule:
 
-- Keep DECP-2 storage compact.
+- Keep control-plane storage compact.
 - Derive HAOS states from event families and gate outcomes.
 - Surface projected HAOS counts in `doctor` summary and board snapshots for operator visibility.
 
@@ -212,7 +212,7 @@ Memory entry minimum metadata:
 
 The model is IDE-agnostic by design:
 
-- Core control surface: `CLI + MCP + DECP-2 state`.
+- Core control surface: `CLI + MCP + control-plane state`.
 - IDE clients are adapters only.
 - PyCharm, AI Assistant, Junie, and other MCP-capable clients share the same runtime semantics.
 
@@ -235,3 +235,4 @@ The model is IDE-agnostic by design:
 1. Human approvals occur only at the three defined gates.
 1. Weekly metrics are generated from event streams.
 1. Memory entries are traceable and can be promoted to skills.
+

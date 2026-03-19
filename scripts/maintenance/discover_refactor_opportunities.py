@@ -1,4 +1,4 @@
-"""Discover and rank refactor opportunities from repo telemetry and code structure."""
+﻿"""Discover and rank refactor opportunities from repo telemetry and code structure."""
 
 # ============================================================================
 # Imports
@@ -159,7 +159,7 @@ def run(  # noqa: PLR0913
     events_path: str = typer.Option(
         EVENTS_PATH_DEFAULT,
         '--events-path',
-        help='DECP-2 event log path (JSONL).',
+        help='control-plane event log path (JSONL).',
     ),
     quality_trends_path: str = typer.Option(
         QUALITY_TRENDS_PATH_DEFAULT,
@@ -368,7 +368,7 @@ def _collect_module_size_signals(root: Path) -> List[Dict[str, object]]:
 
 
 def _collect_churn_signals(events_path: Path, *, cutoff: datetime) -> List[Dict[str, object]]:
-    """Collect file churn signals from DECP-2 events."""
+    """Collect file churn signals from control-plane events."""
     rows = _load_jsonl(events_path)
     counts: Dict[str, int] = {}
     for row in rows:
@@ -1285,3 +1285,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

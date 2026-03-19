@@ -1,6 +1,6 @@
-"""DECP-2 file list helpers.
+﻿"""control-plane file list helpers.
 
-Responsibility: Normalize and merge DECP-2 task file lists.
+Responsibility: Normalize and merge control-plane task file lists.
 Usage: Use normalize_files/normalize_file_entry to canonicalize file inputs.
 Boundary: String-only normalization; no filesystem access.
 """
@@ -47,7 +47,7 @@ def normalize_files(value: object) -> List[str]:
 
 
 def normalize_file_entry(value: object) -> str:
-    """Normalize a single file entry for DECP-2 tracking.
+    """Normalize a single file entry for control-plane tracking.
 
     Args:
         value (object): Raw file entry value.
@@ -78,3 +78,4 @@ def merge_files(*values: List[str]) -> List[str]:
             seen.add(item)
             merged.append(item)
     return merged
+

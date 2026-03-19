@@ -1,4 +1,4 @@
-# Multi-Agent Coordination Roadmap
+﻿# Multi-Agent Coordination Roadmap
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -14,7 +14,7 @@ Phase 1 (Shared State + Identity):
 
 Phase 2 (Task Intake + Scoring):
 
-- Route work through DECP-2 tasks with explicit scope/priority/files.
+- Route work through control-plane tasks with explicit scope/priority/files.
 - Enforce scoring via `.config/tooling/agents/score.toml`.
 - Capture file overlap via `--files-from-git` by default.
 
@@ -41,3 +41,4 @@ Phase 6 (Testing + Hardening):
 
 - Add integration tests for claim overlap, stale takeover, and git guardrails.
 - Add smoke tests for `autopilot` and `commit --plan --json`.
+

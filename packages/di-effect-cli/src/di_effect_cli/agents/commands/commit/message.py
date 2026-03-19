@@ -1,4 +1,4 @@
-"""Commit message assembly for DECP-2 git commits.
+﻿"""Commit message assembly for control-plane git commits.
 
 Responsibility: Build commit subject/body from task metadata and templates.
 Usage: Call build_commit_message(...) to format subject/body for commit.
@@ -127,3 +127,4 @@ def _normalize_commit_types(raw: Any) -> List[str]:
 
 def _template_requires_type(template: str) -> bool:
     return '{type' in template or '{commit_type' in template
+

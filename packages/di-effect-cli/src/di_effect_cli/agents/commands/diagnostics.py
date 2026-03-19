@@ -1,8 +1,8 @@
-"""DECP-2 diagnostics commands.
+﻿"""control-plane diagnostics commands.
 
-Responsibility: Produce diagnostic summaries and focus recommendations for DECP-2.
+Responsibility: Produce diagnostic summaries and focus recommendations for control-plane.
 Usage: Call run_doctor() or run_focus() from CLI wiring.
-Boundary: Reads DECP-2 state and emits summaries without mutating tasks.
+Boundary: Reads control-plane state and emits summaries without mutating tasks.
 """
 
 # ============================================================================
@@ -47,7 +47,7 @@ __all__ = [
 
 
 def run_doctor(args: SimpleNamespace) -> int:
-    """Emit DECP-2 diagnostic summary output.
+    """Emit control-plane diagnostic summary output.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -120,7 +120,7 @@ def run_doctor(args: SimpleNamespace) -> int:
 
 
 def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
-    """Recommend the next DECP-2 task and optionally claim it.
+    """Recommend the next control-plane task and optionally claim it.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
@@ -204,3 +204,4 @@ def _dedupe_lines(lines: List[str]) -> List[str]:
         unique.append(text)
         seen.add(text)
     return unique
+

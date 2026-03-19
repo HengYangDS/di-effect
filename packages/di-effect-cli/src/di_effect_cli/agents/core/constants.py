@@ -1,6 +1,6 @@
-"""DECP-2 constants and defaults.
+﻿"""control-plane constants and defaults.
 
-Responsibility: Define DECP-2 status, scoring, and git defaults used by coordination tooling.
+Responsibility: Define control-plane status, scoring, and git defaults used by coordination tooling.
 Usage: Import constants to validate input and configure scoring/commit behavior.
 Boundary: No runtime state or I/O; values are static defaults.
 """
@@ -108,3 +108,4 @@ DEFAULT_GIT_CONFIG = {
     'auto_commit_plan': False,
     'commit_on_status': ['now', 'next', 'done'],
 }
+

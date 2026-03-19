@@ -1,8 +1,8 @@
-"""DECP-2 claim commands.
+﻿"""control-plane claim commands.
 
 Responsibility: Handle claim lifecycle commands and record claim events.
 Usage: Called by CLI entrypoints with parsed arguments.
-Boundary: Assumes DECP-2 layout exists and only touches claim state.
+Boundary: Assumes control-plane layout exists and only touches claim state.
 """
 
 # ============================================================================
@@ -245,3 +245,4 @@ def _claim_is_stale(path: Path, data: Dict) -> bool:
     except OSError:
         return False
     return age > ttl * 60
+

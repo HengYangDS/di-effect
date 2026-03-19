@@ -1,6 +1,6 @@
-"""DECP-2 board rendering.
+﻿"""control-plane board rendering.
 
-Responsibility: Render the DECP-2 board view from tasks, claims, and heartbeats.
+Responsibility: Render the control-plane board view from tasks, claims, and heartbeats.
 Usage: Call sync_board() to regenerate board.md.
 Boundary: Writes only the board file; no other state mutation.
 """
@@ -45,10 +45,10 @@ MISSING_FIELD_PREVIEW_LIMIT = 3
 
 
 def sync_board() -> None:
-    """Regenerate the DECP-2 board view on disk.
+    """Regenerate the control-plane board view on disk.
 
     Notes:
-        Writes the board snapshot to the DECP-2 board file.
+        Writes the board snapshot to the control-plane board file.
     """
     events = load_events()
     tasks, notes = build_state(events)
@@ -57,7 +57,7 @@ def sync_board() -> None:
     projection_counts = haos_state_counts(projection)
     paths = get_paths()
     lines: List[str] = []
-    lines.append('# Agent Board (DECP-2)')
+    lines.append('# Agent Board (control-plane)')
     lines.append('Last updated: {0} UTC'.format(now_ts().replace('Z', '')))
     lines.append(
         'HAOS projection: {0}'.format(
@@ -177,3 +177,4 @@ def _render_agents() -> List[str]:
             line += ' ({0})'.format(', '.join(meta))
         lines.append(line)
     return lines
+

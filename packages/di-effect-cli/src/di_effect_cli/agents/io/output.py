@@ -1,6 +1,6 @@
-"""DECP-2 console output helpers.
+﻿"""control-plane console output helpers.
 
-Responsibility: Emit errors or JSON output for DECP-2 CLI commands.
+Responsibility: Emit errors or JSON output for control-plane CLI commands.
 Usage: Use fail() for stderr output and emit_json() for JSON/JSONL output.
 Boundary: No CLI parsing or process exit handling.
 """
@@ -52,3 +52,4 @@ def emit_json(payload: Mapping[str, Any], *, json_lines: bool) -> None:
     """
     output = dump_json(payload, indent=None if json_lines else 2, compact=json_lines)
     sys.stdout.write(output + '\n')
+

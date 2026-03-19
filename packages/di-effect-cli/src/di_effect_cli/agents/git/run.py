@@ -1,6 +1,6 @@
-"""DECP-2 git command runner.
+﻿"""control-plane git command runner.
 
-Responsibility: Execute git commands with DECP-2 repo context.
+Responsibility: Execute git commands with control-plane repo context.
 Usage: Use git_run() as the base for other git helpers.
 Boundary: No interpretation of git output.
 """
@@ -54,3 +54,4 @@ def git_run(args: List[str]) -> Optional[CompletedProcess]:
         )
     except (OSError, ValueError):
         return None
+

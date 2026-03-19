@@ -1,7 +1,7 @@
-"""DECP-2 coordination package.
+﻿"""control-plane coordination package.
 
-Responsibility: Provide reusable DECP-2 coordination helpers for CLI tooling.
-Usage: Import command, state, io, or git modules for DECP-2 operations.
+Responsibility: Provide reusable control-plane coordination helpers for CLI tooling.
+Usage: Import command, state, io, or git modules for control-plane operations.
 Boundary: Does not register CLI commands or perform I/O on import.
 """
 
@@ -10,3 +10,4 @@ Boundary: Does not register CLI commands or perform I/O on import.
 # ============================================================================
 
 __all__ = []
+

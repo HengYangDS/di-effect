@@ -1,4 +1,4 @@
-# Scripts
+﻿# Scripts
 
 Repository automation and validation scripts.
 
@@ -34,7 +34,7 @@ Migration note (2026-03-17):
   canonical layout.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
   `var/tools/`.
-- `scripts/maintenance/discover_skill_opportunities.py`: mine runtime events (including DECP-2
+- `scripts/maintenance/discover_skill_opportunities.py`: mine runtime events (including control-plane
   event streams during migration), assumptions, and quality reports to produce a ranked skill
   evolution backlog under `var/artifacts/skills/`,
   including event text/domain hints, blocked-state friction, and dynamic-domain discovery from
@@ -320,3 +320,4 @@ Migration note (2026-03-17):
 - `scripts/smoke/smoke_dataframe_io.py` (RUN-24): dataframe IO smoke.
 - `scripts/smoke/smoke_connectors.py` (RUN-25): connector smoke tests.
 - `scripts/smoke/smoke_artifact_hygiene.py` (RUN-34): artifact hygiene smoke.
+
