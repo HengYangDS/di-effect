@@ -158,6 +158,10 @@ Migration note (2026-03-17):
 - `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to
   run the quant daily E2E; use `--env-file` to load integration env; use `--evidence-tag <tag>` to
   snapshot logs in `var/evidence/<tag>/`).
+- `scripts/run/run_daily_snapshots.py` (RUN-09): daily snapshot chain entrypoint. Supports optional
+  `--include-work-tracking-ops-cycle` to co-schedule work-tracking reconcile/stability/snapshot
+  evidence in one batch (provider overrides via
+  `--work-tracking-source-provider/--work-tracking-target-provider`).
 - `scripts/run/run_tests.py` (RUN-10/RUN-11/RUN-15): unit + integration tests (syncs registry first;
   reports in `var/reports/tests/`).
 - `scripts/run/run_docs.py` (RUN-16): build Sphinx docs (outputs to `var/artifacts/docs/html/`).

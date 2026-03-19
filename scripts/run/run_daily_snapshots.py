@@ -47,6 +47,10 @@ app = typer.Typer(help='Run daily SSOT evidence snapshots.', add_completion=Fals
 _DEFAULTS = SimpleNamespace(
     snapshot_id=None,
     skip_policy=False,
+    include_work_tracking_ops_cycle=False,
+    work_tracking_source_provider=None,
+    work_tracking_target_provider=None,
+    work_tracking_run_master_switch_snapshot=False,
     skip_golden_path=False,
     include_examples=False,
     include_e2e=False,
@@ -71,6 +75,26 @@ def run(  # noqa: PLR0913
         _DEFAULTS.skip_policy,
         '--skip-policy',
         help='Skip policy gates.',
+    ),
+    include_work_tracking_ops_cycle: bool = typer.Option(
+        _DEFAULTS.include_work_tracking_ops_cycle,
+        '--include-work-tracking-ops-cycle',
+        help='Include one work-tracking ops-cycle run in the snapshot chain.',
+    ),
+    work_tracking_source_provider: Optional[str] = typer.Option(
+        _DEFAULTS.work_tracking_source_provider,
+        '--work-tracking-source-provider',
+        help='Optional source provider override for work-tracking ops-cycle.',
+    ),
+    work_tracking_target_provider: Optional[str] = typer.Option(
+        _DEFAULTS.work_tracking_target_provider,
+        '--work-tracking-target-provider',
+        help='Optional target provider override for work-tracking ops-cycle.',
+    ),
+    work_tracking_run_master_switch_snapshot: bool = typer.Option(
+        _DEFAULTS.work_tracking_run_master_switch_snapshot,
+        '--work-tracking-run-master-switch-snapshot',
+        help='Enable master-switch snapshot inside work-tracking ops-cycle.',
     ),
     skip_golden_path: bool = typer.Option(
         _DEFAULTS.skip_golden_path,
@@ -125,6 +149,10 @@ def run(  # noqa: PLR0913
     args = SimpleNamespace(
         snapshot_id=snapshot_id,
         skip_policy=skip_policy,
+        include_work_tracking_ops_cycle=include_work_tracking_ops_cycle,
+        work_tracking_source_provider=work_tracking_source_provider,
+        work_tracking_target_provider=work_tracking_target_provider,
+        work_tracking_run_master_switch_snapshot=work_tracking_run_master_switch_snapshot,
         skip_golden_path=skip_golden_path,
         include_examples=include_examples,
         include_e2e=include_e2e,
@@ -152,6 +180,7 @@ def run(  # noqa: PLR0913
         metadata={
             'tool': 'run_daily_snapshots',
             'skip_policy': args.skip_policy,
+            'include_work_tracking_ops_cycle': args.include_work_tracking_ops_cycle,
             'skip_golden_path': args.skip_golden_path,
             'include_examples': args.include_examples,
             'include_e2e': args.include_e2e,
@@ -247,10 +276,15 @@ def _safe_id(value: Optional[str]) -> str:
     return candidate or 'snapshot'
 
 
-def _build_command(base: List[str], evidence_dir: Optional[Path]) -> List[str]:
+def _build_command(
+    base: List[str],
+    evidence_dir: Optional[Path],
+    *,
+    include_evidence_dir: bool = True,
+) -> List[str]:
     """Build command."""
     command = list(base)
-    if evidence_dir:
+    if include_evidence_dir and evidence_dir:
         command.extend(['--evidence-dir', str(evidence_dir)])
     return command
 
@@ -265,6 +299,7 @@ def _run_step(
     env: dict,
     root: Path,
     steps: List[Dict[str, object]],
+    include_evidence_dir: bool = True,
 ) -> int:
     """Run step."""
     execute = make_evidence_execute(evidence)
@@ -272,7 +307,7 @@ def _run_step(
     step_start = _utc_now()
     step_code = run_labeled_command(
         'Running {0}'.format(name),
-        _build_command(command, step_dir),
+        _build_command(command, step_dir, include_evidence_dir=include_evidence_dir),
         cwd=root,
         env=env,
         emit=evidence.emit,
@@ -350,6 +385,51 @@ def _run_golden_path_step(
     )
 
 
+def _run_work_tracking_ops_cycle_step(
+    args: SimpleNamespace,
+    *,
+    snapshot_id: str,
+    base_evidence_dir: Optional[Path],
+    evidence: EvidenceSession,
+    env: dict,
+    root: Path,
+    steps: List[Dict[str, object]],
+) -> Optional[int]:
+    """Run optional work-tracking ops-cycle step."""
+    if not bool(args.include_work_tracking_ops_cycle):
+        return None
+    ops_args = [
+        sys.executable,
+        'scripts/run/run_work_tracking_ops_cycle.py',
+        '--run-id',
+        '{0}_ops_cycle'.format(snapshot_id),
+    ]
+    source_provider = str(getattr(args, 'work_tracking_source_provider', '') or '').strip()
+    if source_provider:
+        ops_args.extend(['--source-provider', source_provider])
+    target_provider = str(getattr(args, 'work_tracking_target_provider', '') or '').strip()
+    if target_provider:
+        ops_args.extend(['--target-provider', target_provider])
+    if bool(getattr(args, 'work_tracking_run_master_switch_snapshot', False)):
+        ops_args.append('--run-master-switch-snapshot')
+    else:
+        ops_args.append('--skip-master-switch-snapshot')
+    env_file = str(getattr(args, 'env_file', '') or '').strip()
+    if env_file:
+        ops_args.extend(['--env-file', env_file])
+    return _run_step(
+        'work_tracking_ops_cycle',
+        ops_args,
+        'work-tracking-ops-cycle',
+        base_evidence_dir=base_evidence_dir,
+        evidence=evidence,
+        env=env,
+        root=root,
+        steps=steps,
+        include_evidence_dir=False,
+    )
+
+
 def _run_examples_step(
     args: SimpleNamespace,
     *,
@@ -391,39 +471,59 @@ def _run_snapshot_steps(
 ) -> int:
     """Run snapshot steps."""
     exit_code = 0
-    for step_code in (
-        _run_policy_step(
-            args,
-            base_evidence_dir=base_evidence_dir,
-            evidence=evidence,
-            env=env,
-            root=root,
-            steps=steps,
-        ),
-        _run_golden_path_step(
-            args,
-            snapshot_id=snapshot_id,
-            base_evidence_dir=base_evidence_dir,
-            evidence=evidence,
-            env=env,
-            root=root,
-            steps=steps,
-        ),
-        _run_examples_step(
-            args,
-            base_evidence_dir=base_evidence_dir,
-            evidence=evidence,
-            env=env,
-            root=root,
-            steps=steps,
-        ),
-    ):
-        if step_code is None:
-            continue
-        if step_code != 0:
-            exit_code = step_code
-            if not args.continue_on_failure:
-                return exit_code
+    step_code = _run_policy_step(
+        args,
+        base_evidence_dir=base_evidence_dir,
+        evidence=evidence,
+        env=env,
+        root=root,
+        steps=steps,
+    )
+    if step_code is not None and step_code != 0:
+        exit_code = step_code
+        if not args.continue_on_failure:
+            return exit_code
+
+    step_code = _run_work_tracking_ops_cycle_step(
+        args,
+        snapshot_id=snapshot_id,
+        base_evidence_dir=base_evidence_dir,
+        evidence=evidence,
+        env=env,
+        root=root,
+        steps=steps,
+    )
+    if step_code is not None and step_code != 0:
+        exit_code = step_code
+        if not args.continue_on_failure:
+            return exit_code
+
+    step_code = _run_golden_path_step(
+        args,
+        snapshot_id=snapshot_id,
+        base_evidence_dir=base_evidence_dir,
+        evidence=evidence,
+        env=env,
+        root=root,
+        steps=steps,
+    )
+    if step_code is not None and step_code != 0:
+        exit_code = step_code
+        if not args.continue_on_failure:
+            return exit_code
+
+    step_code = _run_examples_step(
+        args,
+        base_evidence_dir=base_evidence_dir,
+        evidence=evidence,
+        env=env,
+        root=root,
+        steps=steps,
+    )
+    if step_code is not None and step_code != 0:
+        exit_code = step_code
+        if not args.continue_on_failure:
+            return exit_code
     return exit_code
 
 

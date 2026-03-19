@@ -1,6 +1,6 @@
 # 07 执行波次状态与下一批推进
 
-最后更新：2026-03-19
+最后更新：2026-03-20
 
 ## 1. 本轮目标
 
@@ -233,6 +233,9 @@
    - `scripts/checks/check_non_semantic_naming.py`
    - `run_policy` 新增 `DI_EFFECT_POLICY_NON_SEMANTIC_NAMING` 开关
    - 阻断 `planningNN`、`pN-pM`、`pNpM` 在文件名与 `changes/active` `id:` 中回流。
+1. 已将 `run_daily_snapshots` 接入可选 `work-tracking ops-cycle` 调度入口，
+   并同步更新 `RUN-09` 运维手册与 `scripts/README.md` 说明，
+   支持在单日常批次中联动 `policy + work-tracking + golden-path`。
 
 验证状态：
 
@@ -292,7 +295,7 @@
 
 ## 4. 下一批落地清单（可直接执行）
 
-1. 将每日对账归档脚本接入调度入口（如每日 snapshot/cron）并补充运维操作手册。
+1. （已完成）将每日对账归档脚本接入调度入口（`run_daily_snapshots`）并补充运维操作手册。
 1. 对 GitLab runtime 适配器补齐联调证据（真实凭据环境 + dry-run/apply 双路径）。
 1. 在文档入口持续替换“旧名词即现行机制”的表达，保留兼容备注但不再主叙述。
 1. 推进 YouTrack 主控演练：以 `youtrack` 为 single-master 进行短窗口切换演习与回切验证。
