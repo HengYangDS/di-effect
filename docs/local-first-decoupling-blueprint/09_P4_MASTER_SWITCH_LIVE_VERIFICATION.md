@@ -1,6 +1,6 @@
 # 09 P4 主控回切 Live 验证记录
 
-最后更新：2026-03-19
+最后更新：2026-03-20
 
 ## 1. 目的
 
@@ -65,6 +65,26 @@ python -m scripts.run.run_policy --mode fast --changed-only
 
 结果：`run_policy` 通过，且 `master-switch` gate 执行结果为 `pass`
 
+### 2.4 W3 批次 live bundle 复验（2026-03-20）
+
+```powershell
+python -m scripts.run.run_work_tracking_master_switch_drill `
+  --primary-provider youtrack `
+  --secondary-provider gitlab `
+  --require-ready `
+  --allow-drift `
+  --continue-on-failure `
+  --run-cutover-dry-run `
+  --cutover-profile agentic-team `
+  --cutover-stage plan `
+  --cutover-no-check-live `
+  --cutover-strict-readiness `
+  --output-json var/artifacts/work_tracking/master_switch_drill/live.w3.json `
+  --artifact-dir var/artifacts/work_tracking/master_switch_drill/runs/live_w3
+```
+
+结果：`status=pass`, `failed=0`, `step_count=8`
+
 ---
 
 ## 3. 产物位置
@@ -72,6 +92,11 @@ python -m scripts.run.run_policy --mode fast --changed-only
 1. `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json`
 1. `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json`
 1. `var/artifacts/work_tracking/master_switch_drill/switch_youtrack/policy.live.json`
+1. `var/artifacts/work_tracking/master_switch_drill/live.w3.json`
+1. `var/artifacts/work_tracking/master_switch_drill/runs/live_w3/cutover_dry_run.pre.json`
+1. `var/artifacts/work_tracking/master_switch_drill/runs/live_w3/cutover_dry_run.post.json`
+1. `var/evidence/rollout/checkpoints/20260319T174441Z-local-first-decoupling-w3-master-switch.json`
+1. `var/evidence/rollout/handoffs/20260319T174441Z-local-first-decoupling-w3-master-switch.md`
 1. `var/artifacts/work_tracking/master_switch_drill/dual_track_reconcile.forward.json`
 1. `var/artifacts/work_tracking/master_switch_drill/dual_track_reconcile.rollback.json`
 1. `var/artifacts/work_tracking/master_switch_drill/state_mirror.forward.json`

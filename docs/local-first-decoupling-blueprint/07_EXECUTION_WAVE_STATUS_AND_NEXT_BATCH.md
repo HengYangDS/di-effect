@@ -236,6 +236,12 @@
 1. 已将 `run_daily_snapshots` 接入可选 `work-tracking ops-cycle` 调度入口，
    并同步更新 `RUN-09` 运维手册与 `scripts/README.md` 说明，
    支持在单日常批次中联动 `policy + work-tracking + golden-path`。
+1. 已完成 W3 主控切换 bundle live 复验（YouTrack ↔ GitLab）：
+   `var/artifacts/work_tracking/master_switch_drill/live.w3.json`
+   当前 `status=pass`、`step_count=8`、`failed_count=0`。
+1. 已完成一次上下文恢复 checkpoint/handoff 采集，形成可追溯恢复锚点：
+   - `var/evidence/rollout/checkpoints/20260319T174441Z-local-first-decoupling-w3-master-switch.json`
+   - `var/evidence/rollout/handoffs/20260319T174441Z-local-first-decoupling-w3-master-switch.md`
 
 验证状态：
 
@@ -289,7 +295,8 @@
 1. 旧组件残留清除（TaskMaster/SpecKitty/GSD）在 `tools/agentic` 活跃运行栈已完成；
    后续批次聚焦全仓其余活跃路径清理与历史归档压缩。
 1. DocOS 深度治理批次化执行（authoritative/operational/archive 裁剪）。
-1. 主控切换演练（YouTrack ↔ GitLab）和 10 分钟上下文恢复演练。
+1. 主控切换演练（YouTrack ↔ GitLab）和 10 分钟上下文恢复演练已完成首轮 live，
+   下一批聚焦“周期化巡检 + 阈值化判定”。
 
 ---
 
