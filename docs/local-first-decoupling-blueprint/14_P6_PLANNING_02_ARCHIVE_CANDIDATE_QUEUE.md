@@ -22,7 +22,7 @@
 ## 2.1 Wave-1 apply 执行结果（2026-03-19）
 
 1. `04/10/13` 三份历史主题正文已下沉到 `docs/ssot/planning/00/02_ARCHIVE/`。
-1. 原路径保留精简 pointer 文档，保证迁移窗口内历史链接不失效。
+1. 原路径在 Wave-1/2 阶段曾短暂保留 pointer，已在 Wave-3 清理完成。
 1. `planning/02/README.md` 已标注 `Applied (Pointer)` 并补充 archive 路径入口。
 
 ---
@@ -30,7 +30,7 @@
 ## 2.2 Wave-2 apply 执行结果（2026-03-19）
 
 1. `07` 历史总览正文已下沉到 `docs/ssot/planning/00/02_ARCHIVE/`。
-1. 原路径已替换为 migration-window pointer，保留历史链接和回滚入口。
+1. 原路径在 Wave-2 阶段曾使用 migration-window pointer，已在 Wave-3 删除。
 1. `planning/02/README.md` 与 registry 已同步 `Applied (Pointer)` 映射。
 
 ---
@@ -63,14 +63,13 @@ python -m scripts.run.run_planning_archive_candidate_queue_dry_run --no-run-gate
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only
 
-# 2) cleanup 示例（跳过观察期）
-git rm docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md
-git rm docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
-git rm docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md
-git rm docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md
+# 2) apply（按当前队列逐项执行）
+# - 将候选文档正文下沉到 docs/ssot/planning/00/02_ARCHIVE/
+# - 更新 docs/ssot/planning/02/README.md 权威映射
+# - 迁移窗口可选：短暂保留 pointer；若 skip 观察期则直接删除原路径
 
 # 2.1) format changed docs
-python -m scripts.run.run_markdown_format docs/ssot/planning/02 docs/ssot/planning/README.md
+python -m scripts.run.run_markdown_format docs/ssot/planning docs/local-first-decoupling-blueprint
 
 # 3) validate
 python -m scripts.run.run_planning_archive_candidate_queue_dry_run

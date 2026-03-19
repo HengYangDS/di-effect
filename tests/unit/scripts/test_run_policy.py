@@ -1034,6 +1034,50 @@ def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch)
     ]
 
 
+def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        'origin/main',
+        'HEAD',
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+        False,
+        False,
+        False,
+        False,
+        False,
+        False,
+        False,
+        False,
+        True,
+    )
+    by_label = {step['label']: step for step in steps}
+    non_semantic_step = by_label['Check non-semantic naming']
+    assert non_semantic_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.checks.check_non_semantic_naming',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
+    ]
+    assert non_semantic_step['requires'] == ['text']
+
+
 def test_policy_steps_enable_active_scope_legacy_terms_gate(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
@@ -1136,3 +1180,17 @@ def test_resolve_active_scope_legacy_terms_enabled_defaults_false_for_local(monk
     assert run_policy._resolve_active_scope_legacy_terms_enabled('local') is False  # noqa: SLF001
     assert captured['name'] == run_policy._POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV  # noqa: SLF001
     assert captured['default'] is False
+
+
+def test_resolve_non_semantic_naming_enabled_defaults_true(monkeypatch):
+    captured = {}
+
+    def _fake_get_env_bool(name, default=False):  # noqa: ANN001
+        captured['name'] = name
+        captured['default'] = default
+        return bool(default)
+
+    monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
+    assert run_policy._resolve_non_semantic_naming_enabled('local') is True  # noqa: SLF001
+    assert captured['name'] == run_policy._POLICY_NON_SEMANTIC_NAMING_ENV  # noqa: SLF001
+    assert captured['default'] is True

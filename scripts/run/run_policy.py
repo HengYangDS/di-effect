@@ -230,6 +230,7 @@ _POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV = (
     policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV
 )
 _POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV = policy_constants.POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV
+_POLICY_NON_SEMANTIC_NAMING_ENV = policy_constants.POLICY_NON_SEMANTIC_NAMING_ENV
 _POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_ENV = (
     policy_constants.POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_ENV
 )
@@ -448,6 +449,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         default=False,
     )
     active_scope_legacy_terms_enabled = _resolve_active_scope_legacy_terms_enabled(args.policy_mode)
+    non_semantic_naming_enabled = _resolve_non_semantic_naming_enabled(args.policy_mode)
     planning_archive_candidate_queue_dry_run_enabled = get_env_bool(
         _POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_ENV,
         default=False,
@@ -475,6 +477,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         work_tracking_ops_cycle_enabled,
         active_scope_legacy_terms_enabled,
         planning_archive_candidate_queue_dry_run_enabled,
+        non_semantic_naming_enabled,
     )
     if args.list_gates:
         _emit_gate_list(
@@ -513,6 +516,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             'planning_archive_candidate_queue_dry_run_enabled': (
                 planning_archive_candidate_queue_dry_run_enabled
             ),
+            'non_semantic_naming_enabled': non_semantic_naming_enabled,
         },
     )
 
@@ -630,6 +634,15 @@ def _resolve_active_scope_legacy_terms_enabled(policy_mode: str) -> bool:
     )
 
 
+def _resolve_non_semantic_naming_enabled(policy_mode: str) -> bool:
+    """Return whether non-semantic naming gate should run."""
+    _ = policy_mode
+    return get_env_bool(
+        _POLICY_NON_SEMANTIC_NAMING_ENV,
+        default=True,
+    )
+
+
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     changed_only: bool,
     base: Optional[str],
@@ -653,6 +666,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_ops_cycle_enabled: bool = False,
     active_scope_legacy_terms_enabled: bool = False,
     planning_archive_candidate_queue_dry_run_enabled: bool = False,
+    non_semantic_naming_enabled: bool = False,
 ) -> List[dict]:
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
@@ -1111,6 +1125,17 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '--report-json',
         'var/artifacts/docs/planning_archive_candidate_queue_dry_run.policy.json',
     ]
+    non_semantic_naming_command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_non_semantic_naming',
+    ]
+    if changed_only:
+        non_semantic_naming_command.append('--changed-only')
+        if base:
+            non_semantic_naming_command.extend(['--base', base])
+        if head:
+            non_semantic_naming_command.extend(['--head', head])
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
@@ -1656,6 +1681,17 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 )
             ]
             if work_tracking_ops_cycle_enabled
+            else []
+        ),
+        *(
+            [
+                _make_step(
+                    'Check non-semantic naming',
+                    non_semantic_naming_command,
+                    requires=['text'],
+                )
+            ]
+            if non_semantic_naming_enabled
             else []
         ),
         *(
