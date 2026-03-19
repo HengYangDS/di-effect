@@ -37,11 +37,11 @@ This table is the active mapping baseline for the current pruning wave.
 | File                                                   | Role in `planning/02`                | Current Authority                                      | Archive Candidate |
 | ------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------ | ----------------- |
 | `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | Historical overview entry (retained) | `docs/local-first-decoupling-blueprint/02`, `03`, `07` | Deferred          |
-| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | Historical thematic detail           | `docs/local-first-decoupling-blueprint/02`, `03`, `05` | Yes               |
-| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | Historical thematic detail           | `docs/local-first-decoupling-blueprint/02`, `03`, `12` | Yes               |
-| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | Historical thematic detail           | `docs/local-first-decoupling-blueprint/01`, `02`, `08` | Yes               |
+| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | Pointer to archived content          | `docs/local-first-decoupling-blueprint/02`, `03`, `05` | Applied (Pointer) |
+| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | Pointer to archived content          | `docs/local-first-decoupling-blueprint/02`, `03`, `12` | Applied (Pointer) |
+| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | Pointer to archived content          | `docs/local-first-decoupling-blueprint/01`, `02`, `08` | Applied (Pointer) |
 
-Archive-candidate files are not deleted immediately; they stay in migration window with explicit rollback pointers.
+Applied files keep temporary pointer docs in `planning/02` and full content in `planning/00/02_ARCHIVE/` during migration window.
 
 ---
 
@@ -72,3 +72,9 @@ Full document set:
 - [Information Architecture Canonicalization Plan](13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md)
 - [OpenSpec Inventory and Cutover Matrix](14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md)
 - [Operational Closeout Pilot Checklist And Dry-Run](15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md)
+
+Archived full-content copies (migration window):
+
+- [Archive: Full Picture Blueprint](../00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md)
+- [Archive: Authority Lock Single-Master Plan](../00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md)
+- [Archive: Information Architecture Canonicalization Plan](../00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md)

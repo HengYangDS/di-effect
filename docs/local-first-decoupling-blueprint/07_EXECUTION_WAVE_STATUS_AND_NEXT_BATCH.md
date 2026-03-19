@@ -211,6 +211,10 @@
    `scripts/run/run_planning_archive_candidate_queue_dry_run.py`、
    `tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py`，
    用于结构一致性校验与可选门禁串行执行（输出 JSON 证据）。
+1. 已完成 `planning/02` 首轮 archive apply：
+   `04/10/13` 三份历史主题正文已下沉到
+   `docs/ssot/planning/00/02_ARCHIVE/`；
+   原路径已替换为 migration-window pointer 文档并保留回滚入口。
 
 验证状态：
 

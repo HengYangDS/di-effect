@@ -10,12 +10,20 @@
 
 ## 2. 队列范围（当前批次）
 
-| 文档                                                   | 当前角色     | 队列状态            | 触发归档前置条件                                                |
-| ------------------------------------------------------ | ------------ | ------------------- | --------------------------------------------------------------- |
-| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | 历史专题     | Ready-When-Verified | 蓝图 `02/03/05` 已覆盖全部操作入口且有证据链接                  |
-| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | 历史专题     | Ready-When-Verified | 蓝图 `02/03/12` 覆盖 authority-lock 日常操作与回滚              |
-| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | 历史专题     | Ready-When-Verified | 蓝图 `01/02/08` 覆盖 DocOS 与结构治理主入口                     |
-| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | 历史总览入口 | Deferred            | `planning/02` 其他主题先完成归档/下沉，保留单一历史索引后再评估 |
+| 文档                                                   | 当前角色             | 队列状态          | 触发归档前置条件                                                |
+| ------------------------------------------------------ | -------------------- | ----------------- | --------------------------------------------------------------- |
+| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | 归档指针（含回退）   | Applied (Pointer) | 蓝图 `02/03/05` 已覆盖全部操作入口且有证据链接                  |
+| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | 归档指针（含回退）   | Applied (Pointer) | 蓝图 `02/03/12` 覆盖 authority-lock 日常操作与回滚              |
+| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | 归档指针（含回退）   | Applied (Pointer) | 蓝图 `01/02/08` 覆盖 DocOS 与结构治理主入口                     |
+| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | 历史总览入口（保留） | Deferred          | `planning/02` 其他主题先完成归档/下沉，保留单一历史索引后再评估 |
+
+---
+
+## 2.1 Wave-1 apply 执行结果（2026-03-19）
+
+1. `04/10/13` 三份历史主题正文已下沉到 `docs/ssot/planning/00/02_ARCHIVE/`。
+1. 原路径保留精简 pointer 文档，保证迁移窗口内历史链接不失效。
+1. `planning/02/README.md` 已标注 `Applied (Pointer)` 并补充 archive 路径入口。
 
 ---
 

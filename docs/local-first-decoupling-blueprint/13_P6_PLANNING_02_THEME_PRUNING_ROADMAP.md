@@ -54,6 +54,9 @@
 1. `docs/ssot/planning/02/README.md` 已新增 Wave-2 映射表，明确 retain/deferred/archive-candidate 口径。
 1. 已新增归档候选执行清单：
    `14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md`，用于批次化执行与回滚。
+1. 已完成首轮 archive apply：
+   `04/10/13` 正文下沉到 `docs/ssot/planning/00/02_ARCHIVE/`，
+   `planning/02` 保留 pointer 文档用于迁移窗口过渡。
 
 未完成：
 
