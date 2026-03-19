@@ -130,10 +130,10 @@ or `just ci` when task runners are available).
 - Policy runs also generate `var/reports/compliance/cross-platform-compat.json` via
   `check_cross_platform_compat --report-path ...`.
 - `run_ci_pipeline --auto-discover-refactor-opportunities` emits ranked opportunity artifacts under
-  `var/artifacts/refactor/` and can optionally sync DECP-2 tasks via
+  `var/artifacts/refactor/` and can optionally sync control-plane tasks via
   `--auto-sync-refactor-tasks`.
 - `run_ci_pipeline --auto-discover-skill-opportunities` emits ranked opportunity artifacts under
-  `var/artifacts/skills/` and can optionally sync DECP-2 tasks via
+  `var/artifacts/skills/` and can optionally sync control-plane tasks via
   `--auto-sync-skill-tasks`.
 - Policy includes `check_ci_template_consistency`, so GitHub/GitLab templates must keep shared
   policy/pre-commit/docs/test/benchmark command tokens aligned.

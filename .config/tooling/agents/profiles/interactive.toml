@@ -1,4 +1,4 @@
-# DECP-2 policy profile: interactive
+# Agentic policy profile: interactive
 # Intent: local coding with strict scope boundaries and explicit commits.
 
 enabled = true

@@ -1,6 +1,6 @@
-# DECP-2 Git Policy Profiles
+# Agentic Git Policy Profiles
 
-This folder provides mode-specific DECP-2 git policy templates.
+This folder provides mode-specific git policy templates for agentic workflows.
 
 - `interactive.toml`: strict local development profile.
 - `supervised.toml`: agent execution with human release oversight.

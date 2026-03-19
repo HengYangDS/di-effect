@@ -48,7 +48,7 @@
         "PYTHONPATH": "C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src"
       },
       "_meta": {
-        "description": "DECP-2 agent coordination bridge.",
+        "description": "Agent coordination bridge.",
         "priority": "P0"
       }
     }

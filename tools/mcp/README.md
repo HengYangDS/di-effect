@@ -1,6 +1,6 @@
 # MCP (Model Context Protocol)
 
-Purpose: Local MCP servers for SSOT search, runbook lookup, and DECP-2 coordination.
+Purpose: Local MCP servers for SSOT search, runbook lookup, and agent coordination.
 
 ## Layout
 

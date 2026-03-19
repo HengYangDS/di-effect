@@ -1,4 +1,4 @@
-# DECP-2 policy profile: unattended
+# Agentic policy profile: unattended
 # Intent: scheduled automation lanes with bounded autonomous commits.
 
 enabled = true

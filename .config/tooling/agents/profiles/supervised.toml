@@ -1,4 +1,4 @@
-# DECP-2 policy profile: supervised
+# Agentic policy profile: supervised
 # Intent: agent executes continuously, human approves release actions.
 
 enabled = true
