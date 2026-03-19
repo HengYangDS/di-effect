@@ -149,7 +149,7 @@ to view the concrete resolved provider/component/gate graph for any profile.
 
 ---
 
-## GitLab-First Overlay (Optional)
+## GitLab Overlay (Optional)
 
 For repos hosted on GitLab, prefer a GitLab MCP overlay instead of relying on GitHub tools.
 
@@ -159,7 +159,11 @@ For repos hosted on GitLab, prefer a GitLab MCP overlay instead of relying on Gi
 - Replace the GitLab URL with your instance endpoint when needed:
   `https://<your-gitlab-host>/api/v4/mcp`
 
-Use the built-in GitLab-first profile:
+Use the built-in GitLab profile:
+
+`python -m di_effect_tooling.mcp install --profile agentic-team-gitlab`
+
+Legacy compatibility profile still exists:
 
 `python -m di_effect_tooling.mcp install --profile gitlab-first`
 

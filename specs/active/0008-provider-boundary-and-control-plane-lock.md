@@ -122,7 +122,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
 ## Validation
 
 - `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready`
-- `python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard`
+- `python scripts/run/run_agentic_workflow.py --mcp-profile agentic-team-gitlab --work-provider gitlab --profile standard`
 - `python scripts/checks/check_policy_ssot_guard.py`
 - `python scripts/ops/capture_rollout_checkpoint.py --stage provider_readiness --next-action "advance to authority_lock"`
 - `python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-action "advance to runtime_enforcement"`

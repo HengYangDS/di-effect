@@ -47,8 +47,11 @@ DISALLOWED_PROVIDER_TOKENS = (
 )
 
 REQUIRED_CONTRACT_PROFILE_SELECTION = {
-    'gitlab-first': ('none', 'gitlab'),
     'agentic-team': ('youtrack',),
+    'agentic-team-gitlab': ('gitlab',),
+}
+OPTIONAL_CONTRACT_PROFILE_SELECTION = {
+    'gitlab-first': ('none', 'gitlab'),
 }
 
 # ============================================================================
@@ -279,6 +282,19 @@ def _validate_mcp_profile_contract(
         if selected not in allowed_values:
             issues.append(
                 'contract profile provider mismatch: profile={0} expected={1} got={2}'.format(
+                    profile,
+                    ','.join(allowed_values),
+                    selected,
+                )
+            )
+
+    for profile, allowed_values in OPTIONAL_CONTRACT_PROFILE_SELECTION.items():
+        if profile not in selected_by_profile:
+            continue
+        selected = selected_by_profile[profile]
+        if selected not in allowed_values:
+            issues.append(
+                'optional contract profile provider mismatch: profile={0} expected={1} got={2}'.format(
                     profile,
                     ','.join(allowed_values),
                     selected,
