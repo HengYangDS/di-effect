@@ -195,6 +195,8 @@
    `DI_EFFECT_POLICY_ACTIVE_SCOPE_LEGACY_TERMS=true`
    时会执行 `scripts.checks.check_active_legacy_terms`，
    将日常 policy 门禁与 cutover `legacy_erasure` 门禁口径对齐。
+1. 该 gate 在 `scheduled` 策略模式默认开启（可通过 env 显式关闭），
+   同时 `.env.tools.example` 默认值已同步为 `true`。
 
 验证状态：
 

@@ -444,10 +444,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         _POLICY_WORK_TRACKING_OPS_CYCLE_ENV,
         default=False,
     )
-    active_scope_legacy_terms_enabled = get_env_bool(
-        _POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV,
-        default=False,
-    )
+    active_scope_legacy_terms_enabled = _resolve_active_scope_legacy_terms_enabled(args.policy_mode)
     steps = _policy_steps(
         args.changed_only,
         args.base,
@@ -611,6 +608,15 @@ def _env_int(name: str, *, default: int, minimum: int = 0) -> int:
     except (TypeError, ValueError):
         value = int(default)
     return value if value >= int(minimum) else int(minimum)
+
+
+def _resolve_active_scope_legacy_terms_enabled(policy_mode: str) -> bool:
+    """Return whether active-scope legacy term gate should run."""
+    scheduled_default = policy_mode == _POLICY_MODE_SCHEDULED
+    return get_env_bool(
+        _POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV,
+        default=scheduled_default,
+    )
 
 
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder

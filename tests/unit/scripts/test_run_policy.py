@@ -1068,3 +1068,31 @@ def test_policy_steps_enable_active_scope_legacy_terms_gate(tmp_path):
         '-m',
         'scripts.checks.check_active_legacy_terms',
     ]
+
+
+def test_resolve_active_scope_legacy_terms_enabled_defaults_true_for_scheduled(monkeypatch):
+    captured = {}
+
+    def _fake_get_env_bool(name, default=False):  # noqa: ANN001
+        captured['name'] = name
+        captured['default'] = default
+        return bool(default)
+
+    monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
+    assert run_policy._resolve_active_scope_legacy_terms_enabled('scheduled') is True  # noqa: SLF001
+    assert captured['name'] == run_policy._POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV  # noqa: SLF001
+    assert captured['default'] is True
+
+
+def test_resolve_active_scope_legacy_terms_enabled_defaults_false_for_local(monkeypatch):
+    captured = {}
+
+    def _fake_get_env_bool(name, default=False):  # noqa: ANN001
+        captured['name'] = name
+        captured['default'] = default
+        return bool(default)
+
+    monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
+    assert run_policy._resolve_active_scope_legacy_terms_enabled('local') is False  # noqa: SLF001
+    assert captured['name'] == run_policy._POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV  # noqa: SLF001
+    assert captured['default'] is False
