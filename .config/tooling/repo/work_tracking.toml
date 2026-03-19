@@ -14,7 +14,7 @@ provider = "youtrack"
 allowed = [
   "gitlab",
   "youtrack",
-  "decp2",
+  "control_plane",
 ]
 
 [providers.required_env]
@@ -28,11 +28,11 @@ youtrack = [
   "DI_EFFECT_YOUTRACK_TOKEN",
   "DI_EFFECT_YOUTRACK_PROJECT",
 ]
-decp2 = []
+control_plane = []
 
 [control_plane]
 # YouTrack is the single authoritative lifecycle source after local-first cutover lock.
 single_master = "youtrack"
 # Adapter-only providers may participate in sync/view orchestration but must not
 # become lifecycle authority in locked workflows.
-adapter_only = ["gitlab", "decp2"]
+adapter_only = ["gitlab", "control_plane"]

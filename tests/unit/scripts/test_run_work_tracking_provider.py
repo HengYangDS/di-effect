@@ -19,7 +19,7 @@ def test_run_returns_zero_when_not_required(monkeypatch):
         'resolve_control_plane_lock_status',
         lambda _provider, **_kwargs: {
             'provider': 'gitlab',
-            'allowed_providers': ['gitlab', 'youtrack', 'decp2'],
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
             'ready': False,
             'single_master_provider': 'gitlab',
             'control_plane_locked': True,

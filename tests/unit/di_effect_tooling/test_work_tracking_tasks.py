@@ -20,13 +20,13 @@ def test_resolve_task_provider_defaults_to_gitlab_adapter():
     assert tasks.resolve_task_provider() == 'gitlab'
 
 
-def test_provider_capabilities_for_decp2():
-    payload = tasks.provider_capabilities('decp2')
-    assert payload['provider'] == 'decp2'
+def test_provider_capabilities_for_control_plane():
+    payload = tasks.provider_capabilities('control_plane')
+    assert payload['provider'] == 'control_plane'
     assert payload['state_supported'] is True
     assert payload['operation_supported'] is True
-    assert tasks.state_supported('decp2') is True
-    assert tasks.operation_supported('decp2') is True
+    assert tasks.state_supported('control_plane') is True
+    assert tasks.operation_supported('control_plane') is True
 
 
 def test_provider_capabilities_for_gitlab_adapter():
@@ -50,14 +50,14 @@ def test_provider_capabilities_for_youtrack_adapter():
 def test_load_work_item_state_returns_tasks_and_metadata(monkeypatch):
     monkeypatch.setattr(
         tasks,
-        '_load_decp2_state_impl',
+        '_load_control_plane_state_impl',
         lambda: ({'task-1': {'status': 'next'}}, {'ignored': True}),
     )
 
-    rows, meta = tasks.load_work_item_state('decp2')
+    rows, meta = tasks.load_work_item_state('control_plane')
     assert rows == {'task-1': {'status': 'next'}}
-    assert meta['provider'] == 'decp2'
-    assert meta['state_source'] == 'decp2-events'
+    assert meta['provider'] == 'control_plane'
+    assert meta['state_source'] == 'control_plane-events'
     assert isinstance(meta.get('capabilities'), dict)
 
 
@@ -114,7 +114,7 @@ def test_load_work_item_state_for_youtrack_captures_adapter_error(monkeypatch):
     assert 'state_error' in meta
 
 
-def test_create_work_item_dispatches_to_decp2(monkeypatch):
+def test_create_work_item_dispatches_to_control_plane(monkeypatch):
     called = {'task_id': ''}
 
     def _fake_add(payload: SimpleNamespace) -> int:
@@ -123,7 +123,7 @@ def test_create_work_item_dispatches_to_decp2(monkeypatch):
 
     monkeypatch.setattr(tasks, '_run_task_add_impl', _fake_add)
     payload = SimpleNamespace(task_id='task-42')
-    result = tasks.create_work_item(payload, provider='decp2')
+    result = tasks.create_work_item(payload, provider='control_plane')
 
     assert result == 0
     assert called['task_id'] == 'task-42'
@@ -185,7 +185,7 @@ def test_create_update_transition_dispatch_to_youtrack(monkeypatch):
     assert move_calls['count'] == 1
 
 
-def test_update_and_transition_dispatch_to_decp2(monkeypatch):
+def test_update_and_transition_dispatch_to_control_plane(monkeypatch):
     update_calls = {'count': 0}
     move_calls = {'count': 0}
 
@@ -201,8 +201,8 @@ def test_update_and_transition_dispatch_to_decp2(monkeypatch):
     )
 
     payload = SimpleNamespace(task_id='task-99')
-    assert tasks.update_work_item(payload, provider='decp2') == 0
-    assert tasks.transition_work_item(payload, provider='decp2') == 0
+    assert tasks.update_work_item(payload, provider='control_plane') == 0
+    assert tasks.transition_work_item(payload, provider='control_plane') == 0
     assert update_calls['count'] == 1
     assert move_calls['count'] == 1
 

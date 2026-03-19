@@ -2,7 +2,7 @@
 
 Responsibility: Route work-item create/update/transition calls through one module.
 Usage: Maintenance scripts should call this module instead of importing provider-specific APIs.
-Boundary: Provides portable adapters for `gitlab`, `youtrack`, and `decp2`.
+Boundary: Provides portable adapters for `gitlab`, `youtrack`, and `control_plane`.
 """
 
 # ============================================================================
@@ -50,8 +50,8 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_TASK_OPERATION_PROVIDERS = ('decp2', 'gitlab', 'youtrack')
-_TASK_STATE_PROVIDERS = ('decp2', 'gitlab', 'youtrack')
+_TASK_OPERATION_PROVIDERS = ('control_plane', 'gitlab', 'youtrack')
+_TASK_STATE_PROVIDERS = ('control_plane', 'gitlab', 'youtrack')
 _TASK_PROVIDER_FALLBACK = 'gitlab'
 
 _GITLAB_URL_ENV = 'DI_EFFECT_GITLAB_URL'
@@ -163,12 +163,12 @@ def load_work_item_state(
         capability='state',
         allowed=_TASK_STATE_PROVIDERS,
     )
-    if provider_name == 'decp2':
-        tasks, _ = _load_decp2_state_impl()
+    if provider_name == 'control_plane':
+        tasks, _ = _load_control_plane_state_impl()
         normalized = tasks if isinstance(tasks, dict) else {}
         return normalized, {
             'provider': provider_name,
-            'state_source': 'decp2-events',
+            'state_source': 'control_plane-events',
             'capabilities': capabilities,
         }
     if provider_name == 'gitlab':
@@ -212,7 +212,7 @@ def create_work_item(
         capability='create',
         allowed=_TASK_OPERATION_PROVIDERS,
     )
-    if provider_name == 'decp2':
+    if provider_name == 'control_plane':
         return _run_task_add_impl(payload)
     if provider_name == 'gitlab':
         return _run_gitlab_task_add_impl(payload)
@@ -237,7 +237,7 @@ def update_work_item(
         capability='update',
         allowed=_TASK_OPERATION_PROVIDERS,
     )
-    if provider_name == 'decp2':
+    if provider_name == 'control_plane':
         return _run_task_update_impl(payload)
     if provider_name == 'gitlab':
         return _run_gitlab_task_update_impl(payload)
@@ -262,7 +262,7 @@ def transition_work_item(
         capability='transition',
         allowed=_TASK_OPERATION_PROVIDERS,
     )
-    if provider_name == 'decp2':
+    if provider_name == 'control_plane':
         return _run_task_move_impl(payload)
     if provider_name == 'gitlab':
         return _run_gitlab_task_move_impl(payload)
@@ -278,8 +278,12 @@ def transition_work_item(
 # -- Adapter implementations --
 
 
-def _load_decp2_state_impl() -> TaskState:
-    """Load local control-plane task state from events."""
+def _load_control_plane_state_impl() -> TaskState:
+    """Load local control-plane task state from events.
+
+    Returns:
+        TaskState: Task mapping and metadata derived from control-plane events.
+    """
     load_events = cast(
         Callable[[], object],
         _resolve_callable(

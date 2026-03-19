@@ -19,7 +19,7 @@
 
 | 机制域                   | 当前实现（事实）                                                       | 关键证据文件                                                                                                                | 当前问题                                           |
 | ------------------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| 工作控制面               | 策略默认 `gitlab` 单主控，但允许 `youtrack`/`decp2`                    | `.config/tooling/repo/work_tracking.toml`                                                                                   | “单主控”与“多 provider 并存”同时存在，认知容易分裂 |
+| 工作控制面               | 策略默认 `gitlab` 单主控，但允许 `youtrack`/`control_plane`            | `.config/tooling/repo/work_tracking.toml`                                                                                   | “单主控”与“多 provider 并存”同时存在，认知容易分裂 |
 | Provider 锁定            | 有单主控校验与 adapter-only 机制                                       | `scripts/checks/check_work_tracking_control_plane_lock.py`                                                                  | 规则是“能约束”，但历史实现仍大量写 DECP            |
 | 流程主入口               | `run_agentic_workflow` 仍以 DECP 为核心编排                            | `scripts/run/run_agentic_workflow.py`                                                                                       | 名义上 provider-agnostic，实操上 DECP-first        |
 | DECP 核心实现            | 独立 CLI+状态+事件+任务板体系                                          | `packages/di-effect-cli/src/di_effect_cli/agents/*`                                                                         | 与“去自造轮子”方向冲突，维护面过大                 |
@@ -89,19 +89,19 @@
 
 统计日期：2026-03-17（`git grep` 全仓）
 
-| 关键词                             | 命中文件数 |
-| ---------------------------------- | ---------- |
-| `legacy-control-plane/decp2/decp-` | 104        |
-| `TaskMaster/task-master-ai`        | 26         |
-| `SpecKitty/spec-kitty`             | 20         |
-| `OpenSpec/openspec`                | 43         |
-| `DocOS/docos`                      | 28         |
-| `HAOS/haos`                        | 29         |
-| `GSD/gsd`                          | 13         |
-| `YouTrack/youtrack`                | 47         |
-| `GitLab/gitlab`                    | 143        |
-| `autonomy`                         | 100        |
-| `Docker-first`                     | 46         |
+| 关键词                                     | 命中文件数 |
+| ------------------------------------------ | ---------- |
+| `legacy-control-plane/control_plane/decp-` | 104        |
+| `TaskMaster/task-master-ai`                | 26         |
+| `SpecKitty/spec-kitty`                     | 20         |
+| `OpenSpec/openspec`                        | 43         |
+| `DocOS/docos`                              | 28         |
+| `HAOS/haos`                                | 29         |
+| `GSD/gsd`                                  | 13         |
+| `YouTrack/youtrack`                        | 47         |
+| `GitLab/gitlab`                            | 143        |
+| `autonomy`                                 | 100        |
+| `Docker-first`                             | 46         |
 
 补充观察：
 

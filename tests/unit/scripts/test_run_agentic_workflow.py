@@ -81,7 +81,7 @@ def test_build_steps_includes_mcp_gates_when_enforced():
         test_mode='none',
         docs_mode='none',
         workflow_id='wf-1',
-        runtime_provider='decp2',
+        runtime_provider='control_plane',
         mcp_profile='agentic-memory',
         work_provider='gitlab',
         require_work_provider_ready=True,
@@ -97,7 +97,7 @@ def test_build_steps_includes_mcp_gates_when_enforced():
     assert 'MCP gate (edit)' in labels
     assert 'MCP gate (validate)' in labels
     assert 'MCP gate (release)' in labels
-    assert 'Runtime commit execute (decp2)' in labels
+    assert 'Runtime commit execute (control_plane)' in labels
 
 
 def test_build_steps_skips_mcp_gates_when_disabled():
@@ -116,7 +116,7 @@ def test_build_steps_skips_mcp_gates_when_disabled():
         test_mode='none',
         docs_mode='none',
         workflow_id='wf-1',
-        runtime_provider='decp2',
+        runtime_provider='control_plane',
         mcp_profile='agentic-memory',
         work_provider='gitlab',
         require_work_provider_ready=False,
@@ -181,9 +181,9 @@ def test_resolve_runtime_provider_youtrack_fallbacks_to_noop():
 def test_resolve_runtime_provider_allows_explicit_override():
     resolved = run_agentic_workflow._resolve_runtime_provider(  # noqa: SLF001
         'gitlab',
-        runtime_provider='decp2',
+        runtime_provider='control_plane',
     )
-    assert resolved['runtime_provider'] == 'decp2'
+    assert resolved['runtime_provider'] == 'control_plane'
     assert resolved['native'] is False
     assert resolved['strategy'] == 'runtime-override'
     assert resolved['forced_override'] is True
@@ -315,17 +315,17 @@ def test_build_runtime_execution_steps_for_noop_provider():
 
 def test_runtime_command_builder_missing_is_reported(monkeypatch):
     providers = run_agentic_workflow._RUNTIME_COMMAND_BUILDERS  # noqa: SLF001
-    decp2_builders = dict(providers['decp2'])
+    control_plane_builders = dict(providers['control_plane'])
     monkeypatch.setitem(
         providers,
-        'decp2',
+        'control_plane',
         {
-            'execution': decp2_builders['execution'],
-            'commit': decp2_builders['commit'],
+            'execution': control_plane_builders['execution'],
+            'commit': control_plane_builders['commit'],
         },
     )
     with pytest.raises(ConfigError, match='Runtime init command builder missing'):
-        run_agentic_workflow._build_runtime_init_step(runtime_provider='decp2')  # noqa: SLF001
+        run_agentic_workflow._build_runtime_init_step(runtime_provider='control_plane')  # noqa: SLF001
 
 
 def test_build_commit_command_rejects_unsupported_runtime_provider():
@@ -371,7 +371,7 @@ def test_build_commit_command_for_noop_provider():
     assert '--help' in command
 
 
-def test_bootstrap_task_is_skipped_for_non_decp2_runtime(tmp_path):
+def test_bootstrap_task_is_skipped_for_non_control_plane_runtime(tmp_path):
     evidence_lines = []
 
     class _DummyEvidence:
@@ -473,7 +473,7 @@ def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
         trace_id='trace-1',
         workflow_id='wf-1',
         policy_profile='supervised',
-        runtime_provider='decp2',
+        runtime_provider='control_plane',
     )
 
     assert output == evidence.evidence_dir / 'weekly-metrics.json'
@@ -526,9 +526,9 @@ def test_write_summary_includes_control_plane_payload(tmp_path):
         policy_profile='supervised',
         mcp_profile='gitlab-first',
         work_provider='gitlab',
-        runtime_provider='decp2',
+        runtime_provider='control_plane',
         runtime_provider_native=False,
-        runtime_provider_strategy='decp2-fallback',
+        runtime_provider_strategy='control_plane-fallback',
         runtime_provider_forced_override=False,
         work_provider_ready=True,
         work_provider_single_master='gitlab',
@@ -548,10 +548,10 @@ def test_write_summary_includes_control_plane_payload(tmp_path):
     )
     assert output == evidence.evidence_dir / 'agentic-workflow-summary.json'
     payload = json.loads(output.read_text(encoding='utf-8'))
-    assert payload['runtime_provider'] == 'decp2'
+    assert payload['runtime_provider'] == 'control_plane'
     assert payload['runtime_provider_native'] is False
     assert payload['runtime_provider_forced_override'] is False
-    assert payload['runtime_provider_strategy'] == 'decp2-fallback'
+    assert payload['runtime_provider_strategy'] == 'control_plane-fallback'
     assert payload['enforce_mcp_gates'] is True
     assert payload['mcp_gate_strict'] is True
     assert payload['require_work_provider_ready'] is True

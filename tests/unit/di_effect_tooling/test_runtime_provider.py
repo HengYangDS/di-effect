@@ -16,8 +16,8 @@ from di_effect_tooling.workflow.runtime_provider import runtime_provider_capabil
 
 
 def test_resolve_runtime_provider_native_when_work_provider_matches():
-    payload = resolve_runtime_provider('decp2')
-    assert payload['runtime_provider'] == 'decp2'
+    payload = resolve_runtime_provider('control_plane')
+    assert payload['runtime_provider'] == 'control_plane'
     assert payload['native'] is True
     assert payload['strategy'] == 'provider-native'
     assert payload['forced_override'] is False
@@ -41,8 +41,8 @@ def test_resolve_runtime_provider_fallbacks_to_noop_for_non_native_work_provider
 
 
 def test_resolve_runtime_provider_accepts_explicit_override():
-    payload = resolve_runtime_provider('gitlab', runtime_provider='decp2')
-    assert payload['runtime_provider'] == 'decp2'
+    payload = resolve_runtime_provider('gitlab', runtime_provider='control_plane')
+    assert payload['runtime_provider'] == 'control_plane'
     assert payload['native'] is False
     assert payload['strategy'] == 'runtime-override'
     assert payload['forced_override'] is True
@@ -61,9 +61,9 @@ def test_resolve_runtime_provider_rejects_unknown_override():
         resolve_runtime_provider('gitlab', runtime_provider='youtrack')
 
 
-def test_runtime_provider_capabilities_for_decp2():
-    payload = runtime_provider_capabilities('decp2')
-    assert payload['runtime_provider'] == 'decp2'
+def test_runtime_provider_capabilities_for_control_plane():
+    payload = runtime_provider_capabilities('control_plane')
+    assert payload['runtime_provider'] == 'control_plane'
     assert payload['init_supported'] is True
     assert payload['execution_supported'] is True
     assert payload['commit_supported'] is True

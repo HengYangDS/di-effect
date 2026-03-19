@@ -128,7 +128,7 @@ def test_run_passes_reconcile_options(tmp_path, monkeypatch):
 
     monkeypatch.setattr(module.reconcile, '_run', _fake_reconcile)
     args = _args(
-        source_provider='decp2',
+        source_provider='control_plane',
         target_provider='youtrack',
         max_diffs=99,
         exit_on_drift=False,
@@ -140,7 +140,7 @@ def test_run_passes_reconcile_options(tmp_path, monkeypatch):
 
     assert exit_code == 0
     assert captured == {
-        'source_provider': 'decp2',
+        'source_provider': 'control_plane',
         'target_provider': 'youtrack',
         'max_diffs': 99,
         'exit_on_drift': False,

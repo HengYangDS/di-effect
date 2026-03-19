@@ -16,7 +16,7 @@
 
 已完成：
 
-1. 新增任务适配端口实现并支持 `decp2/gitlab/youtrack`：
+1. 新增任务适配端口实现并支持 `control_plane/gitlab/youtrack`：
    `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py`。
 1. 机会同步脚本改为通过统一适配端口写任务，默认 provider 已切到 `gitlab`：
    `scripts/maintenance/sync_skill_evolution_tasks.py`、
@@ -87,9 +87,9 @@
    - summary 与 weekly-metrics 关键字段完整性断言。
      见：`tests/unit/scripts/test_run_agentic_workflow.py`。
 1. 已完成 `run_agentic_workflow.py` runtime command builder 抽象：
-   `init/execution/commit` 统一走 provider-builder 分发，保留 `decp2` 行为不变，
-   为后续非 `decp2` runtime 接入预留标准扩展点。
-1. 已接入非 `decp2` 最小运行时原型 `noop`：
+   `init/execution/commit` 统一走 provider-builder 分发，保留 `control_plane` 行为不变，
+   为后续非 `control_plane` runtime 接入预留标准扩展点。
+1. 已接入非 `control_plane` 最小运行时原型 `noop`：
    通过 runtime-provider 契约可显式选择 `--runtime-provider noop`，
    作为过渡占位适配器保留在兼容面，用于快速验证 runtime-builder 扩展点。
    见：`packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py`、
@@ -97,8 +97,8 @@
    `tests/unit/di_effect_tooling/test_runtime_provider.py`。
 1. 已完成 runtime fallback 默认策略去 DECP 中心化：
    对非原生 work provider（例如 `youtrack`）默认回退到 `noop`，
-   不再隐式回退到 `decp2`；如需 DECP 兼容路径必须显式指定
-   `--runtime-provider decp2`。
+   不再隐式回退到 `control_plane`；如需 DECP 兼容路径必须显式指定
+   `--runtime-provider control_plane`。
 1. 已新增中性上下文环境变量导出并保留兼容别名：
    `run_agentic_workflow` 现同时导出 `DI_EFFECT_AGENTIC_*` 与 `DECP_*`，
    为后续去 DECP 命名迁移提供平滑过渡。
@@ -194,7 +194,7 @@
    当前为 `status=pass`、`failed_count=0`。
 1. 已完成 provider contract 解耦收口：
    `scripts/checks/check_work_tracking_provider_contract.py`
-   不再硬编码要求 `decp2` 为核心 provider，改为主控/适配/非主控通用校验语义。
+   不再硬编码要求 `control_plane` 为核心 provider，改为主控/适配/非主控通用校验语义。
 1. 已新增活跃范围 legacy 术语门禁并接入 cutover 阶段：
    - `scripts/checks/check_active_legacy_terms.py`
    - `scripts/maintenance/run_cutover_stage_rollout.py`（`legacy_erasure` 新增 `active-scope legacy term gate`）。

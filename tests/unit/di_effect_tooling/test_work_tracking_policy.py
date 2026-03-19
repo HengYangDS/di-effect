@@ -14,11 +14,11 @@ from di_effect_tooling.repo import work_tracking_policy
 
 
 def test_defaults_are_loaded():
-    assert work_tracking_policy.WORK_TRACKING_DEFAULT_PROVIDER == 'gitlab'
+    assert work_tracking_policy.WORK_TRACKING_DEFAULT_PROVIDER == 'youtrack'
     assert 'gitlab' in work_tracking_policy.WORK_TRACKING_ALLOWED_PROVIDERS
     assert 'youtrack' in work_tracking_policy.WORK_TRACKING_ALLOWED_PROVIDERS
-    assert work_tracking_policy.WORK_TRACKING_SINGLE_MASTER_PROVIDER == 'gitlab'
-    assert 'youtrack' in work_tracking_policy.WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+    assert work_tracking_policy.WORK_TRACKING_SINGLE_MASTER_PROVIDER == 'youtrack'
+    assert 'gitlab' in work_tracking_policy.WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
     assert 'DI_EFFECT_GITLAB_PROJECT_ID' in work_tracking_policy.required_env_for_provider('gitlab')
 
 
@@ -28,17 +28,17 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         '\n'.join(
             [
                 '[defaults]',
-                'provider = "decp2"',
+                'provider = "control_plane"',
                 '',
                 '[providers]',
-                'allowed = ["decp2", "gitlab"]',
+                'allowed = ["control_plane", "gitlab"]',
                 '',
                 '[providers.required_env]',
-                'decp2 = []',
+                'control_plane = []',
                 'gitlab = ["DI_EFFECT_GITLAB_URL"]',
                 '',
                 '[control_plane]',
-                'single_master = "decp2"',
+                'single_master = "control_plane"',
                 'adapter_only = []',
             ]
         )
@@ -49,9 +49,9 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     monkeypatch.setenv('DI_EFFECT_WORK_TRACKING_POLICY_PATH', str(policy_path))
     module = importlib.reload(work_tracking_policy)
     try:
-        assert module.WORK_TRACKING_DEFAULT_PROVIDER == 'decp2'
-        assert module.WORK_TRACKING_ALLOWED_PROVIDERS == ('decp2', 'gitlab')
-        assert module.WORK_TRACKING_SINGLE_MASTER_PROVIDER == 'decp2'
+        assert module.WORK_TRACKING_DEFAULT_PROVIDER == 'control_plane'
+        assert module.WORK_TRACKING_ALLOWED_PROVIDERS == ('control_plane', 'gitlab')
+        assert module.WORK_TRACKING_SINGLE_MASTER_PROVIDER == 'control_plane'
         assert module.WORK_TRACKING_ADAPTER_ONLY_PROVIDERS == ()
         assert module.required_env_for_provider('gitlab') == ('DI_EFFECT_GITLAB_URL',)
     finally:

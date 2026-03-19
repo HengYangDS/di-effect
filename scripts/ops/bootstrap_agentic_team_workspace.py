@@ -550,7 +550,7 @@ def run(  # noqa: PLR0913
     work_provider: Optional[str] = typer.Option(
         None,
         '--work-provider',
-        help='Work-tracking provider override (gitlab, youtrack, decp2).',
+        help='Work-tracking provider override (gitlab, youtrack, control_plane).',
     ),
     mcp_profile: Optional[str] = typer.Option(
         None,
@@ -1034,7 +1034,7 @@ def _parse_env_file(path: Path) -> Dict[str, str]:
 def _resolve_work_tracking_server(provider: str) -> str:
     """Resolve MCP server token for the active provider."""
     token = provider.strip().lower()
-    if token == 'decp2':
+    if token == 'control_plane':
         return ''
     if token in ('gitlab', 'youtrack'):
         return token

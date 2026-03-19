@@ -46,7 +46,7 @@ def run(
     provider: Optional[str] = typer.Option(
         None,
         '--provider',
-        help='Provider override (gitlab, youtrack, decp2).',
+        help='Provider override (gitlab, youtrack, control_plane).',
     ),
     require_ready: bool = typer.Option(
         False,

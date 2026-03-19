@@ -335,9 +335,9 @@ def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypat
             'provider': 'gitlab',
             'state_supported': False,
             'operation_supported': False,
-            'supported_state_providers': ['decp2'],
-            'supported_operation_providers': ['decp2'],
-            'fallback_provider': 'decp2',
+            'supported_state_providers': ['control_plane'],
+            'supported_operation_providers': ['control_plane'],
+            'fallback_provider': 'control_plane',
         },
     )
     monkeypatch.setattr(

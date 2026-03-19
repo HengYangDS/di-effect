@@ -83,7 +83,9 @@ def test_run_writes_report_with_schema_sections(tmp_path, monkeypatch):
                 'allowed_in_current_mode': False,
                 'control_plane_locked': False,
                 'missing_env': [],
-                'violations': ['provider must match single-master authority: expected=gitlab got=decp2'],
+                'violations': [
+                    'provider must match single-master authority: expected=gitlab got=control_plane'
+                ],
             }
         return {
             'provider': 'youtrack',
@@ -94,7 +96,9 @@ def test_run_writes_report_with_schema_sections(tmp_path, monkeypatch):
             'allowed_in_current_mode': bool(allow_adapter_mode),
             'control_plane_locked': False,
             'missing_env': [],
-            'violations': [] if allow_adapter_mode else ['provider=youtrack is adapter-only; enable adapter mode explicitly'],
+            'violations': []
+            if allow_adapter_mode
+            else ['provider=youtrack is adapter-only; enable adapter mode explicitly'],
         }
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)

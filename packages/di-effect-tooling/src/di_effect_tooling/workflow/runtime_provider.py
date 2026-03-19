@@ -27,11 +27,11 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_RUNTIME_ALLOWED_PROVIDERS = ('decp2', 'gitlab', 'noop')
+_RUNTIME_ALLOWED_PROVIDERS = ('control_plane', 'gitlab', 'noop')
 _RUNTIME_FALLBACK_PROVIDER = 'noop'
 
 _RUNTIME_CAPABILITIES = {
-    'decp2': {
+    'control_plane': {
         'init_supported': True,
         'execution_supported': True,
         'commit_supported': True,

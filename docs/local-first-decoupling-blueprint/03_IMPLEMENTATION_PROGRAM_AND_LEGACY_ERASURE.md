@@ -295,7 +295,7 @@ owner: <team_or_role>
 1. `docs/ssot/guides/reference/15_HAOS_DECP_UNIFIED.md`（重写为去 DECP 版本）
 1. `docs/ssot/planning/02/*` 中涉及 TaskMaster/SpecKitty/GSD/DECP 的条目
 1. `scripts/README.md`、`tools/README.md` 等入口文档中的旧机制描述
-1. skills 文档中历史 DECP 别名路径与命名残留（如 `skills/di-effect-decp2-coordination/*`）
+1. skills 文档中历史 DECP 别名路径与命名残留（如 `skills/di-effect-control_plane-coordination/*`）
 
 ---
 
@@ -329,7 +329,7 @@ owner: <team_or_role>
 建议扫描命令（示意）：
 
 ```powershell
-git grep -n -I -E "legacy-control-plane|decp2|decp-|TaskMaster|task-master-ai|SpecKitty|spec-kitty|\\bGSD\\b|\\bgsd\\b" -- packages scripts tools docs skills .config
+git grep -n -I -E "legacy-control-plane|control_plane|decp-|TaskMaster|task-master-ai|SpecKitty|spec-kitty|\\bGSD\\b|\\bgsd\\b" -- packages scripts tools docs skills .config
 ```
 
 预期：返回 0 命中（活跃面）。

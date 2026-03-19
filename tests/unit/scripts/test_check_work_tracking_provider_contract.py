@@ -36,7 +36,7 @@ def _required_env(provider):
             'DI_EFFECT_YOUTRACK_TOKEN',
             'DI_EFFECT_YOUTRACK_PROJECT',
         ),
-        'decp2': (),
+        'control_plane': (),
     }
     return mapping.get(provider, ())
 
@@ -68,14 +68,14 @@ def _fake_status(provider, *, allow_adapter_mode, enforce_single_master, environ
             'allowed_in_current_mode': False,
             'violations': ['provider=youtrack is adapter-only; enable adapter mode explicitly'],
         }
-    if provider == 'decp2':
+    if provider == 'control_plane':
         return {
             'authoritative_provider': False,
             'control_plane_locked': False,
             'adapter_only': False,
             'allowed_in_current_mode': False,
             'violations': [
-                'provider must match single-master authority: expected=gitlab got=decp2'
+                'provider must match single-master authority: expected=gitlab got=control_plane'
             ],
         }
     message = 'unexpected provider: {0}'.format(provider)
@@ -83,7 +83,9 @@ def _fake_status(provider, *, allow_adapter_mode, enforce_single_master, environ
 
 
 def _configure_contract_defaults(monkeypatch):
-    monkeypatch.setattr(module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('gitlab', 'youtrack', 'decp2'))
+    monkeypatch.setattr(
+        module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('gitlab', 'youtrack', 'control_plane')
+    )
     monkeypatch.setattr(module, 'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS', ('youtrack',))
     monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_PROVIDER', 'gitlab')
     monkeypatch.setattr(module, 'single_master_provider', lambda: 'gitlab')
@@ -152,7 +154,7 @@ def test_collect_issues_reports_missing_env_key(tmp_path, monkeypatch):
 def test_validate_policy_contract_rejects_orchestration_provider_tokens():
     issues = []
     module._validate_policy_contract(  # noqa: SLF001
-        allowed=('gitlab', 'youtrack', 'decp2', 'taskmaster'),
+        allowed=('gitlab', 'youtrack', 'control_plane', 'taskmaster'),
         adapter_only=('youtrack',),
         master='gitlab',
         expected_adapter='youtrack',

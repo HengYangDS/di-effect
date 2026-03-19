@@ -228,12 +228,12 @@ def run(  # noqa: PLR0913
     work_provider: Optional[str] = typer.Option(
         _DEFAULTS.work_provider,
         '--work-provider',
-        help='Work-tracking provider override (gitlab, youtrack, decp2).',
+        help='Work-tracking provider override (gitlab, youtrack, control_plane).',
     ),
     runtime_provider: Optional[str] = typer.Option(
         _DEFAULTS.runtime_provider,
         '--runtime-provider',
-        help='Optional runtime executor override (supports: decp2, gitlab, noop).',
+        help='Optional runtime executor override (supports: control_plane, gitlab, noop).',
     ),
     require_work_provider_ready: bool = typer.Option(
         _DEFAULTS.require_work_provider_ready,
@@ -1140,45 +1140,45 @@ def _build_mcp_gate_command(*, profile: str, stage: str, strict: bool) -> List[s
 
 
 def _build_agents_command(*parts: str) -> List[str]:
-    """Build runtime command (decp2 implementation)."""
+    """Build runtime command (control_plane implementation)."""
     return [sys.executable, '-m', 'di_effect_cli.agents.cli', *parts]
 
 
-def _build_runtime_init_step_decp2() -> Dict[str, object]:
-    """Build runtime init step for the `decp2` runtime provider."""
+def _build_runtime_init_step_control_plane() -> Dict[str, object]:
+    """Build runtime init step for the `control_plane` runtime provider."""
     return {
-        'label': 'Runtime init (decp2)',
+        'label': 'Runtime init (control_plane)',
         'command': _build_agents_command('init'),
         'required': True,
     }
 
 
-def _build_runtime_execution_steps_decp2(
+def _build_runtime_execution_steps_control_plane(
     args: SimpleNamespace,
     workflow_id: str,
 ) -> List[Dict[str, object]]:
-    """Build runtime execution steps for the `decp2` runtime provider."""
+    """Build runtime execution steps for the `control_plane` runtime provider."""
     return [
         {
-            'label': 'Runtime health check (decp2)',
+            'label': 'Runtime health check (control_plane)',
             'command': _build_agents_command('doctor', '--json-lines'),
             'required': True,
         },
         {
-            'label': 'Runtime autopilot (decp2)',
+            'label': 'Runtime autopilot (control_plane)',
             'command': _build_autopilot_command(args, workflow_id=workflow_id),
             'required': True,
         },
     ]
 
 
-def _build_runtime_commit_command_decp2(
+def _build_runtime_commit_command_control_plane(
     plan: bool,
     workflow_id: str,
     git_config: str,
     push: bool,
 ) -> List[str]:
-    """Build runtime commit command for the `decp2` runtime provider."""
+    """Build runtime commit command for the `control_plane` runtime provider."""
     command = _build_agents_command('commit', '--json-lines', '--json-tag', workflow_id)
     if plan:
         command.append('--plan')
@@ -1357,10 +1357,10 @@ def _build_runtime_commit_command_noop(
 
 
 _RUNTIME_COMMAND_BUILDERS: Dict[str, Dict[str, Callable[..., object]]] = {
-    'decp2': {
-        'init': _build_runtime_init_step_decp2,
-        'execution': _build_runtime_execution_steps_decp2,
-        'commit': _build_runtime_commit_command_decp2,
+    'control_plane': {
+        'init': _build_runtime_init_step_control_plane,
+        'execution': _build_runtime_execution_steps_control_plane,
+        'commit': _build_runtime_commit_command_control_plane,
     },
     'gitlab': {
         'init': _build_runtime_init_step_gitlab,
@@ -1418,7 +1418,7 @@ def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) ->
     runtime_caps = _runtime_capabilities(runtime_provider)
     if not bool(runtime_caps.get('execution_supported')):
         return False
-    if runtime_provider != 'decp2':
+    if runtime_provider != 'control_plane':
         return False
     result = run_command(
         _build_agents_command('doctor', '--json-lines'),
@@ -1664,7 +1664,7 @@ def _write_weekly_metrics(
 
 
 def _resolve_events_file(*, root: Path, env: Dict[str, str]) -> Path:
-    """Resolve runtime events file path (decp2 layout)."""
+    """Resolve runtime events file path (control_plane layout)."""
     configured = str(env.get('AGENTS_DIR') or os.environ.get('AGENTS_DIR') or '').strip()
     if configured:
         path = Path(configured)

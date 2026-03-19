@@ -4,9 +4,10 @@
 # Imports
 # ============================================================================
 
-import pytest
 from typing import Dict
 from typing import Optional
+
+import pytest
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
@@ -90,10 +91,10 @@ def test_resolve_work_provider_status_treats_placeholder_values_as_missing():
 
 def test_resolve_work_provider_summary_ready():
     summary = resolve_work_provider_summary(
-        'decp2',
+        'control_plane',
         environ={},
     )
-    assert summary == 'provider=decp2 ready=yes'
+    assert summary == 'provider=control_plane ready=yes'
 
 
 def test_resolve_control_plane_lock_status_blocks_non_master_by_default():

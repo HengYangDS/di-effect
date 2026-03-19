@@ -79,7 +79,7 @@ W1（控制面端口抽象）必须直接消费本文结果：
 
 已完成（第一批代码解耦）：
 
-1. 新增 `di_effect_tooling.work_tracking.tasks` 统一任务端口（已支持 `decp2/gitlab/youtrack` task adapter）。
+1. 新增 `di_effect_tooling.work_tracking.tasks` 统一任务端口（已支持 `control_plane/gitlab/youtrack` task adapter）。
 1. `sync_skill_evolution_tasks.py` 改为通过任务端口读写，不再直接导入
    `di_effect_cli.agents.commands.tasks`。
 1. `sync_refactor_opportunity_tasks.py` 同步完成上述替换。
