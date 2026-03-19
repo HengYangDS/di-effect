@@ -40,6 +40,31 @@ def test_resolve_mcp_profile_accepts_canonical_and_alias():
     assert run_agentic_workflow._resolve_mcp_profile('agentic-core', root=root) == 'default'  # noqa: SLF001
 
 
+def test_export_workflow_context_env_sets_neutral_and_legacy_aliases():
+    env = {}
+    run_agentic_workflow._export_workflow_context_env(  # noqa: SLF001
+        env=env,
+        trace_id='trace_1',
+        policy_profile='supervised',
+        evidence_tag='evidence_1',
+        mcp_profile='default',
+        work_provider='youtrack',
+        runtime_provider='noop',
+    )
+    assert env['DI_EFFECT_AGENTIC_TRACE_ID'] == 'trace_1'
+    assert env['DI_EFFECT_AGENTIC_POLICY_PROFILE'] == 'supervised'
+    assert env['DI_EFFECT_AGENTIC_EVIDENCE_TAG'] == 'evidence_1'
+    assert env['DI_EFFECT_AGENTIC_MCP_PROFILE'] == 'default'
+    assert env['DI_EFFECT_AGENTIC_WORK_PROVIDER'] == 'youtrack'
+    assert env['DI_EFFECT_AGENTIC_RUNTIME_PROVIDER'] == 'noop'
+    assert env['DECP_TRACE_ID'] == 'trace_1'
+    assert env['DECP_POLICY_PROFILE'] == 'supervised'
+    assert env['DECP_EVIDENCE_TAG'] == 'evidence_1'
+    assert env['DECP_MCP_PROFILE'] == 'default'
+    assert env['DECP_WORK_PROVIDER'] == 'youtrack'
+    assert env['DECP_RUNTIME_PROVIDER'] == 'noop'
+
+
 def test_build_steps_includes_mcp_gates_when_enforced():
     args = SimpleNamespace(
         autopilot_interval=5,

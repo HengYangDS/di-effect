@@ -99,6 +99,9 @@
    对非原生 work provider（例如 `youtrack`）默认回退到 `noop`，
    不再隐式回退到 `decp2`；如需 DECP 兼容路径必须显式指定
    `--runtime-provider decp2`。
+1. 已新增中性上下文环境变量导出并保留兼容别名：
+   `run_agentic_workflow` 现同时导出 `DI_EFFECT_AGENTIC_*` 与 `DECP_*`，
+   为后续去 DECP 命名迁移提供平滑过渡。
 1. 已将 `gitlab` 升级为真实 runtime provider 适配器（非 noop）：
    支持 `init/execution/commit` 三类 builder，并通过
    `run_work_tracking_provider` + `sync_refactor_opportunity_tasks` +

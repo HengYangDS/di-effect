@@ -363,12 +363,15 @@ def run(  # noqa: PLR0913
         raise typer.BadParameter(str(exc)) from exc
     runtime_provider = str(runtime['runtime_provider'])
     evidence_tag_value = _safe_id(args.evidence_tag or workflow_id)
-    env['DECP_TRACE_ID'] = trace_id
-    env['DECP_POLICY_PROFILE'] = policy_profile
-    env['DECP_EVIDENCE_TAG'] = evidence_tag_value
-    env['DECP_MCP_PROFILE'] = mcp_profile_value
-    env['DECP_WORK_PROVIDER'] = work_provider_value
-    env['DECP_RUNTIME_PROVIDER'] = runtime_provider
+    _export_workflow_context_env(
+        env=env,
+        trace_id=trace_id,
+        policy_profile=policy_profile,
+        evidence_tag=evidence_tag_value,
+        mcp_profile=mcp_profile_value,
+        work_provider=work_provider_value,
+        runtime_provider=runtime_provider,
+    )
     evidence = EvidenceSession.from_args(
         root=root,
         args=args,
@@ -1760,6 +1763,31 @@ def _safe_id(value: str) -> str:
             cleaned.append('_')
     candidate = ''.join(cleaned).strip('_')
     return candidate or 'agentic'
+
+
+def _export_workflow_context_env(
+    *,
+    env: Dict[str, str],
+    trace_id: str,
+    policy_profile: str,
+    evidence_tag: str,
+    mcp_profile: str,
+    work_provider: str,
+    runtime_provider: str,
+) -> None:
+    """Export workflow context env vars with neutral and compatibility key mirrors."""
+    payload = {
+        'TRACE_ID': str(trace_id),
+        'POLICY_PROFILE': str(policy_profile),
+        'EVIDENCE_TAG': str(evidence_tag),
+        'MCP_PROFILE': str(mcp_profile),
+        'WORK_PROVIDER': str(work_provider),
+        'RUNTIME_PROVIDER': str(runtime_provider),
+    }
+    for key, value in payload.items():
+        env['DI_EFFECT_AGENTIC_{0}'.format(key)] = value
+        # Compatibility mirrors for existing downstream integrations.
+        env['DECP_{0}'.format(key)] = value
 
 
 # ============================================================================
