@@ -203,7 +203,7 @@
 1. 已完成 `planning/02` 第二批主题裁剪落地（Authority/Archive 标注）：
    - `04/07/10/13` 四份主题文档已补齐 `Current Authority` 与 `Archive Candidate` 元数据；
    - `docs/ssot/planning/02/README.md` 已新增 Wave-2 主题映射总表；
-   - 当前进入“迁移窗口保留 + 证据验证”阶段，暂不立即删除历史文件。
+   - 迁移窗口阶段已结束，`planning/02` 仅保留最终索引与归档映射。
 1. 已新增 `planning/02` 归档候选执行清单：
    `14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md`，
    明确 `Ready-When-Verified`/`Deferred` 队列状态与 `precheck -> dry-run -> apply -> validate -> release` 批次模板。
@@ -214,14 +214,18 @@
 1. 已完成 `planning/02` 首轮 archive apply：
    `04/10/13` 三份历史主题正文已下沉到
    `docs/ssot/planning/00/02_ARCHIVE/`；
-   原路径已替换为 migration-window pointer 文档并保留回滚入口。
+   原路径在当批次短暂替换为 pointer 文档用于过渡。
 1. 已完成 `planning/02` 第二轮 archive apply：
    `07` 历史总览正文已下沉到
    `docs/ssot/planning/00/02_ARCHIVE/`；
-   原路径已替换为 migration-window pointer 文档并保留回滚入口。
+   原路径在当批次短暂替换为 pointer 文档用于过渡。
 1. 已完成 `planning/02` 第三轮 cleanup（跳过观察期）：
    `04/07/10/13` 四个 pointer 文档已从 `planning/02` 删除，
    活跃入口和引用已改链到蓝图权威文档或 `00/02_ARCHIVE` 归档路径。
+1. 已新增非语义命名防回归 gate 并接入策略门禁（默认开启）：
+   - `scripts/checks/check_non_semantic_naming.py`
+   - `run_policy` 新增 `DI_EFFECT_POLICY_NON_SEMANTIC_NAMING` 开关
+   - 阻断 `planningNN`、`pN-pM`、`pNpM` 在文件名与 `changes/active` `id:` 中回流。
 
 验证状态：
 

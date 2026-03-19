@@ -34,9 +34,9 @@
 ## 4. 第二批动作（已执行）
 
 1. 主题映射：
-   - `07` 从历史总览正文下沉为 archive pointer
-   - `04/10/13` 收敛为 archive pointer
-   - `planning/02` 仅保留迁移窗口索引入口
+   - `07` 从历史总览正文下沉为 archive
+   - `04/10/13` 收敛为 archive
+   - `planning/02` 仅保留最终索引入口和归档映射
 1. 结构收敛：
    - 每份文档顶部统一增加 `Current Authority` 指针，指向蓝图对应章节
    - 统一补“退出条件”：何时可从 `planning/02` 下沉到 archive
@@ -51,23 +51,23 @@
 
 1. `planning/02` 的 `04/07/10/13` 四份文档均已补齐 `Current Authority` 顶部指针。
 1. 四份文档均已补齐 `Archive Candidate` 元数据与退出条件段落。
-1. `docs/ssot/planning/02/README.md` 已新增 Wave-2 映射表并更新为四份 `Applied (Pointer)` 口径。
+1. `docs/ssot/planning/02/README.md` 已新增 Wave-2 映射表并更新为四份 `Archived (Finalized)` 口径。
 1. 已新增归档候选执行清单：
    `14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md`，用于批次化执行与回滚。
 1. 已完成首轮 archive apply：
    `04/10/13` 正文下沉到 `docs/ssot/planning/00/02_ARCHIVE/`，
-   `planning/02` 保留 pointer 文档用于迁移窗口过渡。
+   `planning/02` 在该批次曾短暂保留 pointer 文档用于过渡。
 1. 已完成第二轮 archive apply：
    `07` 正文下沉到 `docs/ssot/planning/00/02_ARCHIVE/`，
-   `planning/02` 同步改为 pointer 文档并保留回滚入口。
+   `planning/02` 在该批次同步改为 pointer 文档用于过渡。
 1. 已完成第三轮 cleanup：
    `planning/02` 的 `04/07/10/13` pointer 文档已直接移除，
    活跃入口统一改为蓝图权威文档与 `00/02_ARCHIVE` 归档文档。
 
-未完成：
+持续事项：
 
 1. 蓝图 runbook/evidence 持续复核并将归档映射收敛到长期稳定状态。
-1. 清理剩余“迁移窗口”字样叙述，避免误导仍有 pointer 保留。
+1. `planning/02` 后续新增主题默认直接走“无 pointer 观察期”路径，除非有显式风险豁免。
 
 ---
 

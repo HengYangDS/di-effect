@@ -23,7 +23,7 @@
 
 1. `04/10/13` 三份历史主题正文已下沉到 `docs/ssot/planning/00/02_ARCHIVE/`。
 1. 原路径在 Wave-1/2 阶段曾短暂保留 pointer，已在 Wave-3 清理完成。
-1. `planning/02/README.md` 已标注 `Applied (Pointer)` 并补充 archive 路径入口。
+1. `planning/02/README.md` 已收敛为 `Archived (Finalized)` 状态并补充 archive 路径入口。
 
 ---
 
@@ -31,7 +31,7 @@
 
 1. `07` 历史总览正文已下沉到 `docs/ssot/planning/00/02_ARCHIVE/`。
 1. 原路径在 Wave-2 阶段曾使用 migration-window pointer，已在 Wave-3 删除。
-1. `planning/02/README.md` 与 registry 已同步 `Applied (Pointer)` 映射。
+1. `planning/02/README.md` 与 registry 已同步 `Archived (Finalized)` 映射。
 
 ---
 
@@ -66,7 +66,7 @@ python -m scripts.run.run_policy --mode fast --changed-only
 # 2) apply（按当前队列逐项执行）
 # - 将候选文档正文下沉到 docs/ssot/planning/00/02_ARCHIVE/
 # - 更新 docs/ssot/planning/02/README.md 权威映射
-# - 迁移窗口可选：短暂保留 pointer；若 skip 观察期则直接删除原路径
+# - 默认直接 finalize；仅在高风险主题且有明确豁免时短暂保留 pointer
 
 # 2.1) format changed docs
 python -m scripts.run.run_markdown_format docs/ssot/planning docs/local-first-decoupling-blueprint
