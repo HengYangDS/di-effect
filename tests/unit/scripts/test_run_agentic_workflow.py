@@ -145,6 +145,14 @@ def test_resolve_runtime_provider_gitlab_native_when_not_overridden():
     assert resolved['forced_override'] is False
 
 
+def test_resolve_runtime_provider_youtrack_fallbacks_to_noop():
+    resolved = run_agentic_workflow._resolve_runtime_provider('youtrack')  # noqa: SLF001
+    assert resolved['runtime_provider'] == 'noop'
+    assert resolved['native'] is False
+    assert resolved['strategy'] == 'noop-fallback'
+    assert resolved['forced_override'] is False
+
+
 def test_resolve_runtime_provider_allows_explicit_override():
     resolved = run_agentic_workflow._resolve_runtime_provider(  # noqa: SLF001
         'gitlab',

@@ -28,7 +28,7 @@ __all__ = [
 # ============================================================================
 
 _RUNTIME_ALLOWED_PROVIDERS = ('decp2', 'gitlab', 'noop')
-_RUNTIME_FALLBACK_PROVIDER = 'decp2'
+_RUNTIME_FALLBACK_PROVIDER = 'noop'
 
 _RUNTIME_CAPABILITIES = {
     'decp2': {

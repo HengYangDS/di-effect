@@ -31,6 +31,15 @@ def test_resolve_runtime_provider_native_for_gitlab_provider():
     assert payload['forced_override'] is False
 
 
+def test_resolve_runtime_provider_fallbacks_to_noop_for_non_native_work_provider():
+    payload = resolve_runtime_provider('youtrack')
+    assert payload['runtime_provider'] == 'noop'
+    assert payload['native'] is False
+    assert payload['strategy'] == 'noop-fallback'
+    assert payload['forced_override'] is False
+    assert payload['fallback_runtime_provider'] == 'noop'
+
+
 def test_resolve_runtime_provider_accepts_explicit_override():
     payload = resolve_runtime_provider('gitlab', runtime_provider='decp2')
     assert payload['runtime_provider'] == 'decp2'

@@ -95,6 +95,10 @@
    见：`packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py`、
    `scripts/run/run_agentic_workflow.py`、
    `tests/unit/di_effect_tooling/test_runtime_provider.py`。
+1. 已完成 runtime fallback 默认策略去 DECP 中心化：
+   对非原生 work provider（例如 `youtrack`）默认回退到 `noop`，
+   不再隐式回退到 `decp2`；如需 DECP 兼容路径必须显式指定
+   `--runtime-provider decp2`。
 1. 已将 `gitlab` 升级为真实 runtime provider 适配器（非 noop）：
    支持 `init/execution/commit` 三类 builder，并通过
    `run_work_tracking_provider` + `sync_refactor_opportunity_tasks` +
@@ -249,7 +253,7 @@
 ## W1（进行中）
 
 1. `work_tracking.tasks` 端口推广到更多脚本与流水线入口。
-1. `run_agentic_workflow` runtime-provider 机制稳定化（当前 runtime 实现仍以 `decp2` 为主）。
+1. `run_agentic_workflow` runtime-provider 机制稳定化（默认回退已切为 `noop`，继续推进 provider-native runtime）。
 1. 可视化与运维脚本去旧命名叙事（保兼容，不新增旧语义）。
 
 ---
