@@ -1,4 +1,4 @@
-"""Tests for scripts.run.run_planning02_archive_queue_dry_run."""
+"""Tests for scripts.run.run_planning_archive_candidate_queue_dry_run."""
 
 # ============================================================================
 # Imports
@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from scripts.run import run_planning02_archive_queue_dry_run as module
+from scripts.run import run_planning_archive_candidate_queue_dry_run as module
 
 # ============================================================================
 # Helpers
@@ -33,10 +33,10 @@ def _seed_required_files(tmp_path: Path) -> None:
         ),
     )
     _write(
-        tmp_path / module.PLANNING02_INDEX,
+        tmp_path / module.PLANNING_INDEX_PATH,
         '\n'.join(
             [
-                '# planning02 index',
+                '# planning index',
                 '## Current Authority Mapping (Wave-2)',
                 '04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
                 '07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
@@ -82,7 +82,7 @@ def test_run_writes_pass_report_without_gates(tmp_path, monkeypatch):
     args = SimpleNamespace(
         run_gates=False,
         continue_on_failure=True,
-        report_json='var/artifacts/docs/planning02_archive_queue_dry_run.test.json',
+        report_json='var/artifacts/docs/planning_archive_candidate_queue_dry_run.test.json',
     )
 
     exit_code = module._run(args)  # noqa: SLF001
@@ -102,7 +102,7 @@ def test_run_blocks_when_topic_metadata_missing(tmp_path, monkeypatch):
     args = SimpleNamespace(
         run_gates=False,
         continue_on_failure=True,
-        report_json='var/artifacts/docs/planning02_archive_queue_dry_run.blocked.json',
+        report_json='var/artifacts/docs/planning_archive_candidate_queue_dry_run.blocked.json',
     )
 
     exit_code = module._run(args)  # noqa: SLF001

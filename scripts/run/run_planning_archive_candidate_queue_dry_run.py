@@ -32,9 +32,9 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_REPORT = 'var/artifacts/docs/planning02_archive_queue_dry_run.json'
+DEFAULT_REPORT = 'var/artifacts/docs/planning_archive_candidate_queue_dry_run.json'
 QUEUE_DOC = 'docs/local-first-decoupling-blueprint/14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md'
-PLANNING02_INDEX = 'docs/ssot/planning/02/README.md'
+PLANNING_INDEX_PATH = 'docs/ssot/planning/02/README.md'
 
 TOPIC_FILES = [
     {
@@ -115,7 +115,7 @@ def _run(args: SimpleNamespace) -> int:
     checks: List[Dict[str, object]] = []
 
     checks.append(_check_queue_doc(root))
-    checks.append(_check_planning02_index_mapping(root))
+    checks.append(_check_planning_index_mapping(root))
     checks.extend(_check_topic_metadata(root))
 
     if bool(args.run_gates):
@@ -162,7 +162,7 @@ def _run(args: SimpleNamespace) -> int:
         encoding='utf-8',
     )
     emit_line(
-        'planning02 archive queue dry-run: status={0} failures={1} report={2}'.format(
+        'planning archive-candidate queue dry-run: status={0} failures={1} report={2}'.format(
             payload['summary']['status'],
             payload['summary']['failures'],
             report_path,
@@ -186,9 +186,9 @@ def _check_queue_doc(root: Path) -> Dict[str, object]:
     )
 
 
-def _check_planning02_index_mapping(root: Path) -> Dict[str, object]:
+def _check_planning_index_mapping(root: Path) -> Dict[str, object]:
     """Ensure planning/02 index includes Wave-2 mapping table rows."""
-    path = root / PLANNING02_INDEX
+    path = root / PLANNING_INDEX_PATH
     required_tokens = [
         '## Current Authority Mapping (Wave-2)',
         '04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
