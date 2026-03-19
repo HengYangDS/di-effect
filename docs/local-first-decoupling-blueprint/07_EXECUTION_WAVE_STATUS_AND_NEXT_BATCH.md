@@ -208,8 +208,8 @@
    `14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md`，
    明确 `Ready-When-Verified`/`Deferred` 队列状态与 `precheck -> dry-run -> apply -> validate -> release` 批次模板。
 1. 已新增归档候选 dry-run 执行器并补齐单测：
-   `scripts/run/run_planning02_archive_queue_dry_run.py`、
-   `tests/unit/scripts/test_run_planning02_archive_queue_dry_run.py`，
+   `scripts/run/run_planning_archive_candidate_queue_dry_run.py`、
+   `tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py`，
    用于结构一致性校验与可选门禁串行执行（输出 JSON 证据）。
 
 验证状态：

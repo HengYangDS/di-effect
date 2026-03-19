@@ -1070,7 +1070,7 @@ def test_policy_steps_enable_active_scope_legacy_terms_gate(tmp_path):
     ]
 
 
-def test_policy_steps_enable_planning02_archive_queue_dry_run_gate(tmp_path):
+def test_policy_steps_enable_planning_archive_candidate_queue_dry_run_gate(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
@@ -1103,10 +1103,10 @@ def test_policy_steps_enable_planning02_archive_queue_dry_run_gate(tmp_path):
     assert dry_run_step['command'] == [
         run_policy.sys.executable,
         '-m',
-        'scripts.run.run_planning02_archive_queue_dry_run',
+        'scripts.run.run_planning_archive_candidate_queue_dry_run',
         '--no-run-gates',
         '--report-json',
-        'var/artifacts/docs/planning02_archive_queue_dry_run.policy.json',
+        'var/artifacts/docs/planning_archive_candidate_queue_dry_run.policy.json',
     ]
 
 

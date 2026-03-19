@@ -14,10 +14,10 @@ ssot_refs: []
 
 ## Summary
 
-- Add script: `scripts/run/run_planning02_archive_queue_dry_run.py`.
+- Add script: `scripts/run/run_planning_archive_candidate_queue_dry_run.py`.
 - Validate queue playbook, planning/02 index mapping, and topic metadata markers.
 - Optionally run doc/policy gates and emit JSON report under `var/artifacts/docs/`.
-- Add tests: `tests/unit/scripts/test_run_planning02_archive_queue_dry_run.py`.
+- Add tests: `tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py`.
 - Update queue playbook command examples to include this script.
 
 ---
@@ -31,8 +31,8 @@ ssot_refs: []
 
 ## Validation
 
-- `pytest -q --no-cov tests/unit/scripts/test_run_planning02_archive_queue_dry_run.py`
-- `python -m scripts.run.run_planning02_archive_queue_dry_run --no-run-gates`
+- `pytest -q --no-cov tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py`
+- `python -m scripts.run.run_planning_archive_candidate_queue_dry_run --no-run-gates`
 - `python -m scripts.run.run_doc_checks_fast`
 - `python -m scripts.run.run_policy --mode fast --changed-only`
 
@@ -40,8 +40,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_planning02_archive_queue_dry_run.py
-- tests/unit/scripts/test_run_planning02_archive_queue_dry_run.py
+- scripts/run/run_planning_archive_candidate_queue_dry_run.py
+- tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py
 - docs/local-first-decoupling-blueprint/14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md
 
 ---
@@ -72,4 +72,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `scripts/run/run_planning02_archive_queue_dry_run.py`
+- `scripts/run/run_planning_archive_candidate_queue_dry_run.py`

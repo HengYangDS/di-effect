@@ -15,11 +15,11 @@ ssot_refs: []
 ## Summary
 
 - Add policy env constant:
-  `DI_EFFECT_POLICY_PLANNING02_ARCHIVE_QUEUE_DRY_RUN`.
+  `DI_EFFECT_POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN`.
 - Add optional `run_policy` step:
   `Run planning/02 archive queue dry-run`.
 - Wire step command to:
-  `python -m scripts.run.run_planning02_archive_queue_dry_run --no-run-gates --report-json var/artifacts/docs/planning02_archive_queue_dry_run.policy.json`.
+  `python -m scripts.run.run_planning_archive_candidate_queue_dry_run --no-run-gates --report-json var/artifacts/docs/planning_archive_candidate_queue_dry_run.policy.json`.
 - Add unit test coverage in `tests/unit/scripts/test_run_policy.py`.
 
 ---
@@ -33,7 +33,7 @@ ssot_refs: []
 
 ## Validation
 
-- `pytest -q --no-cov tests/unit/scripts/test_run_policy.py tests/unit/scripts/test_run_planning02_archive_queue_dry_run.py`
+- `pytest -q --no-cov tests/unit/scripts/test_run_policy.py tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py`
 - `python -m scripts.run.run_policy --mode fast --changed-only`
 
 ---
@@ -67,7 +67,7 @@ ssot_refs: []
 ## Migration Notes
 
 - Default remains disabled; enable with:
-  `DI_EFFECT_POLICY_PLANNING02_ARCHIVE_QUEUE_DRY_RUN=true`.
+  `DI_EFFECT_POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN=true`.
 
 ---
 
