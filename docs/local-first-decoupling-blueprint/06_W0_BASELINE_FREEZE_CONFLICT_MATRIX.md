@@ -89,7 +89,7 @@ W1（控制面端口抽象）必须直接消费本文结果：
 已完成（第二批代码解耦）：
 
 1. `run_agentic_workflow.py` 引入 runtime provider 解析与执行器抽象：
-   `work_provider != decp2` 时显式进入 `decp2-fallback` 策略。
+   `work_provider` 无原生 runtime 时默认进入 `noop-fallback` 策略（如需 DECP 兼容需显式指定）。
 2. workflow init/runtime steps/commit command 改为通过 runtime adapter 构建函数生成。
 3. `sync_skill_evolution_tasks.py` 与 `sync_refactor_opportunity_tasks.py` 增加 provider capability
    探测与自动降级：非支持 provider 自动强制 `dry-run`，并写入降级原因。
