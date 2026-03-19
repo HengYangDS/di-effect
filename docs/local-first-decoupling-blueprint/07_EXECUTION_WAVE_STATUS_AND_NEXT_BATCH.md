@@ -170,6 +170,10 @@
    并输出周期级 `archive/latest/index` 证据；
    对应单测已补齐：
    `tests/unit/scripts/test_run_work_tracking_ops_cycle.py`。
+1. `run_policy` 已支持可选 ops-cycle gate：
+   `DI_EFFECT_POLICY_WORK_TRACKING_OPS_CYCLE=true`
+   时会调用 `run_work_tracking_ops_cycle`，将日常对账、稳定窗口与快照编排
+   收口到单策略门入口，便于 `scheduled`/本地批处理统一执行。
 
 验证状态：
 
