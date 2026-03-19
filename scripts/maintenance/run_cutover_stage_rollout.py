@@ -651,6 +651,11 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         },
         {
             'stage': 'legacy_erasure',
+            'label': 'active-scope legacy term gate',
+            'command': [python, '-m', 'scripts.checks.check_active_legacy_terms'],
+        },
+        {
+            'stage': 'legacy_erasure',
             'label': 'legacy selector residue gate',
             'command': [python, '-m', 'scripts.checks.check_legacy_selector_residue'],
         },

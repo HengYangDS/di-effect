@@ -30,6 +30,7 @@ All Docs
    ../local-first-decoupling-blueprint/09_P4_MASTER_SWITCH_LIVE_VERIFICATION
    ../local-first-decoupling-blueprint/10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK
    ../local-first-decoupling-blueprint/11_P4_OPS_CYCLE_LIVE_VERIFICATION
+   ../local-first-decoupling-blueprint/12_P5_P6_ACTIVE_SCOPE_GUARD_AND_PROVIDER_CONTRACT_DECOUPLING
    ../local-first-decoupling-blueprint/README
    ../portal/README
    ../release/CHANGELOG

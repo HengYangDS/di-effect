@@ -70,6 +70,9 @@ def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
 def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
     commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
+    active_legacy_terms = next(
+        row for row in commands if row['label'] == 'active-scope legacy term gate'
+    )
     legacy_selector = next(
         row for row in commands if row['label'] == 'legacy selector residue gate'
     )
@@ -77,6 +80,11 @@ def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
     auto_blocks = next(row for row in commands if row['label'] == 'doc auto-block sync lane')
     assert '--full-scope' in legacy['command']
     assert '--exclude-tests' in legacy['command']
+    assert active_legacy_terms['command'] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.checks.check_active_legacy_terms',
+    ]
     assert legacy_selector['command'] == [
         run_cutover_stage_rollout.sys.executable,
         '-m',

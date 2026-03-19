@@ -38,9 +38,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 ENV_TOOLS_EXAMPLE_REL = Path('.config/env/tools/.env.tools.example')
 
-REQUIRED_CORE_PROVIDERS = ('gitlab', 'youtrack', 'decp2')
+REQUIRED_CORE_PROVIDERS = ('gitlab', 'youtrack')
 PRIMARY_TRACKER_PROVIDERS = ('gitlab', 'youtrack')
-REQUIRED_ORCHESTRATION_PROVIDER = 'decp2'
 
 DISALLOWED_PROVIDER_TOKENS = (
     'taskmaster',
@@ -77,7 +76,10 @@ def _collect_issues(root: Path) -> List[str]:
     )
 
     _validate_provider_lock_behaviors(
-        master=master, expected_adapter=expected_adapter, issues=issues
+        allowed=allowed,
+        master=master,
+        expected_adapter=expected_adapter,
+        issues=issues,
     )
     _validate_env_example_keys(root=root, allowed=allowed, issues=issues)
     _validate_mcp_profile_contract(
@@ -125,6 +127,7 @@ def _validate_policy_contract(
 
 def _validate_provider_lock_behaviors(
     *,
+    allowed: Tuple[str, ...],
     master: str,
     expected_adapter: Optional[str],
     issues: List[str],
@@ -181,33 +184,39 @@ def _validate_provider_lock_behaviors(
                 )
             )
 
-    orchestration_payload = resolve_control_plane_lock_status(
-        REQUIRED_ORCHESTRATION_PROVIDER,
-        allow_adapter_mode=False,
-        enforce_single_master=True,
-        environ={},
+    non_master_providers = tuple(
+        provider for provider in allowed if provider != master and provider != expected_adapter
     )
-    _expect_bool(
-        orchestration_payload,
-        'authoritative_provider',
-        False,
-        issues,
-        context='orchestration provider',
-    )
-    _expect_bool(
-        orchestration_payload,
-        'control_plane_locked',
-        False,
-        issues,
-        context='orchestration provider',
-    )
-    orchestration_violations = _violations(orchestration_payload)
-    if not any('single-master authority' in item for item in orchestration_violations):
-        issues.append(
-            'orchestration provider strict-mode must report single-master violation: {0}'.format(
-                '; '.join(orchestration_violations) or '<none>'
-            )
+    for provider in non_master_providers:
+        orchestration_payload = resolve_control_plane_lock_status(
+            provider,
+            allow_adapter_mode=False,
+            enforce_single_master=True,
+            environ={},
         )
+        context = 'non-master provider {0}'.format(provider)
+        _expect_bool(
+            orchestration_payload,
+            'authoritative_provider',
+            False,
+            issues,
+            context=context,
+        )
+        _expect_bool(
+            orchestration_payload,
+            'control_plane_locked',
+            False,
+            issues,
+            context=context,
+        )
+        orchestration_violations = _violations(orchestration_payload)
+        if not any('single-master authority' in item for item in orchestration_violations):
+            issues.append(
+                '{0} strict-mode must report single-master violation: {1}'.format(
+                    context,
+                    '; '.join(orchestration_violations) or '<none>',
+                )
+            )
 
 
 def _validate_env_example_keys(*, root: Path, allowed: Tuple[str, ...], issues: List[str]) -> None:

@@ -185,6 +185,12 @@
 1. 已完成 ops-cycle policy gate live 验证：
    `var/artifacts/work_tracking/ops_cycle/policy.live.json`
    当前为 `status=pass`、`failed_count=0`。
+1. 已完成 provider contract 解耦收口：
+   `scripts/checks/check_work_tracking_provider_contract.py`
+   不再硬编码要求 `decp2` 为核心 provider，改为主控/适配/非主控通用校验语义。
+1. 已新增活跃范围 legacy 术语门禁并接入 cutover 阶段：
+   - `scripts/checks/check_active_legacy_terms.py`
+   - `scripts/maintenance/run_cutover_stage_rollout.py`（`legacy_erasure` 新增 `active-scope legacy term gate`）。
 
 验证状态：
 

@@ -155,10 +155,24 @@ def test_validate_policy_contract_rejects_orchestration_provider_tokens():
         allowed=('gitlab', 'youtrack', 'decp2', 'taskmaster'),
         adapter_only=('youtrack',),
         master='gitlab',
+        expected_adapter='youtrack',
         default_provider='gitlab',
         issues=issues,
     )
     assert any('orchestration-only token' in issue for issue in issues)
+
+
+def test_validate_policy_contract_requires_only_primary_trackers():
+    issues = []
+    module._validate_policy_contract(  # noqa: SLF001
+        allowed=('gitlab', 'youtrack'),
+        adapter_only=('youtrack',),
+        master='gitlab',
+        expected_adapter='youtrack',
+        default_provider='gitlab',
+        issues=issues,
+    )
+    assert not any('required provider missing from policy' in issue for issue in issues)
 
 
 def test_collect_issues_reports_mcp_profile_provider_mismatch(tmp_path, monkeypatch):
