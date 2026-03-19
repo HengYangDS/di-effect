@@ -197,6 +197,9 @@
    将日常 policy 门禁与 cutover `legacy_erasure` 门禁口径对齐。
 1. 该 gate 在 `scheduled` 策略模式默认开启（可通过 env 显式关闭），
    同时 `.env.tools.example` 默认值已同步为 `true`。
+1. 已新增 `planning/02` 主题裁剪路线图并纳入蓝图索引：
+   `13_P6_PLANNING_02_THEME_PRUNING_ROADMAP.md`，
+   作为下一轮“保留/迁移/归档”批次执行基线。
 
 验证状态：
 

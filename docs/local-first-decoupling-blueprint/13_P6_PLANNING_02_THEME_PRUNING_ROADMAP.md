@@ -1,0 +1,59 @@
+# 13 P6 文档治理：planning/02 主题裁剪路线图
+
+最后更新：2026-03-19
+
+## 1. 目标
+
+1. 把 `docs/ssot/planning/02` 从“混合历史与现行叙事”收敛到“可执行入口 + 历史归档边界”。
+1. 保留迁移追溯价值，但避免历史术语被误读为当前控制面真相。
+
+---
+
+## 2. 裁剪原则
+
+1. 一主题一权威入口：同主题仅保留一个当前操作入口，其他文档转历史说明或归档。
+1. 历史语义显式标注：凡包含 legacy runtime 术语，必须有 `Canonical Override` 与历史说明。
+1. 渐进式删除：先标注再下沉 archive，避免一次性删除导致知识断层。
+
+---
+
+## 3. 第一批分组（已完成基线标注）
+
+1. `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`
+1. `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
+1. `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`
+1. `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md`
+
+这四份文档已统一补齐：
+
+1. `Canonical Override` 段落。
+1. “legacy runtime 术语仅历史残留”的显式说明。
+
+---
+
+## 4. 第二批动作（下一轮执行）
+
+1. 主题映射：
+   - `07` 作为历史总览入口（保留）
+   - `04/10/13` 收敛为历史专题（保留但弱化）
+   - 其他重叠条目逐步迁移到蓝图目录并在 `planning/02` 留索引引用
+1. 结构收敛：
+   - 每份文档顶部统一增加 `Current Authority` 指针，指向蓝图对应章节
+   - 统一补“退出条件”：何时可从 `planning/02` 下沉到 archive
+1. 归档窗口：
+   - 当同主题已在蓝图目录具备完整 runbook + evidence 后，将 `planning/02` 对应文档标为 `Archive Candidate`
+
+---
+
+## 5. 验收标准
+
+1. `planning/02` 目录不存在未标注历史属性的 legacy runtime 术语文档。
+1. `run_doc_checks_fast` 与 `run_policy --mode fast --changed-only` 全绿。
+1. 每批裁剪都有变更记录与回滚路径。
+
+---
+
+## 6. 回滚策略
+
+1. 文档治理仅做增量修改，按批次回滚。
+1. 若出现引用断裂，优先恢复入口索引，不回滚已通过门禁的治理说明。
