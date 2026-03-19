@@ -116,9 +116,14 @@
    （`planned_actions=43`, `failed_actions=0`）。
 1. 已完成 `youtrack -> gitlab` 镜像 apply 验证：
    `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json`
-   （`planned_actions=43`, `failed_actions=43`）；
-   当前阻塞在 GitLab 写入凭据未就绪（`credentials.ready=false`），
-   但不影响 YouTrack 主控与 dry-run 验证链路。
+   （历史批次 `planned_actions=43`, `failed_actions=43`，当时受凭据阻塞）。
+1. 已完成最新 `youtrack -> gitlab` 镜像 dry-run/apply live 复验并恢复全绿：
+   - `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.live.json`
+   - `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.live.json`
+     当前均为 `planned_actions=0`, `failed_actions=0`。
+1. 已完成最新 `youtrack -> gitlab` 双轨对账 live 复验：
+   `var/artifacts/work_tracking/dual_track_reconcile.live.json`
+   当前为 `status=ok`, `drift_count=0`。
 1. 已完成 `plan/edit/validate/release` 四阶段 `p1p6` cutover dry-run：
    - `var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json`
    - `var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json`
