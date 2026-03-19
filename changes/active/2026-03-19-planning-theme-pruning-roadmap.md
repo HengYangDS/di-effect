@@ -15,7 +15,7 @@ ssot_refs: []
 ## Summary
 
 - Add blueprint document:
-  `docs/local-first-decoupling-blueprint/13_P6_PLANNING_02_THEME_PRUNING_ROADMAP.md`.
+  `docs/local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP.md`.
 - Update blueprint index and execution wave status with roadmap reference.
 - Define phased rules for retain/migrate/archive actions in `docs/ssot/planning/02`.
 
@@ -37,7 +37,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- docs/local-first-decoupling-blueprint/13_P6_PLANNING_02_THEME_PRUNING_ROADMAP.md
+- docs/local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP.md
 - docs/local-first-decoupling-blueprint/README.md
 - docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
 
@@ -69,4 +69,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `docs/local-first-decoupling-blueprint/13_P6_PLANNING_02_THEME_PRUNING_ROADMAP.md`
+- `docs/local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP.md`

@@ -53,7 +53,7 @@
 1. 四份文档均已补齐 `Archive Candidate` 元数据与退出条件段落。
 1. `docs/ssot/planning/02/README.md` 已新增 Wave-2 映射表并更新为四份 `Archived (Finalized)` 口径。
 1. 已新增归档候选执行清单：
-   `14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md`，用于批次化执行与回滚。
+   `14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md`，用于批次化执行与回滚。
 1. 已完成首轮 archive apply：
    `04/10/13` 正文下沉到 `docs/ssot/planning/00/02_ARCHIVE/`，
    `planning/02` 在该批次曾短暂保留 pointer 文档用于过渡。

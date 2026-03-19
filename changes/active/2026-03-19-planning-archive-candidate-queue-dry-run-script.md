@@ -42,7 +42,7 @@ ssot_refs: []
 
 - scripts/run/run_planning_archive_candidate_queue_dry_run.py
 - tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py
-- docs/local-first-decoupling-blueprint/14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md
+- docs/local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md
 
 ---
 

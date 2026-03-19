@@ -205,14 +205,14 @@
 1. 该 gate 在 `scheduled` 策略模式默认开启（可通过 env 显式关闭），
    同时 `.env.tools.example` 默认值已同步为 `true`。
 1. 已新增 `planning/02` 主题裁剪路线图并纳入蓝图索引：
-   `13_P6_PLANNING_02_THEME_PRUNING_ROADMAP.md`，
+   `13_P6_LEGACY_THEME_PRUNING_ROADMAP.md`，
    作为下一轮“保留/迁移/归档”批次执行基线。
 1. 已完成 `planning/02` 第二批主题裁剪落地（Authority/Archive 标注）：
    - `04/07/10/13` 四份主题文档已补齐 `Current Authority` 与 `Archive Candidate` 元数据；
    - `docs/ssot/planning/02/README.md` 已新增 Wave-2 主题映射总表；
    - 迁移窗口阶段已结束，`planning/02` 仅保留最终索引与归档映射。
 1. 已新增 `planning/02` 归档候选执行清单：
-   `14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md`，
+   `14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md`，
    明确 `Ready-When-Verified`/`Deferred` 队列状态与 `precheck -> dry-run -> apply -> validate -> release` 批次模板。
 1. 已新增归档候选 dry-run 执行器并补齐单测：
    `scripts/run/run_planning_archive_candidate_queue_dry_run.py`、

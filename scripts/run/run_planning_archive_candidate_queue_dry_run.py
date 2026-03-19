@@ -33,7 +33,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_REPORT = 'var/artifacts/docs/planning_archive_candidate_queue_dry_run.json'
-QUEUE_DOC = 'docs/local-first-decoupling-blueprint/14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md'
+QUEUE_DOC = 'docs/local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md'
 PLANNING_INDEX_PATH = 'docs/ssot/planning/02/README.md'
 
 TOPIC_FILES = [
