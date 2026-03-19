@@ -55,7 +55,7 @@ Adaptive discovery weighting:
 - Discovery also fuses direct per-domain sync pressure/noise counts and causality divergence/alignment
   counts into domain signals before ranking.
 
-Weights are learned weekly by `tune_skill_opportunity_weights.py` from DECP-2 task outcomes:
+Weights are learned weekly by `tune_skill_opportunity_weights.py` from control-plane task outcomes:
 
 - Completion rate
 - Reopen rate
@@ -119,7 +119,7 @@ python -m scripts.maintenance.discover_skill_opportunities
 # Learn unattended sync thresholds from outcomes
 python -m scripts.maintenance.tune_skill_sync_policy --profile unattended
 
-# Sync ranked opportunities into DECP-2 tasks (create/reopen)
+# Sync ranked opportunities into control-plane tasks (create/reopen)
 python -m scripts.maintenance.sync_skill_evolution_tasks --apply
 
 # Sync with unattended risk filters

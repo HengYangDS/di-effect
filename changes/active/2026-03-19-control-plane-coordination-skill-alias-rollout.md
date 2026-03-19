@@ -3,7 +3,7 @@ id: CHG-20260319-control-plane-coordination-skill-alias-rollout
 status: accepted
 owner: unassigned
 date: 2026-03-19
-summary: Introduce control-plane coordination skill alias and switch active role templates/scripts to the neutral skill name.
+summary: Finalize control-plane coordination naming by removing the legacy DECP alias skill and normalizing active references.
 links:
   spec:
   decision:
@@ -19,14 +19,14 @@ ssot_refs: []
 - Switch active role templates and bootstrap defaults from
   `di-effect-decp2-coordination` to `di-effect-control-plane-coordination`.
 - Update skill opportunity runtime mapping and cross-skill references to point to the new name.
-- Keep `di-effect-decp2-coordination` as a compatibility alias and mark it as transitional.
+- Remove `di-effect-decp2-coordination` compatibility alias files after migration.
 
 ---
 
 ## Why
 
-- Remove DECP-specific naming from active role/automation paths without breaking existing prompts.
-- Preserve backward compatibility while steering new workflows to neutral control-plane naming.
+- Remove DECP-specific naming from active role/automation paths and avoid dead links.
+- Complete migration to a single active skill name for control-plane coordination.
 - Reduce coupling between role model semantics and one historical implementation brand.
 
 ---
@@ -47,12 +47,11 @@ ssot_refs: []
 - scripts/maintenance/skill_opportunity_runtime.py
 - skills/di-effect-control-plane-coordination/SKILL.md
 - skills/di-effect-control-plane-coordination/agents/openai.yaml
-- skills/di-effect-control-plane-coordination/references/decp2_command_reference.md
+- skills/di-effect-control-plane-coordination/references/control_plane_command_reference.md
 - skills/di-effect-agentic-team-bootstrap/SKILL.md
 - skills/di-effect-feature-delivery/SKILL.md
 - skills/di-effect-mcp-profile-ops/SKILL.md
-- skills/di-effect-decp2-coordination/SKILL.md
-- skills/di-effect-decp2-coordination/agents/openai.yaml
+- docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md
 
 ---
 
@@ -64,20 +63,20 @@ ssot_refs: []
 
 ## Risks
 
-- Low: command paths are unchanged; only default skill references move to a new alias.
+- Low: command paths are unchanged; only legacy skill alias references are removed.
 
 ---
 
 ## Rollback
 
-- Restore skill references to `di-effect-decp2-coordination` and remove the alias skill directory.
+- Restore the removed legacy skill alias files and old reference names.
 
 ---
 
 ## Migration Notes
 
-- Existing prompts that mention `di-effect-decp2-coordination` remain valid.
-- New templates and role bootstrap outputs now prefer `di-effect-control-plane-coordination`.
+- Existing prompts should switch to `di-effect-control-plane-coordination`.
+- New templates and role bootstrap outputs use `di-effect-control-plane-coordination` only.
 
 ---
 

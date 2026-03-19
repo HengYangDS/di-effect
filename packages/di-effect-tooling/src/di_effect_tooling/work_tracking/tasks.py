@@ -279,7 +279,7 @@ def transition_work_item(
 
 
 def _load_decp2_state_impl() -> TaskState:
-    """Load DECP-2 task state from events."""
+    """Load local control-plane task state from events."""
     load_events = cast(
         Callable[[], object],
         _resolve_callable(
@@ -298,7 +298,7 @@ def _load_decp2_state_impl() -> TaskState:
 
 
 def _run_task_add_impl(payload: SimpleNamespace) -> int:
-    """Run DECP-2 task add command."""
+    """Run local control-plane task add command."""
     run_task_add = cast(
         Callable[[SimpleNamespace], int],
         _resolve_callable(
@@ -310,7 +310,7 @@ def _run_task_add_impl(payload: SimpleNamespace) -> int:
 
 
 def _run_task_update_impl(payload: SimpleNamespace) -> int:
-    """Run DECP-2 task update command."""
+    """Run local control-plane task update command."""
     run_task_update = cast(
         Callable[[SimpleNamespace], int],
         _resolve_callable(
@@ -322,7 +322,7 @@ def _run_task_update_impl(payload: SimpleNamespace) -> int:
 
 
 def _run_task_move_impl(payload: SimpleNamespace) -> int:
-    """Run DECP-2 task transition command."""
+    """Run local control-plane task transition command."""
     run_move = cast(
         Callable[[SimpleNamespace], int],
         _resolve_callable(

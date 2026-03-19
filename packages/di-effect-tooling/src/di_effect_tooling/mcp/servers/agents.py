@@ -1,6 +1,6 @@
-"""MCP server for DECP-2 agent automation commands.
+"""MCP server for control-plane agent automation commands.
 
-Responsibility: Expose DECP-2 CLI commands via MCP tools.
+Responsibility: Expose control-plane CLI commands via MCP tools.
 Usage: Run as an MCP server process for agent orchestration.
 Boundary: Executes local CLI subprocesses only.
 """
@@ -13,9 +13,12 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Protocol
+from typing import cast
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -56,13 +59,26 @@ __all__ = [
 
 APP_NAME = 'di-effect-agents'
 
+
+class _MCPRuntimeProtocol(Protocol):
+    """Minimal protocol surface needed by this module.
+
+    Attributes:
+        run (Any): MCP runtime start callable.
+        tool (Any): MCP tool-decorator factory.
+    """
+
+    run: Any
+    tool: Any
+
+
 # ============================================================================
 # CLI
 # ============================================================================
 
-mcp = fastmcp(APP_NAME)
+mcp = cast(_MCPRuntimeProtocol, fastmcp(APP_NAME))
 
-app = typer.Typer(help='di-effect DECP-2 MCP server.', add_completion=False)
+app = typer.Typer(help='di-effect control-plane MCP server.', add_completion=False)
 
 
 @app.callback(invoke_without_command=True)
@@ -106,7 +122,7 @@ def run(
 
 @mcp.tool(name='agents_doctor')
 def agents_doctor(json_lines: bool = True) -> Dict[str, object]:
-    """Run DECP-2 doctor diagnostics.
+    """Run control-plane doctor diagnostics.
 
     Args:
         json_lines (bool): Whether to emit JSON lines output.
@@ -162,7 +178,7 @@ def agents_status() -> Dict[str, object]:
 
 @mcp.tool(name='agents_task_add')
 def agents_task_add(task_id: str, title: str, priority: int = 2) -> Dict[str, object]:
-    """Add a task to the DECP-2 board.
+    """Add a task to the control-plane board.
 
     Args:
         task_id (str): Task identifier.
@@ -265,7 +281,7 @@ def agents_commit_plan(json_lines: bool = False, json_tag: str = '') -> Dict[str
 
 @mcp.tool(name='agents_commit_execute')
 def agents_commit_execute(json_lines: bool = False, json_tag: str = '') -> Dict[str, object]:
-    """Execute a commit with DECP-2 guardrails.
+    """Execute a commit with control-plane guardrails.
 
     Args:
         json_lines (bool): Whether to emit JSON lines output.
@@ -312,10 +328,10 @@ def _run_agents(
     json_output: bool = False,
     extra_env: Optional[dict] = None,
 ) -> Dict[str, object]:
-    """Run the DECP-2 CLI and capture JSON output.
+    """Run the control-plane CLI and capture JSON output.
 
     Args:
-        args (List[str]): DECP-2 CLI arguments.
+        args (List[str]): Control-plane CLI arguments.
         json_lines (bool): Whether output is JSON lines.
         json_output (bool): Whether output is JSON object.
         extra_env (Optional[dict]): Environment overrides.

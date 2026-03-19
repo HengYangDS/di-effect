@@ -1,4 +1,4 @@
-"""Learn skill opportunity scoring weights from DECP-2 task outcomes."""
+"""Learn skill opportunity scoring weights from control-plane task outcomes."""
 
 # ============================================================================
 # Imports
@@ -103,7 +103,7 @@ GOAL_DOMAIN_RE = re.compile(r'domain=([a-z0-9-]+)')
 # ============================================================================
 
 app = typer.Typer(
-    help='Tune skill opportunity scoring weights from DECP-2 outcomes.',
+    help='Tune skill opportunity scoring weights from control-plane outcomes.',
     add_completion=False,
 )
 
@@ -114,7 +114,7 @@ def run(  # noqa: PLR0913
     events_path: str = typer.Option(
         EVENTS_PATH_DEFAULT,
         '--events-path',
-        help='DECP-2 events log path (JSONL).',
+        help='Control-plane events log path (JSONL).',
     ),
     output_json: str = typer.Option(
         OUTPUT_JSON_DEFAULT,

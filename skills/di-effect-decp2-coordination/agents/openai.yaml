@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect DECP-2 Coordination"
-  short_description: "Compatibility profile for DECP-2 task coordination"
-  default_prompt: "Prefer $di-effect-control-plane-coordination for new task coordination flows."

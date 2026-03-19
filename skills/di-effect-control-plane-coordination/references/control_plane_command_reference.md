@@ -1,4 +1,4 @@
-# DECP-2 Command Reference
+# Control-Plane Command Reference
 
 ## Session Bootstrap
 
@@ -6,7 +6,7 @@
 # Optional: keep identity stable
 export AGENT_ID=codex-local
 
-# Initialize coordination state
+# Initialize control-plane state
 python -m di_effect_cli.agents.cli init
 
 # Check health
@@ -69,6 +69,6 @@ python -m di_effect_cli.agents.cli commit --json
 
 ## Operational Notes
 
-- Treat `var/tools/agents/events.log` as append-only source of truth.
+- Treat `var/tools/agents/events.log` as append-only control-plane event history.
 - Keep only one active claim unless workload policy requires otherwise.
 - Prefer `commit --plan` before `commit` to avoid guardrail surprises.

@@ -31,7 +31,7 @@ ssot_refs: []
 
 - `skills/di-effect-feature-delivery/**`
 - `skills/di-effect-ssot-doc-governance/**`
-- `skills/di-effect-decp2-coordination/**`
+- `skills/di-effect-control-plane-coordination/**`
 - `skills/di-effect-mcp-profile-ops/**`
 - `packages/di-effect-tooling/src/di_effect_tooling/format/policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`

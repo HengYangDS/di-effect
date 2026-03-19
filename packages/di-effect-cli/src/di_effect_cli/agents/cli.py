@@ -1,6 +1,6 @@
-"""Agent coordination CLI (DECP-2).
+"""Agent coordination CLI (control-plane).
 
-Responsibility: Provide the DECP-2 agent CLI surface for task coordination.
+Responsibility: Provide the control-plane agent CLI surface for task coordination.
 Usage: Invoke via the di-effect agents entrypoints.
 Boundary: Delegates to command implementations; no business logic here.
 """
@@ -74,7 +74,7 @@ __all__ = [
 # ============================================================================
 
 app = typer.Typer(
-    help='Agent coordination CLI (DECP-2).',
+    help='Agent coordination CLI (control-plane).',
     add_completion=False,
     no_args_is_help=True,
 )

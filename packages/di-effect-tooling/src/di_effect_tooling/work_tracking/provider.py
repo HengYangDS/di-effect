@@ -1,7 +1,7 @@
 """Work-tracking provider selection and readiness helpers.
 
 Responsibility: Resolve provider selection and required environment readiness.
-Usage: Use in scripts that must remain tracker-agnostic (GitLab/YouTrack/DECP-2).
+Usage: Use in scripts that must remain tracker-agnostic (GitLab/YouTrack/control-plane).
 Boundary: Pure config/env evaluation; no network calls and no side effects.
 """
 

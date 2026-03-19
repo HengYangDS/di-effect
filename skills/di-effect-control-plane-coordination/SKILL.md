@@ -43,4 +43,4 @@ while preserving single-owner claims and auditable history.
 ## References
 
 - Agent coordination command patterns:
-  [references/decp2_command_reference.md](references/decp2_command_reference.md)
+  [references/control_plane_command_reference.md](references/control_plane_command_reference.md)

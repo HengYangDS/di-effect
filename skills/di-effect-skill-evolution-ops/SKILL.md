@@ -1,6 +1,6 @@
 ---
 name: di-effect-skill-evolution-ops
-description: Continuously discover, prioritize, and evolve skill opportunities in di-effect from telemetry signals (DECP-2 events, assumptions, and quality reports). Use when improving the skills portfolio, deciding whether to create/update/retire skills, or setting up autonomous skill evolution loops tied to daily unattended runs.
+description: Continuously discover, prioritize, and evolve skill opportunities in di-effect from telemetry signals (control-plane events, assumptions, and quality reports). Use when improving the skills portfolio, deciding whether to create/update/retire skills, or setting up autonomous skill evolution loops tied to daily unattended runs.
 ---
 
 # di-effect Skill Evolution Ops
@@ -19,7 +19,7 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 1. Run `python -m scripts.maintenance.discover_skill_opportunities`.
 1. Run `python -m scripts.maintenance.tune_skill_sync_policy --profile unattended`.
 1. Review `var/artifacts/skills/opportunities.json` and `opportunities.md`.
-1. Sync top opportunities into DECP-2 backlog.
+1. Sync top opportunities into control-plane backlog.
 1. Run `python -m scripts.maintenance.sync_skill_evolution_tasks --apply --policy-json`
    `var/artifacts/skills/opportunity_sync_policy.json --apply-mode canary --canary-create-limit 1`.
 1. Review `var/artifacts/skills/opportunity_tasks.json`.
