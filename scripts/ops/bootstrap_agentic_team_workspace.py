@@ -1,4 +1,4 @@
-﻿"""Bootstrap local agentic team workspace (provider-aware MCP + role templates)."""
+"""Bootstrap local agentic team workspace (provider-aware MCP + role templates)."""
 
 # ============================================================================
 # Imports
@@ -1273,4 +1273,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-

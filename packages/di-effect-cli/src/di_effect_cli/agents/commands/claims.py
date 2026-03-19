@@ -1,4 +1,4 @@
-﻿"""control-plane claim commands.
+"""control-plane claim commands.
 
 Responsibility: Handle claim lifecycle commands and record claim events.
 Usage: Called by CLI entrypoints with parsed arguments.
@@ -245,4 +245,3 @@ def _claim_is_stale(path: Path, data: Dict) -> bool:
     except OSError:
         return False
     return age > ttl * 60
-

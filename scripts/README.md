@@ -1,4 +1,4 @@
-﻿# Scripts
+# Scripts
 
 Repository automation and validation scripts.
 
@@ -10,10 +10,10 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 Migration note (2026-03-17):
 
 1. Some script surfaces still contain DECP-oriented naming from legacy phases.
-2. Target-state contract is local-first decoupling with provider-agnostic control-plane ports.
-3. During migration, prefer provider-neutral wording and route new automation through adapter ports
+1. Target-state contract is local-first decoupling with provider-agnostic control-plane ports.
+1. During migration, prefer provider-neutral wording and route new automation through adapter ports
    rather than direct DECP task APIs.
-4. Authority references:
+1. Authority references:
    `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md` and
    `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`.
 
@@ -320,4 +320,3 @@ Migration note (2026-03-17):
 - `scripts/smoke/smoke_dataframe_io.py` (RUN-24): dataframe IO smoke.
 - `scripts/smoke/smoke_connectors.py` (RUN-25): connector smoke tests.
 - `scripts/smoke/smoke_artifact_hygiene.py` (RUN-34): artifact hygiene smoke.
-

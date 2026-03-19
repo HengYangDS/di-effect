@@ -1,4 +1,4 @@
-﻿"""HAOS projection helpers for control-plane runtime state.
+"""HAOS projection helpers for control-plane runtime state.
 
 Responsibility: Project HAOS control states from compact control-plane tasks/claims/events.
 Usage: Call build_haos_projection() from board/doctor views.
@@ -14,6 +14,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 # ============================================================================
 # Exports
@@ -90,7 +91,7 @@ def haos_state_counts(projection: Dict[str, Dict[str, Any]]) -> Dict[str, int]:
     Returns:
         Dict[str, int]: Counts keyed by HAOS state.
     """
-    counts: Dict[str, int] = dict.fromkeys(HAOS_STATE_ORDER, 0)
+    counts = cast(Dict[str, int], dict.fromkeys(HAOS_STATE_ORDER, 0))
     for entry in projection.values():
         state = str(entry.get('state') or '')
         if state in counts:
@@ -237,4 +238,3 @@ def _empty_signals() -> Dict[str, bool]:
         'learned': False,
         'gate_blocked': False,
     }
-

@@ -1,4 +1,4 @@
-﻿"""Commit planning for control-plane git commits.
+"""Commit planning for control-plane git commits.
 
 Responsibility: Build commit candidate plans from git status and config.
 Usage: Call build_commit_plan(...) during commit workflows.
@@ -139,4 +139,3 @@ def build_commit_plan(  # noqa: C901, PLR0911, PLR0912, PLR0915
         'candidates': candidates,
         'total_lines': total_lines,
     }, None
-

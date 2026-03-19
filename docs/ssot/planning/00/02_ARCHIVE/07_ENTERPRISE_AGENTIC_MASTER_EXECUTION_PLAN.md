@@ -139,7 +139,7 @@ Batch validity rule:
 | -------------------------- | ------------------------ | ------------------------------------------ | ---------------------------------------- |
 | Design governance          | OpenSpec                 | SpecKit authoring accelerator              | OpenSpec required for behavior deltas    |
 | Task/control authority     | GitLab-first provider    | YouTrack provider adapter                  | no dual-master truth                     |
-| Decomposition automation   | TaskMaster AI            | DECP-2 local workflow                      | deterministic replay required            |
+| Decomposition automation   | TaskMaster AI            | legacy local control-plane workflow        | deterministic replay required            |
 | Goal synthesis             | GSD                      | TaskMaster planning templates              | optional adapter, no control-plane truth |
 | Parallel execution         | SpecKitty                | scripted worktree orchestration            | package isolation required               |
 | Drift detection            | SpecFact                 | targeted local audit scripts               | measurable precision/recall floor        |

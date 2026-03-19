@@ -1,4 +1,4 @@
-﻿"""control-plane git status helpers.
+"""control-plane git status helpers.
 
 Responsibility: Parse git status output for control-plane automation.
 Usage: Call git_status_entries()/git_status_files() for change lists.
@@ -136,4 +136,3 @@ def git_has_staged_changes() -> bool:
     if not result or result.returncode != 0:
         return False
     return bool(result.stdout.strip('\x00'))
-

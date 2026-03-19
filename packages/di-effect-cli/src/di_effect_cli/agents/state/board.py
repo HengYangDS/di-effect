@@ -1,4 +1,4 @@
-﻿"""control-plane board rendering.
+"""control-plane board rendering.
 
 Responsibility: Render the control-plane board view from tasks, claims, and heartbeats.
 Usage: Call sync_board() to regenerate board.md.
@@ -177,4 +177,3 @@ def _render_agents() -> List[str]:
             line += ' ({0})'.format(', '.join(meta))
         lines.append(line)
     return lines
-

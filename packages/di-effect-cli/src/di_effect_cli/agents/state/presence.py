@@ -1,4 +1,4 @@
-﻿"""control-plane agent presence helpers.
+"""control-plane agent presence helpers.
 
 Responsibility: Read and write control-plane agent heartbeat metadata.
 Usage: Call write_agent_heartbeat() during pulse and load_agent_heartbeats() for board rendering.
@@ -109,4 +109,3 @@ def _safe_agent_filename(agent_id: str) -> str:
         else:
             safe.append('_')
     return ''.join(safe) or 'agent'
-

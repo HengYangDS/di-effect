@@ -1,4 +1,4 @@
-﻿"""control-plane event storage.
+"""control-plane event storage.
 
 Responsibility: Append and load control-plane events from the shared log.
 Usage: Call append_event() to persist events and load_events() to read history.
@@ -141,4 +141,3 @@ def _normalize_loaded_event(event: Dict) -> Dict:
     if 'task_id' not in event and 'task_id' in payload_dict:
         event['task_id'] = payload_dict['task_id']
     return event
-

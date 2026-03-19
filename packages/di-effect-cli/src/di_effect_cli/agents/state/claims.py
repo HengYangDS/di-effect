@@ -1,4 +1,4 @@
-﻿"""control-plane claim handling.
+"""control-plane claim handling.
 
 Responsibility: Load and refresh claim leases used by control-plane coordination.
 Usage: Call load_claims() for current leases and claims_for_agent() for filtering.
@@ -92,4 +92,3 @@ def touch_claim_file(path: Path) -> None:
     write_json(path, data)
     with suppress(OSError):
         os.utime(str(path), None)
-

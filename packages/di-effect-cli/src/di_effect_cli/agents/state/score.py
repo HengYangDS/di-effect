@@ -1,4 +1,4 @@
-﻿"""control-plane scoring and analysis.
+"""control-plane scoring and analysis.
 
 Responsibility: Analyze control-plane task state and score candidates for focus selection.
 Usage: Call analyze_state() for warnings/suggestions and select_candidate() for next tasks.
@@ -226,4 +226,3 @@ def _score_task(  # noqa: C901, PLR0912
         'overlap': overlap_files,
         'status': status,
     }
-

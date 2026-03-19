@@ -1,4 +1,4 @@
-﻿"""control-plane git commit command handler.
+"""control-plane git commit command handler.
 
 Responsibility: Apply control-plane git commit policy and emit commit plans or commits.
 Usage: Call run_commit() from CLI wiring to enforce commit guardrails.
@@ -383,4 +383,3 @@ def _format_scope_token(scope: str) -> str:
     if not scope:
         return ''
     return '({0})'.format(scope)
-

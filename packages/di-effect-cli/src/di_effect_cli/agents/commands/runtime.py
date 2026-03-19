@@ -1,4 +1,4 @@
-﻿"""control-plane runtime commands.
+"""control-plane runtime commands.
 
 Responsibility: Run control-plane watch, pulse, and autopilot loops.
 Usage: Call runtime handlers from CLI wiring.
@@ -366,4 +366,3 @@ def _pulse_agent(agent_id: str, *, silent: bool, quiet: bool = False) -> int:
         )
     sync_board()
     return 0
-

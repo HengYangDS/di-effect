@@ -1,4 +1,4 @@
-﻿"""Run a controlled destructive-refactor lane with charter and hard gates."""
+"""Run a controlled destructive-refactor lane with charter and hard gates."""
 
 # ============================================================================
 # Imports
@@ -360,4 +360,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-

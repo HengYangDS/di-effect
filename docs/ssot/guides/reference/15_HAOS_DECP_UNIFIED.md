@@ -1,4 +1,4 @@
-﻿# HAOS + DECP Unified Operating Model
+# HAOS + DECP Unified Operating Model
 
 - **Doc ID**: DOC-GUIDE-170
 - **Status**: Deprecated (Transitional Baseline)
@@ -17,14 +17,14 @@ authoritative target-state design.
 Authoritative replacement set:
 
 1. [Local-First Decoupling Blueprint README](../../../local-first-decoupling-blueprint/README.md)
-2. [Target End State Perfect Design](../../../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
-3. [Implementation Program And Legacy Erasure](../../../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md)
-4. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md)
+1. [Target End State Perfect Design](../../../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
+1. [Implementation Program And Legacy Erasure](../../../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md)
+1. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md)
 
 Interpretation rule:
 
 1. Keep this document for migration traceability only.
-2. When conflicts exist, follow the replacement set above.
+1. When conflicts exist, follow the replacement set above.
 
 ---
 
@@ -235,4 +235,3 @@ The model is IDE-agnostic by design:
 1. Human approvals occur only at the three defined gates.
 1. Weekly metrics are generated from event streams.
 1. Memory entries are traceable and can be promoted to skills.
-

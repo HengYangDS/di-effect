@@ -1,4 +1,4 @@
-﻿# HAOS Operating Model v1 (Draft)
+# HAOS Operating Model v1 (Draft)
 
 - Status: Draft
 - Last Updated: 2026-03-03
@@ -326,4 +326,3 @@ Phase 4 (Week 11-12):
 1. All commits pass through `commit --plan` stage.
 1. Human approvals only at the three defined gates.
 1. Weekly metrics report generated from event stream.
-

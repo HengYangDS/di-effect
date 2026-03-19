@@ -1,4 +1,4 @@
-﻿"""control-plane CLI option validators.
+"""control-plane CLI option validators.
 
 Responsibility: Validate control-plane CLI option values for command handlers.
 Usage: Use as Typer callbacks when defining control-plane CLI options.
@@ -131,4 +131,3 @@ def risk_budget_option(value: Optional[str]) -> Optional[str]:
         message = 'Risk budget must be one of: {0}.'.format(', '.join(RISK_BUDGET_ALLOWED))
         raise typer.BadParameter(message)
     return normalized
-

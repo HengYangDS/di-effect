@@ -1,4 +1,4 @@
-﻿# Contributing
+# Contributing
 
 - **Reference map**: [Docs Index](README.md)
 
@@ -175,4 +175,3 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Prefer `di_effect_compat.*` modules for cross-version shims.
 - Keep Python 3.6 compatibility in mind when adding syntax or dependencies.
 - Keep commit messages concise and action-oriented.
-

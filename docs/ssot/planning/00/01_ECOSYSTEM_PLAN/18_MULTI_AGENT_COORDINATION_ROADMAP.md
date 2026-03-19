@@ -1,4 +1,4 @@
-﻿# Multi-Agent Coordination Roadmap
+# Multi-Agent Coordination Roadmap
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -41,4 +41,3 @@ Phase 6 (Testing + Hardening):
 
 - Add integration tests for claim overlap, stale takeover, and git guardrails.
 - Add smoke tests for `autopilot` and `commit --plan --json`.
-

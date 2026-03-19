@@ -1,4 +1,4 @@
-﻿"""control-plane JSON helpers.
+"""control-plane JSON helpers.
 
 Responsibility: Serialize and persist control-plane JSON payloads.
 Usage: Use dump_json/json_line/read_json/write_json for control-plane log files.
@@ -103,4 +103,3 @@ def read_json(path: Path) -> Optional[Dict[str, Any]]:
         return None
     except (OSError, json.JSONDecodeError):
         return None
-

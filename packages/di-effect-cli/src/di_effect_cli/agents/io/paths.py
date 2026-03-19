@@ -1,4 +1,4 @@
-﻿"""control-plane path layout helpers.
+"""control-plane path layout helpers.
 
 Responsibility: Resolve control-plane storage paths and ensure the on-disk layout exists.
 Usage: Call get_paths() for path references and ensure_layout() before writes.
@@ -63,4 +63,3 @@ def ensure_layout() -> None:
     if not paths.events_file.exists():
         with paths.events_file.open('w', encoding='utf-8', newline='\n') as handle:
             handle.write('')
-

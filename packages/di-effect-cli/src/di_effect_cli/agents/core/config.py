@@ -1,4 +1,4 @@
-﻿"""control-plane config loading.
+"""control-plane config loading.
 
 Responsibility: Load control-plane score and git configs from repo or overrides.
 Usage: Call load_score_config() or load_git_config() with an optional path.
@@ -141,4 +141,3 @@ def _merge_config(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, A
         else:
             merged[key] = value
     return merged
-

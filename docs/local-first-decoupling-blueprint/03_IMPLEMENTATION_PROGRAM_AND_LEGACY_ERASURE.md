@@ -329,7 +329,7 @@ owner: <team_or_role>
 建议扫描命令（示意）：
 
 ```powershell
-git grep -n -I -E "DECP-2|decp2|decp-|TaskMaster|task-master-ai|SpecKitty|spec-kitty|\\bGSD\\b|\\bgsd\\b" -- packages scripts tools docs skills .config
+git grep -n -I -E "legacy-control-plane|decp2|decp-|TaskMaster|task-master-ai|SpecKitty|spec-kitty|\\bGSD\\b|\\bgsd\\b" -- packages scripts tools docs skills .config
 ```
 
 预期：返回 0 命中（活跃面）。

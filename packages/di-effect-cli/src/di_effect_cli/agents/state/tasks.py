@@ -1,4 +1,4 @@
-﻿"""control-plane task state helpers.
+"""control-plane task state helpers.
 
 Responsibility: Build control-plane task state from event history and compute summaries.
 Usage: Call build_state() for task/notes, task_exists() for lookup, status_counts() for totals.
@@ -12,6 +12,7 @@ Boundary: Pure transformations over event data; no I/O beyond caller-provided ev
 from typing import Dict
 from typing import List
 from typing import Tuple
+from typing import cast
 
 from di_effect_cli.agents.core.constants import STATUS_ORDER
 from di_effect_cli.agents.io.files import normalize_files
@@ -93,7 +94,7 @@ def status_counts(tasks: Dict[str, Dict]) -> Dict[str, int]:
     Returns:
         Dict[str, int]: Status counts keyed by status.
     """
-    counts = dict.fromkeys(STATUS_ORDER, 0)
+    counts = cast(Dict[str, int], dict.fromkeys(STATUS_ORDER, 0))
     for task in tasks.values():
         status = task.get('status') or 'next'
         if status not in counts:
@@ -170,4 +171,3 @@ def _update_task(
     task['updated'] = event.get('ts')
     task['last_agent'] = event.get('agent')
     tasks[task_id] = task
-

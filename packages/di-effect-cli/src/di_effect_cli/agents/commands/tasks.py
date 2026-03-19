@@ -1,4 +1,4 @@
-﻿"""control-plane task command handlers.
+"""control-plane task command handlers.
 
 Responsibility: Implement control-plane task CRUD and file sync command behavior.
 Usage: Call run_task_add/run_task_update/run_files from CLI wiring.
@@ -434,4 +434,3 @@ def _task_contract_error(
     if not owner:
         return 'Missing required field: --owner'
     return ''
-

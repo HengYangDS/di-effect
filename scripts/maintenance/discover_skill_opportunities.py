@@ -1,4 +1,4 @@
-﻿"""Discover and rank skill evolution opportunities from repo telemetry."""
+"""Discover and rank skill evolution opportunities from repo telemetry."""
 
 # ============================================================================
 # Imports
@@ -1203,4 +1203,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-

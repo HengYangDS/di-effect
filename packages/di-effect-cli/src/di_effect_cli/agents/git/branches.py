@@ -1,4 +1,4 @@
-﻿"""control-plane git branch helpers.
+"""control-plane git branch helpers.
 
 Responsibility: Resolve and manage git branches for control-plane automation.
 Usage: Use normalize_branch_name()/git_current_branch()/git_checkout_branch().
@@ -84,4 +84,3 @@ def git_checkout_branch(branch: str) -> bool:
     else:
         result = git_run(['checkout', '-b', branch])
     return bool(result and result.returncode == 0)
-

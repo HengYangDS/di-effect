@@ -1,4 +1,4 @@
-﻿"""Discover and rank refactor opportunities from repo telemetry and code structure."""
+"""Discover and rank refactor opportunities from repo telemetry and code structure."""
 
 # ============================================================================
 # Imports
@@ -1285,4 +1285,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-

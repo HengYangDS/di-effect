@@ -1,4 +1,4 @@
-﻿"""control-plane time helpers.
+"""control-plane time helpers.
 
 Responsibility: Standardize timestamp formatting and parsing for control-plane metadata.
 Usage: Call now_ts() for UTC timestamps and parse_ts() for stored values.
@@ -54,4 +54,3 @@ def parse_ts(value: Optional[str]) -> Optional[datetime]:
         return datetime.fromisoformat(raw)
     except ValueError:
         return None
-

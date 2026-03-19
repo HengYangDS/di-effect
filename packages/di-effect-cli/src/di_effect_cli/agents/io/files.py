@@ -1,4 +1,4 @@
-﻿"""control-plane file list helpers.
+"""control-plane file list helpers.
 
 Responsibility: Normalize and merge control-plane task file lists.
 Usage: Use normalize_files/normalize_file_entry to canonicalize file inputs.
@@ -78,4 +78,3 @@ def merge_files(*values: List[str]) -> List[str]:
             seen.add(item)
             merged.append(item)
     return merged
-

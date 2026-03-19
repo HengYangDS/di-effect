@@ -1,4 +1,4 @@
-﻿"""control-plane git diff helpers.
+"""control-plane git diff helpers.
 
 Responsibility: Provide diff stats and file line counts for control-plane automation.
 Usage: Call git_diff_numstat()/git_count_file_lines() when evaluating commit scope.
@@ -84,4 +84,3 @@ def git_count_file_lines(path: Path) -> int:
     if not data:
         return 0
     return data.count(b'\n') + 1
-

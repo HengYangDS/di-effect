@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -226,4 +226,3 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Fixed
 
 - N/A (initial release).
-

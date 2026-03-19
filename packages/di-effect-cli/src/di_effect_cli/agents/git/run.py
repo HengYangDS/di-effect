@@ -1,4 +1,4 @@
-﻿"""control-plane git command runner.
+"""control-plane git command runner.
 
 Responsibility: Execute git commands with control-plane repo context.
 Usage: Use git_run() as the base for other git helpers.
@@ -54,4 +54,3 @@ def git_run(args: List[str]) -> Optional[CompletedProcess]:
         )
     except (OSError, ValueError):
         return None
-

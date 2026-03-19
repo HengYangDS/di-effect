@@ -1,4 +1,4 @@
-﻿"""control-plane constants and defaults.
+"""control-plane constants and defaults.
 
 Responsibility: Define control-plane status, scoring, and git defaults used by coordination tooling.
 Usage: Import constants to validate input and configure scoring/commit behavior.
@@ -108,4 +108,3 @@ DEFAULT_GIT_CONFIG = {
     'auto_commit_plan': False,
     'commit_on_status': ['now', 'next', 'done'],
 }
-
