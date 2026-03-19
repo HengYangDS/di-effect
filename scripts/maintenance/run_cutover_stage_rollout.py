@@ -801,7 +801,7 @@ def _capture_stage_checkpoints(
             '--spec-ref',
             'docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md',
             '--spec-ref',
-            'docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
+            'docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md',
             '--output-root',
             output_root,
             '--handoff-last-step',

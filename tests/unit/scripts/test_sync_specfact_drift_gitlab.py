@@ -22,7 +22,7 @@ def test_normalize_finding_maps_owner_and_sla_defaults():
             'severity': 'high',
             'owner': 'Platform Team',
             'description': 'Runtime and spec dependency ranges diverged.',
-            'path': 'docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
+            'path': 'docs/ssot/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
             'line': 76,
             'labels': ['governance', 'specfact'],
         },

@@ -219,6 +219,9 @@
    `07` 历史总览正文已下沉到
    `docs/ssot/planning/00/02_ARCHIVE/`；
    原路径已替换为 migration-window pointer 文档并保留回滚入口。
+1. 已完成 `planning/02` 第三轮 cleanup（跳过观察期）：
+   `04/07/10/13` 四个 pointer 文档已从 `planning/02` 删除，
+   活跃入口和引用已改链到蓝图权威文档或 `00/02_ARCHIVE` 归档路径。
 
 验证状态：
 

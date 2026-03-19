@@ -14,6 +14,7 @@ Define the complete unattended delivery route from current state to final cutove
 evidence at each stage boundary.
 
 ---
+
 ## Canonical Override
 
 This file is retained as migration guidance. Current authority is:
@@ -49,10 +50,10 @@ This file is retained as migration guidance. Current authority is:
 ## Stage Companion Documents
 
 - `provider_readiness`: [Provider Readiness Boundary Productionization Plan](09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md)
-- `authority_lock`: [Authority Lock GitLab Single-Master Plan](10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md)
+- `authority_lock`: [Archive: Authority Lock GitLab Single-Master Plan](../00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md)
 - Shared gates: [Provider-Authority Acceptance Gate Catalog](11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md)
 - Full orchestration: [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
-- Full-picture stream contract: [Enterprise Agentic Master Execution Plan](07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md)
+- Full-picture stream contract: [Archive: Enterprise Agentic Master Execution Plan](../00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md)
 - Tool runtime substrate: [Agentic Toolchain Runtime Stack](08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md)
 - Closeout pilot checklist: [Operational Closeout Pilot Checklist And Dry-Run](15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md)
 

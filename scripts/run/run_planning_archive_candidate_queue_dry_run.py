@@ -38,19 +38,19 @@ PLANNING_INDEX_PATH = 'docs/ssot/planning/02/README.md'
 
 TOPIC_FILES = [
     {
-        'path': 'docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
+        'path': 'docs/ssot/planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
         'archive_expected': 'Yes',
     },
     {
-        'path': 'docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
+        'path': 'docs/ssot/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
         'archive_expected': 'Yes',
     },
     {
-        'path': 'docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md',
+        'path': 'docs/ssot/planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md',
         'archive_expected': 'Yes',
     },
     {
-        'path': 'docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md',
+        'path': 'docs/ssot/planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md',
         'archive_expected': 'Yes',
     },
 ]

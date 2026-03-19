@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-11"
+updated = "2026-03-19"
 source = "docos-v2"
 
 [[domains]]
@@ -7932,6 +7932,54 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-PLAN-041"
+path = "planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md"
+title = "Enterprise Agentic Full Picture Blueprint"
+type = "plan"
+domain = "PLAN"
+status = "superseded"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Final archived source for legacy planning/02/04 topic"
+
+[[documents]]
+doc_id = "DOC-PLAN-052"
+path = "planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md"
+title = "Enterprise Agentic Master Execution Plan"
+type = "plan"
+domain = "PLAN"
+status = "superseded"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Final archived source for legacy planning/02/07 topic"
+
+[[documents]]
+doc_id = "DOC-PLAN-045"
+path = "planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md"
+title = "Authority Lock GitLab Single-Master Plan"
+type = "plan"
+domain = "PLAN"
+status = "superseded"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Final archived source for legacy planning/02/10 topic"
+
+[[documents]]
+doc_id = "DOC-PLAN-054"
+path = "planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md"
+title = "Information Architecture Canonicalization Plan"
+type = "plan"
+domain = "PLAN"
+status = "superseded"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Final archived source for legacy planning/02/13 topic"
+
+[[documents]]
 doc_id = "DOC-PLAN-002"
 path = "planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md"
 title = "SSOT Alignment Checklist"
@@ -8124,18 +8172,6 @@ source_of_truth = true
 notes = "Checkpoint log template"
 
 [[documents]]
-doc_id = "DOC-PLAN-041"
-path = "planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md"
-title = "Enterprise Agentic Full Picture Blueprint"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Final full-picture operating blueprint"
-
-[[documents]]
 doc_id = "DOC-PLAN-042"
 path = "planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md"
 title = "Toolchain Integration and Replacement Matrix"
@@ -8158,18 +8194,6 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "Unattended end-to-end stage roadmap"
-
-[[documents]]
-doc_id = "DOC-PLAN-052"
-path = "planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md"
-title = "Enterprise Agentic Master Execution Plan"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Master full-picture execution authority and stream contract"
 
 [[documents]]
 doc_id = "DOC-PLAN-053"
@@ -8196,18 +8220,6 @@ source_of_truth = true
 notes = "Provider-readiness boundary productionization contract"
 
 [[documents]]
-doc_id = "DOC-PLAN-045"
-path = "planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md"
-title = "Authority Lock GitLab Single-Master Plan"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Authority-lock single-master control-plane contract"
-
-[[documents]]
 doc_id = "DOC-PLAN-046"
 path = "planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md"
 title = "Provider-Authority Acceptance Gate Catalog"
@@ -8232,40 +8244,28 @@ source_of_truth = true
 notes = "Semantic unattended stage orchestration protocol"
 
 [[documents]]
-doc_id = "DOC-PLAN-054"
-path = "planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md"
-title = "Information Architecture Canonicalization Plan"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
 doc_id = "DOC-PLAN-055"
 path = "planning/02/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md"
 title = "OpenSpec Inventory and Cutover Matrix"
-type = "spec"
+type = "plan"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = ""
+notes = "OpenSpec inventory baseline and deterministic cutover matrix"
 
 [[documents]]
 doc_id = "DOC-PLAN-056"
 path = "planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md"
 title = "Operational Closeout Pilot Checklist And Dry-Run"
-type = "spec"
+type = "plan"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = ""
+notes = "Operational closeout pilot checklist and dry-run protocol"
 
 [[documents]]
 doc_id = "DOC-PLAN-037"

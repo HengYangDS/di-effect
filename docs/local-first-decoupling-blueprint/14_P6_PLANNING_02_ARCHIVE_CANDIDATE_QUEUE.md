@@ -10,12 +10,12 @@
 
 ## 2. 队列范围（当前批次）
 
-| 文档                                                   | 当前角色           | 队列状态          | 触发归档前置条件                                   |
-| ------------------------------------------------------ | ------------------ | ----------------- | -------------------------------------------------- |
-| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | 归档指针（含回退） | Applied (Pointer) | 蓝图 `02/03/05` 已覆盖全部操作入口且有证据链接     |
-| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | 归档指针（含回退） | Applied (Pointer) | 蓝图 `02/03/12` 覆盖 authority-lock 日常操作与回滚 |
-| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | 归档指针（含回退） | Applied (Pointer) | 蓝图 `01/02/08` 覆盖 DocOS 与结构治理主入口        |
-| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | 归档指针（含回退） | Applied (Pointer) | 蓝图 `02/03/07` 覆盖执行总览与批次推进入口         |
+| 文档                                                   | 当前角色                | 队列状态             | 触发归档前置条件                                   |
+| ------------------------------------------------------ | ----------------------- | -------------------- | -------------------------------------------------- |
+| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | 已从 `planning/02` 清理 | Archived (Finalized) | 蓝图 `02/03/05` 已覆盖全部操作入口且有证据链接     |
+| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | 已从 `planning/02` 清理 | Archived (Finalized) | 蓝图 `02/03/12` 覆盖 authority-lock 日常操作与回滚 |
+| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | 已从 `planning/02` 清理 | Archived (Finalized) | 蓝图 `01/02/08` 覆盖 DocOS 与结构治理主入口        |
+| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | 已从 `planning/02` 清理 | Archived (Finalized) | 蓝图 `02/03/07` 覆盖执行总览与批次推进入口         |
 
 ---
 
@@ -32,6 +32,14 @@
 1. `07` 历史总览正文已下沉到 `docs/ssot/planning/00/02_ARCHIVE/`。
 1. 原路径已替换为 migration-window pointer，保留历史链接和回滚入口。
 1. `planning/02/README.md` 与 registry 已同步 `Applied (Pointer)` 映射。
+
+---
+
+## 2.3 Wave-3 cleanup 执行结果（2026-03-19）
+
+1. 迁移窗口 pointer 已直接移除，不再保留观察期。
+1. `planning/02` 活跃入口与关联文档已全部改链到 `00/02_ARCHIVE` 或蓝图权威文档。
+1. 队列状态已收敛为 `Archived (Finalized)`。
 
 ---
 
@@ -55,13 +63,14 @@ python -m scripts.run.run_planning_archive_candidate_queue_dry_run --no-run-gate
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only
 
-# 2) apply 示例（路径按批次确认）
-git mv docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md `
-      docs/ssot/planning/00/02_ARCHIVE/
-git mv docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md `
-      docs/ssot/planning/00/02_ARCHIVE/
-git mv docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md `
-      docs/ssot/planning/00/02_ARCHIVE/
+# 2) cleanup 示例（跳过观察期）
+git rm docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md
+git rm docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
+git rm docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md
+git rm docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md
+
+# 2.1) format changed docs
+python -m scripts.run.run_markdown_format docs/ssot/planning/02 docs/ssot/planning/README.md
 
 # 3) validate
 python -m scripts.run.run_planning_archive_candidate_queue_dry_run

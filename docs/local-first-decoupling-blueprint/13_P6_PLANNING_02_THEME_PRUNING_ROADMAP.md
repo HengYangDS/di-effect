@@ -60,11 +60,14 @@
 1. 已完成第二轮 archive apply：
    `07` 正文下沉到 `docs/ssot/planning/00/02_ARCHIVE/`，
    `planning/02` 同步改为 pointer 文档并保留回滚入口。
+1. 已完成第三轮 cleanup：
+   `planning/02` 的 `04/07/10/13` pointer 文档已直接移除，
+   活跃入口统一改为蓝图权威文档与 `00/02_ARCHIVE` 归档文档。
 
 未完成：
 
-1. 迁移窗口结束后的 pointer 清理与最终删除执行。
 1. 蓝图 runbook/evidence 持续复核并将归档映射收敛到长期稳定状态。
+1. 清理剩余“迁移窗口”字样叙述，避免误导仍有 pointer 保留。
 
 ---
 
