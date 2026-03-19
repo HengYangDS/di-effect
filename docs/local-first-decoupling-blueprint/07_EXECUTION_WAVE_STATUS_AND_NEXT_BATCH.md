@@ -164,6 +164,12 @@
    `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT=true`
    时会调用 `run_work_tracking_master_switch_snapshot`，
    统一完成归档、latest、index 三类周期性证据产出。
+1. 已新增统一运维周期编排器：
+   `scripts/run/run_work_tracking_ops_cycle.py`，
+   在单入口中串行执行 `daily_reconcile + stability_window + master_switch_snapshot`
+   并输出周期级 `archive/latest/index` 证据；
+   对应单测已补齐：
+   `tests/unit/scripts/test_run_work_tracking_ops_cycle.py`。
 
 验证状态：
 
