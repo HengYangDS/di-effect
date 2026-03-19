@@ -204,6 +204,9 @@
    - `04/07/10/13` 四份主题文档已补齐 `Current Authority` 与 `Archive Candidate` 元数据；
    - `docs/ssot/planning/02/README.md` 已新增 Wave-2 主题映射总表；
    - 当前进入“迁移窗口保留 + 证据验证”阶段，暂不立即删除历史文件。
+1. 已新增 `planning/02` 归档候选执行清单：
+   `14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md`，
+   明确 `Ready-When-Verified`/`Deferred` 队列状态与 `precheck -> dry-run -> apply -> validate -> release` 批次模板。
 
 验证状态：
 

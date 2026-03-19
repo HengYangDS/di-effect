@@ -52,6 +52,8 @@
 1. `planning/02` 的 `04/07/10/13` 四份文档均已补齐 `Current Authority` 顶部指针。
 1. 四份文档均已补齐 `Archive Candidate` 元数据与退出条件段落。
 1. `docs/ssot/planning/02/README.md` 已新增 Wave-2 映射表，明确 retain/deferred/archive-candidate 口径。
+1. 已新增归档候选执行清单：
+   `14_P6_PLANNING_02_ARCHIVE_CANDIDATE_QUEUE.md`，用于批次化执行与回滚。
 
 未完成：
 
