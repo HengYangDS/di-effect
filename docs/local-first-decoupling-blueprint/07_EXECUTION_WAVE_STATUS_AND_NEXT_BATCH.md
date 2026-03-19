@@ -6,9 +6,9 @@
 
 把“蓝图文档”继续落到“可运行、可验证、可切换”的实现面，重点推进三条线：
 
-1. 控制面适配器解耦（GitLab/YouTrack/DECP 统一端口）。
+1. 控制面适配器解耦（GitLab/YouTrack/control_plane 统一端口）。
 1. 运行时选择器解耦（work provider 与 runtime provider 分离）。
-1. 文档与脚本入口去旧叙事（保留短期兼容键，但主语义改中性）。
+1. 文档与脚本入口去旧叙事（移除兼容键，主语义保持中性单轨）。
 
 ---
 
@@ -28,7 +28,7 @@
    对未知 runtime provider 返回“能力全禁用”，避免非关键路径提前抛错。
 1. 可视化脚本主叙事改为中性语义：
    `scripts/maintenance/generate_agentic_visual_dashboard.py`
-   已引入 `runtime_tasks/feature_workspaces` 主键；legacy 键降级为历史兼容语义。
+   已统一使用 `runtime_tasks/feature_workspaces` 语义键并移除历史兼容键。
 1. 蓝图与 SSOT 规划文档持续标注 `Transitional` 与 `Canonical Override`，降低冲突面。
 1. 控制面锁检查脚本增强为一体化验收：
    `scripts/checks/check_work_tracking_control_plane_lock.py`
@@ -95,18 +95,18 @@
    见：`packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py`、
    `scripts/run/run_agentic_workflow.py`、
    `tests/unit/di_effect_tooling/test_runtime_provider.py`。
-1. 已完成 runtime fallback 默认策略去 DECP 中心化：
+1. 已完成 runtime fallback 默认策略去旧控制面中心化：
    对非原生 work provider（例如 `youtrack`）默认回退到 `noop`，
-   不再隐式回退到 `control_plane`；如需 DECP 兼容路径必须显式指定
+   不再隐式回退到 `control_plane`；如需本地控制面 runtime 路径必须显式指定
    `--runtime-provider control_plane`。
-1. 已新增中性上下文环境变量导出并保留兼容别名：
-   `run_agentic_workflow` 现同时导出 `DI_EFFECT_AGENTIC_*` 与 `DECP_*`，
-   为后续去 DECP 命名迁移提供平滑过渡。
+1. 已完成上下文环境变量单轨导出：
+   `run_agentic_workflow` 仅导出 `DI_EFFECT_AGENTIC_*`，
+   `DECP_*` 兼容别名已从活跃执行链路移除。
 1. 已将 `gitlab` 升级为真实 runtime provider 适配器（非 noop）：
    支持 `init/execution/commit` 三类 builder，并通过
    `run_work_tracking_provider` + `sync_refactor_opportunity_tasks` +
    `sync_specfact_drift_gitlab` 形成最小可运行链路；
-   `task_bootstrap/events` 保持关闭，避免引入 DECP 事件模型耦合。
+   `task_bootstrap/events` 保持关闭，避免引入 legacy-control-plane 事件模型耦合。
 1. 已完成 `gitlab` runtime 轻量联调 PoC（`profile=quick`）并产出证据：
    `var/evidence/gitlab-runtime-poc/agentic-workflow-summary.json`、
    `var/evidence/gitlab-runtime-poc/weekly-metrics.json`。
@@ -257,7 +257,7 @@
 
 1. `work_tracking.tasks` 端口推广到更多脚本与流水线入口。
 1. `run_agentic_workflow` runtime-provider 机制稳定化（默认回退已切为 `noop`，继续推进 provider-native runtime）。
-1. 可视化与运维脚本去旧命名叙事（保兼容，不新增旧语义）。
+1. 可视化与运维脚本去旧命名叙事（不保留旧键，不新增旧语义）。
 
 ---
 
@@ -301,6 +301,6 @@
 1. 风险：双轨期状态漂移。
    止损：每日对账，误差超阈值立即降级单轨。
 1. 风险：脚本层去旧命名导致下游解析失败。
-   止损：先加中性主键，再保留旧键兼容一个迁移窗口。
+   止损：提前发布迁移窗口公告，明确 `DI_EFFECT_AGENTIC_*` 单轨键并提供一次性迁移脚本。
 1. 风险：文档批量清理引发知识断层。
    止损：按主题批次推进，每批附替代入口与回滚说明。
