@@ -256,6 +256,10 @@
    `run_work_tracking_master_switch_snapshot`、`run_work_tracking_ops_cycle`
    在 `gitlab` 主控或 lane 场景下默认改用 `agentic-team-gitlab`，
    不再隐式硬编码 `agentic-team`。
+1. 已完成 `ops-cycle + master-switch snapshot` 新入口 live 复验：
+   `python -m scripts.run.run_work_tracking_ops_cycle --run-id w3_batch2_live --run-master-switch-snapshot --skip-stability-window ...`
+   产物 `var/artifacts/work_tracking/ops_cycle/w3_batch2.live.json` 当前为
+   `status=pass`、`failed_count=0`。
 
 验证状态：
 
