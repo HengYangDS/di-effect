@@ -45,7 +45,7 @@ Use this skill to initialize or refresh a role-based local agent team workflow i
 
 - If YouTrack is not needed, use `$di-effect-mcp-profile-ops` with `agentic-memory` instead.
 - If task focuses on code edits and validation gates, use `$di-effect-feature-delivery`.
-- If task focuses on DECP-2 task lifecycle, use `$di-effect-decp2-coordination`.
+- If task focuses on control-plane task lifecycle, use `$di-effect-control-plane-coordination`.
 
 ---
 

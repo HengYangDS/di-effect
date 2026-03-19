@@ -1,6 +1,6 @@
 ---
 name: di-effect-decp2-coordination
-description: Coordinate multi-agent task execution in di-effect using DECP-2 task board, claims, notes, and safe commit workflow. Use when tasks require claim/release lifecycle control, heartbeat maintenance, focus recommendations, autopilot, or policy-aware commit planning under var/tools/agents/.
+description: Compatibility profile for DECP-2 coordination workflows. Prefer di-effect-control-plane-coordination for new workflows.
 ---
 
 # di-effect DECP-2 Coordination
@@ -9,6 +9,8 @@ description: Coordinate multi-agent task execution in di-effect using DECP-2 tas
 
 Use this skill to run reliable task coordination flows with `python -m di_effect_cli.agents.cli`
 while preserving single-owner claims and auditable history.
+
+Prefer `$di-effect-control-plane-coordination` for new usage.
 
 ---
 

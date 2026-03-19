@@ -1,0 +1,4 @@
+interface:
+  display_name: "DI Effect Control-Plane Coordination"
+  short_description: "Coordinate multi-agent tasks with control-plane workflows"
+  default_prompt: "Use $di-effect-control-plane-coordination to claim, track, and release tasks safely."

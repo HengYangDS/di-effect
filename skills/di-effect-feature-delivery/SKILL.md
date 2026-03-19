@@ -38,7 +38,7 @@ repo quality policy.
 - Prefer one package per change when possible; split larger cross-package work into explicit phases.
 - If architecture contract or public API changes, update SSOT/ADR first, then code.
 - If only docs/SSOT are changed, use `$di-effect-ssot-doc-governance` instead.
-- If task board claiming/releasing is the core need, use `$di-effect-decp2-coordination`.
+- If task board claiming/releasing is the core need, use `$di-effect-control-plane-coordination`.
 
 ---
 

@@ -118,7 +118,7 @@ DEFAULT_ROLE_MATRIX = {
         },
         'skill_sets': {
             'planning': [
-                'di-effect-decp2-coordination',
+                'di-effect-control-plane-coordination',
                 'di-effect-runbook',
             ],
             'delivery': [
@@ -165,7 +165,7 @@ DEFAULT_ROLE_MATRIX = {
                 'memory',
             ],
             'preferred_skills': [
-                'di-effect-decp2-coordination',
+                'di-effect-control-plane-coordination',
             ],
             'done_requires': [
                 'owner',

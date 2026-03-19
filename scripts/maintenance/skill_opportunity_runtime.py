@@ -39,7 +39,7 @@ DEFAULT_SCORING_WEIGHTS = {
 }
 
 DOMAIN_SKILL_MAP = {
-    'coordination': 'di-effect-decp2-coordination',
+    'coordination': 'di-effect-control-plane-coordination',
     'docs-governance': 'di-effect-ssot-doc-governance',
     'mcp-profile': 'di-effect-mcp-profile-ops',
     'quality-gates': 'di-effect-quality-gate-triage',
