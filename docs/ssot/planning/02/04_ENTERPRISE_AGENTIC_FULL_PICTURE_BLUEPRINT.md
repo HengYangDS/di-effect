@@ -15,12 +15,15 @@ Define the complete end-state architecture for enterprise internal human plus mu
 collaboration, with OpenSpec as design truth, GitLab-first work control, and Docker-first runtime.
 
 ---
+
 ## Canonical Override
 
 This document is retained for migration context. When this file conflicts with the local-first decoupling blueprint, use the blueprint as authority:
 
 - `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
 - `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+
+Legacy runtime brand terms in this file are historical planning residue only.
 
 ---
 
@@ -45,14 +48,14 @@ This document is retained for migration context. When this file conflicts with t
 
 ## Layered Operating Model
 
-| Layer               | Responsibility                               | Primary Artifacts                                  | Primary Tools                 | Hard Gate                                       |
-| ------------------- | -------------------------------------------- | -------------------------------------------------- | ----------------------------- | ----------------------------------------------- |
-| Design Governance   | Define intent, constraints, and acceptance   | `specs/`, `decisions/`, `changes/`                 | OpenSpec, SpecKit             | Spec delta required for behavioral code changes |
-| Work Control        | Plan, sequence, and track delivery           | GitLab issues/epics/milestones                     | GitLab provider + optional planner adapters | Provider/profile consistency check |
-| Parallel Execution  | Run multiple work packages safely            | Work package manifests, branch/worktree mapping    | Git worktree + scripted orchestration        | No cross-package ownership conflicts |
-| Drift Governance    | Detect code/spec divergence                  | Drift reports and remediation backlog              | SpecFact                      | Drift threshold policy                          |
-| Runtime Governance  | Deterministic execution and release behavior | Docker compose/runtime manifests, gate logs        | Docker, MCP gate pipeline     | Docker-first gate policy                        |
-| Recovery Governance | Cross-dialog continuity and restart safety   | `var/evidence/rollout/checkpoints`, `.../handoffs` | checkpoint tooling + runbooks | Recovery contract completeness                  |
+| Layer               | Responsibility                               | Primary Artifacts                                  | Primary Tools                               | Hard Gate                                       |
+| ------------------- | -------------------------------------------- | -------------------------------------------------- | ------------------------------------------- | ----------------------------------------------- |
+| Design Governance   | Define intent, constraints, and acceptance   | `specs/`, `decisions/`, `changes/`                 | OpenSpec, SpecKit                           | Spec delta required for behavioral code changes |
+| Work Control        | Plan, sequence, and track delivery           | GitLab issues/epics/milestones                     | GitLab provider + optional planner adapters | Provider/profile consistency check              |
+| Parallel Execution  | Run multiple work packages safely            | Work package manifests, branch/worktree mapping    | Git worktree + scripted orchestration       | No cross-package ownership conflicts            |
+| Drift Governance    | Detect code/spec divergence                  | Drift reports and remediation backlog              | SpecFact                                    | Drift threshold policy                          |
+| Runtime Governance  | Deterministic execution and release behavior | Docker compose/runtime manifests, gate logs        | Docker, MCP gate pipeline                   | Docker-first gate policy                        |
+| Recovery Governance | Cross-dialog continuity and restart safety   | `var/evidence/rollout/checkpoints`, `.../handoffs` | checkpoint tooling + runbooks               | Recovery contract completeness                  |
 
 ---
 

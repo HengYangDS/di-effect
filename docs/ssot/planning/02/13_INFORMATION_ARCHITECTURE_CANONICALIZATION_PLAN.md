@@ -18,6 +18,7 @@ This plan is documentation-first and recovery-first: every step must be resumabl
 artifacts without hidden chat memory.
 
 ---
+
 ## Canonical Override
 
 This file is retained for migration planning continuity. Current canonical design and implementation
@@ -25,6 +26,8 @@ authorities are:
 
 - `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
 - `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+
+Legacy runtime brand terms in this file are historical planning residue only.
 
 ---
 
