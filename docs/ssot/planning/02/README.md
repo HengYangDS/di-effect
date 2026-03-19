@@ -1,6 +1,6 @@
 # Enterprise Cutover Planning
 
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-19
 - **Status**: Transitional (legacy batch under cleanup)
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
@@ -12,6 +12,7 @@
 This section defines the documentation-first cutover contract for enterprise human plus multi-agent collaboration.
 
 ---
+
 ## Canonical Notice
 
 This directory contains earlier-stage planning documents and currently includes partially historical tool naming.
@@ -25,6 +26,7 @@ Legacy terms found in this folder (for example `TaskMaster AI`, `SpecKitty`, `GS
 
 - optional adapters only, never control-plane truth
 - migration context only, not target-state architecture
+- historical planning residue under cleanup, gated out of active control-plane surfaces
 
 ---
 

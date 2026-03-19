@@ -229,6 +229,7 @@ _POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV = (
 _POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV = (
     policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV
 )
+_POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV = policy_constants.POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV
 _SECTION_GOVERNANCE_STAGE_ENV = policy_constants.SECTION_GOVERNANCE_STAGE_ENV
 _POLICY_MODE_FAST = policy_constants.POLICY_MODE_FAST
 _POLICY_MODE_LOCAL = policy_constants.POLICY_MODE_LOCAL
@@ -443,6 +444,10 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         _POLICY_WORK_TRACKING_OPS_CYCLE_ENV,
         default=False,
     )
+    active_scope_legacy_terms_enabled = get_env_bool(
+        _POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV,
+        default=False,
+    )
     steps = _policy_steps(
         args.changed_only,
         args.base,
@@ -464,6 +469,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         work_tracking_master_switch_enabled,
         work_tracking_master_switch_snapshot_enabled,
         work_tracking_ops_cycle_enabled,
+        active_scope_legacy_terms_enabled,
     )
     if args.list_gates:
         _emit_gate_list(
@@ -498,6 +504,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
                 work_tracking_master_switch_snapshot_enabled
             ),
             'work_tracking_ops_cycle_enabled': work_tracking_ops_cycle_enabled,
+            'active_scope_legacy_terms_enabled': active_scope_legacy_terms_enabled,
         },
     )
 
@@ -627,6 +634,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_master_switch_enabled: bool = False,
     work_tracking_master_switch_snapshot_enabled: bool = False,
     work_tracking_ops_cycle_enabled: bool = False,
+    active_scope_legacy_terms_enabled: bool = False,
 ) -> List[dict]:
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
@@ -1622,6 +1630,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 )
             ]
             if work_tracking_ops_cycle_enabled
+            else []
+        ),
+        *(
+            [
+                _make_step(
+                    'Check active-scope legacy terms',
+                    [sys.executable, '-m', 'scripts.checks.check_active_legacy_terms'],
+                )
+            ]
+            if active_scope_legacy_terms_enabled
             else []
         ),
         _make_step(

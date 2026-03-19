@@ -1032,3 +1032,39 @@ def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch)
         '--no-env-file',
         '--no-mcp-auth-token-fallback',
     ]
+
+
+def test_policy_steps_enable_active_scope_legacy_terms_gate(tmp_path):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+        False,
+        False,
+        False,
+        False,
+        False,
+        False,
+        True,
+    )
+    by_label = {step['label']: step for step in steps}
+    legacy_terms_step = by_label['Check active-scope legacy terms']
+    assert legacy_terms_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.checks.check_active_legacy_terms',
+    ]

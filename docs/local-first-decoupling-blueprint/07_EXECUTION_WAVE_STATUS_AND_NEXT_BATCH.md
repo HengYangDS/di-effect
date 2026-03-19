@@ -191,6 +191,10 @@
 1. 已新增活跃范围 legacy 术语门禁并接入 cutover 阶段：
    - `scripts/checks/check_active_legacy_terms.py`
    - `scripts/maintenance/run_cutover_stage_rollout.py`（`legacy_erasure` 新增 `active-scope legacy term gate`）。
+1. `run_policy` 已支持可选活跃范围 legacy 术语 gate：
+   `DI_EFFECT_POLICY_ACTIVE_SCOPE_LEGACY_TERMS=true`
+   时会执行 `scripts.checks.check_active_legacy_terms`，
+   将日常 policy 门禁与 cutover `legacy_erasure` 门禁口径对齐。
 
 验证状态：
 
