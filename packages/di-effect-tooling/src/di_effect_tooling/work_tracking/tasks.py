@@ -2,7 +2,7 @@
 
 Responsibility: Route work-item create/update/transition calls through one module.
 Usage: Maintenance scripts should call this module instead of importing provider-specific APIs.
-Boundary: Minimal portable adapters for `decp2` and `gitlab`; other providers remain explicit.
+Boundary: Provides portable adapters for `gitlab`, `youtrack`, and `decp2`.
 """
 
 # ============================================================================
@@ -52,7 +52,7 @@ __all__ = [
 
 _TASK_OPERATION_PROVIDERS = ('decp2', 'gitlab', 'youtrack')
 _TASK_STATE_PROVIDERS = ('decp2', 'gitlab', 'youtrack')
-_TASK_PROVIDER_FALLBACK = 'decp2'
+_TASK_PROVIDER_FALLBACK = 'gitlab'
 
 _GITLAB_URL_ENV = 'DI_EFFECT_GITLAB_URL'
 _GITLAB_TOKEN_ENV = 'DI_EFFECT_GITLAB_TOKEN'  # noqa: S105
@@ -108,7 +108,7 @@ TaskState = Tuple[Dict[str, Dict], Dict[str, object]]
 
 
 def resolve_task_provider(provider: Optional[str] = None) -> str:
-    """Resolve task-adapter provider with transitional fallback.
+    """Resolve task-adapter provider with control-plane fallback.
 
     Args:
         provider (Optional[str]): Explicit provider override.

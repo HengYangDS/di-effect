@@ -16,8 +16,8 @@ from di_effect_tooling.work_tracking import tasks
 # ============================================================================
 
 
-def test_resolve_task_provider_defaults_to_decp2_adapter():
-    assert tasks.resolve_task_provider() == 'decp2'
+def test_resolve_task_provider_defaults_to_gitlab_adapter():
+    assert tasks.resolve_task_provider() == 'gitlab'
 
 
 def test_provider_capabilities_for_decp2():

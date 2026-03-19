@@ -18,6 +18,8 @@ ssot_refs: []
   `_resolve_work_provider`.
 - Update `sync_skill_evolution_tasks` task operation helpers to use the same provider resolver.
 - Change missing-attribute fallback from `decp2` to `gitlab` in both scripts.
+- Change task-adapter shared fallback in `di_effect_tooling.work_tracking.tasks` from `decp2` to
+  `gitlab`.
 - Add unit tests to lock the new fallback behavior.
 
 ---
@@ -42,6 +44,8 @@ ssot_refs: []
 
 - scripts/maintenance/sync_refactor_opportunity_tasks.py
 - scripts/maintenance/sync_skill_evolution_tasks.py
+- packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
+- tests/unit/di_effect_tooling/test_work_tracking_tasks.py
 - tests/unit/scripts/test_sync_refactor_opportunity_tasks.py
 - tests/unit/scripts/test_sync_skill_evolution_tasks.py
 
