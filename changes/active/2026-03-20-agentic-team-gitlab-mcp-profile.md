@@ -23,6 +23,9 @@ ssot_refs: []
 - Update bootstrap help hints and workspace/blueprint docs with the new profile usage.
 - Switch cutover stage rollout GitLab master mapping from `gitlab-first` to
   `agentic-team-gitlab` to keep provider-bound profile semantics consistent.
+- Extend cutover/master-switch/ops-cycle scripts to auto-resolve MCP profile by provider
+  (`youtrack -> agentic-team`, `gitlab -> agentic-team-gitlab`) and remove hidden
+  `agentic-team` hardcoding in GitLab lanes.
 
 ---
 
@@ -53,6 +56,16 @@ ssot_refs: []
 - tests/unit/scripts/test_run_agentic_workflow.py
 - scripts/maintenance/run_cutover_stage_rollout.py
 - tests/unit/scripts/test_run_cutover_stage_rollout.py
+- packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py
+- tests/unit/di_effect_tooling/test_work_tracking_policy.py
+- scripts/run/run_work_tracking_cutover_dry_run.py
+- tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py
+- scripts/run/run_work_tracking_master_switch_drill.py
+- tests/unit/scripts/test_run_work_tracking_master_switch_drill.py
+- scripts/run/run_work_tracking_master_switch_snapshot.py
+- tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py
+- scripts/run/run_work_tracking_ops_cycle.py
+- tests/unit/scripts/test_run_work_tracking_ops_cycle.py
 - scripts/ops/bootstrap_agentic_team_workspace.py
 - docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
 - docs/AGENTIC_TEAM_WORKSPACE.md

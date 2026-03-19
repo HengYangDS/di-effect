@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 from scripts.checks import check_work_tracking_control_plane_lock as lock_check
@@ -38,7 +39,7 @@ from scripts.run import run_youtrack_channel_poc as youtrack_poc
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_PROFILE = 'agentic-team'
+DEFAULT_PROFILE = ''
 DEFAULT_STAGE = 'plan'
 DEFAULT_SOURCE_PROVIDER = single_master_provider()
 DEFAULT_TARGET_PROVIDER = str(
@@ -68,7 +69,7 @@ def run(
     profile: str = typer.Option(
         DEFAULT_PROFILE,
         '--profile',
-        help='MCP profile used by YouTrack PoC step.',
+        help='MCP profile used by acceptance/PoC steps (default: source-provider mapping).',
     ),
     stage: str = typer.Option(
         DEFAULT_STAGE,
@@ -184,6 +185,7 @@ def _run(args: SimpleNamespace) -> int:
     steps: List[Dict[str, object]] = []
     source_provider = resolve_work_provider_name(str(args.source_provider))
     target_provider = resolve_work_provider_name(str(args.target_provider))
+    resolved_profile = str(args.profile or mcp_profile_for_provider(source_provider))
     if source_provider == target_provider:
         raise typer.BadParameter('source-provider and target-provider must be different')
     overlay, _ = reconcile._resolve_env_overlay(  # noqa: SLF001
@@ -212,7 +214,12 @@ def _run(args: SimpleNamespace) -> int:
             }
         )
         if lock_exit != 0 and not bool(args.continue_on_failure):
-            return _finalize_and_exit(root=root, args=args, steps=steps)
+            return _finalize_and_exit(
+                root=root,
+                args=args,
+                steps=steps,
+                profile=resolved_profile,
+            )
 
         _run_provider_acceptance_step(
             root=root,
@@ -221,10 +228,16 @@ def _run(args: SimpleNamespace) -> int:
             provider=source_provider,
             allow_adapter_mode=False,
             enforce_mcp_profile=True,
+            profile=resolved_profile,
             steps=steps,
         )
         if _should_stop(steps=steps, continue_on_failure=bool(args.continue_on_failure)):
-            return _finalize_and_exit(root=root, args=args, steps=steps)
+            return _finalize_and_exit(
+                root=root,
+                args=args,
+                steps=steps,
+                profile=resolved_profile,
+            )
 
         _run_provider_acceptance_step(
             root=root,
@@ -233,15 +246,21 @@ def _run(args: SimpleNamespace) -> int:
             provider=target_provider,
             allow_adapter_mode=True,
             enforce_mcp_profile=False,
+            profile=resolved_profile,
             steps=steps,
         )
         if _should_stop(steps=steps, continue_on_failure=bool(args.continue_on_failure)):
-            return _finalize_and_exit(root=root, args=args, steps=steps)
+            return _finalize_and_exit(
+                root=root,
+                args=args,
+                steps=steps,
+                profile=resolved_profile,
+            )
 
         poc_output = 'var/artifacts/work_tracking/youtrack_channel_poc.cutover.json'
         poc_exit = youtrack_poc._run(  # noqa: SLF001
             SimpleNamespace(
-                profile=str(args.profile),
+                profile=resolved_profile,
                 stage=str(args.stage),
                 provider=source_provider,
                 env_file=str(args.env_file),
@@ -261,7 +280,12 @@ def _run(args: SimpleNamespace) -> int:
             }
         )
         if poc_exit != 0 and not bool(args.continue_on_failure):
-            return _finalize_and_exit(root=root, args=args, steps=steps)
+            return _finalize_and_exit(
+                root=root,
+                args=args,
+                steps=steps,
+                profile=resolved_profile,
+            )
 
         mirror_output = 'var/artifacts/work_tracking/state_mirror.cutover.json'
         mirror_exit = state_mirror._run(  # noqa: SLF001
@@ -300,7 +324,12 @@ def _run(args: SimpleNamespace) -> int:
             }
         )
         if mirror_exit != 0 and not bool(args.continue_on_failure):
-            return _finalize_and_exit(root=root, args=args, steps=steps)
+            return _finalize_and_exit(
+                root=root,
+                args=args,
+                steps=steps,
+                profile=resolved_profile,
+            )
 
         reconcile_output = 'var/artifacts/work_tracking/dual_track_reconcile.cutover.json'
         reconcile_exit = reconcile._run(  # noqa: SLF001
@@ -342,7 +371,7 @@ def _run(args: SimpleNamespace) -> int:
             }
         )
 
-    return _finalize_and_exit(root=root, args=args, steps=steps)
+    return _finalize_and_exit(root=root, args=args, steps=steps, profile=resolved_profile)
 
 
 def _run_provider_acceptance_step(
@@ -353,11 +382,12 @@ def _run_provider_acceptance_step(
     provider: str,
     allow_adapter_mode: bool,
     enforce_mcp_profile: bool,
+    profile: str,
     steps: List[Dict[str, object]],
 ) -> None:
     """Run one provider acceptance gate and persist its report payload."""
     output_json = 'var/artifacts/work_tracking/provider_acceptance.{0}.cutover.json'.format(role)
-    mcp_profile = str(args.profile) if enforce_mcp_profile else None
+    mcp_profile = str(profile) if enforce_mcp_profile else None
     provider_args = SimpleNamespace(
         provider=provider,
         require_ready=bool(args.strict_readiness),
@@ -409,12 +439,18 @@ def _should_stop(*, steps: List[Dict[str, object]], continue_on_failure: bool) -
     return not bool(steps[-1].get('ok'))
 
 
-def _finalize_and_exit(*, root: Path, args: SimpleNamespace, steps: List[Dict[str, object]]) -> int:
+def _finalize_and_exit(
+    *,
+    root: Path,
+    args: SimpleNamespace,
+    steps: List[Dict[str, object]],
+    profile: str,
+) -> int:
     """Persist dry-run bundle report and return aggregate exit code."""
     failed = [step for step in steps if not bool(step.get('ok'))]
     payload = {
         'generated_at': _utc_now(),
-        'profile': str(args.profile),
+        'profile': str(profile),
         'stage': str(args.stage),
         'source_provider': str(args.source_provider),
         'target_provider': str(args.target_provider),

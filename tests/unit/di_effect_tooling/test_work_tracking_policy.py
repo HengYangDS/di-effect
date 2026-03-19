@@ -20,6 +20,9 @@ def test_defaults_are_loaded():
     assert work_tracking_policy.WORK_TRACKING_SINGLE_MASTER_PROVIDER == 'youtrack'
     assert 'gitlab' in work_tracking_policy.WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
     assert 'DI_EFFECT_GITLAB_PROJECT_ID' in work_tracking_policy.required_env_for_provider('gitlab')
+    assert work_tracking_policy.mcp_profile_for_provider('youtrack') == 'agentic-team'
+    assert work_tracking_policy.mcp_profile_for_provider('gitlab') == 'agentic-team-gitlab'
+    assert work_tracking_policy.mcp_profile_for_provider('unknown-provider') == 'agentic-team'
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

@@ -133,6 +133,35 @@ def test_run_bundle_allows_drift_when_configured(tmp_path, monkeypatch):
     assert payload['steps'][-1]['drift_count'] == 4
 
 
+def test_run_bundle_defaults_profile_from_source_provider(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    captured = {'source_mcp_profile': '', 'poc_profile': ''}
+    monkeypatch.setattr(module.lock_check, '_run', lambda **_kwargs: 0)
+
+    def _fake_provider(args):  # noqa: ANN001
+        if args.mcp_profile:
+            captured['source_mcp_profile'] = str(args.mcp_profile)
+        return 0
+
+    def _fake_poc(args):  # noqa: ANN001
+        captured['poc_profile'] = str(args.profile)
+        return 0
+
+    monkeypatch.setattr(module.provider_check, '_run', _fake_provider)
+    monkeypatch.setattr(module.youtrack_poc, '_run', _fake_poc)
+    monkeypatch.setattr(module.state_mirror, '_run', lambda _args: 0)
+    monkeypatch.setattr(module.reconcile, '_run', lambda _args: 0)
+
+    args = _args(profile='', source_provider='gitlab', target_provider='youtrack')
+    exit_code = module._run(args)  # noqa: SLF001
+    payload = json.loads((tmp_path / Path(args.output_json)).read_text(encoding='utf-8'))
+
+    assert exit_code == 0
+    assert payload['profile'] == 'agentic-team-gitlab'
+    assert captured['source_mcp_profile'] == 'agentic-team-gitlab'
+    assert captured['poc_profile'] == 'agentic-team-gitlab'
+
+
 def test_run_bundle_passes_env_overlay_flags_to_all_steps(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     captured = {'lock': {}, 'provider': [], 'poc': {}, 'mirror': {}, 'reconcile': {}}

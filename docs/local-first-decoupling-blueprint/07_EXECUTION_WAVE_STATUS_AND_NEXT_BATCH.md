@@ -251,6 +251,11 @@
    `agentic-team-gitlab`（extends `agentic-memory`），并完成 live 验证：
    `python -m scripts.run.run_agentic_workflow ... --mcp-profile agentic-team-gitlab --work-provider gitlab`
    当前已消除 `agentic-team + gitlab` 的 profile/provider mismatch。
+1. 已将 provider-aware MCP profile 解析扩展到 cutover/master-switch/ops-cycle 主入口：
+   `run_work_tracking_cutover_dry_run`、`run_work_tracking_master_switch_drill`、
+   `run_work_tracking_master_switch_snapshot`、`run_work_tracking_ops_cycle`
+   在 `gitlab` 主控或 lane 场景下默认改用 `agentic-team-gitlab`，
+   不再隐式硬编码 `agentic-team`。
 
 验证状态：
 

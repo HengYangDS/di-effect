@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from scripts.run import run_work_tracking_daily_reconcile as daily_reconcile
 from scripts.run import run_work_tracking_master_switch_snapshot as master_switch_snapshot
@@ -325,7 +326,7 @@ def _run(args: SimpleNamespace) -> int:
                 mirror_apply=False,
                 mirror_prune_stale=False,
                 run_cutover_dry_run=bool(args.snapshot_run_cutover_dry_run),
-                cutover_profile='agentic-team',
+                cutover_profile=mcp_profile_for_provider(snapshot_primary),
                 cutover_stage='plan',
                 cutover_check_live=False,
                 cutover_timeout_seconds=8,

@@ -30,6 +30,7 @@ from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 
 # ============================================================================
@@ -56,10 +57,6 @@ _STAGE_ORDER = (
     'legacy_erasure',
     'operational_closeout',
 )
-_MCP_PROFILE_BY_PROVIDER = {
-    'gitlab': 'agentic-team-gitlab',
-    'youtrack': 'agentic-team',
-}
 _CUTOVER_STABILITY_WINDOW_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW'
 _CUTOVER_STABILITY_REQUIRED_RUNS_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRED_RUNS'
 _CUTOVER_STABILITY_MAX_ALLOWED_DRIFT_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_MAX_ALLOWED_DRIFT'
@@ -284,7 +281,7 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
     python = sys.executable
     master_provider = single_master_provider()
     adapter_provider = _default_adapter_provider(master_provider)
-    mcp_profile = _MCP_PROFILE_BY_PROVIDER.get(master_provider, 'agentic-team')
+    mcp_profile = mcp_profile_for_provider(master_provider)
     provider_gate = [
         python,
         'scripts/run/run_work_tracking_provider.py',

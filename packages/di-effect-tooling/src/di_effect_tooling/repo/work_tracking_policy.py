@@ -12,6 +12,7 @@ Boundary: Parse policy file with strict validation.
 from pathlib import Path
 from typing import Dict
 from typing import Tuple
+from typing import cast
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
@@ -23,12 +24,15 @@ __all__ = [
     'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS',
     'WORK_TRACKING_ALLOWED_PROVIDERS',
     'WORK_TRACKING_DEFAULT_PROVIDER',
+    'WORK_TRACKING_DEFAULT_MCP_PROFILE',
+    'WORK_TRACKING_MCP_PROFILE_BY_PROVIDER',
     'WORK_TRACKING_SINGLE_MASTER_PROVIDER',
     'WORK_TRACKING_POLICY_DEFAULT_PATH',
     'WORK_TRACKING_POLICY_ENV',
     'WORK_TRACKING_POLICY_PATH',
     'WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER',
     'is_adapter_only_provider',
+    'mcp_profile_for_provider',
     'required_env_for_provider',
     'single_master_provider',
 ]
@@ -46,6 +50,11 @@ WORK_TRACKING_ALLOWED_PROVIDERS: Tuple[str, ...] = ()
 WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER: Dict[str, Tuple[str, ...]] = {}
 WORK_TRACKING_SINGLE_MASTER_PROVIDER: str = ''
 WORK_TRACKING_ADAPTER_ONLY_PROVIDERS: Tuple[str, ...] = ()
+WORK_TRACKING_DEFAULT_MCP_PROFILE = 'agentic-team'
+WORK_TRACKING_MCP_PROFILE_BY_PROVIDER: Dict[str, str] = {
+    'youtrack': 'agentic-team',
+    'gitlab': 'agentic-team-gitlab',
+}
 
 # ============================================================================
 # Public API
@@ -85,6 +94,19 @@ def is_adapter_only_provider(provider: str) -> bool:
     """
     token = provider.strip().lower()
     return token in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+
+
+def mcp_profile_for_provider(provider: str) -> str:
+    """Return preferred MCP profile for one work-tracking provider.
+
+    Args:
+        provider (str): Provider name.
+
+    Returns:
+        str: Preferred MCP profile name.
+    """
+    token = provider.strip().lower()
+    return WORK_TRACKING_MCP_PROFILE_BY_PROVIDER.get(token, WORK_TRACKING_DEFAULT_MCP_PROFILE)
 
 
 # ============================================================================
@@ -184,9 +206,12 @@ def _as_required_env_mapping(
     """
     if not isinstance(raw, dict):
         raise TypeError(f'Expected providers.required_env table, got {type(raw).__name__}')
+    raw_mapping = cast(Dict[str, object], raw)
     mapping: Dict[str, Tuple[str, ...]] = {}
     for provider_name in allowed:
-        values = raw.get(provider_name, [])
+        values = raw_mapping.get(provider_name)
+        if values is None:
+            values = []
         if not isinstance(values, list):
             message = (
                 f'Expected providers.required_env.{provider_name} list, got {type(values).__name__}'

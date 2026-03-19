@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 from scripts.run import run_work_tracking_cutover_dry_run as cutover_dry_run
@@ -42,7 +43,7 @@ DEFAULT_SECONDARY_PROVIDER = ''
 DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
 DEFAULT_OUTPUT_JSON = 'var/artifacts/work_tracking/master_switch_drill.json'
 DEFAULT_ARTIFACT_DIR = 'var/artifacts/work_tracking/master_switch_drill'
-DEFAULT_CUTOVER_PROFILE = 'agentic-team'
+DEFAULT_CUTOVER_PROFILE = ''
 DEFAULT_CUTOVER_STAGE = 'plan'
 
 # ============================================================================
@@ -101,7 +102,7 @@ def run(  # noqa: PLR0913
     cutover_profile: str = typer.Option(
         DEFAULT_CUTOVER_PROFILE,
         '--cutover-profile',
-        help='MCP profile passed to cutover dry-run steps.',
+        help='MCP profile passed to cutover dry-run steps (default: primary-provider mapping).',
     ),
     cutover_stage: str = typer.Option(
         DEFAULT_CUTOVER_STAGE,
@@ -200,6 +201,9 @@ def _run(args: SimpleNamespace) -> int:
     )
     if primary_provider == secondary_provider:
         raise typer.BadParameter('primary-provider and secondary-provider must be different')
+    resolved_cutover_profile = str(
+        args.cutover_profile or mcp_profile_for_provider(primary_provider)
+    )
 
     overlay, overlay_meta = reconcile._resolve_env_overlay(  # noqa: SLF001
         root=root,
@@ -216,6 +220,7 @@ def _run(args: SimpleNamespace) -> int:
             _run_cutover_step(
                 root=root,
                 args=args,
+                cutover_profile=resolved_cutover_profile,
                 primary_provider=primary_provider,
                 secondary_provider=secondary_provider,
                 phase='pre',
@@ -289,6 +294,7 @@ def _run(args: SimpleNamespace) -> int:
             _run_cutover_step(
                 root=root,
                 args=args,
+                cutover_profile=resolved_cutover_profile,
                 primary_provider=primary_provider,
                 secondary_provider=secondary_provider,
                 phase='post',
@@ -468,6 +474,7 @@ def _run_cutover_step(
     *,
     root: Path,
     args: SimpleNamespace,
+    cutover_profile: str,
     primary_provider: str,
     secondary_provider: str,
     phase: str,
@@ -479,7 +486,7 @@ def _run_cutover_step(
         filename='cutover_dry_run.{0}.json'.format(phase),
     )
     cutover_args = SimpleNamespace(
-        profile=str(args.cutover_profile),
+        profile=str(cutover_profile),
         stage=str(args.cutover_stage),
         source_provider=primary_provider,
         target_provider=secondary_provider,

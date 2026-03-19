@@ -358,3 +358,68 @@ def test_run_master_switch_drill_passes_env_flags_to_substeps(tmp_path, monkeypa
     assert all(item['env_file'] == '.config/env/tools/.env.test' for item in captured['cutover'])
     assert all(item['no_env_file'] is False for item in captured['cutover'])
     assert all(item['use_mcp_auth_token_fallback'] is False for item in captured['cutover'])
+
+
+def test_run_master_switch_drill_defaults_cutover_profile_from_primary_provider(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_work_provider_name', lambda value: str(value).lower())
+    monkeypatch.setattr(
+        module.reconcile,
+        '_resolve_env_overlay',
+        lambda **_kwargs: ({}, {'token_fallback_applied': False, 'url_fallback_applied': False}),
+    )
+    monkeypatch.setattr(module.provider_check, '_run', lambda _args: 0)
+    monkeypatch.setattr(
+        module.provider_check,
+        'resolve_control_plane_lock_status',
+        lambda _provider, **_kwargs: {'ready': True, 'violations': []},
+    )
+    monkeypatch.setattr(
+        module.reconcile,
+        '_run',
+        lambda args: (
+            _write_json(  # noqa: ARG005
+                tmp_path,
+                str(args.output_json),
+                {'summary': {'drift_count': 0, 'errors': [], 'status': 'ok'}},
+            )
+            or 0
+        ),
+    )
+    monkeypatch.setattr(
+        module.state_mirror,
+        '_run',
+        lambda args: (
+            _write_json(  # noqa: ARG005
+                tmp_path,
+                str(args.report_json),
+                {'metrics': {'planned_actions': 2, 'failed_actions': 0}},
+            )
+            or 0
+        ),
+    )
+    captured_cutover_profiles = []
+
+    def _cutover(args):  # noqa: ANN001
+        captured_cutover_profiles.append(str(args.profile))
+        _write_json(
+            tmp_path,
+            str(args.output_json),
+            {'summary': {'failed_count': 0, 'status': 'pass'}},
+        )
+        return 0
+
+    monkeypatch.setattr(module.cutover_dry_run, '_run', _cutover)
+
+    args = _args(
+        primary_provider='gitlab',
+        secondary_provider='youtrack',
+        cutover_profile='',
+        run_cutover_dry_run=True,
+    )
+    exit_code = module._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    assert captured_cutover_profiles == ['agentic-team-gitlab', 'agentic-team-gitlab']

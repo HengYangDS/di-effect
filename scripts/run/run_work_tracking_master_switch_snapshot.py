@@ -21,6 +21,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from scripts.run import run_work_tracking_master_switch_drill as master_switch_drill
 
@@ -38,7 +39,7 @@ DEFAULT_ARCHIVE_DIR = 'var/artifacts/work_tracking/master_switch_drill/archive'
 DEFAULT_LATEST_OUTPUT_JSON = 'var/artifacts/work_tracking/master_switch_drill/latest.json'
 DEFAULT_INDEX_FILE = 'var/artifacts/work_tracking/master_switch_drill/index.ndjson'
 DEFAULT_ARTIFACT_ROOT = 'var/artifacts/work_tracking/master_switch_drill/runs'
-DEFAULT_CUTOVER_PROFILE = 'agentic-team'
+DEFAULT_CUTOVER_PROFILE = ''
 DEFAULT_CUTOVER_STAGE = 'plan'
 
 # ============================================================================
@@ -97,7 +98,7 @@ def run(  # noqa: PLR0913
     cutover_profile: str = typer.Option(
         DEFAULT_CUTOVER_PROFILE,
         '--cutover-profile',
-        help='MCP profile passed to cutover dry-run steps.',
+        help='MCP profile passed to cutover dry-run steps (default: primary-provider mapping).',
     ),
     cutover_stage: str = typer.Option(
         DEFAULT_CUTOVER_STAGE,
@@ -208,13 +209,17 @@ def _run(args: SimpleNamespace) -> int:
     """Execute one drill run and persist snapshot outputs."""
     root = repo_root()
     run_id = _safe_id(str(getattr(args, 'run_id', '') or '').strip() or _utc_stamp())
+    primary_provider = str(args.primary_provider)
+    resolved_cutover_profile = str(
+        args.cutover_profile or mcp_profile_for_provider(primary_provider)
+    )
     archive_dir = root / str(args.archive_dir)
     archive_dir.mkdir(parents=True, exist_ok=True)
     archive_path = archive_dir / 'master_switch_drill.{0}.json'.format(run_id)
     run_artifact_dir = '{0}/{1}'.format(str(args.artifact_root).strip('/\\'), run_id)
 
     drill_args = SimpleNamespace(
-        primary_provider=str(args.primary_provider),
+        primary_provider=primary_provider,
         secondary_provider=str(args.secondary_provider),
         require_ready=bool(args.require_ready),
         allow_drift=bool(args.allow_drift),
@@ -222,7 +227,7 @@ def _run(args: SimpleNamespace) -> int:
         mirror_apply=bool(args.mirror_apply),
         mirror_prune_stale=bool(args.mirror_prune_stale),
         run_cutover_dry_run=bool(args.run_cutover_dry_run),
-        cutover_profile=str(args.cutover_profile),
+        cutover_profile=resolved_cutover_profile,
         cutover_stage=str(args.cutover_stage),
         cutover_check_live=bool(args.cutover_check_live),
         cutover_timeout_seconds=int(args.cutover_timeout_seconds),

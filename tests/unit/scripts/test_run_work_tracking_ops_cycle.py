@@ -92,6 +92,24 @@ def test_run_ops_cycle_executes_all_steps_and_writes_reports(tmp_path, monkeypat
     assert row['failed_count'] == 0
 
 
+def test_run_ops_cycle_snapshot_uses_provider_aligned_cutover_profile(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    captured = {'cutover_profile': ''}
+    monkeypatch.setattr(module.daily_reconcile, '_run', lambda _args: 0)
+    monkeypatch.setattr(module.stability_window, '_run', lambda _args: 0)
+
+    def _fake_snapshot(args):  # noqa: ANN001
+        captured['cutover_profile'] = str(args.cutover_profile)
+        return 0
+
+    monkeypatch.setattr(module.master_switch_snapshot, '_run', _fake_snapshot)
+    args = _args(source_provider='gitlab', target_provider='youtrack')
+    exit_code = module._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    assert captured['cutover_profile'] == 'agentic-team-gitlab'
+
+
 def test_run_ops_cycle_fail_fast_stops_on_first_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     calls = []

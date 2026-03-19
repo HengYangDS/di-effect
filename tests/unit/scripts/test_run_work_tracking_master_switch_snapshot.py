@@ -126,6 +126,39 @@ def test_run_snapshot_propagates_nonzero_exit(tmp_path, monkeypatch):
     assert index_row['exit_code'] == 1
 
 
+def test_run_snapshot_defaults_cutover_profile_from_primary_provider(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    captured_profile = {'value': ''}
+
+    def _fake_drill(args):  # noqa: ANN001
+        captured_profile['value'] = str(args.cutover_profile)
+        payload = {
+            'primary_provider': args.primary_provider,
+            'secondary_provider': args.secondary_provider,
+            'summary': {
+                'status': 'pass',
+                'step_count': 6,
+                'failed_count': 0,
+            },
+        }
+        path = Path(args.output_json)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+        return 0
+
+    monkeypatch.setattr(module.master_switch_drill, '_run', _fake_drill)
+    args = _args(
+        run_id='switch-003',
+        primary_provider='gitlab',
+        secondary_provider='youtrack',
+        cutover_profile='',
+    )
+    exit_code = module._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    assert captured_profile['value'] == 'agentic-team-gitlab'
+
+
 def test_safe_id_normalizes_unfriendly_tokens():
     assert module._safe_id('switch:youtrack/gitlab') == 'switch_youtrack_gitlab'  # noqa: SLF001
     assert module._safe_id('') == 'master-switch'  # noqa: SLF001
