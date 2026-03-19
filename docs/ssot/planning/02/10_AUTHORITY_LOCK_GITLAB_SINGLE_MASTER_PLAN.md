@@ -1,7 +1,9 @@
 # Authority Lock GitLab Single-Master Plan
 
 - **Status**: Transitional
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-19
+- **Current Authority**: `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`; `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`; `docs/local-first-decoupling-blueprint/12_P5_P6_ACTIVE_SCOPE_GUARD_AND_PROVIDER_CONTRACT_DECOUPLING.md`
+- **Archive Candidate**: Yes. Move to archive when authority-lock operation is fully covered by blueprint runbooks and cutover evidence.
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -119,3 +121,11 @@ Rollback policy:
 ## Exit Criteria
 
 `authority_lock` is complete only when GitLab-first single-master behavior is enforced by policy and runtime, adapter boundaries are verified, and legacy dual-master residue is zero.
+
+---
+
+## Archive Candidate Exit Conditions
+
+1. Single-master authority lock procedures and rollback are fully implemented in active blueprint/cutover runbooks.
+1. Latest live evidence confirms no dual-master drift and no dependency on this file for day-to-day operation.
+1. A full migration window passes with this file referenced only as historical context.

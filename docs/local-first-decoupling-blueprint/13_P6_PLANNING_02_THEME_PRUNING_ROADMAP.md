@@ -45,6 +45,21 @@
 
 ---
 
+## 4.1 第二批执行快照（2026-03-19）
+
+已完成：
+
+1. `planning/02` 的 `04/07/10/13` 四份文档均已补齐 `Current Authority` 顶部指针。
+1. 四份文档均已补齐 `Archive Candidate` 元数据与退出条件段落。
+1. `docs/ssot/planning/02/README.md` 已新增 Wave-2 映射表，明确 retain/deferred/archive-candidate 口径。
+
+未完成：
+
+1. 主题迁移后的 archive 下沉执行（当前仍处迁移窗口）。
+1. 蓝图 runbook/evidence 完整性复核后触发归档动作。
+
+---
+
 ## 5. 验收标准
 
 1. `planning/02` 目录不存在未标注历史属性的 legacy runtime 术语文档。

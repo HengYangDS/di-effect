@@ -1,7 +1,9 @@
 # Information Architecture Canonicalization Plan
 
 - **Status**: Transitional
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-19
+- **Current Authority**: `docs/local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md`; `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`; `docs/local-first-decoupling-blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK.md`
+- **Archive Candidate**: Yes. Move to archive when DocOS governance flow and blueprint playbooks fully replace this file as operator entry.
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -209,3 +211,11 @@ Evidence paths must remain under repository-controlled directories.
 - [Agentic Toolchain Runtime Stack](08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md)
 - [Authority Lock GitLab Single-Master Plan](10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md)
 - [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
+
+---
+
+## Archive Candidate Exit Conditions
+
+1. Blueprint and DocOS documents provide complete keep/migrate/archive operational guidance.
+1. Registry and policy checks no longer use this file as active authority reference.
+1. Archive rehearsal completes with reversible pointers and no broken links in planning indexes.

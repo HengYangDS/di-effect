@@ -30,6 +30,21 @@ Legacy terms found in this folder (for example `TaskMaster AI`, `SpecKitty`, `GS
 
 ---
 
+## Current Authority Mapping (Wave-2)
+
+This table is the active mapping baseline for the current pruning wave.
+
+| File                                                   | Role in `planning/02`                | Current Authority                                      | Archive Candidate |
+| ------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------ | ----------------- |
+| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | Historical overview entry (retained) | `docs/local-first-decoupling-blueprint/02`, `03`, `07` | Deferred          |
+| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | Historical thematic detail           | `docs/local-first-decoupling-blueprint/02`, `03`, `05` | Yes               |
+| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | Historical thematic detail           | `docs/local-first-decoupling-blueprint/02`, `03`, `12` | Yes               |
+| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | Historical thematic detail           | `docs/local-first-decoupling-blueprint/01`, `02`, `08` | Yes               |
+
+Archive-candidate files are not deleted immediately; they stay in migration window with explicit rollback pointers.
+
+---
+
 ## Documents
 
 - Canonical single-entry master plan:

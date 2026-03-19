@@ -1,8 +1,10 @@
 # Enterprise Agentic Full Picture Blueprint
 
 - **Status**: Transitional
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-19
 - **Status Note**: Transitional; see canonical override below.
+- **Current Authority**: `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`; `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`; `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md`
+- **Archive Candidate**: Yes. Move to archive when the above authority documents cover all active references with runbook and evidence links.
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -124,3 +126,11 @@ remains.
 
 Execution authority and stream-level closure criteria are defined in
 `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`.
+
+---
+
+## Archive Candidate Exit Conditions
+
+1. Blueprints `02/03/05` provide complete operator entry and evidence pointers for this topic.
+1. No active runbook, policy, or stage checklist links directly to this file as execution authority.
+1. At least one migration window has passed with no rollback to this document.

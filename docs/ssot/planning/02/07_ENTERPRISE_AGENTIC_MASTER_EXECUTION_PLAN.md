@@ -1,7 +1,10 @@
 # Enterprise Agentic Master Execution Plan
 
 - **Status**: Transitional
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-19
+- **Status Note**: Historical overview entry for `planning/02`; see current authority below.
+- **Current Authority**: `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`; `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`; `docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md`
+- **Archive Candidate**: Deferred. Keep as historical master overview until all `planning/02` thematic files complete retain/migrate/archive labeling.
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -308,3 +311,11 @@ This plan is complete only when:
 - all canonical stages are closed with evidence;
 - the pilot closeout confirms end-to-end recoverability and governance compliance;
 - no unresolved legacy residue remains in active governance surfaces.
+
+---
+
+## Archive Candidate Exit Conditions
+
+1. `planning/02` has a single retained historical index entry and all other thematic files are mapped to authoritative blueprint docs.
+1. Operator runbooks and gate scripts point to blueprint docs as first entry, with this file only as historical context.
+1. Migration reviewers confirm this document is no longer needed as navigation root for active execution.
