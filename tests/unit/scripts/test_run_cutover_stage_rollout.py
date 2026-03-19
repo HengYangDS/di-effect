@@ -67,6 +67,17 @@ def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
     assert '--changed-only' in legacy['command']
 
 
+def test_stage_commands_gitlab_master_uses_agentic_team_gitlab_profile(monkeypatch):
+    monkeypatch.setattr(run_cutover_stage_rollout, 'single_master_provider', lambda: 'gitlab')
+    commands = run_cutover_stage_rollout._stage_commands(fast=True)  # noqa: SLF001
+    provider = next(row for row in commands if row['label'] == 'provider boundary gate')
+    bootstrap = next(row for row in commands if row['label'] == 'workspace bootstrap dry-run')
+    assert '--mcp-profile' in provider['command']
+    assert 'agentic-team-gitlab' in provider['command']
+    assert '--mcp-profile' in bootstrap['command']
+    assert 'agentic-team-gitlab' in bootstrap['command']
+
+
 def test_stage_commands_full_uses_full_scope_legacy_marker_gate():
     commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')

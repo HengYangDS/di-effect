@@ -57,7 +57,7 @@ _STAGE_ORDER = (
     'operational_closeout',
 )
 _MCP_PROFILE_BY_PROVIDER = {
-    'gitlab': 'gitlab-first',
+    'gitlab': 'agentic-team-gitlab',
     'youtrack': 'agentic-team',
 }
 _CUTOVER_STABILITY_WINDOW_ENV = 'DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW'
