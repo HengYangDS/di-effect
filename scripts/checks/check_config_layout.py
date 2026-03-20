@@ -7,6 +7,7 @@
 import csv
 import re
 from pathlib import Path
+from typing import Callable
 from typing import List
 from typing import Optional
 from urllib.parse import urlparse
@@ -615,12 +616,16 @@ def _check_bool_match(
     label: str,
 ) -> None:
     """Check boolean value equality between style and target tables."""
-    left_value = _bool_value(left, left_key)
-    right_value = _bool_value(right, right_key)
-    if left_value is None or right_value is None:
-        return
-    if left_value != right_value:
-        issues.append(f'{label} must match .config/lint/toml/format-style.toml [{left_key}]')
+    _check_scalar_match(
+        issues,
+        left=left,
+        left_key=left_key,
+        right=right,
+        right_key=right_key,
+        label=label,
+        value_extractor=_bool_value,
+        reference_key=left_key,
+    )
 
 
 def _check_int_match(
@@ -632,12 +637,16 @@ def _check_int_match(
     label: str,
 ) -> None:
     """Check integer value equality between style and target tables."""
-    left_value = _int_value(left, left_key)
-    right_value = _int_value(right, right_key)
-    if left_value is None or right_value is None:
-        return
-    if left_value != right_value:
-        issues.append(f'{label} must match .config/lint/toml/format-style.toml [{left_key}]')
+    _check_scalar_match(
+        issues,
+        left=left,
+        left_key=left_key,
+        right=right,
+        right_key=right_key,
+        label=label,
+        value_extractor=_int_value,
+        reference_key=left_key,
+    )
 
 
 def _check_str_match(
@@ -651,14 +660,36 @@ def _check_str_match(
     section: str = 'toml',
 ) -> None:
     """Check string value equality between style and target tables."""
-    left_value = _str_value(left, left_key)
-    right_value = _str_value(right, right_key)
+    _check_scalar_match(
+        issues,
+        left=left,
+        left_key=left_key,
+        right=right,
+        right_key=right_key,
+        label=label,
+        value_extractor=_str_value,
+        reference_key=f'{section}.{left_key}',
+    )
+
+
+def _check_scalar_match(
+    issues: list,
+    *,
+    left: dict,
+    left_key: str,
+    right: dict,
+    right_key: str,
+    label: str,
+    value_extractor: Callable[[dict, str], object],
+    reference_key: str,
+) -> None:
+    """Check scalar equality between style and target tables."""
+    left_value = value_extractor(left, left_key)
+    right_value = value_extractor(right, right_key)
     if left_value is None or right_value is None:
         return
     if left_value != right_value:
-        issues.append(
-            f'{label} must match .config/lint/toml/format-style.toml [{section}.{left_key}]'
-        )
+        issues.append(f'{label} must match .config/lint/toml/format-style.toml [{reference_key}]')
 
 
 def _check_taplo_newline_mode(issues: list, style_global: dict, taplo_formatting: dict) -> None:
@@ -1160,13 +1191,11 @@ def _arg_has_value(args: list, flag: str, expected: str) -> bool:
 
 def _check_pre_commit_json_style(issues: list, style_json: dict, hooks: dict) -> None:
     """Check JSON formatter args in pre-commit config."""
-    args = _hook_args(hooks, 'pretty-format-json')
+    hook_id = 'pretty-format-json'
+    args = _required_hook_args(issues, hooks, hook_id)
     if args is None:
-        issues.append('Missing pre-commit hook: pretty-format-json')
         return
-    indent = _int_value(style_json, 'indent')
-    if indent is not None and not _arg_has_value(args, '--indent', str(indent)):
-        issues.append('pretty-format-json indent must match .config/lint/toml/format-style.toml')
+    _check_pre_commit_indent_flag(issues, style_json, args, hook_id)
     sort_keys = _bool_value(style_json, 'sort_keys')
     if sort_keys is False and '--no-sort-keys' not in args:
         issues.append('pretty-format-json must disable key sorting per format-style.toml')
@@ -1174,13 +1203,11 @@ def _check_pre_commit_json_style(issues: list, style_json: dict, hooks: dict) ->
 
 def _check_pre_commit_yaml_style(issues: list, style_yaml: dict, hooks: dict) -> None:
     """Check YAML formatter args in pre-commit config."""
-    args = _hook_args(hooks, 'pretty-format-yaml')
+    hook_id = 'pretty-format-yaml'
+    args = _required_hook_args(issues, hooks, hook_id)
     if args is None:
-        issues.append('Missing pre-commit hook: pretty-format-yaml')
         return
-    indent = _int_value(style_yaml, 'indent')
-    if indent is not None and not _arg_has_value(args, '--indent', str(indent)):
-        issues.append('pretty-format-yaml indent must match .config/lint/toml/format-style.toml')
+    _check_pre_commit_indent_flag(issues, style_yaml, args, hook_id)
     preserve_quotes = _bool_value(style_yaml, 'preserve_quotes')
     if preserve_quotes and '--preserve-quotes' not in args:
         issues.append('pretty-format-yaml must preserve quotes per format-style.toml')
@@ -1188,13 +1215,34 @@ def _check_pre_commit_yaml_style(issues: list, style_yaml: dict, hooks: dict) ->
 
 def _check_pre_commit_line_endings(issues: list, style_global: dict, hooks: dict) -> None:
     """Check line-ending fixer args in pre-commit config."""
-    args = _hook_args(hooks, 'mixed-line-ending')
+    args = _required_hook_args(issues, hooks, 'mixed-line-ending')
     if args is None:
-        issues.append('Missing pre-commit hook: mixed-line-ending')
         return
     newline = _str_value(style_global, 'newline')
     if newline == 'lf' and not _arg_has_value(args, '--fix', 'lf'):
         issues.append('mixed-line-ending hook must enforce LF per format-style.toml')
+
+
+def _required_hook_args(issues: list, hooks: dict, hook_id: str):
+    """Return hook args and report missing hook with a consistent message."""
+    args = _hook_args(hooks, hook_id)
+    if args is not None:
+        return args
+    issues.append(f'Missing pre-commit hook: {hook_id}')
+    return None
+
+
+def _check_pre_commit_indent_flag(
+    issues: list,
+    style_payload: dict,
+    args: list,
+    hook_id: str,
+) -> None:
+    """Check pre-commit formatter indent argument against style profile."""
+    indent = _int_value(style_payload, 'indent')
+    if indent is None or _arg_has_value(args, '--indent', str(indent)):
+        return
+    issues.append(f'{hook_id} indent must match .config/lint/toml/format-style.toml')
 
 
 def _check_pre_commit_final_newline(issues: list, style_global: dict, hooks: dict) -> None:
