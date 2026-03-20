@@ -1,7 +1,7 @@
-"""HAOS projection helpers for control-plane runtime state.
+"""State projection helpers for control-plane runtime state.
 
-Responsibility: Project HAOS control states from compact control-plane tasks/claims/events.
-Usage: Call build_haos_projection() from board/doctor views.
+Responsibility: Project State projection control states from compact control-plane tasks/claims/events.
+Usage: Call build_state_projection() from board/doctor views.
 Boundary: Pure projection logic; no persistence or side effects.
 """
 
@@ -21,17 +21,17 @@ from typing import cast
 # ============================================================================
 
 __all__ = [
-    'HAOS_STATE_ORDER',
-    'build_haos_projection',
-    'haos_projection_warnings',
-    'haos_state_counts',
+    'STATE_PROJECTION_ORDER',
+    'build_state_projection',
+    'state_projection_warnings',
+    'state_projection_counts',
 ]
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-HAOS_STATE_ORDER = (
+STATE_PROJECTION_ORDER = (
     'intake',
     'ready',
     'claimed',
@@ -51,12 +51,12 @@ _REQUIRED_CONTRACT_FIELDS = ('scope', 'goal', 'acceptance', 'risk_budget', 'owne
 # ============================================================================
 
 
-def build_haos_projection(
+def build_state_projection(
     tasks: Dict[str, Dict[str, Any]],
     claims: Dict[str, Dict[str, Any]],
     events: List[Dict[str, Any]],
 ) -> Dict[str, Dict[str, Any]]:
-    """Project HAOS control states for each task.
+    """Project State projection control states for each task.
 
     Args:
         tasks (Dict[str, Dict[str, Any]]): Runtime task map.
@@ -82,16 +82,16 @@ def build_haos_projection(
     return projected
 
 
-def haos_state_counts(projection: Dict[str, Dict[str, Any]]) -> Dict[str, int]:
-    """Return counts by HAOS projected state.
+def state_projection_counts(projection: Dict[str, Dict[str, Any]]) -> Dict[str, int]:
+    """Return counts by State projection projected state.
 
     Args:
         projection (Dict[str, Dict[str, Any]]): Projection mapping keyed by task id.
 
     Returns:
-        Dict[str, int]: Counts keyed by HAOS state.
+        Dict[str, int]: Counts keyed by State projection state.
     """
-    counts = cast(Dict[str, int], dict.fromkeys(HAOS_STATE_ORDER, 0))
+    counts = cast(Dict[str, int], dict.fromkeys(STATE_PROJECTION_ORDER, 0))
     for entry in projection.values():
         state = str(entry.get('state') or '')
         if state in counts:
@@ -99,11 +99,11 @@ def haos_state_counts(projection: Dict[str, Dict[str, Any]]) -> Dict[str, int]:
     return counts
 
 
-def haos_projection_warnings(
+def state_projection_warnings(
     tasks: Dict[str, Dict[str, Any]],
     projection: Dict[str, Dict[str, Any]],
 ) -> List[str]:
-    """Return warnings derived from HAOS projection.
+    """Return warnings derived from State projection.
 
     Args:
         tasks (Dict[str, Dict[str, Any]]): Runtime task map keyed by task id.

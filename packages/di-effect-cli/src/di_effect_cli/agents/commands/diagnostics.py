@@ -23,9 +23,9 @@ from di_effect_cli.agents.io.output import fail
 from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import load_events
-from di_effect_cli.agents.state.projection import build_haos_projection
-from di_effect_cli.agents.state.projection import haos_projection_warnings
-from di_effect_cli.agents.state.projection import haos_state_counts
+from di_effect_cli.agents.state.projection import build_state_projection
+from di_effect_cli.agents.state.projection import state_projection_warnings
+from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
@@ -60,10 +60,10 @@ def run_doctor(args: SimpleNamespace) -> int:
     tasks, _ = build_state(events)
     claims = load_claims()
     counts = status_counts(tasks)
-    projection = build_haos_projection(tasks, claims, events)
-    projection_counts = haos_state_counts(projection)
+    projection = build_state_projection(tasks, claims, events)
+    projection_counts = state_projection_counts(projection)
     analysis = analyze_state(tasks, claims)
-    warnings = _dedupe_lines(analysis['warnings'] + haos_projection_warnings(tasks, projection))
+    warnings = _dedupe_lines(analysis['warnings'] + state_projection_warnings(tasks, projection))
     json_lines = getattr(args, 'json_lines', False)
     if json_lines:
         args.json = True
@@ -77,7 +77,7 @@ def run_doctor(args: SimpleNamespace) -> int:
                 'done': counts['done'],
                 'claims': len(claims),
                 'stale_claims': len([c for c in claims.values() if c.get('stale')]),
-                'haos': projection_counts,
+                'state_projection': projection_counts,
             },
             'warnings': warnings,
             'suggestions': analysis['suggestions'],
@@ -98,7 +98,7 @@ def run_doctor(args: SimpleNamespace) -> int:
         )
     )
     emit_line(
-        '- haos: {0}'.format(
+        '- projection: {0}'.format(
             ', '.join(
                 ['{0}={1}'.format(name, projection_counts[name]) for name in projection_counts]
             )
@@ -151,13 +151,13 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
     overlap = candidate.get('overlap') or []
 
     if args.json:
-        projection = build_haos_projection(tasks, claims, events)
+        projection = build_state_projection(tasks, claims, events)
         task_projection = projection.get(candidate['task_id']) or {}
         payload = dict(candidate)
         payload['claimed'] = False
-        payload['haos'] = {
+        payload['state_projection'] = {
             'task': task_projection,
-            'summary': haos_state_counts(projection),
+            'summary': state_projection_counts(projection),
         }
     else:
         summary = 'score {0}'.format(candidate['score'])

@@ -214,7 +214,7 @@ def test_diagnostics_commands(monkeypatch, capsys):
     output = capsys.readouterr().out
     payload = json.loads(output)
     assert 'warnings' in payload
-    assert 'haos' in payload['summary']
+    assert 'state_projection' in payload['summary']
 
     monkeypatch.setattr(diagnostics_cmd, 'load_score_config', lambda path: {})
     monkeypatch.setattr(

@@ -20,9 +20,9 @@ from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.presence import load_agent_heartbeats
-from di_effect_cli.agents.state.projection import HAOS_STATE_ORDER
-from di_effect_cli.agents.state.projection import build_haos_projection
-from di_effect_cli.agents.state.projection import haos_state_counts
+from di_effect_cli.agents.state.projection import STATE_PROJECTION_ORDER
+from di_effect_cli.agents.state.projection import build_state_projection
+from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.tasks import build_state
 
 # ============================================================================
@@ -53,16 +53,16 @@ def sync_board() -> None:
     events = load_events()
     tasks, notes = build_state(events)
     claims = load_claims()
-    projection = build_haos_projection(tasks, claims, events)
-    projection_counts = haos_state_counts(projection)
+    projection = build_state_projection(tasks, claims, events)
+    projection_counts = state_projection_counts(projection)
     paths = get_paths()
     lines: List[str] = []
     lines.append('# Agent Board (control-plane)')
     lines.append('Last updated: {0} UTC'.format(now_ts().replace('Z', '')))
     lines.append(
-        'HAOS projection: {0}'.format(
+        'State projection: {0}'.format(
             ', '.join(
-                ['{0}={1}'.format(state, projection_counts[state]) for state in HAOS_STATE_ORDER]
+                ['{0}={1}'.format(state, projection_counts[state]) for state in STATE_PROJECTION_ORDER]
             )
         )
     )
@@ -115,7 +115,7 @@ def _render_task_line(task: Dict, claim: Optional[Dict], projected: Optional[Dic
     if task.get('status') == 'blocked' and task.get('reason'):
         meta.append('reason: {0}'.format(task['reason']))
     if projected and projected.get('state'):
-        meta.append('haos: {0}'.format(projected['state']))
+        meta.append('projection: {0}'.format(projected['state']))
         missing_fields = projected.get('missing_fields') or []
         if projected.get('state') == 'intake' and missing_fields:
             preview = '/'.join([str(item) for item in missing_fields[:MISSING_FIELD_PREVIEW_LIMIT]])

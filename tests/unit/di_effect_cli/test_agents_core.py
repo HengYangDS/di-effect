@@ -182,7 +182,7 @@ def test_state_build_and_counts(monkeypatch):
     assert state_mod.task_exists('task-1') is True
 
 
-def test_haos_projection_states():
+def test_State projection_projection_states():
     tasks = {
         't-intake': {
             'id': 't-intake',
@@ -295,7 +295,7 @@ def test_haos_projection_states():
         {'type': 'note', 'task_id': 't-committable', 'message': 'commit deadbeef'},
         {'type': 'note', 'task_id': 't-learned', 'message': 'learned: captured postmortem'},
     ]
-    projection = projection_mod.build_haos_projection(tasks, claims, events)
+    projection = projection_mod.build_state_projection(tasks, claims, events)
     assert projection['t-intake']['state'] == 'intake'
     assert projection['t-ready']['state'] == 'ready'
     assert projection['t-claimed']['state'] == 'claimed'
@@ -306,9 +306,9 @@ def test_haos_projection_states():
     assert projection['t-blocked']['state'] == 'blocked'
     assert projection['t-learned']['state'] == 'learned'
 
-    warnings = projection_mod.haos_projection_warnings(tasks, projection)
+    warnings = projection_mod.state_projection_warnings(tasks, projection)
     assert any('t-intake' in warning for warning in warnings)
-    counts = projection_mod.haos_state_counts(projection)
+    counts = projection_mod.state_projection_counts(projection)
     assert counts['intake'] == 1
     assert counts['ready'] == 1
     assert counts['claimed'] == 1
@@ -454,8 +454,8 @@ def test_board_sync(monkeypatch, tmp_path):
     assert 'Agent Board' in content
     assert 'Task 1' in content
     assert 'Task 2' in content
-    assert 'HAOS projection:' in content
-    assert 'haos:' in content
+    assert 'State projection:' in content
+    assert 'projection:' in content
 
 
 def test_config_load(monkeypatch, tmp_path):

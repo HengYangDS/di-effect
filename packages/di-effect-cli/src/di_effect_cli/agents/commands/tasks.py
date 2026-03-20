@@ -30,8 +30,8 @@ from di_effect_cli.agents.state.claims import claims_for_agent
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
-from di_effect_cli.agents.state.projection import build_haos_projection
-from di_effect_cli.agents.state.projection import haos_state_counts
+from di_effect_cli.agents.state.projection import build_state_projection
+from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import status_counts
 from di_effect_cli.agents.state.tasks import task_exists
@@ -343,7 +343,7 @@ def run_status(args: SimpleNamespace) -> int:
         events = load_events()
         tasks, _ = build_state(events)
         claims = load_claims()
-        projection = build_haos_projection(tasks, claims, events)
+        projection = build_state_projection(tasks, claims, events)
         counts = status_counts(tasks)
         payload = {
             'summary': {
@@ -354,7 +354,7 @@ def run_status(args: SimpleNamespace) -> int:
                 'done': counts['done'],
                 'claims': len(claims),
                 'stale_claims': len([claim for claim in claims.values() if claim.get('stale')]),
-                'haos': haos_state_counts(projection),
+                'state_projection': state_projection_counts(projection),
             },
             'tasks': [
                 _status_task_payload(tasks[task_id], claims.get(task_id), projection.get(task_id))
@@ -414,7 +414,7 @@ def _status_task_payload(task: Dict, claim: Optional[Dict], projected: Optional[
         }
     else:
         payload['claim'] = None
-    payload['haos'] = projected or {}
+    payload['state_projection'] = projected or {}
     return payload
 
 
