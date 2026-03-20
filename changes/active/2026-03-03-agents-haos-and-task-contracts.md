@@ -3,23 +3,23 @@ id: CHG-20260303-agents-haos-and-task-contracts
 status: accepted
 owner: unassigned
 date: 2026-03-03
-summary: Expanded DECP-2 task contract fields with explicit `goal`, `acceptance`, `risk_budget`, and `owner` handling in task add/update flows.
+summary: Expanded legacy control-plane v2 task contract fields with explicit `goal`, `acceptance`, `risk_budget`, and `owner` handling in task add/update flows.
 links:
   spec:
   decision:
 ssot_refs: []
 ---
 
-# Strengthen DECP-2 Agent Contracts and HAOS Projection
+# Strengthen legacy control-plane v2 Agent Contracts and HAOS Projection
 
 ## Summary
 
-- Expanded DECP-2 task contract fields with explicit `goal`, `acceptance`, `risk_budget`, and
+- Expanded legacy control-plane v2 task contract fields with explicit `goal`, `acceptance`, `risk_budget`, and
   `owner` handling in task add/update flows.
 - Added HAOS projection state module and integrated projection summaries/warnings into board and
   diagnostics outputs.
 - Tightened commit workflow expectations around task file scope and synced related tests.
-- Aligned agents module documentation wording from ACP-2 to DECP-2.
+- Aligned agents module documentation wording from ACP-2 to legacy control-plane v2.
 
 ---
 
@@ -39,7 +39,7 @@ ssot_refs: []
 
 ## Spec Delta
 
-- Updated DECP-2 operational behavior for task contract completeness and HAOS state projection in
+- Updated legacy control-plane v2 operational behavior for task contract completeness and HAOS state projection in
   agent runtime outputs.
 
 ---

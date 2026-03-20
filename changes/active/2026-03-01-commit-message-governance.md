@@ -3,7 +3,7 @@ id: CHG-20260301-commit-message-governance
 status: accepted
 owner: unassigned
 date: 2026-03-01
-summary: Standardize commit subjects on Conventional Commits with optional DECP-2 task prefix.
+summary: Standardize commit subjects on Conventional Commits with optional legacy control-plane v2 task prefix.
 links:
   spec:
   decision:
@@ -14,8 +14,8 @@ ssot_refs: []
 
 ## Summary
 
-- Standardize commit subjects on Conventional Commits with optional DECP-2 task prefix.
-- Add commit type metadata to DECP-2 tasks and commit templates.
+- Standardize commit subjects on Conventional Commits with optional legacy control-plane v2 task prefix.
+- Add commit type metadata to legacy control-plane v2 tasks and commit templates.
 - Enforce commit subject and MR title validation in CI.
 
 ---

@@ -3,7 +3,7 @@ id: CHG-20260319-control-plane-coordination-skill-alias-rollout
 status: accepted
 owner: unassigned
 date: 2026-03-19
-summary: Finalize control-plane coordination naming by removing the legacy DECP alias skill and normalizing active references.
+summary: Finalize control-plane coordination naming by removing the legacy legacy control-plane alias skill and normalizing active references.
 links:
   spec:
   decision:
@@ -25,7 +25,7 @@ ssot_refs: []
 
 ## Why
 
-- Remove DECP-specific naming from active role/automation paths and avoid dead links.
+- Remove legacy control-plane-specific naming from active role/automation paths and avoid dead links.
 - Complete migration to a single active skill name for control-plane coordination.
 - Reduce coupling between role model semantics and one historical implementation brand.
 

@@ -46,7 +46,7 @@ planning entry as historical and resolve in favor of the blueprint.
 - [Toolchain Integration and Replacement Matrix](02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md): Primary tool ownership and replacement triggers to avoid wheel reinvention.
 - [Unattended Execution Full Roadmap](02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md): End-to-end stage ledger and command baseline for unattended full cutover.
 - [Archive: Enterprise Agentic Master Execution Plan](00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md): Historical stream-level execution contract retained only in archive.
-- [Agentic Toolchain Runtime Stack](02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md): Historical runtime substrate baseline that still includes TaskMaster/SpecKitty/GSD transitional components.
+- [Agentic Toolchain Runtime Stack](02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md): Historical runtime substrate baseline that still includes legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter transitional components.
 - [Provider Readiness Boundary Productionization Plan](02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md): Execution contract for the `provider_readiness` stage.
 - [Archive: Authority Lock GitLab Single-Master Plan](00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md): Historical `authority_lock` execution contract retained only in archive.
 - [Provider-Authority Acceptance Gate Catalog](02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md): Unified gate catalog for provider and authority stages.

@@ -41,7 +41,7 @@ ssot_refs: []
 ## Spec Delta
 
 - Refactor opportunity sync supports a new lifecycle operation:
-  - `close` (implemented via DECP-2 move to `done`)
+  - `close` (implemented via legacy control-plane v2 move to `done`)
 - Sync inputs now include:
   - `prune_stale` flag (default `false`)
 - Planning now distinguishes active opportunity-backed tasks from stale open

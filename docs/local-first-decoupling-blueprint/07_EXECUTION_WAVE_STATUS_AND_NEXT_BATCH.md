@@ -101,7 +101,7 @@
    `--runtime-provider control_plane`。
 1. 已完成上下文环境变量单轨导出：
    `run_agentic_workflow` 仅导出 `DI_EFFECT_AGENTIC_*`，
-   `DECP_*` 兼容别名已从活跃执行链路移除。
+   `legacy context env aliases` 兼容别名已从活跃执行链路移除。
 1. 已将 `gitlab` 升级为真实 runtime provider 适配器（非 noop）：
    支持 `init/execution/commit` 三类 builder，并通过
    `run_work_tracking_provider` + `sync_refactor_opportunity_tasks` +
@@ -270,11 +270,21 @@
 1. 已完成 `planning/02/11` 语义修复并通过门禁：
    旧主叙事命令已切换为 `agentic-team-gitlab`，
    同步修正 OpenSpec 描述为工具能力语义（非伪目录语义）。
-1. 已完成规则层与 SSOT 索引的去 DECP 主叙事批次：
+1. 已完成规则层与 SSOT 索引的去 legacy control-plane 主叙事批次：
    `rules/*` 与 `.githooks/commit-msg` 改为中性 control-plane 术语，
-   `15_HAOS_LEGACY_UNIFIED_BASELINE.md` 已重命名为
-   `15_HAOS_LEGACY_UNIFIED_BASELINE.md`，并完成
+   历史基线文档已重命名为 `15_HAOS_LEGACY_UNIFIED_BASELINE.md`，并完成
    `REGISTRY/_meta/all_docs` 与跨文档引用链同步。
+1. 已完成 W4 `ops_cycle + master_switch_snapshot` live 复验：
+   `python -m scripts.run.run_work_tracking_ops_cycle --run-id w4_batch1_live --run-master-switch-snapshot --skip-stability-window --daily-allow-drift --snapshot-allow-drift ...`
+   产物 `var/artifacts/work_tracking/ops_cycle/w4_batch1.live.json` 当前为
+   `summary.status=pass`、`summary.failed_count=0`。
+1. 已完成 W4 `stability_window` live 复验：
+   `python -m scripts.run.run_work_tracking_stability_window --run-id w4_batch1_live --run-daily-reconcile --required-runs 5 --max-allowed-drift 0 --require-ok-status ...`
+   产物 `var/artifacts/work_tracking/stability_window/w4_batch1.live.json` 当前为
+   `summary.status=pass`、`summary.evaluated_runs=5`、`summary.peak_drift=0`。
+1. 已完成 W4 `cutover_stage_rollout` live 复验（重跑收敛）：
+   `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --report-path var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch1.rerun.json`
+   当前 `failed_stages=0`，八阶段全通过。
 
 验证状态：
 
@@ -325,7 +335,7 @@
 
 ## W3（后续）
 
-1. 旧组件残留清除（TaskMaster/SpecKitty/GSD）在 `tools/agentic` 活跃运行栈已完成；
+1. 旧组件残留清除（legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter）在 `tools/agentic` 活跃运行栈已完成；
    后续批次聚焦全仓其余活跃路径清理与历史归档压缩。
 1. DocOS 深度治理批次化执行（authoritative/operational/archive 裁剪）。
 1. 主控切换演练（YouTrack ↔ GitLab）和 10 分钟上下文恢复演练已完成首轮 live，

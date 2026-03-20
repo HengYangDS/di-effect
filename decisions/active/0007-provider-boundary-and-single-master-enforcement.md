@@ -26,7 +26,7 @@ Adopt stage-hard governance for `provider_readiness` and `authority_lock`:
 - `provider_readiness`: provider boundary must be runtime-enforced and preflight-validated.
 - `authority_lock`: GitLab-first single-master control-plane lock is mandatory.
 
-YouTrack remains an adapter endpoint, and TaskMaster AI remains an orchestration layer.
+YouTrack remains an adapter endpoint, and legacy task orchestrator remains an orchestration layer.
 
 ---
 
@@ -41,7 +41,7 @@ The current architecture already defines GitLab-first and Docker-first direction
 - GitLab is the only authoritative lifecycle source for task state transitions in `authority_lock`.
 - `WorkProvider` boundary is mandatory for all task lifecycle writes.
 - YouTrack is optional and adapter-only; it cannot become authoritative task truth.
-- TaskMaster AI is optional and orchestration-only; it cannot become lifecycle truth.
+- legacy task orchestrator is optional and orchestration-only; it cannot become lifecycle truth.
 - Stage checkpoints with evidence are mandatory at provider and authority boundaries.
 - Stage closure is blocked on any unresolved gate failure.
 
@@ -51,7 +51,7 @@ The current architecture already defines GitLab-first and Docker-first direction
 
 - Keep soft governance with best-effort provider preflight.
 - Allow dual-master during migration with manual reconciliation.
-- Allow TaskMaster AI as parallel lifecycle source in some flows.
+- Allow legacy task orchestrator as parallel lifecycle source in some flows.
 
 ---
 

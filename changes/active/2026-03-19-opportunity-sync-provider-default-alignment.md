@@ -27,7 +27,7 @@ ssot_refs: []
 ## Why
 
 - Keep task sync execution aligned with current single-master default (`gitlab`).
-- Remove hidden DECP-first behavior when callers pass incomplete args objects.
+- Remove hidden legacy-control-plane-first behavior when callers pass incomplete args objects.
 - Preserve explicit provider override behavior (`--work-provider` still wins).
 
 ---

@@ -83,7 +83,7 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 
 ## Migration Notes
 
-- Work-tracking provider defaults to `gitlab`; YouTrack and DECP-2 remain selectable via policy.
+- Work-tracking provider defaults to `gitlab`; YouTrack and legacy control-plane v2 remain selectable via policy.
 - Checkpoint artifacts are written under `var/state/rollout/` for handoff recovery.
 
 ---

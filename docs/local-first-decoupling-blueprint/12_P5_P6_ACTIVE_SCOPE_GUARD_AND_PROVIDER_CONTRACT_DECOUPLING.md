@@ -5,7 +5,7 @@
 ## 1. 本批目标
 
 1. 去掉 provider contract 对 `control_plane` 的硬编码主路径依赖，避免把历史编排器当作核心必选项。
-1. 增加活跃范围 legacy 术语防回归门禁，阻断 `TaskMaster/SpecKitty/GSD` 在当前控制面文件中无上下文回流。
+1. 增加活跃范围 legacy 术语防回归门禁，阻断 `legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` 在当前控制面文件中无上下文回流。
 
 ---
 
@@ -16,7 +16,7 @@
    - 将“非主控 provider 行为校验”改为基于 `allowed` 列表的通用校验，不再写死 `control_plane`。
 1. 新增 `scripts/checks/check_active_legacy_terms.py`：
    - 只扫描活跃控制面文件。
-   - 对 `TaskMaster/SpecKitty/GSD` 进行阻断。
+   - 对 `legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` 进行阻断。
    - 对带 `historical/legacy/transitional/迁移/兼容` 等上下文行放行，避免误伤历史说明语句。
 1. `scripts/maintenance/run_cutover_stage_rollout.py`：
    - `legacy_erasure` 阶段新增 `active-scope legacy term gate`。

@@ -23,7 +23,7 @@ ssot_refs: []
 
 ## Why
 
-- Remove legacy DECP-shaped identifiers from active execution surfaces.
+- Remove legacy legacy-control-plane-shaped identifiers from active execution surfaces.
 - Align naming with local-first decoupling target and provider-agnostic control-plane architecture.
 - Reduce operator confusion between historical terms and currently supported runtime/task adapter contracts.
 

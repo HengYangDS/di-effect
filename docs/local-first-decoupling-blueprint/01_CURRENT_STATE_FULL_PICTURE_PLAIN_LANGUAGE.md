@@ -17,20 +17,20 @@
 
 ## 2. 机制层全景（非 DI-Effect 主体代码以外）
 
-| 机制域                   | 当前实现（事实）                                                     | 关键证据文件                                                                                                                | 当前问题                                           |
-| ------------------------ | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| 工作控制面               | 策略默认 `gitlab` 单主控，但允许 `youtrack`/`control_plane`          | `.config/tooling/repo/work_tracking.toml`                                                                                   | “单主控”与“多 provider 并存”同时存在，认知容易分裂 |
-| Provider 锁定            | 有单主控校验与 adapter-only 机制                                     | `scripts/checks/check_work_tracking_control_plane_lock.py`                                                                  | 规则已稳定，但历史控制面叙事残留仍需继续清理       |
-| 流程主入口               | `run_agentic_workflow` 已采用 provider/runtime 解耦编排              | `scripts/run/run_agentic_workflow.py`                                                                                       | 主路径已中性化，仍需持续清理历史描述与兼容痕迹     |
-| legacy 控制面核心实现    | 独立 CLI+状态+事件+任务板体系                                        | `packages/di-effect-cli/src/di_effect_cli/agents/*`                                                                         | 与“去自造轮子”方向冲突，维护面过大                 |
-| 机会挖掘                 | 发现脚本读 `var/tools/agents/events.log`，并通过统一任务适配端口落地 | `scripts/maintenance/discover_*`, `sync_*`                                                                                  | 自动演进链路仍受历史事件模型影响，需继续解耦       |
-| OpenSpec 约束            | 由自定义检查脚本定义 front matter/section/layout 规则                | `scripts/checks/check_spec_deltas.py`                                                                                       | 把“OpenSpec 工具能力”与“仓库目录规范”混为一体      |
-| OpenSpec 工具运行时      | 在 `tools/agentic` 容器里装 `@fission-ai/openspec`                   | `tools/agentic/Dockerfile`                                                                                                  | 工具存在，但治理逻辑主要在本地自定义脚本           |
-| SpecKitty/TaskMaster/GSD | 作为 agentic runtime 组件存在于 compose 与检查器                     | `tools/agentic/docker-compose.agentic-tools.yml`, `scripts/checks/check_agentic_toolchain_runtime.py`                       | 与“最终无 TaskMaster/SpecKitty/GSD 残留”目标冲突   |
-| Docker-first 运行时      | 自治调度、门禁、执行边界都已制度化                                   | `.config/tooling/repo/execution_boundary.toml`, `scripts/checks/check_execution_boundary.py`                                | 边界强，但与工作控制面、文档治理面的耦合点仍多     |
-| DocOS 文档治理           | 有批次化 rollout、registry 同步、contracts/uniqueness 检查           | `scripts/run/run_docos_rollout.py`, `scripts/docs/generate_ssot_views.py`                                                   | 治理能力强，但规划文档长期并行导致叙事噪声         |
-| 多 agent 角色编排        | 已有 10 席位模板（1 human + 9 agent）                                | `.config/tooling/agents/team/role-matrix.template.json`                                                                     | 角色模型成熟，但和 DECP skill 绑定仍重             |
-| YouTrack 本地化          | 已有本地 docker compose、MCP overlay、bootstrap 脚本                 | `tools/youtrack/docker-compose.youtrack.yml`, `mcp.youtrack.shared.json`, `scripts/ops/bootstrap_agentic_team_workspace.py` | 能跑通，但还不是唯一主控路径                       |
+| 机制域                                                                             | 当前实现（事实）                                                     | 关键证据文件                                                                                                                | 当前问题                                                                                                   |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 工作控制面                                                                         | 策略默认 `gitlab` 单主控，但允许 `youtrack`/`control_plane`          | `.config/tooling/repo/work_tracking.toml`                                                                                   | “单主控”与“多 provider 并存”同时存在，认知容易分裂                                                         |
+| Provider 锁定                                                                      | 有单主控校验与 adapter-only 机制                                     | `scripts/checks/check_work_tracking_control_plane_lock.py`                                                                  | 规则已稳定，但历史控制面叙事残留仍需继续清理                                                               |
+| 流程主入口                                                                         | `run_agentic_workflow` 已采用 provider/runtime 解耦编排              | `scripts/run/run_agentic_workflow.py`                                                                                       | 主路径已中性化，仍需持续清理历史描述与兼容痕迹                                                             |
+| legacy 控制面核心实现                                                              | 独立 CLI+状态+事件+任务板体系                                        | `packages/di-effect-cli/src/di_effect_cli/agents/*`                                                                         | 与“去自造轮子”方向冲突，维护面过大                                                                         |
+| 机会挖掘                                                                           | 发现脚本读 `var/tools/agents/events.log`，并通过统一任务适配端口落地 | `scripts/maintenance/discover_*`, `sync_*`                                                                                  | 自动演进链路仍受历史事件模型影响，需继续解耦                                                               |
+| OpenSpec 约束                                                                      | 由自定义检查脚本定义 front matter/section/layout 规则                | `scripts/checks/check_spec_deltas.py`                                                                                       | 把“OpenSpec 工具能力”与“仓库目录规范”混为一体                                                              |
+| OpenSpec 工具运行时                                                                | 在 `tools/agentic` 容器里装 `@fission-ai/openspec`                   | `tools/agentic/Dockerfile`                                                                                                  | 工具存在，但治理逻辑主要在本地自定义脚本                                                                   |
+| legacy parallel spec runner/legacy task orchestrator/legacy goal synthesis adapter | 作为 agentic runtime 组件存在于 compose 与检查器                     | `tools/agentic/docker-compose.agentic-tools.yml`, `scripts/checks/check_agentic_toolchain_runtime.py`                       | 与“最终无 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 残留”目标冲突 |
+| Docker-first 运行时                                                                | 自治调度、门禁、执行边界都已制度化                                   | `.config/tooling/repo/execution_boundary.toml`, `scripts/checks/check_execution_boundary.py`                                | 边界强，但与工作控制面、文档治理面的耦合点仍多                                                             |
+| DocOS 文档治理                                                                     | 有批次化 rollout、registry 同步、contracts/uniqueness 检查           | `scripts/run/run_docos_rollout.py`, `scripts/docs/generate_ssot_views.py`                                                   | 治理能力强，但规划文档长期并行导致叙事噪声                                                                 |
+| 多 agent 角色编排                                                                  | 已有 10 席位模板（1 human + 9 agent）                                | `.config/tooling/agents/team/role-matrix.template.json`                                                                     | 角色模型成熟，但和 legacy coordination skill 绑定仍重                                                      |
+| YouTrack 本地化                                                                    | 已有本地 docker compose、MCP overlay、bootstrap 脚本                 | `tools/youtrack/docker-compose.youtrack.yml`, `mcp.youtrack.shared.json`, `scripts/ops/bootstrap_agentic_team_workspace.py` | 能跑通，但还不是唯一主控路径                                                                               |
 
 ---
 
@@ -54,7 +54,7 @@
 1. SpecFact 在路线图里承担 drift 治理，但仍存在大量本地脚本并行实现。
 1. 也就是说它们“被提及很多”，但端到端主流程还没形成真正单一闭环。
 
-### 3.3 “YouTrack 10 席位是否能覆盖 DECP？”
+### 3.3 “YouTrack 10 席位是否能覆盖 legacy control-plane？”
 
 从仓库现有资产看，技术上可行：
 
@@ -62,7 +62,7 @@
 1. 已有 YouTrack MCP overlay。
 1. 已有 10 席位角色矩阵模板。
 
-真正阻力不是“能不能跑起来”，而是“脚本和自动化链路是否彻底去 DECP 耦合”。
+真正阻力不是“能不能跑起来”，而是“脚本和自动化链路是否彻底去 legacy control-plane 耦合”。
 
 ### 3.4 “当前默认主控”与“目标默认主控”是两件事
 
@@ -92,12 +92,12 @@
 | 关键词                                     | 命中文件数 |
 | ------------------------------------------ | ---------- |
 | `legacy-control-plane/control_plane/decp-` | 104        |
-| `TaskMaster/task-master-ai`                | 26         |
-| `SpecKitty/spec-kitty`                     | 20         |
+| `legacy task orchestrator/task-master-ai`  | 26         |
+| `legacy parallel spec runner/spec-kitty`   | 20         |
 | `OpenSpec/openspec`                        | 43         |
 | `DocOS/docos`                              | 28         |
 | `HAOS/haos`                                | 29         |
-| `GSD/gsd`                                  | 13         |
+| `legacy goal synthesis adapter/gsd`        | 13         |
 | `YouTrack/youtrack`                        | 47         |
 | `GitLab/gitlab`                            | 143        |
 | `autonomy`                                 | 100        |
@@ -105,8 +105,8 @@
 
 补充观察：
 
-1. DECP 分布最重的目录是 `packages/`（核心实现层），其次 `scripts/` 与 `skills/`。
-1. TaskMaster/SpecKitty/GSD 主要集中在 `tools/agentic`、`docs/ssot/planning`、部分检查脚本。
+1. legacy control-plane 分布最重的目录是 `packages/`（核心实现层），其次 `scripts/` 与 `skills/`。
+1. legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 主要集中在 `tools/agentic`、`docs/ssot/planning`、部分检查脚本。
 1. DocOS 已进入运行层（脚本+配置），不是“只在文档里提”。
 
 ---
@@ -115,14 +115,14 @@
 
 ### 5.1 架构层
 
-1. “控制面抽象”与“实现耦合”并存：策略文件写可插拔，执行脚本写死 DECP。
+1. “控制面抽象”与“实现耦合”并存：策略文件写可插拔，执行脚本写死 legacy control-plane。
 1. “工具复用”与“自定义重实现”并存：OpenSpec/SpecFact 被口头复用，但关键约束仍散落在本地脚本。
-1. “单主控原则”与“多体系历史残留”并存：GitLab、YouTrack、DECP 的语义边界没有收敛成单一代码路径。
+1. “单主控原则”与“多体系历史残留”并存：GitLab、YouTrack、legacy control-plane 的语义边界没有收敛成单一代码路径。
 
 ### 5.2 运维层
 
 1. Docker-first 边界治理成熟，但与任务治理、文档治理、机会引擎之间缺统一事件契约。
-1. 自动演进链路（discover/sync/tune）可用，但“任务落地”强依赖 DECP backlog 结构。
+1. 自动演进链路（discover/sync/tune）可用，但“任务落地”强依赖 legacy backlog 结构。
 
 ### 5.3 文档层
 
@@ -134,7 +134,7 @@
 
 ## 6. 现状结论（迁移前提）
 
-要走向你要求的终局（本地优先、可插拔、可切主控、无 DECP/TaskMaster/SpecKitty/GSD 残留），必须先接受三个现实：
+要走向你要求的终局（本地优先、可插拔、可切主控、无 legacy control-plane/legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 残留），必须先接受三个现实：
 
 1. 这不是“替换一个任务板”问题，而是“六个机制面的解耦重排”。
 1. 可短暂双轨，但双轨期必须有严格边界和明确删残窗口。

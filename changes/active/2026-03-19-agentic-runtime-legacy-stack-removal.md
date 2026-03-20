@@ -3,7 +3,7 @@ id: CHG-20260319-agentic-runtime-legacy-stack-removal
 status: accepted
 owner: unassigned
 date: 2026-03-19
-summary: Remove TaskMaster/SpecKitty/GSD from active Docker-first agentic runtime stack and align contracts.
+summary: Remove legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter from active Docker-first agentic runtime stack and align contracts.
 links:
   spec:
   decision:

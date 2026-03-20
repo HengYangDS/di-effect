@@ -23,7 +23,7 @@ ssot_refs: []
 
 ## Why
 
-- Remove implicit DECP-centric execution path for providers that do not have native runtime support yet.
+- Remove implicit legacy-control-plane-centric execution path for providers that do not have native runtime support yet.
 - Avoid accidental coupling and side effects when running local-first YouTrack/GitLab control-plane flows.
 - Preserve safe execution semantics until provider-native runtime adapters are implemented.
 
@@ -65,7 +65,7 @@ ssot_refs: []
 
 ## Migration Notes
 
-- If legacy automation expects implicit DECP runtime fallback, set `--runtime-provider decp2` explicitly during migration window.
+- If legacy automation expects implicit legacy control-plane runtime fallback, set `--runtime-provider decp2` explicitly during migration window.
 
 ---
 

@@ -42,7 +42,7 @@ ssot_refs: []
 ## Spec Delta
 
 - Added runnable maintenance modules for refactor opportunity detection and
-  DECP-2 task synchronization.
+  legacy control-plane v2 task synchronization.
 - Added configurable cross-platform compatibility policy source.
 
 ---
@@ -74,7 +74,7 @@ ssot_refs: []
 - Run `python -m scripts.maintenance.discover_refactor_opportunities` to refresh
   ranked opportunities.
 - Run `python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply` to
-  project accepted opportunities into DECP-2 tasks.
+  project accepted opportunities into legacy control-plane v2 tasks.
 
 ---
 

@@ -71,7 +71,7 @@ build args for deterministic image composition.
 
 ## Legacy Adapter Policy
 
-- TaskMaster/SpecKitty/GSD migration adapters are removed from active runtime stack.
+- legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter migration adapters are removed from active runtime stack.
 - Any reintroduction must pass architecture review and explicit stage-gate approval.
 
 ---

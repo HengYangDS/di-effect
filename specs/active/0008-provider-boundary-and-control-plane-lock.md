@@ -36,7 +36,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
 
 - Make provider policy and runtime behavior deterministic in `provider_readiness`.
 - Enforce single-master control-plane ownership in `authority_lock`.
-- Keep YouTrack and TaskMaster AI in adapter/orchestration roles only.
+- Keep YouTrack and legacy task orchestrator in adapter/orchestration roles only.
 - Require recoverable checkpoint/handoff evidence at stage boundaries.
 
 ---
@@ -52,7 +52,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
 ## Scope
 
 - Policy and runtime contracts for provider selection and readiness.
-- Adapter boundary contracts for YouTrack and TaskMaster AI.
+- Adapter boundary contracts for YouTrack and legacy task orchestrator.
 - Gate catalog, stop conditions, and evidence requirements for provider-authority stages.
 - OpenSpec and SSOT synchronization for all stage evidence.
 
@@ -79,7 +79,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
   - gate evidence links
 - Authority-lock checkpoint must include:
   - authoritative master id
-  - adapter mode report for YouTrack and TaskMaster AI
+  - adapter mode report for YouTrack and legacy task orchestrator
   - dual-master sentinel report with unresolved count
 
 ---
@@ -88,7 +88,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
 
 - Keep provider boundary soft and rely on convention.
 - Keep YouTrack/GitLab dual-master with manual reconciliation.
-- Let TaskMaster AI become a parallel lifecycle authority.
+- Let legacy task orchestrator become a parallel lifecycle authority.
 
 ---
 
@@ -114,7 +114,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
 - All provider-readiness gates in the catalog pass with reproducible evidence.
 - All authority-lock gates in the catalog pass with zero unresolved dual-master findings.
 - GitLab is enforced as single master in runtime and policy checks.
-- YouTrack and TaskMaster AI operate only in allowed adapter/orchestrator roles.
+- YouTrack and legacy task orchestrator operate only in allowed adapter/orchestrator roles.
 - Stage checkpoints restore context without hidden chat memory.
 
 ---

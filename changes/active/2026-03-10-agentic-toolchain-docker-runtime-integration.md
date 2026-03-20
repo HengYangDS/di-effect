@@ -3,7 +3,7 @@ id: CHG-20260310-agentic-toolchain-docker-runtime-integration
 status: draft
 owner: architecture-committee
 date: 2026-03-10
-summary: Add Docker-first runtime surfaces for OpenSpec, TaskMaster AI, SpecKitty, and optional SpecFact adapter; wire runtime contracts into planning and rollout gates.
+summary: Add Docker-first runtime surfaces for OpenSpec, legacy task orchestrator, legacy parallel spec runner, and optional SpecFact adapter; wire runtime contracts into planning and rollout gates.
 links:
   spec: specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: decisions/active/0006-enterprise-agentic-control-plane.md
@@ -29,7 +29,7 @@ gate contract checks.
 
 ## Why
 
-- Previous planning selected OpenSpec, TaskMaster AI, SpecKitty, and SpecFact adapter roles but did
+- Previous planning selected OpenSpec, legacy task orchestrator, legacy parallel spec runner, and SpecFact adapter roles but did
   not provide executable runtime surfaces in repository tooling.
 - Missing runtime assets caused a structural gap between strategy docs and actual operations.
 - Runtime governance requires explicit, testable contract checks rather than implicit assumptions.
@@ -65,8 +65,8 @@ gate contract checks.
 - Added agentic toolchain compose stack and runtime README under `tools/agentic/`.
 - Added dedicated Docker image targets for:
   - OpenSpec (`di-effect-agentic-openspec:local`)
-  - TaskMaster AI (`di-effect-agentic-taskmaster:local`)
-  - SpecKitty (`di-effect-agentic-speckitty:local`)
+  - legacy task orchestrator (`di-effect-agentic-taskmaster:local`)
+  - legacy parallel spec runner (`di-effect-agentic-speckitty:local`)
   - SpecFact adapter (`di-effect-agentic-specfact:local`)
 - Removed external agentic CLI payload from autonomy runtime image to enforce runtime boundary
   separation.

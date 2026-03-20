@@ -6,9 +6,9 @@
 
 目标：
 
-1. 从现状迁移到“本地优先、可插拔、可切主控、无 DECP 残留”的终局。
+1. 从现状迁移到“本地优先、可插拔、可切主控、无 legacy control-plane 残留”的终局。
 1. 保留你允许的短暂双轨期，但双轨必须有截止点。
-1. 最终删除 DECP / TaskMaster / SpecKitty / GSD 的代码与文档残留。
+1. 最终删除 legacy control-plane / legacy task orchestrator / legacy parallel spec runner / legacy goal synthesis adapter 的代码与文档残留。
 
 约束：
 
@@ -26,18 +26,18 @@
 
 ## 2. 分阶段总览
 
-| 阶段 | 名称              | 目标                                                    | 产物                                   |
-| ---- | ----------------- | ------------------------------------------------------- | -------------------------------------- |
-| P0   | 基线冻结          | 冻结现状、定义清理边界                                  | 资产清单、冲突清单、阶段看板           |
-| P0.5 | 能力契约冻结      | 固化 OpenSpec/SpecKit/SpecFact 边界，避免迁移中语义漂移 | 工具能力契约文档 + 门禁草案            |
-| P1   | 抽象口先行        | 建立控制面端口，消除脚本直连 DECP                       | `ControlPlanePort` 与 provider service |
-| P2   | YouTrack 主控 PoC | 验证本地 YouTrack 端到端闭环                            | PoC 流水线与证据包                     |
-| P3   | 短暂双轨          | 允许并行运行但只认一个主控真相                          | 双轨对账报告与偏差处理                 |
-| P4   | 主控锁定          | 切换到目标主控并关停另一套写路径                        | 单主控锁定报告                         |
-| P5   | 机会链路解耦      | discover/sync/tune 脱离 DECP 数据模型                   | Opportunity Hub + provider sync        |
-| P6   | 旧运行时残留清除  | 删除 TaskMaster/SpecKitty/GSD 代码与文档                | 删除清单 + 通过门禁                    |
-| P7   | 文档深治          | DocOS 统一口径，清理冲突与失效文档                      | 文档裁剪版图 + registry 收敛           |
-| P8   | 终局验收          | 全面零残留与可恢复性验收                                | 终局验收报告                           |
+| 阶段 | 名称              | 目标                                                                                               | 产物                                   |
+| ---- | ----------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| P0   | 基线冻结          | 冻结现状、定义清理边界                                                                             | 资产清单、冲突清单、阶段看板           |
+| P0.5 | 能力契约冻结      | 固化 OpenSpec/SpecKit/SpecFact 边界，避免迁移中语义漂移                                            | 工具能力契约文档 + 门禁草案            |
+| P1   | 抽象口先行        | 建立控制面端口，消除脚本直连 legacy control-plane                                                  | `ControlPlanePort` 与 provider service |
+| P2   | YouTrack 主控 PoC | 验证本地 YouTrack 端到端闭环                                                                       | PoC 流水线与证据包                     |
+| P3   | 短暂双轨          | 允许并行运行但只认一个主控真相                                                                     | 双轨对账报告与偏差处理                 |
+| P4   | 主控锁定          | 切换到目标主控并关停另一套写路径                                                                   | 单主控锁定报告                         |
+| P5   | 机会链路解耦      | discover/sync/tune 脱离 legacy control-plane 数据模型                                              | Opportunity Hub + provider sync        |
+| P6   | 旧运行时残留清除  | 删除 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 代码与文档 | 删除清单 + 通过门禁                    |
+| P7   | 文档深治          | DocOS 统一口径，清理冲突与失效文档                                                                 | 文档裁剪版图 + registry 收敛           |
+| P8   | 终局验收          | 全面零残留与可恢复性验收                                                                           | 终局验收报告                           |
 
 ---
 
@@ -49,7 +49,7 @@
 
 关键动作：
 
-1. 固化关键词基线：`DECP/TaskMaster/SpecKitty/GSD/OpenSpec/DocOS/autonomy`。
+1. 固化关键词基线：`legacy control-plane/legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter/OpenSpec/DocOS/autonomy`。
 1. 列出活跃面与历史归档面的边界（active vs archive）。
 1. 建立“删除窗口”规则：先废弃标记，再删除。
 
@@ -89,12 +89,12 @@
 
 1. 新建 `control_plane` 端口层与 provider service。
 1. 把 `scripts/run/run_agentic_workflow.py` 的任务写操作改走端口。
-1. 保留旧路径但加 deprecated 日志，不再新增直接调用 DECP API 的代码。
+1. 保留旧路径但加 deprecated 日志，不再新增直接调用 legacy control-plane API 的代码。
 
 完成标准：
 
 1. 任意 workflow 通过统一端口写任务。
-1. DECP 仅作为兼容 provider，不再作为默认执行路径。
+1. legacy control-plane 仅作为兼容 provider，不再作为默认执行路径。
 
 回滚点：
 
@@ -112,7 +112,7 @@
 
 完成标准：
 
-1. 本地单机可完整闭环，无 DECP 必要依赖。
+1. 本地单机可完整闭环，无 legacy control-plane 必要依赖。
 1. 每一步有证据（issue id、状态变更、artifact 链接）。
 
 回滚点：
@@ -177,7 +177,7 @@
 完成标准：
 
 1. 机会发现仍可运行。
-1. 任务落地可写 YouTrack/GitLab，不依赖 DECP。
+1. 任务落地可写 YouTrack/GitLab，不依赖 legacy control-plane。
 
 回滚点：
 
@@ -189,7 +189,7 @@
 
 关键动作：
 
-1. 删除 `tools/agentic` 中 TaskMaster/SpecKitty/GSD 服务与镜像层。
+1. 删除 `tools/agentic` 中 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 服务与镜像层。
 1. 删除相关检查器 token 要求。
 1. 删除脚本与文档中的对应描述与引用。
 
@@ -267,13 +267,13 @@ owner: <team_or_role>
 
 必须处理的核心路径（示例，不限于此）：
 
-1. `packages/di-effect-cli/src/di_effect_cli/agents/`（DECP 核心实现）
+1. `packages/di-effect-cli/src/di_effect_cli/agents/`（legacy control-plane 核心实现）
 1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py`
-1. `scripts/run/run_agentic_workflow.py`（去 DECP 中心化）
-1. `scripts/maintenance/sync_skill_evolution_tasks.py`（去 DECP task API 直调）
+1. `scripts/run/run_agentic_workflow.py`（去 legacy-control-plane 中心化）
+1. `scripts/maintenance/sync_skill_evolution_tasks.py`（去 legacy control-plane task API 直调）
 1. `scripts/maintenance/sync_refactor_opportunity_tasks.py`（同上）
-1. `scripts/maintenance/generate_agentic_visual_dashboard.py`（去 TaskMaster/DECP/SpecKitty 叙事）
-1. `.config/tooling/agents/profiles/*`（DECP 命名与语义重构）
+1. `scripts/maintenance/generate_agentic_visual_dashboard.py`（去 legacy task orchestrator/legacy control-plane/legacy parallel spec runner 叙事）
+1. `.config/tooling/agents/profiles/*`（legacy control-plane 命名与语义重构）
 
 ---
 
@@ -292,10 +292,10 @@ owner: <team_or_role>
 
 必须处理：
 
-1. `docs/ssot/guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE.md`（重写为去 DECP 版本）
-1. `docs/ssot/planning/02/*` 中涉及 TaskMaster/SpecKitty/GSD/DECP 的条目
+1. `docs/ssot/guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE.md`（重写为去 legacy control-plane 版本）
+1. `docs/ssot/planning/02/*` 中涉及 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter/legacy control-plane 的条目
 1. `scripts/README.md`、`tools/README.md` 等入口文档中的旧机制描述
-1. skills 文档中历史 DECP 别名路径与命名残留（如 `skills/di-effect-control_plane-coordination/*`）
+1. skills 文档中历史 legacy control-plane 别名路径与命名残留（如 `skills/di-effect-control_plane-coordination/*`）
 
 ---
 
@@ -329,7 +329,7 @@ owner: <team_or_role>
 建议扫描命令（示意）：
 
 ```powershell
-git grep -n -I -E "legacy-control-plane|control_plane|decp-|TaskMaster|task-master-ai|SpecKitty|spec-kitty|\\bGSD\\b|\\bgsd\\b" -- packages scripts tools docs skills .config
+git grep -n -I -E "legacy-control-plane|control_plane|decp-|legacy task orchestrator|task-master-ai|legacy parallel spec runner|spec-kitty|\\bGSD\\b|\\bgsd\\b" -- packages scripts tools docs skills .config
 ```
 
 预期：返回 0 命中（活跃面）。
@@ -343,7 +343,7 @@ git grep -n -I -E "legacy-control-plane|control_plane|decp-|TaskMaster|task-mast
 1. 迁移期双轨导致状态偏差。
 1. 文档清理过快导致知识断层。
 1. 机会引擎改造后短期噪声上升。
-1. 团队习惯 DECP 命令，切换有学习曲线。
+1. 团队习惯 legacy-control-plane 命令，切换有学习曲线。
 
 应对策略：
 
@@ -359,7 +359,7 @@ git grep -n -I -E "legacy-control-plane|control_plane|decp-|TaskMaster|task-mast
 只有同时满足以下条件，才算“迁移完成”：
 
 1. 主控切换可配置化，且切换不改业务脚本。
-1. DECP/TaskMaster/SpecKitty/GSD 在活跃代码和活跃文档中清零。
+1. legacy control-plane/legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 在活跃代码和活跃文档中清零。
 1. OpenSpec/SpecKit/SpecFact/DocOS 的职责边界稳定且可执行。
 1. Docker-first 关键路径仍完整可用。
 1. 新会话可在 10 分钟内恢复上下文并继续执行。

@@ -135,7 +135,7 @@ ssot_refs: []
 
 - Medium: fallback logic could mask env misconfiguration if diagnostics are ignored.
 - Medium: metadata parsing depends on deterministic description format.
-- Low: dynamic import path for DECP-2 adapter callables may fail earlier if module paths change.
+- Low: dynamic import path for legacy control-plane v2 adapter callables may fail earlier if module paths change.
 
 ---
 

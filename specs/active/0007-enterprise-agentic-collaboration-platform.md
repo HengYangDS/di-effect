@@ -20,7 +20,7 @@ ssot_refs:
 ## Summary
 
 This spec defines a single operating model for enterprise internal delivery: GitLab-first work
-control, OpenSpec as spec control, SpecKitty for parallel execution, SpecFact for governance
+control, OpenSpec as spec control, legacy parallel spec runner for parallel execution, SpecFact for governance
 bridging, and Docker-first runtime.
 
 ---

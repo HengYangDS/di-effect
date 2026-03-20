@@ -3,7 +3,7 @@ id: CHG-20260319-control-plane-terminology-sweep-and-provider-test-alignment
 status: accepted
 owner: unassigned
 date: 2026-03-19
-summary: Sweep active control-plane terminology to remove DECP-2 phrasing and align provider-resolution tests with policy-driven defaults.
+summary: Sweep active control-plane terminology to remove legacy control-plane v2 phrasing and align provider-resolution tests with policy-driven defaults.
 links:
   spec:
   decision:
@@ -14,11 +14,11 @@ ssot_refs: []
 
 ## Summary
 
-- Replaced active `DECP-2` wording with neutral `control-plane` terminology across
+- Replaced active `legacy control-plane v2` wording with neutral `control-plane` terminology across
   `packages/di-effect-cli/src/di_effect_cli/agents/**` module docs/help strings.
 - Updated active docs and runbook text to reflect control-plane language and avoid legacy naming
   drift.
-- Updated maintenance script help text from `DECP-2 events` to `control-plane events`.
+- Updated maintenance script help text from `legacy control-plane v2 events` to `control-plane events`.
 - Aligned `test_work_tracking_provider.py` defaults/lock expectations to policy-driven provider
   values.
 
@@ -26,7 +26,7 @@ ssot_refs: []
 
 ## Why
 
-- Complete migration away from DECP-branded active terminology.
+- Complete migration away from legacy control-plane-branded active terminology.
 - Reduce naming confusion between legacy implementation labels and current pluggable control-plane
   design.
 - Prevent false-negative tests when single-master/default providers change in policy.

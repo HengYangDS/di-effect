@@ -25,7 +25,7 @@ cohesive policy:
 
 - GitLab remains single-master lifecycle authority.
 - YouTrack remains adapter-only.
-- TaskMaster stays orchestration-only and is prohibited as lifecycle truth.
+- legacy task orchestrator stays orchestration-only and is prohibited as lifecycle truth.
 - MCP contract profiles stay compatible with work-tracking provider constraints.
 - `.env.tools.example` covers all provider-required environment keys.
 

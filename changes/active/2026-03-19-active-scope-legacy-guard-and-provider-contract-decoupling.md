@@ -15,7 +15,7 @@ ssot_refs: []
 ## Summary
 
 - Update `check_work_tracking_provider_contract` to require only primary tracker providers (`gitlab`, `youtrack`) and validate extra non-master providers generically.
-- Add `check_active_legacy_terms` to block `TaskMaster/SpecKitty/GSD` in active control-plane scope unless explicitly marked as historical/legacy context.
+- Add `check_active_legacy_terms` to block `legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` in active control-plane scope unless explicitly marked as historical/legacy context.
 - Wire the new check into `run_cutover_stage_rollout` under `legacy_erasure`.
 - Add/refresh unit tests for the provider contract, new gate, and rollout command matrix.
 

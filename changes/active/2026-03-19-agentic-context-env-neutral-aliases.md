@@ -3,7 +3,7 @@ id: CHG-20260319-agentic-context-env-neutral-aliases
 status: accepted
 owner: unassigned
 date: 2026-03-19
-summary: Export DI_EFFECT_AGENTIC_* context env aliases while retaining DECP_* compatibility keys.
+summary: Export DI_EFFECT_AGENTIC_* context env aliases while retaining legacy compatibility keys.
 links:
   spec:
   decision:
@@ -17,15 +17,15 @@ ssot_refs: []
 - Add `_export_workflow_context_env` in `run_agentic_workflow`.
 - Export neutral context variables:
   `DI_EFFECT_AGENTIC_TRACE_ID/POLICY_PROFILE/EVIDENCE_TAG/MCP_PROFILE/WORK_PROVIDER/RUNTIME_PROVIDER`.
-- Keep legacy `DECP_*` keys mirrored for compatibility during migration window.
+- Keep legacy `legacy context env aliases` keys mirrored for compatibility during migration window.
 - Add unit coverage to assert neutral + legacy alias parity.
 
 ---
 
 ## Why
 
-- Reduce DECP-specific naming in active execution context.
-- Preserve backward compatibility for downstream scripts that still read `DECP_*`.
+- Reduce legacy control-plane-specific naming in active execution context.
+- Preserve backward compatibility for downstream scripts that still read `legacy context env aliases`.
 - Support gradual migration toward provider-agnostic naming without behavioral regressions.
 
 ---
@@ -59,13 +59,13 @@ ssot_refs: []
 
 ## Rollback
 
-- Remove `_export_workflow_context_env` wiring and restore direct `DECP_*` assignments.
+- Remove `_export_workflow_context_env` wiring and restore direct `legacy context env aliases` assignments.
 
 ---
 
 ## Migration Notes
 
-- Downstream integrations should migrate reads from `DECP_*` to `DI_EFFECT_AGENTIC_*`.
+- Downstream integrations should migrate reads from `legacy context env aliases` to `DI_EFFECT_AGENTIC_*`.
 - Legacy keys are retained temporarily for transition compatibility.
 
 ---

@@ -3,7 +3,7 @@ id: CHG-20260319-agent-coordination-terminology-normalization
 status: accepted
 owner: unassigned
 date: 2026-03-19
-summary: Normalize DECP-centric wording in active control-plane MCP and profile docs to neutral agent coordination terms.
+summary: Normalize legacy-control-plane-centric wording in active control-plane MCP and profile docs to neutral agent coordination terms.
 links:
   spec:
   decision:
@@ -14,18 +14,18 @@ ssot_refs: []
 
 ## Summary
 
-- Rename active profile docs/comments from `DECP-2` to neutral `agentic` wording under
+- Rename active profile docs/comments from `legacy control-plane v2` to neutral `agentic` wording under
   `.config/tooling/agents/profiles/`.
 - Update MCP surface descriptions to use `agent coordination` wording in:
   `tools/mcp/README.md`, packaged `mcp.json`, and generated `mcp.example.json`.
-- Update CI README phrasing for opportunity task sync from `DECP-2 tasks` to
+- Update CI README phrasing for opportunity task sync from `legacy control-plane v2 tasks` to
   `control-plane tasks`.
 
 ---
 
 ## Why
 
-- Reduce DECP-specific language in active operational entrypoints.
+- Reduce legacy control-plane-specific language in active operational entrypoints.
 - Keep docs/config narrative aligned with provider-agnostic control-plane direction.
 - Preserve command behavior while improving semantic clarity for future provider swaps.
 

@@ -3,7 +3,7 @@ id: CHG-20260319-agentic-env-single-track-and-legacy-wording-reduction
 status: accepted
 owner: unassigned
 date: 2026-03-19
-summary: Remove DECP compatibility env mirrors from active workflow paths, align event ingestion to DI_EFFECT_AGENTIC_* context keys, and reduce residual DECP wording in active scripts.
+summary: Remove legacy compatibility env mirrors from active workflow paths, align event ingestion to DI_EFFECT_AGENTIC_* context keys, and reduce residual legacy control-plane wording in active scripts.
 links:
   spec:
   decision:
@@ -14,9 +14,9 @@ ssot_refs: []
 
 ## Summary
 
-- Removed `DECP_*` compatibility environment export in `run_agentic_workflow`; active context now exports only `DI_EFFECT_AGENTIC_*`.
+- Removed `legacy context env aliases` compatibility environment export in `run_agentic_workflow`; active context now exports only `DI_EFFECT_AGENTIC_*`.
 - Updated control-plane event normalization to read `DI_EFFECT_AGENTIC_*` keys and switched generated fallback trace prefix from `decp-*` to `agentic-*`.
-- Cleaned residual active script wording from DECP-centric phrasing to neutral control-plane naming.
+- Cleaned residual active script wording from legacy-control-plane-centric phrasing to neutral control-plane naming.
 - Removed transitional `taskmaster`/`speckitty` naming from the visual dashboard surface and kept only semantic keys (`runtime_tasks`, `feature_workspaces`).
 
 ---
@@ -60,7 +60,7 @@ ssot_refs: []
 
 ## Risks
 
-- Medium-low: external custom automation that still expects `DECP_*` runtime context keys must migrate to `DI_EFFECT_AGENTIC_*`.
+- Medium-low: external custom automation that still expects `legacy context env aliases` runtime context keys must migrate to `DI_EFFECT_AGENTIC_*`.
 
 ---
 
